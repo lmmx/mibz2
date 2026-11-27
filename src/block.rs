@@ -186,13 +186,25 @@ pub fn read_item_with_scratch(
     mut syms: Vec<u16>,
     scratch: &mut ScanScratch,
 ) -> Result<Item, (ErrorKind, Vec<u16>)> {
+    read_item_with_scratch_reuse(br, level, &mut syms, scratch).map_err(|kind| (kind, syms))
+}
+
+/// Like [`read_item_with_scratch`], borrowing `syms` so `Item::End` and error paths clear or
+/// preserve its heap allocation across stream boundaries instead of freeing it.
+pub(crate) fn read_item_with_scratch_reuse(
+    br: &mut Bits,
+    level: u32,
+    syms: &mut Vec<u16>,
+    scratch: &mut ScanScratch,
+) -> Result<Item, ErrorKind> {
     macro_rules! fail {
         ($k:expr) => {
-            return Err(($k, syms))
+            return Err($k)
         };
     }
     let magic = (br.bits(24) as u64) << 24 | br.bits(24) as u64;
     if magic == END_MAGIC {
+        syms.clear();
         return Ok(Item::End(br.bits(32)));
     }
     if magic != BLOCK_MAGIC {
@@ -323,24 +335,15 @@ pub fn read_item_with_scratch(
         syms.clear();
     }
     let sel_buf = &scratch.selectors[..sel_cap];
-    let (res, r) = decode_runs(
-        &scratch.tables,
-        sel_buf,
-        r,
-        data,
-        &mut scratch.chunk,
-        &mut syms,
-    );
+    let (res, r) = decode_runs(&scratch.tables, sel_buf, r, data, &mut scratch.chunk, syms);
 
     br.set(r);
-    if let Err(err) = res {
-        fail!(err);
-    }
+    res?;
     Ok(Item::Block(Symbols {
         crc,
         orig_ptr,
         seq_to_unseq,
-        syms,
+        syms: std::mem::take(syms),
         eob,
         max_len,
     }))

@@ -318,20 +318,31 @@ fn read_full<R: Read>(r: &mut R, buf: &mut [u8]) -> io::Result<usize> {
     Ok(n)
 }
 
+impl Read for Par {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        // (the rest of a block `fill_buf` lent first)
+        if self.at < self.cur.len() {
+            let n = buf.len().min(self.cur.len() - self.at);
+            buf[..n].copy_from_slice(&self.cur[self.at..self.at + n]);
+            self.at += n;
+            return Ok(n);
+        }
+        self.dec.read(buf).map_err(|e| self.error(e))
+    }
+}
+
 impl<R: Read> Read for BzReader<R> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         match &mut self.inner {
             Inner::Seq(s) => s.read(buf),
-            Inner::Par(p) => {
-                // (the rest of a block `fill_buf` lent first)
-                if p.at < p.cur.len() {
-                    let n = buf.len().min(p.cur.len() - p.at);
-                    buf[..n].copy_from_slice(&p.cur[p.at..p.at + n]);
-                    p.at += n;
-                    return Ok(n);
-                }
-                p.dec.read(buf).map_err(|e| p.error(e))
-            }
+            Inner::Par(p) => p.read(buf),
+        }
+    }
+
+    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        match &mut self.inner {
+            Inner::Seq(s) => s.read_to_end(buf),
+            Inner::Par(p) => p.read_to_end(buf),
         }
     }
 }
@@ -394,6 +405,53 @@ impl<R: Read> Seq<R> {
         buf[..n].copy_from_slice(&self.out[self.at..self.at + n]);
         self.at += n;
         Ok(n)
+    }
+
+    /// Decode every remaining block straight into `buf`, skipping `default_read_to_end`'s
+    /// spare-capacity zero-fill and `self.out`'s intermediate buffer copy.
+    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        if let Some(e) = &self.failed {
+            return Err(e.clone().into());
+        }
+        let orig_len = buf.len();
+        if self.at < self.out.len() {
+            buf.extend_from_slice(&self.out[self.at..]);
+            self.out.clear();
+            self.at = 0;
+        }
+        while !self.done {
+            match self.scanner.next(std::mem::take(&mut self.syms)) {
+                Ok(Event::Block {
+                    index,
+                    bit,
+                    symbols,
+                    ..
+                }) => {
+                    let start = buf.len();
+                    let res = decode_block(&symbols, self.kernels, &mut self.scratch, buf);
+                    self.syms = symbols.syms;
+                    if let Err(kind) = res {
+                        buf.truncate(start);
+                        let err = Error {
+                            kind,
+                            block: Some(index),
+                            bit: Some(bit),
+                        };
+                        self.failed = Some(err.clone());
+                        return Err(err.into());
+                    }
+                }
+                Ok(Event::Done) => self.done = true,
+                Err(e) => {
+                    if let ErrorKind::Io(kind, msg) = &e.kind {
+                        return Err(io::Error::new(*kind, msg.clone()));
+                    }
+                    self.failed = Some(e.clone());
+                    return Err(e.into());
+                }
+            }
+        }
+        Ok(buf.len() - orig_len)
     }
 
     /// Decode until a block's bytes are unread (`out[at..]`), or the end, or the error
@@ -594,5 +652,120 @@ mod tests {
         let counts = seq.scratch.cells_counts();
         assert_eq!(counts.admitted, 1, "{counts:?}");
         assert_eq!(counts.short_cycles, 1, "{counts:?}");
+    }
+
+    const SAMPLE_STREAM: &[u8] = &[
+        66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 35, 29, 169, 162, 0, 0, 31, 129, 0, 48, 0, 32, 0,
+        48, 128, 42, 105, 1, 1, 197, 220, 145, 78, 20, 36, 8, 199, 106, 104, 128,
+    ];
+
+    const EMPTY_STREAM: &[u8] = &[
+        b'B', b'Z', b'h', b'9', 0x17, 0x72, 0x45, 0x38, 0x50, 0x90, 0x00, 0x00, 0x00, 0x00,
+    ];
+
+    #[test]
+    fn seq_read_to_end_partial_read_and_nonempty_vec() {
+        let mut multi = Vec::new();
+        multi.extend_from_slice(SAMPLE_STREAM);
+        multi.extend_from_slice(SAMPLE_STREAM);
+        let expected = b"ab".repeat(128);
+
+        let mut reader = BzReader::with_kernels(&multi[..], Kernels::scalar());
+        let mut head = [0u8; 19];
+        reader.read_exact(&mut head).unwrap();
+        assert_eq!(&head, &expected[..19]);
+
+        let mut buf = b"PREFIX:".to_vec();
+        let added = reader.read_to_end(&mut buf).unwrap();
+        assert_eq!(added, expected.len() - 19);
+        assert_eq!(&buf[..7], b"PREFIX:");
+        assert_eq!(&buf[7..], &expected[19..]);
+
+        // Second read_to_end at EOF appends 0 bytes and leaves `buf` intact.
+        assert_eq!(reader.read_to_end(&mut buf).unwrap(), 0);
+        assert_eq!(buf.len(), 7 + expected.len() - 19);
+    }
+
+    #[test]
+    fn seq_read_to_end_multistream_preserves_syms_and_matches_decode() {
+        let mut multi = Vec::new();
+        for _ in 0..4 {
+            multi.extend_from_slice(SAMPLE_STREAM);
+        }
+        let expected = crate::decode(&multi).unwrap();
+
+        let mut reader = BzReader::with_kernels(&multi[..], Kernels::scalar());
+        let mut out = Vec::new();
+        let n = reader.read_to_end(&mut out).unwrap();
+        assert_eq!(n, expected.len());
+        assert_eq!(out, expected);
+
+        let Inner::Seq(seq) = &reader.inner else {
+            panic!("sequential reader");
+        };
+        assert!(seq.out.is_empty(), "Seq::read_to_end should bypass Seq.out");
+        assert!(seq.done);
+    }
+
+    #[test]
+    fn seq_read_to_end_corrupt_crc_midstream_truncates_bad_block() {
+        let mut bad_second = SAMPLE_STREAM.to_vec();
+        // Flip a bit in the block CRC (bytes 10..14) of the second stream.
+        bad_second[10] ^= 0x01;
+
+        let mut input = Vec::new();
+        input.extend_from_slice(SAMPLE_STREAM);
+        input.extend_from_slice(&bad_second);
+
+        let expected_first = b"ab".repeat(64);
+        let mut reader = BzReader::with_kernels(&input[..], Kernels::scalar());
+        let mut buf = b"keep:".to_vec();
+        let err = reader.read_to_end(&mut buf).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+        let inner = err.get_ref().unwrap().downcast_ref::<Error>().unwrap();
+        assert!(
+            matches!(inner.kind, ErrorKind::BlockCrc { .. }),
+            "{inner:?}"
+        );
+        assert_eq!(inner.block, Some(1));
+        // Valid stream 0 stays in `buf`; corrupt block 1's bytes are truncated out.
+        assert_eq!(&buf[..5], b"keep:");
+        assert_eq!(&buf[5..], &expected_first[..]);
+
+        // Subsequent calls return the same sticky failure without modifying `buf`.
+        let err2 = reader.read_to_end(&mut buf).unwrap_err();
+        assert_eq!(err2.kind(), io::ErrorKind::InvalidData);
+        assert_eq!(buf.len(), 5 + expected_first.len());
+    }
+
+    #[test]
+    fn seq_read_to_end_empty_stream_zero_bytes_and_trailing_garbage() {
+        // Valid empty stream: 0 bytes, Ok(0).
+        let mut r_empty = BzReader::with_kernels(EMPTY_STREAM, Kernels::scalar());
+        let mut out = b"ok".to_vec();
+        assert_eq!(r_empty.read_to_end(&mut out).unwrap(), 0);
+        assert_eq!(out, b"ok");
+
+        // Zero-byte input: ErrorKind::Empty.
+        let mut r_zero = BzReader::with_kernels(&[][..], Kernels::scalar());
+        let err = r_zero.read_to_end(&mut out).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+        assert!(matches!(
+            err.get_ref().unwrap().downcast_ref::<Error>().unwrap().kind,
+            ErrorKind::Empty
+        ));
+
+        // Valid stream + trailing garbage: decodes valid stream, then returns TrailingData.
+        let mut trailing = SAMPLE_STREAM.to_vec();
+        trailing.extend_from_slice(b"junk");
+        let mut r_trail = BzReader::with_kernels(&trailing[..], Kernels::scalar());
+        let mut buf = Vec::new();
+        let err = r_trail.read_to_end(&mut buf).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+        assert!(matches!(
+            err.get_ref().unwrap().downcast_ref::<Error>().unwrap().kind,
+            ErrorKind::TrailingData
+        ));
+        assert_eq!(buf, b"ab".repeat(64));
     }
 }

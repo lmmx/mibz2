@@ -125,8 +125,12 @@ impl<S: Source> Scanner<S> {
                     let base = at / 8;
                     let (data, eof) = self.src.view(base, self.lookahead).map_err(err)?;
                     let mut br = Bits::at(data, at % 8);
-                    let item =
-                        block::read_item_with_scratch(&mut br, level, syms, &mut self.scratch);
+                    let item = block::read_item_with_scratch_reuse(
+                        &mut br,
+                        level,
+                        &mut syms,
+                        &mut self.scratch,
+                    );
                     let used = br.bit_pos() - at % 8;
                     if br.overran() {
                         // an item past the input held: more input, or the input's end
@@ -137,16 +141,14 @@ impl<S: Source> Scanner<S> {
                             return Err(err(ErrorKind::BlockTooLarge));
                         }
                         self.lookahead = (self.lookahead * 2).max(data.len() + 1).min(MAX_ITEM);
-                        syms = match item {
-                            Ok(Item::Block(b)) => b.syms,
-                            Ok(Item::End(_)) => Vec::new(),
-                            Err((_, s)) => s,
-                        };
+                        if let Ok(Item::Block(b)) = item {
+                            syms = b.syms;
+                        }
                         continue;
                     }
                     self.bit += used;
                     self.src.release(self.bit / 8);
-                    match item.map_err(|(kind, _)| err(kind))? {
+                    match item.map_err(err)? {
                         Item::End(stored) => {
                             if stored != combined {
                                 return Err(err(ErrorKind::StreamCrc {
@@ -158,7 +160,6 @@ impl<S: Source> Scanner<S> {
                             self.bit = self.bit.div_ceil(8) * 8;
                             self.state = State::Header { first: false };
                             self.streams += 1;
-                            syms = Vec::new();
                         }
                         Item::Block(symbols) => {
                             // (the stored CRC: each block's computed CRC is checked
@@ -182,5 +183,57 @@ impl<S: Source> Scanner<S> {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Valid libbzip2-9 stream encoding `b"ab".repeat(64)` (128 bytes, 1 block).
+    const SAMPLE_STREAM: &[u8] = &[
+        66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 35, 29, 169, 162, 0, 0, 31, 129, 0, 48, 0, 32, 0,
+        48, 128, 42, 105, 1, 1, 197, 220, 145, 78, 20, 36, 8, 199, 106, 104, 128,
+    ];
+
+    /// Valid empty bzip2-9 stream (`BZh9` + `END_MAGIC` + zero combined CRC).
+    const EMPTY_STREAM: &[u8] = &[
+        b'B', b'Z', b'h', b'9', 0x17, 0x72, 0x45, 0x38, 0x50, 0x90, 0x00, 0x00, 0x00, 0x00,
+    ];
+
+    #[test]
+    fn multistream_preserves_syms_allocation_across_item_end() {
+        let mut multi = Vec::new();
+        multi.extend_from_slice(SAMPLE_STREAM);
+        multi.extend_from_slice(EMPTY_STREAM);
+        multi.extend_from_slice(SAMPLE_STREAM);
+        multi.extend_from_slice(SAMPLE_STREAM);
+
+        let mut scanner = Scanner::new(SliceSource(&multi));
+        let mut syms = Vec::new();
+        let mut first_ptr: Option<*const u16> = None;
+        let mut first_cap: Option<usize> = None;
+        let mut seen = 0usize;
+
+        while let Event::Block {
+            symbols, stream, ..
+        } = scanner.next(std::mem::take(&mut syms)).unwrap()
+        {
+            seen += 1;
+            assert!(symbols.syms.capacity() >= block::MAX_SYMS);
+            if let Some(p) = first_ptr {
+                assert_eq!(
+                    symbols.syms.as_ptr(),
+                    p,
+                    "syms reallocated across Item::End on stream {stream}"
+                );
+                assert_eq!(symbols.syms.capacity(), first_cap.unwrap());
+            } else {
+                first_ptr = Some(symbols.syms.as_ptr());
+                first_cap = Some(symbols.syms.capacity());
+            }
+            syms = symbols.syms;
+        }
+        assert_eq!(seen, 3);
     }
 }
