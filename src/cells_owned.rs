@@ -1,8 +1,7 @@
 // The one-scan writer (study 5, `docs/journal/2026-11-18-cells-live-reuse.md`, #579; MONODROMY
 // record 67; #145 QUEUED 6986629119, CHECKPOINT 6986665685 on #314): the writer of every
 // full-period block, eager and lazy (`try_invert`), the shipped `write_cells` its fallback on
-// any other. Included in `cells.rs`; the research feature `owned-writer` adds its comparison
-// harness (`examples/writer_owned.rs`), the two writers on each block's finished grammar.
+// any other. Included in `cells.rs`.
 //
 // **The schedule.** On a full-period block (the cycle is the whole block) whose word is the
 // last stored rule, every stored rule is reachable from the word, and each rule's *owner*,
@@ -41,11 +40,6 @@
 // unwritten: a wrong block, which the block's CRC rejects, never an access out of bounds.
 
 
-/// (research only, `owned-writer`) the one-scan writer's own phases, summed over its calls:
-/// [full-period blocks, fallback blocks, rules, commands, scan ns, copy ns]
-#[cfg(feature = "owned-writer")]
-static OWNED_PHASES: [std::sync::atomic::AtomicU64; 6] = [const { std::sync::atomic::AtomicU64::new(0) }; 6];
-
 impl Kernel {
     /// `write_cells`' output by the one-scan schedule above, the shipped writer's on any
     /// block it does not take. The rule records are its scratch: they hold its commands
@@ -57,16 +51,12 @@ impl Kernel {
         let nr = (self.rule_end - ro) / 16;
         // the full-period guard: the whole block is the cycle and its word the last rule
         if p != n || nr == 0 || word as usize != self.rule_end - 16 {
-            #[cfg(feature = "owned-writer")]
-            OWNED_PHASES[1].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             return self.write_cells(word, len, n, out);
         }
         #[cfg(test)]
         {
             self.owned_taken += 1;
         }
-        #[cfg(feature = "owned-writer")]
-        let t0 = std::time::Instant::now();
         out.resize(n + 32, 0);
         let dst = out.as_mut_ptr();
         let base = self.buf.as_mut_ptr();
@@ -94,21 +84,7 @@ impl Kernel {
             let start = (j + SHIFT) % p;
             *pos.add(nr - 1) = ((p - start) % p) as u32;
             let tail = owned_scan(base, dst, pos, ro, nr, p as u32);
-            #[cfg(feature = "owned-writer")]
-            let commands = nr - tail;
-            #[cfg(feature = "owned-writer")]
-            let t1 = std::time::Instant::now();
             owned_copies(base, dst, pos, ro, tail, nr, p);
-            #[cfg(feature = "owned-writer")]
-            {
-                let t2 = std::time::Instant::now();
-                OWNED_LAST_COMMANDS.store(commands as u64, std::sync::atomic::Ordering::Relaxed);
-                OWNED_PHASES[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                OWNED_PHASES[2].fetch_add(nr as u64, std::sync::atomic::Ordering::Relaxed);
-                OWNED_PHASES[3].fetch_add(commands as u64, std::sync::atomic::Ordering::Relaxed);
-                OWNED_PHASES[4].fetch_add((t1 - t0).as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
-                OWNED_PHASES[5].fetch_add((t2 - t1).as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
-            }
         }
         out.truncate(n);
     }
@@ -154,7 +130,6 @@ impl Kernel {
 /// `base` holds `nr` rule records of 16 bytes from `ro`, each child an arena word below `ro`
 /// (16 readable bytes at its offset) or a record among them; `pos` holds `nr` entries, the last
 /// below `p`; `dst` has `p + 32` writable bytes.
-#[cfg_attr(feature = "owned-writer", inline(never))]
 unsafe fn owned_scan(base: *mut u8, dst: *mut u8, pos: *mut u32, ro: usize, nr: usize, p: u32) -> usize {
     let mut tail = nr;
     let (mut na, mut nb) = (u64::MAX, u64::MAX);
@@ -202,7 +177,6 @@ unsafe fn owned_scan(base: *mut u8, dst: *mut u8, pos: *mut u32, ro: usize, nr: 
 ///
 /// # Safety
 /// As `owned_scan`'s, after it: records `tail..nr` are its commands.
-#[cfg_attr(feature = "owned-writer", inline(never))]
 unsafe fn owned_copies(base: *mut u8, dst: *mut u8, pos: *mut u32, ro: usize, tail: usize, nr: usize, p: usize) {
     // SAFETY: a command's child names a record (its index below `nr`); a copy is made only
     // where its source and destination lie within the period
@@ -215,133 +189,6 @@ unsafe fn owned_copies(base: *mut u8, dst: *mut u8, pos: *mut u32, ro: usize, ta
             if f <= p && l <= p - f && d <= p && l <= p - d {
                 copy_long(dst.add(d), dst.add(f), l);
             }
-        }
-    }
-}
-
-/// (research only, `owned-writer`) the commands of the one-scan writer's last call
-#[cfg(feature = "owned-writer")]
-static OWNED_LAST_COMMANDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-/// (research only, `owned-writer`) each compared block: [rows, rules, full period, shipped ns,
-/// one-scan ns, commands] (the fastest of the reps each)
-#[cfg(feature = "owned-writer")]
-static OWNED_BLOCKS: std::sync::Mutex<Vec<[u64; 6]>> = std::sync::Mutex::new(Vec::new());
-
-/// (research only, `owned-writer`) the blocks compared since the last call (see `OWNED_BLOCKS`)
-#[cfg(feature = "owned-writer")]
-#[doc(hidden)]
-pub fn owned_blocks() -> Vec<[u64; 6]> {
-    std::mem::take(&mut *OWNED_BLOCKS.lock().unwrap())
-}
-
-/// (research only, `owned-writer`) the one-scan writer's phases so far: [full-period blocks,
-/// fallback blocks, rules, commands, scan ns, copy ns]
-#[cfg(feature = "owned-writer")]
-#[doc(hidden)]
-pub fn owned_phases() -> [u64; 6] {
-    std::array::from_fn(|i| OWNED_PHASES[i].load(std::sync::atomic::Ordering::Relaxed))
-}
-
-/// (research only, `owned-writer`) which writers the comparison runs after each induction, and
-/// how many times: `mode` 0 both (timed, interleaved, the fastest of the reps), 1 the shipped
-/// writer alone, 2 the one-scan writer alone, 3 nothing (the baseline the counters subtract);
-/// every mode restores the rules before each rep, uncharged by the timing but counted alike
-#[cfg(feature = "owned-writer")]
-static OWNED_MODE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-#[cfg(feature = "owned-writer")]
-static OWNED_REPS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(3);
-/// (research only, `owned-writer`) the comparison's totals: [blocks, full-period blocks,
-/// blocks whose bytes differ, shipped ns (fastest of the reps, summed), one-scan ns, rules,
-/// bytes; the same three times for the fallback blocks: shipped ns, one-scan ns, bytes]
-#[cfg(feature = "owned-writer")]
-static OWNED_AB: [std::sync::atomic::AtomicU64; 10] = [const { std::sync::atomic::AtomicU64::new(0) }; 10];
-
-/// (research only, `owned-writer`) set the comparison's mode and reps (see `OWNED_MODE`)
-#[cfg(feature = "owned-writer")]
-#[doc(hidden)]
-pub fn owned_mode(mode: usize, reps: usize) {
-    OWNED_MODE.store(mode, std::sync::atomic::Ordering::Relaxed);
-    OWNED_REPS.store(reps.max(1), std::sync::atomic::Ordering::Relaxed);
-}
-
-/// (research only, `owned-writer`) the comparison's totals so far (see `OWNED_AB`)
-#[cfg(feature = "owned-writer")]
-#[doc(hidden)]
-pub fn owned_ab() -> [u64; 10] {
-    std::array::from_fn(|i| OWNED_AB[i].load(std::sync::atomic::Ordering::Relaxed))
-}
-
-#[cfg(feature = "owned-writer")]
-impl Kernel {
-    /// (research only) the writers on the block the induction just made, before the shipped
-    /// writer runs: each rep restores the rule records the one-scan writer overwrites
-    #[inline(never)]
-    fn compare_owned(&mut self, word: u32, len: u32, n: usize, out: &mut Vec<u8>) {
-        let (mode, reps) = (OWNED_MODE.load(std::sync::atomic::Ordering::Relaxed), OWNED_REPS.load(std::sync::atomic::Ordering::Relaxed));
-        let rules = self.lay.rules..self.rule_end;
-        let saved = self.buf[rules.clone()].to_vec();
-        let full = (len & !MARK) as usize == n && self.rule_end > self.lay.rules
-            && word as usize == self.rule_end - 16;
-        let mut best = [u64::MAX; 2];
-        let mut want = Vec::new();
-        let mut differ = false;
-        for rep in 0..reps {
-            #[allow(clippy::needless_range_loop)]
-            for w in 0..2 {
-                let run = match mode {
-                    0 => true,
-                    1 => w == 0,
-                    2 => w == 1,
-                    _ => false,
-                };
-                // (uncharged) the output poisoned, so no writer passes on bytes another left,
-                // then the rules restored: as an induction leaves them, last written
-                out.clear();
-                out.resize(n + 32, 0x5A ^ rep as u8 ^ (w as u8) << 7);
-                self.buf[rules.clone()].copy_from_slice(&saved);
-                if !run {
-                    continue;
-                }
-                let t = std::time::Instant::now();
-                if w == 0 {
-                    self.write_cells(word, len, n, out);
-                } else {
-                    self.write_owned(word, len, n, out);
-                }
-                best[w] = best[w].min(t.elapsed().as_nanos() as u64);
-                if mode == 0 {
-                    if w == 0 && rep == 0 {
-                        want.clear();
-                        want.extend_from_slice(out);
-                    } else if w == 1 && out[..] != want[..] {
-                        differ = true;
-                    }
-                }
-            }
-        }
-        self.buf[rules].copy_from_slice(&saved);
-        let k = if full { 3 } else { 7 };
-        OWNED_AB[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        OWNED_AB[1].fetch_add(full as u64, std::sync::atomic::Ordering::Relaxed);
-        OWNED_AB[2].fetch_add(differ as u64, std::sync::atomic::Ordering::Relaxed);
-        for (i, ns) in best.iter().enumerate() {
-            if *ns != u64::MAX {
-                OWNED_AB[k + i].fetch_add(*ns, std::sync::atomic::Ordering::Relaxed);
-            }
-        }
-        OWNED_BLOCKS.lock().unwrap().push([
-            n as u64,
-            ((self.rule_end - self.lay.rules) / 16) as u64,
-            full as u64,
-            best[0],
-            best[1],
-            if full { OWNED_LAST_COMMANDS.load(std::sync::atomic::Ordering::Relaxed) } else { 0 },
-        ]);
-        if full {
-            OWNED_AB[5].fetch_add(((self.rule_end - self.lay.rules) / 16) as u64, std::sync::atomic::Ordering::Relaxed);
-            OWNED_AB[6].fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
-        } else {
-            OWNED_AB[9].fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
         }
     }
 }

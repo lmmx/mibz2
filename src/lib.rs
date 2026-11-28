@@ -81,14 +81,6 @@ pub mod bits;
 pub mod block;
 pub mod bwt;
 mod cells;
-// (research only: the grammar replay harness, with `grammar-replay`)
-#[cfg(feature = "grammar-replay")]
-#[doc(hidden)]
-pub use cells::{replay_reps, replay_stats, ReplayStats};
-// (research only: the one-scan writer's comparison, with `owned-writer`)
-#[cfg(feature = "owned-writer")]
-#[doc(hidden)]
-pub use cells::{owned_ab, owned_blocks, owned_mode, owned_phases};
 // (the cooperative inverse BWT's pool, build and walk: bwt::Cooperative's)
 mod coop;
 pub mod crc;
@@ -141,10 +133,6 @@ pub mod trace;
 #[cfg(feature = "python")]
 mod python;
 
-// (research: the cooperative waits' counts, kept only with the `wait-stats` feature, for
-// examples/wait_audit.rs)
-#[doc(hidden)]
-pub use coop::wait_stats;
 // (research: the walks' per-call records, kept only with the `walk-stats` feature, for
 // the team screen's probes and the native engagement diagnostic)
 #[cfg(feature = "walk-stats")]

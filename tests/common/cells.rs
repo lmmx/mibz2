@@ -79,17 +79,6 @@ pub fn check(data: &[u8], k: Kernels) -> (CellsCounts, CellsCounts) {
         assert_eq!((&g, &e), (&want, &err), "lazy letters, forced");
         same(s.cells_counts(), forced.cells_counts());
     }
-    // (research only, `memory-lever`: the experiment's staged kernel, the same)
-    #[cfg(feature = "memory-lever")]
-    {
-        use mibz2::bwt::{ForcedStagedCells, StagedCells};
-        let (g, e, s) = decode::<StagedCells>(data, k);
-        assert_eq!((&g, &e), (&want, &err), "staged rules");
-        same(s.cells_counts(), prod.cells_counts());
-        let (g, e, s) = decode::<ForcedStagedCells>(data, k);
-        assert_eq!((&g, &e), (&want, &err), "staged rules, forced");
-        same(s.cells_counts(), forced.cells_counts());
-    }
     match (oracle(data), &err) {
         (Ok(expected), Ok(())) => assert_eq!(got, expected),
         (Err(_), Err(_)) => {}

@@ -20,7 +20,6 @@ on:
       - "src/cells.rs"
       - "src/cells_lazy.rs"
       - "src/cells_lazy_test.rs"
-      - "src/cells_lever.rs"
       - "src/cells_owned.rs"
       - "src/cells_owned_test.rs"
       - "src/cells_selective_test.rs"
@@ -43,7 +42,6 @@ on:
       - "src/cells.rs"
       - "src/cells_lazy.rs"
       - "src/cells_lazy_test.rs"
-      - "src/cells_lever.rs"
       - "src/cells_owned.rs"
       - "src/cells_owned_test.rs"
       - "src/cells_selective_test.rs"
@@ -109,18 +107,6 @@ jobs:
           grep -q '^rle::tests::miri_edge_runs:' miri-list.txt
       - name: Miri
         run: cargo miri test --lib -- miri_
-      # the memory-lever experiment's staged Cells kernel (`memory-lever`, research): its
-      # unsafe regions against the original induction, and the store fence's model (the
-      # lazy kernel's tests ran above, without the feature)
-      - name: The memory-lever kernels' tests are selected
-        run: |
-          cargo miri test --features memory-lever --lib -- miri_cells_lever miri_cells_staged miri_cells_lazy --list 2>/dev/null | tee lever-list.txt
-          grep -q '^cells::tests::miri_cells_lever_boundaries_reuse:' lever-list.txt
-          grep -q '^cells::tests::miri_cells_lever_exact_fit_and_reuse:' lever-list.txt
-          grep -q '^cells::tests::miri_cells_staged_fence_covers_every_exit:' lever-list.txt
-          grep -q '^cells::tests::miri_cells_lazy_closed_letters_give_their_slots_back:' lever-list.txt
-      - name: Miri, the memory-lever kernels
-        run: cargo miri test --features memory-lever --lib -- miri_cells_lever miri_cells_staged miri_cells_lazy
       # the MTF-into-construction fold (`mtf-fold`, research): its scalar front against the
       # shipped fronts and its open kernel against the shipped path, under Miri
       - name: The fold's tests are selected

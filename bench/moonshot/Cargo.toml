@@ -30,9 +30,3 @@ ignored = ["bzip2"]
 codegen-units = 1
 debug = "line-tables-only"
 lto = "fat"
-
-# (tests/common/cells.rs, shared with the crate's tests, names a feature of the crate's)
-[lints.rust]
-unexpected_cfgs = { check-cfg = [
-  'cfg(feature, values("memory-lever"))',
-], level = "warn" }

@@ -1,12 +1,8 @@
 // Included inside cells::tests: the lazy kernel (`cells_lazy.rs`) against the original
-// induction and the oracle. With the `memory-lever` feature (research only), the
-// experiment's staged kernel (`cells_lever.rs`) too, and its store-fence model.
+// induction and the oracle.
 
-/// The kernels these tests run: the lazy one, and (research only) the staged one
+/// The kernel these tests run: the lazy one
 fn lever_variants() -> Vec<u8> {
-    #[cfg(feature = "memory-lever")]
-    return vec![LAZY, STAGED_RULES];
-    #[cfg(not(feature = "memory-lever"))]
     vec![LAZY]
 }
 
@@ -53,18 +49,15 @@ fn cells_lever_exhaustive_state() {
     }
 }
 
-/// The same on the boundary columns, with reuse of both kernels' buffers from block to
-/// block, under Miri: every unsafe region of both kernels runs, canaries after each region.
-/// The staged kernel sends its rules on several times in one induction; the lazy one takes
-/// slots from its pools, never more than a slot a letter.
+/// The same on the boundary columns, with reuse of the kernel's buffers from block to
+/// block, under Miri: every unsafe region runs, canaries after each region. The lazy kernel
+/// takes slots from its pools, never more than a slot a letter.
 #[test]
 fn miri_cells_lever_boundaries_reuse() {
     for variant in lever_variants() {
         let (mut old, mut new) = (Kernel::default(), Kernel::default());
         new.variant = variant;
         let mut reached = Vec::new();
-        #[cfg(feature = "memory-lever")]
-        let mut sends = 0;
         let mut pool = 0;
         for column in lever_cases() {
             for origin in [0, 1, column.len() / 2, column.len() - 1] {
@@ -75,10 +68,6 @@ fn miri_cells_lever_boundaries_reuse() {
                     origin as u32,
                     column.len(),
                 ));
-                #[cfg(feature = "memory-lever")]
-                {
-                    sends = sends.max(new.rule_sends);
-                }
                 if variant == LAZY {
                     assert!(new.lz.peak <= new.letters, "a slot a letter at most");
                     pool = pool.max(new.lz.peak);
@@ -93,13 +82,6 @@ fn miri_cells_lever_boundaries_reuse() {
             assert!(reached.iter().any(|&(_, _, o)| o == order));
         }
         assert!(reached.iter().any(|&(n, marked, _)| n > 16 && marked));
-        #[cfg(feature = "memory-lever")]
-        if variant == STAGED_RULES {
-            assert!(
-                !STAGED || sends >= 3,
-                "one induction sends its rules on several times: {sends}"
-            );
-        }
         if variant == LAZY {
             assert!(pool > 1, "the lazy induction takes slots: {pool}");
         }
@@ -206,63 +188,7 @@ fn miri_cells_lever_exact_fit_and_reuse() {
     }
 }
 
-/// The store fence (Guardian D108). A model stands for the stores that go past the cache:
-/// `send_rules` marks them pending wherever it sends whole lines, and the fence clears the
-/// mark where it runs `sfence`. The writer asserts nothing is pending before it reads a
-/// rule. Here every way out of the staged induction after a send is taken: a word returned,
-/// a refusal on the budget, and an unwinding panic. After each, nothing is pending and
-/// exactly one fence has run.
-#[cfg(feature = "memory-lever")]
-#[test]
-fn miri_cells_staged_fence_covers_every_exit() {
-    let column: Vec<u8> = long_writer_column()
-        .into_iter()
-        .flat_map(|b| [b; 10])
-        .collect();
-    let r = Runs::of_column(&column);
-    let n = column.len();
-    let mut kernel = Kernel {
-        variant: STAGED_RULES,
-        ..Default::default()
-    };
-    let fences = || FENCES.with(|f| f.get());
-    let pending = || PENDING.with(|p| p.get());
-    // how many fences found the mark set: where rules are staged, each exit below comes
-    // after a send, so its fence must have found it
-    let cleared = || CLEARED.with(|c| c.get());
-    let found = usize::from(STAGED);
-    // a word returned, after several sends (the writer's own assertion ran too)
-    let (before, marked) = (fences(), cleared());
-    let cells = check(&mut kernel, &column, 3);
-    assert!(!STAGED || kernel.rule_sends >= 3, "{}", kernel.rule_sends);
-    assert!(!pending());
-    assert_eq!((fences(), cleared()), (before + 1, marked + found));
-    // a refusal on the budget, after the sends
-    let (before, marked) = (fences(), cleared());
-    let mut out = vec![0xCC; n];
-    assert_eq!(
-        kernel.try_invert(r.records(), n, 3, cells - 1, true, &mut out),
-        Err(Refusal::Budget)
-    );
-    assert!(!pending());
-    assert_eq!((fences(), cleared()), (before + 1, marked + found));
-    // an unwinding panic, right after the first send of whole lines
-    if STAGED {
-        let (before, marked) = (fences(), cleared());
-        kernel.panic_after_send = true;
-        let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let _ = kernel.try_invert(r.records(), n, 3, n, true, &mut out);
-        }));
-        kernel.panic_after_send = false;
-        assert!(caught.is_err(), "the induction panicked after a send of whole lines");
-        assert!(!pending());
-        assert_eq!((fences(), cleared()), (before + 1, marked + 1));
-    }
-    // and the kernel is whole afterwards
-    check(&mut kernel, &column, 3);
-}
-
-/// Both kernels through the public route (`CellsVariant`), against Segmented: admitted
+/// The lazy kernel through the public route (`CellsVariant`), against Segmented: admitted
 /// blocks inverted by the kernel, refused ones by the fallback, the output equal either way.
 #[test]
 fn cells_lever_route_and_fallback() {
@@ -294,12 +220,6 @@ fn cells_lever_route_and_fallback() {
     }
     let (lazy, pool) = run::<LAZY>();
     assert!(lazy.admitted > 1 && lazy.density > 0, "{lazy:?}");
-    #[cfg(feature = "memory-lever")]
-    {
-        let (staged, _) = run::<STAGED_RULES>();
-        assert!(staged.admitted > 1 && staged.density > 0, "{staged:?}");
-        assert_eq!(lazy.cells, staged.cells);
-    }
     assert!(pool > 0, "an admitted block's lazy induction took slots");
 }
 

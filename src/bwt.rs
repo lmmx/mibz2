@@ -21,8 +21,6 @@ pub use crate::cells::{
     Cells, CellsKernel, CellsVariant, Counts as CellsCounts, ForcedCells, ForcedLazyCells,
     ForcedW12LazyCells, LazyCells, W12LazyCells,
 };
-#[cfg(feature = "memory-lever")]
-pub use crate::cells::{ForcedStagedCells, StagedCells};
 /// The workers' kernel wherever production ran `LazyCells`: the open kernel on `LazyCells`'
 /// admitted blocks, `LazyCells` as shipped elsewhere (`open.rs`)
 pub use crate::open::{ForcedOpenCells, OpenCells, OpenCellsOf};

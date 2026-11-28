@@ -4,11 +4,11 @@
 //!          `t = 2, 3` worker pools (`Cells` vs `OpenCells` vs `OpenR2Cells`), warm & L3-cold,
 //!          measuring steal-free CPU, wall, true subprocess peak RSS (`VmHWM`), and SHA-256 parity.
 //! Track 2: Micro-dissection of `src/cells.rs` (`EagerCells`) vs `OpenCells` vs `OpenR2Cells`
-//!          (route/bucket breakdown, buffer-footprint ledger, phase timings including `owned-writer`).
+//!          (route/bucket breakdown, buffer-footprint ledger, phase timings).
 //!
 //! # Usage
 //! ```bash
-//! cargo build --release --features "moonshot trace owned-writer" --example eager_cells_seq_open_probe
+//! cargo build --release --features "moonshot trace" --example eager_cells_seq_open_probe
 //! # Optional future Open features (#1110 forward-anchor-lanes):
 //! cargo build --release --features "moonshot forward-anchor-lanes" --example eager_cells_seq_open_probe
 //!
@@ -579,20 +579,6 @@ mod imp {
             dump_bufs("Seg", sc_s.buffers());
         }
 
-        #[cfg(feature = "owned-writer")]
-        {
-            let ph = mibz2::owned_phases();
-            println!(
-                "Cells owned-writer phases (1 pass): full_period={}, fallback={}, rules={}, commands={}, scan={:.2}ms, copy={:.2}ms",
-                ph[0],
-                ph[1],
-                ph[2],
-                ph[3],
-                ph[4] as f64 / 1e6,
-                ph[5] as f64 / 1e6
-            );
-        }
-
         // Now time per-bucket `invert_runs` / whole `decode_block` across `reps` interleaved rounds.
         let mut cold_buf = if cold {
             Some(vec![0x5Au8; 64 * 1024 * 1024])
@@ -830,9 +816,7 @@ fn main() {
     imp::run();
     #[cfg(not(feature = "moonshot"))]
     {
-        eprintln!(
-            "Build with --features moonshot (plus optional trace / owned-writer / forward-anchor-lanes)."
-        );
+        eprintln!("Build with --features moonshot (plus optional trace / forward-anchor-lanes).");
         std::process::exit(2);
     }
 }

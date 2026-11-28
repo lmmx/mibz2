@@ -45,17 +45,11 @@ struct Kernel {
     lay: Layout,
     rule_end: usize,
     letters: usize,
-    /// which first stage and induction run: 0 `slots` and `induce_cells`, `LAZY` the lazy
-    /// letters' (`cells_lazy.rs`), or (research only, `memory-lever`) `STAGED_RULES`
+    /// which first stage and induction run: 0 `slots` and `induce_cells`, or `LAZY` the lazy
+    /// letters' (`cells_lazy.rs`)
     variant: u8,
     /// the lazy letters' state
     lz: Lazy,
-    /// (test only) how many times the last staged induction sent rules on; whether it is
-    /// to panic right after its first send (the fence's unwinding exit)
-    #[cfg(all(test, feature = "memory-lever"))]
-    rule_sends: usize,
-    #[cfg(all(test, feature = "memory-lever"))]
-    panic_after_send: bool,
     /// this call laid the bottom slots out in its output buffer (their canary is there)
     bottom_laid: bool,
     /// (test only) the writer kept the rules' first places in the dead top slots
@@ -95,15 +89,9 @@ include!("cells_original_test.rs");
 include!("cells_lazy.rs");
 // (a bench arm: lazy letters with 12-byte rules)
 include!("cells_w12.rs");
-// (research only: the grammar replay harness, with `grammar-replay`)
-#[cfg(feature = "grammar-replay")]
-include!("cells_replay.rs");
 // The one-scan writer (study 5, #579): the writer of full-period blocks, the shipped writer
-// (`write_cells`) its fallback; with `owned-writer` (research only), its comparison harness
+// (`write_cells`) its fallback
 include!("cells_owned.rs");
-// (research only: the memory-lever experiment's staged kernel)
-#[cfg(feature = "memory-lever")]
-include!("cells_lever.rs");
 
 /// Per-call reach, compiled out of production. Counts the actual writer branches,
 /// not column lengths or inferred grammar properties.
@@ -523,9 +511,6 @@ impl Kernel {
                 // (research only, `phase-counters`: the induction's scope)
                 #[cfg(feature = "phase-counters")]
                 let _scope = crate::phase::Scope::new(crate::phase::Phase::Induction);
-                // (research only, `grammar-replay`: the induction's words counted afresh)
-                #[cfg(feature = "grammar-replay")]
-                replay_start();
                 self.induce_variant(budget, out)
             });
         self.check_canaries(Some(out));
@@ -538,17 +523,6 @@ impl Kernel {
             // (research only, `phase-counters`: the writer's scope)
             #[cfg(feature = "phase-counters")]
             let _scope = crate::phase::Scope::new(crate::phase::Phase::Writer);
-            // (research only, `grammar-replay`: the block's grammar replayed by each writer)
-            #[cfg(feature = "grammar-replay")]
-            if self.variant == LAZY {
-                self.replay(word, len, n, out);
-            }
-            // (research only, `owned-writer`: the shipped and one-scan writers compared on the
-            // block's grammar)
-            #[cfg(feature = "owned-writer")]
-            if self.variant != LAZY_W12 {
-                self.compare_owned(word, len, n, out);
-            }
             #[cfg(test)]
             let shipped = self.shipped_writer;
             #[cfg(not(test))]
@@ -667,14 +641,6 @@ impl Kernel {
             (tops + cap + GAP, tops + cap + GAP + bcap + GAP)
         };
         let rules = arena + BYTES as usize + 256 + 16 + 16 * budget + 32 + GAP;
-        // (research only, `memory-lever`: the staged kernel's rules start at a multiple of
-        // 16, so that every rule's offset is one, `Stage`)
-        #[cfg(feature = "memory-lever")]
-        let rules = if self.variant == STAGED_RULES {
-            (rules + 15) & !15
-        } else {
-            rules
-        };
         let allocation = rules + 16 * budget + 16 + GAP;
         // (every offset a slot holds is 4 bytes, the other order's included: a layout whose
         // total would reach u32::MAX is refused here, and Cells declines the block)
@@ -1038,13 +1004,6 @@ impl Kernel {
     /// `word` and `len` are what `induce_cells` returned for the block `slots` was given.
     #[inline(never)]
     fn write_cells(&mut self, word: u32, len: u32, n: usize, out: &mut Vec<u8>) {
-        // (test only, `memory-lever`: the writer reads the rules, so no store that went past
-        // the cache may still be waiting for its fence; `cells_lever.rs`'s model)
-        #[cfg(all(test, feature = "memory-lever"))]
-        assert!(
-            !PENDING.with(|p| p.get()),
-            "rules stored past the cache are read before a fence"
-        );
         #[cfg(test)]
         {
             self.writer_reach = WriterReach::default();

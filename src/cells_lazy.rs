@@ -37,10 +37,10 @@ fn lazy_budget(n: usize) -> usize {
 /// The kernel a `CellsVariant` runs: Cells as shipped but for this.
 pub(crate) const LAZY: u8 = 1;
 
-/// The Cells kernel with another first stage and induction (`V`): `LAZY`, or (research
-/// only, `memory-lever`) `STAGED_RULES`. Fallback and writer are Cells'; admission and budget
-/// are Cells' but for the lazy kernels' wider density line and budget (`LAZY_DENSITY`,
-/// `LAZY_BUDGET`) (`FORCED`: `ForcedCells`', for tests and fuzzing only).
+/// The Cells kernel with another first stage and induction (`V`): `LAZY`. Fallback and
+/// writer are Cells'; admission and budget are Cells' but for the lazy kernel's wider
+/// density line and budget (`LAZY_DENSITY`, `LAZY_BUDGET`) (`FORCED`: `ForcedCells`', for
+/// tests and fuzzing only).
 #[doc(hidden)]
 pub struct CellsVariant<const V: u8, const FORCED: bool = false>(CellsKernel<FORCED>);
 /// Cells with lazy letters: a slot only for a letter in flight (`Kernel::induce_lazy`).
@@ -236,8 +236,6 @@ impl Kernel {
         match self.variant {
             LAZY => self.induce_lazy(budget, out),
             LAZY_W12 => self.induce_lazy_r12::<true>(budget, out),
-            #[cfg(feature = "memory-lever")]
-            STAGED_RULES => self.induce_cells_staged(budget, out),
             _ => self.induce_cells(budget, out),
         }
     }

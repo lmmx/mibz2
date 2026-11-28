@@ -743,20 +743,6 @@ impl StreamDecoder {
             || self.kernel == std::any::type_name::<super::bwt::LazyCells>()
     }
 
-    /// Research, opt-in (`memory-lever`): production's workers, `threads` of them, each
-    /// inverting with Cells' rules staged and stored past the cache, or (`lazy`) with lazy
-    /// letters, as `workers` does. Otherwise as `planned(Plan::Workers(threads))`.
-    #[cfg(feature = "memory-lever")]
-    #[doc(hidden)]
-    pub fn lever(threads: usize, slots: usize, k: Kernels, lazy: bool) -> StreamDecoder {
-        if lazy {
-            return Self::workers(threads, slots, k, true);
-        }
-        let mut dec = Self::with_inverse::<super::bwt::StagedCells>(threads, slots, k);
-        dec.threads = Plan::Workers(threads).threads();
-        dec
-    }
-
     /// `new` with the inverse-BWT kernel `I` (bwt::InverseBwt), so the whole decoder can
     /// be timed with each
     pub fn with_inverse<I: super::bwt::InverseBwt + 'static>(

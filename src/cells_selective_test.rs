@@ -20,18 +20,8 @@ fn compare_materialization(
     // are 8 bytes, the slot before and the letter's top slot.
     original.wide_bottom = true;
     candidate.wide_bottom = false;
-    // The candidate may be the lazy kernel, which has no letters' slots to compare, or
-    // (research only, `memory-lever`) the staged one, whose rules start at a multiple of 16,
-    // so the original is laid out the same way.
+    // The candidate may be the lazy kernel, which has no letters' slots to compare.
     let lazy = candidate.variant == LAZY;
-    #[cfg(feature = "memory-lever")]
-    {
-        original.variant = if candidate.variant == STAGED_RULES {
-            STAGED_RULES
-        } else {
-            0
-        };
-    }
     // the candidate's output buffer: the lazy kernel keeps its entries and bottom slots there
     let mut cout = Vec::new();
     let a = original.slots(column.len(), recs.records(), origin, budget, true, &mut Vec::new());
