@@ -40,4 +40,5 @@ premises = [
 links = [
   "frontier/claims/forward-emission-bounded-slab-rescue.toml",
   "docs/journal/2026-11-28-forward-emission-bounded-slab-rescue/registration.md",
+  "frontier/deltas/2026-11-28-forward-emission-promote-decision.md",
 ]
