@@ -148,13 +148,6 @@ def tempo(values, t=None):
     return "closing", f"CLOSING: quiet at {stamp(q)}, {minutes} minute(s) from now; land your contribution before then"
 
 
-def refuse_if_quiet():
-    """For `claim`: return a refusal message when the swarm is quiet, else None."""
-    values, _ = settings()
-    state, words = tempo(values)
-    return words if state == "quiet" else None
-
-
 # ---------------------------------------------------------------- compare-and-swap records
 
 

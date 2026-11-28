@@ -136,6 +136,10 @@ def config(ref=None):
         if set(limits) != {"max_live_holds"}:
             raise ValueError("limits.toml must contain only max_live_holds")
         cfg["max_live_holds"] = limits["max_live_holds"]
+        # 0 in limits.toml is drain (SWARM.md, "Going quiet"); in legacy config it stays invalid.
+        if type(cfg["max_live_holds"]) is not int or cfg["max_live_holds"] < 0:
+            raise ValueError("max_live_holds in limits.toml must be a non-negative integer")
+        return cfg
     # Legacy config is supported for pre-migration commits and hermetic fixtures.
     cap = cfg.get("max_live_holds")
     if type(cap) is not int or cap < 1:
@@ -163,7 +167,7 @@ def swarm_lines():
     if mod is None:
         return ["- swarm settings unavailable in this checkout"]
     values, problems = mod.settings()
-    state, words = mod.tempo(values)
+    words = rest_state()[2]
     out = [words] if words else []
     out.append(
         f"- launch target for one explicit `swarm`: {mod.launch_target(values)} fresh siblings, each told "
@@ -189,7 +193,34 @@ def reservation_limit():
     try:
         return config("origin/master")["max_live_holds"]
     except (OSError, ValueError) as exc:
-        sys.exit(f"cannot read reservation limit: {exc}")
+        sys.exit(f"cannot read reservation limit: {exc}. QUIET: pencils down (frontier/SWARM.md)")
+
+
+def rest_state():
+    """('open' | 'closing' | 'drain' | 'quiet', quiet_at or None, words), from origin/master.
+
+    Quiet wins: a passed or unreadable quiet_at, or unreadable limits. Then drain (cap 0), then
+    closing (a quiet_at ahead). Release, mark, yield-review and finish-review never consult it.
+    """
+    try:
+        cap = config("origin/master")["max_live_holds"]
+    except (OSError, ValueError) as exc:
+        return "quiet", None, (f"QUIET: the operational limits cannot be read ({exc}); pencils down: "
+                               "hand off in a delta, release, stop (frontier/SWARM.md)")
+    mod = swarm_module()
+    values = mod.settings()[0] if mod else {}
+    state, words = mod.tempo(values) if mod else ("open", "")
+    if state == "quiet":
+        return "quiet", None, words
+    if cap == 0:
+        return "drain", values.get("quiet_at"), ("DRAIN: max_live_holds is 0 in limits.toml. Take nothing "
+                                                 "new; finish what you hold, delta, release, leave")
+    return state, values.get("quiet_at"), words
+
+
+def clip_to_quiet(expires, quiet_at):
+    """No lease outlasts a quiet time ahead."""
+    return min(expires, quiet_at) if quiet_at else expires
 
 
 def git(*args, inp=None, env=None):
@@ -625,6 +656,9 @@ def take_review(cid, number, head, by, hours):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
     if c.get("needs_louis"):
         sys.exit(f"{cid} requires an owner decision")
+    rest, _, words = rest_state()
+    if rest in ("quiet", "drain"):
+        sys.exit(f"not transferred: {words}")
     admission = admission_snapshot()
     all_holds = holds()
     sha, lease = all_holds.get(cid, (None, None))
@@ -2597,10 +2631,9 @@ def brief(can, rules=False):
 def claim(cid, by, hours):
     """Acquire a hold on `cid`, atomically, on origin."""
     _fetch_master(strict=True)
-    mod = swarm_module()
-    quiet = mod.refuse_if_quiet() if mod else None
-    if quiet:
-        sys.exit(f"not acquired: {quiet}")
+    state, quiet_at, words = rest_state()
+    if state in ("quiet", "drain"):
+        sys.exit(f"not acquired: {words}")
     c = item(cid, fetch=False)
     if c.get("status") != "open":
         sys.exit(f"{cid} is {c.get('status')}, not open")
@@ -2637,7 +2670,7 @@ def claim(cid, by, hours):
         "holder": by,
         "session": secrets.token_hex(6),
         "claimed_at": t.isoformat(),
-        "expires": (t + dt.timedelta(hours=hours)).isoformat(),
+        "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "owned_paths": paths,
         "mechanisms": c.get("mechanisms", []),
         "base": git("rev-parse", "origin/master")[1],
@@ -2647,6 +2680,8 @@ def claim(cid, by, hours):
     if not ok:
         sys.exit(f"not acquired (someone else moved hold/{cid} first, or the push failed):\n{out}")
     print(f"acquired {cid} until {new['expires']}; your session is {new['session']}")
+    if words:
+        print(words)
     print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
     if c.get("premises"):
         print(f"premises to re-read first: {', '.join(c['premises'])}")
@@ -3217,6 +3252,9 @@ def main(argv):
         print("\n".join(presence_population(holds(strict=False))))
     elif cmd == "verify":
         cid = argv[2]
+        rest, _, words = rest_state()
+        if rest == "quiet":
+            sys.exit(f"{cid}: not verified. {words} (no merge, tag or queue entry now)")
         all_holds = holds()
         _, lease = mine(cid, opt("--session"), all_holds)
         if lease.get("phase") == "integration":
@@ -3235,9 +3273,12 @@ def main(argv):
             sys.exit(f"{cid} has an open flag")
         print(f"{cid}: held live by this session; no open flag")
     elif cmd == "renew":
+        rest, quiet_at, words = rest_state()
+        if rest == "quiet":
+            sys.exit(f"not renewed: {words}")
         admission = admission_snapshot()
         sha, lease = mine(argv[2], opt("--session"))
-        updated = {**lease, "expires": (now() + dt.timedelta(hours=hours)).isoformat()}
+        updated = {**lease, "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat()}
         ok, out = write_lease(argv[2], updated, sha, sha, admission)
         if not ok:
             print(f"not renewed:\n{out}", file=sys.stderr)
