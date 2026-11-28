@@ -454,7 +454,6 @@ class RestStateTests(unittest.TestCase):
         a = sb.clone("a")
         s = self._session(tool(a, "frontier.py", "claim", "c1", "--by", "test"))
         sb.commit("frontier/limits.toml", "max_live_holds = 0\n", "drain")
-        _git(a, "fetch", "-q", "origin")
         r = tool(a, "frontier.py", "brief")
         self.assertIn("DRAIN: max_live_holds is 0", r.stdout)
         r = tool(a, "frontier.py", "claim", "c1", "--by", "other")
@@ -488,7 +487,6 @@ class RestStateTests(unittest.TestCase):
         a = sb.clone("a")
         s = self._session(tool(a, "frontier.py", "claim", "c1", "--by", "test"))
         sb.commit("frontier/swarm.toml", SETTINGS + 'quiet_at = "2020-01-01T00:00Z"\n', "quiet")
-        _git(a, "fetch", "-q", "origin")
         for args in (("renew", "c1", "--session", s), ("verify", "c1", "--session", s)):
             r = tool(a, "frontier.py", *args)
             self.assertNotEqual(r.returncode, 0, args)
@@ -513,10 +511,20 @@ class RestStateTests(unittest.TestCase):
         r = tool(a, "swarm.py", "run", "start", "--mode", "flux")
         tag = r.stdout.split()[1]
         sb.commit("frontier/limits.toml", "max_live_holds = 0\n", "drain")
-        _git(a, "fetch", "-q", "origin")
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")  # no manual fetch
         self.assertIn("drain", r.stdout + r.stderr)
         self.assertNotEqual(r.returncode, 0)
+        sb.commit("frontier/limits.toml", "max_live_holds = 2\n", "reopen")
+        sb.commit("frontier/swarm.toml", SETTINGS + 'quiet_at = "2020-01-01T00:00Z"\n', "quiet")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        self.assertIn("QUIET", r.stdout + r.stderr)
+        self.assertNotEqual(r.returncode, 0)
+        sb.commit("frontier/swarm.toml", SETTINGS, "open")
+        (sb.seed / "frontier/limits.toml").unlink()
+        _git(sb.seed, "commit", "-qam", "limits lost")
+        _git(sb.seed, "push", "-q", "origin", "master")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        self.assertIn("missing after migration", r.stdout + r.stderr)
 
     def test_consolidation_hold_cannot_pass_verify_for_an_idea(self):
         sb = Sandbox(self.tmp, cap="max_live_holds = 2\n")

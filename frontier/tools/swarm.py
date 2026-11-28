@@ -128,11 +128,24 @@ def settings(ref="origin/master"):
     return values, problems
 
 
+def fetch_master():
+    """Fetch origin's master before reading any gate from it; None on success, else the reason."""
+    rc, out = git("fetch", "-q", "--no-tags", "origin", "+refs/heads/master:refs/remotes/origin/master")
+    return None if rc == 0 else f"origin/master cannot be fetched, so the gates are unknown: {out.splitlines()[-1:]}"
+
+
 def drained(ref="origin/master"):
     """None when limits.toml allows holds; otherwise why recruitment must not proceed."""
     rc, body = git("show", f"{ref}:frontier/limits.toml")
     if rc:
-        return None if git("show", f"{ref}:frontier/config.toml")[0] == 0 else "limits unreadable"
+        rc_c, cfg = git("show", f"{ref}:frontier/config.toml")
+        if rc_c:
+            return "limits unreadable (quiet)"
+        try:
+            migrated = "limits_file" in tomllib.loads(cfg)
+        except tomllib.TOMLDecodeError:
+            return "config.toml unreadable (quiet)"
+        return "limits.toml missing after migration (quiet)" if migrated else None
     try:
         cap = tomllib.loads(body).get("max_live_holds")
     except tomllib.TOMLDecodeError:
@@ -230,6 +243,9 @@ def runs():
 
 
 def run_start(mode, requested):
+    unknown = fetch_master()
+    if unknown:
+        sys.exit(f"not started: {unknown}")
     values, problems = settings()
     if problems:
         sys.exit("not started; settings are not clean:\n- " + "\n- ".join(problems))
@@ -303,6 +319,9 @@ def run_note(tag, counts, state, reason):
 
 def run_charge(tag, live_count, spare):
     """Charge one creation attempt, before calling the harness. Refuse unless every gate is open."""
+    unknown = fetch_master()
+    if unknown:
+        sys.exit(f"not charged; admit nobody: {unknown}")
     sha, data = _mine(tag)
     values, problems = settings()
     t = now()
