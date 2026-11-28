@@ -877,7 +877,7 @@ impl Kernel {
 #[cfg(not(feature = "a6b-endpoint-redesign"))]
 mod overlay_aos {
     use super::super::{begin_inline, long_slot, long_word, Band, Counts, Kernel, INLINE, LONG};
-    use super::{spelling_hash, CERTIFIED_WIDTH, RULE, SPIRAL_RULES};
+    use super::{CERTIFIED_WIDTH, RULE, SPIRAL_RULES};
 
     const U64_PAYLOAD_MASK: u64 = (1u64 << 56) - 1;
     const U64_ID_MASK: u64 = (1u64 << 24) - 1;
@@ -890,13 +890,6 @@ mod overlay_aos {
     }
 
     #[inline(always)]
-    fn short_u64_hash(low: u64, len: u8) -> u64 {
-        let h = low.wrapping_mul(0xBF58_476D_1CE4_E5B9)
-            ^ u64::from(len).wrapping_mul(0x9E37_79B9_7F4A_7C15);
-        h ^ (h >> 30)
-    }
-
-    #[inline(always)]
     fn short_u128_hash(entry_u128: u128, len: u8) -> u64 {
         let low = entry_u128 as u64;
         let high = (entry_u128 >> 64) as u64;
@@ -904,6 +897,22 @@ mod overlay_aos {
             ^ high.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
             ^ u64::from(len).wrapping_mul(0x9E37_79B9_7F4A_7C15);
         h ^ (h >> 30)
+    }
+
+    /// O(1) 4-word sampled hash for long words (`bytes.len() >= 17`; cache hits always verify
+    /// full byte equality via `long_word == bytes`).
+    #[inline(always)]
+    fn fast_long_hash(bytes: &[u8]) -> u64 {
+        let len = bytes.len();
+        let w0 = u64::from_le_bytes(bytes[0..8].try_into().unwrap());
+        let wm = u64::from_le_bytes(bytes[(len >> 1) - 4..(len >> 1) + 4].try_into().unwrap());
+        let w1 = u64::from_le_bytes(bytes[len - 8..len].try_into().unwrap());
+        let mut h = w0.wrapping_mul(0xBF58_476D_1CE4_E5B9)
+            ^ wm.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
+            ^ w1.rotate_left(17).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            ^ (len as u64).wrapping_mul(0x517C_C1B7_2722_0A95);
+        h ^= h >> 30;
+        h
     }
 
     #[inline(always)]
@@ -945,7 +954,15 @@ mod overlay_aos {
                 | (u128::from(s[3] & 0x00ff_ffff) << 96)
         }
 
-        fn append_fast(&mut self, word: u32, spill: &mut Vec<u32>, dest: &mut Vec<u8>) {
+        #[inline(never)]
+        fn append_fast(
+            &mut self,
+            word: u32,
+            total_len: usize,
+            spill: &mut Vec<u32>,
+            dest: &mut Vec<u8>,
+        ) {
+            dest.reserve(total_len + 1);
             let mut stk = [0u32; 64];
             let mut sp = 0usize;
             let mut cur = word;
@@ -955,18 +972,12 @@ mod overlay_aos {
                     dest.push((cur - 1) as u8);
                 } else {
                     let r = (cur - 257) as usize * RULE;
-                    let tag = self.buf[r + 3];
-                    if tag >> 28 == 0 {
-                        let bytes = (u128::from(self.buf[r])
-                            | (u128::from(self.buf[r + 1]) << 32)
-                            | (u128::from(self.buf[r + 2]) << 64)
-                            | (u128::from(tag & 0x00ff_ffff) << 96))
-                            .to_le_bytes();
-                        dest.extend_from_slice(&bytes[..(tag >> 24) as usize]);
-                    } else if tag == u32::MAX {
-                        let r0 = self.buf[r];
-                        let r1 = self.buf[r + 1];
-                        self.buf[r + 3] = 0x8000_0000 | dest.len() as u32;
+                    let rec = &mut self.buf[r..r + RULE];
+                    let tag = rec[3];
+                    if tag == u32::MAX {
+                        let r0 = rec[0];
+                        let r1 = rec[1];
+                        rec[3] = 0x8000_0000 | dest.len() as u32;
                         if sp < 64 {
                             stk[sp] = r1;
                             sp += 1;
@@ -979,9 +990,16 @@ mod overlay_aos {
                         }
                         cur = r0;
                         continue;
+                    } else if tag >> 28 == 0 {
+                        let bytes = (u128::from(rec[0])
+                            | (u128::from(rec[1]) << 32)
+                            | (u128::from(rec[2]) << 64)
+                            | (u128::from(tag & 0x00ff_ffff) << 96))
+                            .to_le_bytes();
+                        dest.extend_from_slice(&bytes[..(tag >> 24) as usize]);
                     } else {
                         let start = (tag & 0x7fff_ffff) as usize;
-                        let len = self.buf[r + 2] as usize;
+                        let len = rec[2] as usize;
                         dest.extend_from_within(start..start + len);
                     }
                 }
@@ -1160,16 +1178,6 @@ mod overlay_aos {
     fn set_next1<const CAP8: usize>(a: &mut [u32; CAP8], id: u32, to: u32) {
         a[base::<CAP8>(id) | 3] = to;
     }
-    #[inline(always)]
-    fn set_word<const CAP8: usize>(a: &mut [u32; CAP8], id: u32, val: u64) {
-        let b = base::<CAP8>(id);
-        a[b | 4] = val as u32;
-        a[b | 5] = (val >> 32) as u32;
-    }
-    #[inline(always)]
-    fn set_width<const CAP8: usize>(a: &mut [u32; CAP8], id: u32, w: u32) {
-        a[base::<CAP8>(id) | 6] = w;
-    }
 
     /// Pass 0: unpack `strips_raw` (`0..3*ns`) into `img_u32` (`3*ns..5*ns`) sorted by image
     /// coordinate and compute the exact node count (`1 + ns + from_gaps + to_gaps`) so we pick
@@ -1186,11 +1194,10 @@ mod overlay_aos {
         let img_u32 = &mut rest[..2 * ns];
         let mut from_gaps = 0usize;
         let mut x = 0u32;
-        for i in 0..ns {
-            let b = 3 * i;
-            let from = strips_raw[b];
-            let to_rel = strips_raw[b + 1];
-            let meta = strips_raw[b + 2];
+        for (i, s) in strips_raw.chunks_exact(3).enumerate() {
+            let from = s[0];
+            let to_rel = s[1];
+            let meta = s[2];
             let a = usize::from((meta & 0xFF) as u8);
             let width = meta >> 8;
             let to = to_rel + first[a];
@@ -1202,8 +1209,9 @@ mod overlay_aos {
             write[a] = (pos + 1) as u32;
             let packed =
                 u64::from(to) | (u64::from(width) << 20) | (u64::from((i + 1) as u32) << 40);
-            img_u32[2 * pos] = packed as u32;
-            img_u32[2 * pos + 1] = (packed >> 32) as u32;
+            let dst = &mut img_u32[2 * pos..2 * pos + 2];
+            dst[0] = packed as u32;
+            dst[1] = (packed >> 32) as u32;
         }
         if x < n {
             from_gaps += 1;
@@ -1216,8 +1224,8 @@ mod overlay_aos {
         }
         let mut to_gaps = 0usize;
         let mut y = 0u32;
-        for pos in 0..ns {
-            let packed = u64::from(img_u32[2 * pos]) | (u64::from(img_u32[2 * pos + 1]) << 32);
+        for pair in img_u32.chunks_exact(2) {
+            let packed = u64::from(pair[0]) | (u64::from(pair[1]) << 32);
             let to = (packed & 0xF_FFFF) as u32;
             let width = ((packed >> 20) & 0xF_FFFF) as u32;
             if y < to {
@@ -1243,38 +1251,47 @@ mod overlay_aos {
         let mut nodes = (1 + ns) as u32;
         let mut widest = 0u32;
         let mut ord0_tail = 0u32;
-        let (mut term1_head, mut term1_tail) = (0u32, 0u32);
+        let mut ord0_tail_b = 0usize;
+        let (mut term1_head, mut term1_tail, mut term1_tail_b) = (0u32, 0u32, 0usize);
         let mut x = 0u32;
-        for i in 0..ns {
-            let from = strips_raw[3 * i];
-            let meta = strips_raw[3 * i + 2];
+        for (i, s) in strips_raw[..3 * ns].chunks_exact(3).enumerate() {
+            let from = s[0];
+            let meta = s[2];
             let byte = (meta & 0xFF) as u8;
             let w = meta >> 8;
             let sid = (i + 1) as u32;
-            set_word::<CAP8>(a, sid, literal_u64(byte));
-            set_width::<CAP8>(a, sid, w);
+            let sb = base::<CAP8>(sid);
+            let lit = literal_u64(byte);
+            a[sb | 4] = lit as u32;
+            a[sb | 5] = (lit >> 32) as u32;
+            a[sb | 6] = w;
             widest = widest.max(w);
             if x < from {
                 let gap = from - x;
                 widest = widest.max(gap);
                 let gid = nodes;
                 nodes += 1;
-                set_word::<CAP8>(a, gid, 0);
-                set_width::<CAP8>(a, gid, gap);
-                set_next0::<CAP8>(a, ord0_tail, gid);
-                set_prev0::<CAP8>(a, gid, ord0_tail);
+                let gb = base::<CAP8>(gid);
+                a[gb | 4] = 0;
+                a[gb | 5] = 0;
+                a[gb | 6] = gap;
+                a[ord0_tail_b | 1] = gid;
+                a[gb] = ord0_tail;
                 ord0_tail = gid;
+                ord0_tail_b = gb;
                 if term1_tail == 0 {
                     term1_head = gid;
                 } else {
-                    set_next1::<CAP8>(a, term1_tail, gid);
+                    a[term1_tail_b | 3] = gid;
                 }
-                set_prev1::<CAP8>(a, gid, term1_tail);
+                a[gb | 2] = term1_tail;
                 term1_tail = gid;
+                term1_tail_b = gb;
             }
-            set_next0::<CAP8>(a, ord0_tail, sid);
-            set_prev0::<CAP8>(a, sid, ord0_tail);
+            a[ord0_tail_b | 1] = sid;
+            a[sb] = ord0_tail;
             ord0_tail = sid;
+            ord0_tail_b = sb;
             x = from + w;
         }
         if x < n {
@@ -1282,49 +1299,58 @@ mod overlay_aos {
             widest = widest.max(gap);
             let gid = nodes;
             nodes += 1;
-            set_word::<CAP8>(a, gid, 0);
-            set_width::<CAP8>(a, gid, gap);
-            set_next0::<CAP8>(a, ord0_tail, gid);
-            set_prev0::<CAP8>(a, gid, ord0_tail);
+            let gb = base::<CAP8>(gid);
+            a[gb | 4] = 0;
+            a[gb | 5] = 0;
+            a[gb | 6] = gap;
+            a[ord0_tail_b | 1] = gid;
+            a[gb] = ord0_tail;
             ord0_tail = gid;
             if term1_tail == 0 {
                 term1_head = gid;
             } else {
-                set_next1::<CAP8>(a, term1_tail, gid);
+                a[term1_tail_b | 3] = gid;
             }
-            set_prev1::<CAP8>(a, gid, term1_tail);
+            a[gb | 2] = term1_tail;
             term1_tail = gid;
         }
         let ord0_head = if ord0_tail == 0 { 0 } else { a[1] };
         let mut ord1_tail = 0u32;
-        let (mut term0_head, mut term0_tail) = (0u32, 0u32);
+        let mut ord1_tail_b = 0usize;
+        let (mut term0_head, mut term0_tail, mut term0_tail_b) = (0u32, 0u32, 0usize);
         x = 0;
-        for pos in 0..ns {
-            let packed = u64::from(img_u32[2 * pos]) | (u64::from(img_u32[2 * pos + 1]) << 32);
+        for pair in img_u32[..2 * ns].chunks_exact(2) {
+            let packed = u64::from(pair[0]) | (u64::from(pair[1]) << 32);
             let to = (packed & 0xF_FFFF) as u32;
             let w = ((packed >> 20) & 0xF_FFFF) as u32;
             let sid = (packed >> 40) as u32;
+            let sb = base::<CAP8>(sid);
             if x < to {
                 let gap = to - x;
                 widest = widest.max(gap);
                 let gid = nodes;
                 nodes += 1;
-                set_word::<CAP8>(a, gid, 0);
-                set_width::<CAP8>(a, gid, gap);
-                set_next1::<CAP8>(a, ord1_tail, gid);
-                set_prev1::<CAP8>(a, gid, ord1_tail);
+                let gb = base::<CAP8>(gid);
+                a[gb | 4] = 0;
+                a[gb | 5] = 0;
+                a[gb | 6] = gap;
+                a[ord1_tail_b | 3] = gid;
+                a[gb | 2] = ord1_tail;
                 ord1_tail = gid;
+                ord1_tail_b = gb;
                 if term0_tail == 0 {
                     term0_head = gid;
                 } else {
-                    set_next0::<CAP8>(a, term0_tail, gid);
+                    a[term0_tail_b | 1] = gid;
                 }
-                set_prev0::<CAP8>(a, gid, term0_tail);
+                a[gb] = term0_tail;
                 term0_tail = gid;
+                term0_tail_b = gb;
             }
-            set_next1::<CAP8>(a, ord1_tail, sid);
-            set_prev1::<CAP8>(a, sid, ord1_tail);
+            a[ord1_tail_b | 3] = sid;
+            a[sb | 2] = ord1_tail;
             ord1_tail = sid;
+            ord1_tail_b = sb;
             x = to + w;
         }
         if x < n {
@@ -1332,17 +1358,19 @@ mod overlay_aos {
             widest = widest.max(gap);
             let gid = nodes;
             nodes += 1;
-            set_word::<CAP8>(a, gid, 0);
-            set_width::<CAP8>(a, gid, gap);
-            set_next1::<CAP8>(a, ord1_tail, gid);
-            set_prev1::<CAP8>(a, gid, ord1_tail);
+            let gb = base::<CAP8>(gid);
+            a[gb | 4] = 0;
+            a[gb | 5] = 0;
+            a[gb | 6] = gap;
+            a[ord1_tail_b | 3] = gid;
+            a[gb | 2] = ord1_tail;
             ord1_tail = gid;
             if term0_tail == 0 {
                 term0_head = gid;
             } else {
-                set_next0::<CAP8>(a, term0_tail, gid);
+                a[term0_tail_b | 1] = gid;
             }
-            set_prev0::<CAP8>(a, gid, term0_tail);
+            a[gb] = term0_tail;
             term0_tail = gid;
         }
         let ord1_head = if ord1_tail == 0 { 0 } else { a[3] };
@@ -1376,10 +1404,9 @@ mod overlay_aos {
     fn elim_aos<const CAP8: usize, const SPIRALS: bool>(
         a: &mut [u32; CAP8],
         rules: &mut EdgesRules<'_>,
-        left_ref: &mut u32,
+        mut left: u32,
         #[cfg(any(test, feature = "census", feature = "induction-trace"))] steps_ref: &mut usize,
-    ) {
-        let mut left = *left_ref;
+    ) -> u32 {
         #[cfg(any(test, feature = "census", feature = "induction-trace"))]
         let mut steps = *steps_ref;
         let mut x = a[0];
@@ -1518,11 +1545,11 @@ mod overlay_aos {
         }
         a[0] = x;
         a[2] = y;
-        *left_ref = left;
         #[cfg(any(test, feature = "census", feature = "induction-trace"))]
         {
             *steps_ref = steps;
         }
+        left
     }
 
     #[inline(never)]
@@ -1555,11 +1582,102 @@ mod overlay_aos {
         assert_eq!(lo, hi);
     }
 
+    /// Outlined dictionary context passed as a single pointer from `dict_aos`, keeping the hot
+    /// `nwd == 0` / `tag 1..7` loop register-resident.
+    struct DictCtx<'a, 'b> {
+        rules: EdgesRules<'a>,
+        long_tab: &'a mut [u32; 1024],
+        inline16: &'b mut Vec<[u8; INLINE]>,
+        lens: &'b mut Vec<u8>,
+        spelling: &'b mut Vec<u8>,
+        stack: &'b mut Vec<u32>,
+    }
+
+    impl DictCtx<'_, '_> {
+        #[inline(never)]
+        fn push_short(&mut self, low: u64, len: u8) -> u32 {
+            let code = self.lens.len() as u32;
+            self.inline16.push(u128::from(low).to_le_bytes());
+            self.lens.push(len);
+            code
+        }
+
+        #[inline(never)]
+        fn resolve_ge8(&mut self, nwd: u64, ch: u8, ch_gen: u32) -> u32 {
+            let tag = (nwd >> 56) as u32;
+            if tag < 16 {
+                let payload = self.rules.get_inline((nwd & U64_ID_MASK) as u32);
+                let entry = payload | (u128::from(ch) << (8 * tag));
+                let len = (tag + 1) as u8;
+                let h = short_u128_hash(entry, len);
+                let idx = (h as usize) & 1023;
+                let tag_fp = ch_gen | (((h >> 10) as u32) & 0x007F_0000);
+                let slot = self.long_tab[idx];
+                if (slot & 0xFFFF_0000) == tag_fp {
+                    let old = (slot & 0xFFFF) as usize;
+                    if self.lens[old] == len && u128::from_le_bytes(self.inline16[old]) == entry {
+                        return old as u32;
+                    }
+                }
+                let code = self.lens.len() as u32;
+                self.inline16.push(entry.to_le_bytes());
+                self.lens.push(len);
+                if code < 65_536 {
+                    self.long_tab[idx] = tag_fp | code;
+                }
+                code
+            } else {
+                let start = self.spelling.len();
+                let rid = (nwd & U64_ID_MASK) as u32;
+                let total_len = ((nwd >> 24) & 0xFFFF_FFFF) as usize;
+                let memoized = self.rules.buf[(rid - 257) as usize * RULE + 3] != u32::MAX;
+                self.rules
+                    .append_fast(rid, total_len, self.stack, self.spelling);
+                self.spelling.push(ch);
+                let send = self.spelling.len();
+                let bytes = &self.spelling[start..send];
+                let h = fast_long_hash(bytes);
+                let idx = (h as usize) & 1023;
+                let tag_fp = ch_gen | (((h >> 10) as u32) & 0x007F_0000);
+                let slot = self.long_tab[idx];
+                if (slot & 0xFFFF_0000) == tag_fp {
+                    let old = (slot & 0xFFFF) as usize;
+                    if self.lens[old] == LONG
+                        && long_word(&self.inline16[old], self.spelling) == bytes
+                    {
+                        if memoized {
+                            self.spelling.truncate(start);
+                        } else {
+                            self.spelling.pop();
+                        }
+                        return old as u32;
+                    }
+                }
+                let code = self.lens.len() as u32;
+                self.inline16.push(long_slot(start as u32, send as u32));
+                self.lens.push(LONG);
+                if code < 65_536 {
+                    self.long_tab[idx] = tag_fp | code;
+                }
+                code
+            }
+        }
+    }
+
+    /// Build bands and dictionary words from the eliminated AoS table.
+    ///
+    /// Because the outer loop visits `ch = 0..256` strictly once and every emitted word ends in
+    /// `ch`, words from distinct `ch` buckets are disjoint. We partition the overlaid `16 KiB`
+    /// `contents[0..4096]` scratch into three per-`ch` generation-tagged L1d tables (`13 KiB`
+    /// total, zero extra RSS):
+    /// - `0..2048` (`512 x 4 u32`): key-in-slot `nwd` cache for `tag 2..7` (0 verify loads)
+    /// - `2048..3072` (`1024 u32`): `((ch+1) << 23) | fp7 | code16` cache for `tag >= 8`
+    /// - `3072..3328` (`256 u32`): direct `two_byte[b0]` lookup for `tag == 1` (0 hashing)
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
     fn dict_aos<const CAP8: usize>(
         a: &[u32; CAP8],
-        rules: &mut EdgesRules<'_>,
+        rules: EdgesRules<'_>,
         contents: &mut [u32; CONTENT_SLOTS],
         bands: &mut Vec<Band>,
         inline16: &mut Vec<[u8; INLINE]>,
@@ -1570,8 +1688,23 @@ mod overlay_aos {
         n: u32,
         #[cfg(any(test, feature = "census", feature = "induction-trace"))] stats: &mut Counts,
     ) -> [usize; 256] {
-        contents.fill(0);
+        contents[..3328].fill(0);
         begin_inline(if n >= 65_536 { 1536 } else { 0 }, inline16, lens);
+        let (short_s, rest) = contents.split_at_mut(2048);
+        let short_tab: &mut [u32; 2048] = short_s.try_into().unwrap();
+        let (long_s, rest2) = rest.split_at_mut(1024);
+        let long_tab: &mut [u32; 1024] = long_s.try_into().unwrap();
+        let two_byte: &mut [u32; 256] = (&mut rest2[..256]).try_into().unwrap();
+
+        let mut ctx = DictCtx {
+            rules,
+            long_tab,
+            inline16,
+            lens,
+            spelling,
+            stack,
+        };
+
         let mut cursors = [0usize; 256];
         let mut id = a[1];
         let mut b = base::<CAP8>(id);
@@ -1584,6 +1717,14 @@ mod overlay_aos {
         for ch in 0..256 {
             cursors[ch] = bands.len();
             let end = k + thin[ch];
+            if k == end {
+                continue;
+            }
+            let ch_u8 = ch as u8;
+            let ch_tag16 = ((ch as u32) + 1) << 16;
+            let ch_gen = ((ch as u32) + 1) << 23;
+            let mut last_nwd = u64::MAX;
+            let mut last_code = 0u32;
             while k < end {
                 let width = (end - k).min(nw - in_node);
                 assert!(width > 0);
@@ -1605,97 +1746,46 @@ mod overlay_aos {
                 }
                 let code = if nwd == 0 {
                     ch as u32
+                } else if nwd == last_nwd {
+                    last_code
                 } else {
                     let tag = (nwd >> 56) as u32;
-                    if tag < 8 {
-                        let low = (nwd & U64_PAYLOAD_MASK) | (u64::from(ch as u8) << (8 * tag));
-                        let len = (tag + 1) as u8;
-                        let h = short_u64_hash(low, len);
-                        let cidx = (h as usize) & (CONTENT_SLOTS - 1);
-                        let fp16 = (((h >> 12) as u32) & 0xFFFF_0000) | 0x8000_0000;
-                        let slot = contents[cidx];
-                        let mut hit = 0u32;
-                        if (slot & 0xFFFF_0000) == fp16 {
-                            let old = (slot & 0xFFFF) as usize;
-                            if lens[old] == len
-                                && u64::from_le_bytes(inline16[old][..8].try_into().unwrap()) == low
-                            {
-                                hit = old as u32;
-                            }
-                        }
-                        if hit != 0 {
-                            hit
+                    let c = if tag == 1 {
+                        let b0 = nwd as u8;
+                        let slot = two_byte[usize::from(b0)];
+                        if (slot & 0xFFFF_0000) == ch_tag16 {
+                            slot & 0xFFFF
                         } else {
-                            let code = lens.len() as u32;
-                            inline16.push(u128::from(low).to_le_bytes());
-                            lens.push(len);
+                            let low = u64::from(b0) | (u64::from(ch_u8) << 8);
+                            let code = ctx.push_short(low, 2);
                             if code < 65_536 {
-                                contents[cidx] = fp16 | code;
+                                two_byte[usize::from(b0)] = ch_tag16 | code;
                             }
                             code
                         }
-                    } else if tag < 16 {
-                        let payload = rules.get_inline((nwd & U64_ID_MASK) as u32);
-                        let entry = payload | (u128::from(ch as u8) << (8 * tag));
-                        let len = (tag + 1) as u8;
-                        let h = short_u128_hash(entry, len);
-                        let cidx = (h as usize) & (CONTENT_SLOTS - 1);
-                        let fp16 = (((h >> 12) as u32) & 0xFFFF_0000) | 0x8000_0000;
-                        let slot = contents[cidx];
-                        let mut hit = 0u32;
-                        if (slot & 0xFFFF_0000) == fp16 {
-                            let old = (slot & 0xFFFF) as usize;
-                            if lens[old] == len && u128::from_le_bytes(inline16[old]) == entry {
-                                hit = old as u32;
-                            }
-                        }
-                        if hit != 0 {
-                            hit
+                    } else if tag < 8 {
+                        let h = nwd.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+                        let s = (((h >> 55) as usize) << 2) & 2047;
+                        let meta = short_tab[s | 2];
+                        let key = u64::from(short_tab[s]) | (u64::from(short_tab[s | 1]) << 32);
+                        if (meta & 0xFFFF_0000) == ch_tag16 && key == nwd {
+                            meta & 0xFFFF
                         } else {
-                            let code = lens.len() as u32;
-                            inline16.push(entry.to_le_bytes());
-                            lens.push(len);
+                            let low = (nwd & U64_PAYLOAD_MASK) | (u64::from(ch_u8) << (8 * tag));
+                            let code = ctx.push_short(low, (tag + 1) as u8);
                             if code < 65_536 {
-                                contents[cidx] = fp16 | code;
+                                short_tab[s] = nwd as u32;
+                                short_tab[s | 1] = (nwd >> 32) as u32;
+                                short_tab[s | 2] = ch_tag16 | code;
                             }
                             code
                         }
                     } else {
-                        let start = spelling.len();
-                        let rid = (nwd & U64_ID_MASK) as u32;
-                        let memoized = rules.buf[(rid - 257) as usize * RULE + 3] != u32::MAX;
-                        rules.append_fast(rid, stack, spelling);
-                        spelling.push(ch as u8);
-                        let send = spelling.len();
-                        let bytes = &spelling[start..send];
-                        let h = spelling_hash(&[0; INLINE], LONG, bytes);
-                        let cidx = (h as usize) & (CONTENT_SLOTS - 1);
-                        let fp16 = (((h >> 12) as u32) & 0xFFFF_0000) | 0x8000_0000;
-                        let slot = contents[cidx];
-                        let mut hit = 0u32;
-                        if (slot & 0xFFFF_0000) == fp16 {
-                            let old = (slot & 0xFFFF) as usize;
-                            if lens[old] == LONG && long_word(&inline16[old], spelling) == bytes {
-                                if memoized {
-                                    spelling.truncate(start);
-                                } else {
-                                    spelling.pop();
-                                }
-                                hit = old as u32;
-                            }
-                        }
-                        if hit != 0 {
-                            hit
-                        } else {
-                            let code = lens.len() as u32;
-                            inline16.push(long_slot(start as u32, send as u32));
-                            lens.push(LONG);
-                            if code < 65_536 {
-                                contents[cidx] = fp16 | code;
-                            }
-                            code
-                        }
-                    }
+                        ctx.resolve_ge8(nwd, ch_u8, ch_gen)
+                    };
+                    last_nwd = nwd;
+                    last_code = c;
+                    c
                 };
                 bands.push(Band::new(k + width, dst, code));
                 in_node += width;
@@ -1773,23 +1863,23 @@ mod overlay_aos {
                     buf: rules_buf,
                     top: rules_top,
                 };
-                if spirals {
+                left = if spirals {
                     elim_aos::<CAP8, true>(
                         a,
                         &mut rules,
-                        &mut left,
+                        left,
                         #[cfg(any(test, feature = "census", feature = "induction-trace"))]
                         &mut steps,
-                    );
+                    )
                 } else {
                     elim_aos::<CAP8, false>(
                         a,
                         &mut rules,
-                        &mut left,
+                        left,
                         #[cfg(any(test, feature = "census", feature = "induction-trace"))]
                         &mut steps,
-                    );
-                }
+                    )
+                };
                 rules_top = rules.top;
                 if left != 0 {
                     let grow_to = (rules_base + rules_top + room_need).max(edges.len() + 4096);
@@ -1813,13 +1903,13 @@ mod overlay_aos {
                 (&mut hdr[..CONTENT_SLOTS]).try_into().unwrap();
             let (a_s, rules_buf) = rest.split_at_mut(CAP8);
             let a: &[u32; CAP8] = (&*a_s).try_into().unwrap();
-            let mut rules = EdgesRules {
+            let rules = EdgesRules {
                 buf: &mut rules_buf[..rules_top],
                 top: rules_top,
             };
             dict_aos::<CAP8>(
                 a,
-                &mut rules,
+                rules,
                 contents,
                 bands,
                 inline16,
