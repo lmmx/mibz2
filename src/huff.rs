@@ -14,8 +14,8 @@ pub(crate) const GROUP: usize = 50;
 
 pub(crate) const LUT_BITS: u32 = 10;
 const LUT_LEN: usize = 1 << LUT_BITS;
-const SUB_CAP: usize = 1024;
-const SUB_BAD_U16: u16 = 0xffff;
+pub(crate) const SUB_CAP: usize = 1024;
+pub(crate) const SUB_BAD_U16: u16 = 0xffff;
 
 /// Root LUT entry layout:
 /// - bits `30..31` (`CNT_SH`): symbol count (`1`, `2` or `3` symbols, each `<= 255` and none
@@ -44,7 +44,7 @@ pub(crate) const CNT_SH: u32 = 30;
 /// Steps of a batch before its last, whose lookup the refill follows (see `decode_run`)
 const PRE_STEPS: usize = 3;
 /// The most symbols one batch stages: `PRE_STEPS + 1` lookups of up to 3
-const BATCH_SYMS: usize = 3 * (PRE_STEPS + 1);
+pub(crate) const BATCH_SYMS: usize = 3 * (PRE_STEPS + 1);
 /// Lookups of a batch on a table of single-symbol entries, refilled after its last
 const SINGLE_STEPS: usize = 5;
 // A refill leaves at least 56 bits live and a lookup takes at most 10: the pipelined batch
@@ -111,7 +111,7 @@ impl Patches {
 
 pub(crate) struct Huff {
     pub(crate) lut: [u32; LUT_LEN],
-    sub_lut: [u16; SUB_CAP],
+    pub(crate) sub_lut: [u16; SUB_CAP],
     pub(crate) limit: [i32; MAX_CODE_LEN],
     pub(crate) base: [i32; MAX_CODE_LEN],
     pub(crate) perm: [u16; MAX_ALPHA],
@@ -120,9 +120,9 @@ pub(crate) struct Huff {
     pub(crate) min_len: u32,
     /// whether an entry may hold more than one symbol (pairs built and `2 * min_len <= 10`);
     /// if not, every fast entry holds exactly one
-    multi: bool,
+    pub(crate) multi: bool,
     alpha: i32,
-    eob: u16,
+    pub(crate) eob: u16,
 }
 
 impl Default for Huff {
@@ -146,11 +146,11 @@ impl Default for Huff {
 /// (`std::hint::cold_path` postdates the crate's `rust-version`)
 #[cold]
 #[inline(always)]
-fn cold() {}
+pub(crate) fn cold() {}
 
 #[cold]
 #[inline(never)]
-fn push_pos256_cold(pos256: &mut Vec<u32>, pos: u32) {
+pub(crate) fn push_pos256_cold(pos256: &mut Vec<u32>, pos: u32) {
     pos256.push(pos);
 }
 

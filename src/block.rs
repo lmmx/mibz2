@@ -5,7 +5,10 @@
 //! the same way, in the same terms, so a stream libbzip2 refuses is refused here too.
 
 use super::bits::{Bits, Reg};
-use super::huff::{Huff, Patches, CHUNK_LEN, GROUP, MAX_ALPHA};
+use super::huff::{
+    cold, push_pos256_cold, Huff, Patches, BATCH_SYMS, CHUNK_LEN, CNT_SH, GROUP, LUT_BITS,
+    MAX_ALPHA, SUB_BAD_U16, SUB_CAP, SUB_PTR, SYM1, SYM256,
+};
 use super::ErrorKind;
 use std::cell::RefCell;
 use std::mem::MaybeUninit;
@@ -295,9 +298,299 @@ fn build_table(t: &mut Huff, lens: &[u8], build_pairs: bool, build_triples: bool
     t.build_into(lens, build_pairs, build_triples);
 }
 
-/// Direct `u8` compact run decoder (`G1_safe_sub`): writes directly into `out_buf` (backed by
-/// `SymBuf::bytes`'s spare capacity) with zero `chunk` staging, zero `memcpy`, 4-step overlapped
-/// refill on both `multi` (`K=3`) and `!multi` (`K=1`), fast 1-refill tail, and inline `SubLut`.
+/// Branchless 8-byte refill without bounds check for runs whose worst-case bit budget
+/// (`take * 125 + 16` bytes) is proven within `data`.
+///
+/// # Safety
+/// - `r.live <= 63` (ensures shift count `< 64` and `63 - r.live` does not underflow).
+/// - `data_ptr.add(r.pos)` is valid for an unaligned 8-byte read (`r.pos + 8 <= data.len()`).
+#[inline(always)]
+unsafe fn refill_unchecked(r: &mut Reg, data_ptr: *const u8) {
+    debug_assert!(r.live <= 63);
+    // SAFETY: Caller proves `r.pos + 8 <= data.len()`, so `data_ptr.add(r.pos)` is valid
+    // for an unaligned 8-byte read within `data`.
+    let v = u64::from_be(unsafe { data_ptr.add(r.pos).cast::<u64>().read_unaligned() });
+    r.buf |= v >> r.live;
+    let take = (63 - r.live) >> 3;
+    r.pos += take as usize;
+    r.live += take * 8;
+}
+
+/// Cold near-EOF fallback (`check_overran == true`, at most the final group of a stream):
+/// runs the 100% safe [`Huff::decode_run_compact_direct`] out-of-line so the hot BMI2 kernel
+/// stays compact and strictly I-cache resident.
+#[cold]
+#[inline(never)]
+fn decode_run_compact_eof_safe(
+    t: &Huff,
+    r: &mut Reg,
+    data: &[u8],
+    out_buf: &mut [MaybeUninit<u8>],
+    out_len: &mut usize,
+    pos256: &mut Vec<u32>,
+    target: usize,
+) -> Result<bool, ErrorKind> {
+    t.decode_run_compact_direct(r, data, out_buf, out_len, pos256, target)
+}
+
+/// Hoisted-bounds direct `u8` compact run decoder (`G3_ptr_sub`): writes directly via raw
+/// `out_ptr` into `out_buf` (backed by `SymBuf::bytes`'s spare capacity) and uses branchless
+/// [`refill_unchecked`] across a coalesced run whose input and output bounds are hoisted once.
+///
+/// # Safety
+/// - `target >= GROUP` and `target % GROUP == 0`.
+/// - `r_out.live <= 63` and `r_out.pos.saturating_add((target / GROUP) * 125 + 16) <= data.len()`.
+/// - `*out_len + target + 20 <= out_buf.len()`.
+#[inline(always)]
+unsafe fn decode_run_compact_ptr(
+    t: &Huff,
+    r_out: &mut Reg,
+    data: &[u8],
+    out_buf: &mut [MaybeUninit<u8>],
+    out_len: &mut usize,
+    pos256: &mut Vec<u32>,
+    target: usize,
+) -> Result<bool, ErrorKind> {
+    debug_assert!(target >= GROUP && target % GROUP == 0);
+    debug_assert!(r_out.live <= 63);
+    debug_assert!(r_out.pos.saturating_add((target / GROUP) * 125 + 16) <= data.len());
+    debug_assert!(*out_len + target + 20 <= out_buf.len());
+
+    let mut r = *r_out;
+    let data_ptr = data.as_ptr();
+    let base_ptr = out_buf.as_mut_ptr().cast::<u8>();
+    // SAFETY: `*out_len + target + 20 <= out_buf.len()`, so `p` and `run_end` stay strictly
+    // inside `out_buf` (with at least 20 bytes of writable slack past `run_end`).
+    let mut p = unsafe { base_ptr.add(*out_len) };
+    let run_end = unsafe { p.add(target) };
+    let eob = t.eob;
+
+    // Shared cold fallback for `EOB_FAST`, `BAD`, `SUB_BAD_U16`, and >10-bit slow codes.
+    macro_rules! slow_fallback {
+        ($e:expr, $dst:expr) => {{
+            let (s, after) = t.decode_entry_slow_parts($e, r.pos, r.buf, r.live, data);
+            r = after;
+            // SAFETY: `$dst` is derived from `base_ptr` within `out_buf`, and every byte in
+            // `base_ptr..$dst` was initialized before this step.
+            let at = unsafe { $dst.offset_from(base_ptr) as usize };
+            let s = match s {
+                Ok(s) => s,
+                Err(err) => {
+                    *out_len = at;
+                    *r_out = r;
+                    return Err(err);
+                }
+            };
+            if s == eob {
+                *out_len = at;
+                *r_out = r;
+                return Ok(true);
+            }
+            if s > 255 {
+                push_pos256_cold(pos256, at as u32);
+                // SAFETY: `$dst < run_end < base_ptr + out_buf.len()`.
+                unsafe { $dst.write(255) };
+            } else {
+                // SAFETY: `$dst < run_end < base_ptr + out_buf.len()`.
+                unsafe { $dst.write(s as u8) };
+            }
+        }};
+    }
+
+    // Hot-loop slow handler: inlines `SubLut` hits (with branchless `refill_unchecked`) and
+    // `SYM256` before falling back to `slow_fallback!`.
+    macro_rules! slow_hot {
+        ($e:expr, $dst:expr) => {{
+            let mut handled = false;
+            if ($e & SUB_PTR) != 0 {
+                if r.live < 20 {
+                    // SAFETY: Hoisted run budget guarantees `r.pos + 8 <= data.len()` and
+                    // `r.live <= 63` across all `target` symbols (<= 20 bits/symbol).
+                    unsafe { refill_unchecked(&mut r, data_ptr) };
+                }
+                let sub_off = ($e & 0xffff) as usize;
+                let d_w = ($e >> 16) & 15;
+                let idx = ((r.buf >> (54 - d_w)) as usize) & ((1usize << d_w) - 1);
+                let se = t.sub_lut[(sub_off + idx) & (SUB_CAP - 1)];
+                if se != SUB_BAD_U16 {
+                    let s = se >> 6;
+                    r.skip_short((se & 31) as u32);
+                    // SAFETY: Same hoisted run budget; `r.live <= 63` preserved.
+                    unsafe { refill_unchecked(&mut r, data_ptr) };
+                    // SAFETY: `$dst` is within `out_buf` and `base_ptr..$dst` is initialized.
+                    let at = unsafe { $dst.offset_from(base_ptr) as usize };
+                    if s == eob {
+                        *out_len = at;
+                        *r_out = r;
+                        return Ok(true);
+                    }
+                    if s > 255 {
+                        push_pos256_cold(pos256, at as u32);
+                        // SAFETY: `$dst < run_end < base_ptr + out_buf.len()`.
+                        unsafe { $dst.write(255) };
+                    } else {
+                        // SAFETY: `$dst < run_end < base_ptr + out_buf.len()`.
+                        unsafe { $dst.write(s as u8) };
+                    }
+                    handled = true;
+                }
+            } else if ($e & SYM256) != 0 {
+                r.skip_short($e & 63);
+                // SAFETY: `$dst` is within `out_buf` (`< run_end`).
+                let at = unsafe { $dst.offset_from(base_ptr) as usize };
+                push_pos256_cold(pos256, at as u32);
+                unsafe { $dst.write(255) };
+                handled = true;
+            }
+            if !handled {
+                slow_fallback!($e, $dst);
+            }
+        }};
+    }
+
+    // SAFETY: Hoisted run budget guarantees `r.pos + 8 <= data.len()` and `r.live <= 63`.
+    unsafe { refill_unchecked(&mut r, data_ptr) };
+    if t.multi {
+        // SAFETY: `target >= GROUP == 50 >= BATCH_SYMS == 12`, so `stop >= p`.
+        let stop = unsafe { run_end.sub(BATCH_SYMS) };
+        while p <= stop {
+            macro_rules! st {
+                ($rf:expr) => {{
+                    let e = t.lut[r.peek_live(LUT_BITS) as usize];
+                    if $rf {
+                        // SAFETY: Hoisted run budget guarantees `r.pos + 8 <= data.len()`.
+                        unsafe { refill_unchecked(&mut r, data_ptr) };
+                    }
+                    let c = (e >> CNT_SH) as usize;
+                    if c != 0 {
+                        r.skip_short_shl_low4(e);
+                        // SAFETY: Before the 4-step batch `p <= run_end - 12`, and each step
+                        // advances `p` by `1..=3`, so `p + 4 <= run_end + 1 < base_ptr + out_buf.len()`.
+                        unsafe {
+                            p.cast::<u32>().write_unaligned((e >> SYM1).to_le());
+                            p = p.add(c);
+                        }
+                    } else {
+                        cold();
+                        slow_hot!(e, p);
+                        // SAFETY: `p < run_end < base_ptr + out_buf.len()`.
+                        p = unsafe { p.add(1) };
+                    }
+                }};
+            }
+            st!(false);
+            st!(false);
+            st!(false);
+            st!(true);
+        }
+    } else {
+        // 4-step overlapped refill for single-symbol tables (`!multi`).
+        // SAFETY: `target >= GROUP == 50 >= 4`, so `stop >= p`.
+        let stop = unsafe { run_end.sub(4) };
+        while p <= stop {
+            macro_rules! s1o {
+                ($off:expr, $rf:expr) => {{
+                    let e = t.lut[r.peek_live(LUT_BITS) as usize];
+                    if $rf {
+                        // SAFETY: Hoisted run budget guarantees `r.pos + 8 <= data.len()`.
+                        unsafe { refill_unchecked(&mut r, data_ptr) };
+                    }
+                    let c = (e >> CNT_SH) as usize;
+                    // SAFETY: `p <= run_end - 4` and `$off < 4`, so `dst < run_end`.
+                    let dst = unsafe { p.add($off) };
+                    if c != 0 {
+                        r.skip_short_shl_low4(e);
+                        // SAFETY: `dst < run_end < base_ptr + out_buf.len()`.
+                        unsafe { dst.write((e >> SYM1) as u8) };
+                    } else {
+                        cold();
+                        slow_hot!(e, dst);
+                    }
+                }};
+            }
+            s1o!(0, false);
+            s1o!(1, false);
+            s1o!(2, false);
+            s1o!(3, true);
+            // SAFETY: `p <= run_end - 4`, so `p.add(4) <= run_end`.
+            p = unsafe { p.add(4) };
+        }
+    }
+
+    // Fast tail: one refill guarantees >= 56 live bits (5 steps of <= 10 bits).
+    // SAFETY: `target >= 50 >= 3`.
+    let tail_stop = unsafe { run_end.sub(3) };
+    if p <= tail_stop {
+        // SAFETY: Hoisted run budget guarantees `r.pos + 8 <= data.len()`.
+        unsafe { refill_unchecked(&mut r, data_ptr) };
+        for _ in 0..5 {
+            if p > tail_stop {
+                break;
+            }
+            let e = t.lut[r.peek_live(LUT_BITS) as usize];
+            let c = (e >> CNT_SH) as usize;
+            if c != 0 {
+                r.skip_short_shl_low4(e);
+                // SAFETY: `p <= run_end - 3`, so `p + 4 <= run_end + 1 < base_ptr + out_buf.len()`.
+                unsafe {
+                    p.cast::<u32>().write_unaligned((e >> SYM1).to_le());
+                    p = p.add(c);
+                }
+            } else {
+                cold();
+                slow_fallback!(e, p);
+                p = unsafe { p.add(1) };
+            }
+        }
+        while p <= tail_stop {
+            if r.live < LUT_BITS {
+                // SAFETY: Hoisted run budget guarantees `r.pos + 8 <= data.len()`.
+                unsafe { refill_unchecked(&mut r, data_ptr) };
+            }
+            let e = t.lut[r.peek_live(LUT_BITS) as usize];
+            let c = (e >> CNT_SH) as usize;
+            if c != 0 {
+                r.skip_short_shl_low4(e);
+                // SAFETY: `p <= run_end - 3`, so `p + 4 <= run_end + 1 < base_ptr + out_buf.len()`.
+                unsafe {
+                    p.cast::<u32>().write_unaligned((e >> SYM1).to_le());
+                    p = p.add(c);
+                }
+            } else {
+                cold();
+                slow_fallback!(e, p);
+                p = unsafe { p.add(1) };
+            }
+        }
+    }
+    while p < run_end {
+        if r.live < LUT_BITS {
+            // SAFETY: Hoisted run budget guarantees `r.pos + 8 <= data.len()`.
+            unsafe { refill_unchecked(&mut r, data_ptr) };
+        }
+        let e = t.lut[r.peek_live(LUT_BITS) as usize];
+        if (e >> CNT_SH) != 0 {
+            let s = (e >> SYM1) as u8;
+            r.skip_short(t.sym_len[s as usize] as u32);
+            // SAFETY: `p < run_end < base_ptr + out_buf.len()`.
+            unsafe {
+                p.write(s);
+                p = p.add(1);
+            }
+        } else {
+            cold();
+            slow_fallback!(e, p);
+            p = unsafe { p.add(1) };
+        }
+    }
+    // SAFETY: `p == run_end` is within `out_buf` and `base_ptr..p` is fully initialized.
+    *out_len = unsafe { p.offset_from(base_ptr) as usize };
+    *r_out = r;
+    Ok(false)
+}
+
+/// Direct `u8` compact run decoder (`G3_ptr_sub`): hoists input and output bounds per coalesced
+/// run into [`decode_run_compact_ptr`] and falls back to the out-of-line safe decoder near EOF.
 /// Taking `(r_pos, r_buf, r_live)` as scalar arguments keeps `Reg` 100% GPR-resident across
 /// the System V x86-64 ABI boundary. Returns `Ok(out_len)` with every byte `0..out_len` initialized.
 #[inline(always)]
@@ -338,7 +631,17 @@ fn decode_runs_compact_inner(
             if out.saturating_add(target) > out_limit {
                 return (Err(ErrorKind::SelectorOverrun), r);
             }
-            match t.decode_run_compact_direct(&mut r, data, out_buf, &mut out, pos256, target) {
+            let res = if !check_overran && r.live <= 63 {
+                // SAFETY:
+                // - `take >= 1`, so `target = take * GROUP >= GROUP` and `target % GROUP == 0`.
+                // - `!check_overran` guarantees `r.pos.saturating_add(take * 125 + 16) <= data_len`.
+                // - `r.live <= 63` checked above.
+                // - `out + target <= out_limit == out_buf.len() - 20`.
+                unsafe { decode_run_compact_ptr(t, &mut r, data, out_buf, &mut out, pos256, target) }
+            } else {
+                decode_run_compact_eof_safe(t, &mut r, data, out_buf, &mut out, pos256, target)
+            };
+            match res {
                 Ok(true) => return (Ok(out), r),
                 Ok(false) => {}
                 Err(err) => return (Err(err), r),
@@ -353,7 +656,7 @@ fn decode_runs_compact_inner(
 }
 
 /// Block-level BMI2 specialisation of [`decode_runs_compact_inner`]: hoists dispatch to 1
-/// call/block with `shlx`/`shrx`, zero `vzeroupper`, and zero unsafe operations in the body.
+/// call/block with `shlx`/`shrx` and zero `vzeroupper`.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "bmi2")]
 #[inline(never)]
@@ -396,8 +699,7 @@ fn decode_runs_compact(
     #[cfg(target_arch = "x86_64")]
     if std::is_x86_feature_detected!("bmi2") {
         // SAFETY: `std::is_x86_feature_detected!("bmi2")` guarantees the CPU executes BMI2
-        // instructions (`shlx`/`shrx`). `decode_runs_compact_bmi2` executes only safe Rust
-        // under `#![deny(unsafe_op_in_unsafe_fn)]`.
+        // instructions (`shlx`/`shrx`).
         return unsafe {
             decode_runs_compact_bmi2(tables, runs, r.pos, r.buf, r.live, data, out_buf, pos256)
         };
