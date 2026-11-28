@@ -4,7 +4,7 @@
     frontier.py status                              rewrite frontier/STATUS.md from files and open PRs
     frontier.py check                               validate the frontier's files
     frontier.py news                                list unposted default/experimental ledger changes
-    frontier.py claim ID --by AGENT [--hours N]     acquire a hold, atomically, on origin
+    frontier.py claim ID --by AGENT [--hours N] [--consolidate]   acquire a hold, atomically, on origin
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
     frontier.py release ID --session S              end your hold (after your PR has merged)
@@ -18,6 +18,7 @@
     frontier.py touch [--state S] [--claim ID] [--can a,b] [--force]   refresh it (throttled)
     frontier.py depart                              publish a final departed record
     frontier.py population                          observed instances, apart from reservations
+Launch, quiet, run records, incidents and departure feedback: frontier/tools/swarm.py (SWARM.md).
 
 A hold is the branch `hold/<id>` on origin: a chain of commits each carrying `lease.toml`. Taking,
 renewing, taking over an expired hold and releasing are all pushes guarded by
@@ -135,6 +136,10 @@ def config(ref=None):
         if set(limits) != {"max_live_holds"}:
             raise ValueError("limits.toml must contain only max_live_holds")
         cfg["max_live_holds"] = limits["max_live_holds"]
+        # 0 in limits.toml is drain (SWARM.md, "Going quiet"); in legacy config it stays invalid.
+        if type(cfg["max_live_holds"]) is not int or cfg["max_live_holds"] < 0:
+            raise ValueError("max_live_holds in limits.toml must be a non-negative integer")
+        return cfg
     # Legacy config is supported for pre-migration commits and hermetic fixtures.
     cap = cfg.get("max_live_holds")
     if type(cap) is not int or cap < 1:
@@ -142,12 +147,105 @@ def config(ref=None):
     return cfg
 
 
+def swarm_module():
+    """frontier/tools/swarm.py (SWARM.md's mechanics), or None in a checkout without it."""
+    import importlib.util
+
+    path = ROOT / "tools" / "swarm.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("frontier_swarm", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.REPO, mod.ROOT = REPO, ROOT
+    return mod
+
+
+def swarm_lines():
+    """The brief's swarm section: launch target, quiet, run records and incidents. Never fails."""
+    mod = swarm_module()
+    if mod is None:
+        return ["- swarm settings unavailable in this checkout"]
+    values, problems = mod.settings()
+    words = rest_state()[2]
+    out = [words] if words else []
+    out.append(
+        f"- launch target for one explicit `swarm`: {mod.launch_target(values)} fresh siblings, each told "
+        "only `take one` (frontier/SWARM.md); flux "
+        + ("enabled" if values.get("flux_enabled") == 1 else "disabled")
+    )
+    out += [f"- illegible: {p}" for p in problems]
+    try:
+        live_runs = [r for r in mod.runs() if r[2].get("state") != "stopped"]
+        out += [
+            f"- run {tag}: {d.get('mode')} {d.get('state')}, attempts {d.get('attempts')}, "
+            f"started {d.get('started')}, archived {d.get('archived')}; {d.get('reason')}"
+            for tag, _, d in live_runs
+        ]
+    except (RuntimeError, ValueError) as exc:
+        out.append(f"- run records unreadable (not absent): {str(exc).splitlines()[0]}")
+    try:
+        out += mod.incident_lines(ROOT)
+    except Exception as exc:  # noqa: BLE001 - one bad file must not take down the brief
+        out.append(f"- incidents unreadable (not absent): {exc}")
+    return out
+
+
+def consolidation_state(claims, all_holds, eff_p=None):
+    """(overview lines, candidates) from swarm.py, or ([], []) in a checkout without it."""
+    mod = swarm_module()
+    if mod is None:
+        return [], []
+    try:
+        max_open = config().get("max_open_claims", 12)
+    except (OSError, ValueError):
+        max_open = 12
+    held = {k for k, (_, v) in all_holds.items() if live(v)}
+    created, resolved = mod.growth_counts()
+    added, drifted = mod.history_facts(claims)
+    return mod.consolidation(claims, mod.load_deltas(ROOT), held=held, max_open=max_open,
+                             created=created, resolved=resolved, effective_priority=eff_p,
+                             added_at=added, drifted=drifted)
+
+
 def reservation_limit():
     """Fail closed if authoritative operational settings cannot be read."""
     try:
         return config("origin/master")["max_live_holds"]
     except (OSError, ValueError) as exc:
-        sys.exit(f"cannot read reservation limit: {exc}")
+        sys.exit(f"cannot read reservation limit: {exc}. QUIET: pencils down (frontier/SWARM.md)")
+
+
+def rest_state():
+    """('open' | 'closing' | 'drain' | 'quiet', quiet_at or None, words), from origin/master.
+
+    Quiet wins: a passed or unreadable quiet_at, unreadable limits, or a master that cannot be
+    fetched (unknown is not permission). Then drain (cap 0), then closing (a quiet_at ahead).
+    Every checkpoint fetches here. Release, mark, yield-review and finish-review never consult it.
+    """
+    ok, out = _fetch_master()
+    if not ok:
+        return "quiet", None, (f"QUIET: origin/master cannot be fetched, so the rest state is unknown "
+                               f"({out.splitlines()[-1] if out else 'no output'}); hand off, release, stop")
+    try:
+        cap = config("origin/master")["max_live_holds"]
+    except (OSError, ValueError) as exc:
+        return "quiet", None, (f"QUIET: the operational limits cannot be read ({exc}); pencils down: "
+                               "hand off in a delta, release, stop (frontier/SWARM.md)")
+    mod = swarm_module()
+    values = mod.settings()[0] if mod else {}
+    state, words = mod.tempo(values) if mod else ("open", "")
+    if state == "quiet":
+        return "quiet", None, words
+    if cap == 0:
+        return "drain", values.get("quiet_at"), ("DRAIN: max_live_holds is 0 in limits.toml. Take nothing "
+                                                 "new; finish what you hold, delta, release, leave")
+    return state, values.get("quiet_at"), words
+
+
+def clip_to_quiet(expires, quiet_at):
+    """No lease outlasts a quiet time ahead."""
+    return min(expires, quiet_at) if quiet_at else expires
 
 
 def git(*args, inp=None, env=None):
@@ -583,6 +681,9 @@ def take_review(cid, number, head, by, hours):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
     if c.get("needs_louis"):
         sys.exit(f"{cid} requires an owner decision")
+    rest, quiet_at, words = rest_state()
+    if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
+        sys.exit(f"not transferred: {words}")
     admission = admission_snapshot()
     all_holds = holds()
     sha, lease = all_holds.get(cid, (None, None))
@@ -635,7 +736,7 @@ def take_review(cid, number, head, by, hours):
         "phase": "integration",
         "pr": number,
         "pr_head": head,
-        "expires": (now() + dt.timedelta(hours=hours)).isoformat(),
+        "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "released": False,
     }
     updated.pop("terminal", None)
@@ -2014,6 +2115,12 @@ def render():
         claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, pressure
     )
     out += ["", "## Result-to-release", ""] + format_result_to_release_lines(r2r)
+    c_over, c_cands = consolidation_state(claims, all_holds, r2r.get("effective_priority"))
+    mod = swarm_module()
+    if mod:
+        out += ["", "## Consolidation and utility (advisory)", ""]
+        out += mod.consolidation_lines(c_over, c_cands, limit=12)
+        out += ["", "## Swarm (launch, quiet, runs, incidents)", ""] + swarm_lines()
     for state, title in (
         ("open", "Open claims, by priority"),
         ("blocked", "Blocked"),
@@ -2209,6 +2316,16 @@ def check(pr_event=None):
         for prem in c.get("premises", []):
             if not (REPO / prem).exists():
                 errs.append(f"{n}: premise path does not exist: {prem}")
+        eu = c.get("expected_utility")
+        if eu is not None and (type(eu) is not int or not 0 <= eu <= 3):
+            errs.append(f"{n}: expected_utility must be an integer 0-3")
+        dest = c.get("merged_into")
+        if dest:
+            target = next((o for o in claims + cards if o.get("id") == dest), None)
+            if c.get("status") != "dropped":
+                errs.append(f"{n}: merged_into is for a dropped claim whose obligations moved")
+            elif target is None:
+                errs.append(f"{n}: merged_into {dest!r} must name an existing claim")
         if c in cards and c.get("stage") not in STAGES:
             errs.append(f"{n}: stage {c.get('stage')!r} not in {STAGES}")
         if c in cards and not c.get("legacy") and c.get("stage", "idea") != "idea":
@@ -2323,6 +2440,8 @@ def check(pr_event=None):
             "--",
             "frontier/deltas",
             "frontier/flags",
+            "frontier/incidents",
+            "frontier/swarm.toml",
             "frontier/claims",
             "frontier/blog",
         )
@@ -2331,6 +2450,16 @@ def check(pr_event=None):
         for line in diff.splitlines() if rc == 0 else []:
             st, path = line.split("\t", 1)
             if path.endswith("README.md"):
+                continue
+            if path == "frontier/swarm.toml":
+                if st.startswith("D"):
+                    errs.append(f"{path}: deleting it would silently reopen a quiet swarm; edit it instead")
+                continue
+            if "/incidents/" in path:
+                name = path.rsplit("/", 1)[-1]
+                receipt = name.startswith("review-") and (ROOT / "incidents" / name[7:]).is_file()
+                if st[0] == "D" or (st[0] == "M" and not receipt):
+                    errs.append(f"{path}: incident reports are immutable and receipts never deleted ({st})")
                 continue
             if "/deltas/" in path or "/flags/" in path:
                 if st.startswith("D") or (st.startswith("M") and "/deltas/" in path):
@@ -2344,13 +2473,28 @@ def check(pr_event=None):
                         cur_h = _parse_head((REPO / path).read_text().splitlines(), FLAG_HEAD)
                         if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
                             errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
+            elif path.endswith(".toml") and st.startswith("D"):
+                errs.append(f"{path}: a claim or card is never deleted; drop it with the reason (or merged_into)")
             elif path.endswith(".toml") and st.startswith("M"):
                 rc_old, old_body = git("show", f"{base}:{path}")
                 if rc_old == 0 and (REPO / path).exists():
-                    old_stop = tomllib.loads(old_body).get("stop_test", "").strip()
-                    cur_stop = tomllib.loads((REPO / path).read_text()).get("stop_test", "").strip()
-                    if old_stop != cur_stop:
+                    old_c = tomllib.loads(old_body)
+                    cur_c = tomllib.loads((REPO / path).read_text())
+                    if old_c.get("stop_test", "").strip() != cur_c.get("stop_test", "").strip():
                         errs.append(f"{path}: stop_test is frozen once committed (C2)")
+                    # Consolidation may narrow or merge release-critical work, never make it vanish.
+                    critical = old_c.get("priority") == 1 or old_c.get("kind") == "run" or str(
+                        old_c.get("id", "")).startswith("release-")
+                    dest = cur_c.get("merged_into")
+                    if dest and dest != old_c.get("merged_into"):
+                        tp = ROOT / "claims" / f"{dest}.toml"
+                        if tp.exists() and tomllib.loads(tp.read_text()).get("status") == "dropped":
+                            errs.append(f"{path}: merged_into {dest!r} is itself dropped; name the live claim")
+                    if (critical and cur_c.get("status") == "dropped"
+                            and old_c.get("status") not in ("done", "dropped")
+                            and not cur_c.get("merged_into")):
+                        errs.append(f"{path}: a release-critical claim is dropped only with merged_into "
+                                    "naming the live claim that now carries its obligation")
         rc_dead, old_dead = git("show", f"{base}:frontier/dead-ends.tsv")
         if rc_dead == 0:
             cur_dead = {
@@ -2462,6 +2606,7 @@ def brief(can, rules=False):
         "\n## Needs Louis\n"
         + ("\n".join(f"- {c['id']}: {c['needs_louis']}" for c in louis) or "- nothing")
     )
+    print("\n## Swarm (launch, quiet, runs, incidents)\n" + "\n".join(swarm_lines()))
     due = release_due(claims)
     print(
         "\n## Release due (P1)\n"
@@ -2527,11 +2672,22 @@ def brief(can, rules=False):
             c["id"],
         )
     )
+    c_over, c_cands = consolidation_state(claims, all_holds, eff_p)
+    mod = swarm_module()
+    c_lines = mod.consolidation_lines(c_over, c_cands, limit=6) if mod else []
+    elevated = bool(c_over) and "ELEVATED" in c_over[0]
+    c_title = ("\n## Consolidation: takeable as one bounded contribution "
+               "(`claim ID --consolidate` for an idea or blocked claim; frontier/SWARM.md)")
+    if elevated:
+        print(c_title + " - ELEVATED: after P1 work, take this before discretionary work\n"
+              + "\n".join(c_lines))
     print("\n## What you can take (highest priority first)")
     if review_lines[0].startswith("- UNAVAILABLE:"):
         print("- Review discovery unavailable: these local suggestions are not a verified queue.")
     for c in take:
         print(row(c, eff_p.get(c["id"])) + (f", stage {c['stage']}" if "stage" in c else ""))
+    if c_lines and not elevated:
+        print(c_title + "\n" + "\n".join(c_lines))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
     if other:
         print(
@@ -2546,12 +2702,21 @@ def brief(can, rules=False):
         print(f"- {p.name}: {h.get('claim')}, {h.get('outcome')} ({h.get('by')})")
 
 
-def claim(cid, by, hours):
-    """Acquire a hold on `cid`, atomically, on origin."""
+def claim(cid, by, hours, consolidate=False):
+    """Acquire a hold on `cid`, atomically, on origin.
+
+    With `consolidate`, an idea or blocked claim may also be held, exclusively, for one bounded
+    consolidation decision (retain, narrow, merge, defer or drop; frontier/SWARM.md).
+    """
     _fetch_master(strict=True)
+    state, quiet_at, words = rest_state()
+    if state in ("quiet", "drain"):
+        sys.exit(f"not acquired: {words}")
     c = item(cid, fetch=False)
-    if c.get("status") != "open":
-        sys.exit(f"{cid} is {c.get('status')}, not open")
+    allowed = ("open", "idea", "blocked") if consolidate else ("open",)
+    if c.get("status") not in allowed:
+        sys.exit(f"{cid} is {c.get('status')}, not {' or '.join(allowed)}"
+                 + ("" if consolidate else " (a consolidation decision takes --consolidate)"))
     if c.get("needs_louis"):
         sys.exit(f"{cid} needs Louis: {c['needs_louis']}")
     if open_flags(cid, claim_data=c, fetch=False, strict=True):
@@ -2574,8 +2739,8 @@ def claim(cid, by, hours):
     sha, lease = all_holds.get(cid, (None, None))
     if lease and live(lease):
         sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
-    paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
-    hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
+    paths = c.get("owned_paths", []) if c.get("zone") == "striated" and not consolidate else []
+    hit = conflicts(cid, paths, [] if consolidate else c.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
         sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
@@ -2585,16 +2750,20 @@ def claim(cid, by, hours):
         "holder": by,
         "session": secrets.token_hex(6),
         "claimed_at": t.isoformat(),
-        "expires": (t + dt.timedelta(hours=hours)).isoformat(),
+        "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "owned_paths": paths,
         "mechanisms": c.get("mechanisms", []),
         "base": git("rev-parse", "origin/master")[1],
         "released": False,
     }
+    if consolidate:  # edits a claim file only: it owns no paths and no mechanism
+        new.update(purpose="consolidation", owned_paths=[], mechanisms=[])
     ok, out = write_lease(cid, new, sha, sha, admission)
     if not ok:
         sys.exit(f"not acquired (someone else moved hold/{cid} first, or the push failed):\n{out}")
     print(f"acquired {cid} until {new['expires']}; your session is {new['session']}")
+    if words:
+        print(words)
     print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
     if c.get("premises"):
         print(f"premises to re-read first: {', '.join(c['premises'])}")
@@ -3131,7 +3300,7 @@ def main(argv):
                 f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
             )
     elif cmd == "claim":
-        claim(argv[2], opt("--by", "unknown"), hours)
+        claim(argv[2], opt("--by", "unknown"), hours, consolidate="--consolidate" in argv)
         presence_checkpoint("active", argv[2])
     elif cmd == "take-review":
         take_review(argv[2], int(opt("--pr", "0")), opt("--head"), opt("--by", "unknown"), hours)
@@ -3165,6 +3334,9 @@ def main(argv):
         print("\n".join(presence_population(holds(strict=False))))
     elif cmd == "verify":
         cid = argv[2]
+        rest, _, words = rest_state()
+        if rest == "quiet":
+            sys.exit(f"{cid}: not verified. {words} (no merge, tag or queue entry now)")
         all_holds = holds()
         _, lease = mine(cid, opt("--session"), all_holds)
         if lease.get("phase") == "integration":
@@ -3175,6 +3347,9 @@ def main(argv):
             sys.exit(f"{cid} conflicts on {shared} with live hold {k} (held by {holder})")
         _fetch_master(strict=True)
         c = item(cid, fetch=False, required=False)
+        if lease.get("purpose") == "consolidation" and c.get("status") != "open":
+            sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "
+                     "so implementing it needs admission to open and an ordinary claim")
         claim_data = {
             "premises": c.get("premises", []),
             "owned_paths": list(set(c.get("owned_paths", [])) | set(lease.get("owned_paths", []))),
@@ -3183,9 +3358,12 @@ def main(argv):
             sys.exit(f"{cid} has an open flag")
         print(f"{cid}: held live by this session; no open flag")
     elif cmd == "renew":
+        rest, quiet_at, words = rest_state()
+        if rest == "quiet":
+            sys.exit(f"not renewed: {words}")
         admission = admission_snapshot()
         sha, lease = mine(argv[2], opt("--session"))
-        updated = {**lease, "expires": (now() + dt.timedelta(hours=hours)).isoformat()}
+        updated = {**lease, "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat()}
         ok, out = write_lease(argv[2], updated, sha, sha, admission)
         if not ok:
             print(f"not renewed:\n{out}", file=sys.stderr)

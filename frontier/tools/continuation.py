@@ -1165,6 +1165,13 @@ def main(argv=None):
                 )
             )
         if a.cmd == "resume":
+            # Resuming a chain is new work: drain and quiet refuse it (frontier/SWARM.md).
+            try:
+                rest, _, words = _frontier().rest_state()
+            except Exception as exc:  # noqa: BLE001 - unknown state is not permission
+                rest, words = "quiet", f"QUIET: rest state unreadable ({exc})"
+            if rest in ("quiet", "drain"):
+                raise ContinuationError(f"not resumed: {words}")
             if not math.isfinite(a.hours) or a.hours <= 0 or a.hours > MAX_ACQUIRE_HOURS:
                 raise ContinuationError(
                     f"--hours must be finite and in (0, {MAX_ACQUIRE_HOURS:g}], got {a.hours!r}"
