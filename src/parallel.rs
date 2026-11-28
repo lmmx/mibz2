@@ -1388,6 +1388,48 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
                 feature = "ideal-rle1",
             ))]
             let _ideal_block = crate::ideal::enter_block(place);
+            #[cfg(feature = "mtf-fold")]
+            {
+                super::decode_owned_pooled(
+                    &mut symbols,
+                    k,
+                    &mut scratch,
+                    |n, syms| {
+                        let mut st = shared.lock();
+                        if syms.capacity() > 0 && st.free_syms.len() < slots {
+                            st.free_syms.push(syms);
+                        }
+                        if n >= POOLED_FROM {
+                            Shared::pop_free_out(&mut st)
+                                .unwrap_or_else(|| Vec::with_capacity(n + n / 16 + 64))
+                        } else {
+                            Vec::new()
+                        }
+                    },
+                    |bound| {
+                        if bound >= POOLED_FROM {
+                            let mut st = shared.lock();
+                            Shared::pop_free_out(&mut st)
+                                .unwrap_or_else(|| Vec::with_capacity(bound + bound / 16 + 64))
+                        } else {
+                            Vec::with_capacity(bound + bound / 16 + 64)
+                        }
+                    },
+                    |buf| {
+                        let mut st = shared.lock();
+                        shared.push_free_out(&mut st, buf);
+                    },
+                    |syms| {
+                        if syms.capacity() > 0 {
+                            let mut st = shared.lock();
+                            if st.free_syms.len() < slots {
+                                st.free_syms.push(syms);
+                            }
+                        }
+                    },
+                )
+            }
+            #[cfg(not(feature = "mtf-fold"))]
             super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
                 let mut st = shared.lock();
                 if syms.capacity() > 0 && st.free_syms.len() < slots {

@@ -1296,7 +1296,7 @@ mod fold_tests {
             let got_r = fold::front(b, &mut Runs::default(), k, &mut Kept::default(), refused);
             match (&got_r, &want) {
                 (Err(Outcome::NotOpen), Ok(n)) => assert!(
-                    25 * r.runs.len() >= 7 * n,
+                    100 * r.runs.len() >= 21 * n,
                     "{what}, {k:?}: refused by its literals, admissible by its records"
                 ),
                 (Err(Outcome::NotOpen), Err(_)) => {}
@@ -1335,10 +1335,17 @@ mod fold_tests {
         // (on a copy: the fold hands its symbols over once it admits the block)
         let mut bf = copy(b);
         let mut handed = None;
-        let outcome = cells.fold(&mut bf, &mut scratch, &mut got, k, &mut |n, syms| {
-            assert!(handed.is_none(), "{what}: handed over twice");
-            handed = Some((n, syms));
-        });
+        let outcome = cells.fold(
+            &mut bf,
+            &mut scratch,
+            &mut got,
+            k,
+            &mut |_| Vec::new(),
+            &mut |n, syms| {
+                assert!(handed.is_none(), "{what}: handed over twice");
+                handed = Some((n, syms));
+            },
+        );
         match (outcome, handed) {
             (Outcome::Done(n), Some((m, syms))) => {
                 assert!(
@@ -1582,5 +1589,141 @@ mod fold_tests {
             }
         }
         assert!(tried > 50, "{tried} blocks for the fold");
+    }
+
+    /// Dense-band blocks (both `n == max_len` and `n < max_len`, both admitted and refused, and
+    /// non-injective `seq_to_unseq`) must match shipped `OpenCells` outcomes and `decode_owned`
+    /// bytes identically under both scalar and AVX2 kernels, without allocating/touching `buf` on
+    /// bitmap-prescan refusals.
+    #[test]
+    fn fold_dense_band_prescan_and_bitmap_reuse() {
+        use crate::bwt::{OpenCells, Segmented};
+        use crate::{decode_owned, Scratch};
+
+        // Build a block with `r/n` in `[0.10, 0.21)`:
+        // - `thin_runs` runs of width `thin_w` (<= 16), plus `thick_runs` runs of width `thick_w` (> 16).
+        let make_block = |thin_runs: usize,
+                          thin_w: usize,
+                          thick_runs: usize,
+                          thick_w: usize,
+                          max_len: usize,
+                          non_injective: bool|
+         -> Symbols {
+            let mut ll = Vec::with_capacity(thin_runs * thin_w + thick_runs * thick_w);
+            let mut byte = 0u8;
+            for _ in 0..thin_runs {
+                ll.resize(ll.len() + thin_w, byte);
+                byte = byte.wrapping_add(1) % 16;
+                if byte == *ll.last().unwrap() {
+                    byte = byte.wrapping_add(1) % 16;
+                }
+            }
+            for _ in 0..thick_runs {
+                ll.resize(ll.len() + thick_w, byte);
+                byte = byte.wrapping_add(1) % 16;
+                if byte == *ll.last().unwrap() {
+                    byte = byte.wrapping_add(1) % 16;
+                }
+            }
+            let n = ll.len();
+            let orig_ptr = (n / 3) as u32;
+            let mut b = symbols_of(&ll, orig_ptr);
+            b.max_len = max_len;
+            if non_injective {
+                // Force duplicate bytes in `seq_to_unseq[..used]` while keeping valid symbols.
+                b.seq_to_unseq[2] = b.seq_to_unseq[0];
+            }
+            let (mut col, mut counts) = (Vec::new(), [0u32; 256]);
+            let rn = mtf::mtf_scalar(&b, &mut col, &mut counts).expect("valid block");
+            assert_eq!(rn, n);
+            let mut tt = bwt::TVector::new();
+            bwt::build(&col, &counts, &mut tt);
+            let mut inv = Vec::new();
+            bwt::walk(&tt, b.orig_ptr, &mut inv);
+            let mut text = Vec::new();
+            crate::rle::unrle(&inv, &mut text, Kernels::scalar()).expect("valid rle");
+            b.crc = crate::crc::crc32(&text, Kernels::scalar());
+            b
+        };
+
+        // 1. Dense refused at n == max_len (like `text`: r/n ~ 0.145, m/n ~ 0.43 > 0.27)
+        let text_like = make_block(10_000, 3, 200, 200, 70_000, false);
+        // 2. Dense refused at n < max_len (like `runs`: lits >= max_len/10, m <= Cap::dense(max_len).m,
+        //    but m > Cap::dense(n).m!)
+        //    n = 48_000, max_len = 80_000 => lits_min = 8_000, lits = 8_100,
+        //    m = 7_900 * 2 = 15_800 <= Cap::dense(80_000).m (21_600),
+        //    but > Cap::dense(48_000).m (12_960)!
+        let runs_like = make_block(7_900, 2, 200, 161, 80_000, false);
+        // 3. Dense admitted (like dense `wikidata`: r/n ~ 0.14, m/n ~ 0.20 <= 0.27, strips <= 16_384)
+        //    n = 70_000, lits = 10_000 (7_000 thin of width 2 -> m = 14_000 = 0.20*n; 3_000 thick of width 19 -> 57_000)
+        let dense_ok = make_block(7_000, 2, 2_800, 20, 70_000, false);
+        // 4. Dense refused with non-injective seq_to_unseq (exercises FoldSink::over_cap in Pass 2)
+        let non_inj = make_block(10_000, 3, 200, 200, 70_000, true);
+        // 5. Sub-bound dense refused (n << max_len, lits < max_len / 10, like runs.bz2):
+        //    max_len = 900_000, n = 48_000, lits = 8_100 < 90_000 (so is_dense=false, caught by
+        //    sparse/short bitmap prescan with 0 buf allocation).
+        let runs_subbound = make_block(7_900, 2, 200, 161, 900_000, false);
+        // 6. Sparse refused (records * 64 < n, lits < max_len / 64):
+        //    max_len = 900_000, lits = 4_500, n = 4_500 * 100 = 450_000 -> records/n = 0.01 < 1/64.
+        let runs_sparse = make_block(0, 1, 4_500, 100, 900_000, false);
+
+        let cases = [
+            ("text_like", &text_like, false),
+            ("runs_like", &runs_like, false),
+            ("runs_subbound", &runs_subbound, false),
+            ("runs_sparse", &runs_sparse, false),
+            ("dense_ok", &dense_ok, true),
+            ("non_inj", &non_inj, false),
+        ];
+
+        let mut seen = [0usize; 3];
+        for (name, b, expect_done) in cases {
+            assert!(fold::wants(b) && takes_runs(b), "{name}: should enter fold");
+            for k in kernels() {
+                check_invert::<false>(b, k, &mut seen, name);
+
+                // Verify direct fold outcome and zero buf allocation on AVX2 injective refusals
+                let mut cells = OpenCells::default();
+                let mut scratch = Runs::default();
+                let mut buf = Vec::new();
+                let mut bf = copy(b);
+                let out = cells.fold(
+                    &mut bf,
+                    &mut scratch,
+                    &mut buf,
+                    k,
+                    &mut |_| Vec::new(),
+                    &mut |_, _| {},
+                );
+                if expect_done {
+                    assert!(matches!(out, Outcome::Done(_)), "{name} {k:?}: {out:?}");
+                } else {
+                    assert_eq!(out, Outcome::NotOpen, "{name} {k:?}");
+                    #[cfg(target_arch = "x86_64")]
+                    if front_fast(k) && name != "non_inj" {
+                        assert_eq!(
+                            buf.capacity(),
+                            0,
+                            "{name} {k:?}: bitmap prescan should not allocate buf"
+                        );
+                        assert!(
+                            scratch.prebuilt_end.is_some(),
+                            "{name} {k:?}: prebuilt_end should be populated for bitmap reuse"
+                        );
+                    }
+                }
+
+                // Verify full decode_owned parity (exercises front_with_bitmaps + invert_runs_not_open)
+                let (mut sf, mut ss) = (
+                    Scratch::<OpenCells>::default(),
+                    Scratch::<Segmented>::default(),
+                );
+                let (mut bf2, mut bs2) = (copy(b), copy(b));
+                let got = decode_owned(&mut bf2, k, &mut sf, |n, _| Vec::with_capacity(n));
+                let want = decode_owned(&mut bs2, k, &mut ss, |n, _| Vec::with_capacity(n));
+                assert_eq!(got, want, "{name} {k:?}: decode_owned mismatch");
+            }
+        }
+        assert!(seen[0] > 0 && seen[1] > 0, "seen={seen:?}");
     }
 }

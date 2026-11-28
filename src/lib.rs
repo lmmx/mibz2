@@ -538,16 +538,29 @@ pub fn decode_block<I: bwt::InverseBwt>(
 /// block's bytes leave in the scratch buffer and the one taken becomes the worker's scratch.
 /// No byte is copied.
 #[cfg(feature = "mtf-fold")]
-fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
+enum FoldResult {
+    Done(Result<Vec<u8>, ErrorKind>),
+    Fallback {
+        prebuilt_end: Option<usize>,
+        not_open: bool,
+    },
+}
+
+#[cfg(feature = "mtf-fold")]
+#[allow(clippy::too_many_arguments)]
+fn decode_folded<I: bwt::InverseBwt>(
     b: &mut block::Symbols,
     k: Kernels,
     s: &mut Scratch<I>,
-    take: &mut Option<T>,
-) -> Option<Result<Vec<u8>, ErrorKind>> {
+    acquire: &mut dyn FnMut(usize) -> Vec<u8>,
+    release: &mut dyn FnMut(Vec<u8>),
+    return_syms: &mut dyn FnMut(usize, Vec<u16>),
+) -> FoldResult {
     use runs::fold::{self, Outcome};
     let crc = b.crc;
-    let mut buf = std::mem::take(&mut s.ll);
-    let mut taken: Option<Vec<u8>> = None;
+    s.runs.prebuilt_end = None;
+    let mut out = Vec::new();
+    let mut admitted_called = false;
     #[cfg(feature = "trace")]
     trace::mark_sized(
         trace::Kind::InvertStart,
@@ -557,24 +570,26 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
     );
     let outcome = s
         .inverse
-        .fold_runs(b, &mut s.runs, &mut buf, k, &mut |n, syms| {
-            if let Some(take) = take.take() {
-                taken = Some(take(n, syms));
-            }
+        .fold_runs(b, &mut s.runs, &mut out, k, acquire, &mut |n, syms| {
+            admitted_called = true;
+            return_syms(n, syms);
         });
     fold::count(outcome);
-    let (Outcome::Done(n), Some(mut out)) = (outcome, taken) else {
-        debug_assert!(
-            !matches!(outcome, Outcome::Done(_)),
-            "folded with no buffer taken"
-        );
-        s.ll = buf;
+    let prebuilt_end = s.runs.prebuilt_end.take();
+    let Outcome::Done(n) = outcome else {
+        debug_assert!(!admitted_called, "fallback after returning symbols");
+        if out.capacity() > 0 {
+            release(out);
+        }
         #[cfg(feature = "trace")]
         trace::mark(trace::Kind::InvertEnd, trace::NONE);
-        return None;
+        let not_open = matches!(outcome, Outcome::NotOpen);
+        return FoldResult::Fallback {
+            prebuilt_end: if not_open { prebuilt_end } else { None },
+            not_open,
+        };
     };
-    std::mem::swap(&mut out, &mut buf);
-    s.ll = buf;
+    debug_assert!(admitted_called, "folded without returning symbols");
     #[cfg(feature = "trace")]
     trace::mark(trace::Kind::InvertEnd, trace::NONE);
     #[cfg(any(test, feature = "trace"))]
@@ -592,7 +607,7 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
     }
     #[cfg(not(any(test, feature = "trace")))]
     let _ = n;
-    Some(computed.and_then(|computed| {
+    FoldResult::Done(computed.and_then(|computed| {
         if computed != crc {
             return Err(ErrorKind::BlockCrc {
                 stored: crc,
@@ -622,6 +637,7 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
 /// instead. The symbols have been handed back by then. `runs::front`'s records tile the
 /// block by construction (its rows are their sum, and each byte's count its records' sum),
 /// so no input reaches it.
+#[cfg_attr(feature = "mtf-fold", allow(dead_code))]
 pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     b: &mut block::Symbols,
     k: Kernels,
@@ -629,15 +645,84 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
 ) -> Result<Vec<u8>, ErrorKind> {
     #[cfg(feature = "mtf-fold")]
-    let take = {
+    {
         let mut take = Some(take);
-        if s.inverse.folds() && runs::fold::wants(b) && runs::takes_runs(b) {
-            if let Some(res) = decode_folded(b, k, s, &mut take) {
-                return res;
+        let mut acquire = |_: usize| Vec::new();
+        let mut release = |_: Vec<u8>| {};
+        let mut return_syms = |n: usize, syms: Vec<u16>| {
+            if let Some(t) = take.take() {
+                let _ = t(n, syms);
+            }
+        };
+        let (prebuilt_end, fold_not_open) = {
+            let (mut prebuilt_end, mut fold_not_open) = (None, false);
+            if s.inverse.folds() && runs::fold::wants(b) && runs::takes_runs(b) {
+                match decode_folded(b, k, s, &mut acquire, &mut release, &mut return_syms) {
+                    FoldResult::Done(res) => return res,
+                    FoldResult::Fallback {
+                        prebuilt_end: end,
+                        not_open,
+                    } => {
+                        prebuilt_end = end;
+                        fold_not_open = not_open;
+                    }
+                }
+            }
+            (prebuilt_end, fold_not_open)
+        };
+        decode_owned_tail(
+            b,
+            k,
+            s,
+            take.expect("not taken: the fold handed nothing over"),
+            prebuilt_end,
+            fold_not_open,
+        )
+    }
+    #[cfg(not(feature = "mtf-fold"))]
+    decode_owned_tail(b, k, s, take)
+}
+
+/// Research only (`mtf-fold`): pooled variant of [`decode_owned`] used by parallel workers so
+/// folded blocks borrow a single output buffer from the shared pool (`acquire`) and return
+/// `b.syms` (`return_syms`) without popping a second buffer or retaining a 956 KiB copy in
+/// `s.ll` across blocks.
+#[cfg(feature = "mtf-fold")]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn decode_owned_pooled<I: bwt::InverseBwt>(
+    b: &mut block::Symbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+    take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
+    mut acquire: impl FnMut(usize) -> Vec<u8>,
+    mut release: impl FnMut(Vec<u8>),
+    mut return_syms: impl FnMut(Vec<u16>),
+) -> Result<Vec<u8>, ErrorKind> {
+    let (mut prebuilt_end, mut fold_not_open) = (None, false);
+    if s.inverse.folds() && runs::fold::wants(b) && runs::takes_runs(b) {
+        let mut on_admit = |_: usize, syms: Vec<u16>| return_syms(syms);
+        match decode_folded(b, k, s, &mut acquire, &mut release, &mut on_admit) {
+            FoldResult::Done(res) => return res,
+            FoldResult::Fallback {
+                prebuilt_end: end,
+                not_open,
+            } => {
+                prebuilt_end = end;
+                fold_not_open = not_open;
             }
         }
-        take.expect("not taken: the fold handed nothing over")
-    };
+    }
+    decode_owned_tail(b, k, s, take, prebuilt_end, fold_not_open)
+}
+
+fn decode_owned_tail<I: bwt::InverseBwt>(
+    b: &mut block::Symbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+    take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
+    #[cfg(feature = "mtf-fold")] prebuilt_end: Option<usize>,
+    #[cfg(feature = "mtf-fold")] fold_not_open: bool,
+) -> Result<Vec<u8>, ErrorKind> {
     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
     #[cfg(feature = "ideal-mtf")]
     let replayed_mtf = if ideal::mtf::mode() == ideal::Mode::Replay {
@@ -662,6 +747,12 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             _ => {
                 if s.inverse.reads_runs() && runs::takes_runs(b) {
                     ideal::mtf::count_executed();
+                    #[cfg(feature = "mtf-fold")]
+                    let n = match prebuilt_end {
+                        Some(end) => runs::front_with_bitmaps(b, &mut s.runs, k, end)?,
+                        None => runs::front(b, &mut s.runs, k)?,
+                    };
+                    #[cfg(not(feature = "mtf-fold"))]
                     let n = runs::front(b, &mut s.runs, k)?;
                     if orig_ptr as usize >= n {
                         return Err(ErrorKind::BadOrigPtr);
@@ -679,7 +770,14 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         }
         #[cfg(not(feature = "ideal-mtf"))]
         if s.inverse.reads_runs() && runs::takes_runs(b) {
-            Some(runs::front(b, &mut s.runs, k)?)
+            #[cfg(feature = "mtf-fold")]
+            let n = match prebuilt_end {
+                Some(end) => runs::front_with_bitmaps(b, &mut s.runs, k, end)?,
+                None => runs::front(b, &mut s.runs, k)?,
+            };
+            #[cfg(not(feature = "mtf-fold"))]
+            let n = runs::front(b, &mut s.runs, k)?;
+            Some(n)
         } else {
             None
         }
@@ -696,6 +794,14 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             n as u64,
             trace::UNREAD,
         );
+        #[cfg(feature = "mtf-fold")]
+        let done = if fold_not_open {
+            s.inverse
+                .invert_runs_not_open(&s.runs, n, orig_ptr, &mut out, k)
+        } else {
+            s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k)
+        };
+        #[cfg(not(feature = "mtf-fold"))]
         let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
         #[cfg(feature = "trace")]
         trace::mark(trace::Kind::InvertEnd, trace::NONE);

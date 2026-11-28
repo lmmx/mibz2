@@ -148,6 +148,11 @@ pub struct Runs {
     trusted: bool,
     /// The block row count validated when `trusted` is true.
     len: usize,
+    /// Research only (`mtf-fold`): `end` symbol index for the `(lit, one)` bitmaps already built
+    /// by `fold::build_bitmaps_avx2` on the current block, allowing `front_with_bitmaps` to skip
+    /// rebuilding the bitmaps when `fold` returns `Outcome::NotOpen`.
+    #[cfg(feature = "mtf-fold")]
+    pub(crate) prebuilt_end: Option<usize>,
 }
 
 impl Default for Runs {
@@ -163,6 +168,8 @@ impl Default for Runs {
             one: Vec::new(),
             trusted: false,
             len: 0,
+            #[cfg(feature = "mtf-fold")]
+            prebuilt_end: None,
         }
     }
 }
@@ -318,6 +325,51 @@ fn front_with_syms(
     front_scalar_with_syms(b, syms, r)
 }
 
+/// Research only (`mtf-fold`): `front` reusing the `(lit, one)` bitmaps and `end` index already
+/// built by `fold::build_bitmaps_avx2` on the exact same `b` and `r`, skipping the duplicate
+/// Pass 1 bitmap build on `Outcome::NotOpen` fallback.
+#[cfg(feature = "mtf-fold")]
+pub(crate) fn front_with_bitmaps(
+    b: &Symbols,
+    r: &mut Runs,
+    k: Kernels,
+    end: usize,
+) -> Result<usize, ErrorKind> {
+    #[cfg(feature = "ideal-mtf")]
+    {
+        r.shared_runs = None;
+    }
+    #[cfg(feature = "scan-oracle")]
+    {
+        crate::scan_oracle::with_syms(b, |syms| front_with_syms_prebuilt(b, syms, r, k, end))
+    }
+    #[cfg(not(feature = "scan-oracle"))]
+    {
+        front_with_syms_prebuilt(b, &b.syms, r, k, end)
+    }
+}
+
+#[cfg(feature = "mtf-fold")]
+fn front_with_syms_prebuilt(
+    b: &Symbols,
+    syms: &[u16],
+    r: &mut Runs,
+    k: Kernels,
+    end: usize,
+) -> Result<usize, ErrorKind> {
+    #[cfg(target_arch = "x86_64")]
+    if front_fast(k) {
+        // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
+        // detected, and `(r.lit, r.one, end)` came directly from `fold::build_bitmaps_avx2` on
+        // this exact `(b, syms)` in the same `decode_owned` call.
+        if let Some(n) = unsafe { front_avx2_from_bitmaps(b, syms, r, end) } {
+            return Ok(n);
+        }
+    }
+    let _ = (k, end);
+    front_scalar_with_syms(b, syms, r)
+}
+
 /// The scalar front: `mtf::mtf_scalar`'s loop, checks and errors, a literal opening a record
 /// and a count extending the open one (or opening the block's first)
 pub fn front_scalar(b: &Symbols, r: &mut Runs) -> Result<usize, ErrorKind> {
@@ -357,6 +409,10 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     }
     r.trusted = false;
     r.len = 0;
+    #[cfg(feature = "mtf-fold")]
+    {
+        r.prebuilt_end = None;
+    }
     let (runs, counts) = (&mut r.runs, &mut r.counts);
     runs.clear();
     *counts = [0; 256];
@@ -557,7 +613,6 @@ unsafe fn second(
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     use std::arch::x86_64::*;
-    use std::mem::MaybeUninit;
     f.trusted = false;
     f.len = 0;
     let m = syms.len();
@@ -677,6 +732,37 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     f.lit.set_len(wi + 2);
     f.one.set_len(wi + 2);
     if !found_eob {
+        return None;
+    }
+    front_avx2_from_bitmaps(b, syms, f, end)
+}
+
+/// Pass 2 of [`front_avx2`]: MTF/RLE2 emission from pre-populated `(f.lit, f.one, end)` bitmaps.
+///
+/// # Safety
+///
+/// AVX2, BMI1, BMI2, LZCNT and POPCNT must be available, and `(f.lit, f.one, end)` must hold the
+/// exact Pass 1 bitmaps built for `(b, syms)` (`end < syms.len()`, `f.lit.len() >= end / 64 + 3`,
+/// `f.one.len() >= end / 64 + 3`, with trailing zero words past `end / 64`).
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+unsafe fn front_avx2_from_bitmaps(
+    b: &Symbols,
+    syms: &[u16],
+    f: &mut Runs,
+    end: usize,
+) -> Option<usize> {
+    use std::arch::x86_64::*;
+    use std::mem::MaybeUninit;
+    f.trusted = false;
+    f.len = 0;
+    #[cfg(feature = "mtf-fold")]
+    {
+        f.prebuilt_end = None;
+    }
+    let m = syms.len();
+    let sp = syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 {
         return None;
     }
 

@@ -98,10 +98,10 @@ pub trait InverseBwt: Default + Send {
     }
 
     /// Research only (`mtf-fold`): the block `b` inverted straight from its symbols into
-    /// `buf`, its first pass fed by the MTF/RLE2 front (`runs::fold`), calling
-    /// `admitted(n, syms)` once its rows are known and it is admitted; or the outcome that
-    /// sends the caller the shipped way, with nothing handed over. Called only when `folds`
-    /// is true.
+    /// `buf` (populated lazily via `acquire(bound)` only once Pass 1 and prescans accept the
+    /// block), calling `admitted(n, syms)` once its rows are known and it is admitted; or the
+    /// outcome that sends the caller the shipped way, with nothing handed over. Called only
+    /// when `folds` is true.
     #[cfg(feature = "mtf-fold")]
     fn fold_runs(
         &mut self,
@@ -109,10 +109,25 @@ pub trait InverseBwt: Default + Send {
         scratch: &mut crate::runs::Runs,
         buf: &mut Vec<u8>,
         k: crate::Kernels,
+        acquire: &mut dyn FnMut(usize) -> Vec<u8>,
         admitted: &mut dyn FnMut(usize, Vec<u16>),
     ) -> crate::runs::fold::Outcome {
-        let _ = (b, scratch, buf, k, admitted);
+        let _ = (b, scratch, buf, k, acquire, admitted);
         crate::runs::fold::Outcome::Bailed
+    }
+
+    /// Research only (`mtf-fold`): `invert_runs` for a block `fold_runs` already refused with
+    /// `Outcome::NotOpen`, bypassing a redundant open-admission prescan.
+    #[cfg(feature = "mtf-fold")]
+    fn invert_runs_not_open(
+        &mut self,
+        r: &crate::runs::Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        k: crate::Kernels,
+    ) -> bool {
+        self.invert_runs(r, n, p, out, k)
     }
 
     /// Whether the last `invert_runs` that returned true was done by Cells, in its own

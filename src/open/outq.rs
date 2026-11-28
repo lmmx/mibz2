@@ -36,12 +36,18 @@ pub(super) const FOLD_CHUNK: usize = 1008;
 /// Power-of-2 chunk stride (ranks) on the `mtf-fold` path
 #[cfg(feature = "mtf-fold")]
 pub(super) const FOLD_STRIDE: usize = 1024;
+/// Bytes per chunk on the `mtf-fold` path (`2 * FOLD_STRIDE = 2048`)
+#[cfg(feature = "mtf-fold")]
+const FOLD_BYTES: usize = 2 * FOLD_STRIDE;
+/// Usable bytes per chunk on the `mtf-fold` path (`2 * FOLD_CHUNK = 2016`), leaving 32 guard bytes
+#[cfg(feature = "mtf-fold")]
+const FOLD_USE_BYTES: u32 = (2 * FOLD_CHUNK) as u32;
 /// No chunk
 const NONE: u32 = u32::MAX;
 /// Ranks an epoch holds
-const EPOCH: u32 = 1 << 16;
-/// High bit of `fill[a]` marking an overflow (or not-yet-allocated) chunk when `HAS_GUARD` is
-/// enabled: folds `tail < in_out` into the single `f.wrapping_add(w) <= C` check on the fast path
+pub(super) const EPOCH: u32 = 1 << 16;
+/// High bit of `fill[a]` (or `Slot8::cur` on unallocated/overflow chunks) marking an overflow or
+/// not-yet-allocated chunk: folds `tail < in_out` into the single fast-path compare
 const OVF_BIT: u32 = 1 << 31;
 
 /// The queues' state kept between blocks: the chunks' links, the overflow chunks and the
@@ -187,37 +193,6 @@ impl<'a, const C: usize, const STRIDE: usize> QueuesOf<'a, C, STRIDE> {
         }
     }
 
-    /// Guard-zone `push` for thin runs (`1 <= w <= 16`) inside `mtf-fold`'s batch flush loop.
-    /// Because `OVF_BIT` is set in `fill[a]` before the first chunk and on overflow chunks,
-    /// `f.wrapping_add(w) <= C` proves `f < C < OVF_BIT`, `tails[a] < in_out`, and `f + 16 <= STRIDE`
-    /// in a single unsigned compare. When `NO_EPOCH` is true, the caller proved the entire batch
-    /// cannot reach an epoch boundary, eliminating the epoch check as well.
-    #[cfg(feature = "mtf-fold")]
-    #[inline(always)]
-    pub(super) fn push_thin_fast<const NO_EPOCH: bool>(
-        &mut self,
-        a: usize,
-        m: u32,
-        w: u32,
-        thin: &[u32; 256],
-    ) {
-        debug_assert!(Self::HAS_GUARD && w <= 16);
-        let f = self.fill[a];
-        let next_f = f.wrapping_add(w);
-        let epoch_ok = NO_EPOCH || ((m & (EPOCH - 1)) + w < EPOCH);
-        if next_f <= C as u32 && epoch_ok {
-            let at = self.tails[a] as usize * Self::BYTES + 2 * (f as usize);
-            let lo = m as u16;
-            let iota: [u16; 16] = std::array::from_fn(|i| lo.wrapping_add(i as u16));
-            for (d, v) in self.out[at..at + 32].chunks_exact_mut(2).zip(iota) {
-                d.copy_from_slice(&v.to_le_bytes());
-            }
-            self.fill[a] = next_f;
-        } else {
-            self.push_slow(a, m, w, thin);
-        }
-    }
-
     /// `push` across a chunk's end or an epoch's, into an overflow chunk, or of more than 16
     /// ranks (a limit above 16, in the tests): rank by rank. Past the queues' `limit` it sets
     /// `over` and writes nothing: every chunk is taken here, so the queues take none once the
@@ -318,6 +293,236 @@ impl<'a, const C: usize, const STRIDE: usize> QueuesOf<'a, C, STRIDE> {
         } else {
             let at = (id - self.in_out) as usize * Self::BYTES;
             &mut self.spill.ovf[at..at + Self::BYTES]
+        }
+    }
+}
+
+/// Packed 8-byte hot-path slot for `mtf-fold`'s split-borrowed `OutQ16` (`2 KiB` total on stack,
+/// replacing separate `tails` and `fill` lookups on the 14.39M-run thin-run path).
+///
+/// On an active in-`out` chunk (`tail < in_out`), `cur` is the byte offset `tail * 2048 + 2 * f`
+/// and `end` is `tail * 2048 + 2016` (leaving 32 guard bytes inside the 2048-byte chunk). Before
+/// a byte's first chunk or on an overflow chunk (`tail >= in_out`), `end == 0` and
+/// `cur == OVF_BIT | f`, so the single unsigned compare `cur.wrapping_add(w << 1) <= end` proves
+/// in-`out` chunk residency and guard-zone room simultaneously.
+#[cfg(feature = "mtf-fold")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub(super) struct Slot8 {
+    pub cur: u32,
+    pub end: u32,
+}
+
+#[cfg(feature = "mtf-fold")]
+impl Slot8 {
+    pub(super) const EMPTY: Self = Slot8 {
+        cur: OVF_BIT | (FOLD_CHUNK as u32),
+        end: 0,
+    };
+}
+
+/// Cold metadata for `mtf-fold`'s split-borrowed `OutQ16` (`FOLD_CHUNK = 1008`, `FOLD_STRIDE =
+/// 1024`). Separating `out: &mut [u8]` and `slots: [Slot8; 256]` from `FoldMeta` lets LLVM hoist
+/// `out`'s pointer and length into registers across the entire batch-flush loop in safe Rust.
+/// `cap_thin[a]` tracks total thin-rank capacity across all chunks allocated for byte `a` (updated
+/// only in `take_chunk`), so `thin[a]` is derived lazily without a per-run RMW in the hot loop.
+#[cfg(feature = "mtf-fold")]
+pub(super) struct FoldMeta<'a> {
+    spill: &'a mut Spill,
+    in_out: u32,
+    chunks: u32,
+    heads: [u32; 256],
+    tails: [u32; 256],
+    cap_thin: [u32; 256],
+    limit: u32,
+    over: bool,
+}
+
+#[cfg(feature = "mtf-fold")]
+impl<'a> FoldMeta<'a> {
+    pub(super) fn new(out_len: usize, spill: &'a mut Spill, limit: u32) -> Self {
+        spill.ovf.clear();
+        spill.cuts.clear();
+        #[cfg(test)]
+        {
+            spill.ovf_chunks = 0;
+        }
+        FoldMeta {
+            in_out: (out_len.min(u32::MAX as usize) / FOLD_BYTES) as u32,
+            spill,
+            chunks: 0,
+            heads: [NONE; 256],
+            tails: [NONE; 256],
+            cap_thin: [0; 256],
+            limit,
+            over: false,
+        }
+    }
+
+    pub(super) fn over(&self) -> bool {
+        self.over
+    }
+
+    pub(super) fn heads(&self) -> Heads {
+        Heads {
+            heads: self.heads,
+            in_out: self.in_out,
+        }
+    }
+
+    /// Exact thin-row count pushed so far for byte `a`, derived lazily from `cap_thin[a]` and
+    /// `slot` (exact for unallocated `Slot8::EMPTY`, in-`out` chunks, and overflow chunks).
+    #[inline(always)]
+    pub(super) fn thin_of(&self, slot: Slot8, a: usize) -> u32 {
+        let rem = if slot.end != 0 {
+            (slot.end - slot.cur) >> 1
+        } else {
+            (FOLD_CHUNK as u32) - (slot.cur & !OVF_BIT)
+        };
+        self.cap_thin[a] - rem
+    }
+
+    /// Materialize all 256 lazy thin-row counts into `dst` (called once per block and on epoch cuts).
+    pub(super) fn write_thin(&self, slots: &[Slot8; 256], dst: &mut [u32; 256]) {
+        for (a, (&slot, out_thin)) in slots.iter().zip(dst.iter_mut()).enumerate() {
+            *out_thin = self.thin_of(slot, a);
+        }
+    }
+
+    /// General push (used by `FoldSink::flush`, `take_marked_fold_cold`, and non-injective merging)
+    #[inline(always)]
+    pub(super) fn push(
+        &mut self,
+        out: &mut [u8],
+        slots: &mut [Slot8; 256],
+        a: usize,
+        m: u32,
+        w: u32,
+    ) {
+        let slot = &mut slots[a];
+        let cur = slot.cur;
+        let next = cur.wrapping_add(w << 1);
+        let lo = m & (EPOCH - 1);
+        if w > 0 && w <= 16 && next <= slot.end && lo + w < EPOCH {
+            let at = cur as usize;
+            let iota: [u16; 16] = std::array::from_fn(|i| (lo as u16).wrapping_add(i as u16));
+            for (d, v) in out[at..at + 32].chunks_exact_mut(2).zip(iota) {
+                d.copy_from_slice(&v.to_le_bytes());
+            }
+            slot.cur = next;
+        } else {
+            self.push_slow(out, slots, a, m, w);
+        }
+    }
+
+    /// Cold slow path: first chunk, chunk boundary, epoch cut, overflow chunk, or `w > 16`.
+    #[cold]
+    #[inline(never)]
+    pub(super) fn push_slow(
+        &mut self,
+        out: &mut [u8],
+        slots: &mut [Slot8; 256],
+        a: usize,
+        mut m: u32,
+        w: u32,
+    ) {
+        if self.over || m.saturating_add(w) > self.limit {
+            self.over = true;
+            return;
+        }
+        let slot = slots[a];
+        let mut f = if slot.end == 0 {
+            (slot.cur & !OVF_BIT) as usize
+        } else {
+            ((slot.cur - self.tails[a] * (FOLD_BYTES as u32)) >> 1) as usize
+        };
+        let mut left = w;
+        while left > 0 {
+            if f == FOLD_CHUNK {
+                self.take_chunk(a);
+                f = 0;
+            }
+            let lo = m & (EPOCH - 1);
+            // Write at most 4 ranks (8 bytes) per outer step without an inner loop so
+            // `-C target-cpu=native` never auto-vectorizes to 256-bit YMM or emits `vzeroupper`.
+            let take = left.min((FOLD_CHUNK - f) as u32).min(EPOCH - lo).min(4);
+            let chunk = self.chunk_mut(out, self.tails[a]);
+            let dst = &mut chunk[2 * f..][..2 * (take as usize)];
+            let mut v = lo as u16;
+            let mut it = dst.chunks_exact_mut(2);
+            if let Some(d) = it.next() {
+                d.copy_from_slice(&v.to_le_bytes());
+                v = v.wrapping_add(1);
+            }
+            if let Some(d) = it.next() {
+                d.copy_from_slice(&v.to_le_bytes());
+                v = v.wrapping_add(1);
+            }
+            if let Some(d) = it.next() {
+                d.copy_from_slice(&v.to_le_bytes());
+                v = v.wrapping_add(1);
+            }
+            if let Some(d) = it.next() {
+                d.copy_from_slice(&v.to_le_bytes());
+            }
+            f += take as usize;
+            m += take;
+            left -= take;
+            if m % EPOCH == 0 {
+                let mut cut = [0u32; 256];
+                self.write_thin(slots, &mut cut);
+                cut[a] = self.cap_thin[a] - (FOLD_CHUNK - f) as u32;
+                self.spill.cuts.push(cut);
+            }
+        }
+        let tail = self.tails[a];
+        if tail < self.in_out {
+            let base = tail * (FOLD_BYTES as u32);
+            slots[a] = Slot8 {
+                cur: base + (2 * f) as u32,
+                end: base + FOLD_USE_BYTES,
+            };
+        } else {
+            slots[a] = Slot8 {
+                cur: OVF_BIT | (f as u32),
+                end: 0,
+            };
+        }
+    }
+
+    fn take_chunk(&mut self, a: usize) {
+        let id = self.chunks;
+        self.chunks += 1;
+        if id >= self.in_out {
+            let need = ((id - self.in_out) as usize + 1) * FOLD_BYTES;
+            if self.spill.ovf.len() < need {
+                self.spill.ovf.resize(need, 0);
+            }
+            #[cfg(test)]
+            {
+                self.spill.ovf_chunks = self.spill.ovf_chunks.max((id - self.in_out) as usize + 1);
+            }
+        }
+        if self.spill.next.len() <= id as usize {
+            self.spill.next.resize(id as usize + 1, NONE);
+        }
+        self.spill.next[id as usize] = NONE;
+        if self.heads[a] == NONE {
+            self.heads[a] = id;
+        } else {
+            self.spill.next[self.tails[a] as usize] = id;
+        }
+        self.tails[a] = id;
+        self.cap_thin[a] += FOLD_CHUNK as u32;
+    }
+
+    fn chunk_mut<'b>(&'b mut self, out: &'b mut [u8], id: u32) -> &'b mut [u8] {
+        if id < self.in_out {
+            let at = id as usize * FOLD_BYTES;
+            &mut out[at..at + FOLD_BYTES]
+        } else {
+            let at = (id - self.in_out) as usize * FOLD_BYTES;
+            &mut self.spill.ovf[at..at + FOLD_BYTES]
         }
     }
 }
@@ -1101,6 +1306,111 @@ mod tests {
         assert_eq!(pred, 5);
         for &w in &edges[..17] {
             assert_eq!(w, 3 << 16);
+        }
+    }
+
+    #[cfg(feature = "mtf-fold")]
+    fn check_fold_meta_case(m: u32, out_bytes: usize, mark: u32, limit: u32) {
+        let mut out_ref = vec![0u8; out_bytes];
+        let mut spill_ref = Spill::default();
+        let mut q_ref =
+            QueuesOf::<FOLD_CHUNK, FOLD_STRIDE>::new(&mut out_ref, &mut spill_ref, limit);
+        let mut thin_ref = [0u32; 256];
+
+        let mut out_fold = vec![0u8; out_bytes];
+        let mut spill_fold = Spill::default();
+        let mut slots = [Slot8::EMPTY; 256];
+        let mut meta = FoldMeta::new(out_fold.len(), &mut spill_fold, limit);
+        let mut thin_fold = [0u32; 256];
+
+        let mut pos = 0u32;
+        let mut rng = 0x517C_C1B7u32 ^ m ^ mark.rotate_left(11);
+        while pos < m {
+            rng = rng.wrapping_mul(1664525).wrapping_add(1013904223);
+            let a = ((rng >> 24) as usize) % 6;
+            let w = (1 + ((rng >> 16) % 16)).min(m - pos);
+            q_ref.push(a, pos, w, &thin_ref);
+            thin_ref[a] += w;
+
+            // Exercise both the inline fast path (as in FoldSink::flush_batch_inner) and push().
+            if (rng & 3) == 0 {
+                meta.push(&mut out_fold, &mut slots, a, pos, w);
+            } else {
+                let slot = &mut slots[a];
+                let cur = slot.cur;
+                let next = cur.wrapping_add(w << 1);
+                if next <= slot.end && ((pos & (EPOCH - 1)) + w < EPOCH) {
+                    let at = cur as usize;
+                    let lo = pos as u16;
+                    let iota: [u16; 16] = std::array::from_fn(|i| lo.wrapping_add(i as u16));
+                    for (d, v) in out_fold[at..at + 32].chunks_exact_mut(2).zip(iota) {
+                        d.copy_from_slice(&v.to_le_bytes());
+                    }
+                    slot.cur = next;
+                } else {
+                    meta.push_slow(&mut out_fold, &mut slots, a, pos, w);
+                }
+            }
+            if !meta.over() {
+                assert_eq!(meta.thin_of(slots[a], a), thin_ref[a]);
+            }
+            pos += w;
+        }
+        assert_eq!(
+            meta.over(),
+            q_ref.over(),
+            "over mismatch m={m} limit={limit}"
+        );
+        if meta.over() {
+            return;
+        }
+        meta.write_thin(&slots, &mut thin_fold);
+        assert_eq!(thin_fold, thin_ref);
+        let heads_ref = q_ref.heads();
+        let heads_fold = meta.heads();
+        assert_eq!(heads_fold.heads, heads_ref.heads);
+        assert_eq!(heads_fold.in_out, heads_ref.in_out);
+        assert_eq!(spill_fold.cuts, spill_ref.cuts);
+
+        for (a, &count) in thin_ref.iter().enumerate() {
+            let len = count as usize;
+            if len == 0 {
+                continue;
+            }
+            let mut got = vec![0u32; len];
+            let mut want = vec![0u32; len];
+            ReaderOf::<FOLD_CHUNK, FOLD_STRIDE>::new(&out_fold, &spill_fold, &heads_fold, a)
+                .wire(&mut got, 0);
+            ReaderOf::<FOLD_CHUNK, FOLD_STRIDE>::new(&out_ref, &spill_ref, &heads_ref, a)
+                .wire(&mut want, 0);
+            assert_eq!(
+                got, want,
+                "FoldMeta queue mismatch byte {a} m={m} out={out_bytes}"
+            );
+        }
+    }
+
+    #[cfg(feature = "mtf-fold")]
+    #[test]
+    fn miri_fold_meta_slot8_parity_and_boundaries() {
+        let sizes: &[u32] = if cfg!(miri) {
+            &[0, 1, 15, 16, 17, 1009]
+        } else {
+            &[0, 1, 15, 16, 17, 1007, 1008, 1009, 2500]
+        };
+        for &m in sizes {
+            check_fold_meta_case(m, 8192, m / 2, u32::MAX);
+        }
+        // Zero in-out space (100% overflow chunks) and partial in-out -> overflow transition
+        let ovf_m = if cfg!(miri) { 64 } else { 1200 };
+        check_fold_meta_case(ovf_m, 0, ovf_m / 2, u32::MAX);
+        check_fold_meta_case(1050, 2048, 525, u32::MAX);
+        // Limit refusal
+        check_fold_meta_case(120, 4096, 50, 80);
+        // Exact epoch boundary crossing (skip under Miri to stay fast)
+        if !cfg!(miri) {
+            check_fold_meta_case(70_000, 160_000, 65_535, u32::MAX);
+            check_fold_meta_case(66_000, 4096, 65_536, u32::MAX);
         }
     }
 }
