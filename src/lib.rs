@@ -873,10 +873,10 @@ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result
 }
 
 /// A whole .bz2 (its streams one after another) decoded on this thread, every block's and
-/// stream's CRC checked, with the fastest kernels this CPU has. Inversion uses Cells
+/// stream's CRC checked, with the fastest kernels this CPU has. Inversion uses OpenCells
 /// with its bounded admission and Segmented fallback.
 pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
-    decode_with::<bwt::Cells>(data, Kernels::detect())
+    decode_with::<bwt::OpenCells>(data, Kernels::detect())
 }
 
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
@@ -919,7 +919,7 @@ pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
     Ok(out)
 }
 
-/// `decode` with the kernels `k` and the inverse-BWT kernel `I`: `bwt::Cells` is
+/// `decode` with the kernels `k` and the inverse-BWT kernel `I`: `bwt::OpenCells` is
 /// the calling-thread default; `bwt::Segmented` is its fallback and reference,
 /// and `bwt::Plain` is the plain walk.
 pub fn decode_with<I: bwt::InverseBwt>(data: &[u8], k: Kernels) -> Result<Vec<u8>, Error> {
@@ -966,7 +966,7 @@ pub struct Range {
 /// stops there. For a reader that finds block boundaries itself and decodes ranges of
 /// blocks in parallel (the sweep reader's block-aligned segments, which today take
 /// `lbzip2 -n1` each): it can combine the returned CRCs (`combine`) to check its stream's.
-/// This calling-thread range API uses Cells with Segmented fallback.
+/// This calling-thread range API uses OpenCells with Segmented fallback.
 pub fn decode_blocks(
     data: &[u8],
     start_bit: u64,
@@ -975,7 +975,7 @@ pub fn decode_blocks(
     k: Kernels,
     out: &mut Vec<u8>,
 ) -> Result<Range, Error> {
-    let mut s = Scratch::<bwt::Cells>::default();
+    let mut s = Scratch::<bwt::OpenCells>::default();
     let mut syms = Vec::new();
     let mut range = Range {
         end: start_bit,
