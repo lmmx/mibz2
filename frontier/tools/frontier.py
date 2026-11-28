@@ -184,7 +184,10 @@ def swarm_lines():
         ]
     except (RuntimeError, ValueError) as exc:
         out.append(f"- run records unreadable (not absent): {str(exc).splitlines()[0]}")
-    out += mod.incident_lines(ROOT)
+    try:
+        out += mod.incident_lines(ROOT)
+    except Exception as exc:  # noqa: BLE001 - one bad file must not take down the brief
+        out.append(f"- incidents unreadable (not absent): {exc}")
     return out
 
 
