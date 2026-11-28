@@ -1,9 +1,9 @@
-id = "release-0-5-19"
+id = "synthesise"
 holder = "claude-code"
-session = "603346917f57"
-claimed_at = "2026-11-28T23:36:05+00:00"
-expires = "2026-11-29T02:38:28+00:00"
-owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
-mechanisms = ["release"]
+session = "9406d8978fb8"
+claimed_at = "2026-11-28T23:38:34+00:00"
+expires = "2026-11-29T01:38:34+00:00"
+owned_paths = []
+mechanisms = []
 base = "1ed4278930c705f73c8bcd192627f0385bd01650"
 released = false
