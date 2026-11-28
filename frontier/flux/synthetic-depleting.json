@@ -1,0 +1,7 @@
+{"name": "synthetic: eligible supply runs out", "max_live": 10, "attempts": 30,
+ "windows": [
+  {"t": "w0", "live": 0, "spare": 4, "useful": 0, "pending": 0, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w1", "live": 2, "spare": 2, "useful": 2, "pending": 0, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w2", "live": 3, "spare": 0, "useful": 1, "pending": 0, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w3", "live": 1, "spare": 1, "useful": 2, "pending": 0, "duplicates": 0, "capability_blocked": 1, "reliable": true}
+ ]}
