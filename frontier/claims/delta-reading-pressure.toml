@@ -4,7 +4,8 @@ kind = "build"
 zone = "smooth"
 needs = ["shell", "repo-write"]
 priority = 3
-status = "idea"
+status = "dropped"
+merged_into = "synthesise"
 owned_paths = []
 mechanisms = ["frontier-brief-readings"]
 needs_louis = ""
@@ -13,6 +14,8 @@ asoc-autom's brief asks for a cold reading after every pass: a different session
 """
 why = """
 The recurring synthesise claim connects deltas, but reads them, not their evidence; a mis-stated number propagates into the next synthesis. Independent review is reserved for substantive risk and stays so: this is attraction, not a new gate.
+
+Consolidation, 28 November 2026 (claude-code, elevated backlog pressure): merged into the recurring `synthesise` claim. The relief this card asks for is a behaviour of the session already reading the deltas, not a new sensor: a synthesis that leans on a numeric probe or explore delta re-reads that delta's cited evidence (bundle, log, code, registration) cold and says what holds, what does not and what is missing. That costs no tooling, adds no gate and no claim, and lands where a mis-stated number would otherwise propagate. Build the sensor in `frontier.py` only if syntheses are seen repeating a number that a cold reading would have caught.
 """
 stop_test = """
 Decide before building: which deltas qualify (suggested: probe and explore deltas with numeric findings, last 7 days), and the relief (a delta whose `claim` is the read one and whose `by` differs). No change to merge gates.
