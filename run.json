@@ -1,6 +1,6 @@
 {
   "archived": 2,
-  "attempts": 6,
+  "attempts": 7,
   "blocked": 0,
   "bounds": {
     "check_minutes": 5,
@@ -12,11 +12,11 @@
   "custody_deadline": "2026-11-28T23:25:56Z",
   "deadline": "2026-11-28T21:55:56Z",
   "mode": "flux",
-  "reason": "checkpoint 1: archived #1 #3 (READY TO ARCHIVE, incidents persisted); #4 unpushed; #2 #5 #6 awaiting their CI",
+  "reason": "charged attempt 7",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-28T21:25:56Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-11-28T21:35:27Z"
+  "updated_at": "2026-11-28T21:35:30Z"
 }
