@@ -1,0 +1,9 @@
+id = "swarm-quiet-state"
+holder = "claude-code"
+session = "08a716809347"
+claimed_at = "2026-11-28T20:23:49+00:00"
+expires = "2026-11-29T00:23:49+00:00"
+owned_paths = []
+mechanisms = ["frontier-limits"]
+base = "1c83b8aa18844722bc4a3ab961eb835dd9c6fcaf"
+released = false
