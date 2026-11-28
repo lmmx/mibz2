@@ -14981,9 +14981,42 @@ and full SHA-256s (`result.json`'s `corpora`).
 mibz2: a fast bzip2 decoder, block-parallel and multi-chain within each block.
 
 - `decompress`: a whole .bz2 in memory, decoded.
-- `open`: a .bz2 file (a path or a binary file object) read as a buffered binary file, decoded as it is read.
+- `BZ2Decompressor`: an incremental push decompressor matching `bz2.BZ2Decompressor` semantics.
+- `open`: a .bz2 file (a path or a binary file object) read as a buffered binary file (`"rb"`) or UTF-8 text file (`"rt"`), decoded as it is read.
 
 Every block's CRC is checked before any of that block's bytes are returned, and each stream's combined CRC is checked at the stream's end. Bytes read from a stream before its end come from blocks whose own CRCs matched, but the stream as a whole is verified only when a read reaches its end: until then, treat what has been read as provisional (see `BZ2Reader.verified`).
+
+## BZ2Decompressor
+
+```python
+BZ2Decompressor()
+```
+
+Incremental bzip2 decompressor matching `bz2.BZ2Decompressor` semantics.
+
+### decompress
+
+```python
+decompress(data: bytes | bytearray, max_length: int = -1) -> bytes
+```
+
+### eof
+
+```python
+eof: bool
+```
+
+### needs\_input
+
+```python
+needs_input: bool
+```
+
+### unused\_data
+
+```python
+unused_data: bytes
+```
 
 ## DecodeError
 
@@ -15100,25 +15133,126 @@ Stop decoding (its worker threads stop) and close the reader.
 
 ```python
 open(
-    source: Source, threads: int | None = None, buffer_size: int = 1 << 20
+    source: Source,
+    mode: Literal["rt"],
+    /,
+    buffer_size: int = 1 << 20,
+    *,
+    threads: int | None = None,
+    encoding: str | None = None,
+    errors: str | None = None,
+    newline: str | None = None,
+) -> TextIOBase
+```
+
+```python
+open(
+    source: Source,
+    mode: Literal["r", "rb"],
+    /,
+    buffer_size: int = 1 << 20,
+    *,
+    threads: int | None = None,
+    encoding: None = None,
+    errors: None = None,
+    newline: None = None,
 ) -> BufferedReader[BZ2Reader]
 ```
 
+```python
+open(
+    source: Source,
+    threads: int,
+    /,
+    buffer_size: int = 1 << 20,
+    *,
+    mode: Literal["r", "rb"] = "rb",
+    encoding: None = None,
+    errors: None = None,
+    newline: None = None,
+) -> BufferedReader[BZ2Reader]
+```
+
+```python
+open(
+    source: Source,
+    threads: int,
+    /,
+    buffer_size: int = 1 << 20,
+    *,
+    mode: Literal["rt"],
+    encoding: str | None = None,
+    errors: str | None = None,
+    newline: str | None = None,
+) -> TextIOBase
+```
+
+```python
+open(
+    source: Source,
+    mode_or_threads: None = None,
+    /,
+    buffer_size: int = 1 << 20,
+    *,
+    mode: Literal["r", "rb"] = "rb",
+    threads: int | None = None,
+    encoding: None = None,
+    errors: None = None,
+    newline: None = None,
+) -> BufferedReader[BZ2Reader]
+```
+
+```python
+open(
+    source: Source,
+    mode_or_threads: None = None,
+    /,
+    buffer_size: int = 1 << 20,
+    *,
+    mode: Literal["rt"],
+    threads: int | None = None,
+    encoding: str | None = None,
+    errors: str | None = None,
+    newline: str | None = None,
+) -> TextIOBase
+```
+
+```python
+open(
+    source: Source,
+    mode_or_threads: str | int | None = None,
+    buffer_size: int = 1 << 20,
+    *,
+    mode: str | None = None,
+    threads: int | None = None,
+    encoding: str | None = None,
+    errors: str | None = None,
+    newline: str | None = None,
+) -> BufferedReader[BZ2Reader] | TextIOBase
+```
+
 Open a .bz2 file for reading, decoded as it is read.
+
+Supports both binary mode (`"rb"` / `"r"`, default) and text mode (`"rt"`). For UTF-8 strict text mode with universal or LF newlines, lines and full reads decode directly from Rust's block buffer without `io.TextIOWrapper`'s 8 KiB re-buffering; other encodings and error handlers fall back to `io.TextIOWrapper`.
 
 Parameters:
 
 | Name | Type | Description | Default |
 | --- | --- | --- | --- |
 | `source` | `Source` | A path, or a binary file object open for reading. | *required* |
-| `threads` | `int \| None` | Decoding threads, as for `BZ2Reader`. | `None` |
+| `mode_or_threads` | `str \| int \| None` | Either a mode string (`"r"`, `"rb"`, or `"rt"`) matching `bz2.open`, or an integer `threads` count for backwards compatibility with `mibz2.open(source, threads)`. | `None` |
 | `buffer_size` | `int` | The buffered reader's buffer, in bytes. | `1 << 20` |
+| `mode` | `str \| None` | Explicit mode string (`"r"`, `"rb"`, or `"rt"`). | `None` |
+| `threads` | `int \| None` | Decoding threads, as for `BZ2Reader`. | `None` |
+| `encoding` | `str \| None` | Text encoding (only valid when `mode="rt"`). | `None` |
+| `errors` | `str \| None` | Unicode error handler (only valid when `mode="rt"`). | `None` |
+| `newline` | `str \| None` | Newline translation mode (only valid when `mode="rt"`). | `None` |
 
 Returns:
 
 | Type | Description |
 | --- | --- |
-| `BufferedReader` | A buffered binary file over a `BZ2Reader` (its `raw`), whose `raw.verified` says whether the whole input has been read and verified. |
+| `BufferedReader or TextIOBase` | In binary mode, a buffered binary file over a `BZ2Reader` (its `raw`), whose `raw.verified` says whether the whole input has been read and verified. In text mode, a text stream whose `.buffer.raw.verified` tracks stream verification. |
 
 Examples:
 
