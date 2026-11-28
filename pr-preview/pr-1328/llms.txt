@@ -20,7 +20,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 - [Concepts](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/concepts/index.md>): What mibz2 decodes, what it checks, and how it decodes in parallel.
 - [Why 32 couriers beat one](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/concepts/couriers/index.md>): mibz2's premise, memory-level parallelism in the inverse BWT, explained through couriers and a dispatcher: independent lanes, prefetching, the per-step cost that binds next, and the measurements.
 - [What is checked, and when](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/concepts/checks/index.md>): Which CRCs mibz2 checks and when, what its errors report, and the inputs it refuses.
-- [How it works](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/concepts/how-it-works/index.md>): mibz2's scanner thread, its workers, and the inverse BWT walked as interleaved chains.
+- [How it works](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/concepts/how-it-works/index.md>): mibz2's scanner thread, its workers, run-compressed inversion, and the multi-chain inverse BWT.
 - [Prior work](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/concepts/prior-work/index.md>): The work mibz2 builds on: libbzip2's format and checks, Kärkkäinen, Kempa and Puglisi's interleaved BWT inversion, and lbzip2's and pbzip2's block parallelism.
 
 ## Get started
@@ -31,6 +31,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [Stop zeroing the buffer: direct decoding](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/blog/2026-11-28-stop-zeroing-the-buffer-direct-decode/index.md>): Removing hidden zero-fills and wrapper copies lets mibz2 decode straight into Rust buffers and Python text without unsafe code.
 - [When the virtual machine lies](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/blog/2026-11-28-when-the-virtual-machine-lies/index.md>): Cloud benchmarks invert small-block cache behavior and misprice parallel gains, so mibz2 now gates every release on physical hardware.
 - [26× faster Python line reads in abi3](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/blog/2026-11-28-python-line-delivery-stable-abi/index.md>): Bypassing Python's redundant buffering layer and scanning newlines in safe Rust speeds up line reads up to twenty-six times while keeping one universal abi3 wheel.
 - [Shrinking worker scratch speeds the scanner](<https://lmmx.github.io/mibz2/pr-preview/pr-1328/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner/index.md>): Shrinking each worker's slab scratch removes almost every extra cache stall on the serial scanner, making the whole eight-worker decode faster.
