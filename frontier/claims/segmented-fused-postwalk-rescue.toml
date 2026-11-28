@@ -14,6 +14,9 @@ What does need work: random 1T is slower in both runs, with the interval excludi
 (a) Route census, no timing: which walk and post-walk does each random block take in the decoder? This decides whether the cost lies in the fused post-walk or in dispatch and build_lf.
 (b) If it is the post-walk, remove the cost, for example by falling back to the unfused path when the run density is low. The trigger must be decidable before the walk or cheaply within it.
 (c) Run one paired CI bench on the rescued head, registered under census section 5. Does the text win survive with no secondary cell above +2% beyond noise?
+(a)-(c) were done on PR #1311 (head df4f0bbd). Its one CI bench, run 46111341668, STOPS the PR's frozen C1a rule (C2 stands). The text 1T cell came out at -3.7% (-11.0%, +4.1%), so its 95% CI is not wholly below 1.000. The RSS clause passes. The B5 review was never done.
+The advantage is not ruled out. On the same run, runs is -20.7%/-16.9% at 2T/4T and onebyte -17.3%/-16.9%, text -11.1%/-5.7% at 2T/4T and -6.9% on pattern 1T, all beyond noise. The miss is instrument width: the text 1T interval spans 15 points here, against about 2 on runs 46084269815 and 46085315398.
+(d) Next, without re-running the unchanged CI experiment to get a pass: an independent B5 review of #1311's diff, then a frozen, reviewed i9 paired recipe of df4f0bbd against its merge base. Use bench/forward_adopt.py's harness shape, keep the same timing bars (text 1T 95% CI wholly < 1.000; no wikidata/text cell slower beyond noise; no secondary > +2% beyond noise) and census section 5's i9 RSS bands, and write the rule down before data. The queue is starved, so this is also replenishment work. Take it with take-review on #1311, by a participant other than antigravity.
 """
 why = """
 Segmented's assembly + RLE1 + CRC is 32% of text and 79-84% of runs/onebyte worker time. The fused path already shows a paid, replicated whole-decoder text win on CI. The registered arm stopped on an instrument-noise bound, and the one real cost (random 1T) is small and localisable. Twenty-second synthesis pass, docs/notebook/2026-11-28-synthesis-twenty-second-pass.md.
@@ -31,6 +34,8 @@ premises = [
   "docs/team/PERFORMANCE-POLICY.md",
 ]
 links = [
+  "https://github.com/lmmx/mibz2/pull/1311",
+  "frontier/deltas/2026-11-28-segmented-fused-postwalk-rescue.md",
   "frontier/claims/parked-hold-moved-head.toml",
   "frontier/claims/crc32-avx2-ring-rescue.toml",
 ]
