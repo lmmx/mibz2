@@ -145,8 +145,26 @@ NON_PERFORMANCE_EXACT = frozenset(
 NON_DEFAULT_LEDGER_STATES = {"experimental", "prototype", "target"}
 
 
+def _parse_quiet_at(value):
+    """Parse an optional timezone-aware ISO-8601 UTC timestamp for `quiet_at`."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, dt.datetime):
+        parsed = value
+    elif isinstance(value, str):
+        try:
+            parsed = dt.datetime.fromisoformat(value.strip())
+        except ValueError as exc:
+            raise ValueError(f"invalid quiet_at timestamp: {value!r}") from exc
+    else:
+        raise ValueError("quiet_at must be an ISO-8601 timestamp string or datetime")
+    if parsed.tzinfo is None:
+        raise ValueError("quiet_at must include an explicit timezone offset (e.g. Z or +00:00)")
+    return parsed.astimezone(dt.timezone.utc).replace(microsecond=0)
+
+
 def config(ref=None):
-    """Read settings and the reservation ceiling from one immutable snapshot."""
+    """Read settings, reservation ceiling, and optional quiet_at from one immutable snapshot."""
     if ref:
         rc, sha = git("rev-parse", "--verify", f"{ref}^{{commit}}")
         if rc or not re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -158,30 +176,113 @@ def config(ref=None):
                 raise ValueError(f"missing authoritative frontier/{name}")
             return tomllib.loads(body)
     else:
+
         def read(name):
             return tomllib.loads((ROOT / name).read_text(encoding="utf-8"))
 
     cfg = read("config.toml")
+    quiet_raw = cfg.get("quiet_at")
     if "limits_file" in cfg:
         if cfg["limits_file"] != "limits.toml" or cfg.get("max_live_holds") != 0:
             raise ValueError("invalid operational-limits migration marker")
         limits = read("limits.toml")
-        if set(limits) != {"max_live_holds"}:
-            raise ValueError("limits.toml must contain only max_live_holds")
+        if "max_live_holds" not in limits or not set(limits) <= {"max_live_holds", "quiet_at"}:
+            raise ValueError("limits.toml must contain max_live_holds and optional quiet_at only")
         cfg["max_live_holds"] = limits["max_live_holds"]
+        quiet_raw = limits.get("quiet_at")
     # Legacy config is supported for pre-migration commits and hermetic fixtures.
     cap = cfg.get("max_live_holds")
-    if type(cap) is not int or cap < 1:
-        raise ValueError("max_live_holds must be a positive integer")
+    if type(cap) is not int or cap < 0:
+        raise ValueError("max_live_holds must be a non-negative integer")
+    cfg["quiet_at"] = _parse_quiet_at(quiet_raw)
     return cfg
 
 
-def reservation_limit():
-    """Fail closed if authoritative operational settings cannot be read."""
+def swarm_state(ref="origin/master", at=None):
+    """Return authoritative swarm rest state (`open`, `drain`, `closing`, or `quiet`).
+
+    Fails closed to `quiet` whenever `config.toml` or `limits.toml` cannot be read or parsed.
+    """
+    t = now() if at is None else at
     try:
-        return config("origin/master")["max_live_holds"]
+        cfg = config(ref)
     except (OSError, ValueError) as exc:
-        sys.exit(f"cannot read reservation limit: {exc}")
+        return {
+            "state": "quiet",
+            "cap": 0,
+            "quiet_at": None,
+            "minutes_left": 0,
+            "draining": True,
+            "closing": False,
+            "quiet": True,
+            "unreadable": True,
+            "reason": f"cannot read reservation limit: {exc}",
+        }
+    cap = cfg["max_live_holds"]
+    quiet_at = cfg.get("quiet_at")
+    if quiet_at is not None and t >= quiet_at:
+        return {
+            "state": "quiet",
+            "cap": 0,
+            "quiet_at": quiet_at,
+            "minutes_left": 0,
+            "draining": cap == 0,
+            "closing": False,
+            "quiet": True,
+            "unreadable": False,
+            "reason": f"quiet_at {quiet_at.isoformat()} has passed",
+        }
+    closing = quiet_at is not None and t < quiet_at
+    mins_left = max(1, int(((quiet_at - t).total_seconds() + 59) // 60)) if closing else None
+    draining = cap == 0
+    if draining:
+        name = "drain"
+    elif closing:
+        name = "closing"
+    else:
+        name = "open"
+    return {
+        "state": name,
+        "cap": cap,
+        "quiet_at": quiet_at,
+        "minutes_left": mins_left,
+        "draining": draining,
+        "closing": closing,
+        "quiet": False,
+        "unreadable": False,
+        "reason": "",
+    }
+
+
+def _format_swarm_state_lines(rest):
+    """Render concise status lines for non-open swarm rest states."""
+    if rest["quiet"]:
+        return [
+            f"- **QUIET** ({rest['reason']}): take nothing new; write a handoff delta "
+            "(what was established, what was in progress, what remains), release your hold, and stop.",
+        ]
+    lines = []
+    if rest["draining"]:
+        lines.append(
+            "- **DRAIN** (`max_live_holds = 0`): take nothing new, finish what you hold, and leave."
+        )
+    if rest["closing"]:
+        lines.append(
+            f"- **CLOSING** ({rest['minutes_left']} min left until `quiet_at` "
+            f"{rest['quiet_at'].isoformat()}): new claims and renewals clip to `quiet_at`."
+        )
+    return lines
+
+
+def reservation_limit():
+    """Fail closed to quiet if authoritative operational settings cannot be read."""
+    rest = swarm_state("origin/master")
+    if rest["quiet"]:
+        sys.exit(
+            f"swarm is quiet ({rest['reason']}): take nothing new; write a handoff delta, "
+            "release any hold, and stop"
+        )
+    return rest["cap"]
 
 
 def git(*args, inp=None, env=None):
@@ -612,6 +713,12 @@ def take_review(cid, number, head, by, hours):
     check_review_pr(cid, number, head)
     c = review_card(cid, number, head, statuses=("open", "review"))
     _fetch_master(strict=True)
+    rest = swarm_state("origin/master")
+    if rest["quiet"]:
+        sys.exit(
+            f"swarm is quiet ({rest['reason']}): cannot start integration; write a handoff delta, "
+            "release or yield your hold, and stop"
+        )
     trunk = _trunk_item(cid)
     if not trunk or trunk.get("status") not in ("open", "review") or trunk.get("needs_louis"):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
@@ -625,7 +732,7 @@ def take_review(cid, number, head, by, hours):
     is_live = live(lease)
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
-    if not is_live and sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
+    if not is_live and sum(live(v) for _, v in all_holds.values()) >= rest["cap"]:
         state = "released" if lease.get("released") else "expired"
         sys.exit(f"{state} reservation cannot be revived at capacity")
     if (
@@ -659,6 +766,9 @@ def take_review(cid, number, head, by, hours):
     if hit:
         sys.exit(f"{cid} overlaps another live reservation: {hit[0]}")
     check_review_pr(cid, number, head)
+    exp_dt = now() + dt.timedelta(hours=hours)
+    if rest["closing"]:
+        exp_dt = min(exp_dt, rest["quiet_at"])
     updated = {
         **lease,
         "holder": by,
@@ -669,7 +779,7 @@ def take_review(cid, number, head, by, hours):
         "phase": "integration",
         "pr": number,
         "pr_head": head,
-        "expires": (now() + dt.timedelta(hours=hours)).isoformat(),
+        "expires": exp_dt.isoformat(),
         "released": False,
     }
     updated.pop("terminal", None)
@@ -1834,10 +1944,7 @@ def release_completion_state(
     except (OSError, ValueError):
         local_cfg = {}
         max_open = 12
-    try:
-        hold_cap = config("origin/master")["max_live_holds"]
-    except (OSError, ValueError):
-        hold_cap = local_cfg.get("max_live_holds", 20)
+    hold_cap = swarm_state("origin/master")["cap"]
     n_open = sum(c.get("status") == "open" for c in claims)
     live_cap_reached = len(live_holds) >= hold_cap
 
@@ -2490,10 +2597,7 @@ def result_to_release(
         max_open = cfg.get("max_open_claims", 12)
     except (OSError, ValueError):
         max_open = 12
-    try:
-        hold_cap = config("origin/master")["max_live_holds"]
-    except (OSError, ValueError):
-        hold_cap = cfg.get("max_live_holds", 20) if "cfg" in locals() else 20
+    hold_cap = swarm_state("origin/master")["cap"]
     n_open = sum(c.get("status") == "open" for c in claims)
     live_cap_reached = len(live_holds) >= hold_cap
     prs_by_claim = {}
@@ -3309,6 +3413,8 @@ def brief_rule(rules=False):
 def brief(can, rules=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
+    _fetch_master(strict=False)
+    rest = swarm_state("origin/master")
     claims, cards = load("claims"), load("blog")
     all_holds = holds(strict=False)
     held = {k: v for k, (_, v) in all_holds.items() if live(v)}
@@ -3333,6 +3439,9 @@ def brief(can, rules=False):
         "\n## Needs Louis\n"
         + ("\n".join(f"- {c['id']}: {c['needs_louis']}" for c in louis) or "- nothing")
     )
+    rest_lines = _format_swarm_state_lines(rest)
+    if rest_lines:
+        print("\n## Swarm state\n" + "\n".join(rest_lines))
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
     print(
         "\n## Open flags\n"
@@ -3395,34 +3504,73 @@ def brief(can, rules=False):
             c["id"],
         )
     )
+    delta_list = heads("deltas", DELTA_HEAD)
+    latest_delta = {}
+    for dp, _, dh in delta_list:
+        dcid = (dh.get("claim") or "").strip()
+        if dcid and dcid != "none" and dcid not in latest_delta:
+            latest_delta[dcid] = (dp, dh)
     print("\n## What you can take (highest priority first)")
-    if review_lines[0].startswith("- UNAVAILABLE:"):
-        print("- Review discovery unavailable: these local suggestions are not a verified queue.")
-    for c in take:
-        suffix = f", stage {c['stage']}" if "stage" in c else ""
-        if _is_deferred_perf(c):
-            suffix += (
-                f" [defer merge until {cv['tag']} publishes: touches pinned perf-fp "
-                f"{cv['fingerprint']}; branch work OK]"
-            )
-        print(row(c, eff_p.get(c["id"])) + suffix)
-    other = [c for c in take if c["kind"] in ("explore", "synthesise")]
-    if other:
+    if rest["quiet"]:
         print(
-            f"\n## Or explore or synthesise (about one session in five): {', '.join(c['id'] for c in other)}"
+            f"- Swarm is quiet ({rest['reason']}): take nothing new; write a handoff delta "
+            "(what was established, what was in progress, what remains), release your hold, and stop."
         )
+    elif rest["draining"]:
+        print(
+            "- Swarm is draining (max_live_holds = 0): take nothing new, finish what you hold, and leave."
+        )
+    else:
+        if rest["closing"]:
+            print(
+                f"- Swarm is closing ({rest['minutes_left']} min left until "
+                f"{rest['quiet_at'].isoformat()}): new claims and renewals clip to quiet_at."
+            )
+        if review_lines[0].startswith("- UNAVAILABLE:"):
+            print("- Review discovery unavailable: these local suggestions are not a verified queue.")
+        for c in take:
+            suffix = f", stage {c['stage']}" if "stage" in c else ""
+            if _is_deferred_perf(c):
+                suffix += (
+                    f" [defer merge until {cv['tag']} publishes: touches pinned perf-fp "
+                    f"{cv['fingerprint']}; branch work OK]"
+                )
+            hand = latest_delta.get(c["id"])
+            if hand and (hand[1].get("outcome") or "").strip() == "partial":
+                suffix += f" [resume from frontier/deltas/{hand[0].name}]"
+            print(row(c, eff_p.get(c["id"])) + suffix)
+        other = [c for c in take if c["kind"] in ("explore", "synthesise")]
+        if other:
+            print(
+                f"\n## Or explore or synthesise (about one session in five): {', '.join(c['id'] for c in other)}"
+            )
     n_dead = len((ROOT / "dead-ends.tsv").read_text().splitlines()) - 1
     print(
         f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Read it before proposing a direction."
     )
     print("\n## Recent deltas")
-    for p, _, h in heads("deltas", DELTA_HEAD)[:6]:
+    for p, _, h in delta_list[:6]:
         print(f"- {p.name}: {h.get('claim')}, {h.get('outcome')} ({h.get('by')})")
 
 
 def claim(cid, by, hours):
     """Acquire a hold on `cid`, atomically, on origin."""
     _fetch_master(strict=True)
+    rest = swarm_state("origin/master")
+    if rest["quiet"]:
+        sys.exit(
+            f"swarm is quiet ({rest['reason']}): take nothing new; write a handoff delta, "
+            "release any hold, and stop"
+        )
+    if rest["draining"]:
+        extra = (
+            f" ({rest['minutes_left']} min left until quiet_at {rest['quiet_at'].isoformat()})"
+            if rest["closing"]
+            else ""
+        )
+        sys.exit(
+            f"swarm is draining (max_live_holds = 0){extra}: take nothing new, finish what you hold, and leave"
+        )
     c = item(cid, fetch=False)
     if c.get("status") != "open":
         sys.exit(f"{cid} is {c.get('status')}, not open")
@@ -3441,7 +3589,7 @@ def claim(cid, by, hours):
     all_holds = holds()
     if any(live(v) for _, v in all_holds.values()):
         all_holds = reconcile_integrations(all_holds, fetch_master=False)
-    if sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
+    if sum(live(v) for _, v in all_holds.values()) >= rest["cap"]:
         sys.exit(
             "the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
         )
@@ -3454,12 +3602,17 @@ def claim(cid, by, hours):
         k, holder, shared = hit[0]
         sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
     t = now()
+    exp_dt = t + dt.timedelta(hours=hours)
+    clipped = False
+    if rest["closing"] and exp_dt > rest["quiet_at"]:
+        exp_dt = rest["quiet_at"]
+        clipped = True
     new = {
         "id": cid,
         "holder": by,
         "session": secrets.token_hex(6),
         "claimed_at": t.isoformat(),
-        "expires": (t + dt.timedelta(hours=hours)).isoformat(),
+        "expires": exp_dt.isoformat(),
         "owned_paths": paths,
         "mechanisms": c.get("mechanisms", []),
         "base": git("rev-parse", "origin/master")[1],
@@ -3470,6 +3623,12 @@ def claim(cid, by, hours):
         sys.exit(f"not acquired (someone else moved hold/{cid} first, or the push failed):\n{out}")
     print(f"acquired {cid} until {new['expires']}; your session is {new['session']}")
     print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
+    if rest["closing"]:
+        note = " (clipped to quiet_at)" if clipped else ""
+        print(
+            f"closing: {rest['minutes_left']} min left until quiet_at "
+            f"{rest['quiet_at'].isoformat()}{note}"
+        )
     if c.get("premises"):
         print(f"premises to re-read first: {', '.join(c['premises'])}")
 
@@ -4048,6 +4207,12 @@ def main(argv):
             k, holder, shared = hit[0]
             sys.exit(f"{cid} conflicts on {shared} with live hold {k} (held by {holder})")
         _fetch_master(strict=True)
+        rest = swarm_state("origin/master")
+        if rest["quiet"]:
+            sys.exit(
+                f"swarm is quiet ({rest['reason']}): cannot proceed with consequential actions; "
+                "write a handoff delta, release your hold, and stop"
+            )
         c = item(cid, fetch=False, required=False)
         claim_data = {
             "premises": c.get("premises", []),
@@ -4056,15 +4221,40 @@ def main(argv):
         if open_flags(cid, claim_data=claim_data, fetch=False, strict=True):
             sys.exit(f"{cid} has an open flag")
         print(f"{cid}: held live by this session; no open flag")
+        if rest["draining"]:
+            print("draining (max_live_holds = 0): finish what you hold and leave")
+        if rest["closing"]:
+            print(
+                f"closing: {rest['minutes_left']} min left until quiet_at "
+                f"{rest['quiet_at'].isoformat()}"
+            )
     elif cmd == "renew":
+        _fetch_master(strict=True)
+        rest = swarm_state("origin/master")
+        if rest["quiet"]:
+            sys.exit(
+                f"swarm is quiet ({rest['reason']}): cannot renew; "
+                "write a handoff delta, release your hold, and stop"
+            )
         admission = admission_snapshot()
         sha, lease = mine(argv[2], opt("--session"))
-        updated = {**lease, "expires": (now() + dt.timedelta(hours=hours)).isoformat()}
+        exp_dt = now() + dt.timedelta(hours=hours)
+        clipped = False
+        if rest["closing"] and exp_dt > rest["quiet_at"]:
+            exp_dt = rest["quiet_at"]
+            clipped = True
+        updated = {**lease, "expires": exp_dt.isoformat()}
         ok, out = write_lease(argv[2], updated, sha, sha, admission)
         if not ok:
             print(f"not renewed:\n{out}", file=sys.stderr)
             return 1
         print(f"renewed until {updated['expires']}")
+        if rest["closing"]:
+            note = " (clipped to quiet_at)" if clipped else ""
+            print(
+                f"closing: {rest['minutes_left']} min left until quiet_at "
+                f"{rest['quiet_at'].isoformat()}{note}"
+            )
         presence_checkpoint()
     elif cmd == "release":
         sha, lease = holds().get(argv[2], (None, None))

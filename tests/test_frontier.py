@@ -1382,12 +1382,12 @@ class TestFrontierStress(unittest.TestCase):
             BASE_CONFIG.replace("max_live_holds = 3", 'limits_file = "limits.toml"\nmax_live_holds = 0')
         )
         limit = fr / "limits.toml"
-        limit.write_text("max_live_holds = 0\n")
+        limit.write_text("max_live_holds = -1\n")
         _git(seed, "add", "frontier")
         _git(seed, "commit", "-m", "invalid limit")
         _git(seed, "push", "origin", "master")
         author = self.sb.clone("invalid-limit")
-        for value in ("0", "true", '"10"', "-1"):
+        for value in ("true", '"10"', "-1"):
             limit.write_text(f"max_live_holds = {value}\n")
             _git(seed, "add", "frontier")
             if subprocess.run(["git", "-C", str(seed), "diff", "--cached", "--quiet"]).returncode:
@@ -5029,6 +5029,212 @@ class TestBriefRule(unittest.TestCase):
         cursor.write_text("not a digest\n")
         out = self._brief(a)
         self.assertIn("Minimal brief block for tests.", out, "an unrecognised cursor reprints the rule")
+
+
+class TestSwarmQuietState(unittest.TestCase):
+    """Claim swarm-quiet-state: drain, closing, quiet, fail-closed limits, and handoff resumption."""
+
+    def setUp(self) -> None:
+        """Create an isolated temporary bare remote using frontier/limits.toml."""
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-quiet-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.seed
+        fr = seed / "frontier"
+        (fr / "config.toml").write_text(
+            BASE_CONFIG.replace(
+                "max_live_holds = 3",
+                'limits_file = "limits.toml"\nmax_live_holds = 0',
+            )
+        )
+        (fr / "limits.toml").write_text("max_live_holds = 3\n")
+        _git(seed, "add", "frontier")
+        _git(seed, "commit", "-m", "enable limits.toml for swarm-quiet-state tests")
+        _git(seed, "push", "origin", "master")
+
+    def tearDown(self) -> None:
+        """Remove temporary directories after each test."""
+        self._td.cleanup()
+
+    def _set_limits(self, body: str | None) -> None:
+        """Update or remove frontier/limits.toml on origin/master."""
+        seed = self.sb.seed
+        lim = seed / "frontier" / "limits.toml"
+        if body is None:
+            _git(seed, "rm", "frontier/limits.toml")
+        else:
+            lim.write_text(body)
+            _git(seed, "add", "frontier/limits.toml")
+        if subprocess.run(["git", "-C", str(seed), "diff", "--cached", "--quiet"]).returncode:
+            _git(seed, "commit", "-m", "update limits.toml")
+            _git(seed, "push", "origin", "master")
+
+    @staticmethod
+    def _parse_session(text: str) -> str:
+        """Extract the session token from `frontier.py claim` output."""
+        m = re.search(r"session is ([0-9a-f]+)", text)
+        assert m, f"no session in: {text}"
+        return m.group(1)
+
+    @staticmethod
+    def _parse_expires(text: str) -> dt.datetime:
+        """Extract the ISO-8601 expiry timestamp from claim/renew output."""
+        m = re.search(r"until (\d{4}-\d{2}-\d{2}T[0-9:+.-]+)", text)
+        assert m, f"no expires in: {text}"
+        return dt.datetime.fromisoformat(m.group(1))
+
+    def test_drain_cap_zero_accepted_and_refuses_new_work(self) -> None:
+        """Cap 0 is accepted: claim refuses with drain, brief says drain, existing hold can finish."""
+        worker = self.sb.clone("drain-worker")
+        first = self.sb.run_frontier(worker, "claim", "c1", "--by", "worker")
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        sess = self._parse_session(first.stdout)
+
+        self._set_limits("max_live_holds = 0\n")
+        # `frontier.py check` accepts cap 0 on trunk/worktree
+        _git(worker, "pull", "--ff-only", "origin", "master")
+        chk = self.sb.run_frontier(worker, "check")
+        self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
+
+        # New claim refuses with a drain message
+        c2 = self.sb.run_frontier(worker, "claim", "c2", "--by", "worker")
+        self.assertNotEqual(c2.returncode, 0)
+        self.assertIn("drain", (c2.stdout + c2.stderr).lower())
+
+        # Brief says drain and offers no new claims
+        br = self.sb.run_frontier(worker, "brief", "--can", "shell")
+        self.assertEqual(br.returncode, 0, br.stdout + br.stderr)
+        self.assertIn("drain", br.stdout.lower())
+        take_sec = br.stdout[br.stdout.index("## What you can take") :]
+        self.assertNotIn("**c2**", take_sec)
+
+        # Existing live holder can still verify, renew, mark, write delta, and release
+        ver = self.sb.run_frontier(worker, "verify", "c1", "--session", sess)
+        self.assertEqual(ver.returncode, 0, ver.stdout + ver.stderr)
+        self.assertIn("draining", ver.stdout.lower())
+        ren = self.sb.run_frontier(worker, "renew", "c1", "--session", sess, "--hours", "2")
+        self.assertEqual(ren.returncode, 0, ren.stdout + ren.stderr)
+        mk = self.sb.run_frontier(worker, "mark", "c1", "--status", "done")
+        self.assertEqual(mk.returncode, 0, mk.stdout + mk.stderr)
+        rel = self.sb.run_frontier(worker, "release", "c1", "--session", sess)
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+    def test_closing_quiet_at_ahead_shows_minutes_left_and_clips_leases(self) -> None:
+        """A future quiet_at shows minutes left at checkpoints and clips claim --hours and renew."""
+        quiet_at = (
+            dt.datetime.now(dt.timezone.utc).replace(microsecond=0) + dt.timedelta(minutes=45)
+        )
+        self._set_limits(f'max_live_holds = 3\nquiet_at = "{quiet_at.isoformat()}"\n')
+        worker = self.sb.clone("closing-worker")
+
+        br = self.sb.run_frontier(worker, "brief", "--can", "shell")
+        self.assertEqual(br.returncode, 0, br.stdout + br.stderr)
+        self.assertIn("closing", br.stdout.lower())
+        self.assertIn("min left", br.stdout.lower())
+
+        cl = self.sb.run_frontier(worker, "claim", "c1", "--by", "worker", "--hours", "8")
+        self.assertEqual(cl.returncode, 0, cl.stdout + cl.stderr)
+        self.assertIn("min left", cl.stdout.lower())
+        self.assertEqual(self._parse_expires(cl.stdout), quiet_at)
+        sess = self._parse_session(cl.stdout)
+
+        ver = self.sb.run_frontier(worker, "verify", "c1", "--session", sess)
+        self.assertEqual(ver.returncode, 0, ver.stdout + ver.stderr)
+        self.assertIn("min left", ver.stdout.lower())
+
+        ren = self.sb.run_frontier(worker, "renew", "c1", "--session", sess, "--hours", "8")
+        self.assertEqual(ren.returncode, 0, ren.stdout + ren.stderr)
+        self.assertIn("min left", ren.stdout.lower())
+        self.assertEqual(self._parse_expires(ren.stdout), quiet_at)
+
+        rel = self.sb.run_frontier(worker, "release", "c1", "--session", sess)
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+    def test_quiet_passed_refuses_work_and_handoff_resumes_after_reopen(self) -> None:
+        """A passed quiet_at makes brief/claim/renew/verify say quiet; release/mark/delta still work."""
+        worker = self.sb.clone("quiet-worker")
+        cl = self.sb.run_frontier(worker, "claim", "c1", "--by", "worker")
+        self.assertEqual(cl.returncode, 0, cl.stdout + cl.stderr)
+        sess = self._parse_session(cl.stdout)
+
+        past = dt.datetime.now(dt.timezone.utc).replace(microsecond=0) - dt.timedelta(minutes=10)
+        self._set_limits(f'max_live_holds = 3\nquiet_at = "{past.isoformat()}"\n')
+
+        br = self.sb.run_frontier(worker, "brief", "--can", "shell")
+        self.assertEqual(br.returncode, 0, br.stdout + br.stderr)
+        self.assertIn("quiet", br.stdout.lower())
+        take_sec = br.stdout[br.stdout.index("## What you can take") :]
+        self.assertNotIn("**c2**", take_sec)
+
+        for cmd in (
+            ("claim", "c2", "--by", "worker"),
+            ("renew", "c1", "--session", sess, "--hours", "2"),
+            ("verify", "c1", "--session", sess),
+        ):
+            r = self.sb.run_frontier(worker, *cmd)
+            self.assertNotEqual(r.returncode, 0, f"{cmd} must refuse when quiet")
+            self.assertIn("quiet", (r.stdout + r.stderr).lower())
+
+        # Handoff delta + mark + release all continue working under quiet
+        delta = worker / "frontier" / "deltas" / "2026-11-28-c1-quiet-handoff.md"
+        delta.write_text(
+            "claim: c1\nby: worker\noutcome: partial\nevidence: quiet handoff\n\n"
+            "**What was asked:** c1.\n**What I found:** half done.\n"
+            "**What changed:** none.\n**What's next:** resume c1.\n**Caveats:** quiet stop.\n"
+        )
+        mk = self.sb.run_frontier(worker, "mark", "c1", "--status", "open")
+        self.assertEqual(mk.returncode, 0, mk.stdout + mk.stderr)
+        rel = self.sb.run_frontier(worker, "release", "c1", "--session", sess)
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+        # Commit handoff delta, reopen limits, and confirm brief offers resumption from that delta
+        _git(worker, "pull", "--ff-only", "origin", "master")
+        chk = self.sb.run_frontier(worker, "check")
+        self.assertEqual(chk.returncode, 0, chk.stdout + chk.stderr)
+        _git(worker, "add", "frontier/deltas/2026-11-28-c1-quiet-handoff.md")
+        _git(worker, "commit", "-m", "docs: quiet handoff delta for c1")
+        _git(worker, "push", "origin", "master")
+        _git(self.sb.seed, "pull", "--ff-only", "origin", "master")
+        self._set_limits("max_live_holds = 3\n")
+
+        br_open = self.sb.run_frontier(worker, "brief", "--can", "shell")
+        self.assertEqual(br_open.returncode, 0, br_open.stdout + br_open.stderr)
+        self.assertIn("[resume from frontier/deltas/2026-11-28-c1-quiet-handoff.md]", br_open.stdout)
+
+    def test_unparseable_and_invalid_limits_fail_closed_as_quiet(self) -> None:
+        """Unparseable, invalid, or missing limits.toml reads as quiet across brief/claim/renew/verify."""
+        worker = self.sb.clone("broken-limits-worker")
+        cl = self.sb.run_frontier(worker, "claim", "c1", "--by", "worker")
+        self.assertEqual(cl.returncode, 0, cl.stdout + cl.stderr)
+        sess = self._parse_session(cl.stdout)
+
+        bad_bodies: list[str | None] = [
+            "max_live_holds = [\n",  # syntax error
+            'max_live_holds = 3\nquiet_at = "2026-11-28T18:00:00"\n',  # missing timezone
+            'max_live_holds = 3\nquiet_at = "not-a-date"\n',
+            "max_live_holds = 3\nunknown_key = 1\n",
+            None,  # missing limits.toml
+        ]
+        for body in bad_bodies:
+            self._set_limits(body)
+            br = self.sb.run_frontier(worker, "brief", "--can", "shell")
+            self.assertEqual(br.returncode, 0, br.stdout + br.stderr)
+            self.assertIn("quiet", br.stdout.lower())
+            take_sec = br.stdout[br.stdout.index("## What you can take") :]
+            self.assertNotIn("**c2**", take_sec)
+            for cmd in (
+                ("claim", "c2", "--by", "worker"),
+                ("renew", "c1", "--session", sess, "--hours", "2"),
+                ("verify", "c1", "--session", sess),
+            ):
+                r = self.sb.run_frontier(worker, *cmd)
+                self.assertNotEqual(r.returncode, 0, f"{cmd} must fail closed on {body!r}")
+                self.assertIn("quiet", (r.stdout + r.stderr).lower())
+
+        # Even while limits.toml is missing, release and mark still work!
+        mk = self.sb.run_frontier(worker, "mark", "c1", "--status", "open")
+        self.assertEqual(mk.returncode, 0, mk.stdout + mk.stderr)
+        rel = self.sb.run_frontier(worker, "release", "c1", "--session", sess)
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
 
 
 secrets_counter = [0]
