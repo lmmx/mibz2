@@ -506,3 +506,409 @@ def test_reader_nonblocking_lines_and_read_full(threads):
         assert bytes(out) == _LINE_RAW
         assert f.raw.verified
 
+
+# Multi-block level-1 UTF-8 + mixed EOL corpus with `\r|\n` and 2/3/4-byte UTF-8
+# sequences placed right across 100 kB bzip2 block boundaries.
+def _build_text_boundary_payload() -> bytes:
+    parts: list[bytes] = []
+    # Block 1: fill to 99,999 bytes ending with `\r`, followed by `\n` at byte 100,000.
+    head = (
+        "alpha\nbeta\r\ngamma\rdelta\r\ncafé\r\n日本語\r🚀🔥\nline-with-only-cr\rnext\r\n"
+    ).encode("utf-8")
+    parts.append(head)
+    pad1 = 99_999 - len(head)
+    parts.append(b"a" * (pad1 - 1) + b"\n")
+    cur = sum(len(p) for p in parts)
+    parts.append(b"x" * (99_999 - cur))
+    parts.append(b"\r")  # byte 99,999 (last byte of ~100 kB block)
+    parts.append(b"\n")  # byte 100,000 (first byte of next block)
+
+    # Straddle a 4-byte emoji (😀 = 4 bytes) across byte 200,000.
+    cur = sum(len(p) for p in parts)
+    pad2 = 199_998 - cur
+    parts.append(b"b" * (pad2 - 1) + b"\n")
+    parts.append("😀".encode("utf-8"))  # bytes 199,998..200,002
+    parts.append("é中😀\r\n".encode("utf-8"))
+
+    # Straddle a 3-byte char (中 = 3 bytes) across byte 300,000 and end with lone `\r`.
+    cur = sum(len(p) for p in parts)
+    pad3 = 299_999 - cur
+    parts.append(b"c" * (pad3 - 1) + b"\n")
+    parts.append("中".encode("utf-8"))  # bytes 299,999..300,002
+    parts.append("tail-no-nl\r\nfinal-lone-cr\r".encode("utf-8"))
+    return b"".join(parts)
+
+
+_TEXT_RAW = _build_text_boundary_payload()
+_TEXT_COMPRESSED = bz2.compress(_TEXT_RAW, compresslevel=1)
+
+
+def test_open_mode_and_argument_validation(tmp_path):
+    p = tmp_path / "sample.bz2"
+    p.write_bytes(bz2.compress(b"hello\nworld\n"))
+
+    # Positional & keyword modes + backwards-compatible positional threads.
+    with mibz2.open(p, "rb") as f:
+        assert isinstance(f, io.BufferedReader)
+        assert f.read() == b"hello\nworld\n"
+    with mibz2.open(p, "r") as f:
+        assert isinstance(f, io.BufferedReader)
+        assert f.read() == b"hello\nworld\n"
+    with mibz2.open(p, 2) as f:
+        assert isinstance(f, io.BufferedReader)
+        assert f.read() == b"hello\nworld\n"
+    with mibz2.open(p, 2, 65536) as f:
+        assert isinstance(f, io.BufferedReader)
+        assert f.read() == b"hello\nworld\n"
+    with mibz2.open(p, "rt", encoding="utf-8") as f:
+        assert isinstance(f, io.TextIOBase)
+        assert f.read() == "hello\nworld\n"
+    with mibz2.open(p, mode="rt", threads=2, encoding="utf-8") as f:
+        assert isinstance(f, io.TextIOBase)
+        assert f.read() == "hello\nworld\n"
+
+    # Binary mode rejects text-only kwargs.
+    for kw in ({"encoding": "utf-8"}, {"errors": "strict"}, {"newline": "\n"}):
+        with pytest.raises(ValueError, match="binary mode"):
+            mibz2.open(p, "rb", **kw)  # type: ignore[call-overload]
+
+    # Invalid mode / newline / duplicate arguments.
+    for bad_mode in ("wt", "wb", "w", "x", "rtb", ""):
+        with pytest.raises(ValueError, match="Invalid mode"):
+            mibz2.open(p, bad_mode)  # type: ignore[call-overload]
+    with pytest.raises(ValueError, match="newline"):
+        mibz2.open(p, "rt", newline="x")
+    with pytest.raises(TypeError, match="mode"):
+        mibz2.open(p, "rt", mode="rt")  # type: ignore[call-overload]
+    with pytest.raises(TypeError, match="threads"):
+        mibz2.open(p, 2, threads=2)  # type: ignore[call-overload]
+
+
+@pytest.mark.parametrize("threads", [1, 4])
+@pytest.mark.parametrize("newline", [None, "", "\n", "\r", "\r\n"])
+def test_open_rt_parity_with_stdlib_bz2(threads, newline):
+    # Whole-stream read().
+    with (
+        bz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", encoding="utf-8", newline=newline) as ref,
+        mibz2.open(
+            io.BytesIO(_TEXT_COMPRESSED),
+            "rt",
+            threads=threads,
+            encoding="utf-8",
+            newline=newline,
+        ) as got,
+    ):
+        assert got.read() == ref.read()
+        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+
+    # Bounded read(size) across block boundaries, multi-byte UTF-8, and \r|\n.
+    sizes = [0, 1, 2, 7, 13, 99_980, 3, 1, 1, 99_995, 5, 100_000, 50_000]
+    with (
+        bz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", encoding="utf-8", newline=newline) as ref,
+        mibz2.open(
+            io.BytesIO(_TEXT_COMPRESSED),
+            "rt",
+            threads=threads,
+            encoding="utf-8",
+            newline=newline,
+        ) as got,
+    ):
+        for sz in sizes:
+            assert got.read(sz) == ref.read(sz)
+        assert got.read() == ref.read()
+        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+
+    # Iteration and readlines().
+    with (
+        bz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", encoding="utf-8", newline=newline) as ref,
+        mibz2.open(
+            io.BytesIO(_TEXT_COMPRESSED),
+            "rt",
+            threads=threads,
+            encoding="utf-8",
+            newline=newline,
+        ) as got,
+    ):
+        ref_lines = list(ref)
+        got_lines = list(got)
+        assert got_lines == ref_lines
+        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+
+    with (
+        bz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", encoding="utf-8", newline=newline) as ref,
+        mibz2.open(
+            io.BytesIO(_TEXT_COMPRESSED),
+            "rt",
+            threads=threads,
+            encoding="utf-8",
+            newline=newline,
+        ) as got,
+    ):
+        assert got.readlines() == ref.readlines()
+        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+
+    # readlines(hint) and bounded readline(size).
+    with (
+        bz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", encoding="utf-8", newline=newline) as ref,
+        mibz2.open(
+            io.BytesIO(_TEXT_COMPRESSED),
+            "rt",
+            threads=threads,
+            encoding="utf-8",
+            newline=newline,
+        ) as got,
+    ):
+        for sz in (0, 1, 3, 7, 15, 100_050, -1):
+            assert got.readline(sz) == ref.readline(sz)
+        # Hint stops at a line boundary with at least `hint` characters read.
+        batch = got.readlines(10)
+        assert batch and sum(len(x) for x in batch) >= 10
+        rest = got.readlines()
+        ref_rest = ref.readlines()
+        assert batch + rest == ref_rest
+        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize("threads", [1, 4])
+def test_open_rt_encodings_errors_and_invalid_utf8(threads):
+    # Non-UTF-8 encodings and BOM fall back cleanly to io.TextIOWrapper.
+    for enc, text in [
+        ("latin-1", "café naïve\r\nüber\n"),
+        ("utf-16", "hello 世界\n😀\n"),
+        ("utf-8-sig", "\ufeffbom-line\nnext\n"),
+    ]:
+        comp = bz2.compress(text.encode(enc))
+        with (
+            bz2.open(io.BytesIO(comp), "rt", encoding=enc) as ref,
+            mibz2.open(io.BytesIO(comp), "rt", threads=threads, encoding=enc) as got,
+        ):
+            assert got.read() == ref.read()
+
+    # Invalid UTF-8: replace / ignore match stdlib, strict raises exact UnicodeDecodeError.
+    bad_utf8 = b"ok-line\nbad-\xff\xfe-bytes\nend\n"
+    bad_comp = bz2.compress(bad_utf8)
+    for err_mode in ("replace", "ignore"):
+        with (
+            bz2.open(io.BytesIO(bad_comp), "rt", encoding="utf-8", errors=err_mode) as ref,
+            mibz2.open(
+                io.BytesIO(bad_comp),
+                "rt",
+                threads=threads,
+                encoding="utf-8",
+                errors=err_mode,
+            ) as got,
+        ):
+            assert got.read() == ref.read()
+
+    # Strict UTF-8 error metadata matches Python's bytes.decode("utf-8", "strict").
+    with pytest.raises(UnicodeDecodeError) as ref_exc:
+        b"bad-\xff\xfe-bytes\n".decode("utf-8", "strict")
+
+    for op_name in ("read", "read_bounded", "readline", "readlines", "iter"):
+        with mibz2.open(
+            io.BytesIO(bad_comp), "rt", threads=threads, encoding="utf-8", errors="strict"
+        ) as got:
+            with pytest.raises(UnicodeDecodeError) as got_exc:
+                if op_name == "read":
+                    got.read()
+                elif op_name == "read_bounded":
+                    while got.read(5):
+                        pass
+                elif op_name == "readline":
+                    assert got.readline() == "ok-line\n"
+                    got.readline()
+                elif op_name == "readlines":
+                    got.readlines()
+                else:
+                    it = iter(got)
+                    assert next(it) == "ok-line\n"
+                    next(it)
+            assert got_exc.value.reason == ref_exc.value.reason
+
+
+@pytest.mark.parametrize("threads", [1, 4])
+def test_open_rt_contract_detach_close_and_corrupt(threads):
+    # Contract: TextIOBase, properties, detach(), and post-detach errors.
+    f = mibz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", threads=threads, encoding="utf-8")
+    assert isinstance(f, io.TextIOBase)
+    assert f.readable()
+    assert f.encoding == "utf-8"
+    assert f.errors == "strict"
+    assert isinstance(f.buffer, io.BufferedReader)
+    assert isinstance(f.buffer.raw, mibz2.BZ2Reader)
+    first = f.readline()
+    assert first == "alpha\n"
+
+    buf = f.detach()
+    for op in (
+        lambda x: x.read(),
+        lambda x: x.read(5),
+        lambda x: x.readline(),
+        lambda x: x.readlines(),
+        lambda x: list(x),
+        lambda x: next(x),
+        lambda x: x.buffer,
+        lambda x: x.detach(),
+    ):
+        with pytest.raises(ValueError, match="detached"):
+            op(f)
+    rest = buf.read()
+    assert first.encode("utf-8") + rest == _TEXT_RAW
+    assert buf.raw.verified
+    buf.close()
+
+    # Closed file raises ValueError on every operation.
+    f2 = mibz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", threads=threads, encoding="utf-8")
+    f2.close()
+    assert f2.closed
+    for op in (
+        lambda x: x.read(),
+        lambda x: x.read(5),
+        lambda x: x.readline(),
+        lambda x: x.readlines(),
+        lambda x: list(x),
+        lambda x: next(x),
+    ):
+        with pytest.raises(ValueError, match="closed"):
+            op(f2)
+
+    # Corrupt CRC raises DecodeError and leaves verified False.
+    bad = bytearray(_TEXT_COMPRESSED)
+    bad[len(bad) * 3 // 4] ^= 0x10
+    for mode in ("read", "readline", "readlines", "iter"):
+        with mibz2.open(io.BytesIO(bytes(bad)), "rt", threads=threads, encoding="utf-8") as bf:
+            with pytest.raises(mibz2.DecodeError):
+                if mode == "read":
+                    bf.read()
+                elif mode == "readline":
+                    while bf.readline():
+                        pass
+                elif mode == "readlines":
+                    bf.readlines()
+                else:
+                    for _ in bf:
+                        pass
+            assert not bf.buffer.raw.verified  # type: ignore[attr-defined]
+
+
+def test_bz2_decompressor_parity_with_stdlib():
+    # Empty stream + trailing bytes.
+    empty_bz2 = bz2.compress(b"")
+    d = mibz2.BZ2Decompressor()
+    assert not d.eof
+    assert d.needs_input
+    assert d.unused_data == b""
+    assert d.decompress(empty_bz2 + b"TAIL") == b""
+    assert d.eof
+    assert not d.needs_input
+    assert d.unused_data == b"TAIL"
+    with pytest.raises(EOFError):
+        d.decompress(b"")
+    with pytest.raises(EOFError):
+        d.decompress(b"", max_length=0)
+
+    # 1-byte feed parity on a compact stream.
+    small_payload = b"one-byte-feed\n" * 400
+    small_comp = bz2.compress(small_payload, compresslevel=1)
+    ref_1 = bz2.BZ2Decompressor()
+    got_1 = mibz2.BZ2Decompressor()
+    ref_1_out = bytearray()
+    got_1_out = bytearray()
+    for b in small_comp + b"T":
+        chunk = bytes([b])
+        if not ref_1.eof:
+            ref_1_out += ref_1.decompress(chunk)
+        if not got_1.eof:
+            got_1_out += got_1.decompress(chunk)
+        assert got_1.eof == ref_1.eof
+        if got_1.eof:
+            break
+    assert bytes(got_1_out) == bytes(ref_1_out) == small_payload
+    assert got_1.unused_data == ref_1.unused_data
+
+    # Chunk-size sweep on a multi-block stream (including 64-byte feeds + bytearray input).
+    payload = b"hello world\n" * 12_000 + bytes(range(256)) * 500
+    compressed = bz2.compress(payload, compresslevel=1)
+    for chunk_size in (64, 4096, 65_536, len(compressed)):
+        ref_d = bz2.BZ2Decompressor()
+        got_d = mibz2.BZ2Decompressor()
+        ref_out = bytearray()
+        got_out = bytearray()
+        src = compressed + b"EXTRA-TRAILING"
+        for i in range(0, len(src), chunk_size):
+            chunk = bytearray(src[i : i + chunk_size])
+            if not ref_d.eof:
+                ref_out += ref_d.decompress(chunk)
+            if not got_d.eof:
+                got_out += got_d.decompress(chunk)
+            assert got_d.eof == ref_d.eof
+            if got_d.eof:
+                assert got_d.unused_data == ref_d.unused_data
+                break
+        assert bytes(got_out) == bytes(ref_out) == payload
+        assert got_d.eof and not got_d.needs_input
+        assert got_d.unused_data == ref_d.unused_data
+
+    # max_length=0, 1, 7, 500, 65536: `eof` stays False until output drained!
+    for max_len in (1, 7, 500, 65_536):
+        got_d = mibz2.BZ2Decompressor()
+        out = bytearray()
+        # max_length=0 buffers input without emitting output.
+        assert got_d.decompress(compressed[:100], max_length=0) == b""
+        assert not got_d.eof
+        assert not got_d.needs_input
+        # Feed remaining bytes with trailing data.
+        rem = compressed[100:] + b"END"
+        pos = 0
+        while not got_d.eof:
+            if got_d.needs_input:
+                chunk = rem[pos : pos + 1024]
+                pos += len(chunk)
+            else:
+                chunk = b""
+            piece = got_d.decompress(chunk, max_length=max_len)
+            assert len(piece) <= max_len
+            out += piece
+            if not got_d.eof:
+                assert got_d.unused_data == b""
+        assert bytes(out) == payload
+        assert got_d.unused_data == b"END" + rem[pos:]
+        with pytest.raises(EOFError):
+            got_d.decompress(b"")
+
+    # Multi-stream handoff via unused_data.
+    p1 = b"stream-one\n" * 5000
+    p2 = b"stream-two\n" * 6000
+    p3 = b"stream-three\n" * 4000
+    multi = (
+        bz2.compress(p1, compresslevel=1)
+        + bz2.compress(p2, compresslevel=1)
+        + bz2.compress(p3, compresslevel=1)
+    )
+    decoded_streams = []
+    buf = multi
+    while buf:
+        dec = mibz2.BZ2Decompressor()
+        acc = bytearray()
+        pos = 0
+        while not dec.eof:
+            step = buf[pos : pos + 1024]
+            pos += len(step)
+            acc += dec.decompress(step, max_length=4096)
+            while not dec.eof and not dec.needs_input:
+                acc += dec.decompress(b"", max_length=4096)
+        decoded_streams.append(bytes(acc))
+        buf = dec.unused_data + buf[pos:]
+    assert decoded_streams == [p1, p2, p3]
+
+    # Corrupt magic, block data, and stream CRC all raise DecodeError.
+    with pytest.raises(mibz2.DecodeError):
+        mibz2.BZ2Decompressor().decompress(b"NOT-BZ2")
+    bad_block = bytearray(compressed)
+    bad_block[len(compressed) // 2] ^= 0x10
+    with pytest.raises(mibz2.DecodeError):
+        mibz2.BZ2Decompressor().decompress(bytes(bad_block))
+    bad_crc = bytearray(compressed)
+    bad_crc[-2] ^= 0x01
+    with pytest.raises(mibz2.DecodeError):
+        mibz2.BZ2Decompressor().decompress(bytes(bad_crc))
