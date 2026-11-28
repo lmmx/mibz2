@@ -1,10 +1,9 @@
-id = "trim-at-measured-kstar"
-holder = "antigravity"
-session = "3a96ae9cd947"
-claimed_at = "2026-11-28T22:38:46+00:00"
-expires = "2026-11-29T06:38:46+00:00"
+id = "sensate-flow-regulation"
+holder = "claude-code"
+session = "204cfe96d809"
+claimed_at = "2026-11-28T22:39:51+00:00"
+expires = "2026-11-29T04:39:51+00:00"
 owned_paths = []
-mechanisms = []
-base = "af789951f1f9ee24ab15f1b8ce915cafdf2bc661"
+mechanisms = ["sensate-flow-regulation"]
+base = "b7c3563daf6ffd091328c38be5c2e238dc5752ca"
 released = false
-purpose = "consolidation"
