@@ -6,4 +6,4 @@ expires = "2026-11-29T00:14:08+00:00"
 owned_paths = []
 mechanisms = ["frontier-limits"]
 base = "1c83b8aa18844722bc4a3ab961eb835dd9c6fcaf"
-released = false
+released = true
