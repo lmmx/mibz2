@@ -543,6 +543,13 @@ _TEXT_RAW = _build_text_boundary_payload()
 _TEXT_COMPRESSED = bz2.compress(_TEXT_RAW, compresslevel=1)
 
 
+def _text_verified(f: io.TextIOBase) -> bool:
+    buf = getattr(f, "buffer")
+    assert isinstance(buf, io.BufferedReader)
+    assert isinstance(buf.raw, mibz2.BZ2Reader)
+    return buf.raw.verified
+
+
 def test_open_mode_and_argument_validation(tmp_path):
     p = tmp_path / "sample.bz2"
     p.write_bytes(bz2.compress(b"hello\nworld\n"))
@@ -568,20 +575,21 @@ def test_open_mode_and_argument_validation(tmp_path):
         assert f.read() == "hello\nworld\n"
 
     # Binary mode rejects text-only kwargs.
+    open_any = getattr(mibz2, "open")
     for kw in ({"encoding": "utf-8"}, {"errors": "strict"}, {"newline": "\n"}):
         with pytest.raises(ValueError, match="binary mode"):
-            mibz2.open(p, "rb", **kw)  # type: ignore[call-overload]
+            open_any(p, "rb", **kw)
 
     # Invalid mode / newline / duplicate arguments.
     for bad_mode in ("wt", "wb", "w", "x", "rtb", ""):
         with pytest.raises(ValueError, match="Invalid mode"):
-            mibz2.open(p, bad_mode)  # type: ignore[call-overload]
+            open_any(p, bad_mode)
     with pytest.raises(ValueError, match="newline"):
         mibz2.open(p, "rt", newline="x")
     with pytest.raises(TypeError, match="mode"):
-        mibz2.open(p, "rt", mode="rt")  # type: ignore[call-overload]
+        open_any(p, "rt", mode="rt")
     with pytest.raises(TypeError, match="threads"):
-        mibz2.open(p, 2, threads=2)  # type: ignore[call-overload]
+        open_any(p, 2, threads=2)
 
 
 @pytest.mark.parametrize("threads", [1, 4])
@@ -599,7 +607,7 @@ def test_open_rt_parity_with_stdlib_bz2(threads, newline):
         ) as got,
     ):
         assert got.read() == ref.read()
-        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+        assert _text_verified(got)
 
     # Bounded read(size) across block boundaries, multi-byte UTF-8, and \r|\n.
     sizes = [0, 1, 2, 7, 13, 99_980, 3, 1, 1, 99_995, 5, 100_000, 50_000]
@@ -616,7 +624,7 @@ def test_open_rt_parity_with_stdlib_bz2(threads, newline):
         for sz in sizes:
             assert got.read(sz) == ref.read(sz)
         assert got.read() == ref.read()
-        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+        assert _text_verified(got)
 
     # Iteration and readlines().
     with (
@@ -632,7 +640,7 @@ def test_open_rt_parity_with_stdlib_bz2(threads, newline):
         ref_lines = list(ref)
         got_lines = list(got)
         assert got_lines == ref_lines
-        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+        assert _text_verified(got)
 
     with (
         bz2.open(io.BytesIO(_TEXT_COMPRESSED), "rt", encoding="utf-8", newline=newline) as ref,
@@ -645,7 +653,7 @@ def test_open_rt_parity_with_stdlib_bz2(threads, newline):
         ) as got,
     ):
         assert got.readlines() == ref.readlines()
-        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+        assert _text_verified(got)
 
     # readlines(hint) and bounded readline(size).
     with (
@@ -666,7 +674,7 @@ def test_open_rt_parity_with_stdlib_bz2(threads, newline):
         rest = got.readlines()
         ref_rest = ref.readlines()
         assert batch + rest == ref_rest
-        assert got.buffer.raw.verified  # type: ignore[attr-defined]
+        assert _text_verified(got)
 
 
 @pytest.mark.parametrize("threads", [1, 4])
@@ -734,12 +742,15 @@ def test_open_rt_contract_detach_close_and_corrupt(threads):
     assert f.readable()
     assert f.encoding == "utf-8"
     assert f.errors == "strict"
-    assert isinstance(f.buffer, io.BufferedReader)
-    assert isinstance(f.buffer.raw, mibz2.BZ2Reader)
+    f_buf = getattr(f, "buffer")
+    assert isinstance(f_buf, io.BufferedReader)
+    assert isinstance(f_buf.raw, mibz2.BZ2Reader)
     first = f.readline()
     assert first == "alpha\n"
 
     buf = f.detach()
+    assert isinstance(buf, io.BufferedReader)
+    assert isinstance(buf.raw, mibz2.BZ2Reader)
     for op in (
         lambda x: x.read(),
         lambda x: x.read(5),
@@ -747,7 +758,7 @@ def test_open_rt_contract_detach_close_and_corrupt(threads):
         lambda x: x.readlines(),
         lambda x: list(x),
         lambda x: next(x),
-        lambda x: x.buffer,
+        lambda x: getattr(x, "buffer"),
         lambda x: x.detach(),
     ):
         with pytest.raises(ValueError, match="detached"):
@@ -788,7 +799,7 @@ def test_open_rt_contract_detach_close_and_corrupt(threads):
                 else:
                     for _ in bf:
                         pass
-            assert not bf.buffer.raw.verified  # type: ignore[attr-defined]
+            assert not _text_verified(bf)
 
 
 def test_bz2_decompressor_parity_with_stdlib():

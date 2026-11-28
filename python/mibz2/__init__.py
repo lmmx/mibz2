@@ -315,12 +315,12 @@ class _BZ2TextReader(io.TextIOBase):
         return buf
 
     @property
-    def encoding(self) -> str:
+    def encoding(self) -> str:  # ty: ignore[incompatible-property-override]
         """Return the name of the text encoding."""
         return self._encoding
 
     @property
-    def errors(self) -> str:
+    def errors(self) -> str:  # ty: ignore[incompatible-property-override]
         """Return the error handling mode."""
         return self._errors
 
