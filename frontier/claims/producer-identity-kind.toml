@@ -12,6 +12,8 @@ question = """
 Is the integrator of a handed-off PR required to differ from its producer by agent kind or by session, and how should the tool tell?
 
 Two facts for the decision (fourth session, delta 2026-11-28-producer-identity-kind-2). (a) The kind check is also leaky the other way: the producer's own checkout passes under any `--by` other than its kind, so today it separates labels, not participants, under either reading. (b) A session option need not trust a free-text label: `claim` and `take-review` could record a tool-derived `instance` (random, persistent per checkout's git dir, as presence already keeps one), carried as `producer_instance`; refuse when the taker's instance equals the producer's whatever `--by` says, refuse an equal name unless both instances are recorded and differ, and keep the name rule for leases with no instance. It is still self-declared (deleting the file mints a new one), but it closes (a) and needs no invented label.
+
+Folded in 28 November (incident review, three protocol-ambiguity reports 230500Z-f3f81d, 230800Z-4f186d, 231500Z-a7c2e1): the same label-not-participant gap on `claim`. Its refusal for a live hold (frontier.py, `claim`, "<id> is held by <kind> until <expiry>") names only the holder's kind and never says refused, so two same-kind siblings, each using `--hours 1` in the same second, read the other's hold as their own; one then read the session off `lease.toml` and `verify --session` accepted it. Minimal fix under this claim: the refusal line begins `refused:` and says `you do not hold it`, naming the holder's instance or session once one is recorded; `verify` should compare the caller's tool-derived instance with the lease's, not just a session string any reader can copy from origin. Test: a same-kind second claimant gets a line starting `refused:` and a non-zero exit, and `verify` with a copied session from another checkout fails.
 """
 why = """
 Two claude-code sessions on 28 November (~21:30Z, ~22:00Z) tried to take PR #1343 (scanner-a3-k3-pipe-u8, workstation-supply P1 path, registration review complete) and were refused by the kind-keyed check. Each then did read-only work instead. A same-kind identity workaround was refused by the harness classifier. The rule is unwritten: frontier/README.md says agent kind for `claim` and AGENT for `take-review`.
@@ -26,5 +28,8 @@ premises = [
   "frontier/incidents/2026-11-28T212853Z-e9edaa.md",
   "frontier/incidents/2026-11-28T212926Z-f9d791.md",
   "frontier/deltas/2026-11-27-resume-released-pr-claim.md",
+  "frontier/incidents/2026-11-28T230500Z-f3f81d.md",
+  "frontier/incidents/2026-11-28T230800Z-4f186d.md",
+  "frontier/incidents/2026-11-28T231500Z-a7c2e1.md",
 ]
 links = ["frontier/claims/scanner-a3-k3-pipe-u8.toml", "frontier/claims/resume-released-pr-claim.toml"]
