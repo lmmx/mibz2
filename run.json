@@ -1,14 +1,14 @@
 {
-  "archived": 0,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-29T01:34:59Z",
   "mode": "swarm",
-  "reason": "20 of 20 started 23:35-23:36Z, 0 refused; custody wakeups armed",
+  "reason": "23:43Z sweep: 4 archived (completed, flag false); 3 idle awaiting CI on their PRs; 13 running",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-28T23:34:59Z",
   "state": "active",
-  "unarchived": 20,
-  "updated_at": "2026-11-28T23:36:31Z"
+  "unarchived": 16,
+  "updated_at": "2026-11-28T23:43:20Z"
 }
