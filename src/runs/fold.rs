@@ -36,11 +36,12 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 pub(crate) trait Sink {
     fn run(&mut self, c: u8, total: u32);
 
-    /// Process a batch of packed `(c << 24) | total` runs (`1 <= total < 2^24`), returning the
-    /// total rows processed. `injective` holds only when `seq_to_unseq` over all accessed MTF
-    /// indices is injective (guaranteeing adjacent emitted runs have distinct bytes).
+    /// Process a batch of packed `(c << 24) | total` runs (`1 <= total < 2^24`), whose sum of
+    /// run lengths is `brows`, returning the total rows processed. `injective` holds only when
+    /// `seq_to_unseq` over all accessed MTF indices is injective (guaranteeing adjacent emitted
+    /// runs have distinct bytes).
     #[inline]
-    fn batch(&mut self, runs: &[u32], _injective: bool) -> u64 {
+    fn batch(&mut self, runs: &[u32], _brows: u32, _injective: bool) -> u64 {
         let mut sum = 0u64;
         for &packed in runs {
             let w = packed & 0x00FF_FFFF;
@@ -349,9 +350,11 @@ unsafe fn second_cold(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m128i) -
     super::second(tail, t, f1, idx)
 }
 
-/// Pass 1: build `lit` and `one` bitmaps from `b.syms`, count literals in-flight (free base
-/// record count and early `lits_refused` check), and compute `max_sym` before `eob` so
-/// `s2u_injective` is exact for arbitrary `Symbols`.
+/// Pass 1: build `lit` and `one` bitmaps from `syms` 64 symbols at a time using `#1274`'s
+/// `u64 vptest` fast path (writing only 2 trailing zero `u64` words instead of zeroing the tail),
+/// count literals in-flight for the early `lits_refused` check, and detect any symbol strictly
+/// above `b.eob` via `_mm256_subs_epu16(x, eob - 1)` with zero extra hot-loop instructions or YMM
+/// spills so `s2u_injective` is exact for arbitrary `Symbols`.
 ///
 /// # Safety
 ///
@@ -364,11 +367,11 @@ unsafe fn build_bitmaps_avx2(
     syms: &[u16],
     f: &mut Runs,
     lits_refused: usize,
-) -> Result<(usize, usize, u16), Outcome> {
+) -> Result<(usize, usize, bool), Outcome> {
     use std::arch::x86_64::*;
     let m = syms.len();
     let sp = syms.as_ptr();
-    if b.max_len >= 1 << 31 || m >= 1 << 24 {
+    if b.max_len >= 1 << 31 || m >= 1 << 24 || b.eob <= 1 {
         return Err(Outcome::Bailed);
     }
 
@@ -377,97 +380,143 @@ unsafe fn build_bitmaps_avx2(
     f.lit.reserve(words);
     f.one.clear();
     f.one.reserve(words);
-    let lit32 = f.lit.as_mut_ptr() as *mut u32;
-    let one32 = f.one.as_mut_ptr() as *mut u32;
-    let v1 = _mm256_set1_epi16(1);
+    let lit_base = f.lit.as_mut_ptr();
+    let one_base = f.one.as_mut_ptr();
     let v0 = _mm256_setzero_si256();
-    let ve = _mm256_set1_epi16(b.eob as i16);
-    let mut vmax = v0;
+    // Unsigned saturating `x - (eob - 1)` is 0 iff `x < eob` (`b.eob >= 2`), so a single `vptest`
+    // proves both no EOB and `s < b.eob` for all 64 symbols without keeping `x0..y1` live.
+    let ve_m1 = _mm256_set1_epi16((b.eob - 1) as i16);
     macro_rules! bits {
         ($x:expr, $y:expr) => {
             _mm256_movemask_epi8(_mm256_permute4x64_epi64::<0xd8>(_mm256_packs_epi16($x, $y)))
                 as u32
         };
     }
-    let mut end = usize::MAX;
+    let mut end = m;
+    let mut found_eob = false;
+    let mut seen_above_eob = false;
     let mut lits = 0usize;
-    let mut max_sym = 0u16;
-    let mut ci = 0usize;
-    while end == usize::MAX && ci * 32 + 32 <= m {
-        // SAFETY: symbols ci·32 .. ci·32 + 32 are below m
-        let x = _mm256_loadu_si256(sp.add(ci * 32) as *const __m256i);
-        let y = _mm256_loadu_si256(sp.add(ci * 32 + 16) as *const __m256i);
-        let run = bits!(
-            _mm256_cmpeq_epi16(_mm256_min_epu16(x, v1), x),
-            _mm256_cmpeq_epi16(_mm256_min_epu16(y, v1), y)
+    let mut wi = 0usize;
+    let n64 = m >> 6;
+    while wi < n64 {
+        // SAFETY: `wi < m >> 6`, so `wi * 64 + 64 <= m`; all four 32-byte unaligned loads
+        // (`0..16`, `16..32`, `32..48`, `48..64` `u16`s) are within `syms[..m]`.
+        let p0 = unsafe { sp.add(wi * 64) };
+        let x0 = unsafe { _mm256_loadu_si256(p0 as *const __m256i) };
+        let y0 = unsafe { _mm256_loadu_si256(p0.add(16) as *const __m256i) };
+        let x1 = unsafe { _mm256_loadu_si256(p0.add(32) as *const __m256i) };
+        let y1 = unsafe { _mm256_loadu_si256(p0.add(48) as *const __m256i) };
+
+        // Unsigned `s <= 1` iff `(s >> 1) == 0` (exact across all `u16`, including `>= 0x8000`)
+        let r0 = bits!(
+            _mm256_cmpeq_epi16(_mm256_srli_epi16::<1>(x0), v0),
+            _mm256_cmpeq_epi16(_mm256_srli_epi16::<1>(y0), v0)
         );
-        let runa = bits!(_mm256_cmpeq_epi16(x, v0), _mm256_cmpeq_epi16(y, v0));
-        let eob = bits!(_mm256_cmpeq_epi16(x, ve), _mm256_cmpeq_epi16(y, ve)) & !run;
-        let (mut l, mut o) = (!run, !runa);
-        if eob != 0 {
-            let t = eob.trailing_zeros();
-            end = ci * 32 + t as usize;
-            let keep = ((2u64 << t) - 1) as u32;
-            l &= keep >> 1;
-            o &= keep;
-            for &s in &syms[ci * 32..end] {
-                max_sym = max_sym.max(s);
-            }
-        } else {
-            vmax = _mm256_max_epu16(vmax, _mm256_max_epu16(x, y));
-        }
-        lits += l.count_ones() as usize;
-        // SAFETY: ci < 2·words (ci·32 < m, words > m / 64)
-        *lit32.add(ci) = l;
-        *one32.add(ci) = o;
-        ci += 1;
-    }
-    if end == usize::MAX {
-        let (mut l, mut o) = (0u32, 0u32);
-        for (t, &s) in syms[ci * 32..].iter().enumerate() {
-            o |= ((s != 0) as u32) << t;
-            if s > 1 {
+        let r1 = bits!(
+            _mm256_cmpeq_epi16(_mm256_srli_epi16::<1>(x1), v0),
+            _mm256_cmpeq_epi16(_mm256_srli_epi16::<1>(y1), v0)
+        );
+        let a0 = bits!(_mm256_cmpeq_epi16(x0, v0), _mm256_cmpeq_epi16(y0, v0));
+        let a1 = bits!(_mm256_cmpeq_epi16(x1, v0), _mm256_cmpeq_epi16(y1, v0));
+
+        let ge0 = _mm256_subs_epu16(x0, ve_m1);
+        let ge1 = _mm256_subs_epu16(y0, ve_m1);
+        let ge2 = _mm256_subs_epu16(x1, ve_m1);
+        let ge3 = _mm256_subs_epu16(y1, ve_m1);
+        let ge_any = _mm256_or_si256(_mm256_or_si256(ge0, ge1), _mm256_or_si256(ge2, ge3));
+
+        let run64 = (r0 as u64) | ((r1 as u64) << 32);
+        let runa64 = (a0 as u64) | ((a1 as u64) << 32);
+        let mut l64 = !run64;
+        let mut o64 = !runa64;
+
+        if _mm256_testz_si256(ge_any, ge_any) == 0 {
+            // Cold path: executes once per block on the EOB word (or on synthetic `s > b.eob`).
+            for t in 0..64 {
+                // SAFETY: `wi * 64 + 64 <= m`
+                let s = unsafe { *p0.add(t) };
                 if s == b.eob {
-                    end = ci * 32 + t;
+                    end = wi * 64 + t;
+                    found_eob = true;
+                    let keep = if t == 63 { u64::MAX } else { (2u64 << t) - 1 };
+                    l64 &= keep >> 1;
+                    o64 &= keep;
                     break;
                 }
-                l |= 1 << t;
+                if s > b.eob {
+                    seen_above_eob = true;
+                }
             }
-            max_sym = max_sym.max(s);
+            if found_eob {
+                lits += l64.count_ones() as usize;
+                // SAFETY: `wi < n64 <= m / 64 < words`
+                unsafe {
+                    *lit_base.add(wi) = l64;
+                    *one_base.add(wi) = o64;
+                }
+                wi += 1;
+                break;
+            }
         }
-        lits += l.count_ones() as usize;
-        // SAFETY: ci·32 <= m, so ci < 2·words
-        *lit32.add(ci) = l;
-        *one32.add(ci) = o;
-        ci += 1;
+        lits += l64.count_ones() as usize;
+        // SAFETY: `wi < n64 <= m / 64 < words`
+        unsafe {
+            *lit_base.add(wi) = l64;
+            *one_base.add(wi) = o64;
+        }
+        wi += 1;
     }
-    for i in ci..2 * words {
-        // SAFETY: below the 2·words halves reserved
-        *lit32.add(i) = 0;
-        *one32.add(i) = 0;
+    if !found_eob && (wi * 64) < m {
+        let (mut l64, mut o64) = (0u64, 0u64);
+        let rem = m - wi * 64;
+        // SAFETY: `wi * 64 + rem == m`, so `tail_p.add(t)` is within `syms[..m]` for `t < rem`
+        let tail_p = unsafe { sp.add(wi * 64) };
+        for t in 0..rem {
+            let s = unsafe { *tail_p.add(t) };
+            o64 |= ((s != 0) as u64) << t;
+            if s > 1 {
+                if s == b.eob {
+                    end = wi * 64 + t;
+                    found_eob = true;
+                    break;
+                }
+                if s > b.eob {
+                    seen_above_eob = true;
+                }
+                l64 |= 1u64 << t;
+            }
+        }
+        lits += l64.count_ones() as usize;
+        // SAFETY: here `wi == n64 == m / 64 < words`
+        unsafe {
+            *lit_base.add(wi) = l64;
+            *one_base.add(wi) = o64;
+        }
+        wi += 1;
     }
-    // SAFETY: all `words` words of each were written above
-    f.lit.set_len(words);
-    f.one.set_len(words);
-    if end == usize::MAX {
+    // Two trailing zero words for unaligned 8-byte `count!` reads past `end` (no `memset` tail).
+    // SAFETY: `wi <= m / 64 + 1` (exact multiple of 64 skips tail so `wi <= m / 64`), hence
+    // `wi + 1 <= m / 64 + 2 < words = m / 64 + 3`, and `wi + 2 <= words` reserved capacity.
+    unsafe {
+        *lit_base.add(wi) = 0;
+        *one_base.add(wi) = 0;
+        *lit_base.add(wi + 1) = 0;
+        *one_base.add(wi + 1) = 0;
+        f.lit.set_len(wi + 2);
+        f.one.set_len(wi + 2);
+    }
+    if !found_eob {
         return Err(Outcome::Bailed);
     }
     if lits_refused < m && lits >= lits_refused {
         return Err(Outcome::NotOpen);
     }
-    // Horizontal max across the 16 u16 lanes of `vmax`
-    let hi = _mm256_extracti128_si256::<1>(vmax);
-    let lo = _mm256_castsi256_si128(vmax);
-    let m8 = _mm_max_epu16(lo, hi);
-    let m4 = _mm_max_epu16(m8, _mm_srli_si128::<8>(m8));
-    let m2 = _mm_max_epu16(m4, _mm_srli_si128::<4>(m4));
-    let m1 = _mm_max_epu16(m2, _mm_srli_si128::<2>(m2));
-    max_sym = max_sym.max(_mm_cvtsi128_si32(m1) as u16);
-    Ok((end, lits, max_sym))
+    Ok((end, lits, seen_above_eob))
 }
 
 /// Pass 2: pure 128-bit XMM hot loop emitting up to `BATCH` packed `(c << 24) | total` runs into
-/// the L1d-resident stack batch. `f0` and `f1` live permanently in XMM registers on the 98.5%
+/// the L1d-resident stack batch and returning `(count, batch_rows)` so `FoldSink` can hoist
+/// `NO_MARK` once per batch. `f0` and `f1` live permanently in XMM registers on the 98.5%
 /// `s < 33` fast path with zero `FoldSink` state, zero `cnt[256]`, zero `CAP=127` writes, and
 /// zero `vzeroupper` instructions in the entire function.
 ///
@@ -485,14 +534,14 @@ unsafe fn fill_batch_avx2(
     onep: *const u64,
     max_len: u64,
     batch: &mut [u32; BATCH],
-) -> Result<usize, Outcome> {
+) -> Result<(usize, u32), Outcome> {
     use super::STEPS;
     use std::arch::x86_64::*;
 
     // SAFETY: `BatchState` is `repr(C, align(64))` with `front` first, so `front` is at offset 0
     // of a 64-aligned value and both its halves are 16-byte aligned
-    let mut f0 = _mm_load_si128(st.front.as_ptr() as *const __m128i);
-    let mut f1 = _mm_load_si128(st.front.as_ptr().add(16) as *const __m128i);
+    let mut f0 = unsafe { _mm_load_si128(st.front.as_ptr() as *const __m128i) };
+    let mut f1 = unsafe { _mm_load_si128(st.front.as_ptr().add(16) as *const __m128i) };
     let tail = st.rows.0.as_mut_ptr();
     let steps = STEPS.as_ptr();
 
@@ -501,12 +550,13 @@ unsafe fn fill_batch_avx2(
     let mut tz = st.tz;
     let last = st.last;
     let end = st.end;
-    let mut after = *onep.add(wi) >> 1;
-    let mut spw = sp.add(wi * 64);
+    let mut after = unsafe { *onep.add(wi) } >> 1;
+    let mut spw = unsafe { sp.add(wi * 64) };
 
     let out0 = batch.as_mut_ptr();
     let mut out = out0;
-    let out_end = out0.add(BATCH);
+    let out_end = unsafe { out0.add(BATCH) };
+    let mut brows = 0u32;
 
     macro_rules! seek {
         () => {{
@@ -521,7 +571,7 @@ unsafe fn fill_batch_avx2(
                 }
                 wi += 1;
                 // SAFETY: wi <= last = end / 64 < words
-                w = *litp.add(wi);
+                w = unsafe { *litp.add(wi) };
             }
         }};
     }
@@ -529,9 +579,10 @@ unsafe fn fill_batch_avx2(
         ($q:expr, $q2:expr) => {{
             let from = $q + 1;
             // SAFETY: from <= end + 1, so the 8 bytes from byte from / 8 are inside the
-            // `words` words (end / 64 + 2 < words, the last two zero)
+            // initialized bitmap (`end / 64 + 2 <= lit.len()`, the last two words zero)
             let bits =
-                ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() >> (from & 7);
+                unsafe { ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() }
+                    >> (from & 7);
             _bzhi_u64(bits, ($q2 - $q) as u32)
         }};
     }
@@ -550,8 +601,11 @@ unsafe fn fill_batch_avx2(
             st.extra_recs += more;
             if $total <= MAX_PACKED_RUN {
                 // SAFETY: `out < out_end` holds at the start of every iteration
-                *out = (($c << 24) | $total) as u32;
-                out = out.add(1);
+                unsafe {
+                    *out = (($c << 24) | $total) as u32;
+                    out = out.add(1);
+                }
+                brows = brows.wrapping_add($total as u32);
             } else {
                 st.huge = Some(($c as u8, $total));
                 st.done = $finished;
@@ -562,20 +616,20 @@ unsafe fn fill_batch_avx2(
 
     loop {
         // SAFETY: its bit is set in `lit`, so it is below `end` < m
-        let s = *spw.add(tz) as usize;
+        let s = unsafe { *spw.add(tz) } as usize;
         if s < 33 {
             // SAFETY: s - 1 < 32 rows of STEPS
-            let t = steps.add(s - 1);
-            let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
-            let bb = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
-            let cc = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
-            let dd = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+            let t = unsafe { steps.add(s - 1) };
+            let a = unsafe { _mm_load_si128((*t).a.as_ptr() as *const __m128i) };
+            let bb = unsafe { _mm_load_si128((*t).b.as_ptr() as *const __m128i) };
+            let cc = unsafe { _mm_load_si128((*t).c.as_ptr() as *const __m128i) };
+            let dd = unsafe { _mm_load_si128((*t).d.as_ptr() as *const __m128i) };
             let g0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, bb));
             f1 = _mm_or_si128(_mm_shuffle_epi8(f1, cc), _mm_shuffle_epi8(f0, dd));
             f0 = g0;
         } else {
             // SAFETY: (s - 1).min(255) - 32 < 224; `tail` 64-aligned, 224 bytes
-            let v = second_cold(tail, (s - 1).min(255) - 32, f1);
+            let v = unsafe { second_cold(tail, (s - 1).min(255) - 32, f1) };
             f1 = _mm_alignr_epi8::<15>(f1, f0);
             f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
         }
@@ -589,8 +643,11 @@ unsafe fn fill_batch_avx2(
             tz = t2;
             if total <= CAP as u64 {
                 // SAFETY: `out < out_end` holds at the start of every iteration
-                *out = ((c << 24) | total) as u32;
-                out = out.add(1);
+                unsafe {
+                    *out = ((c << 24) | total) as u32;
+                    out = out.add(1);
+                }
+                brows = brows.wrapping_add(total as u32);
             } else {
                 emit_long!(c, total, span, false);
             }
@@ -609,16 +666,20 @@ unsafe fn fill_batch_avx2(
             let finished = match next {
                 Some(t) => {
                     tz = t;
-                    after = *onep.add(wi) >> 1;
-                    spw = sp.add(wi * 64);
+                    // SAFETY: `wi <= last = end / 64 < words` and `wi * 64 <= end < m`
+                    after = unsafe { *onep.add(wi) } >> 1;
+                    spw = unsafe { sp.add(wi * 64) };
                     false
                 }
                 None => true,
             };
             if total <= CAP as u64 {
                 // SAFETY: `out < out_end` holds at the start of every iteration
-                *out = ((c << 24) | total) as u32;
-                out = out.add(1);
+                unsafe {
+                    *out = ((c << 24) | total) as u32;
+                    out = out.add(1);
+                }
+                brows = brows.wrapping_add(total as u32);
             } else {
                 emit_long!(c, total, span, finished);
             }
@@ -632,18 +693,23 @@ unsafe fn fill_batch_avx2(
         }
     }
 
-    _mm_store_si128(st.front.as_mut_ptr() as *mut __m128i, f0);
-    _mm_store_si128(st.front.as_mut_ptr().add(16) as *mut __m128i, f1);
+    // SAFETY: `st.front` is 64-aligned and holds 32 bytes
+    unsafe {
+        _mm_store_si128(st.front.as_mut_ptr() as *mut __m128i, f0);
+        _mm_store_si128(st.front.as_mut_ptr().add(16) as *mut __m128i, f1);
+    }
     st.wi = wi;
     st.w = w;
     st.tz = tz;
-    Ok(out.offset_from(out0) as usize)
+    // SAFETY: `out` stays within `batch[..=BATCH]`
+    let cnt = unsafe { out.offset_from(out0) } as usize;
+    Ok((cnt, brows))
 }
 
 /// Decoupled L1d-batched AVX2 front: Pass 1 (`build_bitmaps_avx2`) builds the bitmaps and checks
 /// `lits_refused`; Pass 2 (`fill_batch_avx2`, `#[inline(never)]`, pure 128-bit XMM) fills a 2 KiB
 /// `[u32; 512]` stack batch of packed maximal runs `(c << 24) | total`, flushing into `sink.batch`
-/// (which runs outside `#[target_feature]` with all 15 GPRs dedicated to `Pass::take + OutQ16`).
+/// (which runs outside `#[target_feature]` with all 15 GPRs dedicated to `FoldSink + OutQ16`).
 /// `Bailed` wherever shipped `runs::front_avx2` returns `None`, and only there.
 ///
 /// # Safety
@@ -657,8 +723,13 @@ unsafe fn front_avx2<S: Sink>(
     sink: &mut S,
     lits_refused: usize,
 ) -> Result<(usize, usize), Outcome> {
-    let (end, lits, max_sym) = build_bitmaps_avx2(b, syms, f, lits_refused)?;
-    let used = usize::from(max_sym).clamp(1, 256);
+    // SAFETY: caller guarantees AVX2, BMI1, BMI2, LZCNT and POPCNT
+    let (end, lits, seen_above_eob) = unsafe { build_bitmaps_avx2(b, syms, f, lits_refused) }?;
+    let used = if seen_above_eob {
+        256
+    } else {
+        usize::from(b.eob - 1).min(256)
+    };
     let injective = s2u_injective(&b.seq_to_unseq, used);
 
     let last = end / 64;
@@ -722,9 +793,12 @@ unsafe fn front_avx2<S: Sink>(
         let sp = syms.as_ptr();
         let max_len = b.max_len as u64;
         while !st.done {
-            let blen = fill_batch_avx2(&mut st, sp, litp, onep, max_len, &mut batch)?;
+            // SAFETY: caller guarantees AVX2/BMI1/BMI2/LZCNT/POPCNT; pointers and `st` come from
+            // `build_bitmaps_avx2` on this block
+            let (blen, brows) =
+                unsafe { fill_batch_avx2(&mut st, sp, litp, onep, max_len, &mut batch) }?;
             if blen != 0 {
-                n += sink.batch(&batch[..blen], injective);
+                n += sink.batch(&batch[..blen], brows, injective);
             }
             if let Some((hc, htot)) = st.huge.take() {
                 sink.run(hc, htot as u32);
@@ -738,4 +812,90 @@ unsafe fn front_avx2<S: Sink>(
         return Err(Outcome::Bailed);
     }
     Ok((n as usize, open_recs as usize + lits + extra_recs))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Default)]
+    struct Collect(Vec<(u8, u32)>);
+
+    impl Sink for Collect {
+        fn run(&mut self, c: u8, total: u32) {
+            if let Some(last) = self.0.last_mut() {
+                if last.0 == c {
+                    last.1 += total;
+                    return;
+                }
+            }
+            self.0.push((c, total));
+        }
+
+        fn batch(&mut self, runs: &[u32], brows: u32, injective: bool) -> u64 {
+            let mut sum = 0u32;
+            let mut prev = self.0.last().map(|&(c, _)| c);
+            for &packed in runs {
+                let c = (packed >> 24) as u8;
+                let w = packed & 0x00FF_FFFF;
+                if injective {
+                    assert!(
+                        prev != Some(c),
+                        "injective=true emitted adjacent identical byte {c}"
+                    );
+                }
+                self.run(c, w);
+                prev = Some(c);
+                sum = sum.wrapping_add(w);
+            }
+            assert_eq!(sum, brows, "brows mismatch");
+            u64::from(sum)
+        }
+    }
+
+    #[test]
+    fn miri_fold_above_eob_and_eob_le_1() {
+        let mut s2u = [0u8; 256];
+        for (i, b) in s2u.iter_mut().enumerate() {
+            *b = i as u8;
+        }
+        // Make s2u[..9] injective, but duplicate s2u[0] at index 199 (accessed via s = 200 > eob = 10)
+        s2u[199] = s2u[0];
+        let mut syms = vec![2u16; 70];
+        syms[5] = 200; // > eob = 10 in the first 64-symbol word
+        syms[66] = 10; // eob in tail
+        let b = Symbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: s2u,
+            syms,
+            eob: 10,
+            max_len: 1000,
+        };
+        let mut scratch = Runs::default();
+        let mut got = Collect::default();
+        let res = front(&b, &mut scratch, Kernels::detect(), &mut got, usize::MAX);
+        assert!(res.is_ok(), "above-eob synthetic block failed: {res:?}");
+
+        // eob <= 1 must bail cleanly
+        let b_eob1 = Symbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: s2u,
+            syms: vec![0, 1, 2, 3],
+            eob: 1,
+            max_len: 1000,
+        };
+        let mut got1 = Collect::default();
+        assert_eq!(
+            front(
+                &b_eob1,
+                &mut scratch,
+                Kernels::detect(),
+                &mut got1,
+                usize::MAX
+            ),
+            Err(Outcome::Bailed)
+        );
+    }
 }

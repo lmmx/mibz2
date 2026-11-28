@@ -208,14 +208,22 @@ impl<const CHUNK: usize, const STRIDE: usize> Pass<'_, CHUNK, STRIDE> {
     #[cold]
     #[inline(never)]
     fn grow_edges(&mut self, at: usize) {
-        let need = (at + 3)
-            .max(2 * self.edges.len())
-            .max(1024)
-            .min(self.cap_strips.saturating_mul(3));
-        self.edges.reserve_exact(need - self.edges.len());
-        self.edges.resize(need, 0);
+        grow_edges_vec(self.edges, at, self.cap_strips);
     }
+}
 
+#[cold]
+#[inline(never)]
+fn grow_edges_vec(edges: &mut Vec<u32>, at: usize, cap_strips: usize) {
+    let need = (at + 3)
+        .max(2 * edges.len())
+        .max(1024)
+        .min(cap_strips.saturating_mul(3));
+    edges.reserve_exact(need - edges.len());
+    edges.resize(need, 0);
+}
+
+impl<const CHUNK: usize, const STRIDE: usize> Pass<'_, CHUNK, STRIDE> {
     /// One piece of a run: retained (`keep`) or a thick strip
     #[inline(always)]
     fn piece<const QUEUE: bool>(&mut self, c: u8, x: u32, w: u32, keep: bool, p: u32) {
@@ -337,28 +345,6 @@ impl Kernel {
     fn begin<'a>(&'a mut self, out: &'a mut [u8], limit: u32, cap_strips: usize) -> Pass<'a> {
         Pass {
             queues: outq::Queues::new(out, &mut self.spill, limit),
-            edges: &mut self.edges,
-            ns: 0,
-            cap_strips,
-            f: First::default(),
-        }
-    }
-
-    /// Research only (`mtf-fold`): first pass using `OutQ16`'s guarded chunk (`FOLD_CHUNK` /
-    /// `FOLD_STRIDE`)
-    #[cfg(feature = "mtf-fold")]
-    fn begin_folded<'a>(
-        &'a mut self,
-        out: &'a mut [u8],
-        limit: u32,
-        cap_strips: usize,
-    ) -> Pass<'a, { outq::FOLD_CHUNK }, { outq::FOLD_STRIDE }> {
-        Pass {
-            queues: outq::QueuesOf::<{ outq::FOLD_CHUNK }, { outq::FOLD_STRIDE }>::new(
-                out,
-                &mut self.spill,
-                limit,
-            ),
             edges: &mut self.edges,
             ns: 0,
             cap_strips,
@@ -1000,15 +986,88 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     }
 }
 
+/// Thick-strip writer for `FoldSink`: inlined so the ~5% thick-run branch (`755k` runs on
+/// Wikidata) avoids caller-saved spill/restore and `vzeroupper` overhead while keeping
+/// `grow_edges_vec` `#[cold] #[inline(never)]` and `out.ptr`/`out.len` hoisted in registers.
+#[cfg(feature = "mtf-fold")]
+#[inline(always)]
+fn push_strip(
+    edges: &mut Vec<u32>,
+    ns: &mut usize,
+    cap_strips: usize,
+    f: &mut First,
+    c: u8,
+    x: u32,
+    w: u32,
+) {
+    let a = usize::from(c);
+    let cur_ns = *ns;
+    if cur_ns < cap_strips {
+        let at = 3 * cur_ns;
+        if edges.len() < at + 3 {
+            grow_edges_vec(edges, at, cap_strips);
+        }
+        edges[at..at + 3].copy_from_slice(&[
+            x,
+            f.thin[a] + f.thick_rows[a],
+            (w << 8) | u32::from(c),
+        ]);
+    }
+    *ns = cur_ns + 1;
+    f.thick[a] += 1;
+    f.thick_rows[a] += w;
+}
+
+/// Cold split handler for the single thick run containing the marked row `p`.
+#[cfg(feature = "mtf-fold")]
+#[cold]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn take_marked_fold_cold(
+    out: &mut [u8],
+    slots: &mut [outq::Slot8; 256],
+    meta: &mut outq::FoldMeta<'_>,
+    edges: &mut Vec<u32>,
+    ns: &mut usize,
+    cap_strips: usize,
+    f: &mut First,
+    c: u8,
+    pos: u32,
+    width: u32,
+    p: u32,
+) {
+    split(c, pos, width, p, LIMIT, |c, x, w, keep| {
+        if keep {
+            let a = usize::from(c);
+            if p.wrapping_sub(x) < w {
+                f.mark = f.m + (p - x);
+                f.mark_byte = c;
+            }
+            meta.push(out, &mut slots[a], a, f.m, w, &f.thin);
+            f.thin[a] += w;
+            f.m += w;
+        } else {
+            push_strip(edges, ns, cap_strips, f, c, x, w);
+        }
+    });
+}
+
 /// Research only (`mtf-fold`): the open kernel's first pass fed by the decoupled L1d-batched
-/// MTF/RLE2 front (`runs::fold`), in place of `maximal` over the run records. On real bzip2
-/// blocks (`injective == true`), `flush_batch_direct` processes packed `(c << 24) | width`
-/// maximal runs with `m`/`in_out` hoisted in registers and `f.runs` incremented once per batch,
-/// writing into `OutQ16`'s guarded `CHUNK = 1008 / STRIDE = 1024` layout; non-injective synthetic
-/// blocks fall back to `flush_batch_merging` so `Pass::take` sees identical maximal runs.
+/// MTF/RLE2 front (`runs::fold`), in place of `maximal` over the run records. `out` and packed
+/// 8-byte `slots` are split-borrowed from cold `meta` so LLVM hoists `out`'s pointer and length
+/// into registers across the entire batch-flush loop in safe Rust. On real bzip2 blocks
+/// (`injective == true`), `flush_batch_direct` hoists both epoch and marked-row checks once per
+/// batch and keeps `grow_edges_vec` cold; non-injective synthetic blocks fall
+/// back to `flush_batch_merging` so the first pass sees identical maximal runs.
 #[cfg(feature = "mtf-fold")]
 struct FoldSink<'a> {
-    pass: Pass<'a, { outq::FOLD_CHUNK }, { outq::FOLD_STRIDE }>,
+    out: &'a mut [u8],
+    slots: [outq::Slot8; 256],
+    meta: outq::FoldMeta<'a>,
+    edges: &'a mut Vec<u32>,
+    ns: usize,
+    cap_strips: usize,
+    f: First,
     p: u32,
     /// pending maximal run (for `run()` and non-injective merging; none while `width` is 0)
     c: u8,
@@ -1018,73 +1077,144 @@ struct FoldSink<'a> {
 
 #[cfg(feature = "mtf-fold")]
 impl FoldSink<'_> {
+    #[inline(always)]
+    fn take_one(&mut self, c: u8, pos: u32, width: u32) {
+        self.f.runs += 1;
+        if width <= LIMIT {
+            let a = usize::from(c);
+            if self.p.wrapping_sub(pos) < width {
+                self.f.mark = self.f.m + (self.p - pos);
+                self.f.mark_byte = c;
+            }
+            self.meta.push(
+                self.out,
+                &mut self.slots[a],
+                a,
+                self.f.m,
+                width,
+                &self.f.thin,
+            );
+            self.f.thin[a] += width;
+            self.f.m += width;
+        } else if self.p.wrapping_sub(pos) >= width {
+            push_strip(
+                self.edges,
+                &mut self.ns,
+                self.cap_strips,
+                &mut self.f,
+                c,
+                pos,
+                width,
+            );
+        } else {
+            take_marked_fold_cold(
+                self.out,
+                &mut self.slots,
+                &mut self.meta,
+                self.edges,
+                &mut self.ns,
+                self.cap_strips,
+                &mut self.f,
+                c,
+                pos,
+                width,
+                self.p,
+            );
+        }
+    }
+
     /// The maximal run so far to the first pass
     #[inline(always)]
     fn flush(&mut self) {
         if self.width != 0 {
-            self.pass
-                .take::<true>(self.c, self.pos, self.width, self.p, LIMIT);
+            self.take_one(self.c, self.pos, self.width);
             self.pos += self.width;
             self.width = 0;
         }
     }
 
     /// Fast 100% safe batch consumer (injective `seq_to_unseq`, 100% of real bzip2 blocks):
-    /// all 15 GPRs dedicated to `Pass::take + OutQ16`, zero `c == prev_c` check, `m` hoisted in a
-    /// register, `f.runs` updated once per batch, and epoch-boundary checks hoisted across the
-    /// whole batch whenever `(m & 0xFFFF) + runs.len() * LIMIT < 65536` (~87.5% of 512-run batches).
+    /// hoists `out.ptr`/`out.len()`, `NO_EPOCH`, and `NO_MARK` once per batch.
     #[inline(always)]
-    fn flush_batch_direct(&mut self, runs: &[u32]) -> u64 {
-        let no_epoch = (self.pass.f.m & 0xFFFF) + (runs.len() as u32) * LIMIT < (1 << 16);
-        if no_epoch {
-            self.flush_batch_no_epoch(runs)
-        } else {
-            self.flush_batch_fallback(runs)
+    fn flush_batch_direct(&mut self, runs: &[u32], brows: u32) -> u64 {
+        let no_epoch = (self.f.m & 0xFFFF) + (runs.len() as u32) * LIMIT < outq::EPOCH;
+        let no_mark = self.p.wrapping_sub(self.pos) >= brows;
+        match (no_epoch, no_mark) {
+            (true, true) => self.flush_batch_fast(runs),
+            (false, true) => self.flush_batch_epoch(runs),
+            _ => self.flush_batch_marked(runs),
         }
     }
 
     #[inline(never)]
-    fn flush_batch_no_epoch(&mut self, runs: &[u32]) -> u64 {
-        self.flush_batch_inner::<true>(runs)
+    fn flush_batch_fast(&mut self, runs: &[u32]) -> u64 {
+        self.flush_batch_inner::<true, true>(runs)
+    }
+
+    #[inline(never)]
+    fn flush_batch_epoch(&mut self, runs: &[u32]) -> u64 {
+        self.flush_batch_inner::<false, true>(runs)
     }
 
     #[cold]
     #[inline(never)]
-    fn flush_batch_fallback(&mut self, runs: &[u32]) -> u64 {
-        self.flush_batch_inner::<false>(runs)
+    fn flush_batch_marked(&mut self, runs: &[u32]) -> u64 {
+        self.flush_batch_inner::<false, false>(runs)
     }
 
     #[inline(always)]
-    fn flush_batch_inner<const NO_EPOCH: bool>(&mut self, runs: &[u32]) -> u64 {
+    fn flush_batch_inner<const NO_EPOCH: bool, const NO_MARK: bool>(
+        &mut self,
+        runs: &[u32],
+    ) -> u64 {
+        let out: &mut [u8] = self.out;
+        let slots = &mut self.slots;
+        let meta = &mut self.meta;
+        let edges = &mut *self.edges;
+        let cap_strips = self.cap_strips;
+        let ns = &mut self.ns;
+        let f = &mut self.f;
         let mut cur = self.pos;
-        let mut m = self.pass.f.m;
+        let mut m = f.m;
         let p = self.p;
-        self.pass.f.runs += runs.len();
+        f.runs += runs.len();
         for &packed in runs {
             let c = (packed >> 24) as u8;
             let width = packed & 0x00FF_FFFF;
             if width <= LIMIT {
                 let a = usize::from(c);
-                if p.wrapping_sub(cur) < width {
-                    self.pass.f.mark = m + (p - cur);
-                    self.pass.f.mark_byte = c;
+                if !NO_MARK && p.wrapping_sub(cur) < width {
+                    f.mark = m + (p - cur);
+                    f.mark_byte = c;
                 }
-                self.pass
-                    .queues
-                    .push_thin_fast::<NO_EPOCH>(a, m, width, &self.pass.f.thin);
-                self.pass.f.thin[a] += width;
+                let slot = &mut slots[a];
+                let s_cur = slot.cur;
+                let next = s_cur.wrapping_add(width << 1);
+                let epoch_ok = NO_EPOCH || ((m & (outq::EPOCH - 1)) + width < outq::EPOCH);
+                if next <= slot.end && epoch_ok {
+                    let at = s_cur as usize;
+                    let lo = m as u16;
+                    let iota: [u16; 16] = std::array::from_fn(|i| lo.wrapping_add(i as u16));
+                    for (d, v) in out[at..at + 32].chunks_exact_mut(2).zip(iota) {
+                        d.copy_from_slice(&v.to_le_bytes());
+                    }
+                    slot.cur = next;
+                } else {
+                    meta.push_slow(out, slot, a, m, width, &f.thin);
+                }
+                f.thin[a] += width;
                 m += width;
-            } else if p.wrapping_sub(cur) >= width {
-                self.pass.piece::<true>(c, cur, width, false, p);
+            } else if NO_MARK || p.wrapping_sub(cur) >= width {
+                push_strip(edges, ns, cap_strips, f, c, cur, width);
             } else {
-                self.pass.f.m = m;
-                self.pass.take_marked::<true>(c, cur, width, p, LIMIT);
-                m = self.pass.f.m;
+                f.m = m;
+                take_marked_fold_cold(out, slots, meta, edges, ns, cap_strips, f, c, cur, width, p);
+                m = f.m;
             }
             cur += width;
         }
         let delta = cur.wrapping_sub(self.pos);
-        self.pass.f.m = m;
+        f.m = m;
         self.pos = cur;
         u64::from(delta)
     }
@@ -1098,7 +1228,6 @@ impl FoldSink<'_> {
         let mut cur = self.pos;
         let mut pc = self.c;
         let mut pw = self.width;
-        let p = self.p;
         for &packed in runs {
             let c = (packed >> 24) as u8;
             let width = packed & 0x00FF_FFFF;
@@ -1107,7 +1236,7 @@ impl FoldSink<'_> {
                 pw += width;
             } else {
                 if pw != 0 {
-                    self.pass.take::<true>(pc, cur, pw, p, LIMIT);
+                    self.take_one(pc, cur, pw);
                     cur += pw;
                 }
                 pc = c;
@@ -1138,12 +1267,12 @@ impl crate::runs::fold::Sink for FoldSink<'_> {
     }
 
     #[inline(always)]
-    fn batch(&mut self, runs: &[u32], injective: bool) -> u64 {
+    fn batch(&mut self, runs: &[u32], brows: u32, injective: bool) -> u64 {
         if injective {
             // Any pending run (e.g. the block's opening run) has a byte distinct from the first
             // literal in `runs` because `seq_to_unseq` over all accessed indices is injective.
             self.flush();
-            self.flush_batch_direct(runs)
+            self.flush_batch_direct(runs, brows)
         } else {
             self.flush_batch_merging(runs)
         }
@@ -1166,7 +1295,7 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     ///
     /// **Its buffer before the rows are known:** `buf` is sized by the block's bound (with
     /// the pool's slack for the RLE1's growth), and the queues laid out over it
-    /// (`outq::Queues`, chunks from its start); the walk sizes it to `n` itself (`emit`). The
+    /// (`outq::FoldMeta`, chunks from its start); the walk sizes it to `n` itself (`emit`). The
     /// queues' contents are the shipped pass's: only where their chunks lie can differ, which
     /// the wiring reads through the same `Heads`.
     ///
@@ -1198,9 +1327,18 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         if buf.capacity() < room {
             buf.reserve_exact(room - buf.len());
         }
-        buf.resize(bound + INLINE, 0);
+        if buf.len() < bound + INLINE {
+            buf.resize(bound + INLINE, 0);
+        }
+        let out_len = buf.len();
         let mut sink = FoldSink {
-            pass: self.open.begin_folded(&mut buf[..], bound as u32, strips),
+            out: &mut buf[..],
+            slots: [outq::Slot8::EMPTY; 256],
+            meta: outq::FoldMeta::new(out_len, &mut self.open.spill, bound as u32),
+            edges: &mut self.open.edges,
+            ns: 0,
+            cap_strips: strips,
+            f: First::default(),
             p,
             c: 0,
             pos: 0,
@@ -1216,9 +1354,8 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
             Err(o) => return o,
         };
         sink.flush();
-        let pass = sink.pass;
-        let ns = pass.ns;
-        let (f, heads, over) = (pass.f, pass.queues.heads(), pass.queues.over());
+        let ns = sink.ns;
+        let (f, heads, over) = (sink.f, sink.meta.heads(), sink.meta.over());
         // (the shipped path's BadOrigPtr, and a block past either of the fold's own caps,
         // which no block within its bound reaches)
         if p as usize >= n || over || ns > strips {
