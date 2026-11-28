@@ -1,14 +1,14 @@
 {
-  "archived": 13,
+  "archived": 17,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custody_deadline": "2026-11-29T01:34:59Z",
   "mode": "swarm",
-  "reason": "23:50Z sweep: 13 archived; #10 completed but its sensate-flow-regulation hold is deliberately live for review transfer (leaving until transferred/released); #2 idle awaiting CI; 5 running",
+  "reason": "23:59Z sweep: 17 archived (#10 after its hold was released); #14's unpersisted push-refused incident deposited by the launcher on PR #1483; #2 waiting on the v0.5.19 deploy; #4 #7 running",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-28T23:34:59Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-11-28T23:50:26Z"
+  "unarchived": 3,
+  "updated_at": "2026-11-28T23:58:21Z"
 }
