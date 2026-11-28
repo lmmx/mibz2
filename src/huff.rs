@@ -6,6 +6,7 @@
 
 use super::bits::{Bits, Reg};
 use super::ErrorKind;
+use std::mem::MaybeUninit;
 
 pub(crate) const MAX_ALPHA: usize = 258;
 const MAX_CODE_LEN: usize = 23; // (the arrays' size; codes are at most 20 bits)
@@ -146,6 +147,36 @@ impl Default for Huff {
 #[cold]
 #[inline(always)]
 fn cold() {}
+
+#[cold]
+#[inline(never)]
+fn push_pos256_cold(pos256: &mut Vec<u32>, pos: u32) {
+    pos256.push(pos);
+}
+
+#[inline(always)]
+fn fill_u32_fast(dst: &mut [u32], val: u32) {
+    match dst {
+        [a] => *a = val,
+        [a, b] => {
+            *a = val;
+            *b = val;
+        }
+        [a, b, c, d] => {
+            *a = val;
+            *b = val;
+            *c = val;
+            *d = val;
+        }
+        s => s.fill(val),
+    }
+}
+
+#[inline(always)]
+fn write_u32_le_uninit(dst: &mut [MaybeUninit<u8>], val: u32) {
+    let bytes = val.to_le_bytes().map(MaybeUninit::new);
+    dst[..4].copy_from_slice(&bytes);
+}
 
 impl Huff {
     #[cfg(test)]
@@ -400,6 +431,287 @@ impl Huff {
         self.fill_lut(min_l as u32, max_l, build_pairs);
         if build_pairs && build_triples {
             self.fill_triples(min_l as u32);
+        }
+    }
+
+    /// Single-write `K=3` table builder: writes every `self.lut[0..1024]` entry once by
+    /// building `p2` sub-templates with `K=3` triples directly, cloning remaining `p2`
+    /// spans with `delta2 << SYM2`, and cloning remaining `p1` spans once with `delta1 << SYM1`.
+    /// Marked `#[inline(always)]` so `block::build_table_avx2_bmi2` auto-vectorizes the
+    /// template clones to 8-wide AVX2 `vpaddd` loops while preserving `#![forbid(unsafe_code)]`.
+    /// Bit-identical to [`Huff::build_into`].
+    #[inline(always)]
+    pub(crate) fn build_into_single_write(
+        &mut self,
+        lens: &[u8],
+        build_pairs: bool,
+        build_triples: bool,
+    ) {
+        let alpha = lens.len();
+        let eob = (alpha - 1) as u16;
+        let mut counts = [0i32; MAX_CODE_LEN];
+        let mut min_l = 23usize;
+        let mut max_l = 0usize;
+        for (j, &l) in lens.iter().enumerate() {
+            if j < 256 {
+                self.sym_len[j] = l;
+            }
+            let lu = l as usize;
+            counts[lu] += 1;
+            if lu < min_l {
+                min_l = lu;
+            }
+            if lu > max_l {
+                max_l = lu;
+            }
+        }
+        let mut base = [0i32; MAX_CODE_LEN];
+        let mut pos = [0u16; MAX_CODE_LEN];
+        let mut acc = 0i32;
+        for i in 1..MAX_CODE_LEN {
+            base[i] = acc;
+            pos[i] = acc as u16;
+            acc += counts[i];
+        }
+        for (j, &l) in lens.iter().enumerate() {
+            let lu = l as usize;
+            let idx = pos[lu] as usize;
+            self.perm[idx] = j as u16;
+            pos[lu] = (idx + 1) as u16;
+        }
+        let mut limit = [0i32; MAX_CODE_LEN];
+        let mut vec = 0i32;
+        for i in min_l..=max_l {
+            vec += counts[i];
+            limit[i] = vec - 1;
+            vec <<= 1;
+        }
+        for i in min_l + 1..=max_l {
+            base[i] = ((limit[i - 1] + 1) << 1) - base[i];
+        }
+        self.limit = limit;
+        self.base = base;
+        self.min_len = min_l as u32;
+        self.alpha = alpha as i32;
+        self.eob = eob;
+        self.multi = build_pairs && 2 * min_l <= LUT_BITS as usize;
+
+        let min_len = min_l as u32;
+        let alpha_i32 = self.alpha;
+        let max_pair_l1 = if build_pairs {
+            LUT_BITS.saturating_sub(min_len)
+        } else {
+            0
+        };
+        let do_triples = build_pairs && build_triples && 3 * min_len <= LUT_BITS;
+
+        let mut zn_ranges = [(0i64, -1i64); 11];
+        let mut a = 0i64;
+        let mut filled_to = 0usize;
+        for zn in min_len..=LUT_BITS {
+            let top = (1i64 << zn) - 1;
+            let hi = (self.limit[zn as usize] as i64).min(top);
+            zn_ranges[zn as usize] = (a, hi);
+            if hi >= a {
+                filled_to = ((hi + 1) << (LUT_BITS - zn)) as usize;
+            }
+            a = 2 * a.max(hi + 1);
+        }
+        let k1 = |s: Option<u16>, zn: u32| -> u32 {
+            match s {
+                Some(s) if s == eob => EOB_FAST | zn,
+                Some(256) => SYM256 | zn,
+                Some(s) => (1u32 << CNT_SH) | ((s as u32) << SYM1) | zn,
+                None => BAD,
+            }
+        };
+
+        for zn in min_len..=LUT_BITS {
+            let (lo_p, hi_p) = zn_ranges[zn as usize];
+            if lo_p > hi_p {
+                continue;
+            }
+            let sh = (LUT_BITS - zn) as usize;
+            let span = 1usize << sh;
+            let base_zn = self.base[zn as usize];
+            let pairable = zn <= max_pair_l1;
+            let max_l2 = LUT_BITS - zn;
+            let mut tpl: Option<(usize, u32)> = None;
+            for p in lo_p..=hi_p {
+                let off_p = (p as usize) << sh;
+                let idx = (p as i32) - base_zn;
+                let s = (0..alpha_i32)
+                    .contains(&idx)
+                    .then(|| self.perm[idx as usize]);
+                let e = k1(s, zn);
+                if !pairable || (e >> CNT_SH) == 0 {
+                    fill_u32_fast(&mut self.lut[off_p..off_p + span], e);
+                    continue;
+                }
+                let s1 = (e >> SYM1) & 0xff;
+                if let Some((off0, s0)) = tpl {
+                    let delta = s1.wrapping_sub(s0) << SYM1;
+                    let (left, right) = self.lut.split_at_mut(off_p);
+                    for (dst, &src) in right[..span].iter_mut().zip(&left[off0..off0 + span]) {
+                        *dst = src.wrapping_add(delta);
+                    }
+                    continue;
+                }
+                let pair_base = (2u32 << CNT_SH) | (s1 << SYM1);
+                let mut sub_pos = 0usize;
+                for l2 in min_len..=max_l2 {
+                    let (lo2, hi2) = zn_ranges[l2 as usize];
+                    if lo2 > hi2 {
+                        continue;
+                    }
+                    let sh2 = (max_l2 - l2) as usize;
+                    let span2 = 1usize << sh2;
+                    let base2 = self.base[l2 as usize];
+                    let tripleable = do_triples && zn + l2 + min_len <= LUT_BITS;
+                    let max_l3 = LUT_BITS - zn - l2;
+                    let mut tpl2: Option<(usize, u32)> = None;
+                    for p2 in lo2..=hi2 {
+                        let start2 = off_p + ((p2 as usize) << sh2);
+                        let idx2 = (p2 as i32) - base2;
+                        let e2 = k1(
+                            (0..alpha_i32)
+                                .contains(&idx2)
+                                .then(|| self.perm[idx2 as usize]),
+                            l2,
+                        );
+                        if (e2 >> CNT_SH) == 0 {
+                            fill_u32_fast(&mut self.lut[start2..start2 + span2], e);
+                            sub_pos = ((p2 as usize) + 1) << sh2;
+                            continue;
+                        }
+                        let s2 = (e2 >> SYM1) & 0xff;
+                        let ep = pair_base | (s2 << SYM2) | (zn + l2);
+                        if !tripleable {
+                            fill_u32_fast(&mut self.lut[start2..start2 + span2], ep);
+                            sub_pos = ((p2 as usize) + 1) << sh2;
+                            continue;
+                        }
+                        if let Some((off2_0, s2_0)) = tpl2 {
+                            let delta2 = s2.wrapping_sub(s2_0) << SYM2;
+                            let (left, right) = self.lut.split_at_mut(start2);
+                            for (dst, &src) in
+                                right[..span2].iter_mut().zip(&left[off2_0..off2_0 + span2])
+                            {
+                                *dst = src.wrapping_add(delta2);
+                            }
+                            sub_pos = ((p2 as usize) + 1) << sh2;
+                            continue;
+                        }
+                        let tri_base = (3u32 << CNT_SH) | (s1 << SYM1) | (s2 << SYM2);
+                        let mut sub3_pos = 0usize;
+                        for l3 in min_len..=max_l3 {
+                            let (lo3, hi3) = zn_ranges[l3 as usize];
+                            if lo3 > hi3 {
+                                continue;
+                            }
+                            let sh3 = (max_l3 - l3) as usize;
+                            let span3 = 1usize << sh3;
+                            let base3 = self.base[l3 as usize];
+                            let tot = zn + l2 + l3;
+                            for p3 in lo3..=hi3 {
+                                let idx3 = (p3 as i32) - base3;
+                                let e3 = k1(
+                                    (0..alpha_i32)
+                                        .contains(&idx3)
+                                        .then(|| self.perm[idx3 as usize]),
+                                    l3,
+                                );
+                                let et = if (e3 >> CNT_SH) != 0 {
+                                    tri_base | (((e3 >> SYM1) & 0xff) << SYM3) | tot
+                                } else {
+                                    ep
+                                };
+                                let st3 = start2 + ((p3 as usize) << sh3);
+                                fill_u32_fast(&mut self.lut[st3..st3 + span3], et);
+                                sub3_pos = ((p3 as usize) + 1) << sh3;
+                            }
+                        }
+                        if sub3_pos < span2 {
+                            fill_u32_fast(&mut self.lut[start2 + sub3_pos..start2 + span2], ep);
+                        }
+                        tpl2 = Some((start2, s2));
+                        sub_pos = ((p2 as usize) + 1) << sh2;
+                    }
+                }
+                if sub_pos < span {
+                    fill_u32_fast(&mut self.lut[off_p + sub_pos..off_p + span], e);
+                }
+                tpl = Some((off_p, s1));
+            }
+        }
+
+        if filled_to >= LUT_LEN {
+            return;
+        }
+        if max_l <= LUT_BITS as usize {
+            self.lut[filled_to..].fill(BAD);
+            return;
+        }
+        self.lut[filled_to..].fill(0);
+        let mut ranges = [(0u32, 0i64, -1i64); 10];
+        let mut sub_used = 0usize;
+        let mut pending: Option<(usize, u32)> = None;
+        let mut assign = |lut: &mut [u32; LUT_LEN], w: usize, d_w: u32| {
+            if w >= filled_to && sub_used + (1usize << d_w) <= SUB_CAP {
+                lut[w] = SUB_PTR | (d_w << 16) | (sub_used as u32);
+                sub_used += 1usize << d_w;
+            }
+        };
+        let start_zn = (LUT_BITS + 1).max(min_len);
+        let mut a_hi = a;
+        for zn in start_zn..=(max_l as u32) {
+            let top = (1i64 << zn) - 1;
+            let hi = (self.limit[zn as usize] as i64).min(top);
+            ranges[(zn - 11) as usize] = (zn, a_hi, hi);
+            if hi >= a_hi {
+                let sh = zn - LUT_BITS;
+                let w_lo = (a_hi >> sh) as usize;
+                let w_hi = ((hi >> sh) as usize).min(LUT_LEN - 1);
+                for w in w_lo..=w_hi {
+                    match pending {
+                        Some((pw, _)) if pw == w => {}
+                        Some((pw, pd)) => assign(&mut self.lut, pw, pd),
+                        None => {}
+                    }
+                    pending = Some((w, sh));
+                }
+            }
+            a_hi = 2 * a_hi.max(hi + 1);
+        }
+        if let Some((pw, pd)) = pending {
+            assign(&mut self.lut, pw, pd);
+        }
+        if sub_used == 0 {
+            return;
+        }
+        self.sub_lut[..sub_used].fill(SUB_BAD_U16);
+        for &(zn, lo_c, hi_c) in &ranges {
+            if zn == 0 || lo_c > hi_c {
+                continue;
+            }
+            let sh = zn - LUT_BITS;
+            for p in lo_c..=hi_c {
+                let e_root = self.lut[(p >> sh) as usize];
+                if (e_root & SUB_PTR) == 0 {
+                    continue;
+                }
+                let d_w = (e_root >> 16) & 15;
+                let sub_off = (e_root & 0xffff) as usize;
+                let idx_sym = (p as i32) - self.base[zn as usize];
+                let se = if (0..self.alpha).contains(&idx_sym) {
+                    (self.perm[idx_sym as usize] << 6) | (zn as u16)
+                } else {
+                    SUB_BAD_U16
+                };
+                let pad = d_w - sh;
+                let local = ((p as usize) & ((1usize << sh) - 1)) << pad;
+                self.sub_lut[sub_off + local..sub_off + local + (1usize << pad)].fill(se);
+            }
         }
     }
 
@@ -875,160 +1187,248 @@ impl Huff {
         Ok(false)
     }
 
-    /// Compact `u8` twin of [`Huff::decode_run`]: stages 1–3 decoded `u8` symbols per lookup
-    /// via a single packed 32-bit write into the `1 KiB` L1d-hot `chunk: [u8; CHUNK_LEN]`,
-    /// flushes directly into `syms.bytes`, records rare literal symbol `256` indices
-    /// (`alpha == 258` only) in `syms.pos256` with a `255u8` placeholder, and omits `eob`
-    /// (implicit at `syms.bytes.len()`).
+    /// Compact `u8` direct decoder (`G1_safe_sub`): writes decoded symbols directly into the
+    /// caller's `out_buf: &mut [MaybeUninit<u8>]` starting at `*out_len`, eliminating `chunk`
+    /// staging, `CHUNK_STOP` clamping, and `memcpy` flushes while preserving `#![forbid(unsafe_code)]`.
+    /// Uses 4-step overlapped refill for both `multi` (`K=3`, 1..=3 syms/lookup) and `!multi`
+    /// (`K=1`), fast 1-refill tail (`rem_syms in 3..=11`), and inline `SubLut` hits.
+    ///
+    /// Invariant: whenever this returns `Ok(true)` (EOB) or `Ok(false)` (all `target` symbols
+    /// written), every byte in `old_out..*out_len` has been initialized.
     #[inline(always)]
-    pub(crate) fn decode_run_compact(
+    pub(crate) fn decode_run_compact_direct(
         &self,
         r_out: &mut Reg,
         data: &[u8],
-        chunk: &mut [u8; CHUNK_LEN],
-        ck_out: &mut usize,
-        syms: &mut super::block::SymBuf,
+        out_buf: &mut [MaybeUninit<u8>],
+        out_len: &mut usize,
+        pos256: &mut Vec<u32>,
         target: usize,
     ) -> Result<bool, ErrorKind> {
-        debug_assert!(target >= GROUP && *ck_out <= CHUNK_STOP);
+        debug_assert!(target >= GROUP && *out_len + target + 20 <= out_buf.len());
         let mut r = *r_out;
-        let mut ck = *ck_out;
+        let mut out = *out_len;
+        let run_end = out + target;
         let eob = self.eob;
-        let mut rem_syms = target;
 
-        macro_rules! slow {
+        macro_rules! slow_direct {
             ($e:expr, $at:expr, $place:expr) => {{
-                if ($e & SYM256) != 0 {
+                if ($e & SUB_PTR) != 0 {
+                    if r.live < 20 {
+                        r.refill(data);
+                    }
+                    let sub_off = ($e & 0xffff) as usize;
+                    let d_w = ($e >> 16) & 15;
+                    let idx = ((r.buf >> (54 - d_w)) as usize) & ((1usize << d_w) - 1);
+                    let se = self.sub_lut[(sub_off + idx) & (SUB_CAP - 1)];
+                    if se != SUB_BAD_U16 {
+                        let s = se >> 6;
+                        r.skip_short((se & 31) as u32);
+                        r.refill(data);
+                        let at = $at;
+                        if s == eob {
+                            *out_len = at;
+                            *r_out = r;
+                            return Ok(true);
+                        }
+                        if s > 255 {
+                            push_pos256_cold(pos256, at as u32);
+                            $place.write(255);
+                        } else {
+                            $place.write(s as u8);
+                        }
+                    } else {
+                        let (s, after) = self.decode_entry_slow_parts($e, r.pos, r.buf, r.live, data);
+                        r = after;
+                        let s = match s {
+                            Ok(s) => s,
+                            Err(err) => {
+                                *out_len = $at;
+                                *r_out = r;
+                                return Err(err);
+                            }
+                        };
+                        let at = $at;
+                        if s == eob {
+                            *out_len = at;
+                            *r_out = r;
+                            return Ok(true);
+                        }
+                        if s > 255 {
+                            push_pos256_cold(pos256, at as u32);
+                            $place.write(255);
+                        } else {
+                            $place.write(s as u8);
+                        }
+                    }
+                } else if ($e & SYM256) != 0 {
                     r.skip_short($e & 63);
-                    syms.pos256.push((syms.bytes.len() + $at) as u32);
-                    $place = 255;
+                    push_pos256_cold(pos256, $at as u32);
+                    $place.write(255);
                 } else {
-                    let (s, after) = self.decode_entry_slow($e, r, data);
+                    let (s, after) = self.decode_entry_slow_parts($e, r.pos, r.buf, r.live, data);
                     r = after;
                     let s = match s {
                         Ok(s) => s,
                         Err(err) => {
+                            *out_len = $at;
                             *r_out = r;
                             return Err(err);
                         }
                     };
                     let at = $at;
                     if s == eob {
-                        syms.bytes.extend_from_slice(&chunk[..at]);
-                        *ck_out = 0;
+                        *out_len = at;
                         *r_out = r;
                         return Ok(true);
                     }
                     if s > 255 {
-                        syms.pos256.push((syms.bytes.len() + at) as u32);
-                        $place = 255;
+                        push_pos256_cold(pos256, at as u32);
+                        $place.write(255);
                     } else {
-                        $place = s as u8;
+                        $place.write(s as u8);
                     }
                 }
             }};
-        }
-
-        macro_rules! step {
-            ($batch:ident, $bk:ident, $refill:expr, $wide:expr) => {{
-                let e = self.lut[r.peek_live(LUT_BITS) as usize];
-                if $refill {
-                    r.refill(data);
-                }
-                let c = (e >> CNT_SH) as usize;
-                if c != 0 {
-                    r.skip_short_shl_low4(e);
-                    let idx = $bk & 15;
-                    if $wide {
-                        $batch[idx..idx + 4].copy_from_slice(&(e >> SYM1).to_le_bytes());
-                    } else {
-                        $batch[idx] = (e >> SYM1) as u8;
-                    }
-                    $bk += c;
-                } else {
-                    cold();
-                    slow!(e, ck + $bk, $batch[$bk & 15]);
-                    $bk += 1;
-                }
-            }};
-        }
-
-        macro_rules! batches {
-            ($most:expr, |$batch:ident, $bk:ident| $body:block) => {
-                while rem_syms >= $most {
-                    let stop_ck = (ck + (rem_syms - $most)).min(CHUNK_STOP);
-                    let before_ck = ck;
-                    while ck <= stop_ck {
-                        let $batch: &mut [u8; 20] = (&mut chunk[ck..ck + 20]).try_into().unwrap();
-                        let mut $bk = 0usize;
-                        $body
-                        ck += $bk;
-                    }
-                    rem_syms -= ck - before_ck;
-                    if ck > CHUNK_STOP {
-                        syms.bytes.extend_from_slice(&chunk[..ck]);
-                        ck = 0;
-                    }
-                }
-            };
         }
 
         r.refill(data);
         if self.multi {
-            batches!(BATCH_SYMS, |batch, bk| {
-                step!(batch, bk, false, true);
-                step!(batch, bk, false, true);
-                step!(batch, bk, false, true);
-                step!(batch, bk, true, true);
-            });
+            let stop = run_end - BATCH_SYMS;
+            while out <= stop {
+                let batch: &mut [MaybeUninit<u8>; 20] =
+                    (&mut out_buf[out..out + 20]).try_into().unwrap();
+                let mut bk = 0usize;
+                macro_rules! st {
+                    ($rf:expr) => {{
+                        let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                        if $rf {
+                            r.refill(data);
+                        }
+                        let c = (e >> CNT_SH) as usize;
+                        if c != 0 {
+                            r.skip_short_shl_low4(e);
+                            let idx = bk & 15;
+                            write_u32_le_uninit(&mut batch[idx..idx + 4], e >> SYM1);
+                            bk += c;
+                        } else {
+                            cold();
+                            slow_direct!(e, out + bk, batch[bk & 15]);
+                            bk += 1;
+                        }
+                    }};
+                }
+                st!(false);
+                st!(false);
+                st!(false);
+                st!(true);
+                out += bk;
+            }
         } else {
-            batches!(SINGLE_STEPS, |batch, bk| {
-                step!(batch, bk, false, false);
-                step!(batch, bk, false, false);
-                step!(batch, bk, false, false);
-                step!(batch, bk, false, false);
-                step!(batch, bk, false, false);
-                r.refill(data);
-            });
+            // 4-step overlapped refill for single-symbol tables (hides load+bswap+shrx
+            // under Step 3's L1d load on `records`/`random`).
+            let stop = run_end - 4;
+            while out <= stop {
+                let batch: &mut [MaybeUninit<u8>; 4] =
+                    (&mut out_buf[out..out + 4]).try_into().unwrap();
+                macro_rules! s1o {
+                    ($i:expr, $rf:expr) => {{
+                        let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                        if $rf {
+                            r.refill(data);
+                        }
+                        let c = (e >> CNT_SH) as usize;
+                        if c != 0 {
+                            r.skip_short_shl_low4(e);
+                            batch[$i].write((e >> SYM1) as u8);
+                        } else {
+                            cold();
+                            slow_direct!(e, out + $i, batch[$i]);
+                        }
+                    }};
+                }
+                s1o!(0, false);
+                s1o!(1, false);
+                s1o!(2, false);
+                s1o!(3, true);
+                out += 4;
+            }
         }
 
-        while rem_syms >= 3 {
-            if r.live < LUT_BITS {
-                r.refill(data);
+        // Fast tail: one refill guarantees >= 56 live bits (5 steps of <= 10 bits).
+        let tail_stop = run_end - 3;
+        if out <= tail_stop {
+            r.refill(data);
+            for _ in 0..5 {
+                if out > tail_stop {
+                    break;
+                }
+                let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                let c = (e >> CNT_SH) as usize;
+                if c != 0 {
+                    r.skip_short_shl_low4(e);
+                    write_u32_le_uninit(&mut out_buf[out..out + 4], e >> SYM1);
+                    out += c;
+                } else {
+                    cold();
+                    slow_direct!(e, out, out_buf[out]);
+                    out += 1;
+                }
             }
-            let e = self.lut[r.peek_live(LUT_BITS) as usize];
-            let c = (e >> CNT_SH) as usize;
-            if c != 0 {
-                r.skip_short_shl_low4(e);
-                let idx = ck & CHUNK_MASK;
-                chunk[idx..idx + 4].copy_from_slice(&(e >> SYM1).to_le_bytes());
-                ck += c;
-                rem_syms -= c;
-            } else {
-                slow!(e, ck, chunk[ck & CHUNK_MASK]);
-                ck += 1;
-                rem_syms -= 1;
+            while out <= tail_stop {
+                if r.live < LUT_BITS {
+                    r.refill(data);
+                }
+                let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                let c = (e >> CNT_SH) as usize;
+                if c != 0 {
+                    r.skip_short_shl_low4(e);
+                    write_u32_le_uninit(&mut out_buf[out..out + 4], e >> SYM1);
+                    out += c;
+                } else {
+                    cold();
+                    slow_direct!(e, out, out_buf[out]);
+                    out += 1;
+                }
             }
         }
-        while rem_syms > 0 {
+        while out < run_end {
             let e = self.lut[r.peek(data, LUT_BITS) as usize];
             if (e >> CNT_SH) != 0 {
                 let s = (e >> SYM1) as u8;
                 r.skip_short(self.sym_len[s as usize] as u32);
-                chunk[ck & CHUNK_MASK] = s;
+                out_buf[out].write(s);
+                out += 1;
             } else {
-                slow!(e, ck, chunk[ck & CHUNK_MASK]);
+                cold();
+                slow_direct!(e, out, out_buf[out]);
+                out += 1;
             }
-            ck += 1;
-            rem_syms -= 1;
         }
-        if ck > CHUNK_STOP {
-            syms.bytes.extend_from_slice(&chunk[..ck]);
-            ck = 0;
-        }
-        *ck_out = ck;
+        *out_len = out;
         *r_out = r;
         Ok(false)
+    }
+
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn decode_entry_slow_parts(
+        &self,
+        e: u32,
+        r_pos: usize,
+        r_buf: u64,
+        r_live: u32,
+        data: &[u8],
+    ) -> (Result<u16, ErrorKind>, Reg) {
+        self.decode_entry_slow(
+            e,
+            Reg {
+                pos: r_pos,
+                buf: r_buf,
+                live: r_live,
+            },
+            data,
+        )
     }
 
     #[cold]

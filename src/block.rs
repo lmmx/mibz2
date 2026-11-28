@@ -8,6 +8,7 @@ use super::bits::{Bits, Reg};
 use super::huff::{Huff, Patches, CHUNK_LEN, GROUP, MAX_ALPHA};
 use super::ErrorKind;
 use std::cell::RefCell;
+use std::mem::MaybeUninit;
 
 /// A block header's magic (pi) and the stream end's (sqrt(pi))
 pub const BLOCK_MAGIC: u64 = 0x3141_5926_5359;
@@ -268,18 +269,56 @@ fn decode_runs(
     decode_runs_scalar(tables, runs, r, data, chunk, patches, syms)
 }
 
-/// Compact `u8` twin of [`decode_runs_inner`], writing into `chunk: [u8; CHUNK_LEN]` and `SymBuf`.
+/// Single-write `K=3` Huffman table builder compiled with AVX2 + BMI2 so template delta-clones
+/// auto-vectorize to 8-wide `vpaddd` loops (`vzeroupper` stays strictly inside table building,
+/// never inside the decode hot loops). Executes only safe Rust under `#![deny(unsafe_op_in_unsafe_fn)]`.
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi2")]
+#[inline(never)]
+unsafe fn build_table_avx2_bmi2(t: &mut Huff, lens: &[u8], build_pairs: bool, build_triples: bool) {
+    t.build_into_single_write(lens, build_pairs, build_triples);
+}
+
+#[inline(always)]
+fn build_table(t: &mut Huff, lens: &[u8], build_pairs: bool, build_triples: bool) {
+    #[cfg(target_arch = "x86_64")]
+    if build_pairs
+        && build_triples
+        && std::is_x86_feature_detected!("avx2")
+        && std::is_x86_feature_detected!("bmi2")
+    {
+        // SAFETY: `is_x86_feature_detected!` guarantees AVX2 + BMI2 instructions are supported.
+        // `build_table_avx2_bmi2` executes only safe Rust under `#![deny(unsafe_op_in_unsafe_fn)]`.
+        unsafe { build_table_avx2_bmi2(t, lens, true, true) };
+        return;
+    }
+    t.build_into(lens, build_pairs, build_triples);
+}
+
+/// Direct `u8` compact run decoder (`G1_safe_sub`): writes directly into `out_buf` (backed by
+/// `SymBuf::bytes`'s spare capacity) with zero `chunk` staging, zero `memcpy`, 4-step overlapped
+/// refill on both `multi` (`K=3`) and `!multi` (`K=1`), fast 1-refill tail, and inline `SubLut`.
+/// Taking `(r_pos, r_buf, r_live)` as scalar arguments keeps `Reg` 100% GPR-resident across
+/// the System V x86-64 ABI boundary. Returns `Ok(out_len)` with every byte `0..out_len` initialized.
 #[inline(always)]
 fn decode_runs_compact_inner(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
-    mut r: Reg,
+    r_pos: usize,
+    r_buf: u64,
+    r_live: u32,
     data: &[u8],
-    chunk: &mut [u8; CHUNK_LEN],
-    syms: &mut SymBuf,
-) -> (Result<(), ErrorKind>, Reg) {
+    out_buf: &mut [MaybeUninit<u8>],
+    pos256: &mut Vec<u32>,
+) -> (Result<usize, ErrorKind>, Reg) {
+    let mut r = Reg {
+        pos: r_pos,
+        buf: r_buf,
+        live: r_live,
+    };
     let data_len = data.len();
-    let mut ck = 0usize;
+    let mut out = 0usize;
+    let out_limit = out_buf.len().saturating_sub(20);
     for &(g, n) in runs {
         let mut rem = n as usize;
         let t = &tables[g as usize];
@@ -295,8 +334,12 @@ fn decode_runs_compact_inner(
                     (1, true)
                 }
             };
-            match t.decode_run_compact(&mut r, data, chunk, &mut ck, syms, take * GROUP) {
-                Ok(true) => return (Ok(()), r),
+            let target = take * GROUP;
+            if out.saturating_add(target) > out_limit {
+                return (Err(ErrorKind::SelectorOverrun), r);
+            }
+            match t.decode_run_compact_direct(&mut r, data, out_buf, &mut out, pos256, target) {
+                Ok(true) => return (Ok(out), r),
                 Ok(false) => {}
                 Err(err) => return (Err(err), r),
             }
@@ -313,26 +356,33 @@ fn decode_runs_compact_inner(
 /// call/block with `shlx`/`shrx`, zero `vzeroupper`, and zero unsafe operations in the body.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "bmi2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
 unsafe fn decode_runs_compact_bmi2(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
-    r: Reg,
+    r_pos: usize,
+    r_buf: u64,
+    r_live: u32,
     data: &[u8],
-    chunk: &mut [u8; CHUNK_LEN],
-    syms: &mut SymBuf,
-) -> (Result<(), ErrorKind>, Reg) {
-    decode_runs_compact_inner(tables, runs, r, data, chunk, syms)
+    out_buf: &mut [MaybeUninit<u8>],
+    pos256: &mut Vec<u32>,
+) -> (Result<usize, ErrorKind>, Reg) {
+    decode_runs_compact_inner(tables, runs, r_pos, r_buf, r_live, data, out_buf, pos256)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn decode_runs_compact_scalar(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
-    r: Reg,
+    r_pos: usize,
+    r_buf: u64,
+    r_live: u32,
     data: &[u8],
-    chunk: &mut [u8; CHUNK_LEN],
-    syms: &mut SymBuf,
-) -> (Result<(), ErrorKind>, Reg) {
-    decode_runs_compact_inner(tables, runs, r, data, chunk, syms)
+    out_buf: &mut [MaybeUninit<u8>],
+    pos256: &mut Vec<u32>,
+) -> (Result<usize, ErrorKind>, Reg) {
+    decode_runs_compact_inner(tables, runs, r_pos, r_buf, r_live, data, out_buf, pos256)
 }
 
 fn decode_runs_compact(
@@ -340,17 +390,19 @@ fn decode_runs_compact(
     runs: &[(u8, u16)],
     r: Reg,
     data: &[u8],
-    chunk: &mut [u8; CHUNK_LEN],
-    syms: &mut SymBuf,
-) -> (Result<(), ErrorKind>, Reg) {
+    out_buf: &mut [MaybeUninit<u8>],
+    pos256: &mut Vec<u32>,
+) -> (Result<usize, ErrorKind>, Reg) {
     #[cfg(target_arch = "x86_64")]
     if std::is_x86_feature_detected!("bmi2") {
         // SAFETY: `std::is_x86_feature_detected!("bmi2")` guarantees the CPU executes BMI2
         // instructions (`shlx`/`shrx`). `decode_runs_compact_bmi2` executes only safe Rust
         // under `#![deny(unsafe_op_in_unsafe_fn)]`.
-        return unsafe { decode_runs_compact_bmi2(tables, runs, r, data, chunk, syms) };
+        return unsafe {
+            decode_runs_compact_bmi2(tables, runs, r.pos, r.buf, r.live, data, out_buf, pos256)
+        };
     }
-    decode_runs_compact_scalar(tables, runs, r, data, chunk, syms)
+    decode_runs_compact_scalar(tables, runs, r.pos, r.buf, r.live, data, out_buf, pos256)
 }
 
 /// `LOW_MASK[j]`: the MTF list's bytes below position `j`
@@ -689,7 +741,7 @@ fn read_block_header(
             return Err(k);
         }
         if (used_groups >> g) & 1 != 0 {
-            scratch.tables[g].build_into(&lens[..alpha], build_pairs, build_triples);
+            build_table(&mut scratch.tables[g], &lens[..alpha], build_pairs, build_triples);
         }
     }
 
@@ -762,7 +814,7 @@ pub fn read_item_with_scratch(
     }))
 }
 
-/// Compact `u8` twin of [`read_item_with_scratch`] writing symbols into a recycled [`SymBuf`].
+/// Compact `u8` twin of [`read_item_with_scratch`] writing symbols directly into a recycled [`SymBuf`].
 pub(crate) fn read_item_compact_with_scratch(
     br: &mut Bits,
     level: u32,
@@ -785,8 +837,9 @@ pub(crate) fn read_item_compact_with_scratch(
         };
 
     syms.clear();
-    if syms.bytes.capacity() < MAX_SYMS {
-        syms.bytes.reserve(MAX_SYMS);
+    let need_cap = MAX_SYMS + 32;
+    if syms.bytes.capacity() < need_cap {
+        syms.bytes.reserve(need_cap);
     }
     let data = br.parts().0;
     let (res, r) = decode_runs_compact(
@@ -794,13 +847,22 @@ pub(crate) fn read_item_compact_with_scratch(
         &scratch.runs[..n_runs],
         r,
         data,
-        &mut scratch.chunk,
-        &mut syms,
+        syms.bytes.spare_capacity_mut(),
+        &mut syms.pos256,
     );
 
     br.set(r);
-    if let Err(err) = res {
-        return Err((err, syms));
+    match res {
+        Ok(out_len) => {
+            debug_assert!(out_len <= syms.bytes.capacity());
+            // SAFETY: `decode_runs_compact` monotonically initializes every byte in `0..out_len`
+            // of `syms.bytes.spare_capacity_mut()` before returning `Ok(out_len)`, and
+            // `out_len <= out_limit < syms.bytes.capacity()`.
+            unsafe {
+                syms.bytes.set_len(out_len);
+            }
+        }
+        Err(err) => return Err((err, syms)),
     }
     Ok((
         CompactItem::Block(CompactSymbols {
