@@ -620,9 +620,7 @@ class SecondReviewTests(unittest.TestCase):
         sha, _ = m.read_ref(m.FLUX_POINTER, "flux.json")
         m.write_ref(m.FLUX_POINTER, "flux.json", {"run": "elsewhere"}, sha, "moved")
         r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
-        self.assertIn(
-            "not elsewhere", (r.stdout + r.stderr).replace("names elsewhere, not", "not elsewhere")
-        )
+        self.assertIn("names elsewhere", r.stdout + r.stderr)
         self.assertNotEqual(r.returncode, 0)
 
     def test_non_utf8_incident_is_reported_not_fatal(self):
