@@ -1,0 +1,37 @@
+id = "segmented-fused-postwalk-i9"
+title = "Fused Segmented post-walk on RunsFallback only: rebase PR #1311's mechanism, B5 review, and one physical-i9 paired adoption run under the same bars"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "idea"
+owned_paths = ["src/bwt.rs", "src/rle.rs", "src/lib.rs"]
+mechanisms = ["segmented-fused-postwalk"]
+needs_louis = ""
+question = """
+PR #1311 (df4f0bbd) fuses reverse-assembly, AVX2 RLE1 and the L2-hot CRC-32 only on Segmented `invert_runs` (RunsFallback). The high-entropy Column blocks are left byte-identical to master. On CI run 46111341668 it was exact and RSS-clean, and it removed the random 1T cost: random is 100% Column, and moved from +1.5..+2.2% (CI excluding zero) to +2.4% (-1.6, +6.7). Text was faster at 2T (-11.1%) and 4T (-5.7%), and runs and onebyte by 7..21%. It stopped on the frozen primary bar alone: text 1T wall was -3.7% (-11.0, +4.1), on a runner whose interval was about 4x wider than #1183's. Text 1T's point estimate has been negative on all three CI runs of the mechanism (-4.2/-4.4/-3.7%).
+Does the text 1T win hold on a low-noise instrument? Steps:
+(1) Rebase df4f0bb's src onto current master and re-check exactness: 21/21 parity, Miri on the fused path, fuzz-smoke.
+(2) Have a participant other than the producer do the B5 review of the inherited `fused_rev_rle_crc_*` blocks.
+(3) Freeze a C6 adoption registration before data, reviewed by a different agent: paired i9 run against the merge base. It keeps the three original timing bars: text 1T 95% CI wholly below 1.000; no wikidata/text cell slower beyond noise; no secondary cell above +2% with its interval excluding 1.000. It also keeps the calibrated RSS clause of PR #1311's rule. Then queue it under the standing workstation authorisation.
+"""
+why = """
+Segmented's assembly, RLE1 and CRC are 32% of text's worker time and 79-84% of runs and onebyte's. This is a correct, exact mechanism whose only remaining miss is a noisy 1T cell. Re-running CI unchanged would be a retry (C2); a physical-i9 paired run is the distinct, lower-noise instrument. It also feeds the workstation queue, which is starved.
+"""
+stop_test = """
+To be frozen in the C6 registration before any i9 data, keeping the three timing bars and PR #1311's calibrated RSS clause unchanged. STOP and add a dead-ends row if text 1T's 95% CI is not wholly below 1.000 on the i9 run, or if any other bar fails. No further reruns of the same arm.
+"""
+done_when = """
+Merged into the default decoder under a PASS of its frozen C6 registration, with B5 review, or a scoped STOP recorded in frontier/dead-ends.tsv.
+"""
+premises = [
+  "frontier/deltas/2026-11-28-segmented-fused-postwalk-rescue-readback.md",
+  "docs/notebook/2026-11-28-rss-bound-calibration.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "frontier/DECODER.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1311",
+  "https://github.com/lmmx/mibz2/pull/1183",
+  "frontier/claims/segmented-fused-postwalk-rescue.toml",
+]
