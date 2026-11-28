@@ -1613,8 +1613,8 @@ impl Team {
             Buffer::of("small.rle", &self.small.buf),
             Buffer {
                 name: "seg.bufs",
-                len: s.bufs.iter().map(Vec::len).sum(),
-                cap: s.bufs.iter().map(Vec::capacity).sum(),
+                len: s.total_bytes(),
+                cap: s.arena.capacity(),
             },
         ]);
         v

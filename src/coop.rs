@@ -34,7 +34,10 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::{self, JoinHandle, Thread};
 
-use crate::bwt::{prefetch, random_rows, read_u64, SegScratch, TVector, LINK, PF_L1, START};
+use crate::bwt::{
+    prefetch, random_rows, read_u64, ChunkLink, SegMeta, SegScratch, TVector, LINK, NO_CHUNK,
+    PF_L1, SEG_CHUNK, START,
+};
 
 /// A task for a pool, called once on each of its k threads with the thread's index (the
 /// caller's is 0)
@@ -584,7 +587,7 @@ impl<'a> FusedBuild<'a> {
             starts[b] = cum;
             cum += counts[b];
         }
-        tt.0.reserve(n);
+        crate::bwt::reserve_tt(&mut tt.0, n);
         let slots = Slots(tt.0.as_mut_ptr());
         Ok(FusedBuild {
             ll,
@@ -755,7 +758,7 @@ impl<'a> RunsBuild<'a> {
         if !crate::runs::cuts_tile(r, n, cuts) {
             return Err((BuildError("the cuts don't tile the block"), tt));
         }
-        tt.0.reserve(n);
+        crate::bwt::reserve_tt(&mut tt.0, n);
         let slots = Slots(tt.0.as_mut_ptr());
         Ok(RunsBuild {
             r,
@@ -980,31 +983,38 @@ pub mod walk_stats {
     }
 }
 
-/// One lane's state in the shared walk: the row it reads next, and where its segment's
-/// bytes go (`p` up to `end`, the segment's buffer's spare capacity)
+/// One lane's state in the shared walk: the row it reads next, its segment index, its current
+/// chunk in `SegScratch::arena`, its total bytes written before the current chunk, and where
+/// its segment's bytes go (`p` up to `end`, the current `SEG_CHUNK`-byte chunk's range)
 #[derive(Clone, Copy)]
 struct Lane {
     row: u32,
     seg: usize,
+    chunk: u32,
+    prior_len: u32,
     p: *mut u8,
     end: *mut u8,
 }
 
-/// The segments' buffers and successors, for the pool's threads to reach through: each
-/// segment's are touched only by the lane that took it
+/// The flat chunk arena, per-segment metadata, chunk links, and successors, for the pool's
+/// threads to reach through: each segment and each claimed chunk has one writer
 #[derive(Clone, Copy)]
 struct Segs {
-    bufs: *mut Vec<u8>,
+    arena: *mut u8,
+    segs: *mut SegMeta,
+    links: *mut ChunkLink,
     next: *mut usize,
+    max_chunks: usize,
 }
-// SAFETY: a segment index is taken once (`taken.fetch_add`), so each buffer and successor
-// slot has one writer; the outer vectors are not resized while the threads run
+// SAFETY: each segment index is taken once (`taken.fetch_add`) and each chunk index is taken
+// once (`used_chunks.fetch_add`), so every segment slot, chunk link, and chunk slice has one
+// writer; the backing vectors are pre-sized before the run and not resized while threads run
 unsafe impl Sync for Segs {}
 
 /// The room walk on k threads sharing one T-vector: `bwt::walk_segments_room`'s walk (its
 /// `room_segments`), every thread's L lanes taking segments from one counter, so a block's
 /// `segments` (k times the one-core walk's, so the tail's few long chains don't leave the
-/// team waiting) are walked by k·L lanes at once. Each segment's bytes go to its buffer
+/// team waiting) are walked by k·L lanes at once. Each segment's bytes go to its chunk chain
 /// in `s` and its successor to `s.next`, as the one-core walk leaves them, for
 /// `SegScratch::assemble` to join: exactly `bwt::walk`'s output.
 ///
@@ -1012,10 +1022,10 @@ unsafe impl Sync for Segs {}
 /// Lifetimes; `bwt::walk_segments_room_with_prefetch`) holds for each thread's lanes, with:
 /// - **Sharing:** the table is read-only while the threads run. The starts are flagged
 ///   before the run and unflagged after it, on the caller.
-/// - **Taking:** each segment index is taken once, by `fetch_add`, so its buffer and its
-///   successor slot have one writer, the lane that took it.
-/// - **Outer vectors:** `s.bufs` and `s.next` are sized before the run and not resized in
-///   it; a lane grows only the buffer of the segment it holds.
+/// - **Taking:** each segment index is taken once, by `fetch_add`, and each chunk index is
+///   taken once, by `fetch_add`, so each segment slot and chunk slice has one writer.
+/// - **Backing vectors:** `s.arena`, `s.segs`, `s.links`, and `s.next` are pre-sized to the
+///   exact upper bound before the run and never resized during it.
 /// - **Visibility:** the pool's run publishes every thread's writes to the caller before
 ///   `assemble` reads them (`Pool::run`'s ordering).
 pub(crate) fn walk_room<const L: usize>(
@@ -1046,11 +1056,10 @@ pub(crate) fn walk_room_back<const L: usize>(
 
 /// `walk_room` cut into its parts, for a caller that runs the walk on threads of its own
 /// choosing (the pipelined team, `invert_pipelined`): `new` picks and flags the starts and
-/// sizes the buffers, `share` is one thread's lanes (on any number of threads, each
-/// taking segments from the one counter until none is left), and `finish` unflags the
-/// starts and records where the output starts, for `SegScratch::assemble`. It holds the
-/// table and the scratch for its life, so the contract's Sharing and Outer vectors hold
-/// between the parts.
+/// sizes the arena, `share` is one thread's lanes (on any number of threads, each taking
+/// segments from the one counter until none is left), and `finish` unflags the starts and
+/// records where the output starts, for `SegScratch::assemble`. It holds the table and the
+/// scratch for its life, so the contract's Sharing and Backing vectors hold between the parts.
 ///
 /// The walk is whole only once every segment taken has been walked to its end: every
 /// `share` returned, none unwound. `finish` must be called after every `share` has
@@ -1063,11 +1072,11 @@ pub(crate) struct RoomWalk<'a> {
     starts: (*const u32, usize),
     segs: Segs,
     taken: AtomicUsize,
-    cap: usize,
+    used_chunks: AtomicUsize,
 }
 // SAFETY: the raw pointers are into the table and the scratch it holds: the table and the
-// starts are read-only while shares run, and each segment's buffer and successor slot has
-// one writer, the lane that took it (`walk_room`'s contract)
+// starts are read-only while shares run, and each segment slot and claimed chunk has one
+// writer (`walk_room`'s contract)
 unsafe impl Sync for RoomWalk<'_> {}
 
 impl<'a> RoomWalk<'a> {
@@ -1117,17 +1126,16 @@ impl<'a> RoomWalk<'a> {
         for &r in &s.starts {
             tt.0[r as usize] |= START;
         }
-        let cap = 2 * n / ns + 64;
-        s.bufs.resize_with(ns.max(s.bufs.len()), Vec::new);
-        for b in &mut s.bufs[..ns] {
-            b.clear();
-            b.reserve(cap);
-        }
+        s.prepare_arena(n, ns);
         s.next.clear();
         s.next.resize(ns, usize::MAX);
+        let max_chunks = s.links.len();
         let segs = Segs {
-            bufs: s.bufs.as_mut_ptr(),
+            arena: s.arena.as_mut_ptr(),
+            segs: s.segs.as_mut_ptr(),
+            links: s.links.as_mut_ptr(),
             next: s.next.as_mut_ptr(),
+            max_chunks,
         };
         let starts = (s.starts.as_ptr(), ns);
         let t = Slots(tt.0.as_mut_ptr());
@@ -1139,7 +1147,7 @@ impl<'a> RoomWalk<'a> {
             starts,
             segs,
             taken: AtomicUsize::new(0),
-            cap,
+            used_chunks: AtomicUsize::new(0),
         }
     }
 
@@ -1154,14 +1162,14 @@ impl<'a> RoomWalk<'a> {
         // SAFETY: the starts are the scratch's, held and not resized until `finish`
         let starts = unsafe { std::slice::from_raw_parts(self.starts.0, self.starts.1) };
         // SAFETY: as `walk_room`'s contract: rows below n, starts flagged, each segment
-        // taken once, every buffer with `cap` spare bytes
+        // and chunk taken once
         unsafe {
             traverse::<L, S>(
                 self.t.0 as *const u32,
                 starts,
                 self.segs,
                 &self.taken,
-                self.cap,
+                &self.used_chunks,
                 st,
             )
         }
@@ -1171,6 +1179,7 @@ impl<'a> RoomWalk<'a> {
     /// scratch given back
     pub(crate) fn finish(self) -> (&'a mut TVector, &'a mut SegScratch) {
         let (tt, s) = (self.tt, self.s);
+        s.used_chunks = self.used_chunks.into_inner();
         for &r in &s.starts {
             tt.0[r as usize] &= LINK;
         }
@@ -1189,44 +1198,84 @@ unsafe fn traverse<const L: usize, S: Stat>(
     starts: &[u32],
     segs: Segs,
     taken: &AtomicUsize,
-    cap: usize,
+    used_chunks: &AtomicUsize,
     st: &S,
 ) {
     let ns = starts.len();
     let seg_of = |row: u32| starts.binary_search(&row).unwrap_or(usize::MAX);
+    let alloc_chunk = |prev: u32| -> u32 {
+        let c = used_chunks.fetch_add(1, Ordering::Relaxed);
+        assert!(
+            c < segs.max_chunks,
+            "cooperative segment chunk arena exhausted ({c} >= {})",
+            segs.max_chunks
+        );
+        // SAFETY: `c` is claimed once via `fetch_add` and `< max_chunks`; if `prev != NO_CHUNK`,
+        // `prev` belongs to this lane's uniquely owned segment.
+        unsafe {
+            *segs.links.add(c) = ChunkLink {
+                next: NO_CHUNK,
+                prev,
+            };
+            if prev != NO_CHUNK {
+                (*segs.links.add(prev as usize)).next = c as u32;
+            }
+        }
+        c as u32
+    };
     let take = |seg: usize| -> Lane {
-        // SAFETY: seg < ns, taken once, so this lane is its buffer's one user
-        let b = unsafe { &mut *segs.bufs.add(seg) };
-        let base = b.as_mut_ptr();
-        // SAFETY: the starts are rows below n; the buffer has `cap` > 0 spare bytes
+        let c = alloc_chunk(NO_CHUNK);
+        // SAFETY: `seg < ns` and `c < max_chunks` are uniquely owned by this lane;
+        // `starts[seg] < n`.
+        let base = unsafe { segs.arena.add(c as usize * SEG_CHUNK) };
         let q = unsafe { *t.add(starts[seg] as usize) } & LINK;
-        unsafe { *base = q as u8 };
+        unsafe {
+            (*segs.segs.add(seg)).head = c;
+            *base = q as u8;
+        }
         prefetch::<PF_L1>(t, q >> 8);
         Lane {
             row: q >> 8,
             seg,
+            chunk: c,
+            prior_len: 0,
             p: unsafe { base.add(1) },
-            end: unsafe { base.add(b.capacity()) },
+            end: unsafe { base.add(SEG_CHUNK) },
         }
     };
     let finish = |l: &Lane| {
-        // SAFETY: the lane holds segment l.seg, its buffer's one user and its successor's
-        // one writer; p is within the buffer, every byte below it written
-        let b = unsafe { &mut *segs.bufs.add(l.seg) };
-        let len = unsafe { l.p.offset_from(b.as_ptr()) } as usize;
-        unsafe { b.set_len(len) };
-        unsafe { *segs.next.add(l.seg) = seg_of(l.row) };
+        // SAFETY: the lane holds segment `l.seg` and chunk `l.chunk` uniquely;
+        // `p` lies in `[chunk_base, chunk_base + SEG_CHUNK]`.
+        let chunk_base = unsafe { segs.arena.add(l.chunk as usize * SEG_CHUNK) };
+        let in_chunk = unsafe { l.p.offset_from(chunk_base) } as usize;
+        let len = l.prior_len as usize + in_chunk;
+        unsafe {
+            let tail = if in_chunk == 0 {
+                let prev = (*segs.links.add(l.chunk as usize)).prev;
+                if prev != NO_CHUNK {
+                    (*segs.links.add(prev as usize)).next = NO_CHUNK;
+                }
+                prev
+            } else {
+                l.chunk
+            };
+            let m = &mut *segs.segs.add(l.seg);
+            m.tail = tail;
+            m.len = len as u32;
+            *segs.next.add(l.seg) = seg_of(l.row);
+        }
         st.seg(len);
     };
     let grow = |l: &mut Lane| {
         handoff!(GROWS);
-        // SAFETY: as `finish`
-        let b = unsafe { &mut *segs.bufs.add(l.seg) };
-        let len = unsafe { l.p.offset_from(b.as_ptr()) } as usize;
-        unsafe { b.set_len(len) };
-        b.reserve(b.capacity());
-        l.p = unsafe { b.as_mut_ptr().add(len) };
-        l.end = unsafe { b.as_mut_ptr().add(b.capacity()) };
+        // SAFETY: `l.p == l.end`, so `SEG_CHUNK` bytes were written in `l.chunk`.
+        debug_assert_eq!(l.p, l.end);
+        l.prior_len += SEG_CHUNK as u32;
+        let next_c = alloc_chunk(l.chunk);
+        let base = unsafe { segs.arena.add(next_c as usize * SEG_CHUNK) };
+        l.chunk = next_c;
+        l.p = base;
+        l.end = unsafe { base.add(SEG_CHUNK) };
     };
     let next_seg = || {
         let s = taken.fetch_add(1, Ordering::Relaxed);
@@ -1237,6 +1286,8 @@ unsafe fn traverse<const L: usize, S: Stat>(
     let mut lanes: [Lane; L] = std::array::from_fn(|_| Lane {
         row: 0,
         seg: usize::MAX,
+        chunk: NO_CHUNK,
+        prior_len: 0,
         p: std::ptr::null_mut(),
         end: std::ptr::null_mut(),
     });
@@ -1248,9 +1299,9 @@ unsafe fn traverse<const L: usize, S: Stat>(
     }
     if active == L {
         'full: loop {
-            // the pass's room: what every lane has spare, and no more than a buffer taken
-            // mid-pass has after its first byte (`cap` - 1)
-            let mut room = cap - 1;
+            // the pass's room: what every lane has spare in its current chunk, and no more
+            // than a chunk taken mid-pass has after its first byte (`SEG_CHUNK` - 1)
+            let mut room = SEG_CHUNK - 1;
             for l in lanes.iter_mut() {
                 if l.p == l.end {
                     grow(l);
@@ -1294,8 +1345,7 @@ unsafe fn traverse<const L: usize, S: Stat>(
                     l.row = q >> 8;
                     prefetch::<PF_L1>(t, l.row);
                     // SAFETY: base + off is below the lane's end: room is at most its spare
-                    // at the pass's start (or, for a buffer taken mid-pass, its capacity
-                    // after its first byte)
+                    // at the pass's start (or, for a chunk taken mid-pass, `SEG_CHUNK` - 1)
                     debug_assert!(base[k].wrapping_add(off) < l.end);
                     unsafe { *base[k].wrapping_add(off) = q as u8 };
                 }
@@ -1310,14 +1360,13 @@ unsafe fn traverse<const L: usize, S: Stat>(
     let unfinished =
         |l: &Lane| l.seg != usize::MAX && unsafe { *segs.next.add(l.seg) } == usize::MAX;
     let mut live: Vec<Lane> = lanes[..active].iter().copied().filter(unfinished).collect();
-    // a pass can end with a lane's buffer exactly full (its room was all its spare): the
-    // tail writes before it tests, so each lane comes into it with a byte to spare
-    for l in live.iter_mut() {
+    // a pass can end with a lane's chunk exactly full (its room was all its spare):
+    // record the transition if so, and grow lazily only if the segment continues past START
+    for l in &live {
         if l.p == l.end {
             handoff!(TAIL_ENTERED_FULL);
-            grow(l);
         }
-        debug_assert!(l.p < l.end);
+        debug_assert!(l.p <= l.end);
     }
     while !live.is_empty() {
         let mut i = 0;
@@ -1331,14 +1380,14 @@ unsafe fn traverse<const L: usize, S: Stat>(
             }
             l.row = q >> 8;
             prefetch::<PF_L1>(t, l.row);
+            if l.p == l.end {
+                grow(l);
+            }
             unsafe {
                 *l.p = q as u8;
                 l.p = l.p.add(1);
             }
             st.tail();
-            if l.p == l.end {
-                grow(l);
-            }
             i += 1;
         }
     }
@@ -1579,7 +1628,7 @@ impl RelayStats {
     /// and rows from the scratch, and the bits above
     fn summary(&self, block: u64, s: &SegScratch) {
         let ns = s.starts.len();
-        let bytes: usize = s.bufs[..ns].iter().map(Vec::len).sum();
+        let bytes: usize = s.segs[..ns].iter().map(|m| m.len as usize).sum();
         walk_stats::push(format!(
             "{{\"kind\":\"summary\",\"team\":{},\"block\":{block},\"rows\":{},\"starts\":{ns},\"seg_bytes\":{bytes},\"entered\":{},\"joined\":{},\"built\":{}}}",
             self.team,
@@ -2408,7 +2457,7 @@ mod tests {
         let oracle = crate::bwt::tests::segment_oracle(&tt, &s.starts);
         for (i, (bytes, next)) in oracle.iter().enumerate() {
             assert!(
-                s.bufs[i] == *bytes,
+                s.segment_bytes(i) == *bytes,
                 "{what}: segment {i}'s bytes, k {}",
                 p.threads()
             );
@@ -2469,6 +2518,22 @@ mod tests {
                         &format!("case {c}"),
                     );
                 }
+            }
+            if k == 2 {
+                // Deterministic single cycle with 2 segments (`n = 1500 > 2 * SEG_CHUNK`),
+                // guaranteeing `len > SEG_CHUNK` and `GROWS` under Miri.
+                let n = 1500usize;
+                let mut cyc = TVector(
+                    (0..n as u32)
+                        .map(|i| ((i + 1) % n as u32) << 8 | (i as u8) as u32)
+                        .collect(),
+                );
+                let mut want = Vec::new();
+                crate::bwt::walk(&cyc, 17, &mut want);
+                walk_room::<8>(&mut cyc, 17, &mut s, &p, 2);
+                let mut got = Vec::new();
+                s.assemble(&mut got);
+                assert!(got == want, "chunk-crossing cycle");
             }
         }
         for (name, c) in [
