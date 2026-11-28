@@ -6,4 +6,4 @@ expires = "2026-11-28T19:08:00+00:00"
 owned_paths = ["src/bwt.rs", "src/rle.rs", "src/lib.rs"]
 mechanisms = ["segmented-fused-postwalk"]
 base = "be5826b5908b6afbddb5a2c05e42e54a93a9bc53"
-released = false
+released = true
