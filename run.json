@@ -1,14 +1,14 @@
 {
-  "archived": 4,
+  "archived": 13,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custody_deadline": "2026-11-29T01:34:59Z",
   "mode": "swarm",
-  "reason": "23:43Z sweep: 4 archived (completed, flag false); 3 idle awaiting CI on their PRs; 13 running",
+  "reason": "23:50Z sweep: 13 archived; #10 completed but its sensate-flow-regulation hold is deliberately live for review transfer (leaving until transferred/released); #2 idle awaiting CI; 5 running",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-28T23:34:59Z",
   "state": "active",
-  "unarchived": 16,
-  "updated_at": "2026-11-28T23:43:20Z"
+  "unarchived": 7,
+  "updated_at": "2026-11-28T23:50:26Z"
 }
