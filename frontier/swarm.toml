@@ -22,6 +22,11 @@ flux_max_live = 20
 flux_max_launches = 20
 flux_minutes = 30
 flux_check_minutes = 5
+# Admissions per check window within a run (sensate-flow-regulation): the owner ceiling on the
+# recruitment rate, distinct from flux_max_live and flux_max_launches. The rate starts at 2, rises by
+# one per absorbed window and pauses on congestion (SWARM.md, "Flow"); snapshotted at run start, so
+# raising it never reaches a started run. 0 stops recruitment. Unset means 2.
+flux_rate_max = 3
 
 # When the swarm goes quiet (UTC). Before it, every checkpoint shows the minutes left; after it,
 # pencils down (SWARM.md, "Going quiet"), and `claim` refuses. Anyone may set or bring forward a

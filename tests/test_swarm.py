@@ -36,6 +36,8 @@ flux_max_launches = 3
 flux_minutes = 30
 flux_check_minutes = 5
 """
+# A fresh, quiet flow observation for `run charge` (no congestion, nothing absorbed yet).
+OBS = ("--useful", "0", "--pending", "0", "--duplicates", "0", "--capability-blocked", "0")
 CONFIG = "status_issue = 943\nneeds_louis_issue = 944\nmax_live_holds = 3\nmax_open_claims = 12\nprotected = []\n"
 CLAIM = """\
 id = "c1"
@@ -129,6 +131,16 @@ def tool(repo, name, *args):
         text=True,
         env={**os.environ, **GIT_ENV, "FRONTIER_PRESENCE": "off"},
     )
+
+
+def _age_run(repo, tag, minutes):
+    """Move a run's start back `minutes`, as if that much time had passed (deadline unchanged)."""
+    m = module(repo)
+    ref = f"refs/heads/swarm/run/{tag}"
+    sha, data = m.read_ref(ref, "run.json")
+    started = m._parse_time(data["started_at"]) - dt.timedelta(minutes=minutes)
+    ok, out = m.write_ref(ref, "run.json", {**data, "started_at": m.stamp(started)}, sha, "age")
+    assert ok, out
 
 
 def module(repo):
@@ -291,22 +303,37 @@ class SwarmTests(unittest.TestCase):
         tag = self._start(a, "--mode", "flux")
         self.assertNotEqual(tool(a, "swarm.py", "run", "start", "--mode", "flux").returncode, 0)
         self.assertNotEqual(
-            tool(a, "swarm.py", "run", "charge", tag, "--live", "2", "--spare", "5").returncode, 0
+            tool(
+                a, "swarm.py", "run", "charge", tag, "--live", "2", "--spare", "5", *OBS
+            ).returncode,
+            0,
         )
         self.assertNotEqual(
-            tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "0").returncode, 0
+            tool(
+                a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "0", *OBS
+            ).returncode,
+            0,
         )
-        for n in (1, 2, 3):
-            r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5")
+        for n in (1, 2):
+            r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *OBS)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn(f"charged attempt {n} of 3", r.stdout)
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5")
+        # The bounded start rate (two per window) is spent; the next window, absorbed, admits.
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *OBS)
+        self.assertIn("rate 2 per window spent", r.stdout + r.stderr)
+        _age_run(a, tag, minutes=5)
+        absorbed = ("--useful", "2", *OBS[2:])
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *absorbed)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # Absorbed, but the default ceiling (flux_rate_max unset) holds the rate at two.
+        self.assertIn("charged attempt 3 of 3 (ordinary; rate 2/window", r.stdout)
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *OBS)
         self.assertIn("attempts 3 of 3 spent", r.stdout + r.stderr)
         # A lowered current limit applies at once; disabling stops charging.
         sb.commit("frontier/swarm.toml", SETTINGS.replace("flux_enabled = 1", "flux_enabled = 0"))
         b = sb.clone("b")
         tag2 = tag
-        r = tool(b, "swarm.py", "run", "charge", tag2, "--live", "0", "--spare", "5")
+        r = tool(b, "swarm.py", "run", "charge", tag2, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("flux_enabled is not 1", r.stdout + r.stderr)
 
     def test_charge_race_admits_one(self):
@@ -576,9 +603,12 @@ class SecondReviewTests(unittest.TestCase):
         a = sb.clone("a")
         tag = tool(a, "swarm.py", "run", "start", "--mode", "flux").stdout.split()[1]
         self.assertEqual(
-            tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5").returncode, 0
+            tool(
+                a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS
+            ).returncode,
+            0,
         )
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("attempts 1 of 1 spent", r.stdout + r.stderr)
 
     def test_racing_flux_starts_admit_one(self):
@@ -631,7 +661,7 @@ class SecondReviewTests(unittest.TestCase):
         m = module(a)
         sha, _ = m.read_ref(m.FLUX_POINTER, "flux.json")
         m.write_ref(m.FLUX_POINTER, "flux.json", {"run": "elsewhere"}, sha, "moved")
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("names elsewhere", r.stdout + r.stderr)
         self.assertNotEqual(r.returncode, 0)
 
@@ -780,7 +810,9 @@ class DepartTests(unittest.TestCase):
     def test_output_is_sanitised(self):
         self.commit("secret-name.txt", "work")
         r = self.depart()
-        self.assertNotIn("secret-name.txt", r.stdout)  # counts and ref names only, no paths or diffs
+        self.assertNotIn(
+            "secret-name.txt", r.stdout
+        )  # counts and ref names only, no paths or diffs
 
 
 class RestStateTests(unittest.TestCase):
@@ -866,20 +898,20 @@ class RestStateTests(unittest.TestCase):
         tag = r.stdout.split()[1]
         sb.commit("frontier/limits.toml", "max_live_holds = 0\n", "drain")
         r = tool(
-            a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5"
+            a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS
         )  # no manual fetch
         self.assertIn("drain", r.stdout + r.stderr)
         self.assertNotEqual(r.returncode, 0)
         sb.commit("frontier/limits.toml", "max_live_holds = 2\n", "reopen")
         sb.commit("frontier/swarm.toml", SETTINGS + 'quiet_at = "2020-01-01T00:00Z"\n', "quiet")
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("QUIET", r.stdout + r.stderr)
         self.assertNotEqual(r.returncode, 0)
         sb.commit("frontier/swarm.toml", SETTINGS, "open")
         (sb.seed / "frontier/limits.toml").unlink()
         _git(sb.seed, "commit", "-qam", "limits lost")
         _git(sb.seed, "push", "-q", "origin", "master")
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("missing after migration", r.stdout + r.stderr)
 
     def test_consolidation_hold_cannot_pass_verify_for_an_idea(self):
@@ -909,6 +941,156 @@ class RestStateTests(unittest.TestCase):
         r = tool(a, "frontier.py", "claim", "c1", "--by", "test")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("QUIET", r.stdout + r.stderr)
+
+
+def _obs(useful=0, pending=0, duplicates=0, capability_blocked=0, reliable=True, repair=0):
+    return {
+        "useful": useful,
+        "pending": pending,
+        "duplicates": duplicates,
+        "capability_blocked": capability_blocked,
+        "reliable": reliable,
+        "repair": repair,
+    }
+
+
+class FlowTests(unittest.TestCase):
+    """sensate-flow-regulation's frozen stop test, clause by clause (no spend, no live launch)."""
+
+    m = module(REPO_ROOT)
+
+    def admit_all(self, state, window, obs, spare, ceiling, cap=50):
+        """Charge until the controller refuses; return (state, kinds, last decision)."""
+        kinds = []
+        while len(kinds) < cap:
+            state, d = self.m.flow_decide(state, window, obs, spare - len(kinds), ceiling)
+            kind = "ordinary" if d["ordinary"] else "repair" if d["repair"] else None
+            if not kind:
+                return state, kinds, d
+            state[kind] += 1
+            kinds.append(kind)
+        return state, kinds, d
+
+    def test_1_rate_is_distinct_from_live_and_total_caps(self):
+        _, kinds, d = self.admit_all(None, 0, _obs(), spare=20, ceiling=6)
+        self.assertEqual(len(kinds), self.m.FLOW_START)  # bounded start, below 20 spare, cap 50
+        self.assertIn("per window spent", d["limit"])
+        _, kinds, _ = self.admit_all(None, 0, _obs(), spare=1, ceiling=6)
+        self.assertEqual(len(kinds), 1)  # fresh spare binds below the rate
+
+    def test_2_deterministic_bounded_burst_and_unknown_admits_nobody(self):
+        a = self.m.flow_decide({"window": 0, "rate": 3, "ordinary": 3}, 1, _obs(useful=3), 9, 4)
+        b = self.m.flow_decide({"window": 0, "rate": 3, "ordinary": 3}, 1, _obs(useful=3), 9, 4)
+        self.assertEqual(a, b)
+        state, kinds, _ = self.admit_all({"window": 0, "rate": 3, "ordinary": 3}, 1, _obs(3), 9, 4)
+        self.assertEqual(len(kinds), 4)  # rate rose by one; never above the ceiling
+        _, d = self.m.flow_decide(None, 0, _obs(reliable=False, repair=5), 9, 4)
+        self.assertEqual((d["ordinary"], d["repair"]), (0, 0))
+
+    def test_3_startup_and_recovery_without_deadlock(self):
+        state, kinds, _ = self.admit_all(None, 0, _obs(), spare=5, ceiling=4)
+        self.assertTrue(kinds)
+        state, kinds, _ = self.admit_all(state, 1, _obs(useful=0, pending=5), 5, 4)
+        self.assertEqual(kinds, [])
+        state, kinds, _ = self.admit_all(state, 2, _obs(useful=2, pending=1), 5, 4)
+        self.assertEqual(kinds, ["ordinary"])  # resume at one after a pause (hysteresis)
+
+    def test_4_congestion_duplicates_capability_and_depletion_pause(self):
+        cases = [
+            (_obs(pending=self.m.PENDING_LIMIT), 9, "integration congestion"),
+            (_obs(duplicates=1), 9, "duplicated work"),
+            (_obs(capability_blocked=2), 2, "missing capability"),
+            (_obs(), 0, "no eligible independent work"),
+        ]
+        for obs, spare, words in cases:
+            _, d = self.m.flow_decide(None, 0, obs, spare, 4)
+            self.assertEqual(d["ordinary"], 0, words)
+            self.assertIn(words, d["limit"])
+
+    def test_5_recovery_is_additive_and_idle_windows_bank_no_credit(self):
+        state, _, _ = self.admit_all({"window": 0, "rate": 1, "ordinary": 1}, 1, _obs(1), 20, 6)
+        self.assertEqual(state["rate"], 2)
+        state, kinds, _ = self.admit_all({"window": 0, "rate": 2, "ordinary": 0}, 7, _obs(), 20, 6)
+        self.assertEqual(len(kinds), 2)  # six idle windows later: still two, no burst
+        state, _, _ = self.admit_all({"window": 0, "rate": 4, "ordinary": 4}, 1, _obs(1), 20, 6)
+        self.assertEqual(state["rate"], 2)  # not absorbed: halves
+
+    def test_8_every_remediable_pause_names_its_action_and_repair_is_bounded(self):
+        for obs in (_obs(pending=4), _obs(duplicates=1)):
+            _, d = self.m.flow_decide(None, 0, obs, 9, 4)
+            self.assertTrue(d["action"])
+            self.assertEqual(d["repair"], 0)  # no eligible unheld repair counted: nobody
+            state, kinds, _ = self.admit_all(None, 0, {**obs, "repair": 3}, 9, 4)
+            self.assertEqual(kinds, ["repair"])  # overlapping demands: one per window
+        # External or unknown blockers invent no repair.
+        for obs, spare in ((_obs(reliable=False, repair=2), 9), (_obs(repair=2), 0)):
+            self.assertEqual(self.m.flow_decide(None, 0, obs, spare, 4)[1]["repair"], 0)
+        # A repair admitted does not restore ordinary inflow while the signal persists.
+        state, _, _ = self.admit_all(None, 0, _obs(pending=4, repair=1), 9, 4)
+        _, d = self.m.flow_decide(state, 1, _obs(useful=1, pending=4, repair=0), 9, 4)
+        self.assertEqual((d["ordinary"], d["repair"]), (0, 0))
+        # The owner's zero ceiling stops both.
+        _, d = self.m.flow_decide(None, 0, _obs(pending=4, repair=2), 9, 0)
+        self.assertEqual((d["ordinary"], d["repair"]), (0, 0))
+
+    def test_frozen_replays_and_selective_redistribution(self):
+        flux = REPO_ROOT / "frontier" / "flux"
+        got = {}
+        for name in ("replay-03c7dc", "synthetic-abundant", "synthetic-congestion"):
+            trace = json.loads((flux / f"{name}.json").read_text())
+            got[name] = [r["admitted"] for r in self.m.flow_replay(trace, "flow", 4)]
+            fixed = sum(r["admitted"] for r in self.m.flow_replay(trace, "fixed"))
+            self.assertLessEqual(sum(got[name]), fixed)
+        self.assertEqual(got["replay-03c7dc"], [2, 0, 0, 0])
+        self.assertEqual(got["synthetic-abundant"], [2, 3, 4, 4, 4, 4])
+        self.assertEqual(got["synthetic-congestion"], [2, 3, 0, 0, 1, 2, 3])
+        # Prospective (written with the controller, not frozen): congestion with an unheld repair.
+        congested = json.loads((flux / "synthetic-congestion.json").read_text())
+        for w in congested["windows"][2:4]:
+            w["repair"] = 1
+        rows = self.m.flow_replay(congested, "flow", 4)
+        self.assertEqual([r["repair"] for r in rows], [0, 0, 1, 1, 0, 0, 0])
+
+
+class FlowChargeTests(unittest.TestCase):
+    """`run charge` end to end: observation required, pauses remembered, repair admission."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_missing_observation_pause_and_repair(self):
+        sb = Sandbox(self.tmp, SETTINGS.replace("flux_max_launches = 3", "flux_max_launches = 9"))
+        a = sb.clone("a")
+        tag = tool(a, "swarm.py", "run", "start", "--mode", "flux").stdout.split()[1]
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        self.assertIn("flow observation missing", r.stdout + r.stderr)
+        congested = ("--useful", "0", "--pending", "4", "--duplicates", "0")
+        congested += ("--capability-blocked", "0")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *congested)
+        self.assertIn("integration congestion", r.stdout + r.stderr)
+        self.assertIn("constructive action: exact-head review", r.stdout + r.stderr)
+        _, data = module(a).read_ref(f"refs/heads/swarm/run/{tag}", "run.json")
+        self.assertEqual((data["attempts"], data["flow"]["paused"]), (0, True))
+        args = ("run", "charge", tag, "--live", "0", "--spare", "5", *congested)
+        r = tool(a, "swarm.py", *args, "--repair", "2", "--unreliable")
+        self.assertNotEqual(r.returncode, 0)  # unknown state: no repair either
+        r = tool(a, "swarm.py", *args, "--repair", "2")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("(repair;", r.stdout)
+        r = tool(a, "swarm.py", *args, "--repair", "2")
+        self.assertNotEqual(r.returncode, 0)  # one repair admission per window
+        # Raising the ceiling mid-run never reaches it; the start snapshot binds.
+        sb.commit("frontier/swarm.toml", SETTINGS + "flux_rate_max = 9\n", "raise")
+        _age_run(a, tag, minutes=5)
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "9", *OBS)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("rate 1/window", r.stdout)  # resume at one after the pause
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "9", *OBS)
+        self.assertIn("rate 1 per window spent", r.stdout + r.stderr)
 
 
 if __name__ == "__main__":

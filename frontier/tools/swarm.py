@@ -5,7 +5,10 @@
     swarm.py run start --mode swarm|reswarm|flux [--requested N]   publish a new run record
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
                           [--state launching|active|draining|stopped] --reason R
-    swarm.py run charge TAG --live N --spare N   flux only: one attempt, before each creation
+    swarm.py run charge TAG --live N --spare N --useful N --pending N --duplicates N
+                          --capability-blocked N [--repair N] [--unreliable]
+                                              flux only: one attempt, before each creation
+    swarm.py flow replay FILE [--rate-max N]  the recruitment controller against a frozen trace
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
     swarm.py depart [--prune]                 departure check; --prune deletes local branches already on a remote ref
     swarm.py feedback [--advance | --init]    new deltas and incidents since the feedback cursor
@@ -40,7 +43,9 @@ INTS = (
     "flux_max_launches",
     "flux_minutes",
     "flux_check_minutes",
+    "flux_rate_max",
 )
+OPTIONAL = ("claude_swarm_size", "flux_rate_max")
 CLAUDE_DEFAULT = 49
 CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
@@ -120,7 +125,7 @@ def settings(ref="origin/master"):
     for key in INTS:
         v = raw.get(key)
         if v is None:
-            if key != "claude_swarm_size":
+            if key not in OPTIONAL:
                 problems.append(f"{SETTINGS}: {key} is missing")
             continue
         if type(v) is not int or v < 0:
@@ -301,11 +306,14 @@ def run_start(mode, requested):
         if values.get("flux_enabled") != 1:
             sys.exit("not started: flux_enabled is not 1 in frontier/swarm.toml")
         bounds = {
-            k[5:]: values.get(k) for k in INTS if k.startswith("flux_") and k != "flux_enabled"
+            k[5:]: values.get(k)
+            for k in INTS
+            if k.startswith("flux_") and k not in ("flux_enabled", "flux_rate_max")
         }
         if not all(isinstance(v, int) and v > 0 for v in bounds.values()):
             sys.exit(f"not started: every flux bound must be a positive integer ({bounds})")
         bounds["claude_ceiling"] = values.get("claude_swarm_size", CLAUDE_DEFAULT)
+        bounds["rate_max"] = values.get("flux_rate_max", FLOW_CEILING_DEFAULT)
         live_runs = [
             r for r in runs() if r[2].get("mode") == "flux" and r[2].get("state") != "stopped"
         ]
@@ -396,7 +404,134 @@ def run_note(tag, counts, state, reason):
     )
 
 
-def run_charge(tag, live_count, spare):
+# ---------------------------------------------------------------- flow regulation
+#
+# Within an already-authorised flux run, admission is limited per check window (flux_check_minutes)
+# as well as by the live and total caps. The rate is admissions per window. It starts at
+# FLOW_START (bounded: no completion history yet), never exceeds the owner ceiling (flux_rate_max,
+# snapshotted at start; lowering applies at once, raising never reaches a started run), rises by one after a window whose admissions were absorbed (useful dispositions in
+# the next observation >= admissions), halves after one that was not, and resumes at one after a
+# pause (hysteresis). Nothing carries across windows: an idle window banks no credit. Each fresh
+# observation can pause ordinary inflow; every remediable pause names the constructive action that
+# would clear it, and while one holds, at most REPAIR_PER_WINDOW fresh peer may be admitted when the
+# custodian counts an eligible, unheld, capability-matched repair (`--repair`). The peer is still
+# told only `take one`: the repair's pressure in the ordinary draw is what makes it attractive.
+
+FLOW_CEILING_DEFAULT = 2  # admissions per window when flux_rate_max is unset
+FLOW_START = 2  # the first window's rate, before any absorption has been observed
+PENDING_LIMIT = 3  # integrations awaiting review or merge at which ordinary inflow pauses
+REPAIR_PER_WINDOW = 1
+OBSERVATIONS = ("useful", "pending", "duplicates", "capability_blocked")
+
+
+def flow_restraint(obs, spare):
+    """(limit, action, repairable) for the first condition that pauses ordinary inflow, or None."""
+    if not obs.get("reliable", False):
+        return (
+            "observation unreliable (stale fetch, shallow history or uncertain native records)",
+            "refresh: fetch master, `git fetch --unshallow origin`, re-read native records; "
+            "admit nobody until the observation is fresh",
+            False,
+        )
+    if obs["duplicates"] > 0:
+        return (
+            f"duplicated work: {obs['duplicates']} unreviewed incident(s)",
+            "review the duplicated-work incident and repair the ownership or availability "
+            "defect it shows (`swarm.py incidents`)",
+            True,
+        )
+    if obs["pending"] >= PENDING_LIMIT:
+        return (
+            f"integration congestion: {obs['pending']} awaiting review or merge "
+            f"(pause at {PENDING_LIMIT})",
+            "exact-head review, evidence readback or integration of the pending PRs "
+            "(brief: Awaiting review or merge)",
+            True,
+        )
+    if spare - obs["capability_blocked"] <= 0:
+        if obs["capability_blocked"]:
+            return (
+                f"no eligible work: {obs['capability_blocked']} item(s) blocked on a missing "
+                "capability",
+                "record the missing capability on the blocked claim; recruitment cannot supply it",
+                False,
+            )
+        return (
+            "no eligible independent work",
+            "existing participants consolidate, explore or synthesise; recruit nobody",
+            False,
+        )
+    return None
+
+
+def flow_decide(state, window, obs, spare, ceiling):
+    """Pure: (new_state, decision) for one fresh observation in check window `window`.
+
+    `state` is the run record's `flow` (None before the first decision). The decision gives the
+    ordinary and repair budgets left in this window, the rate, the limiting condition and its
+    paired constructive action. Identical inputs give identical outputs; no input creates
+    admission the caps would refuse (the caller checks those first).
+    """
+    ceiling = max(0, ceiling)
+    if state is None:
+        rate, note = FLOW_START, "bounded start (no completion history)"
+        state = {}
+    elif state.get("window") != window:
+        prev = state.get("ordinary", 0) + state.get("repair", 0)
+        rate = state.get("rate", ceiling)
+        if state.get("paused"):
+            rate, note = 1, "resume at one after a pause"
+        elif prev == 0:
+            note = "rate held (nothing admitted last window)"
+        elif obs["useful"] >= prev:
+            rate, note = rate + 1, f"absorbed ({obs['useful']} useful >= {prev} admitted)"
+        else:
+            rate, note = rate // 2, f"not absorbed ({obs['useful']} useful < {prev} admitted)"
+            rate = max(1, rate)
+    else:
+        rate, note = state.get("rate", ceiling), state.get("note", "")
+    rate = min(rate, ceiling)
+    fresh = state.get("window") == window
+    ordinary = state.get("ordinary", 0) if fresh else 0
+    repair = state.get("repair", 0) if fresh else 0
+    restraint = flow_restraint(obs, spare)
+    eligible = max(0, spare - obs["capability_blocked"])
+    if ceiling == 0:
+        restraint = ("flux_rate_max is 0", "none: the owner has stopped recruitment", False)
+    new = {
+        "window": window,
+        "rate": rate,
+        "note": note,
+        "ordinary": ordinary,
+        "repair": repair,
+        "paused": bool(restraint) or bool(fresh and state.get("paused")),
+    }
+    if restraint:
+        limit, action, repairable = restraint
+        repair_left = 0
+        if repairable and ceiling:
+            repair_left = max(0, min(REPAIR_PER_WINDOW, obs.get("repair", 0)) - repair)
+        return new, {
+            "ordinary": 0,
+            "repair": repair_left,
+            "rate": rate,
+            "limit": limit,
+            "action": action,
+        }
+    left = max(0, min(rate - ordinary, eligible))  # spare is fresh and net of unclaimed peers
+    if left == 0:
+        limit = f"rate {rate} per window spent ({ordinary} admitted)"
+        action = "wait for the next window; work already admitted absorbs the supply"
+    else:
+        limit, action = f"rate {rate} per window, {ordinary} already admitted in it", ""
+    return new, {"ordinary": left, "repair": 0, "rate": rate, "limit": limit, "action": action}
+
+
+def flow_window(started, t, minutes):
+    return max(0, int((t - started).total_seconds() // (60 * max(1, minutes))))
+
+
+def run_charge(tag, live_count, spare, obs=None):
     """Charge one creation attempt, before calling the harness. Refuse unless every gate is open."""
     unknown = fetch_master()
     if unknown:
@@ -419,6 +554,8 @@ def run_charge(tag, live_count, spare):
         bounds.get("claude_ceiling", CLAUDE_DEFAULT),
         values.get("claude_swarm_size", CLAUDE_DEFAULT),
     )
+    obs = obs or {}
+    missing = [k for k in OBSERVATIONS if obs.get(k) is None or obs[k] < 0]
     reasons = [
         (data.get("mode") != "flux", "not a flux run"),
         (data.get("state") != "active", f"run is {data.get('state')}"),
@@ -436,21 +573,104 @@ def run_charge(tag, live_count, spare):
             f"live {live_count} is not below {max_live}",
         ),
         (spare is None or spare <= 0, f"spare eligible work {spare} is not positive"),
+        (
+            bool(missing),
+            "flow observation missing or negative: "
+            + ", ".join("--" + k.replace("_", "-") for k in missing),
+        ),
     ]
     refused = [why for bad, why in reasons if bad]
     if refused:
         sys.exit("not charged; admit nobody:\n- " + "\n- ".join(refused))
+    minutes = bounds.get("check_minutes") or values.get("flux_check_minutes") or 5
+    started = _parse_time(data.get("started_at", "")) or t
+    window = flow_window(started, t, minutes)
+    ceiling = min(
+        bounds.get("rate_max", FLOW_CEILING_DEFAULT),
+        values.get("flux_rate_max", FLOW_CEILING_DEFAULT),
+    )
+    flow, decision = flow_decide(data.get("flow"), window, obs, spare, ceiling)
+    nxt = stamp(started + dt.timedelta(minutes=minutes * (window + 1)))
+    kind = "ordinary" if decision["ordinary"] > 0 else "repair" if decision["repair"] > 0 else None
+    shown = f"rate {decision['rate']}/window; limit: {decision['limit']}"
+    if kind is None:
+        if flow != data.get("flow"):  # remember the pause for hysteresis; charges nothing
+            data.update(
+                {
+                    "flow": flow,
+                    "updated_at": stamp(t),
+                    "reason": f"flow paused: {decision['limit']}",
+                }
+            )
+            write_ref(RUN_PREFIX + tag, "run.json", data, sha, f"run {tag}: flow paused")
+        sys.exit(
+            f"not charged; admit nobody: {shown}\n- next window from {nxt}"
+            + (f"\n- constructive action: {decision['action']}" if decision["action"] else "")
+        )
+    flow[kind] = flow.get(kind, 0) + 1
     data["attempts"] = data.get("attempts", 0) + 1
-    data.update({"updated_at": stamp(t), "reason": f"charged attempt {data['attempts']}"})
+    data.update(
+        {
+            "flow": flow,
+            "updated_at": stamp(t),
+            "reason": f"charged attempt {data['attempts']} ({kind}); {shown}",
+        }
+    )
     ok, out = write_ref(
         RUN_PREFIX + tag, "run.json", data, sha, f"run {tag}: charge {data['attempts']}"
     )
     if not ok:
         sys.exit(f"not charged (race or push failure); admit nobody:\n{out}")
     print(
-        f"charged attempt {data['attempts']} of {max_launches}: create exactly one sibling now, "
-        "told only `take one`; on refusal or doubt, stop recruitment (never refund or retry)"
+        f"charged attempt {data['attempts']} of {max_launches} ({kind}; {shown}): create exactly "
+        "one sibling now, told only `take one`; on refusal or doubt, stop recruitment "
+        "(never refund or retry)"
     )
+    if kind == "repair":
+        print(f"- admitted against a pause; the repair it may absorb: {decision['action']}")
+
+
+def flow_replay(trace, policy="flow", ceiling=None):
+    """Replay a frozen trace (frontier/flux/): per-window admissions under `policy`.
+
+    `fixed` is the pre-controller gate: admit while live is below the cap and spare is positive.
+    Each admission consumes one unit of the window's spare and live headroom, as a fresh
+    observation would show. Conditions are exogenous, so this compares decisions, never throughput.
+    """
+    ceiling = trace.get("rate_max", FLOW_CEILING_DEFAULT) if ceiling is None else ceiling
+    attempts_left = trace["attempts"]
+    state, rows = None, []
+    for index, w in enumerate(trace["windows"]):
+        obs = {k: w.get(k, 0) for k in OBSERVATIONS}
+        obs.update({"reliable": w.get("reliable", False), "repair": w.get("repair", 0)})
+        spare, live, n, kinds = w["spare"], w["live"], 0, []
+        while True:
+            hard = [
+                (attempts_left - n <= 0, "attempts spent"),
+                (live + n >= trace["max_live"], "live cap"),
+                (spare - n <= 0, "no spare work"),
+            ]
+            blocked = [why for bad, why in hard if bad]
+            if policy == "fixed":
+                if blocked:
+                    limit, action = blocked[0], ""
+                    break
+                n += 1
+                continue
+            state, d = flow_decide(state, index, obs, max(0, spare - n), ceiling)
+            limit, action = (blocked[0], d["action"]) if blocked else (d["limit"], d["action"])
+            kind = "ordinary" if d["ordinary"] else "repair" if d["repair"] else None
+            if blocked or not kind:
+                break
+            state[kind] += 1
+            kinds.append(kind)
+            n += 1
+        attempts_left -= n
+        row = {"t": w["t"], "admitted": n, "actual": w.get("admitted"), "limit": limit}
+        if policy != "fixed":
+            row.update({"rate": state["rate"], "repair": kinds.count("repair"), "action": action})
+        rows.append(row)
+    return rows
 
 
 # ---------------------------------------------------------------- incidents
@@ -1112,10 +1332,26 @@ def _main(argv):
                 opt("--reason", "checkpoint"),
             )
         elif sub == "charge":
-            run_charge(argv[3], num("--live"), num("--spare"))
+            obs = {k: num("--" + k.replace("_", "-")) for k in OBSERVATIONS}
+            obs.update({"repair": num("--repair") or 0, "reliable": "--unreliable" not in argv})
+            run_charge(argv[3], num("--live"), num("--spare"), obs)
         else:
             print(__doc__)
             return 2
+        return 0
+    if cmd == "flow" and len(argv) > 3 and argv[2] == "replay":
+        trace = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+        for policy in ("fixed", "flow"):
+            rows = flow_replay(trace, policy, num("--rate-max"))
+            total = sum(r["admitted"] for r in rows)
+            print(f"{policy}: {total} admitted over {len(rows)} window(s)")
+            for r in rows:
+                print(
+                    f"  {r['t']}: {r['admitted']} (actual {r['actual']}"
+                    + (f", rate {r['rate']}, repair {r['repair']}" if "rate" in r else "")
+                    + f"); {r['limit']}"
+                    + (f"; action: {r['action']}" if r.get("action") else "")
+                )
         return 0
     if cmd == "consolidation":
         claims = [
