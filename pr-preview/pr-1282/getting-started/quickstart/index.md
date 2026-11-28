@@ -60,11 +60,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let same = mibz2::decode_parallel(&data, 4)?;
     assert_eq!(text, same);
 
-    // any Read, as a Read: on this thread, or block-parallel on 4 worker threads
+    // any Read, as a Read/BufRead: on this thread, or block-parallel on 4 workers
     let mut out = Vec::new();
     mibz2::BzReader::parallel(std::fs::File::open("file.bz2")?, 4).read_to_end(&mut out)?;
     Ok(())
 }
 ```
 
-A bad stream is an `mibz2::Error` (its `kind`, `block` and `bit`), or from a `BzReader` an `io::Error` of kind `InvalidData` wrapping it. The [Rust reference](<https://lmmx.github.io/mibz2/pr-preview/pr-1282/reference/rust/index.md>) lists the rest: the push decoder, the block scanner and the decoding of a range of blocks.
+`BzReader` also implements `std::io::BufRead` (`fill_buf` lends each decoded block directly, saving a copy when reading lines or slices). A bad stream is an `mibz2::Error` (its `kind`, `block` and `bit`), or from a `BzReader` an `io::Error` of kind `InvalidData` wrapping it. The [Rust reference](<https://lmmx.github.io/mibz2/pr-preview/pr-1282/reference/rust/index.md>) lists the rest: the push decoder, the block scanner and the decoding of a range of blocks.
