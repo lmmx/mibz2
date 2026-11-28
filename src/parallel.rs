@@ -9,15 +9,17 @@
 //!   the block's CRC: `decode_block`);
 //! - the **reader** takes the blocks in order.
 //!
-//! **Memory is bounded:** at most `slots` blocks are between the scanner and the reader
-//! (read, being decoded, or decoded and not yet read), the scanner waiting for a slot
-//! before it reads the next. A slot holds a block's symbols (1.8 MB at most) and its
-//! decoded bytes (about 1 MB of JSON; at most ~46 MB for a block of runs only); each
-//! worker keeps ~7 MB of buffers; the input held is the chunks queued (`INPUT_QUEUE`) and
+//! **Memory is bounded:** at most `2 * slots` places are between the scanner and the reader
+//! (read, being decoded, or decoded and not yet read): at most `slots` full blocks plus up
+//! to `slots` exempt runt blocks (`<= RUNT_ROWS` exact BWT rows, each holding `<= 64 KiB` of
+//! symbols and decoded bytes combined even under worst-case RLE1 expansion), the scanner
+//! waiting for room before it reads the next. A full slot holds a block's symbols (1.8 MB at
+//! most) and its decoded bytes (about 1 MB of JSON; at most ~46 MB for a block of runs only);
+//! each worker keeps ~7 MB of buffers; the input held is the chunks queued (`INPUT_QUEUE`) and
 //! the scanner's window (its lookahead, 2 MB, from the block being read on). Buffers are
 //! reused from block to block, not allocated each time. The plain workers' decoder also
 //! caps the decoded bytes waiting for the reader (`READY_BYTES`): past them, both the
-//! scanner and the workers stay within `Cap::floor` blocks (`threads + 2`) ahead of the
+//! scanner and the workers stay within `Cap::floor` full blocks (`threads + 2`) ahead of the
 //! reader, and the recycled output pool (`free_out`) is bounded in bytes so high-expansion
 //! run-only blocks cannot inflate peak memory up to `slots` buffers.
 //!
@@ -80,6 +82,48 @@ pub const READY_BYTES: usize = 12 << 20;
 /// their own, so a pooled buffer is never shortened by one (which the next full block would
 /// fill back with zeros)
 const POOLED_FROM: usize = 64 << 10;
+
+/// Maximum exact BWT row count for a runt block exempt from the full-block window count:
+/// under worst-case bzip2 RLE1 expansion (259 / 5 = 51.8x), `1_200` rows decode to at most
+/// 62,160 B, so symbols (`<= 2,402 B`) plus decoded output stay strictly below `POOLED_FROM`
+/// (64 KiB) per exempt place while capturing 100% of lbzip2/pbzip2 Wikimedia runts and
+/// rejecting every expansive run-only block (`n ~ 900,000` rows in ~40 symbols).
+const RUNT_ROWS: usize = 1_200;
+
+/// Whether `symbols`'s exact BWT row count (from its MTF+RLE2 symbol stream) is at most
+/// `max_rows`. Rejects full blocks in O(1) via `syms.len() > max_rows + 1`, and rejects
+/// expansive run-only blocks within ~15 RUNA/RUNB symbols as soon as `rows > max_rows`.
+#[inline]
+fn exact_rows_le(symbols: &super::block::Symbols, max_rows: usize) -> bool {
+    if symbols.syms.len() > max_rows + 1 {
+        return false;
+    }
+    let mut rows: usize = 0;
+    let mut weight: usize = 1;
+    let eob = symbols.eob;
+    for &s in &symbols.syms {
+        if s <= 1 {
+            let add = (s as usize + 1).saturating_mul(weight);
+            rows = rows.saturating_add(add);
+            if rows > max_rows {
+                return false;
+            }
+            weight = match weight.checked_shl(1) {
+                Some(w) => w,
+                None => return false,
+            };
+        } else if s == eob {
+            return true;
+        } else {
+            rows = rows.saturating_add(1);
+            if rows > max_rows {
+                return false;
+            }
+            weight = 1;
+        }
+    }
+    false
+}
 
 /// The ready blocks' cap (`READY_BYTES`): the bytes, and the blocks in flight it never
 /// stops the scanner below (the workers, and 2 more queued for them)
@@ -285,6 +329,10 @@ struct State {
     /// blocks given a place (the scanner's), and taken by the reader
     issued: u64,
     taken: u64,
+    /// full (non-exempt) blocks currently in flight (`taken <= place < issued`)
+    full_in_flight: u64,
+    /// power-of-two ring recording whether each in-flight `place` counts against `full_in_flight`
+    in_flight_full: Vec<bool>,
     /// the number of places once the scanner has ended (its last perhaps an error)
     end: Option<u64>,
     cancelled: bool,
@@ -320,10 +368,14 @@ struct State {
 
 impl State {
     fn new(slots: u64) -> State {
+        let cap = slots.saturating_mul(2).max(1);
+        let ring_len = (cap as usize).next_power_of_two();
         State {
-            ready: Ready::new(slots),
+            ready: Ready::new(cap),
             issued: 0,
             taken: 0,
+            full_in_flight: 0,
+            in_flight_full: vec![false; ring_len],
             end: None,
             cancelled: false,
             free_out: Vec::new(),
@@ -343,6 +395,27 @@ impl State {
             free_out_bytes_hwm: 0,
             terminal: None,
         }
+    }
+
+    fn issue_place(&mut self, full: bool) -> u64 {
+        let place = self.issued;
+        let idx = (place as usize) & (self.in_flight_full.len() - 1);
+        self.in_flight_full[idx] = full;
+        if full {
+            self.full_in_flight += 1;
+        }
+        self.issued += 1;
+        place
+    }
+
+    fn take_place(&mut self) -> u64 {
+        let taken = self.taken;
+        let idx = (taken as usize) & (self.in_flight_full.len() - 1);
+        if self.in_flight_full[idx] {
+            self.full_in_flight -= 1;
+        }
+        self.taken += 1;
+        taken
     }
 
     /// The reader's error once the decode is cancelled: the terminal failure, if the decode
@@ -490,14 +563,17 @@ impl Shared {
         !st.cancelled
     }
 
-    /// Whether the scanner must wait before it issues another block: the window full, or
-    /// the cap's bytes ready and unread with the cap's floor of blocks in flight
+    /// Whether the scanner must wait before it issues another block: the full-block window
+    /// full (`full_in_flight >= slots`), total places at the 2x hard cap (`ahead >= 2 * slots`),
+    /// or the cap's bytes ready and unread with the cap's floor in flight
     fn full(&self, st: &State) -> bool {
         let ahead = st.issued - st.taken;
-        ahead >= self.slots
-            || self
-                .cap
-                .is_some_and(|c| st.ready.bytes >= c.bytes && ahead >= c.floor)
+        ahead >= self.slots.saturating_mul(2)
+            || st.full_in_flight >= self.slots
+            || self.cap.is_some_and(|c| {
+                st.ready.bytes >= c.bytes
+                    && (st.full_in_flight >= c.floor || ahead >= c.floor.saturating_mul(2))
+            })
     }
 }
 
@@ -1071,7 +1147,7 @@ impl StreamDecoder {
             }
             let taken = st.taken;
             if let Some(res) = st.ready.remove(&taken) {
-                st.taken += 1;
+                let _ = st.take_place();
                 self.shared
                     .ready_bytes
                     .store(st.ready.bytes, Ordering::Release);
@@ -1202,16 +1278,16 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
         shared,
     };
     let mut sc = Scanner::new(src);
+    let mut spare_syms: Option<Vec<u16>> = None;
     let finish = |res: Option<Error>| {
         let mut st = shared.lock();
-        let at = st.issued;
         match res {
             Some(e) if e.kind != ErrorKind::Cancelled => {
+                let at = st.issue_place(true);
                 st.ready.insert(at, Err(e));
-                st.issued += 1;
                 st.end = Some(at + 1);
             }
-            _ => st.end = Some(at),
+            _ => st.end = Some(st.issued),
         }
         drop(st);
         shared.cv.notify_one();
@@ -1224,7 +1300,10 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             while !st.cancelled && shared.full(&st) {
                 #[cfg(test)]
                 {
-                    st.capped_waits += u64::from(st.issued - st.taken < shared.slots);
+                    st.capped_waits += u64::from(
+                        st.full_in_flight < shared.slots
+                            && st.issued - st.taken < shared.slots.saturating_mul(2),
+                    );
                 }
                 st.scanner_waiting = true;
                 st = shared.scan_cv.wait(st).unwrap_or_else(|e| e.into_inner());
@@ -1234,7 +1313,10 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
                 drop(st);
                 return finish(None);
             }
-            st.free_syms.pop().unwrap_or_default()
+            match spare_syms.take() {
+                Some(s) => s,
+                None => st.free_syms.pop().unwrap_or_default(),
+            }
         };
         mark!(SlotGot);
         let next = catch_unwind(AssertUnwindSafe(|| sc.next(syms)))
@@ -1243,7 +1325,7 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             Ok(Event::Block {
                 index,
                 bit,
-                symbols,
+                mut symbols,
                 ..
             }) => {
                 #[cfg(feature = "scan-oracle")]
@@ -1253,9 +1335,17 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
                         crate::scan_oracle::record(index, &symbols);
                     }
                 }
+                let is_runt = exact_rows_le(&symbols, RUNT_ROWS);
+                if is_runt && symbols.syms.capacity() > RUNT_ROWS + 1 {
+                    // Detach a tiny exact-sized copy (<= 2.4 KiB) so exempt runts never tie up
+                    // recycled ~1.8 MiB symbols buffers in `Jobs`.
+                    let tiny = symbols.syms.to_vec();
+                    let mut big = std::mem::replace(&mut symbols.syms, tiny);
+                    big.clear();
+                    spare_syms = Some(big);
+                }
                 let mut st = shared.lock();
-                let place = st.issued;
-                st.issued += 1;
+                let place = st.issue_place(!is_runt);
                 drop(st);
                 mark!(
                     Issued,
@@ -1334,8 +1424,7 @@ fn replay_scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
         #[cfg(not(feature = "trace"))]
         let _ = syms_bytes;
         let mut st = shared.lock();
-        let place = st.issued;
-        st.issued += 1;
+        let place = st.issue_place(true);
         drop(st);
         mark!(Issued, place, syms_bytes, 0);
         if !jobs.send_job((place, 0, symbols)) {
@@ -1390,7 +1479,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
             let _ideal_block = crate::ideal::enter_block(place);
             super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
                 let mut st = shared.lock();
-                if syms.capacity() > 0 && st.free_syms.len() < slots {
+                if syms.capacity() > RUNT_ROWS + 1 && st.free_syms.len() < slots {
                     st.free_syms.push(syms);
                 }
                 if n >= POOLED_FROM {
@@ -1427,7 +1516,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
         #[cfg(feature = "trace")]
         let ready_bytes = st.ready.bytes;
         // (the symbols, where the block failed before its rows were known)
-        if symbols.syms.capacity() > 0 && st.free_syms.len() < slots {
+        if symbols.syms.capacity() > RUNT_ROWS + 1 && st.free_syms.len() < slots {
             st.free_syms.push(std::mem::take(&mut symbols.syms));
         }
         drop(st);
@@ -1700,7 +1789,7 @@ fn publish(shared: &Shared, place: u64, bit: u64, res: Result<Vec<u8>, ErrorKind
         .push((place, res.as_ref().err().cloned()));
     let mut st = shared.lock();
     let wake = shared.insert_locked(&mut st, place, res);
-    if st.free_syms.len() < shared.slots as usize {
+    if syms.capacity() > RUNT_ROWS + 1 && st.free_syms.len() < shared.slots as usize {
         st.free_syms.push(syms);
     }
     drop(st);

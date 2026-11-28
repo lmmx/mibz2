@@ -683,3 +683,87 @@ fn worker_cap_parks_on_worker_cv_and_wakes_on_cancel() {
     assert!(!handle.join().unwrap());
     assert_eq!(shared.lock().workers_waiting, 0);
 }
+
+/// Pure-logic (Miri-safe) check of `exact_rows_le`: accepts genuine runts up to `RUNT_ROWS`,
+/// rejects `RUNT_ROWS + 1`, rejects expansive RUNA/RUNB run-only blocks (few symbols, ~900k
+/// rows), and fails closed on missing EOB or overflow.
+#[test]
+fn exact_rows_le_classifies_runts_and_rejects_expansive_runs() {
+    let mk = |syms: Vec<u16>, eob: u16| crate::block::Symbols {
+        crc: 0,
+        orig_ptr: 0,
+        seq_to_unseq: [0; 256],
+        syms,
+        eob,
+        max_len: 900_000,
+    };
+    let eob = 257u16;
+    // Empty block (0 rows) and exact boundary RUNT_ROWS literals
+    assert!(exact_rows_le(&mk(vec![eob], eob), RUNT_ROWS));
+    let mut at_bound = vec![2u16; RUNT_ROWS];
+    at_bound.push(eob);
+    assert!(exact_rows_le(&mk(at_bound, eob), RUNT_ROWS));
+    // One row past RUNT_ROWS -> full
+    let mut over_bound = vec![2u16; RUNT_ROWS + 1];
+    over_bound.push(eob);
+    assert!(!exact_rows_le(&mk(over_bound, eob), RUNT_ROWS));
+    // Expansive run-only block: only 20 RUNA symbols (2^20 - 1 = 1,048,575 rows) + EOB
+    let mut run_only = vec![0u16; 20];
+    run_only.push(eob);
+    assert!(!exact_rows_le(&mk(run_only, eob), RUNT_ROWS));
+    // Valid short run: 10 RUNA = 2^10 - 1 = 1,023 rows <= 1,200 -> runt
+    let mut short_run = vec![0u16; 10];
+    short_run.push(eob);
+    assert!(exact_rows_le(&mk(short_run, eob), RUNT_ROWS));
+    // 10 RUNB = 2*(2^10 - 1) = 2,046 rows > 1,200 -> full
+    let mut over_run = vec![1u16; 10];
+    over_run.push(eob);
+    assert!(!exact_rows_le(&mk(over_run, eob), RUNT_ROWS));
+    // Missing EOB fails closed (treated as full)
+    assert!(!exact_rows_le(&mk(vec![2u16; 10], eob), RUNT_ROWS));
+    // Run weight overflow (> 64 RUNA) fails closed
+    let mut huge_run = vec![0u16; 70];
+    huge_run.push(eob);
+    assert!(!exact_rows_le(&mk(huge_run, eob), RUNT_ROWS));
+}
+
+/// Pure-logic (Miri-safe) check of rows-based runt-exempt accounting in `Shared::full`:
+/// exempt runts do not consume full-block slots, total places cap at `2 * slots`, and
+/// `full_in_flight` returns to zero after draining mixed full/runt places.
+#[test]
+fn runt_exempt_window_bounds_full_and_total_places() {
+    let slots = 4u64;
+    let shared = Shared::new(slots, None);
+    let mut st = shared.lock();
+    // Alternating runt + full: 4 runts + 4 full = 8 places; window opens until the 4th full hits `slots`
+    for i in 0..4u64 {
+        assert!(!shared.full(&st), "before pair {i}");
+        assert_eq!(st.issue_place(false), 2 * i);
+        assert!(!shared.full(&st), "after runt {i}");
+        assert_eq!(st.issue_place(true), 2 * i + 1);
+    }
+    assert_eq!(st.full_in_flight, 4);
+    assert_eq!(st.issued - st.taken, 8);
+    assert!(shared.full(&st));
+    // Taking place 0 (a runt) leaves full_in_flight == 4 -> still full!
+    assert_eq!(st.take_place(), 0);
+    assert_eq!(st.full_in_flight, 4);
+    assert!(shared.full(&st));
+    // Taking place 1 (a full block) drops full_in_flight to 3 and ahead to 6 -> open!
+    assert_eq!(st.take_place(), 1);
+    assert_eq!(st.full_in_flight, 3);
+    assert!(!shared.full(&st));
+    // Issuing 2 more runts brings ahead to 2 * slots = 8 while full_in_flight stays 3 -> full!
+    assert_eq!(st.issue_place(false), 8);
+    assert!(!shared.full(&st));
+    assert_eq!(st.issue_place(false), 9);
+    assert_eq!(st.full_in_flight, 3);
+    assert_eq!(st.issued - st.taken, 8);
+    assert!(shared.full(&st));
+    // Drain everything back to 0
+    while st.taken < st.issued {
+        let _ = st.take_place();
+    }
+    assert_eq!(st.full_in_flight, 0);
+    assert!(!shared.full(&st));
+}
