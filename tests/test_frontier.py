@@ -1387,7 +1387,10 @@ class TestFrontierStress(unittest.TestCase):
         _git(seed, "commit", "-m", "invalid limit")
         _git(seed, "push", "origin", "master")
         author = self.sb.clone("invalid-limit")
-        for value in ("0", "true", '"10"', "-1"):
+        # 0 is drain since swarm-quiet-state (refused as a state, not an error); the rest are invalid
+        # and read as quiet. Either way nothing is acquired.
+        for value, said in (("0", "DRAIN"), ("true", "cannot be read"), ('"10"', "cannot be read"),
+                            ("-1", "cannot be read")):
             limit.write_text(f"max_live_holds = {value}\n")
             _git(seed, "add", "frontier")
             if subprocess.run(["git", "-C", str(seed), "diff", "--cached", "--quiet"]).returncode:
@@ -1395,7 +1398,7 @@ class TestFrontierStress(unittest.TestCase):
                 _git(seed, "push", "origin", "master")
             result = self.sb.run_frontier(author, "claim", "c1", "--by", "author")
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("cannot read reservation limit", result.stderr)
+            self.assertIn(said, result.stderr)
         _git(seed, "rm", "frontier/limits.toml")
         _git(seed, "commit", "-m", "missing limit")
         _git(seed, "push", "origin", "master")

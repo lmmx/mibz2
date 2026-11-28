@@ -1,0 +1,35 @@
+id = "input-window-rss-trim"
+title = "Trim compressed input window (CHUNK/COMPACT 512 KiB, LOOKAHEAD 1 MiB, pre-growth drain) for -61% 1W / -30% 8W peak RSS"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["src/read.rs", "src/parallel.rs", "src/stream.rs", "src/trace.rs"]
+mechanisms = ["input-window-rss"]
+needs_louis = ""
+question = """
+The exact byte-level heap and RSS census (`docs/notebook/2026-11-28-opencells-rss-heap-census.md`) proved that `OpenCells` worker scratch is only `~1.51 MiB` resident per worker on `wikidata-x4`, whereas compressed `.bz2` input buffering consumes `24–28 MiB` (`71%` of `1W` `VmHWM` and `38–44%` of `8W` `VmHWM`): `4 × 4 MiB` (`CHUNK = 4 MiB`, `INPUT_QUEUE = 2` + feeder + `free_in`) plus `ChannelSource::buf` doubling to `16 MiB` (`COMPACT = 4 MiB`, `LOOKAHEAD = 2 MiB`, skipping drain whenever `drop_n < COMPACT`).
+
+Does trimming `CHUNK = 512 KiB`, `COMPACT = 512 KiB`, `LOOKAHEAD = 1 MiB` (still auto-doubling up to `64 MiB` on any oversized block), and adding pre-growth compaction (`drop_n > 0 && buf.len() + chunk.len() > buf.capacity()`) in `ChannelSource::view` / `ReadSource::view` (zero `unsafe`, zero `src/runs.rs` changes) cut `wikidata-x4` peak `VmHWM` by `>= 50%` at `1W` and `>= 25%` at `8W` (`-20 MiB`) while staying neutral or faster on wall and CPU across all 7 corpora on `base`, `JCC-32B`, and physical i9-10900K?
+"""
+why = """
+Under `docs/team/PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain"), a `>= 10%` primary RSS reduction with no slowdown is itself shippable. Local paired verification (`n = 7`, `56/56` `AB_SHA256=1` C `libbzip2` parity) measured `-61%` `1W` (`35.2 -> 13.5 MiB`) and `-27%..-30%` `8W` (`65.2-66.5 -> 45.1-45.4 MiB`) on `wikidata-x4` — `~3x` the policy bar — plus `-11%..-42%` across `text`, `records`, `random`, and `runs`, with zero `unsafe` and ~12 lines of code.
+"""
+stop_test = """
+Frozen before data (C2 never relaxed):
+1. Exactness & safety: zero new `unsafe`; `cargo clippy --all-targets -- -D warnings` (default + `forward-anchor-lanes` + `trace`); full `cargo test` (including `trace::tests::*`, `parallel::plateau_tests::*`, `read::tests::*`, and large/multi-stream/truncated/oversized-block boundary tests where `LOOKAHEAD = 1 MiB` must double cleanly); `100%` `AB_SHA256=1` parity vs C `libbzip2` across all 7 corpora (`1T` and `8T`).
+2. Local paired VM gate (`n >= 9` alternating fresh processes, `base` & `JCC-32B`, without `src/runs.rs` `reserve_exact` churn): `wikidata-x4` peak `VmHWM` `<= 0.50x` at `1W` and `<= 0.75x` at `8W`, with zero `> 2.0%` CPU regression (`t_ci95_lo > 1.020`) on any of the 7 corpora at `1T` or `8T`.
+3. Physical i9-10900K C6 adoption run (`PERFORMANCE-POLICY.md` §2 memory-gain rule, independently reviewed before queueing, `n >= 16` paired rounds): `wikidata` peak RSS `<= 0.75x` at `8W` and `<= 0.55x` at `1W`, with zero `> 2.0%` wall regression (`t_ci95_lo > 1.020`) on `wikidata` (`1/6/8/10/12T`) or any of the 6 guard corpora (`1/8T`). Otherwise STOP and record a scoped dead-end row in `frontier/dead-ends.tsv`.
+"""
+done_when = """
+Implemented cleanly once `src/parallel.rs` is free, passing local/CI gates (1, 2) and physical i9 C6 adoption (3), merged to `master` with updated `trace.rs` footprint ledger and delta.
+"""
+premises = [
+  "docs/notebook/2026-11-28-opencells-rss-heap-census.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "frontier/claims/low-thread-open-unification.toml",
+  "frontier/claims/u8-syms-handover-build.toml",
+]

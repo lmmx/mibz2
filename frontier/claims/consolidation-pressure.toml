@@ -1,0 +1,25 @@
+id = "consolidation-pressure"
+title = "Surface unanswered delta Flags and per-claim obligation sprawl in brief"
+kind = "build"
+zone = "smooth"
+needs = ["shell"]
+priority = 4
+status = "done"
+pr = 0
+owned_paths = []
+mechanisms = []
+needs_louis = ""
+question = """
+Deltas may now carry `**Flag:** <claim-id> | rest/merge/focus | reason` and `**Utility:** 0-3` (frontier/deltas/README.md). asoc-autom's brief turns unanswered flags into a `consolidate` pressure, clears them when a later contribution on the flagged item names the flagging entry under `Addresses:`, and annotates takeable items with the range of reported utility. Which of these is worth carrying into frontier.py brief, given that mibz2 already gates growth with max_open_claims and the idea status?
+"""
+why = """
+A flag nobody sees is a lost observation (conservation of evidence). Utility scores are calibration evidence only if someone can read them beside the work they describe.
+"""
+stop_test = """
+Decide before data: adopt only sensors that add no new check to `check` (five at most), never gate claim or admission on a score, and show every flag until addressed. Otherwise record why not and drop.
+"""
+done_when = """
+brief shows unanswered flags (and, if adopted, utility ranges), with tests; or a delta says why not.
+"""
+premises = ["frontier/deltas/README.md", "frontier/SWARM.md"]
+links = []

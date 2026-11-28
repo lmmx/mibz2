@@ -6,9 +6,11 @@
 [![Documentation](https://img.shields.io/badge/docs-lmmx.github.io%2Fmibz2-blue)](https://lmmx.github.io/mibz2/)
 [![MIT OR Apache-2.0](https://img.shields.io/crates/l/mibz2.svg)](https://github.com/lmmx/mibz2/blob/master/LICENSE-MIT)
 
-A bzip2 decoder built for memory-level parallelism. It is block-parallel like lbzip2. Within
-a block, its inverse BWT is walked as 12 interleaved chains, so a core keeps a dozen of the
-walk's cache-missing loads in flight instead of one.
+A bzip2 decoder built for memory-level parallelism. It is block-parallel like lbzip2.
+Within a block, compressible blocks invert straight from move-to-front run records
+(`Cells` and `OpenCells`), and all other blocks fall back to a T-vector walked as 32
+interleaved chains, keeping many of the walk's cache-missing loads in flight instead of
+one.
 
 - Its output is byte for byte libbzip2's, and every block CRC and stream CRC is checked.
 - It runs on any x86-64 or aarch64 CPU. Its SIMD kernels (AVX2, PCLMULQDQ) are chosen at
@@ -91,14 +93,14 @@ for span in mibz2::scan(&data) {
 
 | API | what |
 |---|---|
-| `decode`, `decode_parallel(data, threads)` | a whole .bz2 in memory |
-| `BzReader::new(r)`, `BzReader::parallel(r, threads)`, `parallel_with(r, threads, slots, kernels)` | a `Read` adaptor; a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
-| `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread, `read` decoded bytes from another, `close`, `cancel`; at most `slots` blocks in flight |
+| `decode`, `decode_parallel(data, threads)` | a whole .bz2 in memory (on this thread with `bwt::Cells`, or parallel via `StreamDecoder::new`) |
+| `BzReader::new(r)`, `with_kernels(r, kernels)`, `BzReader::parallel(r, threads)`, `parallel_with(r, threads, slots, kernels)`, `parallel_planned(r, plan, slots, kernels)` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly); a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
+| `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` or `read_block` decoded bytes from another, `close`, `cancel`; at most `slots` blocks in flight |
 | `scan(data)` → `BlockSpan { index, start_bit, end_bit, crc, stream, level }` | block boundaries, without decoding |
-| `decode_blocks(data, start_bit, end_bit, level, kernels, out)` → `Range` | a range of whole blocks, each CRC checked |
+| `decode_blocks(data, start_bit, end_bit, level, kernels, out)` → `Range` | a range of whole blocks, each CRC checked; `combine(...)` computes a stream's combined CRC |
 | `Error { kind: ErrorKind, block, bit }` | what is wrong with the input, and where |
 | `Kernels::detect()`, `Kernels::scalar()`, `restrict(avx2, clmul)`, `unsafe new_unchecked(avx2, clmul)`; `avx2()`, `clmul()` | the SIMD kernels, or the portable ones, or fewer; safe code cannot claim a feature the CPU lacks |
-| `bwt::InverseBwt` (`Segmented`, the default; `Plain`), `decode_with::<I>`, `StreamDecoder::with_inverse::<I>` | the inverse-BWT kernel, swappable and timeable as part of the whole decoder |
+| `bwt::InverseBwt` (`Cells`, `OpenCells`, `LazyCells`, `Segmented`, `Plain`, `Cooperative<K>`), `decode_with::<I>`, `StreamDecoder::with_inverse::<I>` | the inverse-BWT kernel, swappable and timeable as part of the whole decoder (`Cells` is the calling-thread and `< 8`-worker default; `OpenCells` runs from 8 workers; `Segmented` is the multi-chain fallback and `Scratch`'s default parameter) |
 
 **How the threads are spent** (`Plan::for_threads`, the default for `decode_parallel`,
 `BzReader::parallel`, `StreamDecoder::new` and Python's `threads`, whose default `None` is every
@@ -108,16 +110,19 @@ CPU the process may use):
 - **More threads than physical cores, on 8 to 10 of them:** one block a worker, one worker a
   core. The other hardware threads stay idle: on the i9-10900K, workers on a core's second
   hardware thread were slower, not faster.
-  - **On the i9-10900K itself, past its 10 cores:** nine workers, one a core but one, leaving
-    a core to the threads that read the input and hand out its blocks, with the window scaled
-    to them. This is the profile measured; another CPU, even one of the same shape, keeps ten.
+  - **On the i9-10900K itself:** at 10 threads or more, eight `OpenCells` workers unpinned
+    (seven when pinned one CPU per core), with the window scaled to them; at 4 to 7 threads
+    unpinned, the plan's workers also run `OpenCells`. This is the profile measured; another
+    CPU, even one of the same shape, keeps the generic plan.
 - **Otherwise** (11 or more threads on 11 or more cores, or more threads than cores on 6 or 7
   of them): teams of 2 threads sharing each block, as many as fit the L3.
 
-From 8 workers, each inverts with lazy letters, which keeps less memory per block for a few more
-instructions: with that many workers they contend for the cache. The window, the blocks in flight
-(`SLOTS_PER_THREAD`, 4, a thread asked for), is scaled to the teams the plan runs, and to the
-i9's nine workers past its cores.
+From 8 workers (`LAZY_FROM_THREADS`), each worker switches from `Cells` to `OpenCells`
+(open-return interval-exchange elimination with `LazyCells` fallback), which keeps less
+working memory per block when many workers contend for shared L3 cache. The window, the
+blocks in flight (`SLOTS_PER_THREAD`, 4 per thread asked for), is scaled to the teams or
+trimmed workers the plan runs, and plain workers also cap unread decoded bytes at
+`READY_BYTES` (12 MiB).
 
 The output is the same on every plan: only the speed can differ. To choose another plan, pass it
 explicitly: `BzReader::parallel_planned(r, plan, slots, kernels)` or
@@ -158,17 +163,23 @@ and each has its own error:
   order. This is the one sequential phase: a block's end is known only once they are read.
   It is roughly a tenth of a decode on well-compressed text, more on poorly compressible
   data.
-- **The workers.** Each worker finishes a block: move-to-front, the T-vector, the inverse
-  BWT walk, RLE1 and the CRC.
+- **The workers.** Each worker finishes a block: move-to-front (emitting run records on
+  compressible blocks), the inverse BWT, RLE1 (undone in place on the worker's output
+  buffer) and the CRC.
 - **The reader** takes the blocks in order.
-- **Memory is bounded:** at most `slots` blocks are in flight, and the buffers are reused.
-- **The walk** (`bwt::walk_segments`):
-  - 256 pseudo-random rows, the walk's first among them, are segment starts;
-  - a bitmap of the starts ends each segment;
-  - 12 lanes walk segments in lockstep;
-  - the segments are joined in order.
+- **Memory is bounded:** at most `slots` blocks are in flight (`SLOTS_PER_THREAD = 4`
+  per thread by default), unread decoded bytes on plain workers are capped at
+  `READY_BYTES` (12 MiB), and buffers are reused.
+- **The walk:**
+  - Compressible blocks invert from run records via `bwt::Cells` (calling thread and `< 8`
+    workers) or `bwt::OpenCells` (open-return interval-exchange elimination with
+    `LazyCells` fallback, from 8 workers).
+  - Every other block falls back to `bwt::Segmented` (`walk_back_room` /
+    `walk_segments_room`): 512 pseudo-random rows flagged in the T-vector as segment
+    starts, 32 lanes walking segments in lockstep `room`-round passes with prefetching,
+    and segments joined in order (blocks under 64 KiB are walked plainly).
 
-  It equals the plain walk on every list, lists of several cycles included.
+  Both routes equal the plain walk on every block, lists of several cycles included.
 
 ## Prior work
 
@@ -184,8 +195,8 @@ and each has its own error:
   - They also use a super-alphabet (an LF² table: two characters a dependent lookup) and
     "Precopy" for repetitive data. Neither is used here.
   - What is particular here is only how the traversals are found in an existing bzip2
-    file, which carries no metadata for them: the random starts, the stop bitmap, and the
-    joining in order.
+    file, which carries no metadata for them: the random starts, the flagged starts, and
+    the joining in order.
 - **Block-parallel decoding** is lbzip2's (Mikołaj Izdebski) and pbzip2's approach.
 
 ## Tests and benchmarks
@@ -220,7 +231,9 @@ oversized runs, trailing data).
 
 ## Benchmark disclosure
 
-`cargo bench` (best of 3, decoded MB/s, cycles a byte at the nominal clock). The machine
+Historical initial `cargo bench` snapshot (best of 3, decoded MB/s, cycles a byte at the
+nominal clock; current release and workstation scaling figures are tracked on the
+[benchmarks page](https://lmmx.github.io/mibz2/benchmarks/)). The machine
 is a **shared 4-vCPU cloud VM** (`Intel(R) Xeon(R) Processor @ 2.80GHz`, AVX2 and
 PCLMULQDQ) with other jobs running, so the figures are indicative only. Between two runs,
 libbzip2's own figure on the text corpus moved from 18 to 34 MB/s. Corpora at the default
@@ -238,9 +251,10 @@ scale (8–20 MB each), level 9:
 What the table shows:
 
 - **Text and random data:** 2.5–4× libbzip2 on one thread.
-- **A short pattern repeated** is the one case slower than libbzip2: 0.67× on one thread.
-  Its walk is cache-resident and prefetchable, so the plain walk wins (210 MB/s), and the
-  segments' bookkeeping only costs. Choosing the walk per block is open work.
+- **A short pattern repeated** was the one case slower than libbzip2 under the original
+  segmented walk (0.67× on one thread), since its walk is cache-resident and prefetchable
+  so the segmented bookkeeping only added overhead; current releases choose run-compressed
+  inversion per block (`Cells` / `OpenCells`) with `Segmented` fallback.
 - **Poorly compressible binary records** do not scale past one thread. The sequential
   Huffman scanner is most of their decode. Random bytes scale 2.9×.
 - **Data of near-infinite ratio** (one byte, runs) is bound by copying its output, at

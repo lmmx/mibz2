@@ -1,0 +1,29 @@
+# The swarm's launch and recruitment ceilings (frontier/SWARM.md). Anyone may lower these numbers;
+# raising them is Louis's decision (spending). Read from origin/master at every checkpoint
+# (`brief`, `claim`) and by `frontier/tools/swarm.py`. Reservation capacity is limits.toml's.
+
+# Fresh independent sibling sessions to request for one explicit `swarm` or `re-swarm`, each told
+# only `take one`. A launch target, not a pool to refill or a quota of tasks to invent. 0 disables
+# launching peers. Independent of max_live_holds (limits.toml): siblings beyond the hold ceiling
+# consolidate, review, explore or synthesise. The two only happen to coincide now.
+swarm_size = 20
+
+# Claude Code cloud sibling ceiling per invocation, including siblings launched and archived during
+# it. The harness refused sibling 50 ("too many tasks at once", asoc-autom, 28 November 2026).
+# The launch target is the smaller of this and swarm_size.
+claude_swarm_size = 49
+
+# Experimental flux: one explicit owner command per bounded run. 0 disables recruitment even
+# during a run; increases never extend a run already started. Attempts are charged before each
+# creation, refusals included: a spending proxy, not a quota guarantee. Launches lowered from 30
+# to 20 on 28 November: the launching session's seven-day usage read "allowed_warning".
+flux_enabled = 1
+flux_max_live = 10
+flux_max_launches = 20
+flux_minutes = 30
+flux_check_minutes = 5
+
+# When the swarm goes quiet (UTC). Before it, every checkpoint shows the minutes left; after it,
+# pencils down (SWARM.md, "Going quiet"), and `claim` refuses. Anyone may set or bring forward a
+# quiet time; reopening is Louis's. An unreadable value is read as quiet.
+# quiet_at = "2026-11-28T23:00Z"

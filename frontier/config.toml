@@ -23,5 +23,7 @@ protected = [
   "docs/team/RULES.md",
   "frontier/README.md",
   "frontier/config.toml",
+  "frontier/SWARM.md",
+  "frontier/swarm.toml",
   "frontier/tools/",
 ]
