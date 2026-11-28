@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1c83b8aa1884">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=02ba6f2bdcf3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1c83b8aa1884">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=02ba6f2bdcf3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1c83b8aa1884">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=02ba6f2bdcf3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1c83b8aa1884">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=02ba6f2bdcf3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1c83b8aa1884">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=02ba6f2bdcf3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1c83b8aa1884">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=02ba6f2bdcf3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1c83b8aa1884">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=02ba6f2bdcf3">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -3741,16 +3741,17 @@ read at which it is found. The message says which block and bit decoding failed 
 <span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">same</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mibz2</span><span class="p">::</span><span class="n">decode_parallel</span><span class="p">(</span><span class="o">&amp;</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 <span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">same</span><span class="p">);</span>
 
-<span class="w">    </span><span class="c1">// any Read, as a Read: on this thread, or block-parallel on 4 worker threads</span>
+<span class="w">    </span><span class="c1">// any Read, as a Read/BufRead: on this thread, or block-parallel on 4 workers</span>
 <span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">();</span>
 <span class="w">    </span><span class="n">mibz2</span><span class="p">::</span><span class="n">BzReader</span><span class="p">::</span><span class="n">parallel</span><span class="p">(</span><span class="n">std</span><span class="p">::</span><span class="n">fs</span><span class="p">::</span><span class="n">File</span><span class="p">::</span><span class="n">open</span><span class="p">(</span><span class="s">"file.bz2"</span><span class="p">)</span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">).</span><span class="n">read_to_end</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="n">out</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
 <span class="w">    </span><span class="nb">Ok</span><span class="p">(())</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>A bad stream is an <code>mibz2::Error</code> (its <code>kind</code>, <code>block</code> and <code>bit</code>), or from a <code>BzReader</code>
-an <code>io::Error</code> of kind <code>InvalidData</code> wrapping it. The <a href="../../reference/rust/">Rust reference</a>
-lists the rest: the push decoder, the block scanner and the decoding of a range of
-blocks.</p>
+<p><code>BzReader</code> also implements <code>std::io::BufRead</code> (<code>fill_buf</code> lends each decoded block
+directly, saving a copy when reading lines or slices). A bad stream is an <code>mibz2::Error</code>
+(its <code>kind</code>, <code>block</code> and <code>bit</code>), or from a <code>BzReader</code> an <code>io::Error</code> of kind
+<code>InvalidData</code> wrapping it. The <a href="../../reference/rust/">Rust reference</a> lists the rest: the
+push decoder, the block scanner and the decoding of a range of blocks.</p>
 
 
 
@@ -3911,21 +3912,21 @@ blocks.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=1c83b8aa1884"></script>
+        <script src="../../assets/javascripts/bench.js?v=02ba6f2bdcf3"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=1c83b8aa1884"></script>
+        <script src="../../assets/javascripts/couriers.js?v=02ba6f2bdcf3"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=1c83b8aa1884"></script>
+        <script src="../../assets/javascripts/blog.js?v=02ba6f2bdcf3"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=1c83b8aa1884"></script>
+        <script src="../../assets/javascripts/announce.js?v=02ba6f2bdcf3"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=1c83b8aa1884"></script>
+        <script src="../../assets/javascripts/frontier.js?v=02ba6f2bdcf3"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=1c83b8aa1884"></script>
+        <script src="../../assets/javascripts/observatory.js?v=02ba6f2bdcf3"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=1c83b8aa1884"></script>
+        <script src="../../assets/javascripts/katex.js?v=02ba6f2bdcf3"></script>
       
     
   </body>
