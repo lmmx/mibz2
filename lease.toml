@@ -1,10 +1,10 @@
-id = "a6b-v2-fold"
+id = "forward-rle1-crc-vectored-build"
 holder = "antigravity"
-session = "bbb942bde1c3"
-claimed_at = "2026-11-28T22:24:16+00:00"
-expires = "2026-11-29T06:24:16+00:00"
+session = "c46970e3f08e"
+claimed_at = "2026-11-28T22:31:48+00:00"
+expires = "2026-11-29T06:31:48+00:00"
 owned_paths = []
 mechanisms = []
-base = "60ae0ad1bf58b2d60b640eb94f7a0a8a7896f70a"
+base = "0e122c496b528d033bc5fcaa4e06f98139fcda8c"
 released = false
 purpose = "consolidation"
