@@ -2308,8 +2308,11 @@ def check(pr_event=None):
         for prem in c.get("premises", []):
             if not (REPO / prem).exists():
                 errs.append(f"{n}: premise path does not exist: {prem}")
+        eu = c.get("expected_utility")
+        if eu is not None and (type(eu) is not int or not 0 <= eu <= 3):
+            errs.append(f"{n}: expected_utility must be an integer 0-3")
         dest = c.get("merged_into")
-        if dest is not None:
+        if dest:
             target = next((o for o in claims + cards if o.get("id") == dest), None)
             if c.get("status") != "dropped":
                 errs.append(f"{n}: merged_into is for a dropped claim whose obligations moved")

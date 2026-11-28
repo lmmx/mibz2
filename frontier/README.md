@@ -111,7 +111,8 @@ These words are optional shorthand for work, not a conversational interface or a
 | **flag *X*: *invariant*** | Open a flag on X: the invariant broken, the evidence, the scope, what would resolve it. |
 | **explore** / **synthesise** | Take the recurring `explore` or `synthesise` claim: go cold from primary evidence beyond the surface, or connect recent deltas into something none of them says alone. |
 | **admit *X*** | Move a claim from `idea` to `open`, within `max_open_claims`. |
-| **rupture** | Stop. Write your delta, leave the state readable, and end the session. The next one starts fresh from the files. |
+| **rupture** | Stop. Write your delta, leave the state readable, and end the session. The next one starts fresh from the files. For the whole swarm, set `quiet_at` in `swarm.toml` (or `max_live_holds = 0` in `limits.toml` to drain). |
+| **consolidate *X*** | `claim X --consolidate`, then one bounded decision on X: retain, narrow, merge, defer or drop, keeping all evidence ([SWARM.md](SWARM.md#consolidation-which-obligations-are-still-worth-having)). |
 
 **Figures of speech:**
 - **Leave a mark, not a message.** Change the state (a claim, a delta, a row), not a chat.
@@ -169,7 +170,7 @@ The decoder was modelled as a hybrid system (`docs/journal/2026-11-24-algorithm-
 
 **Admission and integration safety.** Acquisitions, renewals and review transfers compare-and-swap a shared admission epoch together with the individual lease using an atomic push. A competing admission invalidates the decision; retry from fresh state. The GitHub PR API is required for safe acquisition on a GitHub origin; unavailable data means no new acquisition. Participant independence is declared, not authenticated. The next acquisition reconciles exact merged and closed-unmerged integration reservations. Do not raise the cap until the updated client has been independently tested and deployed to all participating checkouts; older clients do not use the shared epoch and must not acquire or renew. No new server or dispatcher is required.
 
-**Operational ceiling:** after the one-time limits-file migration, change only `frontier/limits.toml` for a further owner-authorised cap change. The existing check validates the exact positive integer setting; no repeat of the admission regression suite or independent sign-off solely for this file. The client reads the authoritative value on each acquisition, without merging its work branch. The zero in legacy config is a migration interlock, not the actual ceiling; refresh old clients before new claims, preserving current work. A lower ceiling drains existing reservations rather than revoking work; admissions already in flight may have observed the previous setting. No extra spending, credentials or authority is implied. Do not alter other safety mechanisms or frozen registrations.
+**Operational ceiling:** after the one-time limits-file migration, change only `frontier/limits.toml` for a further owner-authorised cap change. `max_live_holds = 0` there is **drain**: nothing new is acquired, transferred or resumed; holders finish, renew if needed, release and leave. A `quiet_at` in `swarm.toml` adds **closing** (leases are clipped to it) and **quiet** (claim, renew, verify, take-review and continuation resume refuse; release, mark, yield-review and finish-review still work); unreadable limits read as quiet. Clients from before 28 November reject 0 as invalid and so also refuse. The existing check validates the exact positive integer setting; no repeat of the admission regression suite or independent sign-off solely for this file. The client reads the authoritative value on each acquisition, without merging its work branch. The zero in legacy config is a migration interlock, not the actual ceiling; refresh old clients before new claims, preserving current work. A lower ceiling drains existing reservations rather than revoking work; admissions already in flight may have observed the previous setting. No extra spending, credentials or authority is implied. Do not alter other safety mechanisms or frozen registrations.
 
 **Nothing depends on GitHub Actions.** Anyone regenerates `STATUS.md` locally, any time, with `frontier.py status`. `.github/workflows/frontier.yml` only mirrors it to issue #943 ("Frontier status") and #944 ("Needs Louis"), and runs `check` on every PR as a courtesy.
 
@@ -184,6 +185,8 @@ needs = ["shell", "rust"]        # the capabilities required
 priority = 1                     # 1 is the highest
 status = "open"                  # idea | open | review | blocked | done | dropped (holds live on hold/<id>, not here)
 pr = 0                           # the PR, once status is review
+expected_utility = 2             # optional, 0-3, written before data; brief compares it with realised utility
+merged_into = ""                 # only on a dropped claim whose obligations moved to this live claim
 owned_paths = []                 # the striated zone only: paths no other live claim may own
 mechanisms = []                  # what it changes in the decoder (e.g. "scan", "construction", "spelling", "delivery"): no two live holds share one
 needs_louis = ""                 # a reason, if only Louis can unblock it (RULES D: spending, rules, roles, his workstation, releases he reserves)

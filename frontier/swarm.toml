@@ -4,7 +4,8 @@
 
 # Fresh independent sibling sessions to request for one explicit `swarm` or `re-swarm`, each told
 # only `take one`. A launch target, not a pool to refill or a quota of tasks to invent. 0 disables
-# launching peers. Set at the live-hold ceiling: a sibling beyond it can only explore or review.
+# launching peers. Independent of max_live_holds (limits.toml): siblings beyond the hold ceiling
+# consolidate, review, explore or synthesise. The two only happen to coincide now.
 swarm_size = 20
 
 # Claude Code cloud sibling ceiling per invocation, including siblings launched and archived during
