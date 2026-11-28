@@ -645,7 +645,9 @@ def depart(prune=False):
     print(f"untracked or changed: {changed}; stashes: {stashes}; worktrees: {worktrees}")
     if unpreserved:
         print(
-            "departure: work NOT preserved (push, commit or explain each item above; nothing was deleted)"
+            "departure: work NOT preserved (nothing was deleted). Commit what you mean to keep; push each"
+            " local-only branch, to its own branch or, if that has moved or the work is superseded, to"
+            " preserve/<name> without force; never delete a unique commit; then run depart again"
         )
         return 1
     print("departure: work preserved")
