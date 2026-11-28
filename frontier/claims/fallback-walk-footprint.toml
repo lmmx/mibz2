@@ -1,0 +1,26 @@
+id = "fallback-walk-footprint"
+title = "Text at high thread counts: confirm on the i9 that concurrent Segmented fallback walks overrun L3, then cut the walk's hot footprint or cap concurrent fallback walks"
+kind = "probe"
+zone = "striated"
+needs = ["shell", "rust", "i9"]
+priority = 3
+status = "idea"
+owned_paths = ["src/bwt.rs", "src/runs.rs", "src/parallel.rs"]
+mechanisms = ["fallback-walk-footprint"]
+needs_louis = ""
+question = """
+`docs/notebook/2026-11-28-explore-text-walk-concurrency.md` (readback of `origin/evidence` `f8b21e4`) found that text's worker CPU on the i9 depends on how many fallback walks run at once, not on the worker count. With k = 8, giving the workers 10 cores instead of 8 (pinned, no SMT) multiplies W by 1.354 [1.253, 1.369]; random gives 0.958 and Wikidata 1.007. W is flat up to about 2.2 active walks and 2.3x at the shipped unpinned 8/32 plan; the scanner (+60%) and the reader inflate with it. The fallback route's per-worker heap is about 13.7 MiB on text (`docs/notebook/2026-11-28-opencells-rss-heap-census.md`: `fallback.tt` reserved twice over by `runs::fill_avx2`, `seg.bufs` 4.87 MiB at 18% fill).
+(1) Confirm the attribution: is text's inflation L3 misses, rather than DRAM bandwidth or kernel memory-management contention? Use one PMU cell on the i9: text, k = 8, pinned 8 vs 10 cores, `cycle_activity.stalls_l3_miss:u` plus user/sys split.
+(2) If confirmed, which zero-unsafe change recovers most of it? (a) Cut the hot footprint: an exact `tt` reservation, and segment buffers carved from one per-worker slab sized to n rather than 512 separately doubling `Vec`s. (b) A walk-footprint admission cap: at most floor(L3 / F) concurrent fallback walks, with OpenCells walks unaffected.
+"""
+why = """
+Text is a primary corpus (PERFORMANCE-POLICY.md), and at the shipped 10-20T plan (8/32) its wall is 66-68 ms against 58-60 ms at 4-5 workers, with 2.3x the worker CPU. The surface's Seg row assumed linear scaling; this is the first evidence of a fallback-route cliff. It is the same L3 footprint law as `#1053`, on the route that 11 of 12 text blocks take. Derived, not measured: -10..-13% text wall and about -40% text CPU at 8/32, with zero Wikidata route change.
+"""
+stop_test = """
+To be frozen by the taker before data (C1a). Suggested shape: (1) PMU confirmation PASSES if, at text k = 8, the 10-core/8-core ratio of L3-miss stall cycles per worker is at least 1.5x while that of retired instructions is within 1.00 +/- 0.02; otherwise record the actual cause and STOP (2). (2) Candidate vs base, paired, n >= 12 interleaved fresh-process rounds on the i9, 100% SHA-256 parity on 7 corpora. Adopt if text wall at the shipped unpinned 10T and 20T plans is disjoint faster, with no disjoint regression on Wikidata x4, random or records at any shipped plan, and peak RSS no higher than 1.02x.
+"""
+done_when = """
+A PMU verdict on the attribution and, if confirmed, a merged candidate with its paired evidence, or a scoped dead-ends row.
+"""
+premises = ["docs/notebook/2026-11-28-explore-text-walk-concurrency.md", "docs/notebook/2026-11-28-opencells-rss-heap-census.md", "docs/notebook/2026-11-28-explore-shipped-knee-worker-bound.md"]
+links = ["src/bwt.rs", "src/runs.rs", "frontier/surface.tsv"]
