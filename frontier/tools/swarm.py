@@ -561,68 +561,95 @@ def _fields(text):
 
 
 def depart(prune=False):
-    """Departure check: what in this checkout is not on the remote, and prune what provably is.
+    """custody-recovery (#1435): is every piece of intended work in this checkout preserved?
 
-    The harness's unpushed_work flag counts local branches whose commits are on no remote ref,
-    including leftovers no session meant to keep (the clone-time master, fetched PR heads).
-    A local branch whose tip is contained in a remote-tracking ref holds nothing unique, so
-    `--prune` deletes it (detaching HEAD first if it is checked out). A branch with commits on no
-    remote ref is reported, never deleted. Returns 0 only when the checkout is clean.
+    Read-only by default. After a fresh fetch, the live origin branches are read with ls-remote; a
+    local branch is *redundant* only if its tip is reachable from one of them (a cached tracking
+    ref or a squash merge proves nothing). Anything else on a local branch, on a detached HEAD, in
+    a stash or uncommitted is unpreserved and is reported, never removed. `--prune` removes
+    redundant branches, except the checked-out one, and only with a clean worktree, no stash and a
+    single worktree; each deletion is compare-and-swap on the tip just verified. Output is counts
+    and ref names only. Exit 0 only when all intended work is preserved.
     """
-    rc, out = git("fetch", "-q", "--no-tags", "origin")
-    if rc:
-        print(f"departure: UNKNOWN (cannot fetch origin: {out.splitlines()[-1:]})")
+    rc_f, out_f = git("fetch", "-q", "--no-tags", "--prune", "origin")
+    rc_l, live_out = git("ls-remote", "--heads", "origin")
+    if rc_f or rc_l:
+        print("departure: UNKNOWN (origin could not be fetched or listed; nothing changed)")
         return 1
+    live = {line.split()[0] for line in live_out.splitlines() if line.strip()}
+    present = {sha for sha in live if git("cat-file", "-e", f"{sha}^{{commit}}")[0] == 0}
+
+    def unique_count(sha):
+        """Commits reachable from sha and from no live origin branch (one rev-list call)."""
+        rc, n = (
+            git("rev-list", "--count", sha, "--not", *present)
+            if present
+            else git("rev-list", "--count", sha)
+        )
+        return int(n) if rc == 0 and n.isdigit() else None
+
+    def preserved(sha):
+        return unique_count(sha) == 0
+
     rc, refs = git("for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads")
-    rc_h, head = git("symbolic-ref", "-q", "--short", "HEAD")
-    current = head if rc_h == 0 else None
-    stale, unique = [], {}
+    rc_h, current = git("symbolic-ref", "-q", "--short", "HEAD")
+    current = current if rc_h == 0 else None
+    redundant, local_only = {}, {}
     for line in filter(None, refs.splitlines()):
         name, sha = line.rsplit(" ", 1)
-        rc, remotes = git("branch", "-r", "--contains", sha)
-        if rc == 0 and remotes.strip():
-            stale.append(name)
+        if preserved(sha):
+            redundant[name] = sha
         else:
-            rc, n = git("rev-list", "--count", sha, "--not", "--remotes")
-            unique[name] = int(n) if rc == 0 and n.isdigit() else None
+            local_only[name] = unique_count(sha)
+    detached = None
+    if current is None:
+        rc, head = git("rev-parse", "HEAD")
+        if rc == 0 and not preserved(head):
+            detached = unique_count(head)
+    rc, status = git("status", "--porcelain")
+    changed = len([x for x in status.splitlines() if x.strip()])
+    rc, stash = git("stash", "list")
+    stashes = len([x for x in stash.splitlines() if x.strip()])
+    rc, wt = git("worktree", "list", "--porcelain")
+    worktrees = len([x for x in wt.splitlines() if x.startswith("worktree ")])
+    unpreserved = bool(local_only) or detached is not None or changed or stashes
+
     pruned = []
     if prune:
-        if current in stale:
-            git("checkout", "-q", "--detach")
-        for name in stale:
-            if git("branch", "-D", name)[0] == 0:
-                pruned.append(name)
-    rc, dirty = git("status", "--porcelain")
-    rc_s, stashes = git("stash", "list")
-    n_unique = sum(v or 0 for v in unique.values())
-    unknown = [k for k, v in unique.items() if v is None]
-    print(f"pruned (tip already on a remote ref): {', '.join(pruned) or 'none'}")
-    if stale and not prune:
-        print(f"prunable: {', '.join(stale)} (run with --prune)")
-    for name, n in unique.items():
-        print(
-            f"NOT ON THE REMOTE: branch {name}, {n if n is not None else '?'} commit(s): push it or say why not"
-        )
-    dirty_n = len([x for x in dirty.splitlines() if x.strip()])
-    stash_n = len([x for x in stashes.splitlines() if x.strip()])
-    problems = []
-    if n_unique or unknown:
-        problems.append(
-            f"{n_unique} unique unpushed commit(s)"
-            + (f", {len(unknown)} unreadable" if unknown else "")
-        )
-    if dirty_n:
-        problems.append(f"{dirty_n} uncommitted change(s)")
-    if stash_n:
-        problems.append(f"{stash_n} stash(es)")
-    if stale and not prune:
-        problems.append(f"{len(stale)} prunable leftover branch(es)")
+        refusal = [
+            why
+            for bad, why in (
+                (changed, "uncommitted changes"),
+                (stashes, "a stash"),
+                (worktrees > 1, "another worktree"),
+                (detached is not None, "an unpreserved detached HEAD"),
+            )
+            if bad
+        ]
+        if refusal:
+            print("prune refused: " + ", ".join(refusal) + " (nothing changed)")
+        else:
+            for name, sha in redundant.items():
+                if name == current:
+                    continue
+                if git("update-ref", "-d", f"refs/heads/{name}", sha)[0] == 0:
+                    pruned.append(name)
     print(
-        "departure: clean (0 unique unpushed commits, no uncommitted changes, no stashes)"
-        if not problems
-        else "departure: NOT clean (" + "; ".join(problems) + ")"
+        f"redundant: {', '.join(sorted(redundant)) or 'none'}"
+        + (f" (pruned: {', '.join(pruned)})" if pruned else "")
     )
-    return 0 if not problems else 1
+    for name, n in sorted(local_only.items()):
+        print(f"local-only: {name} ({n if n is not None else '?'} commit{'' if n == 1 else 's'})")
+    if detached is not None:
+        print(f"detached HEAD: {detached} commit on no live remote branch")
+    print(f"untracked or changed: {changed}; stashes: {stashes}; worktrees: {worktrees}")
+    if unpreserved:
+        print(
+            "departure: work NOT preserved (push, commit or explain each item above; nothing was deleted)"
+        )
+        return 1
+    print("departure: work preserved")
+    return 0
 
 
 def feedback(advance=False, init=False):
