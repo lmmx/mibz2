@@ -18,7 +18,7 @@ claude_swarm_size = 49
 # creation, refusals included: a spending proxy, not a quota guarantee. Launches lowered from 30
 # to 20 on 28 November: the launching session's seven-day usage read "allowed_warning".
 flux_enabled = 1
-flux_max_live = 10
+flux_max_live = 20
 flux_max_launches = 20
 flux_minutes = 30
 flux_check_minutes = 5
