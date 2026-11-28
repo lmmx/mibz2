@@ -612,6 +612,19 @@ class SecondReviewTests(unittest.TestCase):
         own = [d for _, _, d in mc.runs()]
         self.assertEqual([d["state"] for d in own], ["stopped"])
 
+    def test_charge_refuses_a_run_the_pointer_does_not_name(self):
+        sb = Sandbox(self.tmp)
+        a = sb.clone("a")
+        tag = tool(a, "swarm.py", "run", "start", "--mode", "flux").stdout.split()[1]
+        m = module(a)
+        sha, _ = m.read_ref(m.FLUX_POINTER, "flux.json")
+        m.write_ref(m.FLUX_POINTER, "flux.json", {"run": "elsewhere"}, sha, "moved")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        self.assertIn(
+            "not elsewhere", (r.stdout + r.stderr).replace("names elsewhere, not", "not elsewhere")
+        )
+        self.assertNotEqual(r.returncode, 0)
+
     def test_non_utf8_incident_is_reported_not_fatal(self):
         sb = Sandbox(self.tmp)
         p = sb.seed / "frontier/incidents/2026-11-28T190300Z-abcdef.md"

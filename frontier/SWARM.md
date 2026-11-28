@@ -49,6 +49,8 @@ On Louis's explicit `flux`, one custodian may admit fresh siblings as others dep
 - **Arm one recruitment wakeup** for the earlier of the next check and the deadline, carrying the tag. A mismatched, expired, draining or stopped run may only do custody.
 - **Stop:** on `stop flux`, `flux_enabled = 0`, quiet, exhausted attempts, the deadline, a refusal, unresolvable integration or uncertain state, `swarm.py run note TAG --state draining --reason …`, cancel recruitment wakeups, and drain under ordinary custody. Finish with `--state stopped` and a factual summary: attempts, started, archived, exceptions, stop reason. A stopped run is final; a new one needs a new command.
 
+The single flux run is the one `swarm/flux` names; `run charge` refuses any other. A start that crashes between publishing its record and moving the pointer leaves an active record nothing can charge, which blocks later starts until it is stopped with `swarm.py run note TAG --state stopped`. A pointer naming no record can only come from an outside write; nothing in the tool repairs it, so fix it by hand and report it in `incidents/`.
+
 This is an instruction-level controller, not a server-enforced quota. If a required capability is missing, do not substitute a weaker check and claim success.
 
 ## Consolidation: which obligations are still worth having

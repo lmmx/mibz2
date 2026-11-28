@@ -348,9 +348,15 @@ def run_start(mode, requested):
                 reason="lost the start race; never admitted anyone",
                 updated_at=stamp(now()),
             )
-            write_ref(
+            stopped, why = write_ref(
                 RUN_PREFIX + tag, "run.json", rec, rsha, f"run {tag}: stopped, lost start race"
             )
+            if not stopped:
+                print(
+                    f"run {tag} lost the start race and could NOT be marked stopped ({why}); "
+                    f"stop it with `swarm.py run note {tag} --state stopped --reason ...`",
+                    file=sys.stderr,
+                )
             sys.exit(
                 f"not started: another custodian moved the flux pointer first, or the push failed:\n{out}"
             )
@@ -395,6 +401,11 @@ def run_charge(tag, live_count, spare):
     if unknown:
         sys.exit(f"not charged; admit nobody: {unknown}")
     sha, data = _mine(tag)
+    _, ptr = read_ref(FLUX_POINTER, "flux.json")
+    if (ptr or {}).get("run") != tag:
+        sys.exit(
+            f"not charged; admit nobody: the flux pointer names {(ptr or {}).get('run')}, not {tag}"
+        )
     values, problems = settings()
     t = now()
     deadline = _parse_time(data.get("deadline", ""))
