@@ -12,11 +12,11 @@
   "custody_deadline": "2026-11-28T23:25:56Z",
   "deadline": "2026-11-28T21:55:56Z",
   "mode": "flux",
-  "reason": "charged attempt 8",
+  "reason": "checkpoint 1: two replacements admitted after two departures",
   "requested": null,
-  "started": 6,
+  "started": 8,
   "started_at": "2026-11-28T21:25:56Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-11-28T21:35:48Z"
+  "unarchived": 6,
+  "updated_at": "2026-11-28T21:36:09Z"
 }
