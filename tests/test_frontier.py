@@ -375,16 +375,25 @@ class TestFrontierStress(unittest.TestCase):
     # Scenario 2: agent dies mid-claim -> lease lapses -> CAS takeover
     # ------------------------------------------------------------------
 
+    def _backdate_hold(self, repo: pathlib.Path, cid: str, seconds_ago: int = 60) -> str:
+        """Backdate `expires` on `hold/<cid>` in the test remote to simulate natural TTL lapse."""
+        mod = _load_frontier_module(repo)
+        sha, lease = mod.holds()[cid]
+        past = (mod.now() - dt.timedelta(seconds=seconds_ago)).isoformat()
+        ok, out = mod.write_lease(cid, {**lease, "expires": past}, sha, sha)
+        self.assertTrue(ok, out)
+        return _git(self.sb.remote, "rev-parse", f"refs/heads/hold/{cid}")
+
     def test_s2_lapsed_lease_takeover_and_concurrent_takeover_race(self) -> None:
         """After a lease expires, concurrent challengers race via CAS and exactly one wins."""
         a = self.sb.clone("agent-a")
         b = self.sb.clone("agent-b")
         c = self.sb.clone("agent-c")
 
-        # Negative hours creates an already-lapsed lease on origin
-        r_a = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a", "--hours", "-0.01")
+        # Claim normally, then backdate `expires` on the test remote to simulate TTL expiry.
+        r_a = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a", "--hours", "1")
         self.assertEqual(r_a.returncode, 0, r_a.stdout + r_a.stderr)
-        sha_a = _git(self.sb.remote, "rev-parse", "refs/heads/hold/c1")
+        sha_a = self._backdate_hold(a, "c1")
 
         holds_out = self.sb.run_frontier(b, "holds").stdout
         self.assertIn("c1: expired", holds_out)
@@ -414,9 +423,10 @@ class TestFrontierStress(unittest.TestCase):
         a = self.sb.clone("agent-a")
         b = self.sb.clone("agent-b")
 
-        r_a = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a", "--hours", "-0.01")
+        r_a = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a", "--hours", "1")
         self.assertEqual(r_a.returncode, 0, r_a.stdout + r_a.stderr)
         sess_a = _extract_session(r_a.stdout)
+        self._backdate_hold(a, "c1")
 
         r_ver = self.sb.run_frontier(a, "verify", "c1", "--session", sess_a)
         self.assertNotEqual(r_ver.returncode, 0)
@@ -5235,6 +5245,508 @@ class TestSwarmQuietState(unittest.TestCase):
         self.assertEqual(mk.returncode, 0, mk.stdout + mk.stderr)
         rel = self.sb.run_frontier(worker, "release", "c1", "--session", sess)
         self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+
+class TestFrontierHardeningAndColdFixes(unittest.TestCase):
+    """Regression suite for #1386 (frontier-damage-hardening) and #1385 (frontier-cold-loop-fixes)."""
+
+    def setUp(self) -> None:
+        """Create an isolated temporary bare remote for hardening regression tests."""
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-hardening-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+
+    def tearDown(self) -> None:
+        """Clean up temporary sandbox directory."""
+        self._td.cleanup()
+
+    def _push_raw_hold(
+        self, repo: pathlib.Path, ref_suffix: str, files: dict[str, bytes]
+    ) -> str:
+        """Create and push a raw hold commit with arbitrary bytes onto refs/heads/hold/<ref_suffix>."""
+        tree_lines = []
+        for fname, raw in files.items():
+            proc = subprocess.run(
+                ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
+                input=raw,
+                capture_output=True,
+                env={**os.environ, **GIT_ENV},
+                check=True,
+            )
+            blob = proc.stdout.decode().strip()
+            tree_lines.append(f"100644 blob {blob}\t{fname}\n")
+        tree_proc = subprocess.run(
+            ["git", "-C", str(repo), "mktree"],
+            input="".join(tree_lines),
+            text=True,
+            capture_output=True,
+            env={**os.environ, **GIT_ENV},
+            check=True,
+        )
+        tree = tree_proc.stdout.strip()
+        sha = _git(repo, "commit-tree", tree, "-m", f"raw test hold {ref_suffix}")
+        _git(repo, "push", "--force", "origin", f"{sha}:refs/heads/hold/{ref_suffix}")
+        return sha
+
+    def test_write_lease_toml_escaping_quotes_apostrophes_backslashes(self) -> None:
+        """Defect #1: quotes, apostrophes, and backslashes in --by produce valid lease.toml."""
+        a = self.sb.clone("esc-a")
+        for cid, agent in (("c1", 'bot"quote'), ("c2", "o'reilly\\dev")):
+            cl = self.sb.run_frontier(a, "claim", cid, "--by", agent)
+            self.assertEqual(cl.returncode, 0, cl.stdout + cl.stderr)
+            sess = _extract_session(cl.stdout)
+            h = self.sb.run_frontier(a, "holds")
+            self.assertEqual(h.returncode, 0, h.stdout + h.stderr)
+            self.assertIn(agent, h.stdout)
+            br = self.sb.run_frontier(a, "brief", "--can", "shell")
+            self.assertEqual(br.returncode, 0, br.stdout + br.stderr)
+            ver = self.sb.run_frontier(a, "verify", cid, "--session", sess)
+            self.assertEqual(ver.returncode, 0, ver.stdout + ver.stderr)
+            rel = self.sb.run_frontier(a, "release", cid, "--session", sess)
+            self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+    def test_malformed_hold_refs_isolated_and_fail_closed(self) -> None:
+        """Defects #2, #3, #4: broken hold refs never brick unrelated claims and fail closed on overlap."""
+        a = self.sb.clone("hold-a")
+        # Keep cap generous so unrelated c2 remains claimable while run-a is damaged.
+        broken_cases: list[tuple[str, dict[str, bytes]]] = [
+            ("run-a", {"lease.toml": b"not valid = [toml\n"}),
+            ("run-a", {"lease.toml": b"\xff\xfeinvalid-utf8"}),
+            ("run-a", {"other.txt": b"missing lease.toml\n"}),
+            ("run-a", {"lease.toml": b""}),
+            (
+                "run-a",
+                {
+                    "lease.toml": (
+                        b'id = "run-a"\nholder = "a"\nsession = "111111111111"\n'
+                        b'expires = "2099-01-01T00:00:00+00:00"\nreleased = "false"\n'
+                    )
+                },
+            ),
+            (
+                "run-a",
+                {
+                    "lease.toml": (
+                        b'id = "run-a"\nholder = "a"\nsession = "111111111111"\n'
+                        b'expires = "2099-01-01T00:00:00"\nreleased = false\n'
+                    )
+                },
+            ),
+            (
+                "run-a",
+                {
+                    "lease.toml": (
+                        b'id = "run-a"\nholder = "a"\nsession = "111111111111"\n'
+                        b'expires = 20990101\nreleased = false\n'
+                    )
+                },
+            ),
+            (
+                "run-a",
+                {
+                    "lease.toml": (
+                        b'id = "run-a"\nholder = "a"\nsession = "111111111111"\n'
+                        b'expires = "2099-01-01T00:00:00+00:00"\n'
+                        b'owned_paths = "bench/workstation-queue.txt"\n'
+                        b'mechanisms = "queue"\nreleased = false\n'
+                    )
+                },
+            ),
+            (
+                "run-a",
+                {
+                    "lease.toml": (
+                        b'id = "run-a"\nholder = "a"\nsession = "111111111111"\n'
+                        b'expires = "2099-01-01T00:00:00+00:00"\n'
+                        b"owned_paths = [42]\nreleased = false\n"
+                    )
+                },
+            ),
+            ("sub/run-a", {"lease.toml": b'id = "run-a"\nreleased = false\n'}),
+        ]
+        for ref_suffix, files in broken_cases:
+            # Reset remote holds cleanly between subcases.
+            refs = _git(self.sb.remote, "for-each-ref", "--format=%(refname)", "refs/heads/hold")
+            for r in refs.splitlines():
+                if r:
+                    _git(self.sb.remote, "update-ref", "-d", r)
+            self._push_raw_hold(a, ref_suffix, files)
+
+            h = self.sb.run_frontier(a, "holds")
+            self.assertEqual(h.returncode, 0, h.stdout + h.stderr)
+            self.assertIn("malformed", h.stdout)
+            br = self.sb.run_frontier(a, "brief", "--can", "shell")
+            self.assertEqual(br.returncode, 0, br.stdout + br.stderr)
+            self.assertIn("malformed", br.stdout)
+            # Overlapping striated path (run-b) and mechanism (same-mech) must fail closed.
+            rb = self.sb.run_frontier(a, "claim", "run-b", "--by", "agent-b")
+            self.assertNotEqual(rb.returncode, 0, f"run-b must be blocked for {ref_suffix}")
+            self.assertNotIn("Traceback", rb.stderr)
+            sm = self.sb.run_frontier(a, "claim", "same-mech", "--by", "agent-b")
+            self.assertNotEqual(sm.returncode, 0, f"same-mech must be blocked for {ref_suffix}")
+            self.assertNotIn("Traceback", sm.stderr)
+            # Unrelated claim c2 must still be claimable.
+            c2 = self.sb.run_frontier(a, "claim", "c2", "--by", "agent-b")
+            self.assertEqual(c2.returncode, 0, c2.stdout + c2.stderr)
+
+        # Defect #4: missing holder, missing pr/pr_head in integration, missing expires.
+        refs = _git(self.sb.remote, "for-each-ref", "--format=%(refname)", "refs/heads/hold")
+        for r in refs.splitlines():
+            if r:
+                _git(self.sb.remote, "update-ref", "-d", r)
+        self._push_raw_hold(
+            a,
+            "c1",
+            {
+                "lease.toml": (
+                    b'id = "c1"\nsession = "aaaa1111bbbb"\n'
+                    b'expires = "2099-01-01T00:00:00+00:00"\nreleased = false\n'
+                )
+            },
+        )
+        r_dup = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-b")
+        self.assertNotEqual(r_dup.returncode, 0)
+        self.assertNotIn("Traceback", r_dup.stderr)
+        self.assertIn("<unknown>", r_dup.stderr)
+
+        self._push_raw_hold(
+            a,
+            "c1",
+            {
+                "lease.toml": (
+                    b'id = "c1"\nholder = "a"\nsession = "aaaa1111bbbb"\n'
+                    b'phase = "integration"\nexpires = "2099-01-01T00:00:00+00:00"\n'
+                    b"released = false\n"
+                )
+            },
+        )
+        r_int = self.sb.run_frontier(a, "verify", "c1", "--session", "aaaa1111bbbb")
+        self.assertNotEqual(r_int.returncode, 0)
+        self.assertNotIn("Traceback", r_int.stderr)
+        self.assertIn("missing pr or pr_head", r_int.stderr)
+
+    def test_claim_validation_malformed_files_and_step5_error_preservation(self) -> None:
+        """Defects #5, #6, #13, #14, #16, #17: bad fields/TOML/TSVs/README/config fail without tracebacks."""
+        a = self.sb.clone("val-a")
+        c1 = a / "frontier" / "claims" / "c1.toml"
+        orig_c1 = c1.read_text()
+
+        bad_replacements = [
+            ('priority = 1', 'priority = "2"'),
+            ('priority = 1', 'priority = 1.5'),
+            ('priority = 1', 'priority = true'),
+            ('priority = 1', 'priority = 0'),
+            ('needs = ["shell"]', 'needs = "shell"'),
+            ('needs = ["shell"]', 'needs = [123]'),
+            ('stop_test = "PASS iff exact bytes match."', 'stop_test = ""'),
+            ('stop_test = "PASS iff exact bytes match."', 'stop_test = 123'),
+            ('needs_louis = ""', 'needs_louis = true'),
+            ('status = "open"', 'status = "review"'),  # missing pr -> rejected (B3)
+            ('status = "open"', 'status = "review"\npr = "123"'),
+            ('id = "c1"', 'id = "Bad Name"'),
+            ('id = "c1"', ""),
+            ('owned_paths = []', 'owned_paths = "src/foo.rs"'),
+            ('owned_paths = []', 'owned_paths = [42]'),
+            ('mechanisms = []', 'mechanisms = "mech-a"'),
+            ('mechanisms = []', 'mechanisms = [123]'),
+        ]
+        for old, new in bad_replacements:
+            self.assertIn(old, orig_c1)
+            c1.write_text(orig_c1.replace(old, new, 1))
+            r = self.sb.run_frontier(a, "check")
+            self.assertEqual(r.returncode, 1, f"expected check failure for {new!r}: {r.stdout}")
+            self.assertNotIn("Traceback", r.stderr)
+        c1.write_text(orig_c1)
+
+        # Invalid TOML, BOM, broken symlink, invalid blog stage, empty TSVs, missing <!-- brief -->
+        bad_toml = a / "frontier" / "claims" / "bad.toml"
+        bad_toml.write_bytes(b"\xef\xbb\xbfid = 'bad'\n")
+        r_bom = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_bom.returncode, 1)
+        self.assertIn("bad.toml", r_bom.stdout)
+        self.assertNotIn("Traceback", r_bom.stderr)
+        bad_toml.unlink()
+
+        sym = a / "frontier" / "claims" / "dangling.toml"
+        sym.symlink_to("does-not-exist.toml")
+        r_sym = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_sym.returncode, 1)
+        self.assertIn("dangling.toml", r_sym.stdout)
+        sym.unlink()
+
+        blog_dir = a / "frontier" / "blog"
+        blog_dir.mkdir(exist_ok=True)
+        bad_blog = blog_dir / "post-a.toml"
+        bad_blog.write_text(_claim_toml("post-a", kind="blog") + 'stage = "reivew"\n')
+        r_blog = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_blog.returncode, 1)
+        self.assertIn("reivew", r_blog.stdout)
+        self.assertNotIn("Traceback", r_blog.stderr)
+        bad_blog.unlink()
+
+        surf = a / "frontier" / "surface.tsv"
+        orig_surf = surf.read_text()
+        surf.write_text("")
+        r_surf = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_surf.returncode, 1)
+        self.assertIn("surface.tsv", r_surf.stdout)
+        self.assertNotIn("Traceback", r_surf.stderr)
+        surf.write_text(orig_surf)
+
+        # Defect #16: missing <!-- brief --> in README.md caught by check and brief cleanly.
+        readme = a / "frontier" / "README.md"
+        orig_readme = readme.read_text()
+        readme.write_text("# No brief markers here\n")
+        r_rm_chk = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_rm_chk.returncode, 1)
+        self.assertIn("<!-- brief -->", r_rm_chk.stdout)
+        r_rm_br = self.sb.run_frontier(a, "brief")
+        self.assertNotEqual(r_rm_br.returncode, 0)
+        self.assertNotIn("Traceback", r_rm_br.stderr)
+        readme.write_text(orig_readme)
+
+        # Defect #17: step 5 config error must NOT hide step 1-4 errors.
+        c1.write_text(orig_c1.replace("priority = 1", 'priority = "bad"'))
+        cfg = a / "frontier" / "config.toml"
+        orig_cfg = cfg.read_text()
+        cfg.write_text(orig_cfg.replace("max_open_claims = 12", 'max_open_claims = "twelve"'))
+        r_both = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_both.returncode, 1)
+        self.assertIn("c1.toml", r_both.stdout)
+        self.assertIn("max_open_claims", r_both.stdout)
+        c1.write_text(orig_c1)
+        cfg.write_text(orig_cfg)
+
+        # Defect #13: claim refuses malformed claim on origin/master (zone="rough").
+        seed_c1 = self.sb.seed / "frontier" / "claims" / "c1.toml"
+        seed_c1.write_text(orig_c1.replace('zone = "smooth"', 'zone = "rough"'))
+        _git(self.sb.seed, "add", "frontier/claims/c1.toml")
+        _git(self.sb.seed, "commit", "-m", "bad zone")
+        _git(self.sb.seed, "push", "origin", "master")
+        r_cl = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a")
+        self.assertNotEqual(r_cl.returncode, 0)
+        self.assertIn("zone", r_cl.stderr)
+
+    def test_config_validation_and_limits_file_bypass(self) -> None:
+        """Defect #8: omitting limits_file while limits.toml exists and bad config types fail check."""
+        a = self.sb.clone("cfg-a")
+        (a / "frontier" / "limits.toml").write_text("max_live_holds = 2\n")
+        r_omit = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_omit.returncode, 1)
+        self.assertIn("limits_file", r_omit.stdout)
+        (a / "frontier" / "limits.toml").unlink()
+
+        cfg = a / "frontier" / "config.toml"
+        orig = cfg.read_text()
+        cfg.write_text(orig.replace('protected = [\n', 'protected = "CLAUDE.md"\n# [\n'))
+        # Rewrite cleanly with invalid protected scalar.
+        cfg.write_text('max_live_holds = 3\nmax_open_claims = 12\nprotected = "CLAUDE.md"\n')
+        r_prot = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_prot.returncode, 1)
+        self.assertIn("protected", r_prot.stdout)
+        self.assertNotIn("Traceback", r_prot.stderr)
+
+    def test_flag_immune_system_bypasses_and_delta_validation(self) -> None:
+        """Defects #7 & #15: duplicate headers, comma flags:, scope narrowing, invariant edits, bad outcome."""
+        a = self.sb.clone("flag-a")
+        flag = a / "frontier" / "flags" / "2026-11-26-initial.md"
+        orig_flag = flag.read_text()
+
+        # Retargeting flags: scope on modify -> rejected.
+        flag.write_text(orig_flag.replace("flags: flagged-init", "flags: c2"))
+        r_scope = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_scope.returncode, 1)
+        self.assertIn("flags:", r_scope.stdout)
+
+        # Rewriting invariant: on modify -> rejected.
+        flag.write_text(orig_flag.replace("invariant: conservation of evidence", "invariant: other"))
+        r_inv = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_inv.returncode, 1)
+        self.assertIn("invariant:", r_inv.stdout)
+
+        # Duplicate status: line -> rejected.
+        flag.write_text(
+            orig_flag.replace("status: open", "status: open\nstatus: resolved\nresolved_by: agent-c")
+        )
+        r_dup = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_dup.returncode, 1)
+        self.assertIn("duplicate header", r_dup.stdout)
+        flag.write_text(orig_flag)
+
+        # Comma-separated flags: -> rejected.
+        bad_flag = a / "frontier" / "flags" / "2026-11-28-comma.md"
+        bad_flag.write_text(
+            "flags: c1, c2\ninvariant: C2\nby: agent-b\nstatus: open\n\n**Evidence:** x\n"
+        )
+        r_comma = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_comma.returncode, 1)
+        self.assertIn("comma-separated", r_comma.stdout)
+        bad_flag.unlink()
+
+        # New delta with invalid outcome or blank header -> rejected.
+        bad_delta = a / "frontier" / "deltas" / "2026-11-28-bad.md"
+        bad_delta.write_text(
+            "claim: c1\nby: agent-a\noutcome: finished\nevidence: abc\n\nbody\n"
+        )
+        r_oc = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_oc.returncode, 1)
+        self.assertIn("outcome", r_oc.stdout)
+        bad_delta.write_text("claim: \nby: agent-a\noutcome: done\nevidence: abc\n\nbody\n")
+        r_blank = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_blank.returncode, 1)
+        self.assertIn("blank required header", r_blank.stdout)
+        bad_delta.unlink()
+
+    def test_flag_resolution_checks_flagged_work_author_not_flagger(self) -> None:
+        """#1385 B4: flagger can close verified flag; flagged work's author cannot self-dismiss."""
+        a = self.sb.clone("b4-a")
+        # SAMPLE_DELTA is for c1 by agent-a; agent-b files a flag against c1.
+        flag = a / "frontier" / "flags" / "2026-11-28-c1-objection.md"
+        base_flag = (
+            "flags: c1\n"
+            "invariant: traceability\n"
+            "by: agent-b\n"
+            "status: resolved\n"
+            "resolved_by: {resolver}\n\n"
+            "**Evidence:** arithmetic mismatch.\n"
+        )
+        # Implementer (agent-a) self-dismissing -> rejected (including parenthetical bypass).
+        for bad_res in ("agent-a", "agent-a (different session)"):
+            flag.write_text(base_flag.format(resolver=bad_res))
+            r = self.sb.run_frontier(a, "check")
+            self.assertEqual(r.returncode, 1, f"{bad_res!r} must be rejected: {r.stdout}")
+            self.assertIn("flagged work's author", r.stdout)
+
+        # Flagger (agent-b) closing after verifying fix -> accepted!
+        flag.write_text(base_flag.format(resolver="agent-b"))
+        r_flagger = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_flagger.returncode, 0, r_flagger.stdout + r_flagger.stderr)
+
+        # Explicit flagged_author header on a path-scoped flag works identically.
+        flag.unlink()
+        pflag = a / "frontier" / "flags" / "2026-11-28-path-obj.md"
+        pflag_tmpl = (
+            "flags: docs/premise.md\n"
+            "invariant: exact bytes\n"
+            "by: reviewer-x\n"
+            "flagged_author: impl-y\n"
+            "status: resolved\n"
+            "resolved_by: {resolver}\n\n"
+            "**Evidence:** mismatch.\n"
+        )
+        pflag.write_text(pflag_tmpl.format(resolver="impl-y"))
+        self.assertEqual(self.sb.run_frontier(a, "check").returncode, 1)
+        pflag.write_text(pflag_tmpl.format(resolver="reviewer-x"))
+        r_ok = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_ok.returncode, 0, r_ok.stdout + r_ok.stderr)
+
+    def test_mark_single_quote_inline_comment_pr_flag_and_blog_rejection(self) -> None:
+        """Defect #11 + #1385 B3/M5: mark handles quotes/comments/--pr N and rejects blog cards."""
+        a = self.sb.clone("mark-a")
+        c1 = a / "frontier" / "claims" / "c1.toml"
+        c1.write_text(c1.read_text().replace('status = "open"', "status = 'open'  # note"))
+        r_mk = self.sb.run_frontier(a, "mark", "c1", "--status", "review", "--pr", "999")
+        self.assertEqual(r_mk.returncode, 0, r_mk.stdout + r_mk.stderr)
+        body = c1.read_text()
+        self.assertIn('status = "review"  # note', body)
+        self.assertIn("pr = 999", body)
+        r_chk = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_chk.returncode, 0, r_chk.stdout + r_chk.stderr)
+
+        # Inserting pr when file has no `pr =` line at all.
+        c2 = a / "frontier" / "claims" / "c2.toml"
+        c2.write_text(c2.read_text().replace("pr = 0\n", ""))
+        r_mk2 = self.sb.run_frontier(a, "mark", "c2", "--status", "review", "--pr", "1001")
+        self.assertEqual(r_mk2.returncode, 0, r_mk2.stdout + r_mk2.stderr)
+        self.assertIn("pr = 1001", c2.read_text())
+
+        # Missing status line exits non-zero instead of silently succeeding.
+        c3 = a / "frontier" / "claims" / "c3.toml"
+        c3.write_text(c3.read_text().replace('status = "open"\n', ""))
+        self.assertNotEqual(
+            self.sb.run_frontier(a, "mark", "c3", "--status", "done").returncode, 0
+        )
+
+        # Blog card rejected by mark --status (M5).
+        blog_dir = a / "frontier" / "blog"
+        blog_dir.mkdir(exist_ok=True)
+        (blog_dir / "post-x.toml").write_text(_claim_toml("post-x", kind="blog") + 'stage = "idea"\n')
+        r_blog = self.sb.run_frontier(a, "mark", "post-x", "--status", "done")
+        self.assertNotEqual(r_blog.returncode, 0)
+        self.assertIn("stage", r_blog.stderr)
+
+    def test_orphan_verify_renew_released_vs_lapsed_and_idempotent_release(self) -> None:
+        """Defect #12 + #1385 M4/F3: orphan verify/renew fail, released != lapsed, double release no-op."""
+        a = self.sb.clone("life-a")
+        cl1 = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a")
+        self.assertEqual(cl1.returncode, 0, cl1.stdout + cl1.stderr)
+        sess1 = _extract_session(cl1.stdout)
+
+        # Delete c1 on origin/master while held -> verify and renew fail cleanly (Defect #12).
+        _git(self.sb.seed, "rm", "frontier/claims/c1.toml")
+        _git(self.sb.seed, "commit", "-m", "delete c1 while held")
+        _git(self.sb.seed, "push", "origin", "master")
+        for subcmd in ("verify", "renew"):
+            r = self.sb.run_frontier(a, subcmd, "c1", "--session", sess1)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("no longer exists on origin/master", r.stderr)
+
+        # Release c2 -> verify/renew report "was already released" (M4), double release is no-op (F3).
+        cl2 = self.sb.run_frontier(a, "claim", "c2", "--by", "agent-a")
+        self.assertEqual(cl2.returncode, 0, cl2.stdout + cl2.stderr)
+        sess2 = _extract_session(cl2.stdout)
+        rel1 = self.sb.run_frontier(a, "release", "c2", "--session", sess2)
+        self.assertEqual(rel1.returncode, 0, rel1.stdout + rel1.stderr)
+        sha_after_first = _git(self.sb.remote, "rev-parse", "refs/heads/hold/c2")
+
+        for subcmd in ("verify", "renew"):
+            r = self.sb.run_frontier(a, subcmd, "c2", "--session", sess2)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("was already released", r.stderr)
+            self.assertNotIn("has lapsed", r.stderr)
+
+        rel2 = self.sb.run_frontier(a, "release", "c2", "--session", sess2)
+        self.assertEqual(rel2.returncode, 0, rel2.stdout + rel2.stderr)
+        self.assertIn("already released", rel2.stdout)
+        sha_after_second = _git(self.sb.remote, "rev-parse", "refs/heads/hold/c2")
+        self.assertEqual(sha_after_first, sha_after_second)
+
+    def test_strict_argparse_cli_hours_bounds_and_help_exit_zero(self) -> None:
+        """Defect #18 + #1385 B2/B5/M1/M2/F1/F4: --help exits 0; bad args/flags/hours fail cleanly."""
+        a = self.sb.clone("cli-a")
+        for help_cmd in (("--help",), ("claim", "--help"), ("mark", "--help")):
+            r = self.sb.run_frontier(a, *help_cmd)
+            self.assertEqual(r.returncode, 0, f"{help_cmd}: {r.stderr}")
+        self.assertIn("review", self.sb.run_frontier(a, "mark", "--help").stdout)
+
+        bad_cmds = [
+            ("claim",),
+            ("verify",),
+            ("renew",),
+            ("release",),
+            ("mark",),
+            ("claim", "c1"),  # missing --by (M2)
+            ("arrive",),  # missing --as (M2)
+            ("verify", "c1"),  # missing --session (F4)
+            ("release", "c1"),  # missing --session (F4)
+            ("claim", "c1", "--by"),  # dangling option (B5)
+            ("brief", "--can"),  # dangling option (B5)
+            ("claim", "c1", "--by", "a", "--session", "abc"),  # unknown flag (M1)
+            ("claim", "c1", "--agent", "a", "--hour", "2", "--bogus", "x"),  # typos (M1)
+            ("take-review", "c1", "--pr", "notanint", "--head", "0" * 40, "--by", "a"),
+            ("claim", "c1", "--by", "a", "--hours", "0"),
+            ("claim", "c1", "--by", "a", "--hours", "-5"),
+            ("claim", "c1", "--by", "a", "--hours", "25"),
+            ("claim", "c1", "--by", "a", "--hours", "9999"),
+            ("claim", "c1", "--by", "a", "--hours", "nan"),
+            ("claim", "c1", "--by", "a", "--hours", "inf"),
+            ("claim", "c1", "--by", "a", "--hours", "abc"),
+            ("renew", "c1", "--session", "111111111111", "--hours", "0"),
+            ("renew", "c1", "--session", "111111111111", "--hours", "9999"),
+        ]
+        for cmd in bad_cmds:
+            r = self.sb.run_frontier(a, *cmd)
+            self.assertNotEqual(r.returncode, 0, f"expected failure for {cmd}")
+            self.assertNotIn("Traceback", r.stderr, f"raw traceback for {cmd}: {r.stderr}")
 
 
 secrets_counter = [0]

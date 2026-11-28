@@ -13,7 +13,7 @@
     frontier.py finish-review ID --pr N --head SHA   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
     frontier.py holds                               list the holds on origin
-    frontier.py mark ID --status open|idea|done|dropped|blocked   edit a claim's state (goes in your PR)
+    frontier.py mark ID --status idea|open|review|done|dropped|blocked [--pr N]   edit a claim's state (goes in your PR)
     frontier.py arrive --as FAMILY [--can a,b] [--state S]   opt in to observational presence
     frontier.py touch [--state S] [--claim ID] [--can a,b] [--force]   refresh it (throttled)
     frontier.py depart                              publish a final departed record
@@ -41,11 +41,13 @@ FRONTIER_PRESENCE=off disables the checkpoint refresh. Standard library only (Py
 GitHub Actions.
 """
 
+import argparse
 import contextlib
 import datetime as dt
 import hashlib
 import io
 import json
+import math
 import os
 import pathlib
 import re
@@ -61,6 +63,9 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
+MAX_HOURS = 24.0
+VALID_CLAIM_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
+DELTA_OUTCOMES = {"done", "partial", "blocked", "dropped"}
 KINDS = {
     "probe",
     "build",
@@ -171,14 +176,22 @@ def config(ref=None):
             raise ValueError(f"cannot resolve authoritative configuration at {ref}")
 
         def read(name):
-            rc, body = git("show", f"{sha}:frontier/{name}")
-            if rc:
+            ok, body = _git_show_utf8(f"{sha}:frontier/{name}")
+            if not ok:
                 raise ValueError(f"missing authoritative frontier/{name}")
             return tomllib.loads(body)
+
+        def has_file(name):
+            rc_f, _ = git("cat-file", "-e", f"{sha}:frontier/{name}")
+            return rc_f == 0
     else:
 
         def read(name):
             return tomllib.loads((ROOT / name).read_text(encoding="utf-8"))
+
+        def has_file(name):
+            p = ROOT / name
+            return p.exists() or p.is_symlink()
 
     cfg = read("config.toml")
     quiet_raw = cfg.get("quiet_at")
@@ -190,10 +203,20 @@ def config(ref=None):
             raise ValueError("limits.toml must contain max_live_holds and optional quiet_at only")
         cfg["max_live_holds"] = limits["max_live_holds"]
         quiet_raw = limits.get("quiet_at")
+    elif has_file("limits.toml"):
+        raise ValueError("config.toml omits limits_file while frontier/limits.toml exists")
     # Legacy config is supported for pre-migration commits and hermetic fixtures.
     cap = cfg.get("max_live_holds")
     if type(cap) is not int or cap < 0:
         raise ValueError("max_live_holds must be a non-negative integer")
+    if "max_open_claims" in cfg:
+        moc = cfg["max_open_claims"]
+        if type(moc) is not int or moc < 1:
+            raise ValueError("max_open_claims must be a positive integer")
+    if "protected" in cfg:
+        prot = cfg["protected"]
+        if not isinstance(prot, list) or not all(isinstance(x, str) for x in prot):
+            raise ValueError("protected must be a list of path strings")
     cfg["quiet_at"] = _parse_quiet_at(quiet_raw)
     return cfg
 
@@ -299,8 +322,84 @@ def git(*args, inp=None, env=None):
     return r.returncode, r.stdout.strip() + ("\n" + r.stderr.strip() if r.returncode else "")
 
 
+def _git_show_utf8(spec):
+    """Read a git object as strict UTF-8 text; return (ok, text_or_reason)."""
+    r = subprocess.run(
+        ["git", "-C", str(REPO), "show", spec],
+        capture_output=True,
+    )
+    if r.returncode != 0:
+        err = r.stderr.decode("utf-8", errors="replace").strip()
+        return False, err or f"missing object {spec}"
+    try:
+        return True, r.stdout.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        return False, f"invalid UTF-8 in {spec}: {exc}"
+
+
+def _parse_iso_aware(value):
+    """Parse a timezone-aware ISO-8601 timestamp string or datetime, or return None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, dt.datetime):
+        parsed = value
+    elif isinstance(value, str):
+        s = value.strip()
+        if not s:
+            return None
+        try:
+            parsed = dt.datetime.fromisoformat(s)
+        except ValueError:
+            return None
+    else:
+        return None
+    if parsed.tzinfo is None:
+        return None
+    return parsed.astimezone(dt.timezone.utc)
+
+
+def _str_list(value):
+    """Return a list of strings if `value` is a valid list[str], else None."""
+    if isinstance(value, list) and all(isinstance(x, str) for x in value):
+        return list(value)
+    return None
+
+
+def _toml_value(value):
+    """Encode a scalar or list lease value as valid TOML."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_toml_value(x) for x in value) + "]"
+    raise TypeError(f"unsupported TOML lease value type: {type(value).__name__}")
+
+
+def _validate_lease(data):
+    """Return a defect description if `data` is not a well-formed lease dict, else None."""
+    if not isinstance(data, dict) or not data:
+        return "empty or non-table lease.toml"
+    if "released" in data and type(data["released"]) is not bool:
+        return f"released must be bool, got {type(data['released']).__name__}"
+    if _parse_iso_aware(data.get("expires")) is None:
+        return f"missing or invalid timezone-aware expires ({data.get('expires')!r})"
+    for key in ("owned_paths", "mechanisms"):
+        if key in data and _str_list(data[key]) is None:
+            return f"{key} must be a list of strings"
+    if "holder" in data and not isinstance(data["holder"], str):
+        return "holder must be a string"
+    if "session" in data and not isinstance(data["session"], str):
+        return "session must be a string"
+    return None
+
+
 def overlaps(a, b):
     """Whether two repository paths contain one another, by path segment."""
+    if not isinstance(a, str) or not isinstance(b, str):
+        return False
     pa, pb = pathlib.PurePosixPath(a.lstrip("/")), pathlib.PurePosixPath(b.lstrip("/"))
     return pa == pb or pa in pb.parents or pb in pa.parents
 
@@ -310,41 +409,121 @@ def now():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
 
 
-def load(dirname):
-    """Every TOML item in a frontier directory, with its path."""
-    items = []
-    for p in sorted((ROOT / dirname).glob("*.toml")):
-        with open(p, "rb") as f:
-            d = tomllib.load(f)
+def load_checked(dirname):
+    """Load TOML items in a frontier directory, returning (items, errors) with file names."""
+    items, errs = [], []
+    base = ROOT / dirname
+    if not base.is_dir():
+        return items, errs
+    for p in sorted(base.glob("*.toml")):
+        rel = f"{dirname}/{p.name}"
+        if p.is_symlink() and not p.exists():
+            errs.append(f"{rel}: broken symlink")
+            continue
+        try:
+            raw = p.read_bytes()
+            text = raw.decode("utf-8")
+            if text.startswith("\ufeff"):
+                errs.append(f"{rel}: UTF-8 BOM is not allowed in TOML")
+                continue
+            d = tomllib.loads(text)
+        except UnicodeDecodeError as exc:
+            errs.append(f"{rel}: invalid UTF-8 ({exc})")
+            continue
+        except (OSError, tomllib.TOMLDecodeError) as exc:
+            errs.append(f"{rel}: invalid TOML ({exc})")
+            continue
         d["_path"] = p
         items.append(d)
+    return items, errs
+
+
+def load(dirname):
+    """Every TOML item in a frontier directory, with its path."""
+    items, errs = load_checked(dirname)
+    if errs:
+        sys.exit("\n".join(f"error: {e}" for e in errs))
     return items
+
+
+def _parse_head_checked(lines, head):
+    """Parse `key: value` headers from a delta/flag Markdown file, returning (headers, dup_keys)."""
+    h = {}
+    dups = []
+    for line in lines[: len(head) + 3]:
+        if ":" in line and not line.startswith("**"):
+            k, v = line.split(":", 1)
+            ks = k.strip()
+            if ks in h:
+                dups.append(ks)
+            h[ks] = v.strip()
+    rb_lines = [line for line in lines if line.startswith("resolved_by:")]
+    if len(rb_lines) > 1 and "resolved_by" not in dups:
+        dups.append("resolved_by")
+    if "resolved_by" not in h and rb_lines:
+        h["resolved_by"] = rb_lines[0].split(":", 1)[1].strip()
+    return h, dups
 
 
 def _parse_head(lines, head):
     """Parse `key: value` header lines from a delta or flag Markdown file."""
-    h = {}
-    for line in lines[: len(head) + 3]:
-        if ":" in line and not line.startswith("**"):
-            k, v = line.split(":", 1)
-            h[k.strip()] = v.strip()
-    if "resolved_by" not in h:
-        for line in lines:
-            if line.startswith("resolved_by:"):
-                h["resolved_by"] = line.split(":", 1)[1].strip()
-                break
-    return h
+    return _parse_head_checked(lines, head)[0]
+
+
+def heads_checked(dirname, head):
+    """Read Markdown headers in `dirname`, returning ([(path, lines, h, dups)], errors)."""
+    out, errs = [], []
+    base = ROOT / dirname
+    if not base.is_dir():
+        return out, errs
+    for p in sorted(base.glob("*.md"), reverse=True):
+        if p.name == "README.md":
+            continue
+        rel = f"{dirname}/{p.name}"
+        if p.is_symlink() and not p.exists():
+            errs.append(f"{rel}: broken symlink")
+            continue
+        try:
+            text = p.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            errs.append(f"{rel}: unreadable UTF-8 ({exc})")
+            continue
+        lines = text.splitlines()
+        h, dups = _parse_head_checked(lines, head)
+        out.append((p, lines, h, dups))
+    return out, errs
 
 
 def heads(dirname, head):
     """The `key: value` header lines of each Markdown file in a directory, newest name first."""
-    out = []
-    for p in sorted((ROOT / dirname).glob("*.md"), reverse=True):
-        if p.name == "README.md":
-            continue
-        lines = p.read_text().splitlines()
-        out.append((p, lines, _parse_head(lines, head)))
-    return out
+    entries, errs = heads_checked(dirname, head)
+    if errs:
+        sys.exit("\n".join(f"error: {e}" for e in errs))
+    return [(p, lines, h) for p, lines, h, _ in entries]
+
+
+def _read_tsv_checked(name, expected_cols):
+    """Read and validate a TSV file under ROOT, returning (rows, errors)."""
+    p = ROOT / name
+    if p.is_symlink() and not p.exists():
+        return [], [f"{name}: broken symlink"]
+    if not p.exists():
+        return [], [f"{name}: file does not exist"]
+    try:
+        text = p.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [], [f"{name}: unreadable UTF-8 ({exc})"]
+    lines = text.splitlines()
+    if not lines:
+        return [], [f"{name}: file is empty; header must be {expected_cols}"]
+    rows = [r.split("\t") for r in lines]
+    errs = []
+    if rows[0] != expected_cols:
+        errs.append(f"{name}: header must be {expected_cols}")
+    for i, r in enumerate(rows):
+        if len(r) != len(expected_cols):
+            errs.append(f"{name} line {i + 1}: {len(r)} columns")
+    return rows, errs
 
 
 def _fetch_master(strict=False):
@@ -358,7 +537,7 @@ def _fetch_master(strict=False):
 
 
 def holds(fetch=True, strict=True):
-    """{id: (sha, lease)} for every hold on origin; fail closed on fetch error when strict."""
+    """{id: (sha, lease)} for every hold on origin; fail closed per malformed ref and on fetch error."""
     if fetch:
         rc, out = git(
             "fetch", "-q", "--prune", "origin", "+refs/heads/hold/*:refs/remotes/origin/hold/*"
@@ -369,34 +548,112 @@ def holds(fetch=True, strict=True):
             return {}
     rc, out = git("for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold")
     found = {}
+    prefix = "refs/remotes/origin/hold/"
     for line in out.splitlines() if rc == 0 else []:
-        sha, ref = line.split()
-        rc2, body = git("show", f"{sha}:lease.toml")
-        if rc2 == 0:
-            found[ref.rsplit("/", 1)[1]] = (sha, tomllib.loads(body))
+        parts = line.split()
+        if len(parts) != 2:
+            continue
+        sha, ref = parts
+        rel = ref[len(prefix) :] if ref.startswith(prefix) else ref.rsplit("/", 1)[-1]
+        if "/" in rel:
+            found[rel] = (
+                sha,
+                {
+                    "_malformed": f"nested hold ref {ref}",
+                    "holder": "<malformed>",
+                    "expires": "<malformed>",
+                },
+            )
+            continue
+        ok, body = _git_show_utf8(f"{sha}:lease.toml")
+        if not ok:
+            found[rel] = (
+                sha,
+                {
+                    "_malformed": f"missing or unreadable lease.toml ({body})",
+                    "holder": "<malformed>",
+                    "expires": "<malformed>",
+                },
+            )
+            continue
+        try:
+            data = tomllib.loads(body)
+        except tomllib.TOMLDecodeError as exc:
+            found[rel] = (
+                sha,
+                {
+                    "_malformed": f"invalid TOML ({exc})",
+                    "holder": "<malformed>",
+                    "expires": "<malformed>",
+                },
+            )
+            continue
+        reason = _validate_lease(data)
+        if reason is not None:
+            found[rel] = (
+                sha,
+                {
+                    **data,
+                    "_malformed": reason,
+                    "holder": data.get("holder") if isinstance(data.get("holder"), str) else "<malformed>",
+                    "expires": data.get("expires") if isinstance(data.get("expires"), str) else "<malformed>",
+                },
+            )
+            continue
+        found[rel] = (sha, data)
     return found
 
 
 def live(lease):
-    """Whether a lease is in force: not released and not expired."""
-    exp = dt.datetime.fromisoformat(lease.get("expires", "1970-01-01T00:00:00+00:00"))
-    return not lease.get("released") and (
-        lease.get("phase") in ("integration", "parked") or exp > now()
+    """Whether a lease is in force: not released and not expired (fail closed on malformed)."""
+    if not isinstance(lease, dict) or lease.get("_malformed"):
+        return True
+    released = lease.get("released", False)
+    if type(released) is not bool:
+        return True
+    if released:
+        return False
+    exp = _parse_iso_aware(lease.get("expires"))
+    if exp is None:
+        return True
+    return lease.get("phase") in ("integration", "parked") or exp > now()
+
+
+def _hold_scope(cid_key, lease):
+    """Return (owned_paths, mechanisms) for a live hold, falling back to origin/master on damage."""
+    paths = _str_list(lease.get("owned_paths"))
+    mechs = _str_list(lease.get("mechanisms"))
+    need_trunk = (
+        paths is None
+        or mechs is None
+        or (lease.get("_malformed") and not paths and not mechs)
     )
+    trunk = {}
+    if need_trunk:
+        trunk = _trunk_item(cid_key)
+        if not trunk and "/" in cid_key:
+            trunk = _trunk_item(cid_key.rsplit("/", 1)[-1])
+    if paths is None or (lease.get("_malformed") and not paths):
+        t_paths = _str_list(trunk.get("owned_paths")) if trunk.get("zone") == "striated" else []
+        paths = t_paths or []
+    if mechs is None or (lease.get("_malformed") and not mechs):
+        mechs = _str_list(trunk.get("mechanisms")) or []
+    return paths, mechs
 
 
 def conflicts(cid, owned_paths, mechanisms, all_holds):
     """Return (other_id, holder, shared) for any other live hold overlapping paths or mechanisms."""
-    mechs = set(mechanisms or [])
-    paths = list(owned_paths or [])
+    mechs = set(_str_list(mechanisms) or [])
+    paths = _str_list(owned_paths) or []
     found = []
     for k, (_, v) in all_holds.items():
         if k == cid or not live(v):
             continue
-        same = sorted(mechs & set(v.get("mechanisms", [])))
-        clash = [a for a in paths for b in v.get("owned_paths", []) if overlaps(a, b)]
+        v_paths, v_mechs = _hold_scope(k, v)
+        same = sorted(mechs & set(v_mechs))
+        clash = [a for a in paths for b in v_paths if overlaps(a, b)]
         if same or clash:
-            found.append((k, v.get("holder"), same + clash))
+            found.append((k, v.get("holder", "<unknown>"), same + clash))
     return found
 
 
@@ -442,8 +699,7 @@ def write_lease(cid, lease, parent, expected, admission=None):
     if identity is None:
         return False, "repository-local Git identity is not configured; no lease was written"
     body = "".join(
-        f"{k} = {str(v).lower() if isinstance(v, bool) else repr(v).replace(chr(39), chr(34))}\n"
-        for k, v in lease.items()
+        f"{k} = {_toml_value(v)}\n" for k, v in lease.items() if not k.startswith("_")
     )
     rc, blob = git("hash-object", "-w", "--stdin", inp=body)
     if rc:
@@ -451,7 +707,9 @@ def write_lease(cid, lease, parent, expected, admission=None):
     rc, tree = git("mktree", inp=f"100644 blob {blob}\tlease.toml\n")
     if rc:
         return False, tree
-    args = ["commit-tree", tree, "-m", f"hold {cid}: {lease['holder']} {lease['session']}"]
+    holder = lease.get("holder", "<unknown>")
+    session = lease.get("session", "<unknown>")
+    args = ["commit-tree", tree, "-m", f"hold {cid}: {holder} {session}"]
     args += ["-p", parent] if parent else []
     rc, sha = git(*args, env=identity)
     if rc:
@@ -478,12 +736,18 @@ def item(cid, ref="origin/master", fetch=True, required=True):
     if fetch:
         _fetch_master(strict=False)
     for d in ("claims", "blog"):
-        rc, body = git("show", f"{ref}:frontier/{d}/{cid}.toml")
-        if rc == 0:
-            return tomllib.loads(body)
+        ok, body = _git_show_utf8(f"{ref}:frontier/{d}/{cid}.toml")
+        if ok:
+            try:
+                return tomllib.loads(body)
+            except tomllib.TOMLDecodeError as exc:
+                sys.exit(f"frontier/{d}/{cid}.toml on {ref} has invalid TOML: {exc}")
         p = ROOT / d / f"{cid}.toml"
         if p.exists():
-            return tomllib.loads(p.read_text())
+            try:
+                return tomllib.loads(p.read_bytes().decode("utf-8"))
+            except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+                sys.exit(f"frontier/{d}/{cid}.toml is unreadable: {exc}")
     if required:
         sys.exit(f"no claim or card named {cid}")
     return {}
@@ -496,8 +760,8 @@ def _flag_matches(h, cid, claim_data=None):
         return True
     if not claim_data:
         return False
-    paths = list(claim_data.get("premises", []) or []) + list(
-        claim_data.get("owned_paths", []) or []
+    paths = (_str_list(claim_data.get("premises")) or []) + (
+        _str_list(claim_data.get("owned_paths")) or []
     )
     return any(overlaps(tok, p) for tok in targets for p in paths)
 
@@ -506,16 +770,21 @@ def open_flags(cid=None, *, claim_data=None, fetch=False, strict=False):
     """Open flags from origin/master merged with local flags, optionally filtered to a claim."""
     if fetch:
         _fetch_master(strict=strict)
-    merged = {p.name: (p, h) for p, _, h in heads("flags", FLAG_HEAD)}
+    entries, errs = heads_checked("flags", FLAG_HEAD)
+    if errs and strict:
+        sys.exit("\n".join(f"error: {e}" for e in errs))
+    merged = {p.name: (p, h) for p, _, h, _ in entries}
     rc, listing = git("ls-tree", "-r", "--name-only", "origin/master", "--", "frontier/flags")
     if rc == 0:
         for rel in listing.splitlines():
             name = pathlib.PurePosixPath(rel).name
             if not name.endswith(".md") or name == "README.md":
                 continue
-            rc2, body = git("show", f"origin/master:{rel}")
-            if rc2 == 0:
+            ok, body = _git_show_utf8(f"origin/master:{rel}")
+            if ok:
                 merged[name] = (ROOT / "flags" / name, _parse_head(body.splitlines(), FLAG_HEAD))
+            elif strict:
+                sys.exit(f"cannot read flag {rel} from origin/master: {body}")
     elif strict:
         sys.exit(f"cannot read flags from origin/master:\n{listing}")
     found = [
@@ -528,16 +797,29 @@ def open_flags(cid=None, *, claim_data=None, fetch=False, strict=False):
 
 def row(c, effective_priority=None):
     """One Markdown line for a claim or card."""
-    needs = ", ".join(c["needs"]) or "nothing"
-    if effective_priority is not None and effective_priority < c["priority"]:
-        prio = f"P{effective_priority} effective, declared P{c['priority']}"
+    needs_list = _str_list(c.get("needs")) or []
+    needs = ", ".join(needs_list) or "nothing"
+    raw_prio = c.get("priority")
+    prio_val = raw_prio if type(raw_prio) is int else "?"
+    if (
+        effective_priority is not None
+        and type(raw_prio) is int
+        and effective_priority < raw_prio
+    ):
+        prio = f"P{effective_priority} effective, declared P{raw_prio}"
     else:
-        prio = f"P{c['priority']}"
-    return f"- **{c['id']}** ({prio}, {c['kind']}, {c['zone']}, needs {needs}): {c['title']}"
+        prio = f"P{prio_val}"
+    cid = c.get("id") or (c["_path"].stem if "_path" in c else "<missing>")
+    return (
+        f"- **{cid}** ({prio}, {c.get('kind', '?')}, {c.get('zone', '?')}, "
+        f"needs {needs}): {c.get('title', '<untitled>')}"
+    )
 
 
 def table(rows):
     """A Markdown table from rows of strings, the first row the header."""
+    if not rows:
+        return []
     out = ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
     return out + ["| " + " | ".join(r) + " |" for r in rows[1:]]
 
@@ -692,11 +974,11 @@ def review_card(cid, number, head, *, statuses=("review",)):
 
 def _trunk_item(cid):
     """Read a claim or blog card strictly from origin/master (never local files)."""
-    if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+    if not isinstance(cid, str) or not VALID_CLAIM_ID_RE.fullmatch(cid):
         return {}
     for dirname in ("claims", "blog"):
-        rc, body = git("show", f"origin/master:frontier/{dirname}/{cid}.toml")
-        if rc == 0:
+        ok, body = _git_show_utf8(f"origin/master:frontier/{dirname}/{cid}.toml")
+        if ok:
             try:
                 return tomllib.loads(body)
             except tomllib.TOMLDecodeError:
@@ -706,10 +988,20 @@ def _trunk_item(cid):
 
 def take_review(cid, number, head, by, hours):
     """Transfer a live claim reservation, or resume a released/expired PR claim into integration."""
-    if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+    if not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
         sys.exit("invalid claim id")
-    if not by or by == "unknown" or hours <= 0:
-        sys.exit("integration requires a named participant and positive lease duration")
+    if (
+        not by
+        or by == "unknown"
+        or isinstance(hours, bool)
+        or not isinstance(hours, (int, float))
+        or not math.isfinite(hours)
+        or hours <= 0
+        or hours > MAX_HOURS
+    ):
+        sys.exit(
+            f"integration requires a named participant and lease duration in (0, {MAX_HOURS:g}] hours"
+        )
     check_review_pr(cid, number, head)
     c = review_card(cid, number, head, statuses=("open", "review"))
     _fetch_master(strict=True)
@@ -729,16 +1021,19 @@ def take_review(cid, number, head, by, hours):
     sha, lease = all_holds.get(cid, (None, None))
     if not lease:
         sys.exit(f"{cid} has no existing reservation to transfer")
+    if lease.get("_malformed"):
+        sys.exit(f"{cid} has a malformed hold ({lease['_malformed']})")
     is_live = live(lease)
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
     if not is_live and sum(live(v) for _, v in all_holds.values()) >= rest["cap"]:
-        state = "released" if lease.get("released") else "expired"
+        state = "released" if lease.get("released") is True else "expired"
         sys.exit(f"{state} reservation cannot be revived at capacity")
+    exp_existing = _parse_iso_aware(lease.get("expires"))
     if (
         is_live
         and lease.get("phase") == "integration"
-        and dt.datetime.fromisoformat(lease["expires"]) > now()
+        and (exp_existing is None or exp_existing > now())
     ):
         sys.exit(f"{cid} already has an integration holder; wait for yield or expiry")
     if lease.get("phase") in ("integration", "parked") and lease.get("pr") != number:
@@ -750,7 +1045,7 @@ def take_review(cid, number, head, by, hours):
         sys.exit("integration handoff requires a participant different from the producer")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
-    trunk_paths = trunk.get("owned_paths", []) if trunk.get("zone") == "striated" else []
+    trunk_paths = (_str_list(trunk.get("owned_paths")) or []) if trunk.get("zone") == "striated" else []
     card_paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
     owned_paths = list(
         dict.fromkeys(list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths))
@@ -932,11 +1227,13 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
     """Recover terminal reservations before admitting new work; never release on uncertainty."""
     refresh = False
     master_ok = True
-    has_ordinary = any(live(v) and v.get("phase") is None for _, v in all_holds.values())
+    has_ordinary = any(
+        not v.get("_malformed") and live(v) and v.get("phase") is None for _, v in all_holds.values()
+    )
     if has_ordinary and fetch_master:
         master_ok, _ = _fetch_master(strict=False)
     for cid, (sha, lease) in sorted(all_holds.items()):
-        if not live(lease):
+        if lease.get("_malformed") or not live(lease):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
@@ -2918,6 +3215,21 @@ def format_result_to_release_lines(r2r):
     return lines
 
 
+def _item_id(c):
+    """Best-effort string id for a claim or blog card, falling back to its filename stem."""
+    cid = c.get("id")
+    if isinstance(cid, str) and cid:
+        return cid
+    p = c.get("_path")
+    return p.stem if p is not None else "<missing>"
+
+
+def _item_priority(c, default=9):
+    """Exact integer priority for sorting, or `default` when missing/malformed."""
+    p = c.get("priority")
+    return p if type(p) is int else default
+
+
 def render():
     """STATUS.md from files and live PRs (live holds are in `brief` and `holds`)."""
     claims, cards = load("claims"), load("blog")
@@ -2946,7 +3258,7 @@ def render():
         c for c in every if c.get("needs_louis") and c.get("status") not in ("done", "dropped")
     ]
     out += ["## Needs Louis", ""] + (
-        [f"- **{c['id']}**: {c['needs_louis']}" for c in louis] or ["- nothing"]
+        [f"- **{_item_id(c)}**: {c['needs_louis']}" for c in louis] or ["- nothing"]
     )
     out += ["", "## Release due (P1)", ""] + format_release_completion_lines(rel_state)
     out += ["", "## Open flags", ""] + (
@@ -2968,22 +3280,23 @@ def render():
             [
                 c
                 for c in claims
-                if c.get("status") == state and (state != "open" or c["id"] not in pending)
+                if c.get("status") == state and (state != "open" or _item_id(c) not in pending)
             ],
             key=lambda c: (
-                eff_p.get(c["id"], c["priority"]) if state == "open" else c["priority"],
-                c["priority"],
-                c["id"],
+                eff_p.get(_item_id(c), _item_priority(c)) if state == "open" else _item_priority(c),
+                _item_priority(c),
+                _item_id(c),
             ),
         )
         rows = []
         for c in sel:
-            ep = eff_p.get(c["id"]) if state == "open" else None
+            cid = _item_id(c)
+            ep = eff_p.get(cid) if state == "open" else None
             line = row(c, ep)
             if (
                 cv_active
                 and state == "open"
-                and c["id"] not in rel_state["release_critical_ids"]
+                and cid not in rel_state["release_critical_ids"]
                 and _claim_touches_performance_inputs(c)
             ):
                 line += (
@@ -2992,7 +3305,7 @@ def render():
                 )
             rows.append(line)
         out += ["", f"## {title}", ""] + (rows or ["- none"])
-    cols = [[c["id"] for c in cards if c.get("stage") == s] for s in STAGES]
+    cols = [[_item_id(c) for c in cards if c.get("stage") == s] for s in STAGES]
     out += ["", "## The blog board", ""]
     out += table(
         [STAGES]
@@ -3006,11 +3319,17 @@ def render():
         f"- `{p.name}`: {h.get('claim')}, {h.get('outcome')} ({h.get('by')})"
         for p, _, h in heads("deltas", DELTA_HEAD)[:12]
     ] or ["- none"]
+    dead_rows, dead_errs = _read_tsv_checked("dead-ends.tsv", DEAD_COLS)
+    if dead_errs:
+        sys.exit("\n".join(f"error: {e}" for e in dead_errs))
+    surf_rows, surf_errs = _read_tsv_checked("surface.tsv", SURFACE_COLS)
+    if surf_errs:
+        sys.exit("\n".join(f"error: {e}" for e in surf_errs))
     out += ["", "## Dead ends (`dead-ends.tsv`)", ""]
-    out += table([line.split("\t") for line in (ROOT / "dead-ends.tsv").read_text().splitlines()])
+    out += table(dead_rows)
     out += ["", "## The surface (`surface.tsv`)", ""]
-    out += table([line.split("\t") for line in (ROOT / "surface.tsv").read_text().splitlines()])
-    done = [c["id"] for c in every if c.get("status") in ("done", "dropped")]
+    out += table(surf_rows)
+    done = [_item_id(c) for c in every if c.get("status") in ("done", "dropped")]
     return "\n".join(out + ["", f"Closed: {', '.join(done) or 'none'}.", ""])
 
 
@@ -3046,7 +3365,8 @@ def release_due(claims):
     if info is None or not info["default_commits"]:
         return None
     live_release = any(
-        c["id"].startswith("release-") and c.get("status") not in ("done", "dropped") for c in claims
+        _item_id(c).startswith("release-") and c.get("status") not in ("done", "dropped")
+        for c in claims
     )
     return (info["tag"], info["default_commits"]) if not live_release else None
 
@@ -3155,27 +3475,92 @@ def news():
     return 0
 
 
+def _agent_base(value):
+    """Normalise an agent provenance string to its leading token (before any parenthetical note)."""
+    return (value or "").split("(", 1)[0].strip()
+
+
+def _flag_work_authors(flag_path, h, delta_entries):
+    """Identify the flagged work's author(s) from explicit `flagged_author:` or earliest claim delta."""
+    explicit = (h.get("flagged_author") or "").strip()
+    if explicit:
+        return {_agent_base(tok) for tok in explicit.split() if _agent_base(tok)}
+    flag_by = _agent_base(h.get("by", ""))
+    flag_date_m = POST_DATE_RE.match(flag_path.name)
+    flag_date = flag_date_m.group(1) if flag_date_m else None
+    targets = set(h.get("flags", "").split())
+    authors = set()
+    # delta_entries is newest-first; scan oldest-first to find the original work author per target.
+    seen_targets = set()
+    for dp, _, dh, _ in reversed(delta_entries):
+        dcid = (dh.get("claim") or "").strip()
+        if dcid not in targets or dcid in seen_targets:
+            continue
+        d_date_m = POST_DATE_RE.match(dp.name)
+        if flag_date and d_date_m and d_date_m.group(1) > flag_date:
+            continue
+        d_by = _agent_base(dh.get("by", ""))
+        if not d_by or (flag_by and d_by == flag_by):
+            continue
+        authors.add(d_by)
+        seen_targets.add(dcid)
+    return authors
+
+
 def check(pr_event=None):
     """Validate the frontier's files (five checks); return 1 on any error."""
     errs, warn = [], []
-    claims, cards = load("claims"), load("blog")
+    claims, claim_errs = load_checked("claims")
+    cards, card_errs = load_checked("blog")
+    errs.extend(claim_errs)
+    errs.extend(card_errs)
     ledger_rows = None
     merged_prs = None
     merged_err = None
-    # 1. claims and cards: fields, enums, and premises
+    card_ids = {id(c) for c in cards}
+    # 1. claims and cards: fields, types, enums, and premises
     for c in claims + cards:
         n = c["_path"].name
+        is_card = id(c) in card_ids
         errs += [f"{n}: missing {k}" for k in REQUIRED if k not in c]
-        errs += [f"{n}: id must equal the file name"] if c.get("id") != c["_path"].stem else []
+        cid_val = c.get("id")
+        if "id" in c:
+            if not isinstance(cid_val, str) or not VALID_CLAIM_ID_RE.fullmatch(cid_val):
+                errs.append(f"{n}: id {cid_val!r} must be a valid ref-safe identifier")
+            elif cid_val != c["_path"].stem:
+                errs.append(f"{n}: id must equal the file name")
         for key, allowed in (("kind", KINDS), ("zone", ZONES), ("status", STATES)):
             if c.get(key) not in allowed:
                 errs.append(f"{n}: {key} {c.get(key)!r} not in {sorted(allowed)}")
-        for prem in c.get("premises", []):
+        if "priority" in c:
+            prio = c.get("priority")
+            if type(prio) is not int or not (1 <= prio <= 5):
+                errs.append(f"{n}: priority {prio!r} must be an integer in 1..5")
+        for text_key in ("title", "question", "stop_test"):
+            if text_key in c:
+                tv = c.get(text_key)
+                if not isinstance(tv, str) or not tv.strip():
+                    errs.append(f"{n}: {text_key} must be a non-empty string")
+        if "needs_louis" in c and not isinstance(c.get("needs_louis"), str):
+            errs.append(f"{n}: needs_louis must be a string")
+        for list_key in ("needs", "owned_paths", "mechanisms", "premises"):
+            if list_key in c and _str_list(c.get(list_key)) is None:
+                errs.append(f"{n}: {list_key} must be a list of strings")
+        if "pr" in c:
+            pr_val = c.get("pr")
+            if type(pr_val) is not int or pr_val < 0:
+                errs.append(f"{n}: pr {pr_val!r} must be a non-negative integer")
+        if c.get("status") == "review":
+            pr_val = c.get("pr")
+            if type(pr_val) is not int or pr_val <= 0:
+                errs.append(f"{n}: status 'review' requires a positive integer pr")
+        for prem in _str_list(c.get("premises")) or []:
             if not (REPO / prem).exists():
                 errs.append(f"{n}: premise path does not exist: {prem}")
-        if c in cards and c.get("stage") not in STAGES:
-            errs.append(f"{n}: stage {c.get('stage')!r} not in {STAGES}")
-        if c in cards and not c.get("legacy") and c.get("stage", "idea") != "idea":
+        stage = c.get("stage")
+        if is_card and stage not in STAGES:
+            errs.append(f"{n}: stage {stage!r} not in {STAGES}")
+        if is_card and not c.get("legacy") and stage in STAGES and stage != "idea":
             if not str(c.get("news", "")).strip():
                 errs.append(
                     f"{n}: past idea, a blog card needs news: one plain sentence saying what a "
@@ -3233,13 +3618,17 @@ def check(pr_event=None):
                     for ev_path in evidence:
                         if not (REPO / ev_path).exists():
                             errs.append(f"{n}: evidence path does not exist: {ev_path}")
-        late = c in cards and STAGES.index(c.get("stage", "idea")) > STAGES.index("review")
+        late = is_card and stage in STAGES and STAGES.index(stage) > STAGES.index("review")
         if late and (not c.get("reviewed_by") or c.get("reviewed_by") == c.get("drafted_by")):
             errs.append(
                 f"{n}: past review, it needs reviewed_by, by a different agent from drafted_by"
             )
     for c in claims:
-        if c["id"].startswith("release-") and c.get("status") not in ("done", "dropped") and c.get("priority") != 1:
+        if (
+            _item_id(c).startswith("release-")
+            and c.get("status") not in ("done", "dropped")
+            and c.get("priority") != 1
+        ):
             errs.append(f"{c['_path'].name}: a release claim is P1 (priority = 1), always")
     due = release_due(claims)
     if due:
@@ -3247,7 +3636,7 @@ def check(pr_event=None):
             f"release due: {len(due[1])} software commit(s) on master since {due[0]} and no live "
             "release claim; open release-<version> at priority 1 (docs/RELEASING.md section 1)"
         )
-    busy = [c["id"] for c in cards if not c.get("legacy") and c.get("stage") in IN_PROGRESS]
+    busy = [_item_id(c) for c in cards if not c.get("legacy") and c.get("stage") in IN_PROGRESS]
     if len(busy) > 1:
         errs.append(
             f"blog: {len(busy)} posts in progress ({', '.join(busy)}); one at a time between "
@@ -3258,21 +3647,54 @@ def check(pr_event=None):
         if error:
             errs.append(error)
     # 2. deltas and flags: fixed headers, 40-line cap, and independent flag resolution
-    for d, head in (("deltas", DELTA_HEAD), ("flags", FLAG_HEAD)):
-        for p, lines, h in heads(d, head):
+    delta_entries, delta_errs = heads_checked("deltas", DELTA_HEAD)
+    flag_entries, flag_errs = heads_checked("flags", FLAG_HEAD)
+    errs.extend(delta_errs)
+    errs.extend(flag_errs)
+    delta_by_name = {p.name: h for p, _, h, _ in delta_entries}
+    for d, head, entries in (
+        ("deltas", DELTA_HEAD, delta_entries),
+        ("flags", FLAG_HEAD, flag_entries),
+    ):
+        for p, lines, h, dups in entries:
+            if dups:
+                errs.append(
+                    f"{d}/{p.name}: duplicate header key(s): {', '.join(sorted(set(dups)))}"
+                )
             if not all(any(line.startswith(k) for line in lines[: len(head) + 2]) for k in head):
                 errs.append(f"{d}/{p.name}: the first lines must be {' / '.join(head)}")
+            else:
+                for k in head:
+                    rk = k[:-1]
+                    if not (h.get(rk) or "").strip():
+                        errs.append(f"{d}/{p.name}: blank required header `{k}`")
             if d == "deltas" and len(lines) > 40:
                 errs.append(f"deltas/{p.name}: {len(lines)} lines, over 40")
             if d == "flags":
+                if "," in (h.get("flags") or ""):
+                    errs.append(
+                        f"flags/{p.name}: `flags:` must be space-separated, not comma-separated"
+                    )
                 st = h.get("status")
                 if st not in ("open", "resolved"):
                     errs.append(f"flags/{p.name}: status {st!r} must be 'open' or 'resolved'")
                 elif st == "resolved":
-                    rb = h.get("resolved_by", "")
-                    if not rb or rb == h.get("by"):
+                    rb = (h.get("resolved_by") or "").strip()
+                    rb_base = _agent_base(rb)
+                    work_authors = _flag_work_authors(p, h, delta_entries)
+                    if not rb or not rb_base:
                         errs.append(
-                            f"flags/{p.name}: resolved flag needs resolved_by: by a different agent from by:"
+                            f"flags/{p.name}: resolved flag needs `resolved_by:` by a different agent"
+                        )
+                    elif work_authors:
+                        if rb_base in work_authors:
+                            errs.append(
+                                f"flags/{p.name}: resolved flag needs `resolved_by:` by a different "
+                                f"agent from the flagged work's author ({', '.join(sorted(work_authors))})"
+                            )
+                    elif rb_base == _agent_base(h.get("by", "")):
+                        errs.append(
+                            f"flags/{p.name}: resolved flag needs `resolved_by:` by a different agent from `by:`"
                         )
     # 3. evidence is conserved: append-only deltas/flags/dead-ends and frozen stop_test vs origin/master
     base, base_err = _merge_base()
@@ -3292,6 +3714,7 @@ def check(pr_event=None):
         )
         if rc != 0:
             errs.append(f"git diff against merge-base {base[:8]} failed: {diff}")
+        new_deltas = set()
         for line in diff.splitlines() if rc == 0 else []:
             st, path = line.split("\t", 1)
             if path.endswith("README.md"):
@@ -3301,71 +3724,126 @@ def check(pr_event=None):
                     errs.append(
                         f"{path}: deltas are append-only and flags are never deleted ({st})"
                     )
+                elif "/deltas/" in path and st.startswith("A"):
+                    new_deltas.add(pathlib.PurePosixPath(path).name)
                 elif "/flags/" in path and st.startswith("M"):
-                    rc_old, old_body = git("show", f"{base}:{path}")
-                    if rc_old == 0 and (REPO / path).exists():
-                        old_h = _parse_head(old_body.splitlines(), FLAG_HEAD)
-                        cur_h = _parse_head((REPO / path).read_text().splitlines(), FLAG_HEAD)
-                        if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
-                            errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
+                    ok_old, old_body = _git_show_utf8(f"{base}:{path}")
+                    cur_file = REPO / path
+                    if ok_old and cur_file.exists():
+                        try:
+                            cur_text = cur_file.read_bytes().decode("utf-8")
+                        except (OSError, UnicodeDecodeError):
+                            cur_text = None
+                        if cur_text is not None:
+                            old_h = _parse_head(old_body.splitlines(), FLAG_HEAD)
+                            cur_h = _parse_head(cur_text.splitlines(), FLAG_HEAD)
+                            if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
+                                errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
+                            if old_h.get("invariant") and cur_h.get("invariant") != old_h.get(
+                                "invariant"
+                            ):
+                                errs.append(f"{path}: flag `invariant:` cannot be rewritten")
+                            if old_h.get("flagged_author") and cur_h.get(
+                                "flagged_author"
+                            ) != old_h.get("flagged_author"):
+                                errs.append(f"{path}: flag `flagged_author:` cannot be rewritten")
+                            old_targets = set(old_h.get("flags", "").split())
+                            cur_targets = set(cur_h.get("flags", "").split())
+                            if old_targets and not old_targets <= cur_targets:
+                                errs.append(
+                                    f"{path}: flag scope `flags:` cannot be removed or narrowed"
+                                )
             elif path.endswith(".toml") and st.startswith("M"):
-                rc_old, old_body = git("show", f"{base}:{path}")
-                if rc_old == 0 and (REPO / path).exists():
-                    old_stop = tomllib.loads(old_body).get("stop_test", "").strip()
-                    cur_stop = tomllib.loads((REPO / path).read_text()).get("stop_test", "").strip()
-                    if old_stop != cur_stop:
-                        errs.append(f"{path}: stop_test is frozen once committed (C2)")
-        rc_dead, old_dead = git("show", f"{base}:frontier/dead-ends.tsv")
-        if rc_dead == 0:
-            cur_dead = {
-                line
-                for line in (ROOT / "dead-ends.tsv").read_text().splitlines()[1:]
-                if line.strip()
-            }
-            for row_line in old_dead.splitlines()[1:]:
-                if row_line.strip() and row_line not in cur_dead:
+                ok_old, old_body = _git_show_utf8(f"{base}:{path}")
+                cur_file = REPO / path
+                if ok_old and cur_file.exists():
+                    try:
+                        old_data = tomllib.loads(old_body)
+                        cur_data = tomllib.loads(cur_file.read_bytes().decode("utf-8"))
+                    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+                        old_data = cur_data = None
+                    if old_data is not None and cur_data is not None:
+                        old_stop = old_data.get("stop_test")
+                        cur_stop = cur_data.get("stop_test")
+                        if (
+                            isinstance(old_stop, str)
+                            and isinstance(cur_stop, str)
+                            and old_stop.strip() != cur_stop.strip()
+                        ):
+                            errs.append(f"{path}: stop_test is frozen once committed (C2)")
+        rc_u_d, untracked_deltas = git(
+            "ls-files", "--others", "--exclude-standard", "--", "frontier/deltas"
+        )
+        if rc_u_d == 0:
+            for rel in untracked_deltas.splitlines():
+                name = pathlib.PurePosixPath(rel).name
+                if name.endswith(".md") and name != "README.md":
+                    new_deltas.add(name)
+        for name in sorted(new_deltas):
+            dh = delta_by_name.get(name)
+            if dh is not None:
+                oc = (dh.get("outcome") or "").strip()
+                if oc and oc not in DELTA_OUTCOMES:
                     errs.append(
-                        f"frontier/dead-ends.tsv: existing verdict {row_line.split(chr(9), 1)[0]!r} was removed or rewritten"
+                        f"deltas/{name}: outcome {oc!r} not in {sorted(DELTA_OUTCOMES)}"
                     )
-    # 4. the surface's shape
-    rows = [r.split("\t") for r in (ROOT / "surface.tsv").read_text().splitlines()]
-    errs += [f"surface.tsv: header must be {SURFACE_COLS}"] if rows[0] != SURFACE_COLS else []
-    errs += [
-        f"surface.tsv line {i + 1}: {len(r)} columns"
-        for i, r in enumerate(rows)
-        if len(r) != len(SURFACE_COLS)
-    ]
-    dead = [r.split("\t") for r in (ROOT / "dead-ends.tsv").read_text().splitlines()]
-    errs += [f"dead-ends.tsv: header must be {DEAD_COLS}"] if dead[0] != DEAD_COLS else []
-    errs += [
-        f"dead-ends.tsv line {i + 1}: {len(r)} columns"
-        for i, r in enumerate(dead)
-        if len(r) != len(DEAD_COLS)
-    ]
+        ok_dead, old_dead = _git_show_utf8(f"{base}:frontier/dead-ends.tsv")
+        dead_file = ROOT / "dead-ends.tsv"
+        if ok_dead and dead_file.exists():
+            try:
+                cur_dead_lines = dead_file.read_bytes().decode("utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                cur_dead_lines = None
+            if cur_dead_lines is not None:
+                cur_dead = {line for line in cur_dead_lines[1:] if line.strip()}
+                for row_line in old_dead.splitlines()[1:]:
+                    if row_line.strip() and row_line not in cur_dead:
+                        errs.append(
+                            f"frontier/dead-ends.tsv: existing verdict {row_line.split(chr(9), 1)[0]!r} was removed or rewritten"
+                        )
+    # 4. the surface's shape and README brief markers
+    _, surf_errs = _read_tsv_checked("surface.tsv", SURFACE_COLS)
+    errs.extend(surf_errs)
+    _, dead_errs = _read_tsv_checked("dead-ends.tsv", DEAD_COLS)
+    errs.extend(dead_errs)
+    readme_p = ROOT / "README.md"
+    if readme_p.is_symlink() and not readme_p.exists():
+        errs.append("README.md: broken symlink")
+    elif not readme_p.exists():
+        errs.append("README.md: file does not exist")
+    else:
+        try:
+            readme_text = readme_p.read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            errs.append(f"README.md: unreadable UTF-8 ({exc})")
+        else:
+            if re.search(r"<!-- brief -->(.*?)<!-- /brief -->", readme_text, re.S) is None:
+                errs.append("README.md: missing <!-- brief -->...<!-- /brief --> markers")
     # 5. the admission budget and protected files (warnings, using origin/master config)
+    base_cfg = local_cfg = None
     try:
         base_cfg = config("origin/master") if base else config()
         local_cfg = config()
     except (OSError, ValueError) as exc:
-        print(f"error: invalid frontier configuration: {exc}")
-        return 1
-    n_open = sum(c.get("status") == "open" for c in claims)
-    if n_open > base_cfg.get("max_open_claims", 12):
-        warn.append(f"{n_open} open claims, over max_open_claims: leave new ones at status idea")
-    if base:
-        rc, touched = git("diff", "--name-only", base)
-        rc_u, untracked = git("ls-files", "--others", "--exclude-standard")
-        changed = (touched.splitlines() if rc == 0 else []) + (
-            untracked.splitlines() if rc_u == 0 else []
-        )
-        protected = list(
-            dict.fromkeys(base_cfg.get("protected", []) + local_cfg.get("protected", []))
-        )
-        hit = [t for t in changed if any(overlaps(t, p) for p in protected)]
-        if hit:
-            warn.append(
-                f"protected files changed ({', '.join(hit)}): check actual authority and substantive review requirements; RULES D needs Louis"
+        errs.append(f"invalid frontier configuration: {exc}")
+    if base_cfg is not None and local_cfg is not None:
+        n_open = sum(c.get("status") == "open" for c in claims)
+        if n_open > base_cfg.get("max_open_claims", 12):
+            warn.append(f"{n_open} open claims, over max_open_claims: leave new ones at status idea")
+        if base:
+            rc, touched = git("diff", "--name-only", base)
+            rc_u, untracked = git("ls-files", "--others", "--exclude-standard")
+            changed = (touched.splitlines() if rc == 0 else []) + (
+                untracked.splitlines() if rc_u == 0 else []
             )
+            protected = list(
+                dict.fromkeys(base_cfg.get("protected", []) + local_cfg.get("protected", []))
+            )
+            hit = [t for t in changed if any(overlaps(t, p) for p in protected)]
+            if hit:
+                warn.append(
+                    f"protected files changed ({', '.join(hit)}): check actual authority and substantive review requirements; RULES D needs Louis"
+                )
     for w in warn:
         print("warning:", w)
     for e in errs:
@@ -3387,7 +3865,13 @@ def brief_rule(rules=False):
     section differs from what this checkout last printed (with a note saying so). The cursor is a local,
     disposable file: deleting it, or an unreadable one, only means the rule is printed again.
     """
-    m = re.search(r"<!-- brief -->(.*?)<!-- /brief -->", (ROOT / "README.md").read_text(), re.S)
+    try:
+        readme_text = (ROOT / "README.md").read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        sys.exit(f"error: cannot read frontier/README.md: {exc}")
+    m = re.search(r"<!-- brief -->(.*?)<!-- /brief -->", readme_text, re.S)
+    if m is None:
+        sys.exit("error: frontier/README.md is missing <!-- brief -->...<!-- /brief --> markers")
     text = m.group(1).strip()
     digest = hashlib.sha256(text.encode()).hexdigest()[:12]
     cursor = brief_cursor()
@@ -3437,7 +3921,7 @@ def brief(can, rules=False):
     ]
     print(
         "\n## Needs Louis\n"
-        + ("\n".join(f"- {c['id']}: {c['needs_louis']}" for c in louis) or "- nothing")
+        + ("\n".join(f"- {_item_id(c)}: {c['needs_louis']}" for c in louis) or "- nothing")
     )
     rest_lines = _format_swarm_state_lines(rest)
     if rest_lines:
@@ -3447,13 +3931,15 @@ def brief(can, rules=False):
         "\n## Open flags\n"
         + ("\n".join(f"- {p.name}: {h.get('flags')}" for p, h in flags) or "- none")
     )
-    print(
-        "\n## Held now (live leases on origin)\n"
-        + (
-            "\n".join(f"- {k}: {v.get('holder')} until {v.get('expires')}" for k, v in held.items())
-            or "- nothing"
-        )
-    )
+    held_lines = []
+    for k, v in held.items():
+        if v.get("_malformed"):
+            held_lines.append(f"- {k}: malformed ({v['_malformed']})")
+        else:
+            held_lines.append(
+                f"- {k}: {v.get('holder', '<unknown>')} until {v.get('expires', '<missing>')}"
+            )
+    print("\n## Held now (live leases on origin)\n" + ("\n".join(held_lines) or "- nothing"))
     print(
         "\n## Population (observed presence, not reservations; `frontier.py arrive` to appear)\n"
         + "\n".join(presence_population(all_holds))
@@ -3479,29 +3965,35 @@ def brief(can, rules=False):
     def _is_deferred_perf(c):
         return (
             cv_active
-            and c["id"] not in rel_crit
+            and _item_id(c) not in rel_crit
             and _claim_touches_performance_inputs(c)
         )
+
+    def _needs_satisfied(c):
+        if not can:
+            return True
+        needs = _str_list(c.get("needs"))
+        return needs is not None and set(needs) <= can
 
     take = [
         c
         for c in claims + cards
         if c.get("status") == "open"
-        and c["id"] not in held
-        and c["id"] not in pending
+        and _item_id(c) not in held
+        and _item_id(c) not in pending
         and not c.get("needs_louis")
-        and (not can or set(c["needs"]) <= can)
-        and not any(_flag_matches(h, c["id"], c) for _, h in flags)
+        and _needs_satisfied(c)
+        and not any(_flag_matches(h, _item_id(c), c) for _, h in flags)
     ]
     take.sort(
         key=lambda c: (
-            eff_p.get(c["id"], c["priority"]),
-            0 if c["id"] in rel_crit else 1,
+            eff_p.get(_item_id(c), _item_priority(c)),
+            0 if _item_id(c) in rel_crit else 1,
             1 if _is_deferred_perf(c) else 0,
-            0 if c["priority"] == 1 else 1,
-            tiers.get(c["id"], 9),
-            c["priority"],
-            c["id"],
+            0 if _item_priority(c) == 1 else 1,
+            tiers.get(_item_id(c), 9),
+            _item_priority(c),
+            _item_id(c),
         )
     )
     delta_list = heads("deltas", DELTA_HEAD)
@@ -3529,22 +4021,24 @@ def brief(can, rules=False):
         if review_lines[0].startswith("- UNAVAILABLE:"):
             print("- Review discovery unavailable: these local suggestions are not a verified queue.")
         for c in take:
+            cid = _item_id(c)
             suffix = f", stage {c['stage']}" if "stage" in c else ""
             if _is_deferred_perf(c):
                 suffix += (
                     f" [defer merge until {cv['tag']} publishes: touches pinned perf-fp "
                     f"{cv['fingerprint']}; branch work OK]"
                 )
-            hand = latest_delta.get(c["id"])
+            hand = latest_delta.get(cid)
             if hand and (hand[1].get("outcome") or "").strip() == "partial":
                 suffix += f" [resume from frontier/deltas/{hand[0].name}]"
-            print(row(c, eff_p.get(c["id"])) + suffix)
-        other = [c for c in take if c["kind"] in ("explore", "synthesise")]
+            print(row(c, eff_p.get(cid)) + suffix)
+        other = [c for c in take if c.get("kind") in ("explore", "synthesise")]
         if other:
             print(
-                f"\n## Or explore or synthesise (about one session in five): {', '.join(c['id'] for c in other)}"
+                f"\n## Or explore or synthesise (about one session in five): {', '.join(_item_id(c) for c in other)}"
             )
-    n_dead = len((ROOT / "dead-ends.tsv").read_text().splitlines()) - 1
+    dead_rows, dead_errs = _read_tsv_checked("dead-ends.tsv", DEAD_COLS)
+    n_dead = max(0, len(dead_rows) - 1) if not dead_errs else 0
     print(
         f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Read it before proposing a direction."
     )
@@ -3555,6 +4049,16 @@ def brief(can, rules=False):
 
 def claim(cid, by, hours):
     """Acquire a hold on `cid`, atomically, on origin."""
+    if not by or not isinstance(by, str) or not by.strip() or by == "unknown":
+        sys.exit("claim requires a named --by AGENT")
+    if (
+        isinstance(hours, bool)
+        or not isinstance(hours, (int, float))
+        or not math.isfinite(hours)
+        or hours <= 0
+        or hours > MAX_HOURS
+    ):
+        sys.exit(f"--hours must be finite and in (0, {MAX_HOURS:g}]")
     _fetch_master(strict=True)
     rest = swarm_state("origin/master")
     if rest["quiet"]:
@@ -3572,6 +4076,15 @@ def claim(cid, by, hours):
             f"swarm is draining (max_live_holds = 0){extra}: take nothing new, finish what you hold, and leave"
         )
     c = item(cid, fetch=False)
+    if c.get("id") != cid:
+        sys.exit(f"{cid}: malformed claim (missing or mismatched id {c.get('id')!r})")
+    if c.get("zone") not in ZONES:
+        sys.exit(f"{cid}: malformed claim (zone {c.get('zone')!r} not in {sorted(ZONES)})")
+    if not isinstance(c.get("stop_test"), str) or not c["stop_test"].strip():
+        sys.exit(f"{cid}: malformed claim (missing or empty stop_test)")
+    for list_key in ("needs", "owned_paths", "mechanisms", "premises"):
+        if list_key in c and _str_list(c.get(list_key)) is None:
+            sys.exit(f"{cid}: malformed claim ({list_key} must be a list of strings)")
     if c.get("status") != "open":
         sys.exit(f"{cid} is {c.get('status')}, not open")
     if c.get("needs_louis"):
@@ -3595,9 +4108,16 @@ def claim(cid, by, hours):
         )
     sha, lease = all_holds.get(cid, (None, None))
     if lease and live(lease):
-        sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
-    paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
-    hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
+        if lease.get("_malformed"):
+            sys.exit(
+                f"{cid} has a malformed hold ({lease['_malformed']}); repair or clear hold/{cid} before claiming"
+            )
+        sys.exit(
+            f"{cid} is held by {lease.get('holder', '<unknown>')} until {lease.get('expires', '<missing>')}"
+        )
+    paths = (_str_list(c.get("owned_paths")) or []) if c.get("zone") == "striated" else []
+    mechs = _str_list(c.get("mechanisms")) or []
+    hit = conflicts(cid, paths, mechs, all_holds)
     if hit:
         k, holder, shared = hit[0]
         sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
@@ -3614,7 +4134,7 @@ def claim(cid, by, hours):
         "claimed_at": t.isoformat(),
         "expires": exp_dt.isoformat(),
         "owned_paths": paths,
-        "mechanisms": c.get("mechanisms", []),
+        "mechanisms": mechs,
         "base": git("rev-parse", "origin/master")[1],
         "released": False,
     }
@@ -3629,19 +4149,29 @@ def claim(cid, by, hours):
             f"closing: {rest['minutes_left']} min left until quiet_at "
             f"{rest['quiet_at'].isoformat()}{note}"
         )
-    if c.get("premises"):
-        print(f"premises to re-read first: {', '.join(c['premises'])}")
+    premises = _str_list(c.get("premises")) or []
+    if premises:
+        print(f"premises to re-read first: {', '.join(premises)}")
 
 
 def mine(cid, session, all_holds=None):
     """(sha, lease) if `session` holds `cid` live; exit otherwise."""
     src = holds() if all_holds is None else all_holds
     sha, lease = src.get(cid, (None, None))
-    if not lease or lease.get("session") != session:
+    if not lease:
         sys.exit(f"{cid} is not held by session {session}")
-    if not live(lease) or lease.get("phase") == "parked" or (
-        dt.datetime.fromisoformat(lease["expires"]) <= now()
-    ):
+    if lease.get("_malformed"):
+        sys.exit(f"{cid}'s hold is malformed ({lease['_malformed']})")
+    if lease.get("session") != session:
+        sys.exit(f"{cid} is not held by session {session}")
+    if lease.get("released") is True:
+        sys.exit(
+            f"{cid}'s hold by {session} was already released: re-claim it before any consequential action"
+        )
+    exp = _parse_iso_aware(lease.get("expires"))
+    if exp is None:
+        sys.exit(f"{cid}'s hold has malformed expires ({lease.get('expires')!r})")
+    if not live(lease) or lease.get("phase") == "parked" or exp <= now():
         sys.exit(
             f"{cid}'s hold by {session} has lapsed: re-claim it before any consequential action"
         )
@@ -4046,7 +4576,7 @@ def _presence_population(all_holds, fetch):
         lv = [v for _, v in all_holds.values() if live(v)]
         phases = {}
         for v in lv:
-            p = v.get("phase") or "work"
+            p = "malformed" if v.get("_malformed") else (v.get("phase") or "work")
             phases[p] = phases.get(p, 0) + 1
         lines.append(
             f"- live reservations (hold/*, not instances): {len(lv)}"
@@ -4141,53 +4671,198 @@ def presence_checkpoint(state=None, claim_id=None, caps=None, *, ended=None):
         print(f"(presence not refreshed: {exc})", file=sys.stderr)
 
 
+def _parse_hours(raw):
+    """Validate a finite lease duration in (0, MAX_HOURS]."""
+    try:
+        val = float(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"invalid hours value: {raw!r}") from exc
+    if not math.isfinite(val) or val <= 0 or val > MAX_HOURS:
+        raise argparse.ArgumentTypeError(
+            f"--hours must be finite and in (0, {MAX_HOURS:g}], got {raw!r}"
+        )
+    return val
+
+
+def _parse_positive_int(raw):
+    """Validate a positive integer CLI argument (e.g. --pr)."""
+    try:
+        val = int(raw)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {raw!r}") from exc
+    if val <= 0:
+        raise argparse.ArgumentTypeError(f"must be a positive integer, got {raw!r}")
+    return val
+
+
+def _build_parser():
+    """Build the strict stdlib argparse CLI parser for frontier.py."""
+    parser = argparse.ArgumentParser(
+        prog="frontier.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sub = parser.add_subparsers(dest="cmd")
+
+    p_brief = sub.add_parser("brief", help="print the frontier state (and rule when changed)")
+    p_brief.add_argument("--can", default="", help="comma-separated capabilities")
+    p_brief.add_argument("--rules", action="store_true", help="reprint the full brief rule")
+
+    sub.add_parser("status", help="rewrite frontier/STATUS.md from files and open PRs")
+
+    p_check = sub.add_parser("check", help="validate the frontier's files")
+    p_check.add_argument("--pr-event", default=None, help="GitHub pull_request event JSON path")
+
+    sub.add_parser("news", help="list unposted default/experimental ledger changes")
+    sub.add_parser("holds", help="list the holds on origin")
+
+    p_claim = sub.add_parser("claim", help="acquire a hold atomically on origin")
+    p_claim.add_argument("id", help="claim id")
+    p_claim.add_argument("--by", required=True, help="agent identifier")
+    p_claim.add_argument("--hours", type=_parse_hours, default=8.0, help="lease TTL in (0, 24]")
+
+    p_take = sub.add_parser("take-review", help="transfer a submitted reservation into integration")
+    p_take.add_argument("id", help="claim id")
+    p_take.add_argument("--pr", type=_parse_positive_int, required=True, help="PR number")
+    p_take.add_argument("--head", required=True, help="40-hex PR head SHA")
+    p_take.add_argument("--by", required=True, help="integrating agent identifier")
+    p_take.add_argument("--hours", type=_parse_hours, default=8.0, help="lease TTL in (0, 24]")
+
+    p_yield = sub.add_parser("yield-review", help="park an unfinished integration")
+    p_yield.add_argument("id", help="claim id")
+    p_yield.add_argument("--session", required=True, help="12-hex lease session")
+
+    for name, help_text in (
+        ("finish-review", "recover/release verified merged reservation"),
+        ("cancel-review", "release a verified closed-unmerged reservation"),
+    ):
+        p_rev = sub.add_parser(name, help=help_text)
+        p_rev.add_argument("id", help="claim id")
+        p_rev.add_argument("--pr", type=_parse_positive_int, required=True, help="PR number")
+        p_rev.add_argument("--head", required=True, help="40-hex PR head SHA")
+
+    p_arrive = sub.add_parser("arrive", help="opt in to observational presence")
+    p_arrive.add_argument("--as", dest="as_family", required=True, help="participant family")
+    p_arrive.add_argument("--can", default="", help="comma-separated capabilities")
+    p_arrive.add_argument("--state", default="idle", help="initial presence state")
+
+    p_touch = sub.add_parser("touch", help="refresh observational presence (throttled)")
+    p_touch.add_argument("--state", default=None, help="presence state")
+    p_touch.add_argument("--claim", default=None, help="current claim id")
+    p_touch.add_argument("--can", default=None, help="comma-separated capabilities")
+    p_touch.add_argument("--force", action="store_true", help="bypass throttle")
+
+    sub.add_parser("depart", help="publish a final departed presence record")
+    sub.add_parser("population", help="show observed instances apart from reservations")
+
+    p_verify = sub.add_parser("verify", help="exit 0 iff session holds id live with no open flag")
+    p_verify.add_argument("id", help="claim id")
+    p_verify.add_argument("--session", required=True, help="12-hex lease session")
+
+    p_renew = sub.add_parser("renew", help="extend your live hold")
+    p_renew.add_argument("id", help="claim id")
+    p_renew.add_argument("--session", required=True, help="12-hex lease session")
+    p_renew.add_argument("--hours", type=_parse_hours, default=8.0, help="lease TTL in (0, 24]")
+
+    p_rel = sub.add_parser("release", help="end your hold after your PR has merged")
+    p_rel.add_argument("id", help="claim id")
+    p_rel.add_argument("--session", required=True, help="12-hex lease session")
+
+    p_mark = sub.add_parser("mark", help="edit a claim's status (and optional pr) for your PR")
+    p_mark.add_argument("id", help="claim id")
+    p_mark.add_argument("--status", required=True, choices=sorted(STATES), help="target status")
+    p_mark.add_argument("--pr", type=_parse_positive_int, default=None, help="PR number to record")
+
+    return parser
+
+
+def _edit_claim_mark(claim_path, new_status, pr_num=None):
+    """Update status (and optionally pr) in a claim TOML file; return True on clean update."""
+    try:
+        text = claim_path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        sys.exit(f"{claim_path.name}: unreadable UTF-8 ({exc})")
+    new_text, count = re.subn(
+        r'(?m)^([ \t]*status[ \t]*=[ \t]*)(["\'])(?:\\.|(?!\2).)*\2([ \t]*(?:#.*)?)$',
+        rf'\g<1>"{new_status}"\g<3>',
+        text,
+        count=1,
+    )
+    if count != 1:
+        sys.exit(f"{claim_path.name}: could not locate a `status = ...` line to update")
+    if pr_num is not None:
+        new_text, pr_count = re.subn(
+            r"(?m)^([ \t]*pr[ \t]*=[ \t]*)\S+([ \t]*(?:#.*)?)$",
+            rf"\g<1>{pr_num}\g<2>",
+            new_text,
+            count=1,
+        )
+        if pr_count == 0:
+            new_text = re.sub(
+                r'(?m)^([ \t]*status[ \t]*=[ \t]*"[^"]*"[ \t]*(?:#.*)?)$',
+                rf"\g<1>\npr = {pr_num}",
+                new_text,
+                count=1,
+            )
+    claim_path.write_text(new_text, encoding="utf-8")
+
+
 def main(argv):
     """Dispatch a subcommand."""
-    cmd = argv[1] if len(argv) > 1 else "brief"
-    opt = lambda name, default=None: argv[argv.index(name) + 1] if name in argv else default  # noqa: E731
-    hours = float(opt("--hours", "8"))
-    can = [c for c in (opt("--can") or "").split(",") if c]
+    parser = _build_parser()
+    raw_args = list(argv[1:]) if len(argv) > 1 else ["brief"]
+    args = parser.parse_args(raw_args)
+    cmd = args.cmd or "brief"
     if cmd == "brief":
+        can = [c for c in (args.can or "").split(",") if c]
         presence_checkpoint(caps=can or None)
-        brief(set(can), rules="--rules" in argv)
+        brief(set(can), rules=args.rules)
     elif cmd == "status":
-        (ROOT / "STATUS.md").write_text(render())
+        (ROOT / "STATUS.md").write_text(render(), encoding="utf-8")
         print("wrote frontier/STATUS.md")
     elif cmd == "check":
-        return check(opt("--pr-event"))
+        return check(args.pr_event)
     elif cmd == "news":
         return news()
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
-            state = "live" if live(v) else ("released" if v.get("released") else "expired")
-            print(
-                f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
-            )
+            if v.get("_malformed"):
+                print(f"{k}: malformed ({v['_malformed']}) [{sha[:8]}]")
+            else:
+                state = "live" if live(v) else ("released" if v.get("released") is True else "expired")
+                print(
+                    f"{k}: {state}, {v.get('holder', '<unknown>')} "
+                    f"(session {v.get('session', '<missing>')}) "
+                    f"until {v.get('expires', '<missing>')} [{sha[:8]}]"
+                )
     elif cmd == "claim":
-        claim(argv[2], opt("--by", "unknown"), hours)
-        presence_checkpoint("active", argv[2])
+        claim(args.id, args.by, args.hours)
+        presence_checkpoint("active", args.id)
     elif cmd == "take-review":
-        take_review(argv[2], int(opt("--pr", "0")), opt("--head"), opt("--by", "unknown"), hours)
-        presence_checkpoint("integrating", argv[2])
+        take_review(args.id, args.pr, args.head, args.by, args.hours)
+        presence_checkpoint("integrating", args.id)
     elif cmd == "yield-review":
-        yield_review(argv[2], opt("--session"))
-        presence_checkpoint(ended=argv[2])
+        yield_review(args.id, args.session)
+        presence_checkpoint(ended=args.id)
     elif cmd in ("finish-review", "cancel-review"):
-        finish_review(argv[2], int(opt("--pr", "0")), opt("--head"), cancelled=cmd == "cancel-review")
-        presence_checkpoint(ended=argv[2])
+        finish_review(args.id, args.pr, args.head, cancelled=cmd == "cancel-review")
+        presence_checkpoint(ended=args.id)
     elif cmd == "arrive":
+        can = [c for c in (args.can or "").split(",") if c]
         try:
-            rec, (ok, msg) = presence_arrive(opt("--as", "unknown"), can, opt("--state", "idle"))
+            rec, (ok, msg) = presence_arrive(args.as_family, can, args.state)
         except ValueError as exc:
             sys.exit(f"not arrived: {exc}")
         if not ok:
             print(f"presence not published ({msg}); claim work is unaffected", file=sys.stderr)
             return 1
-        print(f"present as {rec['participant']}/{rec['instance']} ({rec['state']}); "
-              "refreshed at checkpoints, `depart` when leaving")
+        print(
+            f"present as {rec['participant']}/{rec['instance']} ({rec['state']}); "
+            "refreshed at checkpoints, `depart` when leaving"
+        )
     elif cmd == "touch":
-        ok, msg = presence_touch(opt("--state"), opt("--claim"), can or None,
-                                 force="--force" in argv)
+        caps = [c for c in args.can.split(",") if c] if args.can is not None else None
+        ok, msg = presence_touch(args.state, args.claim, caps, force=args.force)
         print("presence refreshed" if ok else f"presence not refreshed: {msg}")
         return 0 if ok or msg == "throttled" else 1
     elif cmd == "depart":
@@ -4197,12 +4872,21 @@ def main(argv):
     elif cmd == "population":
         print("\n".join(presence_population(holds(strict=False))))
     elif cmd == "verify":
-        cid = argv[2]
+        cid = args.id
         all_holds = holds()
-        _, lease = mine(cid, opt("--session"), all_holds)
+        _, lease = mine(cid, args.session, all_holds)
         if lease.get("phase") == "integration":
-            check_review_pr(cid, lease["pr"], lease["pr_head"])
-        hit = conflicts(cid, lease.get("owned_paths", []), lease.get("mechanisms", []), all_holds)
+            pr_num = lease.get("pr")
+            pr_head = lease.get("pr_head")
+            if type(pr_num) is not int or pr_num <= 0 or not isinstance(pr_head, str):
+                sys.exit(f"{cid}: malformed integration lease (missing pr or pr_head)")
+            check_review_pr(cid, pr_num, pr_head)
+        hit = conflicts(
+            cid,
+            _str_list(lease.get("owned_paths")) or [],
+            _str_list(lease.get("mechanisms")) or [],
+            all_holds,
+        )
         if hit:
             k, holder, shared = hit[0]
             sys.exit(f"{cid} conflicts on {shared} with live hold {k} (held by {holder})")
@@ -4213,10 +4897,17 @@ def main(argv):
                 f"swarm is quiet ({rest['reason']}): cannot proceed with consequential actions; "
                 "write a handoff delta, release your hold, and stop"
             )
-        c = item(cid, fetch=False, required=False)
+        c = _trunk_item(cid)
+        if not c:
+            sys.exit(
+                f"{cid}: claim no longer exists on origin/master (renamed or deleted while held)"
+            )
         claim_data = {
-            "premises": c.get("premises", []),
-            "owned_paths": list(set(c.get("owned_paths", [])) | set(lease.get("owned_paths", []))),
+            "premises": _str_list(c.get("premises")) or [],
+            "owned_paths": list(
+                set(_str_list(c.get("owned_paths")) or [])
+                | set(_str_list(lease.get("owned_paths")) or [])
+            ),
         }
         if open_flags(cid, claim_data=claim_data, fetch=False, strict=True):
             sys.exit(f"{cid} has an open flag")
@@ -4229,6 +4920,7 @@ def main(argv):
                 f"{rest['quiet_at'].isoformat()}"
             )
     elif cmd == "renew":
+        cid = args.id
         _fetch_master(strict=True)
         rest = swarm_state("origin/master")
         if rest["quiet"]:
@@ -4236,15 +4928,19 @@ def main(argv):
                 f"swarm is quiet ({rest['reason']}): cannot renew; "
                 "write a handoff delta, release your hold, and stop"
             )
+        if not _trunk_item(cid):
+            sys.exit(
+                f"{cid}: claim no longer exists on origin/master (renamed or deleted while held)"
+            )
         admission = admission_snapshot()
-        sha, lease = mine(argv[2], opt("--session"))
-        exp_dt = now() + dt.timedelta(hours=hours)
+        sha, lease = mine(cid, args.session)
+        exp_dt = now() + dt.timedelta(hours=args.hours)
         clipped = False
         if rest["closing"] and exp_dt > rest["quiet_at"]:
             exp_dt = rest["quiet_at"]
             clipped = True
         updated = {**lease, "expires": exp_dt.isoformat()}
-        ok, out = write_lease(argv[2], updated, sha, sha, admission)
+        ok, out = write_lease(cid, updated, sha, sha, admission)
         if not ok:
             print(f"not renewed:\n{out}", file=sys.stderr)
             return 1
@@ -4257,36 +4953,41 @@ def main(argv):
             )
         presence_checkpoint()
     elif cmd == "release":
-        sha, lease = holds().get(argv[2], (None, None))
-        if not lease or lease.get("session") != opt("--session"):
-            sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
+        cid = args.id
+        sha, lease = holds().get(cid, (None, None))
+        if not lease:
+            sys.exit(f"{cid} is not held by session {args.session}")
+        if lease.get("_malformed"):
+            sys.exit(f"{cid}'s hold is malformed ({lease['_malformed']})")
+        if lease.get("session") != args.session:
+            sys.exit(f"{cid} is not held by session {args.session}")
         if lease.get("phase") in ("integration", "parked"):
             sys.exit("use finish-review after merge, or yield-review before leaving")
+        if lease.get("released") is True:
+            print(f"{cid} already released")
+            presence_checkpoint(ended=cid)
+            return 0
         updated = {**lease, "released": True}
-        ok, out = write_lease(argv[2], updated, sha, sha)
+        ok, out = write_lease(cid, updated, sha, sha)
         if not ok:
             print(f"not released (someone took over):\n{out}", file=sys.stderr)
             return 1
-        print(f"released {argv[2]}")
-        presence_checkpoint(ended=argv[2])
+        print(f"released {cid}")
+        presence_checkpoint(ended=cid)
     elif cmd == "mark":
-        p = next(
-            (
-                ROOT / d / f"{argv[2]}.toml"
-                for d in ("claims", "blog")
-                if (ROOT / d / f"{argv[2]}.toml").exists()
-            ),
-            None,
-        )
-        if not p or opt("--status") not in STATES:
-            sys.exit(f"usage: mark ID --status {'|'.join(sorted(STATES))}")
-        p.write_text(
-            re.sub(r'(?m)^status = ".*"$', f'status = "{opt("--status")}"', p.read_text(), count=1)
-        )
-        print(f"{argv[2]}: status {opt('--status')} (commit this in your PR)")
-    else:
-        print(__doc__)
-        return 2
+        cid = args.id
+        claim_p = ROOT / "claims" / f"{cid}.toml"
+        blog_p = ROOT / "blog" / f"{cid}.toml"
+        if not claim_p.exists() and blog_p.exists():
+            sys.exit(
+                f"{cid} is a blog card (frontier/blog/{cid}.toml); "
+                "blog cards advance by `stage`, not `mark --status`"
+            )
+        if not claim_p.exists():
+            sys.exit(f"no claim named {cid}")
+        _edit_claim_mark(claim_p, args.status, args.pr)
+        pr_note = f", pr {args.pr}" if args.pr is not None else ""
+        print(f"{cid}: status {args.status}{pr_note} (commit this in your PR)")
     return 0
 
 
