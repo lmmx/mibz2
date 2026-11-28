@@ -1,10 +1,10 @@
-id = "lanes-zero-stitch-l6a-build"
+id = "trim-at-measured-kstar"
 holder = "antigravity"
-session = "0b6b93f004c5"
-claimed_at = "2026-11-28T22:34:51+00:00"
-expires = "2026-11-29T06:34:51+00:00"
+session = "3a96ae9cd947"
+claimed_at = "2026-11-28T22:38:46+00:00"
+expires = "2026-11-29T06:38:46+00:00"
 owned_paths = []
 mechanisms = []
-base = "f6fafd623ff3dd90852edab500d0474ec2e314d7"
+base = "af789951f1f9ee24ab15f1b8ce915cafdf2bc661"
 released = false
 purpose = "consolidation"
