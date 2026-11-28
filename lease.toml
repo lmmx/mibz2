@@ -1,0 +1,10 @@
+id = "trim-at-measured-kstar"
+holder = "antigravity"
+session = "3a96ae9cd947"
+claimed_at = "2026-11-28T22:38:46+00:00"
+expires = "2026-11-29T06:38:46+00:00"
+owned_paths = []
+mechanisms = []
+base = "af789951f1f9ee24ab15f1b8ce915cafdf2bc661"
+released = false
+purpose = "consolidation"
