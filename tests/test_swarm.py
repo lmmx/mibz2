@@ -673,6 +673,116 @@ class SecondReviewTests(unittest.TestCase):
         self.assertIn("cursor unchanged", r.stdout + r.stderr)
 
 
+class DepartTests(unittest.TestCase):
+    """custody-recovery (#1435) frozen fixtures: the invariant is preservation of intended work.
+
+    `depart` is read-only by default. A local ref is redundant only if its tip is reachable from
+    a branch verified live on origin after a fresh fetch (never a cached tracking ref, never "it
+    was squash-merged"). `--prune` removes redundant refs only with a clean worktree, no stash,
+    one worktree and no unreachable detached HEAD, each deletion compare-and-swap on its tip.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+        self.sb = Sandbox(self.tmp)
+        self.a = self.sb.clone("a")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def commit(self, name, branch=None):
+        if branch:
+            _git(self.a, "checkout", "-q", "-b", branch)
+        (self.a / name).write_text(name + "\n")
+        _git(self.a, "add", name)
+        _git(self.a, "commit", "-qm", name)
+
+    def heads(self):
+        return set(_git(self.a, "for-each-ref", "--format=%(refname:short)", "refs/heads").split())
+
+    def depart(self, *args):
+        return tool(self.a, "swarm.py", "depart", *args)
+
+    def test_clean_pushed_branch_is_preserved_and_default_is_read_only(self):
+        self.commit("w.txt", "work")
+        _git(self.a, "push", "-q", "origin", "work")
+        before = self.heads()
+        r = self.depart()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("departure: work preserved", r.stdout)
+        self.assertEqual(self.heads(), before)  # no mutation without --prune
+
+    def test_stale_master_and_fetched_pr_ref_are_redundant_and_prunable(self):
+        _git(self.a, "branch", "pr1407", "origin/master")  # a fetched PR head copy
+        self.commit("w.txt", "work")
+        _git(self.a, "push", "-q", "origin", "work")
+        r = self.depart()
+        self.assertIn("redundant: master, pr1407", r.stdout)
+        r = self.depart("--prune")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.heads(), {"work"})  # the checked-out branch is never touched
+
+    def test_local_only_commit_is_unpreserved_and_never_deleted(self):
+        self.commit("u.txt", "unsaved")
+        r = self.depart("--prune")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("local-only: unsaved (1 commit)", r.stdout)
+        self.assertIn("departure: work NOT preserved", r.stdout)
+        self.assertIn("unsaved", self.heads())
+
+    def test_squash_merged_branch_whose_remote_was_deleted_is_not_redundant(self):
+        self.commit("s.txt", "squashed")
+        _git(self.a, "push", "-q", "origin", "squashed")
+        _git(self.sb.seed, "push", "-q", "origin", "--delete", "squashed")  # deleted since fetch
+        _git(self.a, "checkout", "-q", "master")
+        r = self.depart("--prune")
+        self.assertIn("local-only: squashed", r.stdout)  # cached origin/squashed is not trusted
+        self.assertIn("squashed", self.heads())
+
+    def test_dirty_tree_stash_and_extra_worktree_block_prune_but_not_diagnosis(self):
+        _git(self.a, "branch", "pr1407", "origin/master")
+        (self.a / "dirty.txt").write_text("d\n")
+        r = self.depart("--prune")
+        self.assertIn("untracked or changed: 1", r.stdout)
+        self.assertIn("prune refused", r.stdout)
+        self.assertIn("pr1407", self.heads())
+        (self.a / "dirty.txt").unlink()
+        (self.a / "s.txt").write_text("s\n")
+        _git(self.a, "stash", "-u", "-q")
+        r = self.depart("--prune")
+        self.assertIn("stashes: 1", r.stdout)
+        self.assertIn("prune refused", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
+        _git(self.a, "stash", "drop", "-q")
+        _git(self.a, "worktree", "add", "-q", str(self.tmp / "wt"), "-b", "other")
+        r = self.depart("--prune")
+        self.assertIn("worktrees: 2", r.stdout)
+        self.assertIn("prune refused", r.stdout)
+
+    def test_detached_head_with_unreachable_commit_is_unpreserved(self):
+        _git(self.a, "checkout", "-q", "--detach")
+        (self.a / "d.txt").write_text("d\n")
+        _git(self.a, "add", "d.txt")
+        _git(self.a, "commit", "-qm", "detached")
+        r = self.depart()
+        self.assertIn("detached HEAD: 1 commit on no live remote branch", r.stdout)
+        self.assertIn("departure: work NOT preserved", r.stdout)
+
+    def test_fetch_failure_or_missing_remote_is_unknown_and_mutates_nothing(self):
+        _git(self.a, "branch", "pr1407", "origin/master")
+        _git(self.a, "remote", "set-url", "origin", str(self.tmp / "gone.git"))
+        r = self.depart("--prune")
+        self.assertIn("departure: UNKNOWN", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("pr1407", self.heads())
+
+    def test_output_is_sanitised(self):
+        self.commit("secret-name.txt", "work")
+        r = self.depart()
+        self.assertNotIn("secret-name.txt", r.stdout)  # counts and ref names only, no paths or diffs
+
+
 class RestStateTests(unittest.TestCase):
     """swarm-quiet-state's frozen stop test: drain, closing, quiet and fail-closed limits."""
 
