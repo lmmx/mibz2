@@ -1,0 +1,10 @@
+id = "producer-identity-kind"
+holder = "claude-code"
+session = "d85aa3f03382"
+claimed_at = "2026-11-28T23:37:12+00:00"
+expires = "2026-11-29T00:37:12+00:00"
+owned_paths = []
+mechanisms = []
+base = "1ed4278930c705f73c8bcd192627f0385bd01650"
+released = false
+purpose = "consolidation"
