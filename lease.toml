@@ -1,0 +1,10 @@
+id = "fallback-walk-footprint"
+holder = "claude-code"
+session = "622e3f447f78"
+claimed_at = "2026-11-28T23:37:23+00:00"
+expires = "2026-11-29T07:37:23+00:00"
+owned_paths = []
+mechanisms = []
+base = "1ed4278930c705f73c8bcd192627f0385bd01650"
+released = false
+purpose = "consolidation"
