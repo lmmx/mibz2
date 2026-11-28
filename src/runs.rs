@@ -148,6 +148,9 @@ pub struct Runs {
     trusted: bool,
     /// The block row count validated when `trusted` is true.
     len: usize,
+    /// Whether `runs` came from a block whose accessed `seq_to_unseq` entries are all distinct
+    /// (guaranteeing adjacent records only share a byte when the first hit `CAP = 127`).
+    injective: bool,
 }
 
 impl Default for Runs {
@@ -163,6 +166,7 @@ impl Default for Runs {
             one: Vec::new(),
             trusted: false,
             len: 0,
+            injective: false,
         }
     }
 }
@@ -209,6 +213,13 @@ impl Runs {
         (self.records_slice(), &self.counts, &self.per)
     }
 
+    /// Whether `records()` came from a block whose accessed `seq_to_unseq` entries are all
+    /// distinct, guaranteeing no two adjacent records share a byte unless the first has length `CAP`.
+    #[inline]
+    pub(crate) fn is_injective(&self) -> bool {
+        self.injective
+    }
+
     /// (research only, `ideal-mtf`) Zero-copy handover of recorded run records via `Arc<[u16]>`
     #[cfg(feature = "ideal-mtf")]
     pub(crate) fn load_shared(
@@ -219,6 +230,7 @@ impl Runs {
     ) {
         self.trusted = false;
         self.len = 0;
+        self.injective = false;
         self.shared_runs = Some(runs);
         self.counts = *counts;
         self.per = *per;
@@ -248,6 +260,7 @@ impl Runs {
             }
             i = j;
         }
+        r.injective = true;
         r
     }
 
@@ -255,6 +268,7 @@ impl Runs {
     pub(crate) fn records_mut(&mut self) -> &mut Vec<u16> {
         self.trusted = false;
         self.len = 0;
+        self.injective = false;
         &mut self.runs
     }
 }
@@ -357,6 +371,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     }
     r.trusted = false;
     r.len = 0;
+    r.injective = false;
     let (runs, counts) = (&mut r.runs, &mut r.counts);
     runs.clear();
     *counts = [0; 256];
@@ -368,6 +383,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     let mut list: [u8; 256] = std::array::from_fn(|i| i as u8);
     let (mut run, mut weight) = (0u32, 1u32);
     let mut n = 0usize;
+    let mut max_nn = 0usize;
     // the open run's byte and length: empty only before the block's first row
     let mut open = (0u8, 0u32);
     for &s in syms {
@@ -397,6 +413,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
             return Err(ErrorKind::BlockTooLong);
         }
         let nn = ((s - 1) as usize).min(255);
+        max_nn = max_nn.max(nn);
         let v = list[nn];
         list.copy_within(0..nn, 1);
         list[0] = v;
@@ -415,7 +432,22 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     close(open, runs);
     r.trusted = n < (1 << 24);
     r.len = n;
+    r.injective = s2u_injective(&b.seq_to_unseq, max_nn + 1);
     Ok(n)
+}
+
+/// Whether `s2u[..used]` contains all distinct bytes.
+fn s2u_injective(s2u: &[u8; 256], used: usize) -> bool {
+    let mut seen = [0u64; 4];
+    for &byte in &s2u[..used.min(256)] {
+        let word = (byte >> 6) as usize;
+        let bit = 1u64 << (byte & 63);
+        if seen[word] & bit != 0 {
+            return false;
+        }
+        seen[word] |= bit;
+    }
+    true
 }
 
 /// `src/mtf.rs`'s first level, the list's bytes 0-31 as two 16-byte sub-lists in registers
@@ -560,6 +592,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     use std::mem::MaybeUninit;
     f.trusted = false;
     f.len = 0;
+    f.injective = false;
     let m = syms.len();
     let sp = syms.as_ptr();
     if b.max_len >= 1 << 31 || m >= 1 << 24 {
@@ -800,6 +833,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     if open_len > 0 {
         long!(*s2u.as_ptr() as u64, open_len);
     }
+    let mut over_eob = false;
     if let Some(mut tz) = first {
         // Word `wi` of `one`, shifted down 1 bit so run bits after a literal start at its own bit.
         let mut after = *onep.add(wi) >> 1;
@@ -820,6 +854,9 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
                 f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c), _mm_shuffle_epi8(f0, d));
                 f0 = nf0;
             } else {
+                if s >= b.eob as usize {
+                    over_eob = true;
+                }
                 // SAFETY: `s >= 33`, so `(s - 1).min(255) - 32 < 224`; `tail` is 64-byte aligned
                 // with 224 initialized bytes.
                 let v = second(tail, (s - 1).min(255) - 32, f1, idx);
@@ -867,6 +904,11 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     let n = n as usize;
     f.trusted = n < (1 << 24);
     f.len = n;
+    let used = (b.eob as usize).saturating_sub(1).clamp(1, 256);
+    if !over_eob && b.eob < 33 {
+        over_eob = syms[..end].iter().any(|&x| x >= b.eob);
+    }
+    f.injective = !over_eob && s2u_injective(s2u, used);
     Some(n)
 }
 
