@@ -1,5 +1,5 @@
 {
-  "archived": 6,
+  "archived": 7,
   "attempts": 10,
   "blocked": 1,
   "bounds": {
@@ -12,11 +12,11 @@
   "custody_deadline": "2026-11-28T23:25:56Z",
   "deadline": "2026-11-28T21:55:56Z",
   "mode": "flux",
-  "reason": "recruitment closed at 21:52Z, before the 21:55:56Z deadline: contested supply (triplicate #1311 readback; #1343 needs another agent kind) and seven-day usage warning; 10 of 20 attempts used",
+  "reason": "custody: archived #10 (consolidated huff-bmi2-build in #1422); #4 #9 working, #5 blocked",
   "requested": null,
   "started": 10,
   "started_at": "2026-11-28T21:25:56Z",
   "state": "draining",
-  "unarchived": 4,
-  "updated_at": "2026-11-28T21:51:59Z"
+  "unarchived": 3,
+  "updated_at": "2026-11-28T22:00:44Z"
 }
