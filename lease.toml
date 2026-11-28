@@ -1,9 +1,9 @@
-id = "swarm-quiet-state"
+id = "release-0-5-19"
 holder = "claude-code"
-session = "08a716809347"
-claimed_at = "2026-11-28T20:23:49+00:00"
-expires = "2026-11-29T00:14:08+00:00"
-owned_paths = []
-mechanisms = ["frontier-limits"]
-base = "1c83b8aa18844722bc4a3ab961eb835dd9c6fcaf"
+session = "6906c853e72b"
+claimed_at = "2026-11-28T21:28:35+00:00"
+expires = "2026-11-29T03:28:35+00:00"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+base = "00df0ba354785d6e98d492ccd14c95fe338588a6"
 released = false
