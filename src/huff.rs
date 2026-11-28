@@ -37,7 +37,7 @@ pub(crate) const SYM1: u32 = 8;
 pub(crate) const SYM2: u32 = 16;
 pub(crate) const LEN1: u32 = 24;
 pub(crate) const CNT_SH: u32 = 30;
-const STEPS: usize = 5;
+pub(crate) const STEPS: usize = 5;
 
 /// Fixed L1d-hot chunk buffer size (`2 KiB`) for [`Huff::decode_run`]: `ck` persists across
 /// coalesced runs and flushes to `syms` only once `ck > CHUNK_STOP` or on `EOB`, cutting
@@ -45,7 +45,7 @@ const STEPS: usize = 5;
 /// `idx + 2 < CHUNK_LEN` (zero per-step bounds checks, zero `syms.resize` memset, safe Rust).
 pub(crate) const CHUNK_LEN: usize = 1042;
 const CHUNK_MASK: usize = 1023;
-const CHUNK_STOP: usize = 1000;
+pub(crate) const CHUNK_STOP: usize = 1000;
 
 pub(crate) struct Huff {
     pub(crate) lut: [u32; LUT_LEN],
@@ -432,9 +432,105 @@ impl Huff {
         Ok(false)
     }
 
+    /// Decode `rem_syms >= 1` remaining symbols of a coalesced run (e.g. a `< 2 * STEPS` tail
+    /// left by the two-lane lockstep loop, or a near-EOF group). Identical semantics to
+    /// [`Huff::decode_run`], allowing any `rem_syms >= 1`.
+    #[inline(always)]
+    pub(crate) fn decode_tail(
+        &self,
+        r_out: &mut Reg,
+        data: &[u8],
+        chunk: &mut [u16; CHUNK_LEN],
+        ck_out: &mut usize,
+        syms: &mut Vec<u16>,
+        rem_syms: usize,
+    ) -> Result<bool, ErrorKind> {
+        debug_assert!(rem_syms >= 1 && *ck_out <= CHUNK_STOP);
+        if rem_syms >= GROUP {
+            return self.decode_run(r_out, data, chunk, ck_out, syms, rem_syms);
+        }
+        let mut r = *r_out;
+        let mut ck = *ck_out;
+        if ck + rem_syms > CHUNK_STOP {
+            syms.extend_from_slice(&chunk[..ck]);
+            ck = 0;
+        }
+        let eob = self.eob;
+        let target_ck = ck + rem_syms;
+        r.refill(data);
+        if rem_syms >= 2 {
+            let tail_stop = target_ck - 2;
+            while ck <= tail_stop {
+                if r.live < 20 {
+                    r.refill(data);
+                }
+                let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                let c = (e >> CNT_SH) as usize;
+                if c != 0 {
+                    r.skip_short_shl_u8(e);
+                    let idx = ck & CHUNK_MASK;
+                    let dst = &mut chunk[idx..idx + 2];
+                    dst[0] = ((e >> SYM1) as u8) as u16;
+                    dst[1] = ((e >> SYM2) as u8) as u16;
+                    ck += c;
+                } else {
+                    let (s, after) = self.decode_entry_slow(e, r, data);
+                    r = after;
+                    let s = match s {
+                        Ok(s) => s,
+                        Err(err) => {
+                            *ck_out = ck;
+                            *r_out = r;
+                            return Err(err);
+                        }
+                    };
+                    chunk[ck & CHUNK_MASK] = s;
+                    ck += 1;
+                    if s == eob {
+                        syms.extend_from_slice(&chunk[..ck]);
+                        *ck_out = 0;
+                        *r_out = r;
+                        return Ok(true);
+                    }
+                }
+            }
+        }
+        let last = target_ck - 1;
+        if ck == last {
+            let s = match self.decode(&mut r, data) {
+                Ok(s) => s,
+                Err(err) => {
+                    *ck_out = ck;
+                    *r_out = r;
+                    return Err(err);
+                }
+            };
+            chunk[last & CHUNK_MASK] = s;
+            ck += 1;
+            if s == eob {
+                syms.extend_from_slice(&chunk[..ck]);
+                *ck_out = 0;
+                *r_out = r;
+                return Ok(true);
+            }
+        }
+        if ck > CHUNK_STOP {
+            syms.extend_from_slice(&chunk[..ck]);
+            ck = 0;
+        }
+        *ck_out = ck;
+        *r_out = r;
+        Ok(false)
+    }
+
     #[cold]
     #[inline(never)]
-    fn decode_entry_slow(&self, e: u32, mut r: Reg, data: &[u8]) -> (Result<u16, ErrorKind>, Reg) {
+    pub(crate) fn decode_entry_slow(
+        &self,
+        e: u32,
+        mut r: Reg,
+        data: &[u8],
+    ) -> (Result<u16, ErrorKind>, Reg) {
         if (e & SUB_PTR) != 0 {
             let _ = r.peek(data, 20);
             let sub_off = (e & 0xffff) as usize;

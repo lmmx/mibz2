@@ -5,7 +5,9 @@
 //! the same way, in the same terms, so a stream libbzip2 refuses is refused here too.
 
 use super::bits::{Bits, Reg};
-use super::huff::{Huff, CHUNK_LEN, GROUP, MAX_ALPHA};
+use super::huff::{
+    Huff, CHUNK_LEN, CHUNK_STOP, CNT_SH, GROUP, LUT_BITS, MAX_ALPHA, STEPS, SYM1, SYM2,
+};
 use super::ErrorKind;
 use std::cell::RefCell;
 
@@ -175,39 +177,48 @@ fn decode_runs(
     decode_runs_scalar(tables, sel_buf, r, data, chunk, syms)
 }
 
-/// The next item of a stream of level `level` (1-9) from `br`, at a block header or the
-/// stream's end: a block's header and its symbols (into `syms`, reused), or the end and
-/// its CRC. A block found to run past the input (`br.overran()`) is the caller's to judge.
-///
-/// Zero-allocation `read_item` using explicit `ScanScratch` (`Scanner<S>` and parallel workers).
-pub fn read_item_with_scratch(
+/// Parsed block header metadata (A2 output) ready for A3 symbol decoding.
+pub(crate) struct ParsedHeader {
+    pub(crate) crc: u32,
+    pub(crate) orig_ptr: u32,
+    pub(crate) seq_to_unseq: [u8; 256],
+    pub(crate) eob: u16,
+    pub(crate) max_len: usize,
+    pub(crate) sel_cap: usize,
+    pub(crate) r: Reg,
+}
+
+#[allow(clippy::large_enum_variant)]
+pub(crate) enum HeaderItem {
+    Block(ParsedHeader),
+    End(u32),
+}
+
+/// Parse a block header, selectors, and Huffman tables (A2) into `scratch`, leaving `br`
+/// positioned at the first A3 symbol bit (or immediately past an `END_MAGIC` stream CRC).
+#[inline(always)]
+pub(crate) fn parse_block_header(
     br: &mut Bits,
     level: u32,
-    mut syms: Vec<u16>,
     scratch: &mut ScanScratch,
-) -> Result<Item, (ErrorKind, Vec<u16>)> {
-    macro_rules! fail {
-        ($k:expr) => {
-            return Err(($k, syms))
-        };
-    }
+) -> Result<HeaderItem, ErrorKind> {
     let magic = (br.bits(24) as u64) << 24 | br.bits(24) as u64;
     if magic == END_MAGIC {
-        return Ok(Item::End(br.bits(32)));
+        return Ok(HeaderItem::End(br.bits(32)));
     }
     if magic != BLOCK_MAGIC {
-        fail!(ErrorKind::BadBlockMagic);
+        return Err(ErrorKind::BadBlockMagic);
     }
     let crc = br.bits(32);
     if br.bit() {
         // bzip2 0.9.0 and earlier randomised a block it could not sort fast; nothing has
         // written one since 0.9.5 (1999), and neither does Wikimedia
-        fail!(ErrorKind::Randomised);
+        return Err(ErrorKind::Randomised);
     }
     let orig_ptr = br.bits(24);
     let max_len = 100_000 * level as usize;
     if orig_ptr as usize > 10 + max_len {
-        fail!(ErrorKind::BadOrigPtr);
+        return Err(ErrorKind::BadOrigPtr);
     }
 
     let (data, mut r) = br.parts();
@@ -230,18 +241,18 @@ pub fn read_item_with_scratch(
     }
     if n_in_use == 0 {
         br.set(r);
-        fail!(ErrorKind::NoSymbols);
+        return Err(ErrorKind::NoSymbols);
     }
     let alpha = n_in_use + 2;
     let n_groups = r.bits(data, 3) as usize;
     if !(2..=MAX_GROUPS).contains(&n_groups) {
         br.set(r);
-        fail!(ErrorKind::BadGroups);
+        return Err(ErrorKind::BadGroups);
     }
     let n_sel = r.bits(data, 15) as usize;
     if n_sel < 1 {
         br.set(r);
-        fail!(ErrorKind::BadSelectors);
+        return Err(ErrorKind::BadSelectors);
     }
 
     // the selectors, move-to-front coded; those past MAX_SELECTORS are read and dropped
@@ -260,7 +271,7 @@ pub fn read_item_with_scratch(
         if j >= n_groups {
             r.skip_short(n_groups as u32);
             br.set(r);
-            fail!(ErrorKind::BadSelector);
+            return Err(ErrorKind::BadSelector);
         }
         r.skip_short((j + 1) as u32);
         if i < MAX_SELECTORS {
@@ -273,7 +284,7 @@ pub fn read_item_with_scratch(
         }
         if r.pos > data_len && r.overran(data) {
             br.set(r);
-            fail!(ErrorKind::Truncated);
+            return Err(ErrorKind::Truncated);
         }
     }
 
@@ -293,7 +304,7 @@ pub fn read_item_with_scratch(
             loop {
                 if !(1..=20).contains(&curr) {
                     br.set(r);
-                    fail!(ErrorKind::BadCodeLength);
+                    return Err(ErrorKind::BadCodeLength);
                 }
                 if !r.bit(data) {
                     break;
@@ -305,7 +316,7 @@ pub fn read_item_with_scratch(
                 }
                 if r.pos > data_len && r.overran(data) {
                     br.set(r);
-                    fail!(ErrorKind::Truncated);
+                    return Err(ErrorKind::Truncated);
                 }
             }
             *l = curr as u8;
@@ -315,18 +326,47 @@ pub fn read_item_with_scratch(
         }
     }
 
-    let eob = (alpha - 1) as u16;
+    br.set(r);
+    Ok(HeaderItem::Block(ParsedHeader {
+        crc,
+        orig_ptr,
+        seq_to_unseq,
+        eob: (alpha - 1) as u16,
+        max_len,
+        sel_cap,
+        r,
+    }))
+}
+
+/// The next item of a stream of level `level` (1-9) from `br`, at a block header or the
+/// stream's end: a block's header and its symbols (into `syms`, reused), or the end and
+/// its CRC. A block found to run past the input (`br.overran()`) is the caller's to judge.
+///
+/// Zero-allocation `read_item` using explicit `ScanScratch` (`Scanner<S>` and parallel workers).
+pub fn read_item_with_scratch(
+    br: &mut Bits,
+    level: u32,
+    mut syms: Vec<u16>,
+    scratch: &mut ScanScratch,
+) -> Result<Item, (ErrorKind, Vec<u16>)> {
+    let hdr = match parse_block_header(br, level, scratch) {
+        Ok(HeaderItem::End(stored)) => return Ok(Item::End(stored)),
+        Ok(HeaderItem::Block(hdr)) => hdr,
+        Err(kind) => return Err((kind, syms)),
+    };
+
     if syms.capacity() < MAX_SYMS {
         syms.clear();
         syms.reserve(MAX_SYMS);
     } else {
         syms.clear();
     }
-    let sel_buf = &scratch.selectors[..sel_cap];
+    let (data, _) = br.parts();
+    let sel_buf = &scratch.selectors[..hdr.sel_cap];
     let (res, r) = decode_runs(
         &scratch.tables,
         sel_buf,
-        r,
+        hdr.r,
         data,
         &mut scratch.chunk,
         &mut syms,
@@ -334,16 +374,585 @@ pub fn read_item_with_scratch(
 
     br.set(r);
     if let Err(err) = res {
-        fail!(err);
+        return Err((err, syms));
     }
     Ok(Item::Block(Symbols {
-        crc,
-        orig_ptr,
-        seq_to_unseq,
+        crc: hdr.crc,
+        orig_ptr: hdr.orig_ptr,
+        seq_to_unseq: hdr.seq_to_unseq,
         syms,
-        eob,
-        max_len,
+        eob: hdr.eob,
+        max_len: hdr.max_len,
     }))
+}
+
+// ---- 4-byte-stride safe BLOCK_MAGIC finder (zero unsafe, 2 KiB L1d bitmask tables) ----
+
+const MASK48: u64 = (1u64 << 48) - 1;
+
+/// Compile-time 2 x 1 KiB L1d-resident bitmask tables over the 32 exact interior byte pairs
+/// `(w[j], w[j+1])` (`j in 1..=4`, `s in 0..8`) of `BLOCK_MAGIC`. Bit `8 * (j - 1) + s` is
+/// set in `M0[w[j]]` and `M1[w[j+1]]`, so `M0[b0] & M1[b1] != 0` iff `(b0, b1)` is one of
+/// the 32 valid 2-byte pairs (0.049% hit rate, zero variable shifts, 100% safe Rust).
+const BLOCK_MAGIC_M0_M1: ([u32; 256], [u32; 256]) = {
+    let mut m0 = [0u32; 256];
+    let mut m1 = [0u32; 256];
+    let mut s = 0u32;
+    while s < 8 {
+        let w = (BLOCK_MAGIC << (16 - s)).to_be_bytes();
+        let mut j = 1usize;
+        while j <= 4 {
+            let bit = 1u32 << (((j - 1) as u32) * 8 + s);
+            m0[w[j] as usize] |= bit;
+            m1[w[j + 1] as usize] |= bit;
+            j += 1;
+        }
+        s += 1;
+    }
+    (m0, m1)
+};
+
+#[inline(always)]
+fn verify_block_magic_at(data: &[u8], base_byte: u64, k: usize, out: &mut Vec<u64>) {
+    let w = match data.get(k..k + 8) {
+        Some(b) => u64::from_be_bytes(b.try_into().unwrap()),
+        None => {
+            let mut b = [0u8; 8];
+            let rem = data.len() - k;
+            b[..rem].copy_from_slice(&data[k..]);
+            u64::from_be_bytes(b)
+        }
+    };
+    let total_bits = (data.len() as u64) * 8;
+    let base_bits = base_byte * 8;
+    for s in 0..8u32 {
+        let x = (w >> (16 - s)) & MASK48;
+        let bit = (k as u64) * 8 + s as u64;
+        if x == BLOCK_MAGIC && bit + 48 <= total_bits {
+            out.push(base_bits + bit);
+        }
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn verify_block_magic_window(
+    data: &[u8],
+    base_byte: u64,
+    k: usize,
+    limit: usize,
+    out: &mut Vec<u64>,
+) {
+    let end = (k + 4).min(limit);
+    for j in k..end {
+        verify_block_magic_at(data, base_byte, j, out);
+    }
+}
+
+/// Find every bit-aligned `BLOCK_MAGIC` starting in byte range `from..to` of `data` (whose byte 0
+/// is `base_byte` of the full input), appending absolute bit positions in ascending order.
+pub(crate) fn find_block_magics(
+    data: &[u8],
+    base_byte: u64,
+    from: usize,
+    to: usize,
+    out: &mut Vec<u64>,
+) {
+    let limit = to.min(data.len().saturating_sub(5));
+    if from >= limit {
+        return;
+    }
+    let m0 = &BLOCK_MAGIC_M0_M1.0;
+    let m1 = &BLOCK_MAGIC_M0_M1.1;
+    let mut k = from;
+    // Unrolled 4x (16 bytes per iteration = 4 branchless pair probes, one slice bounds check).
+    let fast16_end = limit.saturating_sub(15).min(data.len().saturating_sub(17));
+    while k < fast16_end {
+        let w: &[u8; 14] = (&data[k + 4..k + 18]).try_into().unwrap();
+        let h0 = m0[w[0] as usize] & m1[w[1] as usize];
+        let h1 = m0[w[4] as usize] & m1[w[5] as usize];
+        let h2 = m0[w[8] as usize] & m1[w[9] as usize];
+        let h3 = m0[w[12] as usize] & m1[w[13] as usize];
+        if (h0 | h1 | h2 | h3) != 0 {
+            if h0 != 0 {
+                verify_block_magic_window(data, base_byte, k, limit, out);
+            }
+            if h1 != 0 {
+                verify_block_magic_window(data, base_byte, k + 4, limit, out);
+            }
+            if h2 != 0 {
+                verify_block_magic_window(data, base_byte, k + 8, limit, out);
+            }
+            if h3 != 0 {
+                verify_block_magic_window(data, base_byte, k + 12, limit, out);
+            }
+        }
+        k += 16;
+    }
+    let fast4_end = limit.saturating_sub(3).min(data.len().saturating_sub(5));
+    while k < fast4_end {
+        if (m0[data[k + 4] as usize] & m1[data[k + 5] as usize]) != 0 {
+            verify_block_magic_window(data, base_byte, k, limit, out);
+        }
+        k += 4;
+    }
+    while k < limit {
+        verify_block_magic_at(data, base_byte, k, out);
+        k += 1;
+    }
+}
+
+// ---- Two-lane register-resident interleaved A3 decoder ----
+
+/// Active in-flight block state for one lane of the two-lane scanner.
+pub(crate) struct ActiveLane {
+    pub(crate) start_bit: u64,
+    pub(crate) level: u32,
+    pub(crate) crc: u32,
+    pub(crate) orig_ptr: u32,
+    pub(crate) seq_to_unseq: [u8; 256],
+    pub(crate) eob: u16,
+    pub(crate) max_len: usize,
+    pub(crate) sel_cap: usize,
+    pub(crate) sel_idx: usize,
+    pub(crate) g: u8,
+    pub(crate) rem_groups: usize,
+    pub(crate) rem_syms: usize,
+    pub(crate) check_overran: bool,
+    pub(crate) r: Reg,
+    pub(crate) ck: usize,
+    pub(crate) syms: Vec<u16>,
+    pub(crate) done: bool,
+    pub(crate) result: Result<(), ErrorKind>,
+}
+
+impl ActiveLane {
+    pub(crate) fn new(
+        start_bit: u64,
+        level: u32,
+        hdr: ParsedHeader,
+        mut syms: Vec<u16>,
+        scratch: &ScanScratch,
+        data_len: usize,
+    ) -> Self {
+        if syms.capacity() < MAX_SYMS {
+            syms.clear();
+            syms.reserve(MAX_SYMS);
+        } else {
+            syms.clear();
+        }
+        let mut lane = Self {
+            start_bit,
+            level,
+            crc: hdr.crc,
+            orig_ptr: hdr.orig_ptr,
+            seq_to_unseq: hdr.seq_to_unseq,
+            eob: hdr.eob,
+            max_len: hdr.max_len,
+            sel_cap: hdr.sel_cap,
+            sel_idx: 0,
+            g: 0,
+            rem_groups: 0,
+            rem_syms: 0,
+            check_overran: false,
+            r: hdr.r,
+            ck: 0,
+            syms,
+            done: false,
+            result: Ok(()),
+        };
+        lane.advance_slice(&scratch.selectors[..lane.sel_cap], data_len);
+        lane
+    }
+
+    pub(crate) fn into_symbols(self) -> Symbols {
+        Symbols {
+            crc: self.crc,
+            orig_ptr: self.orig_ptr,
+            seq_to_unseq: self.seq_to_unseq,
+            syms: self.syms,
+            eob: self.eob,
+            max_len: self.max_len,
+        }
+    }
+
+    /// Load the next safe `take * GROUP` symbol slice from the current coalesced selector run
+    /// (or the next coalesced run), matching `decode_runs_inner`'s exact overrun window math.
+    #[inline(always)]
+    fn advance_slice(&mut self, sel_buf: &[u8], data_len: usize) {
+        if self.rem_groups == 0 {
+            if self.sel_idx >= sel_buf.len() {
+                self.done = true;
+                self.result = Err(ErrorKind::SelectorOverrun);
+                return;
+            }
+            let g = sel_buf[self.sel_idx];
+            let mut n = 1usize;
+            while self.sel_idx + n < sel_buf.len() && sel_buf[self.sel_idx + n] == g {
+                n += 1;
+            }
+            self.sel_idx += n;
+            self.g = g;
+            self.rem_groups = n;
+        }
+        let need = self.rem_groups * 125 + 16;
+        let (take, check_overran) = if self.r.pos.saturating_add(need) <= data_len {
+            (self.rem_groups, false)
+        } else {
+            let safe_m = data_len.saturating_sub(self.r.pos.saturating_add(16)) / 125;
+            if safe_m >= 1 {
+                (safe_m, false)
+            } else {
+                (1, true)
+            }
+        };
+        self.rem_groups -= take;
+        self.rem_syms = take * GROUP;
+        self.check_overran = check_overran;
+    }
+
+    /// Finish the remaining `< 2 * STEPS` tail (or near-EOF `check_overran` group) of the current
+    /// slice using `Huff::decode_tail`, then advance to the next slice.
+    #[inline(always)]
+    fn finish_slice(&mut self, scratch: &mut ScanScratch, data: &[u8]) {
+        if self.rem_syms > 0 {
+            let t = &scratch.tables[self.g as usize];
+            match t.decode_tail(
+                &mut self.r,
+                data,
+                &mut scratch.chunk,
+                &mut self.ck,
+                &mut self.syms,
+                self.rem_syms,
+            ) {
+                Ok(true) => {
+                    self.rem_syms = 0;
+                    self.done = true;
+                    return;
+                }
+                Ok(false) => {
+                    self.rem_syms = 0;
+                }
+                Err(err) => {
+                    self.rem_syms = 0;
+                    self.done = true;
+                    self.result = Err(err);
+                    return;
+                }
+            }
+        }
+        if self.check_overran && self.r.pos > data.len() && self.r.overran(data) {
+            self.done = true;
+            self.result = Err(ErrorKind::Truncated);
+            return;
+        }
+        self.advance_slice(&scratch.selectors[..self.sel_cap], data.len());
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn finish_slice_bmi2(lane: &mut ActiveLane, scratch: &mut ScanScratch, data: &[u8]) {
+    lane.finish_slice(scratch, data);
+}
+
+#[inline(never)]
+fn finish_slice_scalar(lane: &mut ActiveLane, scratch: &mut ScanScratch, data: &[u8]) {
+    lane.finish_slice(scratch, data);
+}
+
+#[cold]
+#[inline(never)]
+fn flush_chunk(syms: &mut Vec<u16>, chunk: &[u16; CHUNK_LEN], ck: &mut usize) {
+    syms.extend_from_slice(&chunk[..*ck]);
+    *ck = 0;
+}
+
+/// Register-resident lockstep two-lane pair loop: keeps the 5-step fast path completely
+/// call-free so `(abuf, alive, bbuf, blive, luta, lutb)` stay in CPU registers with zero
+/// critical-chain spills, while avoiding per-selector-switch `#[inline(never)]` roundtrips
+/// and outlining rare `flush_chunk` and `< 10`-symbol `finish_slice` tails.
+#[inline(always)]
+fn decode_pair_step_inner(
+    a: &mut ActiveLane,
+    sa: &mut ScanScratch,
+    b: &mut ActiveLane,
+    sb: &mut ScanScratch,
+    data: &[u8],
+    mut finish: impl FnMut(&mut ActiveLane, &mut ScanScratch, &[u8]),
+) {
+    while !a.done && !b.done {
+        if a.check_overran || a.rem_syms < 2 * STEPS {
+            finish(a, sa, data);
+            continue;
+        }
+        if b.check_overran || b.rem_syms < 2 * STEPS {
+            finish(b, sb, data);
+            continue;
+        }
+
+        let ta = &sa.tables[a.g as usize];
+        let tb = &sb.tables[b.g as usize];
+        let luta: &[u32; 1024] = &ta.lut;
+        let lutb: &[u32; 1024] = &tb.lut;
+        let ca = &mut sa.chunk;
+        let cb = &mut sb.chunk;
+
+        let mut ra = a.r;
+        let mut rb = b.r;
+        let mut cka = a.ck;
+        let mut ckb = b.ck;
+        let before_a = cka;
+        let before_b = ckb;
+        let stop_a = (cka + (a.rem_syms - 2 * STEPS)).min(CHUNK_STOP);
+        let stop_b = (ckb + (b.rem_syms - 2 * STEPS)).min(CHUNK_STOP);
+        let eoba = a.eob;
+        let eobb = b.eob;
+        ra.refill(data);
+        rb.refill(data);
+
+        // 0 = chunk/run boundary; 1 = lane A done/err; 2 = lane B done/err
+        let mut done_lane = 0u8;
+        let mut done_res: Result<(), ErrorKind> = Ok(());
+
+        'chunk: while cka <= stop_a && ckb <= stop_b {
+            let ba: &mut [u16; 18] = (&mut ca[cka..cka + 18]).try_into().unwrap();
+            let bb: &mut [u16; 18] = (&mut cb[ckb..ckb + 18]).try_into().unwrap();
+            let mut abuf = ra.buf;
+            let mut alive = ra.live;
+            let mut bbuf = rb.buf;
+            let mut blive = rb.live;
+            let mut bka = 0usize;
+            let mut bkb = 0usize;
+            let mut slow_lane = 0u8;
+            let mut slow_e = 0u32;
+
+            for _ in 0..STEPS {
+                let ea = luta[(abuf >> (64 - LUT_BITS)) as usize];
+                let ca_cnt = (ea >> CNT_SH) as usize;
+                if ca_cnt == 0 {
+                    slow_lane = 1;
+                    slow_e = ea;
+                    break;
+                }
+                abuf = abuf.wrapping_shl(ea);
+                alive -= (ea as u8) as u32;
+                let idxa = bka & 15;
+                let dsta = &mut ba[idxa..idxa + 2];
+                dsta[0] = ((ea >> SYM1) as u8) as u16;
+                dsta[1] = ((ea >> SYM2) as u8) as u16;
+                bka += ca_cnt;
+
+                let eb = lutb[(bbuf >> (64 - LUT_BITS)) as usize];
+                let cb_cnt = (eb >> CNT_SH) as usize;
+                if cb_cnt == 0 {
+                    slow_lane = 2;
+                    slow_e = eb;
+                    break;
+                }
+                bbuf = bbuf.wrapping_shl(eb);
+                blive -= (eb as u8) as u32;
+                let idxb = bkb & 15;
+                let dstb = &mut bb[idxb..idxb + 2];
+                dstb[0] = ((eb >> SYM1) as u8) as u16;
+                dstb[1] = ((eb >> SYM2) as u8) as u16;
+                bkb += cb_cnt;
+            }
+
+            if slow_lane == 0 {
+                ra.buf = abuf;
+                ra.live = alive;
+                rb.buf = bbuf;
+                rb.live = blive;
+                cka += bka;
+                ckb += bkb;
+                ra.refill(data);
+                rb.refill(data);
+                continue;
+            }
+
+            if slow_lane == 1 {
+                let (s, after) = ta.decode_entry_slow(
+                    slow_e,
+                    Reg {
+                        pos: ra.pos,
+                        buf: abuf,
+                        live: alive,
+                    },
+                    data,
+                );
+                ra = after;
+                rb.buf = bbuf;
+                rb.live = blive;
+                match s {
+                    Ok(sym) => {
+                        ba[bka & 15] = sym;
+                        bka += 1;
+                        cka += bka;
+                        ckb += bkb;
+                        if sym == eoba {
+                            done_lane = 1;
+                            break 'chunk;
+                        }
+                    }
+                    Err(err) => {
+                        cka += bka;
+                        ckb += bkb;
+                        done_lane = 1;
+                        done_res = Err(err);
+                        break 'chunk;
+                    }
+                }
+            } else {
+                let (s, after) = tb.decode_entry_slow(
+                    slow_e,
+                    Reg {
+                        pos: rb.pos,
+                        buf: bbuf,
+                        live: blive,
+                    },
+                    data,
+                );
+                rb = after;
+                ra.buf = abuf;
+                ra.live = alive;
+                match s {
+                    Ok(sym) => {
+                        bb[bkb & 15] = sym;
+                        bkb += 1;
+                        cka += bka;
+                        ckb += bkb;
+                        if sym == eobb {
+                            done_lane = 2;
+                            break 'chunk;
+                        }
+                    }
+                    Err(err) => {
+                        cka += bka;
+                        ckb += bkb;
+                        done_lane = 2;
+                        done_res = Err(err);
+                        break 'chunk;
+                    }
+                }
+            }
+            ra.refill(data);
+            rb.refill(data);
+        }
+
+        a.r = ra;
+        b.r = rb;
+        a.ck = cka;
+        b.ck = ckb;
+        if done_lane == 0 {
+            a.rem_syms -= cka - before_a;
+            b.rem_syms -= ckb - before_b;
+            if a.ck > CHUNK_STOP {
+                flush_chunk(&mut a.syms, &sa.chunk, &mut a.ck);
+            }
+            if b.ck > CHUNK_STOP {
+                flush_chunk(&mut b.syms, &sb.chunk, &mut b.ck);
+            }
+        } else if done_lane == 1 {
+            a.rem_syms = 0;
+            b.rem_syms -= ckb - before_b;
+            if done_res.is_ok() {
+                flush_chunk(&mut a.syms, &sa.chunk, &mut a.ck);
+            }
+            if b.ck > CHUNK_STOP {
+                flush_chunk(&mut b.syms, &sb.chunk, &mut b.ck);
+            }
+            a.done = true;
+            a.result = done_res;
+        } else {
+            a.rem_syms -= cka - before_a;
+            b.rem_syms = 0;
+            if done_res.is_ok() {
+                flush_chunk(&mut b.syms, &sb.chunk, &mut b.ck);
+            }
+            if a.ck > CHUNK_STOP {
+                flush_chunk(&mut a.syms, &sa.chunk, &mut a.ck);
+            }
+            b.done = true;
+            b.result = done_res;
+        }
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn decode_pair_step_bmi2(
+    a: &mut ActiveLane,
+    sa: &mut ScanScratch,
+    b: &mut ActiveLane,
+    sb: &mut ScanScratch,
+    data: &[u8],
+) {
+    decode_pair_step_inner(a, sa, b, sb, data, |lane, scratch, d| {
+        // SAFETY: `decode_pair_step_bmi2` already requires BMI2 via `#[target_feature]`.
+        unsafe { finish_slice_bmi2(lane, scratch, d) }
+    });
+}
+
+#[inline(never)]
+fn decode_pair_step_scalar(
+    a: &mut ActiveLane,
+    sa: &mut ScanScratch,
+    b: &mut ActiveLane,
+    sb: &mut ScanScratch,
+    data: &[u8],
+) {
+    decode_pair_step_inner(a, sa, b, sb, data, finish_slice_scalar);
+}
+
+/// Advance two active lanes in lockstep until either lane finishes its block (EOB or error).
+pub(crate) fn decode_pair_step(
+    a: &mut ActiveLane,
+    sa: &mut ScanScratch,
+    b: &mut ActiveLane,
+    sb: &mut ScanScratch,
+    data: &[u8],
+) {
+    #[cfg(target_arch = "x86_64")]
+    if std::is_x86_feature_detected!("bmi2") {
+        // SAFETY: `std::is_x86_feature_detected!("bmi2")` guarantees BMI2 instructions.
+        // `decode_pair_step_bmi2` executes only safe Rust (plus BMI2 `finish_slice_bmi2`)
+        // under `#![deny(unsafe_op_in_unsafe_fn)]`.
+        unsafe { decode_pair_step_bmi2(a, sa, b, sb, data) };
+        return;
+    }
+    decode_pair_step_scalar(a, sa, b, sb, data);
+}
+
+#[inline(always)]
+fn decode_single_lane_inner(a: &mut ActiveLane, sa: &mut ScanScratch, data: &[u8]) {
+    while !a.done {
+        a.finish_slice(sa, data);
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+unsafe fn decode_single_lane_bmi2(a: &mut ActiveLane, sa: &mut ScanScratch, data: &[u8]) {
+    decode_single_lane_inner(a, sa, data);
+}
+
+fn decode_single_lane_scalar(a: &mut ActiveLane, sa: &mut ScanScratch, data: &[u8]) {
+    decode_single_lane_inner(a, sa, data);
+}
+
+/// Finish a single active lane (e.g. end-of-stream tail or when no speculative partner exists).
+pub(crate) fn decode_single_lane(a: &mut ActiveLane, sa: &mut ScanScratch, data: &[u8]) {
+    #[cfg(target_arch = "x86_64")]
+    if std::is_x86_feature_detected!("bmi2") {
+        // SAFETY: `std::is_x86_feature_detected!("bmi2")` guarantees BMI2 instructions.
+        // `decode_single_lane_bmi2` executes only safe Rust under `#![deny(unsafe_op_in_unsafe_fn)]`.
+        unsafe { decode_single_lane_bmi2(a, sa, data) };
+        return;
+    }
+    decode_single_lane_scalar(a, sa, data);
 }
 
 #[cfg(test)]
