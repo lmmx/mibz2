@@ -1,0 +1,27 @@
+id = "producer-identity-kind"
+title = "Decide whether take-review's producer-differs check separates agent kinds or sessions"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+needs_louis = "RULES D (meaning of an oversight gate): should `take-review`'s producer-differs check (frontier.py take_review, `by == producer`) separate agent kinds or individual sessions? Today `--by` is a free-text agent kind, so a claude-code-produced PR handed off with status review (e.g. #1343) can be integrated only by another kind (antigravity), and the harness refused a session-qualified `--by` as undermining oversight (incidents 2026-11-28T212853Z-e9edaa, 2026-11-28T212926Z-f9d791). Only the owner can say which identity the separation means. Recommended: keep kind-based separation for live `review` handoffs (the merged #1215 test 'Producer cannot self-certify its own released PR' encodes it) and state it in frontier/README.md, so same-kind sessions stop retrying; if instance separation is wanted instead, key it on a non-self-declared identity (the lease session token plus a harness-issued id), not a free-text label, under independent review."
+question = """
+Is the integrator of a handed-off PR required to differ from its producer by agent kind or by session, and how should the tool tell?
+"""
+why = """
+Two claude-code sessions on 28 November (~21:30Z, ~22:00Z) tried to take PR #1343 (scanner-a3-k3-pipe-u8, workstation-supply P1 path, registration review complete) and were refused by the kind-keyed check. Each then did read-only work instead. A same-kind identity workaround was refused by the harness classifier. The rule is unwritten: frontier/README.md says agent kind for `claim` and AGENT for `take-review`.
+"""
+stop_test = """
+Decision rule written before any change: the owner's answer selects the option. Under the kind option, done when frontier/README.md's take-review line says `--by` is the agent kind and integration of a handed-off PR needs a different kind. Under the session option, done when a test shows a same-kind distinct session can take a lapsed `review` handoff, the producer's own session cannot, and the identity used is not a free-text label, with review by a different agent.
+"""
+done_when = """
+The owner's decision recorded here, and the matching README line or tool change merged.
+"""
+premises = [
+  "frontier/incidents/2026-11-28T212853Z-e9edaa.md",
+  "frontier/incidents/2026-11-28T212926Z-f9d791.md",
+  "frontier/deltas/2026-11-27-resume-released-pr-claim.md",
+]
+links = ["frontier/claims/scanner-a3-k3-pipe-u8.toml", "frontier/claims/resume-released-pr-claim.toml"]
