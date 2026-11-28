@@ -1,14 +1,14 @@
 {
-  "archived": 19,
+  "archived": 20,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-29T00:57:19Z",
   "mode": "swarm",
-  "reason": "23:24Z sweep: #9 archived (19 total); #11 running",
+  "reason": "final: 20 of 20 started, 0 refused, 20 archived at 23:31Z, 0 recovery requests; owner-directed handoff and release of the earlier custodian's sensate-flow-regulation hold (#1459)",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-28T22:57:19Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-28T23:24:39Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-11-28T23:31:17Z"
 }
