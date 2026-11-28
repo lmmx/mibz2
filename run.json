@@ -1,7 +1,7 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 6,
-  "blocked": null,
+  "blocked": 0,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -12,11 +12,11 @@
   "custody_deadline": "2026-11-28T23:25:56Z",
   "deadline": "2026-11-28T21:55:56Z",
   "mode": "flux",
-  "reason": "charged attempt 6",
+  "reason": "first wave of 6; further admissions only on fresh work supply at checkpoints",
   "requested": null,
-  "started": null,
+  "started": 6,
   "started_at": "2026-11-28T21:25:56Z",
   "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-11-28T21:27:49Z"
+  "unarchived": 6,
+  "updated_at": "2026-11-28T21:28:10Z"
 }
