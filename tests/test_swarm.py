@@ -458,6 +458,18 @@ class ConsolidationTests(unittest.TestCase):
         _, calm = self.m.consolidation(claims, [], max_open=12, created=3, resolved=3)
         self.assertEqual(calm, [])
 
+    def test_shallow_history_still_names_excess_ideas(self):
+        """Incident 6cfd07: elevated pressure with no history must not read as nothing to do."""
+        claims = [_c(f"i{i}", status="idea", priority=2 + (i % 3)) for i in range(5)]
+        over, got = self.m.consolidation(
+            claims, [], max_open=2, created=None, resolved=None, added_at={}, drifted=set()
+        )
+        self.assertIn("ELEVATED", over[0])
+        self.assertTrue(any("--unshallow" in line for line in over))
+        self.assertEqual(len(got), 1)  # backlog 5 against target 4
+        self.assertEqual(got[0]["id"], "i2")  # lowest priority first (priority 4), then id
+        self.assertIn("shallow", got[0]["why"][0])
+
     def test_calibration_and_prediction(self):
         claims = [_c("one", expected_utility=3)]
         ds = self.deltas(
