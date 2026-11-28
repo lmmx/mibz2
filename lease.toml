@@ -1,10 +1,10 @@
-id = "rle1-2load-filter-build"
+id = "preshifted-inline-back"
 holder = "claude-code"
-session = "02ae27c0f3cf"
-claimed_at = "2026-11-28T23:01:05+00:00"
-expires = "2026-11-29T07:01:05+00:00"
+session = "0e5b5a1914b9"
+claimed_at = "2026-11-28T23:01:16+00:00"
+expires = "2026-11-29T00:01:16+00:00"
 owned_paths = []
 mechanisms = []
-base = "c32c74f5b19fd26860045c507a46b9e3ea52cd07"
+base = "02ca24f441f88d1fb2547b60d838ffc5447fd4b7"
 released = false
 purpose = "consolidation"
