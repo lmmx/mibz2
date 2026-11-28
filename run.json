@@ -1,14 +1,14 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custody_deadline": "2026-11-29T01:34:59Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "20 of 20 started 23:35-23:36Z, 0 refused; custody wakeups armed",
   "requested": 20,
-  "started": null,
+  "started": 20,
   "started_at": "2026-11-28T23:34:59Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-11-28T23:34:59Z"
+  "state": "active",
+  "unarchived": 20,
+  "updated_at": "2026-11-28T23:36:31Z"
 }
