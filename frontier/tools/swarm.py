@@ -866,20 +866,32 @@ def consolidation(
             }
         )
     # Under elevated sprawl, the oldest ideas beyond the backlog target also ask for a decision.
+    # On shallow history (every cloud session's start) ages are unknown: say so, and still name the
+    # excess ideas, lowest priority first, so elevated pressure stays actionable (incident 6cfd07).
     excess = counts["idea"] - backlog_target
-    if elevated and excess > 0 and added_at:
+    if elevated and excess > 0:
         named = {x["id"] for x in candidates}
-        old = sorted(
-            (
-                c
-                for c in active
-                if c.get("status") == "idea"
-                and c["id"] not in named
-                and c.get("kind") not in RECURRING
-                and c["id"] in added_at
-            ),
-            key=lambda c: added_at[c["id"]],
-        )
+        pool = [
+            c
+            for c in active
+            if c.get("status") == "idea"
+            and c["id"] not in named
+            and c.get("kind") not in RECURRING
+            and (not added_at or c["id"] in added_at)
+        ]
+        if added_at:
+            old = sorted(pool, key=lambda c: added_at[c["id"]])
+            reason = "among the oldest ideas over the backlog target: admit, narrow, merge or rest"
+        else:
+            old = sorted(pool, key=lambda c: (-c.get("priority", 3), c["id"]))
+            reason = (
+                "over the backlog target, lowest priority first (ages unknown on shallow "
+                "history): admit, narrow, merge or rest"
+            )
+            out.append(
+                "- history is incomplete (shallow clone): age and premise-drift reasons are "
+                "missing; `git fetch --unshallow origin` lists every candidate"
+            )
         for c in old[:excess]:
             take = not c.get("needs_louis") and c["id"] not in held
             guard = (
@@ -894,9 +906,7 @@ def consolidation(
                     "id": c["id"],
                     "status": "idea",
                     "fingerprint": fingerprint(c, claims),
-                    "why": [
-                        "among the oldest ideas over the backlog target: admit, narrow, merge or rest"
-                    ],
+                    "why": [reason],
                     "guard": guard + ([] if take else ["not takeable"]),
                     "take": take,
                     "flags": [],
