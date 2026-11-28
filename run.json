@@ -1,7 +1,7 @@
 {
   "archived": 7,
   "attempts": 10,
-  "blocked": 1,
+  "blocked": 3,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -12,11 +12,11 @@
   "custody_deadline": "2026-11-28T23:25:56Z",
   "deadline": "2026-11-28T21:55:56Z",
   "mode": "flux",
-  "reason": "custody: archived #10 (consolidated huff-bmi2-build in #1422); #4 #9 working, #5 blocked",
+  "reason": "final: 10 of 20 attempts, 10 started, 0 refused; recruitment closed 21:52Z (contested supply, usage warning); 7 archived; 3 unarchived (#4 #5 #9: completed, work merged or closed, unpushed_work true; incident PR #1430); custody scheduling stopped 22:25Z with only blocked exceptions left",
   "requested": null,
   "started": 10,
   "started_at": "2026-11-28T21:25:56Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-11-28T22:00:44Z"
+  "updated_at": "2026-11-28T22:20:23Z"
 }
