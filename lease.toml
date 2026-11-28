@@ -6,4 +6,4 @@ expires = "2026-11-29T04:45:48+00:00"
 owned_paths = []
 mechanisms = ["custody-recovery"]
 base = "140d4ebeee728f8e4671701a4be201e825af4675"
-released = false
+released = true
