@@ -316,7 +316,12 @@ def run_start(mode, requested):
         ptr_sha, ptr = read_ref(FLUX_POINTER, "flux.json")
         if ptr and ptr.get("run"):
             _, prev = read_ref(RUN_PREFIX + ptr["run"], "run.json")
-            if prev and prev.get("state") != "stopped":
+            if prev is None:  # records are published before the pointer: this is not "no run"
+                sys.exit(
+                    f"not started: the flux pointer names {ptr['run']}, which has no record; "
+                    "uncertain state admits nobody (report it in frontier/incidents/)"
+                )
+            if prev.get("state") != "stopped":
                 sys.exit(
                     f"not started: flux run {ptr['run']} is {prev.get('state')}; one at a time"
                 )
@@ -330,15 +335,25 @@ def run_start(mode, requested):
             sys.exit(f"not started: requested {requested}, launch target {target}")
         record["requested"] = requested
     tag = f"{t.strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(3)}"
-    if mode == "flux":
-        ok, out = write_ref(FLUX_POINTER, "flux.json", {"run": tag}, ptr_sha, f"flux run {tag}")
-        if not ok:
-            sys.exit(
-                f"not started: another custodian moved the flux pointer first, or the push failed:\n{out}"
-            )
+    # The record first, then (flux) the pointer: a pointer never names a record that is not there.
     ok, out = write_ref(RUN_PREFIX + tag, "run.json", record, "", f"run {tag}: {mode} started")
     if not ok:
         sys.exit(f"not published:\n{out}")
+    if mode == "flux":
+        ok, out = write_ref(FLUX_POINTER, "flux.json", {"run": tag}, ptr_sha, f"flux run {tag}")
+        if not ok:
+            rsha, rec = read_ref(RUN_PREFIX + tag, "run.json")
+            rec.update(
+                state="stopped",
+                reason="lost the start race; never admitted anyone",
+                updated_at=stamp(now()),
+            )
+            write_ref(
+                RUN_PREFIX + tag, "run.json", rec, rsha, f"run {tag}: stopped, lost start race"
+            )
+            sys.exit(
+                f"not started: another custodian moved the flux pointer first, or the push failed:\n{out}"
+            )
     print(f"run {tag} published ({mode}); tag every session and wakeup with it")
     if mode == "flux":
         print(

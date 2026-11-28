@@ -578,9 +578,39 @@ class SecondReviewTests(unittest.TestCase):
         ok_a, _ = ma.write_ref(ma.FLUX_POINTER, "flux.json", {"run": "x"}, sha_a, "a")
         ok_b, _ = mb.write_ref(mb.FLUX_POINTER, "flux.json", {"run": "y"}, sha_b, "b")
         self.assertEqual((ok_a, ok_b), (True, False))
-        self.assertEqual(tool(a, "swarm.py", "run", "start", "--mode", "flux").returncode, 0)
-        r = tool(b, "swarm.py", "run", "start", "--mode", "flux")
+        # End to end on a fresh medium: the first start wins, the second is refused.
+        sb2 = Sandbox(self.tmp / "s2") if (self.tmp / "s2").mkdir() is None else None
+        c, d = sb2.clone("c"), sb2.clone("d")
+        self.assertEqual(tool(c, "swarm.py", "run", "start", "--mode", "flux").returncode, 0)
+        r = tool(d, "swarm.py", "run", "start", "--mode", "flux")
         self.assertIn("one at a time", r.stdout + r.stderr)
+
+    def test_pointer_without_record_admits_nobody_and_loser_stops_its_record(self):
+        sb = Sandbox(self.tmp)
+        a, b = sb.clone("a"), sb.clone("b")
+        ma = module(a)
+        sha, _ = ma.read_ref(ma.FLUX_POINTER, "flux.json")
+        ma.write_ref(ma.FLUX_POINTER, "flux.json", {"run": "ghost"}, sha, "ghost")
+        r = tool(b, "swarm.py", "run", "start", "--mode", "flux")
+        self.assertIn("has no record", r.stdout + r.stderr)
+        self.assertNotEqual(r.returncode, 0)
+        # Lose the pointer swap after publishing: the loser's own record is stopped at once.
+        sb2 = Sandbox(self.tmp / "s2") if (self.tmp / "s2").mkdir() is None else None
+        c = sb2.clone("c")
+        mc = module(c)
+        real = mc.write_ref
+
+        def racing(ref, name, data, parent, message):
+            if ref == mc.FLUX_POINTER:
+                real(ref, name, {"run": "other"}, parent, "a rival got there first")
+            return real(ref, name, data, parent, message)
+
+        mc.write_ref = racing
+        with self.assertRaises(SystemExit):
+            mc.run_start("flux", None)
+        mc.write_ref = real
+        own = [d for _, _, d in mc.runs()]
+        self.assertEqual([d["state"] for d in own], ["stopped"])
 
     def test_non_utf8_incident_is_reported_not_fatal(self):
         sb = Sandbox(self.tmp)
