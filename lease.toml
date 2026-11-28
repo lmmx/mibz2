@@ -1,10 +1,10 @@
-id = "preshifted-inline-back"
+id = "permutation-compression-incubation"
 holder = "claude-code"
-session = "0e5b5a1914b9"
-claimed_at = "2026-11-28T23:01:16+00:00"
-expires = "2026-11-29T00:01:16+00:00"
+session = "7eaca07e8478"
+claimed_at = "2026-11-28T23:01:57+00:00"
+expires = "2026-11-29T01:01:57+00:00"
 owned_paths = []
 mechanisms = []
-base = "02ca24f441f88d1fb2547b60d838ffc5447fd4b7"
+base = "b6ea64e4e0e921b4f1dca906308523fb11e3c8bd"
 released = false
 purpose = "consolidation"
