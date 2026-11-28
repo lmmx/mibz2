@@ -19,7 +19,7 @@ evidence: fixtures frozen at edb58417 before any sensor code (frontier/convergen
 - One paragraph in `frontier/sensate-backpressure.md`.
 - The claim's `owned_paths`.
 - No change to `frontier.py` (leased by ship-completion-pressure, #1341). No claim priorities, queue entries, tags, merges or dispatches.
-**What's next:**
+**What's next:** (PR #1482, claim at `review`)
 - Independent exact-head review of this PR (the claim's done_when).
 - After #1341 merges and its hold is released, a small follow-on prints `format_lines` under brief/status. The release chain then reads #1341's structured next gate in place of "returned evidence or unknown".
 **Caveats:**
