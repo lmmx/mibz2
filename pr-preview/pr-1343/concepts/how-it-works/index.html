@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="mibz2's scanner thread, its workers, and the inverse BWT walked as interleaved chains.">
+        <meta name="description" content="mibz2's scanner thread, its workers, run-compressed inversion, and the multi-chain inverse BWT.">
       
       
         <meta name="author" content="Louis Maddox">
@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=854180ef544d">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=e2e2c684ffdc">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=854180ef544d">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=e2e2c684ffdc">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=854180ef544d">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=e2e2c684ffdc">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=854180ef544d">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=e2e2c684ffdc">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=854180ef544d">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=e2e2c684ffdc">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=854180ef544d">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=e2e2c684ffdc">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=854180ef544d">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=e2e2c684ffdc">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -92,7 +92,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="mibz2">
   <meta property="og:title" content="How it works">
-  <meta property="og:description" content="mibz2's scanner thread, its workers, and the inverse BWT walked as interleaved chains.">
+  <meta property="og:description" content="mibz2's scanner thread, its workers, run-compressed inversion, and the multi-chain inverse BWT.">
   <meta property="og:url" content="https://lmmx.github.io/mibz2/pr-preview/pr-1343/concepts/how-it-works/">
   <meta property="og:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-1343/assets/social/default.png">
   <meta property="og:image:type" content="image/png">
@@ -101,7 +101,7 @@
   <meta property="og:image:alt" content="How it works">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="How it works">
-  <meta name="twitter:description" content="mibz2's scanner thread, its workers, and the inverse BWT walked as interleaved chains.">
+  <meta name="twitter:description" content="mibz2's scanner thread, its workers, run-compressed inversion, and the multi-chain inverse BWT.">
   <meta name="twitter:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-1343/assets/social/default.png">
   <meta name="twitter:image:alt" content="How it works">
 
@@ -1246,6 +1246,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1292,6 +1296,60 @@
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
               
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-when-the-virtual-machine-lies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  When the virtual machine lies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-python-line-delivery-stable-abi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  26× faster Python line reads in abi3
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
                 
               
                 
@@ -1558,10 +1616,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_11" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_13" >
         
           
-          <label class="md-nav__link" for="__nav_7_11" id="__nav_7_11_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_13" id="__nav_7_13_label" tabindex="0">
             
   
   
@@ -1579,8 +1637,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_11_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_11">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_13_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_13">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1673,10 +1731,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_14" >
         
           
-          <label class="md-nav__link" for="__nav_7_12" id="__nav_7_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_14" id="__nav_7_14_label" tabindex="0">
             
   
   
@@ -1694,8 +1752,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_12_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_12">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_14_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_14">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2220,10 +2278,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_29" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_31" >
         
           
-          <label class="md-nav__link" for="__nav_7_29" id="__nav_7_29_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_31" id="__nav_7_31_label" tabindex="0">
             
   
   
@@ -2241,8 +2299,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_29_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_29">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_31_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_31">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2362,10 +2420,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_31" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_33" >
         
           
-          <label class="md-nav__link" for="__nav_7_31" id="__nav_7_31_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_33" id="__nav_7_33_label" tabindex="0">
             
   
   
@@ -2383,8 +2441,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_31_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_31">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_33_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_33">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2666,10 +2724,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_39" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_41" >
         
           
-          <label class="md-nav__link" for="__nav_7_39" id="__nav_7_39_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_41" id="__nav_7_41_label" tabindex="0">
             
   
   
@@ -2687,8 +2745,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_39_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_39">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_41_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_41">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2835,10 +2893,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_42" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_44" >
         
           
-          <label class="md-nav__link" for="__nav_7_42" id="__nav_7_42_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_44" id="__nav_7_44_label" tabindex="0">
             
   
   
@@ -2856,8 +2914,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_42_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_42">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_44_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_44">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -3058,10 +3116,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_47" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_49" >
         
           
-          <label class="md-nav__link" for="__nav_7_47" id="__nav_7_47_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_49" id="__nav_7_49_label" tabindex="0">
             
   
   
@@ -3079,8 +3137,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_47_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_47">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_49_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_49">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -3200,10 +3258,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_49" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_51" >
         
           
-          <label class="md-nav__link" for="__nav_7_49" id="__nav_7_49_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_7_51" id="__nav_7_51_label" tabindex="0">
             
   
   
@@ -3221,8 +3279,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_49_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_7_49">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_51_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_51">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -3664,19 +3722,45 @@
   are read. It finds blocks exactly, not by searching for the block magic, so a magic
   inside a block's data is never taken for a block. It is roughly a tenth of a decode on
   well-compressed text, more on poorly compressible data.</li>
-<li><strong>The workers.</strong> Each worker finishes a block: move-to-front, the T-vector, the inverse
-  BWT walk, RLE1 and the CRC.</li>
+<li><strong>The workers.</strong> Each worker finishes a block: move-to-front (emitting run records on
+  compressible blocks), the inverse BWT, RLE1 (undone in place on the worker's output
+  buffer) and the block CRC.</li>
 <li><strong>The reader</strong> takes the blocks in order. A block's error reaches the reader only once
   every block before it has been read.</li>
-<li><strong>Memory is bounded:</strong> at most <code>slots</code> blocks are in flight (by default twice the
-  threads), and the buffers are reused from block to block.</li>
+<li><strong>Memory is bounded:</strong> at most <code>slots</code> blocks are in flight (<code>SLOTS_PER_THREAD = 4</code>
+  per thread by default in <code>decode_parallel</code> and <code>BzReader::parallel</code>, scaled to the
+  active teams or trimmed workers when a plan uses fewer), and buffers are reused from
+  block to block. Plain workers also cap decoded bytes waiting unread for the reader at
+  <code>READY_BYTES</code> (12 MiB), holding the scanner and workers within <code>threads + 2</code> blocks
+  ahead of the reader past that cap and bounding the recycled output pool in bytes so
+  high-expansion run-only blocks cannot inflate peak memory.</li>
 </ul>
-<p>With one thread, the same phases run in order on the calling thread.</p>
+<p>With one thread, the same phases run in order on the calling thread. With multiple
+threads, <code>Plan::for_threads</code> decides whether to run independent workers (a block each) or
+cooperative teams sharing a block's table on larger machines where independent tables
+would spill out of L3 cache.</p>
 <h2 id="the-walk">The walk<a class="headerlink" href="#the-walk" title="Permanent link">&para;</a></h2>
 <p>The inverse BWT is a chain of dependent loads: each step's row is the previous step's
-load. A plain walk keeps one load in flight. The default walk
-(<code>bwt::walk_segments_room</code>, the flagged walk in passes) keeps many, one a lane
-(<a href="../couriers/">Why 32 couriers beat one</a> explains why, and where it stops paying):</p>
+load. A plain walk keeps one load in flight. mibz2 uses two complementary routes behind
+<code>bwt::InverseBwt</code>, chosen per block:</p>
+<p><strong>Run-compressed inversion (the default on compressible blocks).</strong> On blocks with few
+distinct symbols, move-to-front emits compact run records directly instead of expanding a
+full per-row T-vector:</p>
+<ul>
+<li>On the calling thread (<code>decode</code>, <code>BzReader::new</code>, <code>decode_blocks</code>) and on parallel
+  workers below 8 threads, mibz2 uses <code>bwt::Cells</code> (Rauzy–Veech induction over run
+  records under a bounded admission gate).</li>
+<li>From 8 workers (<code>LAZY_FROM_THREADS</code>), workers switch to <code>bwt::OpenCells</code>: the
+  open-return kernel eliminates thick whole-strip runs as an interval exchange and walks
+  the smaller retained permutation (from both ends on large blocks via XOR links), falling
+  back to <code>bwt::LazyCells</code> (lazy letter slots) on denser run blocks.</li>
+</ul>
+<p><strong>Multi-chain T-vector fallback (<code>bwt::Segmented</code>).</strong> Every block that <code>Cells</code> or
+<code>OpenCells</code> does not admit — such as random bytes or dense binary records — falls back to
+a full T-vector walked with memory-level parallelism
+(<a href="../couriers/">Why 32 couriers beat one</a> explains why, and where it stops paying).
+<code>Segmented</code> uses a backward LF pass (<code>walk_back_room</code>) where it fits and
+<code>walk_segments_room</code> otherwise:</p>
 <ul>
 <li>512 pseudo-random rows, the walk's first among them, are segment starts;</li>
 <li>each start is flagged in its own T-vector entry, which ends the segment before it;</li>
@@ -3688,16 +3772,17 @@ load. A plain walk keeps one load in flight. The default walk
   <a href="https://github.com/lmmx/mibz2/pull/37">#37</a>);</li>
 <li>the segments are joined in order.</li>
 </ul>
-<p>It equals the plain walk on every list, lists of several cycles included: the join follows
-the segments' links until the block's length is reached. The flags are cleared before the
-walk returns. Blocks under 64 Ki are walked plainly. The kernel is behind
-<code>bwt::InverseBwt</code> (<code>Segmented</code>, the default; <code>Plain</code>), so a walk can be swapped and timed
-as part of the whole decoder.</p>
+<p>Both routes match the plain walk on every block, lists of several cycles included. Flags
+are cleared before a segmented walk returns, and blocks under 64 KiB are walked plainly.
+Every kernel sits behind <code>bwt::InverseBwt</code> (<code>Cells</code>, <code>OpenCells</code>, <code>LazyCells</code>,
+<code>Segmented</code>, <code>Plain</code>, and <code>Cooperative&lt;K&gt;</code> for multi-thread teams), so any walk can be
+swapped and timed as part of the whole decoder.</p>
 <h2 id="kernels">Kernels<a class="headerlink" href="#kernels" title="Permanent link">&para;</a></h2>
-<p><code>Kernels::detect()</code> chooses at run time: AVX2 (with BMI1) for move-to-front and RLE1, and
-PCLMULQDQ for the CRC. Each has a scalar twin, used on any other CPU and on aarch64
-(<code>Kernels::scalar()</code>). The walk's gain is scalar code, memory-level parallelism, so it
-holds on any CPU.</p>
+<p><code>Kernels::detect()</code> chooses at run time: AVX2 (with BMI1) for move-to-front, RLE1 and
+run-record generation, and PCLMULQDQ (with SSE4.1 and SSSE3) for the CRC. Each has a
+scalar twin, used on any other CPU and on aarch64 (<code>Kernels::scalar()</code>), and
+<code>Kernels::restrict</code> safely disables individual features. Both run-compressed inversion and
+the multi-chain walk are portable scalar Rust, so their gains hold on any CPU.</p>
 
 
 
@@ -3858,21 +3943,21 @@ holds on any CPU.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=854180ef544d"></script>
+        <script src="../../assets/javascripts/bench.js?v=e2e2c684ffdc"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=854180ef544d"></script>
+        <script src="../../assets/javascripts/couriers.js?v=e2e2c684ffdc"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=854180ef544d"></script>
+        <script src="../../assets/javascripts/blog.js?v=e2e2c684ffdc"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=854180ef544d"></script>
+        <script src="../../assets/javascripts/announce.js?v=e2e2c684ffdc"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=854180ef544d"></script>
+        <script src="../../assets/javascripts/frontier.js?v=e2e2c684ffdc"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=854180ef544d"></script>
+        <script src="../../assets/javascripts/observatory.js?v=e2e2c684ffdc"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=854180ef544d"></script>
+        <script src="../../assets/javascripts/katex.js?v=e2e2c684ffdc"></script>
       
     
   </body>
