@@ -39,6 +39,13 @@ fn mtf_with_syms(
             return unsafe { mtf_avx2(b, syms, ll, counts) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if k.neon {
+            // SAFETY: `k.neon` is set only when ARMv8 NEON was detected (a `Kernels` invariant)
+            return unsafe { mtf_neon(b, syms, ll, counts) };
+        }
+    }
     let _ = k;
     mtf_scalar_with_syms(b, syms, ll, counts)
 }
@@ -315,6 +322,198 @@ unsafe fn mtf_avx2(
         n += 1;
     }
     // SAFETY: the first n bytes were written above, n <= max <= capacity
+    ll.set_len(n);
+    result.map(|()| n)
+}
+
+/// ARMv8 NEON first-level move table for indices `nn < 32` across the 32-byte concatenation
+/// `(f0, f1)`: `vqtbl2q_u8` permutes any 16 bytes from both registers in a single `tbl`
+/// instruction, so each row is 32 bytes (`i0`, `i1`, 1 KiB total).
+#[cfg(target_arch = "aarch64")]
+#[repr(C, align(32))]
+#[derive(Clone, Copy)]
+pub(crate) struct NeonStep {
+    pub(crate) i0: [u8; 16],
+    pub(crate) i1: [u8; 16],
+}
+
+#[cfg(target_arch = "aarch64")]
+const fn neon_steps() -> [NeonStep; 32] {
+    let mut t = [NeonStep {
+        i0: [0; 16],
+        i1: [0; 16],
+    }; 32];
+    let mut nn = 0;
+    while nn < 32 {
+        let mut k = 0;
+        while k < 16 {
+            t[nn].i0[k] = if k == 0 {
+                nn as u8
+            } else if k <= nn {
+                (k - 1) as u8
+            } else {
+                k as u8
+            };
+            t[nn].i1[k] = if nn < 16 {
+                (16 + k) as u8
+            } else if k == 0 {
+                15
+            } else if k <= nn - 16 {
+                (16 + k - 1) as u8
+            } else {
+                (16 + k) as u8
+            };
+            k += 1;
+        }
+        nn += 1;
+    }
+    t
+}
+
+#[cfg(target_arch = "aarch64")]
+pub(crate) static NEON_STEPS: [NeonStep; 32] = neon_steps();
+
+/// ARMv8 NEON second-level move of index `t` (list index `t + 32`, `t < 224`) across
+/// 14 aligned 16-byte rows at `tail`, shifting `f1[15]` into byte 0.
+///
+/// # Safety
+///
+/// ARMv8 NEON must be available; `tail` must point to 224 initialized, 16-byte aligned bytes;
+/// `t < 224`.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+#[inline]
+pub(crate) unsafe fn second_neon(
+    tail: *mut u8,
+    t: usize,
+    f1: std::arch::aarch64::uint8x16_t,
+    idx: std::arch::aarch64::uint8x16_t,
+) -> u8 {
+    use std::arch::aarch64::*;
+    debug_assert!(t < 224);
+    let v = *tail.add(t);
+    let tv = vdupq_n_u8(t as u8);
+    if t < 16 {
+        let r0 = vld1q_u8(tail);
+        let m0 = vcleq_u8(idx, tv);
+        vst1q_u8(tail, vbslq_u8(m0, vextq_u8::<15>(f1, r0), r0));
+    } else if t < 32 {
+        let r0 = vld1q_u8(tail);
+        let r1 = vld1q_u8(tail.add(16));
+        let m1 = vcleq_u8(vaddq_u8(idx, vdupq_n_u8(16)), tv);
+        vst1q_u8(tail, vextq_u8::<15>(f1, r0));
+        vst1q_u8(tail.add(16), vbslq_u8(m1, vextq_u8::<15>(r0, r1), r1));
+    } else {
+        let r: [uint8x16_t; 14] = std::array::from_fn(|j| vld1q_u8(tail.add(16 * j)));
+        for j in 0..14 {
+            let p = vaddq_u8(idx, vdupq_n_u8((16 * j) as u8));
+            let m = vcleq_u8(p, tv);
+            let prev = if j == 0 { f1 } else { r[j - 1] };
+            vst1q_u8(
+                tail.add(16 * j),
+                vbslq_u8(m, vextq_u8::<15>(prev, r[j]), r[j]),
+            );
+        }
+    }
+    v
+}
+
+/// ARMv8 NEON twin of `mtf_avx2`: first 32 list bytes in `(f0, f1)` permuted with two
+/// `vqtbl2q_u8` (`tbl`) instructions per literal, remaining 224 bytes in 14 aligned rows.
+///
+/// # Safety
+///
+/// ARMv8 NEON must be available.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn mtf_neon(
+    b: &Symbols,
+    syms: &[u16],
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+) -> Result<usize, ErrorKind> {
+    use std::arch::aarch64::*;
+    let max = b.max_len;
+    ll.clear();
+    ll.reserve(max);
+    *counts = [0; 256];
+    let s2u = &b.seq_to_unseq;
+    // SAFETY: `s2u` has 256 bytes, so loading `0..16`, `16..32` and copying `32..256` are in bounds.
+    let mut f0 = vld1q_u8(s2u.as_ptr());
+    let mut f1 = vld1q_u8(s2u.as_ptr().add(16));
+    #[repr(align(16))]
+    struct Rows([u8; 224]);
+    let mut rows = Rows([0u8; 224]);
+    rows.0.copy_from_slice(&s2u[32..]);
+    let tail = rows.0.as_mut_ptr();
+    const IDX_ARR: [u8; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+    let idx = vld1q_u8(IDX_ARR.as_ptr());
+    let steps = NEON_STEPS.as_ptr();
+    let (mut run, mut weight) = (0u32, 1u32);
+    let out = ll.as_mut_ptr();
+    let mut n = 0usize;
+    let mut result = Ok(());
+    for &s in syms {
+        if s <= 1 {
+            if weight >= MAX_RUN_WEIGHT {
+                result = Err(ErrorKind::RunTooLong);
+                break;
+            }
+            run += (s as u32 + 1) * weight;
+            weight <<= 1;
+            continue;
+        }
+        if run != 0 {
+            if n + run as usize > max {
+                result = Err(ErrorKind::BlockTooLong);
+                break;
+            }
+            let c = vgetq_lane_u8::<0>(f0);
+            counts[c as usize] += run;
+            if run <= 64 && n + 64 <= max {
+                // SAFETY: `n + 64 <= max <= ll.capacity()`, so writing 64 bytes is in bounds;
+                // bytes past `n + run` are overwritten by subsequent writes or excluded by `set_len`.
+                let v = vdupq_laneq_u8::<0>(f0);
+                vst1q_u8(out.add(n), v);
+                vst1q_u8(out.add(n + 16), v);
+                vst1q_u8(out.add(n + 32), v);
+                vst1q_u8(out.add(n + 48), v);
+            } else {
+                // SAFETY: `n + run <= max <= ll.capacity()`.
+                std::ptr::write_bytes(out.add(n), c, run as usize);
+            }
+            n += run as usize;
+            (run, weight) = (0, 1);
+        }
+        if s == b.eob {
+            break;
+        }
+        if n >= max {
+            result = Err(ErrorKind::BlockTooLong);
+            break;
+        }
+        let nn = ((s - 1) as usize).min(255);
+        if nn < 32 {
+            // SAFETY: `nn < 32 == NEON_STEPS.len()`.
+            let t = steps.add(nn);
+            let i0 = vld1q_u8((*t).i0.as_ptr());
+            let i1 = vld1q_u8((*t).i1.as_ptr());
+            let pair = uint8x16x2_t(f0, f1);
+            f0 = vqtbl2q_u8(pair, i0);
+            f1 = vqtbl2q_u8(pair, i1);
+        } else {
+            // SAFETY: `32 <= nn <= 255`, so `nn - 32 < 224`.
+            let v = second_neon(tail, nn - 32, f1, idx);
+            f1 = vextq_u8::<15>(f0, f1);
+            f0 = vextq_u8::<15>(vdupq_n_u8(v), f0);
+        }
+        let c = vgetq_lane_u8::<0>(f0);
+        counts[c as usize] += 1;
+        // SAFETY: `n < max <= ll.capacity()`.
+        *out.add(n) = c;
+        n += 1;
+    }
+    // SAFETY: the first `n` bytes were initialized above and `n <= max <= ll.capacity()`.
     ll.set_len(n);
     result.map(|()| n)
 }
