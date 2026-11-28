@@ -24,7 +24,7 @@ Other kinds: `permission-denied`, `tool-unavailable`, `merge-refused`, `merge-wr
 
 ## Review and clearing
 
-`frontier.py brief` and `swarm.py incidents` group unreviewed reports by kind: a pressure, not an order. Review is ordinary work under the relevant claim (or a new `ops` claim if none exists). Reports are never edited or deleted (`check` keeps them append-only); a correction is a new report naming the old one. To account for one, add a separate `review-<original filename>`:
+`frontier.py brief` and `swarm.py incidents` group unreviewed reports by kind: a pressure, not an order. Review is ordinary work under the relevant claim (or a new `ops` claim if none exists). Reports are never edited or deleted (`check` enforces it); a correction is a new report naming the old one. A receipt is never deleted, but a malformed one may be amended in place, since its name must match its report. To account for one, add a separate `review-<original filename>`:
 
 ```
 ---

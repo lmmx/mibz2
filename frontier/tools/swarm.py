@@ -6,6 +6,7 @@
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
                           [--state launching|active|draining|stopped] --reason R
     swarm.py run charge TAG --live N --spare N   flux only: one attempt, before each creation
+    swarm.py consolidation                    every consolidation candidate (brief shows the first few)
     swarm.py feedback [--advance | --init]    new deltas and incidents since the feedback cursor
 
 Run records and the feedback cursor live off master, each on its own branch, as `hold/*` does:
@@ -16,6 +17,7 @@ an expenditure ledger, never an authority: only the owner's own command starts a
 here creates, archives or messages a session. Standard library only (Python 3.11+).
 """
 import datetime as dt
+import hashlib
 import json
 import os
 import pathlib
@@ -337,10 +339,21 @@ def incidents(root=ROOT):
     if not d.is_dir():
         return [], []
     reports, problems, receipts = [], [], {}
+    for p in sorted(d.iterdir()):
+        if p.name != "README.md" and not p.name.startswith(".") and (p.is_dir() or p.suffix != ".md"):
+            problems.append(f"incidents/{p.name}: not read; a report is incidents/<name>.md")
     for p in sorted(d.glob("review-*.md")):
-        fm = front_matter(p.read_text(encoding="utf-8"))
-        if not fm or fm.get("disposition") not in DISPOSITIONS or not fm.get("report"):
-            problems.append(f"incidents/{p.name}: a receipt needs report and a disposition in {sorted(DISPOSITIONS)}")
+        text = p.read_text(encoding="utf-8")
+        fm = front_matter(text)
+        body = re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S).strip()
+        if (not fm or fm.get("disposition") not in DISPOSITIONS or fm.get("report") != p.name[7:]
+                or not body):
+            problems.append(f"incidents/{p.name}: a receipt names its report exactly (report: {p.name[7:]}), "
+                            f"gives a disposition in {sorted(DISPOSITIONS)} and an explanation; "
+                            "the observation stays unreviewed")
+            continue
+        if not (d / fm["report"]).is_file():
+            problems.append(f"incidents/{p.name}: no report {fm['report']} beside it (orphan receipt)")
             continue
         receipts[fm["report"]] = fm["disposition"]
     for p in sorted(d.glob("*.md")):
@@ -427,6 +440,230 @@ def feedback(advance=False, init=False):
     return 0
 
 
+# ---------------------------------------------------------------- utility and consolidation
+#
+# Negative feedback on the production of obligations (asoc-autom AGENTS.md, "Significance, growth
+# and consolidation"; its tools/swarm.py utility_feedback, growth_state and sense). Everything here
+# makes a condition visible; nothing closes, assigns or gates a claim. Thresholds are provisional
+# and derived from this frontier's own settings, not copied from asoc-autom.
+
+ACTIVE = ("open", "idea", "blocked", "review")
+RECURRING = ("explore", "synthesise")
+FLAG_ACTIONS = ("rest", "merge", "narrow", "defer", "focus")
+GROWTH_WINDOW_DAYS = 2
+SUCCESSOR_SPRAWL = 3  # live successors of one claim, none yet done
+LOW_UTILITY_REPORTS = 2  # reports of utility <= 1 on a claim still active
+STALE_LEASE_HOURS = 12
+
+
+def _one(body, key):
+    """One unambiguous single-line field; a missing or repeated field is no value, never zero."""
+    found = re.findall(rf"(?m)^\*\*{re.escape(key)}:\*\*[ \t]*(.+)$", body)
+    return found[0].strip() if len(found) == 1 else ""
+
+
+def _score(text):
+    m = re.match(r"([0-3])\b", text)
+    return int(m[1]) if m else None
+
+
+def parse_delta(name, body):
+    """The departure and critical fields of one delta (frontier/deltas/README.md)."""
+    head = dict(re.findall(r"(?m)^(claim|by|outcome):[ \t]*(.+)$", body))
+    d = {"name": name, "claim": head.get("claim", "").strip(), "utility": None, "reason": ""}
+    u = _one(body, "Utility")
+    if u and _score(u) is not None:
+        d["utility"], d["reason"] = _score(u), u.split("|", 1)[-1].strip()
+    p = _one(body, "Predicted utility")
+    d["predicted"] = _score(p) if p else None
+    c = [x.strip() for x in _one(body, "Calibration").split("|")]
+    if len(c) >= 2 and _score(c[1]) is not None:
+        d["calibration"] = (c[0], _score(c[1]), c[2] if len(c) > 2 else "")
+    f = [x.strip() for x in _one(body, "Flag").split("|")]
+    if len(f) >= 3 and f[0] and f[1] in FLAG_ACTIONS:
+        d["flag"] = (f[0], f[1], f[2])
+    d["addresses"] = [x.strip() for x in _one(body, "Addresses").split(",") if x.strip()]
+    r = [x.strip() for x in _one(body, "Retain obligations").split("|")]
+    if len(r) >= 2 and re.fullmatch(r"[0-9a-f]{12}", r[0]) and r[1]:
+        d["retain"] = r[0]
+    return d
+
+
+def load_deltas(root=ROOT):
+    d = root / "deltas"
+    return [parse_delta(p.name, p.read_text(encoding="utf-8")) for p in sorted(d.glob("*.md"))
+            if p.name != "README.md"] if d.is_dir() else []
+
+
+def successors(c, claims):
+    """Claims naming `c` as their origin: `links` to its file, or its own successor field."""
+    ref = f"frontier/claims/{c['id']}.toml"
+    named = c.get("successors") or c.get("successor") or []
+    named = [named] if isinstance(named, str) else list(named)
+    return [o for o in claims if o["id"] != c["id"]
+            and (o["id"] in named or ref in [str(x) for x in (o.get("links") or [])])]
+
+
+def fingerprint(c, claims):
+    """The claim's obligation set: its question, stop test, done-when and live successors."""
+    live = sorted(f"{o['id']}:{o.get('status')}" for o in successors(c, claims)
+                  if o.get("status") in ACTIVE)
+    text = "\n".join([str(c.get(k, "")) for k in ("status", "question", "stop_test", "done_when")] + live)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def release_critical(c, effective_priority=None):
+    """Work that turns evidence into shipped software is never rested by consolidation."""
+    p = (effective_priority or {}).get(c["id"], c.get("priority"))
+    return p == 1 or c["id"].startswith("release-") or c.get("kind") == "run"
+
+
+def history_facts(claims, ref="origin/master"):
+    """(added_at, drifted): when each claim file was first added, and which idea or blocked claims
+    have a premise changed on `ref` after the claim file was last changed. Empty when shallow."""
+    rc, shallow = git("rev-parse", "--is-shallow-repository")
+    if rc or shallow == "true":
+        return {}, set()
+    rc, log = git("log", ref, "--diff-filter=A", "--format=@%ct", "--name-only", "--", "frontier/claims")
+    added, t = {}, None
+    for line in log.splitlines() if rc == 0 else []:
+        if line.startswith("@"):
+            t = int(line[1:])
+        elif line.endswith(".toml"):
+            added[pathlib.Path(line).stem] = t  # log is newest first: keep the earliest add
+    drifted = set()
+    for c in claims:
+        if c.get("status") not in ("idea", "blocked") or not c.get("premises"):
+            continue
+        rc, own = git("log", "-1", "--format=%ct", ref, "--", f"frontier/claims/{c['id']}.toml")
+        rc2, prem = git("log", "-1", "--format=%ct", ref, "--", *[str(x) for x in c["premises"]])
+        if rc == 0 == rc2 and own and prem and int(prem) > int(own):
+            drifted.add(c["id"])
+    return added, drifted
+
+
+def consolidation(claims, deltas, held=(), max_open=12, created=None, resolved=None,
+                  effective_priority=None, added_at=None, drifted=()):
+    """(overview lines, candidates). Pure: the caller gathers claims, deltas, holds and history."""
+    by_id = {c["id"]: c for c in claims}
+    active = [c for c in claims if c.get("status") in ACTIVE]
+    counts = {s: sum(c.get("status") == s for c in claims) for s in ACTIVE}
+    backlog_target = 2 * max_open
+    growth = (created is not None and resolved is not None and created >= 5 and created > 2 * resolved)
+    elevated = counts["idea"] > backlog_target or growth
+    flow = (f"{created} created, {resolved} resolved in {GROWTH_WINDOW_DAYS} days" if created is not None
+            else "creation and resolution rates unknown (shallow or unreadable history, not zero)")
+    out = [f"- active obligations {len(active)} (open {counts['open']}, idea {counts['idea']}, blocked "
+           f"{counts['blocked']}, review {counts['review']}); idea backlog target {backlog_target}; {flow}. "
+           + ("Consolidation pressure is ELEVATED: prefer resting, merging or narrowing to opening new claims."
+              if elevated else "Growth and consolidation can coexist.")]
+    reports = [d for d in deltas if d["utility"] is not None and d["claim"] in by_id]
+    if reports:
+        out.append("- utility (self-assessed marginal value, not a grade): "
+                   + ", ".join(f"{i}: {sum(d['utility'] == i for d in reports)}" for i in range(4))
+                   + f" over {len(reports)} reports")
+    own = {d["name"]: d for d in reports}
+    comps = [(own[d["calibration"][0]], d) for d in deltas if d.get("calibration")
+             and d["calibration"][0] in own and d["calibration"][0] != d["name"]]
+    if comps:
+        agree = sum(o["utility"] == d["calibration"][1] for o, d in comps)
+        out.append(f"- independent calibrations {len(comps)}, {agree} agree (assessments, not ground truth)")
+        diff = [(o, d) for o, d in comps if o["utility"] != d["calibration"][1]]
+        if diff:
+            o, d = diff[-1]
+            out.append(f"  e.g. {o['claim']}: {o['utility']} -> {d['calibration'][1]}/3, "
+                       f"{d['calibration'][2][:100]} ({d['name']})")
+    pred = [(c.get("expected_utility"), [d["utility"] for d in reports if d["claim"] == c["id"]])
+            for c in claims if isinstance(c.get("expected_utility"), int)]
+    pred = [(e, sum(r) / len(r)) for e, r in pred if r]
+    if pred:
+        shift = sum(r - e for e, r in pred) / len(pred)
+        out.append(f"- predicted vs realised utility on {len(pred)} claim(s): mean shift {shift:+.1f}")
+    addressed = {(d["claim"], name) for d in deltas for name in d["addresses"]}
+    retained = {(d["claim"], d["retain"]) for d in deltas if d.get("retain")}
+    candidates = []
+    for c in active:
+        cid = c["id"]
+        flags = [(d["name"], *d["flag"][1:]) for d in deltas if d.get("flag") and d["flag"][0] == cid
+                 and (cid, d["name"]) not in addressed]
+        why = [f"{a}: {r[:100]} ({n})" for n, a, r in flags]
+        fp = fingerprint(c, claims)
+        if c.get("kind") not in RECURRING and (cid, fp) not in retained:
+            succ = [o for o in successors(c, claims)]
+            live = [o["id"] for o in succ if o.get("status") in ACTIVE]
+            if len(live) >= SUCCESSOR_SPRAWL and not any(o.get("status") == "done" for o in succ):
+                why.append(f"{len(live)} live follow-ons ({', '.join(live[:4])}) and none done: "
+                           "is there a credible route to adoption?")
+            low = [d for d in reports if d["claim"] == cid and d["utility"] <= 1]
+            if len(low) >= LOW_UTILITY_REPORTS:
+                why.append(f"{len(low)} reports of utility <= 1 ({low[-1]['name']}): diminishing value?")
+            if cid in drifted:
+                why.append("a premise changed on master after this claim was written: still worth doing as stated?")
+        if not why:
+            continue
+        guard = []
+        if release_critical(c, effective_priority):
+            guard.append("release-critical: narrow or merge with its obligation carried, never rest or drop")
+        if c.get("needs_louis"):
+            guard.append("waits on Louis: not takeable")
+        if cid in held:
+            guard.append("held: the holder decides; leave a Flag, not an edit")
+        take = not c.get("needs_louis") and cid not in held
+        candidates.append({"id": cid, "status": c.get("status"), "why": why, "guard": guard,
+                           "fingerprint": fp, "take": take, "flags": [n for n, *_ in flags]})
+    # Under elevated sprawl, the oldest ideas beyond the backlog target also ask for a decision.
+    excess = counts["idea"] - backlog_target
+    if elevated and excess > 0 and added_at:
+        named = {x["id"] for x in candidates}
+        old = sorted((c for c in active if c.get("status") == "idea" and c["id"] not in named
+                      and c.get("kind") not in RECURRING and c["id"] in added_at),
+                     key=lambda c: added_at[c["id"]])
+        for c in old[:excess]:
+            take = not c.get("needs_louis") and c["id"] not in held
+            guard = (["release-critical: narrow or merge with its obligation carried, never rest or drop"]
+                     if release_critical(c, effective_priority) else [])
+            candidates.append({"id": c["id"], "status": "idea", "fingerprint": fingerprint(c, claims),
+                               "why": ["among the oldest ideas over the backlog target: admit, narrow, merge or rest"],
+                               "guard": guard + ([] if take else ["not takeable"]), "take": take, "flags": []})
+    candidates.sort(key=lambda x: (not x["take"], -len(x["flags"]), -len(x["why"]), x["id"]))
+    return out, candidates
+
+
+def consolidation_lines(overview, candidates, limit=8):
+    out = list(overview)
+    for x in candidates[:limit]:
+        out.append(f"- consolidate {x['id']} ({x['status']}{'' if x['take'] else ', not takeable'}): "
+                   + "; ".join(x["why"]) + (f" [{'; '.join(x['guard'])}]" if x["guard"] else "")
+                   + f"; fingerprint {x['fingerprint']}")
+    if len(candidates) > limit:
+        out.append(f"- ... and {len(candidates) - limit} more (`swarm.py consolidation`)")
+    if not candidates:
+        out.append("- no consolidation candidates")
+    return out
+
+
+def growth_counts(window_days=GROWTH_WINDOW_DAYS, ref="origin/master"):
+    """(created, resolved) claims over the window, or (None, None) when history is incomplete."""
+    rc, shallow = git("rev-parse", "--is-shallow-repository")
+    if rc or shallow == "true":
+        return None, None
+    rc, past = git("rev-list", "-1", f"--before={window_days} days ago", ref)
+    if rc or not past:
+        return None, None
+    created = resolved = 0
+    for p in sorted((ROOT / "claims").glob("*.toml")):
+        try:
+            now_c = tomllib.loads(p.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError:
+            continue
+        rc, old = git("show", f"{past}:frontier/claims/{p.name}")
+        old_c = tomllib.loads(old) if rc == 0 else None
+        created += old_c is None
+        closed = ("done", "dropped")
+        resolved += now_c.get("status") in closed and (old_c is None or old_c.get("status") not in closed)
+    return created, resolved
+
+
 # ---------------------------------------------------------------- commands
 
 
@@ -465,6 +702,15 @@ def main(argv):
         else:
             print(__doc__)
             return 2
+        return 0
+    if cmd == "consolidation":
+        claims = [{**tomllib.loads(p.read_text(encoding="utf-8")), "id": p.stem}
+                  for p in sorted((ROOT / "claims").glob("*.toml"))]
+        created, resolved = growth_counts()
+        added, drifted = history_facts(claims)
+        overview, cands = consolidation(claims, load_deltas(), created=created, resolved=resolved,
+                                        added_at=added, drifted=drifted)
+        print("\n".join(consolidation_lines(overview, cands, limit=len(cands) or 1)))
         return 0
     if cmd == "feedback":
         return feedback(advance="--advance" in argv, init="--init" in argv)

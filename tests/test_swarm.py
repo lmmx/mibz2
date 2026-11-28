@@ -191,6 +191,28 @@ class SwarmTests(unittest.TestCase):
         lines = module(b).incident_lines(b / "frontier")
         self.assertTrue(any("1 unreviewed (bad-name.md)" in line for line in lines), lines)
 
+    def test_incident_receipt_edges(self):
+        sb = Sandbox(self.tmp)
+        bad = "no front matter at all\n"
+        sb.commit("frontier/incidents/2026-11-28T190300Z-aaaaaa.md", bad)
+        sb.commit("frontier/incidents/review-2026-11-28T000000Z-ffffff.md",
+                  "---\nreport: 2026-11-28T000000Z-ffffff.md\ndisposition: transient\n---\nx\n")
+        sb.commit("frontier/incidents/notes.txt", "stray\n")
+        sb.commit("frontier/incidents/review-2026-11-28T190300Z-aaaaaa.md",
+                  "---\nreport: 2026-11-28T190300Z-aaaaaa.md\ndisposition: tracked\n---\n\n")
+        a = sb.clone("a")
+        lines = "\n".join(module(a).incident_lines(a / "frontier"))
+        self.assertIn("orphan receipt", lines)
+        self.assertIn("notes.txt: not read", lines)
+        self.assertIn("explanation", lines)  # an empty receipt does not clear
+        self.assertIn("unknown", lines)  # the malformed report stays an unreviewed observation
+        sb.commit("frontier/incidents/review-2026-11-28T190300Z-aaaaaa.md",
+                  "---\nreport: 2026-11-28T190300Z-aaaaaa.md\ndisposition: tracked\n---\nclaim c1 carries it\n")
+        b = sb.clone("b")
+        lines = "\n".join(module(b).incident_lines(b / "frontier"))
+        self.assertNotIn("aaaaaa.md: front matter", lines)  # a valid receipt clears its format problems
+        self.assertNotIn("unknown", lines)
+
     def test_check_keeps_incidents_append_only(self):
         sb = Sandbox(self.tmp)
         sb.commit("frontier/incidents/2026-11-28T190300Z-5be0a3.md", "---\nkind: x\n---\n")
@@ -198,7 +220,7 @@ class SwarmTests(unittest.TestCase):
         (a / "frontier/incidents/2026-11-28T190300Z-5be0a3.md").write_text("---\nkind: y\n---\n")
         _git(a, "commit", "-am", "edit")
         r = tool(a, "frontier.py", "check")
-        self.assertIn("append-only", r.stdout + r.stderr)
+        self.assertIn("incident reports are immutable", r.stdout + r.stderr)
 
     def _start(self, repo, *args):
         r = tool(repo, "swarm.py", "run", "start", *args)
@@ -263,6 +285,154 @@ class SwarmTests(unittest.TestCase):
         self.assertNotIn("Enjoyment", r.stdout)
         r = tool(a, "swarm.py", "feedback")
         self.assertIn("0 new file(s)", r.stdout)
+
+
+def _c(cid, status="open", priority=3, kind="build", **kw):
+    return {"id": cid, "status": status, "priority": priority, "kind": kind, "question": f"q {cid}",
+            "stop_test": "s", "done_when": "d", **kw}
+
+
+def _d(name, claim, **fields):
+    body = f"claim: {claim}\nby: claude-code\noutcome: done\nevidence: x\n\n" + "".join(
+        f"**{k}:** {v}\n" for k, v in fields.items())
+    return body
+
+
+class ConsolidationTests(unittest.TestCase):
+    """The handover's consolidation cases, on the pure sensor (asoc-autom tools/test_pressure.py)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+
+    def deltas(self, *items):
+        return [self.m.parse_delta(n, b) for n, b in items]
+
+    def cands(self, claims, deltas, **kw):
+        return {x["id"]: x for x in self.m.consolidation(claims, deltas, **kw)[1]}
+
+    def test_flag_creates_actionable_pressure_and_only_the_flagged_claim_addresses_it(self):
+        claims = [_c("one"), _c("other")]
+        flag = ("2026-11-28-a.md", _d("2026-11-28-a.md", "other", Flag="one | merge | duplicates other"))
+        got = self.cands(claims, self.deltas(flag))
+        self.assertTrue(got["one"]["take"])
+        self.assertIn("merge: duplicates other", got["one"]["why"][0])
+        elsewhere = ("2026-11-28-b.md", _d("x", "other", Addresses="2026-11-28-a.md"))
+        self.assertIn("one", self.cands(claims, self.deltas(flag, elsewhere)))
+        answered = ("2026-11-28-c.md", _d("x", "one", Addresses="2026-11-28-a.md"))
+        self.assertNotIn("one", self.cands(claims, self.deltas(flag, answered)))
+
+    def test_held_and_owner_blocked_are_shown_but_not_takeable(self):
+        claims = [_c("held"), _c("louis", needs_louis="RULES D")]
+        flags = self.deltas(*[(f"2026-11-28-{c}.md", _d("x", "z", Flag=f"{c} | rest | done elsewhere"))
+                              for c in ("held", "louis")])
+        got = self.cands(claims, flags, held={"held"})
+        self.assertFalse(got["held"]["take"] or got["louis"]["take"])
+
+    def test_low_utility_alone_creates_pressure_and_changes_nothing(self):
+        claims = [_c("weak")]
+        ds = self.deltas(*[(f"2026-11-28-{i}.md", _d("x", "weak", Utility="1 | peripheral")) for i in (1, 2)])
+        got = self.cands(claims, ds)
+        self.assertIn("diminishing value", got["weak"]["why"][0])
+        self.assertEqual(claims[0]["status"], "open")
+        one = self.deltas(("2026-11-28-1.md", _d("x", "weak", Utility="0 | none")))
+        self.assertNotIn("weak", self.cands(claims, one))  # one score is not a pattern
+
+    def test_missing_utility_is_not_zero(self):
+        d = self.m.parse_delta("a.md", _d("x", "c", Utility="n/a"))
+        self.assertIsNone(d["utility"])
+
+    def test_retain_discharges_and_change_or_new_flag_restores(self):
+        parent = _c("parent")
+        kids = [_c(f"k{i}", status="idea", links=["frontier/claims/parent.toml"]) for i in range(3)]
+        claims = [parent, *kids]
+        self.assertIn("follow-ons", self.cands(claims, [])["parent"]["why"][0])
+        fp = self.m.fingerprint(parent, claims)
+        keep = ("2026-11-28-r.md", _d("x", "parent", **{"Retain obligations": f"{fp} | each kid is a distinct arm"}))
+        self.assertNotIn("parent", self.cands(claims, self.deltas(keep)))
+        claims.append(_c("k3", status="idea", links=["frontier/claims/parent.toml"]))
+        self.assertIn("parent", self.cands(claims, self.deltas(keep)))  # obligation set changed
+        claims.pop()
+        flag = ("2026-11-28-s.md", _d("x", "other", Flag="parent | focus | new evidence"))
+        self.assertIn("parent", self.cands(claims, self.deltas(keep, flag)))  # new critical evidence
+
+    def test_release_critical_is_guarded(self):
+        claims = [_c("release-0-6-0", priority=1)]
+        flag = self.deltas(("2026-11-28-a.md", _d("x", "z", Flag="release-0-6-0 | rest | slow")))
+        self.assertIn("never rest or drop", " ".join(self.cands(claims, flag)["release-0-6-0"]["guard"]))
+
+    def test_elevated_growth_names_oldest_ideas_and_unknown_rates_stay_unknown(self):
+        claims = [_c(f"i{i}", status="idea") for i in range(5)]
+        over, got = self.m.consolidation(claims, [], max_open=2, created=None, resolved=None,
+                                         added_at={f"i{i}": 100 - i for i in range(5)})
+        self.assertIn("unknown", over[0])
+        self.assertIn("ELEVATED", over[0])
+        self.assertEqual([x["id"] for x in got], ["i4"])  # backlog 5, target 4: the single oldest idea
+        _, calm = self.m.consolidation(claims, [], max_open=12, created=3, resolved=3)
+        self.assertEqual(calm, [])
+
+    def test_calibration_and_prediction(self):
+        claims = [_c("one", expected_utility=3)]
+        ds = self.deltas(("2026-11-28-a.md", _d("x", "one", Utility="3 | big")),
+                         ("2026-11-28-b.md", _d("x", "one", Utility="1 | small",
+                                                 Calibration="2026-11-28-a.md | 1 | only peripheral")))
+        over = "\n".join(self.m.consolidation(claims, ds)[0])
+        self.assertIn("3 -> 1/3", over)
+        self.assertIn("mean shift -1.0", over)
+
+
+class ConsolidationWorkTests(unittest.TestCase):
+    """Consolidation as held work, and the checks that keep evidence and release obligations."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_consolidate_holds_an_idea_but_plain_claim_does_not(self):
+        sb = Sandbox(self.tmp)
+        sb.commit("frontier/claims/c2.toml", CLAIM.replace('"c1"', '"c2"').replace('"open"', '"idea"'))
+        a = sb.clone("a")
+        r = tool(a, "frontier.py", "claim", "c2", "--by", "test")
+        self.assertIn("--consolidate", r.stdout + r.stderr)
+        r = tool(a, "frontier.py", "claim", "c2", "--by", "test", "--consolidate")
+        self.assertIn("acquired c2", r.stdout, r.stderr)
+        r = tool(a, "frontier.py", "claim", "c2", "--by", "other", "--consolidate")
+        self.assertIn("is held by", r.stdout + r.stderr)
+
+    def test_invariant_flag_blocks_but_advisory_flag_does_not(self):
+        sb = Sandbox(self.tmp)
+        sb.commit("frontier/deltas/2026-11-28-x.md", _d("x", "none", Flag="c1 | rest | overlaps"))
+        a = sb.clone("a")
+        r = tool(a, "frontier.py", "claim", "c1", "--by", "test")
+        self.assertIn("acquired c1", r.stdout, r.stderr)
+        sb2 = Sandbox(self.tmp / "second") if (self.tmp / "second").mkdir() is None else None
+        sb2.commit("frontier/flags/2026-11-28-c1.md",
+                   "by: claude-code\nstatus: open\nflags: c1\ninvariant: C2\n\nevidence\n")
+        b = sb2.clone("b")
+        r = tool(b, "frontier.py", "claim", "c1", "--by", "test")
+        self.assertIn("open flag", r.stdout + r.stderr)
+
+    def test_dropped_claims_keep_evidence_and_release_obligations_move(self):
+        sb = Sandbox(self.tmp)
+        rel = CLAIM.replace('"c1"', '"release-0-6-0"').replace("priority = 3", "priority = 1")
+        sb.commit("frontier/claims/release-0-6-0.toml", rel)
+        a = sb.clone("a")
+        (a / "frontier/claims/c1.toml").unlink()
+        p = a / "frontier/claims/release-0-6-0.toml"
+        p.write_text(rel.replace('status = "open"', 'status = "dropped"'))
+        _git(a, "commit", "-qam", "consolidate badly")
+        out = tool(a, "frontier.py", "check").stdout
+        self.assertIn("never deleted", out)
+        self.assertIn("merged_into", out)
+        _git(a, "checkout", "-q", "HEAD~1", "--", "frontier/claims/c1.toml")
+        p.write_text(rel.replace('status = "open"', 'status = "dropped"\nmerged_into = "c1"'))
+        _git(a, "commit", "-qam", "merge into c1")
+        out = tool(a, "frontier.py", "check").stdout
+        self.assertNotIn("never deleted", out)
+        self.assertNotIn("release-critical", out)
 
 
 class RestStateTests(unittest.TestCase):
