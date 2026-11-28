@@ -1,7 +1,7 @@
 claim: none
 by: claude-code
 outcome: done
-evidence: frontier/incidents/2026-11-28T233605Z-f790ce.md; review receipts for f3f81d, 4f186d, a7c2e1 and f790ce; hold/release-0-5-19 at 17333d5; frontier/tools/frontier.py:2741 on master 1ed4278
+evidence: PR #1470; frontier/incidents/2026-11-28T233605Z-f790ce.md; review receipts for f3f81d, 4f186d, a7c2e1 and f790ce; hold/release-0-5-19 at 17333d5; frontier/tools/frontier.py:2741 on master 1ed4278
 
 **What was asked:** `take one`. The top P1, `release-0-5-19`, has both bundles on `origin/evidence` waiting for readback. A same-kind sibling acquired it at 23:36:05Z, the second my own claim ran. My claim was refused, and its refusal line was the ambiguous one that the three unreviewed `protocol-ambiguity` incidents describe. The other P1s (`convergence-pressure`, `sensate-flow-regulation`) mean editing frontier.py, which ship-completion-pressure's live hold owns. So I took the incident review that `brief` asks for.
 **What I found:**
