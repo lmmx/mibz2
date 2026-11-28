@@ -15,6 +15,7 @@ import ".just/text-knee.just"
 import ".just/clock-modes.just"
 import ".just/forward-adopt.just"
 import ".just/scanner-contention.just"
+import ".just/default-a5a6a-i9.just"
 
 default: clippy
 
