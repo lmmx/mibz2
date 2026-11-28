@@ -882,41 +882,12 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
 /// `StreamDecoder::new` plans them
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
-    let dec = StreamDecoder::new(
+    parallel::decode_slice(
+        data,
         threads,
         parallel::SLOTS_PER_THREAD * threads.max(1),
         Kernels::detect(),
-    );
-    let mut out = Vec::with_capacity(data.len().saturating_mul(4));
-    std::thread::scope(|s| {
-        s.spawn(|| {
-            for c in data.chunks(4 << 20) {
-                // (a chunk the scanner is done with, where there is one)
-                let mut chunk = dec.spare();
-                chunk.clear();
-                chunk.extend_from_slice(c);
-                if dec.write(chunk).is_err() {
-                    return;
-                }
-            }
-            dec.close();
-        });
-        // each block appended as it comes, whole, its buffer given back for the next
-        let mut spent = Vec::new();
-        let res = loop {
-            match dec.read_block(spent) {
-                Ok(None) => break Ok(()),
-                Ok(Some(b)) => {
-                    out.extend_from_slice(&b);
-                    spent = b;
-                }
-                Err(e) => break Err(e),
-            }
-        };
-        dec.cancel();
-        res
-    })?;
-    Ok(out)
+    )
 }
 
 /// `decode` with the kernels `k` and the inverse-BWT kernel `I`: `bwt::Cells` is

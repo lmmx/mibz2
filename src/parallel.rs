@@ -33,9 +33,9 @@
 //! A worker's panic (a bug, never the input's doing by design) is caught and becomes an
 //! error, so a bad input can only ever end the decode with an error.
 
-use super::stream::{Event, Scanner, Source};
+use super::stream::{Event, Scanner, SliceSource, Source};
 use super::{Error, ErrorKind, Kernels, Scratch};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, sync_channel, Receiver, SyncSender};
@@ -562,10 +562,11 @@ impl StreamDecoder {
     pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
         let threads = threads.max(1);
         let forced = FORCED.with(|c| c.get()).is_some();
+        let plan = Plan::for_threads(threads);
         // (the cheap conditions first: the machine is read only at the target's budget)
         let dec = if !forced
             && threads == SERVICE_THREADS
-            && !matches!(Plan::for_threads(threads), Plan::Workers(_))
+            && !matches!(plan, Plan::Workers(_))
             && k.avx2
             && k.clmul
             && service_target_here(threads, k)
@@ -574,7 +575,6 @@ impl StreamDecoder {
             let slots = window(p.as_plan(), threads, slots, false);
             Self::service(p.teams, p.k, p.services, slots, k)
         } else {
-            let plan = Plan::for_threads(threads);
             // on the measured i9 alone, at a measured cell (`trimmed`): fewer workers, the
             // window scaled to them, with the kernel the measured arm held, chosen explicitly
             // (`workers(n, 4n, k, lazy)`): lazy at 8, 7, 6, 5 and 4 workers, where `Plan::lazy`
@@ -1191,8 +1191,6 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             return replay_scanner(shared, rx, jobs);
         }
     }
-    #[cfg(feature = "scan-oracle")]
-    let recording = crate::scan_oracle::mode() == crate::scan_oracle::Mode::Record;
     let src = ChannelSource {
         rx,
         buf: Vec::new(),
@@ -1201,6 +1199,12 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
         eof: false,
         shared,
     };
+    scan_source(shared, src, jobs);
+}
+
+fn scan_source(shared: &Shared, src: impl Source, jobs: impl JobSink) {
+    #[cfg(feature = "scan-oracle")]
+    let recording = crate::scan_oracle::mode() == crate::scan_oracle::Mode::Record;
     let mut sc = Scanner::new(src);
     let finish = |res: Option<Error>| {
         let mut st = shared.lock();
@@ -1273,8 +1277,304 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             Err(e) => return finish(Some(e)),
         }
     }
-    // (the input's receiver and the jobs' sender are dropped here: a writer's next write
-    // fails, and the workers end once the jobs queued are done)
+    // (the jobs' sender is dropped here: the workers end once the jobs queued are done)
+}
+
+/// Cancel `shared` and wake every waiting thread (used on exit/unwind of `decode_slice`).
+fn cancel_shared(shared: &Shared) {
+    let mut st = shared.lock();
+    shared.cancel_locked(&mut st);
+    drop(st);
+    shared.wake_all();
+}
+
+/// Drain ordered decoded blocks from `shared` directly into a `Vec<u8>`.
+///
+/// Single-block streams return block 0's owned `Vec<u8>` directly with zero copy and no
+/// second output allocation (halving peak RSS on high-expansion single-block inputs such as
+/// `onebyte` and `runs`). Multi-block streams reuse block 0's buffer and recycle every
+/// subsequent block buffer back into `shared`'s `free_out` pool.
+fn drain_slice(shared: &Shared, input_len: usize) -> Result<Vec<u8>, Error> {
+    let mut first: Option<Vec<u8>> = None;
+    let mut out: Vec<u8> = Vec::new();
+    let mut multi = false;
+    let mut spent: Vec<u8> = Vec::new();
+    loop {
+        if spent.capacity() < POOLED_FROM {
+            spent = Vec::new();
+        }
+        let mut st = shared.lock();
+        if spent.capacity() >= POOLED_FROM {
+            shared.push_free_out(&mut st, std::mem::take(&mut spent));
+        }
+        mark!(ReadWait);
+        let next = loop {
+            if st.cancelled {
+                st.reader_waiting = false;
+                return Err(st.stopped());
+            }
+            let taken = st.taken;
+            if let Some(res) = st.ready.remove(&taken) {
+                st.taken += 1;
+                shared.ready_bytes.store(st.ready.bytes, Ordering::Release);
+                st.reader_waiting = false;
+                let wake_scanner = st.scanner_waiting;
+                let wake_workers = st.workers_waiting > 0;
+                mark!(Taken, taken);
+                drop(st);
+                if wake_scanner {
+                    shared.scan_cv.notify_one();
+                }
+                if wake_workers {
+                    shared.worker_cv.notify_all();
+                }
+                break Some(res);
+            }
+            if st.end == Some(st.taken) {
+                st.reader_waiting = false;
+                break None;
+            }
+            st.reader_waiting = true;
+            st = shared.cv.wait(st).unwrap_or_else(|e| e.into_inner());
+        };
+        match next {
+            None => {
+                return Ok(if multi {
+                    out
+                } else {
+                    first.unwrap_or_default()
+                })
+            }
+            Some(Err(e)) => return Err(e),
+            Some(Ok(b)) => {
+                if !multi {
+                    if let Some(b0) = first.take() {
+                        multi = true;
+                        out = b0;
+                        let target = input_len.saturating_mul(4).max(out.len() + b.len());
+                        out.reserve(target.saturating_sub(out.len()));
+                        out.extend_from_slice(&b);
+                        spent = b;
+                    } else {
+                        first = Some(b);
+                    }
+                } else {
+                    out.extend_from_slice(&b);
+                    spent = b;
+                }
+            }
+        }
+    }
+}
+
+/// Run the scanner directly on `SliceSource(data)` and `workers` scoped worker threads,
+/// draining ordered blocks into a `Vec<u8>` with zero input-chunk copying and no feeder thread.
+fn run_slice_scoped<W>(
+    data: &[u8],
+    workers: usize,
+    slots: usize,
+    cap: Option<Cap>,
+    work: W,
+) -> Result<Vec<u8>, Error>
+where
+    W: Fn(&Shared, &Jobs) + Clone + Send,
+{
+    struct CancelOnDrop<'a>(&'a Shared);
+    impl Drop for CancelOnDrop<'_> {
+        fn drop(&mut self) {
+            cancel_shared(self.0);
+        }
+    }
+    let workers = workers.max(1);
+    let slots = slots.max(workers) as u64;
+    let shared = Shared::new(slots, cap);
+    let job_rx = Arc::new(Jobs::default());
+    let job_tx = JobsTx(job_rx.clone());
+    let shared_ref = &shared;
+    std::thread::scope(|scope| {
+        for i in 0..workers {
+            let (job_rx, work) = (job_rx.clone(), work.clone());
+            std::thread::Builder::new()
+                .name(format!("mibz2-{i}"))
+                .spawn_scoped(scope, move || work(shared_ref, &job_rx))
+                .expect("spawn a bz2 worker");
+        }
+        std::thread::Builder::new()
+            .name("mibz2-scan".into())
+            .spawn_scoped(scope, move || {
+                #[cfg(feature = "scan-oracle")]
+                crate::scan_oracle::place_scanner();
+                scan_source(shared_ref, SliceSource(data), job_tx);
+            })
+            .expect("spawn the bz2 scanner");
+        let _guard = CancelOnDrop(shared_ref);
+        drain_slice(shared_ref, data.len())
+    })
+}
+
+/// Fallback path for `decode_slice` when the service core or a research oracle mode is active.
+fn decode_via_stream(
+    data: &[u8],
+    threads: usize,
+    slots: usize,
+    k: Kernels,
+) -> Result<Vec<u8>, Error> {
+    let dec = StreamDecoder::new(threads, slots, k);
+    let mut out = Vec::with_capacity(data.len().saturating_mul(4));
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            for c in data.chunks(4 << 20) {
+                let mut chunk = dec.spare();
+                chunk.clear();
+                chunk.extend_from_slice(c);
+                if dec.write(chunk).is_err() {
+                    return;
+                }
+            }
+            dec.close();
+        });
+        let mut spent = Vec::new();
+        let res = loop {
+            match dec.read_block(spent) {
+                Ok(None) => break Ok(()),
+                Ok(Some(b)) => {
+                    out.extend_from_slice(&b);
+                    spent = b;
+                }
+                Err(e) => break Err(e),
+            }
+        };
+        dec.cancel();
+        res
+    })?;
+    Ok(out)
+}
+
+/// Zero-copy parallel decode of an in-memory `.bz2` slice using the exact same plan, trim,
+/// kernel, and window dispatch as `StreamDecoder::new` (called by `crate::decode_parallel`).
+pub(crate) fn decode_slice(
+    data: &[u8],
+    threads: usize,
+    slots: usize,
+    k: Kernels,
+) -> Result<Vec<u8>, Error> {
+    #[cfg(feature = "scan-oracle")]
+    if crate::scan_oracle::mode() == crate::scan_oracle::Mode::Replay {
+        return decode_via_stream(data, threads, slots, k);
+    }
+    #[cfg(feature = "ideal-delivery")]
+    if crate::ideal::delivery::mode() != crate::ideal::delivery::Mode::Real {
+        return decode_via_stream(data, threads, slots, k);
+    }
+    let threads = threads.max(1);
+    let forced = FORCED.with(|c| c.get()).is_some();
+    let plan = Plan::for_threads(threads);
+    if !forced
+        && threads == SERVICE_THREADS
+        && !matches!(plan, Plan::Workers(_))
+        && k.avx2
+        && k.clmul
+        && service_target_here(threads, k)
+    {
+        return decode_via_stream(data, threads, slots, k);
+    }
+    let cell = if forced {
+        None
+    } else {
+        trimmed_here(threads, plan, k)
+    };
+    if let Some((n, lazy)) = cell {
+        let n = n.max(1);
+        let w = window(Plan::Workers(n), threads, slots, true).max(n);
+        record_built_shape(false, n, w as u64);
+        let cap = Cap {
+            bytes: READY_BYTES,
+            floor: n as u64 + 2,
+        };
+        return if lazy {
+            run_slice_scoped(data, n, w, Some(cap), move |sh, j| {
+                worker::<super::bwt::OpenCells>(sh, j, k)
+            })
+        } else {
+            run_slice_scoped(data, n, w, Some(cap), move |sh, j| {
+                worker::<super::bwt::Cells>(sh, j, k)
+            })
+        };
+    }
+    let w = window(plan, threads, slots, false);
+    let pipelined = matches!(plan, Plan::Teams { .. }) && plan == PIPELINED_PLAN;
+    let win_slots = match plan {
+        Plan::Teams { teams, k: t } if !(2..=4).contains(&t) => w.max(teams.max(1) * t.max(1)),
+        _ => w.max(plan.workers()),
+    };
+    record_built_shape(pipelined, plan.threads(), win_slots as u64);
+    if pipelined {
+        let Plan::Teams { teams, k: team_k } = plan else {
+            unreachable!();
+        };
+        let (teams, team_k) = (teams.max(1), team_k.max(2));
+        return run_slice_scoped(data, teams, win_slots, None, move |sh, j| {
+            pipelined_worker::<true, true, { super::coop::BARRIER_SPINS }>(sh, j, k, team_k)
+        });
+    }
+    match plan {
+        Plan::Workers(n) => {
+            let n = n.max(1);
+            let cap = Cap {
+                bytes: READY_BYTES,
+                floor: n as u64 + 2,
+            };
+            if plan.lazy() {
+                run_slice_scoped(data, n, win_slots, Some(cap), move |sh, j| {
+                    worker::<super::bwt::OpenCells>(sh, j, k)
+                })
+            } else {
+                run_slice_scoped(data, n, win_slots, Some(cap), move |sh, j| {
+                    worker::<super::bwt::Cells>(sh, j, k)
+                })
+            }
+        }
+        Plan::Teams { teams, k: 2 } => {
+            let n = teams.max(1);
+            let cap = Cap {
+                bytes: READY_BYTES,
+                floor: n as u64 + 2,
+            };
+            run_slice_scoped(data, n, win_slots, Some(cap), move |sh, j| {
+                worker::<super::bwt::Cooperative<2>>(sh, j, k)
+            })
+        }
+        Plan::Teams { teams, k: 3 } => {
+            let n = teams.max(1);
+            let cap = Cap {
+                bytes: READY_BYTES,
+                floor: n as u64 + 2,
+            };
+            run_slice_scoped(data, n, win_slots, Some(cap), move |sh, j| {
+                worker::<super::bwt::Cooperative<3>>(sh, j, k)
+            })
+        }
+        Plan::Teams { teams, k: 4 } => {
+            let n = teams.max(1);
+            let cap = Cap {
+                bytes: READY_BYTES,
+                floor: n as u64 + 2,
+            };
+            run_slice_scoped(data, n, win_slots, Some(cap), move |sh, j| {
+                worker::<super::bwt::Cooperative<4>>(sh, j, k)
+            })
+        }
+        Plan::Teams { teams, k: t } => {
+            let n = (teams.max(1) * t.max(1)).max(1);
+            let cap = Cap {
+                bytes: READY_BYTES,
+                floor: n as u64 + 2,
+            };
+            run_slice_scoped(data, n, win_slots, Some(cap), move |sh, j| {
+                worker::<super::bwt::Segmented>(sh, j, k)
+            })
+        }
+    }
 }
 
 /// (research only, `scan-oracle`) Zero-copy lock-free replay scanner (`scan_oracle::Mode::Replay`):
@@ -3071,7 +3371,7 @@ impl Plan {
         // core's one budget alone, so no other budget pays for their discovery)
         let (phys, l3) = MACHINE
             .with(|c| c.borrow().as_ref().map(|m| (m.phys, m.l3)))
-            .unwrap_or_else(|| (physical_cores(), FACTS.l3(&RealFs)));
+            .unwrap_or_else(|| (FACTS.physical_cores(&RealFs), FACTS.l3(&RealFs)));
         plan_with(threads.max(1), phys, l3)
     }
 
@@ -3248,13 +3548,24 @@ impl Machine {
         overridden().unwrap_or_else(|| Machine::read(&RealFs, &FACTS))
     }
 
-    /// The machine as `fs` shows it, its machine-wide facts from `cache` (read into it on
-    /// first use), the affinity's and the quota read now
+    /// The machine as `fs` shows it, its hardware topology facts from `cache` (read into it on
+    /// first use), the live affinity (`/proc/self/status`) and cgroup quota read now
     fn read(fs: &dyn Fs, cache: &MachineCache) -> Machine {
+        let (phys, target) = if cfg!(target_os = "linux") {
+            match fs.read("/proc/self/status").ok() {
+                Some(status) => (
+                    cache.physical_cores_from_status(fs, &status),
+                    cache.target_topology_from_status(fs, &status),
+                ),
+                None => (None, None),
+            }
+        } else {
+            (None, None)
+        };
         Machine {
-            phys: physical_cores_of(fs),
+            phys,
             l3: cache.l3(fs),
-            target: target_topology(fs),
+            target,
             machine: cache.machine(fs).clone(),
             quota: cpu_quota(fs),
         }
@@ -3299,21 +3610,42 @@ fn overridden() -> Option<Machine> {
     MACHINE.with(|c| c.borrow().clone())
 }
 
-/// The machine-wide facts, read once a process on first use (`MachineCache`): the L3, the
-/// CPUs `/proc/cpuinfo` names the measured i9's, and the machine's topology. #537 had every
-/// default decoder at 4, 6, 8 and 10 threads read all of sysfs and cpuinfo again
-/// (`Machine::here`), about 0.5 to 1 ms a decoder on a 4-CPU runner; none of them changes
-/// while the process runs. The affinity (`Cpus_allowed_list`) and the quota (`cpu.max`) can,
-/// so they are read on every call that needs them, and only once the cached facts admit the
-/// measured i9 (`trimmed_here`, `service_target_here`)
+/// The immutable hardware facts, read once per process on first use (`MachineCache`): the L3,
+/// `/proc/cpuinfo`, `online`/`present` CPU sets, per-CPU `topology/{core_id,physical_package_id}`
+/// and `cache/index3/{level,size}`, and the machine's full topology. None of these hardware
+/// facts changes while the process runs. This process's live affinity (`Cpus_allowed_list` in
+/// `/proc/self/status`) and cgroup CPU quota (`cpu.max`) can change dynamically, so they are
+/// read live on every call that needs them, projecting onto the cached hardware facts.
 static FACTS: MachineCache = MachineCache::new();
 
-/// The machine-wide facts of `FACTS`, each read on first use
+/// Cached per-CPU sysfs `topology/{core_id,physical_package_id}` lookup.
+#[derive(Clone)]
+enum CoreEntry {
+    /// `core_id` could not be read (`physical_cores` skips it; `topology_of` fails closed).
+    Skip,
+    /// `core_id` succeeded but `physical_package_id` failed (both fail closed).
+    Fail,
+    /// Both `physical_package_id` and `core_id` succeeded (trimmed strings).
+    Ok(String, String),
+}
+
+/// Cached per-CPU `(package_id, core_id, l3_bytes)` entry for `topology_of`.
+type TopoCpu = (u64, u64, u64);
+
+/// The machine-wide and per-CPU hardware facts of `FACTS`, each read on first use
 struct MachineCache {
     /// the L3's bytes (`l3_of`)
     l3: std::sync::OnceLock<Option<u64>>,
-    /// how many CPUs `/proc/cpuinfo` names as the measured i9 (`i9_cpus`)
+    /// `/proc/cpuinfo` records by processor (`cpu_ids`)
+    cpu_ids: std::sync::OnceLock<Option<BTreeMap<usize, CpuId>>>,
+    /// how many CPUs `/proc/cpuinfo` names as the measured i9
     i9_cpus: std::sync::OnceLock<usize>,
+    /// present and online CPUs in ascending order
+    online_present: std::sync::OnceLock<Option<Vec<usize>>>,
+    /// per-CPU `topology/{core_id,physical_package_id}` entries
+    cores: Mutex<BTreeMap<usize, CoreEntry>>,
+    /// per-CPU `(package_id, core_id, l3_bytes)` entries for `topology_of`
+    topo_cpus: Mutex<BTreeMap<usize, Option<TopoCpu>>>,
     /// every CPU present and online (`machine_topology`)
     machine: std::sync::OnceLock<Option<Topology>>,
 }
@@ -3322,22 +3654,183 @@ impl MachineCache {
     const fn new() -> MachineCache {
         MachineCache {
             l3: std::sync::OnceLock::new(),
+            cpu_ids: std::sync::OnceLock::new(),
             i9_cpus: std::sync::OnceLock::new(),
+            online_present: std::sync::OnceLock::new(),
+            cores: Mutex::new(BTreeMap::new()),
+            topo_cpus: Mutex::new(BTreeMap::new()),
             machine: std::sync::OnceLock::new(),
         }
     }
     fn l3(&self, fs: &dyn Fs) -> Option<u64> {
         *self.l3.get_or_init(|| l3_of(fs))
     }
+    fn cpu_ids(&self, fs: &dyn Fs) -> Option<&BTreeMap<usize, CpuId>> {
+        self.cpu_ids
+            .get_or_init(|| {
+                if cfg!(target_os = "linux") {
+                    cpu_ids(fs)
+                } else {
+                    None
+                }
+            })
+            .as_ref()
+    }
+    fn online_present(&self, fs: &dyn Fs) -> Option<&[usize]> {
+        self.online_present
+            .get_or_init(|| {
+                let sys = "/sys/devices/system/cpu";
+                let online = cpu_list(&fs.read(&format!("{sys}/online")).ok()?)?;
+                let present = cpu_list(&fs.read(&format!("{sys}/present")).ok()?)?;
+                Some(present.into_iter().filter(|c| online.contains(c)).collect())
+            })
+            .as_deref()
+    }
+    fn core_entry(&self, fs: &dyn Fs, c: usize) -> CoreEntry {
+        if let Some(entry) = self
+            .cores
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&c)
+            .cloned()
+        {
+            return entry;
+        }
+        let t = format!("/sys/devices/system/cpu/cpu{c}/topology");
+        let entry = match fs.read(&format!("{t}/core_id")) {
+            Err(_) => CoreEntry::Skip,
+            Ok(core) => match fs.read(&format!("{t}/physical_package_id")) {
+                Err(_) => CoreEntry::Fail,
+                Ok(pkg) => CoreEntry::Ok(pkg.trim().to_string(), core.trim().to_string()),
+            },
+        };
+        let mut map = self.cores.lock().unwrap_or_else(|e| e.into_inner());
+        map.entry(c).or_insert(entry).clone()
+    }
+    fn topo_cpu(&self, fs: &dyn Fs, c: usize) -> Option<TopoCpu> {
+        if let Some(&cached) = self
+            .topo_cpus
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&c)
+        {
+            return cached;
+        }
+        let parsed = (|| -> Option<TopoCpu> {
+            let CoreEntry::Ok(pkg, core) = self.core_entry(fs, c) else {
+                return None;
+            };
+            let core = core.parse::<u64>().ok()?;
+            let pkg = pkg.parse::<u64>().ok()?;
+            let t = format!("/sys/devices/system/cpu/cpu{c}");
+            let level = fs
+                .read(&format!("{t}/cache/index3/level"))
+                .ok()?
+                .trim()
+                .parse::<u64>()
+                .ok()?;
+            if level != 3 {
+                return None;
+            }
+            let size = cache_size(&fs.read(&format!("{t}/cache/index3/size")).ok()?)?;
+            Some((pkg, core, size))
+        })();
+        let mut map = self.topo_cpus.lock().unwrap_or_else(|e| e.into_inner());
+        *map.entry(c).or_insert(parsed)
+    }
+    fn physical_cores(&self, fs: &dyn Fs) -> Option<usize> {
+        if !cfg!(target_os = "linux") {
+            return None;
+        }
+        let status = fs.read("/proc/self/status").ok()?;
+        self.physical_cores_from_status(fs, &status)
+    }
+    fn physical_cores_from_status(&self, fs: &dyn Fs, status: &str) -> Option<usize> {
+        let allowed = status
+            .lines()
+            .find_map(|l| l.strip_prefix("Cpus_allowed_list:"))?
+            .trim();
+        let mut cores = BTreeSet::new();
+        for part in allowed.split(',') {
+            let (a, b) = part.split_once('-').unwrap_or((part, part));
+            let (a, b): (usize, usize) = (a.parse().ok()?, b.parse().ok()?);
+            for c in a..=b {
+                match self.core_entry(fs, c) {
+                    CoreEntry::Skip => continue,
+                    CoreEntry::Fail => return None,
+                    CoreEntry::Ok(pkg, core) => {
+                        cores.insert((pkg, core));
+                    }
+                }
+            }
+        }
+        (!cores.is_empty()).then_some(cores.len())
+    }
+    fn topology_of(&self, fs: &dyn Fs, among: Option<&BTreeSet<usize>>) -> Option<Topology> {
+        let all = self.online_present(fs)?;
+        let cpus: Vec<usize> = all
+            .iter()
+            .copied()
+            .filter(|c| among.map_or(true, |a| a.contains(c)))
+            .collect();
+        if cpus.is_empty() {
+            return None;
+        }
+        let ids = self.cpu_ids(fs)?;
+        let (mut cores, mut l3, mut cpu) = (BTreeSet::new(), None, None);
+        for c in &cpus {
+            let (pkg, core, size) = self.topo_cpu(fs, *c)?;
+            cores.insert((pkg, core));
+            if *l3.get_or_insert(size) != size {
+                return None;
+            }
+            let id = ids.get(c)?;
+            if cpu.get_or_insert_with(|| id.clone()) != id {
+                return None;
+            }
+        }
+        let (vendor, family, model, name) = cpu?;
+        Some(Topology {
+            phys: cores.len(),
+            logical: cpus.len(),
+            l3: l3?,
+            cpu: (vendor, family, model),
+            name,
+        })
+    }
+    fn target_topology_from_status(&self, fs: &dyn Fs, status: &str) -> Option<Topology> {
+        if !cfg!(target_os = "linux") {
+            return None;
+        }
+        let allowed = cpu_list(
+            status
+                .lines()
+                .find_map(|l| l.strip_prefix("Cpus_allowed_list:"))?,
+        )?;
+        self.topology_of(fs, Some(&allowed))
+    }
     fn machine(&self, fs: &dyn Fs) -> &Option<Topology> {
-        self.machine.get_or_init(|| machine_topology(fs))
+        self.machine.get_or_init(|| {
+            if !cfg!(target_os = "linux") {
+                return None;
+            }
+            self.topology_of(fs, None)
+        })
     }
     /// Whether the machine could be the measured i9: at least `SERVICE_LOGICAL` CPUs named
     /// its vendor, family, model and name. Both predicates need it (the affinity's CPUs, and
     /// the machine's, each have a cpuinfo record, every one the i9's, 20 of them), so where
     /// it fails neither holds, and only cpuinfo has been read
     fn may_be_i9(&self, fs: &dyn Fs) -> bool {
-        *self.i9_cpus.get_or_init(|| i9_cpus(fs)) >= SERVICE_LOGICAL
+        *self.i9_cpus.get_or_init(|| {
+            self.cpu_ids(fs).map_or(0, |ids| {
+                ids.values()
+                    .filter(|(v, f, m, name)| {
+                        (v.as_str(), *f, *m) == SERVICE_CPU && name == SERVICE_NAME
+                    })
+                    .count()
+            })
+        }) >= SERVICE_LOGICAL
     }
 }
 
@@ -3458,6 +3951,25 @@ fn record_built(dec: &StreamDecoder) {
                     counts: None,
                 },
                 dec.hub.clone(),
+            ));
+        }
+    });
+}
+
+/// `observe_builds`'s record of a non-service decoder shape built without a `StreamDecoder`
+/// handle (used by zero-copy `decode_slice`).
+fn record_built_shape(pipelined: bool, threads: usize, window: u64) {
+    BUILT.with(|c| {
+        if let Some(v) = c.borrow_mut().as_mut() {
+            v.push((
+                Built {
+                    service: false,
+                    pipelined,
+                    threads,
+                    window,
+                    counts: None,
+                },
+                None,
             ));
         }
     });
@@ -3790,11 +4302,13 @@ pub(crate) fn plan_with(threads: usize, phys: Option<usize>, l3: Option<u64>) ->
 /// The physical cores of the CPUs this process may use, where the OS says (Linux: the CPUs
 /// in this process's affinity, `Cpus_allowed_list`, grouped by their sysfs package and
 /// core ids), so a process limited to some CPUs counts only their cores
+#[cfg(test)]
 fn physical_cores() -> Option<usize> {
     physical_cores_of(&RealFs)
 }
 
 /// `physical_cores` as `fs` shows it
+#[cfg(test)]
 fn physical_cores_of(fs: &dyn Fs) -> Option<usize> {
     #[cfg(target_os = "linux")]
     {
@@ -4405,6 +4919,7 @@ fn cpu_list(s: &str) -> Option<std::collections::BTreeSet<usize>> {
 /// and package ids, its L3 (`cache/index3`, of level 3) and its `/proc/cpuinfo` record (by
 /// `processor`) must all be read; one unreadable or unparsable is None, and so is any
 /// difference among them (a mixed vendor, model or L3 size).
+#[cfg(test)]
 fn target_topology(fs: &dyn Fs) -> Option<Topology> {
     if !cfg!(target_os = "linux") {
         return None;
@@ -4421,6 +4936,7 @@ fn target_topology(fs: &dyn Fs) -> Option<Topology> {
 /// The machine's topology (`Machine::machine`), read as `target_topology` reads it but over
 /// every CPU sysfs lists present and online, whatever this process's affinity: the same
 /// i9 pinned to CPUs 0-7 or unpinned
+#[cfg(test)]
 fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
     if !cfg!(target_os = "linux") {
         return None;
@@ -4430,6 +4946,7 @@ fn machine_topology(fs: &dyn Fs) -> Option<Topology> {
 
 /// The topology of the present and online CPUs among `among` (every one if None), read to
 /// fail closed (`target_topology`)
+#[cfg(test)]
 fn topology_of(fs: &dyn Fs, among: Option<&std::collections::BTreeSet<usize>>) -> Option<Topology> {
     let sys = "/sys/devices/system/cpu";
     let online = cpu_list(&fs.read(&format!("{sys}/online")).ok()?)?;
@@ -4499,19 +5016,6 @@ fn cpu_ids(fs: &dyn Fs) -> Option<BTreeMap<usize, CpuId>> {
         }
     }
     Some(ids)
-}
-
-/// How many CPUs `/proc/cpuinfo` names as the measured i9 (`SERVICE_CPU`, `SERVICE_NAME`):
-/// 0 where it can't be read as `topology_of` reads it, as then no snapshot is either
-fn i9_cpus(fs: &dyn Fs) -> usize {
-    if !cfg!(target_os = "linux") {
-        return 0;
-    }
-    cpu_ids(fs).map_or(0, |ids| {
-        ids.values()
-            .filter(|(v, f, m, name)| (v.as_str(), *f, *m) == SERVICE_CPU && name == SERVICE_NAME)
-            .count()
-    })
 }
 
 /// A sysfs cache size (`20480K`), strictly
@@ -6818,6 +7322,149 @@ mod plan_tests {
                     assert!(read.iter().any(|r| r == p), "{p} read on the i9");
                 }
             }
+        }
+    }
+
+    /// `MachineCache` caches immutable per-CPU sysfs files and `/proc/cpuinfo` once per
+    /// process while still reading `/proc/self/status` live so runtime affinity changes
+    /// (`sched_setaffinity` / `taskset`) take effect immediately with zero sysfs re-reads.
+    #[test]
+    fn sysfs_cache_avoids_rereads_and_tracks_affinity_changes() {
+        if !cfg!(target_os = "linux") {
+            return;
+        }
+        let cache = MachineCache::new();
+        let is_sysfs_cpu = |p: &String| p.starts_with("/sys/devices/system/cpu/");
+
+        let pin03 = i9_pinned("0-3");
+        let rec03 = Recording {
+            fs: &pin03,
+            read: Default::default(),
+        };
+        assert_eq!(cache.physical_cores(&rec03), Some(4));
+        let first = rec03.read.take();
+        assert!(first.iter().any(is_sysfs_cpu), "cold call populates sysfs");
+        // Repeat on the same affinity: only /proc/self/status, zero sysfs reads.
+        assert_eq!(cache.physical_cores(&rec03), Some(4));
+        assert_eq!(rec03.read.take(), vec!["/proc/self/status".to_string()]);
+
+        // Widen affinity to 0-7: reads sysfs only for CPUs 4..=7, never re-reads 0..=3.
+        let pin07 = i9_pinned("0-7");
+        let rec07 = Recording {
+            fs: &pin07,
+            read: Default::default(),
+        };
+        assert_eq!(cache.physical_cores(&rec07), Some(8));
+        let reads07 = rec07.read.take();
+        assert!(
+            !reads07
+                .iter()
+                .any(|p| (0..4).any(|c| p.contains(&format!("/cpu{c}/")))),
+            "CPUs 0..=3 must not be re-read: {reads07:?}"
+        );
+        assert!(
+            reads07.iter().any(|p| p.contains("/cpu4/")),
+            "new CPU 4 must be discovered"
+        );
+
+        // Widen to all 20 logical CPUs (10 physical cores), then narrow to SMT pair 0,10.
+        let pin_all = i9_pinned("0-19");
+        let rec_all = Recording {
+            fs: &pin_all,
+            read: Default::default(),
+        };
+        assert_eq!(cache.physical_cores(&rec_all), Some(10));
+        let _ = rec_all.read.take();
+        assert_eq!(cache.physical_cores(&rec_all), Some(10));
+        assert_eq!(rec_all.read.take(), vec!["/proc/self/status".to_string()]);
+
+        let pin_smt = i9_pinned("0,10");
+        let rec_smt = Recording {
+            fs: &pin_smt,
+            read: Default::default(),
+        };
+        assert_eq!(cache.physical_cores(&rec_smt), Some(1));
+        assert_eq!(rec_smt.read.take(), vec!["/proc/self/status".to_string()]);
+
+        // Warm Machine::read across changing affinities performs zero sysfs or cpuinfo reads.
+        let _ = Machine::read(&rec_all, &cache);
+        let _ = rec_all.read.take();
+        for (mask, want_phys, want_logical) in [("0-3", 4, 4), ("0-7", 8, 8), ("0,10", 1, 2)] {
+            let pin = i9_pinned(mask);
+            let rec = Recording {
+                fs: &pin,
+                read: Default::default(),
+            };
+            let m = Machine::read(&rec, &cache);
+            let reads = rec.read.take();
+            assert_eq!(m.phys, Some(want_phys), "phys for {mask}");
+            let t = m.target.as_ref().expect("target topology");
+            assert_eq!((t.phys, t.logical), (want_phys, want_logical), "{mask}");
+            assert!(
+                !reads.iter().any(is_sysfs_cpu),
+                "warm Machine::read must not touch sysfs ({mask}): {reads:?}"
+            );
+            assert!(
+                !reads.iter().any(|p| p == "/proc/cpuinfo"),
+                "warm Machine::read must not re-read /proc/cpuinfo ({mask}): {reads:?}"
+            );
+            assert!(
+                reads.iter().any(|p| p == "/proc/self/status"),
+                "live affinity must be read ({mask})"
+            );
+        }
+    }
+
+    /// Zero-copy `decode_slice` (`crate::decode_parallel`) matches sequential `decode` on
+    /// empty, single-block, multi-block, and corrupt inputs, and records the exact same
+    /// `observe_builds` shape as `StreamDecoder::new`.
+    #[test]
+    fn decode_slice_zero_copy_single_and_multi_block_parity() {
+        let z = service_tests::Z;
+        let want = service_tests::want();
+        let second_stream = (1..z.len() - 3)
+            .find(|&i| &z[i..i + 4] == b"BZh1")
+            .expect("second stream header");
+        let single = &z[..second_stream];
+        let want_single = crate::decode(single).expect("sequential single-block decode");
+
+        let empty_want = crate::decode(b"");
+        for t in [1, 2, 4] {
+            assert_eq!(crate::decode_parallel(b"", t), empty_want);
+            assert_eq!(crate::decode_parallel(single, t).unwrap(), want_single);
+            assert_eq!(crate::decode_parallel(z, t).unwrap(), want);
+        }
+
+        let mut bad = z.to_vec();
+        bad[second_stream + 4 + 6] ^= 0x10;
+        let seq_err = crate::decode(&bad).unwrap_err();
+        for t in [1, 2, 4] {
+            let par_err = crate::decode_parallel(&bad, t).unwrap_err();
+            assert_eq!(par_err, seq_err, "error parity at t={t}");
+        }
+
+        // `observe_builds` shape matches `StreamDecoder::new` on default and simulated i9.
+        let k = Kernels::detect();
+        for t in [1, 2, 4] {
+            let (dec, b_dec) = observe_builds(|| StreamDecoder::new(t, SLOTS_PER_THREAD * t, k));
+            drop(dec);
+            let (out, b_slice) = observe_builds(|| crate::decode_parallel(z, t).unwrap());
+            assert_eq!(out, want);
+            assert_eq!(b_slice, b_dec, "observe_builds mismatch at t={t}");
+        }
+        let i9 = Machine::service_target();
+        for t in [4, 8, 10] {
+            let (dec, b_dec) = observe_builds(|| {
+                with_machine(i9.clone(), || {
+                    StreamDecoder::new(t, SLOTS_PER_THREAD * t, k)
+                })
+            });
+            drop(dec);
+            let (out, b_slice) = observe_builds(|| {
+                with_machine(i9.clone(), || crate::decode_parallel(z, t).unwrap())
+            });
+            assert_eq!(out, want);
+            assert_eq!(b_slice, b_dec, "i9 observe_builds mismatch at t={t}");
         }
     }
 
