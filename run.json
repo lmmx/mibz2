@@ -1,7 +1,7 @@
 {
-  "archived": 2,
+  "archived": 4,
   "attempts": 8,
-  "blocked": 0,
+  "blocked": 1,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -12,11 +12,11 @@
   "custody_deadline": "2026-11-28T23:25:56Z",
   "deadline": "2026-11-28T21:55:56Z",
   "mode": "flux",
-  "reason": "checkpoint 1: two replacements admitted after two departures",
+  "reason": "checkpoint 2: archived #2 #6; #5 blocked (unpushed_work true against its clean statement); duplicated #1311 readback recorded (PR #1420)",
   "requested": null,
   "started": 8,
   "started_at": "2026-11-28T21:25:56Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-11-28T21:36:09Z"
+  "unarchived": 4,
+  "updated_at": "2026-11-28T21:44:06Z"
 }
