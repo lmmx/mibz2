@@ -67,7 +67,7 @@ After safe archival, and before re-swarm or another flux admission, the launcher
 
 ## Going quiet
 
-A halt is a state of the files, sensed at each checkpoint. `max_live_holds = 0` in `limits.toml` drains: take nothing new, finish what you hold, leave. A future `quiet_at` in `swarm.toml` is *closing*: `brief` shows the minutes left. A past or unreadable `quiet_at` is *quiet*: `claim` refuses; do not finish, write a handoff in your delta (what is established, what you were in the middle of, what remains), push, release, stop. Anyone may set or bring forward a quiet time; reopening is Louis's, by telling a participant to work.
+A halt is a state of the files, sensed at each checkpoint. `max_live_holds = 0` in `limits.toml` drains: take nothing new (claim, resume and flux admission refuse), finish what you hold, integrate finished work, leave. A future `quiet_at` in `swarm.toml` is *closing*: `brief` shows the minutes left and leases are clipped to it. A past or unreadable `quiet_at`, unreadable limits, or a master that cannot be fetched is *quiet*: claim, renew, verify, take-review and resume refuse; do not finish, write a handoff in your delta (what is established, what you were in the middle of, what remains), push, release, stop. Anyone may set or bring forward a quiet time; reopening is Louis's, by telling a participant to work.
 
 ## History only when needed
 

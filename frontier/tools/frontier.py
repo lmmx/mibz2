@@ -216,9 +216,14 @@ def reservation_limit():
 def rest_state():
     """('open' | 'closing' | 'drain' | 'quiet', quiet_at or None, words), from origin/master.
 
-    Quiet wins: a passed or unreadable quiet_at, or unreadable limits. Then drain (cap 0), then
-    closing (a quiet_at ahead). Release, mark, yield-review and finish-review never consult it.
+    Quiet wins: a passed or unreadable quiet_at, unreadable limits, or a master that cannot be
+    fetched (unknown is not permission). Then drain (cap 0), then closing (a quiet_at ahead).
+    Every checkpoint fetches here. Release, mark, yield-review and finish-review never consult it.
     """
+    ok, out = _fetch_master()
+    if not ok:
+        return "quiet", None, (f"QUIET: origin/master cannot be fetched, so the rest state is unknown "
+                               f"({out.splitlines()[-1] if out else 'no output'}); hand off, release, stop")
     try:
         cap = config("origin/master")["max_live_holds"]
     except (OSError, ValueError) as exc:
@@ -673,8 +678,8 @@ def take_review(cid, number, head, by, hours):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
     if c.get("needs_louis"):
         sys.exit(f"{cid} requires an owner decision")
-    rest, _, words = rest_state()
-    if rest in ("quiet", "drain"):
+    rest, quiet_at, words = rest_state()
+    if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
         sys.exit(f"not transferred: {words}")
     admission = admission_snapshot()
     all_holds = holds()
@@ -728,7 +733,7 @@ def take_review(cid, number, head, by, hours):
         "phase": "integration",
         "pr": number,
         "pr_head": head,
-        "expires": (now() + dt.timedelta(hours=hours)).isoformat(),
+        "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "released": False,
     }
     updated.pop("terminal", None)
@@ -2316,8 +2321,8 @@ def check(pr_event=None):
             target = next((o for o in claims + cards if o.get("id") == dest), None)
             if c.get("status") != "dropped":
                 errs.append(f"{n}: merged_into is for a dropped claim whose obligations moved")
-            elif target is None or target.get("status") == "dropped":
-                errs.append(f"{n}: merged_into {dest!r} must name an existing, undropped claim")
+            elif target is None:
+                errs.append(f"{n}: merged_into {dest!r} must name an existing claim")
         if c in cards and c.get("stage") not in STAGES:
             errs.append(f"{n}: stage {c.get('stage')!r} not in {STAGES}")
         if c in cards and not c.get("legacy") and c.get("stage", "idea") != "idea":
@@ -2433,6 +2438,7 @@ def check(pr_event=None):
             "frontier/deltas",
             "frontier/flags",
             "frontier/incidents",
+            "frontier/swarm.toml",
             "frontier/claims",
             "frontier/blog",
         )
@@ -2442,8 +2448,13 @@ def check(pr_event=None):
             st, path = line.split("\t", 1)
             if path.endswith("README.md"):
                 continue
+            if path == "frontier/swarm.toml":
+                if st.startswith("D"):
+                    errs.append(f"{path}: deleting it would silently reopen a quiet swarm; edit it instead")
+                continue
             if "/incidents/" in path:
-                receipt = path.rsplit("/", 1)[-1].startswith("review-")
+                name = path.rsplit("/", 1)[-1]
+                receipt = name.startswith("review-") and (ROOT / "incidents" / name[7:]).is_file()
                 if st[0] == "D" or (st[0] == "M" and not receipt):
                     errs.append(f"{path}: incident reports are immutable and receipts never deleted ({st})")
                 continue
@@ -2471,6 +2482,11 @@ def check(pr_event=None):
                     # Consolidation may narrow or merge release-critical work, never make it vanish.
                     critical = old_c.get("priority") == 1 or old_c.get("kind") == "run" or str(
                         old_c.get("id", "")).startswith("release-")
+                    dest = cur_c.get("merged_into")
+                    if dest and dest != old_c.get("merged_into"):
+                        tp = ROOT / "claims" / f"{dest}.toml"
+                        if tp.exists() and tomllib.loads(tp.read_text()).get("status") == "dropped":
+                            errs.append(f"{path}: merged_into {dest!r} is itself dropped; name the live claim")
                     if (critical and cur_c.get("status") == "dropped"
                             and old_c.get("status") not in ("done", "dropped")
                             and not cur_c.get("merged_into")):
@@ -2720,8 +2736,8 @@ def claim(cid, by, hours, consolidate=False):
     sha, lease = all_holds.get(cid, (None, None))
     if lease and live(lease):
         sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
-    paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
-    hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
+    paths = c.get("owned_paths", []) if c.get("zone") == "striated" and not consolidate else []
+    hit = conflicts(cid, paths, [] if consolidate else c.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
         sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
@@ -2737,8 +2753,8 @@ def claim(cid, by, hours, consolidate=False):
         "base": git("rev-parse", "origin/master")[1],
         "released": False,
     }
-    if consolidate:
-        new["purpose"] = "consolidation"
+    if consolidate:  # edits a claim file only: it owns no paths and no mechanism
+        new.update(purpose="consolidation", owned_paths=[], mechanisms=[])
     ok, out = write_lease(cid, new, sha, sha, admission)
     if not ok:
         sys.exit(f"not acquired (someone else moved hold/{cid} first, or the push failed):\n{out}")
@@ -3328,6 +3344,9 @@ def main(argv):
             sys.exit(f"{cid} conflicts on {shared} with live hold {k} (held by {holder})")
         _fetch_master(strict=True)
         c = item(cid, fetch=False, required=False)
+        if lease.get("purpose") == "consolidation" and c.get("status") != "open":
+            sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "
+                     "so implementing it needs admission to open and an ordinary claim")
         claim_data = {
             "premises": c.get("premises", []),
             "owned_paths": list(set(c.get("owned_paths", [])) | set(lease.get("owned_paths", []))),

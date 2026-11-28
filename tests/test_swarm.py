@@ -496,6 +496,44 @@ class RestStateTests(unittest.TestCase):
         r = tool(a, "frontier.py", "release", "c1", "--session", s)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_quiet_reaches_a_worker_that_has_not_fetched(self):
+        """The review's finding: every checkpoint must fetch before it reads the rest state."""
+        sb = Sandbox(self.tmp, cap="max_live_holds = 2\n")
+        a = sb.clone("a")
+        s = self._session(tool(a, "frontier.py", "claim", "c1", "--by", "test"))
+        sb.commit("frontier/swarm.toml", SETTINGS + 'quiet_at = "2020-01-01T00:00Z"\n', "quiet")
+        for args in (("renew", "c1", "--session", s), ("verify", "c1", "--session", s)):
+            r = tool(a, "frontier.py", *args)  # no manual fetch here
+            self.assertNotEqual(r.returncode, 0, (args, r.stdout))
+            self.assertIn("QUIET", r.stdout + r.stderr, args)
+
+    def test_flux_refuses_under_drain(self):
+        sb = Sandbox(self.tmp, cap="max_live_holds = 2\n")
+        a = sb.clone("a")
+        r = tool(a, "swarm.py", "run", "start", "--mode", "flux")
+        tag = r.stdout.split()[1]
+        sb.commit("frontier/limits.toml", "max_live_holds = 0\n", "drain")
+        _git(a, "fetch", "-q", "origin")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        self.assertIn("drain", r.stdout + r.stderr)
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_consolidation_hold_cannot_pass_verify_for_an_idea(self):
+        sb = Sandbox(self.tmp, cap="max_live_holds = 2\n")
+        sb.commit("frontier/claims/c2.toml", CLAIM.replace('"c1"', '"c2"').replace('"open"', '"idea"'))
+        a = sb.clone("a")
+        s = self._session(tool(a, "frontier.py", "claim", "c2", "--by", "t", "--consolidate"))
+        r = tool(a, "frontier.py", "verify", "c2", "--session", s)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("consolidation hold", r.stdout + r.stderr)
+
+    def test_deleting_swarm_settings_is_refused(self):
+        sb = Sandbox(self.tmp)
+        a = sb.clone("a")
+        _git(a, "rm", "-q", "frontier/swarm.toml")
+        _git(a, "commit", "-qm", "reopen by deletion")
+        self.assertIn("silently reopen", tool(a, "frontier.py", "check").stdout)
+
     def test_unreadable_limits_read_as_quiet(self):
         sb = Sandbox(self.tmp, cap="max_live_holds = 2\n")
         sb.commit("frontier/limits.toml", "max_live_holds = [broken\n", "damage")

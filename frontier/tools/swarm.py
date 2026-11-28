@@ -92,10 +92,10 @@ def settings(ref="origin/master"):
     read, or any malformed value, is reported; `tempo` turns an unreadable file into quiet.
     """
     body = None
-    if ref:
+    if ref and git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")[0] == 0:
         rc, out = git("show", f"{ref}:frontier/{SETTINGS}")
-        body = out if rc == 0 else None
-    if body is None and (ROOT / SETTINGS).exists():
+        body = out if rc == 0 else None  # the authoritative ref lacks it: legacy, no local fallback
+    elif (ROOT / SETTINGS).exists():
         body = (ROOT / SETTINGS).read_text(encoding="utf-8")
     if body is None:
         return {"present": False}, []
@@ -126,6 +126,20 @@ def settings(ref="origin/master"):
         else:
             values["quiet_at"] = t
     return values, problems
+
+
+def drained(ref="origin/master"):
+    """None when limits.toml allows holds; otherwise why recruitment must not proceed."""
+    rc, body = git("show", f"{ref}:frontier/limits.toml")
+    if rc:
+        return None if git("show", f"{ref}:frontier/config.toml")[0] == 0 else "limits unreadable"
+    try:
+        cap = tomllib.loads(body).get("max_live_holds")
+    except tomllib.TOMLDecodeError:
+        return "limits.toml unreadable (quiet)"
+    if type(cap) is not int or cap < 0:
+        return "max_live_holds unreadable (quiet)"
+    return "drain: max_live_holds is 0" if cap == 0 else None
 
 
 def launch_target(values):
@@ -222,6 +236,8 @@ def run_start(mode, requested):
     state, words = tempo(values)
     if state == "quiet":
         sys.exit(f"not started: {words}")
+    if drained():
+        sys.exit(f"not started: {drained()}")
     t = now()
     record = {
         "mode": mode,
@@ -301,6 +317,7 @@ def run_charge(tag, live_count, spare):
         (bool(problems), "settings are not clean: " + "; ".join(problems)),
         (values.get("flux_enabled") != 1, "flux_enabled is not 1"),
         (state == "quiet", words),
+        (bool(drained()), str(drained())),
         (deadline is None or t >= deadline, "the recruitment deadline has passed"),
         (data.get("attempts", 0) >= max_launches, f"attempts {data.get('attempts')} of {max_launches} spent"),
         (live_count is None or live_count >= max_live, f"live {live_count} is not below {max_live}"),
