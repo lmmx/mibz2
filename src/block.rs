@@ -594,6 +594,7 @@ unsafe fn decode_run_compact_ptr(
 /// Taking `(r_pos, r_buf, r_live)` as scalar arguments keeps `Reg` 100% GPR-resident across
 /// the System V x86-64 ABI boundary. Returns `Ok(out_len)` with every byte `0..out_len` initialized.
 #[inline(always)]
+#[allow(clippy::too_many_arguments)]
 fn decode_runs_compact_inner(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
@@ -637,7 +638,9 @@ fn decode_runs_compact_inner(
                 // - `!check_overran` guarantees `r.pos.saturating_add(take * 125 + 16) <= data_len`.
                 // - `r.live <= 63` checked above.
                 // - `out + target <= out_limit == out_buf.len() - 20`.
-                unsafe { decode_run_compact_ptr(t, &mut r, data, out_buf, &mut out, pos256, target) }
+                unsafe {
+                    decode_run_compact_ptr(t, &mut r, data, out_buf, &mut out, pos256, target)
+                }
             } else {
                 decode_run_compact_eof_safe(t, &mut r, data, out_buf, &mut out, pos256, target)
             };
@@ -1043,7 +1046,12 @@ fn read_block_header(
             return Err(k);
         }
         if (used_groups >> g) & 1 != 0 {
-            build_table(&mut scratch.tables[g], &lens[..alpha], build_pairs, build_triples);
+            build_table(
+                &mut scratch.tables[g],
+                &lens[..alpha],
+                build_pairs,
+                build_triples,
+            );
         }
     }
 
@@ -2356,6 +2364,229 @@ mod tests {
         match res {
             Err((_, returned)) => assert!(returned.bytes.capacity() >= MAX_SYMS),
             Ok(_) => panic!("expected truncated error"),
+        }
+    }
+
+    /// Targeted Miri test for `G3_ptr_sub` (`decode_run_compact_ptr` + `refill_unchecked` +
+    /// `decode_run_compact_eof_safe` + inline `SubLut` + `pos256`), exercising BOTH `t.multi == true`
+    /// (`K=3`) and `t.multi == false` (`K=1` 4-step overlapped refill), exact `fast_io` / near-EOF
+    /// boundary transitions, `SubLut` hits & overflow fallbacks, `SYM256`, `EOB`, and corrupt/truncated
+    /// inputs, verified bit-for-bit against `read_item_with_scratch` (`Vec<u16>`).
+    #[test]
+    fn miri_g3_ptr_multi_single_sublut_and_eof_edges() {
+        let mut rng = Rng(0x2026_1128_0a3f_7c19);
+        let mut sc16 = ScanScratch::default();
+        let mut sc8 = ScanScratch::default();
+
+        // Group 0 (`multi == true`, min_len = 2): short 2/3-bit symbols, `SYM256` at len 4,
+        // `EOB_FAST` at len 5, and `SubLut` codes at len 12 (`sym = 10..255`).
+        let mut l_multi = vec![12u8; MAX_ALPHA];
+        l_multi[0] = 2;
+        l_multi[1] = 2;
+        l_multi[2] = 3;
+        l_multi[3] = 4;
+        l_multi[256] = 4;
+        l_multi[257] = 5;
+        // Group 1 (`multi == false`, min_len = 7 -> 2*7 > 10): uniform 7/8/9/12-bit codes
+        // mimicking `records`/`random`, with `sym = 256` and `EOB = 257` in `SubLut` (len 12).
+        let mut l_single = vec![8u8; MAX_ALPHA];
+        l_single[240..MAX_ALPHA].fill(12);
+        l_single[0] = 7;
+        l_single[1] = 7;
+
+        let lens = vec![l_multi, l_single];
+        let mut tables = [Huff::default(), Huff::default()];
+        tables[0].build_into_single_write(&lens[0], true, true);
+        tables[1].build_into_single_write(&lens[1], true, true);
+        assert!(tables[0].multi, "group 0 must exercise t.multi == true");
+        assert!(!tables[1].multi, "group 1 must exercise t.multi == false");
+
+        // 64 selectors (`>= PAIR_GATE_SEL` so `read_block_header` enables multi tables):
+        // 2 groups of group 0 (`multi`, 100 syms), then 62 groups of group 1 (`!multi`).
+        // With `tail_words = 1200` (9600 B slack), `fast_io` (`r.pos + take*125 + 16 <= data.len()`)
+        // is guaranteed true on BOTH runs, directly exercising `decode_run_compact_ptr`!
+        let g0_groups = if cfg!(miri) { 2usize } else { 10usize };
+        let mut selectors = vec![0u8; g0_groups];
+        selectors.extend(std::iter::repeat(1u8).take(PAIR_GATE_SEL - g0_groups));
+
+        let g0_syms = g0_groups * GROUP;
+        let g1_syms = if cfg!(miri) { 63usize } else { 113usize };
+        let mut syms: Vec<u16> = Vec::with_capacity(g0_syms + g1_syms + 1);
+        for i in 0..g0_syms {
+            let s = match i % 13 {
+                0 => 256,
+                1 => 255,
+                2 => 10 + (i % 40) as u16, // len 12 -> inline SubLut hit!
+                3 => 0,
+                4 => 1,
+                5 => 2,
+                _ => (i % 4) as u16,
+            };
+            syms.push(s);
+        }
+        // Now inside group 1 (`!multi`, starts at symbol `g0_syms`):
+        for i in 0..g1_syms {
+            let s = match i % 9 {
+                0 => 256,                   // len 12 SubLut -> pos256!
+                1 => 245 + (i % 10) as u16, // len 12 SubLut -> byte!
+                2 => 255,                   // len 12 SubLut -> 255!
+                _ => (i % 200) as u16,      // len 7/8 fast `s1o!`
+            };
+            syms.push(s);
+        }
+        syms.push(257); // EOB at len 12 SubLut inside `!multi` tail (`rem = 1..=2` edge)
+
+        let (data, start, sym_start) = write_block(
+            &mut rng,
+            MAX_ALPHA,
+            &lens,
+            &tables,
+            &selectors,
+            Some(&syms),
+            1200, // 9600 B trailing slack -> guarantees `fast_io == true` on full coalesced runs
+        );
+
+        let mut br16 = Bits::at(&data, start);
+        let mut br8 = Bits::at(&data, start);
+        let Ok(Item::Block(b16)) = read_item_with_scratch(&mut br16, 9, Vec::new(), &mut sc16)
+        else {
+            panic!("u16 decode failed");
+        };
+        let Ok((CompactItem::Block(b8), None)) =
+            read_item_compact_with_scratch(&mut br8, 9, SymBuf::default(), &mut sc8)
+        else {
+            panic!("u8 G3_ptr_sub decode failed");
+        };
+        assert_eq!(br16.bit_pos(), br8.bit_pos());
+        assert_eq!(br16.overran(), br8.overran());
+        assert_eq!(b16.syms, syms);
+        assert_eq!(expand_symbuf(&b8.syms, b8.eob), syms);
+        assert!(!b8.syms.pos256.is_empty());
+
+        // Exercise near-EOF safe fallback (`decode_run_compact_eof_safe`) and exact boundary
+        // transitions directly on the already-built tables (avoids redundant LUT rebuilds in Miri).
+        let runs = runs_of(&selectors);
+        let exact_end = br8.bit_pos().div_ceil(8) as usize;
+        let mut reuse_u8 = b8.syms;
+        let extras: &[usize] = if cfg!(miri) {
+            &[0, 7]
+        } else {
+            &[0, 1, 7, 15, 16]
+        };
+        for &extra in extras {
+            let end = (exact_end + extra).min(data.len());
+            let slice = &data[..end];
+            reuse_u8.clear();
+            let (sdata, sr) = Bits::at(slice, sym_start).parts();
+            let (res, after) = decode_runs_compact(
+                &sc8.tables,
+                &runs,
+                sr,
+                sdata,
+                reuse_u8.bytes.spare_capacity_mut(),
+                &mut reuse_u8.pos256,
+            );
+            let out_len = res.unwrap_or_else(|e| panic!("unexpected err {e:?} at extra={extra}"));
+            // SAFETY: `decode_runs_compact` initialized `0..out_len` of `spare_capacity_mut()`.
+            unsafe { reuse_u8.bytes.set_len(out_len) };
+            assert_eq!(after.bit_pos(), br8.bit_pos(), "extra={extra}");
+            assert!(!after.overran(slice), "extra={extra}");
+            assert_eq!(expand_symbuf(&reuse_u8, 257), syms, "extra={extra}");
+        }
+
+        // Exercise `SelectorOverrun` under `fast_io == true` (`decode_run_compact_ptr` runs to end).
+        let over_runs = [(0u8, 2u16)];
+        let over_syms = vec![0u16; 100];
+        let (odata, _, osym_start) = write_block(
+            &mut rng,
+            MAX_ALPHA,
+            &lens,
+            &tables,
+            &[0u8, 0u8],
+            Some(&over_syms),
+            128,
+        );
+        reuse_u8.clear();
+        let (osdata, osr) = Bits::at(&odata, osym_start).parts();
+        let (ro8, _) = decode_runs_compact(
+            &sc8.tables,
+            &over_runs,
+            osr,
+            osdata,
+            reuse_u8.bytes.spare_capacity_mut(),
+            &mut reuse_u8.pos256,
+        );
+        assert_eq!(ro8, Err(ErrorKind::SelectorOverrun));
+    }
+
+    /// Targeted Miri test verifying `Huff::build_into_single_write` (and `build_table_avx2_bmi2`
+    /// when AVX2+BMI2 is enabled) produces bit-identical `Huff` tables to 2-pass `Huff::build_into`
+    /// across diverse alphabets (`alpha = 3..=258`, `min_len = 1..=8`, oversubscribed/incomplete).
+    #[test]
+    fn miri_single_write_avx2_k3_matches_two_pass() {
+        let mut h_ref = Huff::default();
+        let mut h_sw = Huff::default();
+        let mut h_disp = Huff::default();
+        let trees: Vec<Vec<u8>> = if cfg!(miri) {
+            let mut l_tri = vec![12u8; MAX_ALPHA];
+            l_tri[0] = 2;
+            l_tri[1] = 2;
+            l_tri[2] = 3;
+            l_tri[3] = 4;
+            l_tri[256] = 4;
+            l_tri[257] = 5;
+            let mut l_uni = vec![8u8; MAX_ALPHA];
+            l_uni[0] = 7;
+            l_uni[1] = 7;
+            l_uni[240..MAX_ALPHA].fill(12);
+            let mut l_257 = vec![11u8; 257];
+            l_257[0] = 1;
+            l_257[1] = 3;
+            l_257[256] = 3;
+            vec![
+                vec![1, 2, 2],
+                vec![2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10],
+                vec![6; 64],
+                l_257,
+                l_tri,
+                l_uni,
+                vec![3; 20], // oversubscribed -> BAD entries
+            ]
+        } else {
+            let mut rng = Rng(0x9e37_79b9_7f4a_7c15);
+            (0..80)
+                .map(|case| {
+                    let alpha = match case % 6 {
+                        0 => 3,
+                        1 => 17,
+                        2 => 64,
+                        3 => 256,
+                        4 => 257,
+                        _ => 258,
+                    };
+                    lengths_of(&mut rng, alpha)
+                })
+                .collect()
+        };
+        for (case, lens) in trees.iter().enumerate() {
+            let alpha = lens.len();
+            h_ref.build_into(lens, true, true);
+            h_sw.build_into_single_write(lens, true, true);
+            build_table(&mut h_disp, lens, true, true);
+            for (name, got) in [("single_write", &h_sw), ("build_table", &h_disp)] {
+                assert_eq!(got.lut, h_ref.lut, "case {case} alpha {alpha} {name} lut");
+                assert_eq!(
+                    got.sub_lut, h_ref.sub_lut,
+                    "case {case} alpha {alpha} {name} sub_lut"
+                );
+                assert_eq!(got.limit, h_ref.limit, "case {case} {name} limit");
+                assert_eq!(got.base, h_ref.base, "case {case} {name} base");
+                assert_eq!(got.perm, h_ref.perm, "case {case} {name} perm");
+                assert_eq!(got.sym_len, h_ref.sym_len, "case {case} {name} sym_len");
+                assert_eq!(got.min_len, h_ref.min_len, "case {case} {name} min_len");
+                assert_eq!(got.multi, h_ref.multi, "case {case} {name} multi");
+                assert_eq!(got.eob, h_ref.eob, "case {case} {name} eob");
+            }
         }
     }
 }
