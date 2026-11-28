@@ -666,6 +666,166 @@ impl Huff {
         Ok(false)
     }
 
+    /// Compact `u8` twin of [`Huff::decode_run`]: stages 1–2 decoded `u8` symbols per lookup
+    /// via a single packed 16-bit write into the `1 KiB` L1d-hot `chunk: [u8; CHUNK_LEN]`,
+    /// flushes directly into `syms.bytes`, records rare literal symbol `256` indices
+    /// (`alpha == 258` only) in `syms.pos256` with a `255u8` placeholder, and omits `eob`
+    /// (implicit at `syms.bytes.len()`).
+    #[inline(always)]
+    pub(crate) fn decode_run_compact(
+        &self,
+        r_out: &mut Reg,
+        data: &[u8],
+        chunk: &mut [u8; CHUNK_LEN],
+        ck_out: &mut usize,
+        syms: &mut super::block::SymBuf,
+        target: usize,
+    ) -> Result<bool, ErrorKind> {
+        debug_assert!(target >= GROUP && *ck_out <= CHUNK_STOP);
+        let mut r = *r_out;
+        let mut ck = *ck_out;
+        let eob = self.eob;
+        let mut rem_syms = target;
+
+        r.refill(data);
+        while rem_syms >= 2 * STEPS {
+            let stop_ck = (ck + (rem_syms - 2 * STEPS)).min(CHUNK_STOP);
+            let before_ck = ck;
+            while ck <= stop_ck {
+                let batch: &mut [u8; 18] = (&mut chunk[ck..ck + 18]).try_into().unwrap();
+                let mut bk = 0usize;
+                for _ in 0..STEPS {
+                    let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                    let c = (e >> CNT_SH) as usize;
+                    if c != 0 {
+                        r.skip_short_shl_u8(e);
+                        let idx = bk & 15;
+                        batch[idx..idx + 2].copy_from_slice(&((e >> SYM1) as u16).to_le_bytes());
+                        bk += c;
+                    } else {
+                        let (s, after) = self.decode_entry_slow(e, r, data);
+                        r = after;
+                        let s = match s {
+                            Ok(s) => s,
+                            Err(err) => {
+                                *ck_out = ck + bk;
+                                *r_out = r;
+                                return Err(err);
+                            }
+                        };
+                        if s == eob {
+                            syms.bytes.extend_from_slice(&chunk[..ck + bk]);
+                            *ck_out = 0;
+                            *r_out = r;
+                            return Ok(true);
+                        }
+                        if s >= 256 {
+                            syms.pos256.push((syms.bytes.len() + ck + bk) as u32);
+                            batch[bk & 15] = 255;
+                        } else {
+                            batch[bk & 15] = s as u8;
+                        }
+                        bk += 1;
+                    }
+                }
+                ck += bk;
+                r.refill(data);
+            }
+            rem_syms -= ck - before_ck;
+            if ck > CHUNK_STOP {
+                syms.bytes.extend_from_slice(&chunk[..ck]);
+                ck = 0;
+            }
+        }
+
+        if rem_syms > 0 {
+            let target_ck = ck + rem_syms;
+            macro_rules! step_tail {
+                () => {{
+                    let e = self.lut[r.peek_live(LUT_BITS) as usize];
+                    let c = (e >> CNT_SH) as usize;
+                    if c != 0 {
+                        r.skip_short_shl_u8(e);
+                        let idx = ck & CHUNK_MASK;
+                        chunk[idx..idx + 2].copy_from_slice(&((e >> SYM1) as u16).to_le_bytes());
+                        ck += c;
+                    } else {
+                        let (s, after) = self.decode_entry_slow(e, r, data);
+                        r = after;
+                        let s = match s {
+                            Ok(s) => s,
+                            Err(err) => {
+                                *ck_out = ck;
+                                *r_out = r;
+                                return Err(err);
+                            }
+                        };
+                        if s == eob {
+                            syms.bytes.extend_from_slice(&chunk[..ck]);
+                            *ck_out = 0;
+                            *r_out = r;
+                            return Ok(true);
+                        }
+                        if s >= 256 {
+                            syms.pos256.push((syms.bytes.len() + ck) as u32);
+                            chunk[ck & CHUNK_MASK] = 255;
+                        } else {
+                            chunk[ck & CHUNK_MASK] = s as u8;
+                        }
+                        ck += 1;
+                    }
+                }};
+            }
+
+            if rem_syms >= 2 {
+                let tail_stop = target_ck - 2;
+                for _ in 0..4 {
+                    if ck > tail_stop {
+                        break;
+                    }
+                    step_tail!();
+                }
+                if ck <= tail_stop {
+                    r.refill(data);
+                    while ck <= tail_stop {
+                        step_tail!();
+                    }
+                }
+            }
+            let last = target_ck - 1;
+            if ck == last {
+                let s = match self.decode(&mut r, data) {
+                    Ok(s) => s,
+                    Err(err) => {
+                        *ck_out = ck;
+                        *r_out = r;
+                        return Err(err);
+                    }
+                };
+                if s == eob {
+                    syms.bytes.extend_from_slice(&chunk[..ck]);
+                    *ck_out = 0;
+                    *r_out = r;
+                    return Ok(true);
+                }
+                if s >= 256 {
+                    syms.pos256.push((syms.bytes.len() + ck) as u32);
+                    chunk[last & CHUNK_MASK] = 255;
+                } else {
+                    chunk[last & CHUNK_MASK] = s as u8;
+                }
+                ck += 1;
+            }
+            if ck > CHUNK_STOP {
+                syms.bytes.extend_from_slice(&chunk[..ck]);
+                ck = 0;
+            }
+        }
+        *ck_out = ck;
+        *r_out = r;
+        Ok(false)
+    }
+
     #[cold]
     #[inline(never)]
     fn decode_entry_slow(&self, e: u32, mut r: Reg, data: &[u8]) -> (Result<u16, ErrorKind>, Reg) {

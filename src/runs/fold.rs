@@ -117,6 +117,7 @@ pub(crate) fn count(o: Outcome) {
 /// Whether to attempt the fold on `b` (the kernel and the route are the caller's to check):
 /// on, a bound the open kernel takes, enough symbols, and no ideal-parts oracle replacing a
 /// part the fold fuses
+#[allow(dead_code)]
 pub(crate) fn wants(b: &Symbols) -> bool {
     #[cfg(feature = "ideal-mtf")]
     if crate::ideal::mtf::mode() != crate::ideal::Mode::Real {
@@ -143,6 +144,32 @@ pub(crate) fn wants(b: &Symbols) -> bool {
     enabled() && b.max_len <= MAX_LEN && syms_len >= MIN_SYMS
 }
 
+pub(crate) fn wants_compact(b: &crate::block::CompactSymbols) -> bool {
+    #[cfg(feature = "ideal-mtf")]
+    if crate::ideal::mtf::mode() != crate::ideal::Mode::Real {
+        return false;
+    }
+    #[cfg(feature = "ideal-construction")]
+    if crate::ideal::construction::mode() != crate::ideal::Mode::Real {
+        return false;
+    }
+    #[cfg(feature = "ideal-rle1")]
+    if crate::ideal::rle1::mode() != crate::ideal::Mode::Real {
+        return false;
+    }
+    let syms_len = {
+        #[cfg(feature = "scan-oracle")]
+        {
+            crate::scan_oracle::with_syms_compact(b, |bytes, _| bytes.len())
+        }
+        #[cfg(not(feature = "scan-oracle"))]
+        {
+            b.syms.bytes.len()
+        }
+    };
+    enabled() && b.max_len <= MAX_LEN && syms_len >= MIN_SYMS
+}
+
 /// The least literals with which a block of bound `max_len` is refused by the open kernel's
 /// admission whatever its rows (`OpenCells::cap`, unforced). Every literal opens a record, so
 /// a block has at least as many records as literals, and `cap` admits r records in n rows
@@ -157,6 +184,7 @@ pub(crate) fn refused(max_len: usize) -> usize {
 /// leaves to its scalar one); or `NotOpen` once its literals reach `lits_refused`
 /// ([`refused`]), before any run is sent (the shipped path then decides, as it decides every
 /// block the admission refuses). `f` lends the AVX2 kernel its bitmaps.
+#[allow(dead_code)]
 pub(crate) fn front<S: Sink>(
     b: &Symbols,
     f: &mut Runs,
@@ -172,6 +200,113 @@ pub(crate) fn front<S: Sink>(
     {
         front_with_syms(b, &b.syms, f, k, sink, lits_refused)
     }
+}
+
+/// Compact `u8` twin of [`front`], operating directly on [`CompactSymbols`]. Bails cleanly
+/// to the shipped path when `pos256` is non-empty (only `n_in_use == 256` blocks).
+pub(crate) fn front_compact<S: Sink>(
+    b: &crate::block::CompactSymbols,
+    f: &mut Runs,
+    k: Kernels,
+    sink: &mut S,
+    lits_refused: usize,
+) -> Result<(usize, usize), Outcome> {
+    #[cfg(feature = "scan-oracle")]
+    {
+        crate::scan_oracle::with_syms_compact(b, |bytes, pos256| {
+            front_compact_with_syms(b, bytes, pos256, f, k, sink, lits_refused)
+        })
+    }
+    #[cfg(not(feature = "scan-oracle"))]
+    {
+        front_compact_with_syms(b, &b.syms.bytes, &b.syms.pos256, f, k, sink, lits_refused)
+    }
+}
+
+fn front_compact_with_syms<S: Sink>(
+    b: &crate::block::CompactSymbols,
+    bytes: &[u8],
+    pos256: &[u32],
+    f: &mut Runs,
+    k: Kernels,
+    sink: &mut S,
+    lits_refused: usize,
+) -> Result<(usize, usize), Outcome> {
+    if !pos256.is_empty() {
+        return Err(Outcome::Bailed);
+    }
+    #[cfg(target_arch = "x86_64")]
+    if super::front_fast(k) {
+        // SAFETY: `front_fast` guarantees AVX2, BMI1, BMI2, LZCNT, POPCNT.
+        return unsafe { front_avx2_compact(b, bytes, f, sink, lits_refused) };
+    }
+    let _ = (k, f);
+    front_scalar_compact_u8(b, bytes, sink, lits_refused)
+}
+
+fn front_scalar_compact_u8<S: Sink>(
+    b: &crate::block::CompactSymbols,
+    bytes: &[u8],
+    sink: &mut S,
+    lits_refused: usize,
+) -> Result<(usize, usize), Outcome> {
+    if lits_refused < bytes.len() {
+        let lits = bytes.iter().filter(|&&s| s > 1).count();
+        if lits >= lits_refused {
+            return Err(Outcome::NotOpen);
+        }
+    }
+    let mut recs = 0usize;
+    let mut close = |open: (u8, u32), sink: &mut S| {
+        if open.1 > 0 {
+            sink.run(open.0, open.1);
+            recs += open.1.div_ceil(CAP) as usize;
+        }
+    };
+    let mut list: [u8; 256] = std::array::from_fn(|i| i as u8);
+    let (mut run, mut weight) = (0u32, 1u32);
+    let mut n = 0usize;
+    let mut open = (0u8, 0u32);
+    for &sb in bytes {
+        if sb <= 1 {
+            if weight >= MAX_RUN_WEIGHT {
+                return Err(Outcome::Bailed);
+            }
+            run += (sb as u32 + 1) * weight;
+            weight <<= 1;
+            continue;
+        }
+        if run != 0 {
+            if n + run as usize > b.max_len {
+                return Err(Outcome::Bailed);
+            }
+            let c = b.seq_to_unseq[list[0] as usize];
+            open = (c, open.1 + run);
+            n += run as usize;
+            (run, weight) = (0, 1);
+        }
+        if n >= b.max_len {
+            return Err(Outcome::Bailed);
+        }
+        let nn = (sb - 1) as usize;
+        let v = list[nn];
+        list.copy_within(0..nn, 1);
+        list[0] = v;
+        let c = b.seq_to_unseq[v as usize];
+        close(open, sink);
+        open = (c, 1);
+        n += 1;
+    }
+    if run != 0 {
+        if n + run as usize > b.max_len {
+            return Err(Outcome::Bailed);
+        }
+        let c = b.seq_to_unseq[list[0] as usize];
+        open = (c, open.1 + run);
+        n += run as usize;
+    }
+    close(open, sink);
+    Ok((n, recs))
 }
 
 fn front_with_syms<S: Sink>(
@@ -476,11 +611,30 @@ unsafe fn build_bitmaps_avx2(
 /// AVX2, BMI1, BMI2, LZCNT and POPCNT must be available. `sp`, `litp`, `onep`, and `st` must
 /// come from a successful `build_bitmaps_avx2` call on the same block.
 #[cfg(target_arch = "x86_64")]
+trait SymElem: Copy {
+    fn as_usize(self) -> usize;
+}
+#[cfg(target_arch = "x86_64")]
+impl SymElem for u16 {
+    #[inline(always)]
+    fn as_usize(self) -> usize {
+        self as usize
+    }
+}
+#[cfg(target_arch = "x86_64")]
+impl SymElem for u8 {
+    #[inline(always)]
+    fn as_usize(self) -> usize {
+        self as usize
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
 #[inline(never)]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn fill_batch_avx2(
+unsafe fn fill_batch_avx2<T: SymElem>(
     st: &mut BatchState,
-    sp: *const u16,
+    sp: *const T,
     litp: *const u64,
     onep: *const u64,
     max_len: u64,
@@ -562,7 +716,7 @@ unsafe fn fill_batch_avx2(
 
     loop {
         // SAFETY: its bit is set in `lit`, so it is below `end` < m
-        let s = *spw.add(tz) as usize;
+        let s = (*spw.add(tz)).as_usize();
         if s < 33 {
             // SAFETY: s - 1 < 32 rows of STEPS
             let t = steps.add(s - 1);
@@ -684,6 +838,174 @@ unsafe fn front_avx2<S: Sink>(
         return Err(Outcome::Bailed);
     }
     // Portable bit mask (q <= 21 => q + 1 <= 22 < 64): avoids BMI2 outside `#[target_feature]`
+    let open_len = (f.one[0] & ((1u64 << (q + 1)) - 1)) - 1;
+    let mut slack = b.max_len / CAP as usize + 1;
+    let open_recs = open_len.div_ceil(CAP as u64);
+    let open_more = open_recs.saturating_sub(1) as usize;
+    if open_more > slack || open_len > b.max_len as u64 {
+        return Err(Outcome::Bailed);
+    }
+    slack -= open_more;
+
+    let mut n = open_len;
+    if open_len != 0 {
+        sink.run(b.seq_to_unseq[0], open_len as u32);
+    }
+
+    let mut extra_recs = 0usize;
+    if let Some(tz) = first {
+        let mut front = [0u8; 32];
+        front.copy_from_slice(&b.seq_to_unseq[..32]);
+        let mut rows = MtfRows([0u8; 224]);
+        rows.0.copy_from_slice(&b.seq_to_unseq[32..]);
+        let mut st = BatchState {
+            front,
+            rows,
+            wi,
+            w,
+            tz,
+            last,
+            end,
+            slack,
+            big: open_len,
+            extra_recs: 0,
+            done: false,
+            huge: None,
+        };
+        let mut batch = [0u32; BATCH];
+        let sp = syms.as_ptr();
+        let max_len = b.max_len as u64;
+        while !st.done {
+            let blen = fill_batch_avx2(&mut st, sp, litp, onep, max_len, &mut batch)?;
+            if blen != 0 {
+                n += sink.batch(&batch[..blen], injective);
+            }
+            if let Some((hc, htot)) = st.huge.take() {
+                sink.run(hc, htot as u32);
+                n += htot;
+            }
+        }
+        extra_recs = st.extra_recs;
+    }
+
+    if n > b.max_len as u64 {
+        return Err(Outcome::Bailed);
+    }
+    Ok((n as usize, open_recs as usize + lits + extra_recs))
+}
+
+#[cfg(target_arch = "x86_64")]
+#[inline(never)]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+unsafe fn build_bitmaps_avx2_u8(
+    b: &crate::block::CompactSymbols,
+    syms: &[u8],
+    f: &mut Runs,
+    lits_refused: usize,
+) -> Result<(usize, usize, u16), Outcome> {
+    use std::arch::x86_64::*;
+    let m = syms.len();
+    let sp = syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 {
+        return Err(Outcome::Bailed);
+    }
+    let words = m / 64 + 3;
+    f.lit.clear();
+    f.lit.reserve(words);
+    f.one.clear();
+    f.one.reserve(words);
+    let lit_base = f.lit.as_mut_ptr();
+    let one_base = f.one.as_mut_ptr();
+    let v0 = _mm256_setzero_si256();
+    let v1 = _mm256_set1_epi8(1);
+    let mut vmax = v0;
+    let mut lits = 0usize;
+    let n64 = m >> 6;
+    let mut wi = 0usize;
+    while wi < n64 {
+        let p0 = sp.add(wi * 64);
+        let x0 = _mm256_loadu_si256(p0 as *const __m256i);
+        let x1 = _mm256_loadu_si256(p0.add(32) as *const __m256i);
+        vmax = _mm256_max_epu8(vmax, _mm256_max_epu8(x0, x1));
+        let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x0), v0)) as u32;
+        let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x1), v0)) as u32;
+        let a0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x0, v0)) as u32;
+        let a1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x1, v0)) as u32;
+        let l64 = !((r0 as u64) | ((r1 as u64) << 32));
+        lits += l64.count_ones() as usize;
+        *lit_base.add(wi) = l64;
+        *one_base.add(wi) = !((a0 as u64) | ((a1 as u64) << 32));
+        wi += 1;
+    }
+    let rem = m & 63;
+    let (mut l64, mut o64) = (0u64, 0u64);
+    let mut max_sym = 0u8;
+    let tail_p = sp.add(wi * 64);
+    for t in 0..rem {
+        let s = *tail_p.add(t);
+        o64 |= ((s != 0) as u64) << t;
+        l64 |= ((s > 1) as u64) << t;
+        max_sym = max_sym.max(s);
+    }
+    lits += l64.count_ones() as usize;
+    o64 |= 1u64 << rem;
+    *lit_base.add(wi) = l64;
+    *one_base.add(wi) = o64;
+    wi += 1;
+    *lit_base.add(wi) = 0;
+    *one_base.add(wi) = 0;
+    *lit_base.add(wi + 1) = 0;
+    *one_base.add(wi + 1) = 0;
+    f.lit.set_len(wi + 2);
+    f.one.set_len(wi + 2);
+    if lits_refused < m && lits >= lits_refused {
+        return Err(Outcome::NotOpen);
+    }
+    let hi = _mm256_extracti128_si256::<1>(vmax);
+    let lo = _mm256_castsi256_si128(vmax);
+    let m16 = _mm_max_epu8(lo, hi);
+    let m8 = _mm_max_epu8(m16, _mm_srli_si128::<8>(m16));
+    let m4 = _mm_max_epu8(m8, _mm_srli_si128::<4>(m8));
+    let m2 = _mm_max_epu8(m4, _mm_srli_si128::<2>(m4));
+    let m1 = _mm_max_epu8(m2, _mm_srli_si128::<1>(m2));
+    max_sym = max_sym.max(_mm_cvtsi128_si32(m1) as u8);
+    Ok((m, lits, u16::from(max_sym)))
+}
+
+#[cfg(target_arch = "x86_64")]
+unsafe fn front_avx2_compact<S: Sink>(
+    b: &crate::block::CompactSymbols,
+    syms: &[u8],
+    f: &mut Runs,
+    sink: &mut S,
+    lits_refused: usize,
+) -> Result<(usize, usize), Outcome> {
+    let (end, lits, max_sym) = build_bitmaps_avx2_u8(b, syms, f, lits_refused)?;
+    let used = usize::from(max_sym).clamp(1, 256);
+    let injective = s2u_injective(&b.seq_to_unseq, used);
+
+    let last = end / 64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let mut wi = 0usize;
+    let mut w = f.lit[0];
+    let first = loop {
+        if w != 0 {
+            let t = w.trailing_zeros() as usize;
+            w &= w - 1;
+            break Some(t);
+        }
+        if wi == last {
+            break None;
+        }
+        wi += 1;
+        w = f.lit[wi];
+    };
+
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 {
+        return Err(Outcome::Bailed);
+    }
     let open_len = (f.one[0] & ((1u64 << (q + 1)) - 1)) - 1;
     let mut slack = b.max_len / CAP as usize + 1;
     let open_recs = open_len.div_ceil(CAP as u64);

@@ -103,13 +103,14 @@ pub trait InverseBwt: Default + Send {
     /// sends the caller the shipped way, with nothing handed over. Called only when `folds`
     /// is true.
     #[cfg(feature = "mtf-fold")]
+    #[allow(private_interfaces)]
     fn fold_runs(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut crate::runs::Runs,
         buf: &mut Vec<u8>,
         k: crate::Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         let _ = (b, scratch, buf, k, admitted);
         crate::runs::fold::Outcome::Bailed

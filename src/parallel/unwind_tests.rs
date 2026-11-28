@@ -108,14 +108,14 @@ fn jobs_of(bz: &[u8]) -> Vec<Job> {
     let mut sc = Scanner::new(super::super::stream::SliceSource(bz));
     let mut jobs = Vec::new();
     loop {
-        match sc.next(Vec::new()).unwrap() {
-            Event::Block {
+        match sc.next_compact(SymBuf::default()).unwrap() {
+            CompactEvent::Block {
                 index,
                 bit,
                 symbols,
                 ..
             } => jobs.push((index, bit, symbols)),
-            Event::Done => return jobs,
+            CompactEvent::Done => return jobs,
         }
     }
 }
