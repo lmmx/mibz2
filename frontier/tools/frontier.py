@@ -18,6 +18,7 @@
     frontier.py touch [--state S] [--claim ID] [--can a,b] [--force]   refresh it (throttled)
     frontier.py depart                              publish a final departed record
     frontier.py population                          observed instances, apart from reservations
+Launch, quiet, run records, incidents and departure feedback: frontier/tools/swarm.py (SWARM.md).
 
 A hold is the branch `hold/<id>` on origin: a chain of commits each carrying `lease.toml`. Taking,
 renewing, taking over an expired hold and releasing are all pushes guarded by
@@ -140,6 +141,47 @@ def config(ref=None):
     if type(cap) is not int or cap < 1:
         raise ValueError("max_live_holds must be a positive integer")
     return cfg
+
+
+def swarm_module():
+    """frontier/tools/swarm.py (SWARM.md's mechanics), or None in a checkout without it."""
+    import importlib.util
+
+    path = ROOT / "tools" / "swarm.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("frontier_swarm", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.REPO, mod.ROOT = REPO, ROOT
+    return mod
+
+
+def swarm_lines():
+    """The brief's swarm section: launch target, quiet, run records and incidents. Never fails."""
+    mod = swarm_module()
+    if mod is None:
+        return ["- swarm settings unavailable in this checkout"]
+    values, problems = mod.settings()
+    state, words = mod.tempo(values)
+    out = [words] if words else []
+    out.append(
+        f"- launch target for one explicit `swarm`: {mod.launch_target(values)} fresh siblings, each told "
+        "only `take one` (frontier/SWARM.md); flux "
+        + ("enabled" if values.get("flux_enabled") == 1 else "disabled")
+    )
+    out += [f"- illegible: {p}" for p in problems]
+    try:
+        live_runs = [r for r in mod.runs() if r[2].get("state") != "stopped"]
+        out += [
+            f"- run {tag}: {d.get('mode')} {d.get('state')}, attempts {d.get('attempts')}, "
+            f"started {d.get('started')}, archived {d.get('archived')}; {d.get('reason')}"
+            for tag, _, d in live_runs
+        ]
+    except (RuntimeError, ValueError) as exc:
+        out.append(f"- run records unreadable (not absent): {str(exc).splitlines()[0]}")
+    out += mod.incident_lines(ROOT)
+    return out
 
 
 def reservation_limit():
@@ -2323,6 +2365,7 @@ def check(pr_event=None):
             "--",
             "frontier/deltas",
             "frontier/flags",
+            "frontier/incidents",
             "frontier/claims",
             "frontier/blog",
         )
@@ -2331,6 +2374,10 @@ def check(pr_event=None):
         for line in diff.splitlines() if rc == 0 else []:
             st, path = line.split("\t", 1)
             if path.endswith("README.md"):
+                continue
+            if "/incidents/" in path:
+                if st[0] in "DM":
+                    errs.append(f"{path}: incident reports and receipts are append-only ({st})")
                 continue
             if "/deltas/" in path or "/flags/" in path:
                 if st.startswith("D") or (st.startswith("M") and "/deltas/" in path):
@@ -2462,6 +2509,7 @@ def brief(can, rules=False):
         "\n## Needs Louis\n"
         + ("\n".join(f"- {c['id']}: {c['needs_louis']}" for c in louis) or "- nothing")
     )
+    print("\n## Swarm (launch, quiet, runs, incidents)\n" + "\n".join(swarm_lines()))
     due = release_due(claims)
     print(
         "\n## Release due (P1)\n"
@@ -2549,6 +2597,10 @@ def brief(can, rules=False):
 def claim(cid, by, hours):
     """Acquire a hold on `cid`, atomically, on origin."""
     _fetch_master(strict=True)
+    mod = swarm_module()
+    quiet = mod.refuse_if_quiet() if mod else None
+    if quiet:
+        sys.exit(f"not acquired: {quiet}")
     c = item(cid, fetch=False)
     if c.get("status") != "open":
         sys.exit(f"{cid} is {c.get('status')}, not open")

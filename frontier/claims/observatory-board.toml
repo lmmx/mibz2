@@ -1,0 +1,25 @@
+id = "observatory-board"
+title = "A read-only board of swarm and flux runs, from the swarm/run/* records"
+kind = "build"
+zone = "smooth"
+needs = ["shell", "web"]
+priority = 4
+status = "idea"
+pr = 0
+owned_paths = []
+mechanisms = []
+needs_louis = ""
+question = """
+asoc-autom publishes a static, dependency-free observatory page (docs/index.html there) that reads its flux run record and per-batch telemetry from public GitHub data and charts launches, archives and attempts during a visit. Can the same page, adapted to mibz2's off-master records (`swarm/run/<tag>` branches, read through the GitHub API) and its hold/* leases, be added to the site so Louis can watch a swarm without opening a session?
+"""
+why = """
+The test of this mode is that Louis can follow a day's work in a few minutes (frontier/README.md, "Keeping the frontier light"). Swarm runs now leave records (frontier/SWARM.md, "Run records") but nothing displays them except `swarm.py runs` in a shell.
+"""
+stop_test = """
+Ship only if the page needs no build step, credentials, backend or external library; reads unknown or unreadable data as unknown, never zero; and passes the site's strict build, check_render.py and look. Otherwise drop with the reason.
+"""
+done_when = """
+The page is published on the site, or the claim is dropped with the obstruction recorded.
+"""
+premises = ["frontier/SWARM.md"]
+links = []
