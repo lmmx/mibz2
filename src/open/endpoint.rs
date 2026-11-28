@@ -1967,6 +1967,289 @@ mod overlay_aos {
             }
         }
     }
+
+    #[cfg(test)]
+    mod overlay_tests {
+        use super::*;
+
+        fn build_long_rule(rules: &mut EdgesRules<'_>, bytes: &[u8]) -> u64 {
+            assert!(bytes.len() >= 16);
+            let mut acc = 0u64;
+            for &b in bytes {
+                acc = join_u64(rules, acc, literal_u64(b));
+            }
+            assert_eq!((acc >> 56) as u32, 0xFF);
+            acc
+        }
+
+        fn make_node_list<const CAP8: usize>(nodes: &[(u32, u64)]) -> [u32; CAP8] {
+            let mut a = [0u32; CAP8];
+            let mut prev = 0u32;
+            for (idx, &(width, word)) in nodes.iter().enumerate() {
+                let id = (idx + 1) as u32;
+                let b = base::<CAP8>(id);
+                a[b] = prev;
+                a[b | 1] = 0;
+                a[b | 2] = idx as u32 * 4;
+                a[b | 4] = word as u32;
+                a[b | 5] = (word >> 32) as u32;
+                a[b | 6] = width;
+                set_next0::<CAP8>(&mut a, prev, id);
+                prev = id;
+            }
+            a[0] = prev;
+            a
+        }
+
+        fn unpack_word(
+            inline16: &[[u8; INLINE]],
+            lens: &[u8],
+            spelling: &[u8],
+            code: u32,
+        ) -> Vec<u8> {
+            let c = code as usize;
+            let len = lens[c];
+            if len == LONG {
+                long_word(&inline16[c], spelling).to_vec()
+            } else {
+                inline16[c][..usize::from(len)].to_vec()
+            }
+        }
+
+        #[test]
+        fn miri_a6b_overlay_aos_dict_edge_cases() {
+            // 1. fast_long_hash boundary lengths (including exact len=17 and odd/even)
+            for len in [17usize, 18, 19, 24, 25, 32, 33, 64] {
+                let buf: Vec<u8> = (0..len).map(|i| (i * 13 + 7) as u8).collect();
+                let _ = fast_long_hash(&buf);
+            }
+
+            // 2. Find two distinct tag=3 words that collide in short_tab[512].
+            let w_short_a: u64 = (3u64 << 56) | 0x0011_2233;
+            let slot_a =
+                (((w_short_a.wrapping_mul(0xBF58_476D_1CE4_E5B9) >> 55) as usize) << 2) & 2047;
+            let mut w_short_b = 0u64;
+            for x in 1u64..4096 {
+                let cand = (3u64 << 56) | (x << 8) | 0x44;
+                let slot =
+                    (((cand.wrapping_mul(0xBF58_476D_1CE4_E5B9) >> 55) as usize) << 2) & 2047;
+                if slot == slot_a && cand != w_short_a {
+                    w_short_b = cand;
+                    break;
+                }
+            }
+            assert_ne!(w_short_b, 0, "must find colliding short_tab key");
+
+            // 3. Build tag=10 inline-15 rule and two colliding 24-byte long rules:
+            //    With retained byte ch, total len = 25 (w0=0..8, wm=8..16, w1=17..25),
+            //    so index 16 is unsampled -> identical fast_long_hash & fp7, exercising
+            //    the full `long_word == bytes` collision guard.
+            let mut rules_mem = vec![0u32; 4096];
+            let mut rules = EdgesRules {
+                buf: &mut rules_mem,
+                top: 0,
+            };
+            let mut w_inline10 = 0u64;
+            for b in 10u8..20u8 {
+                w_inline10 = join_u64(&mut rules, w_inline10, literal_u64(b));
+            }
+            assert_eq!((w_inline10 >> 56) as u32, 10);
+
+            let mut long_a = [0x33u8; 24];
+            for (i, b) in long_a.iter_mut().enumerate() {
+                *b = (i as u8).wrapping_mul(7).wrapping_add(1);
+            }
+            let mut long_b = long_a;
+            long_b[16] ^= 0xFF;
+            let mut full_a = long_a.to_vec();
+            full_a.push(255);
+            let mut full_b = long_b.to_vec();
+            full_b.push(255);
+            assert_eq!(
+                fast_long_hash(&full_a),
+                fast_long_hash(&full_b),
+                "25-byte words differing only at index 16 must collide in fast_long_hash"
+            );
+            let w_long_a = build_long_rule(&mut rules, &long_a);
+            let w_long_b = build_long_rule(&mut rules, &long_b);
+            let w_tag1_a = literal_u64(42);
+            let w_tag1_b = literal_u64(7);
+
+            // Nodes visited across ch = 0 (first 7 nodes) and ch = 255 (next 11 nodes),
+            // hitting ch_tag16 = 256<<16 and ch_gen = 256<<23 = 0x8000_0000.
+            let nodes: Vec<(u32, u64)> = vec![
+                // ch = 0 (7 rows)
+                (1, 0),         // nwd == 0 literal
+                (1, w_tag1_a),  // two_byte[42] miss
+                (1, w_tag1_a),  // last_nwd hit
+                (1, w_tag1_b),  // two_byte[7] miss
+                (1, w_tag1_a),  // two_byte[42] hit (past last_nwd)
+                (1, w_short_a), // short_tab[slot_a] miss
+                (1, w_short_b), // short_tab[slot_a] collision -> distinct code
+                // ch = 255 (11 rows)
+                (1, w_tag1_a),   // cross-ch isolation on two_byte[42]
+                (1, w_short_a),  // cross-ch isolation on short_tab[slot_a]
+                (1, w_short_a),  // last_nwd hit on short word
+                (1, w_short_b),  // short_tab collision under ch=255
+                (1, w_short_a),  // short_tab evicted -> re-verify exact bytes
+                (1, w_inline10), // resolve_ge8 inline-15 miss
+                (1, w_tag1_b),   // break last_nwd
+                (1, w_inline10), // resolve_ge8 inline-15 hit in long_tab
+                (1, w_long_a),   // long_tab miss (25B)
+                (1, w_long_b),   // long_tab exact hash+fp7 collision -> MUST NOT conflate!
+                (1, w_long_b),   // last_nwd hit on long word
+                (1, w_tag1_b),   // break last_nwd
+                (1, w_long_b),   // long_tab hit (memoized truncate path)
+            ];
+            let a = make_node_list::<256>(&nodes);
+            let mut thin = [0u32; 256];
+            thin[0] = 7;
+            thin[255] = 13;
+
+            let mut contents = [0u32; CONTENT_SLOTS];
+            let mut bands = Vec::new();
+            let mut inline16 = Vec::new();
+            let mut lens = Vec::new();
+            let mut spelling = Vec::new();
+            let mut stack = Vec::new();
+            let mut stats = Counts::default();
+
+            let rules_top = rules.top;
+            let rules_live = EdgesRules {
+                buf: &mut rules_mem[..rules_top],
+                top: rules_top,
+            };
+            let cursors = dict_aos::<256>(
+                &a,
+                rules_live,
+                &mut contents,
+                &mut bands,
+                &mut inline16,
+                &mut lens,
+                &mut spelling,
+                &mut stack,
+                &thin,
+                20,
+                &mut stats,
+            );
+            assert_eq!(cursors[0], 0);
+            assert_eq!(cursors[255], 7);
+            assert_eq!(bands.len(), 20);
+
+            // Verify every band's exact decoded spelling and deduplication invariants
+            let word_of = |idx: usize| unpack_word(&inline16, &lens, &spelling, bands[idx].code());
+            assert_eq!(word_of(0), vec![0]);
+            assert_eq!(word_of(1), vec![42, 0]);
+            assert_eq!(bands[2].code(), bands[1].code()); // last_nwd hit
+            assert_eq!(bands[4].code(), bands[1].code()); // two_byte hit
+            assert_eq!(word_of(5), vec![0x33, 0x22, 0x11, 0]);
+            assert_ne!(bands[5].code(), bands[6].code());
+            assert_eq!(
+                word_of(6),
+                vec![
+                    0x44,
+                    ((w_short_b >> 8) & 0xFF) as u8,
+                    ((w_short_b >> 16) & 0xFF) as u8,
+                    0
+                ]
+            );
+            // Cross-ch isolation at ch = 255
+            assert_ne!(bands[7].code(), bands[1].code());
+            assert_eq!(word_of(7), vec![42, 255]);
+            assert_ne!(bands[8].code(), bands[5].code());
+            assert_eq!(word_of(8), vec![0x33, 0x22, 0x11, 255]);
+            assert_eq!(bands[9].code(), bands[8].code());
+            assert_ne!(bands[10].code(), bands[8].code());
+            assert_eq!(word_of(11), vec![0x33, 0x22, 0x11, 255]);
+            // Inline-15 hit in long_tab
+            let mut want_i10: Vec<u8> = (10u8..20u8).collect();
+            want_i10.push(255);
+            assert_eq!(word_of(12), want_i10);
+            assert_eq!(bands[14].code(), bands[12].code());
+            // Long-word hash collision guard + memoized hit
+            assert_eq!(word_of(15), full_a);
+            assert_eq!(word_of(16), full_b);
+            assert_ne!(bands[15].code(), bands[16].code());
+            assert_eq!(bands[17].code(), bands[16].code());
+            assert_eq!(bands[19].code(), bands[16].code());
+
+            // 4. setup_aos & prepare_header_exact_nodes tail edges: ns = 64 with x == n (no trailing gap)
+            //    and with x < n (leading + trailing gaps) compared byte-exact against b5::plain.
+            use super::super::super::b5::plain;
+            use super::super::super::LIMIT;
+            use crate::runs::Runs;
+
+            // Exact 64 thick runs (>= LIMIT) covering all bytes (no gaps at end)
+            let mut no_tail_gap = Vec::with_capacity(64 * 18);
+            for i in 0..64u8 {
+                let sym = (i % 5) + 1;
+                no_tail_gap.extend(std::iter::repeat_n(sym, 18));
+            }
+            // Exact 64 thick runs flanked by thin runs at head and tail (x < n gaps on both sides)
+            let mut with_tail_gap = vec![0u8, 6u8, 7u8];
+            for i in 0..64u8 {
+                let sym = (i % 4) + 1;
+                with_tail_gap.extend(std::iter::repeat_n(sym, 18));
+                with_tail_gap.push(6 + (i % 2));
+            }
+            with_tail_gap.extend_from_slice(&[7u8, 0u8, 6u8]);
+
+            let mut k = Kernel::default();
+            let mut out = Vec::new();
+            for (l, p) in [(no_tail_gap, 17u32), (with_tail_gap, 23u32)] {
+                let r = Runs::of_column(&l);
+                let want = plain(&l, p);
+                let s = k.run::<true, true>(r.records(), l.len(), p, LIMIT, &mut out);
+                assert!(s.thick >= 64, "tail-edge case must take overlay_aos");
+                assert_eq!(out, want);
+                assert_eq!(k.endpoint.scratch(), 0);
+            }
+        }
+
+        #[test]
+        fn overlay_aos_dict_code_above_u16_max_guard() {
+            // Verify code >= 65_536 never truncates into long_tab (nor aliases slot code 0).
+            let mut rules_mem = vec![0u32; 2048];
+            let mut rules = EdgesRules {
+                buf: &mut rules_mem,
+                top: 0,
+            };
+            let long_bytes = [0x5Au8; 20];
+            let w_long = build_long_rule(&mut rules, &long_bytes);
+            let mut w_i10 = 0u64;
+            for b in 1u8..=10u8 {
+                w_i10 = join_u64(&mut rules, w_i10, literal_u64(b));
+            }
+            let mut contents = [0u32; CONTENT_SLOTS];
+            let mut inline16 = vec![[0u8; INLINE]; 65_535];
+            let mut lens = vec![1u8; 65_535];
+            let mut spelling = Vec::new();
+            let mut stack = Vec::new();
+            let rules_top = rules.top;
+            let rules_live = EdgesRules {
+                buf: &mut rules_mem[..rules_top],
+                top: rules_top,
+            };
+            let mut ctx = DictCtx {
+                rules: rules_live,
+                long_tab: (&mut contents[2048..3072]).try_into().unwrap(),
+                inline16: &mut inline16,
+                lens: &mut lens,
+                spelling: &mut spelling,
+                stack: &mut stack,
+            };
+            // First insert lands at code == 65_535 (u16::MAX) -> cached in long_tab.
+            let c0 = ctx.resolve_ge8(w_i10, 7, 8u32 << 23);
+            assert_eq!(c0, 65_535);
+            assert_eq!(ctx.resolve_ge8(w_i10, 7, 8u32 << 23), 65_535);
+            // Second insert lands at code == 65_536 -> MUST NOT be cached (no 16-bit wrap to 0).
+            let c1 = ctx.resolve_ge8(w_long, 7, 8u32 << 23);
+            assert_eq!(c1, 65_536);
+            assert_eq!(ctx.long_tab.iter().filter(|&&v| v != 0).count(), 1);
+            let c2 = ctx.push_short(0x0001_0203, 3);
+            assert_eq!(c2, 65_537);
+        }
+    }
 }
 
 #[cfg(feature = "a6b-endpoint-redesign")]
