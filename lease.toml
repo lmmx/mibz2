@@ -1,9 +1,9 @@
-id = "sensate-flow-regulation"
+id = "custody-recovery"
 holder = "claude-code"
-session = "204cfe96d809"
-claimed_at = "2026-11-28T22:39:51+00:00"
-expires = "2026-11-29T04:39:51+00:00"
+session = "f20f2eabff56"
+claimed_at = "2026-11-28T22:45:48+00:00"
+expires = "2026-11-29T04:45:48+00:00"
 owned_paths = []
-mechanisms = ["sensate-flow-regulation"]
-base = "b7c3563daf6ffd091328c38be5c2e238dc5752ca"
+mechanisms = ["custody-recovery"]
+base = "140d4ebeee728f8e4671701a4be201e825af4675"
 released = false
