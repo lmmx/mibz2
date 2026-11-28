@@ -1,9 +1,9 @@
-id = "explore"
+id = "release-0-5-19"
 holder = "claude-code"
-session = "6518b5db44b8"
-claimed_at = "2026-11-28T23:37:58+00:00"
-expires = "2026-11-29T01:37:58+00:00"
-owned_paths = []
-mechanisms = []
+session = "603346917f57"
+claimed_at = "2026-11-28T23:36:05+00:00"
+expires = "2026-11-29T02:38:28+00:00"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
 base = "1ed4278930c705f73c8bcd192627f0385bd01650"
 released = false
