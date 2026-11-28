@@ -1,0 +1,10 @@
+id = "a6b-v2-fold"
+holder = "antigravity"
+session = "bbb942bde1c3"
+claimed_at = "2026-11-28T22:24:16+00:00"
+expires = "2026-11-29T06:24:16+00:00"
+owned_paths = []
+mechanisms = []
+base = "60ae0ad1bf58b2d60b640eb94f7a0a8a7896f70a"
+released = false
+purpose = "consolidation"
