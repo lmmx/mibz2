@@ -27,6 +27,7 @@ Implemented cleanly once `src/parallel.rs` is free, passing local/CI gates (1, 2
 """
 premises = [
   "docs/notebook/2026-11-28-opencells-rss-heap-census.md",
+  "docs/notebook/2026-11-28-input-window-rss-trim-preview.md",
   "docs/team/PERFORMANCE-POLICY.md",
 ]
 links = [
