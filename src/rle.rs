@@ -14,6 +14,13 @@ pub fn unrle(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<(), ErrorKind>
             return unsafe { unrle_avx2(rle, out) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if k.neon {
+            // SAFETY: `k.neon` is set only when ARMv8 NEON was detected (a `Kernels` invariant)
+            return unsafe { unrle_neon(rle, out) };
+        }
+    }
     let _ = k;
     unrle_scalar(rle, out, 0)
 }
@@ -64,6 +71,99 @@ unsafe fn unrle_avx2(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
             continue;
         }
         let j = i + m.trailing_zeros() as usize; // the first run's start
+        out.extend_from_slice(&rle[i..j]);
+        let c = rle[j];
+        let Some(&extra) = rle.get(j + 4) else {
+            return Err(ErrorKind::RunUnfinished);
+        };
+        out.extend_from_slice(&[c, c, c, c]);
+        out.resize(out.len() + extra as usize, c);
+        i = j + 5;
+    }
+    unrle_scalar(rle, out, i)
+}
+
+/// ARMv8 NEON twin of `unrle_avx2`: tests 64 positions at once via 5 contiguous 16-byte loads,
+/// `vextq_u8` shifts, `vceqq_u8` compares, and a single `vmaxvq_u32` fast-skip, followed by
+/// 16-position windows and the scalar tail.
+///
+/// # Safety
+///
+/// ARMv8 NEON must be available.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn unrle_neon(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
+    use std::arch::aarch64::*;
+    let n = rle.len();
+    out.reserve(n + 64);
+    let p = rle.as_ptr();
+    let mut i = 0;
+    const BIT_W: [u8; 16] = [1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128];
+    let wbits = vld1q_u8(BIT_W.as_ptr());
+
+    let eq16 = |a: uint8x16_t, b: uint8x16_t| -> uint8x16_t {
+        let v1 = vextq_u8::<1>(a, b);
+        let v2 = vextq_u8::<2>(a, b);
+        let v3 = vextq_u8::<3>(a, b);
+        vandq_u8(vceqq_u8(a, v1), vandq_u8(vceqq_u8(a, v2), vceqq_u8(a, v3)))
+    };
+
+    // 64-position stride: needs `i + 64 + 16 <= n` (80 bytes) so the 5th 16-byte load is in bounds.
+    while i + 80 <= n {
+        // SAFETY: `i + 80 <= n`, so loads at `i + 0..64` (each 16 bytes) are all within `rle`.
+        let q = p.add(i);
+        let w0 = vld1q_u8(q);
+        let w1 = vld1q_u8(q.add(16));
+        let w2 = vld1q_u8(q.add(32));
+        let w3 = vld1q_u8(q.add(48));
+        let w4 = vld1q_u8(q.add(64));
+        let e0 = eq16(w0, w1);
+        let e1 = eq16(w1, w2);
+        let e2 = eq16(w2, w3);
+        let e3 = eq16(w3, w4);
+        let any = vorrq_u8(vorrq_u8(e0, e1), vorrq_u8(e2, e3));
+        if vmaxvq_u32(vreinterpretq_u32_u8(any)) == 0 {
+            out.extend_from_slice(&rle[i..i + 64]);
+            i += 64;
+            continue;
+        }
+        let p01 = vpaddq_u8(vandq_u8(e0, wbits), vandq_u8(e1, wbits));
+        let p23 = vpaddq_u8(vandq_u8(e2, wbits), vandq_u8(e3, wbits));
+        let p0123 = vpaddq_u8(p01, p23);
+        let m = vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpaddq_u8(p0123, p0123)));
+        let j = i + m.trailing_zeros() as usize;
+        out.extend_from_slice(&rle[i..j]);
+        let c = rle[j];
+        let Some(&extra) = rle.get(j + 4) else {
+            return Err(ErrorKind::RunUnfinished);
+        };
+        out.extend_from_slice(&[c, c, c, c]);
+        out.resize(out.len() + extra as usize, c);
+        i = j + 5;
+    }
+
+    // 16-position windows while 19 bytes remain (`i + 19 <= n`).
+    while i + 19 <= n {
+        // SAFETY: `i + 19 <= n`, so unaligned 16-byte loads at `i..i+3` stay within `rle`.
+        let q = p.add(i);
+        let v0 = vld1q_u8(q);
+        let v1 = vld1q_u8(q.add(1));
+        let v2 = vld1q_u8(q.add(2));
+        let v3 = vld1q_u8(q.add(3));
+        let eq = vandq_u8(
+            vceqq_u8(v0, v1),
+            vandq_u8(vceqq_u8(v0, v2), vceqq_u8(v0, v3)),
+        );
+        if vmaxvq_u32(vreinterpretq_u32_u8(eq)) == 0 {
+            out.extend_from_slice(&rle[i..i + 16]);
+            i += 16;
+            continue;
+        }
+        let b = vandq_u8(eq, wbits);
+        let p1 = vpaddq_u8(b, b);
+        let p2 = vpaddq_u8(p1, p1);
+        let m = vgetq_lane_u16::<0>(vreinterpretq_u16_u8(vpaddq_u8(p2, p2)));
+        let j = i + m.trailing_zeros() as usize;
         out.extend_from_slice(&rle[i..j]);
         let c = rle[j];
         let Some(&extra) = rle.get(j + 4) else {
@@ -180,6 +280,13 @@ fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKin
             return unsafe { find_runs_avx2(rle, runs) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if k.neon {
+            // SAFETY: `k.neon` is set only when ARMv8 NEON was detected (a `Kernels` invariant)
+            return unsafe { find_runs_neon(rle, runs) };
+        }
+    }
     let _ = k;
     find_runs_scalar(rle, runs, 0)
 }
@@ -226,6 +333,90 @@ unsafe fn find_runs_avx2(rle: &[u8], runs: &mut Vec<Run>) -> Result<(), ErrorKin
             continue;
         }
         let j = i + m.trailing_zeros() as usize; // the first run's start
+        let Some(&extra) = rle.get(j + 4) else {
+            return Err(ErrorKind::RunUnfinished);
+        };
+        runs.push((j as u32, rle[j], extra));
+        i = j + 5;
+    }
+    find_runs_scalar(rle, runs, i)
+}
+
+/// ARMv8 NEON twin of `find_runs_avx2`: tests 64 positions at once via 5 contiguous 16-byte
+/// loads, `vextq_u8` shifts, `vceqq_u8` compares, and a single `vmaxvq_u32` fast-skip, then
+/// 16-position windows and the scalar tail.
+///
+/// # Safety
+///
+/// ARMv8 NEON must be available.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn find_runs_neon(rle: &[u8], runs: &mut Vec<Run>) -> Result<(), ErrorKind> {
+    use std::arch::aarch64::*;
+    let n = rle.len();
+    let p = rle.as_ptr();
+    let mut i = 0;
+    const BIT_W: [u8; 16] = [1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128];
+    let wbits = vld1q_u8(BIT_W.as_ptr());
+
+    let eq16 = |a: uint8x16_t, b: uint8x16_t| -> uint8x16_t {
+        let v1 = vextq_u8::<1>(a, b);
+        let v2 = vextq_u8::<2>(a, b);
+        let v3 = vextq_u8::<3>(a, b);
+        vandq_u8(vceqq_u8(a, v1), vandq_u8(vceqq_u8(a, v2), vceqq_u8(a, v3)))
+    };
+
+    // 64-position stride while 80 bytes remain (`i + 80 <= n`).
+    while i + 80 <= n {
+        // SAFETY: `i + 80 <= n`, so loads at `i + 0, 16, 32, 48, 64` (16B each) stay in `rle`.
+        let q = p.add(i);
+        let w0 = vld1q_u8(q);
+        let w1 = vld1q_u8(q.add(16));
+        let w2 = vld1q_u8(q.add(32));
+        let w3 = vld1q_u8(q.add(48));
+        let w4 = vld1q_u8(q.add(64));
+        let e0 = eq16(w0, w1);
+        let e1 = eq16(w1, w2);
+        let e2 = eq16(w2, w3);
+        let e3 = eq16(w3, w4);
+        let any = vorrq_u8(vorrq_u8(e0, e1), vorrq_u8(e2, e3));
+        if vmaxvq_u32(vreinterpretq_u32_u8(any)) == 0 {
+            i += 64;
+            continue;
+        }
+        let p01 = vpaddq_u8(vandq_u8(e0, wbits), vandq_u8(e1, wbits));
+        let p23 = vpaddq_u8(vandq_u8(e2, wbits), vandq_u8(e3, wbits));
+        let p0123 = vpaddq_u8(p01, p23);
+        let m = vgetq_lane_u64::<0>(vreinterpretq_u64_u8(vpaddq_u8(p0123, p0123)));
+        let j = i + m.trailing_zeros() as usize;
+        let Some(&extra) = rle.get(j + 4) else {
+            return Err(ErrorKind::RunUnfinished);
+        };
+        runs.push((j as u32, rle[j], extra));
+        i = j + 5;
+    }
+
+    // 16-position windows while 19 bytes remain (`i + 19 <= n`).
+    while i + 19 <= n {
+        // SAFETY: `i + 19 <= n`, so unaligned 16-byte loads at `i..i+3` stay within `rle`.
+        let q = p.add(i);
+        let v0 = vld1q_u8(q);
+        let v1 = vld1q_u8(q.add(1));
+        let v2 = vld1q_u8(q.add(2));
+        let v3 = vld1q_u8(q.add(3));
+        let eq = vandq_u8(
+            vceqq_u8(v0, v1),
+            vandq_u8(vceqq_u8(v0, v2), vceqq_u8(v0, v3)),
+        );
+        if vmaxvq_u32(vreinterpretq_u32_u8(eq)) == 0 {
+            i += 16;
+            continue;
+        }
+        let b = vandq_u8(eq, wbits);
+        let p1 = vpaddq_u8(b, b);
+        let p2 = vpaddq_u8(p1, p1);
+        let m = vgetq_lane_u16::<0>(vreinterpretq_u16_u8(vpaddq_u8(p2, p2)));
+        let j = i + m.trailing_zeros() as usize;
         let Some(&extra) = rle.get(j + 4) else {
             return Err(ErrorKind::RunUnfinished);
         };

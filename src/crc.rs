@@ -56,6 +56,14 @@ pub fn update_with(s: u32, data: &[u8], k: Kernels) -> u32 {
             return unsafe { clmul_update(s, data) };
         }
     }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if k.pmull && data.len() >= 128 {
+            // SAFETY: `k.pmull` is set only when ARMv8 PMULL and NEON were detected
+            // (a `Kernels` invariant)
+            return unsafe { pmull_update(s, data) };
+        }
+    }
     let _ = k;
     update(s, data)
 }
@@ -106,7 +114,7 @@ pub fn update_bytewise(mut s: u32, data: &[u8]) -> u32 {
 }
 
 /// x^n mod P (non-reflected, P = x^32 + POLY), as a 32-bit remainder
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 const fn xpow_mod(n: u32) -> u64 {
     let mut r: u64 = 1;
     let mut i = 0;
@@ -162,6 +170,64 @@ unsafe fn clmul_update(state: u32, data: &[u8]) -> u32 {
             tail.as_mut_ptr().add(i * 16) as *mut __m128i,
             _mm_shuffle_epi8(x, rev),
         );
+    }
+    let s = update(0, &tail);
+    update(s, &data[blocks * 64..])
+}
+
+/// ARMv8 PMULL twin of `clmul_update`: 4 x 128-bit lanes folded 512 bits at a time
+/// (`x^(512+64)` and `x^512 mod P`) via `pmull` / `pmull2`, the 64 bytes they come to and
+/// the remainder by the table. Needs `data.len() >= 128`.
+///
+/// # Safety
+///
+/// ARMv8 NEON and PMULL must be available; `data.len() >= 128`.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon,aes")]
+unsafe fn pmull_update(state: u32, data: &[u8]) -> u32 {
+    use std::arch::aarch64::*;
+    const K_HI: u64 = xpow_mod(512 + 64);
+    const K_LO: u64 = xpow_mod(512);
+    debug_assert!(data.len() >= 128);
+    // Reverse all 16 bytes of a vector: first byte becomes highest-degree coefficient.
+    let rev16 = |v: uint8x16_t| -> uint8x16_t {
+        let r = vrev64q_u8(v);
+        vextq_u8::<8>(r, r)
+    };
+    let p = data.as_ptr();
+    // SAFETY (every load): `blocks = data.len() / 64 >= 2`, so `b * 64 + off + 16 <= data.len()`
+    // for every `b in 0..blocks` and `off in {0, 16, 32, 48}`.
+    let ld = |q: *const u8| -> uint8x16_t { rev16(vld1q_u8(q)) };
+    let blocks = data.len() / 64;
+    let mut x0 = ld(p);
+    let mut x1 = ld(p.add(16));
+    let mut x2 = ld(p.add(32));
+    let mut x3 = ld(p.add(48));
+    // Initial state goes into bits 96..127 (top 32 bits) of the first lane.
+    let st = vreinterpretq_u8_u32(vsetq_lane_u32::<3>(state, vdupq_n_u32(0)));
+    x0 = veorq_u8(x0, st);
+    let k_u64 = vcombine_u64(vcreate_u64(K_LO), vcreate_u64(K_HI));
+    let k_p64 = vreinterpretq_p64_u64(k_u64);
+    let fold = |x: uint8x16_t, y: uint8x16_t| -> uint8x16_t {
+        let xp = vreinterpretq_p64_u8(x);
+        let h: u128 = vmull_high_p64(xp, k_p64);
+        let l: u128 = vmull_p64(vgetq_lane_p64::<0>(xp), K_LO);
+        // SAFETY: `u128` and `uint8x16_t` are both 16-byte little-endian bit patterns.
+        let hv: uint8x16_t = std::mem::transmute(h);
+        let lv: uint8x16_t = std::mem::transmute(l);
+        veorq_u8(veorq_u8(hv, lv), y)
+    };
+    for b in 1..blocks {
+        let q = p.add(b * 64);
+        x0 = fold(x0, ld(q));
+        x1 = fold(x1, ld(q.add(16)));
+        x2 = fold(x2, ld(q.add(32)));
+        x3 = fold(x3, ld(q.add(48)));
+    }
+    let mut tail = [0u8; 64];
+    for (i, x) in [x0, x1, x2, x3].into_iter().enumerate() {
+        // SAFETY: `i * 16 + 16 <= 64 == tail.len()`.
+        vst1q_u8(tail.as_mut_ptr().add(i * 16), rev16(x));
     }
     let s = update(0, &tail);
     update(s, &data[blocks * 64..])
@@ -270,6 +336,35 @@ mod tests {
                             "s {s:#x} off {off} n {n}"
                         );
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn detected_matches_scalar_lengths_seeds_and_alignments() {
+        let mut x = 0xd1b5_4a32_d192_ed03u64;
+        let mut next = || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let data: Vec<u8> = (0..65_552).map(|_| next() as u8).collect();
+        let k = Kernels::detect();
+        let seeds = [0u32, !0, 0x04C1_1DB7, 0x1234_5678, next() as u32];
+        for &s in &seeds {
+            for off in 0..16 {
+                for n in (0..=512).chain([1024, 65_536]) {
+                    if n <= 512 && off > 0 && s != !0 {
+                        continue;
+                    }
+                    let d = &data[off..off + n];
+                    assert_eq!(
+                        update_with(s, d, k),
+                        update(s, d),
+                        "s {s:#x} off {off} n {n} {k:?}"
+                    );
                 }
             }
         }

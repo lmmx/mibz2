@@ -171,10 +171,14 @@ use std::fmt;
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Kernels {
-    /// AVX2 (with BMI1): the move-to-front and RLE1
+    /// AVX2 (with BMI1): the move-to-front, RLE1 and run records on x86_64
     avx2: bool,
-    /// PCLMULQDQ (with SSE4.1 and SSSE3): the CRC
+    /// PCLMULQDQ (with SSE4.1 and SSSE3): the CRC on x86_64
     clmul: bool,
+    /// ARMv8 NEON: the move-to-front, RLE1 and run records on aarch64
+    neon: bool,
+    /// ARMv8 PMULL (with NEON): the CRC on aarch64
+    pmull: bool,
 }
 
 impl Kernels {
@@ -183,6 +187,8 @@ impl Kernels {
         Kernels {
             avx2: false,
             clmul: false,
+            neon: false,
+            pmull: false,
         }
     }
 
@@ -196,9 +202,23 @@ impl Kernels {
                 clmul: std::is_x86_feature_detected!("pclmulqdq")
                     && std::is_x86_feature_detected!("sse4.1")
                     && std::is_x86_feature_detected!("ssse3"),
+                neon: false,
+                pmull: false,
             }
         }
-        #[cfg(not(target_arch = "x86_64"))]
+        #[cfg(target_arch = "aarch64")]
+        {
+            let neon = std::arch::is_aarch64_feature_detected!("neon");
+            Kernels {
+                avx2: false,
+                clmul: false,
+                neon,
+                pmull: neon
+                    && std::arch::is_aarch64_feature_detected!("aes")
+                    && std::arch::is_aarch64_feature_detected!("pmull"),
+            }
+        }
+        #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
         {
             Kernels::scalar()
         }
@@ -212,6 +232,8 @@ impl Kernels {
         Kernels {
             avx2: self.avx2 && avx2,
             clmul: self.clmul && clmul,
+            neon: self.neon && avx2,
+            pmull: self.pmull && clmul,
         }
     }
 
@@ -221,11 +243,16 @@ impl Kernels {
     ///
     /// On x86_64, `avx2` may be `true` only if the CPU running every decode that uses these
     /// kernels has AVX2 and BMI1, and `clmul` only if it has PCLMULQDQ, SSE4.1 and SSSE3
-    /// (that is, only where [`Kernels::detect`] would set them). Off x86_64 no SIMD kernel
+    /// (that is, only where [`Kernels::detect`] would set them). Off x86_64 no x86 SIMD kernel
     /// is compiled and any value is sound. Claiming a feature the CPU lacks is undefined
     /// behaviour: the decoder executes instructions the CPU does not have.
     pub const unsafe fn new_unchecked(avx2: bool, clmul: bool) -> Self {
-        Kernels { avx2, clmul }
+        Kernels {
+            avx2,
+            clmul,
+            neon: false,
+            pmull: false,
+        }
     }
 
     /// Whether the AVX2 kernels (move-to-front, RLE1, the run records) are used
@@ -236,6 +263,16 @@ impl Kernels {
     /// Whether the PCLMULQDQ CRC is used
     pub const fn clmul(self) -> bool {
         self.clmul
+    }
+
+    /// Whether the ARMv8 NEON kernels (move-to-front, RLE1, the run records) are used
+    pub const fn neon(self) -> bool {
+        self.neon
+    }
+
+    /// Whether the ARMv8 PMULL CRC is used
+    pub const fn pmull(self) -> bool {
+        self.pmull
     }
 }
 
