@@ -1,9 +1,9 @@
-id = "sensate-flow-regulation"
+id = "convergence-pressure"
 holder = "claude-code"
-session = "64794aa3abcf"
-claimed_at = "2026-11-28T23:36:43+00:00"
-expires = "2026-11-29T03:36:43+00:00"
+session = "426fd7268f7d"
+claimed_at = "2026-11-28T23:37:05+00:00"
+expires = "2026-11-29T03:37:05+00:00"
 owned_paths = []
-mechanisms = ["sensate-flow-regulation"]
+mechanisms = ["convergence-pressure"]
 base = "1ed4278930c705f73c8bcd192627f0385bd01650"
 released = false
