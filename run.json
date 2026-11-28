@@ -1,6 +1,6 @@
 {
   "archived": null,
-  "attempts": 4,
+  "attempts": 5,
   "blocked": null,
   "bounds": {
     "check_minutes": 5,
@@ -12,11 +12,11 @@
   "custody_deadline": "2026-11-28T23:25:56Z",
   "deadline": "2026-11-28T21:55:56Z",
   "mode": "flux",
-  "reason": "charged attempt 4",
+  "reason": "charged attempt 5",
   "requested": null,
   "started": null,
   "started_at": "2026-11-28T21:25:56Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-11-28T21:27:11Z"
+  "updated_at": "2026-11-28T21:27:30Z"
 }
