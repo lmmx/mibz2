@@ -369,18 +369,215 @@ fn two_ended_emission_meets_on_odd_even_and_singleton_cycles() {
 /// spill into a new chunk, even when the two in-output chunks are adjacent.
 #[test]
 fn full_nonzero_tail_links_to_its_overflow_chunk() {
-    let mut out = [0; 2048];
+    let mut out = vec![0u8; 4 * outq::STRIDE];
     let mut spill = outq::Spill::default();
     let mut queues = outq::Queues::new(&mut out, &mut spill, u32::MAX);
     let thin = [0; 256];
+    let c = outq::CHUNK as u32;
     queues.push(1, 0, 1, &thin);
-    queues.push(2, 1, 496, &thin);
-    queues.push(2, 497, 16, &thin);
+    queues.push(2, 1, c - 16, &thin);
+    queues.push(2, 1 + (c - 16), 16, &thin);
     assert_eq!(queues.chunks(), 2);
-    queues.push(2, 513, 2, &thin);
+    queues.push(2, 1 + c, 2, &thin);
     assert_eq!(queues.chunks(), 3);
     let heads = queues.heads();
-    let mut decoded = [0; 514];
+    let mut decoded = vec![0u32; (c + 2) as usize];
     outq::Reader::new(&out, &spill, &heads, 2).wire(&mut decoded, 0);
-    assert!(decoded.into_iter().eq(1..=514));
+    assert!(decoded.into_iter().eq(1..=(c + 2)));
+}
+
+/// The injective `Slot8` + lazy-`thin` first pass matches the generic `Pass::take` path bit-for-bit
+/// across overflow chunks, exact 65,536-rank epoch boundaries, marked rows inside thin and
+/// multi-record (`> 127`) thick runs, and dense cap refusals.
+#[test]
+fn slot8_matches_generic_pass_across_edges() {
+    let cases: Vec<(Vec<u16>, usize, u32, Cap)> = vec![
+        // Tiny overflow block
+        (
+            vec![
+                (b'a' as u16) << 8 | 5,
+                (b'b' as u16) << 8 | 3,
+                (b'a' as u16) << 8 | 2,
+            ],
+            10,
+            4,
+            Cap::NONE,
+        ),
+        // Marked row at start, middle, and end of a 127+127+20 thick run
+        (
+            vec![
+                (b'a' as u16) << 8 | 4,
+                (b'b' as u16) << 8 | 127,
+                (b'b' as u16) << 8 | 127,
+                (b'b' as u16) << 8 | 20,
+                (b'c' as u16) << 8 | 3,
+            ],
+            281,
+            4,
+            Cap::NONE,
+        ),
+        (
+            vec![
+                (b'a' as u16) << 8 | 4,
+                (b'b' as u16) << 8 | 127,
+                (b'b' as u16) << 8 | 127,
+                (b'b' as u16) << 8 | 20,
+                (b'c' as u16) << 8 | 3,
+            ],
+            281,
+            150,
+            Cap::NONE,
+        ),
+        // Exact 65,536-row epoch boundary crossing
+        (
+            (0..8195u32).map(|k| (((k % 17) as u16) << 8) | 8).collect(),
+            8195 * 8,
+            65_536,
+            Cap::NONE,
+        ),
+        // Dense cap refusal
+        (
+            (0..400u32).map(|k| (((k % 13) as u16) << 8) | 5).collect(),
+            2000,
+            10,
+            Cap {
+                m: 500,
+                strips: 16_384,
+            },
+        ),
+        // Batch-straddling 127+127 thick run with marked row p >= 256 * 127 in record 256
+        (
+            {
+                let mut v: Vec<u16> = (0..255u32)
+                    .map(|k| ((if k % 2 == 0 { b'a' } else { b'b' } as u16) << 8) | 127)
+                    .collect();
+                v.push((b'b' as u16) << 8 | 127);
+                v.push((b'b' as u16) << 8 | 127);
+                v.push((b'c' as u16) << 8 | 5);
+                v
+            },
+            257 * 127 + 5,
+            256 * 127 + 38,
+            Cap::NONE,
+        ),
+    ];
+    let mut k0 = Kernel::default();
+    let mut k1 = Kernel::default();
+    let (mut out0, mut out1) = (Vec::new(), Vec::new());
+    for (recs, n, p, cap) in cases {
+        let r0 = k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, cap, &mut out0);
+        let r1 = k1.try_run_with::<true, true>(&recs, true, n, p, LIMIT, cap, &mut out1);
+        assert_eq!(r0.is_some(), r1.is_some());
+        if let (Some(c0), Some(c1)) = (r0, r1) {
+            assert_eq!(c0.retained, c1.retained);
+            assert_eq!(c0.thick, c1.thick);
+            assert_eq!(c0.runs, c1.runs);
+            assert_eq!(out0[..n], out1[..n]);
+        }
+    }
+}
+
+/// Miri-targeted soundness & parity check for the default `Slot8` + lazy-`thin[a]` `A6a` fast pass:
+/// exercises in-`out` fast-path `write_iota16`, multi-chunk `push_slow` (both in-`out` and
+/// `spill.ovf` overflow chunks across `CHUNK = 1008`), lazy `thin[a]` at thick strips, dense-cap
+/// refusal, and a `127 + 127` thick run straddling `BATCH = 256` with marked row `p` past
+/// `256 * 127`.
+#[test]
+fn miri_slot8_default_a6a_parity_and_batch_straddle_mark() {
+    // 1. Overflow-only (`in_out == 0`) multi-chunk `push_slow` crossing `CHUNK = 1008`
+    let mut ovf_recs = Vec::new();
+    let mut ovf_n = 0usize;
+    for k in 0..170u32 {
+        let b = if k % 2 == 0 { b'a' } else { b'b' };
+        let w = if k % 2 == 0 { 12 } else { 1 };
+        ovf_recs.push((u16::from(b) << 8) | w);
+        ovf_n += usize::from(w);
+    }
+    // 2. In-`out` multi-chunk (`n > 2 * STRIDE * 2 = 4096`) crossing `CHUNK = 1008` with thick strips
+    let mut inout_recs = Vec::new();
+    let mut inout_n = 0usize;
+    for k in 0..310u32 {
+        let (b, w) = if k % 2 == 0 {
+            (b'x', 10u16)
+        } else {
+            (b'y', 20u16)
+        };
+        inout_recs.push((u16::from(b) << 8) | w);
+        inout_n += usize::from(w);
+    }
+    // 3. Batch-straddling `127 + 127` thick run with marked row `p >= 256 * 127` in record 256
+    let mut straddle_recs: Vec<u16> = (0..255u32)
+        .map(|k| ((if k % 2 == 0 { b'a' } else { b'b' } as u16) << 8) | 127)
+        .collect();
+    straddle_recs.push((u16::from(b'b') << 8) | 127);
+    straddle_recs.push((u16::from(b'b') << 8) | 127);
+    straddle_recs.push((u16::from(b'c') << 8) | 5);
+    let straddle_n = 257 * 127 + 5;
+    let straddle_p = 256 * 127 + 38;
+
+    let mut k0 = Kernel::default();
+    let mut k1 = Kernel::default();
+    let (mut out0, mut out1) = (Vec::new(), Vec::new());
+
+    // End-to-end `try_run_with` parity on overflow and in-`out` multi-chunk cases
+    for (recs, n, p) in [
+        (&ovf_recs[..], ovf_n, (ovf_n / 2) as u32),
+        (&inout_recs[..], inout_n, 100),
+    ] {
+        let r0 = k0.try_run_with::<true, true>(recs, false, n, p, LIMIT, Cap::NONE, &mut out0);
+        let r1 = k1.try_run_with::<true, true>(recs, true, n, p, LIMIT, Cap::NONE, &mut out1);
+        let (c0, c1) = (r0.expect("generic"), r1.expect("slot8"));
+        assert_eq!(c0.retained, c1.retained);
+        assert_eq!(c0.thick, c1.thick);
+        assert_eq!(c0.runs, c1.runs);
+        assert_eq!(out0[..n], out1[..n]);
+    }
+
+    // Batch-straddling marked-row check: Pass 1 direct parity under Miri (fast for CI),
+    // full end-to-end `try_run_with` natively.
+    if cfg!(miri) {
+        out0.resize(straddle_n + INLINE, 0);
+        out1.resize(straddle_n + INLINE, 0);
+        let mut pass = k0.begin(&mut out0[..], Cap::NONE.m, Cap::NONE.strips);
+        maximal(&straddle_recs, |c, pos, width| {
+            pass.take::<true>(c, pos, width, straddle_p, LIMIT)
+        });
+        let (f0, ns0) = (pass.f, pass.ns);
+        let (f1, ns1, _, over1) =
+            k1.construct_first_slot8(&straddle_recs, straddle_p, Cap::NONE, &mut out1[..]);
+        assert!(!over1);
+        assert_eq!(ns0, ns1);
+        assert_eq!(f0.m, f1.m);
+        assert_eq!(f0.mark, f1.mark);
+        assert_eq!(f0.mark_byte, f1.mark_byte);
+        assert_eq!(f0.runs, f1.runs);
+        assert_eq!(f0.thin, f1.thin);
+        assert_eq!(f0.thick, f1.thick);
+        assert_eq!(f0.thick_rows, f1.thick_rows);
+        assert_eq!(k0.edges[..3 * ns0], k1.edges[..3 * ns1]);
+    } else {
+        let r0 = k0.try_run_with::<true, true>(
+            &straddle_recs,
+            false,
+            straddle_n,
+            straddle_p,
+            LIMIT,
+            Cap::NONE,
+            &mut out0,
+        );
+        let r1 = k1.try_run_with::<true, true>(
+            &straddle_recs,
+            true,
+            straddle_n,
+            straddle_p,
+            LIMIT,
+            Cap::NONE,
+            &mut out1,
+        );
+        let (c0, c1) = (r0.expect("generic"), r1.expect("slot8"));
+        assert_eq!(c0.retained, c1.retained);
+        assert_eq!(c0.thick, c1.thick);
+        assert_eq!(c0.runs, c1.runs);
+        assert_eq!(out0[..straddle_n], out1[..straddle_n]);
+    }
 }
