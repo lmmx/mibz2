@@ -43,4 +43,6 @@ premises = [
 links = [
   "frontier/claims/scanner-a2-fast-build.toml",
   "frontier/deltas/2026-11-27-explore-scanner-a3-post1034.md",
+  "docs/journal/2026-11-28-scanner-a3-k3/registration.md",
+  "docs/notebook/2026-11-28-rss-bound-calibration.md",
 ]
