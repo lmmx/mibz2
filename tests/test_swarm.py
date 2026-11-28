@@ -673,6 +673,54 @@ class SecondReviewTests(unittest.TestCase):
         self.assertIn("cursor unchanged", r.stdout + r.stderr)
 
 
+class DepartTests(unittest.TestCase):
+    """Why three flux siblings could not be archived: leftovers no session meant to keep."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_leftovers_are_pruned_and_real_work_is_reported_never_deleted(self):
+        sb = Sandbox(self.tmp)
+        a = sb.clone("a")
+        # a pushed work branch, a fetched copy of another PR head, and the clone-time master
+        _git(a, "checkout", "-q", "-b", "work")
+        (a / "x.txt").write_text("x\n")
+        _git(a, "add", "x.txt")
+        _git(a, "commit", "-qm", "work")
+        _git(a, "push", "-q", "origin", "work")
+        _git(a, "branch", "pr1407", "origin/master")
+        r = tool(a, "swarm.py", "depart")
+        self.assertIn("prunable", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
+        r = tool(a, "swarm.py", "depart", "--prune")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("departure: clean", r.stdout)
+        self.assertEqual(_git(a, "for-each-ref", "refs/heads"), "")  # all three held nothing unique
+        # a commit on no remote ref is reported and kept
+        _git(a, "checkout", "-q", "-b", "unsaved", "origin/work")
+        (a / "y.txt").write_text("y\n")
+        _git(a, "add", "y.txt")
+        _git(a, "commit", "-qm", "unsaved")
+        r = tool(a, "swarm.py", "depart", "--prune")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("NOT ON THE REMOTE: branch unsaved, 1 commit(s)", r.stdout)
+        self.assertIn("unsaved", _git(a, "for-each-ref", "--format=%(refname:short)", "refs/heads"))
+
+    def test_dirty_tree_and_stash_are_not_clean(self):
+        a = Sandbox(self.tmp).clone("a")
+        (a / "z.txt").write_text("z\n")
+        r = tool(a, "swarm.py", "depart", "--prune")
+        self.assertIn("uncommitted", r.stdout)
+        _git(a, "stash", "-u", "-q")
+        r = tool(a, "swarm.py", "depart", "--prune")
+        self.assertIn("stash", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
+
+
 class RestStateTests(unittest.TestCase):
     """swarm-quiet-state's frozen stop test: drain, closing, quiet and fail-closed limits."""
 

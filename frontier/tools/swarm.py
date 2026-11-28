@@ -7,6 +7,7 @@
                           [--state launching|active|draining|stopped] --reason R
     swarm.py run charge TAG --live N --spare N   flux only: one attempt, before each creation
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
+    swarm.py depart [--prune]                 departure check; --prune deletes local branches already on a remote ref
     swarm.py feedback [--advance | --init]    new deltas and incidents since the feedback cursor
 
 Run records and the feedback cursor live off master, each on its own branch, as `hold/*` does:
@@ -559,6 +560,71 @@ def _fields(text):
     return out
 
 
+def depart(prune=False):
+    """Departure check: what in this checkout is not on the remote, and prune what provably is.
+
+    The harness's unpushed_work flag counts local branches whose commits are on no remote ref,
+    including leftovers no session meant to keep (the clone-time master, fetched PR heads).
+    A local branch whose tip is contained in a remote-tracking ref holds nothing unique, so
+    `--prune` deletes it (detaching HEAD first if it is checked out). A branch with commits on no
+    remote ref is reported, never deleted. Returns 0 only when the checkout is clean.
+    """
+    rc, out = git("fetch", "-q", "--no-tags", "origin")
+    if rc:
+        print(f"departure: UNKNOWN (cannot fetch origin: {out.splitlines()[-1:]})")
+        return 1
+    rc, refs = git("for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads")
+    rc_h, head = git("symbolic-ref", "-q", "--short", "HEAD")
+    current = head if rc_h == 0 else None
+    stale, unique = [], {}
+    for line in filter(None, refs.splitlines()):
+        name, sha = line.rsplit(" ", 1)
+        rc, remotes = git("branch", "-r", "--contains", sha)
+        if rc == 0 and remotes.strip():
+            stale.append(name)
+        else:
+            rc, n = git("rev-list", "--count", sha, "--not", "--remotes")
+            unique[name] = int(n) if rc == 0 and n.isdigit() else None
+    pruned = []
+    if prune:
+        if current in stale:
+            git("checkout", "-q", "--detach")
+        for name in stale:
+            if git("branch", "-D", name)[0] == 0:
+                pruned.append(name)
+    rc, dirty = git("status", "--porcelain")
+    rc_s, stashes = git("stash", "list")
+    n_unique = sum(v or 0 for v in unique.values())
+    unknown = [k for k, v in unique.items() if v is None]
+    print(f"pruned (tip already on a remote ref): {', '.join(pruned) or 'none'}")
+    if stale and not prune:
+        print(f"prunable: {', '.join(stale)} (run with --prune)")
+    for name, n in unique.items():
+        print(
+            f"NOT ON THE REMOTE: branch {name}, {n if n is not None else '?'} commit(s): push it or say why not"
+        )
+    dirty_n = len([x for x in dirty.splitlines() if x.strip()])
+    stash_n = len([x for x in stashes.splitlines() if x.strip()])
+    problems = []
+    if n_unique or unknown:
+        problems.append(
+            f"{n_unique} unique unpushed commit(s)"
+            + (f", {len(unknown)} unreadable" if unknown else "")
+        )
+    if dirty_n:
+        problems.append(f"{dirty_n} uncommitted change(s)")
+    if stash_n:
+        problems.append(f"{stash_n} stash(es)")
+    if stale and not prune:
+        problems.append(f"{len(stale)} prunable leftover branch(es)")
+    print(
+        "departure: clean (0 unique unpushed commits, no uncommitted changes, no stashes)"
+        if not problems
+        else "departure: NOT clean (" + "; ".join(problems) + ")"
+    )
+    return 0 if not problems else 1
+
+
 def feedback(advance=False, init=False):
     """List new deltas' feedback fields and new incidents since the cursor; optionally advance it."""
     rc, shallow = git("rev-parse", "--is-shallow-repository")
@@ -1039,6 +1105,8 @@ def _main(argv):
         )
         print("\n".join(consolidation_lines(overview, cands, limit=len(cands) or 1)))
         return 0
+    if cmd == "depart":
+        return depart(prune="--prune" in argv)
     if cmd == "feedback":
         return feedback(advance="--advance" in argv, init="--init" in argv)
     print(__doc__)
