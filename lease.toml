@@ -1,0 +1,10 @@
+id = "huff-bmi2-build"
+holder = "claude-code"
+session = "3d4d5fd72138"
+claimed_at = "2026-11-28T21:47:06+00:00"
+expires = "2026-11-28T23:47:06+00:00"
+owned_paths = []
+mechanisms = []
+base = "7fab3b924dcbff42b3b630603875859856266c75"
+released = false
+purpose = "consolidation"
