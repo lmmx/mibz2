@@ -681,9 +681,9 @@ pub fn schedstat(f: &std::fs::File) -> (u64, u64, u64) {
 
 /// The window the scanner reads a block's first bytes through (stream.rs's `LOOKAHEAD`; it
 /// doubles only for a block whose compressed form is longer, which no real block is)
-pub const LOOKAHEAD: usize = 2 << 20;
+pub const LOOKAHEAD: usize = 1 << 20;
 /// `BzReader::parallel`'s input chunk (read.rs's `CHUNK`)
-pub const CHUNK: usize = 4 << 20;
+pub const CHUNK: usize = 512 << 10;
 /// The T-vector's bytes a row (bwt.rs's `TVector`: a `u32` a row)
 pub const TT_ROW: usize = 4;
 
