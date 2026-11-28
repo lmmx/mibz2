@@ -46,7 +46,7 @@ enum Inner<R> {
 struct Seq<R> {
     scanner: Scanner<ReadSource<R>>,
     kernels: Kernels,
-    scratch: Scratch<crate::bwt::Cells>,
+    scratch: Scratch<crate::bwt::OpenCells>,
     syms: Vec<u16>,
     out: Vec<u8>,
     at: usize,
@@ -709,8 +709,7 @@ mod tests {
         let Inner::Seq(seq) = &reader.inner else {
             panic!("sequential reader")
         };
-        let counts = seq.scratch.cells_counts();
-        assert_eq!(counts.admitted, 1, "{counts:?}");
-        assert_eq!(counts.short_cycles, 1, "{counts:?}");
+        assert_eq!(seq.scratch.inverse.opened, 1);
+        assert_eq!(seq.scratch.inverse.capped, 0);
     }
 }

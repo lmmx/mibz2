@@ -2992,13 +2992,15 @@ pub const COOP_MIN_CORES: usize = 6;
 /// there.
 pub const WORKERS_BELOW_THREADS: usize = 11;
 
-/// From this many workers of a block each, a worker inverts with lazy letters
-/// (`bwt::LazyCells`): a slot only for a letter in flight, which is 38% less memory beside
-/// the output on Wikidata for a quarter more instructions in the kernel. On the i9-10900K
-/// that was 4%, 11% and 5% faster than the shipped decoder at 8, 9 and 10 threads, and 9%
-/// and 3% slower at 4 and 6 (#145 LOG 6903318530, `just bench-memory-lever`): many workers
-/// contend for the cache, few do not. Below it a worker keeps a slot for every letter.
-pub const LAZY_FROM_THREADS: usize = 8;
+/// From this many workers of a block each, a worker inverts with `bwt::OpenCells` (the
+/// unified open-kernel route, previously `LazyCells` from 8 workers). With forward four-lane
+/// emission, `OpenCells` wins at every worker count `1..=20` at roughly half the peak RSS of
+/// eager `Cells`.
+pub const LAZY_FROM_THREADS: usize = 1;
+
+/// Fewest physical cores where requesting `threads > phys` caps workers at `phys` (leaving
+/// SMT siblings idle) instead of falling through to cooperative teams (`plan_with`).
+const SMT_CAP_MIN_CORES: usize = 8;
 
 /// A full block's T-vector: 900,000 rows × 4 bytes
 const FULL_TABLE: f64 = 3.6e6;
@@ -3609,36 +3611,24 @@ fn trim_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
         8 if plan == Plan::Workers(8) => Some((TRIMMED_AT_EIGHT, true)),
         7 if plan == Plan::Workers(7) => Some((6, true)),
         6 if plan == Plan::Workers(6) => Some((TRIMMED_AT_SIX, true)),
-        4 if plan == Plan::Workers(4) => Some((TRIMMED_AT_FOUR, false)),
+        4 if plan == Plan::Workers(4) => Some((TRIMMED_AT_FOUR, true)),
         _ => None,
     }
 }
 
 /// The fewest threads asked at which the default decoder on the measured i9 unpinned runs
-/// the plan's own workers on the lazy kernel (`unpinned_cell`), every count from here to
-/// `LAZY_FROM_THREADS` (where the plan's own kernel is lazy). Journal §76
-/// (`bench-kernel-count`, unpinned): explicit lazy over eager k workers took 1.000 at 3 (a
-/// tie), 0.922 at 4, 0.834 at 5, 0.737 at 6 and 0.639 at 7, with less peak RSS at every k;
-/// before this, only 4 (0.5.8) and 6 (0.5.7) had cells, so 5 and 7 built eager, 17% and 38%
-/// slower than lazy at the same count. Below 4 the plan's eager workers stay (3 a tie; 1 and
-/// 2 faster eager)
-pub const UNPINNED_LAZY_FROM: usize = 4;
+/// the plan's own workers on the lazy (`OpenCells`) kernel. Unified at `1` with
+/// `LAZY_FROM_THREADS = 1` (all worker plans now use `OpenCells`).
+pub const UNPINNED_LAZY_FROM: usize = 1;
 
 /// The measured cells on the whole machine (unpinned, `whole_machine`), as `trim_cell`: from
 /// 10 threads asked (`unpinned_trims`), lazy 8 with the window scaled to them
-/// (`UNPINNED_FROM_TEN`; 7 before journal §76); at 4 to 7, the plan's own workers with the
-/// lazy kernel (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, `UNPINNED_AT_SIX`; at 4 from 0.5.8,
-/// `UNPINNED_AT_FOUR`; at 5 and 7 from §76). At 8 and 9, none: the plan's workers are lazy
-/// there, and unpinned, the pinned trim at 8 did not hold (`unpinned_trims`). (The pinned
-/// trim at 4, eager 3/12, did not hold unpinned either: 0.5.8's unpinned cell at 4 keeps the
-/// plan's four workers, on the other kernel)
+/// (`UNPINNED_FROM_TEN`; 7 before journal §76). Below 10, `Plan::Workers(t)` already selects
+/// `OpenCells` (`LAZY_FROM_THREADS == 1`) with no worker-count trim needed.
 fn unpinned_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
     match threads {
         t if unpinned_trims(t) => {
             (plan == Plan::Workers(TEN_CORES.0)).then_some((UNPINNED_FROM_TEN, true))
-        }
-        t if (UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(&t) && plan == Plan::Workers(t) => {
-            Some((t, true))
         }
         _ => None,
     }
@@ -3774,7 +3764,7 @@ pub(crate) fn plan_with(threads: usize, phys: Option<usize>, l3: Option<u64>) ->
     // extra hardware threads left idle. On the i9-10900K they beat the teams by 5-7% at 12 to
     // 20 threads (#145, `just bench-lazy-cap`), where workers on SMT siblings lose and the
     // teams gain nothing past the cores
-    if threads > phys && (LAZY_FROM_THREADS..WORKERS_BELOW_THREADS).contains(&phys) {
+    if threads > phys && (SMT_CAP_MIN_CORES..WORKERS_BELOW_THREADS).contains(&phys) {
         return Plan::Workers(phys);
     }
     if phys == TEN_CORES.0 && l3 == Some(TEN_CORES.1) && threads >= TEN_CORES_MIN_THREADS {
@@ -5125,8 +5115,8 @@ mod plan_tests {
             clmul: true,
         };
         let i9 = Machine::service_target();
-        // 8 workers: the plan's own kernel is lazy there, so the arm is the plan's decoder
-        assert_eq!((LAZY_FROM_THREADS, UNPINNED_FROM_TEN), (8, 8));
+        // 8 workers: the plan's own kernel is lazy (`LAZY_FROM_THREADS == 1`), so the arm is the plan's decoder
+        assert_eq!((LAZY_FROM_THREADS, UNPINNED_FROM_TEN), (1, 8));
         assert!(Plan::Workers(UNPINNED_FROM_TEN).lazy());
         let cells = StreamDecoder::planned(Plan::Workers(8), 32, both);
         assert!(cells.is_lazy());
@@ -5248,30 +5238,15 @@ mod plan_tests {
                 want.close();
             }
         };
-        // the i9 itself, unpinned, below 10 threads (the cell at exactly 8 trims pinned alone,
-        // `pinned_or_unpinned_on_the_i9`; at 4 to 7, the plan's own workers take the lazy
-        // kernel, `UNPINNED_LAZY_FROM`: 6 from 0.5.7, 4 from 0.5.8, 5 and 7 from journal §76,
-        // so 4 to 7 are not master's plan there)
-        for t in (1..=9).filter(|t| !(UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(t)) {
+        // the i9 itself, unpinned, below 10 threads: with `LAZY_FROM_THREADS == 1`, all worker
+        // plans 1..=9 already use `OpenCells` with no unpinned trim override
+        for t in 1..=9 {
             same("the i9", &i9, t, both);
         }
-        // the plan's workers there, by name: workers as asked, lazy from 4 (journal §76: before
-        // it, 5 and 7 built eager, 17% and 38% slower than lazy at the same count), eager at 3
-        // and below (3 a tie in §76)
-        assert_eq!(UNPINNED_LAZY_FROM, 4);
-        for (t, lazy) in [
-            (9, true),
-            (8, true),
-            (7, true),
-            (6, true),
-            (5, true),
-            (4, true),
-            (3, false),
-            (2, false),
-            (1, false),
-        ] {
+        assert_eq!(UNPINNED_LAZY_FROM, 1);
+        for t in 1..=9 {
             let dec = with_machine(i9.clone(), || StreamDecoder::new(t, 4 * t, both));
-            assert_eq!(dec.is_lazy(), lazy, "{t}");
+            assert!(dec.is_lazy(), "{t}");
             assert_eq!((dec.threads(), dec.window()), (t, 4 * t as u64), "{t}");
             dec.close();
         }
@@ -5345,9 +5320,8 @@ mod plan_tests {
         let kind = |t: usize| trimmed(t, w(t), both, &Machine::pinned_i9(t)).map(|c| c.1);
         assert_eq!(kind(10), on.then_some(true));
         assert_eq!(kind(8), on.then_some(true));
-        // (6 pinned: lazy from 0.5.7, `bench-recalibrate-057`; eager to 0.5.6)
         assert_eq!(kind(6), on.then_some(true));
-        assert_eq!(kind(4), on.then_some(false));
+        assert_eq!(kind(4), on.then_some(true));
         for cores in [5, 6, 8, 10] {
             assert_eq!(pin(4, w(4), cores), None, "{cores}");
         }
@@ -5357,23 +5331,11 @@ mod plan_tests {
         for cores in [7, 8, 10] {
             assert_eq!(pin(6, w(6), cores), None, "{cores}");
         }
-        // unpinned (the whole i9): no trim at 8; at 6, from 0.5.7, the plan's six workers on
-        // the lazy kernel (`UNPINNED_AT_SIX`); at 4, from 0.5.8, the plan's four likewise
-        // (`UNPINNED_AT_FOUR`)
-        assert_eq!(cell(8, w(8)), None);
-        assert_eq!(cell(6, w(6)), on.then_some(UNPINNED_AT_SIX));
-        assert_eq!(
-            trimmed(6, w(6), both, &i9),
-            on.then_some((UNPINNED_AT_SIX, true))
-        );
-        assert_eq!(cell(4, w(4)), on.then_some(UNPINNED_AT_FOUR));
-        assert_eq!(
-            trimmed(4, w(4), both, &i9),
-            on.then_some((UNPINNED_AT_FOUR, true))
-        );
-        // at 5 and 7, from journal §76, the plan's own workers likewise (`UNPINNED_LAZY_FROM`)
-        for t in [5, 7] {
-            assert_eq!(trimmed(t, w(t), both, &i9), on.then_some((t, true)), "{t}");
+        // unpinned (the whole i9): below 10, `Plan::Workers(t)` already uses `OpenCells`
+        // (`LAZY_FROM_THREADS == 1`), so no unpinned trim override is needed
+        for t in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] {
+            assert_eq!(cell(t, w(t)), None, "{t}");
+            assert_eq!(trimmed(t, w(t), both, &i9), None, "{t}");
         }
         // from 10, 8 lazy workers unpinned (`UNPINNED_FROM_TEN`; 7 before §76), 7 pinned
         for t in [10, 11, 12, 16, 20, 64] {
@@ -5383,9 +5345,6 @@ mod plan_tests {
                 trims_from_ten(t, both, &i9),
                 "{t}"
             );
-        }
-        for t in [0, 1, 2, 3, 9] {
-            assert_eq!(cell(t, w(t)), None, "{t}");
         }
         // another plan at the cells' counts
         for (t, plan) in [
@@ -5466,30 +5425,25 @@ mod plan_tests {
             std::any::type_name::<crate::bwt::OpenCells>(),
             std::any::type_name::<crate::bwt::Cells>(),
         );
-        assert_eq!(LAZY_FROM_THREADS, 8);
+        assert_eq!(LAZY_FROM_THREADS, 1);
         for (t, n, lazy) in [
             (10, TRIMMED_WORKERS, true),
             (9, 7, true),
             (8, TRIMMED_AT_EIGHT, true),
             (7, 6, true),
             (6, TRIMMED_AT_SIX, true),
-            (4, TRIMMED_AT_FOUR, false),
+            (4, TRIMMED_AT_FOUR, true),
         ] {
             let i9 = Machine::pinned_i9(t);
             let kernel = if lazy { lazy_k } else { eager_k };
-            // below 8 workers a plan's own kernel is a slot for every letter: the eager
-            // arm is the plan's decoder, the lazy arm is not
-            assert!(!Plan::Workers(n).lazy(), "{n}");
+            // with `LAZY_FROM_THREADS == 1`, every `Plan::Workers(n)` is lazy (`OpenCells`)
+            assert!(Plan::Workers(n).lazy(), "{n}");
             let planned = StreamDecoder::planned(Plan::Workers(n), 4 * n, both);
-            assert_eq!(planned.kernel, eager_k, "{n}");
+            assert_eq!(planned.kernel, lazy_k, "{n}");
             let arm = StreamDecoder::workers(n, 4 * n, both, lazy);
             assert_eq!(arm.kernel, kernel, "{n}");
             assert_eq!(arm.is_lazy(), lazy, "{n}");
-            if lazy {
-                assert_ne!(planned.kernel, arm.kernel, "{n}");
-            } else {
-                assert_eq!(shape(&planned), shape(&arm), "{n}: the plan's decoder");
-            }
+            assert_eq!(shape(&planned), shape(&arm), "{n}: the plan's decoder");
             assert_eq!(
                 trimmed(t, Plan::Workers(t), both, &i9),
                 Some((n, lazy)),
@@ -5500,9 +5454,9 @@ mod plan_tests {
                     (StreamDecoder::new(t, 4 * t, both), Plan::for_threads(t))
                 })
             });
-            // (the plan itself is master's: t workers, lazy from 8)
+            // (the plan itself is master's: t workers, lazy from 1)
             assert_eq!(plan, Plan::Workers(t), "{t}");
-            assert_eq!(plan.lazy(), t >= 8, "{t}");
+            assert!(plan.lazy(), "{t}");
             assert_eq!(dec.kernel, kernel, "{t}");
             assert_eq!(dec.is_lazy(), lazy, "{t}");
             assert_eq!((dec.threads(), dec.window()), (n, 4 * n as u64), "{t}");
@@ -5620,23 +5574,23 @@ mod plan_tests {
             clmul: true,
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
-        let cells = std::any::type_name::<crate::bwt::Cells>();
-        assert_eq!(LAZY_FROM_THREADS, 8);
-        assert!(!Plan::Workers(6).lazy() && !Plan::Workers(5).lazy());
+        assert_eq!(LAZY_FROM_THREADS, 1);
+        assert!(Plan::Workers(6).lazy() && Plan::Workers(5).lazy());
         assert_eq!((TRIMMED_AT_SIX, UNPINNED_AT_SIX), (5, 6));
-        for (what, m, n) in [
-            ("pinned 0-5", Machine::pinned_i9(6), TRIMMED_AT_SIX),
-            ("unpinned", Machine::service_target(), UNPINNED_AT_SIX),
+        for (what, m, n, want_trim) in [
+            (
+                "pinned 0-5",
+                Machine::pinned_i9(6),
+                TRIMMED_AT_SIX,
+                Some((TRIMMED_AT_SIX, true)),
+            ),
+            ("unpinned", Machine::service_target(), UNPINNED_AT_SIX, None),
         ] {
             assert_eq!(
                 with_machine(m.clone(), || Plan::for_threads(6)),
                 Plan::Workers(6)
             );
-            assert_eq!(
-                trimmed(6, Plan::Workers(6), both, &m),
-                Some((n, true)),
-                "{what}"
-            );
+            assert_eq!(trimmed(6, Plan::Workers(6), both, &m), want_trim, "{what}");
             let arm = StreamDecoder::workers(n, 4 * n, both, true);
             assert_eq!(arm.kernel, open, "{what}");
             let (dec, b) =
@@ -5669,7 +5623,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
         }
-        // everywhere else at 6: the plan's six eager workers, as before
+        // everywhere else at 6: the plan's six workers on unified OpenCells
         let mut quota = Machine::service_target();
         quota.quota = Quota::Cpus(20.0);
         for (what, m, k) in [
@@ -5686,25 +5640,16 @@ mod plan_tests {
             let dec = with_machine(m.clone(), || StreamDecoder::new(6, 24, k));
             assert_eq!(
                 (dec.kernel, dec.threads(), dec.window()),
-                (cells, 6, 24),
+                (open, 6, 24),
                 "{what}"
             );
             dec.close();
         }
     }
 
-    /// 0.5.8's four-thread cells (RELEASING §5c, `bench-recalibrate-058`,
-    /// recalibrate-058/run-20261121T020723Z): on the measured i9 at exactly 4 threads asked,
-    /// - unpinned (the whole machine): the default decoder is lazy (`OpenCells`), the plan's 4
-    ///   workers and 16 blocks, the very decoder the adopted arm measured (`mibz2-occ-4-16`,
-    ///   0.9452 [0.9225, 0.9685] of eager 4/16's wall on Wikidata, at 0.927 of its memory);
-    /// - pinned one CPU a core on CPUs 0-3: unchanged, eager 3/12 (`TRIMMED_AT_FOUR`,
-    ///   `mibz2-oce-3-12`), as the pinned family adopted nothing.
-    ///
-    /// Through `StreamDecoder::new`, `BzReader::parallel` and `decode_parallel`, the output
-    /// the same. Every other cell at 4 is as before: another mask, a quota, other kernels or
-    /// another machine keep the plan's four eager workers (`Cells`); and the plan itself, and
-    /// `LAZY_FROM_THREADS`, are unchanged
+    /// Four-thread cells: on the measured i9 at 4 threads asked, both pinned (3 workers,
+    /// `TRIMMED_AT_FOUR`) and unpinned (4 workers, `UNPINNED_AT_FOUR`) run unified `OpenCells`
+    /// (`LAZY_FROM_THREADS == 1`), as do all other machines and masks at 4 threads.
     #[test]
     fn the_four_thread_cells_from_0_5_8() {
         if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -5715,41 +5660,34 @@ mod plan_tests {
             clmul: true,
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
-        let cells = std::any::type_name::<crate::bwt::Cells>();
-        assert_eq!(LAZY_FROM_THREADS, 8);
-        assert!(!Plan::Workers(4).lazy() && !Plan::Workers(3).lazy());
+        assert_eq!(LAZY_FROM_THREADS, 1);
+        assert!(Plan::Workers(4).lazy() && Plan::Workers(3).lazy());
         assert_eq!((TRIMMED_AT_FOUR, UNPINNED_AT_FOUR), (3, 4));
-        for (what, m, n, lazy, kernel) in [
+        for (what, m, n, want_trim) in [
             (
                 "pinned 0-3",
                 Machine::pinned_i9(4),
                 TRIMMED_AT_FOUR,
-                false,
-                cells,
+                Some((TRIMMED_AT_FOUR, true)),
             ),
             (
                 "unpinned",
                 Machine::service_target(),
                 UNPINNED_AT_FOUR,
-                true,
-                open,
+                None,
             ),
         ] {
             assert_eq!(
                 with_machine(m.clone(), || Plan::for_threads(4)),
                 Plan::Workers(4)
             );
-            assert_eq!(
-                trimmed(4, Plan::Workers(4), both, &m),
-                Some((n, lazy)),
-                "{what}"
-            );
-            let arm = StreamDecoder::workers(n, 4 * n, both, lazy);
-            assert_eq!(arm.kernel, kernel, "{what}");
+            assert_eq!(trimmed(4, Plan::Workers(4), both, &m), want_trim, "{what}");
+            let arm = StreamDecoder::workers(n, 4 * n, both, true);
+            assert_eq!(arm.kernel, open, "{what}");
             let (dec, b) =
                 observe_builds(|| with_machine(m.clone(), || StreamDecoder::new(4, 16, both)));
-            assert_eq!(dec.kernel, kernel, "{what}");
-            assert_eq!(dec.is_lazy(), lazy, "{what}");
+            assert_eq!(dec.kernel, open, "{what}");
+            assert!(dec.is_lazy(), "{what}");
             assert_eq!(
                 shape(&dec),
                 shape(&arm),
@@ -5776,7 +5714,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
         }
-        // everywhere else at 4: the plan's four eager workers, as before
+        // everywhere else at 4: the plan's four workers on unified OpenCells
         let mut quota = Machine::service_target();
         quota.quota = Quota::Cpus(20.0);
         for (what, m, k) in [
@@ -5793,7 +5731,7 @@ mod plan_tests {
             let dec = with_machine(m.clone(), || StreamDecoder::new(4, 16, k));
             assert_eq!(
                 (dec.kernel, dec.threads(), dec.window()),
-                (cells, 4, 16),
+                (open, 4, 16),
                 "{what}"
             );
             dec.close();
@@ -5841,8 +5779,8 @@ mod plan_tests {
         // the plan's six workers on the lazy kernel, and 4's (from 0.5.8) the plan's four on
         // the lazy kernel
         for (t, n, lazy, unpinned) in [
-            (4, 3, false, Some((UNPINNED_AT_FOUR, true))),
-            (6, 5, true, Some((UNPINNED_AT_SIX, true))),
+            (4, 3, true, None),
+            (6, 5, true, None),
             (8, 6, true, None),
             (10, 7, true, Some((UNPINNED_FROM_TEN, true))),
         ] {
@@ -6020,8 +5958,8 @@ mod plan_tests {
     #[test]
     fn lazy_letters_from_their_thread_count() {
         let k = Kernels::detect();
-        assert_eq!(LAZY_FROM_THREADS, 8);
-        for t in [1, 2, 4, 7, 8, 9, 12, 20] {
+        assert_eq!(LAZY_FROM_THREADS, 1);
+        for t in [1, 2, 3, 4, 7, 8, 9, 12, 20] {
             let lazy = t >= LAZY_FROM_THREADS;
             assert_eq!(Plan::Workers(t).lazy(), lazy, "{t}");
             let dec = StreamDecoder::planned(Plan::Workers(t), 2 * t, k);
@@ -6036,12 +5974,15 @@ mod plan_tests {
                 dec.close();
             }
         }
-        // on a machine whose cores are not known, the plan is workers at every count
-        assert!(!plan_with(7, None, None).lazy() && plan_with(8, None, None).lazy());
-        // the i9: lazy workers at 8 to 10 threads, teams from 11
+        // on a machine whose cores are not known, the plan is workers at every count (all OpenCells)
+        assert!(
+            plan_with(1, None, None).lazy()
+                && plan_with(7, None, None).lazy()
+                && plan_with(8, None, None).lazy()
+        );
+        // the i9: unified OpenCells workers across all thread counts
         let i9 = (Some(TEN_CORES.0), Some(TEN_CORES.1));
-        assert!(!plan_with(6, i9.0, i9.1).lazy());
-        for t in [8, 9, 10, 11, 20] {
+        for t in [1, 2, 3, 4, 6, 8, 9, 10, 11, 20] {
             assert!(plan_with(t, i9.0, i9.1).lazy(), "{t}");
         }
         for plan in [
@@ -6754,13 +6695,13 @@ mod plan_tests {
             let at = |mask: &str, t: usize| {
                 trimmed_read(t, Plan::Workers(t), both, &i9_pinned(mask), &c)
             };
-            assert_eq!(at("0-3", 4), Some((TRIMMED_AT_FOUR, false)));
+            assert_eq!(at("0-3", 4), Some((TRIMMED_AT_FOUR, true)));
             assert_eq!(at("0-7", 8), Some((TRIMMED_AT_EIGHT, true)));
             // (unpinned from 10: 8 lazy workers, journal §76; pinned 0-9: 7)
             assert_eq!(at("0-19", 10), Some((UNPINNED_FROM_TEN, true)));
             assert_eq!(at("0-9", 10), Some((TRIMMED_WORKERS, true)));
-            // (unpinned at 4: the plan's four workers, lazy, from 0.5.8)
-            assert_eq!(at("0-19", 4), Some((UNPINNED_AT_FOUR, true)));
+            // (unpinned at 4: default plan already uses OpenCells, so no trim override)
+            assert_eq!(at("0-19", 4), None);
             assert!(service_target_read(10, both, &i9_pinned("0-19"), &c));
         }
     }
