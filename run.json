@@ -217,11 +217,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "generation 1: 6 of 6 started at master 064c7aa1, 0 refused; sealed (spent)",
+  "reason": "20:57 sweep: 6 working (5 converged on #1656 CODE RED via atomic take-review; 1 awaiting CI on a queue PR); none archivable",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-29T20:50:22Z"
+  "updated_at": "2026-11-29T20:56:56Z"
 }
