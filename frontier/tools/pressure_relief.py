@@ -181,32 +181,81 @@ def claim_action(cid, *, claims, all_holds, live, can=None):
     return Action(key, "eligible", reason=f"`frontier.py claim {cid} --by AGENT`")
 
 
-def integration_action(number, head, header, *, claims, all_holds, live):
-    """Classify `integration:<n>:<head>` by the existing exclusive paths.
-
-    A PR's integration is only attractive when an atomic acquisition exists: the
-    master claim card plus `claim` (no reservation) or `take-review` (a parked or
-    review-ready reservation). Without one there is no exclusion, so duplicate
-    effort cannot be prevented and the action is reported, not advertised.
-    """
-    key = f"integration:{number}:{head}"
+def integration_action(number, head, header, *, claims, all_holds, live, can=None):
+    """An open PR cannot be acquired by ordinary claim; take-review requires a lease."""
+    key = _pr_action(number, head)
     c = claims.get(header)
     if c is None:
-        return Action(key, "unknown",
-                      reason=f"claim {header!r} not on master: no atomic acquisition path yet")
+        return Action(key, "blocked",
+                      reason=f"claim {header!r} not on master; reconcile registration and PR lineage")
     if c.get("needs_louis"):
         return Action(key, "external", reason="owner decision (needs_louis)")
+    if can is not None:
+        missing = sorted(set(c.get("needs") or ()) - set(can))
+        if missing:
+            return Action(key, "external", reason=f"needs {', '.join(missing)}")
     lease = _lease(header, all_holds)
     if lease is not None and live(lease) and lease.get("phase") != "parked":
         if lease.get("phase") == "integration" or c.get("status") != "review":
             return Action(key, "held", reason=f"{header} held by {lease.get('holder')}")
-    if lease is None and c.get("status") == "open":
-        how = f"`frontier.py claim {header} --by AGENT`, then repair PR #{number}"
-    elif c.get("status") in ("open", "review"):
-        how = f"`frontier.py take-review {header} --pr {number} --head {head} --by AGENT`"
-    else:
-        return Action(key, "unknown", reason=f"claim {header} is {c.get('status')}")
+    status = c.get("status")
+    if status == "idea":
+        return Action(key, "blocked",
+                      reason=f"claim {header} is not admitted; admission/recovery ownership blocked")
+    if status == "blocked":
+        return Action(key, "external", reason=f"claim {header} is blocked; resolve its recorded prerequisite")
+    if status not in ("open", "review"):
+        return Action(key, "blocked", reason=f"claim {header} is {status}; reconcile terminal disposition")
+    if lease is None:
+        return Action(key, "blocked",
+                      reason="no existing reservation: claim refuses a pending PR and take-review "
+                             "refuses a missing lease; repair the acquisition path")
+    if lease.get("phase") in ("integration", "parked") and lease.get("pr") != number:
+        return Action(key, "blocked",
+                      reason=f"reservation belongs to a different PR (#{lease.get('pr')}); reconcile lineage")
+    if lease.get("terminal") and lease.get("pr") != number:
+        return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
+    how = f"`frontier.py take-review {header} --pr {number} --head {head} --by AGENT`"
     return Action(key, "eligible", reason=how)
+
+
+def structural_signals(prs, claims, all_holds, live):
+    """Cheap whole-open-PR coverage, including items outside the bounded check scan.
+
+    No age-only pressure. Ordinary active production, drafts and owner-only waits
+    do not become orphan repairs. A red/lineage signal can still explain their state.
+    """
+    signals = []
+    for p in prs or ():
+        n, head = p.get("number"), (p.get("head") or {}).get("sha")
+        cid = claim_header(p.get("body"))
+        if (type(n) is not int or n < 1 or not _pin(head) or p.get("draft")
+                or cid in (None, "none") or p.get("state", "open") != "open"
+                or (p.get("base") or {}).get("ref", "master") != "master"):
+            continue
+        a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live)
+        if a.state == "blocked":
+            signals.append(Signal(f"admission-deadlock:{n}:{head}", a.key, a.reason))
+        if p.get("mergeable") is False:
+            signals.append(Signal(f"merge-conflict:{n}:{head}", a.key, "verified merge conflict"))
+    return signals
+
+
+def _overlapping_hold(cid, claims, all_holds, live):
+    """Report shared ownership contention before advertising the repair claim."""
+    from pathlib import PurePosixPath
+
+    c = claims.get(cid, {})
+    paths = [PurePosixPath(p) for p in c.get("owned_paths") or ()]
+    mechanisms = set(c.get("mechanisms") or ())
+    for other, (_, lease) in sorted(all_holds.items()):
+        if other == cid or not live(lease):
+            continue
+        theirs = [PurePosixPath(p) for p in lease.get("owned_paths") or ()]
+        if (mechanisms & set(lease.get("mechanisms") or ())
+                or any(a == b or a in b.parents or b in a.parents for a in paths for b in theirs)):
+            return other, lease.get("holder", "unknown")
+    return None
 
 
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
@@ -218,34 +267,60 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     acquisition paths, and projects. Selection and admission use this one result.
     """
     claims = {c["id"]: c for c in claims} if not isinstance(claims, dict) else claims
-    signals = list(signals)
     actions = {}
-    heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in prs or ()}
-    headers = {p.get("number"): claim_header(p.get("body")) for p in prs or ()}
+    ready_prs = [p for p in prs or () if not p.get("draft")
+                 and _pin((p.get("head") or {}).get("sha"))
+                 and p.get("state", "open") == "open"
+                 and (p.get("base") or {}).get("ref", "master") == "master"]
+    heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
+    headers = {p.get("number"): claim_header(p.get("body")) for p in ready_prs}
+    signals = list(signals)
+    if fresh is True:
+        signals.extend(structural_signals(ready_prs, claims, all_holds, live))
+
+    def integration_key(n, h):
+        a = integration_action(n, h, headers.get(n), claims=claims,
+                               all_holds=all_holds, live=live, can=can)
+        # Both ordinary claim and take-review can refuse an orphan. Route the
+        # shared acquisition defect to its existing owner, not to each PR anew.
+        if (a.state == "blocked" and headers.get(n) in claims
+                and ("admission/recovery ownership" in a.reason
+                     or "no existing reservation" in a.reason)):
+            repair = "pressure-relief-enablement"
+            if repair in claims and repair not in headers.values():
+                r = claim_action(repair, claims=claims, all_holds=all_holds,
+                                 live=live, can=can)
+                overlap = _overlapping_hold(repair, claims, all_holds, live)
+                if r.state == "eligible" and overlap:
+                    r = Action(r.key, "held", reason=f"overlaps {overlap[0]}, held by {overlap[1]}")
+                actions[r.key] = r
+                a = Action(a.key, "blocked", (r.key,), a.reason)
+        actions[a.key] = a
+        return a.key
 
     def claim_key(cid):
         a = claim_action(cid, claims=claims, all_holds=all_holds, live=live, can=can)
         actions[a.key] = a
         return a.key
 
+    current_signals = []
     for sig in signals:
         if sig.action.startswith("integration:"):
             _, n, h = sig.action.split(":", 2)
-            a = integration_action(int(n), h, headers.get(int(n)), claims=claims,
-                                   all_holds=all_holds, live=live)
-            actions[a.key] = a
+            if heads.get(int(n)) != h:
+                continue
+            integration_key(int(n), h)
         elif sig.action.startswith("await-evidence:"):
             actions[sig.action] = Action(sig.action, "external",
                                          reason="the workstation owes this exact-pin bundle")
+        current_signals.append(sig)
+    signals = current_signals
     if pressure and pressure.get("active"):
         deps = []
         for c, nums in pressure.get("review_ready") or ():
             for n in nums:
                 if _pin(heads.get(n)):
-                    a = integration_action(n, heads[n], headers.get(n), claims=claims,
-                                           all_holds=all_holds, live=live)
-                    actions[a.key] = a
-                    deps.append(a.key)
+                    deps.append(integration_key(n, heads[n]))
         for _, c in pressure.get("actionable") or ():
             deps.append(claim_key(c["id"]))
         for _, c, _missing in pressure.get("capability_blocked") or ():
@@ -262,16 +337,38 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     projected = project(signals, actions, fresh=fresh)
     projected["actions"] = actions
     projected["roots"] = {s.key: s.reason for s in signals}
+    alarms = {}
+    if fresh is True:
+        for sig in signals:
+            if sig.action.startswith("integration:") and sig.action in actions:
+                alarms.setdefault(sig.action, set()).add((sig.key, sig.reason))
+    projected["alarms"] = {k: tuple(sorted(v)) for k, v in sorted(alarms.items())}
     return projected
 
 
 def frontier_lines(projected, issues=(), *, limit=8):
-    """Render the sensed first-priority subset for `brief`; empty is healthy."""
+    """Render alarms before the ordinary recovery list; no supply is not no obstruction."""
     lines = []
     eligible = projected["eligible"]
     actions = projected.get("actions", {})
     roots = projected.get("roots", {})
-    for key, origins in list(eligible.items())[:limit]:
+    alarms = projected.get("alarms", {})
+    urgent_roots = {root for values in alarms.values() for root, _ in values}
+    urgent = {key for key, origins in eligible.items() if urgent_roots.intersection(origins)}
+    if alarms:
+        lines.append(f"- **CODE RED — {len(alarms)} unresolved PR obstruction(s).** "
+                     "Take a distinct eligible repair before routine P1 or discretionary work; "
+                     "do not duplicate a holder or bypass any gate.")
+        for key, reasons in alarms.items():
+            _, n, head = key.split(":", 2)
+            a = actions[key]
+            why = "; ".join(sorted({reason for _, reason in reasons}))
+            next_keys = [k for k, origins in eligible.items()
+                         if set(origins) & {r for r, _ in reasons}]
+            next_step = ("; next: " + ", ".join(next_keys)) if next_keys else ""
+            lines.append(f"  - PR #{n} at {head[:12]}: {why}; {a.state}: {a.reason}{next_step}")
+    ordered = sorted(eligible.items(), key=lambda item: (item[0] not in urgent, item[0]))
+    for key, origins in ordered[:limit]:
         why = "; ".join(f"{o} ({roots.get(o, '')})" for o in origins)
         lines.append(f"- **{key}**: {actions[key].reason if key in actions else ''} <- {why}")
     if len(eligible) > limit:
@@ -285,10 +382,15 @@ def frontier_lines(projected, issues=(), *, limit=8):
             lines.append(f"  - ... {len(blocked) - limit} more")
     lines.extend(f"- unknown: {i}" for i in issues)
     if not eligible:
-        lines.insert(0, "- no eligible recovery remedy sensed: ordinary research is eligible")
+        if alarms or issues or blocked:
+            summary = ("- no independently takeable remedy now; unresolved or unknown pressure "
+                       "is not a healthy frontier. Continue unrelated eligible work without duplicating it.")
+        else:
+            summary = "- no eligible recovery remedy sensed: ordinary research is eligible"
     else:
-        lines.insert(0, f"- {len(eligible)} eligible remedies; acquire one atomically before "
-                        "substantive work, a lost acquisition means choose another")
+        summary = (f"- {len(eligible)} eligible remedies ({len(urgent)} for PR obstructions); "
+                   "acquire one atomically before substantive work, a lost acquisition means choose another")
+    lines.insert(len(alarms) + 1 if alarms else 0, summary)
     return lines
 
 
@@ -422,21 +524,39 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     """
     try:
         signals, issues, fresh = observe(queue_state=queue_state, f=f)
+        if not fresh:
+            return [f"- unknown: {i}" for i in issues] + [
+                "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
+        current_prs, error = f.read_open_prs()
+        if current_prs is None:
+            return [f"- unknown: {error}; this is not an empty frontier"]
+        # Never interpret a stale local checkout or a failed hold fetch as an
+        # absent registration/reservation. The structural pass reads all linked
+        # PR headers and their cards on the fetched master.
+        all_holds = f.holds(strict=True)
         if claims is None:
             claims = f.load("claims")
-        if all_holds is None:
-            all_holds = f.holds(strict=False)
-        if prs is None:
-            prs, _ = f.read_open_prs()
+        claims = dict(claims) if isinstance(claims, dict) else {c["id"]: c for c in claims}
+        linked = {claim_header(p.get("body")) for p in current_prs} - {None, "none"}
+        for cid in linked | {"pressure-relief-enablement"}:
+            c = f._trunk_item(cid)
+            if c:
+                claims[cid] = c
+            else:
+                claims.pop(cid, None)
+        if prs is not None:
+            def stamps(rows):
+                return {p.get("number"): ((p.get("head") or {}).get("sha"),
+                        claim_header(p.get("body")), p.get("draft")) for p in rows}
+            if stamps(prs) != stamps(current_prs):
+                issues.append("PR snapshot changed; exact-check signals need refresh")
+                signals = [sig for sig in signals if not sig.action.startswith("integration:")]
         projected = sensed_frontier(
-            signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs or (),
-            pressure=pressure, release_ids=release_ids, can=can, fresh=fresh)
-    except Exception as exc:  # the sensor must never break brief
+            signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
+            pressure=pressure, release_ids=release_ids, can=can, fresh=True)
+    except (Exception, SystemExit) as exc:  # the sensor must never break brief
         return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
                 "this is not an empty frontier"]
-    if not fresh:
-        return [f"- unknown: {i}" for i in issues] + [
-            "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
     return frontier_lines(projected, issues)
 
 
