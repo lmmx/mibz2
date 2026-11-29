@@ -1,0 +1,16 @@
+claim: convergence-pressure
+by: antigravity
+outcome: done
+evidence: PR #1482 head 8eda0441 (freeze edb58417, empty diff to 8eda0441 on frontier/convergence and tests/test_convergence.py); merged origin/master 6678e06f at 33cb19d2; review fix fc831523; tests/test_convergence.py 11/11, test_pressure_relief.py 15/15, test_continuation.py 38/38, test_swarm.py 52/52; live convergence.py on unshallowed clone 2026-11-29T10:26Z
+
+**What was asked:** regulatory swarm (no native sibling launcher in this harness, so one bounded contribution strictly within `swarm.py regulate --arrivals 0` scope): independent exact-head review, conflict resolution and integration of P1 regulatory PR #1482 (`convergence-pressure`) under `take-review`.
+**What I found:** PASS against frozen `stop_test` clauses 1–7, replays and `done_when`.
+- **Freeze and invariants:** `edb58417` froze `fixtures.json`, `replay.json` and `tests/test_convergence.py` before `convergence.py` existed (`git diff edb58417 8eda0441` empty on frozen files). `sense()` is pure, deterministic, read-only (`test_source_writes_nothing`), copies `accepted` verbatim, suppresses pressure on `owner-gate`, `held`, `moving`, `capability-blocked`, `unknown`, `immature`, `dispositioned` and `quiet`, and deduplicates owner decisions.
+- **Live check (unshallowed clone, merged tree):** lists the five open `needs_louis` owner gates once each with `pressure: false`; no mature chain currently carries pressure (release-0-5-19 is complete and no returned unread bundles remain).
+- **Conflict and review fixes (`33cb19d2`, `fc831523`):** resolved `.github/workflows/frontier.yml` conflict by keeping both `test_pressure_relief.py` and `test_convergence.py`; fixed `_passed_over`/`_acquisitions` to exclude the chain's own claim id while preserving string-timestamp compatibility for frozen fixtures; made `_acquisitions` fail closed (`None`) when holds exist but hold refs are absent locally and propagated `pr_error` directly into `missing_all`; added post-tag `bench-release-scaling` and `bench-crossover` to `_release_chain`. Added 3 regression tests (`ReviewRegressionTests`, 11/11 pass) without editing frozen fixtures or original test classes.
+**What changed:** `.github/workflows/frontier.yml` (conflict resolution), `frontier/tools/convergence.py`, `tests/test_convergence.py`, `frontier/claims/convergence-pressure.toml` (`status = "done"`), and this delta.
+**What's next:** `convergence-pressure` is integrated; next follow-on touching `frontier/tools/frontier.py` (now free after #1341) can wire `convergence.format_lines` into `brief`/`status` (noting shallow-clone `unknown` behaviour) and read #1341's structured `release_state` directly. The other eligible regulatory action (`claim:lease-and-consolidation-freshness`) remains open for the next participant.
+**Caveats:** live re-pinning remains unobserved because ready tags keep no history; live `_read_delta_records` reads the local checkout tree (accurate on fresh master).
+**Incidents:** none
+**Utility:** 2 | completes independent review and integration of the convergence sensor, resolving the frontier.yml conflict and closing three live-adapter edge cases.
+**Calibration:** 2026-11-28-convergence-pressure.md | 2 | pure sensor and freeze discipline held; live adapter needed own-claim exclusion, missing-ref fail-closed and post-tag release recipes.
