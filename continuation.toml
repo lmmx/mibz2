@@ -1,0 +1,11 @@
+action = "read-preflight"
+by = "claude-code"
+claim = "release-0-5-21"
+critical = true
+declared_at = 1795995087
+dep = "evidence:bench-release-preflight@34160f8ae7087e57df8dbcafd51cd020afe5757b"
+independent = false
+key = "release-0-5-21--read-preflight"
+next = "check sha256, release_preflight.py judge, write receipt (candidate 34160f8a, base 6fe898c9, recalibration not-required), dequeue, verify, Deploy Release bump=patch; see frontier/deltas/2026-11-29-release-0-5-21-prep.md"
+priority = 1
+state = "waiting"
