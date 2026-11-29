@@ -952,6 +952,44 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIn("- run-b: shares bench/workstation-queue.txt with live hold run-a", blocked)
         self.assertIn("- same-mech: shares queue with live hold run-a", blocked)
 
+    def test_s7_brief_reoffers_path_blocked_claim_after_release(self) -> None:
+        """A claim withheld for a live hold's paths returns to the take list once it releases."""
+        a = self.sb.clone("agent-a")
+        b = self.sb.clone("agent-b")
+        r1 = self.sb.run_frontier(a, "claim", "run-a", "--by", "agent-a")
+        self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+        rel = self.sb.run_frontier(a, "release", "run-a", "--session", _extract_session(r1.stdout))
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+        out = self.sb.run_frontier(b, "brief").stdout
+        take = out.split("## What you can take", 1)[1].split("\n##", 1)[0]
+        for cid in ("run-b", "run-parent", "same-mech"):
+            self.assertIn(f"**{cid}**", take)
+        self.assertNotIn("## Open but blocked by a live hold's paths", out)
+
+    def test_s7_brief_marks_take_list_unverified_when_holds_unreadable(self) -> None:
+        """A failed hold read is reported as unverified, not as an empty set of holds."""
+        mod = _load_frontier_module(self.sb.clone("agent-a"))
+        real_git = mod.git
+
+        def failing_hold_fetch(*args, **kw):
+            if args[:1] == ("fetch",) and any("refs/heads/hold/" in a for a in args):
+                return 1, "fatal: unable to access origin"
+            return real_git(*args, **kw)
+
+        mod.git = failing_hold_fetch
+        status = {}
+        self.assertEqual(mod.holds(strict=False, status=status), {})
+        self.assertIs(status["ok"], False)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            mod.brief(set())
+        take = buf.getvalue().split("## What you can take", 1)[1].split("\n##", 1)[0]
+        self.assertIn("- UNVERIFIED: holds could not be read from origin", take)
+        status = {}
+        mod.git = real_git
+        mod.holds(strict=False, status=status)
+        self.assertIs(status["ok"], True)
+
     def test_s7_workstation_flock_serializes_concurrent_runners(self) -> None:
         """The workstation runner's flock on `workstation/queue.lock` refuses a second run."""
         state_home = self.sb.tmp / "xdg-state"
