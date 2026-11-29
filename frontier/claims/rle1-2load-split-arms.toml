@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 3
-status = "open"
+status = "done"
 owned_paths = ["src/rle.rs"]
 mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
 needs_louis = ""
@@ -30,4 +30,6 @@ premises = [
 links = [
   "frontier/claims/rle1-2load-random-discriminator.toml",
   "frontier/claims/rle1-2load-filter-build.toml",
+  "frontier/claims/rle1-unrle-runtime-switch.toml",
+  "frontier/deltas/2026-11-29-rle1-2load-split-arms.md",
 ]
