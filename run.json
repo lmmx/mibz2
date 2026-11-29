@@ -1,5 +1,5 @@
 {
-  "archived": 21,
+  "archived": 22,
   "attempts": 22,
   "blocked": 0,
   "bounds": {
@@ -829,11 +829,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g4: 01 archived (release-0-5-21 prep, delta #1689); 03 still working",
+  "reason": "g4 complete: 03 archived (shootdown probe merged)",
   "requested": null,
   "started": 22,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-29T23:44:42Z"
+  "unarchived": 0,
+  "updated_at": "2026-11-29T23:50:51Z"
 }
