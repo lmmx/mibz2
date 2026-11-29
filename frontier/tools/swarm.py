@@ -5,7 +5,10 @@
     swarm.py run start --mode swarm|reswarm|flux [--requested N]   publish a new run record
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
                           [--state launching|active|draining|stopped] --reason R
-    swarm.py run charge TAG --live N --spare N   flux only: one attempt, before each creation
+    swarm.py run charge TAG --live N --spare N --useful N --pending N --duplicates N
+                           --capability-blocked N --reliable 1|0
+                                              flux only: one attempt, before each creation
+    swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
     swarm.py depart [--prune]                 departure check; --prune deletes local branches already on a remote ref
     swarm.py feedback [--advance | --init]    new deltas and incidents since the feedback cursor
@@ -40,8 +43,11 @@ INTS = (
     "flux_max_launches",
     "flux_minutes",
     "flux_check_minutes",
+    "flux_max_rate",
 )
 CLAUDE_DEFAULT = 49
+FLOW_START_RATE = 2  # admissions per window before any absorption has been observed
+FLOW_OBSERVATIONS = ("useful", "pending", "duplicates", "capability_blocked")
 CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
 FEEDBACK_REF = "refs/heads/swarm/feedback"
@@ -396,8 +402,96 @@ def run_note(tag, counts, state, reason):
     )
 
 
-def run_charge(tag, live_count, spare):
-    """Charge one creation attempt, before calling the harness. Refuse unless every gate is open."""
+def congested(pending, useful):
+    """Integration congestion: more awaiting review or merge than two, and than were just resolved."""
+    return pending > max(2, useful)
+
+
+def flow_decide(flow, obs, window, ceiling):
+    """One admission decision for flux recruitment. Pure and deterministic: (flow', admit, why).
+
+    Units: `rate` is admissions per window, a window being `flux_check_minutes` from the run's
+    start. `flow` is the run record's carried state: {window, rate, admitted, paused}. `obs` is one
+    fresh observation: live, max_live, spare, useful (dispositions since the last checkpoint),
+    pending (integrations awaiting review or merge), duplicates (unreviewed duplicated-work
+    incidents), capability_blocked. `ceiling` is the owner's per-window maximum, `flux_max_rate`.
+
+    On entering a new window the rate adapts once, from the last window's admissions against the
+    dispositions now observed: +1 when fully absorbed, held when partly absorbed, halved (never
+    below 1) when nothing was absorbed, unchanged with no admissions to judge, and 1 after a pause
+    (hysteresis: recovery restarts slow). Admissions never carry over: unused budget is lost at the
+    window's end and skipped windows earn nothing, so no burst exceeds the rate. An unreviewed
+    duplicate or integration congestion pauses the rate to 0 for the rest of the window. Each
+    reason for admitting nobody names the constructive action that would remove it, or says that
+    none exists here; the decision never assigns that action to anyone.
+    """
+    flow = dict(flow or {})
+    if flow.get("window") != window:
+        prev, rate = flow.get("admitted", 0), flow.get("rate")
+        if rate is None:
+            rate = FLOW_START_RATE
+        elif flow.get("paused"):
+            rate = 1
+        elif prev > 0:
+            useful = obs["useful"]
+            rate = rate + 1 if useful >= prev else (rate if useful > 0 else max(1, rate // 2))
+        flow = {"window": window, "rate": rate, "admitted": 0, "paused": False}
+    flow["rate"] = max(0, min(flow["rate"], ceiling))  # a lowered ceiling applies at once
+    restraints = []
+    if obs["duplicates"] > 0:
+        restraints.append(
+            f"duplicated work: {obs['duplicates']} unreviewed incident(s); review them and repair "
+            "the ownership or availability signal they show (frontier/incidents/README.md)"
+        )
+    if congested(obs["pending"], obs["useful"]):
+        restraints.append(
+            f"integration congestion: {obs['pending']} pending against {obs['useful']} resolved; "
+            "exact-head review, evidence readback or integration of the pending work"
+        )
+    if restraints:
+        flow.update(rate=0, paused=True)
+        return (
+            flow,
+            False,
+            "paused: " + "; ".join(restraints) + "; resumes at 1 in a later clear window",
+        )
+    if obs["live"] >= obs["max_live"]:
+        return (
+            flow,
+            False,
+            f"capacity: live {obs['live']} of {obs['max_live']}; sweep custody, wait for departures",
+        )
+    if obs["spare"] <= 0:
+        if obs["capability_blocked"] > 0:
+            return (
+                flow,
+                False,
+                (
+                    f"no spare eligible work; {obs['capability_blocked']} item(s) need a capability "
+                    "no fresh sibling adds; report the unmet capability"
+                ),
+            )
+        return flow, False, "no spare eligible work; nothing to repair here (supply depleted)"
+    if flow["admitted"] >= flow["rate"]:
+        return (
+            flow,
+            False,
+            (
+                f"window budget spent: {flow['admitted']} of rate {flow['rate']} (ceiling {ceiling}); "
+                "next admission in the next window"
+            ),
+        )
+    flow["admitted"] += 1
+    return flow, True, f"admitted {flow['admitted']} of rate {flow['rate']} this window"
+
+
+def run_charge(tag, live_count, spare, obs=None):
+    """Charge one creation attempt, before calling the harness. Refuse unless every gate is open.
+
+    Exit 1 with "not charged; admit nobody" is a refusal: stop recruitment. Exit 3 with "deferred"
+    is the flow rule admitting nobody *now*: charge nothing, try again at a later checkpoint.
+    """
+    obs = obs or {}
     unknown = fetch_master()
     if unknown:
         sys.exit(f"not charged; admit nobody: {unknown}")
@@ -410,6 +504,7 @@ def run_charge(tag, live_count, spare):
     values, problems = settings()
     t = now()
     deadline = _parse_time(data.get("deadline", ""))
+    started = _parse_time(data.get("started_at", ""))
     state, words = tempo(values)
     bounds = data.get("bounds") or {}
     max_live = min(bounds.get("max_live", 0), values.get("flux_max_live", 0))
@@ -419,6 +514,11 @@ def run_charge(tag, live_count, spare):
         bounds.get("claude_ceiling", CLAUDE_DEFAULT),
         values.get("claude_swarm_size", CLAUDE_DEFAULT),
     )
+    ceiling = values.get("flux_max_rate")
+    if "max_rate" in bounds:
+        ceiling = None if ceiling is None else min(ceiling, bounds["max_rate"])
+    check = bounds.get("check_minutes")
+    missing = [k for k in FLOW_OBSERVATIONS if obs.get(k) is None]
     reasons = [
         (data.get("mode") != "flux", "not a flux run"),
         (data.get("state") != "active", f"run is {data.get('state')}"),
@@ -431,26 +531,87 @@ def run_charge(tag, live_count, spare):
             data.get("attempts", 0) >= max_launches,
             f"attempts {data.get('attempts')} of {max_launches} spent",
         ),
+        (live_count is None, "live is unknown"),
+        (spare is None, "spare eligible work is unknown"),
+        (bool(missing), "unknown observation(s): " + ", ".join(missing)),
+        (obs.get("reliable") != 1, "the observation is not affirmed reliable (--reliable 1)"),
+        (ceiling is None, "flux_max_rate is unknown"),
         (
-            live_count is None or live_count >= max_live,
-            f"live {live_count} is not below {max_live}",
+            started is None or not isinstance(check, int) or check <= 0,
+            "the run's windows are unknown",
         ),
-        (spare is None or spare <= 0, f"spare eligible work {spare} is not positive"),
     ]
     refused = [why for bad, why in reasons if bad]
     if refused:
         sys.exit("not charged; admit nobody:\n- " + "\n- ".join(refused))
+    window = int((t - started).total_seconds() // (check * 60))
+    flow, admit, why = flow_decide(
+        data.get("flow"),
+        {**obs, "live": live_count, "max_live": max_live, "spare": spare},
+        window,
+        ceiling,
+    )
+    nxt = stamp(started + dt.timedelta(minutes=check * (window + 1)))
+    if not admit:
+        reason = f"deferred: {why}"
+        if (flow, reason) != (data.get("flow"), data.get("reason")):  # write only on a change
+            data.update({"flow": flow, "reason": reason, "updated_at": stamp(t)})
+            ok, _ = write_ref(RUN_PREFIX + tag, "run.json", data, sha, f"run {tag}: {reason[:60]}")
+            if not ok:
+                reason += " (record not updated: moved first or push failed)"
+        print(
+            f"deferred; admit nobody now: {why}\nnext window opens {nxt}; charge nothing, retry then"
+        )
+        return 3
     data["attempts"] = data.get("attempts", 0) + 1
-    data.update({"updated_at": stamp(t), "reason": f"charged attempt {data['attempts']}"})
+    data.update(
+        {
+            "flow": flow,
+            "updated_at": stamp(t),
+            "reason": f"charged attempt {data['attempts']}; {why}",
+        }
+    )
     ok, out = write_ref(
         RUN_PREFIX + tag, "run.json", data, sha, f"run {tag}: charge {data['attempts']}"
     )
     if not ok:
         sys.exit(f"not charged (race or push failure); admit nobody:\n{out}")
     print(
-        f"charged attempt {data['attempts']} of {max_launches}: create exactly one sibling now, "
-        "told only `take one`; on refusal or doubt, stop recruitment (never refund or retry)"
+        f"charged attempt {data['attempts']} of {max_launches} ({why}): create exactly one sibling "
+        "now, told only `take one`; on refusal or doubt, stop recruitment (never refund or retry)"
     )
+    return 0
+
+
+def replay(trace, ceiling, fixed=None):
+    """Decisions over one frozen trace (frontier/flux/): rows of (t, admitted, rate, reason).
+
+    Each window charges as the custodian would: until the rule defers, or the trace's attempts run
+    out, with each admission consuming one spare item and one live place. An unreliable window
+    stops recruitment, as a refusal does. `fixed` replaces the rule with a constant per-window rate
+    gated only by capacity, supply and attempts: the baseline. Conditions are exogenous, so a
+    replay compares decisions, never throughput.
+    """
+    flow, left, rows = None, trace["attempts"], []
+    for w, o in enumerate(trace["windows"]):
+        if not o.get("reliable", False):
+            rows.append((o["t"], 0, None, "refused: observation unreliable; recruitment stops"))
+            break
+        live, spare, n, why = o["live"], o["spare"], 0, ""
+        while left > 0:
+            if fixed is not None:
+                if n >= fixed or live >= trace["max_live"] or spare <= 0:
+                    why = "fixed-rate bound"
+                    break
+                admit = True
+            else:
+                obs = {**o, "live": live, "spare": spare, "max_live": trace["max_live"]}
+                flow, admit, why = flow_decide(flow, obs, w, ceiling)
+                if not admit:
+                    break
+            n, live, spare, left = n + 1, live + 1, spare - 1, left - 1
+        rows.append((o["t"], n, None if fixed is not None else flow["rate"], why))
+    return rows
 
 
 # ---------------------------------------------------------------- incidents
@@ -1114,10 +1275,33 @@ def _main(argv):
                 opt("--reason", "checkpoint"),
             )
         elif sub == "charge":
-            run_charge(argv[3], num("--live"), num("--spare"))
+            obs = {k: num("--" + k.replace("_", "-")) for k in FLOW_OBSERVATIONS}
+            return run_charge(
+                argv[3], num("--live"), num("--spare"), {**obs, "reliable": num("--reliable")}
+            )
         else:
             print(__doc__)
             return 2
+        return 0
+    if cmd == "flux" and len(argv) > 3 and argv[2] == "replay":
+        values, _ = settings(ref=None)  # analysis only: the checkout's ceiling, or --ceiling
+        ceiling = num("--ceiling") if opt("--ceiling") else values.get("flux_max_rate")
+        if ceiling is None:
+            sys.exit("flux_max_rate is unknown; nothing to replay against")
+        flags = {opt("--fixed"), opt("--ceiling")} - {None}
+        files = [a for a in argv[3:] if not a.startswith("--") and a not in flags]
+        for f in files:
+            trace = json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
+            arms = [("rule", None)] + ([("fixed", num("--fixed"))] if opt("--fixed") else [])
+            print(f"{trace['name']} (ceiling {ceiling}, max_live {trace['max_live']})")
+            actual = [o.get("admitted") for o in trace["windows"]]
+            for arm, fixed in arms:
+                rows = replay(trace, ceiling, fixed)
+                print(f"  {arm}: total {sum(r[1] for r in rows)}")
+                for (t, n, rate, why), a in zip(rows, actual):
+                    shown = "" if a is None else f", actual {a}"
+                    rr = "" if rate is None else f", rate {rate}"
+                    print(f"    {t}: admitted {n}{rr}{shown}; {why}")
         return 0
     if cmd == "consolidation":
         claims = [
