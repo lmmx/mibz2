@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b1b0ef979731">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=64fed4c348be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b1b0ef979731">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=64fed4c348be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b1b0ef979731">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=64fed4c348be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b1b0ef979731">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=64fed4c348be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b1b0ef979731">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=64fed4c348be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b1b0ef979731">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=64fed4c348be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b1b0ef979731">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=64fed4c348be">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -753,6 +753,17 @@
         
           <li class="md-nav__item">
   <a href="#2026-11-29-intelr-coretm-i9-10900k-cpu-370ghz" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2026-11-29-intelr-coretm-i9-10900k-cpu-370ghz_1" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
@@ -4556,6 +4567,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#2026-11-29-intelr-coretm-i9-10900k-cpu-370ghz_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#2026-11-28-intelr-coretm-i9-10900k-cpu-370ghz" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5534,6 +5556,88 @@ paired wall ratios against the reference arm, with its 95% interval: a minus sig
 faster. Up to the machine's physical core count, each thread runs on a core of its own
 (<code>--spread</code>); above it, threads share cores.</p>
 <h3 id="2026-11-29-intelr-coretm-i9-10900k-cpu-370ghz">2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz<a class="headerlink" href="#2026-11-29-intelr-coretm-i9-10900k-cpu-370ghz" title="Permanent link">&para;</a></h3>
+<p>10 cores, 20 threads · 10 paired rounds · the reference arm is <strong>0.5.20</strong> · <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.20">the records</a></p>
+<p><strong><code>wikidata</code></strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">threads</th>
+<th style="text-align: right;">0.5.20 wall (median)</th>
+<th style="text-align: right;">lbzip2 2.5 wall (median)</th>
+<th style="text-align: right;">0.5.19 wall (median)</th>
+<th style="text-align: right;">lbzip2 2.5 against 0.5.20</th>
+<th style="text-align: right;">0.5.19 against 0.5.20</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.362 s</td>
+<td style="text-align: right;">2.510 s</td>
+<td style="text-align: right;">0.356 s</td>
+<td style="text-align: right;">+589.1% (+561.0, +618.3) <strong>slower</strong></td>
+<td style="text-align: right;">−1.3% (−7.5, +5.3)</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.209 s</td>
+<td style="text-align: right;">1.339 s</td>
+<td style="text-align: right;">0.212 s</td>
+<td style="text-align: right;">+533.5% (+518.4, +549.0) <strong>slower</strong></td>
+<td style="text-align: right;">+0.5% (−2.7, +3.7)</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.134 s</td>
+<td style="text-align: right;">0.714 s</td>
+<td style="text-align: right;">0.134 s</td>
+<td style="text-align: right;">+434.5% (+422.8, +446.5) <strong>slower</strong></td>
+<td style="text-align: right;">−1.2% (−2.9, +0.5)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.065 s</td>
+<td style="text-align: right;">0.513 s</td>
+<td style="text-align: right;">0.065 s</td>
+<td style="text-align: right;">+688.8% (+681.0, +696.8) <strong>slower</strong></td>
+<td style="text-align: right;">−0.2% (−1.1, +0.7)</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.058 s</td>
+<td style="text-align: right;">0.505 s</td>
+<td style="text-align: right;">0.058 s</td>
+<td style="text-align: right;">+764.6% (+751.0, +778.4) <strong>slower</strong></td>
+<td style="text-align: right;">+0.5% (−2.1, +3.2)</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.059 s</td>
+<td style="text-align: right;">0.508 s</td>
+<td style="text-align: right;">0.060 s</td>
+<td style="text-align: right;">+755.2% (+733.8, +777.1) <strong>slower</strong></td>
+<td style="text-align: right;">+3.9% (−0.6, +8.6)</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.058 s</td>
+<td style="text-align: right;">0.501 s</td>
+<td style="text-align: right;">0.060 s</td>
+<td style="text-align: right;">+736.0% (+701.8, +771.7) <strong>slower</strong></td>
+<td style="text-align: right;">+3.7% (−0.8, +8.5)</td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.060 s</td>
+<td style="text-align: right;">0.490 s</td>
+<td style="text-align: right;">0.059 s</td>
+<td style="text-align: right;">+711.0% (+683.9, +739.1) <strong>slower</strong></td>
+<td style="text-align: right;">+0.6% (−6.0, +7.6)</td>
+</tr>
+</tbody>
+</table>
+<p>Every arm's output was the same bytes as the reference's.</p>
+<h3 id="2026-11-29-intelr-coretm-i9-10900k-cpu-370ghz_1">2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz<a class="headerlink" href="#2026-11-29-intelr-coretm-i9-10900k-cpu-370ghz_1" title="Permanent link">&para;</a></h3>
 <p>10 cores, 20 threads · 10 paired rounds · the reference arm is <strong>0.5.19</strong> · <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.19">the records</a></p>
 <p><strong><code>wikidata</code></strong></p>
 <table>
@@ -8599,21 +8703,21 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b1b0ef979731"></script>
+        <script src="../../assets/javascripts/bench.js?v=64fed4c348be"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=b1b0ef979731"></script>
+        <script src="../../assets/javascripts/couriers.js?v=64fed4c348be"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=b1b0ef979731"></script>
+        <script src="../../assets/javascripts/blog.js?v=64fed4c348be"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=b1b0ef979731"></script>
+        <script src="../../assets/javascripts/announce.js?v=64fed4c348be"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=b1b0ef979731"></script>
+        <script src="../../assets/javascripts/frontier.js?v=64fed4c348be"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=b1b0ef979731"></script>
+        <script src="../../assets/javascripts/observatory.js?v=64fed4c348be"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=b1b0ef979731"></script>
+        <script src="../../assets/javascripts/katex.js?v=64fed4c348be"></script>
       
     
   </body>
