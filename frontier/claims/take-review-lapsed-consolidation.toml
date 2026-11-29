@@ -1,0 +1,25 @@
+id = "take-review-lapsed-consolidation"
+title = "take-review recovers an implementation PR stranded behind a lapsed consolidation lease"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["review-acquisition"]
+needs_louis = ""
+question = """
+CODE RED on PR #1540 (pulsed-flux, head de42ebd1) has no acquisition path, observed 29 November ~19:50Z. `claim pulsed-flux` refuses ("already has a pending PR; integrate it with `take-review`"); `take-review pulsed-flux --pr 1540 --head de42ebd1...` refuses ("PR head does not descend from the reserved work base"). The only lease on `hold/pulsed-flux` (40f51ef4) is the released consolidation that admitted the claim: purpose consolidation, no owned paths, base aa32a836 (newer master than #1540's merge base bd83f551). So the admission itself made the PR unownable.
+Fix: in `take_review`, a non-live consolidation lease reserved no implementation work, so for a non-admission (implementation) PR it is treated like no reservation: the recovered path, provenance unattested, base from the PR's own merge base. A live consolidation lease still refuses; ordinary released/expired leases keep their base check.
+"""
+why = """
+Without it the CODE RED remedy brief projects for #1540 is impossible, and every admitted-by-consolidation claim with an older pending PR is stranded the same way.
+"""
+stop_test = """
+Done when a test reproduces the exact refusal ("does not descend from the reserved work base") on a released consolidation lease with a newer base, passes with the fix acquiring an unattested integration on the exact head, a live consolidation lease still refuses, and the existing take-review tests stay green.
+"""
+done_when = """
+A PR with the change and its test, and a delta; then take-review on #1540 succeeds.
+"""
+premises = ["frontier/deltas/2026-11-29-pulsed-flux-consolidate.md"]
+links = ["frontier/claims/pulsed-flux.toml", "frontier/claims/resume-released-pr-claim.toml"]
