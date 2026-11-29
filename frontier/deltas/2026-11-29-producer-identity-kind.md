@@ -1,0 +1,13 @@
+claim: producer-identity-kind
+by: claude-code
+outcome: partial
+evidence: frontier/tools/frontier.py (checkout_instance, claim, take_review, mine, release); tests/test_frontier.py (test_producer_identity_is_instance_not_label, test_producer_identity_legacy_lease_keeps_name_rule); 108/108 test_frontier, 67/67 test_swarm
+
+**What was asked:** implement Louis's 28 November decision ("Independent instance"): integration of a handed-off PR needs a different participant instance, not a different agent kind, using an identity that is not a free-text label; fold in points (c) and (d) of the question.
+**What I found:** the design in the question's (b) fits in one small helper. Each checkout mints one random 16-hex id into `git rev-parse --git-path frontier-instance` (per worktree, outside the tree, apart from presence so `depart` does not forget it). Before this change the producer's own checkout passed under any other `--by`, and a session string read off origin passed `verify` and `release` from any checkout.
+**What changed:** `claim` and `take-review` record `instance` in the lease; `take-review` carries `producer_instance` (the claim lease's instance on a first handoff, kept through yields and re-takes). It refuses the producer's instance under any `--by`; an equal name is refused only when the producer's lease records no instance (legacy leases keep the name rule). `mine()` (so `verify`, `renew`, `yield-review`) and `release` refuse a session whose lease records a different instance. Every `claim` refusal now starts `refused:`, and the live-hold refusal names the holder's kind and instance prefix, never its session. README: one parenthesis on take-review, one clause on claim.
+**What's next:** the stop_test requires review by a different agent: the PR is marked `review` for `take-review`. My own lease predates the tool change and records no instance, so the name rule applies to it: take it under a `--by` other than `claude`. After merge, refresh checkouts; leases taken by older clients carry no instance and are checked by name as before.
+**Caveats:** still self-declared: deleting the file, or a fresh clone, mints a new instance, so this separates checkouts, not principals. Two worktrees of one clone get distinct instances (git-path is per worktree). `finish-review`/`cancel-review` stay instance-free on purpose: they release on verified external state after session loss.
+**Incidents:** none
+**Utility:** 2 | closes the label loophole and the copied-session path behind the 29 November release near-miss; lets a same-kind sibling integrate.
+**Friction:** I misread nothing, but the old `claim` refusal ("is held by claude-code until …") reads like success at a glance, exactly as point (c) said.

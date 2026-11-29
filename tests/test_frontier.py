@@ -1284,9 +1284,11 @@ class TestFrontierStress(unittest.TestCase):
         with mock.patch.object(mod, "read_pr", return_value={**pr, "draft": True}):
             with self.assertRaises(SystemExit):
                 mod.take_review("c1", 42, head, "reviewer", 1)
-        with mock.patch.object(mod, "read_pr", return_value=pr):
-            with self.assertRaises(SystemExit):
-                mod.take_review("c1", 42, head, "producer", 1)
+        own = _load_frontier_module(author)
+        with mock.patch.object(own, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:  # the producer's checkout, under any label
+                own.take_review("c1", 42, head, "reviewer", 1)
+            self.assertIn("producer's instance", str(cm.exception))
         card = author / "frontier/claims/c1.toml"
         card.write_text(card.read_text().replace('status = "review"', 'status = "open"'))
         _git(author, "add", str(card))
@@ -1297,6 +1299,83 @@ class TestFrontierStress(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mod.take_review("c1", 42, new_head, "reviewer", 1)
         self.assertEqual(mod.holds()["c1"][1]["holder"], "producer")
+
+    def test_producer_identity_is_instance_not_label(self):
+        """Separation compares checkout instances: same kind may integrate, the producer may not."""
+        author, producer_session, head, pr = self._submitted_review()
+        own = _load_frontier_module(author)
+        producer_instance = own.checkout_instance()
+        self.assertRegex(producer_instance, r"^[0-9a-f]{16}$")
+        self.assertEqual(own.checkout_instance(), producer_instance)  # stable per checkout
+        self.assertEqual(own.holds()["c1"][1]["instance"], producer_instance)
+
+        # A claim refusal says it is one, names the holder's instance, never its session.
+        c3_session = own.holds()["c3"][1]["session"]
+        self.assertEqual(own.main(["frontier", "release", "c3", "--session", c3_session]), 0)
+        res = self.sb.run_frontier(self.sb.clone("loser"), "claim", "c2", "--by", "producer")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertTrue((res.stdout + res.stderr).strip().startswith("refused:"), res.stderr)
+        self.assertIn(producer_instance[:8], res.stderr)
+        self.assertNotIn(own.holds()["c2"][1]["session"], res.stdout + res.stderr)
+
+        # A different instance of the same kind takes the handoff under the same label.
+        sibling_dir = self.sb.clone("sibling")
+        sibling = _load_frontier_module(sibling_dir)
+        with mock.patch.object(sibling, "read_pr", return_value=pr):
+            sibling.take_review("c1", 42, head, "producer", 1)
+        lease = sibling.holds()["c1"][1]
+        self.assertEqual(lease["instance"], sibling.checkout_instance())
+        self.assertNotEqual(lease["instance"], producer_instance)
+        self.assertEqual(lease["producer_instance"], producer_instance)
+        session = lease["session"]
+
+        # A session read off origin does not make another checkout the holder.
+        third_dir = self.sb.clone("third")
+        third = _load_frontier_module(third_dir)
+        with mock.patch.object(third, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                third.main(["frontier", "verify", "c1", "--session", session])
+            self.assertIn("not the holder's instance", str(cm.exception))
+            with self.assertRaises(SystemExit):
+                third.yield_review("c1", session)
+        with mock.patch.object(sibling, "read_pr", return_value=pr):
+            self.assertEqual(sibling.main(["frontier", "verify", "c1", "--session", session]), 0)
+            sibling.yield_review("c1", sibling.holds()["c1"][1]["session"])
+        # After a yield the producer's instance is still carried, and still refused.
+        self.assertEqual(own.holds()["c1"][1]["producer_instance"], producer_instance)
+        with mock.patch.object(own, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit):
+                own.take_review("c1", 42, head, "anyone", 1)
+        with mock.patch.object(third, "read_pr", return_value=pr):
+            third.take_review("c1", 42, head, "third", 1)
+        self.assertEqual(third.holds()["c1"][1]["producer_instance"], producer_instance)
+
+        # release and renew refuse a session copied into another checkout.
+        c2_session = own.holds()["c2"][1]["session"]
+        for args in (["release", "c2"], ["renew", "c2"]):
+            res = self.sb.run_frontier(third_dir, *args, "--session", c2_session)
+            self.assertNotEqual(res.returncode, 0, res.stdout)
+            self.assertIn("not the holder's instance", res.stderr)
+        self.assertFalse(own.holds()["c2"][1]["released"])
+        self.assertEqual(own.main(["frontier", "release", "c2", "--session", c2_session]), 0)
+        self.assertNotEqual(producer_session, c2_session)
+
+    def test_producer_identity_legacy_lease_keeps_name_rule(self):
+        """A lease recording no instance keeps the name rule: an equal name is refused."""
+        author, _, head, pr = self._submitted_review()
+        own = _load_frontier_module(author)
+        sha, lease = own.holds()["c1"]
+        legacy = {k: v for k, v in lease.items() if k != "instance"}
+        self.assertTrue(own.write_lease("c1", legacy, sha, sha)[0])
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "producer", 1)
+            self.assertIn("records no instance", str(cm.exception))
+            mod.take_review("c1", 42, head, "reviewer", 1)
+        lease = mod.holds()["c1"][1]
+        self.assertNotIn("producer_instance", lease)
+        self.assertEqual(lease["instance"], mod.checkout_instance())
 
     def test_handoff_cas_race_and_closed_unmerged_cleanup(self):
         """Two independent contenders cannot both take the same reservation."""
@@ -2023,11 +2102,13 @@ class TestFrontierStress(unittest.TestCase):
         author, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
         mod = _load_frontier_module(self.sb.clone("reviewer"))
 
-        with mock.patch.object(mod, "read_pr", return_value=pr):
-            # Producer cannot self-certify its own released PR.
+        own = _load_frontier_module(author)
+        with mock.patch.object(own, "read_pr", return_value=pr):
+            # Producer cannot self-certify its own released PR, under any label.
             with self.assertRaises(SystemExit) as cm:
-                mod.take_review("run-a", 42, head, "producer", 1)
+                own.take_review("run-a", 42, head, "reviewer", 1)
             self.assertIn("different from the producer", str(cm.exception))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
 
             # Wrong PR head SHA is refused.
             with self.assertRaises(SystemExit):
