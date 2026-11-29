@@ -162,8 +162,9 @@ Processor**, 4 CPUs on 2 physical cores, 10 rounds, rustc 1.99.1, bench 3.9.0).
   (+0.0%, +3.4%) execute no changed mibz2 instruction, so they are chance or environment (21 cells,
   about one flag in five by chance). The Wikidata 1T +1.8% runs `view` three times per file and did
   not reproduce on the i9 (below).
-- **Stages (1-thread Wikidata, 4408 MHz):** total 6.92 → 6.85 c/B (+1.4% [−4.5%, +7.6%]); no stage's
-  interval excludes zero (scanner 0.74 → 0.73, MTF+RLE2 1.50 → 1.48, T-vector 1.32 → 1.30, walk
+- **Stages (1-thread Wikidata, 4408 MHz):** total 6.92 → 6.85 c/B (+1.4% [−4.5%, +7.6%]; the
+  medians fall while the round-paired ratio rises, because one slow head round dominates the
+  pairing); no stage's interval excludes zero (scanner 0.74 → 0.73, MTF+RLE2 1.50 → 1.48, T-vector 1.32 → 1.30, walk
   2.94 → 2.98, RLE1 0.15 → 0.16, CRC 0.26 → 0.26).
 - **Open-route diagnostic (`mibz2-workers-lazy`, 1 thread):** Wikidata 1.036 [0.998, 1.075], `text`
   1.010 [0.997, 1.024], both spanning 1 (26 and 24 MB).
@@ -192,9 +193,12 @@ that voided 0.5.18's strict score is fixed). No arm is adopted at any judged cou
 unpinned 4–20). Pinned 10T `occ-8-32` recurs as `A FINDING, NOT ADOPTED`: Wikidata 0.919 [0.896,
 0.942], but `text` 1.095 [1.078, 1.111] and RSS 1.07–1.09×.
 
-**Features reviewed (RELEASING §3.3):** `Cargo.toml` is byte-identical to 0.5.18's; its research
-features stand as 0.5.18 reviewed them. Lapsed, for follow-up PRs only: `a6b-endpoint-redesign`, and
+**Features reviewed (RELEASING §3.3):** `Cargo.toml` differs from 0.5.18's only in its version
+line; its research features stand as 0.5.18 reviewed them. Lapsed, for follow-up PRs only: `a6b-endpoint-redesign`, and
 `forward-anchor-lanes` once its promotion decision is settled.
+
+**Moonshot lockfile:** `bench/moonshot/Cargo.lock` now pins mibz2 0.5.19, so its `--locked` build
+passes again (the same bump #1505 proposed).
 
 **Publication:** `Deploy Release` run 46204486453 tagged `v0.5.19` and `py-0.5.19` at `d7f1e388`;
 crates.io 0.5.19, PyPI 0.5.19 (five `abi3-py310` wheels and the sdist, the same set as 0.5.18) and

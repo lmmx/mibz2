@@ -5,9 +5,10 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
-owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", "bench/moonshot/Cargo.lock"]
 mechanisms = ["release"]
 needs_louis = ""
+pr = 1497
 question = """
 Release mibz2 0.5.19 by `docs/RELEASING.md`, step by step. Two zero-`unsafe`, ledger-recorded software commits have merged to `master` since `v0.5.18` (`edf2ceafc292afba4312a8d38115b06cd676ba54`, verified via `python3 frontier/tools/ledger.py --missing`):
 - `#1397` (`318c870b`, ledger `#1399`): direct Rust `abi3-py310` UTF-8 strict text mode (`mibz2.open(..., "rt")`), incremental streaming `mibz2.BZ2Decompressor` (`6.64×–6.95×` on `text.bz2` / `13.09×` on 12-stream `wikidata.bz2` vs stdlib), and C-bound `Reader::read1`.
