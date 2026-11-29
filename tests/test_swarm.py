@@ -470,6 +470,25 @@ class ConsolidationTests(unittest.TestCase):
         self.assertEqual(got[0]["id"], "i2")  # lowest priority first (priority 4), then id
         self.assertIn("shallow", got[0]["why"][0])
 
+    def test_retained_idea_leaves_the_excess_pool(self):
+        """A Retain line at the current fingerprint quiets the backlog reason; a stale one doesn't."""
+        claims = [_c(f"i{i}", status="idea", priority=2 + (i % 3)) for i in range(5)]
+        # Shallow history names i2 (priority 4) then i1; full history names i4 (oldest) then i3.
+        for added_at, first, then in (
+            ({}, "i2", "i1"),
+            ({f"i{i}": 100 - i for i in range(5)}, "i4", "i3"),
+        ):
+            fp = self.m.fingerprint(next(c for c in claims if c["id"] == first), claims)
+            for line, want in ((f"{fp} | deferred", then), ("000000000000 | stale", first)):
+                ds = self.deltas(
+                    ("2026-11-28-r.md", _d("x", first, **{"Retain obligations": line}))
+                )
+                over, got = self.m.consolidation(
+                    claims, ds, max_open=2, created=None, resolved=None, added_at=added_at
+                )
+                self.assertIn("ELEVATED", over[0])  # retention quiets candidates, not the count
+                self.assertEqual([x["id"] for x in got], [want])
+
     def test_calibration_and_prediction(self):
         claims = [_c("one", expected_utility=3)]
         ds = self.deltas(

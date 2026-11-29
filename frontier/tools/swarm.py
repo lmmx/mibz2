@@ -973,6 +973,8 @@ def consolidation(
             and c["id"] not in named
             and c.get("kind") not in RECURRING
             and (not added_at or c["id"] in added_at)
+            # A Retain line at the current fingerprint quiets this automatic reason too (SWARM.md).
+            and (c["id"], fingerprint(c, claims)) not in retained
         ]
         if added_at:
             old = sorted(pool, key=lambda c: added_at[c["id"]])
