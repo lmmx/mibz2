@@ -497,6 +497,55 @@ def lease_identity():
     }
 
 
+INSTANCE_FILE = "frontier-instance"
+
+
+def checkout_instance():
+    """This checkout's participant instance: random, minted once, kept in its own git dir.
+
+    It is tool-derived rather than a free-text label, so a producer cannot pass the
+    producer-differs check under another `--by`, and a session id read off origin does not
+    make another checkout its holder (claim producer-identity-kind; Louis, 28 November 2026:
+    "Independent instance"). It is still self-declared: deleting the file mints a new one.
+    Returns None when the git dir cannot be resolved or written.
+    """
+    rc, out = git("rev-parse", "--git-path", INSTANCE_FILE)
+    if rc or not out:
+        return None
+    p = pathlib.Path(out)
+    p = p if p.is_absolute() else REPO / p
+    try:
+        value = p.read_text(encoding="utf-8").strip()
+        if re.fullmatch(r"[0-9a-f]{16}", value):
+            return value
+    except OSError:
+        pass
+    value = secrets.token_hex(8)
+    try:
+        tmp = p.with_name(p.name + f".{secrets.token_hex(4)}.tmp")
+        tmp.write_text(value + "\n", encoding="utf-8")
+        tmp.replace(p)
+        return p.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+
+
+def _holder_words(lease):
+    """Name a live holder for a refusal: its kind and instance, never its session secret."""
+    inst = lease.get("instance")
+    return f"{lease.get('holder')}" + (f" (instance {inst[:8]})" if inst else "")
+
+
+def _same_instance_or_exit(lease, action):
+    """Refuse when the lease records an instance and this checkout is not it."""
+    recorded = lease.get("instance")
+    if recorded and checkout_instance() != recorded:
+        sys.exit(
+            f"refused: {action}: this checkout is not the holder's instance "
+            f"(held by {_holder_words(lease)}); a session id read off origin is not a hold"
+        )
+
+
 def write_lease(cid, lease, parent, expected, admission=None):
     """Commit `lease` onto hold/<cid> (child of `parent`) and push it, guarded by `expected`."""
     identity = lease_identity()
@@ -805,8 +854,21 @@ def take_review(cid, number, head, by, hours):
     if lease.get("terminal") and lease.get("pr") != number:
         sys.exit(f"{cid} was already closed for a different PR")
     producer = lease.get("producer", lease.get("holder"))
-    if not producer or by == producer:
+    # The producer's instance: on a first handoff the claim lease's own; afterwards carried.
+    producer_instance = (
+        lease.get("producer_instance") if "producer" in lease else lease.get("instance")
+    )
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
+    if not producer:
         sys.exit("integration handoff requires a participant different from the producer")
+    if producer_instance and instance == producer_instance:
+        sys.exit("refused: integration handoff requires a participant different from the producer "
+                 "(this checkout is the producer's instance, whatever --by says)")
+    if by == producer and not producer_instance:
+        sys.exit("refused: integration handoff requires a participant different from the producer "
+                 "(the producer's lease records no instance, so an equal name cannot be told apart)")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
     trunk_paths = list(trunk.get("owned_paths", []) or [])
@@ -829,6 +891,7 @@ def take_review(cid, number, head, by, hours):
         **lease,
         "holder": by,
         "producer": producer,
+        "instance": instance,
         "session": secrets.token_hex(6),
         "owned_paths": owned_paths,
         "mechanisms": mechanisms,
@@ -838,6 +901,10 @@ def take_review(cid, number, head, by, hours):
         "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "released": False,
     }
+    if producer_instance:
+        updated["producer_instance"] = producer_instance
+    else:
+        updated.pop("producer_instance", None)
     updated.pop("terminal", None)
     ok, out = write_lease(cid, updated, sha, sha, admission)
     if not ok:
@@ -3684,20 +3751,25 @@ def claim(cid, by, hours, consolidate=False):
         all_holds = reconcile_integrations(all_holds, fetch_master=False)
     if sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
         sys.exit(
-            "the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
+            "refused: the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
         )
     sha, lease = all_holds.get(cid, (None, None))
     if lease and live(lease):
-        sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
+        sys.exit(f"refused: {cid} is held by {_holder_words(lease)} until {lease['expires']}; "
+                 "you do not hold it")
     paths = [] if consolidate else list(c.get("owned_paths", []) or [])
     hit = conflicts(cid, paths, [] if consolidate else c.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
-        sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
+        sys.exit(f"refused: {cid} would share {shared} with {k}, held by {holder}")
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
     t = now()
     new = {
         "id": cid,
         "holder": by,
+        "instance": instance,
         "session": secrets.token_hex(6),
         "claimed_at": t.isoformat(),
         "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
@@ -3725,6 +3797,7 @@ def mine(cid, session, all_holds=None):
     sha, lease = src.get(cid, (None, None))
     if not lease or lease.get("session") != session:
         sys.exit(f"{cid} is not held by session {session}")
+    _same_instance_or_exit(lease, f"{cid} session {session}")
     if not live(lease) or lease.get("phase") == "parked" or (
         dt.datetime.fromisoformat(lease["expires"]) <= now()
     ):
@@ -4324,6 +4397,7 @@ def main(argv):
         sha, lease = holds().get(argv[2], (None, None))
         if not lease or lease.get("session") != opt("--session"):
             sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
+        _same_instance_or_exit(lease, f"release {argv[2]}")
         if lease.get("phase") in ("integration", "parked"):
             sys.exit("use finish-review after merge, or yield-review before leaving")
         updated = {**lease, "released": True}
