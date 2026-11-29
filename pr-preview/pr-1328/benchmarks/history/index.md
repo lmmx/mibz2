@@ -43,6 +43,25 @@ These runs inform; they don't decide. Nothing merges or releases on a release-sc
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
 
+### 2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.19** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.19>)
+
+**`wikidata`**
+
+| threads | 0.5.19 wall (median) | lbzip2 2.5 wall (median) | 0.5.18 wall (median) | lbzip2 2.5 against 0.5.19 | 0.5.18 against 0.5.19 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.360 s | 2.510 s | 0.360 s | \+594.1% (+572.4, +616.5) **slower** | \+0.6% (−3.9, +5.4) |
+| 2 | 0.214 s | 1.334 s | 0.214 s | \+527.5% (+517.8, +537.3) **slower** | \+0.3% (−2.1, +2.7) |
+| 4 | 0.134 s | 0.713 s | 0.135 s | \+433.7% (+420.5, +447.3) **slower** | \+0.8% (−1.2, +2.8) |
+| 8 | 0.065 s | 0.513 s | 0.065 s | \+688.1% (+682.9, +693.3) **slower** | \+0.1% (−0.9, +1.1) |
+| 10 | 0.058 s | 0.510 s | 0.058 s | \+771.5% (+757.6, +785.6) **slower** | −0.6% (−1.6, +0.5) |
+| 12 | 0.062 s | 0.509 s | 0.062 s | \+712.4% (+673.7, +753.1) **slower** | −0.6% (−5.4, +4.6) |
+| 16 | 0.059 s | 0.500 s | 0.059 s | \+738.4% (+716.3, +761.1) **slower** | −0.4% (−3.9, +3.3) |
+| 20 | 0.059 s | 0.493 s | 0.061 s | \+701.7% (+658.4, +747.4) **slower** | −0.0% (−6.0, +6.3) |
+
+Every arm's output was the same bytes as the reference's.
+
 ### 2026-11-28: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
 10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.18** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-28-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.18>)
@@ -625,6 +644,20 @@ With no releases named, it compares the newest release tag with the one before i
 ## What changed, release by release
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
+
+### 0.5.19
+
+29 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0519---2026-11-29>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.18...v0.5.19>)
+
+- Direct Rust `abi3-py310` text mode and streaming `BZ2Decompressor` (\#1397). `mibz2.open()` accepts `"rt"`/`"rb"`/`"r"`; UTF-8 strict text with `newline` in `{None, "", "\n"}` decodes straight from lent `BzReader::fill_buf()` slices into `str` (block-boundary safe, never splitting a multi-byte character or `\r\n`), and…
+- Safe direct `BzReader::read_to_end` / `read_to_string` (\#1398).
+- No change to the decoder itself. `src/` outside `src/python.rs` and `src/read.rs` is byte-identical to 0.5.18, and the bench binary's machine code differs from 0.5.18's in one function; the worker kernel and trims are unchanged.
+- The paired run on CI compared `v0.5.18` at `edf2ceaf` with master `63cd497a` (`src/` identical to candidate `00df0ba3`; Benchmark run 46192094620, AMD EPYC 9V45 96-Core Processor, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1).
+- Pre-release physical i9 regression gate: VALID PASS.
+- Worker counts: recalibrated on `00df0ba3`; shipped trims unchanged.
+- Features reviewed: `Cargo.toml` differs from `v0.5.18` only in its version; its features stand as 0.5.18 reviewed them.
+
+**Changes:** direct abi3-py310 text mode and streaming BZ2Decompressor ([\#1397](<https://github.com/lmmx/mibz2/pull/1397>)); brief prints the rule only when this checkout has not seen it ([\#1380](<https://github.com/lmmx/mibz2/pull/1380>)); task-local dependency continuations, no global watcher ([\#1356](<https://github.com/lmmx/mibz2/pull/1356>)); override BzReader read\_to\_end and read\_to\_string with safe direct decode ([\#1398](<https://github.com/lmmx/mibz2/pull/1398>)); v0.5.19's measured bench path is v0.5.18's machine code ([\#1453](<https://github.com/lmmx/mibz2/pull/1453>)).
 
 ### 0.5.18
 
