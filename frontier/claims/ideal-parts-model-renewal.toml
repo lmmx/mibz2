@@ -23,3 +23,13 @@ Current reviewed receipt and normalized paired rows committed, with matrix cover
 """
 premises = ["frontier/MODEL.md", "frontier/DECODER.md", "docs/journal/2026-11-24-algorithm-level/ideal-parts/registration.md", "docs/journal/2026-11-24-algorithm-level/ideal-parts/warm-paired-oracle-protocol.md"]
 links = ["docs/journal/2026-11-24-algorithm-level/ideal-parts/results/full/README.md", "docs/journal/2026-11-24-algorithm-level/ideal-parts/results/floor/README.md"]
+
+# Evidence relationships, not an editorial assignment. The old experiment is
+# demonstrated; the recurrent controller remains to be validated in operation.
+[[public_findings]]
+finding = "Idealising decoder parts individually and together reveals complementary opportunities which isolated measurements miss; a changed decoder needs its opportunity map re-established."
+kind = "discovery"
+scope = "The historical factorial experiment and its actual use to choose and price decoder research are established. A recurrent sensed renewal has been implemented for review, but has not yet produced a renewed experimental matrix."
+evidence = ["docs/journal/2026-11-24-algorithm-level/ideal-parts/results/full/README.md"]
+use = ["frontier/DECODER.md", "docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md"]
+activity = ["frontier/tools/model_pressure.py", "frontier/MODEL.md"]

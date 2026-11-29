@@ -17,3 +17,5 @@ Owner direction, 29 November 2026. The hybrid model is the basis for choosing **
 ## Historical result motivating renewal
 
 The 25 November 8-worker screen gave all-real about 195 ms, scan ideal about 189 ms, construction ideal about 184 ms, both ideal about 125 ms. The original resolution-VI factorial S×C coefficient was -0.071 (4q about -0.28) and two-factor terms carried 22% of variation at 8 workers. That result changed the mathematical search. The four-corner contrast computed from rounded displayed values is a different conditional statistic, not the fraction coefficient. Later zero-copy floor showed 5.2–5.7 ms plumbing residual but also cold-store bias; current default route and cache regime must be measured again. See the original [full matrix](../docs/journal/2026-11-24-algorithm-level/ideal-parts/results/full/README.md). Do not carry S×C forward as a preferred answer.
+
+For reader-facing exposition, the [editorial coverage sensor](EDITORIAL.md) observes demonstrated research in use and existing articles, not a mandatory post per model renewal.

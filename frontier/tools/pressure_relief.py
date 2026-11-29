@@ -586,6 +586,17 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Decoder hybrid model (research direction)",
                       f"- UNKNOWN: model reader unavailable ({type(exc).__name__})"])
+    try:
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "frontier_editorial_pressure", Path(__file__).with_name("editorial_pressure.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_editorial(f, all_holds, current_prs))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Editorial coverage pressure",
+                      f"- UNKNOWN: coverage reader unavailable ({type(exc).__name__})"])
     return lines
 
 
