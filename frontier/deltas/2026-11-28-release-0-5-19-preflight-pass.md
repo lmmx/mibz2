@@ -33,3 +33,4 @@ evidence: origin/evidence 547671872822a50608fd9eebadbebf0de50992c5 (release-pref
 **What's next:** after merge, `release_preflight.py verify` on master, then Deploy Release (`bump=patch`), registry checks, post-tag `bench-release-scaling` and `bench-crossover`, CHANGELOG 0.5.19 with the numbers above.
 **Incidents:** none
 **Utility:** 3 | unblocks publication of the P1 release.
+**Calibration:** 2026-11-28-release-0-5-19-cold-reading.md | 3 | its pre-registered i9 prediction (no change at ≥2T, Wikidata 1T within noise, gains only on sub-4 MiB 1T inputs) held cell for cell.
