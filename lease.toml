@@ -6,4 +6,4 @@ expires = "2026-11-29T17:25:09+00:00"
 owned_paths = ["src/rle.rs"]
 mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
 base = "5bd8e3b9ede12ea97bfb60f4ef0db2f6c1b83090"
-released = false
+released = true
