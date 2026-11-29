@@ -1,5 +1,5 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 6,
   "blocked": 0,
   "bounds": {
@@ -217,11 +217,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "21:17 sweep: 06 (queue-sensor fix merged) archived; 04 waiting on rust CI for #1660 before queueing input-window-rss-trim",
+  "reason": "21:24 sweep: 04 archived (queued bench-input-window-rss-trim at 523525ab via #1673; #1660 parked). Generation 1 fully archived",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-29T21:17:19Z"
+  "unarchived": 0,
+  "updated_at": "2026-11-29T21:23:51Z"
 }
