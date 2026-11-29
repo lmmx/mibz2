@@ -307,10 +307,13 @@ def pending_prs(key, prs):
 def assessment_state(candidate, receipt, posts, blog_tree, cards, *, lease=None,
                      live=False, handoffs=()):
     """The missing mark, ownership and publication are distinct conditions."""
-    state, reason = coverage_state(candidate, receipt, posts, blog_tree, cards)
-    # A board card does not discharge unmined work. Only a valid receipt does.
-    if state == "in-progress" and not valid_receipt(candidate, receipt):
-        state, reason = "check", "board card exists but work record is not mined"
+    # Validate the mark independently of any blog card. A malformed or stale
+    # receipt must not be hidden behind a draft.
+    state, reason = coverage_state(candidate, receipt, posts, blog_tree, [])
+    if state in ("gap", "update"):
+        board_state, board_reason = coverage_state(candidate, receipt, posts, blog_tree, cards)
+        if board_state == "in-progress":
+            return board_state, board_reason
     if state != "check":
         return state, reason
     if live:
@@ -435,7 +438,7 @@ def verify_owner(f, key, session, *, finish=False):
     return sha, lease, snap
 
 
-def format_editorial(f, all_holds, prs):
+def format_editorial(f, all_holds, prs, *, limit=12):
     """Read an exact trunk snapshot and surface pressure, never mutate it."""
     title = "## Editorial coverage pressure (unmined work and demonstrated findings)"
     try:
@@ -462,7 +465,7 @@ def format_editorial(f, all_holds, prs):
         actionable.sort(key=lambda x: (order[x[0]], x[1]))
         out.append(f"- {len(candidates)} work/finding records; {settled} settled; "
                    f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board.")
-        for state, key, c, reason, hints in actionable[:12]:
+        for state, key, c, reason, hints in actionable[:limit]:
             out.append(f"- {state.upper()} {key}: {c['finding']} (source: {', '.join(c['users'])}). {reason}")
             out.append(f"  Evidence: {', '.join(c['sources'][:4])}; evidence fingerprint {c['evidence_fingerprint']}.")
             out.append(f"  Scope: {c['scope']}")
@@ -470,9 +473,9 @@ def format_editorial(f, all_holds, prs):
                        "no exact source link; search the actual posts before declaring a gap"))
             if state in ("check", "recover"):
                 out.append(f"  Acquire before mining: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT")
-        for state, key, c, reason, _ in deferred[:12]:
+        for state, key, c, reason, _ in deferred[:limit]:
             out.append(f"- {state.upper()} {key}: {reason}; do not duplicate.")
-        if len(actionable) > 12 or len(deferred) > 12:
+        if limit is not None and (len(actionable) > limit or len(deferred) > limit):
             out.append("- Additional records: run editorial_pressure.py list.")
         if actionable:
             out.append("- CHECK/RECOVER: acquire before semantic assessment. GAP/UPDATE: existing blog board. See frontier/EDITORIAL.md.")
@@ -501,7 +504,7 @@ def main():
             prs, error = f.read_open_prs()
             if prs is None:
                 raise ValueError(error or "PR discovery unavailable")
-            print("\n".join(format_editorial(f, holds, prs)))
+            print("\n".join(format_editorial(f, holds, prs, limit=None)))
         elif args.command == "take":
             lease = acquire(f, args.key, args.by)
             print(f"acquired {lease['id']} until {lease['expires']}; session {lease['session']}")

@@ -119,6 +119,12 @@ class EditorialTests(unittest.TestCase):
         c = next(iter(self.discover([self.claim()]).values()))
         cards = [{"id": "draft", "status": "open", "stage": "draft", "editorial_topics": [c["key"]]}]
         self.assertEqual(e.assessment_state(c, None, {}, "tree", cards)[0], "check")
+        incomplete = {"topic": c["key"], "evidence_fingerprint": c["evidence_fingerprint"],
+                      "reason": "not a completed assessment"}
+        self.assertEqual(e.assessment_state(c, incomplete, {}, "tree", cards)[0], "check")
+        gap = {**incomplete, "disposition": "gap", "blog_tree": "tree"}
+        self.assertEqual(e.assessment_state(c, gap, {}, "tree", cards)[0], "in-progress")
+        self.assertEqual(e.assessment_state(c, gap, {}, "changed-tree", cards)[0], "check")
 
     def test_topic_and_receipt_branch_are_deterministic(self):
         key = e.work_key(self.delta)
