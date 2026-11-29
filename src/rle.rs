@@ -42,8 +42,9 @@ pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, mut i: usize) -> Result<(), E
 #[cfg(target_arch = "x86_64")]
 #[cold]
 #[inline(never)]
-/// Commits `cur_len` initialized bytes to `out`, reserves at least `need` additional bytes,
-/// and returns the refreshed `(as_mut_ptr, capacity)` pair.
+/// Commits `cur_len` initialized bytes to `out`, reserves at least `need` additional bytes
+/// (with `Vec`'s amortised growth, as the shipped `extend_from_slice` grew), and returns the
+/// refreshed `(as_mut_ptr, capacity)` pair.
 ///
 /// # Safety
 /// - `cur_len <= out.capacity()`, and every byte in `out.as_ptr()..out.as_ptr().add(cur_len)`
@@ -97,12 +98,41 @@ unsafe fn avx2_fill_run(dst: *mut u8, c: u8, run: usize) {
 unsafe fn unrle_avx2(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
     use std::arch::x86_64::*;
     let n = rle.len();
-    out.reserve(n + 512);
+    // The same reservation as the 4-load filter's: the output never holds a byte more than
+    // it did (the worker ledger in `trace.rs` counts `n + 64`). The loop's stores overshoot
+    // the committed length by up to 64 bytes, so it keeps `HEAD` bytes spare; when less is
+    // spare it grows only if the output must outgrow the buffer anyway, and otherwise
+    // finishes in `unrle_scalar` (fewer than 480 input bytes then remain: see `room`).
+    out.reserve(n + 64);
     let p = rle.as_ptr();
     let mut out_ptr = out.as_mut_ptr();
     let mut out_cap = out.capacity();
     let mut out_len = out.len();
     let mut i = 0usize;
+    const HEAD: usize = 384;
+    // Ensures `$need` spare bytes at input position `$at` (a clean position: everything
+    // before it is committed). The `r` input bytes left produce at least `r - r / 5` output
+    // bytes (a 5-byte run gives 4 or more, a literal 1), so when `out_len + r - r / 5`
+    // exceeds the capacity any `Vec` would reallocate: grow. Otherwise less than `$need` is
+    // spare while the rest fits, so `r - r / 5 < $need <= HEAD`, `r < 480`: commit and
+    // finish in the scalar loop, which grows exactly as it always has.
+    macro_rules! room {
+        ($need:expr, $at:expr) => {
+            if out_cap - out_len < $need {
+                let r = n - $at;
+                if out_len + (r - r / 5) > out_cap {
+                    // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
+                    let (np, nc) = grow_out(out, out_len, HEAD);
+                    out_ptr = np;
+                    out_cap = nc;
+                } else {
+                    // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
+                    out.set_len(out_len);
+                    return unrle_scalar(rle, out, $at);
+                }
+            }
+        };
+    }
     // Stride 62 bytes while 96 bytes remain (`i + 96 <= n`):
     // - Filter loads reach `p[i + 64]` (`i + 65 <= n`).
     // - Literal copies inside the hit-drain loop load 32B from `cur <= i + 61` (reaching
@@ -111,12 +141,7 @@ unsafe fn unrle_avx2(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
     // - Every run start `j = i + tz <= i + 61` satisfies `j + 4 <= i + 65 < n`, so no run
     //   found in this loop can be unfinished (`RunUnfinished` is caught in the scalar tail).
     while i + 96 <= n {
-        if out_cap - out_len < 384 {
-            // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
-            let (np, nc) = grow_out(out, out_len, (n - i) + 512);
-            out_ptr = np;
-            out_cap = nc;
-        }
+        room!(HEAD, i);
         // SAFETY: `i + 96 <= n`, so `i + 65 <= n`; all four 32B loads are within `rle[..n]`.
         let v0 = _mm256_loadu_si256(p.add(i) as *const __m256i);
         let v1 = _mm256_loadu_si256(p.add(i + 1) as *const __m256i);
@@ -129,7 +154,7 @@ unsafe fn unrle_avx2(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
         // Bits 62..64 are always 0 because `m >> 2` shifts in zeros.
         let tri = m & (m >> 1) & (m >> 2);
         if tri == 0 {
-            // SAFETY: `out_cap - out_len >= 384 >= 64`, so 64 writable bytes exist at
+            // SAFETY: `out_cap - out_len >= HEAD >= 64`, so 64 writable bytes exist at
             // `out_ptr.add(out_len)`. Advancing `out_len += 62` initializes all 62 bytes.
             _mm256_storeu_si256(out_ptr.add(out_len) as *mut __m256i, v0);
             _mm256_storeu_si256(out_ptr.add(out_len + 32) as *mut __m256i, v2);
@@ -142,18 +167,13 @@ unsafe fn unrle_avx2(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
         let mut cur = i;
         let mut next_i = i + 62;
         while mask != 0 {
-            if out_cap - out_len < 384 {
-                // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
-                let (np, nc) = grow_out(out, out_len, (n - cur) + 512);
-                out_ptr = np;
-                out_cap = nc;
-            }
+            room!(HEAD, cur);
             let tz = mask.trailing_zeros() as usize;
             let j = i + tz;
             let lit = j - cur;
             if lit > 0 {
                 // SAFETY: `cur <= j - 1 <= i + 60`, so `cur + 32 <= i + 92 < n`; and
-                // `out_cap - out_len >= 384 >= 64`.
+                // `out_cap - out_len >= HEAD >= 64`.
                 let a = _mm256_loadu_si256(p.add(cur) as *const __m256i);
                 _mm256_storeu_si256(out_ptr.add(out_len) as *mut __m256i, a);
                 if lit > 32 {
@@ -168,7 +188,7 @@ unsafe fn unrle_avx2(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
             let extra = *p.add(j + 4);
             let run = 4 + extra as usize;
             // SAFETY: `4 <= run <= 259`, and after `out_len += lit` (`lit <= 61`) remaining
-            // spare capacity is at least `384 - 61 = 323 >= run.max(32)`.
+            // spare capacity is at least `HEAD - 61 = 323 >= run.max(32)`.
             avx2_fill_run(out_ptr.add(out_len), c, run);
             out_len += run;
             cur = j + 5;
@@ -180,13 +200,8 @@ unsafe fn unrle_avx2(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
             mask &= !((1u64 << skip) - 1);
         }
         if cur < next_i {
+            room!(64, cur);
             let lit = next_i - cur;
-            if out_cap - out_len < 64 {
-                // SAFETY: `out_ptr[..out_len]` is initialized and `out_len <= out_cap`.
-                let (np, nc) = grow_out(out, out_len, (n - cur) + 512);
-                out_ptr = np;
-                out_cap = nc;
-            }
             // SAFETY: `cur <= next_i - 1 == i + 61`, so `cur + 32 <= i + 93 < i + 96 <= n`,
             // and `out_cap - out_len >= 64`.
             let a = _mm256_loadu_si256(p.add(cur) as *const __m256i);
@@ -516,6 +531,20 @@ mod tests {
                 assert!(want == ref_out, "unrle bytes len {} {k:?}", rle.len());
             }
 
+            // Into a buffer with room to spare, so AVX2's expansion loop runs from offset 0
+            // whatever the length (a fresh buffer of `n + 64` leaves under 384 spare below
+            // 320 bytes, and `room!` hands such a block to the scalar loop at once)
+            let mut roomy = Vec::with_capacity(512 + 260 * rle.len());
+            assert_eq!(
+                unrle(rle, &mut roomy, k),
+                ref_res,
+                "roomy len {} {k:?}",
+                rle.len()
+            );
+            if ref_res.is_ok() {
+                assert!(roomy == ref_out, "roomy bytes len {} {k:?}", rle.len());
+            }
+
             let mut got_runs = Vec::new();
             let fr = find_runs(rle, &mut got_runs, k);
             assert_eq!(fr, ref_fr, "find_runs status len {} {k:?}", rle.len());
@@ -729,6 +758,113 @@ mod tests {
                         out_len += 1;
                     }
                     same(&v);
+                }
+            }
+        }
+    }
+
+    /// Two runs at every start offset `0..=130` (each 32/62/64/96/128/129-byte seam of both
+    /// AVX2 filters) and every gap `0..=70` after the first, with run bodies of 4..=9 equal
+    /// bytes (so a count may equal the run byte, and the second run's byte may equal the
+    /// first's), padded both to reach the 128-byte loop and to end in the 32-byte tail
+    #[test]
+    fn two_runs_at_every_seam_offset() {
+        let lits = |len: usize, k: usize| -> Vec<u8> {
+            (0..len).map(|i| b'a' + ((i + k) % 7) as u8).collect()
+        };
+        for a in 0..=130usize {
+            for gap in 0..=70usize {
+                for (len1, c1, c2) in [(4usize, b'#', b'$'), (5, b'#', b'#'), (9, b'#', b'#')] {
+                    for pad in [0usize, 40, 300] {
+                        let mut v = lits(a, 0);
+                        v.extend(std::iter::repeat(c1).take(len1));
+                        if len1 == 4 {
+                            v.push(3); // explicit count
+                        }
+                        v.extend(lits(gap, 3));
+                        v.extend([c2; 4]);
+                        v.push(c2); // the count equals the run byte
+                        v.extend(lits(pad, 5));
+                        same(&v);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Blocks over 2- and 3-letter alphabets: dense, overlapping candidate runs whose
+    /// greedy resolution (a count byte ends a run and starts nothing) every filter must
+    /// match, with lengths across every loop and tail boundary
+    #[test]
+    fn low_alphabet_interference() {
+        let mut r = Rng(0x2545_f491_4f6c_dd1d);
+        for round in 0..3000 {
+            let len = r.below(600) as usize;
+            let k = 2 + (round % 2) as u64;
+            let v: Vec<u8> = (0..len).map(|_| r.below(k) as u8).collect();
+            same(&v);
+        }
+    }
+
+    /// The AVX2 expansion's buffer: exactly the scalar's `n + 64` reservation whenever the
+    /// output fits it (the worker ledger's figure), and grown past it, correctly, when runs
+    /// expand the block (both `room!` branches, at every length across its 480-byte tail)
+    #[test]
+    fn unrle_capacity_matches_the_ledger() {
+        let mut r = Rng(0x0bad_cafe_f00d_d00d);
+        for round in 0..600 {
+            let len = 96 + r.below(2_000) as usize;
+            let max_extra = [0u64, 1, 2, 40, 255][round % 5];
+            let mut v = Vec::with_capacity(len + 8);
+            while v.len() < len {
+                if r.below(12) == 0 {
+                    let c = r.below(3) as u8;
+                    v.extend([c; 4]);
+                    v.push(r.below(max_extra + 1) as u8);
+                } else {
+                    v.push(r.below(256) as u8);
+                }
+            }
+            let mut want = Vec::new();
+            unrle_scalar(&v, &mut want, 0).unwrap();
+            for k in kernels() {
+                let mut got = Vec::new();
+                unrle(&v, &mut got, k).unwrap();
+                assert!(got == want, "bytes, len {len} {k:?}");
+                // (the scalar kernel reserves `n`, AVX2's `n + 64`: trace.rs's `pad`)
+                if k.avx2 && want.len() <= v.len() + 64 {
+                    assert_eq!(got.capacity(), v.len() + 64, "len {len} {k:?}");
+                }
+            }
+        }
+    }
+
+    /// `room!`'s two branches under Miri with AVX2 on (`-Ctarget-feature=+avx2,+bmi1`):
+    /// expanding blocks that grow the buffer mid-loop, and blocks that fit and so finish in
+    /// the scalar loop, each from a fresh buffer and onto a non-empty one
+    #[test]
+    fn miri_unrle_grow_and_scalar_finish() {
+        let lits = |len: usize| -> Vec<u8> { (0..len).map(|i| b'a' + (i % 7) as u8).collect() };
+        let mut cases = Vec::new();
+        for extra in [0u8, 1, 2, 255] {
+            // runs every 9 bytes: grows past `n + 64` when `extra >= 2`
+            let mut v = Vec::new();
+            while v.len() < 700 {
+                v.extend(lits(4));
+                v.extend([b'#'; 4]);
+                v.push(extra);
+            }
+            cases.push(v);
+        }
+        cases.push(lits(700)); // literals only: fits, finishes in the scalar loop
+        for v in &cases {
+            let mut want = Vec::new();
+            unrle_scalar(v, &mut want, 0).unwrap();
+            for k in kernels() {
+                for prefix in [&b""[..], b"prefix"] {
+                    let mut got = prefix.to_vec();
+                    unrle(v, &mut got, k).unwrap();
+                    assert!(got[..prefix.len()] == *prefix && got[prefix.len()..] == want[..]);
                 }
             }
         }
