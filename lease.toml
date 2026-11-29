@@ -1,9 +1,9 @@
-id = "synthesise"
+id = "consolidation-pool-honours-retain"
 holder = "claude-code"
-session = "e6fa8bf3f675"
-claimed_at = "2026-11-29T00:19:42+00:00"
-expires = "2026-11-29T02:19:42+00:00"
-owned_paths = []
+session = "3c04bd7bb8d1"
+claimed_at = "2026-11-29T00:27:51+00:00"
+expires = "2026-11-29T02:27:51+00:00"
+owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py"]
 mechanisms = []
-base = "e10d799b7ed2945bde4deff476cf1bf14fd5dfb2"
+base = "f30d226e1683af8f5c61310af9536780d17494be"
 released = false
