@@ -1,7 +1,7 @@
 claim: sensate-flow-regulation
 by: claude-code
 outcome: partial
-evidence: this PR (supersedes #1480, carrying its two commits rebased on 583ec474; ports #1479's recovery-lane idea); depends on #1544 (head 8a375698); tests/test_swarm.py 66/66 with #1544 merged in, 63/66 on bare master (the 3 RegulationTests need #1544's claim_action/integration_action); test_frontier + test_pressure_relief 111/111; live `swarm.py regulate --arrivals 0` on master+#1544: 2 actions, bound 2
+evidence: #1545 (supersedes #1480, carrying its two commits rebased on 583ec474; ports #1479's recovery-lane idea); depends on #1544 (head 8a375698); tests/test_swarm.py 66/66 with #1544 merged in, 63/66 on bare master (the 3 RegulationTests need #1544's claim_action/integration_action); test_frontier + test_pressure_relief 111/111; live `swarm.py regulate --arrivals 0` on master+#1544: 2 actions, bound 2
 
 **What was asked:** take #1480 and complete sensate flow regulation, including the admission side of #1544's sensed first-priority recovery subset, so that `regulatory swarm` becomes operational, reusing the existing projection.
 **What I found:**
@@ -14,7 +14,7 @@ evidence: this PR (supersedes #1480, carrying its two commits rebased on 583ec47
 - **Files:** SWARM.md (regulatory swarm row; flux charge bullet), flux/README.md and the new trace, the claim card.
 **What's next:**
 - **#1544 first.** pressure-relief-enablement merges #1544, or it is rebased under its own hold. Then this PR is rebased: the 3 RegulationTests need its adapter.
-- **Independent review of this PR's exact head** (done_when; this changes flux admission enforcement): `take-review sensate-flow-regulation --pr <N> --head <sha> --by <kind ≠ claude-code>` until producer-identity-kind lands. After review and merge, `regulatory swarm` is operational per SWARM.md.
+- **Independent review of this PR's exact head** (done_when; this changes flux admission enforcement): `take-review sensate-flow-regulation --pr 1545 --head <sha> --by <kind ≠ claude-code>` until producer-identity-kind lands. After review and merge, `regulatory swarm` is operational per SWARM.md.
 - **Readback of the next authorised flux run:** compare `flow`, `reason` and recovery admissions against actual dispositions.
 **Caveats:**
 - **Not reviewed:** this is unreviewed and not merged, so `regulatory swarm` is not operational yet.
