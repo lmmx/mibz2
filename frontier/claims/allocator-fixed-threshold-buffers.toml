@@ -15,6 +15,7 @@ Narrowed 28 November 2026 (consolidation, delta 2026-11-28-allocator-fixed-thres
 """
 why = """
 Sixteenth synthesis pass, section 3: three explores (#1190, #1192, #1200) each found glibc absorbing an allocation cost; the shipped macOS wheels do not get that absorption. Small, safe, worker-independent changes.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/allocator-fixed-threshold-buffers` at `965087bc47ce351968e12fbbff5f7b79289bf088` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Prototype preserving syms across Item::End and in-place Seq::read_to_end preserved on origin; consolidate against merged #1398 and input-window-rss-trim before admitting.
 """
 stop_test = """
 To be frozen by the taker before data (C1a): paired fresh-subprocess runs, base vs candidate, on (a) default glibc, (b) glibc with MALLOC_MMAP_THRESHOLD_=131072, (c) a macOS CI runner if available, on single- and multi-stream corpora at t=1 and t=4; byte-exact outputs. Adopt if (b) or (c) improves by a disjoint interval and (a) shows no disjoint regression.
@@ -23,4 +24,4 @@ done_when = """
 Merged with the measurements, or a dead-ends row scoped to the allocators tested. (The read_to_end half is done by #1398.)
 """
 premises = ["docs/journal/2026-11-27-explore/read-io-and-block-framing-dissection.md", "docs/notebook/2026-11-27-synthesis-sixteenth-pass.md"]
-links = ["frontier/deltas/2026-11-27-explore-read-io-and-block-framing.md", "frontier/deltas/2026-11-27-explore-page-layer.md"]
+links = ["frontier/deltas/2026-11-27-explore-read-io-and-block-framing.md", "frontier/deltas/2026-11-27-explore-page-layer.md", "docs/notebook/2026-11-28-preserved-prototype-branches.md"]

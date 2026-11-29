@@ -30,6 +30,7 @@ question = """
 """
 why = """
 One typo in a claim field (`owned_paths = "src/foo.rs"`), one apostrophe in `--by`, one malformed `hold/*` or `wait/*` ref, or a comma in `flags: a, b` currently crashes or bypasses swarm-wide coordination and flag invariants. All 18 fixes are already proven on scratch copies with zero regressions. Note: the `continuation.py` portion (Defect #9) is already landed separately on `ops/continuation-hardening`, leaving only the `frontier/tools/frontier.py` items once `#1341` merges.
+Preserved prototype (28 Nov 2026): remote branch `origin/ops/frontier-hardening` at `667eb508b1a9bae83c74104c5d6668dbd3717b19` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Combined cold-loop + damage hardening prototype (115/115 test_frontier.py when built) preserved on origin; cherry-pick remaining unlanded fixes after #1341, lease-and-consolidation-freshness, and #1484.
 """
 stop_test = """
 Frozen before building:
@@ -52,4 +53,5 @@ links = [
   "frontier/deltas/2026-11-28-prove-frontier-damaged.md",
   "frontier/claims/prove-frontier-damaged.toml",
   "frontier/claims/swarm-quiet-state.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

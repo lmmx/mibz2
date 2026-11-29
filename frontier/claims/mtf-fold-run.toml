@@ -20,6 +20,7 @@ Then review, green, ready tag and queue entry (standing authorisation), and read
 """
 why = """
 mtf-fold-build's prototype is exact (bytes and errors, Miri on the scalar fold) but untimed. The census predicts ~40-85 ms at 1w and ~6-13 ms/w at 8w behind S ideal; only the i9 run decides it.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/mtf-fold-full-f8` at `16f37aa2596273911d02219ad9d8da6da78c8fb8` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Composed F8 + streaming admission + i9 harness preserved on origin; evaluate after #1395 settles default OpenCells.
 """
 stop_test = """
 Frozen at docs/journal/2026-11-24-algorithm-level/mtf-fold/registration.md §3 (K1-K4, VOID §3.5). C2 applies: nothing is relaxed after data. The S-ideal oracle's cold syms store (#952: ~50 MiB of u16 symbols, beyond the 20 MiB L3) is read by both S and FS, so it dilutes K2 toward 1 (against the fold, never for it); report FS/S's syms-store DRAM reads beside it, and do not adjust K2.
@@ -35,4 +36,5 @@ premises = [
 links = [
   "frontier/claims/mtf-fold-build.toml",
   "origin/bench/zero-copy-floor (src/scan_oracle.rs)",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

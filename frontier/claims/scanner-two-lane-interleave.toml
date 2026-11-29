@@ -17,6 +17,7 @@ Build question: does a production two-lane `Scanner` path keep most of that rati
 """
 why = """
 A3 is about 81% of serial S. Scaled from the VM (derived): about -18 ms of the i9's post-#1034 143.5 ms wikidata x4 S, and roughly -9% wall on scanner-bound text at k >= 5, where nothing masks a scanner cut. It needs no extra CPU, so it composes with slack-hybrid helpers and avoids pooled scan's failure mode (CPU moved to workers that bind at the knee). It stacks with the K=3 A3 redesign (less latency left to hide), the A2 fast build and the adaptive seam window.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/scanner-two-lane-interleave` at `82ddf946611b7eb6f1963ab4f6542eb7f03af598` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Step 1/2 rolling two-lane Huffman scanner + safe magic finder probe preserved on origin; re-evaluate after #1343 and scanner-post-a3-direct-u8-avx2.
 """
 stop_test = """
 Frozen before build data:
@@ -39,4 +40,5 @@ links = [
   "frontier/claims/pooled-scan-hybrid.toml",
   "frontier/claims/scanner-adaptive-seam-window.toml",
   "frontier/deltas/2026-11-27-explore-two-lane-scan.md",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

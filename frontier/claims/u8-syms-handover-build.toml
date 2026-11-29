@@ -26,6 +26,7 @@ Added value since writing: composed into `runs/fold.rs`'s `mtf-fold + F8` it cut
 """
 why = """
 Compact `u8` handover is a rare cross-station lever that simultaneously shrinks serial scanner CPU (`S`), worker MTF/front CPU (`W`), and active 8W L3 handover traffic (`-95 MiB` on `wikidata-x4`, `-3.5..-4.4 MiB` resident `VmHWM`), while also unblocking `#1153` (`K = 3` A3) by eliminating its `u8 -> u16` widening cost on all corpora including `random`/`records`. Keeping `SymBuf` internal preserves 100% public Rust semver compatibility.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/u8-syms-handover` at `ffac2b97433ee264301b5fb4b92f7b41a9a9bde7` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Recovers ffac2b97 noted missing in #1475: verified u8 SymBuf pre-build (4/4 AVX2 Miri, 56/56 parity, i9 recipe) is now live on origin; rebase after #1343.
 """
 stop_test = """
 Frozen before building:
@@ -53,4 +54,5 @@ links = [
   "frontier/deltas/2026-11-28-explore-u8-syms-handover.md",
   "frontier/claims/scanner-a3-k3-pipe-u8.toml",
   "frontier/claims/runs-front-i9-rescue.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]
