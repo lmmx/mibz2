@@ -1698,7 +1698,11 @@ def _load_preflight_classifier():
 
 def classify_release_paths(paths):
     """Classify changed paths into performance inputs, worker-cost (§5c), and safe metadata."""
-    norm = [str(p).strip().lstrip("./") for p in paths if str(p).strip()]
+    # Strip a leading "./" or "/" only: str.lstrip("./") would also eat the dot of
+    # .gitignore, .claude/ or .github/ and misclassify them.
+    norm = [
+        str(p).strip().removeprefix("./").lstrip("/") for p in paths if str(p).strip()
+    ]
     fn = _load_preflight_classifier()
     if fn is not None:
         try:

@@ -4195,6 +4195,18 @@ class TestShipCompletionPressure(unittest.TestCase):
         return _git(seed, "rev-parse", "HEAD")
 
     # Fixture (1): default merges + blocked/held release still expose persistent P1 (not 'nothing')
+    def test_ship_00_classify_keeps_leading_dot_paths(self) -> None:
+        """Leading-dot paths keep their dot, so preflight exemptions still apply."""
+        mod = _load_frontier_module(REPO_ROOT)
+        res = mod.classify_release_paths(
+            [".gitignore", ".claude/settings.json", "./docs/x.md", ".github/workflows/ci.yml"]
+        )
+        allp = res["performance_inputs"] + res["non_performance"]
+        self.assertIn(".github/workflows/ci.yml", allp)
+        self.assertIn(".gitignore", res["non_performance"])
+        self.assertIn(".claude/settings.json", res["non_performance"])
+        self.assertIn("docs/x.md", res["non_performance"])
+
     def test_ship_01_blocked_and_held_release_keep_persistent_p1(self) -> None:
         """Blocked or held untagged release retains persistent P1 in brief and status."""
         self._ev({})
