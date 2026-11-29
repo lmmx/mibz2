@@ -1,14 +1,14 @@
 {
-  "archived": 18,
+  "archived": 20,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-29T15:22:17Z",
   "mode": "swarm",
-  "reason": "13:52Z sweep: archived 4 more (18 total); 2 working",
+  "reason": "all 20 archived by 13:59Z; no refusals; no recovery requests needed",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-29T13:22:17Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-29T13:52:43Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-11-29T13:58:56Z"
 }
