@@ -1,5 +1,5 @@
 {
-  "archived": 2,
+  "archived": 4,
   "attempts": 6,
   "blocked": 0,
   "bounds": {
@@ -217,11 +217,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "21:04 sweep: 01 (#1656, #1666 merged) and 02 (#1668 merged) archived; 4 still working",
+  "reason": "21:11 sweep: 03 (#1671 review merged) and 05 (handoff #1670) archived; 04 awaiting CI, 06 on #1669",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-11-29T21:04:07Z"
+  "unarchived": 2,
+  "updated_at": "2026-11-29T21:10:52Z"
 }
