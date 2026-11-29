@@ -2143,7 +2143,8 @@ class TestFrontierStress(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mod.take_review("c1", 45, head_nopr, "reviewer", 1)
 
-        # A claim that was never reserved (no hold ref) is still refused.
+        # A claim that was never reserved (no hold ref) is recovered with unattested
+        # provenance (pressure-relief-enablement, 29 November), never a fabricated lease.
         unclaimed = self.sb.clone("unclaimed-author")
         _git(unclaimed, "switch", "-c", "unclaimed-c4")
         c4_card = unclaimed / "frontier" / "claims" / "c4.toml"
@@ -2154,9 +2155,11 @@ class TestFrontierStress(unittest.TestCase):
         c4_head = _git(unclaimed, "rev-parse", "HEAD")
         c4_pr = {**pr, "number": 77, "body": "Claim: c4", "head": {"sha": c4_head}}
         with mock.patch.object(mod, "read_pr", return_value=c4_pr):
-            with self.assertRaises(SystemExit) as cm:
-                mod.take_review("c4", 77, c4_head, "reviewer", 1)
-            self.assertIn("no existing reservation", str(cm.exception))
+            mod.take_review("c4", 77, c4_head, "reviewer", 1)
+        c4_lease = mod.holds()["c4"][1]
+        self.assertEqual(c4_lease["provenance"], "unattested")
+        self.assertEqual(c4_lease["producer"], "unattested")
+        self.assertEqual((c4_lease["phase"], c4_lease["pr"]), ("integration", 77))
 
         # A PR head that does not descend from the reserved work base is refused.
         _, head_c2, pr_c2 = self._released_pr_handoff("c2", status="open", number=46)

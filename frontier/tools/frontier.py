@@ -814,6 +814,33 @@ def _trunk_item(cid):
     return {}
 
 
+def pr_paths(number, head):
+    """Paths the exact PR head changes against its merge base with origin/master, or None."""
+    rc, _ = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
+    if rc or git("rev-parse", "FETCH_HEAD")[1] != head:
+        return None
+    rc, base = git("merge-base", "origin/master", head)
+    if rc:
+        return None  # shallow or unrelated history: unknown, never an empty diff
+    rc, out = git("diff", "--name-only", base, head)
+    return None if rc else [line for line in out.splitlines() if line]
+
+
+ADMISSION_RECORD_PREFIXES = ("frontier/deltas/", "frontier/incidents/")
+
+
+def admission_shaped(cid, paths):
+    """True iff a PR changes only `cid`'s own card plus delta/incident records.
+
+    Such a PR is a consolidation (admission, narrowing, rest) of the claim, not an
+    implementation of it. Unknown paths (None) are never admission-shaped.
+    """
+    card = f"frontier/claims/{cid}.toml"
+    return bool(paths) and card in paths and all(
+        p == card or p.startswith(ADMISSION_RECORD_PREFIXES) for p in paths
+    )
+
+
 def take_review(cid, number, head, by, hours):
     """Transfer a live claim reservation, or resume a released/expired PR claim into integration."""
     hours = lifetime(hours)
@@ -822,22 +849,55 @@ def take_review(cid, number, head, by, hours):
     if not by or by == "unknown":
         sys.exit("integration requires a named participant")
     check_review_pr(cid, number, head)
-    c = review_card(cid, number, head, statuses=("open", "review"))
     _fetch_master(strict=True)
     trunk = _trunk_item(cid)
-    if not trunk or trunk.get("status") not in ("open", "review") or trunk.get("needs_louis"):
+    # An unadmitted (idea/blocked) claim's PR is integrable here only when it is the
+    # claim's own consolidation: card plus records. Its implementation PR instead
+    # needs admission first (`claim ID --consolidate`), never a review lease.
+    admission = trunk.get("status") in ("idea", "blocked") and not trunk.get("needs_louis")
+    if admission:
+        paths = pr_paths(number, head)
+        if paths is None:
+            sys.exit(f"cannot read PR #{number}'s exact diff; refusing integration transition")
+        if not admission_shaped(cid, paths):
+            sys.exit(f"{cid} is {trunk.get('status')}: PR #{number} implements an unadmitted claim; "
+                     f"admit it first with `frontier.py claim {cid} --consolidate`")
+        rc, body = git("show", f"{head}:frontier/claims/{cid}.toml")
+        try:
+            c = tomllib.loads(body) if rc == 0 else {}
+        except tomllib.TOMLDecodeError:
+            c = {}
+        if c.get("id") != cid:
+            sys.exit(f"PR #{number} does not carry {cid}'s card at its exact head")
+    else:
+        c = review_card(cid, number, head, statuses=("open", "review"))
+    if not trunk or trunk.get("needs_louis") or (
+        not admission and trunk.get("status") not in ("open", "review")
+    ):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
     if c.get("needs_louis"):
         sys.exit(f"{cid} requires an owner decision")
     rest, quiet_at, words = rest_state()
     if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
         sys.exit(f"not transferred: {words}")
-    admission = admission_snapshot()
+    snapshot = admission_snapshot()
     all_holds = holds()
     sha, lease = all_holds.get(cid, (None, None))
-    if not lease:
-        sys.exit(f"{cid} has no existing reservation to transfer")
+    # Recovery of exact-pin work that never had (or no longer has) a reservation:
+    # the lease records unattested provenance, never a fabricated producer lease.
+    recovered = lease is None
+    if recovered:
+        mb_rc, work_base = git("merge-base", "origin/master", head)
+        if mb_rc:
+            sys.exit("cannot establish the PR's work base (shallow history?); "
+                     "`git fetch --unshallow origin` and retry")
+        lease = {"id": cid, "producer": "unattested", "base": work_base,
+                 "owned_paths": [], "mechanisms": [], "released": True,
+                 "provenance": "unattested"}
     is_live = live(lease)
+    if is_live and admission and lease.get("purpose") == "consolidation":
+        sys.exit(f"{cid}'s consolidation is still held by {lease.get('holder')}; "
+                 "its holder integrates it, or wait for release or expiry")
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
     if not is_live and sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
@@ -871,16 +931,16 @@ def take_review(cid, number, head, by, hours):
                  "(the producer's lease records no instance, so an equal name cannot be told apart)")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
-    trunk_paths = list(trunk.get("owned_paths", []) or [])
-    card_paths = list(c.get("owned_paths", []) or [])
+    trunk_paths = [] if admission else list(trunk.get("owned_paths", []) or [])
+    card_paths = [] if admission else list(c.get("owned_paths", []) or [])
     owned_paths = list(
         dict.fromkeys(list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths))
     )
     mechanisms = list(
         dict.fromkeys(
             list(lease.get("mechanisms", []))
-            + list(trunk.get("mechanisms", []))
-            + list(c.get("mechanisms", []))
+            + ([] if admission else list(trunk.get("mechanisms", [])))
+            + ([] if admission else list(c.get("mechanisms", [])))
         )
     )
     hit = conflicts(cid, owned_paths, mechanisms, all_holds)
@@ -906,11 +966,19 @@ def take_review(cid, number, head, by, hours):
     else:
         updated.pop("producer_instance", None)
     updated.pop("terminal", None)
-    ok, out = write_lease(cid, updated, sha, sha, admission)
+    if admission:
+        updated["purpose"] = "consolidation"
+    else:
+        updated.pop("purpose", None)
+    ok, out = write_lease(cid, updated, sha, sha, snapshot)
     if not ok:
         sys.exit(f"integration not acquired: {out}")
     print(f"acquired integration {cid} for PR #{number}; your session is {updated['session']}")
-    if is_live:
+    if recovered:
+        print("Recovered unreserved exact-pin work: provenance unattested. This lease is ownership "
+              "of the integration, not independent approval of the inherited implementation; "
+              "every review, CI and merge gate applies as written.")
+    elif is_live:
         print("Existing reservation transferred; verify exact head and all normal merge gates.")
     else:
         print("Fresh integration reservation acquired; verify exact head and all normal merge gates.")
@@ -3744,7 +3812,25 @@ def claim(cid, by, hours, consolidate=False):
         if lines[0].startswith("- UNAVAILABLE:"):
             sys.exit("cannot verify pending work before acquisition")
         if cid in pending:
-            sys.exit(f"{cid} already has a pending PR; finish it before starting again")
+            mine_prs = sorted(
+                (pr for pr in prs if claim_header(pr.get("body")) == cid),
+                key=lambda pr: pr["number"],
+            )
+            if not consolidate or c.get("status") == "open":
+                hint = (" (integrate it with `take-review`" + ("" if c.get("status") == "open"
+                        else f", or admit it first with `claim {cid} --consolidate`") + ")")
+                sys.exit(f"{cid} already has a pending PR; finish it before starting again{hint}")
+            # Admission of an unadmitted claim is the dependency its pending implementation
+            # PR waits on; it owns no paths. A pending consolidation PR is not duplicated.
+            for pr in mine_prs:
+                paths = pr_paths(pr["number"], pr["head"]["sha"])
+                if paths is None or admission_shaped(cid, paths):
+                    sys.exit(f"{cid} already has a pending consolidation PR #{pr['number']}"
+                             + ("" if paths is not None else " (exact diff unreadable)")
+                             + f"; integrate it with `take-review {cid} --pr {pr['number']} "
+                             f"--head {pr['head']['sha']}`")
+            print(f"note: pending PR(s) {', '.join('#' + str(pr['number']) for pr in mine_prs)} "
+                  f"wait on this admission decision")
     admission = admission_snapshot()
     all_holds = holds()
     if any(live(v) for _, v in all_holds.values()):

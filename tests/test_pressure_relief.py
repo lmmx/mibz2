@@ -118,7 +118,7 @@ class LiveAdapterTests(unittest.TestCase):
         return {"number": n, "head": {"sha": self.H}, "body": f"Claim: {claim}\n\nbody"}
 
     def test_integration_eligibility_follows_existing_exclusion(self):
-        cases = {"open-free": "blocked", "review-parked": "eligible", "integrating": "held",
+        cases = {"open-free": "eligible", "review-parked": "eligible", "integrating": "held",
                  "producing": "held", "owner": "external", "absent": "blocked"}
         for claim, want in cases.items():
             a = p.integration_action(1, self.H, claim, claims=self.claims,
@@ -177,49 +177,81 @@ class LiveAdapterTests(unittest.TestCase):
                                   release_ids=["open-free"], fresh=False)
         self.assertEqual(stale["eligible"], {})
 
-    def test_unadmitted_pending_pr_is_code_red_and_routes_to_real_repair(self):
-        claims = {
-            "prototype": {"id": "prototype", "status": "idea"},
-            "pressure-relief-enablement": {
-                "id": "pressure-relief-enablement", "status": "open", "needs": ["shell"]
-            },
-        }
+    def test_unadmitted_implementation_pr_attracts_its_admission_not_a_repair_claim(self):
+        claims = {"prototype": {"id": "prototype", "status": "idea", "needs": ["shell"]}}
         prs = [self.pr(42, "prototype")]
-        out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live,
-                                prs=prs, can={"shell"})
-        self.assertEqual(list(out["eligible"]), ["claim:pressure-relief-enablement"])
-        self.assertIn("CODE RED", p.frontier_lines(out)[0])
-        self.assertTrue(any("#42" in line for line in p.frontier_lines(out)))
+        out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs,
+                                can={"shell"}, shapes={42: False})
+        self.assertEqual(list(out["eligible"]), ["consolidate:prototype"])
+        lines = "\n".join(p.frontier_lines(out))
+        self.assertIn("CODE RED", lines)
+        self.assertIn("#42", lines)
+        self.assertIn("claim prototype --consolidate", lines)
         self.assertEqual(p.recovery_supply(out, ordinary=0, pending=0, remaining=20), 1)
+        # A live consolidation hold is not extra supply; the root stays visible.
+        held = p.sensed_frontier([], claims=claims, live=_live, prs=prs, shapes={42: False},
+                                 all_holds={"prototype": ("s", {"holder": "w", "live": True})})
+        self.assertFalse(held["eligible"])
+        self.assertIn("CODE RED", p.frontier_lines(held)[0])
 
-    def test_orphan_pending_pr_has_no_fictitious_take_review_or_claim(self):
+    def test_unheld_admission_pr_is_integrable_and_unknown_shape_invents_nothing(self):
+        claims = {"two": {"id": "two", "status": "idea"}}
+        prs = [self.pr(45, "two")]
+        out = p.sensed_frontier([], claims=claims, all_holds={
+            "two": ("s", {"holder": "a", "purpose": "consolidation", "live": False})
+        }, live=_live, prs=prs, shapes={45: True})
+        self.assertEqual(list(out["eligible"]), [f"integration:45:{self.H}"])
+        self.assertIn("integrates this admission PR", "\n".join(p.frontier_lines(out)))
+        unknown = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs,
+                                    shapes={})
+        self.assertFalse(unknown["eligible"])
+        self.assertIn("admission route unknown", "\n".join(p.frontier_lines(unknown)))
+
+    def test_admitted_unreserved_pr_recovers_with_unattested_provenance(self):
         claims = {"orphan": {"id": "orphan", "status": "open"}}
         prs = [self.pr(43, "orphan")]
         out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs)
-        self.assertFalse(out["eligible"])
-        lines = p.frontier_lines(out)
-        self.assertIn("CODE RED", lines[0])
-        self.assertIn("no existing reservation", "\n".join(lines))
-        self.assertNotIn("ordinary research is eligible", "\n".join(lines))
-        self.assertNotIn("`frontier.py take-review orphan", "\n".join(lines))
+        self.assertEqual(list(out["eligible"]), [f"integration:43:{self.H}"])
+        lines = "\n".join(p.frontier_lines(out))
+        self.assertIn("CODE RED", lines)
+        self.assertIn("provenance unattested", lines)
+        self.assertIn(f"take-review orphan --pr 43 --head {self.H}", lines)
 
-    def test_multiple_orphans_share_repair_and_held_repair_is_not_extra_supply(self):
-        claims = {
-            "one": {"id": "one", "status": "open"},
-            "two": {"id": "two", "status": "idea"},
-            "pressure-relief-enablement": {"id": "pressure-relief-enablement", "status": "open"},
-        }
-        prs = [self.pr(44, "one"), self.pr(45, "two")]
-        out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs)
-        self.assertEqual(len(out["eligible"]), 1)
-        self.assertEqual(len(out["eligible"]["claim:pressure-relief-enablement"]), 2)
-        held = p.sensed_frontier([], claims=claims, live=_live, prs=prs, all_holds={
-            "pressure-relief-enablement": ("s", {"holder": "worker", "live": True})
-        })
-        self.assertFalse(held["eligible"])
-        self.assertIn("CODE RED", p.frontier_lines(held)[0])
-        relieved = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=[])
+    def test_shared_admission_deduplicates_and_decays_on_relief(self):
+        claims = {"one": {"id": "one", "status": "idea"}}
+        other = {**self.pr(44, "one"), "head": {"sha": "b" * 40}}
+        prs = [self.pr(46, "one"), other]
+        out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs,
+                                shapes={46: False, 44: False})
+        self.assertEqual(list(out["eligible"]), ["consolidate:one"])
+        self.assertEqual(len(out["eligible"]["consolidate:one"]), 2)
+        # Admission merged (idea -> open) and the integration taken: the root decays.
+        relieved = p.sensed_frontier([], claims={"one": {"id": "one", "status": "open"}},
+                                     live=_live, prs=prs[:1], all_holds={
+            "one": ("s", {"holder": "i", "phase": "integration", "pr": 46, "live": True})})
         self.assertFalse(relieved.get("alarms"))
+        self.assertFalse(relieved["eligible"])
+
+    def test_undeclared_capabilities_filter_nothing_as_for_claims(self):
+        claims = {"r": {"id": "r", "status": "open", "needs": ["rust"]}}
+        for can, want in ((None, "eligible"), ([], "eligible"), (["shell"], "external")):
+            a = p.integration_action(1, self.H, "r", claims=claims, all_holds={}, live=_live,
+                                     can=can)
+            self.assertEqual(a.state, want, can)
+            self.assertEqual(p.claim_action("r", claims=claims, all_holds={}, live=_live,
+                                            can=can).state, want, can)
+
+    def test_observed_shapes_are_exact_head_memo(self):
+        claims = {"m": {"id": "m", "status": "idea"}}
+        p.OBSERVED_SHAPES[(51, self.H)] = False
+        p.OBSERVED_SHAPES[(52, "c" * 40)] = True  # another head: never applied to this one
+        try:
+            out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live,
+                                    prs=[self.pr(51, "m"), self.pr(52, "m")])
+            self.assertEqual(list(out["eligible"]), ["consolidate:m"])
+            self.assertIn("admission route unknown", "\n".join(p.frontier_lines(out)))
+        finally:
+            p.OBSERVED_SHAPES.clear()
 
     def test_active_producer_and_draft_are_not_orphaned(self):
         claims = {"a": {"id": "a", "status": "open"}, "b": {"id": "b", "status": "idea"}}
@@ -255,6 +287,143 @@ class LiveAdapterTests(unittest.TestCase):
                 return False, "x"
         lines = p.brief_lines(NoMaster(), claims=[], all_holds={}, prs=[])
         self.assertTrue(all(line.startswith("- unknown") for line in lines))
+
+
+class RecoveryAcquisitionTests(unittest.TestCase):
+    """The repaired acquisition seam, end to end on a hermetic bare remote (no GitHub)."""
+
+    def setUp(self):
+        import tempfile
+        import test_frontier as tf
+        self.tf = tf
+        self._td = tempfile.TemporaryDirectory(prefix="recovery-acq-")
+        self.sb = tf.FrontierSandbox(pathlib.Path(self._td.name))
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def _pr(self, cid, number, edit, *, draft=False):
+        """Push a PR head for `cid` that applies `edit(repo)`; return (head, pr json)."""
+        tf = self.tf
+        author = self.sb.clone(f"author-{number}")
+        tf._git(author, "switch", "-c", f"pr-{number}")
+        edit(author)
+        tf._git(author, "add", "-A")
+        tf._git(author, "commit", "-m", f"PR {number}")
+        tf._git(author, "push", "origin", f"HEAD:refs/pull/{number}/head")
+        head = tf._git(author, "rev-parse", "HEAD")
+        return head, {"number": number, "body": f"Claim: {cid}", "head": {"sha": head},
+                      "base": {"ref": "master"}, "state": "open", "draft": draft,
+                      "merged": False}
+
+    @staticmethod
+    def _implement(repo):
+        (repo / "docs" / "impl.md").write_text("implementation\n")
+
+    @staticmethod
+    def _admit(cid):
+        def edit(repo):
+            card = repo / "frontier" / "claims" / f"{cid}.toml"
+            card.write_text(card.read_text().replace('status = "idea"', 'status = "open"'))
+            (repo / "frontier" / "deltas" / f"2026-11-29-admit-{cid}.md").write_text("admit\n")
+        return edit
+
+    def _mod(self, name, prs):
+        from unittest import mock
+        mod = self.tf._load_frontier_module(self.sb.clone(name))
+        patches = [mock.patch.object(mod, "github_repository", return_value="o/r"),
+                   mock.patch.object(mod, "read_open_prs", return_value=(prs, None))]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        return mod
+
+    def test_unadmitted_implementation_routes_to_admission(self):
+        from unittest import mock
+        head, pr = self._pr("idea-one", 60, self._implement)
+        mod = self._mod("taker", [pr])
+        with self.assertRaises(SystemExit) as cm:
+            mod.claim("idea-one", "taker", 1)
+        self.assertIn("--consolidate", str(cm.exception))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("idea-one", 60, head, "taker", 1)
+        self.assertIn("admit it first", str(cm.exception))
+        self.assertNotIn("idea-one", mod.holds())  # a refusal writes nothing
+        mod.claim("idea-one", "taker", 1, consolidate=True)
+        lease = mod.holds()["idea-one"][1]
+        self.assertEqual((lease["purpose"], lease["owned_paths"]), ("consolidation", []))
+        rival = self._mod("rival", [pr])  # duplicate contender: one acquisition
+        with self.assertRaises(SystemExit):
+            rival.claim("idea-one", "rival", 1, consolidate=True)
+
+    def test_pending_admission_pr_is_integrated_not_duplicated(self):
+        from unittest import mock
+        first = self._mod("consolidator", [])
+        first.claim("idea-one", "consolidator", 1, consolidate=True)
+        session = first.holds()["idea-one"][1]["session"]
+        head, pr = self._pr("idea-one", 61, self._admit("idea-one"))
+        taker = self._mod("taker", [pr])
+        with self.assertRaises(SystemExit) as cm:
+            taker.claim("idea-one", "taker", 1, consolidate=True)
+        self.assertIn("pending consolidation PR #61", str(cm.exception))
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:  # its holder is still live
+                taker.take_review("idea-one", 61, head, "taker", 1)
+            self.assertIn("still held", str(cm.exception))
+            self.assertEqual(first.main(["frontier", "release", "idea-one", "--session", session]), 0)
+            with self.assertRaises(SystemExit):  # stale head
+                taker.take_review("idea-one", 61, "0" * 40, "taker", 1)
+            taker.take_review("idea-one", 61, head, "taker", 1)
+        lease = taker.holds()["idea-one"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertEqual(lease["purpose"], "consolidation")
+        self.assertEqual(lease["producer"], "consolidator")
+        self.assertEqual((lease["owned_paths"], lease["mechanisms"]), ([], []))
+
+    def test_admitted_unreserved_work_recovers_with_unattested_provenance(self):
+        from unittest import mock
+        head, pr = self._pr("c2", 62, self._implement)
+        taker = self._mod("taker", [pr])
+        with self.assertRaises(SystemExit) as cm:
+            taker.claim("c2", "taker", 1)
+        self.assertIn("take-review", str(cm.exception))
+        with mock.patch.object(taker, "read_pr", return_value={**pr, "draft": True}):
+            with self.assertRaises(SystemExit):  # draft is not handed off
+                taker.take_review("c2", 62, head, "taker", 1)
+        # The exact head must declare the handoff (review card pointing at this PR).
+        tf = self.tf
+        author = self.sb.clone("author-62b")
+        tf._git(author, "fetch", "origin", "refs/pull/62/head")
+        tf._git(author, "switch", "-c", "pr-62b", "FETCH_HEAD")
+        card = author / "frontier" / "claims" / "c2.toml"
+        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 62'))
+        tf._git(author, "commit", "-am", "declare handoff")
+        tf._git(author, "push", "-f", "origin", "HEAD:refs/pull/62/head")
+        head = tf._git(author, "rev-parse", "HEAD")
+        pr = {**pr, "head": {"sha": head}}
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            taker.take_review("c2", 62, head, "taker", 1)
+            rival = self._mod("rival", [pr])
+            with mock.patch.object(rival, "read_pr", return_value=pr):
+                with self.assertRaises(SystemExit):  # one integration holder
+                    rival.take_review("c2", 62, head, "rival", 1)
+        lease = taker.holds()["c2"][1]
+        self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
+        self.assertNotIn("producer_instance", lease)
+        self.assertEqual(lease["phase"], "integration")
+
+    def test_recovery_respects_capacity(self):
+        from unittest import mock
+        head, pr = self._pr("idea-one", 63, self._admit("idea-one"))
+        filler = self._mod("filler", [])
+        for cid in ("c1", "c3", "c4"):
+            filler.claim(cid, "filler", 1)
+        taker = self._mod("taker", [pr])
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                taker.take_review("idea-one", 63, head, "taker", 1)
+        self.assertIn("capacity", str(cm.exception))
 
 
 if __name__ == "__main__":
