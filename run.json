@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-29T01:34:59Z",
   "mode": "swarm",
-  "reason": "00:05Z sweep: 18 archived; #2 (release deploy) and #7 (PR #1467) running; launcher PR #1483 body fixed for Claim line, awaiting CI",
+  "reason": "00:12Z sweep: 18 archived; #2 merging its release-0-5-19 done PR, #7 publishing py-0.5.19; launcher merged #1483 #1485 #1487 (preserve-antigravity-prebuilds P1)",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-28T23:34:59Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-11-29T00:05:30Z"
+  "updated_at": "2026-11-29T00:12:20Z"
 }
