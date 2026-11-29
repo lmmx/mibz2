@@ -524,23 +524,39 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     """
     try:
         signals, issues, fresh = observe(queue_state=queue_state, f=f)
+        if not fresh:
+            return [f"- unknown: {i}" for i in issues] + [
+                "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
+        current_prs, error = f.read_open_prs()
+        if current_prs is None:
+            return [f"- unknown: {error}; this is not an empty frontier"]
+        # Never interpret a stale local checkout or a failed hold fetch as an
+        # absent registration/reservation. The structural pass reads all linked
+        # PR headers and their cards on the fetched master.
+        all_holds = f.holds(strict=True)
         if claims is None:
             claims = f.load("claims")
-        if fresh:
-            all_holds = f.holds(strict=True)
-        elif all_holds is None:
-            all_holds = {}
-        if prs is None:
-            prs, _ = f.read_open_prs()
+        claims = dict(claims) if isinstance(claims, dict) else {c["id"]: c for c in claims}
+        linked = {claim_header(p.get("body")) for p in current_prs} - {None, "none"}
+        for cid in linked | {"pressure-relief-enablement"}:
+            c = f._trunk_item(cid)
+            if c:
+                claims[cid] = c
+            else:
+                claims.pop(cid, None)
+        if prs is not None:
+            def stamps(rows):
+                return {p.get("number"): ((p.get("head") or {}).get("sha"),
+                        claim_header(p.get("body")), p.get("draft")) for p in rows}
+            if stamps(prs) != stamps(current_prs):
+                issues.append("PR snapshot changed; exact-check signals need refresh")
+                signals = [sig for sig in signals if not sig.action.startswith("integration:")]
         projected = sensed_frontier(
-            signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs or (),
-            pressure=pressure, release_ids=release_ids, can=can, fresh=fresh)
+            signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
+            pressure=pressure, release_ids=release_ids, can=can, fresh=True)
     except (Exception, SystemExit) as exc:  # the sensor must never break brief
         return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
                 "this is not an empty frontier"]
-    if not fresh:
-        return [f"- unknown: {i}" for i in issues] + [
-            "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
     return frontier_lines(projected, issues)
 
 
