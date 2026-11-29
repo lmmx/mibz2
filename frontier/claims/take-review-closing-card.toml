@@ -1,0 +1,23 @@
+id = "take-review-closing-card"
+title = "take-review acquires a pending PR whose card at its head closes the claim (done or dropped), ending a claim/take-review deadlock"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # CODE RED: brief projects an unacquirable take-review on PR #1656
+status = "open"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["integration-handoff"]
+needs_louis = ""
+question = """
+A PR that disposes of an open claim (its card at the head reads `status = "dropped"`, often with `pr = 0`, or `status = "done"`) can be acquired by nobody. `claim ID` refuses because the PR is pending ("integrate it with `take-review`"), and `take-review` refuses because `review_card` accepts only `open`/`review` with `pr == N` ("has not declared this claim ready for handoff"). Meanwhile pressure_relief projects that same take-review as the eligible CODE RED remedy. Observed 29 November ~21:00 UTC on PR #1656 (Claim: take-review-consolidation-base, head 333936f3, green, author departed). Fix: for a non-admission PR with no live producer lease, also accept a head card whose status is `done` or `dropped` and whose `pr` is `N` or `0`; every other gate (trunk status open/review, ancestry, instance, capacity) is unchanged.
+"""
+why = """
+The brief sends every fresh participant to a remedy that refuses, and the disposition PR can never merge through the frontier's own paths. Any departed author's drop or done PR hits the same deadlock.
+"""
+stop_test = """
+Frozen before the fix, hermetic in tests/test_frontier.py: (1) an open claim with no lease and a pending PR whose head card is `dropped` with `pr = 0` is acquired by take_review as unattested recovery on the PR merge base; (2) the same with `done` and `pr = N`; (3) a head card `dropped` naming a different PR number still refuses; (4) a head card `idea` still refuses; (5) the full tests/test_frontier.py passes.
+"""
+done_when = "Merged with exact-head checks after independent review (it changes an acquisition gate); `take-review take-review-consolidation-base --pr 1656 --head <head>` then succeeds."
+premises = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"]
+links = ["https://github.com/lmmx/mibz2/pull/1656", "frontier/claims/take-review-consolidation-base.toml"]
