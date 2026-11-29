@@ -1,13 +1,13 @@
 id = "scanner-a3-k3-pipe-u8"
-holder = "antigravity"
-session = "62cff26a8ee6"
+holder = "claude-opus"
+session = "1b71df6557e8"
 claimed_at = "2026-11-28T09:20:03+00:00"
-expires = "2026-11-29T05:56:53+00:00"
+expires = "2026-11-29T19:24:54+00:00"
 owned_paths = ["src/block.rs", "src/huff.rs", "src/bits.rs"]
 mechanisms = ["scanner-a3-k3-pipe-u8"]
 base = "07ab2e7e4cb0b037933ba5e1a1177b8fa353dd37"
 released = false
 producer = "claude-code"
-phase = "parked"
+phase = "integration"
 pr = 1343
 pr_head = "d978dddd19fe4e0784f81bd45b5394283f565938"
