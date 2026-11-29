@@ -375,16 +375,31 @@ class TestFrontierStress(unittest.TestCase):
     # Scenario 2: agent dies mid-claim -> lease lapses -> CAS takeover
     # ------------------------------------------------------------------
 
+    def _claim_and_expire(self, repo: pathlib.Path, cid: str, holder: str) -> tuple[str, str]:
+        """Claim `cid` legitimately, then backdate its lease on origin so it is expired."""
+        r = self.sb.run_frontier(repo, "claim", cid, "--by", holder)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        sess = _extract_session(r.stdout)
+        mod = _load_frontier_module(repo)
+        sha, lease = mod.holds()[cid]
+        expired = {
+            **lease,
+            "expires": (dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=60))
+            .replace(microsecond=0)
+            .isoformat(),
+        }
+        ok, out = mod.write_lease(cid, expired, sha, sha)
+        self.assertTrue(ok, out)
+        new_sha = _git(self.sb.remote, "rev-parse", f"refs/heads/hold/{cid}")
+        return sess, new_sha
+
     def test_s2_lapsed_lease_takeover_and_concurrent_takeover_race(self) -> None:
         """After a lease expires, concurrent challengers race via CAS and exactly one wins."""
         a = self.sb.clone("agent-a")
         b = self.sb.clone("agent-b")
         c = self.sb.clone("agent-c")
 
-        # Negative hours creates an already-lapsed lease on origin
-        r_a = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a", "--hours", "-0.01")
-        self.assertEqual(r_a.returncode, 0, r_a.stdout + r_a.stderr)
-        sha_a = _git(self.sb.remote, "rev-parse", "refs/heads/hold/c1")
+        _, sha_a = self._claim_and_expire(a, "c1", "agent-a")
 
         holds_out = self.sb.run_frontier(b, "holds").stdout
         self.assertIn("c1: expired", holds_out)
@@ -414,9 +429,7 @@ class TestFrontierStress(unittest.TestCase):
         a = self.sb.clone("agent-a")
         b = self.sb.clone("agent-b")
 
-        r_a = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a", "--hours", "-0.01")
-        self.assertEqual(r_a.returncode, 0, r_a.stdout + r_a.stderr)
-        sess_a = _extract_session(r_a.stdout)
+        sess_a, _ = self._claim_and_expire(a, "c1", "agent-a")
 
         r_ver = self.sb.run_frontier(a, "verify", "c1", "--session", sess_a)
         self.assertNotEqual(r_ver.returncode, 0)
@@ -5044,6 +5057,192 @@ class TestBriefRule(unittest.TestCase):
         cursor.write_text("not a digest\n")
         out = self._brief(a)
         self.assertIn("Minimal brief block for tests.", out, "an unrecognised cursor reprints the rule")
+
+
+class TestLeaseAndConsolidationFreshness(unittest.TestCase):
+    """Claim lease-and-consolidation-freshness: bounded --hours, pending consolidation exclusion, and cross-zone owned_paths."""
+
+    def setUp(self) -> None:
+        """Create a fresh isolated bare remote per test."""
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-freshness-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+
+    def tearDown(self) -> None:
+        """Remove temporary directories after each test."""
+        self._td.cleanup()
+
+    def test_claim_and_renew_bound_hours(self) -> None:
+        """`claim`, `renew` and `take_review` refuse invalid --hours and accept 0.1..24."""
+        repo = self.sb.clone("hours-agent")
+        invalid = ("nan", "0", "-1", "0.05", "24.01", "1000", "inf", "-inf", "abc")
+
+        for bad in invalid:
+            r = self.sb.run_frontier(repo, "claim", "c1", "--by", "agent-a", "--hours", bad)
+            self.assertNotEqual(r.returncode, 0, f"claim unexpectedly accepted --hours {bad}")
+            self.assertIn("--hours", r.stderr)
+        # No hold was created on origin by any refused attempt
+        self.assertEqual(self.sb.run_frontier(repo, "holds").stdout.strip(), "")
+
+        # Lower boundary 0.1 accepted
+        r_min = self.sb.run_frontier(repo, "claim", "c1", "--by", "agent-a", "--hours", "0.1")
+        self.assertEqual(r_min.returncode, 0, r_min.stdout + r_min.stderr)
+        sess = _extract_session(r_min.stdout)
+
+        # renew refuses every invalid value and leaves the hold intact
+        for bad in invalid:
+            r = self.sb.run_frontier(repo, "renew", "c1", "--session", sess, "--hours", bad)
+            self.assertNotEqual(r.returncode, 0, f"renew unexpectedly accepted --hours {bad}")
+            self.assertIn("--hours", r.stderr)
+
+        # renew accepts both boundaries 0.1 and 24
+        for good in ("0.1", "24"):
+            r = self.sb.run_frontier(repo, "renew", "c1", "--session", sess, "--hours", good)
+            self.assertEqual(r.returncode, 0, f"renew failed on --hours {good}: {r.stdout}{r.stderr}")
+
+        self.assertEqual(
+            self.sb.run_frontier(repo, "release", "c1", "--session", sess).returncode, 0
+        )
+
+        # Upper boundary 24 accepted on claim
+        r_max = self.sb.run_frontier(repo, "claim", "c2", "--by", "agent-a", "--hours", "24")
+        self.assertEqual(r_max.returncode, 0, r_max.stdout + r_max.stderr)
+
+        # take_review also enforces lifetime() bounds
+        mod = _load_frontier_module(repo)
+        for bad_val in (float("nan"), 0, -1, 24.1, float("inf"), True):
+            with self.assertRaises(SystemExit):
+                mod.take_review("c2", 1, "a" * 40, "reviewer", bad_val)
+
+    def test_pending_pr_hides_consolidation_candidate_until_closed(self) -> None:
+        """A claim named by an open PR disappears from brief's consolidation candidates and returns once closed unmerged."""
+        swarm_src = REPO_ROOT / "frontier" / "tools" / "swarm.py"
+        shutil.copy2(swarm_src, self.sb.seed / "frontier" / "tools" / "swarm.py")
+        flag_delta = (
+            "claim: c1\n"
+            "by: agent-a\n"
+            "outcome: done\n"
+            "evidence: commit deadbeef\n\n"
+            "**What was asked:** flag stale idea.\n"
+            "**What I found:** idea-one is superseded.\n"
+            "**Flag:** idea-one | rest | stale idea awaiting consolidation\n"
+        )
+        (self.sb.seed / "frontier" / "deltas" / "2026-11-29-flag-idea.md").write_text(flag_delta)
+        _git(self.sb.seed, "add", ".")
+        _git(self.sb.seed, "commit", "-m", "add swarm.py and consolidation flag")
+        _git(self.sb.seed, "push", "origin", "master")
+
+        repo = self.sb.clone("consolidation-agent")
+        head_sha = _git(repo, "rev-parse", "HEAD")
+        mod = _load_frontier_module(repo)
+
+        def _capture_brief(prs: list[dict[str, object]]) -> str:
+            buf = io.StringIO()
+            with (
+                mock.patch.object(mod, "read_open_prs", return_value=(prs, None)),
+                contextlib.redirect_stdout(buf),
+            ):
+                mod.brief({"shell"})
+            return buf.getvalue()
+
+        # Before any PR: idea-one is a consolidation candidate in brief and status
+        before = _capture_brief([])
+        self.assertIn("consolidate idea-one", before)
+        with mock.patch.object(mod, "read_open_prs", return_value=([], None)):
+            self.assertIn("consolidate idea-one", mod.render())
+
+        # With an open PR naming Claim: idea-one: absent from consolidation candidates
+        open_pr = [
+            {
+                "number": 999,
+                "title": "Consolidate idea-one",
+                "body": "Claim: idea-one\n\nRest idea-one.",
+                "head": {"sha": head_sha},
+                "base": {"ref": "master"},
+                "state": "open",
+                "draft": False,
+            }
+        ]
+        during = _capture_brief(open_pr)
+        consolidation_section = during.split("## Consolidation:", 1)[1].split("\n## ", 1)[0]
+        self.assertNotIn("consolidate idea-one", consolidation_section)
+        with mock.patch.object(mod, "read_open_prs", return_value=(open_pr, None)):
+            status_during = mod.render()
+            status_cons = status_during.split("## Consolidation and utility", 1)[1].split(
+                "\n## ", 1
+            )[0]
+            self.assertNotIn("consolidate idea-one", status_cons)
+
+        # Once the PR closes unmerged: present again in brief
+        after = _capture_brief([])
+        self.assertIn("consolidate idea-one", after)
+
+    def test_smooth_claim_owned_paths_conflict_checked_for_every_zone(self) -> None:
+        """A smooth claim whose owned_paths overlap a live hold is refused; one declaring none is unaffected."""
+        claims_dir = self.sb.seed / "frontier" / "claims"
+        (claims_dir / "smooth-overlap.toml").write_text(
+            _claim_toml(
+                "smooth-overlap",
+                zone="smooth",
+                owned_paths=["bench/workstation-queue.txt"],
+            )
+        )
+        (claims_dir / "smooth-unowned.toml").write_text(
+            _claim_toml(
+                "smooth-unowned",
+                zone="smooth",
+                owned_paths=[],
+            )
+        )
+        _git(self.sb.seed, "add", ".")
+        _git(self.sb.seed, "commit", "-m", "add smooth overlap and unowned claims")
+        _git(self.sb.seed, "push", "origin", "master")
+
+        a = self.sb.clone("agent-a")
+        b = self.sb.clone("agent-b")
+        c = self.sb.clone("agent-c")
+
+        # Striated hold owns bench/workstation-queue.txt
+        r_a = self.sb.run_frontier(a, "claim", "run-a", "--by", "agent-a")
+        self.assertEqual(r_a.returncode, 0, r_a.stdout + r_a.stderr)
+        sess_a = _extract_session(r_a.stdout)
+
+        # Smooth claim declaring overlapping owned_paths is refused
+        r_ov = self.sb.run_frontier(b, "claim", "smooth-overlap", "--by", "agent-b")
+        self.assertNotEqual(r_ov.returncode, 0)
+        self.assertIn("bench/workstation-queue.txt", r_ov.stderr)
+        self.assertIn("run-a", r_ov.stderr)
+
+        # Smooth claim declaring no owned_paths is unaffected
+        r_ok = self.sb.run_frontier(b, "claim", "smooth-unowned", "--by", "agent-b")
+        self.assertEqual(r_ok.returncode, 0, r_ok.stdout + r_ok.stderr)
+        sess_b = _extract_session(r_ok.stdout)
+
+        # Consolidation hold edits only a claim file, so it remains unaffected
+        r_cons = self.sb.run_frontier(
+            c, "claim", "smooth-overlap", "--by", "agent-c", "--consolidate"
+        )
+        self.assertEqual(r_cons.returncode, 0, r_cons.stdout + r_cons.stderr)
+        sess_c = _extract_session(r_cons.stdout)
+        self.assertEqual(
+            self.sb.run_frontier(c, "release", "smooth-overlap", "--session", sess_c).returncode,
+            0,
+        )
+
+        # Release run-a; smooth-overlap can now acquire and protect its owned_paths against striated claims
+        self.assertEqual(
+            self.sb.run_frontier(a, "release", "run-a", "--session", sess_a).returncode, 0
+        )
+        self.assertEqual(
+            self.sb.run_frontier(b, "release", "smooth-unowned", "--session", sess_b).returncode,
+            0,
+        )
+        r_sm = self.sb.run_frontier(b, "claim", "smooth-overlap", "--by", "agent-b")
+        self.assertEqual(r_sm.returncode, 0, r_sm.stdout + r_sm.stderr)
+
+        r_str = self.sb.run_frontier(c, "claim", "run-a", "--by", "agent-c")
+        self.assertNotEqual(r_str.returncode, 0)
+        self.assertIn("bench/workstation-queue.txt", r_str.stderr)
+        self.assertIn("smooth-overlap", r_str.stderr)
 
 
 secrets_counter = [0]
