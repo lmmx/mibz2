@@ -1,6 +1,6 @@
 claim: pressure-relief-enablement
 by: claude
-outcome: partial
+outcome: success
 evidence: frontier/tools/pressure_relief.py, frontier/tools/frontier.py (brief), tests/test_pressure_relief.py, .github/workflows/frontier.yml, #1509, #1462, #1541
 
 **What was asked:** Bootstrap the sensed first-priority recovery mechanism (#1509) into operational use from #1462's registration and #1541's projection, integrated rather than proposed.

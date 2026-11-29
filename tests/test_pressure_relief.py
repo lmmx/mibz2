@@ -92,6 +92,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(p.recovery_supply(p.project(roots, actions, fresh=True), ordinary=0, pending=0, remaining=9), 1)
 
 
+<<<<<<< HEAD
 def _live(lease):
     return bool(lease.get("live"))
 
@@ -192,5 +193,7 @@ class LiveAdapterTests(unittest.TestCase):
         self.assertTrue(all(line.startswith("- unknown") for line in lines))
 
 
+=======
+>>>>>>> origin/master
 if __name__ == "__main__":
     unittest.main()

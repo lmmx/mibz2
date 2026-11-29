@@ -78,6 +78,7 @@ def recovery_supply(projection, *, ordinary, pending, remaining, allowed=True):
     )
 
 
+<<<<<<< HEAD
 def claim_header(body):
     """The PR's first-line Claim header, exactly as frontier.claim_header reads it."""
     lines = (body or "").splitlines()
@@ -85,6 +86,8 @@ def claim_header(body):
     return m.group(1) if m else None
 
 
+=======
+>>>>>>> origin/master
 def _pin(sha):
     return isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) is not None
 
@@ -143,6 +146,7 @@ def queue_signals(ledger, remedies):
     ]
 
 
+<<<<<<< HEAD
 def workstation_ledger(queue_state):
     """Whole-queue exact-pin ledger from frontier's existing queue reading.
 
@@ -293,14 +297,20 @@ def frontier_lines(projected, issues=(), *, limit=8):
 
 
 def observe(*, limit=12, queue_state=None, f=None):
+=======
+def observe(*, limit=12):
+>>>>>>> origin/master
     """Read-only bounded live sensor using frontier's existing Git and PR access.
 
     Exact changed review cards and latest check runs are inspected for linked,
     non-draft PRs. Recheck open PR heads before returning. A partial observation
     is explicitly unknown, not an empty recovery frontier. This standalone
     adapter does not establish an independent repair hold or advertise launches.
+<<<<<<< HEAD
     Returns (signals, issues, fresh): fresh is False when the snapshot as a
     whole could not be taken or moved underneath us, so nothing may be projected.
+=======
+>>>>>>> origin/master
     """
     import json
     import pathlib
@@ -308,18 +318,30 @@ def observe(*, limit=12, queue_state=None, f=None):
     import subprocess
     import tomllib
 
+<<<<<<< HEAD
     if f is None:
         import frontier as f
+=======
+    import frontier as f
+>>>>>>> origin/master
 
     signals = []
     issues = []
     ok, _ = f._fetch_master(strict=False)
     if not ok:
+<<<<<<< HEAD
         return [], ["master unavailable"], False
     master = f.git("rev-parse", "origin/master")[1]
     prs, error = f.read_open_prs()
     if prs is None:
         return [], [error or "PR discovery unavailable"], False
+=======
+        return [], ["master unavailable"]
+    master = f.git("rev-parse", "origin/master")[1]
+    prs, error = f.read_open_prs()
+    if prs is None:
+        return [], [error or "PR discovery unavailable"]
+>>>>>>> origin/master
     linked = sorted(
         (p for p in prs if not p.get("draft") and
          f.claim_header(p.get("body")) not in (None, "none")),
@@ -380,6 +402,7 @@ def observe(*, limit=12, queue_state=None, f=None):
             signals.extend(check_signals(number, head, checks, fresh=True))
         except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
             issues.append(f"PR {number}: latest check-run metadata unavailable")
+<<<<<<< HEAD
     try:
         state = queue_state if queue_state is not None else f.read_workstation_queue_state(fetch=True)
         ledger = workstation_ledger(state)
@@ -392,11 +415,28 @@ def observe(*, limit=12, queue_state=None, f=None):
     latest, error = f.read_open_prs()
     if latest is None:
         return [], issues + [error or "PR refresh failed"], False
+=======
+    if hasattr(f, "workstation_ledger"):
+        try:
+            ledger = f.workstation_ledger(f.read_workstation_queue_state(fetch=True))
+            if ledger.get("state") == "unknown":
+                issues.append("whole-queue evidence unavailable")
+            else:
+                signals.extend(queue_signals(ledger, {}))
+        except (OSError, ValueError, KeyError, TypeError):
+            issues.append("whole-queue evidence unavailable")
+    else:
+        issues.append("whole-queue exact-pin ledger not installed")
+    latest, error = f.read_open_prs()
+    if latest is None:
+        return [], issues + [error or "PR refresh failed"]
+>>>>>>> origin/master
     latest_heads = {
         p["number"]: ((p.get("head") or {}).get("sha"), (p.get("base") or {}).get("sha"),
                       f.claim_header(p.get("body")), p.get("draft")) for p in latest
     }
     if any(latest_heads.get(n) != stamp for n, stamp in observed.items()):
+<<<<<<< HEAD
         return [], issues + ["PR snapshot moved; refresh before projecting"], False
     ok, _ = f._fetch_master(strict=False)
     if not ok or f.git("rev-parse", "origin/master")[1] != master:
@@ -438,6 +478,26 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
         return [f"- unknown: {i}" for i in issues] + [
             "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
     return frontier_lines(projected, issues)
+=======
+        return [], issues + ["PR snapshot moved; refresh before projecting"]
+    ok, _ = f._fetch_master(strict=False)
+    if not ok or f.git("rev-parse", "origin/master")[1] != master:
+        return [], issues + ["master snapshot moved; refresh before projecting"]
+    return signals, issues
+
+
+def main():
+    """Expose verified obstruction classes; never manufacture a repair reservation."""
+    signals, issues = observe()
+    print("Recovery pressure (read-only, independent repair eligibility not verified)")
+    for signal in sorted(signals, key=lambda s: s.key):
+        print(f"- {signal.key}: {signal.reason}; next action {signal.action}")
+    for issue in issues:
+        print(f"- unknown: {issue}")
+    if not signals and not issues:
+        print("- no sensed obstructions in this scope")
+    return 1 if issues else 0
+>>>>>>> origin/master
 
 
 if __name__ == "__main__":
