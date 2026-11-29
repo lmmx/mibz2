@@ -1,10 +1,10 @@
-id = "release-0-5-20"
+id = "input-window-rss-trim"
 holder = "claude"
-instance = "969cdf3d7545c456"
-session = "b12f3a2a4c4c"
-claimed_at = "2026-11-29T18:39:45+00:00"
-expires = "2026-11-29T21:39:45+00:00"
-owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
-mechanisms = ["release"]
+instance = "6f7872c282a0496d"
+session = "194fa9eea45a"
+claimed_at = "2026-11-29T18:41:54+00:00"
+expires = "2026-11-30T02:41:54+00:00"
+owned_paths = ["src/read.rs", "src/parallel.rs", "src/stream.rs", "src/trace.rs"]
+mechanisms = ["input-window-rss"]
 base = "8904c6a975ea277feaafdbc34109408e7a56fb41"
 released = false
