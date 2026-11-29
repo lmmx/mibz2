@@ -890,6 +890,13 @@ def take_review(cid, number, head, by, hours):
     snapshot = admission_snapshot()
     all_holds = holds()
     sha, lease = all_holds.get(cid, (None, None))
+    # A finished (released or expired) consolidation lease reserved a decision on the card,
+    # not work: it owns no paths, and its base is master at that decision, which an older
+    # implementation PR cannot descend from. It is no reservation of the PR's work, so the PR
+    # is recovered like never-reserved work below; the hold's tip is kept for the CAS.
+    if (lease is not None and not admission and lease.get("purpose") == "consolidation"
+            and not live(lease)):
+        lease = None
     # Recovery of exact-pin work that never had (or no longer has) a reservation:
     # the lease records unattested provenance, never a fabricated producer lease.
     recovered = lease is None

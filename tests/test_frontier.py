@@ -2238,6 +2238,42 @@ class TestFrontierStress(unittest.TestCase):
         # Lease stayed released throughout all refusals.
         self.assertTrue(mod.holds()["run-a"][1]["released"])
 
+    def test_take_review_recovers_finished_consolidation_lease(self) -> None:
+        """A released or expired consolidation lease's base does not bind an implementation PR.
+
+        Its base is master at the admission decision, which an older PR cannot descend from;
+        the PR is recovered like never-reserved work. A live consolidation lease still blocks.
+        """
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        cases = (("c1", 51, {"released": True}),
+                 ("c2", 52, {"released": False, "expires": "2000-01-01T00:00:00+00:00"}))
+        for cid, number, state in cases:
+            _, head, pr = self._released_pr_handoff(cid, status="open", number=number)
+            sha, lease = mod.holds()[cid]
+            consolidation = {**lease, **state, "purpose": "consolidation", "base": "f" * 40,
+                             "owned_paths": [], "mechanisms": []}
+            self.assertTrue(mod.write_lease(cid, consolidation, sha, sha)[0])
+            with mock.patch.object(mod, "read_pr", return_value=pr):
+                mod.take_review(cid, number, head, "reviewer", 1)
+            got = mod.holds()[cid][1]
+            self.assertEqual((got["phase"], got["pr"], got["holder"]),
+                             ("integration", number, "reviewer"))
+            self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+            self.assertNotIn("purpose", got)
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{cid}"), "merge-base",
+                                               "origin/master", head))
+
+        # A live consolidation lease on an open claim is not taken over.
+        _, head, pr = self._released_pr_handoff("c3", status="open", number=53)
+        sha, lease = mod.holds()["c3"]
+        held = {**lease, "released": False, "purpose": "consolidation", "base": "f" * 40,
+                "expires": "2999-01-01T00:00:00+00:00", "owned_paths": [], "mechanisms": []}
+        self.assertTrue(mod.write_lease("c3", held, sha, sha)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit):
+                mod.take_review("c3", 53, head, "reviewer", 1)
+        self.assertEqual(mod.holds()["c3"][1]["purpose"], "consolidation")
+
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
         _, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
