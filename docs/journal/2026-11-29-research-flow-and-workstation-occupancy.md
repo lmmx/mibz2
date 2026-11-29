@@ -76,3 +76,6 @@ A retrospective, before any new control rule, should establish:
 Potential obstructions include stale or incorrect work selection, contention for ownership, excessive handoffs, CI or review delays, unsupplied hardware, and work that never reaches an admissible implementation. None is yet quantified as the dominant cause. The example is selected because it is conspicuous, not a representative sample. A broader cohort and direct observation of availability are needed to confirm whether its experience is typical. If the evidence supports a system-level bottleneck, investigate its marginal effect on end-to-end useful throughput before altering priorities, launching more peers, or relaxing safeguards.
 
 **Disposition:** open question for future synthesis or exploration. Preserve this observation and its uncertainty; no new claim, schedule, metric gate, queue policy or automatic control mechanism is introduced here.
+
+
+Follow-up: [illustrative anticipatory-flow model and simulation](2026-11-29-research-flow-model/README.md). This is a hypothesis test, not a live regulatory change.
