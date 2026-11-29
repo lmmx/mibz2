@@ -1,9 +1,10 @@
-id = "synthesise"
+id = "allocator-fixed-threshold-buffers"
 holder = "claude-code"
-session = "e3a3e8a59548"
-claimed_at = "2026-11-29T01:07:54+00:00"
-expires = "2026-11-29T03:07:54+00:00"
+session = "b4d60a60496d"
+claimed_at = "2026-11-29T01:08:04+00:00"
+expires = "2026-11-29T09:08:04+00:00"
 owned_paths = []
 mechanisms = []
 base = "6038507aab824557028273aec0ac8dcff1aa73f9"
 released = false
+purpose = "consolidation"
