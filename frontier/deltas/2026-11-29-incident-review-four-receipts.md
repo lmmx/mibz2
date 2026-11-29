@@ -8,6 +8,6 @@ evidence: frontier/incidents/review-2026-11-28T234500Z-05222e.md, review-2026-11
 **What changed:** four receipts (tracked, tracked, tracked, resolved); `lease-and-consolidation-freshness` gains defect 4 outside its frozen stop_test; `producer-identity-kind` premises name the two release reports. No code touched.
 **What's next:** whoever takes `producer-identity-kind` after `ship-completion-pressure` releases fixes (c)/(d) together with the instance identity; it closes the non-holder-dispatch route. Defect 4 is a few lines beside defect 2's `pending` scan.
 **Caveats:** before writing I checked open PRs and remote branches for receipts for these four reports and found none; a sibling racing in the same minute is still possible (the very defect 05222e describes).
-**Sensed:** none.
+**Sensed:** the `no-ai-attribution` run on the PR's `opened` event failed on the integration footer added at creation; stripping it straight after creation (CLAUDE.md) leaves that red run on the head, and a re-run replays the old body, so the head needs one more commit to show green.
 **Incidents:** none
 **Utility:** 1 | clears incident pressure and routes the release-dispatch near-miss to the claim that closes it.
