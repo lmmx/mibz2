@@ -1,0 +1,41 @@
+id = "rle1-2load-layout-reregister"
+title = "Re-register the 2-load RLE1 kernels against their layout placebo, then adopt on master under PERFORMANCE-POLICY section 2"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "workflow-dispatch"]
+priority = 2
+status = "idea"
+owned_paths = ["src/rle.rs"]
+mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
+needs_louis = ""
+question = """
+The placebo arm (PR #1590, head `cc880911`: #1567's `src/rle.rs` with the 2-load kernels compiled in, kept by `black_box`, and the base's 4-load kernels dispatched) reproduced the `random` loss with none of the new code running. On CI's paired bench (Intel Xeon Platinum 8573C, 10 rounds, base `7ee1731b`), `random` 1T was +2.8% (+2.0, +3.7). The RLE1 stage was flat at +0.7% (−0.2, +1.6), so the old kernel ran. MTF+RLE2, byte-identical code, was +4.6% (+4.2, +5.0) on the Wikidata blocks. The verdict under `rle1-2load-random-discriminator`'s frozen rule is **layout**, not mechanism.
+
+What is the 2-load kernels' own effect, with layout held fixed? Then, does a change carrying them pass on current master?
+"""
+why = """
+The kernel cut the RLE1 stage by −56.5% on CI, gained −5.9% on `text` 1T and −3..−4% on `runs` and `onebyte` at every thread count, and needed no extra heap. The only thing blocking it was a secondary loss that the placebo shows does not come from the new code.
+"""
+stop_test = """
+Frozen before data (29 November 2026, before any head-vs-placebo run):
+1. **Mechanism run:** dispatch the Benchmark workflow with ref `build/rle1-2load-filter-ship` (`df6c129a`) and `base` = `cc88091124cbc6140c687ce5a5fbc39f00e98886`, both on merge base `7ee1731b`, so both arms carry the same code. PASS if all of these hold:
+   - no primary (`wikidata`, `text`) wall loss beyond noise at any thread count;
+   - no secondary wall loss above 2% (point estimate) beyond noise;
+   - peak RSS at most 1.005x;
+   - a gain beyond noise of ≥ 1.5% on `text`, or ≥ 5% on `runs` or `onebyte`.
+   Otherwise STOP, with a dead-end row.
+2. **Adoption, only after a PASS in step 1:** rebase the kernels onto current `master` as a PR, judged on its own CI paired bench under PERFORMANCE-POLICY.md section 2 (not under the original 2% clause, which this claim replaces only for the layout-confounded `random` and `records` rows). Merge only outside a release's stabilisation window (RELEASING §2a).
+3. Never re-run `df6c129a` against `7ee1731b` unchanged. Never relax step 1's bar after its data.
+"""
+done_when = """
+Step 1's bench is read and recorded in a delta (and, on STOP, in `dead-ends.tsv`). On PASS, step 2's PR is merged or dispositioned under its section-2 verdict.
+"""
+premises = [
+  "frontier/deltas/2026-11-29-rle1-2load-random-discriminator.md",
+  "frontier/claims/rle1-2load-random-discriminator.toml",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1590",
+  "https://github.com/lmmx/mibz2/pull/1567",
+]
