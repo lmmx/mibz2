@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "idea"
+status = "open"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/continuation.py"]
 mechanisms = ["frontier-damage-hardening"]
 needs_louis = ""
@@ -27,6 +27,10 @@ question = """
    - Isolate broken/missing/non-UTF-8 `refs/heads/wait/*` refs in `GitRefStore.list()` as `[malformed]` (keeping `show`/`get` strict `ContinuationError` `rc=2`) and guard non-int `priority`/`since` in `view()`.
 
 **Sequencing & coordination:** Build strictly after PR `#1341` (`ship-completion-pressure`) releases `frontier/tools/frontier.py`. Defect #10 (`limits.toml` fail-closed state in `brief`/`renew` + `max_live_holds = 0` drain) overlaps `swarm-quiet-state` and stays in `swarm-quiet-state` rather than duplicating its safety-gate change here.
+
+Narrowed and admitted 29 November 2026 (consolidation, delta 2026-11-29-consolidate-frontier-damage-hardening). The sequencing wait is discharged: #1341 merged (`2af3c14b`). Two parts have landed elsewhere and leave this claim: the `continuation.py` isolation (item 4) in #1387 (`d8954247`), and the non-finite/out-of-range `--hours` rejection (half of item 3) in #1550 (`7ee1731b`, `MIN_LEASE_HOURS`/`MAX_LEASE_HOURS`). Re-checked live on master `7ee1731b` and still open: `write_lease()` still builds TOML with `repr(v).replace("'", '"')`, so `--by "o'reilly"` writes `holder = "o"reilly"`, which `tomllib` rejects; and `holds()` still calls `tomllib.loads` unguarded on every `hold/*` ref, so that one lease crashes `brief`, `claim`, `verify` and `check` for every participant, while a ref with no `lease.toml` is silently dropped (fail-open on a lock). No `load_checked`/`_read_tsv_checked` or `mark` `subn` count exists yet. Build from `origin/ops/frontier-hardening` (`667eb508`, still on origin), cherry-picking only the unlanded `frontier.py` items onto current master; the lease-quoting and `holds()` isolation fixes come first, since each alone bricks the swarm.
+
+Carried 29 November 2026 (review of incident 2026-11-29T145600Z-c7e1a9, delta 2026-11-29-incident-review-c7e1a9): `check`'s static loop tests only that a `merged_into` destination exists, and the diff-time "is itself dropped" test reads each PR's own base, so concurrent consolidations (#1602-#1604) left two dropped claims merged into each other with `check` green. Add to the static loop: follow each `merged_into` chain over the full claim set; refuse a destination that is `dropped`, and any cycle; accept a `done` destination (`a6b-v2-fold -> a6b-zero-rss-endpoint-build` is legitimate). Hermetic test: a two-claim cycle and a chain ending at a dropped claim both fail; a chain ending at `done` passes. Optional, not required: a consolidator merging A into B also takes B's consolidation hold. The frozen stop test is unchanged; this item is part of the claim's hardening scope, not a new gate.
 """
 why = """
 One typo in a claim field (`owned_paths = "src/foo.rs"`), one apostrophe in `--by`, one malformed `hold/*` or `wait/*` ref, or a comma in `flags: a, b` currently crashes or bypasses swarm-wide coordination and flag invariants. All 18 fixes are already proven on scratch copies with zero regressions. Note: the `continuation.py` portion (Defect #9) is already landed separately on `ops/continuation-hardening`, leaving only the `frontier/tools/frontier.py` items once `#1341` merges.

@@ -67,9 +67,21 @@ SEMVER_TAG_RE = re.compile(r"^v([0-9]+)\.([0-9]+)\.([0-9]+)$")
 # decoder; without them here every queue entry (the
 # preflight's own included) would stale the receipt it serves. Everything outside this
 # allowlist — src/, python/, Cargo.toml, Cargo.lock, pyproject.toml, uv.lock, build.rs,
-# rust-toolchain*, .cargo/, .github/ (CI.yml builds the wheels), .just/ and Justfile (Deploy
-# Release runs `just release`, which edits Cargo.toml and Cargo.lock), and unknown paths — is
-# treated as performance-relevant (fail closed).
+# rust-toolchain*, .cargo/, .github/ (CI.yml builds the wheels) other than the check-only
+# workflows below, .just/ and Justfile (Deploy Release runs `just release`, which edits
+# Cargo.toml and Cargo.lock), and unknown paths — is treated as performance-relevant (fail
+# closed).
+#
+# Workflows that build or ship nothing of the crate or the wheels (attribution and frontier
+# checks, routing, ready/hold signals, the docs site): RELEASING §3.5's "verified
+# non-performance metadata". See NON_PERFORMANCE_EXACT.
+CHECK_ONLY_WORKFLOWS = (
+    "no-ai-attribution.yml",
+    "frontier.yml",
+    "channel-routing.yml",
+    "run-signal.yml",
+    "site.yml",
+)
 NON_PERFORMANCE_PREFIXES = (
     "docs/",
     "frontier/",
@@ -98,6 +110,11 @@ NON_PERFORMANCE_EXACT = frozenset(
         ".editorconfig",
         "SECURITY.md",
         "CITATION.cff",
+        # Check-only GitHub workflows: none builds, packages or publishes the crate or the
+        # wheels, so none can change the shipped decoder. Exact files only; the rest
+        # of .github/ (CI.yml builds the wheels, deploy.yml publishes) stays fail-closed, and a
+        # workflow added here must be re-audited whenever it gains a build or publish step.
+        *(f".github/workflows/{name}" for name in CHECK_ONLY_WORKFLOWS),
     }
 )
 

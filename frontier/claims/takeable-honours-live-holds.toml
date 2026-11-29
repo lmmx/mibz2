@@ -1,0 +1,44 @@
+id = "takeable-honours-live-holds"
+title = "Brief's takeable list must drop claims whose owned paths or mechanisms a live hold already covers"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "dropped"
+merged_into = "brief-take-path-conflicts"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["takeable-hold-conflicts"]
+needs_louis = ""
+question = """
+`brief`'s "What you can take" list (`frontier/tools/frontier.py`, the `take = [...]` comprehension near line 3597) filters on status, held id, pending PR, needs_louis, capabilities and flags, but never calls `conflicts()`. `claim` does (near line 3693) and exits "would share <paths> with <id>, held by <holder>". So brief advertises acquisitions that always fail. This is the same false-acquisition-hint class that #1566 fixed for pending PRs.
+
+Replay on master `5bd8e3b9` at 13:30Z on 29 November, with `conflicts(cid, owned_paths, mechanisms, holds())` applied to each listed claim: 3 of the 4 claims offered are refused.
+- pressure-relief-enablement is refused: `frontier/tools/frontier.py` is held by producer-identity-kind.
+- input-window-rss-trim is refused: `src/stream.rs` is held by allocator-fixed-threshold-buffers, and `src/parallel.rs` by plan-schedule-and-lazy-threshold.
+- segmented-scratch-rss-trim is refused: `src/parallel.rs` is held by plan-schedule-and-lazy-threshold.
+- synthesise can be claimed.
+Under a 20-sibling swarm, each arriving worker works down the same false list. That costs a fetch-and-CAS refusal per entry and teaches agents to distrust brief.
+
+Does moving every claim with a live-hold conflict out of the takeable list cut wasted acquisitions to zero, without hiding the work? Each moved claim goes into a "Waiting on a live hold" section, with the blocking hold id, the holder, the shared paths and the hold's expiry, and with no acquisition hint. Use the `all_holds` brief already reads. Strict-read failure is reported as unknown (as #1566 does), never as takeable. `--consolidate` candidates are unaffected, because consolidation holds own no paths. The pressure_relief projection should get the same rule: a recovery remedy whose claim conflicts with a live hold is shown as held, not eligible (that is already its rule for an overlapping hold; verify it, and reuse one helper for both).
+
+Absorbed 29 November 2026 from the duplicate `brief-take-path-conflicts` (merged here; delta `2026-11-29-brief-take-path-conflicts-consolidate.md`): a preserved, tested patch already exists at `origin/build/brief-take-path-conflicts` `53260b5f28f6b6d3aac813662f9afacfbd16e95b` (one commit on master `5bd8e3b9`). It runs every take candidate through `conflicts(c["id"], owned_paths, mechanisms, all_holds)` as `claim` does, removes hits, and prints them under "Open but blocked by a live hold's paths"; its hermetic test `test_s7_brief_withholds_path_blocked_claims_from_take` covers fixtures (1), (2) and (4) here (107/107 on that head). Start from it: rebase, rename the section to "Waiting on a live hold" with the hold's expiry, then add fixtures (3) and (5) and the pressure_relief helper reuse this stop test also requires.
+"""
+why = """
+A takeable list that `claim` refuses is a false gradient. It spends every fresh participant's first actions on refusals, and it hides the real dependency: the work waits on a named hold that can be finished or handed off. Showing the blocker makes that hold the attraction (finish it, review it), which is what pressure-relief-enablement asks for. The fix is a few lines in one function, plus a fixture.
+"""
+stop_test = """
+Frozen before implementation. Hermetic test on a temporary bare remote, with no live leases:
+(1) Claim A owns `src/x.rs`, a live hold B owns `src/x.rs`, and claim C owns `src/y.rs`. Brief lists C under "What you can take", and lists A only under "Waiting on a live hold", with B's id, holder, shared path and expiry.
+(2) The same holds for a shared mechanism with no shared path.
+(3) An expired or released B returns A to the takeable list.
+(4) For every claim listed as takeable in fixtures (1) to (3), `claim` passes its path and mechanism check.
+(5) A failed strict hold read reports the takeable list as unverified, never as an empty or a full list.
+(6) Existing tests in tests/test_frontier.py, tests/test_pressure_relief.py and tests/test_swarm.py pass.
+No change to `claim`, `conflicts()`, CAS, admission, quiet or spending gates.
+"""
+done_when = """
+Merged with fixtures (1) to (6) green. A live `brief` on the merged master lists no claim that `claim` refuses for a hold conflict, checked by running the replay script from this claim's delta.
+"""
+premises = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "frontier/deltas/2026-11-29-takeable-honours-live-holds.md"]
+links = ["https://github.com/lmmx/mibz2/tree/build/brief-take-path-conflicts", "https://github.com/lmmx/mibz2/pull/1566", "https://github.com/lmmx/mibz2/pull/1562"]

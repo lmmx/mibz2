@@ -1,0 +1,35 @@
+id = "multistream-head-split"
+title = "Exact byte-aligned stream heads as scan-free split points for multistream .bz2 (Wikipedia multistream, pbzip2)"
+kind = "probe"
+zone = "smooth"
+needs = ["shell", "rust", "i9"]
+priority = 3
+status = "open"
+owned_paths = []
+mechanisms = ["scan"]
+needs_louis = ""
+question = """
+Every stream after the first starts byte-aligned with `BZh[1-9]` + block (or end) magic, so a byte search finds every stream head without the serial Huffman scan, and a split there is exact by construction (a false head makes the previous piece end mid-stream, which `decode` refuses). On a 4-core VM the public-API oracle `examples/stream_split_oracle.rs` gives split / shipped at matched compute threads 0.631 (c = 2), 0.972 (3), 1.107 (4) on text ms400k; every VM corpus's balance 1 + k* (4.2-6.5) is at or above the VM's 4 cores, where the work bound (S + W)/c gains least over max(S, W/(c - 1)). On the i9 text is scanner-bound and flat from k = 5 to 10, where the derived ratio is 0.49-0.79 at c = 10 (docs/notebook/2026-11-29-explore-multistream-head-split.md). Does the oracle, run unchanged on the i9, confirm it?
+
+Narrowed and admitted 29 November 2026 (consolidation, delta 2026-11-29-consolidate-multistream-head-split). Premise correction: the shipped i9 text wall at 8-10T is not scanner-bound. `docs/notebook/2026-11-28-explore-shipped-knee-worker-bound.md` (DECODER.md, "No 8-worker tie") reads i9 text at S = 20-36 ms against a wall of 50-78 ms: neither station sets it, the per-call lifecycle term does, and more workers make text slower (6/24 / 8/32 = 0.873 at unpinned 10T). The derived 0.49-0.79 assumed shipped wall = S, so it is not a valid prediction. The re-derived model is split = (S + W)(1 + ε)/c + L_split against shipped = max(S, W/k) + L, where L is the lifecycle-and-coupling term both pay (the oracle spawns its threads per call, as `decode_parallel` does). If L_split is close to L, the ratio is no worse than the old formula's, but this is unmeasured; the i9 run measures it directly. Because extra workers slow shipped text, the recipe should also record `decode_parallel(k)` for k = 1..9 and report split(c = 10) against the best shipped median, so a reader can see whether a pass against `decode_parallel(9)` is only a pass against an oversubscribed plan. The stop test itself is unchanged (C2).
+
+Attribution before data, 29 November 2026 (consolidation of synthesise-38's flag, delta 2026-11-29-consolidate-multistream-head-split-attribution). Pass 38 (read on master aa32a836, before the narrowing above landed in #1624) asks the recipe to record `wall - max(S, W/k)` for `decode_parallel(c - 1)` on the same files, so a PASS divides between scan removal and lifecycle removal. The re-derived model above already carries L; what was missing is a measure of S and W at text scale. `examples/ab.rs`'s `thread_cpu` cannot supply it: it ticks in 10 ms steps and reads 0 or 10 ms on every text cell of the v0.5.20 preflight (pass 38, finding 1), against S = 20-36 ms. The recipe should therefore add, per corpus, one traced pass of the existing `examples/occupancy.rs` (`--features trace`, the shipped `parallel_with` workload and plan) at `--threads` matching each `decode_parallel(c - 1)` cell, recording traced scanner busy S and mean worker busy W/k, and report L = wall - max(S, W/k) beside each split ratio. The traced pass is attribution only: the trace's overhead keeps it out of the gated ratio, which stays on untraced walls. No new instrumentation and no new gate.
+"""
+why = """
+Multistream is the shape of the most widely read large .bz2 files (Wikipedia's pages-articles-multistream dumps, one stream per 100 pages; pbzip2 output). If the scanner-bound text regime on the i9 converts, a production form (stream-split only when the scanner binds, or several scanners each taking whole streams into the one worker pool) is a 1.3-2.0x derived lever on those files at 10 threads, with no speculation, Finder or seam handling, unlike `pooled-scan-hybrid`. On Wikidata-like content (k* 7.2-9.5) the same formula loses or ties, so it is input-conditional by design.
+"""
+stop_test = """
+To be frozen by the taker before data (C1a), as a frozen, reviewed recipe running `examples/stream_split_oracle --open --per-thread 8 --rounds 9 --threads 2,4,6,8,10` (and the same with `decode_parallel(c - 1)` paired by c) on the i9, on text x4 ms400k and ms900k (built from `ab gen` text as in the note, SHA-256 recorded) and a Wikidata x4 ms400k re-encoding. Suggested rule: PASS (open a build claim at idea for the scanner-bound-only form) if split(c = 10) / decode_parallel(9) has upper bound <= 0.85 on text ms400k; STOP with a dead-ends row scoped to multistream if >= 0.95 on both text files; otherwise record and narrow. Wikidata is recorded, not gated.
+"""
+done_when = """
+The i9 bundle read and judged, a delta, and either a build claim at idea or a scoped dead-ends row.
+"""
+premises = [
+  "docs/notebook/2026-11-29-explore-multistream-head-split.md",
+  "examples/stream_split_oracle.rs",
+  "frontier/DECODER.md",
+]
+links = [
+  "frontier/claims/pooled-scan-hybrid.toml",
+  "docs/notebook/2026-11-27-text-knee-i9.md",
+]

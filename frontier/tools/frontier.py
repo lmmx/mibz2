@@ -4,6 +4,7 @@
     frontier.py status                              rewrite frontier/STATUS.md from files and open PRs
     frontier.py check                               validate the frontier's files
     frontier.py news                                list unposted default/experimental ledger changes
+    frontier.py workstation                         whole-queue exact-pin ledger, ready-tag plan, supply (read-only)
     frontier.py claim ID --by AGENT [--hours N] [--consolidate]   acquire a hold, atomically, on origin
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
@@ -90,6 +91,7 @@ DEAD_COLS = ["claim", "verdict", "what it showed", "evidence"]
 SURFACE_COLS = ["target", "part", "what", "room_1w", "room_8w", "state", "evidence", "claims"]
 WORKSTATION_RE = re.compile(r"\b(?:workstation|i9(?:-\d+[a-z]*)?|workstation-queue)\b", re.IGNORECASE)
 RECENT_QUEUE_TAIL = 3
+SUPPLY_LIMIT = 3
 PROVENANCE_RUN_KEYS = ("recipe", "head", "commit")
 DELTA_VERDICTS = {
     "probe-pass",
@@ -238,7 +240,8 @@ def swarm_lines():
     try:
         live_runs = [r for r in mod.runs() if r[2].get("state") != "stopped"]
         out += [
-            f"- run {tag}: {d.get('mode')} {d.get('state')}, attempts {d.get('attempts')}, "
+            f"- run {tag}: {d.get('mode')} {d.get('state')}"
+            f"{mod.pulse_words(d) if hasattr(mod, 'pulse_words') else ''}, attempts {d.get('attempts')}, "
             f"started {d.get('started')}, archived {d.get('archived')}; {d.get('reason')}"
             for tag, _, d in live_runs
         ]
@@ -418,8 +421,13 @@ def _fetch_master(strict=False):
     return rc == 0, out
 
 
-def holds(fetch=True, strict=True):
-    """{id: (sha, lease)} for every hold on origin; fail closed on fetch error when strict."""
+def holds(fetch=True, strict=True, status=None):
+    """{id: (sha, lease)} for every hold on origin; fail closed on fetch error when strict.
+
+    A non-strict failed fetch returns {}; pass a dict as `status` to learn which (`ok`).
+    """
+    if status is not None:
+        status["ok"] = True
     if fetch:
         rc, out = git(
             "fetch", "-q", "--prune", "origin", "+refs/heads/hold/*:refs/remotes/origin/hold/*"
@@ -427,6 +435,8 @@ def holds(fetch=True, strict=True):
         if rc != 0:
             if strict:
                 sys.exit(f"cannot fetch holds from origin:\n{out}")
+            if status is not None:
+                status["ok"] = False
             return {}
     rc, out = git("for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold")
     found = {}
@@ -495,6 +505,55 @@ def lease_identity():
         "GIT_COMMITTER_NAME": name,
         "GIT_COMMITTER_EMAIL": email,
     }
+
+
+INSTANCE_FILE = "frontier-instance"
+
+
+def checkout_instance():
+    """This checkout's participant instance: random, minted once, kept in its own git dir.
+
+    It is tool-derived rather than a free-text label, so a producer cannot pass the
+    producer-differs check under another `--by`, and a session id read off origin does not
+    make another checkout its holder (claim producer-identity-kind; Louis, 28 November 2026:
+    "Independent instance"). It is still self-declared: deleting the file mints a new one.
+    Returns None when the git dir cannot be resolved or written.
+    """
+    rc, out = git("rev-parse", "--git-path", INSTANCE_FILE)
+    if rc or not out:
+        return None
+    p = pathlib.Path(out)
+    p = p if p.is_absolute() else REPO / p
+    try:
+        value = p.read_text(encoding="utf-8").strip()
+        if re.fullmatch(r"[0-9a-f]{16}", value):
+            return value
+    except OSError:
+        pass
+    value = secrets.token_hex(8)
+    try:
+        tmp = p.with_name(p.name + f".{secrets.token_hex(4)}.tmp")
+        tmp.write_text(value + "\n", encoding="utf-8")
+        tmp.replace(p)
+        return p.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+
+
+def _holder_words(lease):
+    """Name a live holder for a refusal: its kind and instance, never its session secret."""
+    inst = lease.get("instance")
+    return f"{lease.get('holder')}" + (f" (instance {inst[:8]})" if inst else "")
+
+
+def _same_instance_or_exit(lease, action):
+    """Refuse when the lease records an instance and this checkout is not it."""
+    recorded = lease.get("instance")
+    if recorded and checkout_instance() != recorded:
+        sys.exit(
+            f"refused: {action}: this checkout is not the holder's instance "
+            f"(held by {_holder_words(lease)}); a session id read off origin is not a hold"
+        )
 
 
 def write_lease(cid, lease, parent, expected, admission=None):
@@ -765,6 +824,33 @@ def _trunk_item(cid):
     return {}
 
 
+def pr_paths(number, head):
+    """Paths the exact PR head changes against its merge base with origin/master, or None."""
+    rc, _ = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
+    if rc or git("rev-parse", "FETCH_HEAD")[1] != head:
+        return None
+    rc, base = git("merge-base", "origin/master", head)
+    if rc:
+        return None  # shallow or unrelated history: unknown, never an empty diff
+    rc, out = git("diff", "--name-only", base, head)
+    return None if rc else [line for line in out.splitlines() if line]
+
+
+ADMISSION_RECORD_PREFIXES = ("frontier/deltas/", "frontier/incidents/")
+
+
+def admission_shaped(cid, paths):
+    """True iff a PR changes only `cid`'s own card plus delta/incident records.
+
+    Such a PR is a consolidation (admission, narrowing, rest) of the claim, not an
+    implementation of it. Unknown paths (None) are never admission-shaped.
+    """
+    card = f"frontier/claims/{cid}.toml"
+    return bool(paths) and card in paths and all(
+        p == card or p.startswith(ADMISSION_RECORD_PREFIXES) for p in paths
+    )
+
+
 def take_review(cid, number, head, by, hours):
     """Transfer a live claim reservation, or resume a released/expired PR claim into integration."""
     hours = lifetime(hours)
@@ -773,22 +859,62 @@ def take_review(cid, number, head, by, hours):
     if not by or by == "unknown":
         sys.exit("integration requires a named participant")
     check_review_pr(cid, number, head)
-    c = review_card(cid, number, head, statuses=("open", "review"))
     _fetch_master(strict=True)
     trunk = _trunk_item(cid)
-    if not trunk or trunk.get("status") not in ("open", "review") or trunk.get("needs_louis"):
+    # An unadmitted (idea/blocked) claim's PR is integrable here only when it is the
+    # claim's own consolidation: card plus records. Its implementation PR instead
+    # needs admission first (`claim ID --consolidate`), never a review lease.
+    admission = trunk.get("status") in ("idea", "blocked") and not trunk.get("needs_louis")
+    if admission:
+        paths = pr_paths(number, head)
+        if paths is None:
+            sys.exit(f"cannot read PR #{number}'s exact diff; refusing integration transition")
+        if not admission_shaped(cid, paths):
+            sys.exit(f"{cid} is {trunk.get('status')}: PR #{number} implements an unadmitted claim; "
+                     f"admit it first with `frontier.py claim {cid} --consolidate`")
+        rc, body = git("show", f"{head}:frontier/claims/{cid}.toml")
+        try:
+            c = tomllib.loads(body) if rc == 0 else {}
+        except tomllib.TOMLDecodeError:
+            c = {}
+        if c.get("id") != cid:
+            sys.exit(f"PR #{number} does not carry {cid}'s card at its exact head")
+    else:
+        c = review_card(cid, number, head, statuses=("open", "review"))
+    if not trunk or trunk.get("needs_louis") or (
+        not admission and trunk.get("status") not in ("open", "review")
+    ):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
     if c.get("needs_louis"):
         sys.exit(f"{cid} requires an owner decision")
     rest, quiet_at, words = rest_state()
     if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
         sys.exit(f"not transferred: {words}")
-    admission = admission_snapshot()
+    snapshot = admission_snapshot()
     all_holds = holds()
     sha, lease = all_holds.get(cid, (None, None))
-    if not lease:
-        sys.exit(f"{cid} has no existing reservation to transfer")
+    # A finished (released or expired) consolidation lease reserved a decision on the card,
+    # not work: it owns no paths, and its base is master at that decision, which an older
+    # implementation PR cannot descend from. It is no reservation of the PR's work, so the PR
+    # is recovered like never-reserved work below; the hold's tip is kept for the CAS.
+    if (lease is not None and not admission and lease.get("purpose") == "consolidation"
+            and not live(lease)):
+        lease = None
+    # Recovery of exact-pin work that never had (or no longer has) a reservation:
+    # the lease records unattested provenance, never a fabricated producer lease.
+    recovered = lease is None
+    if recovered:
+        mb_rc, work_base = git("merge-base", "origin/master", head)
+        if mb_rc:
+            sys.exit("cannot establish the PR's work base (shallow history?); "
+                     "`git fetch --unshallow origin` and retry")
+        lease = {"id": cid, "producer": "unattested", "base": work_base,
+                 "owned_paths": [], "mechanisms": [], "released": True,
+                 "provenance": "unattested"}
     is_live = live(lease)
+    if is_live and admission and lease.get("purpose") == "consolidation":
+        sys.exit(f"{cid}'s consolidation is still held by {lease.get('holder')}; "
+                 "its holder integrates it, or wait for release or expiry")
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
     if not is_live and sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
@@ -805,20 +931,33 @@ def take_review(cid, number, head, by, hours):
     if lease.get("terminal") and lease.get("pr") != number:
         sys.exit(f"{cid} was already closed for a different PR")
     producer = lease.get("producer", lease.get("holder"))
-    if not producer or by == producer:
+    # The producer's instance: on a first handoff the claim lease's own; afterwards carried.
+    producer_instance = (
+        lease.get("producer_instance") if "producer" in lease else lease.get("instance")
+    )
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
+    if not producer:
         sys.exit("integration handoff requires a participant different from the producer")
+    if producer_instance and instance == producer_instance:
+        sys.exit("refused: integration handoff requires a participant different from the producer "
+                 "(this checkout is the producer's instance, whatever --by says)")
+    if by == producer and not producer_instance:
+        sys.exit("refused: integration handoff requires a participant different from the producer "
+                 "(the producer's lease records no instance, so an equal name cannot be told apart)")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
-    trunk_paths = list(trunk.get("owned_paths", []) or [])
-    card_paths = list(c.get("owned_paths", []) or [])
+    trunk_paths = [] if admission else list(trunk.get("owned_paths", []) or [])
+    card_paths = [] if admission else list(c.get("owned_paths", []) or [])
     owned_paths = list(
         dict.fromkeys(list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths))
     )
     mechanisms = list(
         dict.fromkeys(
             list(lease.get("mechanisms", []))
-            + list(trunk.get("mechanisms", []))
-            + list(c.get("mechanisms", []))
+            + ([] if admission else list(trunk.get("mechanisms", [])))
+            + ([] if admission else list(c.get("mechanisms", [])))
         )
     )
     hit = conflicts(cid, owned_paths, mechanisms, all_holds)
@@ -829,6 +968,7 @@ def take_review(cid, number, head, by, hours):
         **lease,
         "holder": by,
         "producer": producer,
+        "instance": instance,
         "session": secrets.token_hex(6),
         "owned_paths": owned_paths,
         "mechanisms": mechanisms,
@@ -838,12 +978,24 @@ def take_review(cid, number, head, by, hours):
         "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "released": False,
     }
+    if producer_instance:
+        updated["producer_instance"] = producer_instance
+    else:
+        updated.pop("producer_instance", None)
     updated.pop("terminal", None)
-    ok, out = write_lease(cid, updated, sha, sha, admission)
+    if admission:
+        updated["purpose"] = "consolidation"
+    else:
+        updated.pop("purpose", None)
+    ok, out = write_lease(cid, updated, sha, sha, snapshot)
     if not ok:
         sys.exit(f"integration not acquired: {out}")
     print(f"acquired integration {cid} for PR #{number}; your session is {updated['session']}")
-    if is_live:
+    if recovered:
+        print("Recovered unreserved exact-pin work: provenance unattested. This lease is ownership "
+              "of the integration, not independent approval of the inherited implementation; "
+              "every review, CI and merge gate applies as written.")
+    elif is_live:
         print("Existing reservation transferred; verify exact head and all normal merge gates.")
     else:
         print("Fresh integration reservation acquired; verify exact head and all normal merge gates.")
@@ -1197,6 +1349,35 @@ def _evidence_bundle_commit(ev_sha, rel_path):
     return ev_sha
 
 
+def _ready_since_release(shas):
+    """Return the subset of `shas` committed no earlier than the last release tag's commit.
+
+    The last-three tail alone drops an entry inserted ahead of one already run
+    (incident 2026-11-29T132750Z-423eee); scanning every ready entry instead counts
+    19 November entries whose bundles never recorded their tagged commit. The last
+    release tag separates the two. One `git log` call; a SHA missing locally, or no
+    tag at all, is left out, so the bound only ever adds to the tail.
+    """
+    if not shas:
+        return set()
+    rc, tag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "origin/master")
+    if rc != 0 or not tag:
+        return set()
+    rc, floor = git("log", "-1", "--format=%ct", f"{tag}^{{commit}}")
+    if rc != 0 or not floor.strip().isdigit():
+        return set()
+    floor = int(floor.strip())
+    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
+    if rc != 0:
+        return set()
+    keep = set()
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1].isdigit() and int(parts[1]) >= floor:
+            keep.add(parts[0])
+    return keep
+
+
 def read_workstation_queue_state(fetch=True):
     """Inspect repository-local workstation queue starvation vs origin/evidence; fail closed."""
     if fetch:
@@ -1318,17 +1499,8 @@ def read_workstation_queue_state(fetch=True):
             "held_tags": held_tags,
             **extra,
         }
-    bundle_cache = extra["bundle_cache"]
-
     def has_evidence(recipe, sha):
-        dirs = list(dict.fromkeys([recipe, recipe.removeprefix("bench-")]))
-        for d in dirs:
-            for rel in bundles_by_dir.get(d, []):
-                if rel not in bundle_cache:
-                    bundle_cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
-                if sha in bundle_cache[rel]["commits"]:
-                    return True
-        return False
+        return pin_has_evidence(extra, recipe, sha)
 
     try:
         watermark = -1
@@ -1339,8 +1511,13 @@ def read_workstation_queue_state(fetch=True):
                 break
         runnable = []
         tail_start = max(0, len(ready_list) - RECENT_QUEUE_TAIL)
-        for pos in range(tail_start, max(tail_start, watermark)):
+        since_release = _ready_since_release(
+            [sha for _, _, sha in ready_list[: max(0, min(tail_start, watermark))]]
+        )
+        for pos in range(0, max(0, watermark)):
             recipe, _, sha = ready_list[pos]
+            if pos < tail_start and sha not in since_release:
+                continue
             if not has_evidence(recipe, sha):
                 runnable.append((recipe, sha))
         for pos in range(watermark + 1, len(ready_list)):
@@ -1396,6 +1573,19 @@ def _mentions_workstation(c):
 
 
 def workstation_pressure(
+    claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=None
+):
+    """Derived replenishment pressure plus, on a verified starved queue, prototype supply."""
+    result = _workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=can
+    )
+    result["supply"] = prototype_supply(
+        claims, result, prs, flags, all_holds, queue_state, can=can
+    )
+    return result
+
+
+def _workstation_pressure(
     claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=None
 ):
     """Derive ephemeral effective P1 priority for shortest eligible workstation validation path."""
@@ -1501,6 +1691,324 @@ def workstation_pressure(
     return result
 
 
+def pin_has_evidence(queue_state, recipe, sha):
+    """Whether origin/evidence holds a bundle for `recipe` recording exactly `sha` as its run.
+
+    Presence only: the bundle's result is never read or scored here. Raises on an unreadable
+    bundle (missing or invalid evidence is not absence of evidence).
+    """
+    cache = queue_state["bundle_cache"]
+    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        for rel in queue_state["bundles_by_dir"].get(d, []):
+            if rel not in cache:
+                cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
+            if sha in cache[rel]["commits"]:
+                return True
+    return False
+
+
+def workstation_ledger(queue_state):
+    """The whole repository queue's exact-pin ledger, for barriers and ready-tag hygiene.
+
+    Unlike the replenishment read, which trusts the evidence watermark beyond a recent tail,
+    every signalled queue entry's exact ready pin is checked against origin/evidence, so this
+    is a completion proof, not an approximation. Fails closed: any unreadable input is
+    `unknown`, never `clear`.
+    - outstanding: queued, ready-tagged, not held, no bundle for the exact pin. Outstanding
+      pins are treated as occupied workstation capacity whether or not a run is observed.
+    - evidenced: queued and ready-tagged, with returned exact-pin evidence: readback and
+      disposition work, then retirement; never execution supply.
+    - held: queued recipes with a hold/ tag, excluded from barriers and reported apart.
+    - unsignalled: queued without a ready tag (not runnable).
+    - orphans: ready tags with no queue entry (never runnable, never demand).
+    The physical workstation's state is unknown throughout; nothing here infers idleness.
+    """
+    empty = {
+        "state": "unknown",
+        "reason": queue_state.get("reason", "queue state unavailable"),
+        "outstanding": [],
+        "evidenced": [],
+        "held": [],
+        "unsignalled": [],
+        "orphans": [],
+    }
+    if queue_state.get("state") == "unknown" or "entries" not in queue_state:
+        return empty
+    ready_tags, hold_tags = queue_state["ready_tags"], queue_state["hold_tags"]
+    queued = list(dict.fromkeys(r for r, _, _ in queue_state["entries"]))
+    in_queue = set(queued)
+    out = {**empty, "state": "clear", "reason": ""}
+    out["held"] = [r for r in queued if r in hold_tags]
+    out["unsignalled"] = [r for r in queued if r not in ready_tags and r not in hold_tags]
+    try:
+        for r in queued:
+            if r in hold_tags or r not in ready_tags:
+                continue
+            sha = ready_tags[r]
+            key = "evidenced" if pin_has_evidence(queue_state, r, sha) else "outstanding"
+            out[key].append((r, sha))
+        for r in sorted(ready_tags):
+            if r not in in_queue:
+                sha = ready_tags[r]
+                out["orphans"].append((r, sha, pin_has_evidence(queue_state, r, sha)))
+    except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+        return {**empty, "reason": f"cannot inspect evidence bundle: {exc}"}
+    n = len(out["outstanding"])
+    out["state"] = "outstanding" if n else "clear"
+    out["reason"] = (
+        f"{n} queued exact pin(s) without returned evidence"
+        if n
+        else f"every one of {len(out['evidenced'])} signalled queue entry(ies) has exact-pin evidence"
+    )
+    return out
+
+
+def retirement_plan(ledger):
+    """Ready-tag hygiene: what may be retired, in which order, and what is only reported.
+
+    Never a destructive action itself, and nothing here dispatches. Master's run-signal.yml has
+    no race-safe `retire` signal (a delete guarded by a compare-and-swap on the named pin and the
+    absence of a hold tag), so every tag retirement is a reported candidate only. Nothing is a
+    candidate because of its age, and an unknown ledger plans nothing.
+    """
+    if ledger["state"] == "unknown":
+        return [("report", None, None, f"ledger unknown ({ledger['reason']}); plan nothing")]
+    plan = []
+    for r, sha in ledger["evidenced"]:
+        plan.append(
+            (
+                "dequeue",
+                r,
+                sha,
+                "exact-pin evidence returned: once its verdict is read and recorded in a delta, "
+                "remove the queue line (a queue-only PR), then retire the tag",
+            )
+        )
+    for r, sha, evidenced in ledger["orphans"]:
+        if evidenced:
+            plan.append(
+                (
+                    "retire",
+                    r,
+                    sha,
+                    "bare tag, already evidenced: a retirement candidate once its verdict is "
+                    "recorded; reported only, since run-signal.yml has no guarded retire signal yet",
+                )
+            )
+        else:
+            plan.append(
+                (
+                    "report",
+                    r,
+                    sha,
+                    "bare tag without evidence or queue entry: not runnable supply; may be in "
+                    "preparation, so report only",
+                )
+            )
+    return plan
+
+
+def _supply_pin(c, prs_by_claim, preserved):
+    """(pin, provenance) of claim `c`'s already-implemented candidate, or (None, why)."""
+    for pr in prs_by_claim.get(c["id"], []):
+        sha = ((pr.get("head") or {}).get("sha")) or ""
+        if not pr.get("draft") and re.fullmatch(r"[0-9a-f]{40}", sha):
+            return sha, f"PR #{pr['number']} head"
+    blob = " ".join(
+        str(x)
+        for x in [c.get("branch", ""), *(c.get("links") or []), c.get("question", ""), c.get("why", "")]
+    )
+    names = list(dict.fromkeys(re.findall(r"\bpreserve/[A-Za-z0-9._/-]*[A-Za-z0-9]", blob)))
+    if names and preserved is None:
+        return None, "preserved branch named, but origin's preserve/* refs could not be listed"
+    for name in names:
+        if name in (preserved or {}):
+            return preserved[name], f"{name} tip"
+    return None, "no exact-head PR or verified preserved branch"
+
+
+def prototype_supply(
+    claims, pressure, prs, flags, all_holds, queue_state, preserved=None, can=None, ledger=None
+):
+    """Already-implemented, unvalidated candidates, only when the queue is verified starved.
+
+    An extension of workstation-pressure, never a second pressure: it assigns nothing, changes
+    no priority and dispatches nothing. Existing replenishment paths (actionable, under review
+    or being prepared) suppress it, so one shortage is never procured twice. Returns a dict
+    with `note`, `candidates` [(rank, claim, pin, provenance, action)] and `preparing`.
+    """
+    out = {"note": "", "candidates": [], "preparing": []}
+    if queue_state.get("state") != "starved":
+        out["note"] = (
+            "inactive (fail-closed: queue state unknown)"
+            if queue_state.get("state") == "unknown"
+            else "inactive (an outstanding runnable pin occupies capacity; no extra procurement)"
+        )
+        return out
+    if prs is None:
+        out["note"] = "inactive (fail-closed: open PR discovery unavailable)"
+        return out
+    existing = pressure["review_ready"] or pressure["actionable"] or pressure["in_progress"]
+    if existing:
+        out["note"] = (
+            "satisfied by the existing replenishment path above; no duplicate procurement"
+        )
+        return out
+    # The recent-tail read is not a completion proof: starvation is confirmed on the whole queue.
+    ledger = ledger or workstation_ledger(queue_state)
+    if ledger["state"] == "unknown":
+        out["note"] = f"inactive (fail-closed: {ledger['reason']})"
+        return out
+    if ledger["outstanding"]:
+        names = ", ".join(r for r, _ in ledger["outstanding"][:4])
+        out["note"] = (
+            f"inactive ({len(ledger['outstanding'])} queued exact pin(s) without evidence in the "
+            f"whole-queue ledger occupy capacity: {names}{'…' if len(ledger['outstanding']) > 4 else ''}; "
+            "retire completed ones under `frontier.py workstation`)"
+        )
+        return out
+    if preserved is None:
+        names_preserved = any(
+            "preserve/" in " ".join(str(x) for x in [c.get("branch", ""), *(c.get("links") or []),
+                                                    c.get("question", ""), c.get("why", "")])
+            for c in claims
+            if c.get("status") not in ("done", "dropped")
+        )
+        preserved = preserved_branches() if names_preserved else {}
+    dead = _dead_end_ids()
+    prs_by_claim = {}
+    for pr in prs:
+        cid = claim_header(pr.get("body"))
+        if cid and cid != "none":
+            prs_by_claim.setdefault(cid, []).append(pr)
+    entries = queue_state.get("entries", [])
+    queued = {r for r, _, _ in entries}
+    live_holds = {k: v for k, (_, v) in all_holds.items() if live(v)}
+    ranked = []
+    for c in claims:
+        if c.get("status") not in ("idea", "open", "review", "blocked"):
+            continue
+        if c.get("kind") not in ("build", "run") or c.get("needs_louis") or c["id"] in dead:
+            continue
+        if any(_flag_matches(h, c["id"], c) for _, h in flags):
+            continue
+        recipe, ambiguity = _claim_recipe(c, entries)
+        if ambiguity or _is_ordinary_ci_claim(c, recipe):
+            continue
+        pin, provenance = _supply_pin(c, prs_by_claim, preserved)
+        if pin is None:
+            continue
+        try:
+            if recipe and pin_has_evidence(queue_state, recipe, pin):
+                continue  # already tested at this exact pin: readback, not supply
+        except (OSError, tarfile.TarError, EOFError, ValueError):
+            continue  # uncertain evidence is never supply
+        if c["id"] in live_holds:
+            out["preparing"].append((c, f"leased by {live_holds[c['id']].get('holder', 'unknown')}"))
+            continue
+        if c.get("status") == "blocked":
+            rank, action = 3, "resolve its recorded prerequisite first"
+        elif recipe and recipe in queued:
+            rank, action = 0, f"set ready/{recipe} at the reviewed, green pin (standing authorisation)"
+        elif recipe:
+            rank, action = 0, f"add the {recipe} queue entry and its ready signal once reviewed and green"
+        elif c.get("status") == "review":
+            rank, action = 1, "finish the exact-head review, then freeze a paired validation recipe"
+        else:
+            rank, action = 2, "freeze a paired validation recipe against its merge base (registration first)"
+        if c.get("status") == "idea":
+            action += "; admit through the existing route first (under max_open_claims)"
+        missing = sorted(set(c.get("needs", [])) - can) if can else []
+        if missing:
+            action += f" [needs {', '.join(missing)}]"
+        ranked.append((rank, c, pin, provenance, action))
+    if out["preparing"]:
+        out["note"] = "a candidate is already being prepared; exposed instead of procuring more"
+        return out
+    eu = lambda c: c.get("expected_utility") if isinstance(c.get("expected_utility"), int) else -1  # noqa: E731
+    ranked.sort(key=lambda x: (x[0], x[1].get("priority", 5), -eu(x[1]), x[1]["id"]))
+    out["candidates"] = ranked
+    out["note"] = (
+        f"active (verified starved queue; {len(ranked)} implemented, unvalidated candidate(s); "
+        "one valid queued pin clears this)"
+        if ranked
+        else "inactive (no eligible implemented, unvalidated candidate; legitimate idleness)"
+    )
+    return out
+
+
+def preserved_branches():
+    """{preserve/<name>: tip} on origin, or None when they cannot be listed (fail closed)."""
+    rc, out = git("ls-remote", "origin", "refs/heads/preserve/*")
+    if rc:
+        return None
+    found = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
+            found[parts[1].removeprefix("refs/heads/")] = parts[0]
+    return found
+
+
+def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
+    """Render prototype supply and the cheap ready-tag hygiene count."""
+    lines = [f"- Prototype supply: {supply['note']}"]
+    for c, note in supply["preparing"]:
+        lines.append(f"- Preparing: **{c['id']}** ({note})")
+    for _, c, pin, prov, action in supply["candidates"][:limit]:
+        lines.append(
+            f"- Supply candidate: **{c['id']}** ({prov} {pin[:12]}, {c['status']}, declared "
+            f"P{c.get('priority')}): {action}"
+        )
+    if len(supply["candidates"]) > limit:
+        lines.append(f"- … {len(supply['candidates']) - limit} more (`frontier.py workstation`)")
+    if "entries" in queue_state:
+        queued = {r for r, _, _ in queue_state["entries"]}
+        bare = [r for r in queue_state["ready_tags"] if r not in queued]
+        if bare:
+            lines.append(
+                f"- Ready-tag hygiene: {len(bare)} bare ready tag(s) without a queue entry (never "
+                "runnable supply); `frontier.py workstation` gives the exact-pin ledger and the "
+                "report-only retirement plan"
+            )
+    return lines
+
+
+def workstation_report():
+    """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
+    claims = load("claims")
+    queue_state = read_workstation_queue_state(fetch=True)
+    ledger = workstation_ledger(queue_state)
+    print(f"## Exact-pin ledger (whole queue)\n- {ledger['state']}: {ledger['reason']}")
+    print("- Physical workstation state: unknown (an outstanding pin counts as occupied capacity)")
+    for r, sha in ledger["outstanding"]:
+        print(f"- outstanding: {r} @ {sha[:12]}")
+    if ledger["held"]:
+        print(f"- held (excluded from barriers): {', '.join(ledger['held'])}")
+    if ledger["unsignalled"]:
+        print(f"- queued without a ready tag: {', '.join(ledger['unsignalled'])}")
+    print("\n## Ready-tag hygiene (plan only; nothing is cleared here)")
+    plan = retirement_plan(ledger)
+    for action, r, sha, why in plan:
+        print(f"- {action}: {r or '-'}{' @ ' + sha[:12] if sha else ''}: {why}")
+    if not plan:
+        print("- nothing to retire")
+    all_holds = holds(strict=False)
+    flags = open_flags()
+    prs, pr_error = read_open_prs()
+    review_lines, pending = review_projection(claims + load("blog"), prs, pr_error)
+    pressure = workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state
+    )
+    print("\n## Replenishment and prototype supply")
+    print("\n".join(format_pressure_lines(pressure)))
+    supply = pressure.get("supply")
+    if supply:
+        for _, c, pin, prov, action in supply["candidates"][SUPPLY_LIMIT:]:
+            print(f"- Supply candidate: **{c['id']}** ({prov} {pin[:12]}): {action}")
+    return 1 if ledger["state"] == "unknown" else 0
+
+
 def format_pressure_lines(pressure):
     """Render concise repository-local queue and derived replenishment pressure lines."""
     qs = pressure["queue_state"]
@@ -1537,6 +2045,8 @@ def format_pressure_lines(pressure):
         lines.append(
             f"- In progress / held: **{c['id']}** ({note}, declared P{c['priority']}, {c['kind']})"
         )
+    if pressure.get("supply"):
+        lines += format_supply_lines(pressure["supply"], qs)
     return lines
 
 
@@ -3525,7 +4035,8 @@ def brief(can, rules=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
     claims, cards = load("claims"), load("blog")
-    all_holds = holds(strict=False)
+    hold_read = {}
+    all_holds = holds(strict=False, status=hold_read)
     held = {k: v for k, (_, v) in all_holds.items() if live(v)}
     flags = open_flags(fetch=True, strict=False)
     prs, pr_error = read_open_prs()
@@ -3604,6 +4115,15 @@ def brief(can, rules=False):
         and (not can or set(c["needs"]) <= can)
         and not any(_flag_matches(h, c["id"], c) for _, h in flags)
     ]
+    # `claim` refuses a claim whose owned_paths or mechanisms overlap a live hold
+    # (`conflicts`); listing it here sends every reader to a certain refusal.
+    path_blocked = []
+    for c in list(take):
+        hit = conflicts(c["id"], c.get("owned_paths", []), c.get("mechanisms", []), all_holds)
+        if hit:
+            take.remove(c)
+            k, _holder, shared = hit[0]
+            path_blocked.append(f"- {c['id']}: shares {', '.join(shared)} with live hold {k}")
     take.sort(
         key=lambda c: (
             eff_p.get(c["id"], c["priority"]),
@@ -3625,6 +4145,9 @@ def brief(can, rules=False):
         print(c_title + " - ELEVATED: after P1 work, take this before discretionary work\n"
               + "\n".join(c_lines))
     print("\n## What you can take (highest priority first)")
+    if not hold_read.get("ok", True):
+        print("- UNVERIFIED: holds could not be read from origin, so neither the live holds nor "
+              "the path conflicts below are known; `claim` decides.")
     if review_lines[0].startswith("- UNAVAILABLE:"):
         print("- Review discovery unavailable: these local suggestions are not a verified queue.")
     for c in take:
@@ -3635,6 +4158,11 @@ def brief(can, rules=False):
                 f"{cv['fingerprint']}; branch work OK]"
             )
         print(row(c, eff_p.get(c["id"])) + suffix)
+    if path_blocked:
+        print(
+            "\n## Open but blocked by a live hold's paths (`claim` refuses; "
+            "take these when the hold releases)\n" + "\n".join(path_blocked)
+        )
     if c_lines and not elevated:
         print(c_title + "\n" + "\n".join(c_lines))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
@@ -3677,27 +4205,50 @@ def claim(cid, by, hours, consolidate=False):
         if lines[0].startswith("- UNAVAILABLE:"):
             sys.exit("cannot verify pending work before acquisition")
         if cid in pending:
-            sys.exit(f"{cid} already has a pending PR; finish it before starting again")
+            mine_prs = sorted(
+                (pr for pr in prs if claim_header(pr.get("body")) == cid),
+                key=lambda pr: pr["number"],
+            )
+            if not consolidate or c.get("status") == "open":
+                hint = (" (integrate it with `take-review`" + ("" if c.get("status") == "open"
+                        else f", or admit it first with `claim {cid} --consolidate`") + ")")
+                sys.exit(f"{cid} already has a pending PR; finish it before starting again{hint}")
+            # Admission of an unadmitted claim is the dependency its pending implementation
+            # PR waits on; it owns no paths. A pending consolidation PR is not duplicated.
+            for pr in mine_prs:
+                paths = pr_paths(pr["number"], pr["head"]["sha"])
+                if paths is None or admission_shaped(cid, paths):
+                    sys.exit(f"{cid} already has a pending consolidation PR #{pr['number']}"
+                             + ("" if paths is not None else " (exact diff unreadable)")
+                             + f"; integrate it with `take-review {cid} --pr {pr['number']} "
+                             f"--head {pr['head']['sha']}`")
+            print(f"note: pending PR(s) {', '.join('#' + str(pr['number']) for pr in mine_prs)} "
+                  f"wait on this admission decision")
     admission = admission_snapshot()
     all_holds = holds()
     if any(live(v) for _, v in all_holds.values()):
         all_holds = reconcile_integrations(all_holds, fetch_master=False)
     if sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
         sys.exit(
-            "the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
+            "refused: the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
         )
     sha, lease = all_holds.get(cid, (None, None))
     if lease and live(lease):
-        sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
+        sys.exit(f"refused: {cid} is held by {_holder_words(lease)} until {lease['expires']}; "
+                 "you do not hold it")
     paths = [] if consolidate else list(c.get("owned_paths", []) or [])
     hit = conflicts(cid, paths, [] if consolidate else c.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
-        sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
+        sys.exit(f"refused: {cid} would share {shared} with {k}, held by {holder}")
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
     t = now()
     new = {
         "id": cid,
         "holder": by,
+        "instance": instance,
         "session": secrets.token_hex(6),
         "claimed_at": t.isoformat(),
         "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
@@ -3725,6 +4276,7 @@ def mine(cid, session, all_holds=None):
     sha, lease = src.get(cid, (None, None))
     if not lease or lease.get("session") != session:
         sys.exit(f"{cid} is not held by session {session}")
+    _same_instance_or_exit(lease, f"{cid} session {session}")
     if not live(lease) or lease.get("phase") == "parked" or (
         dt.datetime.fromisoformat(lease["expires"]) <= now()
     ):
@@ -4242,6 +4794,8 @@ def main(argv):
         return check(opt("--pr-event"))
     elif cmd == "news":
         return news()
+    elif cmd == "workstation":
+        return workstation_report()
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
             state = "live" if live(v) else ("released" if v.get("released") else "expired")
@@ -4324,6 +4878,7 @@ def main(argv):
         sha, lease = holds().get(argv[2], (None, None))
         if not lease or lease.get("session") != opt("--session"):
             sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
+        _same_instance_or_exit(lease, f"release {argv[2]}")
         if lease.get("phase") in ("integration", "parked"):
             sys.exit("use finish-review after merge, or yield-review before leaving")
         updated = {**lease, "released": True}

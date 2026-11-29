@@ -936,6 +936,60 @@ class TestFrontierStress(unittest.TestCase):
         r_sib = self.sb.run_frontier(b, "claim", "run-sibling", "--by", "agent-b")
         self.assertEqual(r_sib.returncode, 0, r_sib.stdout + r_sib.stderr)
 
+    def test_s7_brief_withholds_path_blocked_claims_from_take(self) -> None:
+        """`brief` does not offer a claim that `claim` would refuse for path overlap."""
+        a = self.sb.clone("agent-a")
+        b = self.sb.clone("agent-b")
+        r1 = self.sb.run_frontier(a, "claim", "run-a", "--by", "agent-a")
+        self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+        out = self.sb.run_frontier(b, "brief").stdout
+        take = out.split("## What you can take", 1)[1].split("\n##", 1)[0]
+        for cid in ("run-b", "run-parent", "same-mech"):
+            self.assertNotIn(f"**{cid}**", take)
+            self.assertNotEqual(self.sb.run_frontier(b, "claim", cid, "--by", "agent-b").returncode, 0)
+        self.assertIn("**run-sibling**", take)
+        blocked = out.split("## Open but blocked by a live hold's paths", 1)[1].split("\n##", 1)[0]
+        self.assertIn("- run-b: shares bench/workstation-queue.txt with live hold run-a", blocked)
+        self.assertIn("- same-mech: shares queue with live hold run-a", blocked)
+
+    def test_s7_brief_reoffers_path_blocked_claim_after_release(self) -> None:
+        """A claim withheld for a live hold's paths returns to the take list once it releases."""
+        a = self.sb.clone("agent-a")
+        b = self.sb.clone("agent-b")
+        r1 = self.sb.run_frontier(a, "claim", "run-a", "--by", "agent-a")
+        self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+        rel = self.sb.run_frontier(a, "release", "run-a", "--session", _extract_session(r1.stdout))
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+        out = self.sb.run_frontier(b, "brief").stdout
+        take = out.split("## What you can take", 1)[1].split("\n##", 1)[0]
+        for cid in ("run-b", "run-parent", "same-mech"):
+            self.assertIn(f"**{cid}**", take)
+        self.assertNotIn("## Open but blocked by a live hold's paths", out)
+
+    def test_s7_brief_marks_take_list_unverified_when_holds_unreadable(self) -> None:
+        """A failed hold read is reported as unverified, not as an empty set of holds."""
+        mod = _load_frontier_module(self.sb.clone("agent-a"))
+        real_git = mod.git
+
+        def failing_hold_fetch(*args, **kw):
+            if args[:1] == ("fetch",) and any("refs/heads/hold/" in a for a in args):
+                return 1, "fatal: unable to access origin"
+            return real_git(*args, **kw)
+
+        mod.git = failing_hold_fetch
+        status = {}
+        self.assertEqual(mod.holds(strict=False, status=status), {})
+        self.assertIs(status["ok"], False)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            mod.brief(set())
+        take = buf.getvalue().split("## What you can take", 1)[1].split("\n##", 1)[0]
+        self.assertIn("- UNVERIFIED: holds could not be read from origin", take)
+        status = {}
+        mod.git = real_git
+        mod.holds(strict=False, status=status)
+        self.assertIs(status["ok"], True)
+
     def test_s7_workstation_flock_serializes_concurrent_runners(self) -> None:
         """The workstation runner's flock on `workstation/queue.lock` refuses a second run."""
         state_home = self.sb.tmp / "xdg-state"
@@ -1284,9 +1338,11 @@ class TestFrontierStress(unittest.TestCase):
         with mock.patch.object(mod, "read_pr", return_value={**pr, "draft": True}):
             with self.assertRaises(SystemExit):
                 mod.take_review("c1", 42, head, "reviewer", 1)
-        with mock.patch.object(mod, "read_pr", return_value=pr):
-            with self.assertRaises(SystemExit):
-                mod.take_review("c1", 42, head, "producer", 1)
+        own = _load_frontier_module(author)
+        with mock.patch.object(own, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:  # the producer's checkout, under any label
+                own.take_review("c1", 42, head, "reviewer", 1)
+            self.assertIn("producer's instance", str(cm.exception))
         card = author / "frontier/claims/c1.toml"
         card.write_text(card.read_text().replace('status = "review"', 'status = "open"'))
         _git(author, "add", str(card))
@@ -1297,6 +1353,83 @@ class TestFrontierStress(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mod.take_review("c1", 42, new_head, "reviewer", 1)
         self.assertEqual(mod.holds()["c1"][1]["holder"], "producer")
+
+    def test_producer_identity_is_instance_not_label(self):
+        """Separation compares checkout instances: same kind may integrate, the producer may not."""
+        author, producer_session, head, pr = self._submitted_review()
+        own = _load_frontier_module(author)
+        producer_instance = own.checkout_instance()
+        self.assertRegex(producer_instance, r"^[0-9a-f]{16}$")
+        self.assertEqual(own.checkout_instance(), producer_instance)  # stable per checkout
+        self.assertEqual(own.holds()["c1"][1]["instance"], producer_instance)
+
+        # A claim refusal says it is one, names the holder's instance, never its session.
+        c3_session = own.holds()["c3"][1]["session"]
+        self.assertEqual(own.main(["frontier", "release", "c3", "--session", c3_session]), 0)
+        res = self.sb.run_frontier(self.sb.clone("loser"), "claim", "c2", "--by", "producer")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertTrue((res.stdout + res.stderr).strip().startswith("refused:"), res.stderr)
+        self.assertIn(producer_instance[:8], res.stderr)
+        self.assertNotIn(own.holds()["c2"][1]["session"], res.stdout + res.stderr)
+
+        # A different instance of the same kind takes the handoff under the same label.
+        sibling_dir = self.sb.clone("sibling")
+        sibling = _load_frontier_module(sibling_dir)
+        with mock.patch.object(sibling, "read_pr", return_value=pr):
+            sibling.take_review("c1", 42, head, "producer", 1)
+        lease = sibling.holds()["c1"][1]
+        self.assertEqual(lease["instance"], sibling.checkout_instance())
+        self.assertNotEqual(lease["instance"], producer_instance)
+        self.assertEqual(lease["producer_instance"], producer_instance)
+        session = lease["session"]
+
+        # A session read off origin does not make another checkout the holder.
+        third_dir = self.sb.clone("third")
+        third = _load_frontier_module(third_dir)
+        with mock.patch.object(third, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                third.main(["frontier", "verify", "c1", "--session", session])
+            self.assertIn("not the holder's instance", str(cm.exception))
+            with self.assertRaises(SystemExit):
+                third.yield_review("c1", session)
+        with mock.patch.object(sibling, "read_pr", return_value=pr):
+            self.assertEqual(sibling.main(["frontier", "verify", "c1", "--session", session]), 0)
+            sibling.yield_review("c1", sibling.holds()["c1"][1]["session"])
+        # After a yield the producer's instance is still carried, and still refused.
+        self.assertEqual(own.holds()["c1"][1]["producer_instance"], producer_instance)
+        with mock.patch.object(own, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit):
+                own.take_review("c1", 42, head, "anyone", 1)
+        with mock.patch.object(third, "read_pr", return_value=pr):
+            third.take_review("c1", 42, head, "third", 1)
+        self.assertEqual(third.holds()["c1"][1]["producer_instance"], producer_instance)
+
+        # release and renew refuse a session copied into another checkout.
+        c2_session = own.holds()["c2"][1]["session"]
+        for args in (["release", "c2"], ["renew", "c2"]):
+            res = self.sb.run_frontier(third_dir, *args, "--session", c2_session)
+            self.assertNotEqual(res.returncode, 0, res.stdout)
+            self.assertIn("not the holder's instance", res.stderr)
+        self.assertFalse(own.holds()["c2"][1]["released"])
+        self.assertEqual(own.main(["frontier", "release", "c2", "--session", c2_session]), 0)
+        self.assertNotEqual(producer_session, c2_session)
+
+    def test_producer_identity_legacy_lease_keeps_name_rule(self):
+        """A lease recording no instance keeps the name rule: an equal name is refused."""
+        author, _, head, pr = self._submitted_review()
+        own = _load_frontier_module(author)
+        sha, lease = own.holds()["c1"]
+        legacy = {k: v for k, v in lease.items() if k != "instance"}
+        self.assertTrue(own.write_lease("c1", legacy, sha, sha)[0])
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "producer", 1)
+            self.assertIn("records no instance", str(cm.exception))
+            mod.take_review("c1", 42, head, "reviewer", 1)
+        lease = mod.holds()["c1"][1]
+        self.assertNotIn("producer_instance", lease)
+        self.assertEqual(lease["instance"], mod.checkout_instance())
 
     def test_handoff_cas_race_and_closed_unmerged_cleanup(self):
         """Two independent contenders cannot both take the same reservation."""
@@ -2023,11 +2156,13 @@ class TestFrontierStress(unittest.TestCase):
         author, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
         mod = _load_frontier_module(self.sb.clone("reviewer"))
 
-        with mock.patch.object(mod, "read_pr", return_value=pr):
-            # Producer cannot self-certify its own released PR.
+        own = _load_frontier_module(author)
+        with mock.patch.object(own, "read_pr", return_value=pr):
+            # Producer cannot self-certify its own released PR, under any label.
             with self.assertRaises(SystemExit) as cm:
-                mod.take_review("run-a", 42, head, "producer", 1)
+                own.take_review("run-a", 42, head, "reviewer", 1)
             self.assertIn("different from the producer", str(cm.exception))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
 
             # Wrong PR head SHA is refused.
             with self.assertRaises(SystemExit):
@@ -2062,7 +2197,8 @@ class TestFrontierStress(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mod.take_review("c1", 45, head_nopr, "reviewer", 1)
 
-        # A claim that was never reserved (no hold ref) is still refused.
+        # A claim that was never reserved (no hold ref) is recovered with unattested
+        # provenance (pressure-relief-enablement, 29 November), never a fabricated lease.
         unclaimed = self.sb.clone("unclaimed-author")
         _git(unclaimed, "switch", "-c", "unclaimed-c4")
         c4_card = unclaimed / "frontier" / "claims" / "c4.toml"
@@ -2073,9 +2209,11 @@ class TestFrontierStress(unittest.TestCase):
         c4_head = _git(unclaimed, "rev-parse", "HEAD")
         c4_pr = {**pr, "number": 77, "body": "Claim: c4", "head": {"sha": c4_head}}
         with mock.patch.object(mod, "read_pr", return_value=c4_pr):
-            with self.assertRaises(SystemExit) as cm:
-                mod.take_review("c4", 77, c4_head, "reviewer", 1)
-            self.assertIn("no existing reservation", str(cm.exception))
+            mod.take_review("c4", 77, c4_head, "reviewer", 1)
+        c4_lease = mod.holds()["c4"][1]
+        self.assertEqual(c4_lease["provenance"], "unattested")
+        self.assertEqual(c4_lease["producer"], "unattested")
+        self.assertEqual((c4_lease["phase"], c4_lease["pr"]), ("integration", 77))
 
         # A PR head that does not descend from the reserved work base is refused.
         _, head_c2, pr_c2 = self._released_pr_handoff("c2", status="open", number=46)
@@ -2099,6 +2237,42 @@ class TestFrontierStress(unittest.TestCase):
 
         # Lease stayed released throughout all refusals.
         self.assertTrue(mod.holds()["run-a"][1]["released"])
+
+    def test_take_review_recovers_finished_consolidation_lease(self) -> None:
+        """A released or expired consolidation lease's base does not bind an implementation PR.
+
+        Its base is master at the admission decision, which an older PR cannot descend from;
+        the PR is recovered like never-reserved work. A live consolidation lease still blocks.
+        """
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        cases = (("c1", 51, {"released": True}),
+                 ("c2", 52, {"released": False, "expires": "2000-01-01T00:00:00+00:00"}))
+        for cid, number, state in cases:
+            _, head, pr = self._released_pr_handoff(cid, status="open", number=number)
+            sha, lease = mod.holds()[cid]
+            consolidation = {**lease, **state, "purpose": "consolidation", "base": "f" * 40,
+                             "owned_paths": [], "mechanisms": []}
+            self.assertTrue(mod.write_lease(cid, consolidation, sha, sha)[0])
+            with mock.patch.object(mod, "read_pr", return_value=pr):
+                mod.take_review(cid, number, head, "reviewer", 1)
+            got = mod.holds()[cid][1]
+            self.assertEqual((got["phase"], got["pr"], got["holder"]),
+                             ("integration", number, "reviewer"))
+            self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+            self.assertNotIn("purpose", got)
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{cid}"), "merge-base",
+                                               "origin/master", head))
+
+        # A live consolidation lease on an open claim is not taken over.
+        _, head, pr = self._released_pr_handoff("c3", status="open", number=53)
+        sha, lease = mod.holds()["c3"]
+        held = {**lease, "released": False, "purpose": "consolidation", "base": "f" * 40,
+                "expires": "2999-01-01T00:00:00+00:00", "owned_paths": [], "mechanisms": []}
+        self.assertTrue(mod.write_lease("c3", held, sha, sha)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit):
+                mod.take_review("c3", 53, head, "reviewer", 1)
+        self.assertEqual(mod.holds()["c3"][1]["purpose"], "consolidation")
 
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
@@ -2749,6 +2923,53 @@ class TestWorkstationPressure(unittest.TestCase):
         state = mod.read_workstation_queue_state(fetch=True)
         self.assertEqual(state["state"], "replenished", state)
         self.assertEqual([r for r, _ in state["runnable"]], ["bench-b"])
+
+    # queue-sensor-tail-window: an insertion ahead of the watermark, beyond the last-three tail
+    def _dated_commit(self, when: str) -> str:
+        """Push an empty commit to sandbox master with a fixed committer date; return its SHA."""
+        env = {"GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
+        _git(self.sb.seed, "commit", "--allow-empty", "-m", f"fixture at {when}", env=env)
+        _git(self.sb.seed, "push", "origin", "master")
+        return _git(self.sb.seed, "rev-parse", "HEAD")
+
+    def _tail_window_fixture(self, *, release_tag: bool) -> None:
+        """Five ready entries: one tagged before the release, then an unevidenced one fourth from the end."""
+        old_sha = self._dated_commit("2026-11-19T10:00:00Z")
+        tag_sha = self._dated_commit("2026-11-29T00:04:00Z")
+        if release_tag:
+            _git(self.sb.seed, "push", "origin", f"{tag_sha}:refs/tags/v0.5.19")
+        new_sha = self._dated_commit("2026-11-29T12:00:00Z")
+        self._reset_claims(
+            {"other-p2": _claim_toml("other-p2", kind="probe", priority=2)},
+            queue_text=(
+                "# repo: lmmx/mibz2\n"
+                "bench-old bench/old queued 19 November, bundle lost its commit\n"
+                "bench-x bench/x inserted ahead of runs already done\n"
+                "bench-a bench/a ran\nbench-b bench/b ran\nbench-c bench/c ran\n"
+            ),
+        )
+        self._tag_ready("bench-old", old_sha)
+        for recipe in ("bench-x", "bench-a", "bench-b", "bench-c"):
+            self._tag_ready(recipe, new_sha)
+        self._publish_evidence(
+            {f"{r}/run-20261129T13000{i}Z.tar.gz": new_sha for i, r in enumerate("abc")},
+            message="evidence: a b c",
+        )
+
+    def test_tail_window_counts_insertion_ahead_of_watermark_since_release(self) -> None:
+        """(1) 423eee replay: unevidenced entry fourth from the end is runnable; (2) pre-release entry is not."""
+        self._tail_window_fixture(release_tag=True)
+        mod = _load_frontier_module(self.sb.clone("reader-tail"))
+        state = mod.read_workstation_queue_state(fetch=True)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual([r for r, _ in state["runnable"]], ["bench-x"])
+
+    def test_tail_window_without_release_tag_keeps_tail_bound(self) -> None:
+        """(4) With no release tag to bound by, only the last-three tail is scanned, as before."""
+        self._tail_window_fixture(release_tag=False)
+        mod = _load_frontier_module(self.sb.clone("reader-tail-notag"))
+        state = mod.read_workstation_queue_state(fetch=True)
+        self.assertEqual(state["state"], "starved", state["reason"])
 
     # Scenario 2: nonempty/running queue -> pressure decays on replenishment & re-activates on drain
     def test_wp2_replenished_queue_decays_pressure_and_redrains_on_evidence(self) -> None:
@@ -5246,6 +5467,313 @@ class TestLeaseAndConsolidationFreshness(unittest.TestCase):
 
 
 secrets_counter = [0]
+
+
+FAKE_PIN = "a" * 40
+OTHER_PIN = "b" * 40
+
+
+def _qs(entries=(), ready=None, hold=(), evidence=None, state="starved"):
+    """A synthetic verified queue state: no git is touched while bundles are pre-inspected."""
+    evidence = evidence or {}
+    bundles_by_dir, cache = {}, {}
+    for i, (d, pins) in enumerate(evidence.items()):
+        rel = f"{d}/run-{i}.tar.gz"
+        bundles_by_dir.setdefault(d, []).append(rel)
+        cache[rel] = {"commits": set(pins), "sha256": "", "sidecar": "missing"}
+    return {
+        "state": state,
+        "reason": "fixture",
+        "runnable": [],
+        "ready_count": 0,
+        "held_tags": [],
+        "entries": [(r, f"bench/{r}", f"{r} bench/{r} what") for r in entries],
+        "ready_tags": dict(ready or {}),
+        "hold_tags": set(hold),
+        "ev_sha": "0" * 40,
+        "tree_files": set(),
+        "bundles_by_dir": bundles_by_dir,
+        "bundle_cache": cache,
+    }
+
+
+class TestWorkstationLedger(unittest.TestCase):
+    """The whole-queue exact-pin ledger the pulse barrier reads (pulsed-flux; from #1540)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def test_ledger_classifies_every_signalled_entry(self) -> None:
+        qs = _qs(
+            entries=["bench-done", "bench-run", "bench-held", "bench-unsignalled"],
+            ready={
+                "bench-done": FAKE_PIN,
+                "bench-run": OTHER_PIN,
+                "bench-held": OTHER_PIN,
+                "bench-old": FAKE_PIN,
+                "bench-bare": OTHER_PIN,
+            },
+            hold=["bench-held"],
+            evidence={"done": [FAKE_PIN], "old": [FAKE_PIN]},
+        )
+        led = self.mod.workstation_ledger(qs)
+        self.assertEqual(led["state"], "outstanding")
+        self.assertEqual(led["outstanding"], [("bench-run", OTHER_PIN)])
+        self.assertEqual(led["evidenced"], [("bench-done", FAKE_PIN)])
+        self.assertEqual((led["held"], led["unsignalled"]), (["bench-held"], ["bench-unsignalled"]))
+        self.assertEqual(
+            led["orphans"], [("bench-bare", OTHER_PIN, False), ("bench-old", FAKE_PIN, True)]
+        )
+        # A re-pinned recipe: its old evidence no longer covers the tag, so it is outstanding.
+        qs["ready_tags"]["bench-done"] = OTHER_PIN
+        led = self.mod.workstation_ledger(qs)
+        self.assertIn(("bench-done", OTHER_PIN), led["outstanding"])
+        # Clearing the outstanding pin clears the ledger: one completed queue suffices.
+        qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
+
+    def test_unknown_queue_state_is_unknown(self) -> None:
+        self.assertEqual(self.mod.workstation_ledger({"state": "unknown", "reason": "x"})["state"], "unknown")
+
+    def test_invalid_bundle_is_unknown_not_clear(self) -> None:
+        qs = _qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        qs["bundles_by_dir"] = {"x": ["x/broken.tar.gz"]}  # not pre-inspected: git cannot read it
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "unknown")
+
+
+def _pc(cid, **kw):
+    """A parsed claim dict for pure supply tests."""
+    base = {
+        "id": cid,
+        "title": f"t {cid}",
+        "kind": "build",
+        "zone": "striated",
+        "needs": ["shell"],
+        "priority": 2,
+        "status": "idea",
+        "question": "q",
+        "why": "w",
+        "stop_test": "Paired i9 workstation validation of the prototype.",
+        "done_when": "Frozen workstation recipe and i9 evidence.",
+        "owned_paths": ["src/x.rs"],
+        "links": [],
+    }
+    base.update(kw)
+    return base
+
+
+def _pr(n, cid, sha=FAKE_PIN, draft=False):
+    return {"number": n, "body": f"Claim: {cid}\n\nbody", "draft": draft, "head": {"sha": sha}}
+
+
+class TestPrototypeSupply(unittest.TestCase):
+    """workstation-prototype-supply's frozen fixtures (its stop_test), on the pure functions."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def _pressure(self):
+        return {"review_ready": [], "actionable": [], "in_progress": [], "effective_priority": {}}
+
+    def supply(self, claims, prs, qs, holds=None, preserved=None, can=None):
+        return self.mod.prototype_supply(
+            claims, self._pressure(), prs, [], holds or {}, qs, preserved=preserved or {}, can=can
+        )
+
+    def test_starved_queue_with_exact_pin_prototype_is_supply_without_priority_change(self) -> None:
+        claims = [_pc("proto", expected_utility=3), _pc("lesser", priority=3)]
+        prs = [_pr(10, "proto"), _pr(11, "lesser", sha=OTHER_PIN)]
+        out = self.supply(claims, prs, _qs())
+        self.assertEqual([c["id"] for _, c, *_ in out["candidates"]], ["proto", "lesser"])
+        rank, c, pin, prov, action = out["candidates"][0]
+        self.assertEqual((pin, prov), (FAKE_PIN, "PR #10 head"))
+        self.assertIn("freeze a paired validation recipe", action)
+        self.assertIn("admit through the existing route", action)
+        self.assertEqual(c["priority"], 2)  # never mutated
+        self.assertTrue(out["note"].startswith("active"))
+
+    def test_outstanding_pin_queued_but_not_started_suppresses_procurement(self) -> None:
+        qs = _qs(entries=["bench-q"], ready={"bench-q": OTHER_PIN})
+        out = self.supply([_pc("proto")], [_pr(10, "proto")], qs)
+        self.assertEqual(out["candidates"], [])
+        self.assertIn("occupy capacity", out["note"])
+        # The cheap reader's replenished verdict suppresses it as well.
+        out = self.supply([_pc("proto")], [_pr(10, "proto")], _qs(state="replenished"))
+        self.assertIn("outstanding runnable pin", out["note"])
+
+    def test_unknown_queue_or_prs_fail_closed(self) -> None:
+        self.assertIn("fail-closed", self.supply([_pc("p")], [_pr(1, "p")], {"state": "unknown"})["note"])
+        self.assertIn("fail-closed", self.supply([_pc("p")], None, _qs())["note"])
+        led = self.mod.workstation_ledger({"state": "unknown", "reason": "cannot fetch origin/evidence"})
+        self.assertEqual(led["state"], "unknown")
+        self.assertEqual(self.mod.retirement_plan(led)[0][0], "report")
+
+    def test_existing_replenishment_path_is_not_duplicated(self) -> None:
+        pressure = self._pressure()
+        pressure["actionable"] = [(1, _pc("run-it", kind="run", status="open"))]
+        out = self.mod.prototype_supply(
+            [_pc("proto")], pressure, [_pr(1, "proto")], [], {}, _qs(), preserved={}
+        )
+        self.assertEqual(out["candidates"], [])
+        self.assertIn("no duplicate procurement", out["note"])
+
+    def test_preparing_candidate_is_exposed_not_duplicated(self) -> None:
+        holds = {"proto": ("x", {"holder": "peer", "expires": "2999-01-01T00:00:00+00:00"})}
+        out = self.supply([_pc("proto"), _pc("other")], [_pr(1, "proto"), _pr(2, "other")], _qs(), holds)
+        self.assertEqual(out["candidates"], [])
+        self.assertEqual([c["id"] for c, _ in out["preparing"]], ["proto"])
+        self.assertIn("already being prepared", out["note"])
+
+    def test_exclusions(self) -> None:
+        claims = [
+            _pc("tested", recipe="bench-tested"),
+            _pc("owner", needs_louis="decide"),
+            _pc("gone", status="dropped"),
+            _pc("ci-only", validation_kind="ci"),
+            _pc("draft-only"),
+            _pc("no-pin"),
+            _pc("probe", kind="probe"),
+        ]
+        prs = [
+            _pr(1, "tested"),
+            _pr(2, "owner"),
+            _pr(3, "gone"),
+            _pr(4, "ci-only"),
+            _pr(5, "draft-only", draft=True),
+        ]
+        qs = _qs(evidence={"tested": [FAKE_PIN]})
+        out = self.supply(claims, prs, qs)
+        self.assertEqual(out["candidates"], [])
+        self.assertIn("legitimate idleness", out["note"])
+
+    def test_readiness_ranking_and_actions(self) -> None:
+        claims = [
+            _pc("needs-recipe", status="open", priority=1),
+            _pc("queued", recipe="bench-queued", status="open", priority=3),
+            _pc("blocked", status="blocked", priority=1),
+            _pc("reviewing", status="review", priority=1),
+        ]
+        prs = [_pr(1, "needs-recipe"), _pr(2, "queued"), _pr(3, "blocked"), _pr(4, "reviewing")]
+        qs = _qs(entries=["bench-queued"])  # queued without a ready tag: not runnable
+        out = self.supply(claims, prs, qs, can={"shell"})
+        order = [(c["id"], rank) for rank, c, *_ in out["candidates"]]
+        self.assertEqual(order, [("queued", 0), ("reviewing", 1), ("needs-recipe", 2), ("blocked", 3)])
+        self.assertIn("set ready/bench-queued", out["candidates"][0][4])
+        out = self.supply([_pc("rusty", needs=["rust"])], [_pr(1, "rusty")], _qs(), can={"shell"})
+        self.assertIn("[needs rust]", out["candidates"][0][4])
+
+    def test_preserved_branch_needs_verified_tip(self) -> None:
+        c = _pc("kept", links=["preserve/antigravity/kept-proto"])
+        out = self.supply([c], [], _qs(), preserved={"preserve/antigravity/kept-proto": OTHER_PIN})
+        self.assertEqual(out["candidates"][0][2:4], (OTHER_PIN, "preserve/antigravity/kept-proto tip"))
+        out = self.mod.prototype_supply([c], self._pressure(), [], [], {}, _qs(), preserved={})
+        self.assertEqual(out["candidates"], [])  # named but absent on origin
+        pin, why = self.mod._supply_pin(c, {}, None)
+        self.assertIsNone(pin)
+        self.assertIn("could not be listed", why)
+
+    def test_ledger_and_retirement_plan(self) -> None:
+        qs = _qs(
+            entries=["bench-done", "bench-run", "bench-held", "bench-unsignalled"],
+            ready={
+                "bench-done": FAKE_PIN,
+                "bench-run": OTHER_PIN,
+                "bench-held": OTHER_PIN,
+                "bench-old": FAKE_PIN,
+                "bench-bare": OTHER_PIN,
+            },
+            hold=["bench-held"],
+            evidence={"done": [FAKE_PIN], "old": [FAKE_PIN]},
+        )
+        led = self.mod.workstation_ledger(qs)
+        self.assertEqual(led["state"], "outstanding")
+        self.assertEqual(led["outstanding"], [("bench-run", OTHER_PIN)])
+        self.assertEqual(led["evidenced"], [("bench-done", FAKE_PIN)])
+        self.assertEqual((led["held"], led["unsignalled"]), (["bench-held"], ["bench-unsignalled"]))
+        self.assertEqual(
+            led["orphans"], [("bench-bare", OTHER_PIN, False), ("bench-old", FAKE_PIN, True)]
+        )
+        plan = {r: action for action, r, _, _ in self.mod.retirement_plan(led)}
+        self.assertEqual(
+            plan, {"bench-done": "dequeue", "bench-old": "retire", "bench-bare": "report"}
+        )  # the held recipe and the outstanding pin are never cleanup candidates
+        # A re-pinned recipe: its old evidence no longer covers the tag, so it is outstanding.
+        qs["ready_tags"]["bench-done"] = OTHER_PIN
+        led = self.mod.workstation_ledger(qs)
+        self.assertIn(("bench-done", OTHER_PIN), led["outstanding"])
+        # Clearing the outstanding pin clears the ledger: one completed queue suffices.
+        qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
+
+    def test_retirement_is_report_only(self) -> None:
+        """No guarded retire signal exists on master's run-signal.yml: nothing is dispatched."""
+        qs = _qs(entries=[], ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
+        plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
+        self.assertEqual([a for a, *_ in plan], ["retire"])
+        self.assertIn("reported only", plan[0][3])
+        self.assertNotIn("signal=retire", plan[0][3])
+        wf = (REPO_ROOT / ".github/workflows/run-signal.yml").read_text()
+        self.assertNotIn("retire", wf)  # if a retire signal lands, give the plan its route
+
+
+class TestPrototypeSupplyIntegration(unittest.TestCase):
+    """The whole-queue ledger against a real queue, tags and evidence branch."""
+
+    setUp = TestWorkstationPressure.setUp
+    tearDown = TestWorkstationPressure.tearDown
+    _reset_claims = TestWorkstationPressure._reset_claims
+    _publish_evidence = TestWorkstationPressure._publish_evidence
+    _tag_ready = TestWorkstationPressure._tag_ready
+    _run_brief_and_status = TestWorkstationPressure._run_brief_and_status
+
+    def test_legacy_pin_behind_the_tail_occupies_capacity(self) -> None:
+        """The recent-tail read says starved; the whole-queue ledger still sees the old pin."""
+        recipes = ["bench-legacy", "bench-r1", "bench-r2", "bench-r3", "bench-r4"]
+        self._reset_claims(
+            {
+                "proto": _claim_toml(
+                    "proto", kind="build", zone="striated", status="idea",
+                    done_when="Frozen workstation recipe and i9 evidence.",
+                )
+            },
+            queue_text="# repo: lmmx/mibz2\n" + "".join(f"{r} bench/{r} x\n" for r in recipes),
+        )
+        pin = _git(self.sb.seed, "rev-parse", "HEAD")
+        for r in recipes:
+            self._tag_ready(r, pin if r != "bench-legacy" else _git(self.sb.seed, "rev-parse", "HEAD~1"))
+        self._publish_evidence({f"{r.removeprefix('bench-')}/run-1.tar.gz": pin for r in recipes[1:]})
+        reader = self.sb.clone("reader-legacy")
+        prs = [{"number": 7, "body": "Claim: proto\n", "draft": False, "head": {"sha": pin}}]
+        brief_out, status_out = self._run_brief_and_status(reader, prs=prs)
+        self.assertIn("Repository queue: starved", brief_out)
+        self.assertIn("occupy capacity: bench-legacy", brief_out)
+        self.assertNotIn("Supply candidate", brief_out)
+        # Retiring the completed legacy entry (a queue-only change) lets supply see the prototype.
+        self._reset_claims(
+            {
+                "proto": _claim_toml(
+                    "proto", kind="build", zone="striated", status="idea",
+                    done_when="Frozen workstation recipe and i9 evidence.",
+                )
+            },
+            queue_text="# repo: lmmx/mibz2\n" + "".join(f"{r} bench/{r} x\n" for r in recipes[1:]),
+        )
+        brief_out, status_out = self._run_brief_and_status(reader, prs=prs)
+        self.assertIn("Supply candidate: **proto** (PR #7 head", brief_out)
+        self.assertIn("Supply candidate: **proto**", status_out)
+        self.assertIn("1 bare ready tag(s)", brief_out)  # bench-legacy's tag: hygiene, not supply
+        mod = _load_frontier_module(reader)
+        with mock.patch.object(mod, "read_open_prs", return_value=(prs, None)):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = mod.workstation_report()
+        out = buf.getvalue()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("- clear: every one of 4 signalled queue entry(ies)", out)
+        self.assertIn("- report: bench-legacy", out)
+        self.assertIn("- dequeue: bench-r1", out)
 
 
 if __name__ == "__main__":
