@@ -6,4 +6,4 @@ expires = "2026-11-29T14:25:07+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = []
 base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
-released = false
+released = true
