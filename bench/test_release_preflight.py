@@ -615,6 +615,73 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
                     any("stale" in p and rel in p for p in res["problems"]), res["problems"]
                 )
 
+    def test_01c_check_only_workflow_after_receipt_keeps_it_fresh(self) -> None:
+        # Added for preflight-check-only-workflows (not a frozen fixture): a workflow none of
+        # whose steps builds, packages or publishes the crate or wheels cannot change the shipped
+        # decoder, so it must not stale a receipt; CI.yml, deploy.yml and any other .github/ path
+        # still must.
+        self.repo.write("src/open/dense.rs", "// prescan removed\n")
+        cand = self.repo.commit("perf(open): remove dense prescan")
+        rows = make_paired_rows(wall_ratios={})
+        tar_bytes, digest = build_tarball_bytes(
+            rows=rows, candidate_sha=cand, base_sha=self.repo.v0517_sha
+        )
+        ev_commit, _ = self.repo.publish_evidence(
+            "release-preflight/20261128T010002Z.tar.gz", tar_bytes
+        )
+        for name in rp.CHECK_ONLY_WORKFLOWS:
+            self.repo.write(f".github/workflows/{name}", "# check-only churn\n")
+        self.repo.commit("ci: check-only workflow churn")
+        head = self.repo.write_preflight_delta(
+            "2026-11-28-release-0-5-18-preflight-check-only.md",
+            candidate_sha=cand,
+            base_sha=self.repo.v0517_sha,
+            ev_commit=ev_commit,
+            bundle_path="release-preflight/20261128T010002Z.tar.gz",
+            sha256=digest,
+            recalibration="completed",
+            recalibration_commit=cand,
+        )
+        res = rp.verify_release(self.repo.work, expected_head=head)
+        self.assertTrue(res["allowed"], res)
+        self.assertEqual(res["mode"], "verified-i9-pass")
+
+        for rel in (
+            ".github/workflows/CI.yml",
+            ".github/workflows/deploy.yml",
+            ".github/workflows/tag.yml",
+            ".github/workflows/new-check.yml",
+            ".github/actions/setup/action.yml",
+            ".github/dependabot.yml",
+        ):
+            with self.subTest(rel=rel):
+                self.repo.write(rel, f"# build input change {rel}\n")
+                head = self.repo.commit(f"ci: change {rel}")
+                res = rp.verify_release(self.repo.work, expected_head=head)
+                self.assertFalse(res["allowed"], res)
+                self.assertTrue(
+                    any("stale" in p and rel in p for p in res["problems"]), res["problems"]
+                )
+
+    def test_01d_check_only_workflows_classify_and_build_nothing(self) -> None:
+        names = [f".github/workflows/{n}" for n in rp.CHECK_ONLY_WORKFLOWS]
+        shipped = [".github/workflows/CI.yml", ".github/workflows/deploy.yml"]
+        res = rp.classify_paths(names + shipped)
+        self.assertEqual(res["non_performance"], sorted(names))
+        self.assertEqual(res["performance_relevant"], shipped)
+        self.assertFalse(rp.classify_paths(names)["requires_i9_gate"])
+        # The allowlist is sound only while each listed workflow builds and ships nothing. Audit
+        # the real files, so adding a build or publish step to one fails here, not at release.
+        ships = re.compile(
+            r"maturin|cargo\s+(build|publish|package|install)|twine|pypi-publish|crates\.io|"
+            r"action-gh-release|pip\s+wheel|python\s+-m\s+build|\.whl|\bwheels?\b",
+            re.IGNORECASE,
+        )
+        for n in rp.CHECK_ONLY_WORKFLOWS:
+            with self.subTest(workflow=n):
+                text = (REPO_ROOT / ".github/workflows" / n).read_text(encoding="utf-8")
+                self.assertIsNone(ships.search(text), f"{n} builds or ships an artifact")
+
     # ------------------------------------------------------------------
     # 2. Simulated 0.5.17-style primary regression at 8T / 10T (<3%, neutral CI)
     # ------------------------------------------------------------------
