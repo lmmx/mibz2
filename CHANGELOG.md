@@ -154,6 +154,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - clarify Antigravity bounded work and durable departure ([#1485](https://github.com/lmmx/mibz2/pull/1485))
 - incident, branch deletion refused with HTTP 403 (second observation) ([#1483](https://github.com/lmmx/mibz2/pull/1483))
 
+- **A faster serial scanner (#1343).** The Huffman scanner's lookup table now resolves up to
+  three symbols per root entry from a single `u32` read (10-bit root, three-symbol entries
+  staged as bytes), and the bit reader's refill is pipelined in four steps under the last
+  lookup (`src/huff.rs`, `src/block.rs`,
+  `src/bits.rs`; `0` new `unsafe`). Its physical i9 adoption run (evidence `44e8cc57`) measured
+  the Wikidata serial scan at 0.938× (−6.2%) and `text` −10.3%, with whole-decoder Wikidata wall
+  time neutral at the knee (8W 0.992, 10W 1.000). This is scanner room, not end-to-end gain:
+  at eight or more workers the scanner and the workers co-limit, so a faster scanner shows up
+  mainly at low thread counts (below).
+- **Release tooling (#1617).** The pre-release gate now treats five check-only workflows as
+  non-performance inputs, so editing one no longer voids an exact-pin i9 result; the build,
+  deploy and tag workflows stay fail-closed.
+
+**The paired run on CI (RELEASING §3.2)** compared `v0.5.19` at `d7f1e388` with master `7589e448`
+(`src/` identical to candidate `513a321d`; Benchmark run
+[46257510023](https://github.com/lmmx/mibz2/actions/runs/46257510023), **Intel Xeon Platinum
+8370C @ 2.80GHz**, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1). Same bytes on
+every cell; assessment: **no change detected** on the four declared measures (Wikidata
+best-vs-best wall −0.5% (−2.0, +1.0)).
+- **Faster:** Wikidata 1T −0.4% (−0.7, −0.2), `pattern` 2T −10.7%, `runs` 1T −1.7%; the stage
+  table's scanner −4.6% (−5.2, −4.0), the station #1343 changed.
+- **Flagged slower (interval excluding 1):** `random` 1T +1.0% (+0.4, +1.7). With about 21 cells
+  one flag in five is chance; the i9 gate below is the judge.
+
+**Pre-release physical i9 regression gate (RELEASING §3.5): VALID PASS.** Candidate `513a321d`
+against `v0.5.19` (`d7f1e388`) on the i9-10900K (`release-preflight/20261129T134010Z.tar.gz`,
+evidence `5b9acb49`, sha256 `cf8c44a3…d3ecf7`, 12 paired rounds, byte parity on every cell, no
+primary, secondary or memory failure). Between `513a321d` and the tag only non-performance paths
+changed, which `release_preflight.py verify` checked in Deploy Release. Wall ratios
+candidate/base [95% CI]:
+- **Wikidata:** 1T 0.975 [0.942, 1.008], **2T 0.977 [0.961, 0.993] (−2.3%)**, 4T 0.994, 8T 1.004
+  [1.000, 1.008], 10T 1.011 [0.994, 1.027], 12T 0.982, 16T 1.008, 20T 1.026 [0.991, 1.063]; no
+  regression at any count. #1343's adoption-run 1T point (1.0165 [0.994, 1.040]) did not reproduce.
+- **`text`:** **1T 0.974 [0.965, 0.983] (−2.6%)**; 2T–20T all intervals span 1.
+- **Secondary:** **`records` 8T 0.980, 10T 0.968**; **`random` 8T 0.990, 10T 0.992**; `records`
+  1T 0.993; `pattern`, `runs` and `onebyte` within noise. Largest peak-RSS ratio 1.0175
+  (Wikidata 10T, +0.8 MB).
+
+**Worker counts (RELEASING §5c): recalibrated on `513a321d`; shipped trims unchanged.**
+`recalibrate-0520/run-20261129T124646Z.tar.gz` (evidence `1d33c790`, sha256 `02c5cb1e…9e2872`):
+pinned 648/648 rows and unpinned 1,152/1,152 rows (all on CPUs 0–19), neither family VOID, no
+`ADOPTS` cell; the reference stays at every judged count. Pinned 10T `occ-8-32` recurs as
+`A FINDING, NOT ADOPTED` (Wikidata 0.912 [0.906, 0.918], `text` 1.104 [1.085, 1.123]), as the
+registration predicted.
+
+**Features reviewed (RELEASING §3.3):** `Cargo.toml` differs from `v0.5.19` only in its version; its
+features stand as 0.5.19 reviewed them. Lapsed, for follow-up PRs only: `a6b-endpoint-redesign`,
+and `forward-anchor-lanes` once its promotion decision is settled.
+
+**Release scaling and team threshold (RELEASING §5, §5a):** `bench-release-scaling` (0.5.20 vs
+0.5.19) and `bench-crossover` are queued at `v0.5.20` (`6fe898c9`, #1637, ready tags confirmed on
+origin); their figures and verdicts will be recorded here once the i9 bundles return.
+
 ## [0.5.19](https://github.com/lmmx/mibz2/compare/v0.5.18...v0.5.19) - 2026-11-29
 
 ### <!-- 1 -->Features
