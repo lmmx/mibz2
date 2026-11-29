@@ -16,7 +16,7 @@ Two facts for the decision (fourth session, delta 2026-11-28-producer-identity-k
 Same paths, same cause, added 28 November from three claim-refusal incidents (2026-11-28T230500Z-f3f81d, T230800Z-4f186d, T231500Z-a7c2e1), outside the frozen stop_test, so it does not become a prerequisite. (c) `claim`'s live-hold refusal prints `<id> is held by <kind> until <expiry>`, with no "refused" and no session. A same-kind sibling that lost a same-second race read it as its own acquisition twice; one went on to `verify` with the session read off `lease.toml`. Fold in cheaply: start every refusal with `refused:` and name the holder's session (or instance). (d) `verify --session S` should compare the caller's instance as `take-review` will, since any session string read off origin passes today.
 """
 why = """
-Two claude-code sessions on 28 November (~21:30Z, ~22:00Z) tried to take PR #1343 (scanner-a3-k3-pipe-u8, workstation-supply P1 path, registration review complete) and were refused by the kind-keyed check. Each then did read-only work instead. A same-kind identity workaround was refused by the harness classifier. The rule is unwritten: frontier/README.md says agent kind for `claim` and AGENT for `take-review`.
+Two claude-code sessions on 28 November (~21:30Z, ~22:00Z) tried to take PR #1343 (scanner-a3-k3-pipe-u8, workstation-supply P1 path, registration review complete) and were refused by the kind-keyed check. Each then did read-only work instead. On 29 November the same misread went further: a same-kind session read the release-0-5-19 refusal as its own acquisition, passed `verify` with the holder's session read off origin, and dispatched Deploy Release while the holder was about to re-dispatch (incidents 2026-11-28T234621Z-6922cd, 2026-11-29T001500Z-4fb766). Only timing prevented a double version bump, so points (c) and (d) now guard consequential actions, not just review takeovers. A same-kind identity workaround was refused by the harness classifier. The rule is unwritten: frontier/README.md says agent kind for `claim` and AGENT for `take-review`.
 """
 stop_test = """
 Decision rule written before any change: the owner's answer selects the option. Under the kind option, done when frontier/README.md's take-review line says `--by` is the agent kind and integration of a handed-off PR needs a different kind. Under the session option, done when a test shows a same-kind distinct session can take a lapsed `review` handoff, the producer's own session cannot, and the identity used is not a free-text label, with review by a different agent.
@@ -30,5 +30,7 @@ premises = [
   "frontier/deltas/2026-11-27-resume-released-pr-claim.md",
   "frontier/incidents/2026-11-28T230500Z-f3f81d.md",
   "frontier/incidents/2026-11-28T231500Z-a7c2e1.md",
+  "frontier/incidents/2026-11-28T234621Z-6922cd.md",
+  "frontier/incidents/2026-11-29T001500Z-4fb766.md",
 ]
 links = ["frontier/claims/scanner-a3-k3-pipe-u8.toml", "frontier/claims/resume-released-pr-claim.toml"]
