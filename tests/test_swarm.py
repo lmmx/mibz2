@@ -363,6 +363,32 @@ class SwarmTests(unittest.TestCase):
         self.assertIn("no recovery admission: recovery sensor failed", r.stdout)
         r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *busy)
         self.assertIn("pending arrivals unknown", r.stdout)
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "-1", "--spare", "5", *OBS)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("live is unknown or negative", r.stderr)
+        r = tool(
+            a,
+            "swarm.py",
+            "run",
+            "charge",
+            tag,
+            "--live",
+            "0",
+            "--spare",
+            "5",
+            "--useful",
+            "0",
+            "--pending",
+            "-2",
+            "--duplicates",
+            "0",
+            "--capability-blocked",
+            "0",
+            "--reliable",
+            "1",
+        )
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("negative observation(s): pending", r.stderr)
         sb.commit("frontier/swarm.toml", SETTINGS.replace("flux_max_rate = 4", "flux_max_rate = 0"))
         r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertEqual(r.returncode, 1)
@@ -1183,6 +1209,7 @@ class FlowRuleTests(unittest.TestCase):
     def test_recovery_admissions_fail_closed(self):
         m = module(REPO_ROOT)
         self.assertEqual(m.recovery_admissions(None, 5)[0], 0)  # arrivals unknown
+        self.assertEqual(m.recovery_admissions(-1, 5)[0], 0)  # negative arrivals fail closed
         m.sense_recovery = lambda can=None: (None, None, None, "sensor down")
         self.assertEqual(m.recovery_admissions(0, 5), (0, "sensor down"))
         eligible = {"claim:a": ("r1",), "integration:7:" + "a" * 40: ("r2", "r3")}
@@ -1245,6 +1272,19 @@ class RegulationTests(unittest.TestCase):
         self.assertEqual(out["eligible"], {})
         self.assertEqual(len(out["blocked"]), 4)
 
+    def test_draft_and_unpinned_prs_are_not_advertised_for_take_review(self):
+        claims = [
+            self.card("reg-draft", status="review", pr=11),
+            self.card("reg-bad-head", status="review", pr=12),
+        ]
+        prs = [
+            {"number": 11, "draft": True, "head": {"sha": self.head}, "body": "Claim: reg-draft\n"},
+            {"number": 12, "head": {"sha": "short"}, "body": "Claim: reg-bad-head\n"},
+        ]
+        out = self.frontier(claims, prs=prs)
+        self.assertEqual(out["eligible"], {})
+        self.assertEqual(len(out["blocked"]), 2)
+
     def test_shared_integration_counts_once_and_routes_through_take_review(self):
         claims = [self.card("reg-pr", status="review", pr=7)]
         prs = [{"number": 7, "head": {"sha": self.head}, "body": "Claim: reg-pr\n"}]
@@ -1276,9 +1316,16 @@ class RegulationTests(unittest.TestCase):
         self.assertEqual(b({}, 0, 20, 10)[0], 0)  # empty means stop
 
     def test_regulate_reports_unavailable_without_the_live_adapter(self):
-        a = Sandbox(pathlib.Path(tempfile.mkdtemp())).clone("a")
-        r = tool(a, "swarm.py", "regulate", "--arrivals", "0")
-        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertIn("unavailable; launch nobody", r.stdout)
-        r = tool(a, "swarm.py", "regulate")
-        self.assertIn("pending arrivals unknown", r.stdout)
+        with tempfile.TemporaryDirectory() as tmp:
+            a = Sandbox(pathlib.Path(tmp)).clone("a")
+            r = tool(a, "swarm.py", "regulate", "--arrivals", "0")
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("unavailable; launch nobody", r.stdout)
+            r = tool(a, "swarm.py", "regulate")
+            self.assertIn("pending arrivals unknown", r.stdout)
+            r = tool(a, "swarm.py", "regulate", "--arrivals", "-1")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("pending arrivals unknown or negative", r.stdout)
+            r = tool(a, "swarm.py", "regulate", "--arrivals", "0", "--headroom", "-2")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("native headroom cannot be negative", r.stdout)

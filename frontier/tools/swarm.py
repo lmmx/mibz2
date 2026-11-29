@@ -550,6 +550,7 @@ def run_charge(tag, live_count, spare, obs=None):
         ceiling = None if ceiling is None else min(ceiling, bounds["max_rate"])
     check = bounds.get("check_minutes")
     missing = [k for k in FLOW_OBSERVATIONS if obs.get(k) is None]
+    negative = [k for k in FLOW_OBSERVATIONS if obs.get(k) is not None and obs[k] < 0]
     reasons = [
         (data.get("mode") != "flux", "not a flux run"),
         (data.get("state") != "active", f"run is {data.get('state')}"),
@@ -562,9 +563,10 @@ def run_charge(tag, live_count, spare, obs=None):
             data.get("attempts", 0) >= max_launches,
             f"attempts {data.get('attempts')} of {max_launches} spent",
         ),
-        (live_count is None, "live is unknown"),
-        (spare is None, "spare eligible work is unknown"),
+        (live_count is None or live_count < 0, "live is unknown or negative"),
+        (spare is None or spare < 0, "spare eligible work is unknown or negative"),
         (bool(missing), "unknown observation(s): " + ", ".join(missing)),
+        (bool(negative), "negative observation(s): " + ", ".join(negative)),
         (obs.get("reliable") != 1, "the observation is not affirmed reliable (--reliable 1)"),
         (ceiling is None, "flux_max_rate is unknown"),
         (ceiling == 0, "flux_max_rate is 0: the owner has stopped recruitment"),
@@ -691,8 +693,8 @@ def recovery_admissions(arrivals, remaining, can=None):
     Pending arrivals (siblings started but not yet holding) consume supply; unknown arrivals or an
     unknown projection supply nothing. The bound is pressure_relief.recovery_supply's.
     """
-    if arrivals is None:
-        return 0, "pending arrivals unknown (pass --arrivals N)"
+    if arrivals is None or arrivals < 0:
+        return 0, "pending arrivals unknown or negative (pass --arrivals N)"
     projected, _f, _prs, why = sense_recovery(can or SIBLING_CAN)
     if projected is None:
         return 0, why
@@ -722,8 +724,9 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
     """
     by_id = {c["id"]: c for c in claims}
     reg = set(regulation_ids(claims))
-    heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in prs}
-    headers = {p.get("number"): pr.claim_header(p.get("body")) for p in prs}
+    ready_prs = [p for p in prs if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))]
+    heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
+    headers = {p.get("number"): pr.claim_header(p.get("body")) for p in ready_prs}
     actions, roots = {}, []
 
     def integration(n):
@@ -739,7 +742,6 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
             if headers.get(n) in reg and n in heads:
                 roots.append(pr.Signal(sig.key, integration(n), sig.reason))
     for cid in sorted(reg):
-        c = by_id[cid]
         prn = [n for n, h in headers.items() if h == cid]
         if prn:
             for n in sorted(prn):
@@ -797,8 +799,14 @@ def regulate(arrivals, headroom, can):
     if drain:
         print(f"launch nobody: {drain}")
         return 1
-    if arrivals is None:
-        print("unavailable; launch nobody: pending arrivals unknown (pass --arrivals N, 0 if none)")
+    if arrivals is None or arrivals < 0:
+        print(
+            "unavailable; launch nobody: "
+            "pending arrivals unknown or negative (pass --arrivals N, 0 if none)"
+        )
+        return 1
+    if headroom is not None and headroom < 0:
+        print("unavailable; launch nobody: native headroom cannot be negative")
         return 1
     caps = set((can or SIBLING_CAN).split(",")) - {""}
     projected, f, prs, signals = sense_recovery(",".join(sorted(caps)))
