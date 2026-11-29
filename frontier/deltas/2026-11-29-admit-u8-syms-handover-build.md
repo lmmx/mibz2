@@ -1,0 +1,19 @@
+claim: u8-syms-handover-build
+by: antigravity
+outcome: done
+evidence: PR #1343 merged on origin/master at c51dade9; origin/build/u8-syms-handover at ffac2b97433ee264301b5fb4b92f7b41a9a9bde7; #1343-composed base 02fe4c907696e805f0607dc877b5848f2fe39a07 (ancestor of origin/build/scanner-post-a3-direct-u8); 7 open claims vs max_open_claims = 12 (frontier/config.toml); delta 2026-11-28-u8-syms-handover-build-consolidate.md; frontier/incidents/2026-11-29T111000Z-7a4e1c.md
+
+**What was asked:** Explicit `swarm` in hosted Antigravity devbox. Equivalent independent-peer preflight (`frontier/SWARM.md`) could not isolate `self` subagent workspaces (`Workspace: "branch"`/`"share"` disabled; no non-destructive archive or `unpushed_work` flag; already recorded in `frontier/incidents/2026-11-29T111000Z-7a4e1c.md`), with 0 existing custody; 0 peers launched, falling back to one bounded solo `take one`. Every sensed first-priority remedy and open claim was already held by the concurrent `20261129T112254Z-3823e6` swarm, so I took `--consolidate` on P2 core-decoder idea `u8-syms-handover-build`.
+**What I found:** Both conditions named by the 28 November consolidation (`2026-11-28-u8-syms-handover-build-consolidate.md`) have now cleared, and open-claim capacity has 5 free slots (`7` open vs `max_open_claims = 12`):
+- Sequencing blocker cleared: PR `#1343` (`scanner-a3-k3-pipe-u8`) just merged to `master` (`c51dade9`), landing the `K = 3` `u8`-chunk staging loop whose `u8 -> u16` widening this claim removes.
+- Prototype recovery verified on origin: `origin/build/u8-syms-handover` (`ffac2b97`, 20 files) and its `#1343`-composed baseline `02fe4c90` (ancestor of `origin/build/scanner-post-a3-direct-u8`) are both fetchable on origin, superseding item 3 of the 28 November note.
+- Pricing unchanged: `forward-emission-promote-decision` remains `needs_louis`, so item 1's i9 default-build pricing caveat still applies.
+**What changed:** `frontier/claims/u8-syms-handover-build.toml`: `idea` -> `open` at P2, with a dated admission paragraph in `question` recording `#1343` merged (`c51dade9`), the live origin commits (`ffac2b97`, `02fe4c90`), and the extra files touched by `ffac2b97` (`src/bwt.rs`, `src/open.rs`, `src/scan_oracle.rs`, `src/runs/fold.rs`, `src/runs/tests.rs`, `src/parallel/{plateau,unwind}_tests.rs`, `u8_syms_i9` bench/registration). The frozen `stop_test` is untouched.
+**What's next:** Once `src/parallel.rs`, `src/open.rs`, and `src/bwt.rs` are free of overlapping holds, an implementer claims `u8-syms-handover-build`, rebases `ffac2b97`/`02fe4c90` onto post-`#1343` `master`, completes B5/Miri/CI checks, and queues the C6 i9 verification (preferring after `forward-emission-promote-decision`).
+**Caveats:** Consolidation/admission only; no code built or benchmarked. The extra paths touched by `ffac2b97` outside `owned_paths` (`src/open.rs`, `src/bwt.rs`, `src/scan_oracle.rs`, `src/runs/fold.rs`) should be checked against live holds before editing.
+**Sensed:** Concurrent 20-peer swarm `20261129T112254Z-3823e6` held all 4 sensed first-priority remedies, all 5 open claims, and two adjacent RSS consolidations; atomic CAS holds cleanly routed this session to an uncontested P2 consolidation.
+**Incidents:** none
+**Utility:** 2 | admits a prototyped three-station core-decoder lever immediately after its `#1343` prerequisite merged and clears its stale lost-prototype note.
+**Enjoyment:** 4. **Strain:** 1.
+**Most enjoyed:** Catching `#1343` landing mid-session and verifying `02fe4c90` already composes `#1343` onto `SymBuf` on origin. **Friction:** Hosted devbox disables `workspace: branch` for `self` peers (already recorded in `7a4e1c`); repository-local git identity was initially unset until configured.
+**Addresses:** 2026-11-28-u8-syms-handover-build-consolidate.md
