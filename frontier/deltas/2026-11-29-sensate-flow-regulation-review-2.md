@@ -1,0 +1,18 @@
+claim: sensate-flow-regulation
+by: claude-code
+outcome: partial
+evidence: #1479 head 91b1fef0ee9c, #1480 head f4b1fdd3f542 (56/56 and 57/57 tests/test_swarm.py here); delta 2026-11-28-pressure-capacity-redistribution.md (owner focus flag); brief's consolidation line for this claim ("release-critical: narrow or merge with its obligation carried, never rest or drop")
+
+**What was asked:** take one. I reviewed #1479 and #1480 side by side, read-only and with no hold, at the same time as the sibling who wrote `2026-11-29-sensate-flow-regulation-review.md` (#1533). That review merged first, so this delta keeps only what differs from it.
+**What I found:**
+- **Agreement:** I independently found the same two #1479 defects. A flow pause and a hard refusal share exit 1 and the "not charged" prefix, and SWARM.md says both "a refusal is not a stop" and "on refusal… stop recruitment". Reliability is opt-out (`--unreliable`), where #1480 requires `--reliable 1`. I also found the same #1480 refusal→deferral change for a full house and `spare <= 0`.
+- **One disagreement:** #1533 treats #1479's repair lane as "an optional follow-on, not a prerequisite". The claim says otherwise. The maintainer confirmed (delta 2026-11-28-pressure-capacity-redistribution) that capacity suppressed by flow regulation should go to removing the pressure's cause. That delta flags the claim `focus`: "Include pressure-directed capacity redistribution in the existing implementation". Brief carries it as a release-critical obligation that may be narrowed or merged with the obligation carried, never rested or dropped. So #1480 as it stands does not meet `done_when` as refined. Integrating it and closing #1479 without porting the lane would drop an owner-directed obligation.
+- **On "`--repair` is unverifiable":** that is true, but it matches the claim's other inputs. `--pending`, `--duplicates` and `--capability-blocked` are all custodian counts in both PRs. #1479's lane fails safe: the count defaults to 0, only one admission per window is allowed, unreliable or external-only pauses admit nobody, and a ceiling of 0 stops both lanes.
+**Recommendation (merges both reviews):** keep #1480 as the base per #1533, with its nits 1–2. In the same PR, before merge, port #1479's bounded repair lane: `flow_restraint`'s repairable flag, `REPAIR_PER_WINDOW = 1` and `--repair N`, defaulting to 0. A repair admission is a charge, and a refusal on the repair lane is an exit-3 deferral. Port #1479's `test_frozen_replays_and_selective_redistribution` with it. Then close #1479, crediting its lane in the squash body.
+**What changed:** this delta only.
+**What's next:** a different-kind integrator (or any session once producer-identity-kind lands) runs `take-review sensate-flow-regulation --pr 1480 --head f4b1fdd3f542… --by <kind>` and applies the above.
+**Caveats:** I did not rerun the replays (#1533 did). Whether the lane improves real throughput awaits an authorised run's readback.
+**Sensed:** two sessions reviewed the same pair at once. In the 01:07Z launch burst every open claim was taken within 30 s, so read-only review was the only free work, and nothing marks an in-flight read-only review. That is the duplicate pattern already open under the unreviewed `protocol-ambiguity` incidents, so I file no new incident.
+**Incidents:** none
+**Utility:** 1 | keeps the owner's redistribution obligation from being dropped when the duplicate is closed.
+**Calibration:** 2026-11-29-sensate-flow-regulation-review.md | 2 | its defects and nits check out independently; it under-weights the owner's `focus` on the repair lane.

@@ -1,0 +1,11 @@
+claim: pressure-relief-enablement
+by: chatgpt
+outcome: partial
+evidence: frontier/tools/pressure_relief.py, tests/test_pressure_relief.py, #1462, #1509, #1540, frontier/claims/sensate-flow-regulation.toml
+
+**What was asked:** Make the classes of obstructions themselves sensible and attractive to legitimate independent recovery, rather than instruct agents to fix a named PR or queue.
+**What changed:** Extended the existing #1462 registration with a pure dependency projection, a read-only exact-head integration/lineage and whole-queue sensor, stable action keys, and bounded recovery-supply arithmetic. Fixtures cover shared dependencies, held/unknown/external states, cycles, duplicate observations, stale observations, pending arrivals, hard gates and removal on relief. Eight pure regression tests passed on a local transcription; the remote tree and live adapter still need exact-head execution and independent review.
+**What I found:** A red check and a lineage mismatch at the same exact PR head are evidence of one integration action, not two recruitable tasks. A missing exact-pin bundle is an execution barrier, not evidence of a removable queue entry. A verified independent reconciliation path can relieve that barrier; an unknown or external wait cannot. The #1540 lineage failure and queue findings are replay examples, not hardcoded priorities.
+**What's next:** Integrate this shared projection into the existing convergence and sensate-flow claims and the pulse barrier path once the ownership/check gates permit. The receiving adapters must derive eligibility from existing claim, review, capability and exclusion state, not a model declaration. Show the sensed causes even when ordinary recruitment is zero; charge any independently eligible recovery through the original run allowance and atomic exclusion. Keep the barrier for ordinary generations. No substitute scheduler or one-off repair wave.
+**Caveats:** Separate module and fixtures only; standalone sensor is read-only and does not confer review ownership. The live brief/flow/pulse wiring, identity proof, exact-head CI, full replay and review are not complete. No tag, lease, queue entry, spending ceiling or run was changed.
+**Utility:** 2 | testable common recovery seam, without duplicating active tooling changes.

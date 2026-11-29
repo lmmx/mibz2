@@ -35,7 +35,21 @@ flux_max_live = 2
 flux_max_launches = 3
 flux_minutes = 30
 flux_check_minutes = 5
+flux_max_rate = 4
 """
+# A clear observation: nothing pending, no duplicates, affirmed reliable.
+OBS = (
+    "--useful",
+    "0",
+    "--pending",
+    "0",
+    "--duplicates",
+    "0",
+    "--capability-blocked",
+    "0",
+    "--reliable",
+    "1",
+)
 CONFIG = "status_issue = 943\nneeds_louis_issue = 944\nmax_live_holds = 3\nmax_open_claims = 12\nprotected = []\n"
 CLAIM = """\
 id = "c1"
@@ -254,6 +268,135 @@ class SwarmTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout.split()[1]
 
+    def _age(self, repo, tag, minutes):
+        """Move a run's start (not its deadline) back, so the next charge falls in a later window."""
+        m = module(repo)
+        ref = f"refs/heads/swarm/run/{tag}"
+        sha, data = m.read_ref(ref, "run.json")
+        t = m._parse_time(data["started_at"]) - dt.timedelta(minutes=minutes)
+        ok, out = m.write_ref(ref, "run.json", {**data, "started_at": m.stamp(t)}, sha, "age")
+        self.assertTrue(ok, out)
+
+    def test_charge_fails_closed_on_missing_or_unreliable_observations(self):
+        a = Sandbox(self.tmp).clone("a")
+        tag = self._start(a, "--mode", "flux")
+        base = ("run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", *base)  # the pre-flow call: every new observation unknown
+        self.assertEqual(r.returncode, 1)
+        self.assertIn(
+            "unknown observation(s): useful, pending, duplicates, capability_blocked", r.stderr
+        )
+        r = tool(a, "swarm.py", *base, *OBS[:-1], "0")
+        self.assertIn("not affirmed reliable", r.stderr)
+        self.assertEqual(
+            module(a).read_ref(f"refs/heads/swarm/run/{tag}", "run.json")[1]["attempts"], 0
+        )
+
+    def test_deferral_records_its_cause_and_paired_action_once(self):
+        a = Sandbox(self.tmp).clone("a")
+        tag = self._start(a, "--mode", "flux")
+        busy = (
+            "--useful",
+            "0",
+            "--pending",
+            "5",
+            "--duplicates",
+            "0",
+            "--capability-blocked",
+            "0",
+            "--reliable",
+            "1",
+        )
+        ref = f"refs/heads/swarm/run/{tag}"
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *busy)
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("integration congestion", r.stdout)
+        self.assertIn("next window opens", r.stdout)
+        sha1, data = module(a).read_ref(ref, "run.json")
+        self.assertEqual(
+            (data["attempts"], data["flow"]["rate"], data["flow"]["paused"]), (0, 0, True)
+        )
+        self.assertIn("exact-head review", data["reason"])
+        tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *busy)
+        self.assertEqual(module(a).read_ref(ref, "run.json")[0], sha1)  # unchanged: no new commit
+        # Cleared inside the same window: still paused (hysteresis); the next window resumes at 1.
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
+        self.assertEqual(r.returncode, 3)
+        self._age(a, tag, minutes=5)
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
+        self.assertIn("admitted 1 of rate 1", r.stdout)
+        # brief's swarm section shows the recorded reason.
+        self.assertIn("rate 1 this window", tool(a, "frontier.py", "brief").stdout)
+
+    def test_zero_ceiling_refuses_and_an_unsensed_recovery_lane_admits_nobody(self):
+        sb = Sandbox(self.tmp)
+        a = sb.clone("a")
+        tag = self._start(a, "--mode", "flux")
+        busy = (
+            "--useful",
+            "0",
+            "--pending",
+            "5",
+            "--duplicates",
+            "0",
+            "--capability-blocked",
+            "0",
+            "--reliable",
+            "1",
+        )
+        # The sandbox has no pressure_relief.py: the lane is closed and says so; nothing charged.
+        r = tool(
+            a,
+            "swarm.py",
+            "run",
+            "charge",
+            tag,
+            "--live",
+            "0",
+            "--spare",
+            "5",
+            *busy,
+            "--arrivals",
+            "0",
+        )
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("no recovery admission: recovery sensor failed", r.stdout)
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *busy)
+        self.assertIn("pending arrivals unknown", r.stdout)
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "-1", "--spare", "5", *OBS)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("live is unknown or negative", r.stderr)
+        r = tool(
+            a,
+            "swarm.py",
+            "run",
+            "charge",
+            tag,
+            "--live",
+            "0",
+            "--spare",
+            "5",
+            "--useful",
+            "0",
+            "--pending",
+            "-2",
+            "--duplicates",
+            "0",
+            "--capability-blocked",
+            "0",
+            "--reliable",
+            "1",
+        )
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("negative observation(s): pending", r.stderr)
+        sb.commit("frontier/swarm.toml", SETTINGS.replace("flux_max_rate = 4", "flux_max_rate = 0"))
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("the owner has stopped recruitment", r.stderr)
+        self.assertEqual(
+            module(a).read_ref(f"refs/heads/swarm/run/{tag}", "run.json")[1]["attempts"], 0
+        )
+
     def test_swarm_run_record_and_requested_bound(self):
         a = Sandbox(self.tmp).clone("a")
         r = tool(a, "swarm.py", "run", "start", "--mode", "swarm", "--requested", "21")
@@ -291,22 +434,35 @@ class SwarmTests(unittest.TestCase):
         tag = self._start(a, "--mode", "flux")
         self.assertNotEqual(tool(a, "swarm.py", "run", "start", "--mode", "flux").returncode, 0)
         self.assertNotEqual(
-            tool(a, "swarm.py", "run", "charge", tag, "--live", "2", "--spare", "5").returncode, 0
+            tool(
+                a, "swarm.py", "run", "charge", tag, "--live", "2", "--spare", "5", *OBS
+            ).returncode,
+            0,
         )
         self.assertNotEqual(
-            tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "0").returncode, 0
+            tool(
+                a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "0", *OBS
+            ).returncode,
+            0,
         )
-        for n in (1, 2, 3):
-            r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5")
+        for n in (1, 2):
+            r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *OBS)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn(f"charged attempt {n} of 3", r.stdout)
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5")
+        # The start rate is two a window: a third charge now is deferred, and charges nothing.
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *OBS)
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("window budget spent", r.stdout)
+        self._age(a, tag, minutes=5)  # the next window
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *OBS)
+        self.assertIn("charged attempt 3 of 3", r.stdout)
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "1", "--spare", "5", *OBS)
         self.assertIn("attempts 3 of 3 spent", r.stdout + r.stderr)
         # A lowered current limit applies at once; disabling stops charging.
         sb.commit("frontier/swarm.toml", SETTINGS.replace("flux_enabled = 1", "flux_enabled = 0"))
         b = sb.clone("b")
         tag2 = tag
-        r = tool(b, "swarm.py", "run", "charge", tag2, "--live", "0", "--spare", "5")
+        r = tool(b, "swarm.py", "run", "charge", tag2, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("flux_enabled is not 1", r.stdout + r.stderr)
 
     def test_charge_race_admits_one(self):
@@ -595,9 +751,12 @@ class SecondReviewTests(unittest.TestCase):
         a = sb.clone("a")
         tag = tool(a, "swarm.py", "run", "start", "--mode", "flux").stdout.split()[1]
         self.assertEqual(
-            tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5").returncode, 0
+            tool(
+                a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS
+            ).returncode,
+            0,
         )
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("attempts 1 of 1 spent", r.stdout + r.stderr)
 
     def test_racing_flux_starts_admit_one(self):
@@ -650,7 +809,7 @@ class SecondReviewTests(unittest.TestCase):
         m = module(a)
         sha, _ = m.read_ref(m.FLUX_POINTER, "flux.json")
         m.write_ref(m.FLUX_POINTER, "flux.json", {"run": "elsewhere"}, sha, "moved")
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("names elsewhere", r.stdout + r.stderr)
         self.assertNotEqual(r.returncode, 0)
 
@@ -672,6 +831,7 @@ class SecondReviewTests(unittest.TestCase):
             ("run", "start", "--mode"),
             ("run", "note"),
             ("run", "charge", "t", "--live", "abc"),
+            ("flux", "replay", "--fixed"),
         ):
             r = tool(a, "swarm.py", *args)
             self.assertNotIn("Traceback", r.stderr, args)
@@ -799,7 +959,9 @@ class DepartTests(unittest.TestCase):
     def test_output_is_sanitised(self):
         self.commit("secret-name.txt", "work")
         r = self.depart()
-        self.assertNotIn("secret-name.txt", r.stdout)  # counts and ref names only, no paths or diffs
+        self.assertNotIn(
+            "secret-name.txt", r.stdout
+        )  # counts and ref names only, no paths or diffs
 
 
 class RestStateTests(unittest.TestCase):
@@ -891,14 +1053,14 @@ class RestStateTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         sb.commit("frontier/limits.toml", "max_live_holds = 2\n", "reopen")
         sb.commit("frontier/swarm.toml", SETTINGS + 'quiet_at = "2020-01-01T00:00Z"\n', "quiet")
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("QUIET", r.stdout + r.stderr)
         self.assertNotEqual(r.returncode, 0)
         sb.commit("frontier/swarm.toml", SETTINGS, "open")
         (sb.seed / "frontier/limits.toml").unlink()
         _git(sb.seed, "commit", "-qam", "limits lost")
         _git(sb.seed, "push", "-q", "origin", "master")
-        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5")
+        r = tool(a, "swarm.py", "run", "charge", tag, "--live", "0", "--spare", "5", *OBS)
         self.assertIn("missing after migration", r.stdout + r.stderr)
 
     def test_consolidation_hold_cannot_pass_verify_for_an_idea(self):
@@ -932,3 +1094,238 @@ class RestStateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class FlowRuleTests(unittest.TestCase):
+    """The flux admission rule (sensate-flow-regulation) on the pure function and frozen traces."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+
+    def obs(self, **kw):
+        base = dict(
+            live=0, max_live=10, spare=10, useful=0, pending=0, duplicates=0, capability_blocked=0
+        )
+        return {**base, **kw}
+
+    def drain(self, flow, window, ceiling=4, **kw):
+        """Charge until deferred within one window: (flow, admitted, last reason)."""
+        o, n = self.obs(**kw), 0
+        while True:
+            flow, ok, why = self.m.flow_decide(
+                flow, {**o, "live": o["live"] + n, "spare": o["spare"] - n}, window, ceiling
+            )
+            if not ok:
+                return flow, n, why
+            n += 1
+
+    def test_deterministic_and_bounded_burst(self):
+        a = self.drain(None, 0)
+        self.assertEqual(a, self.drain(None, 0))
+        self.assertEqual(a[1], 2)  # the start rate, not the ceiling
+        flow = a[0]
+        for w in range(1, 8):  # always absorbed: rises by one a window, never past the ceiling
+            flow, n, _ = self.drain(flow, w, useful=99)
+            self.assertLessEqual(n, 4)
+        self.assertEqual(n, 4)
+
+    def test_skipped_windows_earn_no_credit(self):
+        flow, _, _ = self.drain(None, 0)
+        flow, n, _ = self.drain(flow, 50, useful=2)  # forty-nine idle windows later
+        self.assertEqual(n, 3)
+
+    def test_unabsorbed_admissions_halve_but_never_starve(self):
+        flow, _, _ = self.drain(None, 0)
+        flow, n1, _ = self.drain(flow, 1, useful=2)  # 3
+        flow, n2, _ = self.drain(flow, 2, useful=1)  # partly absorbed: held at 3
+        flow, n3, _ = self.drain(flow, 3, useful=0)  # nothing absorbed: halved to 1
+        flow, n4, _ = self.drain(flow, 4, useful=0)  # max(1, 1 // 2)
+        self.assertEqual((n1, n2, n3, n4), (3, 3, 1, 1))
+
+    def test_restraints_pause_name_their_repair_and_recover_slowly(self):
+        flow, _, _ = self.drain(None, 0)
+        flow, n, why = self.drain(flow, 1, useful=2, duplicates=1)
+        self.assertEqual((n, flow["rate"]), (0, 0))
+        self.assertIn("review them", why)
+        flow, n, why = self.drain(flow, 2, pending=5, useful=1)
+        self.assertEqual(n, 0)
+        self.assertIn("exact-head review", why)
+        flow, n, _ = self.drain(flow, 3, pending=2, useful=3)  # cleared: resumes at one
+        self.assertEqual(n, 1)
+
+    def test_capacity_supply_and_capability_defer_without_changing_rate(self):
+        flow, _, why = self.drain(None, 0, live=10)
+        self.assertIn("capacity", why)
+        self.assertEqual(flow["rate"], 2)
+        _, n, why = self.drain(None, 0, spare=0, capability_blocked=1)
+        self.assertEqual(n, 0)
+        self.assertIn("report the unmet capability", why)
+        _, _, why = self.drain(None, 0, spare=0)
+        self.assertIn("nothing to repair", why)
+
+    def test_lowered_ceiling_applies_at_once_and_zero_stops(self):
+        flow, _, _ = self.drain(None, 0)
+        flow, _, _ = self.drain(flow, 1, useful=2)
+        self.assertEqual(self.drain(dict(flow, admitted=0), 1, ceiling=1)[1], 1)
+        self.assertEqual(self.drain(None, 0, ceiling=0)[1], 0)
+
+    def test_frozen_traces_replay_as_registered(self):
+        fl = REPO_ROOT / "frontier" / "flux"
+        expect = {
+            "replay-03c7dc.json": [2, 0, 0, 0],
+            "synthetic-abundant.json": [2, 3, 4, 4, 4, 4],
+            "synthetic-congestion.json": [2, 3, 0, 0, 1, 2, 3],
+            "synthetic-depleting.json": [2, 2, 0, 1],
+            "synthetic-congestion-recovery.json": [2, 3, 1, 1, 0, 1, 2],
+        }
+        for name, admitted in expect.items():
+            trace = json.loads((fl / name).read_text(encoding="utf-8"))
+            self.assertEqual([r[1] for r in self.m.replay(trace, 4)], admitted, name)
+            fixed = [r[1] for r in self.m.replay(trace, 4, fixed=4)]
+            self.assertGreaterEqual(sum(fixed), sum(admitted), name)
+        last = self.m.replay(json.loads((fl / "replay-03c7dc.json").read_text()), 4)[-1]
+        self.assertIn("recruitment stops", last[3])
+
+    def test_recovery_lane_admits_one_per_window_only_against_sensed_remedies(self):
+        flow, _, _ = self.drain(None, 0)
+        # Congestion pauses ordinary inflow; two sensed remedies still admit exactly one a window.
+        flow, n, why = self.drain(flow, 1, useful=2, pending=6, recovery=2)
+        self.assertEqual((n, flow["rate"], flow["admitted"], flow["recovery"]), (1, 0, 0, 1))
+        self.assertIn("integration congestion", why)
+        # No remedy sensed: nobody, and the reason says why (an unknown projection supplies none).
+        _, n, why = self.drain(
+            dict(flow, window=2), 2, pending=6, recovery=0, recovery_note="snapshot not fresh"
+        )
+        self.assertEqual(n, 0)
+        self.assertIn("no recovery admission: snapshot not fresh", why)
+        # A full house, or the owner's zero ceiling, closes the lane too.
+        self.assertEqual(self.drain(None, 0, duplicates=1, recovery=3, live=10)[1], 0)
+        self.assertEqual(self.drain(None, 0, duplicates=1, recovery=3, ceiling=0)[1], 0)
+        # Relief is the signal clearing, not the remedy's admission: the rate restarts at 1.
+        flow, n, _ = self.drain(flow, 2, useful=3, pending=0)
+        self.assertEqual((n, flow["rate"]), (1, 1))
+
+    def test_recovery_admissions_fail_closed(self):
+        m = module(REPO_ROOT)
+        self.assertEqual(m.recovery_admissions(None, 5)[0], 0)  # arrivals unknown
+        self.assertEqual(m.recovery_admissions(-1, 5)[0], 0)  # negative arrivals fail closed
+        m.sense_recovery = lambda can=None: (None, None, None, "sensor down")
+        self.assertEqual(m.recovery_admissions(0, 5), (0, "sensor down"))
+        eligible = {"claim:a": ("r1",), "integration:7:" + "a" * 40: ("r2", "r3")}
+        m.sense_recovery = lambda can=None: ({"eligible": eligible, "blocked": ()}, None, None, [])
+        self.assertEqual(m.recovery_admissions(0, 5)[0], 2)
+        self.assertEqual(m.recovery_admissions(1, 5)[0], 1)  # a pending arrival consumes supply
+        self.assertEqual(m.recovery_admissions(0, 1)[0], 1)  # never beyond remaining capacity
+
+
+class RegulationTests(unittest.TestCase):
+    """`swarm.py regulate`: the regulatory swarm's scope, actions and launch bound."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+        cls.pr = cls.m._tool("pressure_relief")
+        cls.head = "b" * 40
+
+    def card(self, cid, status="open", premises=("frontier/SWARM.md",), **kw):
+        return {
+            "id": cid,
+            "status": status,
+            "premises": list(premises),
+            "needs": ["shell"],
+            "needs_louis": "",
+            **kw,
+        }
+
+    def frontier(self, claims, signals=(), prs=(), holds=None, can=("shell",)):
+        live = lambda lease: lease.get("live", True)  # noqa: E731
+        return self.m.regulation_frontier(
+            self.pr,
+            list(signals),
+            claims=claims,
+            all_holds=holds or {},
+            live=live,
+            prs=list(prs),
+            can=set(can),
+        )
+
+    def test_scope_is_derived_from_premises_not_a_list(self):
+        claims = [
+            self.card("reg-a"),
+            self.card("reg-b", status="done"),
+            self.card("research", premises=("frontier/DECODER.md",)),
+            self.card("reg-idea", status="idea"),
+        ]
+        self.assertEqual(self.m.regulation_ids(claims), ["reg-a"])
+        out = self.frontier(claims)
+        self.assertEqual(list(out["eligible"]), ["claim:reg-a"])
+
+    def test_held_external_and_unknown_supply_nothing(self):
+        claims = [
+            self.card("held"),
+            self.card("owner", needs_louis="decide"),
+            self.card("rust", needs=["rust"]),
+            self.card("review", status="review", pr=9),
+        ]
+        out = self.frontier(claims, holds={"held": (None, {"holder": "x"})})
+        self.assertEqual(out["eligible"], {})
+        self.assertEqual(len(out["blocked"]), 4)
+
+    def test_draft_and_unpinned_prs_are_not_advertised_for_take_review(self):
+        claims = [
+            self.card("reg-draft", status="review", pr=11),
+            self.card("reg-bad-head", status="review", pr=12),
+        ]
+        prs = [
+            {"number": 11, "draft": True, "head": {"sha": self.head}, "body": "Claim: reg-draft\n"},
+            {"number": 12, "head": {"sha": "short"}, "body": "Claim: reg-bad-head\n"},
+        ]
+        out = self.frontier(claims, prs=prs)
+        self.assertEqual(out["eligible"], {})
+        self.assertEqual(len(out["blocked"]), 2)
+
+    def test_shared_integration_counts_once_and_routes_through_take_review(self):
+        claims = [self.card("reg-pr", status="review", pr=7)]
+        prs = [{"number": 7, "head": {"sha": self.head}, "body": "Claim: reg-pr\n"}]
+        red = self.pr.Signal(
+            f"integration-check:7:{self.head}",
+            f"integration:7:{self.head}",
+            "terminal check failure: no-ai-attribution",
+        )
+        unrelated = self.pr.Signal(
+            f"integration-check:8:{self.head}", f"integration:8:{self.head}", "red"
+        )
+        out = self.frontier(claims, signals=[red, unrelated], prs=prs)
+        self.assertEqual(list(out["eligible"]), [f"integration:7:{self.head}"])
+        self.assertEqual(
+            len(out["eligible"][f"integration:7:{self.head}"]), 2
+        )  # two roots, one action
+        self.assertIn(
+            "take-review reg-pr --pr 7", out["actions"][f"integration:7:{self.head}"].reason
+        )
+
+    def test_bound_is_a_ceiling_with_floor_zero(self):
+        b = self.m.regulatory_bound
+        eligible = {"claim:a": (), "claim:b": (), f"integration:7:{self.head}": ()}
+        self.assertEqual(b(eligible, 0, 20, 10)[0], 3)  # never fills spare launch slots
+        self.assertEqual(b(eligible, 2, 20, 10)[0], 1)  # pending arrivals consume supply
+        self.assertEqual(b(eligible, 5, 20, 10)[0], 0)
+        self.assertEqual(b(eligible, 0, 20, 0)[0], 1)  # only the take-review needs no new hold
+        self.assertEqual(b(eligible, 0, 20, 10, headroom=2)[0], 2)
+        self.assertEqual(b({}, 0, 20, 10)[0], 0)  # empty means stop
+
+    def test_regulate_reports_unavailable_without_the_live_adapter(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = Sandbox(pathlib.Path(tmp)).clone("a")
+            r = tool(a, "swarm.py", "regulate", "--arrivals", "0")
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("unavailable; launch nobody", r.stdout)
+            r = tool(a, "swarm.py", "regulate")
+            self.assertIn("pending arrivals unknown", r.stdout)
+            r = tool(a, "swarm.py", "regulate", "--arrivals", "-1")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("pending arrivals unknown or negative", r.stdout)
+            r = tool(a, "swarm.py", "regulate", "--arrivals", "0", "--headroom", "-2")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("native headroom cannot be negative", r.stdout)

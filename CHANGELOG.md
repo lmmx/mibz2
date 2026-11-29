@@ -191,9 +191,28 @@ byte for byte.
 features stand as 0.5.18 reviewed them. Lapsed, for follow-up PRs only: `a6b-endpoint-redesign`,
 and `forward-anchor-lanes` once its promotion decision is settled.
 
-**Release scaling and team threshold (RELEASING §5, §5a):** `bench-release-scaling` (0.5.19 vs
-0.5.18) and `bench-crossover` are queued at `v0.5.19` (`d7f1e388`, #1486, ready tags confirmed on
-origin); their figures and verdicts will be recorded here once the i9 bundles return.
+**Release scaling (RELEASING §5):** 0.5.19 against 0.5.18 on the i9-10900K
+(`release-scaling/run-20261129T001043Z`, evidence `be5a0471`, sha256 `6d3d065f…7d45b`;
+`bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.19/`, 10 rounds,
+Wikidata 210 MB, 240/240 byte-identical): **flat at every count**, as expected of a release whose
+changes are in the Python binding and `BzReader`'s `Read` overrides, outside the timed CLI path.
+Every 0.5.18/0.5.19 wall interval spans 1: 1.006 [0.961, 1.054] at 1 thread, 1.003 at 2, 1.008 at
+4, 1.001 [0.991, 1.011] at 8 (10/10 fast clock mode), 0.994 [0.984, 1.005] at 10, and 0.994–1.000
+at 12, 16 and 20 (SMT, unpinned). One CPU interval excludes 1: 1.017 [1.005, 1.028] at 4 threads
+(0.453 → 0.446 s median); within the slow clock mode, which holds 19 of its 20 runs, it is 1.012
+[0.996, 1.028], spanning 1 (same-mode paired 1.014 [1.003, 1.024], n = 9), so it is not read as a
+decoder change. lbzip2 2.5 is 6.94× the wall at 1 thread, 7.88× at 8 and 8.72× at 10.
+
+**The team threshold (RELEASING §5a): unmoved.** `crossover/run-20261129T002142Z`, evidence
+`987a87f5` (sha256 `a6521e5e…ac9e`, commit `d7f1e388`, 10 rounds on Wikidata, 400/400 same bytes).
+No forced arm is faster than the shipped decoder at any count: `mibz2-team2` is 1.220–2.392 wall and
+`mibz2-team3` is 1.389–2.348 wall at 4–10 threads. At the trimmed worker counts, `mibz2-workers-w`
+is 1.308 [1.267, 1.350] at 6 threads, 1.039 [1.012, 1.066] at 8 and 1.066 [1.041, 1.092] at 10;
+at 4 threads it is 0.995 [0.974, 1.016] wall (spanning 1) for 1.074 [1.052, 1.096] CPU and 80 vs
+68 MB RSS. Sanity (the same plan as shipped): 1.005 [0.984, 1.026] at 5, 0.978 [0.943, 1.015] at 7
+and 1.002 [0.986, 1.019] at 9 threads. SMT counts (12, 16, 20), reported only: `mibz2-workers-w`
+1.015–1.110 wall (1.288–1.502 CPU). The §5a trigger was not strictly met (no worker, team or plan
+path changed); the run followed the frozen stop test.
 
 ## [0.5.18](https://github.com/lmmx/mibz2/compare/v0.5.17...v0.5.18) - 2026-11-28
 
