@@ -1,0 +1,37 @@
+id = "rle1-2load-random-discriminator"
+title = "Discriminate the 2-load RLE1 filter's random-corpus loss (layout or mechanism) with a placebo arm, then re-register"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "open"
+owned_paths = ["src/rle.rs"]
+mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
+needs_louis = ""
+question = """
+`rle1-2load-filter-build` (PR #1567, head `df6c129a`) STOPPED on its frozen clause 2, though its kernel works: on CI's paired bench (AMD EPYC 7763, 10 rounds) the RLE1 stage was -56.5% (-57.0, -56.0) on the Wikidata blocks; text was -5.9% at 1T and -3.7% at 2T, onebyte and runs -3.0..-4.3% at every thread count, wikidata 1T -1.8%. But `random` was slower beyond noise: +2.6% (1T), +5.1% (2T), +3.9% (4T). Separately, runs 2T peak RSS was +0.6% beyond noise against the 1.005x bar.
+
+On `random`, RLE1 is 0.6% of a decode (0.29-0.35 c/B of ~49 c/B, `examples/phases` on a 4-vCPU Intel VM, head and base level) and MTF+RLE2 is 55%. So RLE1 alone cannot explain a 2.6% total-wall loss. Is it code layout or a CI artefact, or a real AMD effect of the new kernels?
+
+Smallest discriminating run: a placebo arm, the head's `src/rle.rs` with both new kernels compiled and the old 4-load `find_runs_avx2`/`unrle_avx2` kept and dispatched to (the new ones `#[allow(dead_code)]`, kept from elimination with `std::hint::black_box` on a fn pointer), on CI's paired bench against its merge base.
+"""
+why = """
+The kernel's own gain is large and measured (-56.5% RLE1 stage on CI; 0 B extra heap; Miri-clean with AVX2 on). A secondary loss that the changed stage cannot account for should be explained before the advantage is shelved (CLAUDE.md, "Optimise and rescue before abandoning"). The candidate code is on `origin/build/rle1-2load-filter-ship` (`df6c129a`); PR #1567 has its CI bench.
+"""
+stop_test = """
+Frozen before data:
+1. Placebo arm (old kernels dispatched, new kernels compiled in) vs its merge base on CI's paired bench. If `random` is slower beyond noise by >= 2% at any thread count, the loss is layout: record it, and a re-registration may adopt the real head under PERFORMANCE-POLICY.md section 2 measured against the placebo (same layout) as well as base, with a new bar frozen before that run. If `random` is clean in the placebo, the loss is the mechanism's: STOP the head as shipped, and only a distinct kernel change (e.g. find_runs only, or unrle only) may be tried, each under the original claim's clause-2 bar.
+2. Either way, never relax the original clause 2 for head `df6c129a`, and never re-run that head unchanged.
+"""
+done_when = """
+The placebo's CI bench is read and its verdict recorded in a delta and `dead-ends.tsv` or a re-registration; any merged change passes the bar it was frozen under.
+"""
+premises = [
+  "frontier/deltas/2026-11-29-rle1-2load-filter-build.md",
+  "src/rle.rs",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "frontier/claims/rle1-2load-filter-build.toml",
+  "docs/journal/2026-11-27-explore/rle1-2load-filter.md",
+]
