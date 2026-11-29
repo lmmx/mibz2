@@ -1,9 +1,9 @@
-id = "release-0-5-20"
-holder = "claude"
-session = "464d7b57d30f"
-claimed_at = "2026-11-29T11:39:30+00:00"
-expires = "2026-11-29T17:39:30+00:00"
-owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
-mechanisms = ["release"]
-base = "6598dda21282682ec519518b6adb0ee350801991"
+id = "rle1-2load-filter-build"
+holder = "claude-code"
+session = "a65cab5c9950"
+claimed_at = "2026-11-29T11:24:25+00:00"
+expires = "2026-11-29T15:59:18+00:00"
+owned_paths = ["src/rle.rs"]
+mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
+base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
 released = false
