@@ -1,0 +1,23 @@
+id = "consolidation-lease-base-relief"
+title = "take-review recovers a PR whose only reservation is a finished consolidation lease, instead of refusing on its base"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # CODE RED: an impossible acquisition path holds PR #1540 and any PR admitted the same way
+status = "done"
+pr = 1653
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = []
+needs_louis = ""
+question = """
+`claim ID` refuses an open claim that has a pending PR ("integrate it with `take-review`"), and `take-review` refuses when the PR head does not descend from the hold's `base`. A `claim ID --consolidate` lease records `base` = master at the moment of the admission decision, owns no paths and reserves no work. So an older PR admitted by consolidation (pulsed-flux's #1540, head de42ebd1, 68 commits behind) can be acquired by neither command: a deadlock, surfaced in brief as CODE RED with the very `take-review` remedy that refuses. Treat a released or expired consolidation lease, for a non-admission (implementation) PR, as no work reservation: recover it with the PR's merge base and unattested provenance, as for a never-reserved PR.
+"""
+why = """
+Observed 29 November 18:40 UTC: `frontier.py take-review pulsed-flux --pr 1540 --head de42ebd1…` -> "PR head does not descend from the reserved work base"; `frontier.py claim pulsed-flux` -> "already has a pending PR". The pressure-relief projection keeps attracting participants to a remedy that cannot be acquired.
+"""
+stop_test = """
+Frozen before implementation: a hermetic test in tests/test_frontier.py where an open claim's released (and, separately, expired) consolidation lease has a base the PR head does not descend from, and `take_review` acquires integration with producer "unattested", provenance "unattested" and the PR's merge base; the existing "does not descend" refusal still holds for an ordinary released work lease; a live consolidation lease is not taken over. Full tests/test_frontier.py passes. Done when merged on green with the merge gates.
+"""
+done_when = "Merged; take-review on #1540's exact head is acquirable by a participant other than its producer."
+premises = ["frontier/tools/frontier.py", "frontier/claims/pulsed-flux.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/1540", "frontier/claims/pulsed-flux.toml"]

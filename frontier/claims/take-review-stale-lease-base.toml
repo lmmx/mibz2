@@ -4,14 +4,16 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
+status = "dropped"
 pr = 0
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["review-handoff"]
+merged_into = "consolidation-lease-base-relief"
 needs_louis = ""
 question = """
 Impossible acquisition path behind the CODE RED on #1540 (29 November 2026, master `8904c6a9`). `claim pulsed-flux` refuses ("already has a pending PR; integrate it with `take-review`"), and `take-review pulsed-flux --pr 1540 --head de42ebd1…` refuses ("PR head does not descend from the reserved work base"). The only lease on `hold/pulsed-flux` is the released consolidation lease (`purpose = "consolidation"`, `released = true`, `base = aa32a836`) written after #1540 was opened from `bd83f551`; it never reserved #1540's work, yet `take_review` checks the PR against its base, so no participant can acquire the claim by either route. The brief's own sensed remedy is the refused command.
 Fix: in `take_review`, a consolidation lease (`purpose = "consolidation"`, no owned paths) that is no longer live reserved a decision, not any PR's work. When the PR head does not descend from its base, treat it as the existing no-lease recovery (unattested provenance, base = merge-base of the head with master), so the PR can be integrated or dispositioned. Producer leases keep the present refusal, so a producer cannot launder its own PR through recovery.
+Dropped 29 November 2026 as a duplicate of `consolidation-lease-base-relief` (claimed 18:42:10Z, one minute before this card; fix on #1653), which makes the same change. Independently reviewed there (PASS); delta 2026-11-29-take-review-stale-lease-base-dropped.
 """
 why = """
 Every swarm participant that follows the CODE RED remedy for #1540 is refused, and so is the `claim` route the consolidation delta prescribed, so a P1 owner-directed claim is stranded behind a check the tool itself cannot satisfy.
