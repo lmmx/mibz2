@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 4
-status = "idea"
+status = "dropped"
+merged_into = "a6b-zero-rss-endpoint-build"
 owned_paths = ["src/open/endpoint.rs"]
 mechanisms = ["a6b"]
 needs_louis = ""
@@ -13,6 +14,7 @@ question = """
 """
 why = """
 Small, safe, measured room on an Open worker station. Below the k = 8 tie margin (tenth synthesis pass), so it is CPU and k = 9-10 value, not a 6 GB/s lever; hence P4.
+Consolidation (28 Nov 2026, dropped; question and stop_test untouched): the target feature `a6b-endpoint-redesign` (#1053/#1085) received physical i9 STOP/KILL (`origin/evidence a6e427b1`, +524-546 KiB/w fixed 64K SoA RSS, 8W ideal-scanner worker-busy 1.0106x) and is now lapsed (`frontier/deltas/2026-11-28-release-0-5-19-prep.md`), so folding into it targets dead code. All worthwhile zero-RSS A6b refinements (zero-call empty join, no `pairs` cache, inline-7 u64 AoS, fast L1d dictionary) are superseded by `a6b-zero-rss-endpoint-build` (PR #1328, 0 B extra RSS, ready for independent review) and its safe-Rust successor `a6b-post1328-fast-build` (#1379, -32.5% dict / -15.7% A6b, 0 B extra RSS).
 """
 stop_test = """
 Frozen before data: byte-exact on the test suite and wikidata; CI paired bench passes PERFORMANCE-POLICY section 2 with the feature on; otherwise STOP with a dead-end row.
@@ -21,4 +23,8 @@ done_when = """
 PR merged behind the existing feature, or dead-end row.
 """
 premises = ["docs/journal/2026-11-27-explore/a6b-v2-dissection.md"]
-links = ["frontier/claims/a6b-endpoint-run.toml"]
+links = [
+  "frontier/claims/a6b-endpoint-run.toml",
+  "frontier/claims/a6b-zero-rss-endpoint-build.toml",
+  "frontier/claims/a6b-post1328-fast-build.toml",
+]

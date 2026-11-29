@@ -1,0 +1,38 @@
+id = "release-0-5-19"
+title = "Release 0.5.19: direct abi3-py310 Python text mode + BZ2Decompressor (#1397) and safe BzReader read_to_end/read_to_string (#1398)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.19 by `docs/RELEASING.md`, step by step. Two zero-`unsafe`, ledger-recorded software commits have merged to `master` since `v0.5.18` (`edf2ceafc292afba4312a8d38115b06cd676ba54`, verified via `python3 frontier/tools/ledger.py --missing`):
+- `#1397` (`318c870b`, ledger `#1399`): direct Rust `abi3-py310` UTF-8 strict text mode (`mibz2.open(..., "rt")`), incremental streaming `mibz2.BZ2Decompressor` (`6.64×–6.95×` on `text.bz2` / `13.09×` on 12-stream `wikidata.bz2` vs stdlib), and C-bound `Reader::read1`.
+- `#1398` (`b4135e21`, ledger `#1402`): safe `BzReader::read_to_end` and `BzReader::read_to_string` direct decode overrides, `BufRead::fill_buf`/`consume` fast path, and lazy-zero initial allocation in `ReadSource::view` (`-50%..-62%` CPU & HWM on `runs`/`onebyte`, `-6.3%..-6.6%` CPU on `wikidata` `Seq` `read_to_end`, `-5.1%` CPU on `text` 4T, `-11.0%..-11.6%` HWM on `random` 4T, `0/58` regressions).
+
+Path classification (`bench/release_preflight.py classify_paths` over `v0.5.18..origin/master`) sets `requires_i9_gate = true` (`src/python.rs`, `src/read.rs`, `python/mibz2/`) and flags `src/read.rs` in `WORKER_COST_EXACT` (`requires_recalibration = true`). Pin the stable candidate on `master`, run §3.1/§3.2 CI checks and the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.18`, plus §5c disposition/recalibration before `release_preflight.py verify`), publish `v0.5.19` only on PASS, and queue post-tag §5 release scaling and §5a crossover.
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported.
+"""
+stop_test = """
+Frozen before data: done when (1) `master` is green (`Test`, `Fingerprint`, `Documentation site`); (2) the §3.2 paired CI `Benchmark` of `v0.5.18` (`edf2ceafc292afba4312a8d38115b06cd676ba54`) against `master` has run and its CPU is named; (3) the §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed; (4) `python3 bench/release_preflight.py verify` passes on the pinned `v0.5.19` candidate against `v0.5.18` (including §3.5 physical i9 preflight bundle SHA-256 verification and §5c disposition); (5) `Deploy Release` (`bump = patch`) has published the crate and Python package, both verified on crates.io, PyPI, and docs.rs; (6) post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs of `v0.5.19` are queued on the i9 and recorded in `CHANGELOG.md` when they return; (7) a completion delta is committed. The release is described strictly by measured numbers, never targets or projections.
+"""
+done_when = """
+0.5.19 published, verified on crates.io/PyPI/docs.rs, `CHANGELOG.md` updated from measured benches, post-tag i9 runs queued (and recorded when returned), and completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1397",
+  "https://github.com/lmmx/mibz2/pull/1398",
+  "docs/notebook/2026-11-28-python-rt-and-decompressor.md",
+  "docs/notebook/2026-11-28-bzreader-read-to-end.md",
+]

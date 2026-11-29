@@ -1,0 +1,16 @@
+claim: none
+by: antigravity
+outcome: done
+evidence: git ls-remote --heads origin (19/19 exact 40-char SHA matches, 0 force pushes, 0 collisions, 0 sensitive files); docs/notebook/2026-11-28-preserved-prototype-branches.md
+
+**What was asked:** durably preserve all 14 local pre-build prototypes (plus any other unpushed active-claim prototypes on the VM) onto remote branches on `origin` and link them from their existing claims so no engineering work remains exclusive to one machine.
+**What happened:**
+- Audited every worktree, detached HEAD, and stash across the VM (`git stash list` empty); verified commit identity (`Louis Maddox <louismmx@gmail.com>`), zero AI attribution, zero sensitive files, and zero remote collisions across all 19 unpushed active-claim branches (the 14 named prototypes plus 5 additional active-claim branches: `build/rle1-2load-filter`, `build/sysfs-cache-and-zero-copy-slice`, `build/allocator-fixed-threshold-buffers`, `build/scanner-two-lane-interleave`, `build/fold-a5a6a-fast-pass1-pass2`).
+- Pushed all 19 branches cleanly to `origin` under their existing work branch names (`0` force pushes) and verified every exact 40-char SHA via `git ls-remote --heads origin`:
+  - `build/promote-forward-anchor-lanes` (`a79d3b88`), `build/input-window-rss-trim` (`d72a1b96`), `explore/seg-scratch-rss` (`02dd5b95`), `build/aarch64-neon-pmull` (`ba4afe19`), `build/scanner-post-a3-direct-u8` (`fe95e11e`), `build/u8-syms-handover` (`ffac2b97`), `build/a6b-post1328-residual` (`7ff8ce27`), `build/default-a5a6a-fast` (`b1299350`), `build/mtf-fold-full-f8` (`16f37aa2`), `build/low-thread-open-on-1312` (`34930ba7`), `build/scanner-adaptive-seam-composed` (`d6552b29`), `explore/runt-window` (`0d2cf189`), `chore/remove-lapsed-research-features` (`23ed42bc`), `ops/frontier-hardening` (`667eb508`), `build/rle1-2load-filter` (`e82a7785`), `build/sysfs-cache-and-zero-copy-slice` (`d00cad45`), `build/allocator-fixed-threshold-buffers` (`965087bc`), `build/scanner-two-lane-interleave` (`82ddf946`), `build/fold-a5a6a-fast-pass1-pass2` (`4fe4f865`).
+- Supersedes `#1475`'s lost-build note: `fe95e11e` (with all 4 ancestors) and `ffac2b97` are now live on `origin`.
+- Recorded full provenance, merge bases, verified evidence, and next legitimate actions in `docs/notebook/2026-11-28-preserved-prototype-branches.md` and linked every unheld claim card (`why` + `links`; all `status`, `priority`, `owned_paths`, and frozen `stop_test` untouched; `release-0-5-19.toml` left untouched because held live by `claude-code`).
+**What's next:** peers pick up any preserved branch through normal claim admission, atomic hold, rebase onto current `master`, and its frozen CI/B5/C6 gates. Held PRs `#1341`, `#1328`, and `#1282` already declare `status = "review"` + `pr = <N>` for independent `take-review`; `#1343` is parked awaiting its queued physical i9 run.
+**Caveats:** none of the 19 prototype branches were merged, rebased, or opened as PRs; every branch sits at its exact verified commit on its original merge base.
+**Incidents:** none
+**Utility:** 3 | transfers 19 verified local prototype branches into shared remote state and recovers two commits (`fe95e11e`, `ffac2b97`) previously recorded as lost in `#1475`.

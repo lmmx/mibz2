@@ -1,0 +1,35 @@
+id = "segmented-fused-postwalk-powered"
+title = "Fused Segmented Runs post-walk: rebase PR #1311's code, B5-review it, and decide text 1T on an instrument with the power to see a 4% change"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "idea"
+owned_paths = ["src/bwt.rs", "src/rle.rs", "src/lib.rs"]
+mechanisms = ["segmented-fused-postwalk"]
+needs_louis = ""
+question = """
+PR #1311 (df4f0bb) restricts #1183's fused reverse + AVX2 RLE1 + PCLMULQDQ CRC-32 post-walk to Segmented::invert_runs (RunsFallback) and leaves Column unfused. Its one registered CI run (46111341668) STOPped on a single clause: text 1T wall -3.7% with 95% CI (-11.0%, +4.1%), not wholly below 1.000 (dead-ends.tsv, delta 2026-11-28-segmented-fused-postwalk-rescue-verdict). Every other clause passed: random's #1183 slowdown is gone (all three cells' intervals hold 1.000), RSS is inside the calibrated bands, text 2T -11.1% and 4T -5.7% faster, runs and onebyte -7..-21%.
+The STOP binds that run and that registration (C2). It does not rule out the advantage: three runs now put text 1T at -3.7..-4.4%, and the failing run's text 1T interval (+-7.6%) is several times wider than its other primary cells (wikidata 1T +-0.7%).
+(1) Rebase #1311's src onto current master (Segmented's paths, src/bwt.rs and src/rle.rs; check what #1312 and later merges changed there) and confirm 21/21 byte-exact parity, Miri and fuzz-smoke.
+(2) Independent B5 review of the fused_rev_rle_crc_* unsafe blocks as they stand on the rebased head (never done for #1311's diff).
+(3) Freeze, before any data, a decision rule whose primary text 1T cell is measured with stated power: for example the phases/stage-level text 1T post-walk change (deterministic route: 11/12 text blocks RunsFallback), or a whole-decoder text 1T paired run with enough rounds that a 4% change gives an interval of width under 4%. State why this is a better instrument, not a retry of run 46111341668's.
+"""
+why = """
+Segmented's assembly + RLE1 + CRC is 32% of text and 79-84% of runs/onebyte worker time. The fused path's wins are large and replicated off the gated cell, and the one cost that held #1183 (random 1T) is gone. The gated cell's point estimate agrees across three runs; only its precision failed.
+"""
+stop_test = """
+To be frozen by the taker before any new data (RULES C1a). Keep #1311's RSS clause (calibration census section 5) and its secondary bar (no secondary cell above +2% with its interval excluding no change). Keep a primary text 1T bar of 95% CI wholly below 1.000 and no wikidata or text cell slower beyond noise. Do not reuse runs 46084269815, 46085315398 or 46111341668 as evidence.
+"""
+done_when = """
+Merged with green CI under its frozen rule and B5 review, or a scoped STOP recorded in frontier/dead-ends.tsv.
+"""
+premises = [
+  "frontier/deltas/2026-11-28-segmented-fused-postwalk-rescue-verdict.md",
+  "frontier/claims/segmented-fused-postwalk-rescue.toml",
+  "docs/notebook/2026-11-28-rss-bound-calibration.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "frontier/claims/segmented-fused-postwalk-rescue.toml",
+]

@@ -1,0 +1,38 @@
+id = "segmented-scratch-rss-trim"
+title = "Replace SegScratch 512 Vec<u8>s with flat 512-byte chunk arena and cap TVector reserve at 900,008"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["src/bwt.rs", "src/runs.rs", "src/coop.rs", "src/trace.rs"]
+mechanisms = ["segmented-scratch-arena"]
+needs_louis = ""
+question = """
+The `#1401` heap census (`docs/notebook/2026-11-28-opencells-rss-heap-census.md`) and our follow-up dissection (`docs/notebook/2026-11-28-segmented-scratch-rss-dissection.md`) proved that `SegScratch::bufs` (`512` independent `Vec<u8>`s) ratchets to `4.34–4.87 MiB/worker` of dirty `brk`-heap RSS (`80–82%` unused capacity waste across multi-block streams, vs `0.858 MiB` live bytes), and `TVector` `Vec::reserve` doubles `tt` from `3.43 MiB` to `7.03 MiB/worker` on level-9 streams (`text`, `runs::fill_avx2` `n + 8`).
+
+Once PR `#1311` (`segmented-fused-postwalk`) releases `src/bwt.rs`, does replacing `SegScratch::bufs` with a single flat `512`-byte chunked arena sized to the exact mathematical bound `(ns + n / 512) * 512` (`1.108 MiB` at `900,000` rows / `512` segments, exposing `for_each_chunk_rev` for `#1311`'s `assemble_reversed_rle_crc`) and capping `tt` growth via `reserve_tt` at `MAX_TT_CAP = 900_008` (`3.433 MiB`) — with net `-26` `unsafe` lines — cut peak `VmHWM` by `>= 10%` on primary `text` (`1W` and multi-block `8W`) and `records`/`random`/`pattern` (`8W`) while staying neutral or faster on wall and CPU across `base`, `JCC-32B`, and physical i9-10900K?
+"""
+why = """
+Under `docs/team/PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain"), `>= 10%` primary RSS reduction with zero slowdown is directly shippable, and `text` is a primary corpus. Our strictly-local prototype (`explore/seg-scratch-rss`, `02dd5b95`, net `-26` `unsafe` lines, 4/4 Miri PASS, 56/56 `AB_SHA256=1` C `libbzip2` parity) cut `VmHWM` on `text/1W` by `-15.5%..-16.5%` (`-3.6..-3.9 MiB`), `records/1W` by `-15.0%..-15.9%`, `random/1W` by `-14.0%..-14.2%`, `wikidata/1W` by `-11.1%..-11.3%`, `pattern/8W` by `-18.4%..-18.8%` (`-12.5..-12.9 MiB`), `records/8W` by `-11.5%..-13.3%`, `random/8W` by `-11.9%..-12.7%`, and steady-state `8W` (`x4` streams) by `-15.9%` (`text-x4`, `-16.5 MiB`), `-19.6%` (`records-x4`, `-21.0 MiB`), and `-15.3%` (`random-x4`, `-15.8 MiB`) with neutral-to-faster `JCC-32B` CPU (`records/1W` `0.9985x`, `random/1W` `0.9997x`, `text/8W` `0.9820x`, `random/8W` `0.9662x`). It stacks 100% orthogonally with `input-window-rss-trim` (`#1401`) and bounds `trace::totals(&l).max` from `None` to `Some(...)`.
+Preserved prototype (28 Nov 2026): remote branch `origin/explore/seg-scratch-rss` at `02dd5b954023b06c8f834142f3f694f2e8b366ea` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Verified pre-build (net -26 unsafe lines, 4/4 Miri, 56/56 parity; -15..-20% steady-state 8W RSS) preserved on origin; rebase when src/bwt.rs and src/parallel.rs are free.
+"""
+stop_test = """
+Frozen before data (C2 never relaxed):
+1. Sequencing & composition: wait until PR `#1311` (`segmented-fused-postwalk`) merges or releases `src/bwt.rs`; wire `assemble_reversed_rle_crc` directly onto `SegScratch::for_each_chunk_rev` with zero extra copies.
+2. Safety & exactness: net `<= 0` `unsafe` lines (zero new `unsafe` in `src/bwt.rs` single-threaded walks); `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings` across default, `trace`, `forward-anchor-lanes`, and `walk-stats`; full `cargo test` (including `trace::tests::*`, `bwt::tests::*` with `for_each_chunk_rev` oracle parity, and `coop::tests::*`); Miri `0 UB` on `bwt::tests::miri_*`, `coop::tests::miri_walk_room_handoffs`, and `open::b5::miri_open_kernel_small_columns`; `100%` `AB_SHA256=1` parity vs C `libbzip2` across all 7 corpora (`1W` and `8W`, default and `forward-anchor-lanes`).
+3. Local paired VM gate (`n >= 9` alternating fresh processes, `base` & `JCC-32B`): peak `VmHWM` `<= 0.88x` on `text/1W`, `records/1W`, `random/1W`, `pattern/8W`, and `<= 0.86x` on steady-state multi-block `text-x4/8W` and `records-x4/8W`, with zero `> 2.0%` `JCC-32B` CPU regression (`t_ci95_lo > 1.020`) on any of the 7 corpora at `1W` or `8W`.
+4. Physical i9-10900K C6 adoption run (`PERFORMANCE-POLICY.md` §2 memory-gain rule, independently reviewed before queueing, `n >= 16` paired rounds): `>= 10%` peak RSS reduction on primary `text` (`1T` and/or `8T`) and/or `records`/`random`/`pattern` (`8T`), with zero `> 2.0%` wall regression (`t_ci95_lo > 1.020`) on `wikidata` (`1/6/8/10/12T`) or any of the 6 guard corpora (`1/8T`). Otherwise STOP and record a scoped dead-end row in `frontier/dead-ends.tsv`.
+"""
+done_when = """
+Rebased onto post-`#1311` `master`, passing local/CI/Miri gates (1–3) and physical i9 C6 adoption (4), merged to `master` with updated `trace.rs` bounded footprint ledger and delta.
+"""
+premises = [
+  "docs/notebook/2026-11-28-segmented-scratch-rss-dissection.md",
+  "docs/notebook/2026-11-28-opencells-rss-heap-census.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "frontier/claims/input-window-rss-trim.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
+]
