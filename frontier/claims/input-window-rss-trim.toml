@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "idea"
+status = "open"
 owned_paths = ["src/read.rs", "src/parallel.rs", "src/stream.rs", "src/trace.rs"]
 mechanisms = ["input-window-rss"]
 needs_louis = ""
@@ -12,6 +12,8 @@ question = """
 The exact byte-level heap and RSS census (`docs/notebook/2026-11-28-opencells-rss-heap-census.md`) proved that `OpenCells` worker scratch is only `~1.51 MiB` resident per worker on `wikidata-x4`, whereas compressed `.bz2` input buffering consumes `24–28 MiB` (`71%` of `1W` `VmHWM` and `38–44%` of `8W` `VmHWM`): `4 × 4 MiB` (`CHUNK = 4 MiB`, `INPUT_QUEUE = 2` + feeder + `free_in`) plus `ChannelSource::buf` doubling to `16 MiB` (`COMPACT = 4 MiB`, `LOOKAHEAD = 2 MiB`, skipping drain whenever `drop_n < COMPACT`).
 
 Does trimming `CHUNK = 512 KiB`, `COMPACT = 512 KiB`, `LOOKAHEAD = 1 MiB` (still auto-doubling up to `64 MiB` on any oversized block), and adding pre-growth compaction (`drop_n > 0 && buf.len() + chunk.len() > buf.capacity()`) in `ChannelSource::view` / `ReadSource::view` (zero `unsafe`, zero `src/runs.rs` changes) cut `wikidata-x4` peak `VmHWM` by `>= 50%` at `1W` and `>= 25%` at `8W` (`-20 MiB`) while staying neutral or faster on wall and CPU across all 7 corpora on `base`, `JCC-32B`, and physical i9-10900K?
+
+Admitted 29 November 2026 (consolidation, delta 2026-11-29-admit-input-window-rss-trim). Premises re-checked on master `7ee1731b`: `src/read.rs`, `src/parallel.rs`, `src/stream.rs` and `src/trace.rs` are byte-identical to the prototype's base `b4135e21` (#1398), so `CHUNK = COMPACT = 4 MiB`, `LOOKAHEAD = 2 MiB` and `INPUT_QUEUE = 2` still ship and the census's 24-28 MiB input-buffer share stands. The preserved prototype `origin/build/input-window-rss-trim` (`d72a1b96`) applies to master without conflict, and a 3-way `git merge-file` of its `src/parallel.rs` and `src/read.rs` hunks onto PR #1282's head `e0847fa1` (the live `plan-schedule-and-lazy-threshold` hold on `src/parallel.rs`) also reports 0 conflicts. Dependency: `claim` refuses this while that hold's `owned_paths` overlap; take it when #1282 merges or yields, rebase onto the result, rerun gates 1-2, then prepare the gate-3 i9 recipe. Gate 3 is a physical i9 C6 adoption run, so this is a candidate to resupply the starved workstation queue once gates 1-2 pass on the rebased head.
 """
 why = """
 Under `docs/team/PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain"), a `>= 10%` primary RSS reduction with no slowdown is itself shippable. Local paired verification (`n = 7`, `56/56` `AB_SHA256=1` C `libbzip2` parity) measured `-61%` `1W` (`35.2 -> 13.5 MiB`) and `-27%..-30%` `8W` (`65.2-66.5 -> 45.1-45.4 MiB`) on `wikidata-x4` — `~3x` the policy bar — plus `-11%..-42%` across `text`, `records`, `random`, and `runs`, with zero `unsafe` and ~12 lines of code.
