@@ -136,7 +136,7 @@ diff --git a/frontier/tools/frontier.py b/frontier/tools/frontier.py
 -    if not lease or lease.get("session") != session:
 -        sys.exit(f"{cid} is not held by session {session}")
 +    if not lease or lease.get("session") != session:
-+        sys.exit(f"{cid} is not held by the supplied reservation")
++        sys.exit(f"{cid} is not held by session {session}")
 +    require_checkout_owner(lease)
      if not live(lease) or lease.get("phase") == "parked" or (
          dt.datetime.fromisoformat(lease["expires"]) <= now()
@@ -148,7 +148,7 @@ diff --git a/frontier/tools/frontier.py b/frontier/tools/frontier.py
 -        if not lease or lease.get("session") != opt("--session"):
 -            sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
 +        if not lease or lease.get("session") != opt("--session"):
-+            sys.exit(f"{argv[2]} is not held by the supplied reservation")
++            sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
 +        require_checkout_owner(lease)
          if lease.get("phase") in ("integration", "parked"):
              sys.exit("use finish-review after merge, or yield-review before leaving")
