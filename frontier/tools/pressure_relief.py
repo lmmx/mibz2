@@ -198,9 +198,14 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     if lease is not None and live(lease) and lease.get("phase") != "parked":
         if lease.get("phase") == "integration" or c.get("status") != "review":
             return Action(key, "held", reason=f"{header} held by {lease.get('holder')}")
-    if c.get("status") not in ("open", "review"):
+    status = c.get("status")
+    if status == "idea":
         return Action(key, "blocked",
-                      reason=f"claim {header} is {c.get('status')}; admission/recovery ownership blocked")
+                      reason=f"claim {header} is not admitted; admission/recovery ownership blocked")
+    if status == "blocked":
+        return Action(key, "external", reason=f"claim {header} is blocked; resolve its recorded prerequisite")
+    if status not in ("open", "review"):
+        return Action(key, "blocked", reason=f"claim {header} is {status}; reconcile terminal disposition")
     if lease is None:
         return Action(key, "blocked",
                       reason="no existing reservation: claim refuses a pending PR and take-review "
