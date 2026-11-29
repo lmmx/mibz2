@@ -1,5 +1,5 @@
 id = "take-review-stale-lease-base"
-title = "take-review recovers a PR whose only lease is a released or expired one it does not descend from"
+title = "take-review recovers a PR whose only lease is a non-live consolidation lease it does not descend from"
 kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
@@ -11,13 +11,13 @@ mechanisms = ["review-handoff"]
 needs_louis = ""
 question = """
 Impossible acquisition path behind the CODE RED on #1540 (29 November 2026, master `8904c6a9`). `claim pulsed-flux` refuses ("already has a pending PR; integrate it with `take-review`"), and `take-review pulsed-flux --pr 1540 --head de42ebd1…` refuses ("PR head does not descend from the reserved work base"). The only lease on `hold/pulsed-flux` is the released consolidation lease (`purpose = "consolidation"`, `released = true`, `base = aa32a836`) written after #1540 was opened from `bd83f551`; it never reserved #1540's work, yet `take_review` checks the PR against its base, so no participant can acquire the claim by either route. The brief's own sensed remedy is the refused command.
-Fix: in `take_review`, a lease that is not live and whose base the PR head does not descend from did not reserve that PR. Treat it as the existing no-lease recovery (unattested provenance, base = merge-base of the head with master), so the PR can be integrated or dispositioned. A live lease keeps the present refusal.
+Fix: in `take_review`, a consolidation lease (`purpose = "consolidation"`, no owned paths) that is no longer live reserved a decision, not any PR's work. When the PR head does not descend from its base, treat it as the existing no-lease recovery (unattested provenance, base = merge-base of the head with master), so the PR can be integrated or dispositioned. Producer leases keep the present refusal, so a producer cannot launder its own PR through recovery.
 """
 why = """
 Every swarm participant that follows the CODE RED remedy for #1540 is refused, and so is the `claim` route the consolidation delta prescribed, so a P1 owner-directed claim is stranded behind a check the tool itself cannot satisfy.
 """
 stop_test = """
-Frozen before the fix: (1) a released consolidation lease whose base postdates the PR's merge base: take-review acquires, the new lease records `provenance = "unattested"` and the PR's merge base; (2) the same with an expired, unreleased producer lease: acquires as recovery; (3) a live lease whose base the head does not descend from: still refused with the present message; (4) a released lease whose base the head does descend from: unchanged behaviour (the lease is carried, not recovered). Existing take-review tests pass unchanged.
+Frozen before the fix: (1) a released consolidation lease whose base postdates the PR's merge base: take-review acquires, the new lease records `provenance = "unattested"` and the PR's merge base; (2) a released ordinary (producer) lease whose base the head does not descend from: still refused with the present message (the existing fixture); (3) a live consolidation lease: still refused as now; (4) a released consolidation lease whose base the head does descend from: unchanged behaviour (the lease is carried, not recovered). Existing take-review tests pass unchanged.
 """
 done_when = """
 Fix and fixtures merged with exact-head checks; `take-review pulsed-flux --pr 1540 --head <head>` no longer refuses on base.
