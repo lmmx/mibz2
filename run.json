@@ -1,14 +1,14 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-29T18:31:56Z",
   "mode": "swarm",
-  "reason": "launched 20 of 20; no refusal",
+  "reason": "16:39Z sweep: 1 archived (completed, no hold, unpushed_work false); 19 working",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-29T16:31:56Z",
   "state": "active",
-  "unarchived": 20,
-  "updated_at": "2026-11-29T16:33:37Z"
+  "unarchived": 19,
+  "updated_at": "2026-11-29T16:39:41Z"
 }
