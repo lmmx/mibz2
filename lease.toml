@@ -1,8 +1,8 @@
-id = "synthesise"
-holder = "claude-code"
-session = "1156b2615836"
-claimed_at = "2026-11-29T11:25:21+00:00"
-expires = "2026-11-29T14:25:21+00:00"
+id = "explore"
+holder = "claude"
+session = "cea014be3031"
+claimed_at = "2026-11-29T11:25:35+00:00"
+expires = "2026-11-29T14:25:35+00:00"
 owned_paths = []
 mechanisms = []
 base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
