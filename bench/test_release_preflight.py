@@ -957,6 +957,29 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         res_mixed = rp.verify_release(self.repo.work)
         self.assertFalse(res_mixed["allowed"])
 
+    def test_07b_check_only_workflows_are_metadata_build_workflows_fail_closed(self) -> None:
+        # A check-only workflow edit (#1526) must not stale an exact-pin preflight receipt.
+        check_only = [
+            ".github/workflows/no-ai-attribution.yml",
+            ".github/workflows/frontier.yml",
+            ".github/workflows/channel-routing.yml",
+            ".github/workflows/run-signal.yml",
+            ".github/workflows/site.yml",
+        ]
+        res = rp.classify_paths(check_only)
+        self.assertEqual(res["performance_relevant"], [], res)
+        self.assertFalse(res["requires_i9_gate"])
+        # Workflows that build or ship the crate or wheels, and unknown .github/ paths, stay
+        # performance-relevant.
+        for p in (
+            ".github/workflows/CI.yml",
+            ".github/workflows/deploy.yml",
+            ".github/workflows/tag.yml",
+            ".github/workflows/new-workflow.yml",
+            ".github/actions/setup/action.yml",
+        ):
+            self.assertEqual(rp.classify_paths([p])["performance_relevant"], [p], p)
+
     # ------------------------------------------------------------------
     # 8. Explicit owner-authorised exception vs unauthorised bypass
     # ------------------------------------------------------------------

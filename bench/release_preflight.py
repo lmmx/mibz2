@@ -69,7 +69,10 @@ SEMVER_TAG_RE = re.compile(r"^v([0-9]+)\.([0-9]+)\.([0-9]+)$")
 # allowlist — src/, python/, Cargo.toml, Cargo.lock, pyproject.toml, uv.lock, build.rs,
 # rust-toolchain*, .cargo/, .github/ (CI.yml builds the wheels), .just/ and Justfile (Deploy
 # Release runs `just release`, which edits Cargo.toml and Cargo.lock), and unknown paths — is
-# treated as performance-relevant (fail closed).
+# treated as performance-relevant (fail closed). The exception within .github/ is a short exact
+# list of workflows that build, test-compile and ship nothing: they only check metadata, route
+# notices, set tags or build the docs site, so editing one cannot change a published artifact
+# (#1526's no-ai-attribution.yml edit had voided the v0.5.20 pin with an unchanged fingerprint).
 NON_PERFORMANCE_PREFIXES = (
     "docs/",
     "frontier/",
@@ -98,6 +101,12 @@ NON_PERFORMANCE_EXACT = frozenset(
         ".editorconfig",
         "SECURITY.md",
         "CITATION.cff",
+        # Check-only workflows: no cargo/maturin build, no publish (see the comment above).
+        ".github/workflows/no-ai-attribution.yml",
+        ".github/workflows/frontier.yml",
+        ".github/workflows/channel-routing.yml",
+        ".github/workflows/run-signal.yml",
+        ".github/workflows/site.yml",
     }
 )
 
