@@ -1,0 +1,11 @@
+action = "read-bundle"
+by = "claude-code"
+claim = "plan-schedule-and-lazy-threshold"
+critical = false
+declared_at = 1795954974
+dep = "evidence:bench-plan-schedule@c406fee6fc323320c82e3778fd2d0b77c4372f26"
+independent = false
+key = "plan-schedule-and-lazy-threshold--read-bundle"
+next = "read the bench-plan-schedule bundle (check sha256 vs #145), judge against docs/journal/2026-11-27-plan-schedule-i9/registration.md Clause 2; PASS: take-review #1282 at c406fee6, merge, finish-review; miss: dead-end row per stop_test. Queue PR #1569 merged (036612bf); merge-queue gate superseded only by its rebase SHA"
+priority = 1
+state = "waiting"
