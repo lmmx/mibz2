@@ -66,11 +66,26 @@ any facility that blocks on a process and resumes on its exit works the same way
 cannot wait on a process should call `view --probe` at its own checkpoints instead, never a
 model-driven poll loop.
 
-**Short waits** (CI, a review in progress, a merge minutes away): wait in place, keeping the
-claim's hold if you are still doing its work. **Long waits** (a workstation run, an overnight
-review): let `watch` time out, or don't start one. The continuation keeps its pin and next action;
-`release` or `yield-review` the hold under the existing rules. Never keep a hold only to wait. A
-waiter holds no paths, no queue lock, no admission epoch and no reservation slot.
+**Wait on the work, not on the worker.** A finished bounded contribution encountering a
+pending external gate (including CI, even if expected to finish shortly) must durably hand off
+and depart rather than retain a session or reservation solely to poll. Before departure, verify
+the pushed branch and exact PR head, record the pending gate and next legitimate action using the
+existing continuation key (or the exact-pin PR/delta fallback), and expose the submitted claim
+for review transfer where applicable. For an unclaimed contribution, preserve the exact PR/head
+and next integration action; do not manufacture a claim merely to wait. Release ordinary holds
+or yield integration ownership under the existing protocol, stop any local watch, and complete
+the normal clean-departure checks. A parked reservation is not a live worker.
+A short in-place wait is only appropriate when the worker still has substantive work on the
+same contribution and is not otherwise ready to depart. A waiter holds no paths, queue lock,
+admission epoch or reservation slot.
+
+At ordinary frontier checkpoints (including a fresh wave), probe the existing continuations
+and exact submitted heads. Ready, failed and superseded gates expose their respective eligible
+next actions; waiting and unknown gates remain visible without attracting duplicate work.
+Readiness, required independent review, exact-head acquisition and every applicable CI/merge
+gate still bind. Do not start a new watcher, keep a custodian alive solely to poll CI, or launch
+a new wave automatically. If no peer is active, the continuation remains durable until the next
+authorised checkpoint; record the readiness-to-pickup latency rather than assume zero delay.
 
 **Departed peers.** A waiter lapses after its TTL without renewal; an acquisition lapses after
 `--hours` (30 min default) without `done`. Either way the record returns to waiting or ready, and
