@@ -202,7 +202,7 @@ def observe(*, limit=12):
                 break
         if not valid:
             continue
-        observed[number] = head
+        observed[number] = (head, base, f.claim_header(pr.get("body")), pr.get("draft"))
         signals.extend(lineage_signals(number, head, f.claim_header(pr.get("body")),
                                        cards, fresh=True))
         if not repo or not shutil.which("gh"):
@@ -235,8 +235,11 @@ def observe(*, limit=12):
     latest, error = f.read_open_prs()
     if latest is None:
         return [], issues + [error or "PR refresh failed"]
-    latest_heads = {p["number"]: (p.get("head") or {}).get("sha") for p in latest}
-    if any(latest_heads.get(n) != h for n, h in observed.items()):
+    latest_heads = {
+        p["number"]: ((p.get("head") or {}).get("sha"), (p.get("base") or {}).get("sha"),
+                      f.claim_header(p.get("body")), p.get("draft")) for p in latest
+    }
+    if any(latest_heads.get(n) != stamp for n, stamp in observed.items()):
         return [], issues + ["PR snapshot moved; refresh before projecting"]
     ok, _ = f._fetch_master(strict=False)
     if not ok or f.git("rev-parse", "origin/master")[1] != master:
