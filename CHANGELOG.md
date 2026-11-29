@@ -191,9 +191,36 @@ byte for byte.
 features stand as 0.5.18 reviewed them. Lapsed, for follow-up PRs only: `a6b-endpoint-redesign`,
 and `forward-anchor-lanes` once its promotion decision is settled.
 
-**Release scaling and team threshold (RELEASING §5, §5a):** `bench-release-scaling` (0.5.19 vs
-0.5.18) and `bench-crossover` are queued at `v0.5.19` (`d7f1e388`, #1486, ready tags confirmed on
-origin); their figures and verdicts will be recorded here once the i9 bundles return.
+**Release scaling (RELEASING §5):** 0.5.19 against 0.5.18 on the i9-10900K
+(`release-scaling/run-20261129T001043Z`, evidence `be5a0471`, sha256 `6d3d065f…7d45b`;
+`bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.19/`, 10 rounds,
+Wikidata 210 MB, 240/240 byte-identical): **flat at every thread count**. 0.5.19's software
+changes are confined to the Python bindings and the `Read` adapters (`src/python.rs`,
+`src/read.rs`), and every wall interval spans 1.
+- **Pinned (1–10 threads, one CPU per core):** 0.5.18/0.5.19 wall is 1.006 [0.961, 1.054] at
+  1 thread (5 fast / 5 slow each; same-mode paired 1.009 [0.986, 1.033], n = 4), 1.003 [0.979,
+  1.027] at 2 (10/10 fast), 1.008 [0.988, 1.028] at 4, 1.001 [0.991, 1.011] at 8 (10/10 fast)
+  and 0.994 [0.984, 1.005] at 10 (within-fast 1.000 [0.992, 1.007]). The one pooled interval
+  that excludes 1 is CPU at 4 threads, 1.017 [1.005, 1.028] (0.453 → 0.446 s), in the slow clock
+  mode (0.5.18 10/10 slow, 0.5.19 9/10 slow): within-slow 1.012 [0.996, 1.028] spans 1, so it is
+  mode occupancy, not the decoder (§5.4), and it is under the §5b 3% bar either way.
+- **Unpinned (12–20 threads):** 0.994 [0.946, 1.046] at 12, 0.996 [0.961, 1.033] at 16 and
+  1.000 [0.940, 1.063] at 20 (within-fast 1.010, 0.999 and 1.019, each spanning 1). Median peak
+  RSS over ten rounds ranged from 27.8 to 67.3 MiB, within 1.5 MiB of 0.5.18 at every count
+  (41.7 vs 41.5 MiB at 8 threads, 44.4 vs 44.5 MiB at 10); the highest individual peak was
+  79.4 MiB at 4 threads.
+- **Attribution (RELEASING §5b):** no step clears the 3% bar; no row is added.
+
+**The team threshold (RELEASING §5a): unmoved.** `crossover/run-20261129T002142Z`, evidence
+`987a87f5` (sha256 `a6521e5e…ac9e`, commit `d7f1e388`, 10 rounds on Wikidata, 400/400 same
+bytes). No team arm is faster than the shipped decoder at any count: `mibz2-team2` is
+1.220–2.392 wall and `mibz2-team3` is 1.389–2.348 wall at 4–10 threads. At the trimmed worker
+counts, `mibz2-workers-w` is 1.308 [1.267, 1.350] at 6 threads, 1.039 [1.012, 1.066] at 8 and
+1.066 [1.041, 1.092] at 10; at 4 threads it is 0.995 [0.974, 1.016] wall (spanning 1) for 1.074
+[1.052, 1.096] CPU and 80 vs 68 MB RSS. Sanity (the same plan as shipped): 1.005 [0.984, 1.026]
+at 5, 0.978 [0.943, 1.015] at 7 and 1.002 [0.986, 1.019] at 9 threads, each spanning 1. SMT
+counts (12, 16, 20), reported only: `mibz2-workers-w` 1.015–1.110 wall (1.288–1.502 CPU). Both
+runs repeat 0.5.18's figures within their intervals.
 
 ## [0.5.18](https://github.com/lmmx/mibz2/compare/v0.5.17...v0.5.18) - 2026-11-28
 
