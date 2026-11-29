@@ -1037,11 +1037,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "charged attempt 28",
+  "reason": "g5 (final) opened at 35838abd with spare 6; 6 started (attempts 23-28)",
   "requested": null,
-  "started": 22,
+  "started": 28,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 0,
-  "updated_at": "2026-11-29T23:52:43Z"
+  "unarchived": 6,
+  "updated_at": "2026-11-29T23:52:57Z"
 }
