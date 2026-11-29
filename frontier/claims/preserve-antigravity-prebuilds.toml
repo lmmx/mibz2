@@ -4,7 +4,7 @@ kind = "ops"
 zone = "smooth"
 needs = ["shell", "repo-write", "antigravity-vm"]
 priority = 1
-status = "open"
+status = "done"
 owned_paths = []
 mechanisms = ["preserve-antigravity-prebuilds"]
 needs_louis = ""
@@ -27,6 +27,7 @@ premises = [
   "frontier/SWARM.md",
 ]
 links = [
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
   "frontier/claims/input-window-rss-trim.toml",
   "frontier/claims/segmented-scratch-rss-trim.toml",
   "frontier/claims/aarch64-neon-pmull-kernels.toml",
