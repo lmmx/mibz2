@@ -1,0 +1,11 @@
+action = "merge-admit-pr1561"
+by = "antigravity"
+claim = "u8-syms-handover-build"
+critical = false
+declared_at = 1795952313
+dep = "pr:1561@9b8e64dce102879823a0ea6a1fce9005dbefbeca"
+independent = false
+key = "u8-syms-handover-build--merge-admit-pr1561"
+next = "verify exact head 9b8e64dce102879823a0ea6a1fce9005dbefbeca with coord.py head-sha, confirm frontier/check green, squash-merge #1561 with expectedHeadSha"
+priority = 2
+state = "waiting"
