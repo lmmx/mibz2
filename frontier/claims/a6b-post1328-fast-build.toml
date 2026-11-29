@@ -27,6 +27,7 @@ Queued strictly behind `a6b-zero-rss-endpoint-build` (`#1328`): does layering `S
 """
 why = """
 After `#1328` (`overlay_aos`) lands, `A6b` still accounts for `18.0–18.6%` of `M5` worker CPU, with `dict_aos` alone taking `40–41%` of `A6b`. Per-`ch` disjoint L1d tables + O(1) sampled long hashing + `DictCtx` outlining cut another `-12%..-15.7%` off residual `A6b` (`-32.5%` off `dict_aos`) inside `src/open/endpoint.rs` alone with `#![forbid(unsafe_code)]` and `0 B` extra heap/RSS (`13 KiB` overlaid inside existing `edges[0..4096]`).
+Preserved prototype (28 Nov 2026): remote branch `origin/build/a6b-post1328-residual` at `7ff8ce27f53b90544fd18287ed0fdbdfbc04597c` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Verified zero-unsafe pre-build + C6 i9 recipe (7/7 Miri, 56/56 parity, 14/14 recipe tests) preserved on origin; rebase after #1328.
 """
 stop_test = """
 Frozen before building:
@@ -48,4 +49,5 @@ premises = [
 links = [
   "frontier/deltas/2026-11-28-post-1328-a6b-dict-dissection.md",
   "frontier/claims/a6b-zero-rss-endpoint-build.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

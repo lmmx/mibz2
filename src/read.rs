@@ -334,13 +334,48 @@ impl<R: Read> Read for BzReader<R> {
             }
         }
     }
+
+    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        match &mut self.inner {
+            Inner::Seq(s) => s.read_to_end(buf),
+            Inner::Par(p) => p.read_to_end(buf),
+        }
+    }
+
+    fn read_to_string(&mut self, buf: &mut String) -> io::Result<usize> {
+        let mut raw = std::mem::take(buf).into_bytes();
+        let orig_len = raw.len();
+        match self.read_to_end(&mut raw) {
+            Ok(n) => match String::from_utf8(raw) {
+                Ok(s) => {
+                    *buf = s;
+                    Ok(n)
+                }
+                Err(err) => {
+                    let utf8_err = err.utf8_error();
+                    let mut bytes = err.into_bytes();
+                    bytes.truncate(orig_len);
+                    *buf = String::from_utf8(bytes).expect("original String bytes are valid UTF-8");
+                    Err(io::Error::new(io::ErrorKind::InvalidData, utf8_err))
+                }
+            },
+            Err(e) => {
+                raw.truncate(orig_len);
+                *buf = String::from_utf8(raw).expect("original String bytes are valid UTF-8");
+                Err(e)
+            }
+        }
+    }
 }
 
 impl<R: Read> BufRead for BzReader<R> {
+    #[inline]
     fn fill_buf(&mut self) -> io::Result<&[u8]> {
         match &mut self.inner {
             Inner::Seq(s) => {
-                s.fill()?;
+                if s.at >= s.out.len() {
+                    s.fill()?;
+                }
                 Ok(&s.out[s.at..])
             }
             Inner::Par(p) => {
@@ -358,6 +393,7 @@ impl<R: Read> BufRead for BzReader<R> {
         }
     }
 
+    #[inline]
     fn consume(&mut self, amt: usize) {
         match &mut self.inner {
             Inner::Seq(s) => s.at = (s.at + amt).min(s.out.len()),
@@ -367,6 +403,36 @@ impl<R: Read> BufRead for BzReader<R> {
 }
 
 impl Par {
+    /// Drain whole decoded blocks directly into `buf` without `default_read_to_end`'s
+    /// spare-capacity zero-initialization or intermediate chunking.
+    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        let start = buf.len();
+        if self.at < self.cur.len() {
+            if buf.is_empty() && buf.capacity() == 0 && self.at == 0 {
+                *buf = std::mem::take(&mut self.cur);
+            } else {
+                buf.extend_from_slice(&self.cur[self.at..]);
+            }
+        }
+        self.at = 0;
+        let mut spent = std::mem::take(&mut self.cur);
+        loop {
+            match self.dec.read_block(spent) {
+                Ok(Some(v)) => {
+                    if buf.is_empty() && buf.capacity() == 0 {
+                        *buf = v;
+                        spent = Vec::new();
+                    } else {
+                        buf.extend_from_slice(&v);
+                        spent = v;
+                    }
+                }
+                Ok(None) => return Ok(buf.len() - start),
+                Err(e) => return Err(self.error(e)),
+            }
+        }
+    }
+
     /// The decoder's error as the reader's: the input's own error, if reading it failed
     fn error(&self, e: Error) -> io::Error {
         if let Some(err) = self
@@ -394,6 +460,53 @@ impl<R: Read> Seq<R> {
         buf[..n].copy_from_slice(&self.out[self.at..self.at + n]);
         self.at += n;
         Ok(n)
+    }
+
+    /// Decode every remaining block directly into `buf`, eliminating both
+    /// `default_read_to_end`'s spare-capacity zeroing and the intermediate `self.out` copy.
+    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        if let Some(e) = &self.failed {
+            return Err(e.clone().into());
+        }
+        let start = buf.len();
+        if self.at < self.out.len() {
+            buf.extend_from_slice(&self.out[self.at..]);
+            self.out.clear();
+            self.at = 0;
+        }
+        while !self.done {
+            match self.scanner.next(std::mem::take(&mut self.syms)) {
+                Ok(Event::Block {
+                    index,
+                    bit,
+                    symbols,
+                    ..
+                }) => {
+                    let before = buf.len();
+                    let res = decode_block(&symbols, self.kernels, &mut self.scratch, buf);
+                    self.syms = symbols.syms;
+                    if let Err(kind) = res {
+                        buf.truncate(before);
+                        let err = Error {
+                            kind,
+                            block: Some(index),
+                            bit: Some(bit),
+                        };
+                        self.failed = Some(err.clone());
+                        return Err(err.into());
+                    }
+                }
+                Ok(Event::Done) => self.done = true,
+                Err(e) => {
+                    if let ErrorKind::Io(kind, msg) = &e.kind {
+                        return Err(io::Error::new(*kind, msg.clone()));
+                    }
+                    self.failed = Some(e.clone());
+                    return Err(e.into());
+                }
+            }
+        }
+        Ok(buf.len() - start)
     }
 
     /// Decode until a block's bytes are unread (`out[at..]`), or the end, or the error
@@ -470,7 +583,12 @@ impl<R: Read> Source for ReadSource<R> {
                 self.base = self.released;
             }
             let len = self.buf.len();
-            self.buf.resize(len + CHUNK, 0);
+            if len == 0 && self.buf.capacity() < CHUNK {
+                // Allocator-zeroed pages (`calloc`): short inputs touch only the pages read.
+                self.buf = vec![0u8; CHUNK];
+            } else {
+                self.buf.resize(len + CHUNK, 0);
+            }
             match read_full(&mut self.r, &mut self.buf[len..]) {
                 Ok(n) => {
                     self.buf.truncate(len + n);

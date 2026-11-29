@@ -42,8 +42,17 @@ jobs:
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_frontier.py .github/workflows/frontier.yml; then
             python3 tests/test_frontier.py
           fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_swarm.py .github/workflows/frontier.yml; then
+            python3 tests/test_swarm.py
+          fi
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_continuation.py .github/workflows/frontier.yml; then
             python3 tests/test_continuation.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_pressure_relief.py .github/workflows/frontier.yml; then
+            python3 tests/test_pressure_relief.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ frontier/convergence/ tests/test_convergence.py .github/workflows/frontier.yml; then
+            python3 tests/test_convergence.py
           fi
 
   mirror:

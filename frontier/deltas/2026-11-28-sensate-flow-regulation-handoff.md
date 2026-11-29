@@ -1,0 +1,12 @@
+claim: sensate-flow-regulation
+by: claude-code
+outcome: partial
+evidence: frontier/flux/ (README.md, replay-03c7dc.json, synthetic-abundant.json, synthetic-congestion.json, synthetic-depleting.json; merged in #1441 before any controller code); frontier/tools/swarm.py run_charge (the atomic admission point); #1455
+
+**What was asked:** regulate flux recruitment rate from sensed absorption and congestion, with each restraint paired to constructive recovery pressure (#1429). Handed off because a persistent custodian must not hold work (owner decision, #1455); the holder was the flux custodian.
+**What is established:** only the frozen replay inputs. `frontier/flux/` holds four traces of five-minute windows of observed conditions (live, spare eligible work, useful dispositions, pending integrations, unreviewed duplicated-work incidents, capability-blocked items, reliability) with the actual admissions for run 20261128T212556Z-03c7dc. They are exogenous to the policy: a replay compares decisions, never throughput. No controller, no new settings key, no brief wiring, no tests of a controller exist yet.
+**Design sketch (unimplemented, not binding on the next holder):** per-window admission budget = min(owner ceiling, spare work, live headroom, attempts left, rate); rate starts bounded (no completion history), rises by one when the last window's admissions were absorbed (useful >= admitted), halves otherwise, and is 0 while an observation is unreliable, a duplicated-work incident is unreviewed, or pending integrations exceed a threshold; resume at 1 after a pause (hysteresis); no credit carried across windows. Each zero reason names its paired constructive action (review/integrate pending PRs; ownership/availability repair; consolidation; report missing capability) and is written into the run record's `reason`, which brief's swarm section already prints, so no frontier.py change is needed for visibility.
+**What's next:** take the claim; write the controller and its tests against the frozen traces and the stop test's eight clauses; replay against a fixed-rate baseline; independent review.
+**Caveats:** the replay's `useful` and `pending` counts are approximate to within one PR (from custodian records). Custody-recovery (#1438, #1441) already makes unresolved retirement discrepancies recoverable; sensing them as capacity remains here.
+**Incidents:** none
+**Utility:** 1 | a clean handoff of frozen inputs; the controller itself is still to be built.

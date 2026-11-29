@@ -14,6 +14,6 @@ libbzip2 makes, and decodes several blocks at once.
 - [What is checked, and when](checks.md): block CRCs, stream CRCs, what an error reports,
   and the four inputs mibz2 refuses where libbzip2 does not.
 - [How it works](how-it-works.md): the one sequential phase (the scanner), the workers,
-  and the inverse BWT walked as 32 interleaved chains.
+  run-compressed inversion, and the 32-chain segmented walk.
 - [Prior work](prior-work.md): libbzip2; Kärkkäinen, Kempa and Puglisi (DCC 2012);
   lbzip2 and pbzip2.

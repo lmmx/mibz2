@@ -8,14 +8,14 @@ The crate's API documentation is on [docs.rs](https://docs.rs/mibz2).
 
 | API | what |
 |---|---|
-| `decode`, `decode_parallel(data, threads)` | a whole .bz2 in memory |
-| `BzReader::new(r)`, `BzReader::parallel(r, threads)`, `parallel_with(r, threads, slots, kernels)` | a `Read` adaptor; a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
-| `StreamDecoder::new(threads, slots, kernels)` | the push form: `write` compressed chunks from one thread, `read` decoded bytes from another, `close`, `cancel`; at most `slots` blocks in flight |
-| `scan(data)` → `BlockSpan { index, start_bit, end_bit, crc, stream, level }` | block boundaries, without decoding |
-| `decode_blocks(data, start_bit, end_bit, level, kernels, out)` → `Range` | a range of whole blocks, each CRC checked |
-| `Error { kind: ErrorKind, block, bit }` | what is wrong with the input, and where |
-| `Kernels::detect()`, `Kernels::scalar()` | the SIMD kernels, or the portable ones |
-| `bwt::InverseBwt` (`Segmented`, the default; `Plain`), `decode_with::<I>`, `StreamDecoder::with_inverse::<I>` | the inverse-BWT kernel, swappable and timeable as part of the whole decoder |
+| `decode`, `decode_parallel` | a whole .bz2 in memory (on this thread with `bwt::Cells`, or parallel via `StreamDecoder::new`) |
+| `BzReader::new`, `with_kernels`,<br>`parallel`, `parallel_with`,<br>`parallel_planned` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly); `parallel` defaults to `SLOTS_PER_THREAD` (4) blocks per thread; a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
+| `StreamDecoder::new`, `planned` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` or `read_block` decoded bytes from another, `close`, `cancel`; at most `slots` blocks in flight (`Plan::for_threads` chooses workers or cooperative teams) |
+| `scan` → `BlockSpan` | block boundaries (`index`, `start_bit`, `end_bit`, `crc`, `stream`, `level`), without decoding |
+| `decode_blocks` → `Range`, `combine` | a range of whole blocks, each CRC checked; `combine` computes a stream's combined CRC from its blocks' |
+| `Error { kind, block, bit }` | what is wrong with the input (`ErrorKind`), and where |
+| `Kernels::detect`, `scalar`,<br>`restrict`, `new_unchecked` | runtime SIMD selection (`avx2()`, `clmul()`), portable fallback, or feature narrowing; safe code cannot claim a feature the CPU lacks |
+| `bwt::InverseBwt`,<br>`decode_with::<I>`,<br>`StreamDecoder::with_inverse::<I>` | swappable inverse-BWT kernels: `Cells` (calling-thread and `< 8`-worker default), `OpenCells` (from 8 workers), `LazyCells`, `Segmented` (32-chain fallback and `Scratch` default), `Plain`, and `Cooperative<K>` |
 
 ```rust
 // the block boundaries (each block's header and Huffman symbols read, nothing decoded),

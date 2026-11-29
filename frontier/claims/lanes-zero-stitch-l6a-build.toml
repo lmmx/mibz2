@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "idea"
+status = "dropped"
 owned_paths = ["src/open/lanes.rs", "src/open.rs", "src/rle.rs", "src/bwt.rs", "src/lib.rs"]
 mechanisms = ["forward-lanes-zero-stitch-rle1-crc"]
 needs_louis = ""
@@ -18,7 +18,8 @@ Prototype `050acb79` (`docs/notebook/2026-11-28-l6a-zero-stitch-and-k8-prefetch.
 Sequenced behind `#1324` (`forward-emission-bounded-slab-rescue`), can we tighten `L6a-on-1312`'s in-place eviction path and `unrle_crc_chunks_in_place_avx2` codegen (or pair with disjoint delivery where free) so zero-stitch fused RLE1+CRC delivers a genuine, JCC-32B-verified whole-decoder win over `#1312` on VM AND a real multi-core L3-bandwidth win on physical i9-10900K at `8W`/`10W` within `#1312`'s `<= 80 KiB/worker` RSS envelope?
 """
 why = """
-Once `#1324` (`forward-emission-bounded-slab-rescue`) promotes the bounded-slab 4-lane walk to default, eliminating the separate full-block `4 KiB` chunk permutation, backward tail `copy_within`, `find_runs_avx2` pre-scan, and `unrle_in_place` pass is the cleanest remaining pass-removing fusion on the worker hot path (directly aligned with the 27th synthesis pass's observation that CRC/RLE1 gains are reachable only inside pass-removing fusion, not standalone CRC swaps). Keeping `050acb79` verified and freezing a JCC-32B-clean gate prevents mistaking Cascade Lake layout shifts for algorithmic speedups while preserving the `<= 80 KiB/worker` RSS discipline.
+Once `#1324` (`forward-emission-bounded-slab-rescue`) promotes the bounded-slab 4-lane walk to default, eliminating the separate full-block `4 KiB` chunk permutation, backward tail `copy_within`, `find_runs_avx2` pre-scan, and `unrle_in_place` pass was the cleanest candidate pass-removing fusion on the worker hot path. However, the follow-up sub-stage, hardware-floor, and whole-decoder `JCC-32B` dissection (`docs/notebook/2026-11-28-lanes-postwalk-fusion-dissection.md`) proved that even after fixing all three bottlenecks in `050acb79` (`49,365×` hot `vzeroupper + memcpy@GLIBC` on seam copies, 32B-stride speculative load, and `lane_buf` spills) via a clean 0-`memcpy` 126B-stride 2-load AVX2 kernel (`A2_clean128`, reaching within `2.4 ms` of the `46.70 ms` zero-eviction disjoint hardware floor vs `56.90 ms` `#1312` shipped on `200 MiB` L3-hot), the recoverable headroom caps at `~8–10 ms` (`~1.0–1.2%` E2E on `wikidata.bz2`) and fails Clause 2 (`JCC-32B` `1W` warm `-1.24%`, `1W` cold `+2.40%`, `8W` warm `-0.99%`, `8W` cold `-1.09%`, all CIs straddling zero). Recorded as a scoped `STOP` row in `frontier/dead-ends.tsv`; do not spend physical i9 time on `050acb79` or `L6a` chunked post-walk fusion.
+Consolidation (28 Nov 2026, dropped; question and stop_test untouched): closes the card's status from `idea` to `dropped` to match the recorded `#1396` Clause 2 `STOP` verdict in `frontier/dead-ends.tsv`.
 """
 stop_test = """
 Frozen before code (C2 never relaxed; sequenced after `forward-emission-bounded-slab-rescue` `#1324`):
@@ -38,6 +39,7 @@ Sequenced after `forward-emission-bounded-slab-rescue` (`#1324`). Either (a) tig
 """
 premises = [
   "docs/notebook/2026-11-28-l6a-zero-stitch-and-k8-prefetch.md",
+  "docs/notebook/2026-11-28-lanes-postwalk-fusion-dissection.md",
   "frontier/deltas/2026-11-28-forward-emission-bounded-slab-rescue.md",
   "frontier/claims/forward-emission-bounded-slab-rescue.toml",
   "docs/team/PERFORMANCE-POLICY.md",

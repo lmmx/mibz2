@@ -1,0 +1,56 @@
+id = "aarch64-neon-pmull-kernels"
+title = "Native aarch64 NEON + PMULL SIMD kernels (CRC-32, MTF, runs::front, RLE1) for Apple Silicon and Graviton"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["src/lib.rs", "src/crc.rs", "src/mtf.rs", "src/runs.rs", "src/rle.rs"]
+mechanisms = ["aarch64-neon-pmull-simd"]
+needs_louis = ""
+question = """
+Every Apple Silicon macOS wheel (`macos-15` in `.github/workflows/CI.yml`) and Linux `aarch64` / AWS Graviton wheel currently runs 100% scalar across `src/crc.rs`, `src/mtf.rs`, `src/runs.rs`, and `src/rle.rs` (zero `aarch64` SIMD kernels exist on `master`).
+
+Local pre-build `build/aarch64-neon-pmull` (`ba4afe19`, documented in `docs/notebook/2026-11-28-aarch64-neon-pmull-design.md`) implements runtime-detected ARMv8 NEON + `PMULL` twins of the four hot x86-64 SIMD kernels with zero `x86_64` codegen change:
+1. `src/lib.rs`: `Kernels.neon` and `Kernels.pmull` (`neon && aes && pmull` runtime check; `restrict` masking preserves `Kernels::scalar()` parity).
+2. `src/crc.rs`: `pmull_update` (4-lane 512-bit carry-less Barrett fold using `pmull`/`pmull2` under `#[target_feature(enable = "neon,aes")]`; 29 insns / 64 B, 0 `umov`/`fmov` in loop).
+3. `src/mtf.rs`: shared `1 KiB` `NEON_STEPS` LUT + `second_neon` (14 aligned 16B rows) + `mtf_neon` (2-instruction `vqtbl2q_u8` 32B shuffle + 64B `vdupq_laneq_u8` short-run fill).
+4. `src/runs.rs`: `front_neon` (64-symbol NEON `lit`/`one` bitmap pack via `vcgtq_u16`/`vceqq_u16`/`vuzp1q_u8`/`vpaddq_u8` + shared `vqtbl2q_u8` MTF Pass 2).
+5. `src/rle.rs`: `unrle_neon` and `find_runs_neon` (64B 5-load `vextq_u8` + `vceqq_u8` fast-skip stride + 16B stride).
+
+Cross-compiled with `aarch64-linux-gnu-gcc` 13.3.0 and verified under `qemu-aarch64` 8.2.2 (`aarch64` clippy 0 warnings, `x86_64` clippy 0 warnings, `33/33` `x86_64` release tests, `25/25` `aarch64` unit tests, `kernels` 3/3, `mtf_kernels` 4/4, `corpus` 2/2, `decode` 14/14, and `20/20` `AB_SHA256=1` bit-for-bit parity vs C `libbzip2` across all 7 corpora including `209.7 MiB` `wikidata` at 1T and 4T).
+
+Sequenced behind `#1311` (`segmented-fused-postwalk-rescue`, which currently holds `src/lib.rs` and `src/rle.rs`), can we rebase `ba4afe19` onto `master`, pass independent B5 review of the new `unsafe` sites, and verify a real native `aarch64` speedup on Apple Silicon (`macos-15`) and/or Graviton (`ubuntu-24.04-arm`) with zero `x86_64` regression?
+"""
+why = """
+Apple Silicon and AWS Graviton are primary wheel targets in `.github/workflows/CI.yml`, yet every `aarch64` user currently pays full scalar CRC-32, MTF, `runs::front`, and RLE1 costs. ARMv8 baseline NEON is mandatory (zero runtime dispatch cost on `aarch64`, single-instruction 32B `tbl` shuffles with half the LUT size of AVX2) and `PMULL` is universal on Apple Silicon M1-M4 and Graviton2-4, delivering substantial `aarch64` decompression gains with zero `x86_64` codegen change or RSS growth.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/aarch64-neon-pmull` at `ba4afe199273ca430314753d2c3c3232460ff385` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Cross-compiled NEON+PMULL pre-build (qemu-aarch64 20/20 parity) preserved on origin; requires independent B5 review and native aarch64 paired measurement.
+"""
+stop_test = """
+Frozen before native `aarch64` timing data (C2 never relaxed; sequenced after `#1311` `segmented-fused-postwalk-rescue`):
+1. **Exactness, B5 safety, and zero `x86_64` impact:**
+   - Independent peer B5 review passes on every new `unsafe` block and `#[target_feature]` boundary in `src/{crc,mtf,runs,rle}.rs` (explicit preconditions, bounds proofs, `pmull` gated on `neon && aes && pmull`).
+   - `cargo fmt --all --check`, `cargo clippy --all-targets --all-features -- -D warnings` on `x86_64`, and `cargo clippy --target aarch64-unknown-linux-gnu --all-targets -- -D warnings` all pass with 0 warnings (including guarding `examples/mtf_column_front_probe.rs::MAX_RUN_WEIGHT`).
+   - Full `aarch64` test suite (`--lib`, `kernels`, `mtf_kernels`, `corpus`, `decode`) and `AB_SHA256=1` bit-for-bit parity vs C `libbzip2` across all 7 corpora (`onebyte`, `pattern`, `runs`, `text`, `random`, `records`, `wikidata`) pass natively on `aarch64` (and `x86_64` CI + Miri remain 100% green with zero `x86_64` hot-path diff).
+2. **Native `aarch64` performance gate (paired `ab`, `n >= 10` rounds, `mibz2` NEON+PMULL vs `mibz2-scalar` on `macos-15` Apple Silicon and/or `ubuntu-24.04-arm` Graviton):**
+   - Whole-decoder paired wall time 95% CI upper bound `<= 0.900` (`>= 10%` speedup vs scalar) on at least 4 of 7 corpora (including `text` and `wikidata` at 1T);
+   - Zero corpus regression: no corpus/thread cell has paired wall 95% CI lower bound `> 1.015` vs `mibz2-scalar`;
+   - Peak RSS ratio `<= 1.020x` vs `mibz2-scalar` on every 1T cell (static `1 KiB` `NEON_STEPS` LUT only; zero new heap allocations).
+Otherwise STOP, retain only passing sub-kernels or record a scoped row in `frontier/dead-ends.tsv`.
+"""
+done_when = """
+Sequenced after `#1311` (`segmented-fused-postwalk-rescue`). Rebased `build/aarch64-neon-pmull` passes independent B5 review, all CI/cross/native tests, and the native `aarch64` paired `ab` stop test, lands on `master` with a delta and `surface.tsv` update (or closes with a scoped `frontier/dead-ends.tsv` row).
+"""
+premises = [
+  "docs/notebook/2026-11-28-aarch64-neon-pmull-design.md",
+  "src/lib.rs",
+  "src/crc.rs",
+  "src/mtf.rs",
+  "src/runs.rs",
+  "src/rle.rs",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "frontier/claims/segmented-fused-postwalk-rescue.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
+]

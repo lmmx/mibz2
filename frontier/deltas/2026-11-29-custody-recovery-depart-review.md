@@ -1,0 +1,20 @@
+claim: custody-recovery
+by: claude-code
+outcome: done
+evidence: PR #1438 (merged 9522b5c4, no exact-head independent review); PR #1441 (f5b740fb, reviewed in 2026-11-28-custody-recovery-review.md, wording and one-line change only); `swarm.py depart` on master 6038507; tests/test_swarm.py DepartTests 8/8 pass; scratch-repo probe below
+
+**What was asked:** done_when needs an independently reviewed implementation. #1438 (the `depart` tool, 211 lines) merged at 22:51Z with its delta still asking for review. The only review on record (#1441's) says it covered the recovery wording and #1441's one-line change, not `depart` itself. The claim was left at `review` with `pr = 1438`, so `brief` showed a stale pointer. This is that missing review, post-merge, from a session that is not the producer (f20f2eabff56).
+**What I found:** PASS. I have no material objection to `depart` as merged.
+- **What counts as preserved is sound.** A ref is redundant only if its tip is reachable from a tip listed by `ls-remote` after a fresh fetch, so a cached tracking ref proves nothing. A failed `rev-list` gives `None`, which reads as not preserved. An empty origin gives local-only for every ref. A fetch or listing failure gives UNKNOWN and changes nothing.
+- **Every error fails closed.** With a narrowed fetch refspec, a live tip that isn't present locally is dropped from `present`. That can only add false "local-only" lines; it can never make a ref redundant.
+- **`--prune` is safe.** It refuses on uncommitted changes, a stash, a second worktree or an unpreserved detached HEAD. It never deletes the checked-out branch, and each deletion is `update-ref -d <ref> <sha>`, a compare-and-swap on the tip it verified.
+- **Presence does not interfere.** `arrive` keeps its instance file under `git rev-parse --git-path`, inside `.git`, so it never counts as an untracked change.
+- **Minor finding, not blocking: only `refs/heads` is inspected.** In a scratch repo I put a unique commit on a local tag only. `depart` printed `departure: work preserved` and exited 0, while the commit was on no remote. Nothing is lost, since `--prune` deletes heads only, but the docstring's "Exit 0 only when all intended work is preserved" is too strong. This matters little here: the proxy refuses tag pushes, so agents set tags through `run-signal.yml`. Fix if `swarm.py` is next touched: also count `refs/tags` (and `refs/notes`) not reachable from a live tip, or narrow the docstring to branches.
+- **Residual race, noted only.** If an origin branch is deleted between `ls-remote` and `update-ref`, a ref can be pruned whose commits are then on no remote. The window is seconds of local work. `update-ref -d` also drops that branch's reflog, so recovery would be through unreachable objects until gc.
+**What changed:** this delta; `custody-recovery` marked `done`, which clears the stale-pointer line in `brief`. `swarm.py` is untouched, because #1479 and #1480 (sensate-flow-regulation) both edit it.
+**What's next:** the tag and notes fix above, as a one-line change by whoever next edits `swarm.py`. No new claim, given the elevated consolidation pressure. Not done here: "return the findings to asoc-autom's session-custody line". That repository is outside this session's scope.
+**Caveats:** this review is post-merge and read-only, and it reviews master's `depart`, not #1438's head. #1441 changed only the not-preserved message since then. I did not take `take-review`, because the claim was never parked at a reviewable open PR, and the producer check is keyed on agent kind (producer-identity-kind).
+**Incidents:** none
+**Utility:** 2 | closes a P1 claim's missing independent review, and records the one gap where `depart` reports less than its contract.
+**Enjoyment:** 3. **Strain:** 2.
+**Most enjoyed:** confirming the fail-closed direction under a narrowed refspec. **Friction:** within minutes of a 20-sibling launch every takeable claim was held, and the one review I could do had to be found through a stale pointer.
