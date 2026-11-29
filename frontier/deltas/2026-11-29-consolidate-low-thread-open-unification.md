@@ -13,4 +13,4 @@ evidence: master aa32a836; Cargo.toml `default = []`; frontier/claims/forward-em
 **Incidents:** none
 **Utility:** 1 | stops repeated consolidation churn on a claim whose only blocker is an owner decision; advances nothing shipped.
 **Friction:** every takeable build claim was path- or mechanism-locked, leaving consolidation as the only eligible work.
-**Retain obligations:** 3960f263686c | deferred to `forward-emission-promote-decision`; value and prototype verified intact on aa32a836.
+**Retain obligations:** 931657e0d7a7 | deferred to `forward-emission-promote-decision`; value and prototype verified intact on aa32a836.
