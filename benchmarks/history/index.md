@@ -649,6 +649,13 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 29 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0520---2026-11-29>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.19...v0.5.20>)
 
+- A faster serial scanner (\#1343). The Huffman scanner's lookup table now resolves up to three symbols per root entry from a single `u32` read (10-bit root, three-symbol entries staged as bytes), and the bit reader's refill is pipelined in four steps under the last lookup (`src/huff.rs`, `src/block.rs`, `src/bits.rs`…
+- Release tooling (\#1617). The pre-release gate now treats five check-only workflows as non-performance inputs, so editing one no longer voids an exact-pin i9 result; the build, deploy and tag workflows stay fail-closed.
+- The paired run on CI compared `v0.5.19` at `d7f1e388` with master `7589e448` (`src/` identical to candidate `513a321d`; Benchmark run 46257510023, Intel Xeon Platinum 8370C @ 2.80GHz, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1).
+- Pre-release physical i9 regression gate: VALID PASS.
+- Worker counts: recalibrated on `513a321d`; shipped trims unchanged.
+- Features reviewed: `Cargo.toml` differs from `v0.5.19` only in its version; its features stand as 0.5.19 reviewed them.
+
 **Changes:** add read-only convergence-pressure sensor ([\#1482](<https://github.com/lmmx/mibz2/pull/1482>)); admit regulatory swarm and flux recovery through the sensed recovery projection ([\#1545](<https://github.com/lmmx/mibz2/pull/1545>)); keep release completion pressure persistent at P1 through blocked gates ([\#1341](<https://github.com/lmmx/mibz2/pull/1341>)); treat check-only workflows as non-performance in the preflight ([\#1617](<https://github.com/lmmx/mibz2/pull/1617>)); separate producer and integrator by checkout instance, not agent kind ([\#1562](<https://github.com/lmmx/mibz2/pull/1562>)); make integration deadlocks code-red recovery roots ([\#1566](<https://github.com/lmmx/mibz2/pull/1566>)); bound lease lifetimes, hide pending consolidations, and check owned paths for every zone ([\#1550](<https://github.com/lmmx/mibz2/pull/1550>)); consolidation's excess-idea pool honours Retain obligations ([\#1510](<https://github.com/lmmx/mibz2/pull/1510>)); three-symbol root entries, byte staging and a refill under the last lookup ([\#1343](<https://github.com/lmmx/mibz2/pull/1343>)).
 
 ### 0.5.19
