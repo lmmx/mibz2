@@ -1,5 +1,5 @@
 {
-  "archived": 11,
+  "archived": 12,
   "attempts": 15,
   "blocked": 0,
   "bounds": {
@@ -625,11 +625,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "generation 3: 4 of 4 started at master a6520533; 0 refused; sealed (spent)",
+  "reason": "22:34 sweep: g3 02 (#1680 incident review merged) archived; 01, 03, 04 working",
   "requested": null,
   "started": 15,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-11-29T22:27:40Z"
+  "unarchived": 3,
+  "updated_at": "2026-11-29T22:34:32Z"
 }
