@@ -6,4 +6,4 @@ expires = "2026-11-29T08:15:21+00:00"
 owned_paths = []
 mechanisms = ["preserve-antigravity-prebuilds"]
 base = "b6004f8c7aed2a5dc6e7d852b3a2fbd892622d06"
-released = false
+released = true
