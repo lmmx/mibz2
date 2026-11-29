@@ -9,6 +9,8 @@ owned_paths = ["src/parallel.rs"]
 mechanisms = ["low-thread-open-routing"]
 needs_louis = ""
 question = """
+**Deferred 29 November 2026 (consolidation, delta 2026-11-29-consolidate-low-thread-open-unification).** The lever this waits on is named and owner-held: `forward-emission-promote-decision` (`needs_louis`, Option 1 promotes `forward-anchor-lanes` to default). On master `aa32a836` the feature is still off by default (`Cargo.toml` `default = []`), so the measured low-thread win (which needs the lanes) is not available to ship, and without them OpenCells is +12.1% slower at `t = 1`. The preserved prototype `origin/build/low-thread-open-on-1312` `34930ba7` still cherry-picks onto master with one trivial `Justfile` conflict and none in `src/`, so no re-port is needed. Admit this claim the day the lanes become default; do not re-consolidate it before then.
+
 `docs/journal/2026-11-27-explore/eager-cells-and-seq-open-dissection.md` (#1194) STOPped an immediate switch of `t = 1, 2` from `Seq(Cells)` / `EagerCells` to `OpenCells` on current master: at `t = 1` on baseline x86-64, warm wikidata `Seq(OpenCells)` is +12.1% and `Seq(OpenR2Cells)` +9.2% [+2.4%, +16.5%] slower, matching the i9 `k = 1` ratio (1.123x, `bce3914d`).
 
 The same probe built with `--features forward-anchor-lanes` (#1110) flips every low thread count: OpenCells beats Cells at `t = 1, 2, 3` by -2.0% / -5.0% / -10.9% (base) and -9.1% / -14.4% / -13.7% (JCC-32B), at 0.44-0.61x peak RSS, 63/63 SHA-256 exact against libbzip2.
