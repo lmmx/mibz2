@@ -1,7 +1,7 @@
 claim: take-review-closing-card
 by: claude-code
 outcome: done
-evidence: fix 7bace2cf rebased onto a6520533; review 2026-11-29-review-take-review-closing-card.md; this PR
+evidence: PR #1681 (fix 7bace2cf rebased onto a6520533, plus 51cc659e); review 2026-11-29-review-take-review-closing-card.md
 
 **What was asked:** take one. The brief's top takeable card was this P1 acquisition-gate fix; the path overlap that blocked both earlier sessions (queue-sensor-tail-window) had released.
 **What I found:** 7bace2cf cherry-picked cleanly onto master; nothing on master since touches `review_card`. #1668 merged only as an idea card (sensed-integration-head-card), so `pressure_relief.py` has no rule yet that disagrees with this one.
