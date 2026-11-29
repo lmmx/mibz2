@@ -5542,5 +5542,239 @@ class TestWorkstationLedger(unittest.TestCase):
         self.assertEqual(self.mod.workstation_ledger(qs)["state"], "unknown")
 
 
+def _pc(cid, **kw):
+    """A parsed claim dict for pure supply tests."""
+    base = {
+        "id": cid,
+        "title": f"t {cid}",
+        "kind": "build",
+        "zone": "striated",
+        "needs": ["shell"],
+        "priority": 2,
+        "status": "idea",
+        "question": "q",
+        "why": "w",
+        "stop_test": "Paired i9 workstation validation of the prototype.",
+        "done_when": "Frozen workstation recipe and i9 evidence.",
+        "owned_paths": ["src/x.rs"],
+        "links": [],
+    }
+    base.update(kw)
+    return base
+
+
+def _pr(n, cid, sha=FAKE_PIN, draft=False):
+    return {"number": n, "body": f"Claim: {cid}\n\nbody", "draft": draft, "head": {"sha": sha}}
+
+
+class TestPrototypeSupply(unittest.TestCase):
+    """workstation-prototype-supply's frozen fixtures (its stop_test), on the pure functions."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def _pressure(self):
+        return {"review_ready": [], "actionable": [], "in_progress": [], "effective_priority": {}}
+
+    def supply(self, claims, prs, qs, holds=None, preserved=None, can=None):
+        return self.mod.prototype_supply(
+            claims, self._pressure(), prs, [], holds or {}, qs, preserved=preserved or {}, can=can
+        )
+
+    def test_starved_queue_with_exact_pin_prototype_is_supply_without_priority_change(self) -> None:
+        claims = [_pc("proto", expected_utility=3), _pc("lesser", priority=3)]
+        prs = [_pr(10, "proto"), _pr(11, "lesser", sha=OTHER_PIN)]
+        out = self.supply(claims, prs, _qs())
+        self.assertEqual([c["id"] for _, c, *_ in out["candidates"]], ["proto", "lesser"])
+        rank, c, pin, prov, action = out["candidates"][0]
+        self.assertEqual((pin, prov), (FAKE_PIN, "PR #10 head"))
+        self.assertIn("freeze a paired validation recipe", action)
+        self.assertIn("admit through the existing route", action)
+        self.assertEqual(c["priority"], 2)  # never mutated
+        self.assertTrue(out["note"].startswith("active"))
+
+    def test_outstanding_pin_queued_but_not_started_suppresses_procurement(self) -> None:
+        qs = _qs(entries=["bench-q"], ready={"bench-q": OTHER_PIN})
+        out = self.supply([_pc("proto")], [_pr(10, "proto")], qs)
+        self.assertEqual(out["candidates"], [])
+        self.assertIn("occupy capacity", out["note"])
+        # The cheap reader's replenished verdict suppresses it as well.
+        out = self.supply([_pc("proto")], [_pr(10, "proto")], _qs(state="replenished"))
+        self.assertIn("outstanding runnable pin", out["note"])
+
+    def test_unknown_queue_or_prs_fail_closed(self) -> None:
+        self.assertIn("fail-closed", self.supply([_pc("p")], [_pr(1, "p")], {"state": "unknown"})["note"])
+        self.assertIn("fail-closed", self.supply([_pc("p")], None, _qs())["note"])
+        led = self.mod.workstation_ledger({"state": "unknown", "reason": "cannot fetch origin/evidence"})
+        self.assertEqual(led["state"], "unknown")
+        self.assertEqual(self.mod.retirement_plan(led)[0][0], "report")
+
+    def test_existing_replenishment_path_is_not_duplicated(self) -> None:
+        pressure = self._pressure()
+        pressure["actionable"] = [(1, _pc("run-it", kind="run", status="open"))]
+        out = self.mod.prototype_supply(
+            [_pc("proto")], pressure, [_pr(1, "proto")], [], {}, _qs(), preserved={}
+        )
+        self.assertEqual(out["candidates"], [])
+        self.assertIn("no duplicate procurement", out["note"])
+
+    def test_preparing_candidate_is_exposed_not_duplicated(self) -> None:
+        holds = {"proto": ("x", {"holder": "peer", "expires": "2999-01-01T00:00:00+00:00"})}
+        out = self.supply([_pc("proto"), _pc("other")], [_pr(1, "proto"), _pr(2, "other")], _qs(), holds)
+        self.assertEqual(out["candidates"], [])
+        self.assertEqual([c["id"] for c, _ in out["preparing"]], ["proto"])
+        self.assertIn("already being prepared", out["note"])
+
+    def test_exclusions(self) -> None:
+        claims = [
+            _pc("tested", recipe="bench-tested"),
+            _pc("owner", needs_louis="decide"),
+            _pc("gone", status="dropped"),
+            _pc("ci-only", validation_kind="ci"),
+            _pc("draft-only"),
+            _pc("no-pin"),
+            _pc("probe", kind="probe"),
+        ]
+        prs = [
+            _pr(1, "tested"),
+            _pr(2, "owner"),
+            _pr(3, "gone"),
+            _pr(4, "ci-only"),
+            _pr(5, "draft-only", draft=True),
+        ]
+        qs = _qs(evidence={"tested": [FAKE_PIN]})
+        out = self.supply(claims, prs, qs)
+        self.assertEqual(out["candidates"], [])
+        self.assertIn("legitimate idleness", out["note"])
+
+    def test_readiness_ranking_and_actions(self) -> None:
+        claims = [
+            _pc("needs-recipe", status="open", priority=1),
+            _pc("queued", recipe="bench-queued", status="open", priority=3),
+            _pc("blocked", status="blocked", priority=1),
+            _pc("reviewing", status="review", priority=1),
+        ]
+        prs = [_pr(1, "needs-recipe"), _pr(2, "queued"), _pr(3, "blocked"), _pr(4, "reviewing")]
+        qs = _qs(entries=["bench-queued"])  # queued without a ready tag: not runnable
+        out = self.supply(claims, prs, qs, can={"shell"})
+        order = [(c["id"], rank) for rank, c, *_ in out["candidates"]]
+        self.assertEqual(order, [("queued", 0), ("reviewing", 1), ("needs-recipe", 2), ("blocked", 3)])
+        self.assertIn("set ready/bench-queued", out["candidates"][0][4])
+        out = self.supply([_pc("rusty", needs=["rust"])], [_pr(1, "rusty")], _qs(), can={"shell"})
+        self.assertIn("[needs rust]", out["candidates"][0][4])
+
+    def test_preserved_branch_needs_verified_tip(self) -> None:
+        c = _pc("kept", links=["preserve/antigravity/kept-proto"])
+        out = self.supply([c], [], _qs(), preserved={"preserve/antigravity/kept-proto": OTHER_PIN})
+        self.assertEqual(out["candidates"][0][2:4], (OTHER_PIN, "preserve/antigravity/kept-proto tip"))
+        out = self.mod.prototype_supply([c], self._pressure(), [], [], {}, _qs(), preserved={})
+        self.assertEqual(out["candidates"], [])  # named but absent on origin
+        pin, why = self.mod._supply_pin(c, {}, None)
+        self.assertIsNone(pin)
+        self.assertIn("could not be listed", why)
+
+    def test_ledger_and_retirement_plan(self) -> None:
+        qs = _qs(
+            entries=["bench-done", "bench-run", "bench-held", "bench-unsignalled"],
+            ready={
+                "bench-done": FAKE_PIN,
+                "bench-run": OTHER_PIN,
+                "bench-held": OTHER_PIN,
+                "bench-old": FAKE_PIN,
+                "bench-bare": OTHER_PIN,
+            },
+            hold=["bench-held"],
+            evidence={"done": [FAKE_PIN], "old": [FAKE_PIN]},
+        )
+        led = self.mod.workstation_ledger(qs)
+        self.assertEqual(led["state"], "outstanding")
+        self.assertEqual(led["outstanding"], [("bench-run", OTHER_PIN)])
+        self.assertEqual(led["evidenced"], [("bench-done", FAKE_PIN)])
+        self.assertEqual((led["held"], led["unsignalled"]), (["bench-held"], ["bench-unsignalled"]))
+        self.assertEqual(
+            led["orphans"], [("bench-bare", OTHER_PIN, False), ("bench-old", FAKE_PIN, True)]
+        )
+        plan = {r: action for action, r, _, _ in self.mod.retirement_plan(led)}
+        self.assertEqual(
+            plan, {"bench-done": "dequeue", "bench-old": "retire", "bench-bare": "report"}
+        )  # the held recipe and the outstanding pin are never cleanup candidates
+        # A re-pinned recipe: its old evidence no longer covers the tag, so it is outstanding.
+        qs["ready_tags"]["bench-done"] = OTHER_PIN
+        led = self.mod.workstation_ledger(qs)
+        self.assertIn(("bench-done", OTHER_PIN), led["outstanding"])
+        # Clearing the outstanding pin clears the ledger: one completed queue suffices.
+        qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
+
+    def test_retirement_is_report_only(self) -> None:
+        """No guarded retire signal exists on master's run-signal.yml: nothing is dispatched."""
+        qs = _qs(entries=[], ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
+        plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
+        self.assertEqual([a for a, *_ in plan], ["retire"])
+        self.assertIn("reported only", plan[0][3])
+        self.assertNotIn("signal=retire", plan[0][3])
+        wf = (REPO_ROOT / ".github/workflows/run-signal.yml").read_text()
+        self.assertNotIn("retire", wf)  # if a retire signal lands, give the plan its route
+
+
+class TestPrototypeSupplyIntegration(unittest.TestCase):
+    """The whole-queue ledger against a real queue, tags and evidence branch."""
+
+    setUp = TestWorkstationPressure.setUp
+    tearDown = TestWorkstationPressure.tearDown
+    _reset_claims = TestWorkstationPressure._reset_claims
+    _publish_evidence = TestWorkstationPressure._publish_evidence
+    _tag_ready = TestWorkstationPressure._tag_ready
+    _run_brief_and_status = TestWorkstationPressure._run_brief_and_status
+
+    def test_legacy_pin_behind_the_tail_occupies_capacity(self) -> None:
+        """The recent-tail read says starved; the whole-queue ledger still sees the old pin."""
+        recipes = ["bench-legacy", "bench-r1", "bench-r2", "bench-r3", "bench-r4"]
+        self._reset_claims(
+            {
+                "proto": _claim_toml(
+                    "proto", kind="build", zone="striated", status="idea",
+                    done_when="Frozen workstation recipe and i9 evidence.",
+                )
+            },
+            queue_text="# repo: lmmx/mibz2\n" + "".join(f"{r} bench/{r} x\n" for r in recipes),
+        )
+        pin = _git(self.sb.seed, "rev-parse", "HEAD")
+        for r in recipes:
+            self._tag_ready(r, pin if r != "bench-legacy" else _git(self.sb.seed, "rev-parse", "HEAD~1"))
+        self._publish_evidence({f"{r.removeprefix('bench-')}/run-1.tar.gz": pin for r in recipes[1:]})
+        reader = self.sb.clone("reader-legacy")
+        prs = [{"number": 7, "body": "Claim: proto\n", "draft": False, "head": {"sha": pin}}]
+        brief_out, status_out = self._run_brief_and_status(reader, prs=prs)
+        self.assertIn("Repository queue: starved", brief_out)
+        self.assertIn("occupy capacity: bench-legacy", brief_out)
+        self.assertNotIn("Supply candidate", brief_out)
+        # Retiring the completed legacy entry (a queue-only change) lets supply see the prototype.
+        self._reset_claims(
+            {
+                "proto": _claim_toml(
+                    "proto", kind="build", zone="striated", status="idea",
+                    done_when="Frozen workstation recipe and i9 evidence.",
+                )
+            },
+            queue_text="# repo: lmmx/mibz2\n" + "".join(f"{r} bench/{r} x\n" for r in recipes[1:]),
+        )
+        brief_out, status_out = self._run_brief_and_status(reader, prs=prs)
+        self.assertIn("Supply candidate: **proto** (PR #7 head", brief_out)
+        self.assertIn("Supply candidate: **proto**", status_out)
+        self.assertIn("1 bare ready tag(s)", brief_out)  # bench-legacy's tag: hygiene, not supply
+        mod = _load_frontier_module(reader)
+        with mock.patch.object(mod, "read_open_prs", return_value=(prs, None)):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = mod.workstation_report()
+        out = buf.getvalue()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("- clear: every one of 4 signalled queue entry(ies)", out)
+        self.assertIn("- report: bench-legacy", out)
+        self.assertIn("- dequeue: bench-r1", out)
+
+
 if __name__ == "__main__":
     unittest.main()

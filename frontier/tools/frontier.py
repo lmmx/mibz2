@@ -4,6 +4,7 @@
     frontier.py status                              rewrite frontier/STATUS.md from files and open PRs
     frontier.py check                               validate the frontier's files
     frontier.py news                                list unposted default/experimental ledger changes
+    frontier.py workstation                         whole-queue exact-pin ledger, ready-tag plan, supply (read-only)
     frontier.py claim ID --by AGENT [--hours N] [--consolidate]   acquire a hold, atomically, on origin
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
@@ -90,6 +91,7 @@ DEAD_COLS = ["claim", "verdict", "what it showed", "evidence"]
 SURFACE_COLS = ["target", "part", "what", "room_1w", "room_8w", "state", "evidence", "claims"]
 WORKSTATION_RE = re.compile(r"\b(?:workstation|i9(?:-\d+[a-z]*)?|workstation-queue)\b", re.IGNORECASE)
 RECENT_QUEUE_TAIL = 3
+SUPPLY_LIMIT = 3
 PROVENANCE_RUN_KEYS = ("recipe", "head", "commit")
 DELTA_VERDICTS = {
     "probe-pass",
@@ -1573,6 +1575,19 @@ def _mentions_workstation(c):
 def workstation_pressure(
     claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=None
 ):
+    """Derived replenishment pressure plus, on a verified starved queue, prototype supply."""
+    result = _workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=can
+    )
+    result["supply"] = prototype_supply(
+        claims, result, prs, flags, all_holds, queue_state, can=can
+    )
+    return result
+
+
+def _workstation_pressure(
+    claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=None
+):
     """Derive ephemeral effective P1 priority for shortest eligible workstation validation path."""
     result = {
         "queue_state": queue_state,
@@ -1748,6 +1763,252 @@ def workstation_ledger(queue_state):
     return out
 
 
+def retirement_plan(ledger):
+    """Ready-tag hygiene: what may be retired, in which order, and what is only reported.
+
+    Never a destructive action itself, and nothing here dispatches. Master's run-signal.yml has
+    no race-safe `retire` signal (a delete guarded by a compare-and-swap on the named pin and the
+    absence of a hold tag), so every tag retirement is a reported candidate only. Nothing is a
+    candidate because of its age, and an unknown ledger plans nothing.
+    """
+    if ledger["state"] == "unknown":
+        return [("report", None, None, f"ledger unknown ({ledger['reason']}); plan nothing")]
+    plan = []
+    for r, sha in ledger["evidenced"]:
+        plan.append(
+            (
+                "dequeue",
+                r,
+                sha,
+                "exact-pin evidence returned: once its verdict is read and recorded in a delta, "
+                "remove the queue line (a queue-only PR), then retire the tag",
+            )
+        )
+    for r, sha, evidenced in ledger["orphans"]:
+        if evidenced:
+            plan.append(
+                (
+                    "retire",
+                    r,
+                    sha,
+                    "bare tag, already evidenced: a retirement candidate once its verdict is "
+                    "recorded; reported only, since run-signal.yml has no guarded retire signal yet",
+                )
+            )
+        else:
+            plan.append(
+                (
+                    "report",
+                    r,
+                    sha,
+                    "bare tag without evidence or queue entry: not runnable supply; may be in "
+                    "preparation, so report only",
+                )
+            )
+    return plan
+
+
+def _supply_pin(c, prs_by_claim, preserved):
+    """(pin, provenance) of claim `c`'s already-implemented candidate, or (None, why)."""
+    for pr in prs_by_claim.get(c["id"], []):
+        sha = ((pr.get("head") or {}).get("sha")) or ""
+        if not pr.get("draft") and re.fullmatch(r"[0-9a-f]{40}", sha):
+            return sha, f"PR #{pr['number']} head"
+    blob = " ".join(
+        str(x)
+        for x in [c.get("branch", ""), *(c.get("links") or []), c.get("question", ""), c.get("why", "")]
+    )
+    names = list(dict.fromkeys(re.findall(r"\bpreserve/[A-Za-z0-9._/-]*[A-Za-z0-9]", blob)))
+    if names and preserved is None:
+        return None, "preserved branch named, but origin's preserve/* refs could not be listed"
+    for name in names:
+        if name in (preserved or {}):
+            return preserved[name], f"{name} tip"
+    return None, "no exact-head PR or verified preserved branch"
+
+
+def prototype_supply(
+    claims, pressure, prs, flags, all_holds, queue_state, preserved=None, can=None, ledger=None
+):
+    """Already-implemented, unvalidated candidates, only when the queue is verified starved.
+
+    An extension of workstation-pressure, never a second pressure: it assigns nothing, changes
+    no priority and dispatches nothing. Existing replenishment paths (actionable, under review
+    or being prepared) suppress it, so one shortage is never procured twice. Returns a dict
+    with `note`, `candidates` [(rank, claim, pin, provenance, action)] and `preparing`.
+    """
+    out = {"note": "", "candidates": [], "preparing": []}
+    if queue_state.get("state") != "starved":
+        out["note"] = (
+            "inactive (fail-closed: queue state unknown)"
+            if queue_state.get("state") == "unknown"
+            else "inactive (an outstanding runnable pin occupies capacity; no extra procurement)"
+        )
+        return out
+    if prs is None:
+        out["note"] = "inactive (fail-closed: open PR discovery unavailable)"
+        return out
+    existing = pressure["review_ready"] or pressure["actionable"] or pressure["in_progress"]
+    if existing:
+        out["note"] = (
+            "satisfied by the existing replenishment path above; no duplicate procurement"
+        )
+        return out
+    # The recent-tail read is not a completion proof: starvation is confirmed on the whole queue.
+    ledger = ledger or workstation_ledger(queue_state)
+    if ledger["state"] == "unknown":
+        out["note"] = f"inactive (fail-closed: {ledger['reason']})"
+        return out
+    if ledger["outstanding"]:
+        names = ", ".join(r for r, _ in ledger["outstanding"][:4])
+        out["note"] = (
+            f"inactive ({len(ledger['outstanding'])} queued exact pin(s) without evidence in the "
+            f"whole-queue ledger occupy capacity: {names}{'…' if len(ledger['outstanding']) > 4 else ''}; "
+            "retire completed ones under `frontier.py workstation`)"
+        )
+        return out
+    if preserved is None:
+        names_preserved = any(
+            "preserve/" in " ".join(str(x) for x in [c.get("branch", ""), *(c.get("links") or []),
+                                                    c.get("question", ""), c.get("why", "")])
+            for c in claims
+            if c.get("status") not in ("done", "dropped")
+        )
+        preserved = preserved_branches() if names_preserved else {}
+    dead = _dead_end_ids()
+    prs_by_claim = {}
+    for pr in prs:
+        cid = claim_header(pr.get("body"))
+        if cid and cid != "none":
+            prs_by_claim.setdefault(cid, []).append(pr)
+    entries = queue_state.get("entries", [])
+    queued = {r for r, _, _ in entries}
+    live_holds = {k: v for k, (_, v) in all_holds.items() if live(v)}
+    ranked = []
+    for c in claims:
+        if c.get("status") not in ("idea", "open", "review", "blocked"):
+            continue
+        if c.get("kind") not in ("build", "run") or c.get("needs_louis") or c["id"] in dead:
+            continue
+        if any(_flag_matches(h, c["id"], c) for _, h in flags):
+            continue
+        recipe, ambiguity = _claim_recipe(c, entries)
+        if ambiguity or _is_ordinary_ci_claim(c, recipe):
+            continue
+        pin, provenance = _supply_pin(c, prs_by_claim, preserved)
+        if pin is None:
+            continue
+        try:
+            if recipe and pin_has_evidence(queue_state, recipe, pin):
+                continue  # already tested at this exact pin: readback, not supply
+        except (OSError, tarfile.TarError, EOFError, ValueError):
+            continue  # uncertain evidence is never supply
+        if c["id"] in live_holds:
+            out["preparing"].append((c, f"leased by {live_holds[c['id']].get('holder', 'unknown')}"))
+            continue
+        if c.get("status") == "blocked":
+            rank, action = 3, "resolve its recorded prerequisite first"
+        elif recipe and recipe in queued:
+            rank, action = 0, f"set ready/{recipe} at the reviewed, green pin (standing authorisation)"
+        elif recipe:
+            rank, action = 0, f"add the {recipe} queue entry and its ready signal once reviewed and green"
+        elif c.get("status") == "review":
+            rank, action = 1, "finish the exact-head review, then freeze a paired validation recipe"
+        else:
+            rank, action = 2, "freeze a paired validation recipe against its merge base (registration first)"
+        if c.get("status") == "idea":
+            action += "; admit through the existing route first (under max_open_claims)"
+        missing = sorted(set(c.get("needs", [])) - can) if can else []
+        if missing:
+            action += f" [needs {', '.join(missing)}]"
+        ranked.append((rank, c, pin, provenance, action))
+    if out["preparing"]:
+        out["note"] = "a candidate is already being prepared; exposed instead of procuring more"
+        return out
+    eu = lambda c: c.get("expected_utility") if isinstance(c.get("expected_utility"), int) else -1  # noqa: E731
+    ranked.sort(key=lambda x: (x[0], x[1].get("priority", 5), -eu(x[1]), x[1]["id"]))
+    out["candidates"] = ranked
+    out["note"] = (
+        f"active (verified starved queue; {len(ranked)} implemented, unvalidated candidate(s); "
+        "one valid queued pin clears this)"
+        if ranked
+        else "inactive (no eligible implemented, unvalidated candidate; legitimate idleness)"
+    )
+    return out
+
+
+def preserved_branches():
+    """{preserve/<name>: tip} on origin, or None when they cannot be listed (fail closed)."""
+    rc, out = git("ls-remote", "origin", "refs/heads/preserve/*")
+    if rc:
+        return None
+    found = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
+            found[parts[1].removeprefix("refs/heads/")] = parts[0]
+    return found
+
+
+def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
+    """Render prototype supply and the cheap ready-tag hygiene count."""
+    lines = [f"- Prototype supply: {supply['note']}"]
+    for c, note in supply["preparing"]:
+        lines.append(f"- Preparing: **{c['id']}** ({note})")
+    for _, c, pin, prov, action in supply["candidates"][:limit]:
+        lines.append(
+            f"- Supply candidate: **{c['id']}** ({prov} {pin[:12]}, {c['status']}, declared "
+            f"P{c.get('priority')}): {action}"
+        )
+    if len(supply["candidates"]) > limit:
+        lines.append(f"- … {len(supply['candidates']) - limit} more (`frontier.py workstation`)")
+    if "entries" in queue_state:
+        queued = {r for r, _, _ in queue_state["entries"]}
+        bare = [r for r in queue_state["ready_tags"] if r not in queued]
+        if bare:
+            lines.append(
+                f"- Ready-tag hygiene: {len(bare)} bare ready tag(s) without a queue entry (never "
+                "runnable supply); `frontier.py workstation` gives the exact-pin ledger and the "
+                "report-only retirement plan"
+            )
+    return lines
+
+
+def workstation_report():
+    """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
+    claims = load("claims")
+    queue_state = read_workstation_queue_state(fetch=True)
+    ledger = workstation_ledger(queue_state)
+    print(f"## Exact-pin ledger (whole queue)\n- {ledger['state']}: {ledger['reason']}")
+    print("- Physical workstation state: unknown (an outstanding pin counts as occupied capacity)")
+    for r, sha in ledger["outstanding"]:
+        print(f"- outstanding: {r} @ {sha[:12]}")
+    if ledger["held"]:
+        print(f"- held (excluded from barriers): {', '.join(ledger['held'])}")
+    if ledger["unsignalled"]:
+        print(f"- queued without a ready tag: {', '.join(ledger['unsignalled'])}")
+    print("\n## Ready-tag hygiene (plan only; nothing is cleared here)")
+    plan = retirement_plan(ledger)
+    for action, r, sha, why in plan:
+        print(f"- {action}: {r or '-'}{' @ ' + sha[:12] if sha else ''}: {why}")
+    if not plan:
+        print("- nothing to retire")
+    all_holds = holds(strict=False)
+    flags = open_flags()
+    prs, pr_error = read_open_prs()
+    review_lines, pending = review_projection(claims + load("blog"), prs, pr_error)
+    pressure = workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state
+    )
+    print("\n## Replenishment and prototype supply")
+    print("\n".join(format_pressure_lines(pressure)))
+    supply = pressure.get("supply")
+    if supply:
+        for _, c, pin, prov, action in supply["candidates"][SUPPLY_LIMIT:]:
+            print(f"- Supply candidate: **{c['id']}** ({prov} {pin[:12]}): {action}")
+    return 1 if ledger["state"] == "unknown" else 0
+
+
 def format_pressure_lines(pressure):
     """Render concise repository-local queue and derived replenishment pressure lines."""
     qs = pressure["queue_state"]
@@ -1784,6 +2045,8 @@ def format_pressure_lines(pressure):
         lines.append(
             f"- In progress / held: **{c['id']}** ({note}, declared P{c['priority']}, {c['kind']})"
         )
+    if pressure.get("supply"):
+        lines += format_supply_lines(pressure["supply"], qs)
     return lines
 
 
@@ -4531,6 +4794,8 @@ def main(argv):
         return check(opt("--pr-event"))
     elif cmd == "news":
         return news()
+    elif cmd == "workstation":
+        return workstation_report()
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
             state = "live" if live(v) else ("released" if v.get("released") else "expired")
