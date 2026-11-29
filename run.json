@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-29T16:42:00Z",
   "mode": "swarm",
-  "reason": "15:04Z sweep: 18 archived; 1 running (oracle), 1 idle review_ready (stale PR wait)",
+  "reason": "15:12Z sweep: 2 idle review_ready awaiting rust CI on #1599 and #1616",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-29T14:42:00Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-11-29T15:04:01Z"
+  "updated_at": "2026-11-29T15:13:23Z"
 }
