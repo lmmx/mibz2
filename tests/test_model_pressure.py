@@ -1,0 +1,58 @@
+"""Frozen ideal-parts renewal and four-corner contrast tests."""
+import math
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "frontier" / "tools"))
+import model_pressure as m
+
+
+def rows(parts=("a", "b"), values=(100, 98, 97, 60)):
+    a, b = parts
+    return [{"round": n, "ideal": list(arm), "wall": wall * (1 + n/100),
+             "termination": "success", "hash": "same", "out": 1000}
+            for n in range(8) for arm, wall in zip(((), (a,), (b,), (a,b)), values)]
+
+
+class ModelTests(unittest.TestCase):
+    def test_complementary_room_is_not_sum_of_local_gains(self):
+        r = m.contrasts(rows(), ["a", "b"])
+        p = r["pairs"][("a", "b")]
+        self.assertAlmostEqual(p["interaction"][0], math.log(100*60/(98*97)))
+        self.assertAlmostEqual(p["joint"][0], math.log(100/60))
+        self.assertIn(("a", "b"), m.opportunities(r)[1])
+
+    def test_renaming_factors_and_claims_does_not_change_contrast(self):
+        r = m.contrasts(rows(("x", "y")), ["x", "y"])
+        self.assertIn(("x", "y"), m.opportunities(r)[1])
+        a = m.surface_map("target\tclaims\nX-sub\tnew-claim; other\nY\tother\n")
+        self.assertEqual(a, {"new-claim": {"X"}, "other": {"X", "Y"}})
+
+    def test_additive_pair_not_claimed_as_complement(self):
+        r = m.contrasts(rows(values=(100, 90, 80, 72)), ["a", "b"])
+        self.assertNotIn(("a", "b"), m.opportunities(r)[1])
+
+    def test_incomplete_parity_or_duplicate_fails(self):
+        good = rows()
+        for bad in (good[:-1], good + [good[0]],
+                    [{**r, "hash": "different"} if i == 0 else r for i,r in enumerate(good)]):
+            with self.assertRaises(ValueError):
+                m.contrasts(bad, ["a", "b"])
+
+    def test_revision_changes_invalidate_and_renew(self):
+        pin = "a"*40
+        receipt = {"schema": 1, "state": "validated", "baseline": pin, "fingerprint": "old"}
+        self.assertEqual(m.snapshot(receipt, "old", lambda _: "old")[0], "current")
+        self.assertEqual(m.snapshot(receipt, "new", lambda _: "old")[0], "stale")
+        self.assertEqual(m.snapshot(receipt, "new", lambda _: None)[0], "unknown")
+        self.assertEqual(m.snapshot({"schema":1,"state":"historical"}, "new", lambda _:None)[0], "stale")
+        receipt.update(baseline="b"*40, fingerprint="new")
+        self.assertEqual(m.snapshot(receipt, "new", lambda _: "new")[0], "current")
+
+    def test_no_current_identity_is_unknown(self):
+        self.assertEqual(m.snapshot({"schema":1,"state":"historical"}, None, lambda _:None)[0], "unknown")
+
+
+if __name__ == "__main__":
+    unittest.main()

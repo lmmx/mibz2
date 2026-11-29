@@ -572,7 +572,21 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     except (Exception, SystemExit) as exc:  # the sensor must never break brief
         return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
                 "this is not an empty frontier"]
-    return frontier_lines(projected, issues)
+    lines = frontier_lines(projected, issues)
+    # Research attraction is distinct from recovery admission. It uses the same
+    # fresh shared state and never adds to recovery supply.
+    try:
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "frontier_model_pressure", Path(__file__).with_name("model_pressure.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_model(f, claims, all_holds, current_prs, can))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Decoder hybrid model (research direction)",
+                      f"- UNKNOWN: model reader unavailable ({type(exc).__name__})"])
+    return lines
 
 
 if __name__ == "__main__":

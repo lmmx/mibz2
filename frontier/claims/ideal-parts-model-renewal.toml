@@ -1,0 +1,25 @@
+id = "ideal-parts-model-renewal"
+title = "Renew the current default decoder's paired ideal-parts interaction map"
+kind = "probe"
+zone = "smooth"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts"]
+mechanisms = ["decoder-characterisation"]
+model_refresh = true
+needs_louis = ""
+question = """
+Owner direction 29 November: make the hybrid model a recurrent sensed basis for choosing decoder research. The old ideal-parts matrix is historical, not a current payoff map. Recover the existing oracle branch/recipes, rebase on the exact current default input identity, check actual routes and the warm/zero-copy controls, and register the smallest informative paired singles and interactions across the primary workload's relevant actual plans. Include text or other materially different binding regimes where justified. Use normal consolidation, ownership and reviewed recipe/queue path; split striated work into its existing legitimate acquisition if needed. No new spend or repeat of superseded arms.
+"""
+why = """
+The old S×C interaction guided successful research; subsequent default changes and conditional lanes results invalidate its use as a current ranking. The historical experiment and the new sensed receipt distinguish current, stale and unknown. A new model should direct mathematical and adoption work without owner assignment.
+"""
+stop_test = """
+Freeze diagnostic design before data under C1a and existing applicable review/queue rules. Validity: exact output, verified pins, removed-work and trace identities, matched clocks/placement/routes and oracle/cache controls; at least eight complete paired blocks per declared cell. Report measured direct, joint and conditional room and log interaction intervals, plus uncertainty and paid composition candidates. Invalid/incomplete data remains visible, not a current map. Do not change a frozen adoption verdict.
+"""
+done_when = """
+Current reviewed receipt and normalized paired rows committed, with matrix coverage and its limitations, directions tied to existing claim/surface relationships, and a delta. Retain the recurring obligation by normal successor registration when changed performance inputs invalidate the receipt; no standing worker or automatic launch.
+"""
+premises = ["frontier/MODEL.md", "frontier/DECODER.md", "docs/journal/2026-11-24-algorithm-level/ideal-parts/registration.md", "docs/journal/2026-11-24-algorithm-level/ideal-parts/warm-paired-oracle-protocol.md"]
+links = ["docs/journal/2026-11-24-algorithm-level/ideal-parts/results/full/README.md", "docs/journal/2026-11-24-algorithm-level/ideal-parts/results/floor/README.md"]
