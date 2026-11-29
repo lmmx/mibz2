@@ -1,14 +1,14 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custody_deadline": "2026-11-29T16:29:20Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "regulatory swarm: regulate bound 1 (pressure-relief-enablement); 1 started",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-11-29T14:29:20Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-11-29T14:29:20Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-11-29T14:29:32Z"
 }
