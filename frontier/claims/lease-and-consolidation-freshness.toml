@@ -15,6 +15,9 @@ Three defects, two carried from asoc-autom after its runs of 28 November:
 1. `claim` and `renew` accept any `--hours` (nan, negative, 1000), so a lease can be born lapsed or never lapse. asoc-autom's tools/swarm.py `lifetime()` now refuses anything outside 0.1 to its hold_hours cap (its lines/raced-defects-unfixed.md).
 2. A consolidation that is still in an open PR remains a consolidation candidate in `brief`, so a second participant can draw it minutes later; two asoc-autom participants reported exactly this (its flux/summary-flux-473b21de.md). Pass `brief`'s `pending` set into `consolidation_state()` and exclude those claims.
 3. `claim` checks owned-path overlap only for striated claims, so a smooth-zone claim can change a path a live hold owns (incident 2026-11-28T215800Z in frontier/incidents/).
+
+Added 29 November from incident 2026-11-28T234500Z-05222e, outside the frozen stop_test, so it does not become a prerequisite:
+4. No-hold pressure has no serialisation point. `brief` lists an unreviewed incident until its receipt reaches master, so in a 20-sibling launch two sessions reviewed the same three reports and only a coinciding branch name stopped a second PR. Fold in cheaply with defect 2: a report whose `review-<file>` is on an open PR's head counts as pending, not unreviewed.
 """
 why = """
 Each one breaks a guarantee the frontier states: leases lapse; finished work stops asking for attention; no two live holds own the same path.
