@@ -497,6 +497,7 @@ def test_prebuilt_binaries_forbidden_on_registered_i9_run(tmp_path):
         mock.patch.object(ps, "check_machine", return_value=[[0, 1]] * 10),
         mock.patch.object(ps, "check_baseline_env", return_value=None),
         mock.patch.object(ps, "checkout_ref_shallow", return_value="deadbeef" * 5),
+        mock.patch.object(ps, "check_pinned_base", return_value=[]),
         mock.patch.object(
             ps, "output", side_effect=lambda *a, **k: "" if "status" in a else "0" * 40
         ),
@@ -587,3 +588,54 @@ def test_checkout_ref_shallow_strips_origin_prefix_on_remote_fallback(tmp_path):
     assert sha == "a" * 40
     fetch_refs = [c[-1] for c in calls if c[:2] == ["git", "fetch"]]
     assert fetch_refs == ["origin/master", "master"]
+
+
+def _repo_with_history(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "Test",
+        "GIT_AUTHOR_EMAIL": "t@example.com",
+        "GIT_COMMITTER_NAME": "Test",
+        "GIT_COMMITTER_EMAIL": "t@example.com",
+    }
+
+    def commit(path: str, text: str, msg: str) -> str:
+        f = repo / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
+        subprocess.run(["git", "add", path], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", msg], cwd=repo, env=env, check=True)
+        return ps.output("git", "rev-parse", "HEAD", cwd=repo)
+
+    subprocess.run(["git", "init", "-q", "-b", "master"], cwd=repo, check=True)
+    return repo, commit
+
+
+def test_pinned_base_requires_full_sha_and_ancestry(tmp_path):
+    repo, commit = _repo_with_history(tmp_path)
+    base = commit("src/parallel.rs", "v1\n", "base")
+    head = commit("src/parallel.rs", "v2\n", "head")
+    assert ps.check_pinned_base(base, repo, head) == ["src/parallel.rs"]
+    for bad in (None, "origin/master", "master", base[:12], base.upper()):
+        with pytest.raises(ps.InvalidRun, match="40-hex"):
+            ps.check_pinned_base(bad, repo, head)
+    # head is not an ancestor of base: a reversed or unrelated pair is refused
+    with pytest.raises(ps.InvalidRun, match="not a known ancestor"):
+        ps.check_pinned_base(head, repo, base)
+    with pytest.raises(ps.InvalidRun, match="not a known ancestor"):
+        ps.check_pinned_base("0" * 40, repo, head)
+
+
+def test_pinned_base_refuses_decoder_inputs_outside_the_change(tmp_path):
+    repo, commit = _repo_with_history(tmp_path)
+    base = commit("src/parallel.rs", "v1\n", "base")
+    commit("docs/x.md", "prose\n", "docs only")
+    head = commit("src/open.rs", "trace\n", "head")
+    # docs and the PR's own two files are fine
+    assert ps.check_pinned_base(base, repo, head) == ["src/open.rs"]
+    # a later master commit to another decoder file in the pair is not
+    moved = commit("src/read.rs", "moved\n", "master moved")
+    with pytest.raises(ps.InvalidRun, match="src/read.rs"):
+        ps.check_pinned_base(base, repo, moved)

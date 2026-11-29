@@ -22,6 +22,7 @@ Any violation of the invariants below invalidates the run (`verdict = VOID`, exi
 5. **Untimed exactness parity:** Before timed rounds start, every `(corpus, threads)` pair is decoded with `AB_SHA256=1` on both `base` and `head` and checked byte-for-byte and SHA-256 against Python's independent `bz2.open` (`libbzip2`) reference. Every timed row is also verified for zero errors, `termination == "success"`, exact byte count, exact `ab` hash, finite positive `wall`, and positive `rss_kb`.
 6. **Hardware clock & mode telemetry:** Timed invocations run with `AB_MACHINE_STATE=1` and `ab run --machine-state --prespin-ms 100 --settle 2.0 --max-busy 1.5` (matching `#1240` slow-mode control), recording `cycles`, `instructions`, `ref_cycles`, `cycles_per_ref`, and `runq_s`.
 7. **Complete, balanced coverage:** Zero missing or duplicate `(corpus, pinning, threads, arm, round)` rows, and exact 50/50 `pair_pos ∈ {0, 1}` balance per arm over every even number of rounds.
+8. **Pinned base (C6 review, pre-data):** the base is given as `--base-ref=<40-hex SHA>`, the head's `master` merge base, in the queue entry (`args=--base-ref=<sha>`). It must be an ancestor of head in the recipe checkout, and base and head may differ in decoder inputs (`src/`, `Cargo.toml`, `Cargo.lock`, `build.rs`, `examples/`) only in `src/parallel.rs` and `src/open.rs`. A moving `origin/master` base, a non-ancestor or any other decoder-input difference is `VOID`. The differing files are recorded in `commits.txt` (`decoder_diff`).
 
 ---
 
@@ -62,6 +63,8 @@ Any violation of the invariants below invalidates the run (`verdict = VOID`, exi
   5. Off-Wikidata guards (`text`, `records`, `random` at pinned `{4, 6, 8}`): zero **`> 1.03x`** disjoint wall regression (`not (disjoint_slower and wall_ratio > 1.03)`) AND peak RSS ratio **`<= 1.05x`**.
 
 ### Mode B: `trim-kstar` (`trim-at-measured-kstar.toml`)
+
+*Not to be queued: `trim-at-measured-kstar` was dropped (STOP, `frontier/dead-ends.tsv`); recalibrate-0519 re-measured pinned 10T 8/32 against 7/28 as a finding, not adopted.*
 
 - **Cells (4 total):** Pinned `10T` across `wikidata x4`, `text`, `records`, `random` (12 order-balanced position-stratified rounds comparing `head` = 8 workers vs `base` = 7 workers).
 - **PASS requires ALL gates below; any failure produces `STOP`:**

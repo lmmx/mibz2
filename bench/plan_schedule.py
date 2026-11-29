@@ -1312,6 +1312,46 @@ def check_registered_params(
         raise InvalidRun("frozen registered parameters overridden: " + "; ".join(mismatches))
 
 
+# Decoder inputs: a strict run's base and head may differ in these only where the PR's own
+# change is (C6 review of #1282: a moving `origin/master` base would pair the PR against
+# every commit merged after its merge base).
+DECODER_INPUT_PATHS = ("src", "Cargo.toml", "Cargo.lock", "build.rs", "examples")
+ALLOWED_DECODER_DIFF = frozenset({"src/parallel.rs", "src/open.rs"})
+
+
+def check_pinned_base(base_ref: str | None, repo: Path, head_sha: str) -> list[str]:
+    """Refuse (VOID) a strict run whose base is not a pinned ancestor of head.
+
+    The base must be given as a full 40-hex SHA (the queue entry's `args=--base-ref=<sha>`),
+    be an ancestor of `head_sha` in `repo`, and differ from head in decoder inputs only in
+    `ALLOWED_DECODER_DIFF`. Returns the decoder-input files that differ, for `commits.txt`.
+    """
+    if not base_ref or len(base_ref) != 40 or any(c not in "0123456789abcdef" for c in base_ref):
+        raise InvalidRun(
+            "a registered run needs --base-ref=<40-hex SHA>, the head's master merge base "
+            f"(got {base_ref!r})"
+        )
+    proc = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", base_ref, head_sha],
+        cwd=repo,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise InvalidRun(f"base {base_ref} is not a known ancestor of head {head_sha}")
+    changed = output(
+        "git", "diff", "--name-only", base_ref, head_sha, "--", *DECODER_INPUT_PATHS, cwd=repo
+    ).split()
+    extra = sorted(set(changed) - ALLOWED_DECODER_DIFF)
+    if extra:
+        raise InvalidRun(
+            "base and head differ in decoder inputs outside the PR's change: " + ", ".join(extra)
+        )
+    return changed
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     out = Path(args.out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -1377,7 +1417,11 @@ def cmd_run(args: argparse.Namespace) -> int:
                 head_src = ROOT
                 head_sha = output("git", "rev-parse", "HEAD", cwd=head_src)
 
+            decoder_diff: list[str] = []
+            if require_i9:
+                decoder_diff = check_pinned_base(args.base_ref, ROOT, head_sha)
             (out / "commits.txt").write_text(
+                f"decoder_diff {' '.join(decoder_diff) or '-'}\n"
                 f"mode {mode}\n"
                 f"recipe {output('git', 'rev-parse', 'HEAD', cwd=ROOT)}\n"
                 f"base {base_sha}\n"

@@ -3001,6 +3001,13 @@ pub const WORKERS_BELOW_THREADS: usize = 11;
 /// peak RSS), while 1 to 3 workers remain eager (`Cells`).
 pub const LAZY_FROM_THREADS: usize = 4;
 
+/// The fewest physical cores on which a decode asked for more threads than cores runs lazy
+/// workers, one a core, in place of the cooperative teams (`plan_with`). Measured on the
+/// i9-10900K's 10 cores (`just bench-lazy-cap`) and kept at 8 from 0.5.0: it is a core
+/// count, not a worker count, so lowering `LAZY_FROM_THREADS` to 4 does not move it. Six-
+/// and seven-core SMT hosts keep their teams until a run measures them
+pub const LAZY_CAP_FROM_CORES: usize = 8;
+
 /// A full block's T-vector: 900,000 rows × 4 bytes
 const FULL_TABLE: f64 = 3.6e6;
 
@@ -3777,7 +3784,7 @@ pub(crate) fn plan_with(threads: usize, phys: Option<usize>, l3: Option<u64>) ->
     // extra hardware threads left idle. On the i9-10900K they beat the teams by 5-7% at 12 to
     // 20 threads (#145, `just bench-lazy-cap`), where workers on SMT siblings lose and the
     // teams gain nothing past the cores
-    if threads > phys && (LAZY_FROM_THREADS..WORKERS_BELOW_THREADS).contains(&phys) {
+    if threads > phys && (LAZY_CAP_FROM_CORES..WORKERS_BELOW_THREADS).contains(&phys) {
         return Plan::Workers(phys);
     }
     if phys == TEN_CORES.0 && l3 == Some(TEN_CORES.1) && threads >= TEN_CORES_MIN_THREADS {
@@ -4844,9 +4851,10 @@ mod plan_tests {
         for t in 6..=10 {
             assert_eq!(plan_with(t, i9.0, i9.1), Plan::Workers(t), "{t}");
         }
-        // more threads than physical cores, from 6 to 10 cores (`LAZY_FROM_THREADS..WORKERS_BELOW_THREADS`):
-        // lazy workers, one a core (`just bench-lazy-cap`, plan-schedule-and-lazy-threshold)
-        assert_eq!(plan_with(8, Some(6), i9.1), Plan::Workers(6));
+        // more threads than physical cores, from 6 cores: teams of 2, at most 4 (0.7 × 20
+        // MiB over a full table), as before (`LAZY_CAP_FROM_CORES` stays 8)
+        assert_eq!(plan_with(8, Some(6), i9.1), Plan::Teams { teams: 3, k: 2 });
+        // from 8 cores: lazy workers, one a core (`just bench-lazy-cap`)
         assert_eq!(plan_with(9, Some(8), i9.1), Plan::Workers(8));
         assert_eq!(plan_with(16, Some(8), i9.1), Plan::Workers(8));
         // a bigger machine below 10 threads: workers
@@ -6844,10 +6852,15 @@ mod plan_tests {
                 assert_eq!((w, s, lazy), (t, 4 * t, true), "{label} t={t}");
             }
         }
-        // Oversubscribed 6C and 8C machines cap to physical cores AND scale slots to 4 * phys
-        // (not 4 * t = 80 slots for 8 workers!).
-        assert_eq!(resolve(8, &m6), (6, 24, true));
-        assert_eq!(resolve(12, &m6), (6, 24, true));
+        // Oversubscribed 8C machines cap to physical cores AND scale slots to 4 * phys
+        // (not 4 * t = 80 slots for 8 workers!); oversubscribed 6C machines keep their teams
+        // (`LAZY_CAP_FROM_CORES = 8`, unmeasured below 8 cores)
+        assert_eq!(plan_with(8, m6.phys, m6.l3), Plan::Teams { teams: 2, k: 2 });
+        assert_eq!(
+            plan_with(12, m6.phys, m6.l3),
+            Plan::Teams { teams: 2, k: 2 }
+        );
+        assert_eq!(LAZY_CAP_FROM_CORES, 8);
         assert_eq!(resolve(12, &m8), (8, 32, true));
         assert_eq!(resolve(20, &m8), (8, 32, true));
         // 16C at t = 4..=10 runs lazy workers; t = 16 still uses Cooperative teams (scaled window)
