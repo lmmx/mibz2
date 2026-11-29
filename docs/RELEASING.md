@@ -306,3 +306,75 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
    - to the maintainer, in one short message;
    - in the channel log, as a LOG on #145;
    - to the Observer, as a CHECKPOINT.
+
+4. **Review reader relevance and the recent research blog (§6a).** Record a disposition in the
+   release's durable report even when no blog changes are warranted. After publication and
+   as measured release evidence arrives, carry forward any unfinished editorial work via the
+   existing blog board/continuation mechanism; never delay shipping or the workstation queue
+   for editorial work.
+
+## 6a. Release-reader review and retrospective blog maintenance (maintainer direction, 29 November 2026)
+
+Every release is an opportunity to test whether the public explanation of the research is
+adequate at the point where a result actually ships. This is a **reader-oriented evidence
+review**, not a requirement for a new release post or a second changelog. Use the tagged
+release, its previous tag, the software ledger, accepted evidence and relevant prior posts.
+Do not treat the latest delta or a research prediction as a shipped result.
+
+1. **Simulate the reader's first question: “What's new in this release?”** Answer in plain
+   language, from the user's perspective: what actually changed, how much it matters, on
+   what workload and machine, and which result is measured. Distinguish a maintenance
+   release (or no material user-visible change), a modest result, and a substantial result
+   or milestone. Maintenance: a concise answer and stop; do not invent a story. Modest:
+   briefly explain the user benefit and link existing relevant coverage. Substantial:
+   continue the simulated exchange below. A meaningful memory or correctness improvement
+   is not less relevant merely because it is not a speedup.
+2. **Follow the natural next question:** “How did we achieve that? What have we actually
+   done?” Explain the mechanism and why it matters, not a PR inventory. For a large result
+   trace the causal chain from the original problem to the measured outcome. Use accessible
+   technical explanation, concrete comparisons and diagrams when they materially help.
+   Keep the exposition proportionate to the result.
+3. **Assume a technically interested reader has missed the preceding blogs.** For each
+   material unfamiliar term introduced in the answer, simulate a follow-up such as
+   “Forward anchor lanes? What is that? I've not read the recent blogs.” Answer it in
+   context. Check the actual relevant published posts (not just their titles). If an
+   existing article answers it adequately, link it. If it does not, identify the specific
+   missing explanation, figure, qualification or prerequisite and improve that article.
+   If there is genuinely no adequate article on a distinct positive finding, admit a
+   new blog idea through the existing blog board. Do not create a redundant post merely
+   to cover a release.
+4. **Revisit the originating posts at fruition.** Check recent and earlier posts that
+   directly describe work now released, including experimental features that have actually
+   become default. Add a dated, evidence-backed update and forward link to the relevant
+   release, History page or milestone article; retain the original narrative and the
+   distinction between what was known then and what has since been established. Improve
+   clarity, diagrams and explanatory links where the simulated reader exposed a gap.
+   Update inaccurate current-status labels without silently rewriting historical results,
+   changing frozen verdicts or implying an experimental feature has shipped. If there
+   is a new milestone article, link it back to its originating posts and link forward
+   from those posts to it. Link to the concrete result, not just a generic release list.
+5. **Publish a new milestone article selectively.** The simulated exchange is a useful
+   structure for a concise article about a genuinely significant software advance or
+   discovery (for example, a verified 5 GB/s throughput milestone on a named workload
+   and machine). Lead with the result, answer the natural questions, explain the
+   mechanism and refer readers to earlier research rather than recapitulating it.
+   Distinguish measured default throughput, experimental throughput and targets such
+   as 6 GB/s. A rounded 4.961 GB/s experimental measurement alone is not proof that
+   the shipped decoder has passed 5 GB/s. No new post for routine release activity.
+   Follow the existing blog-board admission, prose, evidence and publishing rules;
+   no new approval gate, fixed cadence, assigned reviewer or editorial role.
+6. **Leave durable editorial state.** Record the short reader-facing answer, relevant
+   source/posts, their dispositions (no change, clarity update, forward link, new
+   idea), and any remaining evidence dependency in the release report or journal.
+   For substantive reviews, preserve the simulated question-and-answer exposition as
+   a journal source, with figure descriptions or data when useful. Use the existing
+   blog cards and atomic work selection for follow-ups; if no update is warranted,
+   say so once. Reuse the existing release continuation when the required measured
+   evidence is pending. The reader review is not a performance gate and does not
+   delay publication. Do not turn this into a separate recurring process or message
+   queue.
+
+The first worked example is [the memory and forward-lanes reader exposition](journal/2026-11-29-release-reader-exposition.md);
+it records the actual reader's follow-up questions, explanations, and figure descriptions.
+It is a source for editorial work, not itself evidence that the experimental mechanisms
+have shipped.
