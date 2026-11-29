@@ -133,6 +133,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Record 0.5.18 i9 release-scaling and crossover; close release-0-5-18 ([#1363](https://github.com/lmmx/mibz2/pull/1363))
 - admit ab-station-ledger claim ([#1364](https://github.com/lmmx/mibz2/pull/1364))
 
+- **Python text mode and a streaming `BZ2Decompressor` in Rust, still `abi3-py310` (#1397).**
+  `mibz2.open(path, "rt")` decodes UTF-8 (strict) straight from the reader's lent block slices into
+  Python strings, keeping `io.TextIOBase`, `.buffer`, `.detach()` and the exact `UnicodeDecodeError`
+  positions; other encodings, error handlers and newline modes fall back to `io.TextIOWrapper`.
+  `mibz2.BZ2Decompressor` matches `bz2.BZ2Decompressor` (`decompress(data, max_length)`, `eof`,
+  `needs_input`, `unused_data`), reuses its scratch across chunks and decodes whole blocks off the
+  GIL. `read1` is bound directly to the Rust reader. Container measurements (shared VM, not the
+  workstation): the decompressor is 6.64×–6.95× the standard library's on `text.bz2` and 13.09× on
+  the 12-stream Wikidata file. `0` new `unsafe`, no packaging change.
+- **Safe direct decode for `BzReader::read_to_end` and `read_to_string` (#1398).** Both decode
+  straight into the caller's buffer, `BufRead::fill_buf`/`consume` take a fast path, and the first
+  input chunk is allocated lazily-zeroed rather than zero-filled (`0` new `unsafe`). A paired
+  4-vCPU VM bench measured −50% to −62% wall, CPU and peak RSS on the `runs` and `onebyte` corpora,
+  −6.3% to −6.6% CPU on sequential Wikidata `read_to_end` and no regression in 58 cells.
+- **The parallel decoder is unchanged.** Its worker kernel, scanner and worker-count trims are
+  byte-identical to 0.5.18; `src/read.rs` is the only decoder file the release touches.
+
+**The paired run on CI (RELEASING §3.2)** compared `v0.5.18` at `edf2ceaf` with master `63cd497a`
+(source identical to candidate `00df0ba3`; Benchmark run
+[46192094620](https://github.com/lmmx/mibz2/actions/runs/46192094620), **AMD EPYC 9V45 96-Core
+Processor**, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1, byte parity on every cell).
+Its assessment is no change on the four declared measures.
+- **Faster:** `runs` 1 thread −14.6%, `onebyte` 1 thread −10.0% (peak RSS −12%), `pattern`
+  1 thread −8.4% (peak RSS −25%), `records` 4 threads −4.5%. These are the short inputs whose first
+  chunk the lazy allocation and `fill_buf` path touch.
+- **Flagged slower, interval excluding 1:** Wikidata 1 thread +1.8% (+0.3%, +3.2%), `onebyte`
+  4 threads +4.2% (+1.4%, +7.1%), `random` 2 threads +1.7% (+0.0%, +3.4%). With 21 cells about one
+  such flag in five is chance; the bench is not the gate, and the i9 judged Wikidata 1 thread below.
+
+**Pre-release physical i9 regression gate (RELEASING §3.5): VALID PASS.** Candidate `00df0ba3`
+against `v0.5.18` (`edf2ceaf`) on the i9-10900K (`release-preflight/20261128T230830Z.tar.gz`,
+evidence `54767187`, sha256 `2b13c92b…160d`, 12 paired rounds, byte parity on every cell, no
+primary, secondary or memory failure). Wall ratios, candidate/base [95% CI]:
+- **Wikidata: no change at any count.** 1T 1.018 [0.978, 1.061] (CI's +1.8% flag did not
+  reproduce), 2T 0.990, 4T 1.001, 8T 0.996 [0.988, 1.005], 10T 0.994 [0.980, 1.009], 12T 0.993,
+  16T 1.001, 20T 1.013 [0.976, 1.050].
+- **`text`:** **1T 0.983 [0.974, 0.992] (−1.7%, peak RSS −1.8 MB)**; 2T 0.958 [0.907, 1.011], 4T
+  0.986, 8T 1.006, 10T 1.021 [0.991, 1.052], 12T 0.988, 16T 0.980, 20T 0.993, none a regression.
+- **Secondary corpora, 1 thread:** `runs` **0.859** (peak RSS −18%), `onebyte` **0.900** (−13%),
+  `pattern` **0.942** (−25%), `records` 0.991. Every 8- and 10-thread secondary cell is within
+  [0.996, 1.006]; the largest peak RSS ratio is 1.018 (Wikidata 20T, +0.8 MB).
+- A cold reading written before the data predicted exactly this: no change at 2 threads and up,
+  gains only on small single-threaded inputs.
+
+**Worker counts (RELEASING §5c): recalibrated on `00df0ba3`; shipped trims unchanged.**
+`recalibrate-0519/run-20261128T221506Z.tar.gz` (evidence `0305d868`, sha256 `adaff801…0951`;
+pinned 648/648 rows, unpinned 1152/1152 on CPUs 0–19). Neither family is VOID: the multi-reference
+scorer port (#1353) fixed 0.5.18's unpinned field mismatch. No cell adopts; the choice is "none,
+the reference stays" at every judged count (pinned 4/6/8/10, unpinned 4–20). Pinned 10T `occ-8-32`
+recurs, as the registration predicted, as a finding not adopted: Wikidata 0.919 [0.896, 0.942] but
+`text` 1.095 [1.078, 1.111] and RSS 1.07–1.09×.
+
+**Features reviewed (RELEASING §3.3):** none removed; `Cargo.toml` differs from `v0.5.18` only in its
+version. Follow-on removal candidates are unchanged from 0.5.18: `a6b-endpoint-redesign`, and
+`forward-anchor-lanes` once its promotion decision is settled.
+
+**Release scaling (RELEASING §5) and the team threshold (§5a):** `bench-release-scaling` (0.5.19
+against 0.5.18) and `bench-crossover` are queued on the i9 at `d7f1e388`; their figures are added
+here when the bundles return.
+
 ## [0.5.18](https://github.com/lmmx/mibz2/compare/v0.5.17...v0.5.18) - 2026-11-28
 
 ### <!-- 1 -->Features
