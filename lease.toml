@@ -1,9 +1,10 @@
-id = "no-ai-attribution-live-metadata"
+id = "rle1-2load-filter-build"
 holder = "claude-code"
-session = "76d3a3689a77"
-claimed_at = "2026-11-29T01:10:01+00:00"
-expires = "2026-11-29T03:10:01+00:00"
-owned_paths = [".github/workflows/no-ai-attribution.yml"]
+session = "7edd73a4f36e"
+claimed_at = "2026-11-29T01:10:16+00:00"
+expires = "2026-11-29T03:10:16+00:00"
+owned_paths = []
 mechanisms = []
 base = "4989c7782bff61242c5709bd76aad839ecd35573"
 released = false
+purpose = "consolidation"
