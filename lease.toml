@@ -1,10 +1,9 @@
 id = "producer-identity-kind"
-holder = "claude-code"
-session = "d85aa3f03382"
-claimed_at = "2026-11-28T23:37:12+00:00"
-expires = "2026-11-29T00:37:12+00:00"
-owned_paths = []
+holder = "claude"
+session = "2735ccc835f8"
+claimed_at = "2026-11-29T11:25:07+00:00"
+expires = "2026-11-29T14:25:07+00:00"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = []
-base = "1ed4278930c705f73c8bcd192627f0385bd01650"
-released = true
-purpose = "consolidation"
+base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
+released = false
