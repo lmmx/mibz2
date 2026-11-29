@@ -645,6 +645,12 @@ With no releases named, it compares the newest release tag with the one before i
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
 
+### 0.5.20
+
+29 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0520---2026-11-29>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.19...v0.5.20>)
+
+**Changes:** add read-only convergence-pressure sensor ([\#1482](<https://github.com/lmmx/mibz2/pull/1482>)); admit regulatory swarm and flux recovery through the sensed recovery projection ([\#1545](<https://github.com/lmmx/mibz2/pull/1545>)); keep release completion pressure persistent at P1 through blocked gates ([\#1341](<https://github.com/lmmx/mibz2/pull/1341>)); treat check-only workflows as non-performance in the preflight ([\#1617](<https://github.com/lmmx/mibz2/pull/1617>)); separate producer and integrator by checkout instance, not agent kind ([\#1562](<https://github.com/lmmx/mibz2/pull/1562>)); make integration deadlocks code-red recovery roots ([\#1566](<https://github.com/lmmx/mibz2/pull/1566>)); bound lease lifetimes, hide pending consolidations, and check owned paths for every zone ([\#1550](<https://github.com/lmmx/mibz2/pull/1550>)); consolidation's excess-idea pool honours Retain obligations ([\#1510](<https://github.com/lmmx/mibz2/pull/1510>)); three-symbol root entries, byte staging and a refill under the last lookup ([\#1343](<https://github.com/lmmx/mibz2/pull/1343>)).
+
 ### 0.5.19
 
 29 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0519---2026-11-29>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.18...v0.5.19>)
