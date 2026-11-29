@@ -1,9 +1,13 @@
 id = "sensate-flow-regulation"
-holder = "claude-code"
-session = "857d90477047"
+holder = "antigravity"
+session = "6f64db3b00b3"
 claimed_at = "2026-11-29T09:34:26+00:00"
-expires = "2026-11-29T13:34:26+00:00"
-owned_paths = []
+expires = "2026-11-29T17:58:38+00:00"
+owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/swarm.toml", "frontier/SWARM.md", "frontier/flux/README.md", "frontier/flux/synthetic-congestion-recovery.json"]
 mechanisms = ["sensate-flow-regulation"]
 base = "583ec47422c1b62c53577bf105f56fdc83aa3d28"
 released = false
+producer = "claude-code"
+phase = "integration"
+pr = 1545
+pr_head = "7fdf51f0f2c2f62d2a2bc57cbfcb581da582a44a"
