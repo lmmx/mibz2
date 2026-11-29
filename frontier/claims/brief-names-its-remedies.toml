@@ -1,0 +1,35 @@
+id = "brief-names-its-remedies"
+title = "Unshallow before the release sensor fails closed, print the exact incident-review branch, and cover a claim's closing records under its integration hold"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "frontier/tools/swarm.py", "frontier/incidents/README.md", "tests/test_frontier.py"]
+mechanisms = ["release-sensor-unshallow", "incident-review-mutex-name", "integration-hold-closing-records"]
+needs_louis = ""
+question = """
+Three protocol-ambiguity incidents of 29 November each name a cheap mechanical remedy that no live claim carries:
+1. **Shallow release sensor** (2026-11-29T113500Z-5d2e91; observed again at 13:2xZ in a fresh depth-50 cloud clone, master `5bd8e3b9`/run 20261129T132217Z-5999d2): `_commits_since_tag` returns None when `git describe` reaches no `v*` tag, and `release_due` prints "Release completion: unknown (cannot determine last release tag on origin/master)" with no action. `_merge_base` already runs `git fetch -q --unshallow origin` once on failure; `_commits_since_tag` should do the same (plus `--tags`) before failing closed, or at least print "run `git fetch --unshallow origin` and re-run brief" on the unknown line. Every cloud sibling clones shallow.
+2. **Incident-review mutex name** (2026-11-29T113051Z-b7da2c): the README's convention `incidents/review-<earliest unreviewed stem>` failed four times, the last because the canonical name was squatted by a non-review branch. `brief` / `swarm.py incidents` should print the exact branch to push: the earliest report with no receipt on master and none on an open PR, skipping a name whose branch already exists with a non-receipt diff.
+3. **Closing records after an integration merge** (2026-11-29T114356Z-b41a9a): a `take-review` reservation lapsed (well under an hour) while the integrator's follow-up records PR (mark done, dequeue, delta, surface row) waited on CI, and no route re-acquires it (`claim`: "is review"; `take-review` on the follow-up PR: "not declared ready"; on the merged PR: "not the expected open claim/head"). Either document that closing records are committed onto the claim's own PR before its merge, or let the merging integrator renew through the follow-up PR.
+"""
+why = """
+Each fix is a few lines, and each removes a repeated swarm-wide failure: (1) hides P1 release pressure from every shallow session; (2) has duplicated incident reviews four times; (3) forces an integrator to land frontier records without a live hold.
+"""
+stop_test = """
+Frozen before building: hermetic tests in `tests/test_frontier.py` for (1) a shallow repo whose tag lies outside the history (brief reports release-due after the in-tool unshallow, or prints the remedy when fetch fails), (2) a squatted canonical review branch (the printed name skips it, deterministically, for two readers of the same state), and (3) whichever route is chosen for closing records; `pytest tests/test_frontier.py`, `ruff check` and `frontier.py check` pass. Any part not built is split back out as its own idea.
+"""
+done_when = """
+Merged PR(s) with the three remedies and tests, and a delta; or the unbuilt parts recorded as separate ideas.
+"""
+premises = [
+  "frontier/incidents/2026-11-29T113500Z-5d2e91.md",
+  "frontier/incidents/2026-11-29T113051Z-b7da2c.md",
+  "frontier/incidents/2026-11-29T114356Z-b41a9a.md",
+  "frontier/incidents/README.md",
+]
+links = [
+  "frontier/claims/frontier-cold-loop-fixes.toml",
+  "frontier/claims/release-0-5-20.toml",
+]
