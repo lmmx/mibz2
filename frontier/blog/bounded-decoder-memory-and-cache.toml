@@ -1,0 +1,36 @@
+id = "bounded-decoder-memory-and-cache"
+title = "How smaller decoding buffers relieve cache contention"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "discovery"
+news = "Bounding temporary output storage removes almost all of the extra scanner-cycle cost caused by parallel forward traversal on the physical i9."
+evidence = [
+  "docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md",
+  "docs/notebook/2026-11-28-opencells-rss-heap-census.md",
+  "docs/notebook/2026-11-28-input-window-rss-trim-preview.md",
+]
+question = """
+Use the maintainer-requested reader exposition in docs/journal/2026-11-29-release-reader-exposition.md and the release-reader review in docs/RELEASING.md §6a to develop concise public coverage of the bounded forward-lane storage and compressed-input memory investigation. Check the existing four-lanes-forward article and related posts first. Explain pointer-chase latency, sampled anchors, bounded storage, shared-cache coupling and the byte-level input-buffer census where relevant. Review and improve existing explanations and diagrams, and link forward at measured fruition; link back from any new article. Use the journal's figure descriptions as editorial source material, not new evidence. Publish a distinct positive finding as an article only if the existing coverage cannot adequately carry it; otherwise update the existing posts and record the disposition. A release milestone article is appropriate only on verified meaningful evidence, with experimental versus default status explicit. The 4.961 GB/s pinned-scanner result is experimental; do not round it into a claimed shipped 5 GB/s crossing, or report the 61% local prototype as shipped. Re-read live evidence and ledger before choosing the final scope.
+"""
+why = """
+The maintainer's actual questions expose a reader-facing explanation gap between results, terminology and existing research posts. The journal preserves a worked example, so any eligible participant can turn it into an evidence-grounded article or improvements without receiving a private brief.
+"""
+stop_test = """
+Use the existing blog board, strict site build, rendering and prose gates. Check every figure against primary evidence, label experimental/prototype/default results accurately, retain original historical findings, and do not duplicate existing posts or waive any adoption/release rule.
+"""
+done_when = """
+Existing coverage is reviewed; warranted clarifications and bidirectional links are published, and any distinct positive finding that needs a new post has been dispositioned through the blog board. Record the outcome even if no separate article is justified.
+"""
+links = [
+  "docs/journal/2026-11-29-release-reader-exposition.md",
+  "docs/RELEASING.md",
+  "docs/site/blog/2026-11-28-four-lanes-forward.md",
+  "docs/site/blog/2026-11-19-open-returns.md",
+  "docs/site/blog/2026-11-21-fast-alone-slow-in-a-crowd.md",
+]
