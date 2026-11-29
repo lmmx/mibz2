@@ -1,5 +1,5 @@
 {
-  "archived": 12,
+  "archived": 14,
   "attempts": 15,
   "blocked": 0,
   "bounds": {
@@ -625,11 +625,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "22:34 sweep: g3 02 (#1680 incident review merged) archived; 01, 03, 04 working",
+  "reason": "g3: 01 (#1681) and 03 (#1594) archived; 04 still running RLE1 split arms",
   "requested": null,
   "started": 15,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-11-29T22:34:32Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-29T23:01:08Z"
 }
