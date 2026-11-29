@@ -1,0 +1,25 @@
+id = "queue-sensor-tail-window"
+title = "Workstation queue sensor counts every ready entry without evidence, not only the last three"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 3
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["workstation-replenishment"]
+needs_louis = ""
+question = """
+`read_workstation_queue_state` finds the evidence watermark (the last ready entry with a bundle) and counts as runnable every entry after it, but only those entries before it that fall in the last `RECENT_QUEUE_TAIL = 3` ready entries. An entry queued ahead of one the workstation has already run, and more than three from the end, is dropped (incident 2026-11-29T132750Z-423eee: `bench-recalibrate-0520`, the release's §5c gate, fourth from the end behind `bench-a6b-zero-rss`). Find why the tail bound exists (it presumably keeps old ready entries whose bundles predate the evidence branch from counting forever) and replace it with a bound that keeps that property without dropping recent insertions: for example, scan every ready entry added since the last release tag, or since the oldest queue commit not yet covered by evidence.
+"""
+why = """
+The sensor undercounts release-critical supply and would call the queue starved while a release gate is still owed. The workstation itself is unaffected: its runner uses its own once-per-commit markers.
+"""
+stop_test = """
+Freeze hermetic fixtures before the fix: (1) the replay of 423eee, an entry without evidence fourth from the end ahead of a watermark entry with evidence, is counted runnable; (2) an old ready entry from before the bound, without evidence, is not counted; (3) entries after the watermark are counted as now; (4) no evidence at all, and an unreadable bundle, keep their present `unknown` and fallback behaviour. Existing tests in tests/test_frontier.py for the queue sensor pass unchanged unless one encodes the defect itself, which the PR names.
+"""
+done_when = """
+The fix and fixtures merged with exact-head checks, and `brief` on master counting a replayed insertion ahead of the watermark.
+"""
+premises = ["frontier/incidents/2026-11-29T132750Z-423eee.md", "frontier/tools/frontier.py"]
+links = ["frontier/claims/workstation-prototype-supply.toml", "frontier/claims/workstation-pressure.toml"]
