@@ -936,6 +936,22 @@ class TestFrontierStress(unittest.TestCase):
         r_sib = self.sb.run_frontier(b, "claim", "run-sibling", "--by", "agent-b")
         self.assertEqual(r_sib.returncode, 0, r_sib.stdout + r_sib.stderr)
 
+    def test_s7_brief_withholds_path_blocked_claims_from_take(self) -> None:
+        """`brief` does not offer a claim that `claim` would refuse for path overlap."""
+        a = self.sb.clone("agent-a")
+        b = self.sb.clone("agent-b")
+        r1 = self.sb.run_frontier(a, "claim", "run-a", "--by", "agent-a")
+        self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+        out = self.sb.run_frontier(b, "brief").stdout
+        take = out.split("## What you can take", 1)[1].split("\n##", 1)[0]
+        for cid in ("run-b", "run-parent", "same-mech"):
+            self.assertNotIn(f"**{cid}**", take)
+            self.assertNotEqual(self.sb.run_frontier(b, "claim", cid, "--by", "agent-b").returncode, 0)
+        self.assertIn("**run-sibling**", take)
+        blocked = out.split("## Open but blocked by a live hold's paths", 1)[1].split("\n##", 1)[0]
+        self.assertIn("- run-b: shares bench/workstation-queue.txt with live hold run-a", blocked)
+        self.assertIn("- same-mech: shares queue with live hold run-a", blocked)
+
     def test_s7_workstation_flock_serializes_concurrent_runners(self) -> None:
         """The workstation runner's flock on `workstation/queue.lock` refuses a second run."""
         state_home = self.sb.tmp / "xdg-state"
