@@ -27,6 +27,21 @@ flux_check_minutes = 5
 # A ceiling on the rate, not an allowance: it never raises max_live or max_launches.
 flux_max_rate = 4
 
+# Pulsed flux (SWARM.md, "Pulse"): one explicit owner command (`pulse`) per bounded run of
+# synchronised generations. Each generation opens only after the previous one has departed and
+# been archived, its work integrated or handed off, and every runnable queued workstation pin has
+# returned exact-pin evidence; it starts at most pulse_wave_size siblings and is never refilled.
+# pulse_minutes is the whole window, drain included; recruitment stops pulse_reserve_minutes
+# before its end. Shares flux's pointer, so only one recruiting run of either kind at a time.
+# Approved by Louis on 29 November 2026 (#1539): five generations of nine, 45 attempts, 8 hours.
+pulse_enabled = 1
+pulse_generations = 5
+pulse_wave_size = 9
+pulse_max_launches = 45
+pulse_minutes = 480
+pulse_reserve_minutes = 30
+pulse_check_minutes = 5
+
 # When the swarm goes quiet (UTC). Before it, every checkpoint shows the minutes left; after it,
 # pencils down (SWARM.md, "Going quiet"), and `claim` refuses. Anyone may set or bring forward a
 # quiet time; reopening is Louis's. An unreadable value is read as quiet.
