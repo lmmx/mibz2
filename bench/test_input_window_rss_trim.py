@@ -79,16 +79,27 @@ class Score(unittest.TestCase):
         self.assertEqual(bad["verdict"], "STOP")
         self.assertTrue(any("clause 3: pattern/8" in f for f in bad["findings"]))
 
-    def test_stop_on_wall_regression_above_two_percent(self):
-        ok = self.verdict(ratios={"wikidata/8": 1.015})
+    def test_primary_wall_beyond_noise_is_one_policy_rerun(self):
+        for label in ("wikidata/8", "wikidata/1-seq", "text/1"):
+            for ratio in (1.015, 1.03):
+                s = self.verdict(ratios={label: ratio})
+                self.assertEqual(s["verdict"], "RERUN", (label, ratio, s["findings"]))
+                self.assertTrue(any(f"clause 4a: {label}" in f for f in s["findings"]))
+                self.assertTrue(any(label in x for x in s["primary_slower_beyond_noise"]))
+        ok = self.verdict(ratios={"wikidata/8": 0.99})
         self.assertEqual(ok["verdict"], "PASS", ok["findings"])
-        self.assertTrue(any("wikidata/8" in x for x in ok["primary_slower_beyond_noise"]))
-        bad = self.verdict(ratios={"wikidata/1-seq": 1.03})
+
+    def test_primary_flag_with_another_miss_stops(self):
+        s = self.verdict(ratios={"wikidata/8": 1.015}, rss={"wikidata/1": 0.56})
+        self.assertEqual(s["verdict"], "STOP")
+        self.assertTrue(any("clause 1" in f for f in s["findings"]))
+
+    def test_stop_on_secondary_wall_regression_above_two_percent(self):
+        ok = self.verdict(ratios={"records/8": 1.015})
+        self.assertEqual(ok["verdict"], "PASS", ok["findings"])
+        bad = self.verdict(ratios={"records/8": 1.03})
         self.assertEqual(bad["verdict"], "STOP")
-        self.assertTrue(any("clause 4: wikidata/1-seq" in f for f in bad["findings"]))
-        bad_guard = self.verdict(ratios={"text/1": 1.03})
-        self.assertEqual(bad_guard["verdict"], "STOP")
-        self.assertTrue(any("clause 4: text/1" in f for f in bad_guard["findings"]))
+        self.assertTrue(any("clause 4b: records/8" in f for f in bad["findings"]))
 
     def test_secondary_wall_point_above_five_percent_stops(self):
         bad = self.verdict(ratios={"runs/1": 1.055})

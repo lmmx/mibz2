@@ -117,7 +117,10 @@ WIKIDATA_1W_RSS_MAX = 0.550
 WIKIDATA_8W_RSS_MAX = 0.750
 POLICY_PRIMARY_RSS_CI_HI_MAX = 0.900
 ANY_CELL_RSS_MAX = 1.050
-WALL_CI_LO_MAX = 1.020
+# Clause 4a (C6 review amendment, before data): PERFORMANCE-POLICY.md section 2 memory-gain rule 2,
+# no primary corpus slower beyond noise. Clause 4b keeps the claim's 1.020 on secondary cells.
+PRIMARY_WALL_CI_LO_MAX = 1.000
+SECONDARY_WALL_CI_LO_MAX = 1.020
 SECONDARY_WALL_POINT_MAX = 1.050
 
 CELLS: tuple[tuple[str, str, int, str], ...] = (
@@ -357,7 +360,7 @@ def cell_stats(
 
 
 def decide(cells: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """The frozen C6 rule (registration section 4): PASS iff clauses 1-5 hold, else STOP."""
+    """The frozen C6 rule (registration section 4): PASS iff clauses 1-5 hold; RERUN if only 4a fails."""
     findings: list[str] = []
 
     c1w = cells.get("wikidata/1")
@@ -392,10 +395,18 @@ def decide(cells: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 f"clause 3: {name} median RSS ratio {c['rss_ratio']:.4f} > {ANY_CELL_RSS_MAX:.3f}"
             )
 
+    primary_flags: list[str] = []
     for name, c in cells.items():
-        if c["wall_ci95"][0] > WALL_CI_LO_MAX:
+        if c["class"] == "primary":
+            if c["wall_ci95"][0] > PRIMARY_WALL_CI_LO_MAX:
+                primary_flags.append(
+                    f"clause 4a: {name} primary wall 95% CI lower {c['wall_ci95'][0]:.4f}"
+                    f" > {PRIMARY_WALL_CI_LO_MAX:.3f}"
+                )
+        elif c["wall_ci95"][0] > SECONDARY_WALL_CI_LO_MAX:
             findings.append(
-                f"clause 4: {name} wall 95% CI lower {c['wall_ci95'][0]:.4f} > {WALL_CI_LO_MAX:.3f}"
+                f"clause 4b: {name} wall 95% CI lower {c['wall_ci95'][0]:.4f}"
+                f" > {SECONDARY_WALL_CI_LO_MAX:.3f}"
             )
 
     secondary_slower_points: list[str] = []
@@ -415,9 +426,18 @@ def decide(cells: dict[str, dict[str, Any]]) -> dict[str, Any]:
         if c["class"] == "primary" and c["wall_ci95"][0] > 1.0
     )
 
+    # PERFORMANCE-POLICY.md section 2: "Only a flagged primary regression gets one re-run; if it
+    # shows again, it stands." A run failing only clause 4a is RERUN; the recipe is run once more
+    # unchanged and that bundle decides, a RERUN there reading as STOP (registration section 4).
+    if findings:
+        verdict = "STOP"
+    elif primary_flags:
+        verdict = "RERUN"
+    else:
+        verdict = "PASS"
     return {
-        "verdict": "STOP" if findings else "PASS",
-        "findings": findings,
+        "verdict": verdict,
+        "findings": findings + primary_flags,
         "secondary_slower_points": sorted(secondary_slower_points),
         "primary_slower_beyond_noise": primary_slower_beyond_noise,
     }

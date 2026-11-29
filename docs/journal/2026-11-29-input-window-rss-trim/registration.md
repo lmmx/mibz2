@@ -36,24 +36,38 @@
 
 For each cell, `wall_ratio` and `[wall_lo, wall_hi]` are the paired geometric-mean `cand / base` wall ratio and its 95% Student-t interval (`mtf_fold.paired_ratio_ci`); `rss_ratio` is the paired median `median(cand_rss / base_rss)`, and `[rss_lo, rss_hi]` is the paired geometric-mean 95% Student-t interval for `rss_kb`.
 
-The verdict is **PASS** iff all five clauses hold, otherwise **STOP** (and **VOID** on any §2 failure):
+The verdict is **PASS** iff all five clauses hold, **RERUN** if only clause 4a fails, otherwise **STOP** (and **VOID** on any §2 failure):
 
 1. **Wikidata 1W RSS gain:** `wikidata/1` (`mibz2-workers-lazy`) has paired median peak RSS ratio `<= 0.550` AND 95% t-interval upper bound `< 0.900` (claim stop_test clause 3 + `PERFORMANCE-POLICY.md` §2 memory-gain rule 1).
 2. **Wikidata 8W RSS gain:** `wikidata/8` (`mibz2`) has paired median peak RSS ratio `<= 0.750` AND 95% t-interval upper bound `< 0.900` (claim stop_test clause 3 + `PERFORMANCE-POLICY.md` §2 memory-gain rule 1).
 3. **No RSS regression on any cell:** every cell of all 18 has paired median peak RSS ratio `<= 1.050`.
-4. **Zero > 2.0% wall regression:** every cell of all 18 (`wikidata` at `1W`, `1T-seq`, `6W`, `8W`, `10W`, `12W`, and all 6 guard corpora at `1W` and `8W`) has `wall_ci95[0] <= 1.020` (verbatim from claim stop_test clause 3).
+4. **No wall regression** (amended by the C6 review before any data, §7):
+   - **4a, primary cells** (`wikidata` at `1W`, `1T-seq`, `6W`, `8W`, `10W`, `12W`; `text` at `1W` and `8W`): `wall_ci95[0] <= 1.000`, no primary slower beyond noise (`PERFORMANCE-POLICY.md` §2 memory-gain rule 2).
+   - **4b, secondary cells** (`records`, `random`, `runs`, `pattern`, `onebyte` at `1W` and `8W`): `wall_ci95[0] <= 1.020` (verbatim from claim stop_test clause 3).
+   - **The policy's single re-run:** a run whose only failures are under 4a is **RERUN**, not STOP (`PERFORMANCE-POLICY.md` §2: "Only a flagged primary regression gets one re-run; if it shows again, it stands"). The recipe is then run once more, unchanged, as a deliberate repeat recorded in a delta, and that second bundle alone decides: PASS or STOP as above, with a RERUN on it read as STOP.
 5. **Bounded secondary wall loss (`PERFORMANCE-POLICY.md` §2 rule 3):** no secondary cell (`records`, `random`, `runs`, `pattern`, `onebyte` at `1W` or `8W`) has point `wall_ratio > 1.050` (a memory-only gain claims no wall speedup to trade against a 5–10% secondary slowdown; secondary point losses up to `1.050` with `wall_ci95[0] <= 1.020` are accepted and listed).
 
-*Explicit C6 policy note for the independent reviewer:* `PERFORMANCE-POLICY.md` §2 memory-gain rule 2 asks for no primary wall slowdown beyond noise (`wall_ci95[0] <= 1.000`), whereas the claim's frozen stop test specifies `wall_ci95[0] <= 1.020` across all primary and guard cells. Under RULES C6 (`CLAUDE.md`, "an adoption registration (one that decides a production default, or a merge outside PERFORMANCE-POLICY.md) is frozen before its data, with one review by a different agent from its author"), this registration adopts the claim's `1.020` ceiling for the >= 25% 8W / >= 45% 1W primary RSS cut, and additionally reports any primary cell with `wall_ci95[0] > 1.000` in `primary_slower_beyond_noise` for visibility. If the C6 reviewer requires strict `wall_ci95[0] <= 1.000` on primary cells, amend clause 4 before setting the ready tag.
+*C6 policy note (resolved by the review, §7):* the author's draft applied the claim's `1.020` ceiling to every cell, against `PERFORMANCE-POLICY.md` §2 memory-gain rule 2's `wall_ci95[0] <= 1.000` on primary cells, and asked the reviewer to decide. The review requires the policy's rule on primary cells (4a) with the policy's own single re-run, and keeps `1.020` on secondary cells (4b). Primary cells with `wall_ci95[0] > 1.000` are still listed in `primary_slower_beyond_noise`.
 
 Position-stratified wall CIs, bootstrap median CIs, and `cycles_per_ref` are recorded per cell as diagnostics and gate nothing.
 
 ## 5. What each outcome does
 
 - **PASS:** PR #1660 merges into `master` under the normal exact-head merge gates (green CI, `coord.py head-sha`, `expectedHeadSha`, no AI attribution) with a verdict delta updating `frontier/surface.tsv` and `frontier/ledger.tsv`; because it changes the default path, the next release's `RELEASING.md` §3.5 i9 gate covers it.
+- **RERUN:** run the recipe once more at the same tagged commit (a deliberate repeat, said in a delta); that bundle decides, a RERUN on it being read as STOP.
 - **STOP:** PR #1660 is closed unmerged (preserving the branch and ready tag), and a scoped dead-end row is recorded in `frontier/dead-ends.tsv` naming this registration and the evidence digest. This parameter set is never rerun unchanged.
 - **VOID:** fix the named prerequisite, re-pin and re-tag if needed, and rerun with a delta explaining the void.
 
 ## 6. Why cheaper evidence won't do (§4a)
 
 Gate 2 on the 4-vCPU Xeon VM already proved the peak RSS reduction (`0.470x` at 1W, `0.667x` at 8W) and parity, but its CPU confidence intervals are ±5–10% on small corpora and it cannot measure 6–12-worker parallel contention or target-machine page-fault/allocator wall cost. Only a paired physical i9-10900K run settles wall-time neutrality across 1/6/8/10/12 threads and validates the 8–12W RSS reduction on the target machine.
+
+## 7. C6 review (29 November 2026, before any workstation data)
+
+*Reviewer: a Claude Code session, a different agent from this registration's author (antigravity). Delta `frontier/deltas/2026-11-29-input-window-rss-trim-c6-review.md`.*
+
+- **Verdict: PROCEED, with clause 4 amended as above.** Everything else stands as the author froze it.
+- **Control:** `8904c6a9` is PR #1660's merge base with `origin/master` (`064c7aa1` at review), and no file under `src/`, `Cargo.*`, `build.rs`, `examples/` or `benches/` changed on master since, so the comparison is against what master ships.
+- **Harness against text:** cells, rounds (16), arm rotation, settle (2 s), pinning and `max_busy` match §3; `ab child mibz2 1` is `BzReader::new` (`examples/ab.rs`), so `wikidata/1-seq` exercises `ReadSource`; clauses 1-3 and 5 are implemented as written, including the policy's `rss_ci95[1] < 0.900`.
+- **Clause 4:** a memory-only change has no speed gain to trade against a primary slowdown, and Louis's rule for memory gains is "no perf regression". Accepting up to `+2%` beyond noise on `wikidata` would be a merge outside the policy, with no reason given beyond the claim's own wording. Tightening before data is not a relaxation (C2). Eight primary cells at 95% each would, under a true null, flag at least one about one run in seven to one in five; the policy's single re-run is what keeps that from killing a real memory gain on noise, so it is encoded as RERUN rather than left to judgement after the data.
+- **Checks run by the reviewer:** `python3 bench/test_input_window_rss_trim.py` (14 tests, including the RERUN, combined-miss and clause-4b cases); `python3 bench/input_window_rss_trim.py run --smoke` end to end on the 4-vCPU VM (both release builds, libbzip2 parity on every smoke cell, timing and scoring; its verdict decides nothing).
