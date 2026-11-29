@@ -78,6 +78,13 @@ def recovery_supply(projection, *, ordinary, pending, remaining, allowed=True):
     )
 
 
+def claim_header(body):
+    """The PR's first-line Claim header, exactly as frontier.claim_header reads it."""
+    lines = (body or "").splitlines()
+    m = re.fullmatch(r"Claim: ([a-z0-9][a-z0-9_-]*)", lines[0].strip()) if lines else None
+    return m.group(1) if m else None
+
+
 def _pin(sha):
     return isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) is not None
 
@@ -136,13 +143,164 @@ def queue_signals(ledger, remedies):
     ]
 
 
-def observe(*, limit=12):
+def workstation_ledger(queue_state):
+    """Whole-queue exact-pin ledger from frontier's existing queue reading.
+
+    `runnable` ready pins have no returned evidence yet; that is outstanding work
+    for the workstation, never by itself a removable fault. Unknown stays unknown.
+    """
+    state = (queue_state or {}).get("state")
+    if state not in ("runnable", "replenished", "starved"):
+        return {"state": "unknown", "outstanding": []}
+    pins = [tuple(r) for r in queue_state.get("runnable") or []]
+    return {"state": "outstanding" if pins else "settled", "outstanding": pins}
+
+
+def _lease(cid, all_holds):
+    found = (all_holds or {}).get(cid)
+    return found[1] if found else None
+
+
+def claim_action(cid, *, claims, all_holds, live, can=None):
+    """Classify `claim:<id>` by the existing atomic acquisition path (`claim`)."""
+    key = f"claim:{cid}"
+    c = claims.get(cid)
+    if c is None:
+        return Action(key, "unknown", reason=f"no claim card {cid} on master")
+    lease = _lease(cid, all_holds)
+    if lease is not None and live(lease):
+        return Action(key, "held", reason=f"held by {lease.get('holder')}")
+    if c.get("needs_louis"):
+        return Action(key, "external", reason="owner decision (needs_louis)")
+    if c.get("status") != "open":
+        return Action(key, "external" if c.get("status") == "blocked" else "unknown",
+                      reason=f"claim status {c.get('status')}")
+    missing = sorted(set(c.get("needs") or []) - set(can)) if can else []
+    if missing:
+        return Action(key, "external", reason=f"needs {', '.join(missing)}")
+    return Action(key, "eligible", reason=f"`frontier.py claim {cid} --by AGENT`")
+
+
+def integration_action(number, head, header, *, claims, all_holds, live):
+    """Classify `integration:<n>:<head>` by the existing exclusive paths.
+
+    A PR's integration is only attractive when an atomic acquisition exists: the
+    master claim card plus `claim` (no reservation) or `take-review` (a parked or
+    review-ready reservation). Without one there is no exclusion, so duplicate
+    effort cannot be prevented and the action is reported, not advertised.
+    """
+    key = f"integration:{number}:{head}"
+    c = claims.get(header)
+    if c is None:
+        return Action(key, "unknown",
+                      reason=f"claim {header!r} not on master: no atomic acquisition path yet")
+    if c.get("needs_louis"):
+        return Action(key, "external", reason="owner decision (needs_louis)")
+    lease = _lease(header, all_holds)
+    if lease is not None and live(lease) and lease.get("phase") != "parked":
+        if lease.get("phase") == "integration" or c.get("status") != "review":
+            return Action(key, "held", reason=f"{header} held by {lease.get('holder')}")
+    if lease is None and c.get("status") == "open":
+        how = f"`frontier.py claim {header} --by AGENT`, then repair PR #{number}"
+    elif c.get("status") in ("open", "review"):
+        how = f"`frontier.py take-review {header} --pr {number} --head {head} --by AGENT`"
+    else:
+        return Action(key, "unknown", reason=f"claim {header} is {c.get('status')}")
+    return Action(key, "eligible", reason=how)
+
+
+def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
+                    release_ids=(), can=None, fresh=True):
+    """One deduplicated first-priority recovery frontier from fresh shared state.
+
+    Adds supply and release obstructions (from frontier's existing derivations)
+    to the integration and queue signals, builds actions only from existing
+    acquisition paths, and projects. Selection and admission use this one result.
+    """
+    claims = {c["id"]: c for c in claims} if not isinstance(claims, dict) else claims
+    signals = list(signals)
+    actions = {}
+    heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in prs or ()}
+    headers = {p.get("number"): claim_header(p.get("body")) for p in prs or ()}
+
+    def claim_key(cid):
+        a = claim_action(cid, claims=claims, all_holds=all_holds, live=live, can=can)
+        actions[a.key] = a
+        return a.key
+
+    for sig in signals:
+        if sig.action.startswith("integration:"):
+            _, n, h = sig.action.split(":", 2)
+            a = integration_action(int(n), h, headers.get(int(n)), claims=claims,
+                                   all_holds=all_holds, live=live)
+            actions[a.key] = a
+        elif sig.action.startswith("await-evidence:"):
+            actions[sig.action] = Action(sig.action, "external",
+                                         reason="the workstation owes this exact-pin bundle")
+    if pressure and pressure.get("active"):
+        deps = []
+        for c, nums in pressure.get("review_ready") or ():
+            for n in nums:
+                if _pin(heads.get(n)):
+                    a = integration_action(n, heads[n], headers.get(n), claims=claims,
+                                           all_holds=all_holds, live=live)
+                    actions[a.key] = a
+                    deps.append(a.key)
+        for _, c in pressure.get("actionable") or ():
+            deps.append(claim_key(c["id"]))
+        for _, c, _missing in pressure.get("capability_blocked") or ():
+            deps.append(claim_key(c["id"]))
+        for c, _note in pressure.get("in_progress") or ():
+            deps.append(claim_key(c["id"]))
+        actions["supply:workstation"] = Action(
+            "supply:workstation", "blocked" if deps else "unknown", tuple(deps),
+            reason="no takeable path to a new runnable pin")
+        signals.append(Signal("workstation-supply", "supply:workstation",
+                              "repository queue starved"))
+    for cid in sorted(set(release_ids or ())):
+        signals.append(Signal(f"release:{cid}", claim_key(cid), "release-critical claim"))
+    projected = project(signals, actions, fresh=fresh)
+    projected["actions"] = actions
+    projected["roots"] = {s.key: s.reason for s in signals}
+    return projected
+
+
+def frontier_lines(projected, issues=(), *, limit=8):
+    """Render the sensed first-priority subset for `brief`; empty is healthy."""
+    lines = []
+    eligible = projected["eligible"]
+    actions = projected.get("actions", {})
+    roots = projected.get("roots", {})
+    for key, origins in list(eligible.items())[:limit]:
+        why = "; ".join(f"{o} ({roots.get(o, '')})" for o in origins)
+        lines.append(f"- **{key}**: {actions[key].reason if key in actions else ''} <- {why}")
+    if len(eligible) > limit:
+        lines.append(f"- ... {len(eligible) - limit} more eligible remedies")
+    blocked = projected["blocked"]
+    if blocked:
+        shown = blocked[:limit]
+        lines.append(f"- Not takeable (held, external or unknown; do not duplicate): {len(blocked)}")
+        lines.extend(f"  - {root}: {reason}" for root, reason in shown)
+        if len(blocked) > limit:
+            lines.append(f"  - ... {len(blocked) - limit} more")
+    lines.extend(f"- unknown: {i}" for i in issues)
+    if not eligible:
+        lines.insert(0, "- no eligible recovery remedy sensed: ordinary research is eligible")
+    else:
+        lines.insert(0, f"- {len(eligible)} eligible remedies; acquire one atomically before "
+                        "substantive work, a lost acquisition means choose another")
+    return lines
+
+
+def observe(*, limit=12, queue_state=None, f=None):
     """Read-only bounded live sensor using frontier's existing Git and PR access.
 
     Exact changed review cards and latest check runs are inspected for linked,
     non-draft PRs. Recheck open PR heads before returning. A partial observation
     is explicitly unknown, not an empty recovery frontier. This standalone
     adapter does not establish an independent repair hold or advertise launches.
+    Returns (signals, issues, fresh): fresh is False when the snapshot as a
+    whole could not be taken or moved underneath us, so nothing may be projected.
     """
     import json
     import pathlib
@@ -150,17 +308,18 @@ def observe(*, limit=12):
     import subprocess
     import tomllib
 
-    import frontier as f
+    if f is None:
+        import frontier as f
 
     signals = []
     issues = []
     ok, _ = f._fetch_master(strict=False)
     if not ok:
-        return [], ["master unavailable"]
+        return [], ["master unavailable"], False
     master = f.git("rev-parse", "origin/master")[1]
     prs, error = f.read_open_prs()
     if prs is None:
-        return [], [error or "PR discovery unavailable"]
+        return [], [error or "PR discovery unavailable"], False
     linked = sorted(
         (p for p in prs if not p.get("draft") and
          f.claim_header(p.get("body")) not in (None, "none")),
@@ -221,43 +380,64 @@ def observe(*, limit=12):
             signals.extend(check_signals(number, head, checks, fresh=True))
         except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
             issues.append(f"PR {number}: latest check-run metadata unavailable")
-    if hasattr(f, "workstation_ledger"):
-        try:
-            ledger = f.workstation_ledger(f.read_workstation_queue_state(fetch=True))
-            if ledger.get("state") == "unknown":
-                issues.append("whole-queue evidence unavailable")
-            else:
-                signals.extend(queue_signals(ledger, {}))
-        except (OSError, ValueError, KeyError, TypeError):
-            issues.append("whole-queue evidence unavailable")
-    else:
-        issues.append("whole-queue exact-pin ledger not installed")
+    try:
+        state = queue_state if queue_state is not None else f.read_workstation_queue_state(fetch=True)
+        ledger = workstation_ledger(state)
+        if ledger.get("state") == "unknown":
+            issues.append(f"whole-queue evidence unavailable ({state.get('reason', 'unknown')})")
+        else:
+            signals.extend(queue_signals(ledger, {}))
+    except (OSError, ValueError, KeyError, TypeError):
+        issues.append("whole-queue evidence unavailable")
     latest, error = f.read_open_prs()
     if latest is None:
-        return [], issues + [error or "PR refresh failed"]
+        return [], issues + [error or "PR refresh failed"], False
     latest_heads = {
         p["number"]: ((p.get("head") or {}).get("sha"), (p.get("base") or {}).get("sha"),
                       f.claim_header(p.get("body")), p.get("draft")) for p in latest
     }
     if any(latest_heads.get(n) != stamp for n, stamp in observed.items()):
-        return [], issues + ["PR snapshot moved; refresh before projecting"]
+        return [], issues + ["PR snapshot moved; refresh before projecting"], False
     ok, _ = f._fetch_master(strict=False)
     if not ok or f.git("rev-parse", "origin/master")[1] != master:
-        return [], issues + ["master snapshot moved; refresh before projecting"]
-    return signals, issues
+        return [], issues + ["master snapshot moved; refresh before projecting"], False
+    return signals, issues, True
 
 
 def main():
-    """Expose verified obstruction classes; never manufacture a repair reservation."""
-    signals, issues = observe()
-    print("Recovery pressure (read-only, independent repair eligibility not verified)")
-    for signal in sorted(signals, key=lambda s: s.key):
-        print(f"- {signal.key}: {signal.reason}; next action {signal.action}")
-    for issue in issues:
-        print(f"- unknown: {issue}")
-    if not signals and not issues:
-        print("- no sensed obstructions in this scope")
-    return 1 if issues else 0
+    """Print the live sensed first-priority subset; never manufacture a reservation."""
+    import frontier as f
+
+    print("Sensed first priority (recovery; read-only, acquire atomically before work)")
+    for line in brief_lines(f):
+        print(line)
+    return 0
+
+
+def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
+                release_ids=(), queue_state=None, can=None):
+    """The `brief` adapter: observe, classify by existing acquisition paths, project.
+
+    Any failure is reported as unknown, never as an empty (healthy) frontier.
+    """
+    try:
+        signals, issues, fresh = observe(queue_state=queue_state, f=f)
+        if claims is None:
+            claims = f.load("claims")
+        if all_holds is None:
+            all_holds = f.holds(strict=False)
+        if prs is None:
+            prs, _ = f.read_open_prs()
+        projected = sensed_frontier(
+            signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs or (),
+            pressure=pressure, release_ids=release_ids, can=can, fresh=fresh)
+    except Exception as exc:  # the sensor must never break brief
+        return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
+                "this is not an empty frontier"]
+    if not fresh:
+        return [f"- unknown: {i}" for i in issues] + [
+            "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
+    return frontier_lines(projected, issues)
 
 
 if __name__ == "__main__":
