@@ -54,7 +54,7 @@ ROOT = BENCH_DIR.parent
 REGISTRATION = ROOT / "docs/journal/2026-11-28-a6b-zero-rss-endpoint/registration.md"
 
 # Master commit the candidate is built on (control), frozen before any i9 data.
-BASE = "6679ddeed640f9e9cdd6aa3f71e80a7fb43326b7"
+BASE = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
 DECODER_PATHS = ("src", "Cargo.toml", "Cargo.lock", "build.rs", "examples", "benches")
 CANDIDATE_FILES = ("src/open.rs", "src/open/endpoint.rs")
 
