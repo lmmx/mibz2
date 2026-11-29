@@ -7,4 +7,4 @@ expires = "2026-11-30T01:52:02+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["workstation-replenishment"]
 base = "40353d87c984a5b7610286c42cfbf48b99f0fa75"
-released = false
+released = true
