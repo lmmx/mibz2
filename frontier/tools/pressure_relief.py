@@ -156,6 +156,11 @@ def workstation_ledger(queue_state):
     return {"state": "outstanding" if pins else "settled", "outstanding": pins}
 
 
+# Exact-head memo of observed PR shapes: {(number, head): admission-shaped?}. A pure
+# function of immutable commits, filled by `observe`, read when `shapes` is not given.
+OBSERVED_SHAPES = {}
+
+
 def _lease(cid, all_holds):
     found = (all_holds or {}).get(cid)
     return found[1] if found else None
@@ -181,8 +186,25 @@ def claim_action(cid, *, claims, all_holds, live, can=None):
     return Action(key, "eligible", reason=f"`frontier.py claim {cid} --by AGENT`")
 
 
-def integration_action(number, head, header, *, claims, all_holds, live, can=None):
-    """An open PR cannot be acquired by ordinary claim; take-review requires a lease."""
+def consolidation_action(cid, *, all_holds, live):
+    """`claim <id> --consolidate`: the admission an unadmitted claim's PR waits on."""
+    key = f"consolidate:{cid}"
+    lease = _lease(cid, all_holds)
+    if lease is not None and live(lease):
+        return Action(key, "held", reason=f"{cid} held by {lease.get('holder')}")
+    return Action(key, "eligible",
+                  reason=f"`frontier.py claim {cid} --consolidate --by AGENT` (admit, narrow or rest)")
+
+
+def integration_action(number, head, header, *, claims, all_holds, live, can=None,
+                       shape=None):
+    """Classify an open PR by the acquisition path frontier.py actually offers it.
+
+    `shape` is True when the exact diff is admission-shaped (the claim's own card plus
+    records, `frontier.admission_shaped`), False for an implementation, None unobserved.
+    An implementation of an unadmitted claim depends on `consolidate:<id>`; an admitted,
+    unreserved PR and an unheld admission PR are recoverable with take-review.
+    """
     key = _pr_action(number, head)
     c = claims.get(header)
     if c is None:
@@ -190,42 +212,49 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
                       reason=f"claim {header!r} not on master; reconcile registration and PR lineage")
     if c.get("needs_louis"):
         return Action(key, "external", reason="owner decision (needs_louis)")
-    if can is not None:
+    if can:  # as claim_action: an undeclared (empty) capability set filters nothing
         missing = sorted(set(c.get("needs") or ()) - set(can))
         if missing:
             return Action(key, "external", reason=f"needs {', '.join(missing)}")
     lease = _lease(header, all_holds)
+    how = f"`frontier.py take-review {header} --pr {number} --head {head} --by AGENT`"
+    status = c.get("status")
+    if status in ("idea", "blocked"):
+        if shape is None:
+            return Action(key, "blocked", reason=f"claim {header} is not admitted and PR #{number}'s "
+                          "exact diff was not observed; admission route unknown")
+        if shape is False:
+            return Action(key, "blocked", (f"consolidate:{header}",),
+                          reason=f"claim {header} is not admitted; its implementation waits on admission")
+        if lease is not None and live(lease):
+            return Action(key, "held", reason=f"{header} consolidation held by {lease.get('holder')}")
+        return Action(key, "eligible", reason=f"{how} (integrates this admission PR)")
     if lease is not None and live(lease) and lease.get("phase") != "parked":
         if lease.get("phase") == "integration" or c.get("status") != "review":
             return Action(key, "held", reason=f"{header} held by {lease.get('holder')}")
-    status = c.get("status")
-    if status == "idea":
-        return Action(key, "blocked",
-                      reason=f"claim {header} is not admitted; admission/recovery ownership blocked")
-    if status == "blocked":
-        return Action(key, "external", reason=f"claim {header} is blocked; resolve its recorded prerequisite")
     if status not in ("open", "review"):
         return Action(key, "blocked", reason=f"claim {header} is {status}; reconcile terminal disposition")
     if lease is None:
-        return Action(key, "blocked",
-                      reason="no existing reservation: claim refuses a pending PR and take-review "
-                             "refuses a missing lease; repair the acquisition path")
+        return Action(key, "eligible",
+                      reason=f"{how} (recovers unreserved work; provenance unattested, gates unchanged)")
     if lease.get("phase") in ("integration", "parked") and lease.get("pr") != number:
         return Action(key, "blocked",
                       reason=f"reservation belongs to a different PR (#{lease.get('pr')}); reconcile lineage")
     if lease.get("terminal") and lease.get("pr") != number:
         return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
-    how = f"`frontier.py take-review {header} --pr {number} --head {head} --by AGENT`"
     return Action(key, "eligible", reason=how)
 
 
-def structural_signals(prs, claims, all_holds, live):
+def structural_signals(prs, claims, all_holds, live, shapes=None):
     """Cheap whole-open-PR coverage, including items outside the bounded check scan.
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
     do not become orphan repairs. A red/lineage signal can still explain their state.
+    An unreserved or unadmitted pending PR is a stranded root even when a recovery
+    path exists: the pressure persists until that path is taken and relieves it.
     """
     signals = []
+    shapes = shapes or {}
     for p in prs or ():
         n, head = p.get("number"), (p.get("head") or {}).get("sha")
         cid = claim_header(p.get("body"))
@@ -233,33 +262,21 @@ def structural_signals(prs, claims, all_holds, live):
                 or cid in (None, "none") or p.get("state", "open") != "open"
                 or (p.get("base") or {}).get("ref", "master") != "master"):
             continue
-        a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live)
-        if a.state == "blocked":
+        a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
+                               shape=shapes.get(n))
+        c = claims.get(cid) or {}
+        lease = _lease(cid, all_holds)
+        stranded = (a.state == "eligible" and (
+            lease is None or c.get("status") in ("idea", "blocked")))
+        if a.state == "blocked" or stranded:
             signals.append(Signal(f"admission-deadlock:{n}:{head}", a.key, a.reason))
         if p.get("mergeable") is False:
             signals.append(Signal(f"merge-conflict:{n}:{head}", a.key, "verified merge conflict"))
     return signals
 
 
-def _overlapping_hold(cid, claims, all_holds, live):
-    """Report shared ownership contention before advertising the repair claim."""
-    from pathlib import PurePosixPath
-
-    c = claims.get(cid, {})
-    paths = [PurePosixPath(p) for p in c.get("owned_paths") or ()]
-    mechanisms = set(c.get("mechanisms") or ())
-    for other, (_, lease) in sorted(all_holds.items()):
-        if other == cid or not live(lease):
-            continue
-        theirs = [PurePosixPath(p) for p in lease.get("owned_paths") or ()]
-        if (mechanisms & set(lease.get("mechanisms") or ())
-                or any(a == b or a in b.parents or b in a.parents for a in paths for b in theirs)):
-            return other, lease.get("holder", "unknown")
-    return None
-
-
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
-                    release_ids=(), can=None, fresh=True):
+                    release_ids=(), can=None, fresh=True, shapes=None):
     """One deduplicated first-priority recovery frontier from fresh shared state.
 
     Adds supply and release obstructions (from frontier's existing derivations)
@@ -275,26 +292,19 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
     headers = {p.get("number"): claim_header(p.get("body")) for p in ready_prs}
     signals = list(signals)
+    if shapes is None:
+        shapes = {n: OBSERVED_SHAPES[(n, h)] for n, h in heads.items() if (n, h) in OBSERVED_SHAPES}
+    shapes = dict(shapes)
     if fresh is True:
-        signals.extend(structural_signals(ready_prs, claims, all_holds, live))
+        signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes))
 
     def integration_key(n, h):
-        a = integration_action(n, h, headers.get(n), claims=claims,
-                               all_holds=all_holds, live=live, can=can)
-        # Both ordinary claim and take-review can refuse an orphan. Route the
-        # shared acquisition defect to its existing owner, not to each PR anew.
-        if (a.state == "blocked" and headers.get(n) in claims
-                and ("admission/recovery ownership" in a.reason
-                     or "no existing reservation" in a.reason)):
-            repair = "pressure-relief-enablement"
-            if repair in claims and repair not in headers.values():
-                r = claim_action(repair, claims=claims, all_holds=all_holds,
-                                 live=live, can=can)
-                overlap = _overlapping_hold(repair, claims, all_holds, live)
-                if r.state == "eligible" and overlap:
-                    r = Action(r.key, "held", reason=f"overlaps {overlap[0]}, held by {overlap[1]}")
-                actions[r.key] = r
-                a = Action(a.key, "blocked", (r.key,), a.reason)
+        a = integration_action(n, h, headers.get(n), claims=claims, all_holds=all_holds,
+                               live=live, can=can, shape=shapes.get(n))
+        for dep in a.dependencies:
+            if dep.startswith("consolidate:"):
+                actions[dep] = consolidation_action(dep.split(":", 1)[1],
+                                                    all_holds=all_holds, live=live)
         actions[a.key] = a
         return a.key
 
@@ -464,6 +474,11 @@ def observe(*, limit=12, queue_state=None, f=None):
         if not valid:
             continue
         observed[number] = (head, base, f.claim_header(pr.get("body")), pr.get("draft"))
+        if hasattr(f, "pr_paths") and hasattr(f, "admission_shaped"):
+            changed = f.pr_paths(number, head)
+            if changed is not None:
+                OBSERVED_SHAPES[(number, head)] = f.admission_shaped(
+                    f.claim_header(pr.get("body")), changed)
         signals.extend(lineage_signals(number, head, f.claim_header(pr.get("body")),
                                        cards, fresh=True))
         if not repo or not shutil.which("gh"):
@@ -538,7 +553,7 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
             claims = f.load("claims")
         claims = dict(claims) if isinstance(claims, dict) else {c["id"]: c for c in claims}
         linked = {claim_header(p.get("body")) for p in current_prs} - {None, "none"}
-        for cid in linked | {"pressure-relief-enablement"}:
+        for cid in linked:
             c = f._trunk_item(cid)
             if c:
                 claims[cid] = c
