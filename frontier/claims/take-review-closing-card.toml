@@ -20,4 +20,4 @@ Frozen before the fix, hermetic in tests/test_frontier.py: (1) an open claim wit
 """
 done_when = "Merged with exact-head checks after independent review (it changes an acquisition gate); `take-review take-review-consolidation-base --pr 1656 --head <head>` then succeeds."
 premises = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"]
-links = ["https://github.com/lmmx/mibz2/pull/1656", "frontier/claims/take-review-consolidation-base.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/1656", "branch claim/take-review-closing-card (fix + test, 7bace2cf)", "https://github.com/lmmx/mibz2/pull/1668", "frontier/claims/take-review-consolidation-base.toml"]
