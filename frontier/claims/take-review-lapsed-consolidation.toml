@@ -3,14 +3,15 @@ title = "take-review recovers an implementation PR stranded behind a lapsed cons
 kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
-priority = 1
-status = "open"
+priority = 3
+status = "idea"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["review-acquisition"]
 needs_louis = ""
 question = """
 CODE RED on PR #1540 (pulsed-flux, head de42ebd1) has no acquisition path, observed 29 November ~19:50Z. `claim pulsed-flux` refuses ("already has a pending PR; integrate it with `take-review`"); `take-review pulsed-flux --pr 1540 --head de42ebd1...` refuses ("PR head does not descend from the reserved work base"). The only lease on `hold/pulsed-flux` (40f51ef4) is the released consolidation that admitted the claim: purpose consolidation, no owned paths, base aa32a836 (newer master than #1540's merge base bd83f551). So the admission itself made the PR unownable.
 Fix: in `take_review`, a non-live consolidation lease reserved no implementation work, so for a non-admission (implementation) PR it is treated like no reservation: the recovered path, provenance unattested, base from the PR's own merge base. A live consolidation lease still refuses; ordinary released/expired leases keep their base check.
+Rested 29 November 2026 (18:5xZ, delta 2026-11-29-take-review-lapsed-consolidation-dropped): duplicate of the live hold consolidation-lease-base-relief, whose PR #1653 carries the identical condition with a superset test; #1540 itself was closed by #1652. Once #1653 merges, drop this card with merged_into = "consolidation-lease-base-relief" (not possible earlier: that card is not on master yet). Do not implement it separately.
 """
 why = """
 Without it the CODE RED remedy brief projects for #1540 is impossible, and every admitted-by-consolidation claim with an older pending PR is stranded the same way.
