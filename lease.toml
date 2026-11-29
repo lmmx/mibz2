@@ -1,11 +1,10 @@
-id = "u8-syms-handover-build"
+id = "synthesise"
 holder = "claude-code"
-instance = "afbdb955dae9e597"
-session = "bc4ccbc7f80e"
-claimed_at = "2026-11-29T14:48:18+00:00"
-expires = "2026-11-29T16:48:18+00:00"
+instance = "43bd5d285978c7fe"
+session = "6e14dec5d580"
+claimed_at = "2026-11-29T14:45:55+00:00"
+expires = "2026-11-29T15:48:48+00:00"
 owned_paths = []
 mechanisms = []
-base = "e937e0c167b8940af598ec36f8a1ae81f2b261d2"
+base = "67389e879ec57cdc64a969b70cad1ecfb159af13"
 released = false
-purpose = "consolidation"
