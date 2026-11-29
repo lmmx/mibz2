@@ -13,6 +13,7 @@ PR #1144's adaptive 16-block-peak lookahead and one-shot seam window removed 96%
 """
 why = """
 The coupled model (frontier/DECODER.md) predicts a scanner cut pays only where the scanner binds; the first i9 run confirmed exactly that. If forward-emission-adopt makes the scanner the 8-worker bottleneck, ~10 ms of pure serial scanner wall becomes payable at the default count, and #1117's S' cut composes with it.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/scanner-adaptive-seam-composed` at `d6552b296add362efdeee53d5e4ba595db29acc2` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Ported #1144 adaptive seam window + free_in=1 cap + C6 i9 recipe preserved on origin; rebase after #1395 and #1282/input-window-rss-trim.
 """
 stop_test = """
 To be frozen by the taker before any new data (RULES C1a). Gated on forward-emission-adopt reaching master; do not reuse origin/evidence d6bc8ca2 as evidence for it. The harness bench-scanner-adaptive-seam (on PR #1144's branch) is reusable.
@@ -28,4 +29,5 @@ premises = [
 links = [
   "frontier/claims/scanner-adaptive-seam-window.toml",
   "frontier/claims/forward-emission-adopt.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

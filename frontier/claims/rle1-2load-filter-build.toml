@@ -21,6 +21,7 @@ Does shipping `F3_m1_128b` + `U2_m1_64b_raw` in `src/rle.rs` pass CI paired benc
 """
 why = """
 RLE1 (`src/rle.rs`) runs on 100% of `Open`, `Cells`, and `Column` blocks (`A9` = ~8–9% of 1W on i9 `wikidata`, 15–16% on `text`, 48–59% on `runs`/`onebyte`/`zeros`). It is a self-contained `src/rle.rs`-only change (`0 B` extra memory) that directly cuts total 1W decode by 2.3–9.0% off-Wikidata and stacks orthogonally with `crc32-avx2-ring-barrett-build` (`src/crc.rs`) for a combined ~17–18% cut to `A9` on `wikidata`.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/rle1-2load-filter` at `e82a77859b8d6574a83a13eefcc6aa15c8dd30b7` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Pre-build of 128B-unrolled 2-load m1 find_runs_avx2 + raw-AVX2 unrle_avx2 preserved on origin; requires rebase, B5 review, and CI paired bench.
 """
 stop_test = """
 Frozen before code:
@@ -40,4 +41,5 @@ links = [
   "examples/rle1_dissection.rs",
   "frontier/deltas/2026-11-27-explore-rle1-2load-filter.md",
   "frontier/claims/crc32-avx2-ring-barrett-build.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

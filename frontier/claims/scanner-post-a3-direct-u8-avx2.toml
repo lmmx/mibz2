@@ -26,6 +26,7 @@ Queued behind `scanner-a3-k3-pipe-u8` and `u8-syms-handover-build`: does composi
 """
 why = """
 After `M5` (`#1362`) makes 8W/10T 100% serial-scanner-bound and `#1368` (`vm-i9-transfer-ledger`) establishes 1:1 (`1.01x-1.05x`) VM->i9 transfer on Station `S`, an additional `-4.3%..-7.5%` off `S` on top of `K=3 + u8` projects `-5.5..-10.0 ms` directly off i9 8W/10T `wikidata-x4` wall (~6.7 -> ~7.0-7.3 GB/s), plus `-5%..-9%` on scanner-bound `text` and `-13%..-18%` on `records`/`random`.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/scanner-post-a3-direct-u8` at `fe95e11e24a0d2305d1c503a98e782dbd97d3535` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Supersedes #1475 lost-build note: all 5 commits (02fe4c90..fe95e11e) and base build/u8-syms-handover (ffac2b97) are now live on origin; rebase after #1343 and u8-syms-handover-build.
 """
 stop_test = """
 Frozen before building:
@@ -49,4 +50,5 @@ links = [
   "frontier/deltas/2026-11-28-explore-post-a3-u8-scanner.md",
   "frontier/claims/scanner-a3-k3-pipe-u8.toml",
   "frontier/claims/u8-syms-handover-build.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

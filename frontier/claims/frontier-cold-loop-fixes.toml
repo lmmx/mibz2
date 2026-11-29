@@ -25,6 +25,7 @@ Queued behind `#1341` (`ship-completion-pressure`) and `brief-state-first` on `f
 """
 why = """
 Every new harness or fresh session hits these defects immediately: silent typo acceptance on `claim`, 417-day unbounded lease TTLs, raw Python tracebacks on missing arguments, permanently stuck `manual:` continuations, copy-paste-broken `continuation.py done` instructions, and an inverted flag-resolution check that blocks flaggers while allowing self-dismissal. Fixing them mechanically hardens the swarm's shared coordination layer with zero new dependencies. Note: the `continuation.py` / `CONTINUATIONS.md` items (`B1`, `B2` resume `--hours`, `M3`, `F5` `show`/`--next`) are already landed separately on `ops/continuation-hardening`, leaving the `frontier/tools/frontier.py` and `README.md` items once `#1341` and `brief-state-first` finish.
+Preserved prototype (28 Nov 2026): remote branch `origin/ops/frontier-hardening` at `667eb508b1a9bae83c74104c5d6668dbd3717b19` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Combined cold-loop + damage hardening prototype preserved on origin; cherry-pick remaining unlanded fixes after #1341, lease-and-consolidation-freshness, and #1484.
 """
 stop_test = """
 Frozen before building:
@@ -44,4 +45,5 @@ premises = [
 links = [
   "frontier/claims/prove-frontier-cold.toml",
   "frontier/claims/brief-state-first.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

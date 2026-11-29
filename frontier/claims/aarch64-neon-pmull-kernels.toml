@@ -24,6 +24,7 @@ Sequenced behind `#1311` (`segmented-fused-postwalk-rescue`, which currently hol
 """
 why = """
 Apple Silicon and AWS Graviton are primary wheel targets in `.github/workflows/CI.yml`, yet every `aarch64` user currently pays full scalar CRC-32, MTF, `runs::front`, and RLE1 costs. ARMv8 baseline NEON is mandatory (zero runtime dispatch cost on `aarch64`, single-instruction 32B `tbl` shuffles with half the LUT size of AVX2) and `PMULL` is universal on Apple Silicon M1-M4 and Graviton2-4, delivering substantial `aarch64` decompression gains with zero `x86_64` codegen change or RSS growth.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/aarch64-neon-pmull` at `ba4afe199273ca430314753d2c3c3232460ff385` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Cross-compiled NEON+PMULL pre-build (qemu-aarch64 20/20 parity) preserved on origin; requires independent B5 review and native aarch64 paired measurement.
 """
 stop_test = """
 Frozen before native `aarch64` timing data (C2 never relaxed; sequenced after `#1311` `segmented-fused-postwalk-rescue`):
@@ -51,4 +52,5 @@ premises = [
 ]
 links = [
   "frontier/claims/segmented-fused-postwalk-rescue.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

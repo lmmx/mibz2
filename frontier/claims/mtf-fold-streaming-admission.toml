@@ -15,6 +15,7 @@ Because n <= bound (`b.max_len`), `f.m` and the streamed record count only grow,
 """
 why = """
 Twentieth synthesis pass, sections 1-2: after forward lanes and A2 the 8-worker Wikidata knee is a tie, and the only measured exact worker cut on the stations the lanes leave untouched (A5+A6a) is mtf-fold; derived 8W wall ~175 -> ~167 ms with it. The text failure is the dense-band refuse-on-m population that #1040 and #1246 already refuse cheaply on the shipped path.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/mtf-fold-full-f8` at `16f37aa2596273911d02219ad9d8da6da78c8fb8` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Composed streaming admission + F8 + BMI2 prescan + i9 harness (16/16 Miri) preserved on origin; rebase after #1395.
 """
 stop_test = """
 Frozen before data. Step 1 (VM, census, before timing): count on text, records, random, runs, onebyte, pattern and wikidata how many blocks each new test refuses and at what fraction of the stream; route identity with `cap` on every block of the seven corpora (any mismatch is a bug, STOP). Step 2 (VM, n >= 31 interleaved ON/OFF pinned, portable build, the #1234 harness `examples/mtf_a6a_dissection.rs`): Wikidata worker CPU 95% CI upper <= 0.98, every guard (text, runs, onebyte, random, records) CI upper <= 1.02. Exactness: byte- and CRC-identical, Miri on the fold tests, 0 new unsafe. On PASS, mtf-fold-run's frozen i9 kill test becomes the next step; on a miss, optimise the expensive phase once and remeasure, else a scoped dead-ends row.
@@ -23,4 +24,4 @@ done_when = """
 A PR behind --features mtf-fold passing steps 1-2, a delta, surface row update; or a scoped dead-ends row.
 """
 premises = ["frontier/deltas/2026-11-27-mtf-fold-batch-measure.md", "frontier/deltas/2026-11-27-open-cap-prescan-cost.md", "docs/notebook/2026-11-28-synthesis-twentieth-pass.md"]
-links = ["frontier/claims/mtf-fold-run.toml", "frontier/claims/forward-emission-adopt.toml"]
+links = ["frontier/claims/mtf-fold-run.toml", "frontier/claims/forward-emission-adopt.toml", "docs/notebook/2026-11-28-preserved-prototype-branches.md"]
