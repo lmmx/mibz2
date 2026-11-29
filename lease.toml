@@ -1,9 +1,9 @@
 id = "sensate-flow-regulation"
 holder = "claude-code"
-session = "64794aa3abcf"
-claimed_at = "2026-11-28T23:36:43+00:00"
-expires = "2026-11-29T03:36:43+00:00"
+session = "857d90477047"
+claimed_at = "2026-11-29T09:34:26+00:00"
+expires = "2026-11-29T13:34:26+00:00"
 owned_paths = []
 mechanisms = ["sensate-flow-regulation"]
-base = "1ed4278930c705f73c8bcd192627f0385bd01650"
-released = true
+base = "583ec47422c1b62c53577bf105f56fdc83aa3d28"
+released = false
