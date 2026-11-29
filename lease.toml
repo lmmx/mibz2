@@ -1,9 +1,9 @@
-id = "rle1-2load-random-discriminator"
+id = "allocator-fixed-threshold-buffers"
 holder = "claude-code"
-session = "ca72c38f36a8"
-claimed_at = "2026-11-29T13:25:09+00:00"
-expires = "2026-11-29T17:25:09+00:00"
-owned_paths = ["src/rle.rs"]
-mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
+session = "724253473607"
+claimed_at = "2026-11-29T13:25:25+00:00"
+expires = "2026-11-29T17:25:25+00:00"
+owned_paths = ["src/stream.rs"]
+mechanisms = ["allocation"]
 base = "5bd8e3b9ede12ea97bfb60f4ef0db2f6c1b83090"
 released = false
