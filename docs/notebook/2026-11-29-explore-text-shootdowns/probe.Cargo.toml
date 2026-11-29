@@ -1,9 +1,11 @@
+[dependencies]
+libc = "0.2"
+mibz2 = { path = "/home/user/mibz2" }
+
 [package]
+edition = "2021"
 name = "probe"
 version = "0.1.0"
-edition = "2021"
-[dependencies]
-mibz2 = { path = "/home/user/mibz2" }
-libc = "0.2"
+
 [profile.release]
 debug = true
