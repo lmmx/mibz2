@@ -1,0 +1,11 @@
+id = "mtf-fold-streaming-admission"
+holder = "claude-code"
+instance = "318b6e6fde682a2b"
+session = "02f08ea20b9c"
+claimed_at = "2026-11-29T16:36:38+00:00"
+expires = "2026-11-29T18:36:38+00:00"
+owned_paths = []
+mechanisms = []
+base = "aa32a8366f6abffa219d788f903b4ff21cac08a0"
+released = false
+purpose = "consolidation"
