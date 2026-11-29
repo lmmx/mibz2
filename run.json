@@ -1,5 +1,5 @@
 {
-  "archived": 20,
+  "archived": 21,
   "attempts": 22,
   "blocked": 0,
   "bounds": {
@@ -829,11 +829,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g4: 02 (pass-41 note), 04 (RLE1 consolidation), 05 (#1687 handed off via take-review), 07 (#1685) archived; 01, 03 working",
+  "reason": "g4: 01 archived (release-0-5-21 prep, delta #1689); 03 still working",
   "requested": null,
   "started": 22,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-29T23:31:15Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-29T23:44:42Z"
 }
