@@ -133,6 +133,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Record 0.5.18 i9 release-scaling and crossover; close release-0-5-18 ([#1363](https://github.com/lmmx/mibz2/pull/1363))
 - admit ab-station-ledger claim ([#1364](https://github.com/lmmx/mibz2/pull/1364))
 
+- **Direct Rust `abi3-py310` text mode and streaming `BZ2Decompressor` (#1397).** `mibz2.open(...,
+  "rt")` decodes strict UTF-8 in Rust, `mibz2.BZ2Decompressor` decompresses incrementally across
+  streams, and `Reader::read1` is bound in Rust (`0` new `unsafe`, no packaging change). Against the
+  standard library's `bz2.BZ2Decompressor`: 6.64×–6.95× on `text.bz2`, 13.09× on the 12-stream
+  `wikidata.bz2`.
+- **Safe `BzReader::read_to_end` and `read_to_string` (#1398).** Both decode directly into the
+  caller's buffer; `BufRead::fill_buf`/`consume` take a fast path; `ReadSource::view` allocates its
+  first chunk zeroed by the allocator instead of a memset (`0` new `unsafe`). Measured on its own PR:
+  −50%..−62% CPU and peak RSS on `runs`/`onebyte`, −6.3%..−6.6% CPU on Wikidata sequential
+  `read_to_end`, 0/58 regressions.
+- **The decoding path itself is unchanged.** The worker kernel, scanner and worker-count trims are
+  byte-identical to 0.5.18; the benchmark binary differs from 0.5.18's in one function, the
+  reader's first-chunk allocation (#1451, #1453, #1460). Gains appear only where a reader is
+  created for a short input.
+
+**The paired run on CI (RELEASING §3.2)** compared `v0.5.18` at `edf2ceaf` with master `63cd497a`
+(`src/` identical to the candidate `00df0ba3`; Benchmark run
+[46192094620](https://github.com/lmmx/mibz2/actions/runs/46192094620), **AMD EPYC 9V45 96-Core
+Processor**, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1). Same bytes on every cell;
+assessment: **no change** on the four declared measures.
+- **Faster:** `runs` 1T −14.6%, `onebyte` 1T −10.0% (RSS −12%), `pattern` 1T −8.4% (RSS −25%),
+  `records` 4T −4.5%.
+- **Flagged slower with the interval excluding 1:** Wikidata 1T +1.8% (+0.3, +3.2), `onebyte` 4T
+  +4.2% (+1.4, +7.1), `random` 2T +1.7% (+0.0, +3.4). About one flag in five is chance over 21
+  cells; the Wikidata 1T flag did not reproduce on the i9 below.
+
+**Pre-release physical i9 regression gate (RELEASING §3.5): PASS.** Candidate `00df0ba3` against
+`v0.5.18` on the i9-10900K (`release-preflight/20261128T230830Z.tar.gz`, evidence `54767187`,
+sha256 `2b13c92b…f160d`, 12 paired rounds, byte parity on every cell, no regressions):
+- **Wikidata:** 1T 1.018 [0.978, 1.061], 2T 0.990, 4T 1.001, 8T 0.996 [0.988, 1.005], 10T 0.994
+  [0.980, 1.009], 12T 0.993, 16T 1.001, 20T 1.013 [0.976, 1.050]: no change at any thread count.
+- **`text`:** **1T 0.983 [0.974, 0.992] (−1.7%, RSS −1.8 MB)**, 2T 0.958 [0.907, 1.011], 4T 0.986,
+  8T 1.006, 10T 1.021 [0.991, 1.052], 12T 0.988, 16T 0.980, 20T 0.993.
+- **Secondary, 1 thread:** `runs` **0.859 (RSS −18%)**, `onebyte` **0.900 (RSS −13%)**, `pattern`
+  **0.942 (RSS −25%)**, `records` 0.991; every 8T/10T secondary cell within [0.996, 1.006]. Largest
+  peak RSS ratio 1.018 (Wikidata 20T, +0.8 MB).
+
+**Worker counts (RELEASING §5c): recalibrated on `00df0ba3`; shipped trims unchanged.**
+`recalibrate-0519/run-20261128T221506Z.tar.gz` (evidence `0305d868`, sha256 `adaff801…30951`):
+pinned 648/648 rows and unpinned 1,152/1,152 rows, both families valid. No cell adopts at any judged
+count; the reference stays. The pinned 10T `occ-8-32` arm recurs as a finding, not adopted
+(Wikidata 0.919 [0.896, 0.942], `text` 1.095 [1.078, 1.111], RSS 1.07–1.09×).
+
+**Features reviewed (RELEASING §3.3):** `Cargo.toml` is byte-identical to 0.5.18; none removed.
+Lapsed, for follow-up PRs: `a6b-endpoint-redesign`, and `forward-anchor-lanes` once its promotion
+decision is settled.
+
+**Release scaling and team threshold (RELEASING §5, §5a):** `bench-release-scaling` (0.5.19 against
+0.5.18) and `bench-crossover` are queued at `v0.5.19` (`d7f1e388`, #1486, ready tags confirmed on
+origin); their figures and verdicts will be recorded here once the i9 bundles return.
+
 ## [0.5.18](https://github.com/lmmx/mibz2/compare/v0.5.17...v0.5.18) - 2026-11-28
 
 ### <!-- 1 -->Features
