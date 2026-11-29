@@ -1,14 +1,14 @@
 {
-  "archived": 19,
+  "archived": 20,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-29T13:22:54Z",
   "mode": "swarm",
-  "reason": "12:37Z sweep: 19 archived; 1 awaiting workstation bundles for release 0.5.20",
+  "reason": "all 20 completed and archived; release-0-5-20 open at P1 awaiting i9 bundles (handoff in deltas)",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-29T11:22:54Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-29T12:36:57Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-11-29T13:19:59Z"
 }
