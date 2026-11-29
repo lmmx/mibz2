@@ -1,5 +1,5 @@
 {
-  "archived": 15,
+  "archived": 16,
   "attempts": 22,
   "blocked": 0,
   "bounds": {
@@ -829,11 +829,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g4 opened at 34160f8a with spare 7; 7 started (attempts 16-22)",
+  "reason": "g4: 06 archived (no free claim, clean departure); 01 awaiting benchmark; 02,03,04,05,07 working",
   "requested": null,
   "started": 22,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-11-29T23:17:11Z"
+  "unarchived": 6,
+  "updated_at": "2026-11-29T23:24:06Z"
 }
