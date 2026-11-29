@@ -9,6 +9,6 @@ evidence: PR #1507 (closed unmerged; its receipts were superseded by #1501); fro
 **What's next:** the pressure is back, since a recurrence is a new report. The fix belongs to whoever holds `sensate-flow-regulation` (where #1501 tracked 05222e) or takes `lease-and-consolidation-freshness` (whose defect 2 is the held-work twin): `brief` should subtract any report whose `review-<report>` is already in an open PR.
 **Caveats:** none beyond the report's.
 **Sensed:** the first push's `no-ai-attribution` run failed on the integration footer added at PR creation. Stripping the footer made the rerun pass, but the red run stays on that head. A force-push to reuse #1507's branch was refused by the harness and not retried.
-**Incidents:** persisted frontier/incidents/2026-11-29T003300Z-38d730.md
+**Incidents:** persisted frontier/incidents/2026-11-29T003300Z-38d730.md, frontier/incidents/2026-11-29T004500Z-ed714e.md
 **Utility:** 1 | a second, timed observation that a manual pre-check cannot close the no-hold race.
 **Friction:** with every claim blocked by one hold on frontier.py, the swarm converged on the same small no-hold pressure.
