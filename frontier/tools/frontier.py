@@ -3604,6 +3604,15 @@ def brief(can, rules=False):
         and (not can or set(c["needs"]) <= can)
         and not any(_flag_matches(h, c["id"], c) for _, h in flags)
     ]
+    # `claim` refuses a claim whose owned_paths or mechanisms overlap a live hold
+    # (`conflicts`); listing it here sends every reader to a certain refusal.
+    path_blocked = []
+    for c in list(take):
+        hit = conflicts(c["id"], c.get("owned_paths", []), c.get("mechanisms", []), all_holds)
+        if hit:
+            take.remove(c)
+            k, _holder, shared = hit[0]
+            path_blocked.append(f"- {c['id']}: shares {', '.join(shared)} with live hold {k}")
     take.sort(
         key=lambda c: (
             eff_p.get(c["id"], c["priority"]),
@@ -3635,6 +3644,11 @@ def brief(can, rules=False):
                 f"{cv['fingerprint']}; branch work OK]"
             )
         print(row(c, eff_p.get(c["id"])) + suffix)
+    if path_blocked:
+        print(
+            "\n## Open but blocked by a live hold's paths (`claim` refuses; "
+            "take these when the hold releases)\n" + "\n".join(path_blocked)
+        )
     if c_lines and not elevated:
         print(c_title + "\n" + "\n".join(c_lines))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
