@@ -1,6 +1,6 @@
 id = "a6b-zero-rss-endpoint-build"
 holder = "claude"
-session = "02654e26d24c"
+session = "10f1e637bb54"
 claimed_at = "2026-11-28T06:37:28+00:00"
 expires = "2026-11-29T19:24:47+00:00"
 owned_paths = ["src/open/endpoint.rs", "src/open.rs"]
@@ -8,6 +8,6 @@ mechanisms = ["construction-induction-dict", "edges-overlay-aos-u64", "zero-extr
 base = "6679ddeed640f9e9cdd6aa3f71e80a7fb43326b7"
 released = false
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 1328
 pr_head = "77d9aa50c48dfd75d7076a2e400eeb8fc0b47988"
