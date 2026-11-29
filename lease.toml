@@ -6,4 +6,4 @@ expires = "2026-11-29T13:34:26+00:00"
 owned_paths = []
 mechanisms = ["sensate-flow-regulation"]
 base = "583ec47422c1b62c53577bf105f56fdc83aa3d28"
-released = false
+released = true
