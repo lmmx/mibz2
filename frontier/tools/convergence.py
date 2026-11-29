@@ -57,8 +57,8 @@ def _hours(a, b):
     return round((b - a).total_seconds() / 3600.0, 1)
 
 
-def _passed_over(eligible, now, env):
-    """Distinct acquisitions after `eligible` (None when pickup history is unknown)."""
+def _passed_over(eligible, now, env, chain_id=None):
+    """Distinct acquisitions of other claims after `eligible` (None when pickup history is unknown)."""
     win = env.get("acquisitions_window")
     if win is not None:
         if eligible is not None and eligible <= _t(win["from"]) and _t(win["to"]) <= now:
@@ -67,7 +67,17 @@ def _passed_over(eligible, now, env):
     acq = env.get("acquisitions")
     if acq is None or eligible is None:
         return None
-    return sum(1 for a in acq if eligible < _t(a) <= now)
+    count = 0
+    for a in acq:
+        if isinstance(a, dict):
+            if chain_id and a.get("claim") == chain_id:
+                continue
+            ts = _t(a.get("at"))
+        else:
+            ts = _t(a)
+        if ts is not None and eligible < ts <= now:
+            count += 1
+    return count
 
 
 def _sense_one(ch, now, env, owner):
@@ -139,7 +149,7 @@ def _sense_one(ch, now, env, owner):
         return out
 
     signals = []
-    passed = _passed_over(eligible, now, env)
+    passed = _passed_over(eligible, now, env, chain_id=ch["id"])
     if passed is None:
         reasons.append("pickup history unknown (not zero)")
     elif passed >= 1:
@@ -230,8 +240,8 @@ def _added_time(fr, path):
     return lines[-1] if lines else None
 
 
-def _acquisitions(fr):
-    """First hold commit time per (claim, session) on origin's hold refs."""
+def _acquisitions(fr, has_holds=False):
+    """First hold commit time and claim id per (claim, session) on origin's hold refs."""
     rc, out = fr.git("log", "--remotes=origin/hold/*", "--format=%cI|%s")
     if rc != 0:
         return None
@@ -241,7 +251,12 @@ def _acquisitions(fr):
         m = re.match(r"hold (\S+): \S+ (\S+)$", subj)
         if m and (m.groups() not in first or t < first[m.groups()]):
             first[m.groups()] = t
-    return sorted(first.values())
+    if has_holds and not first:
+        return None
+    return sorted(
+        [{"claim": cid, "at": t} for (cid, _sess), t in first.items()],
+        key=lambda x: (x["at"], x["claim"]),
+    )
 
 
 def _blocker_fields(blockers):
@@ -286,6 +301,8 @@ def chains_from_state(can=None, now=None):
     chains, missing_all = [], []
     if r2r.get("fail_closed"):
         missing_all.append(r2r["fail_closed"])
+    if pr_error and not any(pr_error in m for m in missing_all):
+        missing_all.append(f"open PRs unavailable: {pr_error}")
 
     def ev_time(text):
         m = re.search(r"origin/evidence ([0-9a-f]{7,40})", text or "")
@@ -327,7 +344,7 @@ def chains_from_state(can=None, now=None):
             })
     env = {"now": now or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "quiet": _quiet(fr), "can": sorted(can) if can else None,
-           "acquisitions": _acquisitions(fr)}
+           "acquisitions": _acquisitions(fr, has_holds=bool(all_holds))}
     for ch in chains:
         ch.setdefault("missing", [])
         ch["missing"] = ch["missing"] + missing_all
@@ -343,10 +360,14 @@ def _quiet(fr):
 
 
 def _release_chain(fr, c, queue_state, held, history):
-    """A live release claim: returned, unread preflight/recalibration evidence is its next gate."""
+    """A live release claim: returned, unread release evidence is its next gate."""
     ver = c["id"].removeprefix("release-").replace("-", "")
-    recipes = [r for r in (queue_state.get("ready_tags") or {})
-               if r == "bench-release-preflight" or r == f"bench-recalibrate-{ver}"]
+    recipes = [
+        r
+        for r in (queue_state.get("ready_tags") or {})
+        if r in ("bench-release-preflight", f"bench-recalibrate-{ver}",
+                 "bench-release-scaling", "bench-crossover")
+    ]
     deltas = [(p, h) for p, h in fr._read_delta_records() if h.get("claim") == c["id"]]
     returned = []
     for recipe in sorted(recipes):

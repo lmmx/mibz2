@@ -122,5 +122,78 @@ class Invariants(unittest.TestCase):
         self.assertTrue(any("**M**" in line for line in lines))
 
 
+class ReviewRegressionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.conv = load_module()
+
+    def test_passed_over_excludes_own_claim_and_keeps_string_compat(self):
+        chain = {
+            "id": "chain-a",
+            "kind": "release",
+            "result": {"kind": "evidence-returned", "at": "2026-11-28T06:00:00Z"},
+            "accepted": False,
+            "obligations": [],
+            "pins": [],
+            "next": {
+                "action": "read the bundle",
+                "kind": "readback",
+                "eligible_since": "2026-11-28T07:00:00Z",
+                "needs": ["shell"],
+            },
+            "history": "complete",
+        }
+        env_self_only = {
+            "now": "2026-11-28T12:00:00Z",
+            "quiet": False,
+            "can": ["shell"],
+            "acquisitions": [{"claim": "chain-a", "at": "2026-11-28T08:00:00Z"}],
+        }
+        out = self.conv.sense([chain], env_self_only)
+        self.assertFalse(out["chains"][0]["pressure"])
+
+        env_mixed = {
+            "now": "2026-11-28T12:00:00Z",
+            "quiet": False,
+            "can": ["shell"],
+            "acquisitions": [
+                {"claim": "chain-a", "at": "2026-11-28T08:00:00Z"},
+                {"claim": "other-claim", "at": "2026-11-28T09:00:00Z"},
+                "2026-11-28T10:00:00Z",
+            ],
+        }
+        out2 = self.conv.sense([chain], env_mixed)
+        self.assertTrue(out2["chains"][0]["pressure"])
+        self.assertTrue(any("passed over by 2 acquisitions" in r for r in out2["chains"][0]["reasons"]))
+
+    def test_acquisitions_fails_closed_when_holds_exist_but_refs_missing(self):
+        class FakeFrontier:
+            def git(self, *args):
+                return 0, ""
+
+        self.assertIsNone(self.conv._acquisitions(FakeFrontier(), has_holds=True))
+        self.assertEqual(self.conv._acquisitions(FakeFrontier(), has_holds=False), [])
+
+    def test_release_chain_includes_post_tag_recipes(self):
+        class FakeFrontier:
+            def _read_delta_records(self):
+                return []
+
+            def _inspect_recipe_evidence(self, recipe, pin, queue_state):
+                return {"matched": [{"ev_commit": "abcdef1234567890" + "0" * 24}]}
+
+            def _delta_disposes_bundle(self, deltas, b):
+                return None
+
+            def git(self, *args):
+                return 0, "2026-11-29T00:10:43+00:00"
+
+        claim = {"id": "release-0-5-19", "needs": ["shell"]}
+        qs = {"ready_tags": {"bench-release-scaling": "d7f1e388" + "0" * 32}}
+        rec = self.conv._release_chain(FakeFrontier(), claim, qs, {}, "complete")
+        self.assertEqual(rec["result"]["kind"], "evidence-returned")
+        self.assertIn("bench-release-scaling", rec["next"]["action"])
+
+
 if __name__ == "__main__":
     unittest.main()
