@@ -4,12 +4,14 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
+status = "dropped"
 pr = 0
+merged_into = "consolidation-lease-base-relief"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["integration-handoff"]
 needs_louis = ""
 question = """
+Dropped 29 November as a duplicate: consolidation-lease-base-relief (PR #1653, held before this card merged) carries the same fix with a wider test; this card's independent replication is its review (delta 2026-11-29-take-review-consolidation-base.md).
 CODE RED root on master 8904c6a: PR #1540 (Claim: pulsed-flux, head de42ebd1, card status review, pr = 1540) has no acquisition path. `claim pulsed-flux` refuses ("already has a pending PR ... integrate it with take-review"), and `take-review pulsed-flux --pr 1540 --head de42ebd1...` refuses ("PR head does not descend from the reserved work base") on an unshallowed clone. The only lease on hold/pulsed-flux (40f51ef4) is a released `purpose = "consolidation"` lease whose `base` aa32a836 is the master the consolidation decision read, not the PR's work base; #1540 was branched earlier, so the ancestry gate can never pass. A consolidation lease owns no paths and produced none of the PR's commits. Fix: in `take_review`, a lease that is not live and whose purpose is consolidation is not producer provenance; recover exactly as for an unreserved claim (unattested producer, PR merge-base as base). Live consolidation leases keep their existing refusal; ordinary released or expired producer leases keep the ancestry gate.
 """
 why = """
