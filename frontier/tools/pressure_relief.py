@@ -320,6 +320,8 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
             if heads.get(int(n)) != h:
                 continue
             integration_key(int(n), h)
+        elif sig.action.startswith("claim:"):
+            claim_key(sig.action.split(":", 1)[1])
         elif sig.action.startswith("await-evidence:"):
             actions[sig.action] = Action(sig.action, "external",
                                          reason="the workstation owes this exact-pin bundle")

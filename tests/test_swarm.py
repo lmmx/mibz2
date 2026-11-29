@@ -1306,13 +1306,59 @@ class RegulationTests(unittest.TestCase):
             "take-review reg-pr --pr 7", out["actions"][f"integration:7:{self.head}"].reason
         )
 
+    def test_idea_with_pending_implementation_uses_shared_dependency(self):
+        # Renaming either card or PR does not change the kind of remedy.
+        for cid, number in (("fresh-a", 70), ("renamed-b", 71)):
+            claims = [self.card(cid, status="idea"),
+                      self.card("unrelated", premises=("frontier/DECODER.md",))]
+            prs = [{"number": number, "head": {"sha": self.head}, "body": f"Claim: {cid}"}]
+            self.pr.OBSERVED_SHAPES[(number, self.head)] = False
+            try:
+                out = self.frontier(claims, prs=prs)
+                self.assertEqual(list(out["eligible"]), [f"consolidate:{cid}"])
+                self.assertIn(cid, out["scope"])
+                ordinary = self.pr.sensed_frontier(
+                    [], claims=claims, all_holds={}, live=lambda v: False, prs=prs,
+                    can={"shell"},
+                )
+                self.assertEqual(out["actions"][f"consolidate:{cid}"],
+                                 ordinary["actions"][f"consolidate:{cid}"])
+                self.assertEqual(self.m.regulatory_bound(out["eligible"], 0, 20, 0)[0], 0)
+            finally:
+                self.pr.OBSERVED_SHAPES.pop((number, self.head), None)
+
+    def test_unobserved_shape_and_stale_head_supply_nothing(self):
+        cid = "pending"
+        claims = [self.card(cid, status="idea")]
+        prs = [{"number": 72, "head": {"sha": self.head}, "body": f"Claim: {cid}"}]
+        self.pr.OBSERVED_SHAPES[(72, "d" * 40)] = False
+        try:
+            self.assertFalse(self.frontier(claims, prs=prs)["eligible"])
+        finally:
+            self.pr.OBSERVED_SHAPES.pop((72, "d" * 40), None)
+
+    def test_unreserved_and_released_integrations_need_capacity(self):
+        claims = [self.card("reg-pr", status="review", pr=73)]
+        prs = [{"number": 73, "head": {"sha": self.head}, "body": "Claim: reg-pr"}]
+        for holds in ({}, {"reg-pr": (None, {"holder": "producer", "live": False})}):
+            out = self.frontier(claims, prs=prs, holds=holds)
+            self.assertIn(f"integration:73:{self.head}", out["eligible"])
+            self.assertFalse(out["transferable"])
+        parked = self.frontier(claims, prs=prs, holds={
+            "reg-pr": (None, {"holder": "producer", "phase": "parked", "pr": 73, "live": True})
+        })
+        self.assertEqual(parked["transferable"], {f"integration:73:{self.head}"})
+
     def test_bound_is_a_ceiling_with_floor_zero(self):
         b = self.m.regulatory_bound
         eligible = {"claim:a": (), "claim:b": (), f"integration:7:{self.head}": ()}
         self.assertEqual(b(eligible, 0, 20, 10)[0], 3)  # never fills spare launch slots
         self.assertEqual(b(eligible, 2, 20, 10)[0], 1)  # pending arrivals consume supply
         self.assertEqual(b(eligible, 5, 20, 10)[0], 0)
-        self.assertEqual(b(eligible, 0, 20, 0)[0], 1)  # only the take-review needs no new hold
+        self.assertEqual(b(eligible, 0, 20, 0)[0], 0)  # no verified live transfer
+        self.assertEqual(
+            b(eligible, 0, 20, 0, transferable={f"integration:7:{self.head}"})[0], 1
+        )
         self.assertEqual(b(eligible, 0, 20, 10, headroom=2)[0], 2)
         self.assertEqual(b({}, 0, 20, 10)[0], 0)  # empty means stop
 

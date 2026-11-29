@@ -704,76 +704,80 @@ def recovery_admissions(arrivals, remaining, can=None):
     return supply, "" if supply else "no distinct takeable remedy beyond pending arrivals"
 
 
-def regulation_ids(claims):
-    """Claims that make up the swarm's regulation: live cards premised on its mechanism files."""
+def regulation_ids(claims, pending=()):
+    """Live regulation cards, including unadmitted cards with pending exact PRs."""
+    pending = set(pending)
     return sorted(
         c["id"]
         for c in claims
-        if c.get("status") in ("open", "review", "blocked")
+        if (c.get("status") in ("open", "review", "blocked")
+            or (c.get("status") == "idea" and c["id"] in pending))
         and set(c.get("premises") or ()) & set(REGULATION_PREMISES)
     )
 
 
 def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True):
-    """The recovery subset restricted to regulation, through the same projection and actions.
-
-    Roots are each unfinished regulatory claim (its open claim or its PR's integration) and the
-    observed red-check or lineage obstructions on PRs carrying a regulatory claim. Leaves are
-    classified only by the existing atomic acquisition paths (claim_action, integration_action),
-    so held, external and unknown actions supply nothing; shared dependencies count once.
-    """
+    """Restrict the shared recovery graph by roots, never rebuild its actions."""
     by_id = {c["id"]: c for c in claims}
-    reg = set(regulation_ids(claims))
-    ready_prs = [p for p in prs if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))]
-    heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
-    headers = {p.get("number"): pr.claim_header(p.get("body")) for p in ready_prs}
-    actions, roots = {}, []
-
-    def integration(n):
-        a = pr.integration_action(
-            n, heads[n], headers.get(n), claims=by_id, all_holds=all_holds, live=live
-        )
-        actions[a.key] = a
-        return a.key
-
+    pending = {pr.claim_header(p.get("body")) for p in prs
+               if p.get("state", "open") == "open"
+               and (p.get("base") or {}).get("ref", "master") == "master"}
+    ready = {p["number"]: p for p in prs
+             if type(p.get("number")) is int and p["number"] > 0
+             and not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))
+             and p.get("state", "open") == "open"
+             and (p.get("base") or {}).get("ref", "master") == "master"}
+    headers = {n: pr.claim_header(p.get("body")) for n, p in ready.items()}
+    reg = set(regulation_ids(claims, headers.values()))
+    scoped = {}
+    roots = []
+    for n, cid in headers.items():
+        if cid in reg:
+            head = ready[n]["head"]["sha"]
+            key = f"integration:{n}:{head}"
+            scoped[key] = cid
+            roots.append(pr.Signal(f"regulation:{cid}", key,
+                                   f"regulatory mechanism awaiting integration (#{n})"))
     for sig in signals:
-        if sig.action.startswith("integration:"):
-            n = int(sig.action.split(":")[1])
-            if headers.get(n) in reg and n in heads:
-                roots.append(pr.Signal(sig.key, integration(n), sig.reason))
-    for cid in sorted(reg):
-        prn = [n for n, h in headers.items() if h == cid]
-        if prn:
-            for n in sorted(prn):
-                roots.append(
-                    pr.Signal(
-                        f"regulation:{cid}",
-                        integration(n),
-                        f"regulatory mechanism awaiting integration (#{n})",
-                    )
-                )
-            continue
-        a = pr.claim_action(cid, claims=by_id, all_holds=all_holds, live=live, can=can)
-        actions[a.key] = a
-        roots.append(
-            pr.Signal(f"regulation:{cid}", a.key, "regulatory mechanism not yet operational")
-        )
-    projected = pr.project(roots, actions, fresh=fresh)
-    projected["actions"], projected["roots"] = actions, {s.key: s.reason for s in roots}
+        if sig.action in scoped:
+            roots.append(sig)
+    for cid in sorted(reg - set(scoped.values())):
+        # A pending but unobservable PR cannot be taken by ordinary claim.
+        key = f"claim:{cid}"
+        if cid in pending:
+            key = f"unobserved-integration:{cid}"
+        roots.append(pr.Signal(f"regulation:{cid}", key,
+                               "regulatory mechanism not yet operational"))
+
+    graph = pr.sensed_frontier(
+        roots, claims=by_id, all_holds=all_holds, live=live,
+        prs=prs, can=can, fresh=fresh,
+    )
+    # The general sensor adds structural roots. Only those in scope belong here.
+    for key, alarms in graph.get("alarms", {}).items():
+        if key in scoped:
+            roots.extend(pr.Signal(origin, key, reason) for origin, reason in alarms)
+    projected = pr.project(roots, graph["actions"], fresh=fresh)
+    projected["actions"] = graph["actions"]
+    projected["roots"] = {r.key: r.reason for r in roots}
+    projected["scope"] = sorted(reg)
+    # Only a transfer of an actually live reservation can avoid a new hold slot.
+    projected["transferable"] = {
+        key for key in projected["eligible"]
+        if key in scoped and scoped[key] in all_holds
+        and live(all_holds[scoped[key]][1])
+    }
     return projected
 
 
-def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
-    """(n, bounds): at most one launch per distinct eligible action, less pending arrivals.
-
-    A `claim:` action needs a new live hold; an integration's `take-review` transfers an existing
-    reservation, so it needs none. Every bound is a ceiling, never a target; the floor is zero.
-    """
-    need_hold = sum(1 for k in eligible if k.startswith("claim:"))
+def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None, *, transferable=()):
+    """Bound distinct actions by real capacity; unknown transferability consumes a slot."""
+    transfer = set(eligible).intersection(transferable)
+    need_hold = len(eligible) - len(transfer)
     bounds = {
         "eligible less arrivals": max(0, len(eligible) - max(0, arrivals)),
         "launch target": max(0, target),
-        "free holds": min(need_hold, max(0, free_holds)) + (len(eligible) - need_hold),
+        "free holds": min(need_hold, max(0, free_holds)) + len(transfer),
     }
     if headroom is not None:
         bounds["native headroom"] = max(0, headroom)
@@ -825,8 +829,11 @@ def regulate(arrivals, headroom, can):
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.live(v)))
-    n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
-    print(f"Regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
+    n, bounds = regulatory_bound(
+        eligible, arrivals, launch_target(values), free, headroom,
+        transferable=reg["transferable"],
+    )
+    print(f"Regulatory scope: {', '.join(reg['scope']) or 'none'}")
     for key, origins in eligible.items():
         print(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
     for root, why in reg["blocked"]:
