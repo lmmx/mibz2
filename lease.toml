@@ -1,9 +1,13 @@
 id = "ship-completion-pressure"
-holder = "antigravity"
-session = "789fe6a23372"
+holder = "claude-code"
+session = "e60e9cd2f15d"
 claimed_at = "2026-11-28T09:57:20+00:00"
-expires = "2026-11-29T04:13:02+00:00"
+expires = "2026-11-29T04:09:30+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["release-completion-pressure"]
 base = "61763de3f396bd1e7bd7d1c6309c1376431be245"
 released = false
+producer = "antigravity"
+phase = "integration"
+pr = 1341
+pr_head = "845bd00b72d99118cd49c7f89b1e023bb8d459cb"
