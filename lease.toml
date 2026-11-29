@@ -1,8 +1,8 @@
-id = "input-window-rss-trim"
-holder = "claude"
-session = "d4390aed8602"
-claimed_at = "2026-11-29T11:28:04+00:00"
-expires = "2026-11-29T13:28:04+00:00"
+id = "frontier-cold-loop-fixes"
+holder = "claude-code"
+session = "e7f85d990815"
+claimed_at = "2026-11-29T11:28:13+00:00"
+expires = "2026-11-29T13:28:13+00:00"
 owned_paths = []
 mechanisms = []
 base = "513a321d314bf9751fd9c7dd086e11bbafbeb1cb"
