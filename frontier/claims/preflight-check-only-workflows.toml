@@ -1,0 +1,23 @@
+id = "preflight-check-only-workflows"
+title = "Release preflight: treat check-only GitHub workflows as non-performance paths so a CI-check edit does not stale an i9 bundle"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # unblocks release-0-5-20 publication (RELEASING §2a); saves an i9 re-run
+status = "open"
+pr = 0
+owned_paths = ["bench/release_preflight.py", "bench/test_release_preflight.py"]
+mechanisms = ["release-preflight-path-classifier"]
+needs_louis = ""
+question = """
+`bench/release_preflight.py` fails closed on every `.github/` path (CI.yml builds the wheels), so `classify_paths` and `verify` treat `.github/workflows/no-ai-attribution.yml` (#1526, after the 0.5.20 pin 513a321d) as a performance input. `brief` therefore reports release-0-5-20 `gate-failed` ("candidate pin 513a321d invalidated by .github/workflows/no-ai-attribution.yml", perf fingerprint 03c61202df75fd2c unchanged), and Deploy Release's `verify --expected-head` would refuse the queued 513a321d i9 bundle once it returns, forcing a second physical run for a change that cannot touch the shipped decoder. Add an exact allowlist of check-only workflows (no build, publish or artifact step for the crate or wheels) to the non-performance set; keep every other `.github/` path, and unknown paths, fail-closed.
+"""
+why = """
+RELEASING §3.5: "Only verified non-performance metadata changes may reuse a result." A check-only workflow is such a change, but the gate cannot currently say so, which turns each CI-hygiene merge during the release window into either a deferred merge or a wasted i9 run. P1 because it lies on release-0-5-20's dependency path.
+"""
+stop_test = """
+Frozen before change: done when (1) `classify_paths` puts exactly the allowlisted check-only workflow files in `non_performance`, and `.github/workflows/CI.yml`, `deploy.yml`, any other `.github/` path and unknown paths stay performance-relevant (tests); (2) each allowlisted workflow is shown, in the PR, to contain no cargo build/maturin/publish/upload step for shipped artifacts; (3) `bench/test_release_preflight.py` and the frontier tests pass; (4) `frontier.py brief` on the PR branch no longer reports 513a321d invalidated by no-ai-attribution.yml; (5) one independent review (frozen-gate enforcement change) before merge.
+"""
+done_when = "Merged with independent review; release-0-5-20 no longer gate-failed on a check-only workflow."
+premises = ["docs/RELEASING.md", "bench/release_preflight.py"]
+links = ["frontier/claims/release-0-5-20.toml", "https://github.com/lmmx/mibz2/pull/1526"]
