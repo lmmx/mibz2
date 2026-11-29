@@ -649,7 +649,9 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         for rel in (
             ".github/workflows/CI.yml",
             ".github/workflows/deploy.yml",
+            ".github/workflows/tag.yml",
             ".github/workflows/new-check.yml",
+            ".github/actions/setup/action.yml",
             ".github/dependabot.yml",
         ):
             with self.subTest(rel=rel):
