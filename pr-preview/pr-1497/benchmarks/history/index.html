@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=c3525721c8d6">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=5db194158961">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=c3525721c8d6">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=5db194158961">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=c3525721c8d6">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=5db194158961">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=c3525721c8d6">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=5db194158961">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=c3525721c8d6">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=5db194158961">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=c3525721c8d6">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=5db194158961">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=c3525721c8d6">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=5db194158961">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -7972,7 +7972,8 @@ figures behind each summary are in the CHANGELOG.</p>
 <li>The paired run on CI compared <code>v0.5.18</code> at <code>edf2ceaf</code> with master <code>63cd497a</code> (source identical to candidate <code>00df0ba3</code>; Benchmark run 46192094620, AMD EPYC 9V45 96-Core Processor, 4 CPUs on 2 physical cores, 10 rounds, rustc 1.99.1, bench 3.9.0).</li>
 <li>Pre-release physical i9 regression gate: VALID PASS.</li>
 <li>Worker counts: recalibrated on <code>00df0ba3</code>; shipped trims unchanged.</li>
-<li>Features reviewed: <code>Cargo.toml</code> is byte-identical to 0.5.18's; its research features stand as 0.5.18 reviewed them.</li>
+<li>Features reviewed: <code>Cargo.toml</code> differs from 0.5.18's only in its version line; its research features stand as 0.5.18 reviewed them.</li>
+<li>Moonshot lockfile: <code>bench/moonshot/Cargo.lock</code> now pins mibz2 0.5.19, so its <code>--locked</code> build passes again (the same bump #1505 proposed).</li>
 <li>Publication: <code>Deploy Release</code> run 46204486453 tagged <code>v0.5.19</code> and <code>py-0.5.19</code> at <code>d7f1e388</code>; crates.io 0.5.19, PyPI 0.5.19 (five <code>abi3-py310</code> wheels and the sdist, the same set as 0.5.18) and docs.rs are verified.</li>
 </ul>
 <p><strong>Changes:</strong> direct abi3-py310 text mode and streaming BZ2Decompressor (<a href="https://github.com/lmmx/mibz2/pull/1397">#1397</a>); brief prints the rule only when this checkout has not seen it (<a href="https://github.com/lmmx/mibz2/pull/1380">#1380</a>); task-local dependency continuations, no global watcher (<a href="https://github.com/lmmx/mibz2/pull/1356">#1356</a>); override BzReader read_to_end and read_to_string with safe direct decode (<a href="https://github.com/lmmx/mibz2/pull/1398">#1398</a>).</p>
@@ -8461,21 +8462,21 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=c3525721c8d6"></script>
+        <script src="../../assets/javascripts/bench.js?v=5db194158961"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=c3525721c8d6"></script>
+        <script src="../../assets/javascripts/couriers.js?v=5db194158961"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=c3525721c8d6"></script>
+        <script src="../../assets/javascripts/blog.js?v=5db194158961"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=c3525721c8d6"></script>
+        <script src="../../assets/javascripts/announce.js?v=5db194158961"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=c3525721c8d6"></script>
+        <script src="../../assets/javascripts/frontier.js?v=5db194158961"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=c3525721c8d6"></script>
+        <script src="../../assets/javascripts/observatory.js?v=5db194158961"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=c3525721c8d6"></script>
+        <script src="../../assets/javascripts/katex.js?v=5db194158961"></script>
       
     
   </body>

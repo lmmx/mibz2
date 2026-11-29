@@ -634,7 +634,8 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 - The paired run on CI compared `v0.5.18` at `edf2ceaf` with master `63cd497a` (source identical to candidate `00df0ba3`; Benchmark run 46192094620, AMD EPYC 9V45 96-Core Processor, 4 CPUs on 2 physical cores, 10 rounds, rustc 1.99.1, bench 3.9.0).
 - Pre-release physical i9 regression gate: VALID PASS.
 - Worker counts: recalibrated on `00df0ba3`; shipped trims unchanged.
-- Features reviewed: `Cargo.toml` is byte-identical to 0.5.18's; its research features stand as 0.5.18 reviewed them.
+- Features reviewed: `Cargo.toml` differs from 0.5.18's only in its version line; its research features stand as 0.5.18 reviewed them.
+- Moonshot lockfile: `bench/moonshot/Cargo.lock` now pins mibz2 0.5.19, so its `--locked` build passes again (the same bump \#1505 proposed).
 - Publication: `Deploy Release` run 46204486453 tagged `v0.5.19` and `py-0.5.19` at `d7f1e388`; crates.io 0.5.19, PyPI 0.5.19 (five `abi3-py310` wheels and the sdist, the same set as 0.5.18) and docs.rs are verified.
 
 **Changes:** direct abi3-py310 text mode and streaming BZ2Decompressor ([\#1397](<https://github.com/lmmx/mibz2/pull/1397>)); brief prints the rule only when this checkout has not seen it ([\#1380](<https://github.com/lmmx/mibz2/pull/1380>)); task-local dependency continuations, no global watcher ([\#1356](<https://github.com/lmmx/mibz2/pull/1356>)); override BzReader read\_to\_end and read\_to\_string with safe direct decode ([\#1398](<https://github.com/lmmx/mibz2/pull/1398>)).
