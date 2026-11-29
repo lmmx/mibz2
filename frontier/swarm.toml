@@ -16,11 +16,12 @@ claude_swarm_size = 49
 # Experimental flux: one explicit owner command per bounded run. 0 disables recruitment even
 # during a run; increases never extend a run already started. Attempts are charged before each
 # creation, refusals included: a spending proxy, not a quota guarantee.
-# Owner authorised 10 live / 30 attempts / 60 minutes on 29 November for asynchronous turnover.
+# Owner requested eight population-equivalents on 29 November: 6 live / 48 attempts,
+# below the 49-session harness ceiling; 90 minutes recruitment leaves 30 minutes for custody.
 flux_enabled = 1
-flux_max_live = 10
-flux_max_launches = 30
-flux_minutes = 60
+flux_max_live = 6
+flux_max_launches = 48
+flux_minutes = 90
 flux_check_minutes = 5
 
 # When the swarm goes quiet (UTC). Before it, every checkpoint shows the minutes left; after it,
