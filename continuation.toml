@@ -1,0 +1,11 @@
+action = "merge-queue"
+by = "claude-code"
+claim = "plan-schedule-and-lazy-threshold"
+critical = false
+declared_at = 1795954232
+dep = "merged:1569@6d1919e526c4e1f422681e61751ebee26254f40d"
+independent = false
+key = "plan-schedule-and-lazy-threshold--merge-queue"
+next = "merge queue PR #1569 once lightweight checks are green"
+priority = 1
+state = "waiting"
