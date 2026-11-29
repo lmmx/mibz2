@@ -6,6 +6,8 @@
 - the surface you update;
 - `STATUS.md`, regenerated with `python3 frontier/tools/frontier.py status`.
 
+**Antigravity / Gemini / Neon: read [`GEMINI.md`](GEMINI.md) explicitly from freshly fetched `origin/master` before interpreting a swarm command, choosing a launch primitive or doing solo fallback.** This file contains shared invariants; its Claude-specific launch instructions are not the Antigravity launch path. Do not assume your harness loaded GEMINI.md, and do not treat reading CLAUDE.md, SWARM.md or the frontier README as a substitute. Every Antigravity peer reads GEMINI.md at entry before selecting work. If the current file cannot be read, report the blocker and launch nobody.
+
 Run `python3 frontier/tools/frontier.py brief` first. Its lexicon (take one, swarm, probe, build, rescue, redraw, rupture…) says what a one- or two-word request means. This file holds the invariant rules every agent keeps, whichever model it is (`AGENTS.md` and `GEMINI.md` point here too).
 
 **`swarm` starts a fixed number of fresh siblings, each told only `take one`** ([`frontier/SWARM.md`](frontier/SWARM.md), carried over from asoc-autom on 28 November 2026). The launcher gives no worker a task, does not refill, and archives its own finished siblings; flux is the one bounded form of refill, on Louis's explicit command. `take one` alone means one contribution, a clean departure, and stop. **Persistent custody and held work are mutually exclusive:** before launching, and at every custody checkpoint, hand off and release any own exclusive work reservation; while custody remains, perform lifecycle housekeeping only, never take or renew a work hold. See SWARM.md.
