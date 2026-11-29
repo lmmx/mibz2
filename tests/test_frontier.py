@@ -2260,7 +2260,7 @@ class TestFrontierStress(unittest.TestCase):
                              ("integration", number, "reviewer"))
             self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
             self.assertNotIn("purpose", got)
-            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{cid}"), "merge-base",
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{number}"), "merge-base",
                                                "origin/master", head))
 
         # A live consolidation lease on an open claim is not taken over.
@@ -2273,6 +2273,52 @@ class TestFrontierStress(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mod.take_review("c3", 53, head, "reviewer", 1)
         self.assertEqual(mod.holds()["c3"][1]["purpose"], "consolidation")
+
+    def test_take_review_acquires_closing_disposition_pr(self) -> None:
+        """A pending PR whose head card closes an open claim is acquirable by take-review.
+
+        `claim` refuses such a claim as pending; before this, take-review refused a
+        `dropped` card with `pr = 0` as undeclared, so the disposition PR deadlocked.
+        """
+        _, _, pr = self._released_pr_handoff("run-a", status="open", number=42)
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+
+        def disposition(cid, number, status, card_pr):
+            author = self.sb.clone(f"closer-{number}")
+            _git(author, "switch", "-c", f"close-{number}")
+            card = author / "frontier" / "claims" / f"{cid}.toml"
+            card.write_text(card.read_text().replace(
+                'status = "open"',
+                f'status = "{status}"' + ("" if card_pr is None else f"\npr = {card_pr}"), 1))
+            _git(author, "add", str(card))
+            _git(author, "commit", "-m", f"{status} {cid}")
+            _git(author, "push", "origin", f"HEAD:refs/pull/{number}/head")
+            head = _git(author, "rev-parse", "HEAD")
+            return head, {**pr, "number": number, "body": f"Claim: {cid}", "head": {"sha": head}}
+
+        # (1) dropped with pr = 0, no lease: unattested recovery on the PR's merge base.
+        # (2) done with pr = N likewise; (5) a dropped card with no `pr` line reads as 0.
+        for cid, number, status, card_pr in (
+            ("c1", 61, "dropped", 0), ("c2", 62, "done", 62), ("c4", 65, "dropped", None),
+        ):
+            head, pr_n = disposition(cid, number, status, card_pr)
+            with mock.patch.object(mod, "read_pr", return_value=pr_n):
+                mod.take_review(cid, number, head, "reviewer", 1)
+            got = mod.holds()[cid][1]
+            self.assertEqual((got["phase"], got["pr"], got["holder"]),
+                             ("integration", number, "reviewer"))
+            self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{number}"), "merge-base",
+                                               "origin/master", head))
+
+        # (3) a dropped card naming a different PR, and (4) an idea card, still refuse.
+        for cid, number, status, card_pr in (("c3", 63, "dropped", 99), ("c3", 64, "idea", 64)):
+            head, pr_n = disposition(cid, number, status, card_pr)
+            with mock.patch.object(mod, "read_pr", return_value=pr_n):
+                with self.assertRaises(SystemExit) as cm:
+                    mod.take_review(cid, number, head, "reviewer", 1)
+            self.assertIn("not declared this claim ready for handoff", str(cm.exception))
+            self.assertNotIn(cid, mod.holds())
 
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
