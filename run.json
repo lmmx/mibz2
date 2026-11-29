@@ -829,11 +829,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "charged attempt 22",
+  "reason": "g4 opened at 34160f8a with spare 7; 7 started (attempts 16-22)",
   "requested": null,
-  "started": 15,
+  "started": 22,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 0,
-  "updated_at": "2026-11-29T23:16:58Z"
+  "unarchived": 7,
+  "updated_at": "2026-11-29T23:17:11Z"
 }
