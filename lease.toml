@@ -1,0 +1,11 @@
+id = "scanner-adaptive-seam-composed"
+holder = "claude-code"
+instance = "206eb9fd91dc8dd7"
+session = "b626ca63c3cd"
+claimed_at = "2026-11-29T16:36:18+00:00"
+expires = "2026-11-29T18:36:18+00:00"
+owned_paths = []
+mechanisms = []
+base = "aa32a8366f6abffa219d788f903b4ff21cac08a0"
+released = false
+purpose = "consolidation"
