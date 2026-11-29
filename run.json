@@ -1,5 +1,5 @@
 {
-  "archived": 14,
+  "archived": 15,
   "attempts": 15,
   "blocked": 0,
   "bounds": {
@@ -625,11 +625,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g3: 01 (#1681) and 03 (#1594) archived; 04 still running RLE1 split arms",
+  "reason": "g3 complete: 04 archived (unrle arms failed frozen bar; release-0-5-21 card opened)",
   "requested": null,
   "started": 15,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-29T23:01:08Z"
+  "unarchived": 0,
+  "updated_at": "2026-11-29T23:14:38Z"
 }
