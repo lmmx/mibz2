@@ -108,7 +108,7 @@ class LiveAdapterTests(unittest.TestCase):
         "i9": {"id": "i9", "status": "open", "needs": ["i9"]},
     }
     holds = {
-        "review-parked": ("s1", {"live": True, "phase": "parked", "holder": "a"}),
+        "review-parked": ("s1", {"live": True, "phase": "parked", "holder": "a", "pr": 1}),
         "integrating": ("s2", {"live": True, "phase": "integration", "holder": "b"}),
         "producing": ("s3", {"live": True, "holder": "c"}),
     }
@@ -118,8 +118,8 @@ class LiveAdapterTests(unittest.TestCase):
         return {"number": n, "head": {"sha": self.H}, "body": f"Claim: {claim}\n\nbody"}
 
     def test_integration_eligibility_follows_existing_exclusion(self):
-        cases = {"open-free": "eligible", "review-parked": "eligible", "integrating": "held",
-                 "producing": "held", "owner": "external", "absent": "unknown"}
+        cases = {"open-free": "blocked", "review-parked": "eligible", "integrating": "held",
+                 "producing": "held", "owner": "external", "absent": "blocked"}
         for claim, want in cases.items():
             a = p.integration_action(1, self.H, claim, claims=self.claims,
                                      all_holds=self.holds, live=_live)
@@ -134,7 +134,8 @@ class LiveAdapterTests(unittest.TestCase):
                                           "conclusion": "failure"}], fresh=True)
         sig += p.lineage_signals(7, self.H, "open-free",
                                  [{"id": "other", "status": "review", "pr": 7}], fresh=True)
-        out = p.sensed_frontier(sig, claims=self.claims, all_holds=self.holds,
+        out = p.sensed_frontier(sig, claims=self.claims,
+                                all_holds={**self.holds, "open-free": ("s4", {"holder": "a", "live": False})},
                                 live=_live, prs=prs)
         self.assertEqual(list(out["eligible"]), [f"integration:7:{self.H}"])
         self.assertEqual(len(out["eligible"][f"integration:7:{self.H}"]), 2)
@@ -175,6 +176,70 @@ class LiveAdapterTests(unittest.TestCase):
         stale = p.sensed_frontier([], claims=self.claims, all_holds={}, live=_live,
                                   release_ids=["open-free"], fresh=False)
         self.assertEqual(stale["eligible"], {})
+
+    def test_unadmitted_pending_pr_is_code_red_and_routes_to_real_repair(self):
+        claims = {
+            "prototype": {"id": "prototype", "status": "idea"},
+            "pressure-relief-enablement": {
+                "id": "pressure-relief-enablement", "status": "open", "needs": ["shell"]
+            },
+        }
+        prs = [self.pr(42, "prototype")]
+        out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live,
+                                prs=prs, can={"shell"})
+        self.assertEqual(list(out["eligible"]), ["claim:pressure-relief-enablement"])
+        self.assertIn("CODE RED", p.frontier_lines(out)[0])
+        self.assertTrue(any("#42" in line for line in p.frontier_lines(out)))
+        self.assertEqual(p.recovery_supply(out, ordinary=0, pending=0, remaining=20), 1)
+
+    def test_orphan_pending_pr_has_no_fictitious_take_review_or_claim(self):
+        claims = {"orphan": {"id": "orphan", "status": "open"}}
+        prs = [self.pr(43, "orphan")]
+        out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs)
+        self.assertFalse(out["eligible"])
+        lines = p.frontier_lines(out)
+        self.assertIn("CODE RED", lines[0])
+        self.assertIn("no existing reservation", "\n".join(lines))
+        self.assertNotIn("ordinary research is eligible", "\n".join(lines))
+        self.assertNotIn("`frontier.py take-review orphan", "\n".join(lines))
+
+    def test_multiple_orphans_share_repair_and_held_repair_is_not_extra_supply(self):
+        claims = {
+            "one": {"id": "one", "status": "open"},
+            "two": {"id": "two", "status": "idea"},
+            "pressure-relief-enablement": {"id": "pressure-relief-enablement", "status": "open"},
+        }
+        prs = [self.pr(44, "one"), self.pr(45, "two")]
+        out = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs)
+        self.assertEqual(len(out["eligible"]), 1)
+        self.assertEqual(len(out["eligible"]["claim:pressure-relief-enablement"]), 2)
+        held = p.sensed_frontier([], claims=claims, live=_live, prs=prs, all_holds={
+            "pressure-relief-enablement": ("s", {"holder": "worker", "live": True})
+        })
+        self.assertFalse(held["eligible"])
+        self.assertIn("CODE RED", p.frontier_lines(held)[0])
+        relieved = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=[])
+        self.assertFalse(relieved.get("alarms"))
+
+    def test_active_producer_and_draft_are_not_orphaned(self):
+        claims = {"a": {"id": "a", "status": "open"}, "b": {"id": "b", "status": "idea"}}
+        draft = {**self.pr(47, "b"), "draft": True}
+        out = p.sensed_frontier([], claims=claims, live=_live,
+                                prs=[self.pr(46, "a"), draft], all_holds={
+                                    "a": ("s", {"holder": "producer", "live": True})
+                                })
+        self.assertFalse(out.get("alarms"))
+        self.assertFalse(out["eligible"])
+
+    def test_conflicting_merge_is_prominent_but_does_not_bypass_hold(self):
+        claims = {"a": {"id": "a", "status": "review"}}
+        prs = [{**self.pr(48, "a"), "mergeable": False}]
+        out = p.sensed_frontier([], claims=claims, live=_live, prs=prs, all_holds={
+            "a": ("s", {"holder": "integrator", "phase": "integration", "pr": 48, "live": True})
+        })
+        self.assertFalse(out["eligible"])
+        self.assertIn("CODE RED", p.frontier_lines(out)[0])
+        self.assertIn("merge conflict", "\n".join(p.frontier_lines(out)))
 
     def test_sensor_failure_is_unknown_never_empty(self):
         class Broken:

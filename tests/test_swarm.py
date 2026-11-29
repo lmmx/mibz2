@@ -1296,7 +1296,8 @@ class RegulationTests(unittest.TestCase):
         unrelated = self.pr.Signal(
             f"integration-check:8:{self.head}", f"integration:8:{self.head}", "red"
         )
-        out = self.frontier(claims, signals=[red, unrelated], prs=prs)
+        out = self.frontier(claims, signals=[red, unrelated], prs=prs,
+                            holds={"reg-pr": (None, {"holder": "producer", "live": False})})
         self.assertEqual(list(out["eligible"]), [f"integration:7:{self.head}"])
         self.assertEqual(
             len(out["eligible"][f"integration:7:{self.head}"]), 2

@@ -2,6 +2,9 @@
 # merged AI commit metadata / coauthorship in the trunk"). A squash merge composes master's
 # commit from the PR's commit messages, so a trailer on any PR commit reaches master. This check
 # fails a PR whose commits, title or body carry one, and fails on master if one gets through.
+# The title and body are read live from the API, not from the event payload: an integration
+# that appends a footer on creation leaves the `opened` payload stale once the footer is
+# stripped, and a re-run replays the payload (incident 2026-11-29T004500Z-ed714e).
 name: no AI attribution
 
 on:
@@ -12,6 +15,11 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+
+concurrency:
+  group: no-ai-attribution-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   no-ai-attribution:
@@ -27,14 +35,16 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
-          TITLE: ${{ github.event.pull_request.title }}
-          BODY: ${{ github.event.pull_request.body }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           pattern='Claude-Session:|claude\.ai/code|noreply@anthropic\.com|Co-authored-by:.*(Claude|Anthropic|GPT|Gemini|Copilot|Codex)|Generated (with|by) \[?(Claude|ChatGPT|Gemini)|🤖'
           if [ "$EVENT" = pull_request ]; then
             range="$BASE..$HEAD"
-            meta="$TITLE"$'\n'"$BODY"
+            # Fail closed: if the live read fails, `set -e` fails the job.
+            meta=$(gh api "repos/$REPO/pulls/$PR" --jq '.title + "\n" + (.body // "")')
           else
             range="$AFTER^..$AFTER"
             meta=""
