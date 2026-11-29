@@ -418,8 +418,13 @@ def _fetch_master(strict=False):
     return rc == 0, out
 
 
-def holds(fetch=True, strict=True):
-    """{id: (sha, lease)} for every hold on origin; fail closed on fetch error when strict."""
+def holds(fetch=True, strict=True, status=None):
+    """{id: (sha, lease)} for every hold on origin; fail closed on fetch error when strict.
+
+    A non-strict failed fetch returns {}; pass a dict as `status` to learn which (`ok`).
+    """
+    if status is not None:
+        status["ok"] = True
     if fetch:
         rc, out = git(
             "fetch", "-q", "--prune", "origin", "+refs/heads/hold/*:refs/remotes/origin/hold/*"
@@ -427,6 +432,8 @@ def holds(fetch=True, strict=True):
         if rc != 0:
             if strict:
                 sys.exit(f"cannot fetch holds from origin:\n{out}")
+            if status is not None:
+                status["ok"] = False
             return {}
     rc, out = git("for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold")
     found = {}
@@ -3660,7 +3667,8 @@ def brief(can, rules=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
     claims, cards = load("claims"), load("blog")
-    all_holds = holds(strict=False)
+    hold_read = {}
+    all_holds = holds(strict=False, status=hold_read)
     held = {k: v for k, (_, v) in all_holds.items() if live(v)}
     flags = open_flags(fetch=True, strict=False)
     prs, pr_error = read_open_prs()
@@ -3739,6 +3747,15 @@ def brief(can, rules=False):
         and (not can or set(c["needs"]) <= can)
         and not any(_flag_matches(h, c["id"], c) for _, h in flags)
     ]
+    # `claim` refuses a claim whose owned_paths or mechanisms overlap a live hold
+    # (`conflicts`); listing it here sends every reader to a certain refusal.
+    path_blocked = []
+    for c in list(take):
+        hit = conflicts(c["id"], c.get("owned_paths", []), c.get("mechanisms", []), all_holds)
+        if hit:
+            take.remove(c)
+            k, _holder, shared = hit[0]
+            path_blocked.append(f"- {c['id']}: shares {', '.join(shared)} with live hold {k}")
     take.sort(
         key=lambda c: (
             eff_p.get(c["id"], c["priority"]),
@@ -3760,6 +3777,9 @@ def brief(can, rules=False):
         print(c_title + " - ELEVATED: after P1 work, take this before discretionary work\n"
               + "\n".join(c_lines))
     print("\n## What you can take (highest priority first)")
+    if not hold_read.get("ok", True):
+        print("- UNVERIFIED: holds could not be read from origin, so neither the live holds nor "
+              "the path conflicts below are known; `claim` decides.")
     if review_lines[0].startswith("- UNAVAILABLE:"):
         print("- Review discovery unavailable: these local suggestions are not a verified queue.")
     for c in take:
@@ -3770,6 +3790,11 @@ def brief(can, rules=False):
                 f"{cv['fingerprint']}; branch work OK]"
             )
         print(row(c, eff_p.get(c["id"])) + suffix)
+    if path_blocked:
+        print(
+            "\n## Open but blocked by a live hold's paths (`claim` refuses; "
+            "take these when the hold releases)\n" + "\n".join(path_blocked)
+        )
     if c_lines and not elevated:
         print(c_title + "\n" + "\n".join(c_lines))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
