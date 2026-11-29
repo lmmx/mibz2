@@ -1,7 +1,7 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 6,
-  "blocked": null,
+  "blocked": 0,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -217,11 +217,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "charged attempt 6",
+  "reason": "generation 1: 6 of 6 started at master 064c7aa1, 0 refused; sealed (spent)",
   "requested": null,
-  "started": null,
+  "started": 6,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-11-29T20:50:11Z"
+  "unarchived": 6,
+  "updated_at": "2026-11-29T20:50:22Z"
 }
