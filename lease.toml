@@ -1,11 +1,10 @@
-id = "rle1-2load-split-arms"
+id = "explore"
 holder = "claude-code"
-instance = "52b6b9b4fcf268c8"
-session = "fb5b7a504926"
-claimed_at = "2026-11-29T21:53:00+00:00"
-expires = "2026-11-29T23:53:00+00:00"
+instance = "c5a073b3e7241633"
+session = "dc3d274cb028"
+claimed_at = "2026-11-29T21:54:02+00:00"
+expires = "2026-11-29T23:54:02+00:00"
 owned_paths = []
 mechanisms = []
 base = "40353d87c984a5b7610286c42cfbf48b99f0fa75"
 released = false
-purpose = "consolidation"
