@@ -1347,6 +1347,35 @@ def _evidence_bundle_commit(ev_sha, rel_path):
     return ev_sha
 
 
+def _ready_since_release(shas):
+    """Return the subset of `shas` committed no earlier than the last release tag's commit.
+
+    The last-three tail alone drops an entry inserted ahead of one already run
+    (incident 2026-11-29T132750Z-423eee); scanning every ready entry instead counts
+    19 November entries whose bundles never recorded their tagged commit. The last
+    release tag separates the two. One `git log` call; a SHA missing locally, or no
+    tag at all, is left out, so the bound only ever adds to the tail.
+    """
+    if not shas:
+        return set()
+    rc, tag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "origin/master")
+    if rc != 0 or not tag:
+        return set()
+    rc, floor = git("log", "-1", "--format=%ct", f"{tag}^{{commit}}")
+    if rc != 0 or not floor.strip().isdigit():
+        return set()
+    floor = int(floor.strip())
+    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
+    if rc != 0:
+        return set()
+    keep = set()
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1].isdigit() and int(parts[1]) >= floor:
+            keep.add(parts[0])
+    return keep
+
+
 def read_workstation_queue_state(fetch=True):
     """Inspect repository-local workstation queue starvation vs origin/evidence; fail closed."""
     if fetch:
@@ -1480,8 +1509,13 @@ def read_workstation_queue_state(fetch=True):
                 break
         runnable = []
         tail_start = max(0, len(ready_list) - RECENT_QUEUE_TAIL)
-        for pos in range(tail_start, max(tail_start, watermark)):
+        since_release = _ready_since_release(
+            [sha for _, _, sha in ready_list[: max(0, min(tail_start, watermark))]]
+        )
+        for pos in range(0, max(0, watermark)):
             recipe, _, sha = ready_list[pos]
+            if pos < tail_start and sha not in since_release:
+                continue
             if not has_evidence(recipe, sha):
                 runnable.append((recipe, sha))
         for pos in range(watermark + 1, len(ready_list)):

@@ -2924,6 +2924,53 @@ class TestWorkstationPressure(unittest.TestCase):
         self.assertEqual(state["state"], "replenished", state)
         self.assertEqual([r for r, _ in state["runnable"]], ["bench-b"])
 
+    # queue-sensor-tail-window: an insertion ahead of the watermark, beyond the last-three tail
+    def _dated_commit(self, when: str) -> str:
+        """Push an empty commit to sandbox master with a fixed committer date; return its SHA."""
+        env = {"GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
+        _git(self.sb.seed, "commit", "--allow-empty", "-m", f"fixture at {when}", env=env)
+        _git(self.sb.seed, "push", "origin", "master")
+        return _git(self.sb.seed, "rev-parse", "HEAD")
+
+    def _tail_window_fixture(self, *, release_tag: bool) -> None:
+        """Five ready entries: one tagged before the release, then an unevidenced one fourth from the end."""
+        old_sha = self._dated_commit("2026-11-19T10:00:00Z")
+        tag_sha = self._dated_commit("2026-11-29T00:04:00Z")
+        if release_tag:
+            _git(self.sb.seed, "push", "origin", f"{tag_sha}:refs/tags/v0.5.19")
+        new_sha = self._dated_commit("2026-11-29T12:00:00Z")
+        self._reset_claims(
+            {"other-p2": _claim_toml("other-p2", kind="probe", priority=2)},
+            queue_text=(
+                "# repo: lmmx/mibz2\n"
+                "bench-old bench/old queued 19 November, bundle lost its commit\n"
+                "bench-x bench/x inserted ahead of runs already done\n"
+                "bench-a bench/a ran\nbench-b bench/b ran\nbench-c bench/c ran\n"
+            ),
+        )
+        self._tag_ready("bench-old", old_sha)
+        for recipe in ("bench-x", "bench-a", "bench-b", "bench-c"):
+            self._tag_ready(recipe, new_sha)
+        self._publish_evidence(
+            {f"{r}/run-20261129T13000{i}Z.tar.gz": new_sha for i, r in enumerate("abc")},
+            message="evidence: a b c",
+        )
+
+    def test_tail_window_counts_insertion_ahead_of_watermark_since_release(self) -> None:
+        """(1) 423eee replay: unevidenced entry fourth from the end is runnable; (2) pre-release entry is not."""
+        self._tail_window_fixture(release_tag=True)
+        mod = _load_frontier_module(self.sb.clone("reader-tail"))
+        state = mod.read_workstation_queue_state(fetch=True)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual([r for r, _ in state["runnable"]], ["bench-x"])
+
+    def test_tail_window_without_release_tag_keeps_tail_bound(self) -> None:
+        """(4) With no release tag to bound by, only the last-three tail is scanned, as before."""
+        self._tail_window_fixture(release_tag=False)
+        mod = _load_frontier_module(self.sb.clone("reader-tail-notag"))
+        state = mod.read_workstation_queue_state(fetch=True)
+        self.assertEqual(state["state"], "starved", state["reason"])
+
     # Scenario 2: nonempty/running queue -> pressure decays on replenishment & re-activates on drain
     def test_wp2_replenished_queue_decays_pressure_and_redrains_on_evidence(self) -> None:
         """Adding an un-evidenced ready entry or re-tagging decays pressure; evidence re-drains it."""
