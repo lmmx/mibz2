@@ -893,6 +893,11 @@ def take_review(cid, number, head, by, hours):
     # Recovery of exact-pin work that never had (or no longer has) a reservation:
     # the lease records unattested provenance, never a fabricated producer lease.
     recovered = lease is None
+    # A lapsed consolidation lease decided the claim's disposition and owned no paths: it
+    # reserved no implementation, so its base is not an implementation PR's work base (#1540
+    # predates pulsed-flux's admission). Such a PR is recovered like unreserved exact-pin work.
+    if not recovered and not admission and lease.get("purpose") == "consolidation" and not live(lease):
+        recovered = True
     if recovered:
         mb_rc, work_base = git("merge-base", "origin/master", head)
         if mb_rc:

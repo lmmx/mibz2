@@ -2151,6 +2151,34 @@ class TestFrontierStress(unittest.TestCase):
         self.assertEqual(mod.holds()["c2"][1]["phase"], "integration")
         self.assertEqual(mod.holds()["c2"][1]["pr_head"], head_c2)
 
+    def test_take_review_recovers_pr_behind_lapsed_consolidation_lease(self) -> None:
+        """A released consolidation lease's newer base never strands an older implementation PR."""
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        # A lapsed consolidation lease (an admission decision, no paths, newer base) does not
+        # strand an implementation PR that predates it: the PR is recovered, unattested.
+        _, head_ra, pr_ra = self._released_pr_handoff("run-a", status="open", number=48)
+        sha_ra, lease_ra = mod.holds()["run-a"]
+        consolidation = {**lease_ra, "base": "f" * 40, "purpose": "consolidation",
+                         "owned_paths": [], "mechanisms": []}
+        self.assertTrue(mod.write_lease("run-a", consolidation, sha_ra, sha_ra)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr_ra):
+            mod.take_review("run-a", 48, head_ra, "reviewer", 1)
+        ra_lease = mod.holds()["run-a"][1]
+        self.assertEqual(ra_lease["provenance"], "unattested")
+        self.assertEqual((ra_lease["phase"], ra_lease["pr"]), ("integration", 48))
+        self.assertNotIn("purpose", ra_lease)
+
+        # A live consolidation lease is still not taken over by an implementation integrator.
+        _, head_c1, pr_c1 = self._released_pr_handoff("c1", status="open", number=49)
+        sha_c1, lease_c1 = mod.holds()["c1"]
+        live_consolidation = {**lease_c1, "purpose": "consolidation", "released": False,
+                              "base": "f" * 40, "owned_paths": [], "mechanisms": []}
+        self.assertTrue(mod.write_lease("c1", live_consolidation, sha_c1, sha_c1)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr_c1):
+            with self.assertRaises(SystemExit):
+                mod.take_review("c1", 49, head_c1, "reviewer", 1)
+        self.assertEqual(mod.holds()["c1"][1].get("purpose"), "consolidation")
+
     def test_resume_released_pr_claim_enforces_head_pr_producer_and_ancestry(self) -> None:
         """Resuming a released PR still enforces producer-differs, exact head, PR match, and base."""
         author, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
