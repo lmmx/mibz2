@@ -1,10 +1,10 @@
-id = "release-0-5-21"
+id = "rle1-unrle-runtime-switch"
 holder = "claude"
-instance = "e555eded4780f09d"
-session = "ef1e250a10c1"
-claimed_at = "2026-11-29T23:53:40+00:00"
-expires = "2026-11-30T07:53:40+00:00"
-owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
-mechanisms = ["release"]
+instance = "d98eed4eb6f98e2d"
+session = "aff3049a3f19"
+claimed_at = "2026-11-29T23:54:23+00:00"
+expires = "2026-11-30T03:54:23+00:00"
+owned_paths = ["src/rle.rs", "examples/ab.rs"]
+mechanisms = ["rle1-raw-avx2-unrle"]
 base = "35838abde240f9f0bde0a2286e7d29f119b8c144"
 released = false
