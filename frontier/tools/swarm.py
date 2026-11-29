@@ -875,7 +875,7 @@ def regulate(arrivals, headroom, can):
         pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps
     )
     eligible = reg["eligible"]
-    free = max(0, limit - sum(1 for _, v in all_holds.values() if f.live(v)))
+    free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))
     n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
     print(f"Regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
     for key, origins in eligible.items():

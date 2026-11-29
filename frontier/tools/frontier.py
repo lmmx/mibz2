@@ -363,6 +363,12 @@ def git(*args, inp=None, env=None):
     return r.returncode, r.stdout.strip() + ("\n" + r.stderr.strip() if r.returncode else "")
 
 
+def git_bytes(*args):
+    """Run git in the repository; return (returncode, raw stdout bytes), never decoding."""
+    r = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True)
+    return r.returncode, r.stdout
+
+
 def overlaps(a, b):
     """Whether two repository paths contain one another, by path segment."""
     pa, pb = pathlib.PurePosixPath(a.lstrip("/")), pathlib.PurePosixPath(b.lstrip("/"))
@@ -440,20 +446,90 @@ def holds(fetch=True, strict=True, status=None):
             return {}
     rc, out = git("for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold")
     found = {}
+    prefix = "refs/remotes/origin/hold/"
     for line in out.splitlines() if rc == 0 else []:
-        sha, ref = line.split()
-        rc2, body = git("show", f"{sha}:lease.toml")
-        if rc2 == 0:
-            found[ref.rsplit("/", 1)[1]] = (sha, tomllib.loads(body))
+        parts = line.split()
+        if len(parts) != 2:
+            continue
+        sha, ref = parts
+        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, _read_lease(sha, ref))
     return found
 
 
+def _parse_aware(value):
+    """A timezone-aware datetime from an ISO string, or None."""
+    if not isinstance(value, str):
+        return None
+    try:
+        t = dt.datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return t if t.tzinfo is not None else None
+
+
+def _lease_defect(data):
+    """Why a parsed lease cannot be trusted as written, or None when it is well formed."""
+    if not data:
+        return "empty lease.toml"
+    if "released" in data and type(data["released"]) is not bool:
+        return f"released must be a bool, not {type(data['released']).__name__}"
+    if data.get("released") is not True and _parse_aware(data.get("expires")) is None:
+        return f"missing or invalid timezone-aware expires ({data.get('expires')!r})"
+    for key in ("owned_paths", "mechanisms"):
+        v = data.get(key, [])
+        if not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
+            return f"{key} must be a list of strings"
+    for key in ("holder", "session", "instance"):
+        if key in data and not isinstance(data[key], str):
+            return f"{key} must be a string"
+    return None
+
+
+def _read_lease(sha, ref):
+    """One hold ref's lease; a damaged one is marked `_malformed`, never raised or dropped.
+
+    One bad ref (an unparseable lease, no lease.toml, a nested name) used to crash every
+    participant's `brief`, `claim` and `check`, or vanish silently, which fails open on a
+    lock (claim frontier-damage-hardening). Marked leases fail closed: `live()` keeps them
+    in force, `conflicts()` falls back to the trunk claim's scope, and `budgeted()` leaves
+    them out of the live-hold budget, so a stray ref cannot hold a slot for ever.
+    """
+    def bad(reason, data=None):
+        data = dict(data or {})
+        for key in ("holder", "expires"):
+            if not isinstance(data.get(key), str):
+                data[key] = "<malformed>"
+        data["_malformed"] = reason
+        return data
+
+    if "/" in ref.removeprefix("refs/remotes/origin/hold/"):
+        return bad(f"nested hold ref {ref}")
+    rc, raw = git_bytes("show", f"{sha}:lease.toml")
+    if rc:
+        return bad("no readable lease.toml")
+    try:
+        data = tomllib.loads(raw.decode("utf-8"))
+    except UnicodeDecodeError:
+        return bad("lease.toml is not UTF-8")
+    except tomllib.TOMLDecodeError as exc:
+        return bad(f"invalid TOML ({exc})")
+    reason = _lease_defect(data)
+    return bad(reason, data) if reason else data
+
+
 def live(lease):
-    """Whether a lease is in force: not released and not expired."""
+    """Whether a lease is in force: not released and not expired. A malformed lease is."""
+    if lease.get("_malformed"):
+        return True
     exp = dt.datetime.fromisoformat(lease.get("expires", "1970-01-01T00:00:00+00:00"))
     return not lease.get("released") and (
         lease.get("phase") in ("integration", "parked") or exp > now()
     )
+
+
+def budgeted(lease):
+    """Whether a lease takes a slot of the live-hold budget: live and well formed."""
+    return live(lease) and not lease.get("_malformed")
 
 
 def conflicts(cid, owned_paths, mechanisms, all_holds):
@@ -464,11 +540,35 @@ def conflicts(cid, owned_paths, mechanisms, all_holds):
     for k, (_, v) in all_holds.items():
         if k == cid or not live(v):
             continue
-        same = sorted(mechs & set(v.get("mechanisms", [])))
-        clash = [a for a in paths for b in v.get("owned_paths", []) if overlaps(a, b)]
+        held_paths, held_mechs = v.get("owned_paths", []), v.get("mechanisms", [])
+        if v.get("_malformed"):
+            held_paths, held_mechs = _trunk_scope(k)
+        same = sorted(mechs & set(held_mechs))
+        clash = [a for a in paths for b in held_paths if overlaps(a, b)]
         if same or clash:
             found.append((k, v.get("holder"), same + clash))
     return found
+
+
+def _trunk_scope(cid):
+    """(owned_paths, mechanisms) of a claim as origin/master has it; empty when unreadable.
+
+    The scope a damaged lease no longer states reliably: the claim it reserves still does.
+    """
+    name = cid.rsplit("/", 1)[-1]
+    for d in ("claims", "blog"):
+        rc, body = git("show", f"origin/master:frontier/{d}/{name}.toml")
+        if rc:
+            continue
+        try:
+            c = tomllib.loads(body)
+        except tomllib.TOMLDecodeError:
+            return [], []
+        def strs(v):
+            return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+        paths = strs(c.get("owned_paths")) if c.get("zone") == "striated" else []
+        return paths, strs(c.get("mechanisms"))
+    return [], []
 
 
 ADMISSION_REF = "refs/heads/frontier-admission"
@@ -556,15 +656,52 @@ def _same_instance_or_exit(lease, action):
         )
 
 
+def _merged_chain_errors(c, items):
+    """Follow a dropped claim's merged_into chain; its end must be live or done, never a cycle.
+
+    The diff-time test reads each PR's own base, so two concurrent consolidations could merge
+    two claims into each other with `check` green (incident 2026-11-29T145600Z-c7e1a9).
+    """
+    by_id = {o.get("id"): o for o in items}
+    seen, cur = [c.get("id")], c
+    while cur.get("status") == "dropped" and cur.get("merged_into"):
+        nxt = by_id.get(cur["merged_into"])
+        if nxt is None:
+            return [f"merged_into chain {' -> '.join(seen)} -> {cur['merged_into']!r} "
+                    "names no existing claim"]
+        if nxt.get("id") in seen:
+            return [f"merged_into chain is a cycle: {' -> '.join(seen + [nxt['id']])}"]
+        seen.append(nxt["id"])
+        cur = nxt
+    if cur.get("status") == "dropped":
+        return [f"merged_into chain {' -> '.join(seen)} ends at a dropped claim; "
+                "name the live (or done) claim that carries the obligations"]
+    return []
+
+
+def _toml_value(value):
+    """A lease value as valid TOML: JSON string escapes are TOML basic-string escapes.
+
+    `repr(v).replace("'", '"')` wrote `--by "o'reilly"` as `holder = "o"reilly"`, which no
+    TOML parser reads, so one apostrophe bricked `hold/*` for every participant.
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_toml_value(x) for x in value) + "]"
+    raise TypeError(f"unsupported lease value type: {type(value).__name__}")
+
+
 def write_lease(cid, lease, parent, expected, admission=None):
     """Commit `lease` onto hold/<cid> (child of `parent`) and push it, guarded by `expected`."""
     identity = lease_identity()
     if identity is None:
         return False, "repository-local Git identity is not configured; no lease was written"
-    body = "".join(
-        f"{k} = {str(v).lower() if isinstance(v, bool) else repr(v).replace(chr(39), chr(34))}\n"
-        for k, v in lease.items()
-    )
+    body = "".join(f"{k} = {_toml_value(v)}\n" for k, v in lease.items() if not k.startswith("_"))
     rc, blob = git("hash-object", "-w", "--stdin", inp=body)
     if rc:
         return False, blob
@@ -928,7 +1065,7 @@ def take_review(cid, number, head, by, hours):
                  "its holder integrates it, or wait for release or expiry")
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
-    if not is_live and sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
+    if not is_live and sum(budgeted(v) for _, v in all_holds.values()) >= reservation_limit():
         state = "released" if lease.get("released") else "expired"
         sys.exit(f"{state} reservation cannot be revived at capacity")
     if (
@@ -1155,7 +1292,7 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
     if has_ordinary and fetch_master:
         master_ok, _ = _fetch_master(strict=False)
     for cid, (sha, lease) in sorted(all_holds.items()):
-        if not live(lease):
+        if not live(lease) or lease.get("_malformed"):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
@@ -3778,6 +3915,8 @@ def check(pr_event=None):
                 errs.append(f"{n}: merged_into is for a dropped claim whose obligations moved")
             elif target is None:
                 errs.append(f"{n}: merged_into {dest!r} must name an existing claim")
+            else:
+                errs.extend(f"{n}: {e}" for e in _merged_chain_errors(c, claims + cards))
         if c in cards and c.get("stage") not in STAGES:
             errs.append(f"{n}: stage {c.get('stage')!r} not in {STAGES}")
         if c in cards and not c.get("legacy") and c.get("stage", "idea") != "idea":
@@ -4083,7 +4222,9 @@ def brief(can, rules=False):
     print(
         "\n## Held now (live leases on origin)\n"
         + (
-            "\n".join(f"- {k}: {v.get('holder')} until {v.get('expires')}" for k, v in held.items())
+            "\n".join(f"- {k}: malformed ({v['_malformed']}); fails closed, takes no budget slot"
+                      if v.get("_malformed") else f"- {k}: {v.get('holder')} until {v.get('expires')}"
+                      for k, v in held.items())
             or "- nothing"
         )
     )
@@ -4239,11 +4380,14 @@ def claim(cid, by, hours, consolidate=False):
     all_holds = holds()
     if any(live(v) for _, v in all_holds.values()):
         all_holds = reconcile_integrations(all_holds, fetch_master=False)
-    if sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
+    if sum(budgeted(v) for _, v in all_holds.values()) >= reservation_limit():
         sys.exit(
             "refused: the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
         )
     sha, lease = all_holds.get(cid, (None, None))
+    if lease and lease.get("_malformed"):
+        sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); it fails closed "
+                 "until a well-formed lease replaces it (frontier/README.md)")
     if lease and live(lease):
         sys.exit(f"refused: {cid} is held by {_holder_words(lease)} until {lease['expires']}; "
                  "you do not hold it")
@@ -4287,6 +4431,8 @@ def mine(cid, session, all_holds=None):
     sha, lease = src.get(cid, (None, None))
     if not lease or lease.get("session") != session:
         sys.exit(f"{cid} is not held by session {session}")
+    if lease.get("_malformed"):
+        sys.exit(f"{cid}'s hold is malformed ({lease['_malformed']}); re-claim after repair")
     _same_instance_or_exit(lease, f"{cid} session {session}")
     if not live(lease) or lease.get("phase") == "parked" or (
         dt.datetime.fromisoformat(lease["expires"]) <= now()
@@ -4809,7 +4955,8 @@ def main(argv):
         return workstation_report()
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
-            state = "live" if live(v) else ("released" if v.get("released") else "expired")
+            state = (f"malformed ({v['_malformed']})" if v.get("_malformed")
+                     else "live" if live(v) else ("released" if v.get("released") else "expired"))
             print(
                 f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
             )
