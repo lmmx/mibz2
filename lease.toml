@@ -6,4 +6,4 @@ expires = "2026-11-29T04:07:30+00:00"
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
 mechanisms = ["release"]
 base = "6038507aab824557028273aec0ac8dcff1aa73f9"
-released = false
+released = true
