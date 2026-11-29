@@ -789,8 +789,18 @@ def check_review_pr(cid, number, head, *, merged=False):
     return pr
 
 
-def review_card(cid, number, head, *, statuses=("review",)):
-    """Fetch the immutable PR head and require the producer's PR card declaration."""
+# A PR that ends a claim (marks it dropped or done) records its disposition on the card at
+# its head; it may keep `pr = 0`, since the card names no pending PR once it is terminal.
+DISPOSITION_STATES = ("dropped", "done")
+
+
+def review_card(cid, number, head, *, statuses=("review",), disposition=False):
+    """Fetch the immutable PR head and require the producer's PR card declaration.
+
+    With `disposition`, a head card closing the claim (dropped or done) with `pr` 0 or this
+    PR also qualifies (an absent `pr` reads as 0); take_review refuses it under a live
+    producer lease, and every later gate (ancestry, producer, capacity) applies unchanged.
+    """
     rc, out = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
     if rc or git("rev-parse", "FETCH_HEAD")[1] != head:
         sys.exit(f"cannot fetch exact PR #{number} head: {out}")
@@ -803,6 +813,14 @@ def review_card(cid, number, head, *, statuses=("review",)):
                 and c.get("status") in statuses
                 and type(c.get("pr")) is int
                 and c.get("pr") == number
+            ):
+                return c
+            if (
+                disposition
+                and c.get("id") == cid
+                and c.get("status") in DISPOSITION_STATES
+                and type(c.get("pr", 0)) is int
+                and c.get("pr", 0) in (0, number)
             ):
                 return c
     sys.exit(f"PR #{number} has not declared this claim ready for handoff")
@@ -878,7 +896,7 @@ def take_review(cid, number, head, by, hours):
         if c.get("id") != cid:
             sys.exit(f"PR #{number} does not carry {cid}'s card at its exact head")
     else:
-        c = review_card(cid, number, head, statuses=("open", "review"))
+        c = review_card(cid, number, head, statuses=("open", "review"), disposition=True)
     if not trunk or trunk.get("needs_louis") or (
         not admission and trunk.get("status") not in ("open", "review")
     ):
@@ -913,6 +931,10 @@ def take_review(cid, number, head, by, hours):
     if is_live and admission and lease.get("purpose") == "consolidation":
         sys.exit(f"{cid}'s consolidation is still held by {lease.get('holder')}; "
                  "its holder integrates it, or wait for release or expiry")
+    # A head card closing the claim (dropped or done) is acquirable only without a live
+    # producer lease: `claim` refuses its pending PR, so take-review is its one path.
+    if is_live and lease.get("phase") is None and c.get("status") in DISPOSITION_STATES:
+        sys.exit(f"{cid} is still held by its producer; its holder integrates the closing PR")
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
     if not is_live and sum(live(v) for _, v in all_holds.values()) >= reservation_limit():

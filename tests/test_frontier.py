@@ -2274,6 +2274,65 @@ class TestFrontierStress(unittest.TestCase):
                 mod.take_review("c3", 53, head, "reviewer", 1)
         self.assertEqual(mod.holds()["c3"][1]["purpose"], "consolidation")
 
+    def test_take_review_acquires_closing_card_pr(self) -> None:
+        """A pending PR whose head card closes the claim (dropped or done) is acquirable.
+
+        `claim` refuses such a claim as pending, so take-review is its only path: a head card
+        dropped or done, with `pr` 0 or this PR, is taken without a live producer lease. A card
+        naming another PR, an `idea` card or a live producer lease keeps the refusal.
+        """
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        base = {"base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
+
+        def unreserved_pr(cid, number, replacement):
+            author = self.sb.clone(f"closing-{cid}-{number}")
+            _git(author, "switch", "-c", f"closing-{cid}-{number}")
+            card = author / "frontier" / "claims" / f"{cid}.toml"
+            card.write_text(card.read_text().replace('status = "open"', replacement, 1))
+            _git(author, "add", str(card))
+            _git(author, "commit", "-m", f"{cid}: closing card on PR #{number}")
+            _git(author, "push", "origin", f"HEAD:refs/pull/{number}/head")
+            head = _git(author, "rev-parse", "HEAD")
+            return head, {**base, "number": number, "body": f"Claim: {cid}", "head": {"sha": head}}
+
+        # (3) a dropped card naming a different PR, and (4) an `idea` card, refuse.
+        for cid, number, replacement in (("c3", 63, 'status = "dropped"\npr = 99'),
+                                         ("c4", 64, 'status = "idea"')):
+            head, pr = unreserved_pr(cid, number, replacement)
+            with mock.patch.object(mod, "read_pr", return_value=pr):
+                with self.assertRaises(SystemExit) as cm:
+                    mod.take_review(cid, number, head, "reviewer", 1)
+                self.assertIn("not declared this claim ready for handoff", str(cm.exception))
+            self.assertNotIn(cid, mod.holds())
+
+        # A live producer lease with a closing head card is the producer's to integrate.
+        _, head, pr = self._released_pr_handoff("c4", status="dropped", number=65, release=False)
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c4", 65, head, "reviewer", 1)
+            self.assertIn("still held by its producer", str(cm.exception))
+        sha, lease = mod.holds()["c4"]
+        self.assertIsNone(lease.get("phase"))
+        # Once that lease lapses, the same closing PR is resumed with its producer recorded.
+        self.assertTrue(mod.write_lease(
+            "c4", {**lease, "expires": "2000-01-01T00:00:00+00:00"}, sha, sha)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c4", 65, head, "reviewer", 1)
+        got = mod.holds()["c4"][1]
+        self.assertEqual((got["phase"], got["pr"], got["producer"]), ("integration", 65, "producer"))
+
+        # (1) dropped with no `pr` (reads as 0) and (2) done with `pr = N`, both unreserved.
+        for cid, number, replacement in (("c1", 61, 'status = "dropped"'),
+                                         ("c2", 62, 'status = "done"\npr = 62')):
+            head, pr = unreserved_pr(cid, number, replacement)
+            with mock.patch.object(mod, "read_pr", return_value=pr):
+                mod.take_review(cid, number, head, "reviewer", 1)
+            got = mod.holds()[cid][1]
+            self.assertEqual((got["phase"], got["pr"], got["pr_head"]), ("integration", number, head))
+            self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{cid}"), "merge-base",
+                                               "origin/master", head))
+
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
         _, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
