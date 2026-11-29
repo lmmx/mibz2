@@ -1,9 +1,10 @@
-id = "synthesise"
-holder = "claude-code"
-session = "875091bfab56"
-claimed_at = "2026-11-29T13:26:31+00:00"
-expires = "2026-11-29T16:26:31+00:00"
+id = "scanner-post-a3-direct-u8-avx2"
+holder = "claude"
+session = "2c3c8af21e8e"
+claimed_at = "2026-11-29T13:27:13+00:00"
+expires = "2026-11-29T15:27:13+00:00"
 owned_paths = []
 mechanisms = []
 base = "5bd8e3b9ede12ea97bfb60f4ef0db2f6c1b83090"
 released = false
+purpose = "consolidation"
