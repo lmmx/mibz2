@@ -1,9 +1,13 @@
 id = "producer-identity-kind"
-holder = "claude"
-session = "2735ccc835f8"
+holder = "claude-code"
+session = "b148cc3c2775"
 claimed_at = "2026-11-29T11:25:07+00:00"
-expires = "2026-11-29T14:25:07+00:00"
+expires = "2026-11-29T21:24:18+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = []
 base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
-released = true
+released = false
+producer = "claude"
+phase = "integration"
+pr = 1562
+pr_head = "9ed3da63fc68e37c4fd4c53d84a9331238bb5067"
