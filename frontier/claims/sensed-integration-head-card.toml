@@ -1,0 +1,41 @@
+id = "sensed-integration-head-card"
+title = "Sensed recovery projects take-review only when the PR head's own card permits it; a terminal-card PR gets its real route"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+mechanisms = ["sensed-recovery-projection"]
+needs_louis = ""
+question = """
+`pressure_relief.integration_action` classifies an open PR from the master card and the hold only. `frontier.take_review` also requires, through `review_card`, that the card at the PR's exact head is at status open or review with `pr` equal to the PR number. A PR that drops or finishes its own card (head card `status = "dropped"` or `"done"`, `pr = 0`) therefore gets projected as an eligible `take-review` that can never succeed.
+
+Observed 29 November 2026, about 20:50Z: brief's CODE RED for PR #1656 (head 8b62bd39, `Claim: take-review-consolidation-base`, head card dropped with `pr = 0`) projected `take-review take-review-consolidation-base --pr 1656 --head 8b62bd39…`. It refused with "PR #1656 has not declared this claim ready for handoff", and `claim` refused with "already has a pending PR". The red `check` was a merge-ordering dependency: its `merged_into` target arrived with #1653 after the branch was cut, so all it needed was a branch update. Another instance took the route that actually worked: update the branch, then integrate it as smooth-zone frontier data with no hold on exact-head gates (squash 8d9b466f). Two instances spent effort on the impossible remedy at the same moment.
+
+Fix, smallest form: pass `integration_action` the head card it already fetches, or can fetch, for `admission_shaped`.
+(1) If the head card is not at open or review with `pr = N`, do not project take-review.
+(2) If the diff is smooth-only (frontier data or docs), project "integrate as smooth-zone data on exact-head gates (no hold)".
+(3) Otherwise report it as blocked, with the head card's status as the reason.
+Separately, a terminal `check` failure whose only error is a `merged_into` or link target that is now on master should project "update branch and re-run", not a take-review.
+
+Related, observed at the same checkpoint: `claim_action` showed `workstation-prototype-supply` as eligible while `claim` refuses it, because the claim shares `frontier/tools/frontier.py` with the live hold `queue-sensor-tail-window`. This is the pressure_relief half that `brief-take-path-conflicts` (done) carried as a check. Fold it in here through the same `conflicts()` call if it is still open.
+"""
+why = """
+Each false CODE RED remedy attracts every fresh participant ahead of all other work (the recovery section outranks routine P1). Self-dropping and self-finishing PRs are common during consolidation, and at least four landed on 29 November (#1656, #1661, #1662, #1664), so the false attraction recurs. The fix changes no acquisition rule, only the projection's honesty.
+"""
+stop_test = """
+Frozen before data, hermetic in tests/test_pressure_relief.py:
+(1) an open PR whose head card is dropped or done with `pr = 0`, on a smooth-only diff, is not projected as take-review. It is projected as smooth-zone integration.
+(2) The same head card on a striated diff is blocked, with the head status in the reason.
+(3) A head card at review with `pr = N` keeps today's eligible take-review exactly.
+(4) A claim remedy that conflicts() with a live hold is held, not eligible.
+(5) Every existing test in that file passes unchanged, and `frontier.py check` passes.
+Drop if master already does (1) to (4).
+"""
+done_when = """
+Merged on exact-head gates. On master, `brief` never projects a take-review that `take_review` refuses at the head-card gate.
+"""
+premises = ["frontier/tools/pressure_relief.py", "frontier/tools/frontier.py"]
+links = ["frontier/claims/brief-take-path-conflicts.toml", "frontier/claims/take-review-consolidation-base.toml"]
