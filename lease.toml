@@ -1,9 +1,10 @@
 id = "pressure-relief-enablement"
-holder = "claude"
-session = "b4e7f6b87cb2"
-claimed_at = "2026-11-29T09:28:06+00:00"
-expires = "2026-11-29T12:29:23+00:00"
-owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+holder = "claude-code"
+instance = "d1e91b43b8b89fa9"
+session = "6a26e21f10a4"
+claimed_at = "2026-11-29T14:30:49+00:00"
+expires = "2026-11-29T22:30:49+00:00"
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/frontier.py", ".github/workflows/frontier.yml"]
 mechanisms = ["pressure-relief-enablement"]
-base = "583ec47422c1b62c53577bf105f56fdc83aa3d28"
-released = true
+base = "67389e879ec57cdc64a969b70cad1ecfb159af13"
+released = false
