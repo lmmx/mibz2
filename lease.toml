@@ -1,10 +1,10 @@
-id = "brief-take-path-conflicts"
+id = "release-0-5-20"
 holder = "claude"
-instance = "36c6d4dee0ddf523"
-session = "1a5ebb7b63a2"
-claimed_at = "2026-11-29T16:33:37+00:00"
-expires = "2026-11-29T19:33:37+00:00"
-owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
-mechanisms = ["brief-take-filter"]
+instance = "7b2baf0b67bf39af"
+session = "9e8185815563"
+claimed_at = "2026-11-29T16:34:07+00:00"
+expires = "2026-11-30T00:34:07+00:00"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
 base = "aa32a8366f6abffa219d788f903b4ff21cac08a0"
 released = false
