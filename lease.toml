@@ -1,10 +1,10 @@
 id = "allocator-fixed-threshold-buffers"
 holder = "claude-code"
-session = "fc11b41833d8"
-claimed_at = "2026-11-28T22:58:36+00:00"
-expires = "2026-11-28T23:58:36+00:00"
+session = "b4d60a60496d"
+claimed_at = "2026-11-29T01:08:04+00:00"
+expires = "2026-11-29T09:08:04+00:00"
 owned_paths = []
 mechanisms = []
-base = "c32c74f5b19fd26860045c507a46b9e3ea52cd07"
-released = true
+base = "6038507aab824557028273aec0ac8dcff1aa73f9"
+released = false
 purpose = "consolidation"
