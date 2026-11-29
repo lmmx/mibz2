@@ -688,7 +688,15 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 29 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0519---2026-11-29>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.18...v0.5.19>)
 
-**Changes:** direct abi3-py310 text mode and streaming BZ2Decompressor ([\#1397](<https://github.com/lmmx/mibz2/pull/1397>)); brief prints the rule only when this checkout has not seen it ([\#1380](<https://github.com/lmmx/mibz2/pull/1380>)); task-local dependency continuations, no global watcher ([\#1356](<https://github.com/lmmx/mibz2/pull/1356>)); override BzReader read\_to\_end and read\_to\_string with safe direct decode ([\#1398](<https://github.com/lmmx/mibz2/pull/1398>)).
+- Direct Rust `abi3-py310` text mode and streaming `BZ2Decompressor` (\#1397). `mibz2.open()` accepts `"rt"`/`"rb"`/`"r"`; UTF-8 strict text with `newline` in `{None, "", "\n"}` decodes straight from lent `BzReader::fill_buf()` slices into `str` (block-boundary safe, never splitting a multi-byte character or `\r\n`), and…
+- Safe direct `BzReader::read_to_end` / `read_to_string` (\#1398).
+- No change to the decoder itself. `src/` outside `src/python.rs` and `src/read.rs` is byte-identical to 0.5.18, and the bench binary's machine code differs from 0.5.18's in one function; the worker kernel and trims are unchanged.
+- The paired run on CI compared `v0.5.18` at `edf2ceaf` with master `63cd497a` (`src/` identical to candidate `00df0ba3`; Benchmark run 46192094620, AMD EPYC 9V45 96-Core Processor, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1).
+- Pre-release physical i9 regression gate: VALID PASS.
+- Worker counts: recalibrated on `00df0ba3`; shipped trims unchanged.
+- Features reviewed: `Cargo.toml` differs from `v0.5.18` only in its version; its features stand as 0.5.18 reviewed them.
+
+**Changes:** direct abi3-py310 text mode and streaming BZ2Decompressor ([\#1397](<https://github.com/lmmx/mibz2/pull/1397>)); brief prints the rule only when this checkout has not seen it ([\#1380](<https://github.com/lmmx/mibz2/pull/1380>)); task-local dependency continuations, no global watcher ([\#1356](<https://github.com/lmmx/mibz2/pull/1356>)); override BzReader read\_to\_end and read\_to\_string with safe direct decode ([\#1398](<https://github.com/lmmx/mibz2/pull/1398>)); v0.5.19's measured bench path is v0.5.18's machine code ([\#1453](<https://github.com/lmmx/mibz2/pull/1453>)).
 
 ### 0.5.18
 
