@@ -19,16 +19,16 @@ on:
   workflow_dispatch:
     inputs:
       signal:
-        description: "ready, hold, clear (delete both tags), or reconcile (decide run requests now)"
+        description: "ready, hold, clear (delete both tags), retire (delete ready only, at sha), or reconcile"
         required: true
         type: choice
-        options: [ready, hold, clear, reconcile]
+        options: [ready, hold, clear, retire, reconcile]
       recipe:
         description: "the recipe, e.g. bench-pipelined-default (any value for reconcile)"
         required: true
         type: string
       sha:
-        description: "for ready: the full 40-character commit to run"
+        description: "for ready: the full 40-character commit to run; for retire: the evidenced pin"
         required: false
         type: string
 
@@ -69,9 +69,23 @@ jobs:
             clear)
               git push origin --delete "refs/tags/ready/$RECIPE" "refs/tags/hold/$RECIPE" || true
               ;;
+            retire)
+              # Ready-tag hygiene (frontier.py workstation): delete only ready/<recipe>, only while
+              # it still points at the evidenced pin (a compare-and-swap, so a re-pin wins), and
+              # never while a hold exists. Hold tags are never touched.
+              [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "retire needs the full 40-character pin"; exit 1; }
+              if [[ -n "$(git ls-remote --tags origin "refs/tags/hold/$RECIPE")" ]]; then
+                echo "::error::hold/$RECIPE exists; an intentional hold is never retired"; exit 1
+              fi
+              git push --force-with-lease="refs/tags/ready/$RECIPE:$SHA" origin ":refs/tags/ready/$RECIPE"
+              ;;
           esac
           git ls-remote --tags origin "refs/tags/ready/$RECIPE" "refs/tags/hold/$RECIPE"
           # the signal is the tag on origin, not this run's success: check it landed
+          if [[ "$SIGNAL" == retire ]]; then
+            got=$(git ls-remote --tags origin "refs/tags/ready/$RECIPE" | awk '{print $1}')
+            [[ -z "$got" ]] || { echo "::error::ready/$RECIPE is still at $got on origin"; exit 1; }
+          fi
           if [[ "$SIGNAL" == ready ]]; then
             got=$(git ls-remote --tags origin "refs/tags/ready/$RECIPE" | awk '{print $1}')
             [[ "$got" == "$SHA" ]] || { echo "::error::ready/$RECIPE is at '${got:-nothing}' on origin, not $SHA"; exit 1; }
