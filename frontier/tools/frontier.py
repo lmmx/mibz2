@@ -238,7 +238,8 @@ def swarm_lines():
     try:
         live_runs = [r for r in mod.runs() if r[2].get("state") != "stopped"]
         out += [
-            f"- run {tag}: {d.get('mode')} {d.get('state')}, attempts {d.get('attempts')}, "
+            f"- run {tag}: {d.get('mode')} {d.get('state')}"
+            f"{mod.pulse_words(d) if hasattr(mod, 'pulse_words') else ''}, attempts {d.get('attempts')}, "
             f"started {d.get('started')}, archived {d.get('archived')}; {d.get('reason')}"
             for tag, _, d in live_runs
         ]
@@ -1467,17 +1468,8 @@ def read_workstation_queue_state(fetch=True):
             "held_tags": held_tags,
             **extra,
         }
-    bundle_cache = extra["bundle_cache"]
-
     def has_evidence(recipe, sha):
-        dirs = list(dict.fromkeys([recipe, recipe.removeprefix("bench-")]))
-        for d in dirs:
-            for rel in bundles_by_dir.get(d, []):
-                if rel not in bundle_cache:
-                    bundle_cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
-                if sha in bundle_cache[rel]["commits"]:
-                    return True
-        return False
+        return pin_has_evidence(extra, recipe, sha)
 
     try:
         watermark = -1
@@ -1648,6 +1640,78 @@ def workstation_pressure(
             "inactive (all eligible workstation-validation candidates are currently held or blocked)"
         )
     return result
+
+
+def pin_has_evidence(queue_state, recipe, sha):
+    """Whether origin/evidence holds a bundle for `recipe` recording exactly `sha` as its run.
+
+    Presence only: the bundle's result is never read or scored here. Raises on an unreadable
+    bundle (missing or invalid evidence is not absence of evidence).
+    """
+    cache = queue_state["bundle_cache"]
+    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        for rel in queue_state["bundles_by_dir"].get(d, []):
+            if rel not in cache:
+                cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
+            if sha in cache[rel]["commits"]:
+                return True
+    return False
+
+
+def workstation_ledger(queue_state):
+    """The whole repository queue's exact-pin ledger, for barriers and ready-tag hygiene.
+
+    Unlike the replenishment read, which trusts the evidence watermark beyond a recent tail,
+    every signalled queue entry's exact ready pin is checked against origin/evidence, so this
+    is a completion proof, not an approximation. Fails closed: any unreadable input is
+    `unknown`, never `clear`.
+    - outstanding: queued, ready-tagged, not held, no bundle for the exact pin. Outstanding
+      pins are treated as occupied workstation capacity whether or not a run is observed.
+    - evidenced: queued and ready-tagged, with returned exact-pin evidence: readback and
+      disposition work, then retirement; never execution supply.
+    - held: queued recipes with a hold/ tag, excluded from barriers and reported apart.
+    - unsignalled: queued without a ready tag (not runnable).
+    - orphans: ready tags with no queue entry (never runnable, never demand).
+    The physical workstation's state is unknown throughout; nothing here infers idleness.
+    """
+    empty = {
+        "state": "unknown",
+        "reason": queue_state.get("reason", "queue state unavailable"),
+        "outstanding": [],
+        "evidenced": [],
+        "held": [],
+        "unsignalled": [],
+        "orphans": [],
+    }
+    if queue_state.get("state") == "unknown" or "entries" not in queue_state:
+        return empty
+    ready_tags, hold_tags = queue_state["ready_tags"], queue_state["hold_tags"]
+    queued = list(dict.fromkeys(r for r, _, _ in queue_state["entries"]))
+    in_queue = set(queued)
+    out = {**empty, "state": "clear", "reason": ""}
+    out["held"] = [r for r in queued if r in hold_tags]
+    out["unsignalled"] = [r for r in queued if r not in ready_tags and r not in hold_tags]
+    try:
+        for r in queued:
+            if r in hold_tags or r not in ready_tags:
+                continue
+            sha = ready_tags[r]
+            key = "evidenced" if pin_has_evidence(queue_state, r, sha) else "outstanding"
+            out[key].append((r, sha))
+        for r in sorted(ready_tags):
+            if r not in in_queue:
+                sha = ready_tags[r]
+                out["orphans"].append((r, sha, pin_has_evidence(queue_state, r, sha)))
+    except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+        return {**empty, "reason": f"cannot inspect evidence bundle: {exc}"}
+    n = len(out["outstanding"])
+    out["state"] = "outstanding" if n else "clear"
+    out["reason"] = (
+        f"{n} queued exact pin(s) without returned evidence"
+        if n
+        else f"every one of {len(out['evidenced'])} signalled queue entry(ies) has exact-pin evidence"
+    )
+    return out
 
 
 def format_pressure_lines(pressure):

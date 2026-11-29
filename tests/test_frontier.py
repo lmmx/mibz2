@@ -5422,5 +5422,78 @@ class TestLeaseAndConsolidationFreshness(unittest.TestCase):
 secrets_counter = [0]
 
 
+FAKE_PIN = "a" * 40
+OTHER_PIN = "b" * 40
+
+
+def _qs(entries=(), ready=None, hold=(), evidence=None, state="starved"):
+    """A synthetic verified queue state: no git is touched while bundles are pre-inspected."""
+    evidence = evidence or {}
+    bundles_by_dir, cache = {}, {}
+    for i, (d, pins) in enumerate(evidence.items()):
+        rel = f"{d}/run-{i}.tar.gz"
+        bundles_by_dir.setdefault(d, []).append(rel)
+        cache[rel] = {"commits": set(pins), "sha256": "", "sidecar": "missing"}
+    return {
+        "state": state,
+        "reason": "fixture",
+        "runnable": [],
+        "ready_count": 0,
+        "held_tags": [],
+        "entries": [(r, f"bench/{r}", f"{r} bench/{r} what") for r in entries],
+        "ready_tags": dict(ready or {}),
+        "hold_tags": set(hold),
+        "ev_sha": "0" * 40,
+        "tree_files": set(),
+        "bundles_by_dir": bundles_by_dir,
+        "bundle_cache": cache,
+    }
+
+
+class TestWorkstationLedger(unittest.TestCase):
+    """The whole-queue exact-pin ledger the pulse barrier reads (pulsed-flux; from #1540)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def test_ledger_classifies_every_signalled_entry(self) -> None:
+        qs = _qs(
+            entries=["bench-done", "bench-run", "bench-held", "bench-unsignalled"],
+            ready={
+                "bench-done": FAKE_PIN,
+                "bench-run": OTHER_PIN,
+                "bench-held": OTHER_PIN,
+                "bench-old": FAKE_PIN,
+                "bench-bare": OTHER_PIN,
+            },
+            hold=["bench-held"],
+            evidence={"done": [FAKE_PIN], "old": [FAKE_PIN]},
+        )
+        led = self.mod.workstation_ledger(qs)
+        self.assertEqual(led["state"], "outstanding")
+        self.assertEqual(led["outstanding"], [("bench-run", OTHER_PIN)])
+        self.assertEqual(led["evidenced"], [("bench-done", FAKE_PIN)])
+        self.assertEqual((led["held"], led["unsignalled"]), (["bench-held"], ["bench-unsignalled"]))
+        self.assertEqual(
+            led["orphans"], [("bench-bare", OTHER_PIN, False), ("bench-old", FAKE_PIN, True)]
+        )
+        # A re-pinned recipe: its old evidence no longer covers the tag, so it is outstanding.
+        qs["ready_tags"]["bench-done"] = OTHER_PIN
+        led = self.mod.workstation_ledger(qs)
+        self.assertIn(("bench-done", OTHER_PIN), led["outstanding"])
+        # Clearing the outstanding pin clears the ledger: one completed queue suffices.
+        qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
+
+    def test_unknown_queue_state_is_unknown(self) -> None:
+        self.assertEqual(self.mod.workstation_ledger({"state": "unknown", "reason": "x"})["state"], "unknown")
+
+    def test_invalid_bundle_is_unknown_not_clear(self) -> None:
+        qs = _qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        qs["bundles_by_dir"] = {"x": ["x/broken.tar.gz"]}  # not pre-inspected: git cannot read it
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "unknown")
+
+
 if __name__ == "__main__":
     unittest.main()
