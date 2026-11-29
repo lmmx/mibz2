@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-29T02:17:56Z",
   "mode": "swarm",
-  "reason": "00:53Z sweep: 18 archived; #2 and #6 idle waiting on CI for their PRs",
+  "reason": "00:59Z sweep: 18 archived; #6 running, #2 idle awaiting PR event on #1511 (checks now green)",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-29T00:17:56Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-11-29T00:52:44Z"
+  "updated_at": "2026-11-29T00:59:03Z"
 }
