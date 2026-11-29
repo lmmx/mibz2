@@ -1,11 +1,11 @@
-id = "frontier-cold-loop-fixes"
+id = "brief-names-its-remedies"
 holder = "claude-code"
-instance = "a287cf9d0ad8263f"
-session = "013d87c2192a"
-claimed_at = "2026-11-29T14:46:39+00:00"
-expires = "2026-11-29T22:46:39+00:00"
+instance = "bf6e22f04b9a441d"
+session = "bc0e3233984b"
+claimed_at = "2026-11-29T14:48:13+00:00"
+expires = "2026-11-29T16:48:13+00:00"
 owned_paths = []
 mechanisms = []
-base = "67389e879ec57cdc64a969b70cad1ecfb159af13"
+base = "e937e0c167b8940af598ec36f8a1ae81f2b261d2"
 released = false
 purpose = "consolidation"
