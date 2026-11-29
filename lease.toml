@@ -1,9 +1,9 @@
-id = "rle1-unrle-runtime-switch"
+id = "low-thread-open-unification"
 holder = "claude-code"
-instance = "fbdb123acf6334a4"
-session = "4d1045766994"
-claimed_at = "2026-11-29T23:18:35+00:00"
-expires = "2026-11-30T01:18:35+00:00"
+instance = "a970a36796a785f3"
+session = "f7f4a9613d51"
+claimed_at = "2026-11-29T23:19:09+00:00"
+expires = "2026-11-30T00:19:09+00:00"
 owned_paths = []
 mechanisms = []
 base = "325e9558cef91ca2f16d71c52b1038918daf7df4"
