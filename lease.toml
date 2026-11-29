@@ -1,13 +1,13 @@
 id = "plan-schedule-and-lazy-threshold"
 holder = "claude-code"
-session = "182fd22c9c99"
+session = "97ad748e5262"
 claimed_at = "2026-11-28T01:04:47+00:00"
-expires = "2026-11-29T19:24:39+00:00"
+expires = "2026-11-29T20:00:38+00:00"
 owned_paths = ["src/parallel.rs"]
 mechanisms = ["plan-schedule", "lazy-threshold", "window-scaling"]
 base = "ab47049b7a92ef81b4f15dac0ff178055e34a5fe"
 released = false
 producer = "antigravity"
-phase = "parked"
+phase = "integration"
 pr = 1282
-pr_head = "e0847fa175757972da6fac7eb35965f2d3d27183"
+pr_head = "c406fee6fc323320c82e3778fd2d0b77c4372f26"
