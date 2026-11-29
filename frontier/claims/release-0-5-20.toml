@@ -1,0 +1,39 @@
+id = "release-0-5-20"
+title = "Release 0.5.20: the scanner's three-symbol root entries, byte staging and refill under the last lookup (#1343)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.20 by `docs/RELEASING.md`, step by step. One default-path software commit has merged to `master` since `v0.5.19` (`d7f1e388b5235fcc432c6e83e740bcdf771338ba`):
+- `#1343` (`c51dade963`): the scanner's Huffman decode with three-symbol root entries (B=10, K=3), single-`u32` `u8`-chunk staging and a pipelined refill under the last lookup (`src/huff.rs`, `src/block.rs`, `src/bits.rs`). Its C6 i9 adoption run passed (`origin/evidence 44e8cc57`, `scanner-a3-k3/run-20261128T234217Z`): wikidata serial scan 0.938 [0.934, 0.943], text 0.897; whole-decoder wikidata wall 1T 1.017 [0.994, 1.040], 8W 0.992, 10W 1.000.
+
+Candidate pinned to `513a321d314bf9751fd9c7dd086e11bbafbeb1cb` (master after #1549; `src/`, `Cargo.*`, `pyproject.toml`, `python/`, `build.rs` identical to `c51dade963`). `bench/release_preflight.py classify_paths` over `v0.5.19..candidate` gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/bits.rs`, `src/block.rs`, `src/huff.rs` are all in `WORKER_COST_EXACT`), so §5c recalibration and the §3.5 physical i9 preflight against `v0.5.19` are both mandatory before the tag. §5a crossover after the tag (the scanner is on the workers path).
+
+**Stabilisation (§2a):** until the pinned candidate validates, defer merging performance-input changes (`src/`, `Cargo.*`, `python/`, `pyproject.toml`, `build.rs`, `.cargo/`) on their branches; that covers #1282 (trims, `LAZY_FROM_THREADS`), #1328 (A6b endpoint) and `rle1-2load-filter-build`. If a holder judges one of them worth folding into this release instead, supersede the pin explicitly here, keep the old evidence and re-run only the required checks.
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported.
+"""
+stop_test = """
+Frozen before data: done when (1) `master` is green (`Test`, `Fingerprint`, `Documentation site`); (2) the §3.2 paired CI `Benchmark` of `v0.5.19` (`d7f1e388b5235fcc432c6e83e740bcdf771338ba`) against the candidate has run and its CPU is named; (3) the §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed; (4) the §5c worker-count recalibration has run on the i9 at the candidate and its verdict is recorded; (5) `python3 bench/release_preflight.py verify` passes on the pinned candidate against `v0.5.19` (including §3.5 physical i9 preflight bundle SHA-256 verification and the §5c disposition); (6) `Deploy Release` (`bump = patch`) has published the crate and Python package, verified on crates.io, PyPI and docs.rs; (7) post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs of `v0.5.20` are queued on the i9 and recorded in `CHANGELOG.md` when they return; (8) a completion delta is committed. The release is described strictly by measured numbers, never targets or projections.
+"""
+done_when = """
+0.5.20 published, verified on crates.io/PyPI/docs.rs, `CHANGELOG.md` updated from measured benches, post-tag i9 runs queued (and recorded when returned), and completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+  "frontier/deltas/2026-11-29-scanner-a3-k3-pipe-u8-readback.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1343",
+  "frontier/claims/release-0-5-19.toml",
+  "frontier/deltas/2026-11-28-release-0-5-19-prep.md",
+]
