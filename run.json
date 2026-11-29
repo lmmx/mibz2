@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-29T18:31:56Z",
   "mode": "swarm",
-  "reason": "17:24Z sweep: no change; 1 running (release 0.5.20 path)",
+  "reason": "17:30Z sweep: no change; 1 running (release 0.5.20 path)",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-29T16:31:56Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-11-29T17:24:36Z"
+  "updated_at": "2026-11-29T17:30:38Z"
 }
