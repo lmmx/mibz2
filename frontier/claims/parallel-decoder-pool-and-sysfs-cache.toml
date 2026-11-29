@@ -19,6 +19,7 @@ Does shipping (a) `Cpus_allowed_list`-keyed topology caching in `StreamDecoder::
 """
 why = """
 Multi-file and batch workloads (Rust `decode_parallel` loops, Python `mibz2.decompress()` / `mibz2.open()` pipelines over many `.bz2` archives) currently pay per-call thread spawn, glibc per-thread arena churn (`3,103–10,937` minor faults/call), sysfs re-discovery, and `Drop` `munmap` on every single file. Eliminating that churn in 100% safe Rust cuts wall time by 12–57% and cuts peak RSS by 6–77% on warm multi-file workloads while also shaving `~1–2 ms` of sysfs overhead off cold `StreamDecoder::new` calls on 20-CPU machines.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/sysfs-cache-and-zero-copy-slice` at `d00cad45190cb5443341485c2b96ad00c4436b57` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Prototype for sysfs topology cache + zero-copy SliceSource preserved on origin; wait for owner API decision (needs_louis) before admitting.
 """
 stop_test = """
 Frozen before code:
@@ -40,4 +41,5 @@ premises = [
 links = [
   "examples/parallel_lifecycle_probe.rs",
   "frontier/deltas/2026-11-27-explore-parallel-lifecycle.md",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

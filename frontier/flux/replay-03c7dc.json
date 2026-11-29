@@ -1,0 +1,12 @@
+{
+  "name": "flux run 20261128T212556Z-03c7dc (real, reconstructed)",
+  "max_live": 10,
+  "attempts": 20,
+  "windows": [
+    {"t": "21:26", "live": 0, "spare": 11, "useful": 0, "pending": 0, "duplicates": 0, "capability_blocked": 1, "reliable": true, "admitted": 6},
+    {"t": "21:34", "live": 4, "spare": 7, "useful": 2, "pending": 4, "duplicates": 0, "capability_blocked": 1, "reliable": true, "admitted": 2},
+    {"t": "21:42", "live": 4, "spare": 7, "useful": 3, "pending": 2, "duplicates": 1, "capability_blocked": 1, "reliable": true, "admitted": 2},
+    {"t": "21:50", "live": 4, "spare": 7, "useful": 2, "pending": 2, "duplicates": 1, "capability_blocked": 1, "reliable": false, "admitted": 0}
+  ],
+  "notes": "21:26 one P1 integration (#1343) needs another agent identity; 21:34 four PRs open (#1411, #1412, #1413, #1414); 21:42 two duplicates of #1411 closed, incident recorded at 21:45; 21:50 siblings' clones shallow, consolidation candidates hidden (incident 6cfd07)."
+}

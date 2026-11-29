@@ -19,6 +19,7 @@ Does porting this `F8` stack into `src/runs/fold.rs`, `src/open.rs`, and `src/op
 """
 why = """
 Directly attacks the #2 remaining `B4` worker stage (`30.0%` of `B4` worker CPU, worth `~-3.7%..-6.6%` of total `B4` worker CPU on top of `mtf-fold-streaming-admission`), reuses `#1274`'s i9-verified Pass 1 mechanism, keeps `src/open/outq.rs` strictly `#![forbid(unsafe_code)]`, adds `0 B` heap/RSS, and preserves `s.ll.len()` to prevent the `21.5–22.3 ms` `memset(0)` trap when composed with `L6a`.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/fold-a5a6a-fast-pass1-pass2` at `4fe4f865e128dc104d39d5e1c94c6a2b6c8b8a00` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Standalone F8 Pass 1/2 prototype preserved on origin (also composed into origin/build/mtf-fold-full-f8 at 16f37aa2); consolidate with mtf-fold-full-f8 and default-a5a6a-fast after #1395.
 """
 stop_test = """
 Frozen before data (sequenced after `mtf-fold-streaming-admission`; C2 never relaxed):
@@ -40,4 +41,5 @@ links = [
   "frontier/claims/mtf-fold-streaming-admission.toml",
   "frontier/claims/runs-front-i9-rescue.toml",
   "frontier/claims/forward-lanes-mlp-and-prefetch.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

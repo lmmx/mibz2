@@ -15,6 +15,7 @@ Does trimming `CHUNK = 512 KiB`, `COMPACT = 512 KiB`, `LOOKAHEAD = 1 MiB` (still
 """
 why = """
 Under `docs/team/PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain"), a `>= 10%` primary RSS reduction with no slowdown is itself shippable. Local paired verification (`n = 7`, `56/56` `AB_SHA256=1` C `libbzip2` parity) measured `-61%` `1W` (`35.2 -> 13.5 MiB`) and `-27%..-30%` `8W` (`65.2-66.5 -> 45.1-45.4 MiB`) on `wikidata-x4` — `~3x` the policy bar — plus `-11%..-42%` across `text`, `records`, `random`, and `runs`, with zero `unsafe` and ~12 lines of code.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/input-window-rss-trim` at `d72a1b9635a583aaeab97ec08ba6d032bd34dd06` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Verified pre-build (215/215 unit, 73/73 integ, 8/8 Miri, 168/168 parity; -61% 1T / -28..-30% 8T wikidata-x4 VmHWM, 0/84 CPU regressions) preserved on origin; rebase after #1282.
 """
 stop_test = """
 Frozen before data (C2 never relaxed):
@@ -27,9 +28,11 @@ Implemented cleanly once `src/parallel.rs` is free, passing local/CI gates (1, 2
 """
 premises = [
   "docs/notebook/2026-11-28-opencells-rss-heap-census.md",
+  "docs/notebook/2026-11-28-input-window-rss-trim-preview.md",
   "docs/team/PERFORMANCE-POLICY.md",
 ]
 links = [
   "frontier/claims/low-thread-open-unification.toml",
   "frontier/claims/u8-syms-handover-build.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

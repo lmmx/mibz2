@@ -35,8 +35,9 @@
 //! that), or by its column either way.
 //!
 //! Usage: fuzz SECONDS [SEED] [OUT_DIR for the inputs of any failure, or -] [MODE]
-//! MODE: mixed (the default: every 8th case a pipeline case), classic, pipeline, service or
-//! teams, or cells (forced cells plus production admission; reach is asserted).
+//! MODE: mixed (the default: every 8th case a pipeline case), classic, pipeline, service,
+//! teams, cells (forced cells plus production admission; reach is asserted), or read-api
+//! (differential fuzzing of `BzReader` streaming APIs across sequential and parallel modes).
 
 #[path = "../tests/common/mod.rs"]
 mod common;
@@ -55,11 +56,15 @@ fn main() {
         cells_fuzz(secs, seed, out_dir);
         return;
     }
+    if mode == "read-api" {
+        read_api_fuzz(secs, seed, out_dir);
+        return;
+    }
     let every = match mode {
         "mixed" => 8,
         "classic" => 0,
         "pipeline" | "service" | "teams" => 1,
-        m => panic!("MODE is mixed, classic, pipeline, service or teams, not {m}"),
+        m => panic!("MODE is mixed, classic, pipeline, service, teams, cells or read-api, not {m}"),
     };
     let service = mode == "service";
     let teams = mode == "teams";
@@ -763,4 +768,608 @@ fn cells_fuzz(secs: u64, seed: u64, out_dir: Option<String>) {
     }
     cells::assert_reach(prod, forced);
     println!("{cases} cells cases, seed {seed}, production {prod:?}, forced {forced:?}");
+}
+
+/// A `Read` wrapper delivering small chunks and occasional `Interrupted` errors to stress
+/// `BzReader`'s `ReadSource::view`, `read_full`, and parallel feeder thread.
+struct ShortReader {
+    data: Vec<u8>,
+    pos: usize,
+    chunk: usize,
+    interrupt_every: usize,
+    calls: usize,
+}
+
+impl ShortReader {
+    fn new(data: Vec<u8>, chunk: usize, interrupt_every: usize) -> Self {
+        Self {
+            data,
+            pos: 0,
+            chunk: chunk.max(1),
+            interrupt_every,
+            calls: 0,
+        }
+    }
+}
+
+impl std::io::Read for ShortReader {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        self.calls += 1;
+        if self.interrupt_every > 0 && self.calls % self.interrupt_every == 0 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::Interrupted,
+                "injected interrupt",
+            ));
+        }
+        let avail = self.data.len() - self.pos;
+        if avail == 0 || buf.is_empty() {
+            return Ok(0);
+        }
+        let n = avail.min(self.chunk).min(buf.len());
+        buf[..n].copy_from_slice(&self.data[self.pos..self.pos + n]);
+        self.pos += n;
+        Ok(n)
+    }
+}
+
+fn unwrap_mibz2_kind(err: std::io::Error) -> Result<mibz2::ErrorKind, String> {
+    if err.kind() != std::io::ErrorKind::InvalidData {
+        return Err(format!("expected io::ErrorKind::InvalidData, got {err:?}"));
+    }
+    let inner = err
+        .into_inner()
+        .ok_or_else(|| "missing inner mibz2::Error".to_string())?;
+    let e = inner
+        .downcast::<mibz2::Error>()
+        .map_err(|_| "inner error was not mibz2::Error".to_string())?;
+    Ok(e.kind)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct StreamResult {
+    bytes: Vec<u8>,
+    err_kind: Option<mibz2::ErrorKind>,
+}
+
+/// Exercise one `BzReader` with a selected streaming API pattern and verify sticky-error
+/// semantics on any error.
+fn drive_reader<R: std::io::Read>(
+    r: &mut mibz2::BzReader<R>,
+    pattern: u64,
+    rng_seed: u64,
+) -> Result<StreamResult, String> {
+    use std::io::{BufRead, Read};
+    let mut prng = Rng(rng_seed | 1);
+    match pattern {
+        // 0: read_to_end into empty Vec
+        0 => {
+            let mut out = Vec::new();
+            match r.read_to_end(&mut out) {
+                Ok(n) => {
+                    if n != out.len() {
+                        return Err(format!("read_to_end returned {n}, buf len {}", out.len()));
+                    }
+                    Ok(StreamResult {
+                        bytes: out,
+                        err_kind: None,
+                    })
+                }
+                Err(e) => {
+                    let kind = unwrap_mibz2_kind(e)?;
+                    assert_sticky_err(r, &kind)?;
+                    Ok(StreamResult {
+                        bytes: out,
+                        err_kind: Some(kind),
+                    })
+                }
+            }
+        }
+        // 1: read_to_end into pre-populated Vec (prefix must remain untouched)
+        1 => {
+            let prefix = b"PRE-POP:";
+            let mut out = Vec::with_capacity(prefix.len() + (prng.below(64) as usize));
+            out.extend_from_slice(prefix);
+            match r.read_to_end(&mut out) {
+                Ok(n) => {
+                    if &out[..prefix.len()] != prefix {
+                        return Err("pre-populated Vec prefix corrupted on Ok".into());
+                    }
+                    let appended = out[prefix.len()..].to_vec();
+                    if n != appended.len() {
+                        return Err(format!(
+                            "pre-populated read_to_end returned {n}, appended {}",
+                            appended.len()
+                        ));
+                    }
+                    Ok(StreamResult {
+                        bytes: appended,
+                        err_kind: None,
+                    })
+                }
+                Err(e) => {
+                    if out.len() < prefix.len() || &out[..prefix.len()] != prefix {
+                        return Err("pre-populated Vec prefix corrupted on Err".into());
+                    }
+                    let appended = out[prefix.len()..].to_vec();
+                    let kind = unwrap_mibz2_kind(e)?;
+                    assert_sticky_err(r, &kind)?;
+                    Ok(StreamResult {
+                        bytes: appended,
+                        err_kind: Some(kind),
+                    })
+                }
+            }
+        }
+        // 2: random partial Read::read calls (including 0-byte read) followed by read_to_end drain
+        2 => {
+            let mut out = Vec::new();
+            let mut empty = [];
+            if let Err(e) = r.read(&mut empty) {
+                let kind = unwrap_mibz2_kind(e)?;
+                assert_sticky_err(r, &kind)?;
+                return Ok(StreamResult {
+                    bytes: out,
+                    err_kind: Some(kind),
+                });
+            }
+            let steps = 1 + prng.below(5);
+            for _ in 0..steps {
+                let sz = [1, 7, 64, 4093, 65_537][prng.below(5) as usize];
+                let mut tmp = vec![0u8; sz];
+                match r.read(&mut tmp) {
+                    Ok(0) => {
+                        return Ok(StreamResult {
+                            bytes: out,
+                            err_kind: None,
+                        });
+                    }
+                    Ok(n) => out.extend_from_slice(&tmp[..n]),
+                    Err(e) => {
+                        let kind = unwrap_mibz2_kind(e)?;
+                        assert_sticky_err(r, &kind)?;
+                        return Ok(StreamResult {
+                            bytes: out,
+                            err_kind: Some(kind),
+                        });
+                    }
+                }
+            }
+            let before = out.len();
+            match r.read_to_end(&mut out) {
+                Ok(n) => {
+                    if n != out.len() - before {
+                        return Err(format!(
+                            "partial+drain returned {n}, delta {}",
+                            out.len() - before
+                        ));
+                    }
+                    Ok(StreamResult {
+                        bytes: out,
+                        err_kind: None,
+                    })
+                }
+                Err(e) => {
+                    let kind = unwrap_mibz2_kind(e)?;
+                    assert_sticky_err(r, &kind)?;
+                    Ok(StreamResult {
+                        bytes: out,
+                        err_kind: Some(kind),
+                    })
+                }
+            }
+        }
+        // 3: BufRead::fill_buf + partial consume loop mixed with read_to_end drain
+        _ => {
+            let mut out = Vec::new();
+            let steps = 1 + prng.below(6);
+            for _ in 0..steps {
+                match r.fill_buf() {
+                    Ok([]) => {
+                        return Ok(StreamResult {
+                            bytes: out,
+                            err_kind: None,
+                        });
+                    }
+                    Ok(chunk) => {
+                        let take = if prng.below(3) == 0 {
+                            chunk.len()
+                        } else {
+                            1 + (prng.below(chunk.len() as u64) as usize)
+                        };
+                        out.extend_from_slice(&chunk[..take]);
+                        r.consume(take);
+                    }
+                    Err(e) => {
+                        let kind = unwrap_mibz2_kind(e)?;
+                        assert_sticky_err(r, &kind)?;
+                        return Ok(StreamResult {
+                            bytes: out,
+                            err_kind: Some(kind),
+                        });
+                    }
+                }
+            }
+            let before = out.len();
+            match r.read_to_end(&mut out) {
+                Ok(n) => {
+                    if n != out.len() - before {
+                        return Err(format!(
+                            "fill_buf+drain returned {n}, delta {}",
+                            out.len() - before
+                        ));
+                    }
+                    Ok(StreamResult {
+                        bytes: out,
+                        err_kind: None,
+                    })
+                }
+                Err(e) => {
+                    let kind = unwrap_mibz2_kind(e)?;
+                    assert_sticky_err(r, &kind)?;
+                    Ok(StreamResult {
+                        bytes: out,
+                        err_kind: Some(kind),
+                    })
+                }
+            }
+        }
+    }
+}
+
+fn assert_sticky_err<R: std::io::Read>(
+    r: &mut mibz2::BzReader<R>,
+    first_kind: &mibz2::ErrorKind,
+) -> Result<(), String> {
+    use std::io::{BufRead, Read};
+    let mut extra = Vec::new();
+    match r.read_to_end(&mut extra) {
+        Ok(n) => {
+            return Err(format!(
+                "sticky read_to_end succeeded with {n} bytes after {first_kind:?}"
+            ));
+        }
+        Err(e) => {
+            let k2 = unwrap_mibz2_kind(e)?;
+            if !extra.is_empty() {
+                return Err(format!(
+                    "sticky read_to_end appended {} bytes after {first_kind:?}",
+                    extra.len()
+                ));
+            }
+            if &k2 != first_kind {
+                return Err(format!(
+                    "sticky read_to_end changed kind from {first_kind:?} to {k2:?}"
+                ));
+            }
+        }
+    }
+    match r.fill_buf() {
+        Ok(b) => Err(format!(
+            "sticky fill_buf returned Ok({} bytes) after {first_kind:?}",
+            b.len()
+        )),
+        Err(e) => {
+            let k3 = unwrap_mibz2_kind(e)?;
+            if &k3 != first_kind {
+                return Err(format!(
+                    "sticky fill_buf changed kind from {first_kind:?} to {k3:?}"
+                ));
+            }
+            Ok(())
+        }
+    }
+}
+
+/// Verify `BzReader::read_to_string` on both empty and pre-populated Strings, including
+/// clean rollback to `orig_len` on invalid UTF-8 or corrupt streams.
+fn check_read_to_string<R: std::io::Read>(
+    mut make_reader: impl FnMut() -> mibz2::BzReader<R>,
+    want: &Result<Vec<u8>, mibz2::Error>,
+) -> Result<(), String> {
+    use std::io::Read;
+    for prefix in ["", "KEEP-UTF8-é:"] {
+        let mut r = make_reader();
+        let mut s = String::from(prefix);
+        match (want, r.read_to_string(&mut s)) {
+            (Ok(expected), Ok(n)) => {
+                let want_str = std::str::from_utf8(expected)
+                    .map_err(|_| "read_to_string succeeded on invalid UTF-8 bytes".to_string())?;
+                if n != want_str.len() {
+                    return Err(format!(
+                        "read_to_string returned {n}, expected {}",
+                        want_str.len()
+                    ));
+                }
+                if !s.starts_with(prefix) || &s[prefix.len()..] != want_str {
+                    return Err("read_to_string content mismatch".into());
+                }
+            }
+            (Ok(expected), Err(e)) => {
+                if std::str::from_utf8(expected).is_ok() {
+                    return Err(format!("read_to_string failed on valid UTF-8: {e:?}"));
+                }
+                if e.kind() != std::io::ErrorKind::InvalidData {
+                    return Err(format!(
+                        "invalid UTF-8 returned {:?}, expected InvalidData",
+                        e.kind()
+                    ));
+                }
+                if s != prefix {
+                    return Err(format!(
+                        "read_to_string did not roll back invalid UTF-8 (len {} vs {})",
+                        s.len(),
+                        prefix.len()
+                    ));
+                }
+            }
+            (Err(we), Ok(n)) => {
+                return Err(format!(
+                    "read_to_string succeeded ({n} bytes) when decode failed with {we:?}"
+                ));
+            }
+            (Err(we), Err(e)) => {
+                if s != prefix {
+                    return Err(format!(
+                        "read_to_string did not roll back on stream error (len {} vs {})",
+                        s.len(),
+                        prefix.len()
+                    ));
+                }
+                let got_kind = unwrap_mibz2_kind(e)?;
+                if got_kind != we.kind {
+                    return Err(format!(
+                        "read_to_string error kind {got_kind:?} != decode {:?}",
+                        we.kind
+                    ));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn read_api_fuzz(secs: u64, seed: u64, out_dir: Option<String>) {
+    use mibz2::bwt::OpenCells;
+    use mibz2::{BzReader, Kernels};
+    use std::io::Cursor;
+
+    let mut rng = Rng(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+    // Empty streams, UTF-8 text, non-UTF-8 binary, run-heavy, multi-stream, crafted bad CRC
+    let mut corpus: Vec<Vec<u8>> = vec![
+        compress(b"", 1),
+        compress(b"", 9),
+        compress("café 日本語 line\n".repeat(3_000).as_bytes(), 1),
+        compress(
+            &[b"valid-utf8-prefix ".as_slice(), &[0xff, 0xfe, 0x80, 0xc3]].concat(),
+            1,
+        ),
+    ];
+    for (_, data) in samples(&mut rng) {
+        let small = &data[..data.len().min(150_000)];
+        for level in [1, 9] {
+            corpus.push(compress(small, level));
+        }
+    }
+    corpus.push(
+        [
+            compress("stream-one\n".repeat(1_500).as_bytes(), 1),
+            compress(b"", 1),
+            compress("stream-two — Ω\n".repeat(2_000).as_bytes(), 9),
+        ]
+        .concat(),
+    );
+    // Multi-block stream with valid block 0 + bad CRC block 1
+    {
+        let good = compress(&rng.bytes(110_000), 1);
+        let ll: Vec<u8> = (0..30_000u32).map(|i| (i * 13 % 251) as u8).collect();
+        let mut bad_spec = Spec::of(ll, 7);
+        bad_spec.crc = Some(0xDEAD_BEEF);
+        corpus.push([good, craft(1, &[bad_spec], None)].concat());
+    }
+    let pipe_seeds: Vec<(Vec<u8>, Vec<u64>)> = pipeline_corpus(&mut rng)
+        .into_iter()
+        .map(|(_, z)| {
+            let starts = block_starts(&z);
+            (z, starts)
+        })
+        .collect();
+
+    let deadline = Instant::now() + Duration::from_secs(secs);
+    let (mut cases, mut bad) = (0u64, 0u64);
+    let mut outcomes: BTreeMap<String, u64> = BTreeMap::new();
+    let mut pattern_counts = [0u64; 4];
+    let mut utf8_checks = 0u64;
+    let mut short_reader_checks = 0u64;
+
+    while Instant::now() < deadline {
+        cases += 1;
+        // 1 in 4 cases unmutated valid (including multi-stream & invalid-UTF-8 valid bz2),
+        // 1 in 4 targeted multi-block mutation, 2 in 4 general mutation.
+        let t = match cases % 4 {
+            0 => corpus[rng.below(corpus.len() as u64) as usize].clone(),
+            1 => {
+                let (base, starts) = &pipe_seeds[rng.below(pipe_seeds.len() as u64) as usize];
+                edited(base, starts, &corpus, &mut rng)
+            }
+            _ => {
+                let mut z = corpus[rng.below(corpus.len() as u64) as usize].clone();
+                let edits = 1 + rng.below(3);
+                for _ in 0..edits {
+                    mutate(&mut z, &corpus, &mut rng, &near_start);
+                }
+                z
+            }
+        };
+
+        let want_bz2 = oracle(&t);
+        let want_decode = mibz2::decode(&t);
+        let pattern = rng.below(4);
+        pattern_counts[pattern as usize] += 1;
+        let sub_seed = rng.next();
+        let use_short = cases % 3 == 0;
+        let short_chunk = [1, 7, 137, 4096][rng.below(4) as usize];
+        let interrupt_every = if use_short {
+            [0, 3, 17][rng.below(3) as usize]
+        } else {
+            0
+        };
+        if use_short {
+            short_reader_checks += 1;
+        }
+
+        let run_all = || -> Result<String, String> {
+            // Sequential baseline (detect kernels)
+            let seq_res = if use_short {
+                let mut r =
+                    BzReader::new(ShortReader::new(t.clone(), short_chunk, interrupt_every));
+                drive_reader(&mut r, pattern, sub_seed)?
+            } else {
+                let mut r = BzReader::new(Cursor::new(t.clone()));
+                drive_reader(&mut r, pattern, sub_seed)?
+            };
+            // Sequential scalar kernels
+            let seq_scalar = {
+                let mut r = BzReader::with_kernels(Cursor::new(t.clone()), Kernels::scalar());
+                drive_reader(&mut r, (pattern + 1) % 4, sub_seed.wrapping_add(1))?
+            };
+            // Parallel default (cycling t = 1, 2, 4)
+            let threads = [1usize, 2, 4][cases as usize % 3];
+            let par_res = if use_short {
+                let mut r = BzReader::parallel(
+                    ShortReader::new(t.clone(), short_chunk, interrupt_every),
+                    threads,
+                );
+                drive_reader(&mut r, pattern, sub_seed)?
+            } else {
+                let mut r = BzReader::parallel(Cursor::new(t.clone()), threads);
+                drive_reader(&mut r, pattern, sub_seed)?
+            };
+            // Parallel OpenCells (directly stresses forward-anchor-lanes when feature-enabled)
+            let open_res = {
+                let open_t = if cases % 2 == 0 { 1 } else { 2 };
+                let mut r = BzReader::parallel_workers_with::<OpenCells>(
+                    Cursor::new(t.clone()),
+                    open_t,
+                    4 * open_t,
+                    Kernels::detect(),
+                );
+                drive_reader(&mut r, (pattern + 2) % 4, sub_seed.wrapping_add(2))?
+            };
+
+            // Cross-reader exact parity (bytes AND ErrorKind!)
+            if seq_res != seq_scalar {
+                return Err(format!(
+                    "seq vs seq_scalar diverged: {:?} (len {}) vs {:?} (len {})",
+                    seq_res.err_kind,
+                    seq_res.bytes.len(),
+                    seq_scalar.err_kind,
+                    seq_scalar.bytes.len()
+                ));
+            }
+            if seq_res != par_res {
+                return Err(format!(
+                    "seq vs par({threads}) diverged: {:?} (len {}) vs {:?} (len {})",
+                    seq_res.err_kind,
+                    seq_res.bytes.len(),
+                    par_res.err_kind,
+                    par_res.bytes.len()
+                ));
+            }
+            if seq_res != open_res {
+                return Err(format!(
+                    "seq vs open_cells diverged: {:?} (len {}) vs {:?} (len {})",
+                    seq_res.err_kind,
+                    seq_res.bytes.len(),
+                    open_res.err_kind,
+                    open_res.bytes.len()
+                ));
+            }
+
+            // Parity with mibz2::decode
+            match (&want_decode, &seq_res.err_kind) {
+                (Ok(want_bytes), None) => {
+                    if &seq_res.bytes != want_bytes {
+                        return Err(format!(
+                            "BzReader bytes (len {}) != decode (len {})",
+                            seq_res.bytes.len(),
+                            want_bytes.len()
+                        ));
+                    }
+                }
+                (Err(we), Some(gk)) => {
+                    if gk != &we.kind {
+                        return Err(format!(
+                            "BzReader error kind {gk:?} != decode {:?}",
+                            we.kind
+                        ));
+                    }
+                }
+                (Ok(_), Some(gk)) => {
+                    return Err(format!("decode succeeded but BzReader failed with {gk:?}"));
+                }
+                (Err(we), None) => {
+                    return Err(format!("decode failed with {we:?} but BzReader succeeded"));
+                }
+            }
+
+            // Read::read_to_string rollback & UTF-8 parity on every 2nd case
+            if cases % 2 == 0 {
+                check_read_to_string(|| BzReader::new(Cursor::new(t.clone())), &want_decode)?;
+                check_read_to_string(
+                    || BzReader::parallel(Cursor::new(t.clone()), threads),
+                    &want_decode,
+                )?;
+            }
+
+            // Parity with C libbzip2 oracle
+            match (&want_bz2, &seq_res.err_kind) {
+                (Ok(a), None) if *a == seq_res.bytes => Ok("both decode, same bytes".into()),
+                (Ok(_), None) => Err("DIFFERENT BYTES vs libbzip2".into()),
+                (Err(_), None) => Err("LIBBZIP2 FAILS, THIS DECODES".into()),
+                (Err(_), Some(k)) => {
+                    let name = format!("{k:?}");
+                    let short = name.split([' ', '{', '(']).next().unwrap_or("");
+                    Ok(format!("both fail ({short})"))
+                }
+                (Ok(_), Some(k)) => {
+                    let name = format!("{k:?}");
+                    let short = name.split([' ', '{', '(']).next().unwrap_or("");
+                    Ok(format!("libbzip2 decodes, this refuses ({short})"))
+                }
+            }
+        };
+
+        if cases % 2 == 0 {
+            utf8_checks += 1;
+        }
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run_all)) {
+            Ok(Ok(outcome)) => {
+                *outcomes.entry(outcome).or_default() += 1;
+            }
+            Ok(Err(why)) => {
+                bad += 1;
+                report(&out_dir, &t, cases, &why);
+                *outcomes.entry(format!("FAILURE: {why}")).or_default() += 1;
+            }
+            Err(_) => {
+                bad += 1;
+                report(&out_dir, &t, cases, "read-api: panic");
+                *outcomes.entry("PANIC".into()).or_default() += 1;
+            }
+        }
+    }
+
+    println!(
+        "{cases} read-api cases in {secs} s (seed {seed}, forward_lanes={}), {bad} failures",
+        cfg!(feature = "forward-anchor-lanes")
+    );
+    println!(
+        "patterns: read_to_end={}, prepop={}, partial+drain={}, fill_buf+drain={}; \
+         read_to_string_cases={utf8_checks}, short_reader_cases={short_reader_checks}",
+        pattern_counts[0], pattern_counts[1], pattern_counts[2], pattern_counts[3]
+    );
+    for (o, n) in &outcomes {
+        println!("{n:>9}  {o}");
+    }
+    std::process::exit(if bad == 0 { 0 } else { 1 });
 }

@@ -1,0 +1,9 @@
+{"name": "synthetic: abundant independent work, admissions absorbed", "max_live": 10, "attempts": 30,
+ "windows": [
+  {"t": "w0", "live": 0, "spare": 20, "useful": 0, "pending": 0, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w1", "live": 2, "spare": 18, "useful": 2, "pending": 0, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w2", "live": 3, "spare": 16, "useful": 3, "pending": 1, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w3", "live": 4, "spare": 14, "useful": 4, "pending": 1, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w4", "live": 4, "spare": 12, "useful": 4, "pending": 1, "duplicates": 0, "capability_blocked": 0, "reliable": true},
+  {"t": "w5", "live": 4, "spare": 10, "useful": 4, "pending": 0, "duplicates": 0, "capability_blocked": 0, "reliable": true}
+ ]}

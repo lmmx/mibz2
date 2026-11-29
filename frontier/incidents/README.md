@@ -35,4 +35,6 @@ Evidence and reason: the claim, delta or commit that now owns the issue, or why 
 a duplicate, or verified resolved.
 ```
 
+**One review per report, cheaply serialised.** Incident review takes no hold, so under a swarm every reader of `brief` sees the same reports at once (2026-11-28T234500Z-05222e; again in 2026-11-29T003100Z-b7e2d4, where two reviewers each used a branch-name mutex but different names, so neither collided). Before writing receipts, push a one-commit branch named `incidents/review-<earliest unreviewed report's filename stem>` from current master; a sibling doing the same is refused non-fast-forward and takes other work. Use exactly this name, never one of your own devising: the mutex works only if every reviewer derives the same name. Check `git ls-remote origin 'refs/heads/incidents/review-*'` and open PRs first. This is a courtesy, not a lock: a lapsed or abandoned branch blocks nothing.
+
 Dispositions: `transient`, `duplicate`, `tracked`, `resolved`. Tracked stops the pressure because a claim now carries the issue; it does not certify a fix. Resolved needs evidence. A recurrence is a new report and brings the pressure back. No standing reviewer, mandatory investigation or change of permissions follows from a report.

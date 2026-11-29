@@ -21,6 +21,7 @@ Does shipping this zero-new-`unsafe` default `A6a` redesign on `master` pass all
 """
 why = """
 Delivers `-5.7%..-10.0%` 1W and `-7.3%..-8.4%` 8W whole-decoder Wikidata CPU directly on the shipped default `OpenCells` path (and `-7.6%..-8.6%` on `--features forward-anchor-lanes`) without waiting for `mtf-fold`, with `#![forbid(unsafe_code)]` in `src/open.rs` and `src/open/outq.rs`, `0` new `unsafe`, `0 B` extra heap/RSS, and zero guard regressions.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/default-a5a6a-fast` at `b1299350c8e32fe8c954e66f71d3a2e86aeb655b` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Verified zero-unsafe lazy thin[a] + Slot8 pre-build + C6 i9 recipe preserved on origin; rebase when src/open.rs is free.
 """
 stop_test = """
 Frozen before data (C2 never relaxed):
@@ -39,4 +40,5 @@ links = [
   "frontier/claims/fold-a5a6a-fast-pass1-pass2.toml",
   "frontier/claims/a6c-wire-redesign.toml",
   "frontier/claims/runs-front-i9-rescue.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]
