@@ -6,8 +6,10 @@
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
                           [--state launching|active|draining|stopped] --reason R
     swarm.py run charge TAG --live N --spare N --useful N --pending N --duplicates N
-                           --capability-blocked N --reliable 1|0
+                           --capability-blocked N --reliable 1|0 [--arrivals N] [--can a,b]
                                               flux only: one attempt, before each creation
+    swarm.py regulate [--arrivals N] [--headroom N] [--can a,b]
+                                              regulatory swarm: distinct takeable recovery actions
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
     swarm.py depart [--prune]                 departure check; --prune deletes local branches already on a remote ref
@@ -48,6 +50,18 @@ INTS = (
 CLAUDE_DEFAULT = 49
 FLOW_START_RATE = 2  # admissions per window before any absorption has been observed
 FLOW_OBSERVATIONS = ("useful", "pending", "duplicates", "capability_blocked")
+# While a congestion or duplicate pause holds, at most this many fresh peers a window may still be
+# admitted against distinct remedies sensed by the shared recovery projection (pressure_relief.py),
+# never against a custodian's count. Each is told only `take one`.
+RECOVERY_PER_WINDOW = 1
+# A claim is part of the swarm's regulation when its premises name one of these (`regulate`).
+REGULATION_PREMISES = (
+    "frontier/sensate-backpressure.md",
+    "frontier/SWARM.md",
+    "frontier/swarm.toml",
+    "frontier/tools/swarm.py",
+)
+SIBLING_CAN = "shell,repo-write"  # what a fresh sibling is assumed to have, unless --can says more
 CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
 FEEDBACK_REF = "refs/heads/swarm/feedback"
@@ -421,13 +435,16 @@ def flow_decide(flow, obs, window, ceiling):
     below 1) when nothing was absorbed, unchanged with no admissions to judge, and 1 after a pause
     (hysteresis: recovery restarts slow). Admissions never carry over: unused budget is lost at the
     window's end and skipped windows earn nothing, so no burst exceeds the rate. An unreviewed
-    duplicate or integration congestion pauses the rate to 0 for the rest of the window. Each
+    duplicate or integration congestion pauses the rate to 0 for the rest of the window; while it
+    holds, at most RECOVERY_PER_WINDOW peers may still enter against `recovery`, the number of
+    distinct eligible remedies the shared recovery projection senses less pending arrivals (counted
+    in `recovery`, not `admitted`, and judged for absorption with them). Each
     reason for admitting nobody names the constructive action that would remove it, or says that
     none exists here; the decision never assigns that action to anyone.
     """
     flow = dict(flow or {})
     if flow.get("window") != window:
-        prev, rate = flow.get("admitted", 0), flow.get("rate")
+        prev, rate = flow.get("admitted", 0) + flow.get("recovery", 0), flow.get("rate")
         if rate is None:
             rate = FLOW_START_RATE
         elif flow.get("paused"):
@@ -435,7 +452,8 @@ def flow_decide(flow, obs, window, ceiling):
         elif prev > 0:
             useful = obs["useful"]
             rate = rate + 1 if useful >= prev else (rate if useful > 0 else max(1, rate // 2))
-        flow = {"window": window, "rate": rate, "admitted": 0, "paused": False}
+        flow = {"window": window, "rate": rate, "admitted": 0, "recovery": 0, "paused": False}
+    flow.setdefault("recovery", 0)
     flow["rate"] = max(0, min(flow["rate"], ceiling))  # a lowered ceiling applies at once
     restraints = []
     if obs["duplicates"] > 0:
@@ -450,11 +468,24 @@ def flow_decide(flow, obs, window, ceiling):
         )
     if restraints:
         flow.update(rate=0, paused=True)
-        return (
-            flow,
-            False,
-            "paused: " + "; ".join(restraints) + "; resumes at 1 in a later clear window",
-        )
+        why = "paused: " + "; ".join(restraints) + "; resumes at 1 in a later clear window"
+        supply = obs.get("recovery") or 0
+        if (
+            ceiling > 0
+            and supply > 0
+            and obs["live"] < obs["max_live"]
+            and flow["recovery"] < min(RECOVERY_PER_WINDOW, supply)
+        ):
+            flow["recovery"] += 1
+            return (
+                flow,
+                True,
+                f"{why}; recovery admission {flow['recovery']} of {RECOVERY_PER_WINDOW} this window "
+                f"against {supply} sensed takeable remed(ies) (brief, Sensed first priority)",
+            )
+        if supply <= 0 and obs.get("recovery_note"):
+            why += f"; no recovery admission: {obs['recovery_note']}"
+        return flow, False, why
     if obs["live"] >= obs["max_live"]:
         return (
             flow,
@@ -536,6 +567,7 @@ def run_charge(tag, live_count, spare, obs=None):
         (bool(missing), "unknown observation(s): " + ", ".join(missing)),
         (obs.get("reliable") != 1, "the observation is not affirmed reliable (--reliable 1)"),
         (ceiling is None, "flux_max_rate is unknown"),
+        (ceiling == 0, "flux_max_rate is 0: the owner has stopped recruitment"),
         (
             started is None or not isinstance(check, int) or check <= 0,
             "the run's windows are unknown",
@@ -545,12 +577,14 @@ def run_charge(tag, live_count, spare, obs=None):
     if refused:
         sys.exit("not charged; admit nobody:\n- " + "\n- ".join(refused))
     window = int((t - started).total_seconds() // (check * 60))
-    flow, admit, why = flow_decide(
-        data.get("flow"),
-        {**obs, "live": live_count, "max_live": max_live, "spare": spare},
-        window,
-        ceiling,
-    )
+    full = {**obs, "live": live_count, "max_live": max_live, "spare": spare}
+    if obs["duplicates"] > 0 or congested(obs["pending"], obs["useful"]):
+        # Only a pause can open the recovery lane, so only then is the (slower) projection read.
+        remaining = min(max_live - live_count, max_launches - data.get("attempts", 0))
+        full["recovery"], full["recovery_note"] = recovery_admissions(
+            obs.get("arrivals"), remaining, obs.get("can")
+        )
+    flow, admit, why = flow_decide(data.get("flow"), full, window, ceiling)
     nxt = stamp(started + dt.timedelta(minutes=check * (window + 1)))
     if not admit:
         reason = f"deferred: {why}"
@@ -558,7 +592,7 @@ def run_charge(tag, live_count, spare, obs=None):
             data.update({"flow": flow, "reason": reason, "updated_at": stamp(t)})
             ok, _ = write_ref(RUN_PREFIX + tag, "run.json", data, sha, f"run {tag}: {reason[:60]}")
             if not ok:
-                reason += " (record not updated: moved first or push failed)"
+                why += " (record not updated: moved first or push failed)"
         print(
             f"deferred; admit nobody now: {why}\nnext window opens {nxt}; charge nothing, retry then"
         )
@@ -580,6 +614,228 @@ def run_charge(tag, live_count, spare, obs=None):
         f"charged attempt {data['attempts']} of {max_launches} ({why}): create exactly one sibling "
         "now, told only `take one`; on refusal or doubt, stop recruitment (never refund or retry)"
     )
+    return 0
+
+
+def _tool(name):
+    """Import frontier/tools/<name>.py as the module `name` (pressure_relief imports `frontier`)."""
+    tools = str(ROOT / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import importlib
+
+    return importlib.import_module(name)
+
+
+def sense_recovery(can=SIBLING_CAN):
+    """The sensed first-priority recovery frontier, read exactly as `frontier.py brief` reads it.
+
+    Returns (projected, f, prs, signals) from pressure_relief.sensed_frontier over fresh shared
+    state, or (None, reason) pairs as (None, None, None, reason) when anything is unknown, stale or
+    not installed. Unknown is never an empty frontier, and never admission authority.
+    """
+    try:
+        pr = _tool("pressure_relief")
+        if not hasattr(pr, "sensed_frontier"):
+            return None, None, None, "the live recovery adapter (sensed_frontier) is not installed"
+        f = _tool("frontier")
+        claims, cards = f.load("claims"), f.load("blog")
+        all_holds = f.holds(strict=True)
+        flags = f.open_flags(fetch=True, strict=True)
+        prs, pr_error = f.read_open_prs()
+        if prs is None:
+            return None, None, None, f"open PRs unknown: {pr_error}"
+        review_lines, pending = f.review_projection(claims + cards, prs, pr_error)
+        queue_state = f.read_workstation_queue_state(fetch=True)
+        caps = set((can or "").split(",")) - {""}  # as `brief --can` passes it
+        pressure = f.workstation_pressure(
+            claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=caps
+        )
+        r2r = f.result_to_release(
+            claims,
+            all_holds,
+            flags,
+            prs,
+            pr_error,
+            review_lines,
+            pending,
+            queue_state,
+            pressure,
+            can=caps,
+        )
+        signals, issues, fresh = pr.observe(queue_state=queue_state, f=f)
+        if fresh is not True:
+            return None, None, None, "snapshot not fresh: " + "; ".join(issues or ["unknown"])
+        projected = pr.sensed_frontier(
+            signals,
+            claims=claims,
+            all_holds=all_holds,
+            live=f.live,
+            prs=prs,
+            pressure=pressure,
+            release_ids=r2r["release_state"].get("release_critical_ids") or (),
+            can=caps,
+            fresh=True,
+        )
+        projected["issues"] = issues
+        return projected, f, prs, signals
+    except SystemExit as exc:  # frontier's strict readers exit on unknown state
+        return None, None, None, f"shared state unknown ({exc})"
+    except Exception as exc:  # the sensor must never authorise on failure
+        return None, None, None, f"recovery sensor failed ({type(exc).__name__}: {exc})"
+
+
+def recovery_admissions(arrivals, remaining, can=None):
+    """(supply, note) for flux's recovery lane: distinct sensed remedies less pending arrivals.
+
+    Pending arrivals (siblings started but not yet holding) consume supply; unknown arrivals or an
+    unknown projection supply nothing. The bound is pressure_relief.recovery_supply's.
+    """
+    if arrivals is None:
+        return 0, "pending arrivals unknown (pass --arrivals N)"
+    projected, _f, _prs, why = sense_recovery(can or SIBLING_CAN)
+    if projected is None:
+        return 0, why
+    supply = _tool("pressure_relief").recovery_supply(
+        projected, ordinary=0, pending=arrivals, remaining=max(0, remaining)
+    )
+    return supply, "" if supply else "no distinct takeable remedy beyond pending arrivals"
+
+
+def regulation_ids(claims):
+    """Claims that make up the swarm's regulation: live cards premised on its mechanism files."""
+    return sorted(
+        c["id"]
+        for c in claims
+        if c.get("status") in ("open", "review", "blocked")
+        and set(c.get("premises") or ()) & set(REGULATION_PREMISES)
+    )
+
+
+def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True):
+    """The recovery subset restricted to regulation, through the same projection and actions.
+
+    Roots are each unfinished regulatory claim (its open claim or its PR's integration) and the
+    observed red-check or lineage obstructions on PRs carrying a regulatory claim. Leaves are
+    classified only by the existing atomic acquisition paths (claim_action, integration_action),
+    so held, external and unknown actions supply nothing; shared dependencies count once.
+    """
+    by_id = {c["id"]: c for c in claims}
+    reg = set(regulation_ids(claims))
+    heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in prs}
+    headers = {p.get("number"): pr.claim_header(p.get("body")) for p in prs}
+    actions, roots = {}, []
+
+    def integration(n):
+        a = pr.integration_action(
+            n, heads[n], headers.get(n), claims=by_id, all_holds=all_holds, live=live
+        )
+        actions[a.key] = a
+        return a.key
+
+    for sig in signals:
+        if sig.action.startswith("integration:"):
+            n = int(sig.action.split(":")[1])
+            if headers.get(n) in reg and n in heads:
+                roots.append(pr.Signal(sig.key, integration(n), sig.reason))
+    for cid in sorted(reg):
+        c = by_id[cid]
+        prn = [n for n, h in headers.items() if h == cid]
+        if prn:
+            for n in sorted(prn):
+                roots.append(
+                    pr.Signal(
+                        f"regulation:{cid}",
+                        integration(n),
+                        f"regulatory mechanism awaiting integration (#{n})",
+                    )
+                )
+            continue
+        a = pr.claim_action(cid, claims=by_id, all_holds=all_holds, live=live, can=can)
+        actions[a.key] = a
+        roots.append(
+            pr.Signal(f"regulation:{cid}", a.key, "regulatory mechanism not yet operational")
+        )
+    projected = pr.project(roots, actions, fresh=fresh)
+    projected["actions"], projected["roots"] = actions, {s.key: s.reason for s in roots}
+    return projected
+
+
+def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
+    """(n, bounds): at most one launch per distinct eligible action, less pending arrivals.
+
+    A `claim:` action needs a new live hold; an integration's `take-review` transfers an existing
+    reservation, so it needs none. Every bound is a ceiling, never a target; the floor is zero.
+    """
+    need_hold = sum(1 for k in eligible if k.startswith("claim:"))
+    bounds = {
+        "eligible less arrivals": max(0, len(eligible) - max(0, arrivals)),
+        "launch target": max(0, target),
+        "free holds": min(need_hold, max(0, free_holds)) + (len(eligible) - need_hold),
+    }
+    if headroom is not None:
+        bounds["native headroom"] = max(0, headroom)
+    return min(bounds.values()), bounds
+
+
+def regulate(arrivals, headroom, can):
+    """Print the regulatory swarm's distinct takeable actions and its launch bound. 0, or 1 if unknown.
+
+    The bound is min(eligible actions - pending arrivals, launch target, native headroom when given,
+    free live holds for actions that need a new hold); floor zero. It is a ceiling, never a target.
+    """
+    unknown = fetch_master()
+    if unknown:
+        print(f"unavailable; launch nobody: {unknown}")
+        return 1
+    values, problems = settings()
+    state, words = tempo(values)
+    if problems or state == "quiet":
+        print("unavailable; launch nobody: " + ("; ".join(problems) or words))
+        return 1
+    drain = drained()
+    if drain:
+        print(f"launch nobody: {drain}")
+        return 1
+    if arrivals is None:
+        print("unavailable; launch nobody: pending arrivals unknown (pass --arrivals N, 0 if none)")
+        return 1
+    caps = set((can or SIBLING_CAN).split(",")) - {""}
+    projected, f, prs, signals = sense_recovery(",".join(sorted(caps)))
+    if projected is None:
+        print(f"unavailable; launch nobody: {signals}")
+        return 1
+    pr = _tool("pressure_relief")
+    try:
+        claims, all_holds = f.load("claims"), f.holds(strict=True)
+        limit = f.reservation_limit()
+    except SystemExit as exc:
+        print(f"unavailable; launch nobody: shared state unknown ({exc})")
+        return 1
+    reg = regulation_frontier(
+        pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps
+    )
+    eligible = reg["eligible"]
+    free = max(0, limit - sum(1 for _, v in all_holds.values() if f.live(v)))
+    n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
+    print(f"Regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
+    for key, origins in eligible.items():
+        print(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
+    for root, why in reg["blocked"]:
+        print(f"- not takeable: {root}: {why}")
+    print(
+        "bound: "
+        + ", ".join(f"{k} {v}" for k, v in bounds.items())
+        + ("" if headroom is not None else " (native headroom not given: also bounded by it)")
+    )
+    if n == 0:
+        print("launch nobody: no distinct takeable regulatory action (empty means stop)")
+    else:
+        print(
+            f"launch at most {n} fresh sibling(s), each told only: take one, within regulation "
+            "(the actions above; acquire atomically before substantive work; a lost acquisition "
+            "means choose another in scope or depart)"
+        )
     return 0
 
 
@@ -1276,9 +1532,8 @@ def _main(argv):
             )
         elif sub == "charge":
             obs = {k: num("--" + k.replace("_", "-")) for k in FLOW_OBSERVATIONS}
-            return run_charge(
-                argv[3], num("--live"), num("--spare"), {**obs, "reliable": num("--reliable")}
-            )
+            obs.update(reliable=num("--reliable"), arrivals=num("--arrivals"), can=opt("--can"))
+            return run_charge(argv[3], num("--live"), num("--spare"), obs)
         else:
             print(__doc__)
             return 2
@@ -1303,6 +1558,8 @@ def _main(argv):
                     rr = "" if rate is None else f", rate {rate}"
                     print(f"    {t}: admitted {n}{rr}{shown}; {why}")
         return 0
+    if cmd == "regulate":
+        return regulate(num("--arrivals"), num("--headroom"), opt("--can"))
     if cmd == "consolidation":
         claims = [
             {**tomllib.loads(p.read_text(encoding="utf-8")), "id": p.stem}

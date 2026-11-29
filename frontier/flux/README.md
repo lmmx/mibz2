@@ -29,8 +29,17 @@ fixed baseline admits 4 a window, gated only by capacity, supply and attempts.
 | abundant | 2, 3, 4, 4, 4, 4 = 21 | 24 | - |
 | congestion | 2, 3, 0, 0, 1, 2, 3 = 11 | 28 | - |
 | depleting | 2, 2, 0, 1 = 5 | 7 | - |
+| congestion-recovery | 2, 3, 1 (recovery lane), 1 (recovery lane), 0 (no remedy sensed), 1, 2 = 10 | 28 | - |
 
 Read with the caveat above: the conditions do not respond to the policy, so fewer admissions into
 the 03c7dc congestion is a decision difference, not a measured gain. In the real run the two
 admissions at 21:34 and 21:42 entered while #1411 was being duplicated. The rule would have held
 them and pointed at the pending reviews and the duplicate incident instead.
+
+`synthetic-congestion-recovery.json` (29 November, with the recovery lane) adds `recovery`: the
+number of distinct takeable remedies the shared recovery projection senses, less pending arrivals.
+Its row above was worked by hand before its first replay. While congestion pauses ordinary inflow,
+one peer a window still enters against a sensed remedy (w2, w3); with none sensed (w4) nobody
+enters, though congestion persists; the ordinary rate restarts at 1 only once congestion itself
+clears (w5), not when a remedy was admitted. In a live run `swarm.py run charge` computes this
+number itself from `pressure_relief.sensed_frontier`, never from a custodian's count.
