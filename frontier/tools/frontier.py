@@ -195,6 +195,31 @@ def swarm_module():
     return mod
 
 
+def recovery_module():
+    """frontier/tools/pressure_relief.py (the sensed recovery projection), or None."""
+    import importlib.util
+
+    path = ROOT / "tools" / "pressure_relief.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("frontier_pressure_relief", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can):
+    """The brief's sensed first-priority subset (frontier/README.md). Never fails."""
+    mod = recovery_module()
+    if mod is None:
+        return ["- unknown: recovery projection not installed"]
+    return mod.brief_lines(
+        sys.modules[__name__], claims=claims, all_holds=all_holds, prs=prs,
+        pressure=pressure, release_ids=rel_state.get("release_critical_ids") or (),
+        queue_state=queue_state, can=can,
+    )
+
+
 def swarm_lines():
     """The brief's swarm section: launch target, quiet, run records and incidents. Never fails."""
     mod = swarm_module()
@@ -3482,6 +3507,10 @@ def brief(can, rules=False):
         + ("\n".join(f"- {c['id']}: {c['needs_louis']}" for c in louis) or "- nothing")
     )
     print("\n## Swarm (launch, quiet, runs, incidents)\n" + "\n".join(swarm_lines()))
+    print(
+        "\n## Sensed first priority (recovery; ahead of routine P1, never over safety or held work)\n"
+        + "\n".join(recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can))
+    )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
     print(
         "\n## Open flags\n"
