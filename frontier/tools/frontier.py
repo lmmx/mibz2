@@ -892,7 +892,10 @@ def take_review(cid, number, head, by, hours):
     sha, lease = all_holds.get(cid, (None, None))
     # Recovery of exact-pin work that never had (or no longer has) a reservation:
     # the lease records unattested provenance, never a fabricated producer lease.
-    recovered = lease is None
+    # A released or expired consolidation lease decided the claim's shape; it produced none of
+    # the PR's commits and its base is the master that decision read, not the PR's work base.
+    # It is no producer provenance, so recover as for an unreserved claim.
+    recovered = lease is None or (lease.get("purpose") == "consolidation" and not live(lease))
     if recovered:
         mb_rc, work_base = git("merge-base", "origin/master", head)
         if mb_rc:

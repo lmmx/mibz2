@@ -2238,6 +2238,40 @@ class TestFrontierStress(unittest.TestCase):
         # Lease stayed released throughout all refusals.
         self.assertTrue(mod.holds()["run-a"][1]["released"])
 
+    def test_released_consolidation_lease_is_not_a_work_base(self) -> None:
+        """A released consolidation lease's base never blocks integrating an older pending PR.
+
+        Replays PR #1540: hold/pulsed-flux carried only a released consolidation lease whose
+        base was the master the decision read, newer than the PR's branch point, so both
+        `claim` (pending PR) and `take-review` (ancestry) refused (take-review-consolidation-base).
+        """
+        author, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        sha, lease = mod.holds()["run-a"]
+        consolidation = {**lease, "purpose": "consolidation", "base": "f" * 40,
+                         "owned_paths": [], "mechanisms": [], "released": True}
+        self.assertTrue(mod.write_lease("run-a", consolidation, sha, sha)[0])
+
+        # A live consolidation lease still refuses: its holder integrates, or it lapses.
+        sha, lease = mod.holds()["run-a"]
+        live_lease = {**lease, "released": False, "expires": "2999-01-01T00:00:00+00:00"}
+        self.assertTrue(mod.write_lease("run-a", live_lease, sha, sha)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit):
+                mod.take_review("run-a", 42, head, "reviewer", 1)
+        sha, lease = mod.holds()["run-a"]
+        self.assertTrue(mod.write_lease("run-a", consolidation, sha, sha)[0])
+
+        # Released: recovered with unattested provenance on the PR's own merge-base.
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("run-a", 42, head, "reviewer", 1)
+        got = mod.holds()["run-a"][1]
+        self.assertEqual((got["phase"], got["pr"], got["pr_head"]), ("integration", 42, head))
+        self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+        self.assertEqual(got["base"], _git(author, "merge-base", "origin/master", head))
+        self.assertNotEqual(got.get("purpose"), "consolidation")
+        self.assertTrue(mod.live(got))
+
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
         _, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
