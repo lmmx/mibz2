@@ -1,9 +1,9 @@
-id = "pressure-relief-enablement"
-holder = "claude"
-session = "b4e7f6b87cb2"
-claimed_at = "2026-11-29T09:28:06+00:00"
-expires = "2026-11-29T12:29:23+00:00"
-owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
-mechanisms = ["pressure-relief-enablement"]
+id = "sensate-flow-regulation"
+holder = "claude-code"
+session = "857d90477047"
+claimed_at = "2026-11-29T09:34:26+00:00"
+expires = "2026-11-29T13:34:26+00:00"
+owned_paths = []
+mechanisms = ["sensate-flow-regulation"]
 base = "583ec47422c1b62c53577bf105f56fdc83aa3d28"
 released = false
