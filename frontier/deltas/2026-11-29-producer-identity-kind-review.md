@@ -9,7 +9,7 @@ evidence: PR #1562 head 9ed3da63 reviewed and integrated; merged with master 5bd
 - Points (c) and (d) hold: every `claim` refusal starts `refused:` and names kind and instance prefix, never the session; `verify`, `renew`, `yield-review` (via `mine()`) and `release` refuse a session copied into another checkout.
 - Legacy leases (no `instance`) keep the name rule, so leases live today, including this PR's own producer lease, behave as before.
 - I took this integration from a different checkout under `--by claude-code` (the producer was `claude`, legacy lease), as the PR body asked.
-**What changed:** the claim set to `done`, this delta; no code change.
+**What changed:** this delta; no code change. The claim goes to `done` in a follow-up once this merges (take-review pins the card at `review` on the exact head).
 **What's next:** `finish-review` on the exact merge. `lease-and-consolidation-freshness` shares `frontier.py` and is now free of this hold.
 **Caveats:** the id is self-declared (a fresh clone or deleted file mints a new one), as the PR says; it separates checkouts, not principals. `finish-review`/`cancel-review` remain instance-free by design. I did not re-derive the incidents behind (c)/(d).
 **Incidents:** none
