@@ -7,4 +7,4 @@ expires = "2026-11-30T01:28:16+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["integration-handoff"]
 base = "a65205334a1f7bd6da90cc1fb285e75d20dda7ce"
-released = false
+released = true
