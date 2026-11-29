@@ -133,6 +133,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Record 0.5.18 i9 release-scaling and crossover; close release-0-5-18 ([#1363](https://github.com/lmmx/mibz2/pull/1363))
 - admit ab-station-ledger claim ([#1364](https://github.com/lmmx/mibz2/pull/1364))
 
+- **Direct Rust `abi3-py310` text mode and streaming `BZ2Decompressor` (#1397).** `mibz2.open(...,
+  "rt")` decodes strict UTF-8 in Rust, `mibz2.BZ2Decompressor` decodes incrementally, and
+  `Reader::read1` is bound from Rust (`0` new `unsafe`, zero packaging change). Against the
+  standard library's `bz2`, the decompressor is 6.64×–6.95× faster on `text.bz2` and 13.09× on the
+  12-stream `wikidata.bz2`. These are interface gains, measured against CPython's module, not a
+  change to the decoder.
+- **Safe direct `BzReader::read_to_end` / `read_to_string` (#1398).** Both decode straight into
+  the caller's buffer, `BufRead::fill_buf`/`consume` gain a fast path, and the 1-thread reader's
+  first 4 MiB chunk is allocator-zeroed instead of memset (`0` new `unsafe`). The release's one
+  change to the bench binary is `ReadSource<File>::view`. Its other 328 decode functions are
+  instruction-identical to 0.5.18.
+
+**The paired run on CI (RELEASING §3.2)** compared `v0.5.18` at `edf2ceaf` with master `63cd497a`
+(src identical to candidate `00df0ba3`; Benchmark run
+[46192094620](https://github.com/lmmx/mibz2/actions/runs/46192094620), **AMD EPYC 9V45 96-Core
+Processor**, 4 CPUs on 2 physical cores, 10 rounds, rustc 1.99.1). Outputs were the same bytes on
+every cell, and the assessment found no change on its four measures. Faster at 1 thread: `runs`
+−14.6% (RSS −17.7%), `onebyte` −10.0% (RSS −12%), `pattern` −8.4% (RSS −25%); `records` 4T −4.5%.
+Flagged slower with the interval excluding 1: Wikidata 1T +1.8% (+0.3, +3.2), `onebyte` 4T +4.2%,
+`random` 2T +1.7%. No changed instruction runs at 2 threads or more, and the i9 gate below does
+not reproduce the Wikidata flag.
+
+**Pre-release physical i9 regression gate (RELEASING §3.5): VALID PASS.** Candidate `00df0ba3`
+against `v0.5.18` (`edf2ceaf`) on the i9-10900K (`release-preflight/20261128T230830Z.tar.gz`,
+evidence `54767187`, sha256 `2b13c92b…160d`, 12 paired rounds, 100% byte parity, zero primary
+regressions):
+- **Wikidata:** no change at any thread count. 1T 1.018 [0.978, 1.061], 2T 0.990 [0.971, 1.008],
+  4T 1.001 [0.978, 1.025], 8T 0.996 [0.988, 1.005], 10T 0.994 [0.980, 1.009], 12T 0.993
+  [0.972, 1.014], 16T 1.001 [0.971, 1.032], 20T 1.013 [0.976, 1.050].
+- **`text`:** **1T 0.983 [0.974, 0.992] (−1.7%, peak RSS −1.8 MB)**. 2T to 20T show no change,
+  the widest being 10T 1.021 [0.991, 1.052].
+- **Secondary guards and memory:** **`onebyte` 1T 0.900 [0.880, 0.920] (−10%, −4.2 MB)**,
+  **`pattern` 1T 0.942 [0.914, 0.971] (−5.8%, RSS −25%)**, `records` 1T 0.991 [0.984, 0.999]. Every
+  other secondary cell is ≤ 1.006, and every peak RSS ratio is ≤ 1.018.
+
+**Worker counts (RELEASING §5c): recalibrated on `00df0ba3`; shipped trims unchanged.**
+`recalibrate-0519/run-20261128T221506Z.tar.gz` (evidence `0305d868`, sha256 `adaff801…0951`),
+under the 0.5.18 rule frozen before the data:
+- **Pinned family (648/648 rows, valid):** no candidate adopts at 10, 8, 6 or 4 threads. `occ-8-32`
+  at 10T is again a split: Wikidata ×4 0.919 [0.896, 0.942], but `text` 1.095 slower and memory
+  1.07 (`A FINDING, NOT ADOPTED`, as the registration predicted).
+- **Unpinned family (1,152/1,152 rows, valid, `Cpus_allowed_list: 0-19`):** no candidate adopts
+  at 4, 6, 8, 10, 12, 16 or 20 threads. 0.5.18's field-format VOID is gone.
+
+**Features reviewed (RELEASING §3.3):** `Cargo.toml` is byte-identical to 0.5.18, and its features
+stand as reviewed then. Lapsed candidates for separate PRs are `a6b-endpoint-redesign` and,
+once its promotion is decided, `forward-anchor-lanes`.
+
+**Release scaling and team threshold (RELEASING §5, §5a):** `bench-release-scaling` and
+`bench-crossover` are queued at `v0.5.19` (`d7f1e388`). Their figures will be recorded here once
+the i9 bundles return.
+
 ## [0.5.18](https://github.com/lmmx/mibz2/compare/v0.5.17...v0.5.18) - 2026-11-28
 
 ### <!-- 1 -->Features
