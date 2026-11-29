@@ -4,17 +4,20 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 3
-status = "idea"
+status = "open"
 owned_paths = ["src/block.rs", "src/stream.rs", "src/python.rs"]
 mechanisms = ["allocation"]
 needs_louis = ""
 question = """
 Narrowed 28 November 2026 (consolidation, delta 2026-11-28-allocator-fixed-threshold-buffers): the `Seq::read_to_end` half landed in #1398 (`b4135e21`, released in 0.5.19's candidate: `-6.3%..-6.6%` wikidata `Seq` `read_to_end` CPU, `-50%..-62%` on `runs`/`onebyte`), so only the `syms` half remains.
 
-#1192 (read-io-and-block-framing, axis C) found that the 1.80 MiB `syms` buffer is freed on every `Item::End`: `block::read_item_with_scratch` returns `Item::End(u32)` and drops the `Vec` it was given (src/block.rs:434), and the scanner reallocates (src/stream.rs:142, :161; the same pattern at src/python.rs:1555). glibc's dynamic M_MMAP_THRESHOLD hides it after stream 0; under a fixed 128 KiB threshold (MALLOC_MMAP_THRESHOLD_=131072) keeping `syms` cut multi-stream scan CPU -32..-36% and full t=1 decode -6.7..-8.6% (disjoint). CI.yml ships two macOS wheels, whose allocator uses fixed thresholds. Does handing `syms` back through `Item::End` (zero unsafe) pay on a macOS runner and under the fixed glibc threshold, with no regression on default glibc? Only multi-stream inputs (wikidata x4, pbzip2-style output) can gain. It changes `src/`, so it waits until the 0.5.19 candidate has validated (release stabilisation).
+#1192 (read-io-and-block-framing, axis C) found that the 1.80 MiB `syms` buffer is freed on every `Item::End`: `block::read_item_with_scratch` returns `Item::End(u32)` and drops the `Vec` it was given (src/block.rs:434), and the scanner reallocates (src/stream.rs:142, :161; the same pattern at src/python.rs:1555). glibc's dynamic M_MMAP_THRESHOLD hides it after stream 0; under a fixed 128 KiB threshold (MALLOC_MMAP_THRESHOLD_=131072) keeping `syms` cut multi-stream scan CPU -32..-36% and full t=1 decode -6.7..-8.6% (disjoint). CI.yml ships two macOS wheels, whose allocator uses fixed thresholds. Does handing `syms` back through `Item::End` (zero unsafe) pay on a macOS runner and under the fixed glibc threshold, with no regression on default glibc? Only multi-stream inputs (wikidata x4, pbzip2-style output) can gain. It changes `src/`, so it waited until the 0.5.19 candidate had validated; `v0.5.19` is tagged and published (`d7f1e388`), so that wait is over.
+
+Admitted 29 November 2026 (consolidation, delta 2026-11-29-admit-allocator-fixed-threshold-buffers). Dependency: `scanner-a3-k3-pipe-u8` holds `src/block.rs` (live hold, PR #1343), so `claim` refuses this until that hold releases; take it then. On master `6038507a` the prototype's `src/stream.rs` hunk (`965087bc`) still applies cleanly and its `src/block.rs` hunk conflicts, so rebuild the `block.rs` side on whatever #1343 leaves; drop the prototype's `src/read.rs` half (superseded by #1398). Apply the same hand-back at `src/python.rs:1555`. The stop test leaves the concrete rule to the taker (C1a): write corpora (include a pbzip2-style many-stream file), repeats and interval rule in a registration file or the PR body before any data, and add a peak-RSS guard.
 """
 why = """
 Sixteenth synthesis pass, section 3: three explores (#1190, #1192, #1200) each found glibc absorbing an allocation cost; the shipped macOS wheels do not get that absorption. Small, safe, worker-independent changes.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/allocator-fixed-threshold-buffers` at `965087bc47ce351968e12fbbff5f7b79289bf088` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Prototype preserving syms across Item::End and in-place Seq::read_to_end preserved on origin; consolidate against merged #1398 and input-window-rss-trim before admitting.
 """
 stop_test = """
 To be frozen by the taker before data (C1a): paired fresh-subprocess runs, base vs candidate, on (a) default glibc, (b) glibc with MALLOC_MMAP_THRESHOLD_=131072, (c) a macOS CI runner if available, on single- and multi-stream corpora at t=1 and t=4; byte-exact outputs. Adopt if (b) or (c) improves by a disjoint interval and (a) shows no disjoint regression.
@@ -23,4 +26,4 @@ done_when = """
 Merged with the measurements, or a dead-ends row scoped to the allocators tested. (The read_to_end half is done by #1398.)
 """
 premises = ["docs/journal/2026-11-27-explore/read-io-and-block-framing-dissection.md", "docs/notebook/2026-11-27-synthesis-sixteenth-pass.md"]
-links = ["frontier/deltas/2026-11-27-explore-read-io-and-block-framing.md", "frontier/deltas/2026-11-27-explore-page-layer.md"]
+links = ["frontier/deltas/2026-11-27-explore-read-io-and-block-framing.md", "frontier/deltas/2026-11-27-explore-page-layer.md", "docs/notebook/2026-11-28-preserved-prototype-branches.md"]

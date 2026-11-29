@@ -22,6 +22,10 @@ flux_max_live = 20
 flux_max_launches = 20
 flux_minutes = 30
 flux_check_minutes = 5
+# Admissions per checkpoint window, at most (sensate-flow-regulation): the rate adapts below this from
+# observed absorption and pauses on duplicated work or integration congestion (SWARM.md, "Flux").
+# A ceiling on the rate, not an allowance: it never raises max_live or max_launches.
+flux_max_rate = 4
 
 # When the swarm goes quiet (UTC). Before it, every checkpoint shows the minutes left; after it,
 # pencils down (SWARM.md, "Going quiet"), and `claim` refuses. Anyone may set or bring forward a

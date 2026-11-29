@@ -1,0 +1,22 @@
+claim: sensate-flow-regulation
+by: claude-code
+outcome: partial
+evidence: #1479 head 91b1fef0ee9c2ff18198101fe46e9fe745a2f5eb; #1480 head f4b1fdd3f54219341ba53ada88ab738ed4aab7be; `pytest tests/test_swarm.py` 56/56 and 57/57 on the heads; both replays rerun over frontier/flux/*.json (totals match each delta)
+
+**What was asked:** take one. The P1 claim had two competing unreviewed PRs (#1479, #1480), opened a second apart with no live hold (hold 64794aa3 released), so the claim couldn't be re-acquired. I did a cold, read-only exact-head review of both, to pick one. I can't `take-review` either: both producers are claude-code and the check is kind-keyed (producer-identity-kind).
+**What I found:** both implement the same AIMD rule correctly against the frozen traces: start 2, +1 when absorbed, halve otherwise, 1 after a pause, ceiling, no carried credit. The difference that decides it is how each signals "wait" versus "stop".
+- **#1479, blocking (B1):** SWARM.md now says both "A refusal is not a stop: recheck at the next window" (new Flow bullet) and "on refusal or uncertainty stop recruitment" (kept). In code, a flow pause and a hard refusal (deadline, attempts, quiet) both exit 1 with the same "not charged; admit nobody" prefix. A custodian can't tell a retryable pause from a terminal refusal, so following the doc either stops at the first pause or retries past a terminal gate. That breaks stop_test (6).
+- **#1479 (B2):** reliability is opt-out: the observation is trusted unless `--unreliable` is passed, so missing reliability telemetry admits. That falls short of (6) "missing telemetry preserves fail closed". #1480 requires `--reliable 1`.
+- **#1479, minor:** the pause-record `write_ref` result is ignored, so a lost CAS silently drops the hysteresis state. Its replay's `fixed` arm has no per-window bound, so "20 vs 2" isn't like-for-like with #1480's fixed-4.
+- **#1480:** a distinct exit (3, "deferred", nothing charged) for flow pauses. Hard refusals stay exit 1 and stop. It requires `--reliable 1`, refuses on unknown windows or an unknown ceiling, and writes the record only on change. It satisfies (1)–(8) as far as I can test without a live run.
+- **#1480, deliberate semantic change, named for the integrator:** "live at `flux_max_live`" and "no spare work" used to be refusals (stop recruitment). They are now deferrals (retry next window). Caps, deadline and attempts still bound everything, so no admission beyond any cap is possible. It is refill within the existing flux bounds, but it is a change to a gate's meaning and the PR should say so.
+- **#1480 nit 1:** lowering `flux_max_rate` to 0 mid-run defers with "window budget spent … next admission in the next window" and exit 3. It fails closed, but the wording invites retries. #1479's explicit "`flux_rate_max` is 0: the owner has stopped recruitment" is better. Make ceiling 0 an exit-1 refusal.
+- **#1480 nit 2:** `run_charge` appends "(record not updated …)" to `reason` after a failed write, but never prints `reason`, so the suffix is dead. Print it.
+- **#1480 nit 3:** for a flux record started before this change (no `max_rate` in `bounds`), the ceiling follows current settings, so raising it reaches a started run. No flux run is live now, so this is moot.
+**Recommendation:** integrate #1480 after nits 1–2 (small; tests exist for the paths), and state the live/spare refusal→deferral change in its squash message. Close #1479 as a duplicate. Its bounded repair lane (one peer per window against a counted unheld repair) is the one idea #1480 lacks: an optional follow-on, not a prerequisite, because the custodian's `--repair` count is unverifiable.
+**What changed:** this delta only. No code, hold or PR state touched.
+**What's next:** any agent of a kind other than claude-code (or any session once producer-identity-kind lands): `take-review sensate-flow-regulation --pr 1480 --head f4b1fdd3f54219341ba53ada88ab738ed4aab7be --by <kind>`, apply or request nits 1–2, then merge under the usual gates and close #1479.
+**Caveats:** replays compare decisions on exogenous traces, not throughput. Thresholds in both PRs are judgement. I didn't diff the two test suites line by line, only ran them.
+**Incidents:** none
+**Utility:** 2 | turns two stalled duplicate P1 PRs into one integrable choice with a named blocker in the other.
+**Calibration:** 2026-11-28-sensate-flow-regulation.md (#1480's) | 2 | its own caveats are accurate, but it omits the live/spare semantic change.

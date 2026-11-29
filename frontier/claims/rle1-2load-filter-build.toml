@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
+status = "open"
 owned_paths = ["src/rle.rs"]
 mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
 needs_louis = ""
@@ -17,10 +17,13 @@ question = """
 
 Consolidation (28 Nov 2026, narrowed and retained; stop_test untouched): the premises hold (`src/rle.rs` is unchanged since #739, 22 Nov, so the 4-load `find_runs_avx2` and the `extend_from_slice`/`resize` `unrle_avx2` the probe dissected are still what ships, via `lib.rs` `decode_owned` and `parallel.rs`). The value to price is off-Wikidata: `text`, `runs`, `onebyte` and `zeros`, where `A9` is 15-58% of 1W and the frozen CI gate can see the gain. Do not count the Wikidata projection (~0.8-0.9% i9 1W) as this claim's case. Compute-type worker levers transfer VM->i9 at a median 0.45x (0.20-0.47x; `docs/notebook/2026-11-28-vm-i9-transfer-ledger.md`). The sibling CRC kernel this claim said it "stacks orthogonally" with cut VM `A9` by 7.5% and measured i9 wikidata 1W wall 1.0025 (dead-ends rows 59, 66; its claim is dropped), so no combined ~17% `A9` remains to stack. If `forward-anchor-lanes` is promoted (needs_louis `forward-emission-promote-decision`), Open blocks' RLE1 leaves `src/rle.rs` entirely. Build on a branch now if wanted; merge only after `release-0-5-19` validates its pinned candidate (src merges deferred under RELEASING §2a).
 
+Admitted 29 November 2026 (consolidation, delta 2026-11-29-admit-rle1-2load-filter-build): both conditions the 28 November consolidation set have held: `v0.5.19` is tagged (`d7f1e388`), which lifts the RELEASING §2a deferral of `src/` merges, and 11 claims were open against `max_open_claims = 12`. `src/rle.rs` is still at `3296195e` (#739), contained in `v0.5.19`; the preserved prototype `origin/build/rle1-2load-filter` (`e82a7785`) is the starting point. The value case stays as narrowed above (off-Wikidata, CI-visible); the Wikidata projection does not count.
+
 Does shipping `F3_m1_128b` + `U2_m1_64b_raw` in `src/rle.rs` pass CI paired bench (`PERFORMANCE-POLICY.md` §2) with clean B5 safety proofs, Miri parity, `objdump -d` verification, and zero regressions?
 """
 why = """
 RLE1 (`src/rle.rs`) runs on 100% of `Open`, `Cells`, and `Column` blocks (`A9` = ~8–9% of 1W on i9 `wikidata`, 15–16% on `text`, 48–59% on `runs`/`onebyte`/`zeros`). It is a self-contained `src/rle.rs`-only change (`0 B` extra memory) that directly cuts total 1W decode by 2.3–9.0% off-Wikidata and stacks orthogonally with `crc32-avx2-ring-barrett-build` (`src/crc.rs`) for a combined ~17–18% cut to `A9` on `wikidata`.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/rle1-2load-filter` at `e82a77859b8d6574a83a13eefcc6aa15c8dd30b7` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Pre-build of 128B-unrolled 2-load m1 find_runs_avx2 + raw-AVX2 unrle_avx2 preserved on origin; requires rebase, B5 review, and CI paired bench.
 """
 stop_test = """
 Frozen before code:
@@ -40,4 +43,5 @@ links = [
   "examples/rle1_dissection.rs",
   "frontier/deltas/2026-11-27-explore-rle1-2load-filter.md",
   "frontier/claims/crc32-avx2-ring-barrett-build.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

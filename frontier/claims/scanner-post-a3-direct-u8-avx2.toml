@@ -21,9 +21,12 @@ On the VM (`n = 11`, `JCC-32B cold32` / `BASE warm..cold32`):
 - **Minimal hoisted-`unsafe` (`G3_ptr_sub`, raw `out_ptr` + hoisted `refill_unchecked`):** `wikidata` `-7.46%` (`-6.17%..-8.69%`), `text` `-7.73%` (`-7.45%..-9.07%` except 1 noisy base-cold32 pair), `records` `-14.45%`, `random` `-13.17%`, `runs` `-6.29%`.
 
 Queued behind `scanner-a3-k3-pipe-u8` and `u8-syms-handover-build`: does composing these four mechanisms on top of `K=3 + SymBuf` (starting with 100% safe `G1_safe_sub`, and evaluating minimal-`unsafe` `G3_ptr_sub` only if justified under Miri) cut physical i9-10900K `mibz2-scan` CPU by `>= 3.5%` and 8W/10T `wikidata-x4` wall by `>= 2.5%` with zero guard regressions?
+
+*Provenance (consolidation, 28 November 2026):* the parked build is lost to origin. `fe95e11e` (local branch `build/scanner-post-a3-direct-u8`, worktree `wt-post-a3-build`), its base `02fe4c90`, the intermediates `f97efb40` and `4ccc15c4`, and the `u8 SymBuf` prototype `ffac2b97` resolve to no object on a full unshallowed clone after fetching every branch and all 1446 `refs/pull/*/head`; no `build/scanner-post-a3-direct-u8` branch exists on origin. The VM figures above are notebook-recorded and cannot be re-read from code. A taker rebuilds from `docs/notebook/2026-11-28-explore-post-a3-u8-scanner.md` (mechanisms 1-4, disassembly table) and `docs/notebook/2026-11-28-post-a3-u8-composed-e2e-preview.md` on top of whatever `#1343` and `u8-syms-handover-build` land as, starting with `G1_safe_sub`; the recorded VM gains are the prior to beat, not evidence about the rebuilt code. If the commits are later pushed by their author, they supersede this note.
 """
 why = """
 After `M5` (`#1362`) makes 8W/10T 100% serial-scanner-bound and `#1368` (`vm-i9-transfer-ledger`) establishes 1:1 (`1.01x-1.05x`) VM->i9 transfer on Station `S`, an additional `-4.3%..-7.5%` off `S` on top of `K=3 + u8` projects `-5.5..-10.0 ms` directly off i9 8W/10T `wikidata-x4` wall (~6.7 -> ~7.0-7.3 GB/s), plus `-5%..-9%` on scanner-bound `text` and `-13%..-18%` on `records`/`random`.
+Preserved prototype (28 Nov 2026): remote branch `origin/build/scanner-post-a3-direct-u8` at `fe95e11e24a0d2305d1c503a98e782dbd97d3535` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Supersedes #1475 lost-build note: all 5 commits (02fe4c90..fe95e11e) and base build/u8-syms-handover (ffac2b97) are now live on origin; rebase after #1343 and u8-syms-handover-build.
 """
 stop_test = """
 Frozen before building:
@@ -47,4 +50,5 @@ links = [
   "frontier/deltas/2026-11-28-explore-post-a3-u8-scanner.md",
   "frontier/claims/scanner-a3-k3-pipe-u8.toml",
   "frontier/claims/u8-syms-handover-build.toml",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

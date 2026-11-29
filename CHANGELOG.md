@@ -7,6 +7,213 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.19](https://github.com/lmmx/mibz2/compare/v0.5.18...v0.5.19) - 2026-11-29
+
+### <!-- 1 -->Features
+
+- *(python)* direct abi3-py310 text mode and streaming BZ2Decompressor ([#1397](https://github.com/lmmx/mibz2/pull/1397))
+- *(frontier)* brief prints the rule only when this checkout has not seen it ([#1380](https://github.com/lmmx/mibz2/pull/1380))
+- *(frontier)* task-local dependency continuations, no global watcher ([#1356](https://github.com/lmmx/mibz2/pull/1356))
+
+### <!-- 3 -->Performance
+
+- *(read)* override BzReader read_to_end and read_to_string with safe direct decode ([#1398](https://github.com/lmmx/mibz2/pull/1398))
+
+### <!-- 4 -->Documentation
+
+- *(notebook)* v0.5.19 candidate's ab binary differs from v0.5.18 in one function ([#1460](https://github.com/lmmx/mibz2/pull/1460))
+- *(notebook)* 0.5.19 bench binary is instruction-identical to v0.5.18 but for one function ([#1451](https://github.com/lmmx/mibz2/pull/1451))
+- *(notebook)* thirty-first synthesis pass, the Segmented walk's heap under three claims ([#1456](https://github.com/lmmx/mibz2/pull/1456))
+- *(notebook)* record input-window-rss-trim pre-build verification preview ([#1439](https://github.com/lmmx/mibz2/pull/1439))
+- *(notebook)* SegScratch flat chunk arena and tt reserve cap dissection + P2 claim ([#1433](https://github.com/lmmx/mibz2/pull/1433))
+- *(notebook)* text worker CPU grows with concurrent fallback walks, not workers ([#1424](https://github.com/lmmx/mibz2/pull/1424))
+- *(notebook)* aarch64 NEON + PMULL SIMD design, B5 safety proofs, and P2 idea claim ([#1421](https://github.com/lmmx/mibz2/pull/1421))
+- dissect OpenCells on text.bz2 and high-r/n wikidata.bz2 (LIMIT STOP) ([#1415](https://github.com/lmmx/mibz2/pull/1415))
+- *(blog)* stop zeroing the buffer across Rust and Python ([#1409](https://github.com/lmmx/mibz2/pull/1409))
+- thirtieth synthesis pass (#1391-#1405, i9 22f2d7d6, stage closure) ([#1406](https://github.com/lmmx/mibz2/pull/1406))
+- dissect post-#1312 cooperative decoder on 1-, 2-, and 4-block files (STOP) ([#1405](https://github.com/lmmx/mibz2/pull/1405))
+- sync site technical reference and README with v0.5.18 ([#1404](https://github.com/lmmx/mibz2/pull/1404))
+- *(notebook)* byte-level OpenCells+Shared RSS heap census and input-window-rss-trim idea ([#1401](https://github.com/lmmx/mibz2/pull/1401))
+- dissect #1312 post-walk passes and L6a JCC-32B floor (STOP) ([#1396](https://github.com/lmmx/mibz2/pull/1396))
+- *(notebook)* re-price low-thread-open-unification on #1312 and v0.5.19 stack ([#1393](https://github.com/lmmx/mibz2/pull/1393))
+- *(notebook)* dissect residual A5+A6a with F8 and u8 SymBuf ([#1391](https://github.com/lmmx/mibz2/pull/1391))
+- *(notebook)* twenty-ninth synthesis pass (#1375-#1390) ([#1392](https://github.com/lmmx/mibz2/pull/1392))
+- *(notebook)* dissect Walk::run<4> spills, inline LONG, and K=4 prefetch (STOP) ([#1384](https://github.com/lmmx/mibz2/pull/1384))
+- *(notebook)* dissect Column BWT fallback kernel and record STOP verdict ([#1383](https://github.com/lmmx/mibz2/pull/1383))
+- *(notebook)* dissect rows-based runt-exempt-window and register runt-exempt-window-rows ([#1381](https://github.com/lmmx/mibz2/pull/1381))
+- *(notebook)* dissect post-#1328 A6b residual and file a6b-post1328-fast-build ([#1379](https://github.com/lmmx/mibz2/pull/1379))
+- *(blog)* when the virtual machine lies and mibz2 0.5.18 hardware gate ([#1376](https://github.com/lmmx/mibz2/pull/1376))
+- *(notebook)* record L6a-on-1312 and K=8 prefetch results; add lanes-zero-stitch-l6a-build idea ([#1365](https://github.com/lmmx/mibz2/pull/1365))
+- *(notebook)* VM/CI-to-i9 transfer ledger and calibrated pricing prior ([#1368](https://github.com/lmmx/mibz2/pull/1368))
+- *(frontier)* preserve sensate backpressure as conceptual vocabulary ([#1354](https://github.com/lmmx/mibz2/pull/1354))
+- *(changelog)* 0.5.18 measured notes, feature review, moonshot lockfile, and publication delta ([#1361](https://github.com/lmmx/mibz2/pull/1361))
+
+### <!-- 6 -->Testing
+
+- *(fuzz)* add BzReader read-api differential fuzzing mode ([#1417](https://github.com/lmmx/mibz2/pull/1417))
+
+### <!-- 9 -->Other
+
+- review incident 233605Z-e1fbba, tracked under producer-identity-kind ([#1481](https://github.com/lmmx/mibz2/pull/1481))
+- thirty-second synthesis, the 0.5.19 preflight against its pre-readings ([#1478](https://github.com/lmmx/mibz2/pull/1478))
+- cold re-score of v0.5.19 §5c recalibration reproduces both verdicts ([#1474](https://github.com/lmmx/mibz2/pull/1474))
+- incident for a recurring same-kind claim refusal and a misleading git-identity message ([#1464](https://github.com/lmmx/mibz2/pull/1464))
+- incident, branch deletion through the session git proxy hung up ([#1477](https://github.com/lmmx/mibz2/pull/1477))
+- narrow scanner-post-a3-direct-u8-avx2, record its parked build as lost ([#1475](https://github.com/lmmx/mibz2/pull/1475))
+- incident, duplicate unheld incident review under a same-kind swarm ([#1471](https://github.com/lmmx/mibz2/pull/1471))
+- explore, the 0.5.19 recalibration bundle re-measures #1282's lazy-kernel premise on the i9 ([#1476](https://github.com/lmmx/mibz2/pull/1476))
+- v0.5.19 i9 preflight PASS and §5c recalibration receipt ([#1469](https://github.com/lmmx/mibz2/pull/1469))
+- narrow fallback-walk-footprint to the PMU cell and the concurrent-walk cap ([#1472](https://github.com/lmmx/mibz2/pull/1472))
+- incident, same-kind claim collision on release-0-5-19 ([#1473](https://github.com/lmmx/mibz2/pull/1473))
+- review the three claim-refusal incidents, tracked under producer-identity-kind ([#1465](https://github.com/lmmx/mibz2/pull/1465))
+- explore the 0.5.19 wikidata 1T flag down to ReadSource::view ([#1461](https://github.com/lmmx/mibz2/pull/1461))
+- independent review of custody-recovery ([#1441](https://github.com/lmmx/mibz2/pull/1441)) ([#1450](https://github.com/lmmx/mibz2/pull/1450))
+- v0.5.19's measured bench path is v0.5.18's machine code ([#1453](https://github.com/lmmx/mibz2/pull/1453))
+- position history for the forward-anchor-lanes 1T RSS miss ([#1457](https://github.com/lmmx/mibz2/pull/1457))
+- cold reading of the 0.5.19 CI bench against its artifact and binary ([#1458](https://github.com/lmmx/mibz2/pull/1458))
+- handoff before the custodian releases its hold ([#1459](https://github.com/lmmx/mibz2/pull/1459))
+- delta for integrating four owner-direction PRs ([#1447](https://github.com/lmmx/mibz2/pull/1447))
+- defer permutation-compression-incubation to P5 with named re-entry levers ([#1454](https://github.com/lmmx/mibz2/pull/1454))
+- narrow rle1-2load-filter-build to off-Wikidata value (consolidation) ([#1448](https://github.com/lmmx/mibz2/pull/1448))
+- incident, claim's refusal line reads as success to a same-kind contender ([#1444](https://github.com/lmmx/mibz2/pull/1444))
+- incident for a misread same-kind claim refusal ([#1452](https://github.com/lmmx/mibz2/pull/1452))
+- cold reading of the forward-anchor-lanes 1T RSS miss ([#1449](https://github.com/lmmx/mibz2/pull/1449))
+- consolidate u8-syms-handover-build (retain, narrow) ([#1445](https://github.com/lmmx/mibz2/pull/1445))
+- defer preshifted-inline-back until the forward-emission promotion decision ([#1446](https://github.com/lmmx/mibz2/pull/1446))
+- merge delta-reading-pressure into synthesise (consolidation) ([#1443](https://github.com/lmmx/mibz2/pull/1443))
+- narrow allocator-fixed-threshold-buffers to the syms hand-back ([#1442](https://github.com/lmmx/mibz2/pull/1442))
+- reaffirm fundamental decompression research as the objective ([#1419](https://github.com/lmmx/mibz2/pull/1419))
+- three stranded sessions recovered and archived; verbatim recovery request; flow fixtures frozen ([#1441](https://github.com/lmmx/mibz2/pull/1441))
+- raise flux live cap to 20 at owner direction ([#1427](https://github.com/lmmx/mibz2/pull/1427))
+- admit P1 sensate convergence pressure ([#1423](https://github.com/lmmx/mibz2/pull/1423))
+- record owner refinement of sensate flow capacity redistribution ([#1440](https://github.com/lmmx/mibz2/pull/1440))
+- depart preservation check, and a recovery step that keeps the native flag binding ([#1438](https://github.com/lmmx/mibz2/pull/1438))
+- admit P1 safe custody recovery ([#1435](https://github.com/lmmx/mibz2/pull/1435))
+- record the identity decision; receipts for custody and duplicated-work incidents ([#1437](https://github.com/lmmx/mibz2/pull/1437))
+- drop trim-at-measured-kstar, already STOP in recalibrate-0518 (f8b21e4) ([#1436](https://github.com/lmmx/mibz2/pull/1436))
+- admit P1 sensate flow regulation ([#1429](https://github.com/lmmx/mibz2/pull/1429))
+- drop lanes-zero-stitch-l6a-build to match #1396 STOP ([#1434](https://github.com/lmmx/mibz2/pull/1434))
+- drop forward-rle1-crc-vectored-build, closed by #1312 and #1396 STOP ([#1432](https://github.com/lmmx/mibz2/pull/1432))
+- drop a6b-v2-fold, superseded by #1328 and #1379 ([#1431](https://github.com/lmmx/mibz2/pull/1431))
+- unpushed_work true on three completed flux siblings ([#1430](https://github.com/lmmx/mibz2/pull/1430))
+- *(queue)* add bench-scanner-a3-k3 at d978dddd after v0.5.19 preflight ([#1428](https://github.com/lmmx/mibz2/pull/1428))
+- on shallow history, name the excess ideas and say how to see the rest ([#1425](https://github.com/lmmx/mibz2/pull/1425))
+- 0.5.19 paired CI bench (EPYC 9V45) and handoff ([#1426](https://github.com/lmmx/mibz2/pull/1426))
+- *(queue)* queue v0.5.19 §5c recalibration and §3.5 i9 preflight (00df0ba3) ([#1413](https://github.com/lmmx/mibz2/pull/1413))
+- three incidents from flux run 03c7dc, and claim lease-and-consolidation-freshness ([#1420](https://github.com/lmmx/mibz2/pull/1420))
+- drop huff-bmi2-build, already realised on master ([#1422](https://github.com/lmmx/mibz2/pull/1422))
+- add the converse hole and an instance-based design to producer-identity-kind ([#1416](https://github.com/lmmx/mibz2/pull/1416))
+- producer-identity-kind decision card and two incident receipts ([#1418](https://github.com/lmmx/mibz2/pull/1418))
+- segmented-fused-postwalk-rescue STOP on text 1T precision; successor idea ([#1411](https://github.com/lmmx/mibz2/pull/1411))
+- C6 re-review of the three-symbol A3 recipe fixes passes ([#1410](https://github.com/lmmx/mibz2/pull/1410))
+- scanner-a3-k3 registration fix check, and a take-review incident ([#1408](https://github.com/lmmx/mibz2/pull/1408))
+- open P1 release-0-5-19 claim (#1397, #1398) ([#1407](https://github.com/lmmx/mibz2/pull/1407))
+- swarm lifecycle, rest states and consolidation from asoc-autom ([#1400](https://github.com/lmmx/mibz2/pull/1400))
+- record #1398 (BzReader read_to_end and read_to_string) in ledger.tsv ([#1402](https://github.com/lmmx/mibz2/pull/1402))
+- log PR #1397 in ledger.tsv ([#1399](https://github.com/lmmx/mibz2/pull/1399))
+- file P1 owner decision claim forward-emission-promote-decision ([#1395](https://github.com/lmmx/mibz2/pull/1395))
+- record forward-adopt-rescue i9 DO NOT ADOPT verdict (22f2d7d6) and dequeue ([#1394](https://github.com/lmmx/mibz2/pull/1394))
+- *(queue)* add bench-forward-adopt-rescue at 575fa98a and mark claim blocked ([#1390](https://github.com/lmmx/mibz2/pull/1390))
+- classify hybrid-system correspondence rows (identity, model, analogy) ([#1389](https://github.com/lmmx/mibz2/pull/1389))
+- *(forward-adopt-rescue)* frozen Clause 3 C6 i9 adoption registration and recipe ([#1324](https://github.com/lmmx/mibz2/pull/1324))
+- admit correspondence-kinds (idea -> open) ([#1388](https://github.com/lmmx/mibz2/pull/1388))
+- harden continuation.py against malformed wait refs, add --manual resume, bound --hours, and fix done/show output ([#1387](https://github.com/lmmx/mibz2/pull/1387))
+- complete prove-frontier-damaged probe (144 damages, 19 defects, tested scratch fixes) ([#1386](https://github.com/lmmx/mibz2/pull/1386))
+- complete prove-frontier-cold probe and file frontier-cold-loop-fixes ([#1385](https://github.com/lmmx/mibz2/pull/1385))
+- independent C6 review of #1324 (forward-adopt-rescue recipe) ([#1382](https://github.com/lmmx/mibz2/pull/1382))
+- what mibz2 can adopt from the asoc-autom swarm ([#1378](https://github.com/lmmx/mibz2/pull/1378))
+- Explore post-A3 + u8 serial scanner opportunities and file scanner-post-a3-direct-u8-avx2 ([#1377](https://github.com/lmmx/mibz2/pull/1377))
+- drop open-admission-block-size (7f03816b STOP) and mark continuation-runbook done ([#1375](https://github.com/lmmx/mibz2/pull/1375))
+- twenty-eighth synthesis pass ([#1372](https://github.com/lmmx/mibz2/pull/1372))
+- record block-size-route-i9-probe STOP verdict (7f03816b) and dequeue ([#1374](https://github.com/lmmx/mibz2/pull/1374))
+- mark block-size-route-i9-probe blocked awaiting i9 bundle (80dc3534) ([#1371](https://github.com/lmmx/mibz2/pull/1371))
+- add standalone per-station CPU ledger reader ([#1367](https://github.com/lmmx/mibz2/pull/1367))
+- *(block-size-route)* frozen C1a i9 calibration probe recipe and registration ([#1369](https://github.com/lmmx/mibz2/pull/1369))
+- admit vm-i9-transfer-ledger (idea -> open) ([#1366](https://github.com/lmmx/mibz2/pull/1366))
+- Record 0.5.18 i9 release-scaling and crossover; close release-0-5-18 ([#1363](https://github.com/lmmx/mibz2/pull/1363))
+- admit ab-station-ledger claim ([#1364](https://github.com/lmmx/mibz2/pull/1364))
+
+- **Direct Rust `abi3-py310` text mode and streaming `BZ2Decompressor` (#1397).** `mibz2.open()`
+  accepts `"rt"`/`"rb"`/`"r"`; UTF-8 strict text with `newline` in `{None, "", "\n"}` decodes
+  straight from lent `BzReader::fill_buf()` slices into `str` (block-boundary safe, never splitting
+  a multi-byte character or `\r\n`), and anything else falls back to `io.TextIOWrapper`. The new
+  `mibz2.BZ2Decompressor` matches `bz2.BZ2Decompressor` (`decompress(data, max_length)`, `eof`,
+  `needs_input`, `unused_data`), reusing its scratch across chunks and decoding complete blocks
+  off the GIL. `read1` is bound directly to the Rust `Reader` (`0` new `unsafe`, no packaging
+  change). Container measurements (CPU, against `io.TextIOWrapper(mibz2.open(...))`): `text`
+  1-thread `readlines` −17.1%, iteration −8.7%; Wikidata 1-thread `read()` −11.9% CPU with peak
+  RSS 621 → 435 MiB (0.70×); `BZ2Decompressor` 6.64×–6.95× faster than the stdlib on `text` and
+  13.09× on 12-stream Wikidata.
+- **Safe direct `BzReader::read_to_end` / `read_to_string` (#1398).** Overrides the `Read`
+  defaults with a direct decode into the caller's buffer, adds a `BufRead::fill_buf`/`consume` fast
+  path, and leaves the first `ReadSource::view` chunk allocator-zeroed instead of explicitly
+  zeroed (`0` new `unsafe`). Container measurements: −50%..−62% CPU and peak RSS on `runs` and
+  `onebyte`, −6.3%..−6.6% CPU on Wikidata sequential `read_to_end`, 0/58 regressions.
+- **No change to the decoder itself.** `src/` outside `src/python.rs` and `src/read.rs` is
+  byte-identical to 0.5.18, and the bench binary's machine code differs from 0.5.18's in one
+  function (#1451, #1453, #1460); the worker kernel and trims are unchanged.
+
+**The paired run on CI (RELEASING §3.2)** compared `v0.5.18` at `edf2ceaf` with master `63cd497a`
+(`src/` identical to candidate `00df0ba3`; Benchmark run
+[46192094620](https://github.com/lmmx/mibz2/actions/runs/46192094620), **AMD EPYC 9V45 96-Core
+Processor**, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1). Same bytes on every
+cell; assessment: **no change detected** on the four declared measures.
+- **Faster:** `runs` 1T −14.6%, `onebyte` 1T −10.0% (RSS −12%), `pattern` 1T −8.4% (RSS −25%),
+  `records` 4T −4.5% — the short-input paths #1398's allocator-zeroed first chunk and `fill_buf`
+  fast path touch.
+- **Flagged slower (interval excluding 1):** Wikidata 1T +1.8% (+0.3, +3.2), `onebyte` 4T +4.2%
+  (+1.4, +7.1), `random` 2T +1.7% (+0.0, +3.4). With 21 cells about one flag in five is chance;
+  the i9 gate below judged Wikidata 1T and did not reproduce it.
+
+**Pre-release physical i9 regression gate (RELEASING §3.5): VALID PASS.** Candidate `00df0ba3`
+against `v0.5.18` (`edf2ceaf`) on the i9-10900K (`release-preflight/20261128T230830Z.tar.gz`,
+evidence `54767187`, sha256 `2b13c92b…f160d`, 12 paired rounds, byte parity on every cell, no
+primary, secondary or memory failure). Wall ratios candidate/base [95% CI]:
+- **Wikidata:** 1T 1.018 [0.978, 1.061], 2T 0.990, 4T 1.001, 8T 0.996 [0.988, 1.005], 10T 0.994
+  [0.980, 1.009], 12T 0.993, 16T 1.001, 20T 1.013 [0.976, 1.050] — no change at any count.
+- **`text`:** **1T 0.983 [0.974, 0.992] (−1.7%, RSS −1.8 MB)**, 2T 0.958 [0.907, 1.011], 4T 0.986,
+  8T 1.006, 10T 1.021 [0.991, 1.052], 12T 0.988, 16T 0.980, 20T 0.993 — no regression.
+- **Secondary, 1 thread:** **`runs` 0.859 (RSS −18%)**, **`onebyte` 0.900 (RSS −13%)**,
+  **`pattern` 0.942 (RSS −25%)**, `records` 0.991; every 8T/10T secondary cell within
+  [0.996, 1.006]. Largest peak-RSS ratio 1.018 (Wikidata 20T, +0.8 MB).
+- The cold reading registered before the data predicted exactly this: no change at 2 threads and
+  above, gains only on small 1-thread inputs.
+
+**Worker counts (RELEASING §5c): recalibrated on `00df0ba3`; shipped trims unchanged.**
+`recalibrate-0519/run-20261128T221506Z.tar.gz` (evidence `0305d868`, sha256 `adaff801…30951`):
+pinned 648/648 rows and unpinned 1,152/1,152 rows (all on CPUs 0–19), neither family VOID, no
+`ADOPTS` cell; the reference stays at every judged count. Pinned 10T `occ-8-32` recurs as
+`A FINDING, NOT ADOPTED` (Wikidata 0.919 [0.896, 0.942], `text` 1.095 [1.078, 1.111], RSS
+1.07–1.09×), as the registration predicted. An independent re-score reproduced both verdict files
+byte for byte.
+
+**Features reviewed (RELEASING §3.3):** `Cargo.toml` differs from `v0.5.18` only in its version; its
+features stand as 0.5.18 reviewed them. Lapsed, for follow-up PRs only: `a6b-endpoint-redesign`,
+and `forward-anchor-lanes` once its promotion decision is settled.
+
+**Release scaling (RELEASING §5):** 0.5.19 against 0.5.18 on the i9-10900K
+(`release-scaling/run-20261129T001043Z`, evidence `be5a0471`, sha256 `6d3d065f…7d45b`;
+`bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.19/`, 10 rounds,
+Wikidata 210 MB, 240/240 byte-identical): **flat at every count**, as expected of a release whose
+changes are in the Python binding and `BzReader`'s `Read` overrides, outside the timed CLI path.
+Every 0.5.18/0.5.19 wall interval spans 1: 1.006 [0.961, 1.054] at 1 thread, 1.003 at 2, 1.008 at
+4, 1.001 [0.991, 1.011] at 8 (10/10 fast clock mode), 0.994 [0.984, 1.005] at 10, and 0.994–1.000
+at 12, 16 and 20 (SMT, unpinned). One CPU interval excludes 1: 1.017 [1.005, 1.028] at 4 threads
+(0.453 → 0.446 s median); within the slow clock mode, which holds 19 of its 20 runs, it is 1.012
+[0.996, 1.028], spanning 1 (same-mode paired 1.014 [1.003, 1.024], n = 9), so it is not read as a
+decoder change. lbzip2 2.5 is 6.94× the wall at 1 thread, 7.88× at 8 and 8.72× at 10.
+
+**The team threshold (RELEASING §5a): unmoved.** `crossover/run-20261129T002142Z`, evidence
+`987a87f5` (sha256 `a6521e5e…ac9e`, commit `d7f1e388`, 10 rounds on Wikidata, 400/400 same bytes).
+No forced arm is faster than the shipped decoder at any count: `mibz2-team2` is 1.220–2.392 wall and
+`mibz2-team3` is 1.389–2.348 wall at 4–10 threads. At the trimmed worker counts, `mibz2-workers-w`
+is 1.308 [1.267, 1.350] at 6 threads, 1.039 [1.012, 1.066] at 8 and 1.066 [1.041, 1.092] at 10;
+at 4 threads it is 0.995 [0.974, 1.016] wall (spanning 1) for 1.074 [1.052, 1.096] CPU and 80 vs
+68 MB RSS. Sanity (the same plan as shipped): 1.005 [0.984, 1.026] at 5, 0.978 [0.943, 1.015] at 7
+and 1.002 [0.986, 1.019] at 9 threads. SMT counts (12, 16, 20), reported only: `mibz2-workers-w`
+1.015–1.110 wall (1.288–1.502 CPU). The §5a trigger was not strictly met (no worker, team or plan
+path changed); the run followed the frozen stop test.
+
 ## [0.5.18](https://github.com/lmmx/mibz2/compare/v0.5.17...v0.5.18) - 2026-11-28
 
 ### <!-- 1 -->Features

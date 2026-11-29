@@ -23,6 +23,7 @@ Queued strictly behind `#1282` (`plan-schedule-fix`) on `src/parallel.rs`: does 
 """
 why = """
 Real Wikimedia dumps (`lbzip2`/`pbzip2`) contain ~46% tiny runts that halve the effective full-block window at `SLOTS_PER_THREAD = 4` (and more acutely at `2 x threads` or oversubscribed `4 x phys`). Rows-based exemption with scanner-side `spare_syms` detachment eliminates the premise defect of `runt-exempt-window` with a mathematical `< 64 KiB` per-place bound, zero `unsafe`, zero overhead on runt-free streams, and `1.000x` RSS on 977 MB all-zero blocks.
+Preserved prototype (28 Nov 2026): remote branch `origin/explore/runt-window` at `0d2cf1896cf9883ecb6b4d0621291715ec49e9f5` (docs/notebook/2026-11-28-preserved-prototype-branches.md). Verified RUNT_ROWS=1200 prototype (72/72 parity) preserved on origin; rebase after #1282.
 """
 stop_test = """
 Frozen before building:
@@ -44,4 +45,5 @@ premises = [
 links = [
   "frontier/claims/runt-exempt-window.toml",
   "frontier/deltas/2026-11-27-explore-encoder-dependence.md",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]
