@@ -1,0 +1,10 @@
+id = "runt-exempt-window-rows"
+holder = "claude-code"
+session = "a58069b51d94"
+claimed_at = "2026-11-29T11:26:47+00:00"
+expires = "2026-11-29T13:26:47+00:00"
+owned_paths = []
+mechanisms = []
+base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
+released = false
+purpose = "consolidation"
