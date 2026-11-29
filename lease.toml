@@ -1,9 +1,9 @@
-id = "pulsed-flux"
-holder = "claude"
-instance = "88637ff376b3c627"
-session = "88664190af8b"
-claimed_at = "2026-11-29T16:34:50+00:00"
-expires = "2026-11-29T17:36:55+00:00"
+id = "workstation-runner-telemetry"
+holder = "claude-code"
+instance = "767cc6474b7aba0c"
+session = "6dc2760af91e"
+claimed_at = "2026-11-29T16:36:58+00:00"
+expires = "2026-11-29T18:36:58+00:00"
 owned_paths = []
 mechanisms = []
 base = "aa32a8366f6abffa219d788f903b4ff21cac08a0"
