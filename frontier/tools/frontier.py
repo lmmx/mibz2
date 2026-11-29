@@ -807,11 +807,14 @@ def review_card(cid, number, head, *, statuses=("review",), closing=False):
         rc, body = git("show", f"{head}:frontier/{dirname}/{cid}.toml")
         if rc == 0:
             c = tomllib.loads(body)
-            if c.get("id") != cid or type(c.get("pr")) is not int:
+            if c.get("id") != cid:
                 continue
-            if c.get("status") in statuses and c.get("pr") == number:
+            pr = c.get("pr")
+            if c.get("status") in statuses and type(pr) is int and pr == number:
                 return c
-            if closing and c.get("status") in CLOSING and c.get("pr") in (number, 0):
+            # A closing card may omit `pr` (check doesn't require it): read that as 0.
+            pr = 0 if pr is None else pr
+            if closing and c.get("status") in CLOSING and type(pr) is int and pr in (number, 0):
                 return c
     sys.exit(f"PR #{number} has not declared this claim ready for handoff")
 
