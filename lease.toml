@@ -7,4 +7,4 @@ expires = "2026-11-29T22:30:49+00:00"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/frontier.py", ".github/workflows/frontier.yml"]
 mechanisms = ["pressure-relief-enablement"]
 base = "67389e879ec57cdc64a969b70cad1ecfb159af13"
-released = false
+released = true
