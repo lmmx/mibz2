@@ -11,5 +11,6 @@ evidence: master 67389e87; #1599 body edit; hold/pressure-relief-enablement (int
 **What changed:** three receipts in `frontier/incidents/`, claim `queue-sensor-tail-window`, this delta. No tooling edits, nothing held.
 **What's next:** `queue-sensor-tail-window` can fold into `workstation-prototype-supply` once #1540 settles. Both own `frontier/tools/frontier.py`, so take it after #1599's hold clears.
 **Caveats:** the tail bound's original purpose is inferred from the code, not from its history.
+**Sensed:** a bare `git merge` in this container committed as the default identity (`Claude <noreply@anthropic.com>`) and was pushed to this branch. I rewrote it before any merge with `git config user.name/user.email` set; pass identity for merges too, not only commits.
 **Incidents:** none
 **Utility:** 1 | clears the unreviewed-incident pressure and the footer blocking #1599's check, and gives a latent release-supply undercount an owner
