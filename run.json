@@ -1,5 +1,5 @@
 {
-  "archived": 0,
+  "archived": 2,
   "attempts": 6,
   "blocked": 0,
   "bounds": {
@@ -217,11 +217,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "20:57 sweep: 6 working (5 converged on #1656 CODE RED via atomic take-review; 1 awaiting CI on a queue PR); none archivable",
+  "reason": "21:04 sweep: 01 (#1656, #1666 merged) and 02 (#1668 merged) archived; 4 still working",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-11-29T20:56:56Z"
+  "unarchived": 4,
+  "updated_at": "2026-11-29T21:04:07Z"
 }
