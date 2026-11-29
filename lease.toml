@@ -1,0 +1,11 @@
+id = "takeable-honours-live-holds"
+holder = "claude-code"
+instance = "2554d536720c58b6"
+session = "c1f7626d1d54"
+claimed_at = "2026-11-29T14:45:11+00:00"
+expires = "2026-11-29T22:45:11+00:00"
+owned_paths = []
+mechanisms = []
+base = "67389e879ec57cdc64a969b70cad1ecfb159af13"
+released = false
+purpose = "consolidation"
