@@ -421,11 +421,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "charged attempt 11",
+  "reason": "generation 2: 5 of 5 started at master 40353d87 after input-window-rss-trim evidence returned (17dbd42c); 0 refused; sealed (spent)",
   "requested": null,
-  "started": 6,
+  "started": 11,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 0,
-  "updated_at": "2026-11-29T21:51:03Z"
+  "unarchived": 5,
+  "updated_at": "2026-11-29T21:51:18Z"
 }
