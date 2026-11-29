@@ -1,0 +1,17 @@
+Written before data (2026-11-29, before any build of this pass).
+Question: what does one extra TLB shootdown cost in wall time, measured, on the cell where
+pass 41 attributed a loss to munmap/mmap churn? The text-shootdowns explore bounded the
+kernel route out on text by assuming ~5 us/shootdown (600 x 5 us = 3 ms << 77 ms).
+Arms: base 8904c6a9, head 523525ab (as pass 41), `ab child mibz2 T pattern.bz2` (ab gen 4),
+T in {4, 8}, env default glibc and MALLOC_MMAP_THRESHOLD_=4194304. 30 shuffled rounds.
+Per process: wall, getrusage, and the delta of /proc/interrupts' TLB row (all CPUs).
+Statistic: c = (median wall head - median wall base) / (median TLB head - median TLB base),
+default env, T = 8 (pass 41's loss cell); bootstrap 95% interval over rounds.
+Rule:
+- Explore's bound HOLDS if c's 95% upper <= 20 us (then 600 shootdowns <= 12 ms, still < 77/6).
+- Explore's bound FAILS if c's 95% lower >= 100 us (600 shootdowns could reach >= 60 ms).
+- If the TLB delta head-base is not > 0 with 95% confidence, the shootdown attribution in
+  pass 41 is itself unsupported and c is undefined: report that instead.
+- Otherwise UNRESOLVED.
+Note: c charges ALL of the churn's wall to shootdowns, so it is an upper bound on the cost
+of a shootdown alone (munmap/mmap syscalls and mmap_lock waits are folded in).
