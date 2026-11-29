@@ -1,0 +1,72 @@
+{
+  "_about": "Replays of two recorded chains (claim convergence-pressure stop_test), frozen before frontier/tools/convergence.py existed. Every time is a commit time on origin/master or origin/evidence; `acquisitions_window` counts distinct (claim, session) first hold commits under refs/heads/hold/* in the stated window (unshallowed history, 28 November 2026). The sensor's input here is hand-normalised from the cited records; `sources` names each one. The replays report what the sensor would have said; they do not claim it would have changed what happened.",
+  "cases": [
+    {
+      "name": "release-0-5-18-overnight-stall",
+      "sources": [
+        "frontier/claims/release-0-5-18.toml opened 2026-11-27T23:44:43Z (#1247): one accepted default commit since v0.5.17 (#1234)",
+        "frontier/deltas/2026-11-28-release-0-5-18.md, 2026-11-28T00:07:48Z (#1253): blocked on the pre-release i9 gate, preflight PR #1256 awaiting review",
+        "frontier/deltas/2026-11-28-release-0-5-18-prep.md, 2026-11-28T09:59:15Z: candidate 7be50513 pinned, both i9 runs queued",
+        "41 distinct hold acquisitions between 00:07Z and 09:59Z (refs/heads/hold/*)"
+      ],
+      "env": {"now": "2026-11-28T09:30:00Z", "quiet": false, "can": ["shell", "repo-write"],
+              "acquisitions_window": {"from": "2026-11-28T00:07:48Z", "to": "2026-11-28T09:30:00Z", "count": 38}},
+      "chains": [
+        {"id": "release-0-5-18", "kind": "release",
+         "result": {"kind": "accepted-unreleased", "at": "2026-11-27T23:44:43Z", "verdict": "accepted default software on master (#1234)"},
+         "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "independent review of the preflight harness PR #1256", "kind": "review", "eligible_since": "2026-11-28T00:07:48Z", "needs": ["shell"]},
+         "history": "complete"}
+      ],
+      "expect": {"chains": {"release-0-5-18": {"state": "actionable", "pressure": true, "next_kind": "review", "reasons_include": ["passed over by 38 acquisitions"]}}}
+    },
+    {
+      "name": "release-0-5-18-complete",
+      "sources": [
+        "frontier/deltas/2026-11-28-release-0-5-18-published.md, 2026-11-28T13:05:32Z: v0.5.18 at edf2ceaf",
+        "frontier/deltas/2026-11-28-release-0-5-18-done.md, 2026-11-28T13:38:08Z: post-tag scaling 16d5e409 and crossover 6e5d4cbb recorded; claim done"
+      ],
+      "env": {"now": "2026-11-28T14:00:00Z", "quiet": false, "can": ["shell", "repo-write"], "acquisitions": ["2026-11-28T13:50:00Z"]},
+      "chains": [
+        {"id": "release-0-5-18", "kind": "release",
+         "result": {"kind": "candidate-verified", "at": "2026-11-28T12:01:45Z", "verdict": "preflight PASS (c8489a45)"}, "accepted": true,
+         "terminal": {"kind": "published-reported", "at": "2026-11-28T13:38:08Z"},
+         "obligations": [], "pins": [{"sha": "7be50513", "at": "2026-11-28T09:59:15Z", "material": true}],
+         "next": {"action": "none", "kind": "publish", "eligible_since": "2026-11-28T13:38:08Z"},
+         "history": "complete"}
+      ],
+      "expect": {"chains": {"release-0-5-18": {"state": "dispositioned", "pressure": false}}}
+    },
+    {
+      "name": "four-lane-adoption-owner-gate",
+      "sources": [
+        "frontier/deltas/2026-11-27-forward-emission-run-verdict.md, 2026-11-27T23:09:00Z: diagnostic verdict e98948b6; forward-emission-adopt opened",
+        "frontier/deltas/2026-11-28-forward-emission-adopt-void-fix.md, 2026-11-28T01:54:44Z: VOID f170c5c4 (harness schema defect) fixed",
+        "frontier/deltas/2026-11-28-forward-emission-adopt-verdict.md, 2026-11-28T03:36:27Z: DO NOT ADOPT ccfa473f; bounded-slab rescue opened",
+        "frontier/deltas/2026-11-28-forward-adopt-rescue-i9-verdict.md, 2026-11-28T17:32:05Z: DO NOT ADOPT 22f2d7d6, 10/11 clauses PASS (#1394)",
+        "frontier/claims/forward-emission-promote-decision.toml opened 2026-11-28T17:40:07Z: needs_louis Option 1 / Option 2 (#1395)",
+        "26 distinct hold acquisitions since 17:40Z (refs/heads/hold/*)"
+      ],
+      "env": {"now": "2026-11-28T23:40:00Z", "quiet": false, "can": ["shell", "repo-write", "rust"],
+              "acquisitions_window": {"from": "2026-11-28T17:40:07Z", "to": "2026-11-28T23:40:00Z", "count": 26}},
+      "chains": [
+        {"id": "forward-anchor-lanes", "kind": "adoption",
+         "result": {"kind": "verdict-fail", "at": "2026-11-28T17:32:05Z", "verdict": "DO NOT ADOPT (10/11 C6 clauses PASS; wikidata/1 delta_rss +868 KiB > +512 KiB)"},
+         "accepted": false,
+         "obligations": [
+           {"id": "forward-emission-adopt", "role": "required", "opened": "2026-11-27T23:09:00Z", "resolved": "2026-11-28T03:36:27Z", "cause": "verdict:diagnostic-pass e98948b6"},
+           {"id": "forward-emission-bounded-slab-rescue", "role": "required", "opened": "2026-11-28T03:36:27Z", "resolved": "2026-11-28T17:32:05Z", "cause": "verdict:not-adopted ccfa473f"},
+           {"id": "forward-emission-promote-decision", "role": "required", "opened": "2026-11-28T17:40:07Z", "cause": "verdict:not-adopted 22f2d7d6"}
+         ],
+         "pins": [{"sha": "9875c712", "at": "2026-11-28T01:25:38Z", "material": true}, {"sha": "575fa98a", "at": "2026-11-28T16:37:43Z", "material": true}],
+         "next": {"action": "owner decision forward-emission-promote-decision (Option 1: promote on 22f2d7d6; Option 2: fresh C6 run)", "kind": "owner",
+                  "owner_decision": "forward-emission-promote-decision: Option 1 or Option 2", "eligible_since": "2026-11-28T17:40:07Z"},
+         "history": "complete"}
+      ],
+      "expect": {"owner_decisions": 1,
+        "chains": {"forward-anchor-lanes": {"state": "owner-gate", "pressure": false, "accepted": false,
+                   "verdict": "DO NOT ADOPT (10/11 C6 clauses PASS; wikidata/1 delta_rss +868 KiB > +512 KiB)",
+                   "required_open": 1, "next_excludes": ["waive", "adopt as default", "poll"]}}}
+    }
+  ]
+}
