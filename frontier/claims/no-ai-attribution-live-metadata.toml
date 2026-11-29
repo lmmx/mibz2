@@ -1,0 +1,27 @@
+id = "no-ai-attribution-live-metadata"
+title = "no-AI-attribution check reads the PR's live title and body, not the event payload"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = [".github/workflows/no-ai-attribution.yml"]
+needs_louis = ""
+question = """
+Incident 2026-11-29T004500Z-ed714e: the GitHub integration appends its footer to every agent-created PR body; CLAUDE.md says to strip it straight after creation, but `no-ai-attribution.yml` reads `github.event.pull_request.body` from the `opened` payload, so that run fails on a body that no longer exists, and a re-run replays the stale payload. Every agent PR then carries a red run beside a green one, ambiguous against "a red result there holds the merge". Make the check read the PR's current title and body through the REST API at run time (same pattern, same commit scan), and cancel superseded runs for the same PR.
+"""
+why = """
+Repeated, swarm-wide: every agent-created PR shows a failed required-looking check until the next push (#1501, #1507, #1514 observed). It costs each integrator a judgement call on a merge gate, and a re-run cannot clear it. A small workflow change removes it without weakening the check: the live metadata is what a squash merge and a reader actually see.
+"""
+stop_test = """
+Frozen before data: done when (1) the workflow fetches title and body from `repos/{repo}/pulls/{n}` at run time and applies the unchanged pattern to them and to every commit in base..head, exactly as before; (2) on this claim's own PR, after the footer is stripped, a run (fresh or re-run) of `no-ai-attribution` passes on the head; (3) the pattern and the push-to-master path are byte-identical to before. If the API read fails the job fails (fail closed), never skips.
+"""
+done_when = """
+The workflow change merged with its own PR's check green against the stripped body.
+"""
+premises = [
+  "frontier/incidents/2026-11-29T004500Z-ed714e.md",
+  ".github/workflows/no-ai-attribution.yml",
+  "CLAUDE.md",
+]
+links = []
