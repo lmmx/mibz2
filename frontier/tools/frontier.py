@@ -47,6 +47,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import math
 import os
 import pathlib
 import re
@@ -250,7 +251,7 @@ def swarm_lines():
     return out
 
 
-def consolidation_state(claims, all_holds, eff_p=None):
+def consolidation_state(claims, all_holds, eff_p=None, pending=()):
     """(overview lines, candidates) from swarm.py, or ([], []) in a checkout without it."""
     mod = swarm_module()
     if mod is None:
@@ -262,9 +263,21 @@ def consolidation_state(claims, all_holds, eff_p=None):
     held = {k for k, (_, v) in all_holds.items() if live(v)}
     created, resolved = mod.growth_counts()
     added, drifted = mod.history_facts(claims)
-    return mod.consolidation(claims, mod.load_deltas(ROOT), held=held, max_open=max_open,
-                             created=created, resolved=resolved, effective_priority=eff_p,
-                             added_at=added, drifted=drifted)
+    pending_ids = set(pending or ())
+    overview, candidates = mod.consolidation(
+        claims,
+        mod.load_deltas(ROOT),
+        held=held,
+        max_open=max_open,
+        created=created,
+        resolved=resolved,
+        effective_priority=eff_p,
+        added_at=added,
+        drifted=drifted,
+    )
+    if pending_ids:
+        candidates = [c for c in candidates if c["id"] not in pending_ids]
+    return overview, candidates
 
 
 def reservation_limit():
@@ -300,6 +313,32 @@ def rest_state():
         return "drain", values.get("quiet_at"), ("DRAIN: max_live_holds is 0 in limits.toml. Take nothing "
                                                  "new; finish what you hold, delta, release, leave")
     return state, values.get("quiet_at"), words
+
+
+MIN_LEASE_HOURS = 0.1
+MAX_LEASE_HOURS = 24.0
+
+
+def lifetime(hours):
+    """Validate lease duration in hours; refuse NaN, inf, non-numeric or values outside [0.1, 24]."""
+    if isinstance(hours, bool):
+        sys.exit(
+            f"invalid --hours {hours!r}: must be a finite number between "
+            f"{MIN_LEASE_HOURS:g} and {MAX_LEASE_HOURS:g}"
+        )
+    try:
+        val = float(hours)
+    except (TypeError, ValueError):
+        sys.exit(
+            f"invalid --hours {hours!r}: must be a finite number between "
+            f"{MIN_LEASE_HOURS:g} and {MAX_LEASE_HOURS:g}"
+        )
+    if not math.isfinite(val) or val < MIN_LEASE_HOURS or val > MAX_LEASE_HOURS:
+        sys.exit(
+            f"invalid --hours {hours!r}: must be between "
+            f"{MIN_LEASE_HOURS:g} and {MAX_LEASE_HOURS:g}"
+        )
+    return val
 
 
 def clip_to_quiet(expires, quiet_at):
@@ -728,10 +767,11 @@ def _trunk_item(cid):
 
 def take_review(cid, number, head, by, hours):
     """Transfer a live claim reservation, or resume a released/expired PR claim into integration."""
+    hours = lifetime(hours)
     if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
         sys.exit("invalid claim id")
-    if not by or by == "unknown" or hours <= 0:
-        sys.exit("integration requires a named participant and positive lease duration")
+    if not by or by == "unknown":
+        sys.exit("integration requires a named participant")
     check_review_pr(cid, number, head)
     c = review_card(cid, number, head, statuses=("open", "review"))
     _fetch_master(strict=True)
@@ -769,8 +809,8 @@ def take_review(cid, number, head, by, hours):
         sys.exit("integration handoff requires a participant different from the producer")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
-    trunk_paths = trunk.get("owned_paths", []) if trunk.get("zone") == "striated" else []
-    card_paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+    trunk_paths = list(trunk.get("owned_paths", []) or [])
+    card_paths = list(c.get("owned_paths", []) or [])
     owned_paths = list(
         dict.fromkeys(list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths))
     )
@@ -1425,7 +1465,7 @@ def workstation_pressure(
             holder = live_holds[cid].get("holder", "unknown")
             result["in_progress"].append((c, f"leased by {holder}"))
         else:
-            paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+            paths = list(c.get("owned_paths", []) or [])
             hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
             if hit:
                 other_id, holder, shared = hit[0]
@@ -2003,7 +2043,7 @@ def release_completion_state(
             if not (allow_parked and live_holds[cid].get("phase") == "parked"):
                 b.append(f"held by {holder}")
         else:
-            paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+            paths = list(c.get("owned_paths", []) or [])
             hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
             if hit:
                 other_id, holder, shared = hit[0]
@@ -2649,7 +2689,7 @@ def result_to_release(
             if not (allow_parked and live_holds[cid].get("phase") == "parked"):
                 blockers.append(f"held by {holder}")
         else:
-            paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+            paths = list(c.get("owned_paths", []) or [])
             hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
             if hit:
                 other_id, holder, shared = hit[0]
@@ -2985,7 +3025,9 @@ def render():
     out += ["", "## Result-to-release", ""] + format_result_to_release_lines(r2r)
     cv = rel_state.get("candidate_validation")
     cv_active = bool(cv and not cv.get("invalidated"))
-    c_over, c_cands = consolidation_state(claims, all_holds, r2r.get("effective_priority"))
+    c_over, c_cands = consolidation_state(
+        claims, all_holds, r2r.get("effective_priority"), pending=pending
+    )
     mod = swarm_module()
     if mod:
         out += ["", "## Consolidation and utility (advisory)", ""]
@@ -3573,7 +3615,7 @@ def brief(can, rules=False):
             c["id"],
         )
     )
-    c_over, c_cands = consolidation_state(claims, all_holds, eff_p)
+    c_over, c_cands = consolidation_state(claims, all_holds, eff_p, pending=pending)
     mod = swarm_module()
     c_lines = mod.consolidation_lines(c_over, c_cands, limit=6) if mod else []
     elevated = bool(c_over) and "ELEVATED" in c_over[0]
@@ -3615,6 +3657,7 @@ def claim(cid, by, hours, consolidate=False):
     With `consolidate`, an idea or blocked claim may also be held, exclusively, for one bounded
     consolidation decision (retain, narrow, merge, defer or drop; frontier/SWARM.md).
     """
+    hours = lifetime(hours)
     _fetch_master(strict=True)
     state, quiet_at, words = rest_state()
     if state in ("quiet", "drain"):
@@ -3646,7 +3689,7 @@ def claim(cid, by, hours, consolidate=False):
     sha, lease = all_holds.get(cid, (None, None))
     if lease and live(lease):
         sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
-    paths = c.get("owned_paths", []) if c.get("zone") == "striated" and not consolidate else []
+    paths = [] if consolidate else list(c.get("owned_paths", []) or [])
     hit = conflicts(cid, paths, [] if consolidate else c.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
@@ -4188,7 +4231,6 @@ def main(argv):
     """Dispatch a subcommand."""
     cmd = argv[1] if len(argv) > 1 else "brief"
     opt = lambda name, default=None: argv[argv.index(name) + 1] if name in argv else default  # noqa: E731
-    hours = float(opt("--hours", "8"))
     can = [c for c in (opt("--can") or "").split(",") if c]
     if cmd == "brief":
         presence_checkpoint(caps=can or None)
@@ -4207,10 +4249,10 @@ def main(argv):
                 f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
             )
     elif cmd == "claim":
-        claim(argv[2], opt("--by", "unknown"), hours, consolidate="--consolidate" in argv)
+        claim(argv[2], opt("--by", "unknown"), opt("--hours", "8"), consolidate="--consolidate" in argv)
         presence_checkpoint("active", argv[2])
     elif cmd == "take-review":
-        take_review(argv[2], int(opt("--pr", "0")), opt("--head"), opt("--by", "unknown"), hours)
+        take_review(argv[2], int(opt("--pr", "0")), opt("--head"), opt("--by", "unknown"), opt("--hours", "8"))
         presence_checkpoint("integrating", argv[2])
     elif cmd == "yield-review":
         yield_review(argv[2], opt("--session"))
@@ -4265,6 +4307,7 @@ def main(argv):
             sys.exit(f"{cid} has an open flag")
         print(f"{cid}: held live by this session; no open flag")
     elif cmd == "renew":
+        hours = lifetime(opt("--hours", "8"))
         rest, quiet_at, words = rest_state()
         if rest == "quiet":
             sys.exit(f"not renewed: {words}")
