@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "open"
+status = "dropped"
 owned_paths = ["src/parallel.rs"]
 mechanisms = ["plan-schedule", "lazy-threshold", "window-scaling"]
 needs_louis = ""
@@ -23,6 +23,7 @@ Implement these changes in `src/parallel.rs`, update the unit tests asserting `L
 """
 why = """
 Directly eliminates a real `+27.2%` wall / `+43.4%` CPU / `3.25x` RSS regression at `7T` and `+21%` wall / `2.4x` RSS penalty at `5T` on the physical i9-10900K crossover curve (`45ae3ff3`), while giving every non-i9 machine and container `-8%..-36%` faster decoding and `-50%..-61%` lower peak RSS at `4T-7T` in ~20 lines of pure scheduling logic (zero `unsafe`). Synergizes cleanly with `post-1080-open-admission` (which removes the remaining `~3-4%` `text` OpenCells admission tax).
+STOP 29 November 2026 (frozen clause 2, i9 bundle `plan-schedule/run-20261129T140735Z`, sha256 `7b01f66c...`, head c406fee6 vs 7ee1731b, 12 rounds): 20 of 22 gates pass, but 5T pinned wall is 0.8612x [0.8502, 0.8723] against <= 0.85x, and unpinned 8T RSS is 1.0213x against <= 1.02x on a cell whose dispatch the diff leaves unchanged. Dead-end row recorded; C2 is not relaxed and c406fee6 is never re-run unchanged. The measured advantage (7T 0.6701x wall / 0.3704x RSS, 9T 0.9154x / 0.8711x, 5T 0.8612x / 0.3924x) carries on in `pinned-trim-cliffs-rescue` (delta 2026-11-29-plan-schedule-i9-stop).
 """
 stop_test = """
 Frozen before data:
