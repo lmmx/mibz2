@@ -1,14 +1,14 @@
 {
-  "archived": 19,
+  "archived": 20,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-29T03:05:56Z",
   "mode": "swarm",
-  "reason": "01:51Z sweep: 19 archived; #4 awaiting no-ai-attribution rerun on #1538",
+  "reason": "final: 20 of 20 started, 0 refused, 20 archived by 01:58Z, 0 recovery requests; 0.5.19 post-tag reporting done (history page and downstream bump still open per #1537); #1479/#1480 port-and-close decision open",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-29T01:05:56Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-29T01:51:31Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-11-29T01:58:09Z"
 }
