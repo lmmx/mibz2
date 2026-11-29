@@ -1,9 +1,9 @@
-id = "producer-identity-kind"
-holder = "claude"
-session = "2735ccc835f8"
-claimed_at = "2026-11-29T11:25:07+00:00"
-expires = "2026-11-29T14:25:07+00:00"
-owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+id = "synthesise"
+holder = "claude-code"
+session = "1156b2615836"
+claimed_at = "2026-11-29T11:25:21+00:00"
+expires = "2026-11-29T14:25:21+00:00"
+owned_paths = []
 mechanisms = []
 base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
 released = false
