@@ -120,7 +120,9 @@ jobs:
             *) if [ -n "$INPUT_BASE" ]; then mode=pr; base=$(git rev-parse "$INPUT_BASE^{commit}"); else mode=dispatch; base=; fi ;;
           esac
           if [ "$mode" = pr ]; then
-            arms="mibz2,mibz2@base/ab"
+            # rle1-unrle-runtime-switch (scaffold branch only, never merged): the 4-load unrle
+            # arm in the same binary as mibz2's raw-AVX2 one
+            arms="mibz2,mibz2-rle-old,mibz2@base/ab"
           else
             arms="mibz2,pbz2,lbzip2,indexed_bzip2,fbz@alts/ab,lbzip2-rs@alts/ab,libbzip2,libbz2-rs@alts/ab,bz2ngrs@alts/ab,bz2ng"
           fi
@@ -289,6 +291,7 @@ jobs:
         run: |
           ref=$([ "$MODE" = pr ] && echo "mibz2@base/ab" || echo mibz2)
           { echo "## ab summary (reference: $ref)"; bin/ab summary runs.jsonl --ref "$ref"; } > ab-summary.md
+          { echo; echo "## ab summary, arm against arm (reference: mibz2-rle-old)"; bin/ab summary runs.jsonl --ref mibz2-rle-old; } >> ab-summary.md
           python3 bench/report.py summary runs.jsonl --corpora corpora --mode "$MODE" --head "$HEAD_SHA" \
             ${BASE_SHA:+--base "$BASE_SHA"} --date "$HEAD_DATE" --run "$RUN_URL" --stages stages.jsonl --env env.json --kernels kernels.jsonl \
             --out result.json --md comment.md

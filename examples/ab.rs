@@ -1168,6 +1168,16 @@ fn decode(
 ) -> Result<(), String> {
     let open = || std::fs::File::open(path).map_err(|e| e.to_string());
     match arm {
+        // rle1-unrle-runtime-switch (diagnostic, never merged): `mibz2` with AVX2 `unrle`
+        // sent to the 4-load kernel, in the same binary as `mibz2`'s raw-AVX2 one
+        "mibz2-rle-old" => {
+            mibz2::rle::use_4load_unrle(true);
+            if threads == 1 {
+                drain(mibz2::BzReader::new(open()?), h, last)
+            } else {
+                drain(mibz2::BzReader::parallel(open()?, threads), h, last)
+            }
+        }
         "mibz2" if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),
         "mibz2" => drain(mibz2::BzReader::parallel(open()?, threads), h, last),
         "mibz2-scalar" if threads == 1 => drain(
