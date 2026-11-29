@@ -1,0 +1,31 @@
+id = "multistream-head-split"
+title = "Exact byte-aligned stream heads as scan-free split points for multistream .bz2 (Wikipedia multistream, pbzip2)"
+kind = "probe"
+zone = "smooth"
+needs = ["shell", "rust", "i9"]
+priority = 3
+status = "idea"
+owned_paths = []
+mechanisms = ["scan"]
+needs_louis = ""
+question = """
+Every stream after the first starts byte-aligned with `BZh[1-9]` + block (or end) magic, so a byte search finds every stream head without the serial Huffman scan, and a split there is exact by construction (a false head makes the previous piece end mid-stream, which `decode` refuses). On a 4-core VM the public-API oracle `examples/stream_split_oracle.rs` gives split / shipped at matched compute threads 0.631 (c = 2), 0.972 (3), 1.107 (4) on text ms400k; every VM corpus's balance 1 + k* (4.2-6.5) is at or above the VM's 4 cores, where the work bound (S + W)/c gains least over max(S, W/(c - 1)). On the i9 text is scanner-bound and flat from k = 5 to 10, where the derived ratio is 0.49-0.79 at c = 10 (docs/notebook/2026-11-29-explore-multistream-head-split.md). Does the oracle, run unchanged on the i9, confirm it?
+"""
+why = """
+Multistream is the shape of the most widely read large .bz2 files (Wikipedia's pages-articles-multistream dumps, one stream per 100 pages; pbzip2 output). If the scanner-bound text regime on the i9 converts, a production form (stream-split only when the scanner binds, or several scanners each taking whole streams into the one worker pool) is a 1.3-2.0x derived lever on those files at 10 threads, with no speculation, Finder or seam handling, unlike `pooled-scan-hybrid`. On Wikidata-like content (k* 7.2-9.5) the same formula loses or ties, so it is input-conditional by design.
+"""
+stop_test = """
+To be frozen by the taker before data (C1a), as a frozen, reviewed recipe running `examples/stream_split_oracle --open --per-thread 8 --rounds 9 --threads 2,4,6,8,10` (and the same with `decode_parallel(c - 1)` paired by c) on the i9, on text x4 ms400k and ms900k (built from `ab gen` text as in the note, SHA-256 recorded) and a Wikidata x4 ms400k re-encoding. Suggested rule: PASS (open a build claim at idea for the scanner-bound-only form) if split(c = 10) / decode_parallel(9) has upper bound <= 0.85 on text ms400k; STOP with a dead-ends row scoped to multistream if >= 0.95 on both text files; otherwise record and narrow. Wikidata is recorded, not gated.
+"""
+done_when = """
+The i9 bundle read and judged, a delta, and either a build claim at idea or a scoped dead-ends row.
+"""
+premises = [
+  "docs/notebook/2026-11-29-explore-multistream-head-split.md",
+  "examples/stream_split_oracle.rs",
+  "frontier/DECODER.md",
+]
+links = [
+  "frontier/claims/pooled-scan-hybrid.toml",
+  "docs/notebook/2026-11-27-text-knee-i9.md",
+]
