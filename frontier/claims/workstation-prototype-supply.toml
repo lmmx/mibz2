@@ -1,0 +1,27 @@
+id = "workstation-prototype-supply"
+title = "Recover useful unvalidated implementations when the workstation has spare capacity"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["workstation-replenishment"]
+needs_louis = ""
+question = """
+Owner direction, 29 November: sense unused workstation capacity and respond by procuring useful already-implemented work for local validation, within reason. Extend the existing workstation-pressure projection; do not create a task allocator, scheduler, standing dispatch authority or separate pressure that duplicates the existing one.
+Distinguish a physically idle i9 (fresh read-only runner observation) from a starved mibz2 queue (verified remote queue, ready/hold tags and evidence). Another repository running is busy, not idle. With physical state unknown, retain the existing repository-local starvation pressure, explicitly labelled. No new inference of physical idleness. Prefer a small bounded idle dwell or consecutive fresh observations to avoid reacting to the normal gap between jobs; justify the threshold with measured cadence and freeze it before evaluating.
+When a verified supply gap exists, discover distinct already-implemented candidates from existing claims, preserved prototype branches, exact-head PRs, recorded implementation deltas and continuation links. Include an implemented idea only when its pin, scope and provenance are verified; no arbitrary branch sweep, speculative rewrite or forced admission. Classify the smallest legitimate next action: finish exact-head review, freeze an appropriate paired validation recipe, resolve its real prerequisite, or enqueue under the existing authorisation once reviewed and green. Rank by evidenced potential and readiness, with existing release/result-to-release pressures retaining precedence. Respect the open-claim cap, holds, capabilities, owner gates and target-machine requirements; use the existing admission and continuation routes. If one suitable recipe is already being prepared, expose that rather than procure duplicates. Replenish only enough to remove the observed shortage; fresh evidence of sufficient runnable work clears the signal.
+Exclude obsolete or superseded code, already tested exact pins, existing runnable/running jobs, failed frozen rules without a distinct justified rescue, unavailable or uncertain implementations, and changes needing only ordinary CI. Do not rerun benchmarks merely to occupy the machine. If nothing useful is eligible, legitimate idleness is the right answer. A benchmark result must still be read and judged under its original registration; an evidence bundle's arrival is not adoption.
+"""
+why = """
+The owner wants the physical workstation to be a productive shared resource without spurious activity. Existing replenishment pressure only considers admitted build/run paths and intentionally reports physical i9 state unknown. Implemented but not yet admitted or queued prototypes may be overlooked; many exact branches have recently been preserved from Antigravity. This complements the existing workstation-pressure and runner-telemetry claims, including during the five-generation pulsed-flux experiment.
+"""
+stop_test = """
+Freeze fixtures before implementation: fresh idle with useful exact-pin unvalidated prototype; transient idle, busy on mibz2, busy on another repo, stale/missing/malformed telemetry, unknown queue/evidence, a running or replenished queue, already preparing/leased work, exact-pin evidence already returned, held/owner-blocked/obsolete or failed candidate, ordinary-CI-only change, and empty eligible supply. Demonstrate no duplicate procurement or dispatch, no priority mutation, no bypass of the admission cap/lease/review/registration gates, no inferred idle from missing telemetry, and pressure dissipating on replenishment rather than filling the machine for its own sake. Replay a real preserved-implementation inventory with read-only evidence; state which candidates are truly eligible and which are not, without launching benchmarks in the test.
+"""
+done_when = """
+Minimal reviewed and tested extension of workstation-pressure in brief/status, with bounded distinct candidate discovery, clear physical-vs-repository signals, existing authority and gates unchanged, and an evidence-backed live read-only example. Link follow-on recipe work to existing claims rather than manufacture tasks. Actual runner telemetry deployment belongs to workstation-runner-telemetry; no new live run or expenditure in this implementation.
+"""
+premises = ["frontier/claims/workstation-pressure.toml", "frontier/claims/workstation-runner-telemetry.toml", "frontier/tools/frontier.py"]
+links = ["frontier/claims/preserve-antigravity-prebuilds.toml", "frontier/claims/pulsed-flux.toml", "bench/workstation-queue.txt"]
