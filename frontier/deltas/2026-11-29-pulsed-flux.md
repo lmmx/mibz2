@@ -1,7 +1,7 @@
 claim: pulsed-flux
 by: claude-code
 outcome: done
-evidence: frontier/tools/swarm.py (run start --mode pulse, run open, run charge, run seal, run barrier), frontier/swarm.toml pulse_* keys, tests/test_swarm.py PulseTests (16 cases), frontier/SWARM.md "Pulse"
+evidence: #1540, frontier/tools/swarm.py (run start --mode pulse, run open, run charge, run seal, run barrier), frontier/swarm.toml pulse_* keys, tests/test_swarm.py PulseTests (16 cases), frontier/SWARM.md "Pulse"
 
 **What was asked:** implement #1539's pulsed flux: five synchronised generations of up to nine, 45 attempts, eight hours including drain, each generation gated on safe departure and returned exact-pin workstation evidence.
 **What I found:** the one-at-a-time pointer and the charge-before-create ledger generalise cleanly; the new part is a durable generation barrier. The repository's queue reader trusts a recent tail beyond its evidence watermark, so a barrier needed a whole-queue ledger: on master today it finds 10 queued Astra E / scalar-vs-open pins (18-19 November) with no bundle recording their exact pin, two of them only under a differently named evidence directory. Those would hold generation 1 until retired.

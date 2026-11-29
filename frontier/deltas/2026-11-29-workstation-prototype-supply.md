@@ -1,7 +1,7 @@
 claim: workstation-prototype-supply
 by: claude-code
 outcome: done
-evidence: frontier/tools/frontier.py (workstation_ledger, retirement_plan, prototype_supply, `frontier.py workstation`), .github/workflows/run-signal.yml `retire`, tests/test_frontier.py TestPrototypeSupply + TestPrototypeSupplyIntegration (12 cases)
+evidence: #1540, frontier/tools/frontier.py (workstation_ledger, retirement_plan, prototype_supply, `frontier.py workstation`), .github/workflows/run-signal.yml `retire`, tests/test_frontier.py TestPrototypeSupply + TestPrototypeSupplyIntegration (12 cases)
 
 **What was asked:** extend workstation-pressure so a verified starved queue surfaces useful already-implemented, unvalidated prototypes, with queue-based capacity and safe ready-tag hygiene.
 **What I found:** live read-only replay on master (29 November): the cheap reader says starved (55 signalled entries, tail evidenced) but the whole-queue ledger finds 10 outstanding legacy pins, 45 evidenced entries still queued and 40 bare ready tags (39 already evidenced). Replenishment pressure is active through existing review-ready builds (#1328, #1282, #1343) and `rle1-2load-filter-build`, so supply correctly reports "satisfied by the existing path" and procures nothing.
