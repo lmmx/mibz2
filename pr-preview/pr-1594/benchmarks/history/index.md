@@ -45,6 +45,25 @@ Each table gives an arm's median wall time. It also gives the geometric mean of 
 
 ### 2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.20** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.20>)
+
+**`wikidata`**
+
+| threads | 0.5.20 wall (median) | lbzip2 2.5 wall (median) | 0.5.19 wall (median) | lbzip2 2.5 against 0.5.20 | 0.5.19 against 0.5.20 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.362 s | 2.510 s | 0.356 s | \+589.1% (+561.0, +618.3) **slower** | −1.3% (−7.5, +5.3) |
+| 2 | 0.209 s | 1.339 s | 0.212 s | \+533.5% (+518.4, +549.0) **slower** | \+0.5% (−2.7, +3.7) |
+| 4 | 0.134 s | 0.714 s | 0.134 s | \+434.5% (+422.8, +446.5) **slower** | −1.2% (−2.9, +0.5) |
+| 8 | 0.065 s | 0.513 s | 0.065 s | \+688.8% (+681.0, +696.8) **slower** | −0.2% (−1.1, +0.7) |
+| 10 | 0.058 s | 0.505 s | 0.058 s | \+764.6% (+751.0, +778.4) **slower** | \+0.5% (−2.1, +3.2) |
+| 12 | 0.059 s | 0.508 s | 0.060 s | \+755.2% (+733.8, +777.1) **slower** | \+3.9% (−0.6, +8.6) |
+| 16 | 0.058 s | 0.501 s | 0.060 s | \+736.0% (+701.8, +771.7) **slower** | \+3.7% (−0.8, +8.5) |
+| 20 | 0.060 s | 0.490 s | 0.059 s | \+711.0% (+683.9, +739.1) **slower** | \+0.6% (−6.0, +7.6) |
+
+Every arm's output was the same bytes as the reference's.
+
+### 2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
 10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.19** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.19>)
 
 **`wikidata`**
@@ -644,6 +663,19 @@ With no releases named, it compares the newest release tag with the one before i
 ## What changed, release by release
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
+
+### 0.5.20
+
+29 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0520---2026-11-29>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.19...v0.5.20>)
+
+- A faster serial scanner (\#1343). The Huffman scanner's lookup table now resolves up to three symbols per root entry from a single `u32` read (10-bit root, three-symbol entries staged as bytes), and the bit reader's refill is pipelined in four steps under the last lookup (`src/huff.rs`, `src/block.rs`, `src/bits.rs`…
+- Release tooling (\#1617). The pre-release gate now treats five check-only workflows as non-performance inputs, so editing one no longer voids an exact-pin i9 result; the build, deploy and tag workflows stay fail-closed.
+- The paired run on CI compared `v0.5.19` at `d7f1e388` with master `7589e448` (`src/` identical to candidate `513a321d`; Benchmark run 46257510023, Intel Xeon Platinum 8370C @ 2.80GHz, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1).
+- Pre-release physical i9 regression gate: VALID PASS.
+- Worker counts: recalibrated on `513a321d`; shipped trims unchanged.
+- Features reviewed: `Cargo.toml` differs from `v0.5.19` only in its version; its features stand as 0.5.19 reviewed them.
+
+**Changes:** add read-only convergence-pressure sensor ([\#1482](<https://github.com/lmmx/mibz2/pull/1482>)); admit regulatory swarm and flux recovery through the sensed recovery projection ([\#1545](<https://github.com/lmmx/mibz2/pull/1545>)); keep release completion pressure persistent at P1 through blocked gates ([\#1341](<https://github.com/lmmx/mibz2/pull/1341>)); treat check-only workflows as non-performance in the preflight ([\#1617](<https://github.com/lmmx/mibz2/pull/1617>)); separate producer and integrator by checkout instance, not agent kind ([\#1562](<https://github.com/lmmx/mibz2/pull/1562>)); make integration deadlocks code-red recovery roots ([\#1566](<https://github.com/lmmx/mibz2/pull/1566>)); bound lease lifetimes, hide pending consolidations, and check owned paths for every zone ([\#1550](<https://github.com/lmmx/mibz2/pull/1550>)); consolidation's excess-idea pool honours Retain obligations ([\#1510](<https://github.com/lmmx/mibz2/pull/1510>)); three-symbol root entries, byte staging and a refill under the last lookup ([\#1343](<https://github.com/lmmx/mibz2/pull/1343>)).
 
 ### 0.5.19
 
