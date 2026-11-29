@@ -1,5 +1,5 @@
 {
-  "archived": 6,
+  "archived": 8,
   "attempts": 11,
   "blocked": 0,
   "bounds": {
@@ -421,11 +421,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "generation 2: 5 of 5 started at master 40353d87 after input-window-rss-trim evidence returned (17dbd42c); 0 refused; sealed (spent)",
+  "reason": "22:05 sweep: g2 02 (explore note d83bae2f) and 04 (RLE1 split-arms claim admitted) archived; 01, 03, 05 working",
   "requested": null,
   "started": 11,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-11-29T21:51:18Z"
+  "unarchived": 3,
+  "updated_at": "2026-11-29T22:04:58Z"
 }
