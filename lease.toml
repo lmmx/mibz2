@@ -6,4 +6,4 @@ expires = "2026-11-29T02:27:51+00:00"
 owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py"]
 mechanisms = []
 base = "f30d226e1683af8f5c61310af9536780d17494be"
-released = false
+released = true
