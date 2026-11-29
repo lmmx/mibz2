@@ -1,7 +1,7 @@
 id = "pressure-relief-enablement"
 holder = "claude-code"
 instance = "0ab7916acf2bb424"
-session = "8569bf79e28d"
+session = "cf1ec1b3a03b"
 claimed_at = "2026-11-29T14:30:49+00:00"
 expires = "2026-11-29T22:43:53+00:00"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/frontier.py", ".github/workflows/frontier.yml"]
@@ -9,7 +9,7 @@ mechanisms = ["pressure-relief-enablement"]
 base = "67389e879ec57cdc64a969b70cad1ecfb159af13"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 1599
 pr_head = "ceeead13dd348c2f9679031ca699fec411caaf58"
 producer_instance = "d1e91b43b8b89fa9"
