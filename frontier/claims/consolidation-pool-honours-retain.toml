@@ -1,0 +1,25 @@
+id = "consolidation-pool-honours-retain"
+title = "Consolidation's excess-idea pool honours Retain obligations"
+kind = "build"
+zone = "striated"
+needs = ["shell"]
+priority = 3
+status = "open"
+owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py"]
+mechanisms = []
+needs_louis = ""
+expected_utility = 1
+question = """
+`swarm.py consolidation()` drops a claim from the automatic-reason candidates when a delta's `Retain obligations` names its current fingerprint, but the elevated-pressure pool of excess ideas (the "over the backlog target" / "oldest ideas" reason) does not consult `retained`. So a retained P5 deferral is named first, every brief, while ideas exceed the target: permutation-compression-incubation (fingerprint 854e51d72a86, retained in delta 2026-11-28-consolidate-permutation-compression-incubation) is drawn again on 29 November. SWARM.md says a Retain line "quiets the automatic reasons until the claim's question, stop test or live follow-ons change"; the excess reason is automatic. Exclude `(id, fingerprint)` pairs in `retained` from that pool, so the next unretained idea is named instead.
+"""
+why = """
+Each repeat draw of a retained idea costs a participant a consolidation turn that can only re-retain it (the sensor's reason recurs), and hides the next unretained idea that does need a decision.
+"""
+stop_test = """
+Frozen before change: a hermetic test in tests/test_swarm.py where ideas exceed the backlog target and the lowest-priority idea carries a Retain line at its current fingerprint: that idea is absent from the candidates and the next idea in pool order is named instead, on both shallow (added_at empty) and full history; a Retain at a stale fingerprint does not quiet it. The existing tests in tests/test_swarm.py pass. Counts and the ELEVATED overview are unchanged (retention quiets candidates, not the backlog count).
+"""
+done_when = """
+Merged with the test and a delta.
+"""
+premises = ["frontier/tools/swarm.py", "frontier/SWARM.md", "frontier/deltas/2026-11-28-consolidate-permutation-compression-incubation.md"]
+links = []
