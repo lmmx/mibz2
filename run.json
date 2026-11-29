@@ -1,5 +1,5 @@
 {
-  "archived": 10,
+  "archived": 11,
   "attempts": 11,
   "blocked": 0,
   "bounds": {
@@ -421,11 +421,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "22:19 sweep: g2 03 (workstation report + prototype supply merged) archived; 01 awaiting #1678 checks",
+  "reason": "22:26 sweep: g2 01 (#1660 STOP readback via #1678, rescue claim opened) archived. Generation 2 fully archived",
   "requested": null,
   "started": 11,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-29T22:19:10Z"
+  "unarchived": 0,
+  "updated_at": "2026-11-29T22:26:04Z"
 }
