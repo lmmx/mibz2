@@ -1,10 +1,11 @@
 id = "u8-syms-handover-build"
-holder = "antigravity"
-session = "84260ba85c2e"
-claimed_at = "2026-11-29T11:28:37+00:00"
-expires = "2026-11-29T13:28:37+00:00"
+holder = "claude-code"
+instance = "afbdb955dae9e597"
+session = "bc4ccbc7f80e"
+claimed_at = "2026-11-29T14:48:18+00:00"
+expires = "2026-11-29T16:48:18+00:00"
 owned_paths = []
 mechanisms = []
-base = "513a321d314bf9751fd9c7dd086e11bbafbeb1cb"
-released = true
+base = "e937e0c167b8940af598ec36f8a1ae81f2b261d2"
+released = false
 purpose = "consolidation"
