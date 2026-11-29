@@ -9,6 +9,3 @@ key = "plan-schedule-and-lazy-threshold--merge-queue"
 next = "merge queue PR #1569 once lightweight checks are green"
 priority = 1
 state = "waiting"
-waiter_holder = "claude-code"
-waiter_session = "2395685c369d"
-waiter_until = 1795955141
