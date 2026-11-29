@@ -1,0 +1,10 @@
+id = "consolidation-lease-base-relief"
+holder = "claude-code"
+instance = "30c5352e256c6ce0"
+session = "745262e80bc6"
+claimed_at = "2026-11-29T18:42:10+00:00"
+expires = "2026-11-29T21:42:10+00:00"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = []
+base = "8904c6a975ea277feaafdbc34109408e7a56fb41"
+released = false
