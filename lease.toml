@@ -1,10 +1,10 @@
 id = "explore"
 holder = "claude-code"
-instance = "c5a073b3e7241633"
-session = "dc3d274cb028"
-claimed_at = "2026-11-29T21:54:02+00:00"
-expires = "2026-11-29T23:54:02+00:00"
+instance = "0618aeedbdc37772"
+session = "0df77cceb5df"
+claimed_at = "2026-11-29T23:19:59+00:00"
+expires = "2026-11-30T07:19:59+00:00"
 owned_paths = []
 mechanisms = []
-base = "40353d87c984a5b7610286c42cfbf48b99f0fa75"
-released = true
+base = "325e9558cef91ca2f16d71c52b1038918daf7df4"
+released = false
