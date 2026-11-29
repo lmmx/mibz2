@@ -1,0 +1,36 @@
+id = "input-window-rss-trim-rescue"
+title = "Keep the input-window trim's RSS cut by recycling per-block buffers that the 4 MiB chunk's mmap-threshold ratchet used to hide"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["src/read.rs", "src/parallel.rs", "src/stream.rs", "src/trace.rs"]
+mechanisms = ["input-window-rss", "allocation"]
+needs_louis = ""
+question = """
+#1660 (head `523525ab`: `CHUNK = COMPACT = 512 KiB`, `LOOKAHEAD = 1 MiB`, pre-growth drain) STOPped on its frozen i9 C6 rule (bundle `input-window-rss-trim/run-20261129T212504Z`, sha256 `e45a37fc34ce05cb8db9670b6e8c348911d40192d820d0f5557978a1e9f5fb3e`; readback `docs/notebook/2026-11-29-input-window-rss-trim-i9-readback.md`). The STOP binds that parameter set. The advantage it measured is large, on the primary corpus and costs no primary wall: wikidata peak RSS 0.491x at 1W (32.3 -> 15.9 MiB) and 0.607-0.669x at 6-12W (about -20 MiB), with wall 0.982-0.996x. The single failure was a secondary cell, `pattern/8` wall 1.0912x [1.0690, 1.1138], with +4% instructions, +4% CPU and voluntary context switches 40 -> 65 a run.
+
+Mechanism, located on the 4-vCPU VM after the data (strace and getrusage, `pattern` 4T, not a gate): the base's 4 MiB input chunk is mmapped and freed early, which raises glibc's dynamic `M_MMAP_THRESHOLD` to about 4 MiB. From then on the per-block buffers (1.80 MiB `syms`, about 936 KiB block output and 3.6 MB `tt` on `pattern`) are recycled inside the heap. The trim's 512 KiB chunks only raise the threshold to about 512 KiB, so those buffers are mmapped and unmapped once a block: 67 mmap / 42 munmap a decode against the base's 41 / 16. Pinning `MALLOC_MMAP_THRESHOLD_=4194304` gives 39 / 15 and brings the candidate's voluntary switches back from about 85 to 35, the base's level. Each munmap is a TLB shootdown across the process's threads, so the cost grows with workers and shows most where a block's decode is cheapest, which is `pattern`. The base never avoided this work by design: it depended on a side effect of the input buffer's size.
+
+Rescue: keep #1660's input-window constants and remove the per-block free and reallocate at its source, so it costs nothing under any threshold: hand back or pool the buffers each block frees (the scanner's `syms` at `src/stream.rs` 142/161, the `free_syms` / `free_out` pools in `src/parallel.rs`, and the `tt` reserve). Find out first which drop sites miss those pools (strace -k on munmap gives the stacks). This is the same work `allocator-fixed-threshold-buffers` (#1594, `syms` across `Item::End`) does for macOS's fixed thresholds; whichever lands second rebases onto the other, and the taker may compose the two in one candidate. Do not set `mallopt` from the library: a decoder must not change process-wide allocator policy.
+"""
+why = """
+Optimise and rescue (CLAUDE.md, 27 November 2026): a zero-unsafe, 12-line change halves the primary workload's 1W peak RSS and cuts a third at 6-12W, which is three times the policy's memory-gain bar. It failed on one secondary cell, and the cause is now located: the new constants expose allocation churn in the per-block buffers. Fixing that churn removes intrinsic work from the decoder in both arms. It is not a wrapper-level saving.
+"""
+stop_test = """
+To be frozen by the taker before data (C1a/C6): a new registration copying #1660's clauses 1-5 (docs/journal/2026-11-29-input-window-rss-trim/registration.md, including the C6 review's 4a/4b split and single primary re-run), paired on the physical i9 against the master merge base, plus two clauses. (6) Diagnostic first: on the VM, the candidate's mmap/munmap count on `pattern` at 4T is within 10% of the merge base's under default glibc. (7) No cell's median peak RSS exceeds #1660's measured head by more than 5%. One independent C6 review before queueing. `523525ab` is never re-run as it stands. Otherwise STOP with a scoped dead-end row.
+"""
+done_when = """
+Merged with its i9 adoption PASS, or a dead-ends row scoped to the rescued implementation.
+"""
+premises = [
+  "docs/notebook/2026-11-29-input-window-rss-trim-i9-readback.md",
+  "docs/journal/2026-11-29-input-window-rss-trim/registration.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "frontier/claims/input-window-rss-trim.toml",
+  "frontier/claims/allocator-fixed-threshold-buffers.toml",
+  "frontier/claims/segmented-scratch-rss-trim.toml",
+]
