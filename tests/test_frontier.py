@@ -2238,6 +2238,42 @@ class TestFrontierStress(unittest.TestCase):
         # Lease stayed released throughout all refusals.
         self.assertTrue(mod.holds()["run-a"][1]["released"])
 
+    def test_take_review_recovers_finished_consolidation_lease(self) -> None:
+        """A released or expired consolidation lease's base does not bind an implementation PR.
+
+        Its base is master at the admission decision, which an older PR cannot descend from;
+        the PR is recovered like never-reserved work. A live consolidation lease still blocks.
+        """
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        cases = (("c1", 51, {"released": True}),
+                 ("c2", 52, {"released": False, "expires": "2000-01-01T00:00:00+00:00"}))
+        for cid, number, state in cases:
+            _, head, pr = self._released_pr_handoff(cid, status="open", number=number)
+            sha, lease = mod.holds()[cid]
+            consolidation = {**lease, **state, "purpose": "consolidation", "base": "f" * 40,
+                             "owned_paths": [], "mechanisms": []}
+            self.assertTrue(mod.write_lease(cid, consolidation, sha, sha)[0])
+            with mock.patch.object(mod, "read_pr", return_value=pr):
+                mod.take_review(cid, number, head, "reviewer", 1)
+            got = mod.holds()[cid][1]
+            self.assertEqual((got["phase"], got["pr"], got["holder"]),
+                             ("integration", number, "reviewer"))
+            self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+            self.assertNotIn("purpose", got)
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{cid}"), "merge-base",
+                                               "origin/master", head))
+
+        # A live consolidation lease on an open claim is not taken over.
+        _, head, pr = self._released_pr_handoff("c3", status="open", number=53)
+        sha, lease = mod.holds()["c3"]
+        held = {**lease, "released": False, "purpose": "consolidation", "base": "f" * 40,
+                "expires": "2999-01-01T00:00:00+00:00", "owned_paths": [], "mechanisms": []}
+        self.assertTrue(mod.write_lease("c3", held, sha, sha)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit):
+                mod.take_review("c3", 53, head, "reviewer", 1)
+        self.assertEqual(mod.holds()["c3"][1]["purpose"], "consolidation")
+
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
         _, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
@@ -5384,6 +5420,79 @@ class TestLeaseAndConsolidationFreshness(unittest.TestCase):
 
 
 secrets_counter = [0]
+
+
+FAKE_PIN = "a" * 40
+OTHER_PIN = "b" * 40
+
+
+def _qs(entries=(), ready=None, hold=(), evidence=None, state="starved"):
+    """A synthetic verified queue state: no git is touched while bundles are pre-inspected."""
+    evidence = evidence or {}
+    bundles_by_dir, cache = {}, {}
+    for i, (d, pins) in enumerate(evidence.items()):
+        rel = f"{d}/run-{i}.tar.gz"
+        bundles_by_dir.setdefault(d, []).append(rel)
+        cache[rel] = {"commits": set(pins), "sha256": "", "sidecar": "missing"}
+    return {
+        "state": state,
+        "reason": "fixture",
+        "runnable": [],
+        "ready_count": 0,
+        "held_tags": [],
+        "entries": [(r, f"bench/{r}", f"{r} bench/{r} what") for r in entries],
+        "ready_tags": dict(ready or {}),
+        "hold_tags": set(hold),
+        "ev_sha": "0" * 40,
+        "tree_files": set(),
+        "bundles_by_dir": bundles_by_dir,
+        "bundle_cache": cache,
+    }
+
+
+class TestWorkstationLedger(unittest.TestCase):
+    """The whole-queue exact-pin ledger the pulse barrier reads (pulsed-flux; from #1540)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def test_ledger_classifies_every_signalled_entry(self) -> None:
+        qs = _qs(
+            entries=["bench-done", "bench-run", "bench-held", "bench-unsignalled"],
+            ready={
+                "bench-done": FAKE_PIN,
+                "bench-run": OTHER_PIN,
+                "bench-held": OTHER_PIN,
+                "bench-old": FAKE_PIN,
+                "bench-bare": OTHER_PIN,
+            },
+            hold=["bench-held"],
+            evidence={"done": [FAKE_PIN], "old": [FAKE_PIN]},
+        )
+        led = self.mod.workstation_ledger(qs)
+        self.assertEqual(led["state"], "outstanding")
+        self.assertEqual(led["outstanding"], [("bench-run", OTHER_PIN)])
+        self.assertEqual(led["evidenced"], [("bench-done", FAKE_PIN)])
+        self.assertEqual((led["held"], led["unsignalled"]), (["bench-held"], ["bench-unsignalled"]))
+        self.assertEqual(
+            led["orphans"], [("bench-bare", OTHER_PIN, False), ("bench-old", FAKE_PIN, True)]
+        )
+        # A re-pinned recipe: its old evidence no longer covers the tag, so it is outstanding.
+        qs["ready_tags"]["bench-done"] = OTHER_PIN
+        led = self.mod.workstation_ledger(qs)
+        self.assertIn(("bench-done", OTHER_PIN), led["outstanding"])
+        # Clearing the outstanding pin clears the ledger: one completed queue suffices.
+        qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
+
+    def test_unknown_queue_state_is_unknown(self) -> None:
+        self.assertEqual(self.mod.workstation_ledger({"state": "unknown", "reason": "x"})["state"], "unknown")
+
+    def test_invalid_bundle_is_unknown_not_clear(self) -> None:
+        qs = _qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        qs["bundles_by_dir"] = {"x": ["x/broken.tar.gz"]}  # not pre-inspected: git cannot read it
+        self.assertEqual(self.mod.workstation_ledger(qs)["state"], "unknown")
 
 
 if __name__ == "__main__":
