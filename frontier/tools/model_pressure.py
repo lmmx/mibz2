@@ -91,7 +91,7 @@ def opportunities(report):
     """
     direct = {p: v for p, v in report["singles"].items() if v[1] > 0}
     pairs = {pair: v for pair, v in report["pairs"].items()
-             if v["interaction"][2] < 0 and v["joint"][1] > 0
+             if v["interaction"][2] < -1e-12 and v["joint"][1] > 0
              and v["p_given_q"][1] > 0 and v["q_given_p"][1] > 0}
     return direct, pairs
 
@@ -146,19 +146,28 @@ def format_model(f, claims, all_holds, prs, can):
             return out + ["- No model-derived direction asserted; investigate missing evidence."]
         # Refresh cards are registered in shared state; no special claim ID.
         # Cards and surface are read from the same exact trunk revision.
-        rc, names = f.git("ls-tree", "-r", "--name-only", pin, "--", "frontier/claims/")
-        if rc:
-            raise ValueError("claim snapshot unavailable")
         import tomllib
-        cards = [tomllib.loads(read(path)) for path in names.splitlines()
-                 if path.endswith(".toml")]
-        if any(c.get("id") != PurePosixPath(path).stem for c, path in zip(
-            cards, [p for p in names.splitlines() if p.endswith(".toml")])):
+        mapping = surface_map(read(SURFACE)) if state == "current" else {}
+        # Discover declared relationships from trunk, not hundreds of local card reads.
+        rc, names = f.git("grep", "-l", "-E", r"^model_(refresh|parts)[[:space:]]*=",
+                          pin, "--", "frontier/claims/")
+        if rc not in (0, 1):
+            raise ValueError("claim relationship snapshot unavailable")
+        paths = {x.split(":", 1)[1] for x in names.splitlines() if ":" in x}
+        if mapping:
+            rc, tree = f.git("ls-tree", "-r", "--name-only", pin, "--", "frontier/claims/")
+            if rc:
+                raise ValueError("claim tree unavailable")
+            paths.update(p for p in tree.splitlines() if PurePosixPath(p).stem in mapping)
+        paths = sorted(p for p in paths if p.endswith(".toml"))
+        cards = [tomllib.loads(read(path)) for path in paths]
+        if any(c.get("id") != PurePosixPath(path).stem for c, path in zip(cards, paths)):
             raise ValueError("claim identity mismatch")
         pending = {f.claim_header(p.get("body")) for p in prs}
         flags = f.open_flags(fetch=True, strict=True)
         if f.git("rev-parse", "origin/master")[1] != pin:
             raise ValueError("master moved")
+        capacity_full = sum(f.live(v) for _, v in all_holds.values()) >= f.reservation_limit()
         def blockers(c):
             cid = c["id"]
             reasons = []
@@ -176,13 +185,19 @@ def format_model(f, claims, all_holds, prs, can):
                 cid, c.get("owned_paths", []), c.get("mechanisms", []), all_holds
             ):
                 reasons.append("overlapping hold")
-            if sum(f.live(v) for _, v in all_holds.values()) >= f.reservation_limit():
+            if capacity_full:
                 reasons.append("hold capacity")
             return reasons
         if state == "stale":
             out.append("- Research attraction: restore current paired ideal-parts evidence; old rooms are hypotheses, not current rankings.")
-            for c in sorted(cards, key=lambda c: c["id"]):
-                if c.get("model_refresh") is not True or c.get("status") not in ("idea", "open", "blocked", "review"):
+            renewals = [c for c in cards if c.get("model_refresh") is True]
+            if not renewals:
+                out.append("- No registered renewal route; expose the missing obligation in the existing frontier.")
+            for c in sorted(renewals, key=lambda c: c["id"]):
+                if c.get("status") in ("done", "dropped"):
+                    out.append(f'- {c["id"]}: historical renewal; register or reopen a successor by normal rules.')
+                    continue
+                if c.get("status") not in ("idea", "open", "blocked", "review"):
                     continue
                 why = blockers(c)
                 if why:
@@ -195,7 +210,6 @@ def format_model(f, claims, all_holds, prs, can):
                     route = "review disposition required"
                 out.append(f'- {c["id"]}: {route}')
             return out
-        mapping = surface_map(read(SURFACE))
         cells = receipt.get("cells")
         if not isinstance(cells, list) or not cells:
             raise ValueError("no current cells")
