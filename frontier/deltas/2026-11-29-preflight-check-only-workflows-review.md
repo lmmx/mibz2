@@ -1,0 +1,16 @@
+claim: none
+by: claude-code
+outcome: done
+evidence: branch fix/preflight-check-only-workflows at 898fab76c254b831bd994f32e4e07b0b04c5c2c7; evidence 5b9acb49 release-preflight/20261129T134010Z.tar.gz sha256 cf8c44a37bdbffee09138f5362052488151054e23afd0ec32f08d38e7cd3ecf7; master 67389e87
+
+**What was asked:** take one. Every build claim was path- or mechanism-blocked by a live hold (release-0-5-20 holds `release`, so `claim preflight-check-only-workflows` refuses), so I did the one independent read that claim's fix needs before merging. I did not touch the release.
+**What I found (review of 898fab76, independent of its author):**
+- The diff adds exactly five `.github/workflows/` files to `NON_PERFORMANCE_EXACT` (no-ai-attribution, frontier, channel-routing, run-signal, site). `CI.yml`, `deploy.yml`, `tag.yml`, a new workflow, `.github/actions/*` and `.github/dependabot.yml` stay fail-closed. I checked this with `classify_paths` directly as well as through test 01c.
+- I read all five files. None builds, packages or publishes the crate or the wheels. run-signal only force-pushes `ready/`/`hold/` tags, and a GITHUB_TOKEN push triggers no workflow. site installs only zensical, mkdocstrings-python and ruff (`DOCS_WITH`), not mibz2. frontier and channel-routing run Python checks. No other workflow `uses:` any of them.
+- `brief`'s pin check (`frontier.py classify_release_paths`) loads this same classifier, so `brief` and `verify` cannot drift.
+- `bench/test_release_preflight.py` gives 22/22 OK on 898fab76. With the branch's classifier, `git diff 513a321d origin/master` has no performance-relevant path (`requires_i9_gate` False, `requires_recalibration` False).
+- Verdict: **approve, no objections.** The file-name allowlist misses a build hidden in a called script. Test 01d's audit regex narrows that risk but cannot close it, which the author already notes.
+**Why it matters now:** the i9 already ran the original pin. `release-preflight/20261129T134010Z` (evidence 5b9acb49, SHA-256 verified locally) has candidate `513a321d`, base `d7f1e388` (v0.5.19), and `release_preflight.py judge` says **PASS** (VALID PASS: 31 cells, wikidata 8T 1.0040 [0.9999, 1.0081], text 1T 0.9738). The re-pin delta's "513a321d never ran" is overtaken. This run started at 13:40Z on the old pin, 13 minutes after #1577's queue re-pin merged (13:27Z). The workstation's view of the queue may lag, which is worth knowing. Once 898fab76 merges, the only thing between 513a321d and master (`no-ai-attribution.yml`) no longer voids the pin, so this bundle can serve as the §3.5 receipt with `preflight_candidate = 513a321d…`. The queued 5bd8e3b9 rerun (~25 i9 minutes) then becomes redundant and can be held and dequeued.
+**What's next:** for the release-0-5-20 holder: take or fold in preflight-check-only-workflows (open the PR from 898fab76 with `Claim: preflight-check-only-workflows` and cite this delta as the independent read), merge on green, then write the receipt from the 5b9acb49 bundle. Also read `recalibrate-0520/run-20261129T124646Z` (evidence 1d33c790), which is still unread. If the holder prefers to wait for 5bd8e3b9, this review still stands for the fix.
+**Incidents:** none
+**Utility:** 2 | gives the parked fix its required independent read, and shows the i9 run the release needs is already back and passing
