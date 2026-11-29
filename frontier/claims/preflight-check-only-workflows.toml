@@ -1,0 +1,33 @@
+id = "preflight-check-only-workflows"
+title = "Release preflight: classify check-only CI workflows as non-performance, so a workflow edit does not void an exact-pin i9 bundle"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/release_preflight.py", "bench/test_release_preflight.py"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+`bench/release_preflight.py` fails closed on any path outside its non-performance lists, so `.github/workflows/no-ai-attribution.yml` (changed by #1526 after the v0.5.20 candidate pin `513a321d`) counts as a performance input. Result: `frontier.py brief` reports the release candidate INVALIDATED although its performance-input fingerprint is unchanged (`03c61202df75fd2c -> 03c61202df75fd2c`), and `verify` would judge the queued `bench-release-preflight` bundle at `513a321d` stale against a tag at current master. That forces a needless re-pin and a second physical i9 preflight run.
+
+Fix: name, exactly, the workflows that build or ship nothing (`no-ai-attribution.yml`, `frontier.yml`, `channel-routing.yml`, `run-signal.yml`, `site.yml`) as non-performance. Workflows that build or publish the crate or wheels (`deploy.yml`, `CI.yml`, `tag.yml`, ...) and every other unknown path stay fail-closed.
+"""
+why = """
+P1: a shared release bottleneck (RELEASING §2a). Without it the v0.5.20 release, already queued on the i9 at an exact pin, needs a re-pin and a repeat workstation run, and every future check-only workflow edit does the same.
+"""
+stop_test = """
+Frozen before data: done when (1) `classify_paths([".github/workflows/no-ai-attribution.yml"])` reports no performance-relevant path while `deploy.yml`, `CI.yml` and an unknown `.github/` path still do; (2) `bench/test_release_preflight.py` passes with a test pinning both sides; (3) `frontier.py brief` on master no longer reports the 513a321d pin invalidated by that workflow alone. No change to the meaning of any other path's classification.
+"""
+done_when = """
+The fix is merged with its test, and the release card's pin status is recorded in a delta.
+"""
+premises = [
+  "bench/release_preflight.py",
+  "docs/RELEASING.md",
+  "frontier/deltas/2026-11-29-release-0-5-20-prep.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1526",
+  "frontier/claims/release-0-5-20.toml",
+]
