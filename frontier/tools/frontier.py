@@ -789,8 +789,15 @@ def check_review_pr(cid, number, head, *, merged=False):
     return pr
 
 
-def review_card(cid, number, head, *, statuses=("review",)):
-    """Fetch the immutable PR head and require the producer's PR card declaration."""
+CLOSING = ("done", "dropped")
+
+
+def review_card(cid, number, head, *, statuses=("review",), closing=False):
+    """Fetch the immutable PR head and require the producer's PR card declaration.
+
+    With ``closing``, a head card that disposes of the claim (done or dropped) also
+    declares the PR: a drop names no PR of its own, so its ``pr`` may be 0, never another.
+    """
     rc, out = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
     if rc or git("rev-parse", "FETCH_HEAD")[1] != head:
         sys.exit(f"cannot fetch exact PR #{number} head: {out}")
@@ -798,12 +805,11 @@ def review_card(cid, number, head, *, statuses=("review",)):
         rc, body = git("show", f"{head}:frontier/{dirname}/{cid}.toml")
         if rc == 0:
             c = tomllib.loads(body)
-            if (
-                c.get("id") == cid
-                and c.get("status") in statuses
-                and type(c.get("pr")) is int
-                and c.get("pr") == number
-            ):
+            if c.get("id") != cid or type(c.get("pr")) is not int:
+                continue
+            if c.get("status") in statuses and c.get("pr") == number:
+                return c
+            if closing and c.get("status") in CLOSING and c.get("pr") in (number, 0):
                 return c
     sys.exit(f"PR #{number} has not declared this claim ready for handoff")
 
@@ -878,7 +884,9 @@ def take_review(cid, number, head, by, hours):
         if c.get("id") != cid:
             sys.exit(f"PR #{number} does not carry {cid}'s card at its exact head")
     else:
-        c = review_card(cid, number, head, statuses=("open", "review"))
+        # A PR that closes the claim (done, or dropped with pr = 0) is its disposition;
+        # `claim` refuses it as pending, so take-review is its only acquisition path.
+        c = review_card(cid, number, head, statuses=("open", "review"), closing=True)
     if not trunk or trunk.get("needs_louis") or (
         not admission and trunk.get("status") not in ("open", "review")
     ):
