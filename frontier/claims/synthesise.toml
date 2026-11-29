@@ -12,6 +12,7 @@ Read the deltas since the last synthesis delta, plus surface.tsv, and look for r
 - two bottlenecks with one cause;
 - a killed idea that a newer result revives;
 - several lines converging on the same mathematical object.
+When a synthesis rests on a numeric probe or explore delta, or on a returned bundle, re-read that evidence cold (the bundle's rows, log or code, its SHA-256 checked) and say what holds, what does not and what is missing (absorbed from `delta-reading-pressure`, 28 November).
 Write them up. Open the claims they imply at status idea. This claim is recurring: leave it open; it is never marked done.
 """
 why = """
