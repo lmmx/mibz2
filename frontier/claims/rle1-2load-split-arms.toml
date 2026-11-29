@@ -4,12 +4,14 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 3
-status = "idea"
+status = "open"
 owned_paths = ["src/rle.rs"]
 mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
 needs_louis = ""
 question = """
 The placebo discriminator (`rle1-2load-random-discriminator`, Benchmark run 46267736117) left the 2-load head `df6c129a`'s `random` loss with the mechanism: with the head's layout but the base's kernels dispatched, `random` was +1.9% (+0.2, +3.6) at 1T, -1.3% (-4.7, +2.2) at 2T and +1.9% (-0.0, +4.0) at 4T, against the head's +2.6/+5.1/+3.9%. Which kernel carries the 2T/4T loss? Two arms, each against its merge base on CI's paired bench: (a) the 2-load `find_runs_avx2` with the base `unrle_avx2`; (b) the raw-AVX2 `unrle_avx2` with the base `find_runs_avx2`. The old kernels and the placebo scaffold are on `origin/build/rle1-2load-placebo` (`cc880911`): each arm is that file with one `black_box` dispatch swapped.
+
+Admitted 29 November 2026 (consolidation, delta 2026-11-29-rle1-2load-split-arms-admit). Premises re-checked on master `40353d87`: `git diff 7ee1731b origin/master -- src/rle.rs` is empty, and the scaffold `cc880911` touches only `src/rle.rs` on top of `7ee1731b`, so both arms apply to master unchanged. Arm (a): in `unrle`'s dispatcher keep `unrle_avx2` (4-load base) and dispatch `find_runs_avx2_2load` in `find_runs`, moving its `black_box` onto the 4-load `find_runs_avx2` so both kernels stay compiled in as in the placebo; arm (b) the reverse. Each arm is its own branch and its own CI paired bench against the merge base (PR or `workflow_dispatch` of the Benchmark workflow); delete the other kernel's unused 2-load copy only if the arm passes and ships, not before its bench (layout must match the placebo's for the once-only re-check). Owned path `src/rle.rs` has no live hold.
 """
 why = """
 The RLE1 stage gain is large (-56.5% on the Wikidata blocks; text 1T -5.9%) and exact; one kernel alone may keep most of it without the `random` loss. Hypothesis to test, not a finding: `random`'s RLE1 input has almost no runs, so the 128B-unrolled find_runs' extra loads per run-free stride, or unrle's unconditional 64-byte stores, may cost at 2T/4T where the workers share L2/SMT.
