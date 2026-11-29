@@ -30,5 +30,7 @@ premises = [
   "frontier/deltas/2026-11-27-resume-released-pr-claim.md",
   "frontier/incidents/2026-11-28T230500Z-f3f81d.md",
   "frontier/incidents/2026-11-28T231500Z-a7c2e1.md",
+  "frontier/incidents/2026-11-28T234621Z-6922cd.md",
+  "frontier/incidents/2026-11-29T001500Z-4fb766.md",
 ]
 links = ["frontier/claims/scanner-a3-k3-pipe-u8.toml", "frontier/claims/resume-released-pr-claim.toml"]

@@ -15,6 +15,8 @@ Three defects, two carried from asoc-autom after its runs of 28 November:
 1. `claim` and `renew` accept any `--hours` (nan, negative, 1000), so a lease can be born lapsed or never lapse. asoc-autom's tools/swarm.py `lifetime()` now refuses anything outside 0.1 to its hold_hours cap (its lines/raced-defects-unfixed.md).
 2. A consolidation that is still in an open PR remains a consolidation candidate in `brief`, so a second participant can draw it minutes later; two asoc-autom participants reported exactly this (its flux/summary-flux-473b21de.md). Pass `brief`'s `pending` set into `consolidation_state()` and exclude those claims.
 3. `claim` checks owned-path overlap only for striated claims, so a smooth-zone claim can change a path a live hold owns (incident 2026-11-28T215800Z in frontier/incidents/).
+
+Added 29 November from incident 2026-11-28T234500Z-05222e, outside the frozen stop_test so it is not a prerequisite: 4. the unheld counterpart of defect 2. `brief` and `swarm.py incidents` keep counting an incident as unreviewed while an open PR already adds its `review-<report>` receipt, so a 20-sibling launch duplicates the review (it happened once, stopped only by a coinciding branch name). The same `pending` scan can drop reports whose receipt is in an open PR, showing them as "review in flight: #N".
 """
 why = """
 Each one breaks a guarantee the frontier states: leases lapse; finished work stops asking for attention; no two live holds own the same path.
@@ -25,5 +27,5 @@ Hermetic tests on temporary bare remotes: claim and renew refuse --hours nan, 0,
 done_when = """
 Merged with the tests, a delta, and a review receipt for incident 2026-11-28T215800Z.
 """
-premises = ["frontier/tools/frontier.py", "frontier/tools/swarm.py", "frontier/SWARM.md"]
+premises = ["frontier/tools/frontier.py", "frontier/tools/swarm.py", "frontier/SWARM.md", "frontier/incidents/2026-11-28T234500Z-05222e.md"]
 links = ["https://github.com/qu-reeds/asoc-autom/blob/master/flux/summary-flux-473b21de.md"]
