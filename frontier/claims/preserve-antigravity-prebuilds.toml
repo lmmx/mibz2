@@ -1,0 +1,38 @@
+id = "preserve-antigravity-prebuilds"
+title = "Push Antigravity's fourteen local prototype worktrees to named remote branches and link them from their claims"
+kind = "ops"
+zone = "smooth"
+needs = ["shell", "repo-write", "antigravity-vm"]
+priority = 1
+status = "open"
+owned_paths = []
+mechanisms = ["preserve-antigravity-prebuilds"]
+needs_louis = ""
+question = """
+Antigravity's departure (28-29 November) left fourteen prototype implementations only in worktrees on its own VM, not on GitHub. The owner reports them by worktree name: `wt-lanes-promote-default` (promote four-lane inversion), `wt-input-window-rss` (compressed-input window trim; reported -61% peak RSS at one thread), `wt-explore-seg-rss` (per-worker scratch), `wt-aarch64-neon` (native ARM kernels), `wt-post-a3-build` (Huffman scanner), `wt-u8-syms-build` (compact symbols), `wt-a6b-residual` (permutation construction), `wt-default-a5a6a` (default OpenCells construction), `wt-mtf-fold-full` (MTF fused with construction), `wt-low-thread-open-v2` (low-thread decoding), `wt-seam-composed` (composed scanner), `wt-explore-runt-window` (small-block buffering), `wt-cleanup-lapsed-features` (retire lapsed features), `wt-frontier-hardening` (swarm tooling). On 29 November 00:10Z none had a matching branch on origin.
+
+Can each be preserved at its exact commit on a normally pushed remote branch, with its SHA, existing claim, evidence and next legitimate action recorded, so that the work survives the VM?
+"""
+why = """
+The shared repository is the swarm's memory (GEMINI.md, durable departure, #1485). These are substantive engineering artefacts, not leftover branches; several back live `idea` claims whose next step is exactly this code. Losing the VM loses them. Publishing a research branch does not change master, so the 0.5.19 release stabilisation is no reason to keep them local. Only the instance holding those worktrees can push them: that is why this needs `antigravity-vm` and why it is P1 (stranded capacity, recoverable now, unrecoverable later).
+"""
+stop_test = """
+Frozen before data. Done when, for every one of the fourteen worktrees: (a) its HEAD (and any stash or uncommitted change the author intends to keep, committed first) is on origin on the existing work branch, or on `preserve/<worktree-name>` if it has no other home, pushed without force and without overwriting another worker's branch; (b) `git ls-remote origin` shows that exact SHA; (c) one delta lists worktree, branch, SHA, base commit, related existing claim (or `none`), what was measured if anything, and the next legitimate action. A worktree whose content is found to be already on origin, or deliberately abandoned, is listed with that disposition and the reason. No PR, adoption, verdict change or merge into master is part of this claim. A worktree that cannot be pushed is an incident, not a silent omission.
+"""
+done_when = """
+All fourteen dispositioned in the delta, every intended commit visible on origin, and each related claim's `links` (or a note in the delta it names) points to its preserved branch.
+"""
+premises = [
+  "GEMINI.md",
+  "frontier/SWARM.md",
+]
+links = [
+  "frontier/claims/input-window-rss-trim.toml",
+  "frontier/claims/segmented-scratch-rss-trim.toml",
+  "frontier/claims/aarch64-neon-pmull-kernels.toml",
+  "frontier/claims/scanner-post-a3-direct-u8-avx2.toml",
+  "frontier/claims/u8-syms-handover-build.toml",
+  "frontier/claims/default-a5a6a-fast-build.toml",
+  "frontier/claims/low-thread-open-unification.toml",
+  "frontier/claims/scanner-adaptive-seam-composed.toml",
+]
