@@ -684,6 +684,12 @@ With no releases named, it compares the newest release tag with the one before i
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
 
+### 0.5.19
+
+29 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0519---2026-11-29>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.18...v0.5.19>)
+
+**Changes:** direct abi3-py310 text mode and streaming BZ2Decompressor ([\#1397](<https://github.com/lmmx/mibz2/pull/1397>)); brief prints the rule only when this checkout has not seen it ([\#1380](<https://github.com/lmmx/mibz2/pull/1380>)); task-local dependency continuations, no global watcher ([\#1356](<https://github.com/lmmx/mibz2/pull/1356>)); override BzReader read\_to\_end and read\_to\_string with safe direct decode ([\#1398](<https://github.com/lmmx/mibz2/pull/1398>)).
+
 ### 0.5.18
 
 28 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0518---2026-11-28>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.17...v0.5.18>)
