@@ -1,0 +1,11 @@
+id = "input-window-rss-trim-rescue"
+holder = "antigravity"
+instance = "f0a70713abc51dde"
+session = "077a31f20eac"
+claimed_at = "2026-11-30T09:46:32+00:00"
+expires = "2026-11-30T17:46:32+00:00"
+owned_paths = []
+mechanisms = []
+base = "802f1980b3340ad9c9985bb94c465044f64c7de9"
+released = false
+purpose = "consolidation"
