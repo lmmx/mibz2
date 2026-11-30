@@ -1,0 +1,11 @@
+action = "prepare-recalibration-r3"
+by = "codex"
+claim = "release-0-5-23"
+critical = true
+declared_at = 1796071972
+dep = "merged:1933@d797ebd4179776493406954f5e5b86d7c0232feb"
+independent = false
+key = "release-0-5-23--prepare-recalibration-r3"
+next = "Recheck the release hold and master inputs, then re-pin the frozen worker-count recipe from a1e58ca221a6d90d6921643ecb86cbfabe61941a to 58a0dd2d7feee721b19decff44f4606cdb152ecb. Test, verify the exact ready tag, queue and read \u00a75c before \u00a73.5."
+priority = 1
+state = "waiting"
