@@ -1,14 +1,14 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custody_deadline": "2026-11-30T13:34:50Z",
   "mode": "swarm",
-  "reason": "One preflight peer holds work. Admission stopped because no retirement operation for hosted peers could be verified. Incident PR #1780. Custodian monitoring bounded completion.",
+  "reason": "Owner clarified verified terminal retirement. First peer still working. Remaining five of the same six-peer authorization recorded under 20261130T114605Z-79bda2. No refill; native archive unavailable.",
   "requested": 20,
   "started": 1,
   "started_at": "2026-11-30T11:34:50Z",
   "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-11-30T11:40:45Z"
+  "updated_at": "2026-11-30T11:46:57Z"
 }
