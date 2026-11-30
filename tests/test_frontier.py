@@ -6026,5 +6026,61 @@ class TestMarkAndCliUsage(unittest.TestCase):
             self.assertNotIn("Traceback", res.stderr, args)
 
 
+class TestClaimFieldTypes(unittest.TestCase):
+    """`check` names a hand-edited claim field of the wrong type or range."""
+
+    BASE = {
+        "id": "c1", "title": "T", "kind": "build", "zone": "smooth", "needs": ["shell"],
+        "priority": 3, "status": "open", "question": "Q", "stop_test": "S", "pr": 0,
+    }
+
+    def setUp(self) -> None:
+        self.mod = _load_frontier_module(REPO_ROOT)
+
+    def _errs(self, **over):
+        c = dict(self.BASE)
+        c.update(over)
+        return " | ".join(self.mod._claim_field_errors(c))
+
+    def test_well_formed_claim_passes(self) -> None:
+        self.assertEqual(self._errs(), "")
+        self.assertEqual(self._errs(status="review", pr=12), "")
+
+    def test_priority_type_and_range(self) -> None:
+        for bad in ("1", 0, 6, True, 2.0):
+            self.assertIn("priority", self._errs(priority=bad), repr(bad))
+
+    def test_string_where_list_expected(self) -> None:
+        for key in ("needs", "owned_paths", "mechanisms", "premises", "links"):
+            self.assertIn(key, self._errs(**{key: "src/foo.rs"}), key)
+            self.assertIn(key, self._errs(**{key: ["ok", 3]}), key)
+
+    def test_empty_or_non_string_text_fields(self) -> None:
+        for key in ("title", "question", "stop_test"):
+            self.assertIn(key, self._errs(**{key: "  "}), key)
+            self.assertIn(key, self._errs(**{key: ["x"]}), key)
+        self.assertIn("needs_louis", self._errs(needs_louis=True))
+
+    def test_pr_and_review(self) -> None:
+        for bad in (-1, "12", True):
+            self.assertIn("non-negative", self._errs(pr=bad), repr(bad))
+        self.assertIn("status review needs pr", self._errs(status="review", pr=0))
+        c = dict(self.BASE, status="review")
+        del c["pr"]
+        self.assertIn("status review needs pr", " ".join(self.mod._claim_field_errors(c)))
+
+    def test_ref_unsafe_id(self) -> None:
+        for bad in ("Bad", "a b", "a/b", "-a", 7):
+            self.assertIn("ref-safe", self._errs(id=bad), repr(bad))
+
+    def test_every_claim_and_card_on_this_checkout_passes(self) -> None:
+        bad = {
+            c["_path"].name: errs
+            for c in self.mod.load("claims") + self.mod.load("blog")
+            if (errs := self.mod._claim_field_errors(c))
+        }
+        self.assertEqual(bad, {})
+
+
 if __name__ == "__main__":
     unittest.main()
