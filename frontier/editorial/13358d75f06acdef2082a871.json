@@ -1,10 +1,10 @@
 {
   "topic": "13358d75f06acdef2082a871",
   "evidence_fingerprint": "83e92397d2d569032c1359b286d30f946dc076cb954b21b0c9113438af00b28c",
-  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
   "disposition": "update",
   "posts": {
     "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "365c1313721e8cc1980a5837fedef3407767eb1f"
   },
-  "reason": "Section 2 shows that ordinary text can slow down beyond six workers. Extend the same section as the pending clock assessment (184e04f5926435025b176ba6) with the cache counters. On generated text pinned to ten physical i9-10900K cores, the six-worker configuration took 54.55 ms and the eight-worker configuration took 68.60 ms. L2 misses per output byte barely changed (1.429 and 1.397). Multiplying misses by 64 bytes and dividing by whole-decode wall time gives an estimated 93.2 and 72.4 GB/s respectively. The reader can see that the slower configuration also sustained fewer estimated cache-line fills per second. This estimate covers the full process and includes software-prefetch misses. The demand-read counters miss software prefetches, so they cannot distinguish shared-cache contention from per-core fill-buffer pressure. The experiment leaves the effect of a dedicated walk-concurrency cap open."
+  "reason": "Section 2 of the scaling article shows how worker count affects real text corpora. Add the later generated-text experiment alongside the pinned-clock assessment (184e04f5926435025b176ba6). With ten physical i9-10900K cores available, six workers decoded the same bytes in 54.55 ms and eight took 68.60 ms. L2 misses per output byte changed little (1.429 and 1.397). At 64 bytes per miss, those counts over whole-decode wall time imply estimated fill rates of 93.2 and 72.4 GB/s. The demand-read counter recorded only 0.082 events per byte and omits software prefetches, so the data leave both shared-cache contention and per-core fill-buffer pressure plausible. A dedicated walk-concurrency cap still needs testing. The November 30 expander article covers a different decoding stage and adds no measurement of concurrent walks."
 }
