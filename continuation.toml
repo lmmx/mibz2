@@ -1,0 +1,11 @@
+action = "integrate-screen-arm"
+by = "codex"
+claim = "ideal-parts-model-renewal"
+critical = false
+declared_at = 1796061333
+dep = "pr:1839@e8f948eaad73fda65dd4bb2255a64472e6828438"
+independent = false
+key = "ideal-parts-model-renewal--integrate-screen-arm"
+next = "Verify the live ideal-parts-model-renewal hold, CI and the exact PR head. Squash merge the single-arm research driver, then release. Continue the recurring model renewal with the paired scheduler and controls."
+priority = 2
+state = "waiting"
