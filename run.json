@@ -1,5 +1,5 @@
 {
-  "archived": 28,
+  "archived": 30,
   "attempts": 32,
   "blocked": 0,
   "bounds": {
@@ -849,11 +849,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g4: #5 (#1730 synthesis) and #7 (#1731) archived; #2 #4 (#1727) #6 #9 (#1728) active",
+  "reason": "g4: #4 (#1727 config hardening) and #9 (#1728 head-card sensor) archived; #2 (multistream-head-split queue) and #6 (#1735 fallback-walk-footprint queue) active",
   "requested": null,
   "started": 32,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-11-30T06:43:55Z"
+  "unarchived": 2,
+  "updated_at": "2026-11-30T06:50:28Z"
 }
