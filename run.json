@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T19:45:44Z",
   "mode": "swarm",
-  "reason": "One verified terminal retirement; five peers active. #1834 merged, i9 ready tag and queue entry verified at corrected #1819 head 0e422376, matching scoring continuation and parked integration. Clone preserved and idle. Native archives zero.",
+  "reason": "Four verified terminal retirements; two peers active. #1834, #1835 and #1838 merged; #1819 awaits physical scoring, #1836 handed off at 9f05b7c3. Independently verified dispositions, preserved clones and released or transferred ownership. Native archives zero.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-11-30T17:45:44Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-30T17:53:46Z"
+  "updated_at": "2026-11-30T17:56:52Z"
 }
