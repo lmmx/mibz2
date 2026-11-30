@@ -1,14 +1,14 @@
 {
-  "archived": 39,
+  "archived": 40,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T23:54:18Z",
   "mode": "reswarm",
-  "reason": "draining on owner stop-recruitment: 39/40 verified and retired (added Peer 27 #1973 atlas import, Peer 16 #1974/#1975 multi-interval obstruction); 1 active (Peer 03); no new peers will start",
+  "reason": "final: 40 of 40 own-clone peers started on hosted devbox from master 7b2c210f after Peer 1 preflight, 0 refused, 0 blocked, 40/40 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs after cleaning Peer 27 orphaned wait loop, origin holds released or parked via yield-review) and individually retired via kill; 0 active peers remain; stopped after Wave 2 on owner stop-recruitment instruction (no Wave 3); merged PRs #1866 #1877 #1881 #1885 #1888 #1889 #1891 #1893 #1895 #1898 #1938 #1948 #1949 #1950 #1951 #1952 #1953 (incident 5f386a review) #1954 #1955 (synthesis-56) #1956 #1957 #1958 #1959 #1960 (+incident 7a3c9e) #1961 #1962 #1963 #1964 #1965 #1966 (closed stale #1926) #1967 #1968 #1970 (PR #1943 cold review) #1971/#1972 (P1 release-0-5-23 queued bench-recalibrate-0523-r3) #1973 (atlas import) #1974/#1975 (multi-interval obstruction) #1976 (constructor-golf v6); durable handoffs #1940 (remediation + yield-review) #1969 (P1 admission)",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T21:54:18Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-11-30T23:50:42Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-11-30T23:53:41Z"
 }
