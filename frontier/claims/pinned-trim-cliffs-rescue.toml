@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "idea"
+status = "open"
 owned_paths = ["src/parallel.rs"]
 mechanisms = ["pinned-trim-cells"]
 needs_louis = ""
@@ -20,6 +20,7 @@ Retained and narrowed 29 November 2026 (consolidation, delta 2026-11-29-pinned-t
 (2) **Neutral and RSS gates.** Synthesis pass 38 (`docs/notebook/2026-11-29-synthesis-thirty-eighth-pass.md`) shows that #1282's 19 dispatch-identical cells span 0.986-1.021x RSS and the unpinned 8T base arm alone spans 60.9-64.9 MB (6.5%), so a ±2% median-RSS bar on an unchanged cell fails at about its own noise rate. Prefer the claim's second option: gate only cells whose dispatch changes, and report the dispatch-identical cells as the run's measured null, with a test that prints the plan, window and kernel for each cell at base and head (the STOP read "dispatch-identical" from the diff, not from a printed plan).
 Unchanged: the 7T and 9T bars (#1282 clause 2), physical i9 paired against the master merge base, one independent C6 review before queueing, and never re-running `c406fee6` as it stands. `input-window-rss-trim` (held) may narrow the RSS null if it lands first; the taker re-reads it then.
 Dated note, 30 November 2026 (synthesis pass 46, `docs/notebook/2026-11-30-synthesis-forty-sixth-pass/`): the cliff is unchanged through v0.5.15, v0.5.21 and v0.5.22's §5a crossover bundles (pinned 7T/6T wall 1.275, 1.281, 1.309; RSS 3.23, 3.16, 3.08x). Each bundle's untrimmed `mibz2-workers-w` arm gives a same-T contrast: at 6T eager 6 against the default's lazy 5 is 1.296-1.340x wall and 2.8-3.0x RSS, while extra lazy workers past T-1 cost only 1.04x (8T, lazy 8 vs 6) and 1.04-1.07x (10T, lazy 10 vs 7). So the kernel, not the count, is most of the cliff. For the registration: lazy T-1 (#1282's cells) stays the stronger 7T arm (measured 0.670x; lazy 7 is derived at about 0.74-0.80x). At 5T, lazy 5 (another worker count from `c406fee6`'s 4, so admissible here) is derived at about 0.83x if pinned contention costs nothing, against lazy 4's measured 0.861x. The evidence does not rank them, so both at 5T would be a discriminating pair. These are derived figures; a run decides.
+Admitted 30 November 2026 (consolidation, delta `2026-11-30-pinned-trim-cliffs-rescue-admit.md`): re-checked on master `db766881`. The premise drift since `#1730` is two unrelated `frontier/dead-ends.tsv` rows (`#1736` multistream-head-split, `#1738` fallback-walk-footprint NOT-L3). `src/parallel.rs` is still byte-identical to `7ee1731b`, `c406fee6` merges cleanly onto `db766881` apart from the dropped `plan-schedule-and-lazy-threshold.toml` claim file, and `c406fee6`'s 26-line `src/open.rs` diff (`took_cells`/`buffers` under `#[cfg(any(test, feature = "trace"))]`) was only for `LAZY_FROM_THREADS = 4`; dropping `LAZY_FROM_THREADS` and the `n < threads` window change leaves `src/open.rs` untouched (only `src/parallel.rs` in `src/`, plus `tests/service_default.rs` and the new recipe/registration). `input-window-rss-trim` (`#1660`) STOPped on the i9 (`2026-11-29-input-window-rss-trim-i9-stop.md`) and its rescue remains at `idea`, so it did not land and does not hold `src/parallel.rs` or narrow the RSS null. Consolidation is no longer elevated (6 open of 12, idea backlog 23 -> 22 < 24) and the workstation queue is starved with no unheld open i9 build candidate. Status moved to `open` (stop test untouched); next taker builds the narrowed `trim_cell` rescue branch (7T/9T, plus 5T either lazy 4 under a work-bound bar or the discriminating lazy 4 / lazy 5 pair from pass 46), adds the printed-plan dispatch test, freezes the C6 registration before data, obtains one independent C6 review, and queues the i9 run under standing authorisation.
 """
 why = """
 Optimise and rescue (CLAUDE.md, 27 November 2026): a correct prototype showed a 33% wall and 63% RSS cut at pinned 7T on Wikidata, the primary workload, and the registered bundle STOPped on a 1.1-point miss at 5T and on a null cell. That is not evidence against the 7T and 9T trims.
@@ -39,4 +40,5 @@ links = [
   "https://github.com/lmmx/mibz2/pull/1282",
   "frontier/claims/plan-schedule-and-lazy-threshold.toml",
   "docs/notebook/2026-11-29-synthesis-thirty-sixth-pass.md",
+  "docs/notebook/2026-11-30-synthesis-forty-sixth-pass/README.md",
 ]
