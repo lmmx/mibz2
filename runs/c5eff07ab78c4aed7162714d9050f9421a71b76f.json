@@ -1,0 +1,9332 @@
+{
+ "bench": "3.9.0",
+ "mode": "master",
+ "head": "c5eff07ab78c4aed7162714d9050f9421a71b76f",
+ "base": null,
+ "date": "2026-11-30T00:10:32Z",
+ "run": "https://github.com/lmmx/mibz2/actions/runs/46327313393",
+ "rounds": 10,
+ "threads": [
+  1,
+  2,
+  4
+ ],
+ "machine": {
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cores": 4,
+  "mhz": 3693.3,
+  "flags": [
+   "avx2",
+   "avx512f",
+   "bmi1",
+   "bmi2",
+   "pclmulqdq",
+   "sse4_1",
+   "ssse3"
+  ],
+  "kernel": "7.0.0-1020-azure",
+  "image": "ubuntu26 20261122.9.1"
+ },
+ "toolchain": {
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "pbz2": "0.2.0",
+  "lbzip2": "lbzip2 version 2.5",
+  "indexed_bzip2": "1.7.0",
+  "fbz": "0.1.13",
+  "lbzip2-rs": "0.5.13 (the lbzip2 crate)",
+  "libbzip2": "1.0.8 (the bzip2 crate's bundled source)",
+  "libbz2-rs": "0.2.5 (libbz2-rs-sys, through the bzip2 crate)",
+  "bz2ngrs": "0.1.0 at 6a92590 (git)",
+  "bz2ng": "bz2-ng 0.1.0 (C, its `bzip2 -dc`)",
+  "libbzip2 (the corpora's encoder)": "1.0.8 (the bzip2 crate's bundled source)",
+  "libsais (the kernels' only)": "2.12.1 at c284ba8 (C: -O3 -march=native, single-threaded; bench/libsais.sh)"
+ },
+ "arms": [
+  "bz2ng",
+  "bz2ngrs@alts/ab",
+  "fbz@alts/ab",
+  "indexed_bzip2",
+  "lbzip2",
+  "lbzip2-rs@alts/ab",
+  "libbz2-rs@alts/ab",
+  "libbzip2",
+  "mibz2",
+  "pbz2"
+ ],
+ "parallel": {
+  "mibz2": true,
+  "pbz2": true,
+  "lbzip2": true,
+  "indexed_bzip2": true,
+  "fbz": true,
+  "lbzip2-rs": true,
+  "libbzip2": false,
+  "libbz2-rs": false,
+  "bz2ngrs": false,
+  "bz2ng": false
+ },
+ "reference": "mibz2",
+ "corpora": {
+  "onebyte": {
+   "file": "onebyte.bz2",
+   "bytes": 51,
+   "out": 20000000,
+   "sha256": "22924f5b3187645f97653ae4923df14d2597816c2e57f2c7228bc844119c4a9e",
+   "source": "ab gen (tests/common/mod.rs corpora), libbzip2 -9"
+  },
+  "pattern": {
+   "file": "pattern.bz2",
+   "bytes": 1116,
+   "out": 19600000,
+   "sha256": "0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407",
+   "source": "ab gen (tests/common/mod.rs corpora), libbzip2 -9"
+  },
+  "random": {
+   "file": "random.bz2",
+   "bytes": 7097921,
+   "out": 8000000,
+   "sha256": "10d444e6204289af739688e54a348940d7915957172ea65035b08b72dfdc3f18",
+   "source": "ab gen (tests/common/mod.rs corpora), libbzip2 -9"
+  },
+  "records": {
+   "file": "records.bz2",
+   "bytes": 9587840,
+   "out": 9600000,
+   "sha256": "ff8b5f6ed3dd44459908a01a588f6979b2544c6a444c9520741a2aa96c391f8c",
+   "source": "ab gen (tests/common/mod.rs corpora), libbzip2 -9"
+  },
+  "runs": {
+   "file": "runs.bz2",
+   "bytes": 37995,
+   "out": 10000235,
+   "sha256": "af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8",
+   "source": "ab gen (tests/common/mod.rs corpora), libbzip2 -9"
+  },
+  "text": {
+   "file": "text.bz2",
+   "bytes": 2363547,
+   "out": 15765326,
+   "sha256": "b075f48687177fb52d4fc2e94be1bcf47764a226a6057552c447b85cdf3f43ba",
+   "source": "ab gen (tests/common/mod.rs corpora), libbzip2 -9"
+  },
+  "wikidata": {
+   "file": "wikidata.bz2",
+   "bytes": 11854933,
+   "out": 209700196,
+   "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+   "source": "wikidata-20261019-all.json.bz2: 12 windows' whole blocks (bench/wikidata.json)"
+  }
+ },
+ "dump": {
+  "dump": "wikidata-20261019-all.json.bz2",
+  "dump_bytes": 103488697311,
+  "sample_ratio": 17.689,
+  "sample_ratio_rel_ci": 0.1401,
+  "dump_out_bytes_modelled": 1830596605641,
+  "windows": 12,
+  "blocks": 431
+ },
+ "parity": true,
+ "figures": {
+  "onebyte": {
+   "1": {
+    "arms": {
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0168,
+      "wall_best": 0.016,
+      "cpu": 0.0186,
+      "rss_mb": 29.6,
+      "out": 20000000,
+      "mb_s": 1186.9,
+      "cycles_per_byte": 3.44,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0104,
+      "wall_best": 0.0103,
+      "cpu": 0.0122,
+      "rss_mb": 9.2,
+      "out": 20000000,
+      "mb_s": 1923.1,
+      "cycles_per_byte": 2.24,
+      "errors": [],
+      "wall_ratio": [
+       0.6372,
+       0.5933,
+       0.6844
+      ],
+      "cpu_ratio": [
+       0.6718,
+       0.631,
+       0.7152
+      ],
+      "rss_ratio": [
+       0.3115,
+       0.3093,
+       0.3137
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0613,
+      "wall_best": 0.0612,
+      "cpu": 0.058,
+      "rss_mb": 6.0,
+      "out": 20000000,
+      "mb_s": 326.3,
+      "cycles_per_byte": 10.7,
+      "errors": [],
+      "wall_ratio": [
+       3.6496,
+       3.5792,
+       3.7214
+      ],
+      "cpu_ratio": [
+       3.1216,
+       3.0466,
+       3.1985
+      ],
+      "rss_ratio": [
+       0.1984,
+       0.1897,
+       0.2075
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0817,
+      "wall_best": 0.0813,
+      "cpu": 0.0779,
+      "rss_mb": 27.2,
+      "out": 20000000,
+      "mb_s": 244.6,
+      "cycles_per_byte": 14.39,
+      "errors": [],
+      "wall_ratio": [
+       4.863,
+       4.7704,
+       4.9574
+      ],
+      "cpu_ratio": [
+       4.1871,
+       4.1052,
+       4.2706
+      ],
+      "rss_ratio": [
+       0.9203,
+       0.9174,
+       0.9231
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0643,
+      "wall_best": 0.0638,
+      "cpu": 0.0662,
+      "rss_mb": 27.2,
+      "out": 20000000,
+      "mb_s": 310.8,
+      "cycles_per_byte": 12.22,
+      "errors": [],
+      "wall_ratio": [
+       3.8434,
+       3.7709,
+       3.9173
+      ],
+      "cpu_ratio": [
+       3.5695,
+       3.5052,
+       3.6349
+      ],
+      "rss_ratio": [
+       0.9137,
+       0.9071,
+       0.9202
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1138,
+      "wall_best": 0.1085,
+      "cpu": 0.1155,
+      "rss_mb": 143.5,
+      "out": 20000000,
+      "mb_s": 175.7,
+      "cycles_per_byte": 21.33,
+      "errors": [],
+      "wall_ratio": [
+       6.7672,
+       6.6139,
+       6.9241
+      ],
+      "cpu_ratio": [
+       6.2138,
+       6.0839,
+       6.3464
+      ],
+      "rss_ratio": [
+       4.8503,
+       4.8346,
+       4.8661
+      ]
+     },
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0477,
+      "wall_best": 0.0475,
+      "cpu": 0.0495,
+      "rss_mb": 8.6,
+      "out": 20000000,
+      "mb_s": 419.3,
+      "cycles_per_byte": 9.14,
+      "errors": [],
+      "wall_ratio": [
+       2.848,
+       2.7923,
+       2.9047
+      ],
+      "cpu_ratio": [
+       2.6694,
+       2.6204,
+       2.7192
+      ],
+      "rss_ratio": [
+       0.2908,
+       0.289,
+       0.2927
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0478,
+      "wall_best": 0.0475,
+      "cpu": 0.0496,
+      "rss_mb": 9.1,
+      "out": 20000000,
+      "mb_s": 418.4,
+      "cycles_per_byte": 9.16,
+      "errors": [],
+      "wall_ratio": [
+       2.8492,
+       2.787,
+       2.9127
+      ],
+      "cpu_ratio": [
+       2.6699,
+       2.6142,
+       2.7267
+      ],
+      "rss_ratio": [
+       0.3087,
+       0.305,
+       0.3124
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0176,
+      "wall_best": 0.0171,
+      "cpu": 0.0194,
+      "rss_mb": 30.5,
+      "out": 20000000,
+      "mb_s": 1139.6,
+      "cycles_per_byte": 3.58,
+      "errors": [],
+      "wall_ratio": [
+       1.0584,
+       1.0302,
+       1.0874
+      ],
+      "cpu_ratio": [
+       1.0523,
+       1.0252,
+       1.0801
+      ],
+      "rss_ratio": [
+       1.0299,
+       1.0257,
+       1.0341
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.036,
+      "wall_best": 0.0307,
+      "cpu": 0.0324,
+      "rss_mb": 3.6,
+      "out": 20000000,
+      "mb_s": 556.3,
+      "cycles_per_byte": 5.99,
+      "errors": [],
+      "wall_ratio": [
+       2.1105,
+       1.9024,
+       2.3414
+      ],
+      "cpu_ratio": [
+       1.7471,
+       1.7162,
+       1.7786
+      ],
+      "rss_ratio": [
+       0.1206,
+       0.1197,
+       0.1215
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0477,
+      "wall_best": 0.0475,
+      "cpu": 0.0495,
+      "rss_mb": 8.6,
+      "out": 20000000,
+      "mb_s": 419.3,
+      "cycles_per_byte": 9.14,
+      "errors": [],
+      "wall_ratio": [
+       2.3792,
+       2.312,
+       2.4483
+      ],
+      "cpu_ratio": [
+       2.1849,
+       2.1258,
+       2.2456
+      ],
+      "rss_ratio": [
+       0.2891,
+       0.2871,
+       0.291
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0478,
+      "wall_best": 0.0475,
+      "cpu": 0.0496,
+      "rss_mb": 9.1,
+      "out": 20000000,
+      "mb_s": 418.4,
+      "cycles_per_byte": 9.16,
+      "errors": [],
+      "wall_ratio": [
+       2.3802,
+       2.3176,
+       2.4444
+      ],
+      "cpu_ratio": [
+       2.1853,
+       2.1304,
+       2.2417
+      ],
+      "rss_ratio": [
+       0.3068,
+       0.3033,
+       0.3103
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0176,
+      "wall_best": 0.0171,
+      "cpu": 0.0194,
+      "rss_mb": 30.5,
+      "out": 20000000,
+      "mb_s": 1139.6,
+      "cycles_per_byte": 3.58,
+      "errors": [],
+      "wall_ratio": [
+       0.8842,
+       0.8523,
+       0.9173
+      ],
+      "cpu_ratio": [
+       0.8613,
+       0.8309,
+       0.8929
+      ],
+      "rss_ratio": [
+       1.0236,
+       1.0205,
+       1.0266
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.036,
+      "wall_best": 0.0307,
+      "cpu": 0.0324,
+      "rss_mb": 3.6,
+      "out": 20000000,
+      "mb_s": 556.3,
+      "cycles_per_byte": 5.99,
+      "errors": [],
+      "wall_ratio": [
+       1.7631,
+       1.5821,
+       1.9649
+      ],
+      "cpu_ratio": [
+       1.43,
+       1.3925,
+       1.4685
+      ],
+      "rss_ratio": [
+       0.1199,
+       0.1187,
+       0.121
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0199,
+      "wall_best": 0.019,
+      "cpu": 0.0226,
+      "rss_mb": 29.8,
+      "out": 20000000,
+      "mb_s": 1002.5,
+      "cycles_per_byte": 4.16,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0096,
+      "wall_best": 0.0095,
+      "cpu": 0.0118,
+      "rss_mb": 6.6,
+      "out": 20000000,
+      "mb_s": 2083.3,
+      "cycles_per_byte": 2.17,
+      "errors": [],
+      "wall_ratio": [
+       0.4777,
+       0.4655,
+       0.4902
+      ],
+      "cpu_ratio": [
+       0.5188,
+       0.5062,
+       0.5317
+      ],
+      "rss_ratio": [
+       0.222,
+       0.2192,
+       0.2249
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0513,
+      "wall_best": 0.0512,
+      "cpu": 0.0553,
+      "rss_mb": 5.2,
+      "out": 20000000,
+      "mb_s": 389.9,
+      "cycles_per_byte": 10.22,
+      "errors": [],
+      "wall_ratio": [
+       2.5493,
+       2.4776,
+       2.623
+      ],
+      "cpu_ratio": [
+       2.4442,
+       2.3749,
+       2.5155
+      ],
+      "rss_ratio": [
+       0.1744,
+       0.1735,
+       0.1752
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1026,
+      "wall_best": 0.1022,
+      "cpu": 0.1014,
+      "rss_mb": 58.1,
+      "out": 20000000,
+      "mb_s": 194.9,
+      "cycles_per_byte": 18.73,
+      "errors": [],
+      "wall_ratio": [
+       5.099,
+       4.9538,
+       5.2485
+      ],
+      "cpu_ratio": [
+       4.4749,
+       4.362,
+       4.5908
+      ],
+      "rss_ratio": [
+       1.951,
+       1.9473,
+       1.9547
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0648,
+      "wall_best": 0.0646,
+      "cpu": 0.0671,
+      "rss_mb": 27.5,
+      "out": 20000000,
+      "mb_s": 308.4,
+      "cycles_per_byte": 12.39,
+      "errors": [],
+      "wall_ratio": [
+       3.2258,
+       3.14,
+       3.314
+      ],
+      "cpu_ratio": [
+       2.9583,
+       2.8829,
+       3.0357
+      ],
+      "rss_ratio": [
+       0.9234,
+       0.9213,
+       0.9254
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1127,
+      "wall_best": 0.1089,
+      "cpu": 0.1147,
+      "rss_mb": 143.9,
+      "out": 20000000,
+      "mb_s": 177.5,
+      "cycles_per_byte": 21.18,
+      "errors": [],
+      "wall_ratio": [
+       5.584,
+       5.4316,
+       5.7407
+      ],
+      "cpu_ratio": [
+       5.0383,
+       4.9081,
+       5.172
+      ],
+      "rss_ratio": [
+       4.8322,
+       4.8229,
+       4.8414
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0477,
+      "wall_best": 0.0475,
+      "cpu": 0.0495,
+      "rss_mb": 8.6,
+      "out": 20000000,
+      "mb_s": 419.3,
+      "cycles_per_byte": 9.14,
+      "errors": [],
+      "wall_ratio": [
+       2.3488,
+       2.2903,
+       2.4088
+      ],
+      "cpu_ratio": [
+       2.1994,
+       2.148,
+       2.252
+      ],
+      "rss_ratio": [
+       0.2889,
+       0.2868,
+       0.2911
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0478,
+      "wall_best": 0.0475,
+      "cpu": 0.0496,
+      "rss_mb": 9.1,
+      "out": 20000000,
+      "mb_s": 418.4,
+      "cycles_per_byte": 9.16,
+      "errors": [],
+      "wall_ratio": [
+       2.3498,
+       2.2862,
+       2.4152
+      ],
+      "cpu_ratio": [
+       2.1998,
+       2.144,
+       2.2572
+      ],
+      "rss_ratio": [
+       0.3067,
+       0.3031,
+       0.3102
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0176,
+      "wall_best": 0.0171,
+      "cpu": 0.0194,
+      "rss_mb": 30.5,
+      "out": 20000000,
+      "mb_s": 1139.6,
+      "cycles_per_byte": 3.58,
+      "errors": [],
+      "wall_ratio": [
+       0.8729,
+       0.8416,
+       0.9054
+      ],
+      "cpu_ratio": [
+       0.867,
+       0.8371,
+       0.898
+      ],
+      "rss_ratio": [
+       1.0232,
+       1.0204,
+       1.026
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.036,
+      "wall_best": 0.0307,
+      "cpu": 0.0324,
+      "rss_mb": 3.6,
+      "out": 20000000,
+      "mb_s": 556.3,
+      "cycles_per_byte": 5.99,
+      "errors": [],
+      "wall_ratio": [
+       1.7406,
+       1.5495,
+       1.9553
+      ],
+      "cpu_ratio": [
+       1.4395,
+       1.399,
+       1.4812
+      ],
+      "rss_ratio": [
+       0.1198,
+       0.1186,
+       0.121
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0204,
+      "wall_best": 0.0193,
+      "cpu": 0.0226,
+      "rss_mb": 29.8,
+      "out": 20000000,
+      "mb_s": 982.8,
+      "cycles_per_byte": 4.17,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0098,
+      "wall_best": 0.0097,
+      "cpu": 0.0115,
+      "rss_mb": 6.6,
+      "out": 20000000,
+      "mb_s": 2040.8,
+      "cycles_per_byte": 2.11,
+      "errors": [],
+      "wall_ratio": [
+       0.4814,
+       0.4687,
+       0.4945
+      ],
+      "cpu_ratio": [
+       0.5085,
+       0.4954,
+       0.5219
+      ],
+      "rss_ratio": [
+       0.2211,
+       0.219,
+       0.2233
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0515,
+      "wall_best": 0.0514,
+      "cpu": 0.0609,
+      "rss_mb": 5.2,
+      "out": 20000000,
+      "mb_s": 388.3,
+      "cycles_per_byte": 11.24,
+      "errors": [],
+      "wall_ratio": [
+       2.5265,
+       2.4557,
+       2.5994
+      ],
+      "cpu_ratio": [
+       2.6916,
+       2.6251,
+       2.7598
+      ],
+      "rss_ratio": [
+       0.1744,
+       0.1737,
+       0.1752
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1027,
+      "wall_best": 0.1022,
+      "cpu": 0.1014,
+      "rss_mb": 58.1,
+      "out": 20000000,
+      "mb_s": 194.7,
+      "cycles_per_byte": 18.73,
+      "errors": [],
+      "wall_ratio": [
+       5.0787,
+       4.9107,
+       5.2524
+      ],
+      "cpu_ratio": [
+       4.5401,
+       4.4085,
+       4.6755
+      ],
+      "rss_ratio": [
+       1.95,
+       1.9453,
+       1.9548
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0653,
+      "wall_best": 0.0641,
+      "cpu": 0.0675,
+      "rss_mb": 27.5,
+      "out": 20000000,
+      "mb_s": 306.5,
+      "cycles_per_byte": 12.46,
+      "errors": [],
+      "wall_ratio": [
+       3.206,
+       3.1286,
+       3.2854
+      ],
+      "cpu_ratio": [
+       2.9929,
+       2.9255,
+       3.0618
+      ],
+      "rss_ratio": [
+       0.924,
+       0.9216,
+       0.9263
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1143,
+      "wall_best": 0.1078,
+      "cpu": 0.1158,
+      "rss_mb": 144.0,
+      "out": 20000000,
+      "mb_s": 175.0,
+      "cycles_per_byte": 21.38,
+      "errors": [],
+      "wall_ratio": [
+       5.5997,
+       5.4435,
+       5.7604
+      ],
+      "cpu_ratio": [
+       5.1169,
+       4.9712,
+       5.267
+      ],
+      "rss_ratio": [
+       4.8342,
+       4.8241,
+       4.8444
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  },
+  "pattern": {
+   "1": {
+    "arms": {
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.024,
+      "wall_best": 0.0235,
+      "cpu": 0.0258,
+      "rss_mb": 12.3,
+      "out": 19600000,
+      "mb_s": 816.7,
+      "cycles_per_byte": 4.87,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0721,
+      "wall_best": 0.0711,
+      "cpu": 0.0739,
+      "rss_mb": 8.4,
+      "out": 19600000,
+      "mb_s": 271.7,
+      "cycles_per_byte": 13.93,
+      "errors": [],
+      "wall_ratio": [
+       3.0118,
+       2.9871,
+       3.0366
+      ],
+      "cpu_ratio": [
+       2.8672,
+       2.8421,
+       2.8924
+      ],
+      "rss_ratio": [
+       0.6796,
+       0.6725,
+       0.6867
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0817,
+      "wall_best": 0.0815,
+      "cpu": 0.0804,
+      "rss_mb": 7.2,
+      "out": 19600000,
+      "mb_s": 240.0,
+      "cycles_per_byte": 15.16,
+      "errors": [],
+      "wall_ratio": [
+       3.4344,
+       3.3263,
+       3.546
+      ],
+      "cpu_ratio": [
+       3.154,
+       3.0677,
+       3.2427
+      ],
+      "rss_ratio": [
+       0.5798,
+       0.5756,
+       0.584
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.102,
+      "wall_best": 0.1016,
+      "cpu": 0.0965,
+      "rss_mb": 27.5,
+      "out": 19600000,
+      "mb_s": 192.2,
+      "cycles_per_byte": 18.18,
+      "errors": [],
+      "wall_ratio": [
+       4.2398,
+       4.1959,
+       4.2842
+      ],
+      "cpu_ratio": [
+       3.7384,
+       3.6806,
+       3.7971
+      ],
+      "rss_ratio": [
+       2.2313,
+       2.2183,
+       2.2444
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1094,
+      "wall_best": 0.1087,
+      "cpu": 0.1111,
+      "rss_mb": 10.8,
+      "out": 19600000,
+      "mb_s": 179.2,
+      "cycles_per_byte": 20.94,
+      "errors": [],
+      "wall_ratio": [
+       4.6,
+       4.5124,
+       4.6892
+      ],
+      "cpu_ratio": [
+       4.3446,
+       4.2645,
+       4.4261
+      ],
+      "rss_ratio": [
+       0.8801,
+       0.8729,
+       0.8873
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1231,
+      "wall_best": 0.1199,
+      "cpu": 0.1249,
+      "rss_mb": 130.0,
+      "out": 19600000,
+      "mb_s": 159.2,
+      "cycles_per_byte": 23.54,
+      "errors": [],
+      "wall_ratio": [
+       5.1256,
+       5.0667,
+       5.1851
+      ],
+      "cpu_ratio": [
+       4.8357,
+       4.7842,
+       4.8878
+      ],
+      "rss_ratio": [
+       10.5318,
+       10.4765,
+       10.5874
+      ]
+     },
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0737,
+      "wall_best": 0.0731,
+      "cpu": 0.0754,
+      "rss_mb": 10.6,
+      "out": 19600000,
+      "mb_s": 265.8,
+      "cycles_per_byte": 14.2,
+      "errors": [],
+      "wall_ratio": [
+       3.0827,
+       3.0369,
+       3.1293
+      ],
+      "cpu_ratio": [
+       2.9335,
+       2.8932,
+       2.9744
+      ],
+      "rss_ratio": [
+       0.8624,
+       0.8546,
+       0.8703
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0609,
+      "wall_best": 0.0602,
+      "cpu": 0.0625,
+      "rss_mb": 11.1,
+      "out": 19600000,
+      "mb_s": 322.1,
+      "cycles_per_byte": 11.78,
+      "errors": [],
+      "wall_ratio": [
+       2.5296,
+       2.4959,
+       2.5638
+      ],
+      "cpu_ratio": [
+       2.4199,
+       2.3891,
+       2.4511
+      ],
+      "rss_ratio": [
+       0.8997,
+       0.8922,
+       0.9074
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0554,
+      "wall_best": 0.0549,
+      "cpu": 0.0571,
+      "rss_mb": 12.1,
+      "out": 19600000,
+      "mb_s": 353.8,
+      "cycles_per_byte": 10.77,
+      "errors": [],
+      "wall_ratio": [
+       2.3216,
+       2.2921,
+       2.3514
+      ],
+      "cpu_ratio": [
+       2.2275,
+       2.1999,
+       2.2555
+      ],
+      "rss_ratio": [
+       0.981,
+       0.9746,
+       0.9874
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0812,
+      "wall_best": 0.0812,
+      "cpu": 0.0754,
+      "rss_mb": 6.0,
+      "out": 19600000,
+      "mb_s": 241.4,
+      "cycles_per_byte": 14.21,
+      "errors": [],
+      "wall_ratio": [
+       3.4174,
+       3.317,
+       3.5209
+      ],
+      "cpu_ratio": [
+       2.9507,
+       2.8741,
+       3.0294
+      ],
+      "rss_ratio": [
+       0.4836,
+       0.4789,
+       0.4883
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0737,
+      "wall_best": 0.0731,
+      "cpu": 0.0754,
+      "rss_mb": 10.6,
+      "out": 19600000,
+      "mb_s": 265.8,
+      "cycles_per_byte": 14.2,
+      "errors": [],
+      "wall_ratio": [
+       4.4141,
+       4.2371,
+       4.5986
+      ],
+      "cpu_ratio": [
+       2.2528,
+       2.174,
+       2.3344
+      ],
+      "rss_ratio": [
+       0.4942,
+       0.4783,
+       0.5107
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0609,
+      "wall_best": 0.0602,
+      "cpu": 0.0625,
+      "rss_mb": 11.1,
+      "out": 19600000,
+      "mb_s": 322.1,
+      "cycles_per_byte": 11.78,
+      "errors": [],
+      "wall_ratio": [
+       3.6221,
+       3.4799,
+       3.7702
+      ],
+      "cpu_ratio": [
+       1.8583,
+       1.7929,
+       1.9261
+      ],
+      "rss_ratio": [
+       0.5156,
+       0.4971,
+       0.5349
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0554,
+      "wall_best": 0.0549,
+      "cpu": 0.0571,
+      "rss_mb": 12.1,
+      "out": 19600000,
+      "mb_s": 353.8,
+      "cycles_per_byte": 10.77,
+      "errors": [],
+      "wall_ratio": [
+       3.3242,
+       3.1762,
+       3.479
+      ],
+      "cpu_ratio": [
+       1.7106,
+       1.6504,
+       1.7731
+      ],
+      "rss_ratio": [
+       0.5622,
+       0.5418,
+       0.5834
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0812,
+      "wall_best": 0.0812,
+      "cpu": 0.0754,
+      "rss_mb": 6.0,
+      "out": 19600000,
+      "mb_s": 241.4,
+      "cycles_per_byte": 14.21,
+      "errors": [],
+      "wall_ratio": [
+       4.8934,
+       4.6349,
+       5.1662
+      ],
+      "cpu_ratio": [
+       2.266,
+       2.1696,
+       2.3667
+      ],
+      "rss_ratio": [
+       0.2771,
+       0.2683,
+       0.2862
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0168,
+      "wall_best": 0.0155,
+      "cpu": 0.0339,
+      "rss_mb": 21.6,
+      "out": 19600000,
+      "mb_s": 1170.1,
+      "cycles_per_byte": 6.39,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0408,
+      "wall_best": 0.039,
+      "cpu": 0.0802,
+      "rss_mb": 15.2,
+      "out": 19600000,
+      "mb_s": 479.8,
+      "cycles_per_byte": 15.11,
+      "errors": [],
+      "wall_ratio": [
+       2.4955,
+       2.3192,
+       2.6853
+      ],
+      "cpu_ratio": [
+       2.3923,
+       2.3278,
+       2.4586
+      ],
+      "rss_ratio": [
+       0.7078,
+       0.6798,
+       0.7369
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0514,
+      "wall_best": 0.0513,
+      "cpu": 0.0894,
+      "rss_mb": 14.5,
+      "out": 19600000,
+      "mb_s": 381.3,
+      "cycles_per_byte": 16.85,
+      "errors": [],
+      "wall_ratio": [
+       3.0593,
+       2.929,
+       3.1953
+      ],
+      "cpu_ratio": [
+       2.6583,
+       2.5581,
+       2.7625
+      ],
+      "rss_ratio": [
+       0.696,
+       0.6386,
+       0.7586
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0827,
+      "wall_best": 0.0727,
+      "cpu": 0.1193,
+      "rss_mb": 36.0,
+      "out": 19600000,
+      "mb_s": 236.9,
+      "cycles_per_byte": 22.49,
+      "errors": [],
+      "wall_ratio": [
+       4.9137,
+       4.5908,
+       5.2593
+      ],
+      "cpu_ratio": [
+       3.5835,
+       3.4357,
+       3.7375
+      ],
+      "rss_ratio": [
+       1.6702,
+       1.6147,
+       1.7277
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0664,
+      "wall_best": 0.0627,
+      "cpu": 0.1177,
+      "rss_mb": 17.9,
+      "out": 19600000,
+      "mb_s": 295.2,
+      "cycles_per_byte": 22.18,
+      "errors": [],
+      "wall_ratio": [
+       3.8925,
+       3.7457,
+       4.0451
+      ],
+      "cpu_ratio": [
+       3.513,
+       3.4246,
+       3.6038
+      ],
+      "rss_ratio": [
+       0.8336,
+       0.8025,
+       0.8658
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0942,
+      "wall_best": 0.0919,
+      "cpu": 0.1293,
+      "rss_mb": 130.5,
+      "out": 19600000,
+      "mb_s": 208.2,
+      "cycles_per_byte": 24.36,
+      "errors": [],
+      "wall_ratio": [
+       5.6376,
+       5.4686,
+       5.8117
+      ],
+      "cpu_ratio": [
+       3.8636,
+       3.7553,
+       3.975
+      ],
+      "rss_ratio": [
+       6.0581,
+       5.8563,
+       6.2668
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0737,
+      "wall_best": 0.0731,
+      "cpu": 0.0754,
+      "rss_mb": 10.6,
+      "out": 19600000,
+      "mb_s": 265.8,
+      "cycles_per_byte": 14.2,
+      "errors": [],
+      "wall_ratio": [
+       3.8639,
+       3.7025,
+       4.0323
+      ],
+      "cpu_ratio": [
+       1.1355,
+       1.0921,
+       1.1805
+      ],
+      "rss_ratio": [
+       0.2815,
+       0.2702,
+       0.2932
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0609,
+      "wall_best": 0.0602,
+      "cpu": 0.0625,
+      "rss_mb": 11.1,
+      "out": 19600000,
+      "mb_s": 322.1,
+      "cycles_per_byte": 11.78,
+      "errors": [],
+      "wall_ratio": [
+       3.1706,
+       3.0467,
+       3.2996
+      ],
+      "cpu_ratio": [
+       0.9366,
+       0.9022,
+       0.9724
+      ],
+      "rss_ratio": [
+       0.2937,
+       0.2828,
+       0.3049
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0554,
+      "wall_best": 0.0549,
+      "cpu": 0.0571,
+      "rss_mb": 12.1,
+      "out": 19600000,
+      "mb_s": 353.8,
+      "cycles_per_byte": 10.77,
+      "errors": [],
+      "wall_ratio": [
+       2.9098,
+       2.8066,
+       3.0168
+      ],
+      "cpu_ratio": [
+       0.8622,
+       0.834,
+       0.8913
+      ],
+      "rss_ratio": [
+       0.3202,
+       0.3076,
+       0.3332
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0812,
+      "wall_best": 0.0812,
+      "cpu": 0.0754,
+      "rss_mb": 6.0,
+      "out": 19600000,
+      "mb_s": 241.4,
+      "cycles_per_byte": 14.21,
+      "errors": [],
+      "wall_ratio": [
+       4.2834,
+       4.0721,
+       4.5056
+      ],
+      "cpu_ratio": [
+       1.1421,
+       1.103,
+       1.1826
+      ],
+      "rss_ratio": [
+       0.1578,
+       0.1515,
+       0.1644
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0191,
+      "wall_best": 0.0177,
+      "cpu": 0.0662,
+      "rss_mb": 37.1,
+      "out": 19600000,
+      "mb_s": 1026.2,
+      "cycles_per_byte": 12.47,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0379,
+      "wall_best": 0.037,
+      "cpu": 0.1423,
+      "rss_mb": 25.5,
+      "out": 19600000,
+      "mb_s": 516.5,
+      "cycles_per_byte": 26.82,
+      "errors": [],
+      "wall_ratio": [
+       1.9993,
+       1.9128,
+       2.0896
+      ],
+      "cpu_ratio": [
+       2.1324,
+       2.0467,
+       2.2217
+      ],
+      "rss_ratio": [
+       0.6787,
+       0.64,
+       0.7196
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.042,
+      "wall_best": 0.0323,
+      "cpu": 0.1206,
+      "rss_mb": 28.8,
+      "out": 19600000,
+      "mb_s": 467.2,
+      "cycles_per_byte": 22.73,
+      "errors": [],
+      "wall_ratio": [
+       2.0812,
+       1.876,
+       2.3088
+      ],
+      "cpu_ratio": [
+       1.8213,
+       1.728,
+       1.9197
+      ],
+      "rss_ratio": [
+       0.7547,
+       0.7122,
+       0.7999
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0642,
+      "wall_best": 0.0535,
+      "cpu": 0.1564,
+      "rss_mb": 45.9,
+      "out": 19600000,
+      "mb_s": 305.3,
+      "cycles_per_byte": 29.47,
+      "errors": [],
+      "wall_ratio": [
+       3.2867,
+       3.1358,
+       3.445
+      ],
+      "cpu_ratio": [
+       2.3642,
+       2.2686,
+       2.4637
+      ],
+      "rss_ratio": [
+       1.2253,
+       1.172,
+       1.2809
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0436,
+      "wall_best": 0.0421,
+      "cpu": 0.1434,
+      "rss_mb": 28.4,
+      "out": 19600000,
+      "mb_s": 449.5,
+      "cycles_per_byte": 27.02,
+      "errors": [],
+      "wall_ratio": [
+       2.277,
+       2.1856,
+       2.3722
+      ],
+      "cpu_ratio": [
+       2.1557,
+       2.0493,
+       2.2677
+      ],
+      "rss_ratio": [
+       0.7498,
+       0.7215,
+       0.7792
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0864,
+      "wall_best": 0.0829,
+      "cpu": 0.1512,
+      "rss_mb": 135.1,
+      "out": 19600000,
+      "mb_s": 226.9,
+      "cycles_per_byte": 28.49,
+      "errors": [],
+      "wall_ratio": [
+       4.5137,
+       4.3472,
+       4.6865
+      ],
+      "cpu_ratio": [
+       2.2629,
+       2.179,
+       2.3501
+      ],
+      "rss_ratio": [
+       3.5719,
+       3.4368,
+       3.7122
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  },
+  "random": {
+   "1": {
+    "arms": {
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1012,
+      "wall_best": 0.0996,
+      "cpu": 0.1029,
+      "rss_mb": 23.2,
+      "out": 8000000,
+      "mb_s": 79.1,
+      "cycles_per_byte": 47.51,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1522,
+      "wall_best": 0.1508,
+      "cpu": 0.1538,
+      "rss_mb": 9.3,
+      "out": 8000000,
+      "mb_s": 52.6,
+      "cycles_per_byte": 71.0,
+      "errors": [],
+      "wall_ratio": [
+       1.5156,
+       1.5014,
+       1.5299
+      ],
+      "cpu_ratio": [
+       1.5061,
+       1.4927,
+       1.5196
+      ],
+      "rss_ratio": [
+       0.4009,
+       0.3988,
+       0.4031
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2948,
+      "wall_best": 0.2845,
+      "cpu": 0.2875,
+      "rss_mb": 7.3,
+      "out": 8000000,
+      "mb_s": 27.1,
+      "cycles_per_byte": 132.73,
+      "errors": [],
+      "wall_ratio": [
+       2.8789,
+       2.8431,
+       2.915
+      ],
+      "cpu_ratio": [
+       2.7991,
+       2.7679,
+       2.8307
+      ],
+      "rss_ratio": [
+       0.3154,
+       0.314,
+       0.3168
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2639,
+      "wall_best": 0.2635,
+      "cpu": 0.2643,
+      "rss_mb": 26.8,
+      "out": 8000000,
+      "mb_s": 30.3,
+      "cycles_per_byte": 122.04,
+      "errors": [],
+      "wall_ratio": [
+       2.6202,
+       2.5874,
+       2.6535
+      ],
+      "cpu_ratio": [
+       2.5715,
+       2.5436,
+       2.5998
+      ],
+      "rss_ratio": [
+       1.1598,
+       1.1544,
+       1.1652
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2773,
+      "wall_best": 0.2755,
+      "cpu": 0.2791,
+      "rss_mb": 16.9,
+      "out": 8000000,
+      "mb_s": 28.8,
+      "cycles_per_byte": 128.83,
+      "errors": [],
+      "wall_ratio": [
+       2.7397,
+       2.7075,
+       2.7723
+      ],
+      "cpu_ratio": [
+       2.7091,
+       2.6769,
+       2.7417
+      ],
+      "rss_ratio": [
+       0.7269,
+       0.722,
+       0.7318
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3145,
+      "wall_best": 0.3088,
+      "cpu": 0.3162,
+      "rss_mb": 119.0,
+      "out": 8000000,
+      "mb_s": 25.4,
+      "cycles_per_byte": 145.98,
+      "errors": [],
+      "wall_ratio": [
+       3.0983,
+       3.0387,
+       3.1591
+      ],
+      "cpu_ratio": [
+       3.062,
+       3.0029,
+       3.1222
+      ],
+      "rss_ratio": [
+       5.144,
+       5.1209,
+       5.1673
+      ]
+     },
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3305,
+      "wall_best": 0.3285,
+      "cpu": 0.3322,
+      "rss_mb": 7.5,
+      "out": 8000000,
+      "mb_s": 24.2,
+      "cycles_per_byte": 153.36,
+      "errors": [],
+      "wall_ratio": [
+       3.27,
+       3.227,
+       3.3136
+      ],
+      "cpu_ratio": [
+       3.2299,
+       3.1876,
+       3.2727
+      ],
+      "rss_ratio": [
+       0.3246,
+       0.3209,
+       0.3284
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3469,
+      "wall_best": 0.3436,
+      "cpu": 0.3483,
+      "rss_mb": 8.0,
+      "out": 8000000,
+      "mb_s": 23.1,
+      "cycles_per_byte": 160.8,
+      "errors": [],
+      "wall_ratio": [
+       3.4167,
+       3.3549,
+       3.4797
+      ],
+      "cpu_ratio": [
+       3.3739,
+       3.3131,
+       3.4359
+      ],
+      "rss_ratio": [
+       0.3464,
+       0.3415,
+       0.3513
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1383,
+      "wall_best": 0.1364,
+      "cpu": 0.14,
+      "rss_mb": 12.1,
+      "out": 8000000,
+      "mb_s": 57.8,
+      "cycles_per_byte": 64.61,
+      "errors": [],
+      "wall_ratio": [
+       1.3758,
+       1.3426,
+       1.4099
+      ],
+      "cpu_ratio": [
+       1.3688,
+       1.336,
+       1.4025
+      ],
+      "rss_ratio": [
+       0.5214,
+       0.5184,
+       0.5244
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1522,
+      "wall_best": 0.1519,
+      "cpu": 0.1535,
+      "rss_mb": 6.1,
+      "out": 8000000,
+      "mb_s": 52.5,
+      "cycles_per_byte": 70.87,
+      "errors": [],
+      "wall_ratio": [
+       1.5332,
+       1.5027,
+       1.5643
+      ],
+      "cpu_ratio": [
+       1.4911,
+       1.4728,
+       1.5096
+      ],
+      "rss_ratio": [
+       0.2629,
+       0.2613,
+       0.2646
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3305,
+      "wall_best": 0.3285,
+      "cpu": 0.3322,
+      "rss_mb": 7.5,
+      "out": 8000000,
+      "mb_s": 24.2,
+      "cycles_per_byte": 153.36,
+      "errors": [],
+      "wall_ratio": [
+       5.4755,
+       5.3253,
+       5.6299
+      ],
+      "cpu_ratio": [
+       2.8987,
+       2.8651,
+       2.9327
+      ],
+      "rss_ratio": [
+       0.1915,
+       0.1853,
+       0.1978
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3469,
+      "wall_best": 0.3436,
+      "cpu": 0.3483,
+      "rss_mb": 8.0,
+      "out": 8000000,
+      "mb_s": 23.1,
+      "cycles_per_byte": 160.8,
+      "errors": [],
+      "wall_ratio": [
+       5.7211,
+       5.5396,
+       5.9084
+      ],
+      "cpu_ratio": [
+       3.028,
+       2.9819,
+       3.0749
+      ],
+      "rss_ratio": [
+       0.2043,
+       0.1973,
+       0.2115
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1383,
+      "wall_best": 0.1364,
+      "cpu": 0.14,
+      "rss_mb": 12.1,
+      "out": 8000000,
+      "mb_s": 57.8,
+      "cycles_per_byte": 64.61,
+      "errors": [],
+      "wall_ratio": [
+       2.3037,
+       2.2477,
+       2.3611
+      ],
+      "cpu_ratio": [
+       1.2285,
+       1.2174,
+       1.2397
+      ],
+      "rss_ratio": [
+       0.3075,
+       0.2982,
+       0.3171
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1522,
+      "wall_best": 0.1519,
+      "cpu": 0.1535,
+      "rss_mb": 6.1,
+      "out": 8000000,
+      "mb_s": 52.5,
+      "cycles_per_byte": 70.87,
+      "errors": [],
+      "wall_ratio": [
+       2.5672,
+       2.4846,
+       2.6526
+      ],
+      "cpu_ratio": [
+       1.3382,
+       1.3209,
+       1.3558
+      ],
+      "rss_ratio": [
+       0.1551,
+       0.1504,
+       0.1599
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.061,
+      "wall_best": 0.0575,
+      "cpu": 0.115,
+      "rss_mb": 39.8,
+      "out": 8000000,
+      "mb_s": 131.3,
+      "cycles_per_byte": 53.09,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.01,
+       "workers": 0.05,
+       "other": -0.0,
+       "unattributed": 0.049
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0892,
+      "wall_best": 0.0856,
+      "cpu": 0.1629,
+      "rss_mb": 19.5,
+      "out": 8000000,
+      "mb_s": 89.7,
+      "cycles_per_byte": 75.2,
+      "errors": [],
+      "wall_ratio": [
+       1.4822,
+       1.4165,
+       1.5509
+      ],
+      "cpu_ratio": [
+       1.4139,
+       1.3973,
+       1.4307
+      ],
+      "rss_ratio": [
+       0.4966,
+       0.478,
+       0.516
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1737,
+      "wall_best": 0.1636,
+      "cpu": 0.308,
+      "rss_mb": 16.2,
+      "out": 8000000,
+      "mb_s": 46.1,
+      "cycles_per_byte": 142.17,
+      "errors": [],
+      "wall_ratio": [
+       2.8105,
+       2.7234,
+       2.9004
+      ],
+      "cpu_ratio": [
+       2.6778,
+       2.6415,
+       2.7146
+      ],
+      "rss_ratio": [
+       0.4044,
+       0.3799,
+       0.4305
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1639,
+      "wall_best": 0.1537,
+      "cpu": 0.2717,
+      "rss_mb": 34.7,
+      "out": 8000000,
+      "mb_s": 48.8,
+      "cycles_per_byte": 125.43,
+      "errors": [],
+      "wall_ratio": [
+       2.6808,
+       2.5939,
+       2.7707
+      ],
+      "cpu_ratio": [
+       2.3589,
+       2.3205,
+       2.398
+      ],
+      "rss_ratio": [
+       0.8852,
+       0.8587,
+       0.9126
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2101,
+      "wall_best": 0.2067,
+      "cpu": 0.3709,
+      "rss_mb": 27.9,
+      "out": 8000000,
+      "mb_s": 38.1,
+      "cycles_per_byte": 171.23,
+      "errors": [],
+      "wall_ratio": [
+       3.4826,
+       3.3565,
+       3.6135
+      ],
+      "cpu_ratio": [
+       3.2178,
+       3.1723,
+       3.264
+      ],
+      "rss_ratio": [
+       0.7113,
+       0.6887,
+       0.7346
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1992,
+      "wall_best": 0.1965,
+      "cpu": 0.3237,
+      "rss_mb": 120.2,
+      "out": 8000000,
+      "mb_s": 40.2,
+      "cycles_per_byte": 149.44,
+      "errors": [],
+      "wall_ratio": [
+       3.3017,
+       3.2182,
+       3.3873
+      ],
+      "cpu_ratio": [
+       2.8089,
+       2.7649,
+       2.8537
+      ],
+      "rss_ratio": [
+       3.0648,
+       2.9709,
+       3.1617
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3305,
+      "wall_best": 0.3285,
+      "cpu": 0.3322,
+      "rss_mb": 7.5,
+      "out": 8000000,
+      "mb_s": 24.2,
+      "cycles_per_byte": 153.36,
+      "errors": [],
+      "wall_ratio": [
+       6.757,
+       6.6509,
+       6.8647
+      ],
+      "cpu_ratio": [
+       2.2566,
+       2.2038,
+       2.3107
+      ],
+      "rss_ratio": [
+       0.1521,
+       0.1476,
+       0.1567
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3469,
+      "wall_best": 0.3436,
+      "cpu": 0.3483,
+      "rss_mb": 8.0,
+      "out": 8000000,
+      "mb_s": 23.1,
+      "cycles_per_byte": 160.8,
+      "errors": [],
+      "wall_ratio": [
+       7.0601,
+       6.9536,
+       7.1682
+      ],
+      "cpu_ratio": [
+       2.3573,
+       2.3052,
+       2.4105
+      ],
+      "rss_ratio": [
+       0.1623,
+       0.1572,
+       0.1675
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1383,
+      "wall_best": 0.1364,
+      "cpu": 0.14,
+      "rss_mb": 12.1,
+      "out": 8000000,
+      "mb_s": 57.8,
+      "cycles_per_byte": 64.61,
+      "errors": [],
+      "wall_ratio": [
+       2.8429,
+       2.7784,
+       2.9089
+      ],
+      "cpu_ratio": [
+       0.9564,
+       0.9325,
+       0.9809
+      ],
+      "rss_ratio": [
+       0.2443,
+       0.2384,
+       0.2503
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1522,
+      "wall_best": 0.1519,
+      "cpu": 0.1535,
+      "rss_mb": 6.1,
+      "out": 8000000,
+      "mb_s": 52.5,
+      "cycles_per_byte": 70.87,
+      "errors": [],
+      "wall_ratio": [
+       3.1681,
+       3.0769,
+       3.2619
+      ],
+      "cpu_ratio": [
+       1.0418,
+       1.0169,
+       1.0673
+      ],
+      "rss_ratio": [
+       0.1232,
+       0.1201,
+       0.1264
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0489,
+      "wall_best": 0.0469,
+      "cpu": 0.1475,
+      "rss_mb": 49.9,
+      "out": 8000000,
+      "mb_s": 163.8,
+      "cycles_per_byte": 68.1,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.02,
+       "workers": 0.05,
+       "other": 0.0,
+       "unattributed": 0.079
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0744,
+      "wall_best": 0.0731,
+      "cpu": 0.2472,
+      "rss_mb": 31.7,
+      "out": 8000000,
+      "mb_s": 107.5,
+      "cycles_per_byte": 114.12,
+      "errors": [],
+      "wall_ratio": [
+       1.5291,
+       1.4861,
+       1.5734
+      ],
+      "cpu_ratio": [
+       1.666,
+       1.6175,
+       1.716
+      ],
+      "rss_ratio": [
+       0.6457,
+       0.6177,
+       0.675
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1245,
+      "wall_best": 0.1156,
+      "cpu": 0.3866,
+      "rss_mb": 22.7,
+      "out": 8000000,
+      "mb_s": 64.2,
+      "cycles_per_byte": 178.48,
+      "errors": [],
+      "wall_ratio": [
+       2.4925,
+       2.4238,
+       2.5632
+      ],
+      "cpu_ratio": [
+       2.6245,
+       2.5524,
+       2.6985
+      ],
+      "rss_ratio": [
+       0.4594,
+       0.4468,
+       0.4724
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1164,
+      "wall_best": 0.1143,
+      "cpu": 0.3256,
+      "rss_mb": 42.8,
+      "out": 8000000,
+      "mb_s": 68.7,
+      "cycles_per_byte": 150.34,
+      "errors": [],
+      "wall_ratio": [
+       2.4367,
+       2.3679,
+       2.5076
+      ],
+      "cpu_ratio": [
+       2.2152,
+       2.153,
+       2.2792
+      ],
+      "rss_ratio": [
+       0.8671,
+       0.8459,
+       0.8889
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1496,
+      "wall_best": 0.1447,
+      "cpu": 0.4408,
+      "rss_mb": 40.5,
+      "out": 8000000,
+      "mb_s": 53.5,
+      "cycles_per_byte": 203.5,
+      "errors": [],
+      "wall_ratio": [
+       3.0315,
+       2.9768,
+       3.0873
+      ],
+      "cpu_ratio": [
+       2.9889,
+       2.9253,
+       3.0539
+      ],
+      "rss_ratio": [
+       0.8235,
+       0.7994,
+       0.8484
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1678,
+      "wall_best": 0.1614,
+      "cpu": 0.4326,
+      "rss_mb": 124.9,
+      "out": 8000000,
+      "mb_s": 47.7,
+      "cycles_per_byte": 199.72,
+      "errors": [],
+      "wall_ratio": [
+       3.4034,
+       3.3392,
+       3.4688
+      ],
+      "cpu_ratio": [
+       2.9255,
+       2.8282,
+       3.026
+      ],
+      "rss_ratio": [
+       2.5272,
+       2.4639,
+       2.5921
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  },
+  "records": {
+   "1": {
+    "arms": {
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1093,
+      "wall_best": 0.1076,
+      "cpu": 0.111,
+      "rss_mb": 23.3,
+      "out": 9600000,
+      "mb_s": 87.8,
+      "cycles_per_byte": 42.72,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1806,
+      "wall_best": 0.1796,
+      "cpu": 0.1821,
+      "rss_mb": 9.5,
+      "out": 9600000,
+      "mb_s": 53.2,
+      "cycles_per_byte": 70.08,
+      "errors": [],
+      "wall_ratio": [
+       1.6662,
+       1.6505,
+       1.6819
+      ],
+      "cpu_ratio": [
+       1.655,
+       1.6398,
+       1.6704
+      ],
+      "rss_ratio": [
+       0.4061,
+       0.404,
+       0.4082
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3659,
+      "wall_best": 0.356,
+      "cpu": 0.3599,
+      "rss_mb": 7.3,
+      "out": 9600000,
+      "mb_s": 26.2,
+      "cycles_per_byte": 138.46,
+      "errors": [],
+      "wall_ratio": [
+       3.3398,
+       3.2902,
+       3.3901
+      ],
+      "cpu_ratio": [
+       3.2623,
+       3.2153,
+       3.3099
+      ],
+      "rss_ratio": [
+       0.3132,
+       0.3116,
+       0.3147
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3147,
+      "wall_best": 0.3138,
+      "cpu": 0.3152,
+      "rss_mb": 27.2,
+      "out": 9600000,
+      "mb_s": 30.5,
+      "cycles_per_byte": 121.26,
+      "errors": [],
+      "wall_ratio": [
+       2.8983,
+       2.8684,
+       2.9286
+      ],
+      "cpu_ratio": [
+       2.8404,
+       2.8173,
+       2.8636
+      ],
+      "rss_ratio": [
+       1.1704,
+       1.1664,
+       1.1743
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3332,
+      "wall_best": 0.3307,
+      "cpu": 0.335,
+      "rss_mb": 19.3,
+      "out": 9600000,
+      "mb_s": 28.8,
+      "cycles_per_byte": 128.88,
+      "errors": [],
+      "wall_ratio": [
+       3.0383,
+       2.9783,
+       3.0994
+      ],
+      "cpu_ratio": [
+       3.0058,
+       2.9469,
+       3.0658
+      ],
+      "rss_ratio": [
+       0.8297,
+       0.8258,
+       0.8335
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.3747,
+      "wall_best": 0.3704,
+      "cpu": 0.3765,
+      "rss_mb": 120.5,
+      "out": 9600000,
+      "mb_s": 25.6,
+      "cycles_per_byte": 144.85,
+      "errors": [],
+      "wall_ratio": [
+       3.4387,
+       3.3923,
+       3.4858
+      ],
+      "cpu_ratio": [
+       3.4005,
+       3.3548,
+       3.4467
+      ],
+      "rss_ratio": [
+       5.1834,
+       5.1652,
+       5.2016
+      ]
+     },
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.4445,
+      "wall_best": 0.4368,
+      "cpu": 0.4457,
+      "rss_mb": 7.5,
+      "out": 9600000,
+      "mb_s": 21.6,
+      "cycles_per_byte": 171.47,
+      "errors": [],
+      "wall_ratio": [
+       4.0517,
+       3.9886,
+       4.1158
+      ],
+      "cpu_ratio": [
+       4.0021,
+       3.9408,
+       4.0643
+      ],
+      "rss_ratio": [
+       0.3242,
+       0.3221,
+       0.3262
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.4846,
+      "wall_best": 0.4766,
+      "cpu": 0.4864,
+      "rss_mb": 8.0,
+      "out": 9600000,
+      "mb_s": 19.8,
+      "cycles_per_byte": 187.13,
+      "errors": [],
+      "wall_ratio": [
+       4.4182,
+       4.3813,
+       4.4554
+      ],
+      "cpu_ratio": [
+       4.3636,
+       4.3282,
+       4.3993
+      ],
+      "rss_ratio": [
+       0.3454,
+       0.3429,
+       0.3479
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1865,
+      "wall_best": 0.1768,
+      "cpu": 0.1881,
+      "rss_mb": 12.1,
+      "out": 9600000,
+      "mb_s": 51.5,
+      "cycles_per_byte": 72.37,
+      "errors": [],
+      "wall_ratio": [
+       1.6883,
+       1.6566,
+       1.7206
+      ],
+      "cpu_ratio": [
+       1.677,
+       1.6459,
+       1.7086
+      ],
+      "rss_ratio": [
+       0.5207,
+       0.5178,
+       0.5237
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.218,
+      "wall_best": 0.2126,
+      "cpu": 0.2147,
+      "rss_mb": 6.1,
+      "out": 9600000,
+      "mb_s": 44.0,
+      "cycles_per_byte": 82.62,
+      "errors": [],
+      "wall_ratio": [
+       1.9787,
+       1.9448,
+       2.0132
+      ],
+      "cpu_ratio": [
+       1.9282,
+       1.8965,
+       1.9604
+      ],
+      "rss_ratio": [
+       0.2624,
+       0.2609,
+       0.2638
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.4445,
+      "wall_best": 0.4368,
+      "cpu": 0.4457,
+      "rss_mb": 7.5,
+      "out": 9600000,
+      "mb_s": 21.6,
+      "cycles_per_byte": 171.47,
+      "errors": [],
+      "wall_ratio": [
+       6.3475,
+       6.0132,
+       6.7004
+      ],
+      "cpu_ratio": [
+       3.4943,
+       3.4446,
+       3.5448
+      ],
+      "rss_ratio": [
+       0.1759,
+       0.1698,
+       0.1823
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.4846,
+      "wall_best": 0.4766,
+      "cpu": 0.4864,
+      "rss_mb": 8.0,
+      "out": 9600000,
+      "mb_s": 19.8,
+      "cycles_per_byte": 187.13,
+      "errors": [],
+      "wall_ratio": [
+       6.9217,
+       6.5096,
+       7.3598
+      ],
+      "cpu_ratio": [
+       3.81,
+       3.7683,
+       3.852
+      ],
+      "rss_ratio": [
+       0.1875,
+       0.1808,
+       0.1944
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1865,
+      "wall_best": 0.1768,
+      "cpu": 0.1881,
+      "rss_mb": 12.1,
+      "out": 9600000,
+      "mb_s": 51.5,
+      "cycles_per_byte": 72.37,
+      "errors": [],
+      "wall_ratio": [
+       2.645,
+       2.4891,
+       2.8107
+      ],
+      "cpu_ratio": [
+       1.4642,
+       1.4314,
+       1.4977
+      ],
+      "rss_ratio": [
+       0.2826,
+       0.2715,
+       0.2943
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.218,
+      "wall_best": 0.2126,
+      "cpu": 0.2147,
+      "rss_mb": 6.1,
+      "out": 9600000,
+      "mb_s": 44.0,
+      "cycles_per_byte": 82.62,
+      "errors": [],
+      "wall_ratio": [
+       3.1,
+       2.9201,
+       3.2909
+      ],
+      "cpu_ratio": [
+       1.6836,
+       1.653,
+       1.7147
+      ],
+      "rss_ratio": [
+       0.1424,
+       0.1369,
+       0.1481
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0677,
+      "wall_best": 0.0658,
+      "cpu": 0.1269,
+      "rss_mb": 43.5,
+      "out": 9600000,
+      "mb_s": 141.9,
+      "cycles_per_byte": 48.82,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.02,
+       "workers": 0.06,
+       "other": 0.0,
+       "unattributed": 0.047
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1013,
+      "wall_best": 0.0978,
+      "cpu": 0.1926,
+      "rss_mb": 19.6,
+      "out": 9600000,
+      "mb_s": 94.8,
+      "cycles_per_byte": 74.12,
+      "errors": [],
+      "wall_ratio": [
+       1.4386,
+       1.3613,
+       1.5202
+      ],
+      "cpu_ratio": [
+       1.5069,
+       1.4789,
+       1.5353
+      ],
+      "rss_ratio": [
+       0.4614,
+       0.4468,
+       0.4765
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2044,
+      "wall_best": 0.1941,
+      "cpu": 0.38,
+      "rss_mb": 16.1,
+      "out": 9600000,
+      "mb_s": 47.0,
+      "cycles_per_byte": 146.17,
+      "errors": [],
+      "wall_ratio": [
+       3.0251,
+       2.8282,
+       3.2357
+      ],
+      "cpu_ratio": [
+       2.9629,
+       2.9078,
+       3.0191
+      ],
+      "rss_ratio": [
+       0.3462,
+       0.3188,
+       0.3759
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1895,
+      "wall_best": 0.1843,
+      "cpu": 0.3246,
+      "rss_mb": 35.1,
+      "out": 9600000,
+      "mb_s": 50.7,
+      "cycles_per_byte": 124.86,
+      "errors": [],
+      "wall_ratio": [
+       2.6858,
+       2.496,
+       2.89
+      ],
+      "cpu_ratio": [
+       2.5343,
+       2.487,
+       2.5824
+      ],
+      "rss_ratio": [
+       0.8192,
+       0.7891,
+       0.8504
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.26,
+      "wall_best": 0.2549,
+      "cpu": 0.4576,
+      "rss_mb": 30.3,
+      "out": 9600000,
+      "mb_s": 36.9,
+      "cycles_per_byte": 176.05,
+      "errors": [],
+      "wall_ratio": [
+       3.7037,
+       3.4369,
+       3.9913
+      ],
+      "cpu_ratio": [
+       3.5765,
+       3.4884,
+       3.6669
+      ],
+      "rss_ratio": [
+       0.6953,
+       0.662,
+       0.7303
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2279,
+      "wall_best": 0.2255,
+      "cpu": 0.3831,
+      "rss_mb": 120.6,
+      "out": 9600000,
+      "mb_s": 42.1,
+      "cycles_per_byte": 147.4,
+      "errors": [],
+      "wall_ratio": [
+       3.2421,
+       3.0156,
+       3.4855
+      ],
+      "cpu_ratio": [
+       2.9984,
+       2.9394,
+       3.0585
+      ],
+      "rss_ratio": [
+       2.8163,
+       2.7111,
+       2.9257
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.4445,
+      "wall_best": 0.4368,
+      "cpu": 0.4457,
+      "rss_mb": 7.5,
+      "out": 9600000,
+      "mb_s": 21.6,
+      "cycles_per_byte": 171.47,
+      "errors": [],
+      "wall_ratio": [
+       8.0643,
+       7.8606,
+       8.2733
+      ],
+      "cpu_ratio": [
+       2.6148,
+       2.5405,
+       2.6912
+      ],
+      "rss_ratio": [
+       0.139,
+       0.1368,
+       0.1412
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.4846,
+      "wall_best": 0.4766,
+      "cpu": 0.4864,
+      "rss_mb": 8.0,
+      "out": 9600000,
+      "mb_s": 19.8,
+      "cycles_per_byte": 187.13,
+      "errors": [],
+      "wall_ratio": [
+       8.7937,
+       8.5651,
+       9.0285
+      ],
+      "cpu_ratio": [
+       2.851,
+       2.779,
+       2.9247
+      ],
+      "rss_ratio": [
+       0.1481,
+       0.1461,
+       0.1501
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1865,
+      "wall_best": 0.1768,
+      "cpu": 0.1881,
+      "rss_mb": 12.1,
+      "out": 9600000,
+      "mb_s": 51.5,
+      "cycles_per_byte": 72.37,
+      "errors": [],
+      "wall_ratio": [
+       3.3604,
+       3.241,
+       3.4842
+      ],
+      "cpu_ratio": [
+       1.0956,
+       1.0521,
+       1.141
+      ],
+      "rss_ratio": [
+       0.2232,
+       0.2203,
+       0.2262
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.218,
+      "wall_best": 0.2126,
+      "cpu": 0.2147,
+      "rss_mb": 6.1,
+      "out": 9600000,
+      "mb_s": 44.0,
+      "cycles_per_byte": 82.62,
+      "errors": [],
+      "wall_ratio": [
+       3.9384,
+       3.8505,
+       4.0283
+      ],
+      "cpu_ratio": [
+       1.2598,
+       1.2187,
+       1.3023
+      ],
+      "rss_ratio": [
+       0.1125,
+       0.1108,
+       0.1141
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.055,
+      "wall_best": 0.0521,
+      "cpu": 0.1716,
+      "rss_mb": 54.2,
+      "out": 9600000,
+      "mb_s": 174.5,
+      "cycles_per_byte": 66.02,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.02,
+       "workers": 0.07,
+       "other": 0.0,
+       "unattributed": 0.075
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0919,
+      "wall_best": 0.0869,
+      "cpu": 0.316,
+      "rss_mb": 33.0,
+      "out": 9600000,
+      "mb_s": 104.5,
+      "cycles_per_byte": 121.59,
+      "errors": [],
+      "wall_ratio": [
+       1.6437,
+       1.5804,
+       1.7095
+      ],
+      "cpu_ratio": [
+       1.8002,
+       1.7324,
+       1.8706
+      ],
+      "rss_ratio": [
+       0.6076,
+       0.5974,
+       0.618
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1463,
+      "wall_best": 0.136,
+      "cpu": 0.491,
+      "rss_mb": 25.7,
+      "out": 9600000,
+      "mb_s": 65.6,
+      "cycles_per_byte": 188.92,
+      "errors": [],
+      "wall_ratio": [
+       2.6716,
+       2.5535,
+       2.7952
+      ],
+      "cpu_ratio": [
+       2.8889,
+       2.7841,
+       2.9976
+      ],
+      "rss_ratio": [
+       0.4691,
+       0.4409,
+       0.4992
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1416,
+      "wall_best": 0.1349,
+      "cpu": 0.3854,
+      "rss_mb": 43.3,
+      "out": 9600000,
+      "mb_s": 67.8,
+      "cycles_per_byte": 148.27,
+      "errors": [],
+      "wall_ratio": [
+       2.5599,
+       2.4787,
+       2.6437
+      ],
+      "cpu_ratio": [
+       2.2902,
+       2.2161,
+       2.3669
+      ],
+      "rss_ratio": [
+       0.7975,
+       0.7855,
+       0.8097
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1952,
+      "wall_best": 0.1875,
+      "cpu": 0.5615,
+      "rss_mb": 46.0,
+      "out": 9600000,
+      "mb_s": 49.2,
+      "cycles_per_byte": 216.0,
+      "errors": [],
+      "wall_ratio": [
+       3.563,
+       3.3957,
+       3.7384
+      ],
+      "cpu_ratio": [
+       3.369,
+       3.2075,
+       3.5387
+      ],
+      "rss_ratio": [
+       0.8313,
+       0.8041,
+       0.8594
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1837,
+      "wall_best": 0.1796,
+      "cpu": 0.5071,
+      "rss_mb": 125.0,
+      "out": 9600000,
+      "mb_s": 52.3,
+      "cycles_per_byte": 195.07,
+      "errors": [],
+      "wall_ratio": [
+       3.3493,
+       3.2544,
+       3.447
+      ],
+      "cpu_ratio": [
+       2.9984,
+       2.9097,
+       3.0898
+      ],
+      "rss_ratio": [
+       2.3064,
+       2.2739,
+       2.3393
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  },
+  "runs": {
+   "1": {
+    "arms": {
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0103,
+      "wall_best": 0.0101,
+      "cpu": 0.0122,
+      "rss_mb": 19.4,
+      "out": 10000235,
+      "mb_s": 966.2,
+      "cycles_per_byte": 4.49,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0075,
+      "wall_best": 0.0073,
+      "cpu": 0.0092,
+      "rss_mb": 8.7,
+      "out": 10000235,
+      "mb_s": 1342.3,
+      "cycles_per_byte": 3.4,
+      "errors": [],
+      "wall_ratio": [
+       0.7178,
+       0.7001,
+       0.7359
+      ],
+      "cpu_ratio": [
+       0.7567,
+       0.7405,
+       0.7733
+      ],
+      "rss_ratio": [
+       0.448,
+       0.444,
+       0.4521
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.041,
+      "wall_best": 0.0409,
+      "cpu": 0.0334,
+      "rss_mb": 5.6,
+      "out": 10000235,
+      "mb_s": 243.9,
+      "cycles_per_byte": 12.34,
+      "errors": [],
+      "wall_ratio": [
+       3.9152,
+       3.8206,
+       4.0121
+      ],
+      "cpu_ratio": [
+       2.7362,
+       2.6806,
+       2.7929
+      ],
+      "rss_ratio": [
+       0.2727,
+       0.2586,
+       0.2876
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0514,
+      "wall_best": 0.0509,
+      "cpu": 0.0469,
+      "rss_mb": 24.7,
+      "out": 10000235,
+      "mb_s": 194.4,
+      "cycles_per_byte": 17.32,
+      "errors": [],
+      "wall_ratio": [
+       4.9042,
+       4.7803,
+       5.0314
+      ],
+      "cpu_ratio": [
+       3.8637,
+       3.7666,
+       3.9633
+      ],
+      "rss_ratio": [
+       1.2776,
+       1.2724,
+       1.2829
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0372,
+      "wall_best": 0.0368,
+      "cpu": 0.0389,
+      "rss_mb": 17.8,
+      "out": 10000235,
+      "mb_s": 268.8,
+      "cycles_per_byte": 14.37,
+      "errors": [],
+      "wall_ratio": [
+       3.5551,
+       3.4634,
+       3.6492
+      ],
+      "cpu_ratio": [
+       3.1856,
+       3.1124,
+       3.2607
+      ],
+      "rss_ratio": [
+       0.9157,
+       0.9081,
+       0.9235
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0824,
+      "wall_best": 0.0779,
+      "cpu": 0.084,
+      "rss_mb": 123.9,
+      "out": 10000235,
+      "mb_s": 121.4,
+      "cycles_per_byte": 31.02,
+      "errors": [],
+      "wall_ratio": [
+       7.8749,
+       7.6152,
+       8.1436
+      ],
+      "cpu_ratio": [
+       6.8832,
+       6.6707,
+       7.1024
+      ],
+      "rss_ratio": [
+       6.4035,
+       6.383,
+       6.424
+      ]
+     },
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.027,
+      "wall_best": 0.0269,
+      "cpu": 0.0288,
+      "rss_mb": 8.1,
+      "out": 10000235,
+      "mb_s": 370.4,
+      "cycles_per_byte": 10.64,
+      "errors": [],
+      "wall_ratio": [
+       2.6234,
+       2.5197,
+       2.7313
+      ],
+      "cpu_ratio": [
+       2.3898,
+       2.3037,
+       2.4792
+      ],
+      "rss_ratio": [
+       0.4214,
+       0.4194,
+       0.4233
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0277,
+      "wall_best": 0.0275,
+      "cpu": 0.0294,
+      "rss_mb": 8.7,
+      "out": 10000235,
+      "mb_s": 361.7,
+      "cycles_per_byte": 10.86,
+      "errors": [],
+      "wall_ratio": [
+       2.6482,
+       2.5813,
+       2.7169
+      ],
+      "cpu_ratio": [
+       2.411,
+       2.3585,
+       2.4645
+      ],
+      "rss_ratio": [
+       0.4464,
+       0.4412,
+       0.4517
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0113,
+      "wall_best": 0.0111,
+      "cpu": 0.0131,
+      "rss_mb": 21.3,
+      "out": 10000235,
+      "mb_s": 881.1,
+      "cycles_per_byte": 4.84,
+      "errors": [],
+      "wall_ratio": [
+       1.0954,
+       1.0577,
+       1.1345
+      ],
+      "cpu_ratio": [
+       1.0824,
+       1.0498,
+       1.1161
+      ],
+      "rss_ratio": [
+       1.0977,
+       1.0925,
+       1.1029
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0206,
+      "wall_best": 0.0206,
+      "cpu": 0.0188,
+      "rss_mb": 3.0,
+      "out": 10000235,
+      "mb_s": 485.4,
+      "cycles_per_byte": 6.94,
+      "errors": [],
+      "wall_ratio": [
+       1.9686,
+       1.9215,
+       2.0168
+      ],
+      "cpu_ratio": [
+       1.5412,
+       1.5097,
+       1.5733
+      ],
+      "rss_ratio": [
+       0.1567,
+       0.1546,
+       0.1588
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.027,
+      "wall_best": 0.0269,
+      "cpu": 0.0288,
+      "rss_mb": 8.1,
+      "out": 10000235,
+      "mb_s": 370.4,
+      "cycles_per_byte": 10.64,
+      "errors": [],
+      "wall_ratio": [
+       2.024,
+       1.962,
+       2.088
+      ],
+      "cpu_ratio": [
+       1.8177,
+       1.765,
+       1.872
+      ],
+      "rss_ratio": [
+       0.4051,
+       0.4028,
+       0.4074
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0277,
+      "wall_best": 0.0275,
+      "cpu": 0.0294,
+      "rss_mb": 8.7,
+      "out": 10000235,
+      "mb_s": 361.7,
+      "cycles_per_byte": 10.86,
+      "errors": [],
+      "wall_ratio": [
+       2.0432,
+       2.0091,
+       2.0778
+      ],
+      "cpu_ratio": [
+       1.8338,
+       1.8074,
+       1.8606
+      ],
+      "rss_ratio": [
+       0.4291,
+       0.4252,
+       0.4331
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0113,
+      "wall_best": 0.0111,
+      "cpu": 0.0131,
+      "rss_mb": 21.3,
+      "out": 10000235,
+      "mb_s": 881.1,
+      "cycles_per_byte": 4.84,
+      "errors": [],
+      "wall_ratio": [
+       0.8451,
+       0.8272,
+       0.8634
+      ],
+      "cpu_ratio": [
+       0.8233,
+       0.8067,
+       0.8403
+      ],
+      "rss_ratio": [
+       1.0553,
+       1.0511,
+       1.0594
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0206,
+      "wall_best": 0.0206,
+      "cpu": 0.0188,
+      "rss_mb": 3.0,
+      "out": 10000235,
+      "mb_s": 485.4,
+      "cycles_per_byte": 6.94,
+      "errors": [],
+      "wall_ratio": [
+       1.5188,
+       1.4937,
+       1.5444
+      ],
+      "cpu_ratio": [
+       1.1722,
+       1.1531,
+       1.1917
+      ],
+      "rss_ratio": [
+       0.1506,
+       0.1486,
+       0.1527
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0135,
+      "wall_best": 0.013,
+      "cpu": 0.0161,
+      "rss_mb": 20.1,
+      "out": 10000235,
+      "mb_s": 740.8,
+      "cycles_per_byte": 5.95,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0065,
+      "wall_best": 0.0064,
+      "cpu": 0.0086,
+      "rss_mb": 5.8,
+      "out": 10000235,
+      "mb_s": 1538.5,
+      "cycles_per_byte": 3.16,
+      "errors": [],
+      "wall_ratio": [
+       0.4795,
+       0.4701,
+       0.4891
+      ],
+      "cpu_ratio": [
+       0.5346,
+       0.5254,
+       0.5439
+      ],
+      "rss_ratio": [
+       0.2878,
+       0.2836,
+       0.2921
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0309,
+      "wall_best": 0.0309,
+      "cpu": 0.0327,
+      "rss_mb": 4.7,
+      "out": 10000235,
+      "mb_s": 323.6,
+      "cycles_per_byte": 12.08,
+      "errors": [],
+      "wall_ratio": [
+       2.279,
+       2.2403,
+       2.3183
+      ],
+      "cpu_ratio": [
+       2.0444,
+       2.02,
+       2.069
+      ],
+      "rss_ratio": [
+       0.2345,
+       0.2327,
+       0.2363
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0619,
+      "wall_best": 0.0614,
+      "cpu": 0.0587,
+      "rss_mb": 37.5,
+      "out": 10000235,
+      "mb_s": 161.6,
+      "cycles_per_byte": 21.7,
+      "errors": [],
+      "wall_ratio": [
+       4.5564,
+       4.4728,
+       4.6416
+      ],
+      "cpu_ratio": [
+       3.6905,
+       3.6262,
+       3.756
+      ],
+      "rss_ratio": [
+       1.8626,
+       1.856,
+       1.8692
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0374,
+      "wall_best": 0.0368,
+      "cpu": 0.0402,
+      "rss_mb": 18.1,
+      "out": 10000235,
+      "mb_s": 267.0,
+      "cycles_per_byte": 14.85,
+      "errors": [],
+      "wall_ratio": [
+       2.7676,
+       2.7105,
+       2.8258
+      ],
+      "cpu_ratio": [
+       2.5108,
+       2.4578,
+       2.565
+      ],
+      "rss_ratio": [
+       0.8953,
+       0.8911,
+       0.8996
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.081,
+      "wall_best": 0.0786,
+      "cpu": 0.0832,
+      "rss_mb": 124.3,
+      "out": 10000235,
+      "mb_s": 123.5,
+      "cycles_per_byte": 30.73,
+      "errors": [],
+      "wall_ratio": [
+       5.9443,
+       5.8307,
+       6.06
+      ],
+      "cpu_ratio": [
+       5.1511,
+       5.0698,
+       5.2337
+      ],
+      "rss_ratio": [
+       6.1719,
+       6.1526,
+       6.1912
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.027,
+      "wall_best": 0.0269,
+      "cpu": 0.0288,
+      "rss_mb": 8.1,
+      "out": 10000235,
+      "mb_s": 370.4,
+      "cycles_per_byte": 10.64,
+      "errors": [],
+      "wall_ratio": [
+       1.9876,
+       1.9216,
+       2.0559
+      ],
+      "cpu_ratio": [
+       1.8258,
+       1.7707,
+       1.8825
+      ],
+      "rss_ratio": [
+       0.4033,
+       0.4007,
+       0.4059
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0277,
+      "wall_best": 0.0275,
+      "cpu": 0.0294,
+      "rss_mb": 8.7,
+      "out": 10000235,
+      "mb_s": 361.7,
+      "cycles_per_byte": 10.86,
+      "errors": [],
+      "wall_ratio": [
+       2.0065,
+       1.9753,
+       2.0382
+      ],
+      "cpu_ratio": [
+       1.8419,
+       1.8194,
+       1.8647
+      ],
+      "rss_ratio": [
+       0.4272,
+       0.4223,
+       0.4322
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0113,
+      "wall_best": 0.0111,
+      "cpu": 0.0131,
+      "rss_mb": 21.3,
+      "out": 10000235,
+      "mb_s": 881.1,
+      "cycles_per_byte": 4.84,
+      "errors": [],
+      "wall_ratio": [
+       0.83,
+       0.8141,
+       0.8461
+      ],
+      "cpu_ratio": [
+       0.827,
+       0.8133,
+       0.8408
+      ],
+      "rss_ratio": [
+       1.0506,
+       1.0466,
+       1.0546
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0206,
+      "wall_best": 0.0206,
+      "cpu": 0.0188,
+      "rss_mb": 3.0,
+      "out": 10000235,
+      "mb_s": 485.4,
+      "cycles_per_byte": 6.94,
+      "errors": [],
+      "wall_ratio": [
+       1.4915,
+       1.4616,
+       1.522
+      ],
+      "cpu_ratio": [
+       1.1774,
+       1.159,
+       1.1961
+      ],
+      "rss_ratio": [
+       0.15,
+       0.1483,
+       0.1516
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0138,
+      "wall_best": 0.0134,
+      "cpu": 0.016,
+      "rss_mb": 20.2,
+      "out": 10000235,
+      "mb_s": 724.7,
+      "cycles_per_byte": 5.91,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0066,
+      "wall_best": 0.0065,
+      "cpu": 0.0083,
+      "rss_mb": 5.6,
+      "out": 10000235,
+      "mb_s": 1515.2,
+      "cycles_per_byte": 3.05,
+      "errors": [],
+      "wall_ratio": [
+       0.4795,
+       0.4731,
+       0.4859
+      ],
+      "cpu_ratio": [
+       0.5181,
+       0.5109,
+       0.5255
+      ],
+      "rss_ratio": [
+       0.2776,
+       0.2732,
+       0.2821
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.031,
+      "wall_best": 0.031,
+      "cpu": 0.0355,
+      "rss_mb": 4.7,
+      "out": 10000235,
+      "mb_s": 322.6,
+      "cycles_per_byte": 13.11,
+      "errors": [],
+      "wall_ratio": [
+       2.2438,
+       2.1972,
+       2.2914
+      ],
+      "cpu_ratio": [
+       2.22,
+       2.1784,
+       2.2625
+      ],
+      "rss_ratio": [
+       0.2325,
+       0.2309,
+       0.2342
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0621,
+      "wall_best": 0.0617,
+      "cpu": 0.0577,
+      "rss_mb": 37.4,
+      "out": 10000235,
+      "mb_s": 161.0,
+      "cycles_per_byte": 21.33,
+      "errors": [],
+      "wall_ratio": [
+       4.554,
+       4.4037,
+       4.7094
+      ],
+      "cpu_ratio": [
+       3.6638,
+       3.5783,
+       3.7513
+      ],
+      "rss_ratio": [
+       1.8525,
+       1.8463,
+       1.8587
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0374,
+      "wall_best": 0.0372,
+      "cpu": 0.0401,
+      "rss_mb": 18.0,
+      "out": 10000235,
+      "mb_s": 267.0,
+      "cycles_per_byte": 14.81,
+      "errors": [],
+      "wall_ratio": [
+       2.7475,
+       2.7,
+       2.7958
+      ],
+      "cpu_ratio": [
+       2.5414,
+       2.4971,
+       2.5864
+      ],
+      "rss_ratio": [
+       0.893,
+       0.8879,
+       0.898
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0837,
+      "wall_best": 0.0785,
+      "cpu": 0.0857,
+      "rss_mb": 124.3,
+      "out": 10000235,
+      "mb_s": 119.5,
+      "cycles_per_byte": 31.65,
+      "errors": [],
+      "wall_ratio": [
+       6.0422,
+       5.8712,
+       6.2181
+      ],
+      "cpu_ratio": [
+       5.3494,
+       5.1916,
+       5.512
+      ],
+      "rss_ratio": [
+       6.1504,
+       6.1297,
+       6.1712
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  },
+  "text": {
+   "1": {
+    "arms": {
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0529,
+      "wall_best": 0.0514,
+      "cpu": 0.0547,
+      "rss_mb": 17.9,
+      "out": 15765326,
+      "mb_s": 298.0,
+      "cycles_per_byte": 12.8,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.112,
+      "wall_best": 0.1104,
+      "cpu": 0.1137,
+      "rss_mb": 8.9,
+      "out": 15765326,
+      "mb_s": 140.8,
+      "cycles_per_byte": 26.62,
+      "errors": [],
+      "wall_ratio": [
+       2.1211,
+       2.0216,
+       2.2255
+      ],
+      "cpu_ratio": [
+       2.085,
+       1.9893,
+       2.1853
+      ],
+      "rss_ratio": [
+       0.4966,
+       0.4938,
+       0.4994
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2243,
+      "wall_best": 0.2236,
+      "cpu": 0.2232,
+      "rss_mb": 7.5,
+      "out": 15765326,
+      "mb_s": 70.3,
+      "cycles_per_byte": 52.29,
+      "errors": [],
+      "wall_ratio": [
+       4.25,
+       4.076,
+       4.4313
+      ],
+      "cpu_ratio": [
+       4.0621,
+       3.9044,
+       4.2261
+      ],
+      "rss_ratio": [
+       0.4205,
+       0.4195,
+       0.4215
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2538,
+      "wall_best": 0.2533,
+      "cpu": 0.2497,
+      "rss_mb": 27.3,
+      "out": 15765326,
+      "mb_s": 62.1,
+      "cycles_per_byte": 58.48,
+      "errors": [],
+      "wall_ratio": [
+       4.7618,
+       4.5738,
+       4.9575
+      ],
+      "cpu_ratio": [
+       4.5422,
+       4.351,
+       4.7417
+      ],
+      "rss_ratio": [
+       1.5255,
+       1.5219,
+       1.5291
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2679,
+      "wall_best": 0.2665,
+      "cpu": 0.2694,
+      "rss_mb": 13.2,
+      "out": 15765326,
+      "mb_s": 58.8,
+      "cycles_per_byte": 63.12,
+      "errors": [],
+      "wall_ratio": [
+       5.0369,
+       4.8335,
+       5.2488
+      ],
+      "cpu_ratio": [
+       4.9067,
+       4.7141,
+       5.1073
+      ],
+      "rss_ratio": [
+       0.7359,
+       0.7286,
+       0.7432
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2813,
+      "wall_best": 0.2731,
+      "cpu": 0.2829,
+      "rss_mb": 126.3,
+      "out": 15765326,
+      "mb_s": 56.0,
+      "cycles_per_byte": 66.29,
+      "errors": [],
+      "wall_ratio": [
+       5.2749,
+       5.0524,
+       5.5071
+      ],
+      "cpu_ratio": [
+       5.1377,
+       4.9244,
+       5.3601
+      ],
+      "rss_ratio": [
+       7.0684,
+       7.0494,
+       7.0875
+      ]
+     },
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2636,
+      "wall_best": 0.2623,
+      "cpu": 0.2653,
+      "rss_mb": 7.6,
+      "out": 15765326,
+      "mb_s": 59.8,
+      "cycles_per_byte": 62.16,
+      "errors": [],
+      "wall_ratio": [
+       4.9395,
+       4.7456,
+       5.1413
+      ],
+      "cpu_ratio": [
+       4.8126,
+       4.6287,
+       5.0039
+      ],
+      "rss_ratio": [
+       0.423,
+       0.4182,
+       0.428
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2694,
+      "wall_best": 0.2674,
+      "cpu": 0.2711,
+      "rss_mb": 8.3,
+      "out": 15765326,
+      "mb_s": 58.5,
+      "cycles_per_byte": 63.51,
+      "errors": [],
+      "wall_ratio": [
+       5.0421,
+       4.8432,
+       5.2491
+      ],
+      "cpu_ratio": [
+       4.9123,
+       4.7235,
+       5.1086
+      ],
+      "rss_ratio": [
+       0.4654,
+       0.4634,
+       0.4673
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0915,
+      "wall_best": 0.0902,
+      "cpu": 0.0933,
+      "rss_mb": 12.3,
+      "out": 15765326,
+      "mb_s": 172.2,
+      "cycles_per_byte": 21.86,
+      "errors": [],
+      "wall_ratio": [
+       1.7171,
+       1.6449,
+       1.7925
+      ],
+      "cpu_ratio": [
+       1.6934,
+       1.624,
+       1.7657
+      ],
+      "rss_ratio": [
+       0.6891,
+       0.6837,
+       0.6945
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1116,
+      "wall_best": 0.1014,
+      "cpu": 0.1039,
+      "rss_mb": 6.0,
+      "out": 15765326,
+      "mb_s": 141.2,
+      "cycles_per_byte": 24.34,
+      "errors": [],
+      "wall_ratio": [
+       2.0422,
+       1.9594,
+       2.1285
+      ],
+      "cpu_ratio": [
+       1.8877,
+       1.8134,
+       1.965
+      ],
+      "rss_ratio": [
+       0.3343,
+       0.3322,
+       0.3364
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2636,
+      "wall_best": 0.2623,
+      "cpu": 0.2653,
+      "rss_mb": 7.6,
+      "out": 15765326,
+      "mb_s": 59.8,
+      "cycles_per_byte": 62.16,
+      "errors": [],
+      "wall_ratio": [
+       7.0392,
+       6.7171,
+       7.3767
+      ],
+      "cpu_ratio": [
+       3.7541,
+       3.6788,
+       3.8309
+      ],
+      "rss_ratio": [
+       0.2122,
+       0.2075,
+       0.217
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2694,
+      "wall_best": 0.2674,
+      "cpu": 0.2711,
+      "rss_mb": 8.3,
+      "out": 15765326,
+      "mb_s": 58.5,
+      "cycles_per_byte": 63.51,
+      "errors": [],
+      "wall_ratio": [
+       7.1854,
+       6.8427,
+       7.5452
+      ],
+      "cpu_ratio": [
+       3.8318,
+       3.7568,
+       3.9083
+      ],
+      "rss_ratio": [
+       0.2334,
+       0.2288,
+       0.2381
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0915,
+      "wall_best": 0.0902,
+      "cpu": 0.0933,
+      "rss_mb": 12.3,
+      "out": 15765326,
+      "mb_s": 172.2,
+      "cycles_per_byte": 21.86,
+      "errors": [],
+      "wall_ratio": [
+       2.447,
+       2.3275,
+       2.5726
+      ],
+      "cpu_ratio": [
+       1.3209,
+       1.2947,
+       1.3477
+      ],
+      "rss_ratio": [
+       0.3456,
+       0.34,
+       0.3513
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1116,
+      "wall_best": 0.1014,
+      "cpu": 0.1039,
+      "rss_mb": 6.0,
+      "out": 15765326,
+      "mb_s": 141.2,
+      "cycles_per_byte": 24.34,
+      "errors": [],
+      "wall_ratio": [
+       2.9103,
+       2.74,
+       3.0912
+      ],
+      "cpu_ratio": [
+       1.4725,
+       1.4479,
+       1.4975
+      ],
+      "rss_ratio": [
+       0.1677,
+       0.1642,
+       0.1712
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0362,
+      "wall_best": 0.0353,
+      "cpu": 0.0699,
+      "rss_mb": 35.6,
+      "out": 15765326,
+      "mb_s": 436.1,
+      "cycles_per_byte": 16.38,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.01,
+       "workers": 0.04,
+       "other": 0.0,
+       "unattributed": 0.026
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0627,
+      "wall_best": 0.0604,
+      "cpu": 0.1213,
+      "rss_mb": 16.8,
+      "out": 15765326,
+      "mb_s": 251.4,
+      "cycles_per_byte": 28.42,
+      "errors": [],
+      "wall_ratio": [
+       1.6802,
+       1.5997,
+       1.7648
+      ],
+      "cpu_ratio": [
+       1.7215,
+       1.7002,
+       1.743
+      ],
+      "rss_ratio": [
+       0.4724,
+       0.463,
+       0.482
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1329,
+      "wall_best": 0.1227,
+      "cpu": 0.2372,
+      "rss_mb": 16.0,
+      "out": 15765326,
+      "mb_s": 118.6,
+      "cycles_per_byte": 55.57,
+      "errors": [],
+      "wall_ratio": [
+       3.4465,
+       3.2617,
+       3.6418
+      ],
+      "cpu_ratio": [
+       3.3833,
+       3.3503,
+       3.4167
+      ],
+      "rss_ratio": [
+       0.4517,
+       0.432,
+       0.4724
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.154,
+      "wall_best": 0.1437,
+      "cpu": 0.261,
+      "rss_mb": 37.7,
+      "out": 15765326,
+      "mb_s": 102.4,
+      "cycles_per_byte": 61.14,
+      "errors": [],
+      "wall_ratio": [
+       4.1131,
+       3.907,
+       4.3301
+      ],
+      "cpu_ratio": [
+       3.7069,
+       3.6492,
+       3.7655
+      ],
+      "rss_ratio": [
+       1.0581,
+       1.0369,
+       1.0798
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1736,
+      "wall_best": 0.1694,
+      "cpu": 0.3117,
+      "rss_mb": 25.3,
+      "out": 15765326,
+      "mb_s": 90.8,
+      "cycles_per_byte": 73.02,
+      "errors": [],
+      "wall_ratio": [
+       4.7739,
+       4.4924,
+       5.0731
+      ],
+      "cpu_ratio": [
+       4.4483,
+       4.3876,
+       4.5099
+      ],
+      "rss_ratio": [
+       0.7246,
+       0.7,
+       0.7501
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1759,
+      "wall_best": 0.1711,
+      "cpu": 0.288,
+      "rss_mb": 125.9,
+      "out": 15765326,
+      "mb_s": 89.6,
+      "cycles_per_byte": 67.47,
+      "errors": [],
+      "wall_ratio": [
+       4.7112,
+       4.5061,
+       4.9257
+      ],
+      "cpu_ratio": [
+       4.1063,
+       4.0513,
+       4.162
+      ],
+      "rss_ratio": [
+       3.5321,
+       3.4626,
+       3.603
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2636,
+      "wall_best": 0.2623,
+      "cpu": 0.2653,
+      "rss_mb": 7.6,
+      "out": 15765326,
+      "mb_s": 59.8,
+      "cycles_per_byte": 62.16,
+      "errors": [],
+      "wall_ratio": [
+       7.9718,
+       7.7434,
+       8.207
+      ],
+      "cpu_ratio": [
+       2.3623,
+       2.3006,
+       2.4257
+      ],
+      "rss_ratio": [
+       0.1345,
+       0.1304,
+       0.1388
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2694,
+      "wall_best": 0.2674,
+      "cpu": 0.2711,
+      "rss_mb": 8.3,
+      "out": 15765326,
+      "mb_s": 58.5,
+      "cycles_per_byte": 63.51,
+      "errors": [],
+      "wall_ratio": [
+       8.1374,
+       7.9102,
+       8.3711
+      ],
+      "cpu_ratio": [
+       2.4112,
+       2.3591,
+       2.4645
+      ],
+      "rss_ratio": [
+       0.148,
+       0.1443,
+       0.1518
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0915,
+      "wall_best": 0.0902,
+      "cpu": 0.0933,
+      "rss_mb": 12.3,
+      "out": 15765326,
+      "mb_s": 172.2,
+      "cycles_per_byte": 21.86,
+      "errors": [],
+      "wall_ratio": [
+       2.7712,
+       2.702,
+       2.8422
+      ],
+      "cpu_ratio": [
+       0.8312,
+       0.8164,
+       0.8463
+      ],
+      "rss_ratio": [
+       0.2191,
+       0.2137,
+       0.2247
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1116,
+      "wall_best": 0.1014,
+      "cpu": 0.1039,
+      "rss_mb": 6.0,
+      "out": 15765326,
+      "mb_s": 141.2,
+      "cycles_per_byte": 24.34,
+      "errors": [],
+      "wall_ratio": [
+       3.2959,
+       3.1775,
+       3.4187
+      ],
+      "cpu_ratio": [
+       0.9266,
+       0.9083,
+       0.9452
+      ],
+      "rss_ratio": [
+       0.1063,
+       0.1038,
+       0.1089
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.033,
+      "wall_best": 0.0313,
+      "cpu": 0.1117,
+      "rss_mb": 56.1,
+      "out": 15765326,
+      "mb_s": 478.5,
+      "cycles_per_byte": 26.17,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.01,
+       "workers": 0.03,
+       "other": 0.0,
+       "unattributed": 0.076
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.056,
+      "wall_best": 0.0516,
+      "cpu": 0.2031,
+      "rss_mb": 28.1,
+      "out": 15765326,
+      "mb_s": 281.5,
+      "cycles_per_byte": 47.57,
+      "errors": [],
+      "wall_ratio": [
+       1.6848,
+       1.617,
+       1.7554
+      ],
+      "cpu_ratio": [
+       1.8118,
+       1.7815,
+       1.8427
+      ],
+      "rss_ratio": [
+       0.493,
+       0.476,
+       0.5106
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.0846,
+      "wall_best": 0.0831,
+      "cpu": 0.2956,
+      "rss_mb": 24.6,
+      "out": 15765326,
+      "mb_s": 186.4,
+      "cycles_per_byte": 69.26,
+      "errors": [],
+      "wall_ratio": [
+       2.6732,
+       2.4761,
+       2.8859
+      ],
+      "cpu_ratio": [
+       2.6604,
+       2.6039,
+       2.7181
+      ],
+      "rss_ratio": [
+       0.4439,
+       0.4154,
+       0.4744
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1152,
+      "wall_best": 0.1049,
+      "cpu": 0.3306,
+      "rss_mb": 50.6,
+      "out": 15765326,
+      "mb_s": 136.8,
+      "cycles_per_byte": 77.45,
+      "errors": [],
+      "wall_ratio": [
+       3.4696,
+       3.3458,
+       3.5981
+      ],
+      "cpu_ratio": [
+       2.997,
+       2.9255,
+       3.0702
+      ],
+      "rss_ratio": [
+       0.9016,
+       0.8765,
+       0.9273
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1278,
+      "wall_best": 0.1208,
+      "cpu": 0.3775,
+      "rss_mb": 42.5,
+      "out": 15765326,
+      "mb_s": 123.3,
+      "cycles_per_byte": 88.45,
+      "errors": [],
+      "wall_ratio": [
+       3.8934,
+       3.7654,
+       4.0259
+      ],
+      "cpu_ratio": [
+       3.393,
+       3.2948,
+       3.4942
+      ],
+      "rss_ratio": [
+       0.7512,
+       0.7263,
+       0.7771
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.1396,
+      "wall_best": 0.1343,
+      "cpu": 0.3583,
+      "rss_mb": 130.5,
+      "out": 15765326,
+      "mb_s": 112.9,
+      "cycles_per_byte": 83.94,
+      "errors": [],
+      "wall_ratio": [
+       4.247,
+       4.103,
+       4.3961
+      ],
+      "cpu_ratio": [
+       3.2316,
+       3.146,
+       3.3196
+      ],
+      "rss_ratio": [
+       2.3225,
+       2.2675,
+       2.3788
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  },
+  "wikidata": {
+   "1": {
+    "arms": {
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.385,
+      "wall_best": 0.375,
+      "cpu": 0.3868,
+      "rss_mb": 27.2,
+      "out": 209700196,
+      "mb_s": 544.7,
+      "cycles_per_byte": 6.81,
+      "errors": []
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.2314,
+      "wall_best": 1.2041,
+      "cpu": 1.233,
+      "rss_mb": 8.7,
+      "out": 209700196,
+      "mb_s": 170.3,
+      "cycles_per_byte": 21.72,
+      "errors": [],
+      "wall_ratio": [
+       3.2279,
+       3.1567,
+       3.3007
+      ],
+      "cpu_ratio": [
+       3.2172,
+       3.1464,
+       3.2895
+      ],
+      "rss_ratio": [
+       0.3192,
+       0.3174,
+       0.3209
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 2.8006,
+      "wall_best": 2.7643,
+      "cpu": 2.7973,
+      "rss_mb": 9.0,
+      "out": 209700196,
+      "mb_s": 74.9,
+      "cycles_per_byte": 49.27,
+      "errors": [],
+      "wall_ratio": [
+       7.288,
+       7.1472,
+       7.4315
+      ],
+      "cpu_ratio": [
+       7.2475,
+       7.1082,
+       7.3896
+      ],
+      "rss_ratio": [
+       0.3419,
+       0.3311,
+       0.353
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 2.902,
+      "wall_best": 2.8593,
+      "cpu": 2.9007,
+      "rss_mb": 27.5,
+      "out": 209700196,
+      "mb_s": 72.3,
+      "cycles_per_byte": 51.09,
+      "errors": [],
+      "wall_ratio": [
+       7.5634,
+       7.4154,
+       7.7144
+      ],
+      "cpu_ratio": [
+       7.5243,
+       7.3765,
+       7.675
+      ],
+      "rss_ratio": [
+       1.0118,
+       1.0099,
+       1.0137
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 3.3032,
+      "wall_best": 3.273,
+      "cpu": 3.3047,
+      "rss_mb": 22.2,
+      "out": 209700196,
+      "mb_s": 63.5,
+      "cycles_per_byte": 58.2,
+      "errors": [],
+      "wall_ratio": [
+       8.6216,
+       8.4952,
+       8.7498
+      ],
+      "cpu_ratio": [
+       8.5863,
+       8.4612,
+       8.7131
+      ],
+      "rss_ratio": [
+       0.8214,
+       0.8117,
+       0.8312
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 2.9166,
+      "wall_best": 2.8795,
+      "cpu": 2.9181,
+      "rss_mb": 311.3,
+      "out": 209700196,
+      "mb_s": 71.9,
+      "cycles_per_byte": 51.4,
+      "errors": [],
+      "wall_ratio": [
+       7.6551,
+       7.5188,
+       7.7939
+      ],
+      "cpu_ratio": [
+       7.624,
+       7.4888,
+       7.7617
+      ],
+      "rss_ratio": [
+       11.4458,
+       11.4298,
+       11.4619
+      ]
+     },
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 3.0385,
+      "wall_best": 3.0121,
+      "cpu": 3.0393,
+      "rss_mb": 7.5,
+      "out": 209700196,
+      "mb_s": 69.0,
+      "cycles_per_byte": 53.53,
+      "errors": [],
+      "wall_ratio": [
+       7.9495,
+       7.7592,
+       8.1445
+      ],
+      "cpu_ratio": [
+       7.9156,
+       7.7268,
+       8.109
+      ],
+      "rss_ratio": [
+       0.276,
+       0.2745,
+       0.2774
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 2.9045,
+      "wall_best": 2.8851,
+      "cpu": 2.9055,
+      "rss_mb": 8.1,
+      "out": 209700196,
+      "mb_s": 72.2,
+      "cycles_per_byte": 51.17,
+      "errors": [],
+      "wall_ratio": [
+       7.5855,
+       7.436,
+       7.7379
+      ],
+      "cpu_ratio": [
+       7.5535,
+       7.4056,
+       7.7044
+      ],
+      "rss_ratio": [
+       0.2957,
+       0.2944,
+       0.297
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.9185,
+      "wall_best": 0.8962,
+      "cpu": 0.9199,
+      "rss_mb": 12.1,
+      "out": 209700196,
+      "mb_s": 228.3,
+      "cycles_per_byte": 16.2,
+      "errors": [],
+      "wall_ratio": [
+       2.387,
+       2.3603,
+       2.414
+      ],
+      "cpu_ratio": [
+       2.3801,
+       2.3536,
+       2.4069
+      ],
+      "rss_ratio": [
+       0.4453,
+       0.4434,
+       0.4471
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.0223,
+      "wall_best": 1.0109,
+      "cpu": 1.0187,
+      "rss_mb": 6.0,
+      "out": 209700196,
+      "mb_s": 205.1,
+      "cycles_per_byte": 17.94,
+      "errors": [],
+      "wall_ratio": [
+       2.6646,
+       2.6444,
+       2.6851
+      ],
+      "cpu_ratio": [
+       2.6401,
+       2.6226,
+       2.6577
+      ],
+      "rss_ratio": [
+       0.2217,
+       0.2205,
+       0.2229
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "2": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 3.0385,
+      "wall_best": 3.0121,
+      "cpu": 3.0393,
+      "rss_mb": 7.5,
+      "out": 209700196,
+      "mb_s": 69.0,
+      "cycles_per_byte": 53.53,
+      "errors": [],
+      "wall_ratio": [
+       14.0135,
+       13.2804,
+       14.787
+      ],
+      "cpu_ratio": [
+       7.4158,
+       7.3467,
+       7.4856
+      ],
+      "rss_ratio": [
+       0.1374,
+       0.1316,
+       0.1435
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 2.9045,
+      "wall_best": 2.8851,
+      "cpu": 2.9055,
+      "rss_mb": 8.1,
+      "out": 209700196,
+      "mb_s": 72.2,
+      "cycles_per_byte": 51.17,
+      "errors": [],
+      "wall_ratio": [
+       13.3718,
+       12.6637,
+       14.1194
+      ],
+      "cpu_ratio": [
+       7.0766,
+       6.9897,
+       7.1646
+      ],
+      "rss_ratio": [
+       0.1473,
+       0.1406,
+       0.1543
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.9185,
+      "wall_best": 0.8962,
+      "cpu": 0.9199,
+      "rss_mb": 12.1,
+      "out": 209700196,
+      "mb_s": 228.3,
+      "cycles_per_byte": 16.2,
+      "errors": [],
+      "wall_ratio": [
+       4.2078,
+       3.9772,
+       4.4518
+      ],
+      "cpu_ratio": [
+       2.2298,
+       2.1928,
+       2.2674
+      ],
+      "rss_ratio": [
+       0.2218,
+       0.212,
+       0.2319
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.0223,
+      "wall_best": 1.0109,
+      "cpu": 1.0187,
+      "rss_mb": 6.0,
+      "out": 209700196,
+      "mb_s": 205.1,
+      "cycles_per_byte": 17.94,
+      "errors": [],
+      "wall_ratio": [
+       4.6973,
+       4.4332,
+       4.977
+      ],
+      "cpu_ratio": [
+       2.4734,
+       2.4229,
+       2.525
+      ],
+      "rss_ratio": [
+       0.1104,
+       0.1055,
+       0.1155
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.2123,
+      "wall_best": 0.2048,
+      "cpu": 0.4128,
+      "rss_mb": 54.6,
+      "out": 209700196,
+      "mb_s": 987.8,
+      "cycles_per_byte": 7.27,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.04,
+       "workers": 0.32,
+       "other": 0.01,
+       "unattributed": 0.05
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.7272,
+      "wall_best": 0.6955,
+      "cpu": 1.273,
+      "rss_mb": 19.0,
+      "out": 209700196,
+      "mb_s": 288.3,
+      "cycles_per_byte": 22.42,
+      "errors": [],
+      "wall_ratio": [
+       3.3186,
+       3.13,
+       3.5186
+      ],
+      "cpu_ratio": [
+       3.0953,
+       3.0612,
+       3.1299
+      ],
+      "rss_ratio": [
+       0.348,
+       0.3329,
+       0.3638
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.471,
+      "wall_best": 1.4182,
+      "cpu": 2.859,
+      "rss_mb": 24.9,
+      "out": 209700196,
+      "mb_s": 142.6,
+      "cycles_per_byte": 50.35,
+      "errors": [],
+      "wall_ratio": [
+       6.7308,
+       6.3953,
+       7.084
+      ],
+      "cpu_ratio": [
+       6.9856,
+       6.8721,
+       7.101
+      ],
+      "rss_ratio": [
+       0.4386,
+       0.3715,
+       0.5179
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.7212,
+      "wall_best": 1.6559,
+      "cpu": 2.9866,
+      "rss_mb": 38.6,
+      "out": 209700196,
+      "mb_s": 121.8,
+      "cycles_per_byte": 52.6,
+      "errors": [],
+      "wall_ratio": [
+       7.8796,
+       7.4853,
+       8.2946
+      ],
+      "cpu_ratio": [
+       7.3675,
+       7.2104,
+       7.528
+      ],
+      "rss_ratio": [
+       0.7143,
+       0.681,
+       0.7491
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.7865,
+      "wall_best": 1.7496,
+      "cpu": 3.4983,
+      "rss_mb": 32.2,
+      "out": 209700196,
+      "mb_s": 117.4,
+      "cycles_per_byte": 61.61,
+      "errors": [],
+      "wall_ratio": [
+       8.2449,
+       7.8299,
+       8.6819
+      ],
+      "cpu_ratio": [
+       8.5705,
+       8.3256,
+       8.8226
+      ],
+      "rss_ratio": [
+       0.593,
+       0.5633,
+       0.6244
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 2,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.5602,
+      "wall_best": 1.5454,
+      "cpu": 2.9392,
+      "rss_mb": 311.8,
+      "out": 209700196,
+      "mb_s": 134.4,
+      "cycles_per_byte": 51.77,
+      "errors": [],
+      "wall_ratio": [
+       7.2213,
+       6.8343,
+       7.6302
+      ],
+      "cpu_ratio": [
+       7.1959,
+       7.1002,
+       7.2929
+      ],
+      "rss_ratio": [
+       5.7086,
+       5.4622,
+       5.9661
+      ]
+     }
+    },
+    "same_bytes": true
+   },
+   "4": {
+    "arms": {
+     "libbzip2": {
+      "arm": "libbzip2",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 3.0385,
+      "wall_best": 3.0121,
+      "cpu": 3.0393,
+      "rss_mb": 7.5,
+      "out": 209700196,
+      "mb_s": 69.0,
+      "cycles_per_byte": 53.53,
+      "errors": [],
+      "wall_ratio": [
+       16.784,
+       16.1893,
+       17.4006
+      ],
+      "cpu_ratio": [
+       4.6183,
+       4.4919,
+       4.7483
+      ],
+      "rss_ratio": [
+       0.0887,
+       0.0839,
+       0.0936
+      ]
+     },
+     "libbz2-rs": {
+      "arm": "libbz2-rs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 2.9045,
+      "wall_best": 2.8851,
+      "cpu": 2.9055,
+      "rss_mb": 8.1,
+      "out": 209700196,
+      "mb_s": 72.2,
+      "cycles_per_byte": 51.17,
+      "errors": [],
+      "wall_ratio": [
+       16.0154,
+       15.4609,
+       16.5899
+      ],
+      "cpu_ratio": [
+       4.4071,
+       4.2833,
+       4.5344
+      ],
+      "rss_ratio": [
+       0.095,
+       0.0898,
+       0.1006
+      ]
+     },
+     "bz2ngrs": {
+      "arm": "bz2ngrs@alts/ab",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.9185,
+      "wall_best": 0.8962,
+      "cpu": 0.9199,
+      "rss_mb": 12.1,
+      "out": 209700196,
+      "mb_s": 228.3,
+      "cycles_per_byte": 16.2,
+      "errors": [],
+      "wall_ratio": [
+       5.0397,
+       4.8739,
+       5.2112
+      ],
+      "cpu_ratio": [
+       1.3887,
+       1.3512,
+       1.4271
+      ],
+      "rss_ratio": [
+       0.143,
+       0.1356,
+       0.1509
+      ]
+     },
+     "bz2ng": {
+      "arm": "bz2ng",
+      "parallel": false,
+      "threads_run": 1,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.0223,
+      "wall_best": 1.0109,
+      "cpu": 1.0187,
+      "rss_mb": 6.0,
+      "out": 209700196,
+      "mb_s": 205.1,
+      "cycles_per_byte": 17.94,
+      "errors": [],
+      "wall_ratio": [
+       5.6259,
+       5.4456,
+       5.8122
+      ],
+      "cpu_ratio": [
+       1.5404,
+       1.4973,
+       1.5846
+      ],
+      "rss_ratio": [
+       0.0712,
+       0.0675,
+       0.0752
+      ]
+     },
+     "mibz2": {
+      "arm": "mibz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.182,
+      "wall_best": 0.1705,
+      "cpu": 0.6681,
+      "rss_mb": 85.2,
+      "out": 209700196,
+      "mb_s": 1152.2,
+      "cycles_per_byte": 11.77,
+      "errors": [],
+      "cpu_split": {
+       "scan": 0.05,
+       "workers": 0.52,
+       "other": 0.02,
+       "unattributed": 0.084
+      }
+     },
+     "pbz2": {
+      "arm": "pbz2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.6018,
+      "wall_best": 0.5723,
+      "cpu": 2.0934,
+      "rss_mb": 30.6,
+      "out": 209700196,
+      "mb_s": 348.5,
+      "cycles_per_byte": 36.87,
+      "errors": [],
+      "wall_ratio": [
+       3.3454,
+       3.2311,
+       3.4637
+      ],
+      "cpu_ratio": [
+       3.1672,
+       3.0589,
+       3.2794
+      ],
+      "rss_ratio": [
+       0.3611,
+       0.3429,
+       0.3802
+      ]
+     },
+     "lbzip2": {
+      "arm": "lbzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 0.8917,
+      "wall_best": 0.848,
+      "cpu": 3.4465,
+      "rss_mb": 57.1,
+      "out": 209700196,
+      "mb_s": 235.2,
+      "cycles_per_byte": 60.7,
+      "errors": [],
+      "wall_ratio": [
+       5.0048,
+       4.768,
+       5.2534
+      ],
+      "cpu_ratio": [
+       5.3413,
+       5.1092,
+       5.584
+      ],
+      "rss_ratio": [
+       0.6527,
+       0.5543,
+       0.7686
+      ]
+     },
+     "indexed_bzip2": {
+      "arm": "indexed_bzip2",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.0827,
+      "wall_best": 1.0083,
+      "cpu": 3.6237,
+      "rss_mb": 54.4,
+      "out": 209700196,
+      "mb_s": 193.7,
+      "cycles_per_byte": 63.82,
+      "errors": [],
+      "wall_ratio": [
+       6.0634,
+       5.7907,
+       6.3489
+      ],
+      "cpu_ratio": [
+       5.6878,
+       5.3887,
+       6.0036
+      ],
+      "rss_ratio": [
+       0.6424,
+       0.6101,
+       0.6764
+      ]
+     },
+     "fbz": {
+      "arm": "fbz@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.0713,
+      "wall_best": 1.032,
+      "cpu": 4.1529,
+      "rss_mb": 48.3,
+      "out": 209700196,
+      "mb_s": 195.7,
+      "cycles_per_byte": 73.14,
+      "errors": [],
+      "wall_ratio": [
+       5.9941,
+       5.7663,
+       6.2309
+      ],
+      "cpu_ratio": [
+       6.419,
+       6.2188,
+       6.6256
+      ],
+      "rss_ratio": [
+       0.5648,
+       0.5383,
+       0.5926
+      ]
+     },
+     "lbzip2-rs": {
+      "arm": "lbzip2-rs@alts/ab",
+      "parallel": true,
+      "threads_run": 4,
+      "same_bytes": true,
+      "n": 10,
+      "wall": 1.04,
+      "wall_best": 1.028,
+      "cpu": 3.5662,
+      "rss_mb": 317.1,
+      "out": 209700196,
+      "mb_s": 201.6,
+      "cycles_per_byte": 62.81,
+      "errors": [],
+      "wall_ratio": [
+       5.8189,
+       5.5913,
+       6.0556
+      ],
+      "cpu_ratio": [
+       5.495,
+       5.3207,
+       5.6751
+      ],
+      "rss_ratio": [
+       3.7448,
+       3.5476,
+       3.953
+      ]
+     }
+    },
+    "same_bytes": true
+   }
+  }
+ },
+ "models": {
+  "mibz2": {
+   "rounds": 10,
+   "threads": 4,
+   "scan_ns_per_bz2_byte": [
+    4.133,
+    0.191
+   ],
+   "workers_ns_per_out_byte": [
+    2.461,
+    0.102
+   ],
+   "rest_1t_ns_per_out_byte": [
+    1.604,
+    0.033
+   ],
+   "overlap": [
+    1.419,
+    0.064
+   ],
+   "scan_s": [
+    427.75,
+    19.746
+   ],
+   "workers_s": [
+    1126.117,
+    164.534
+   ],
+   "wall_n": [
+    1594.285,
+    229.671
+   ],
+   "wall_n_fixed": [
+    1126.171,
+    164.54
+   ],
+   "wall_1": [
+    3363.598,
+    415.258
+   ],
+   "scanner_binds_from": [
+    10.6,
+    1.752
+   ],
+   "bound": "workers",
+   "paired": {
+    "wall_1": [
+     3296.2929528689533,
+     3306.768460134427,
+     3546.8321683015247,
+     3273.596020460428,
+     3375.7322162987934,
+     3304.149583318059,
+     3356.5271196454255,
+     3417.6342453606867,
+     3393.191395074582,
+     3365.25670903332
+    ],
+    "wall_n": [
+     1576.563843453742,
+     1632.4332155362665,
+     1601.0066937398467,
+     1488.394990636008,
+     1503.2352925954285,
+     1559.1046646779532,
+     1623.7036261483722,
+     1667.3515730878448,
+     1555.6128289227954,
+     1735.4423703134212
+    ]
+   }
+  }
+ },
+ "accounting": [],
+ "resources": {
+  "onebyte": {
+   "mibz2": {
+    "fewest": 1,
+    "best": 1,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 1186.9,
+      "cpu_ns_per_byte": 0.933,
+      "cpu_s_per_gib": 1.001,
+      "runq_threads": 0.0,
+      "unattributed": -0.072,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 1002.5,
+      "cpu_ns_per_byte": 1.127,
+      "cpu_s_per_gib": 1.211,
+      "runq_threads": 0.005,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2217,
+       1.1784,
+       1.2667
+      ],
+      "speedup": [
+       0.8354,
+       0.805,
+       0.8669
+      ],
+      "efficiency": [
+       0.4177,
+       0.4025,
+       0.4335
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 982.8,
+      "cpu_ns_per_byte": 1.13,
+      "cpu_s_per_gib": 1.213,
+      "runq_threads": 0.0,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2137,
+       1.1778,
+       1.2507
+      ],
+      "speedup": [
+       0.8247,
+       0.7989,
+       0.8514
+      ],
+      "efficiency": [
+       0.2062,
+       0.1997,
+       0.2129
+      ]
+     }
+    }
+   },
+   "pbz2": {
+    "fewest": 1,
+    "best": 2,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 1923.1,
+      "cpu_ns_per_byte": 0.607,
+      "cpu_s_per_gib": 0.652,
+      "runq_threads": 0.0,
+      "unattributed": 0.174,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 2083.3,
+      "cpu_ns_per_byte": 0.587,
+      "cpu_s_per_gib": 0.631,
+      "runq_threads": 0.01,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9435,
+       0.8915,
+       0.9986
+      ],
+      "speedup": [
+       1.1143,
+       1.0444,
+       1.1888
+      ],
+      "efficiency": [
+       0.5572,
+       0.5222,
+       0.5944
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 2040.8,
+      "cpu_ns_per_byte": 0.573,
+      "cpu_s_per_gib": 0.615,
+      "runq_threads": 0.0,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9186,
+       0.8653,
+       0.9753
+      ],
+      "speedup": [
+       1.0916,
+       1.02,
+       1.1682
+      ],
+      "efficiency": [
+       0.2729,
+       0.255,
+       0.292
+      ]
+     }
+    }
+   },
+   "lbzip2": {
+    "fewest": 1,
+    "best": 2,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 326.3,
+      "cpu_ns_per_byte": 2.897,
+      "cpu_s_per_gib": 3.111,
+      "runq_threads": 0.242,
+      "unattributed": 0.317,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 389.9,
+      "cpu_ns_per_byte": 2.768,
+      "cpu_s_per_gib": 2.972,
+      "runq_threads": 0.049,
+      "unattributed": 0.458,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9566,
+       0.9457,
+       0.9677
+      ],
+      "speedup": [
+       1.196,
+       1.195,
+       1.197
+      ],
+      "efficiency": [
+       0.598,
+       0.5975,
+       0.5985
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 388.3,
+      "cpu_ns_per_byte": 3.042,
+      "cpu_s_per_gib": 3.267,
+      "runq_threads": 0.0,
+      "unattributed": 0.507,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0465,
+       1.0304,
+       1.0629
+      ],
+      "speedup": [
+       1.1913,
+       1.1894,
+       1.1933
+      ],
+      "efficiency": [
+       0.2978,
+       0.2974,
+       0.2983
+      ]
+     }
+    }
+   },
+   "indexed_bzip2": {
+    "fewest": 1,
+    "best": 1,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 244.6,
+      "cpu_ns_per_byte": 3.895,
+      "cpu_s_per_gib": 4.182,
+      "runq_threads": 0.015,
+      "unattributed": 0.103,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 194.9,
+      "cpu_ns_per_byte": 5.07,
+      "cpu_s_per_gib": 5.444,
+      "runq_threads": 0.0,
+      "unattributed": 0.217,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3057,
+       1.2958,
+       1.3158
+      ],
+      "speedup": [
+       0.7967,
+       0.7947,
+       0.7987
+      ],
+      "efficiency": [
+       0.3983,
+       0.3973,
+       0.3993
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 194.7,
+      "cpu_ns_per_byte": 5.072,
+      "cpu_s_per_gib": 5.447,
+      "runq_threads": 0.0,
+      "unattributed": 0.202,
+      "throttled_runs": 0,
+      "amplification": [
+       1.316,
+       1.2875,
+       1.3451
+      ],
+      "speedup": [
+       0.7897,
+       0.7737,
+       0.8061
+      ],
+      "efficiency": [
+       0.1974,
+       0.1934,
+       0.2015
+      ]
+     }
+    }
+   },
+   "fbz": {
+    "fewest": 1,
+    "best": 1,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 310.8,
+      "cpu_ns_per_byte": 3.308,
+      "cpu_s_per_gib": 3.551,
+      "runq_threads": 0.003,
+      "unattributed": 0.849,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 308.4,
+      "cpu_ns_per_byte": 3.355,
+      "cpu_s_per_gib": 3.602,
+      "runq_threads": 0.0,
+      "unattributed": 0.404,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0126,
+       1.0059,
+       1.0193
+      ],
+      "speedup": [
+       0.9953,
+       0.9885,
+       1.0022
+      ],
+      "efficiency": [
+       0.4976,
+       0.4943,
+       0.5011
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 306.5,
+      "cpu_ns_per_byte": 3.375,
+      "cpu_s_per_gib": 3.624,
+      "runq_threads": 0.0,
+      "unattributed": 0.401,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0176,
+       1.0058,
+       1.0296
+      ],
+      "speedup": [
+       0.9887,
+       0.9764,
+       1.0012
+      ],
+      "efficiency": [
+       0.2472,
+       0.2441,
+       0.2503
+      ]
+     }
+    }
+   },
+   "lbzip2-rs": {
+    "fewest": 1,
+    "best": 2,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 175.7,
+      "cpu_ns_per_byte": 5.775,
+      "cpu_s_per_gib": 6.201,
+      "runq_threads": 0.0,
+      "unattributed": 0.017,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 177.5,
+      "cpu_ns_per_byte": 5.735,
+      "cpu_s_per_gib": 6.158,
+      "runq_threads": 0.0,
+      "unattributed": 0.056,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9906,
+       0.9656,
+       1.0163
+      ],
+      "speedup": [
+       1.0124,
+       0.9865,
+       1.039
+      ],
+      "efficiency": [
+       0.5062,
+       0.4933,
+       0.5195
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 175.0,
+      "cpu_ns_per_byte": 5.79,
+      "cpu_s_per_gib": 6.217,
+      "runq_threads": 0.0,
+      "unattributed": 0.123,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9994,
+       0.9714,
+       1.0283
+      ],
+      "speedup": [
+       0.9967,
+       0.9681,
+       1.0262
+      ],
+      "efficiency": [
+       0.2492,
+       0.242,
+       0.2566
+      ]
+     }
+    }
+   }
+  },
+  "pattern": {
+   "mibz2": {
+    "fewest": 1,
+    "best": 2,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 816.7,
+      "cpu_ns_per_byte": 1.319,
+      "cpu_s_per_gib": 1.416,
+      "runq_threads": 0.0,
+      "unattributed": -0.154,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 1170.1,
+      "cpu_ns_per_byte": 1.73,
+      "cpu_s_per_gib": 1.857,
+      "runq_threads": 0.463,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3022,
+       1.2654,
+       1.34
+      ],
+      "speedup": [
+       1.4319,
+       1.3758,
+       1.4903
+      ],
+      "efficiency": [
+       0.7159,
+       0.6879,
+       0.7451
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 1026.2,
+      "cpu_ns_per_byte": 3.378,
+      "cpu_s_per_gib": 3.627,
+      "runq_threads": 0.433,
+      "throttled_runs": 0,
+      "amplification": [
+       2.5836,
+       2.4855,
+       2.6854
+      ],
+      "speedup": [
+       1.2534,
+       1.2064,
+       1.3022
+      ],
+      "efficiency": [
+       0.3134,
+       0.3016,
+       0.3256
+      ]
+     }
+    }
+   },
+   "pbz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 271.7,
+      "cpu_ns_per_byte": 3.773,
+      "cpu_s_per_gib": 4.051,
+      "runq_threads": 0.0,
+      "unattributed": 0.052,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 479.8,
+      "cpu_ns_per_byte": 4.092,
+      "cpu_s_per_gib": 4.394,
+      "runq_threads": 0.469,
+      "unattributed": 0.493,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0865,
+       1.0707,
+       1.1025
+      ],
+      "speedup": [
+       1.7281,
+       1.6476,
+       1.8125
+      ],
+      "efficiency": [
+       0.864,
+       0.8238,
+       0.9062
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 516.5,
+      "cpu_ns_per_byte": 7.263,
+      "cpu_s_per_gib": 7.798,
+      "runq_threads": 0.454,
+      "unattributed": 0.425,
+      "throttled_runs": 0,
+      "amplification": [
+       1.9215,
+       1.8881,
+       1.9555
+      ],
+      "speedup": [
+       1.8882,
+       1.838,
+       1.9397
+      ],
+      "efficiency": [
+       0.4721,
+       0.4595,
+       0.4849
+      ]
+     }
+    }
+   },
+   "lbzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 240.0,
+      "cpu_ns_per_byte": 4.105,
+      "cpu_s_per_gib": 4.407,
+      "runq_threads": 0.162,
+      "unattributed": 0.254,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 381.3,
+      "cpu_ns_per_byte": 4.561,
+      "cpu_s_per_gib": 4.898,
+      "runq_threads": 0.32,
+      "unattributed": 0.397,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0975,
+       1.0655,
+       1.1305
+      ],
+      "speedup": [
+       1.6074,
+       1.5645,
+       1.6516
+      ],
+      "efficiency": [
+       0.8037,
+       0.7823,
+       0.8258
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 467.2,
+      "cpu_ns_per_byte": 6.153,
+      "cpu_s_per_gib": 6.607,
+      "runq_threads": 0.319,
+      "unattributed": 0.515,
+      "throttled_runs": 0,
+      "amplification": [
+       1.4919,
+       1.4327,
+       1.5536
+      ],
+      "speedup": [
+       2.0684,
+       1.9133,
+       2.2359
+      ],
+      "efficiency": [
+       0.5171,
+       0.4783,
+       0.559
+      ]
+     }
+    }
+   },
+   "indexed_bzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 192.2,
+      "cpu_ns_per_byte": 4.923,
+      "cpu_s_per_gib": 5.287,
+      "runq_threads": 0.014,
+      "unattributed": 0.072,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 236.9,
+      "cpu_ns_per_byte": 6.089,
+      "cpu_s_per_gib": 6.538,
+      "runq_threads": 0.278,
+      "unattributed": 0.249,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2482,
+       1.223,
+       1.274
+      ],
+      "speedup": [
+       1.2355,
+       1.1862,
+       1.2869
+      ],
+      "efficiency": [
+       0.6178,
+       0.5931,
+       0.6434
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 305.3,
+      "cpu_ns_per_byte": 7.98,
+      "cpu_s_per_gib": 8.568,
+      "runq_threads": 0.29,
+      "unattributed": 0.361,
+      "throttled_runs": 0,
+      "amplification": [
+       1.6338,
+       1.6001,
+       1.6683
+      ],
+      "speedup": [
+       1.6169,
+       1.5492,
+       1.6875
+      ],
+      "efficiency": [
+       0.4042,
+       0.3873,
+       0.4219
+      ]
+     }
+    }
+   },
+   "fbz": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 179.2,
+      "cpu_ns_per_byte": 5.671,
+      "cpu_s_per_gib": 6.089,
+      "runq_threads": 0.423,
+      "unattributed": 1.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 295.2,
+      "cpu_ns_per_byte": 6.005,
+      "cpu_s_per_gib": 6.448,
+      "runq_threads": 0.328,
+      "unattributed": 0.261,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0529,
+       1.0356,
+       1.0706
+      ],
+      "speedup": [
+       1.6921,
+       1.6571,
+       1.7279
+      ],
+      "efficiency": [
+       0.846,
+       0.8286,
+       0.8639
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 449.5,
+      "cpu_ns_per_byte": 7.316,
+      "cpu_s_per_gib": 7.856,
+      "runq_threads": 0.505,
+      "unattributed": 0.365,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2819,
+       1.2601,
+       1.3042
+      ],
+      "speedup": [
+       2.5321,
+       2.4949,
+       2.5698
+      ],
+      "efficiency": [
+       0.633,
+       0.6237,
+       0.6424
+      ]
+     }
+    }
+   },
+   "lbzip2-rs": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 159.2,
+      "cpu_ns_per_byte": 6.372,
+      "cpu_s_per_gib": 6.842,
+      "runq_threads": 0.0,
+      "unattributed": 0.017,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 208.2,
+      "cpu_ns_per_byte": 6.594,
+      "cpu_s_per_gib": 7.081,
+      "runq_threads": 0.001,
+      "unattributed": 0.357,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0404,
+       1.0221,
+       1.059
+      ],
+      "speedup": [
+       1.3018,
+       1.2762,
+       1.328
+      ],
+      "efficiency": [
+       0.6509,
+       0.6381,
+       0.664
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 226.9,
+      "cpu_ns_per_byte": 7.714,
+      "cpu_s_per_gib": 8.283,
+      "runq_threads": 0.009,
+      "unattributed": 0.414,
+      "throttled_runs": 0,
+      "amplification": [
+       1.209,
+       1.185,
+       1.2334
+      ],
+      "speedup": [
+       1.4233,
+       1.384,
+       1.4637
+      ],
+      "efficiency": [
+       0.3558,
+       0.346,
+       0.3659
+      ]
+     }
+    }
+   }
+  },
+  "random": {
+   "mibz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 79.1,
+      "cpu_ns_per_byte": 12.863,
+      "cpu_s_per_gib": 13.811,
+      "runq_threads": 0.0,
+      "unattributed": 0.024,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 131.3,
+      "cpu_ns_per_byte": 14.375,
+      "cpu_s_per_gib": 15.435,
+      "runq_threads": 0.619,
+      "unattributed": 0.413,
+      "throttled_runs": 0,
+      "amplification": [
+       1.1142,
+       1.0955,
+       1.1333
+      ],
+      "speedup": [
+       1.6744,
+       1.6348,
+       1.715
+      ],
+      "efficiency": [
+       0.8372,
+       0.8174,
+       0.8575
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 163.8,
+      "cpu_ns_per_byte": 18.438,
+      "cpu_s_per_gib": 19.797,
+      "runq_threads": 0.428,
+      "unattributed": 0.529,
+      "throttled_runs": 0,
+      "amplification": [
+       1.4313,
+       1.3886,
+       1.4752
+      ],
+      "speedup": [
+       2.0663,
+       2.0156,
+       2.1183
+      ],
+      "efficiency": [
+       0.5166,
+       0.5039,
+       0.5296
+      ]
+     }
+    }
+   },
+   "pbz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 52.6,
+      "cpu_ns_per_byte": 19.225,
+      "cpu_s_per_gib": 20.643,
+      "runq_threads": 0.0,
+      "unattributed": 0.017,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 89.7,
+      "cpu_ns_per_byte": 20.363,
+      "cpu_s_per_gib": 21.864,
+      "runq_threads": 0.138,
+      "unattributed": 0.197,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0461,
+       1.0274,
+       1.065
+      ],
+      "speedup": [
+       1.7122,
+       1.6413,
+       1.7862
+      ],
+      "efficiency": [
+       0.8561,
+       0.8206,
+       0.8931
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 107.5,
+      "cpu_ns_per_byte": 30.9,
+      "cpu_s_per_gib": 33.179,
+      "runq_threads": 0.168,
+      "unattributed": 0.266,
+      "throttled_runs": 0,
+      "amplification": [
+       1.5833,
+       1.5363,
+       1.6316
+      ],
+      "speedup": [
+       2.048,
+       1.9692,
+       2.13
+      ],
+      "efficiency": [
+       0.512,
+       0.4923,
+       0.5325
+      ]
+     }
+    }
+   },
+   "lbzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 27.1,
+      "cpu_ns_per_byte": 35.938,
+      "cpu_s_per_gib": 38.588,
+      "runq_threads": 0.038,
+      "unattributed": 0.071,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 46.1,
+      "cpu_ns_per_byte": 38.494,
+      "cpu_s_per_gib": 41.332,
+      "runq_threads": 0.168,
+      "unattributed": 0.11,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0659,
+       1.0494,
+       1.0827
+      ],
+      "speedup": [
+       1.7151,
+       1.664,
+       1.7679
+      ],
+      "efficiency": [
+       0.8576,
+       0.832,
+       0.884
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 64.2,
+      "cpu_ns_per_byte": 48.325,
+      "cpu_s_per_gib": 51.889,
+      "runq_threads": 0.147,
+      "unattributed": 0.135,
+      "throttled_runs": 0,
+      "amplification": [
+       1.342,
+       1.3125,
+       1.3721
+      ],
+      "speedup": [
+       2.3866,
+       2.2912,
+       2.4859
+      ],
+      "efficiency": [
+       0.5967,
+       0.5728,
+       0.6215
+      ]
+     }
+    }
+   },
+   "indexed_bzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 30.3,
+      "cpu_ns_per_byte": 33.044,
+      "cpu_s_per_gib": 35.48,
+      "runq_threads": 0.001,
+      "unattributed": 0.05,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 48.8,
+      "cpu_ns_per_byte": 33.962,
+      "cpu_s_per_gib": 36.467,
+      "runq_threads": 0.103,
+      "unattributed": 0.142,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0221,
+       1.0115,
+       1.0328
+      ],
+      "speedup": [
+       1.6366,
+       1.6086,
+       1.665
+      ],
+      "efficiency": [
+       0.8183,
+       0.8043,
+       0.8325
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 68.7,
+      "cpu_ns_per_byte": 40.706,
+      "cpu_s_per_gib": 43.708,
+      "runq_threads": 0.096,
+      "unattributed": 0.171,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2329,
+       1.215,
+       1.2512
+      ],
+      "speedup": [
+       2.2219,
+       2.1472,
+       2.2992
+      ],
+      "efficiency": [
+       0.5555,
+       0.5368,
+       0.5748
+      ]
+     }
+    }
+   },
+   "fbz": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 28.8,
+      "cpu_ns_per_byte": 34.881,
+      "cpu_s_per_gib": 37.453,
+      "runq_threads": 0.06,
+      "unattributed": 1.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 38.1,
+      "cpu_ns_per_byte": 46.362,
+      "cpu_s_per_gib": 49.781,
+      "runq_threads": 0.045,
+      "unattributed": 0.083,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3235,
+       1.3132,
+       1.3339
+      ],
+      "speedup": [
+       1.3172,
+       1.2963,
+       1.3386
+      ],
+      "efficiency": [
+       0.6586,
+       0.6482,
+       0.6693
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 53.5,
+      "cpu_ns_per_byte": 55.1,
+      "cpu_s_per_gib": 59.163,
+      "runq_threads": 0.116,
+      "unattributed": 0.121,
+      "throttled_runs": 0,
+      "amplification": [
+       1.5791,
+       1.5543,
+       1.6044
+      ],
+      "speedup": [
+       1.8674,
+       1.8346,
+       1.9008
+      ],
+      "efficiency": [
+       0.4668,
+       0.4587,
+       0.4752
+      ]
+     }
+    }
+   },
+   "lbzip2-rs": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 25.4,
+      "cpu_ns_per_byte": 39.525,
+      "cpu_s_per_gib": 42.44,
+      "runq_threads": 0.0,
+      "unattributed": -0.002,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 40.2,
+      "cpu_ns_per_byte": 40.463,
+      "cpu_s_per_gib": 43.446,
+      "runq_threads": 0.0,
+      "unattributed": 0.177,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0221,
+       1.0079,
+       1.0365
+      ],
+      "speedup": [
+       1.5713,
+       1.5427,
+       1.6004
+      ],
+      "efficiency": [
+       0.7856,
+       0.7713,
+       0.8002
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 47.7,
+      "cpu_ns_per_byte": 54.075,
+      "cpu_s_per_gib": 58.063,
+      "runq_threads": 0.016,
+      "unattributed": 0.264,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3675,
+       1.3398,
+       1.3957
+      ],
+      "speedup": [
+       1.8811,
+       1.8629,
+       1.8995
+      ],
+      "efficiency": [
+       0.4703,
+       0.4657,
+       0.4749
+      ]
+     }
+    }
+   }
+  },
+  "records": {
+   "mibz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 87.8,
+      "cpu_ns_per_byte": 11.568,
+      "cpu_s_per_gib": 12.421,
+      "runq_threads": 0.0,
+      "unattributed": -0.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 141.9,
+      "cpu_ns_per_byte": 13.219,
+      "cpu_s_per_gib": 14.194,
+      "runq_threads": 0.705,
+      "unattributed": 0.371,
+      "throttled_runs": 0,
+      "amplification": [
+       1.1453,
+       1.131,
+       1.1598
+      ],
+      "speedup": [
+       1.5666,
+       1.4681,
+       1.6719
+      ],
+      "efficiency": [
+       0.7833,
+       0.734,
+       0.8359
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 174.5,
+      "cpu_ns_per_byte": 17.875,
+      "cpu_s_per_gib": 19.193,
+      "runq_threads": 0.355,
+      "unattributed": 0.441,
+      "throttled_runs": 0,
+      "amplification": [
+       1.5306,
+       1.4875,
+       1.5749
+      ],
+      "speedup": [
+       1.9904,
+       1.9349,
+       2.0474
+      ],
+      "efficiency": [
+       0.4976,
+       0.4837,
+       0.5119
+      ]
+     }
+    }
+   },
+   "pbz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 53.2,
+      "cpu_ns_per_byte": 18.974,
+      "cpu_s_per_gib": 20.373,
+      "runq_threads": 0.0,
+      "unattributed": 0.009,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 94.8,
+      "cpu_ns_per_byte": 20.068,
+      "cpu_s_per_gib": 21.548,
+      "runq_threads": 0.168,
+      "unattributed": 0.209,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0428,
+       1.0265,
+       1.0593
+      ],
+      "speedup": [
+       1.8145,
+       1.7791,
+       1.8505
+      ],
+      "efficiency": [
+       0.9073,
+       0.8895,
+       0.9253
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 104.5,
+      "cpu_ns_per_byte": 32.922,
+      "cpu_s_per_gib": 35.35,
+      "runq_threads": 0.188,
+      "unattributed": 0.218,
+      "throttled_runs": 0,
+      "amplification": [
+       1.6648,
+       1.5981,
+       1.7343
+      ],
+      "speedup": [
+       2.0176,
+       1.9549,
+       2.0823
+      ],
+      "efficiency": [
+       0.5044,
+       0.4887,
+       0.5206
+      ]
+     }
+    }
+   },
+   "lbzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 26.2,
+      "cpu_ns_per_byte": 37.49,
+      "cpu_s_per_gib": 40.254,
+      "runq_threads": 0.037,
+      "unattributed": 0.063,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 47.0,
+      "cpu_ns_per_byte": 39.578,
+      "cpu_s_per_gib": 42.497,
+      "runq_threads": 0.12,
+      "unattributed": 0.089,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0402,
+       1.0192,
+       1.0617
+      ],
+      "speedup": [
+       1.7296,
+       1.5578,
+       1.9205
+      ],
+      "efficiency": [
+       0.8648,
+       0.7789,
+       0.9603
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 65.6,
+      "cpu_ns_per_byte": 51.151,
+      "cpu_s_per_gib": 54.923,
+      "runq_threads": 0.176,
+      "unattributed": 0.124,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3554,
+       1.2958,
+       1.4177
+      ],
+      "speedup": [
+       2.4881,
+       2.3621,
+       2.6209
+      ],
+      "efficiency": [
+       0.622,
+       0.5905,
+       0.6552
+      ]
+     }
+    }
+   },
+   "indexed_bzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 30.5,
+      "cpu_ns_per_byte": 32.833,
+      "cpu_s_per_gib": 35.255,
+      "runq_threads": 0.002,
+      "unattributed": 0.042,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 50.7,
+      "cpu_ns_per_byte": 33.807,
+      "cpu_s_per_gib": 36.3,
+      "runq_threads": 0.125,
+      "unattributed": 0.106,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0219,
+       1.0091,
+       1.0349
+      ],
+      "speedup": [
+       1.6906,
+       1.64,
+       1.7428
+      ],
+      "efficiency": [
+       0.8453,
+       0.82,
+       0.8714
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 67.8,
+      "cpu_ns_per_byte": 40.146,
+      "cpu_s_per_gib": 43.106,
+      "runq_threads": 0.106,
+      "unattributed": 0.139,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2341,
+       1.1997,
+       1.2696
+      ],
+      "speedup": [
+       2.2535,
+       2.1876,
+       2.3214
+      ],
+      "efficiency": [
+       0.5634,
+       0.5469,
+       0.5804
+      ]
+     }
+    }
+   },
+   "fbz": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 28.8,
+      "cpu_ns_per_byte": 34.896,
+      "cpu_s_per_gib": 37.469,
+      "runq_threads": 0.063,
+      "unattributed": 1.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 36.9,
+      "cpu_ns_per_byte": 47.667,
+      "cpu_s_per_gib": 51.182,
+      "runq_threads": 0.056,
+      "unattributed": 0.074,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3628,
+       1.3442,
+       1.3817
+      ],
+      "speedup": [
+       1.2852,
+       1.2631,
+       1.3076
+      ],
+      "efficiency": [
+       0.6426,
+       0.6315,
+       0.6538
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 49.2,
+      "cpu_ns_per_byte": 58.484,
+      "cpu_s_per_gib": 62.797,
+      "runq_threads": 0.088,
+      "unattributed": 0.089,
+      "throttled_runs": 0,
+      "amplification": [
+       1.7155,
+       1.6201,
+       1.8165
+      ],
+      "speedup": [
+       1.6973,
+       1.6246,
+       1.7732
+      ],
+      "efficiency": [
+       0.4243,
+       0.4062,
+       0.4433
+      ]
+     }
+    }
+   },
+   "lbzip2-rs": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 25.6,
+      "cpu_ns_per_byte": 39.219,
+      "cpu_s_per_gib": 42.111,
+      "runq_threads": 0.0,
+      "unattributed": 0.007,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 42.1,
+      "cpu_ns_per_byte": 39.911,
+      "cpu_s_per_gib": 42.855,
+      "runq_threads": 0.0,
+      "unattributed": 0.14,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0099,
+       0.9891,
+       1.0311
+      ],
+      "speedup": [
+       1.6617,
+       1.6268,
+       1.6973
+      ],
+      "efficiency": [
+       0.8308,
+       0.8134,
+       0.8487
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 52.3,
+      "cpu_ns_per_byte": 52.818,
+      "cpu_s_per_gib": 56.713,
+      "runq_threads": 0.019,
+      "unattributed": 0.212,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3496,
+       1.311,
+       1.3894
+      ],
+      "speedup": [
+       2.0435,
+       1.9861,
+       2.1026
+      ],
+      "efficiency": [
+       0.5109,
+       0.4965,
+       0.5256
+      ]
+     }
+    }
+   }
+  },
+  "runs": {
+   "mibz2": {
+    "fewest": 1,
+    "best": 1,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 966.2,
+      "cpu_ns_per_byte": 1.215,
+      "cpu_s_per_gib": 1.305,
+      "runq_threads": 0.0,
+      "unattributed": 0.177,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 740.8,
+      "cpu_ns_per_byte": 1.61,
+      "cpu_s_per_gib": 1.729,
+      "runq_threads": 0.007,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3148,
+       1.2857,
+       1.3445
+      ],
+      "speedup": [
+       0.7715,
+       0.7528,
+       0.7907
+      ],
+      "efficiency": [
+       0.3857,
+       0.3764,
+       0.3953
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 724.7,
+      "cpu_ns_per_byte": 1.6,
+      "cpu_s_per_gib": 1.718,
+      "runq_threads": 0.0,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3089,
+       1.2719,
+       1.3471
+      ],
+      "speedup": [
+       0.7577,
+       0.7333,
+       0.7829
+      ],
+      "efficiency": [
+       0.1894,
+       0.1833,
+       0.1957
+      ]
+     }
+    }
+   },
+   "pbz2": {
+    "fewest": 1,
+    "best": 2,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 1342.3,
+      "cpu_ns_per_byte": 0.92,
+      "cpu_s_per_gib": 0.988,
+      "runq_threads": 0.0,
+      "unattributed": -0.087,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 1538.5,
+      "cpu_ns_per_byte": 0.855,
+      "cpu_s_per_gib": 0.918,
+      "runq_threads": 0.015,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9288,
+       0.9139,
+       0.944
+      ],
+      "speedup": [
+       1.1549,
+       1.1352,
+       1.175
+      ],
+      "efficiency": [
+       0.5775,
+       0.5676,
+       0.5875
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 1515.2,
+      "cpu_ns_per_byte": 0.825,
+      "cpu_s_per_gib": 0.886,
+      "runq_threads": 0.0,
+      "throttled_runs": 0,
+      "amplification": [
+       0.8962,
+       0.8807,
+       0.9121
+      ],
+      "speedup": [
+       1.1342,
+       1.1148,
+       1.1541
+      ],
+      "efficiency": [
+       0.2836,
+       0.2787,
+       0.2885
+      ]
+     }
+    }
+   },
+   "lbzip2": {
+    "fewest": 1,
+    "best": 2,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 243.9,
+      "cpu_ns_per_byte": 3.34,
+      "cpu_s_per_gib": 3.586,
+      "runq_threads": 0.188,
+      "unattributed": 0.401,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 323.6,
+      "cpu_ns_per_byte": 3.27,
+      "cpu_s_per_gib": 3.511,
+      "runq_threads": 0.082,
+      "unattributed": 0.694,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9823,
+       0.9733,
+       0.9915
+      ],
+      "speedup": [
+       1.3255,
+       1.3237,
+       1.3273
+      ],
+      "efficiency": [
+       0.6627,
+       0.6619,
+       0.6636
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 322.6,
+      "cpu_ns_per_byte": 3.55,
+      "cpu_s_per_gib": 3.812,
+      "runq_threads": 0.0,
+      "unattributed": 0.718,
+      "throttled_runs": 0,
+      "amplification": [
+       1.062,
+       1.0477,
+       1.0766
+      ],
+      "speedup": [
+       1.3221,
+       1.3206,
+       1.3235
+      ],
+      "efficiency": [
+       0.3305,
+       0.3301,
+       0.3309
+      ]
+     }
+    }
+   },
+   "indexed_bzip2": {
+    "fewest": 1,
+    "best": 1,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 194.4,
+      "cpu_ns_per_byte": 4.69,
+      "cpu_s_per_gib": 5.036,
+      "runq_threads": 0.013,
+      "unattributed": 0.147,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 161.6,
+      "cpu_ns_per_byte": 5.875,
+      "cpu_s_per_gib": 6.308,
+      "runq_threads": 0.0,
+      "unattributed": 0.418,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2558,
+       1.2249,
+       1.2875
+      ],
+      "speedup": [
+       0.8304,
+       0.8274,
+       0.8334
+      ],
+      "efficiency": [
+       0.4152,
+       0.4137,
+       0.4167
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 161.0,
+      "cpu_ns_per_byte": 5.775,
+      "cpu_s_per_gib": 6.201,
+      "runq_threads": 0.0,
+      "unattributed": 0.313,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2412,
+       1.1967,
+       1.2874
+      ],
+      "speedup": [
+       0.8159,
+       0.7879,
+       0.845
+      ],
+      "efficiency": [
+       0.204,
+       0.197,
+       0.2112
+      ]
+     }
+    }
+   },
+   "fbz": {
+    "fewest": 1,
+    "best": 1,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 268.8,
+      "cpu_ns_per_byte": 3.89,
+      "cpu_s_per_gib": 4.177,
+      "runq_threads": 0.005,
+      "unattributed": 1.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 267.0,
+      "cpu_ns_per_byte": 4.02,
+      "cpu_s_per_gib": 4.316,
+      "runq_threads": 0.0,
+      "unattributed": 0.502,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0362,
+       1.016,
+       1.0569
+      ],
+      "speedup": [
+       0.9911,
+       0.9749,
+       1.0075
+      ],
+      "efficiency": [
+       0.4955,
+       0.4874,
+       0.5038
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 267.0,
+      "cpu_ns_per_byte": 4.01,
+      "cpu_s_per_gib": 4.306,
+      "runq_threads": 0.0,
+      "unattributed": 0.501,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0442,
+       1.0206,
+       1.0683
+      ],
+      "speedup": [
+       0.9804,
+       0.9592,
+       1.0021
+      ],
+      "efficiency": [
+       0.2451,
+       0.2398,
+       0.2505
+      ]
+     }
+    }
+   },
+   "lbzip2-rs": {
+    "fewest": 1,
+    "best": 2,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 121.4,
+      "cpu_ns_per_byte": 8.4,
+      "cpu_s_per_gib": 9.019,
+      "runq_threads": 0.0,
+      "unattributed": 0.042,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 123.5,
+      "cpu_ns_per_byte": 8.32,
+      "cpu_s_per_gib": 8.933,
+      "runq_threads": 0.0,
+      "unattributed": 0.137,
+      "throttled_runs": 0,
+      "amplification": [
+       0.9839,
+       0.9517,
+       1.0172
+      ],
+      "speedup": [
+       1.0221,
+       0.9879,
+       1.0575
+      ],
+      "efficiency": [
+       0.5111,
+       0.494,
+       0.5288
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 119.5,
+      "cpu_ns_per_byte": 8.57,
+      "cpu_s_per_gib": 9.202,
+      "runq_threads": 0.0,
+      "unattributed": 0.115,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0173,
+       0.9721,
+       1.0646
+      ],
+      "speedup": [
+       0.9875,
+       0.9429,
+       1.0342
+      ],
+      "efficiency": [
+       0.2469,
+       0.2357,
+       0.2586
+      ]
+     }
+    }
+   }
+  },
+  "text": {
+   "mibz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 298.0,
+      "cpu_ns_per_byte": 3.466,
+      "cpu_s_per_gib": 3.722,
+      "runq_threads": 0.0,
+      "unattributed": 0.066,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 436.1,
+      "cpu_ns_per_byte": 4.434,
+      "cpu_s_per_gib": 4.761,
+      "runq_threads": 0.562,
+      "unattributed": 0.596,
+      "throttled_runs": 0,
+      "amplification": [
+       1.282,
+       1.2239,
+       1.3428
+      ],
+      "speedup": [
+       1.4251,
+       1.3284,
+       1.5288
+      ],
+      "efficiency": [
+       0.7126,
+       0.6642,
+       0.7644
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 478.5,
+      "cpu_ns_per_byte": 7.085,
+      "cpu_s_per_gib": 7.608,
+      "runq_threads": 0.61,
+      "unattributed": 0.726,
+      "throttled_runs": 0,
+      "amplification": [
+       2.0372,
+       1.9392,
+       2.1402
+      ],
+      "speedup": [
+       1.6139,
+       1.5237,
+       1.7094
+      ],
+      "efficiency": [
+       0.4035,
+       0.3809,
+       0.4274
+      ]
+     }
+    }
+   },
+   "pbz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 140.8,
+      "cpu_ns_per_byte": 7.209,
+      "cpu_s_per_gib": 7.74,
+      "runq_threads": 0.0,
+      "unattributed": 0.023,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 251.4,
+      "cpu_ns_per_byte": 7.694,
+      "cpu_s_per_gib": 8.261,
+      "runq_threads": 0.237,
+      "unattributed": 0.266,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0584,
+       1.0466,
+       1.0704
+      ],
+      "speedup": [
+       1.799,
+       1.7572,
+       1.8418
+      ],
+      "efficiency": [
+       0.8995,
+       0.8786,
+       0.9209
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 281.5,
+      "cpu_ns_per_byte": 12.88,
+      "cpu_s_per_gib": 13.829,
+      "runq_threads": 0.251,
+      "unattributed": 0.296,
+      "throttled_runs": 0,
+      "amplification": [
+       1.7703,
+       1.7255,
+       1.8163
+      ],
+      "speedup": [
+       2.0318,
+       1.9807,
+       2.0842
+      ],
+      "efficiency": [
+       0.508,
+       0.4952,
+       0.5211
+      ]
+     }
+    }
+   },
+   "lbzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 70.3,
+      "cpu_ns_per_byte": 14.158,
+      "cpu_s_per_gib": 15.202,
+      "runq_threads": 0.077,
+      "unattributed": 0.101,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 118.6,
+      "cpu_ns_per_byte": 15.046,
+      "cpu_s_per_gib": 16.155,
+      "runq_threads": 0.229,
+      "unattributed": 0.138,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0678,
+       1.0509,
+       1.0849
+      ],
+      "speedup": [
+       1.7573,
+       1.7011,
+       1.8154
+      ],
+      "efficiency": [
+       0.8787,
+       0.8506,
+       0.9077
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 186.4,
+      "cpu_ns_per_byte": 18.753,
+      "cpu_s_per_gib": 20.136,
+      "runq_threads": 0.247,
+      "unattributed": 0.224,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3343,
+       1.293,
+       1.3768
+      ],
+      "speedup": [
+       2.5659,
+       2.3969,
+       2.7468
+      ],
+      "efficiency": [
+       0.6415,
+       0.5992,
+       0.6867
+      ]
+     }
+    }
+   },
+   "indexed_bzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 62.1,
+      "cpu_ns_per_byte": 15.835,
+      "cpu_s_per_gib": 17.003,
+      "runq_threads": 0.004,
+      "unattributed": 0.041,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 102.4,
+      "cpu_ns_per_byte": 16.555,
+      "cpu_s_per_gib": 17.776,
+      "runq_threads": 0.182,
+      "unattributed": 0.119,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0462,
+       1.0276,
+       1.0652
+      ],
+      "speedup": [
+       1.6498,
+       1.6123,
+       1.6883
+      ],
+      "efficiency": [
+       0.8249,
+       0.8062,
+       0.8441
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 136.8,
+      "cpu_ns_per_byte": 20.97,
+      "cpu_s_per_gib": 22.516,
+      "runq_threads": 0.236,
+      "unattributed": 0.174,
+      "throttled_runs": 0,
+      "amplification": [
+       1.3442,
+       1.3036,
+       1.3861
+      ],
+      "speedup": [
+       2.2149,
+       2.1626,
+       2.2685
+      ],
+      "efficiency": [
+       0.5537,
+       0.5406,
+       0.5671
+      ]
+     }
+    }
+   },
+   "fbz": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 58.8,
+      "cpu_ns_per_byte": 17.091,
+      "cpu_s_per_gib": 18.352,
+      "runq_threads": 0.117,
+      "unattributed": 1.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 90.8,
+      "cpu_ns_per_byte": 19.771,
+      "cpu_s_per_gib": 21.229,
+      "runq_threads": 0.107,
+      "unattributed": 0.109,
+      "throttled_runs": 0,
+      "amplification": [
+       1.1622,
+       1.1455,
+       1.1791
+      ],
+      "speedup": [
+       1.5036,
+       1.4445,
+       1.5651
+      ],
+      "efficiency": [
+       0.7518,
+       0.7222,
+       0.7825
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 123.3,
+      "cpu_ns_per_byte": 23.948,
+      "cpu_s_per_gib": 25.714,
+      "runq_threads": 0.171,
+      "unattributed": 0.142,
+      "throttled_runs": 0,
+      "amplification": [
+       1.4088,
+       1.3697,
+       1.449
+      ],
+      "speedup": [
+       2.0879,
+       2.0351,
+       2.142
+      ],
+      "efficiency": [
+       0.522,
+       0.5088,
+       0.5355
+      ]
+     }
+    }
+   },
+   "lbzip2-rs": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 56.0,
+      "cpu_ns_per_byte": 17.948,
+      "cpu_s_per_gib": 19.271,
+      "runq_threads": 0.0,
+      "unattributed": 0.001,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 89.6,
+      "cpu_ns_per_byte": 18.268,
+      "cpu_s_per_gib": 19.615,
+      "runq_threads": 0.0,
+      "unattributed": 0.191,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0246,
+       1.0083,
+       1.0412
+      ],
+      "speedup": [
+       1.5956,
+       1.5748,
+       1.6166
+      ],
+      "efficiency": [
+       0.7978,
+       0.7874,
+       0.8083
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 112.9,
+      "cpu_ns_per_byte": 22.727,
+      "cpu_s_per_gib": 24.403,
+      "runq_threads": 0.018,
+      "unattributed": 0.251,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2814,
+       1.2181,
+       1.348
+      ],
+      "speedup": [
+       2.0045,
+       1.9286,
+       2.0834
+      ],
+      "efficiency": [
+       0.5011,
+       0.4822,
+       0.5209
+      ]
+     }
+    }
+   }
+  },
+  "wikidata": {
+   "mibz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 544.7,
+      "cpu_ns_per_byte": 1.845,
+      "cpu_s_per_gib": 1.981,
+      "runq_threads": 0.0,
+      "unattributed": -0.003,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 987.8,
+      "cpu_ns_per_byte": 1.968,
+      "cpu_s_per_gib": 2.113,
+      "runq_threads": 0.779,
+      "unattributed": 0.118,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0674,
+       1.0412,
+       1.0942
+      ],
+      "speedup": [
+       1.7628,
+       1.6601,
+       1.8719
+      ],
+      "efficiency": [
+       0.8814,
+       0.83,
+       0.9359
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 1152.2,
+      "cpu_ns_per_byte": 3.186,
+      "cpu_s_per_gib": 3.421,
+      "runq_threads": 1.005,
+      "unattributed": 0.126,
+      "throttled_runs": 0,
+      "amplification": [
+       1.714,
+       1.6633,
+       1.7662
+      ],
+      "speedup": [
+       2.1113,
+       2.0427,
+       2.1823
+      ],
+      "efficiency": [
+       0.5278,
+       0.5107,
+       0.5456
+      ]
+     }
+    }
+   },
+   "pbz2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 170.3,
+      "cpu_ns_per_byte": 5.88,
+      "cpu_s_per_gib": 6.314,
+      "runq_threads": 0.0,
+      "unattributed": -0.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 288.3,
+      "cpu_ns_per_byte": 6.07,
+      "cpu_s_per_gib": 6.518,
+      "runq_threads": 0.413,
+      "unattributed": 0.045,
+      "throttled_runs": 0,
+      "amplification": [
+       1.027,
+       1.0061,
+       1.0482
+      ],
+      "speedup": [
+       1.7146,
+       1.6519,
+       1.7797
+      ],
+      "efficiency": [
+       0.8573,
+       0.8259,
+       0.8899
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 348.5,
+      "cpu_ns_per_byte": 9.983,
+      "cpu_s_per_gib": 10.719,
+      "runq_threads": 0.465,
+      "unattributed": 0.037,
+      "throttled_runs": 0,
+      "amplification": [
+       1.6873,
+       1.6145,
+       1.7635
+      ],
+      "speedup": [
+       2.0372,
+       1.9595,
+       2.1179
+      ],
+      "efficiency": [
+       0.5093,
+       0.4899,
+       0.5295
+      ]
+     }
+    }
+   },
+   "lbzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 74.9,
+      "cpu_ns_per_byte": 13.339,
+      "cpu_s_per_gib": 14.323,
+      "runq_threads": 0.065,
+      "unattributed": 0.033,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 142.6,
+      "cpu_ns_per_byte": 13.634,
+      "cpu_s_per_gib": 14.639,
+      "runq_threads": 0.228,
+      "unattributed": 0.027,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0288,
+       1.0154,
+       1.0425
+      ],
+      "speedup": [
+       1.9087,
+       1.8865,
+       1.9313
+      ],
+      "efficiency": [
+       0.9544,
+       0.9433,
+       0.9657
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 235.2,
+      "cpu_ns_per_byte": 16.435,
+      "cpu_s_per_gib": 17.647,
+      "runq_threads": 0.45,
+      "unattributed": 0.032,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2632,
+       1.213,
+       1.3154
+      ],
+      "speedup": [
+       3.0745,
+       2.9552,
+       3.1985
+      ],
+      "efficiency": [
+       0.7686,
+       0.7388,
+       0.7996
+      ]
+     }
+    }
+   },
+   "indexed_bzip2": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 72.3,
+      "cpu_ns_per_byte": 13.833,
+      "cpu_s_per_gib": 14.853,
+      "runq_threads": 0.005,
+      "unattributed": 0.015,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 121.8,
+      "cpu_ns_per_byte": 14.242,
+      "cpu_s_per_gib": 15.292,
+      "runq_threads": 0.217,
+      "unattributed": 0.028,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0452,
+       1.0254,
+       1.0653
+      ],
+      "speedup": [
+       1.6921,
+       1.6566,
+       1.7283
+      ],
+      "efficiency": [
+       0.846,
+       0.8283,
+       0.8641
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 193.7,
+      "cpu_ns_per_byte": 17.28,
+      "cpu_s_per_gib": 18.555,
+      "runq_threads": 0.448,
+      "unattributed": 0.034,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2956,
+       1.2213,
+       1.3745
+      ],
+      "speedup": [
+       2.6337,
+       2.4985,
+       2.7762
+      ],
+      "efficiency": [
+       0.6584,
+       0.6246,
+       0.694
+      ]
+     }
+    }
+   },
+   "fbz": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 63.5,
+      "cpu_ns_per_byte": 15.759,
+      "cpu_s_per_gib": 16.921,
+      "runq_threads": 0.037,
+      "unattributed": 0.994,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 117.4,
+      "cpu_ns_per_byte": 16.682,
+      "cpu_s_per_gib": 17.912,
+      "runq_threads": 0.224,
+      "unattributed": 0.015,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0654,
+       1.0416,
+       1.0899
+      ],
+      "speedup": [
+       1.8433,
+       1.8023,
+       1.8853
+      ],
+      "efficiency": [
+       0.9216,
+       0.9012,
+       0.9426
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 195.7,
+      "cpu_ns_per_byte": 19.804,
+      "cpu_s_per_gib": 21.264,
+      "runq_threads": 0.302,
+      "unattributed": 0.019,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2813,
+       1.2416,
+       1.3223
+      ],
+      "speedup": [
+       3.0368,
+       2.9399,
+       3.1369
+      ],
+      "efficiency": [
+       0.7592,
+       0.735,
+       0.7842
+      ]
+     }
+    }
+   },
+   "lbzip2-rs": {
+    "fewest": 1,
+    "best": 4,
+    "threads": {
+     "1": {
+      "n": 10,
+      "cpus": "1",
+      "mb_s": 71.9,
+      "cpu_ns_per_byte": 13.916,
+      "cpu_s_per_gib": 14.942,
+      "runq_threads": 0.0,
+      "unattributed": 0.0,
+      "throttled_runs": 0
+     },
+     "2": {
+      "n": 10,
+      "cpus": "0,2",
+      "mb_s": 134.4,
+      "cpu_ns_per_byte": 14.016,
+      "cpu_s_per_gib": 15.05,
+      "runq_threads": 0.0,
+      "unattributed": 0.036,
+      "throttled_runs": 0,
+      "amplification": [
+       1.0075,
+       0.9888,
+       1.0265
+      ],
+      "speedup": [
+       1.8687,
+       1.8342,
+       1.9039
+      ],
+      "efficiency": [
+       0.9344,
+       0.9171,
+       0.9519
+      ]
+     },
+     "4": {
+      "n": 10,
+      "cpus": "all",
+      "mb_s": 201.6,
+      "cpu_ns_per_byte": 17.006,
+      "cpu_s_per_gib": 18.26,
+      "runq_threads": 0.036,
+      "unattributed": 0.031,
+      "throttled_runs": 0,
+      "amplification": [
+       1.2353,
+       1.2011,
+       1.2706
+      ],
+      "speedup": [
+       2.7776,
+       2.7055,
+       2.8516
+      ],
+      "efficiency": [
+       0.6944,
+       0.6764,
+       0.7129
+      ]
+     }
+    }
+   }
+  }
+ },
+ "env": {
+  "cpus": 4,
+  "cores": 2,
+  "core_cpus": [
+   "0,1",
+   "2,3"
+  ],
+  "cpu_quota": null,
+  "throttling": true,
+  "psi_cpu": true,
+  "runq": {
+   "counts": true,
+   "spin_threads": 8,
+   "off_cpu_s": 1.223,
+   "wait_s": 1.234
+  },
+  "machine": {
+   "cpufreq_driver": null,
+   "cpufreq_driver_why": "no cpufreq policy's scaling_driver",
+   "governor": null,
+   "governor_why": "no cpufreq policies (sys/devices/system/cpu/cpufreq/policy*)",
+   "epp": null,
+   "epp_why": "no cpufreq policies (sys/devices/system/cpu/cpufreq/policy*)",
+   "turbo": null,
+   "turbo_why": "neither intel_pstate/no_turbo nor cpufreq/boost",
+   "perf_event_paranoid": 4,
+   "perf": {
+    "cycles": false,
+    "why": "perf_event_open not permitted (perf_event_paranoid=4)"
+   }
+  }
+ },
+ "stages": {
+  "corpus": "wikidata",
+  "tool": "examples/phases.rs (bench/stages.py)",
+  "threads": 1,
+  "repeats": 2,
+  "rounds": 5,
+  "runs": 5,
+  "seconds": 51.7,
+  "mhz": 3693.3,
+  "arms": {
+   "mibz2": {
+    "n": 5,
+    "errors": [],
+    "stages": {
+     "scan": {
+      "ns_per_byte": 0.1948,
+      "cycles_per_byte": 0.72
+     },
+     "mtf": {
+      "ns_per_byte": 0.428,
+      "cycles_per_byte": 1.581
+     },
+     "build": {
+      "ns_per_byte": 0.4068,
+      "cycles_per_byte": 1.502
+     },
+     "walk": {
+      "ns_per_byte": 1.1385,
+      "cycles_per_byte": 4.205
+     },
+     "assemble": {
+      "ns_per_byte": 0.0399,
+      "cycles_per_byte": 0.147
+     },
+     "rle": {
+      "ns_per_byte": 0.052,
+      "cycles_per_byte": 0.192
+     },
+     "crc": {
+      "ns_per_byte": 0.0695,
+      "cycles_per_byte": 0.257
+     },
+     "total": {
+      "ns_per_byte": 2.2851,
+      "cycles_per_byte": 8.44
+     }
+    },
+    "rounds_ns_per_byte": {
+     "scan": [
+      0.19499,
+      0.19415000000000002,
+      0.19628,
+      0.19485,
+      0.19409
+     ],
+     "mtf": [
+      0.42837000000000003,
+      0.42626,
+      0.42804000000000003,
+      0.42776,
+      0.42849
+     ],
+     "build": [
+      0.40873000000000004,
+      0.40652999999999995,
+      0.40676,
+      0.40253,
+      0.40845
+     ],
+     "walk": [
+      1.14315,
+      1.12066,
+      1.14514,
+      1.13846,
+      1.1185699999999998
+     ],
+     "assemble": [
+      0.04324,
+      0.0396,
+      0.044789999999999996,
+      0.039020000000000006,
+      0.039920000000000004
+     ],
+     "rle": [
+      0.05189,
+      0.05192,
+      0.05203,
+      0.05217,
+      0.05264
+     ],
+     "crc": [
+      0.06989,
+      0.06946,
+      0.06949,
+      0.06931999999999999,
+      0.0694
+     ],
+     "total": [
+      2.29701,
+      2.26898,
+      2.29773,
+      2.2851,
+      2.27163
+     ]
+    },
+    "walk": "walk, room (used)"
+   }
+  }
+ },
+ "kernels": {
+  "tool": "bench/alternatives/src/kernels.rs",
+  "passes": 10,
+  "bytes": 209706557,
+  "mibz2": {
+   "build_s": 0.3885,
+   "walk_s": 1.0638,
+   "assemble_s": 0.0396,
+   "total_s": 1.4919
+  },
+  "bz2ngrs": {
+   "build_s": 1.0591,
+   "walk_s": 2.0482,
+   "assemble_s": 0.0434,
+   "total_s": 3.1521
+  },
+  "libsais": {
+   "build_s": null,
+   "walk_s": null,
+   "assemble_s": null,
+   "total_s": 1.8854
+  },
+  "ratio": {
+   "build_s": [
+    2.7229,
+    2.7095,
+    2.7363
+   ],
+   "walk_s": [
+    1.9207,
+    1.8962,
+    1.9456
+   ],
+   "assemble_s": [
+    1.0857,
+    1.0152,
+    1.161
+   ],
+   "total_s": [
+    2.1067,
+    2.0826,
+    2.1312
+   ]
+  },
+  "ratio_libsais": {
+   "build_s": null,
+   "walk_s": null,
+   "assemble_s": null,
+   "total_s": [
+    1.2641,
+    1.2443,
+    1.2841
+   ]
+  }
+ }
+}
