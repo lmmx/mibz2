@@ -1,0 +1,72 @@
+id = "a6b-overlay-dict-rescue"
+title = "Combined A6b rescue: edges-overlaid 32B AoS (#1328) + per-ch disjoint L1d dict, O(1) long hash & zero-BC setup against master with calibrated C6 RSS gate"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "open"
+expected_utility = 3
+owned_paths = ["src/open/endpoint.rs", "src/open.rs"]
+mechanisms = [
+  "construction-induction-dict",
+  "edges-overlay-aos-u64",
+  "a6b-per-ch-disjoint-l1d-dict",
+  "a6b-o1-sampled-long-hash",
+  "a6b-zero-bc-chunks-setup",
+]
+needs_louis = ""
+question = """
+Supersedes `a6b-post1328-fast-build` (`merged_into = "a6b-overlay-dict-rescue"`). Its predecessor froze an impossible precondition ("built strictly after `#1328` lands on `master`") and an uncalibrated flat `<= 1.005x` RSS rule across 19 cells after `#1328` (`a6b-zero-rss-endpoint-build`) concluded `STOP` on 29 November (bundle `origin/evidence e29f3f8d`, delta `2026-11-29-a6b-zero-rss-readback.md`).
+
+Under RULES C2, `#1328`'s `STOP` stands and `#1328` is never rerun unchanged. Yet `#1328` demonstrated broad, verified physical i9-10900K wall speedups on `wikidata` (`lazy/1` `0.9737 [0.9703, 0.9771]`, `mibz2/4` `0.9703`, `/6` `0.9754`, `/8` `0.9778`, `/10` `0.9617`, `lazy/6` `0.9742`, CPU `-2.4..-3.0%`, all 6 guards neutral `<= 1.0071`), failing solely on its flat `<= 1.005x` RSS rule (`lazy/1 1.0154x` from the ~900 KiB 3-mode drain-timing quantum proven by intervention in `docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/`, `mibz2/4 1.0053x`, `mibz2/6 1.0055x`, within the null multi-worker jitter band of `docs/notebook/2026-11-28-rss-bound-calibration.md`) and per-cell `lazy/8` wall (`1.0009 [0.9744, 1.0281]`).
+
+This rescue evaluates a **distinct combined candidate** directly against `origin/master`, uniting `#1328`'s `overlay_aos` (`37a2a37a`) with `S1_setup + D2_dict_ctx` (`d990b66d`, `-10.2..-15.7%` additional isolated `A6b` and `-32.5%` off `dict_aos` on VM across `base` and `JCC-32B`, warm and 64 MiB L3-cold, `#![forbid(unsafe_code)]`, `0 B` extra `Endpoint` heap):
+1. Per-`ch` disjoint L1d tables overlaid inside existing `edges[0..4096]` (`13 KiB` total: `two_byte[256]`, key-in-slot `short_tab[512 x 4 u32]`, `long_tab[1024]`, plus 1-entry `(last_nwd, last_code)` cache).
+2. O(1) 4-word sampled hashing for long words (`>= 17 B`, preserving full byte-equality verification) replacing serial byte-by-byte FNV-1a over 10.24 MB.
+3. Single-pointer `DictCtx` with outlined `push_short` / `resolve_ge8`, single upfront `dest.reserve(total_len + 1)` in `append_fast`, and zero-BC `chunks_exact` setup in `prepare_header_exact_nodes` / `setup_aos`.
+
+**Verified pre-build & rebase notes (30 November 2026, master `e773d202`):**
+- All three commits (`37a2a37a` `overlay_aos`, `d990b66d` `S1+D2`, `7ff8ce27` Miri tests & C6 recipe) live on `origin/build/a6b-post1328-residual` (`7ff8ce27f53b90544fd18287ed0fdbdfbc04597c`).
+- `src/open.rs` and `src/open/endpoint.rs` on `origin/master` (`e773d202`) are byte-identical to `c8f76d63`; `git diff c8f76d63 7ff8ce27 -- src/` applies cleanly onto `origin/master`, and `37a2a37a`'s 9-line `src/open.rs` diff (lines 471, 483, 549) also applies cleanly on top of `origin/build/promote-forward-anchor-lanes` (`a79d3b88`, lines 113, 592, 763, 1622) with zero conflicts.
+- Sequence behind `forward-emission-promote-decision` (which holds `src/open.rs`); once `src/open.rs` is free, rebase `37a2a37a..7ff8ce27` onto current `origin/master` and update `bench/a6b_post1328_i9.py` (and its registration & unit tests) for four concrete deltas before independent C6 review:
+  (a) `BASE` = current `origin/master` (post-lanes if promoted first);
+  (b) `CANDIDATE_FILES = ("src/open.rs", "src/open/endpoint.rs")`;
+  (c) `objdump` identity check: `base_ab` contains no `overlay_aos::*`, while `cand_ab` contains `overlay_aos::elim_aos::<131072, false>` (0 bounds checks), `overlay_aos::setup_aos::<131072>`, `overlay_aos::dict_aos::<131072>`, `overlay_aos::DictCtx::push_short`, and `overlay_aos::DictCtx::resolve_ge8` (all `instructions > 0`);
+  (d) replace flat `RSS_MAX = 1.005` with the ex-ante calibrated RSS scorer in `stop_test` below.
+
+Does this combined `#![forbid(unsafe_code)]`, `0 B`-extra-heap `A6b` candidate pass all safety/Miri/CI gates and physical i9-10900K C6 adoption against `origin/master` under the calibrated stop test below?
+"""
+why = """
+Combines `#1328`'s i9-verified `-2.2..-3.8%` Wikidata wall speedup (`e29f3f8d`) with `S1_setup + D2_dict_ctx`'s additional `-10.2..-15.7%` isolated `A6b` cut (`-32.5%` off `dict_aos`) into one zero-unsafe, zero-extra-heap rescue against `master` (`A6b` is ~20% of post-lanes worker CPU on 100% of Wikidata Open blocks), replenishing the starved workstation queue under a calibrated C6 RSS gate while keeping `#1328`'s frozen STOP intact (C2).
+"""
+stop_test = """
+Frozen before any data on the combined candidate (C1a/C6; C2 never relaxed):
+1. **Safety, zero-extra-heap invariant & exactness:** `#![forbid(unsafe_code)]` preserved in `src/open/endpoint.rs` and `src/open.rs`; `Endpoint::scratch() == 0 B` and `edges_cap <= 1.000x` baseline (no `bands.reserve(nodes_used)` bloat); `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` (plus `forward-anchor-lanes`, `census`, `induction-trace`), all `open::` + integration tests PASS, Miri `0` UB on `miri_a6b_overlay_aos` and `7ff8ce27`'s edge-case tests, and 100% C `libbzip2` SHA-256 parity across `wikidata` + all 6 guard corpora (`text`, `records`, `random`, `runs`, `pattern`, `onebyte`).
+2. **Physical i9-10900K C6 verification (`--settle 2`, dict-safe `check_no_quota`, `n >= 12` paired alternating rounds, fresh processes, `AB_SHA256=1` parity, one independent C6 review of the updated registration and recipe before setting `ready/bench-a6b-overlay-dict`):**
+   - **Speed:** `mibz2-workers-lazy/wikidata/1` paired GM wall `<= 0.970x` (95% CI upper `< 0.990`), `mibz2/wikidata/6` paired GM wall `<= 0.980x` (95% CI upper `< 0.995`), `mibz2/wikidata/8` paired GM process CPU `<= 0.975x` (95% CI upper `< 0.995`), and `mibz2/wikidata/8` paired GM wall `<= 1.000x` (`<= 0.985x` if worker-bound).
+   - **Calibrated RSS (per `docs/notebook/2026-11-28-rss-bound-calibration.md` section 5 and `docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/`):**
+     - `k = 1` eager cells (`mibz2/1`, all 7 corpora): paired GM `<= 1.005x` or median delta `<= +256 KiB`;
+     - `mibz2-workers-lazy/wikidata/1`: floor (minimum over rounds) `<= base_floor + 512 KiB` AND paired GM `<= 1.020x`;
+     - Multi-worker cells (`k >= 4`): paired GM `<= 1.030x` on `wikidata`/`text` and `<= 1.050x` on high-variance guards (`random`/`records`/`pattern`), with `k x Delta_w` linearity diagnostic archived.
+   - **Guards:** paired GM wall `<= 1.010x` across all 12 guard cells (`text`, `records`, `random`, `runs`, `pattern`, `onebyte` at `k = 1, 8`) and `mibz2/wikidata/1, 4, 10` (`<= 1.010x`).
+Otherwise STOP/REVERT and record a scoped dead-end row preserving all i9 evidence (C2).
+"""
+done_when = """
+Striated PR on `src/open/endpoint.rs` and `src/open.rs` merged after passing gate 1, independent C6 registration review, and physical i9-10900K C6 verification under gate 2, with delta and `frontier/ledger.tsv` row; or a scoped STOP row in `frontier/dead-ends.tsv`.
+"""
+premises = [
+  "docs/notebook/2026-11-28-post-1328-a6b-dict-dissection.md",
+  "docs/notebook/2026-11-28-a6b-zero-rss-dissection.md",
+  "docs/notebook/2026-11-28-rss-bound-calibration.md",
+  "docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/README.md",
+  "frontier/deltas/2026-11-29-a6b-zero-rss-readback.md",
+  "src/open/endpoint.rs",
+  "src/open.rs",
+]
+links = [
+  "frontier/claims/a6b-post1328-fast-build.toml",
+  "frontier/claims/a6b-zero-rss-endpoint-build.toml",
+  "frontier/deltas/2026-11-28-post-1328-a6b-dict-dissection.md",
+  "frontier/deltas/2026-11-29-a6b-zero-rss-readback.md",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
+]
