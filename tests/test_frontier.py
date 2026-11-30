@@ -749,6 +749,35 @@ class TestFrontierStress(unittest.TestCase):
         self.assertNotIn("#604", r.stdout)
         self.assertNotIn("#605", r.stdout)
 
+    def test_release_due_is_recognised_on_a_shallow_clone_past_the_tag(self) -> None:
+        """A depth-limited clone whose history stops above the last tag still sees a due release.
+
+        Cloud sessions start on depth-50 clones; with more commits than that since the tag,
+        `git describe` failed and the release state read "unknown" (0.5.20, 0.5.21, 0.5.23).
+        """
+        a = self.sb.clone("agent-shallow-seed")
+        _git(a, "tag", "v0.0.1")
+        _git(a, "push", "origin", "v0.0.1")
+        (a / "src").mkdir(exist_ok=True)
+        for i in range(4):
+            (a / "src" / "lib.rs").write_text(f"pub fn f() -> u32 {{ {i} }}\n")
+            _git(a, "add", "src/lib.rs")
+            _git(a, "commit", "-m", f"perf: software change {i}")
+        _git(a, "push", "origin", "master")
+        shallow = self.sb.tmp / "agent-shallow"
+        _git(self.sb.tmp, "clone", "--depth=2", f"file://{self.sb.remote}", str(shallow))
+        _git(shallow, "config", "--local", "user.name", GIT_ENV["GIT_AUTHOR_NAME"])
+        _git(shallow, "config", "--local", "user.email", GIT_ENV["GIT_AUTHOR_EMAIL"])
+        rc = subprocess.run(
+            ["git", "-C", str(shallow), "describe", "--tags", "--abbrev=0", "origin/master"],
+            capture_output=True,
+        ).returncode
+        self.assertNotEqual(rc, 0, "fixture must start with the tag out of the clone's reach")
+        r = self.sb.run_frontier(shallow, "check")
+        out = r.stdout + r.stderr
+        self.assertIn("release due: 4 software commit(s) on master since v0.0.1", out)
+        self.assertNotIn("cannot determine last release tag", out)
+
     def test_release_due_is_recognised_and_release_claims_are_p1(self) -> None:
         """Software merged since the last tag with no live release claim is a due release (P1)."""
         a = self.sb.clone("agent-a")
