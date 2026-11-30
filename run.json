@@ -1061,11 +1061,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "integration blocked for new PRs: since the GitHub MCP retirement (~07:45Z) every gh api write to a PR body re-adds the Claude Code footer, so no-ai-attribution fails on every new PR (confirmed by custodian PATCH on #1743 at 08:28Z; incident frontier/incidents/2026-11-30T080500Z-footer.md on PR #1743 branch). Owner decision needed: remove footer from #1743 via UI and have the integration stop adding it. Generation 6 not opened; 4 attempts unspent.",
+  "reason": "pulse stopped after generation 5 of 12: 41 of 45 attempts charged, 41 started, 41 archived, 0 exceptions; stop reason: integration blocked for new PRs: since the GitHub MCP retirement (~07:45Z) every gh api write to a PR body re-adds the Claude Code footer, so no-ai-attribution fails on every new PR (confirmed by custodian PATCH on #1743 at 08:28Z; incident frontier/incidents/2026-11-30T080500Z-footer.md on PR #1743 branch). Owner decision needed: remove footer from #1743 via UI and have the integration stop adding it. Generation 6 not opened; 4 attempts unspent.",
   "requested": null,
   "started": 41,
   "started_at": "2026-11-30T01:19:44Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 0,
-  "updated_at": "2026-11-30T08:27:54Z"
+  "updated_at": "2026-11-30T08:27:56Z"
 }
