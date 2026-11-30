@@ -1,14 +1,14 @@
 {
-  "archived": 17,
+  "archived": 21,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T21:36:43Z",
   "mode": "reswarm",
-  "reason": "17/40 peers independently verified and retired (highlights: P1 #1915 v0.5.23 i9 preflight VALID PASS reopening release-0-5-23, #1865 ci_scope lightweight, #1867 #1873 #1875 #1884 #1886 #1890 #1900 #1901 #1912 #1913 #1914 #1916); 23 remaining",
+  "reason": "21/40 peers independently verified and retired (added #1917 #1919 #1920 merged; #1930 frontier-cold-loop-fixes review handoff); 19 remaining",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T19:36:43Z",
   "state": "active",
-  "unarchived": 23,
-  "updated_at": "2026-11-30T20:55:09Z"
+  "unarchived": 19,
+  "updated_at": "2026-11-30T21:01:29Z"
 }
