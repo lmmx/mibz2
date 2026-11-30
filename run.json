@@ -1,14 +1,14 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T19:49:54Z",
   "mode": "reswarm",
-  "reason": "20 of 20 own-clone peers started in paced batches of 5 after peer 1 preflight (master 05f2c6fc, single worktree, independent objects); 0 refused; no refill; custody active via depart --repo",
+  "reason": "Peer 5 retired after depart --repo exit 0 and hold release (PR #1836 merged as fe08170c); Peer 3 errored (model not found, depart --repo exit 0, 0 holds); 18 peers active",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-30T17:49:54Z",
   "state": "active",
-  "unarchived": 20,
-  "updated_at": "2026-11-30T17:52:33Z"
+  "unarchived": 19,
+  "updated_at": "2026-11-30T18:05:54Z"
 }
