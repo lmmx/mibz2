@@ -1,0 +1,8 @@
+schema = 1
+participant = "antigravity"
+instance = "68265f96e20ef6b9"
+state = "idle"
+claim = ""
+capabilities = ["cloud-session", "long-context", "math", "repo-write", "rust", "shell", "workflow-dispatch"]
+started = "2026-11-30T10:47:07+00:00"
+last_seen = "2026-11-30T10:47:07+00:00"
