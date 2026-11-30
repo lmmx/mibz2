@@ -1,11 +1,10 @@
-id = "aarch64-neon-pmull-kernels"
+id = "explore"
 holder = "antigravity"
-instance = "2cf961cccb2d5001"
-session = "dc99c967ea98"
-claimed_at = "2026-11-30T10:56:57+00:00"
-expires = "2026-11-30T18:56:57+00:00"
+instance = "c93af9a9c16a9ec5"
+session = "60fcc8dd8de3"
+claimed_at = "2026-11-30T10:57:51+00:00"
+expires = "2026-11-30T18:57:51+00:00"
 owned_paths = []
 mechanisms = []
 base = "db766881953b142ac99016bab889fabaca4facdc"
 released = false
-purpose = "consolidation"
