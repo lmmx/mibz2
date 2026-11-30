@@ -1,14 +1,14 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custody_deadline": "2026-11-30T13:34:50Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "First independent peer started for the own-clone preflight. Six peer slots available in this runtime.",
   "requested": 20,
-  "started": null,
+  "started": 1,
   "started_at": "2026-11-30T11:34:50Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-11-30T11:34:50Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T11:35:14Z"
 }
