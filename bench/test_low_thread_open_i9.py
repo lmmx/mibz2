@@ -147,6 +147,102 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(lto.score(rows, REFS, cand_exe=CAND, quota_ok=False)["verdict"], "VOID")
         self.assertEqual(lto.score(rows, REFS, cand_exe=CAND, source_ok=False)["verdict"], "VOID")
         self.assertEqual(lto.score(rows, REFS, cand_exe=CAND, identity_ok=False)["verdict"], "VOID")
+        self.assertEqual(lto.score(rows, REFS, cand_exe=CAND, parity_ok=False)["verdict"], "VOID")
+        self.assertEqual(
+            lto.score(rows, REFS, cand_exe=CAND, built_from_source=False)["verdict"], "VOID"
+        )
+
+    def test_missing_or_mismatched_hashes_raise_invalid_run(self):
+        # Removing `hash` from every reference and all 504 timed rows must fail closed (never PASS).
+        no_hash_refs = {
+            k: {fk: fv for fk, fv in v.items() if fk != "hash"} for k, v in REFS.items()
+        }
+        no_hash_rows = [{k: v for k, v in r.items() if k != "hash"} for r in make_rows()]
+        with self.assertRaises(lto.InvalidRun):
+            lto.score(no_hash_rows, no_hash_refs, cand_exe=CAND)
+
+        # Removing `hash` from a single timed row while refs retain `hash` must fail closed.
+        one_missing = make_rows()
+        one_missing[17].pop("hash")
+        with self.assertRaises(lto.InvalidRun):
+            lto.score(one_missing, REFS, cand_exe=CAND)
+
+        # Mismatched `hash` on a single timed row must fail closed.
+        one_bad = make_rows()
+        one_bad[31]["hash"] = "wronghash"
+        with self.assertRaises(lto.InvalidRun):
+            lto.score(one_bad, REFS, cand_exe=CAND)
+
+
+def write_valid_archive(out: Path) -> None:
+    """Create a complete, valid registered run archive fixture (including 42 parity.jsonl rows)."""
+    out.mkdir(parents=True, exist_ok=True)
+    lto.save(
+        out / "provenance.json",
+        {
+            "base": lto.BASE,
+            "head": "a" * 40,
+            "dirty": False,
+            "decoder_diff": list(lto.CANDIDATE_FILES),
+            "decoder_diff_matches": True,
+            "smoke": False,
+            "strict_i9": True,
+            "built_from_source": True,
+            "external_binaries": {"base": False, "cand": False, "windows": False},
+            "features": "",
+            "rounds": lto.ROUNDS,
+            "settle_s": lto.SETTLE_S,
+            "prespin_ms": lto.PRESPIN_MS,
+            "cells": [list(c) for c in lto.CELLS],
+        },
+    )
+    lto.save(
+        out / "binaries.json",
+        {
+            "features": "",
+            "built_from_source": True,
+            "external_binaries": {"base": False, "cand": False, "windows": False},
+            "base": {"path": "/tmp/base-ab", "sha256": "1" * 64, "source": "built"},
+            "cand": {"path": CAND, "sha256": "2" * 64, "source": "built"},
+            "windows": {"path": "/tmp/base-windows", "sha256": "3" * 64, "source": "built"},
+            "distinct_binaries": True,
+        },
+    )
+    lto.save(out / "refs.json", REFS)
+    lto.save(
+        out / "identity.json",
+        {
+            "identity_ok": True,
+            "base_has_lanes_walk": True,
+            "cand_has_lanes_walk": True,
+            "base": {"lanes_walk": {"instructions": 200}},
+            "cand": {"lanes_walk": {"instructions": 200}},
+        },
+    )
+    lto.save(out / "env-facts.json", {"cpu_quota": {"state": "unlimited", "cpus": None}})
+    with (out / "parity.jsonl").open("w", encoding="utf-8") as fh:
+        for corpus, k, arm_name in lto.CELLS:
+            ref = REFS[corpus]
+            for side in ("base", "cand"):
+                fh.write(
+                    json.dumps(
+                        {
+                            "side": side,
+                            "arm_name": arm_name,
+                            "corpus": corpus,
+                            "k": k,
+                            "out": ref["out"],
+                            "sha256": ref["sha256"],
+                            "hash": ref["hash"],
+                            "err": "",
+                        },
+                        allow_nan=False,
+                    )
+                    + "\n"
+                )
+    with (out / "runs.jsonl").open("w", encoding="utf-8") as fh:
+        for row in make_rows():
+            fh.write(json.dumps(row, allow_nan=False) + "\n")
 
 
 class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
@@ -192,48 +288,7 @@ class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
     def test_score_dir_passes_valid_and_voids_features_and_zero_insns(self):
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "run"
-            out.mkdir()
-            lto.save(
-                out / "provenance.json",
-                {
-                    "base": lto.BASE,
-                    "head": "a" * 40,
-                    "dirty": False,
-                    "decoder_diff_matches": True,
-                    "smoke": False,
-                    "strict_i9": True,
-                    "features": "",
-                    "rounds": lto.ROUNDS,
-                    "settle_s": lto.SETTLE_S,
-                    "prespin_ms": lto.PRESPIN_MS,
-                    "cells": [list(c) for c in lto.CELLS],
-                },
-            )
-            lto.save(
-                out / "binaries.json",
-                {
-                    "features": "",
-                    "base": {"path": "/tmp/base-ab", "sha256": "1" * 64},
-                    "cand": {"path": CAND, "sha256": "2" * 64},
-                    "distinct_binaries": True,
-                },
-            )
-            lto.save(out / "refs.json", REFS)
-            lto.save(
-                out / "identity.json",
-                {
-                    "identity_ok": True,
-                    "base_has_lanes_walk": True,
-                    "cand_has_lanes_walk": True,
-                    "base": {"lanes_walk": {"instructions": 200}},
-                    "cand": {"lanes_walk": {"instructions": 200}},
-                },
-            )
-            lto.save(out / "env-facts.json", {"cpu_quota": {"state": "unlimited", "cpus": None}})
-            with (out / "runs.jsonl").open("w", encoding="utf-8") as fh:
-                for row in make_rows():
-                    fh.write(json.dumps(row, allow_nan=False) + "\n")
-
+            write_valid_archive(out)
             self.assertEqual(lto.score_dir(out)["verdict"], "PASS")
 
             # Non-empty features -> VOID.
@@ -249,6 +304,98 @@ class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
             ident["cand"]["lanes_walk"]["instructions"] = 0
             lto.save(out / "identity.json", ident)
             self.assertEqual(lto.score_dir(out)["verdict"], "VOID")
+
+    def test_score_dir_voids_missing_incomplete_or_mismatched_parity_log(self):
+        with tempfile.TemporaryDirectory() as td:
+            # Missing parity.jsonl -> VOID.
+            out_missing = Path(td) / "missing"
+            write_valid_archive(out_missing)
+            (out_missing / "parity.jsonl").unlink()
+            res = lto.score_dir(out_missing)
+            self.assertEqual(res["verdict"], "VOID")
+            self.assertIn("parity.jsonl", res["reason"])
+
+            # Incomplete parity.jsonl (41 of 42 rows) -> VOID.
+            out_short = Path(td) / "short"
+            write_valid_archive(out_short)
+            lines = (out_short / "parity.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 42)
+            (out_short / "parity.jsonl").write_text("\n".join(lines[:-1]) + "\n", encoding="utf-8")
+            res = lto.score_dir(out_short)
+            self.assertEqual(res["verdict"], "VOID")
+            self.assertIn("41 of 42", res["reason"])
+
+            # SHA-256 mismatch in parity.jsonl -> VOID.
+            out_sha = Path(td) / "bad_sha"
+            write_valid_archive(out_sha)
+            rows = [json.loads(ln) for ln in lines]
+            rows[5]["sha256"] = "0" * 64
+            (out_sha / "parity.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
+            )
+            self.assertEqual(lto.score_dir(out_sha)["verdict"], "VOID")
+
+            # Output length mismatch in parity.jsonl -> VOID.
+            out_len = Path(td) / "bad_len"
+            write_valid_archive(out_len)
+            rows = [json.loads(ln) for ln in lines]
+            rows[7]["out"] = 999
+            (out_len / "parity.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
+            )
+            self.assertEqual(lto.score_dir(out_len)["verdict"], "VOID")
+
+            # Missing hashes in refs.json and runs.jsonl -> InvalidRun / CLI exit 1 VOID.
+            out_no_hash = Path(td) / "no_hash"
+            write_valid_archive(out_no_hash)
+            no_hash_refs = {
+                k: {fk: fv for fk, fv in v.items() if fk != "hash"} for k, v in REFS.items()
+            }
+            lto.save(out_no_hash / "refs.json", no_hash_refs)
+            no_hash_rows = [{k: v for k, v in r.items() if k != "hash"} for r in make_rows()]
+            (out_no_hash / "runs.jsonl").write_text(
+                "\n".join(json.dumps(r) for r in no_hash_rows) + "\n", encoding="utf-8"
+            )
+            with self.assertRaises(lto.InvalidRun):
+                lto.score_dir(out_no_hash)
+            self.assertEqual(lto.main(["score", str(out_no_hash)]), 1)
+            self.assertTrue(
+                (out_no_hash / "outcome.txt").read_text(encoding="utf-8").startswith("VOID:")
+            )
+
+    def test_external_binaries_rejected_for_registered_run_and_score_dir(self):
+        with tempfile.TemporaryDirectory() as td:
+            fake_exe = Path(td) / "fake-ab"
+            fake_exe.write_text("#!/bin/sh\n", encoding="utf-8")
+
+            # Registered run() rejects --base-ab, --cand-ab, and --windows-exe immediately.
+            for kw in (
+                {"prebuilt_base": fake_exe},
+                {"prebuilt_cand": fake_exe},
+                {"prebuilt_windows": fake_exe},
+            ):
+                out = Path(td) / f"reg-{next(iter(kw))}"
+                with self.assertRaises(lto.InvalidRun):
+                    lto.run(out, **kw)
+
+            # score_dir() VOIDs archives built with external binaries or missing build provenance.
+            out_ext = Path(td) / "ext-archive"
+            write_valid_archive(out_ext)
+            bins = json.loads((out_ext / "binaries.json").read_text(encoding="utf-8"))
+            bins["built_from_source"] = False
+            bins["external_binaries"]["cand"] = True
+            bins["cand"]["source"] = "external"
+            lto.save(out_ext / "binaries.json", bins)
+            res = lto.score_dir(out_ext)
+            self.assertEqual(res["verdict"], "VOID")
+            self.assertIn("external", res["reason"])
+
+            out_legacy = Path(td) / "missing-build-meta"
+            write_valid_archive(out_legacy)
+            prov = json.loads((out_legacy / "provenance.json").read_text(encoding="utf-8"))
+            prov.pop("built_from_source")
+            lto.save(out_legacy / "provenance.json", prov)
+            self.assertEqual(lto.score_dir(out_legacy)["verdict"], "VOID")
 
     def test_registration_and_just_recipe_match(self):
         self.assertEqual(lto.DEFAULT_FEATURES, "")

@@ -235,14 +235,33 @@ def build_arms(
     base_sha = sha256_file(bins["base_ab"])
     cand_sha = sha256_file(bins["cand_ab"])
     distinct = base_sha != cand_sha
+    external = {
+        "base": prebuilt_base is not None,
+        "cand": prebuilt_cand is not None,
+        "windows": prebuilt_windows is not None,
+    }
     meta: dict[str, Any] = {
         "features": features,
-        "base": {"path": str(bins["base_ab"]), "sha256": base_sha},
-        "cand": {"path": str(bins["cand_ab"]), "sha256": cand_sha},
+        "built_from_source": not any(external.values()),
+        "external_binaries": external,
+        "base": {
+            "path": str(bins["base_ab"]),
+            "sha256": base_sha,
+            "source": "external" if prebuilt_base is not None else "built",
+        },
+        "cand": {
+            "path": str(bins["cand_ab"]),
+            "sha256": cand_sha,
+            "source": "external" if prebuilt_cand is not None else "built",
+        },
         "distinct_binaries": distinct,
     }
     if "windows" in bins:
-        meta["windows"] = {"path": str(bins["windows"]), "sha256": sha256_file(bins["windows"])}
+        meta["windows"] = {
+            "path": str(bins["windows"]),
+            "sha256": sha256_file(bins["windows"]),
+            "source": "external" if prebuilt_windows is not None else "built",
+        }
     save(out / "binaries.json", meta)
     if not distinct:
         raise InvalidRun(
@@ -413,6 +432,77 @@ def cell_key(corpus: str, k: int, arm_name: str) -> str:
     return f"{corpus}/{k}/{arm_name}"
 
 
+def _validate_refs(
+    refs: dict[str, dict[str, Any]],
+    cells: tuple[tuple[str, int, str], ...],
+) -> None:
+    """Require complete libbzip2 length, SHA-256, and 64-bit hash references for every cell corpus."""
+    for corpus in sorted({c for c, _, _ in cells}):
+        ref = refs.get(corpus)
+        if not isinstance(ref, dict):
+            raise InvalidRun(f"missing reference entry for corpus {corpus!r}")
+        out_len = ref.get("out")
+        if isinstance(out_len, bool) or not isinstance(out_len, int) or out_len <= 0:
+            raise InvalidRun(f"invalid reference output length for corpus {corpus!r}")
+        sha = ref.get("sha256")
+        if not isinstance(sha, str) or not sha.strip():
+            raise InvalidRun(f"missing reference sha256 for corpus {corpus!r}")
+        h = ref.get("hash")
+        if not isinstance(h, str) or not h.strip():
+            raise InvalidRun(f"missing reference 64-bit hash for corpus {corpus!r}")
+
+
+def check_parity_log(
+    out: Path,
+    refs: dict[str, dict[str, Any]],
+    cells: tuple[tuple[str, int, str], ...] = CELLS,
+) -> int:
+    """Verify every untimed `AB_SHA256=1` parity row (2 * len(cells)) against corpus refs."""
+    _validate_refs(refs, cells)
+    parity_path = out / "parity.jsonl"
+    if not parity_path.exists():
+        raise InvalidRun("missing parity.jsonl (untimed AB_SHA256=1 parity log)")
+    expected_cells = set(cells)
+    seen: set[tuple[str, str, int, str]] = set()
+    for lineno, raw in enumerate(parity_path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not raw.strip():
+            continue
+        row = json.loads(raw)
+        if not isinstance(row, dict):
+            raise InvalidRun(f"parity.jsonl line {lineno}: expected JSON object")
+        side = row.get("side")
+        corpus = row.get("corpus")
+        k = row.get("k")
+        arm_name = row.get("arm_name")
+        if (
+            side not in ("base", "cand")
+            or not isinstance(corpus, str)
+            or not isinstance(arm_name, str)
+        ):
+            raise InvalidRun(f"parity.jsonl line {lineno}: invalid side/corpus/arm_name")
+        if isinstance(k, bool) or not isinstance(k, int):
+            raise InvalidRun(f"parity.jsonl line {lineno}: invalid thread count k={k!r}")
+        if (corpus, k, arm_name) not in expected_cells:
+            raise InvalidRun(f"parity.jsonl line {lineno}: unexpected cell {(corpus, k, arm_name)}")
+        key = (side, corpus, k, arm_name)
+        if key in seen:
+            raise InvalidRun(f"parity.jsonl line {lineno}: duplicate parity entry {key}")
+        if row.get("err") not in (None, ""):
+            raise InvalidRun(f"parity.jsonl line {lineno}: decoder error {row['err']!r} on {key}")
+        ref = refs[corpus]
+        if row.get("out") != ref["out"]:
+            raise InvalidRun(f"parity.jsonl line {lineno}: output length mismatch on {key}")
+        if not isinstance(row.get("sha256"), str) or row["sha256"] != ref["sha256"]:
+            raise InvalidRun(f"parity.jsonl line {lineno}: SHA-256 mismatch on {key}")
+        if not isinstance(row.get("hash"), str) or row["hash"] != ref["hash"]:
+            raise InvalidRun(f"parity.jsonl line {lineno}: 64-bit hash mismatch on {key}")
+        seen.add(key)
+    need = len(cells) * 2
+    if len(seen) != need:
+        raise InvalidRun(f"incomplete parity.jsonl: {len(seen)} of {need} records")
+    return len(seen)
+
+
 def collect(
     rows: list[dict[str, Any]],
     refs: dict[str, dict[str, Any]],
@@ -423,6 +513,7 @@ def collect(
     dict[tuple[str, int, str, int, str], dict[str, Any]],
     dict[tuple[str, int, str, int], list[str]],
 ]:
+    _validate_refs(refs, cells)
     expected = set(cells)
     by_key: dict[tuple[str, int, str, int, str], dict[str, Any]] = {}
     order: dict[tuple[str, int, str, int], list[str]] = {}
@@ -436,7 +527,8 @@ def collect(
         ref = refs.get(corpus)
         if ref is None or row.get("err") not in (None, ""):
             raise InvalidRun(f"decoder error or missing reference on {key}")
-        if row.get("out") != ref["out"] or ("hash" in ref and row.get("hash") != ref["hash"]):
+        row_hash = row.get("hash")
+        if row.get("out") != ref["out"] or not isinstance(row_hash, str) or row_hash != ref["hash"]:
             raise InvalidRun(f"output mismatch on {key}")
         for field in ("wall", "rss_kb", "cpu"):
             v = row.get(field)
@@ -514,6 +606,8 @@ def score(
     quota_ok: bool = True,
     source_ok: bool = True,
     identity_ok: bool = True,
+    parity_ok: bool = True,
+    built_from_source: bool = True,
 ) -> dict[str, Any]:
     """Score a `low-thread-open-unification` C6 run under the frozen stop test."""
     by_key, order = collect(rows, refs, rounds, cells, cand_exe=cand_exe)
@@ -522,6 +616,8 @@ def score(
     void_reasons: list[str] = []
     if not distinct_binaries:
         void_reasons.append("base and cand binaries had identical SHA-256")
+    if not built_from_source:
+        void_reasons.append("external or unverified prebuilt binaries used (diagnostic only)")
     if not host_ok:
         void_reasons.append("host is not unrestricted i9-10900K")
     if not quota_ok:
@@ -530,6 +626,8 @@ def score(
         void_reasons.append("source provenance check failed")
     if not identity_ok:
         void_reasons.append("codegen identity check failed")
+    if not parity_ok:
+        void_reasons.append("untimed AB_SHA256=1 parity verification failed")
     if void_reasons:
         return {
             "verdict": "VOID",
@@ -668,6 +766,17 @@ def run(
     out.mkdir(parents=True, exist_ok=True)
     check_baseline_env()
     strict_i9 = not smoke and not allow_any_host
+    external_binaries = {
+        "base": prebuilt_base is not None,
+        "cand": prebuilt_cand is not None,
+        "windows": prebuilt_windows is not None,
+    }
+    built_from_source = not any(external_binaries.values())
+    if not built_from_source and strict_i9:
+        raise InvalidRun(
+            "external prebuilt binaries (--base-ab/--cand-ab/--windows-exe) are diagnostic-only; "
+            "pass --smoke or --allow-any-host (registered runs must build from BASE and HEAD)"
+        )
     toolchain = output("rustc", "-Vv")
     if strict_i9 and not toolchain.startswith("rustc 1.99.1 "):
         raise InvalidRun(
@@ -691,6 +800,8 @@ def run(
             **source,
             "smoke": smoke,
             "strict_i9": strict_i9,
+            "built_from_source": built_from_source,
+            "external_binaries": external_binaries,
             "features": features,
             "rounds": eff_rounds,
             "settle_s": eff_settle,
@@ -726,6 +837,7 @@ def run(
                 out, tmp, bins, root=ROOT, smoke=smoke, guard_corpora=eff_guards
             )
             verify_parity(out, bins, files, refs, cells=eff_cells)
+            check_parity_log(out, refs, cells=eff_cells)
             facts_txt = output(str(bins["base_ab"]), "env", "--facts")
             (out / "env-facts.json").write_text(facts_txt + "\n", encoding="utf-8")
             check_no_quota(json.loads(facts_txt))
@@ -759,6 +871,8 @@ def run(
                 quota_ok=True,
                 source_ok=not source["dirty"] and source["decoder_diff_matches"],
                 identity_ok=bool(ident.get("identity_ok")),
+                parity_ok=True,
+                built_from_source=built_from_source,
             )
         finally:
             if worktree_added:
@@ -771,6 +885,7 @@ def run(
     registered = (
         not smoke
         and strict_i9
+        and built_from_source
         and not features.strip()
         and eff_rounds == ROUNDS
         and str(eff_settle) == SETTLE_S
@@ -803,7 +918,7 @@ def run(
 
 
 def score_dir(out: Path) -> dict[str, Any]:
-    """Re-score an archived run directory, re-enforcing quota, binary, identity, source, and smoke guards."""
+    """Re-score an archived run directory, re-enforcing parity, binary, quota, identity, source, and smoke guards."""
     out = Path(out).resolve()
     prov = json.loads((out / "provenance.json").read_text(encoding="utf-8"))
     bins = json.loads((out / "binaries.json").read_text(encoding="utf-8"))
@@ -813,18 +928,19 @@ def score_dir(out: Path) -> dict[str, Any]:
         for line in (out / "runs.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    gate_errs: list[str] = []
+
     quota_ok = True
-    quota_err = ""
     facts_path = out / "env-facts.json"
     if not facts_path.exists():
         quota_ok = False
-        quota_err = "missing env-facts.json"
+        gate_errs.append("missing env-facts.json")
     else:
         try:
             check_no_quota(json.loads(facts_path.read_text(encoding="utf-8")))
         except InvalidRun as exc:
             quota_ok = False
-            quota_err = str(exc)
+            gate_errs.append(str(exc))
 
     ident_path = out / "identity.json"
     if ident_path.exists():
@@ -832,13 +948,61 @@ def score_dir(out: Path) -> dict[str, Any]:
         identity_ok = bool(ident_data.get("identity_ok")) and _identity_info_ok(ident_data)
     else:
         identity_ok = False
+        gate_errs.append("missing identity.json")
 
     cells = tuple((str(c), int(k), str(a)) for c, k, a in prov["cells"])
     rounds = int(prov["rounds"])
+
+    parity_ok = True
+    try:
+        check_parity_log(out, refs, cells=cells)
+    except (InvalidRun, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        parity_ok = False
+        gate_errs.append(str(exc))
+
+    base_meta = bins.get("base")
+    cand_meta = bins.get("cand")
+    win_meta = bins.get("windows")
+    base_sha = base_meta.get("sha256") if isinstance(base_meta, dict) else None
+    cand_sha = cand_meta.get("sha256") if isinstance(cand_meta, dict) else None
+    distinct_binaries = (
+        bool(bins.get("distinct_binaries", False))
+        and isinstance(base_sha, str)
+        and len(base_sha) == 64
+        and isinstance(cand_sha, str)
+        and len(cand_sha) == 64
+        and base_sha != cand_sha
+    )
+
+    prov_ext = prov.get("external_binaries")
+    bins_ext = bins.get("external_binaries")
+    built_from_source = (
+        prov.get("built_from_source") is True
+        and bins.get("built_from_source") is True
+        and isinstance(prov_ext, dict)
+        and not any(bool(v) for v in prov_ext.values())
+        and isinstance(bins_ext, dict)
+        and not any(bool(v) for v in bins_ext.values())
+        and isinstance(base_meta, dict)
+        and base_meta.get("source") == "built"
+        and isinstance(cand_meta, dict)
+        and cand_meta.get("source") == "built"
+        and (win_meta is None or (isinstance(win_meta, dict) and win_meta.get("source") == "built"))
+    )
+    if not built_from_source:
+        gate_errs.append("external or unverified prebuilt binaries")
+
+    decoder_diff = prov.get("decoder_diff")
+    diff_matches_list = isinstance(decoder_diff, list) and tuple(sorted(decoder_diff)) == tuple(
+        sorted(CANDIDATE_FILES)
+    )
     source_ok = (
         prov.get("base") == BASE
+        and isinstance(prov.get("head"), str)
+        and len(prov["head"]) == 40
         and not prov.get("dirty", False)
         and bool(prov.get("decoder_diff_matches", False))
+        and diff_matches_list
     )
     raw_summary = score(
         rows,
@@ -846,15 +1010,18 @@ def score_dir(out: Path) -> dict[str, Any]:
         rounds=rounds,
         cells=cells,
         cand_exe=bins["cand"]["path"],
-        distinct_binaries=bool(bins.get("distinct_binaries", False)),
+        distinct_binaries=distinct_binaries,
         host_ok=bool(prov.get("strict_i9", False)),
         quota_ok=quota_ok,
         source_ok=source_ok,
         identity_ok=identity_ok,
+        parity_ok=parity_ok,
+        built_from_source=built_from_source,
     )
     registered = (
         not prov.get("smoke", False)
         and prov.get("strict_i9") is True
+        and built_from_source
         and not str(prov.get("features", "")).strip()
         and not str(bins.get("features", "")).strip()
         and rounds == ROUNDS
@@ -864,10 +1031,11 @@ def score_dir(out: Path) -> dict[str, Any]:
         and source_ok
         and quota_ok
         and identity_ok
-        and bool(bins.get("distinct_binaries", False))
+        and parity_ok
+        and distinct_binaries
     )
     if not registered:
-        extra = f" ({quota_err})" if quota_err else ""
+        extra = f" ({'; '.join(gate_errs)})" if gate_errs else ""
         summary = {
             **raw_summary,
             "diagnostic_verdict": raw_summary.get("verdict"),

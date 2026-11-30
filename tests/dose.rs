@@ -1,11 +1,15 @@
 //! Research only (`dose`): the Cells memory-dose build decodes byte-identically, through
-//! the Workers plan the experiment forces, and its dose engages (Cells admits blocks there).
+//! both the default worker route (`Plan::Workers` / `decode`) and the explicit eager
+//! `Cells` worker route (`BzReader::parallel_workers(..., false)`), and its dose engages
+//! on the eager `Cells` worker route.
 //! Run with `MIBZ2_DOSE_MB=1 cargo test --features dose --test dose` for a nonzero dose
 //! (and `MIBZ2_DOSE_KIND=chase` for the chase).
 #![cfg(feature = "dose")]
 mod common;
 use common::{cells, compress, corpora, craft, oracle, Spec};
 use mibz2::parallel::{with_plan, Plan};
+use mibz2::{BzReader, Kernels};
+use std::io::{Cursor, Read};
 
 #[test]
 fn the_dose_build_decodes_byte_identically_and_engages() {
@@ -39,15 +43,22 @@ fn the_dose_build_decodes_byte_identically_and_engages() {
         .concat(),
     ];
     inputs.extend(cells::witnesses());
-    // (the blocks dosed in the Workers plan's decodes only)
+    // (the blocks dosed in the explicit eager Cells workers' decodes only)
     let mut dosed = 0;
+    let kernels = Kernels::detect();
     for z in &inputs {
         let want = oracle(z).unwrap();
         for t in [1, 2, 4] {
-            let before = mibz2::dose::blocks();
             let got = with_plan(Plan::Workers(t), || mibz2::decode_parallel(z, t)).unwrap();
-            dosed += mibz2::dose::blocks() - before;
             assert!(got == want, "Workers({t}): the bytes");
+
+            let before = mibz2::dose::blocks();
+            let mut eager =
+                BzReader::parallel_workers(Cursor::new(z.clone()), t, 4 * t, kernels, false);
+            let mut eager_got = Vec::new();
+            eager.read_to_end(&mut eager_got).unwrap();
+            dosed += mibz2::dose::blocks() - before;
+            assert!(eager_got == want, "eager workers({t}): the bytes");
         }
         assert!(
             mibz2::decode(z).unwrap() == want,
@@ -56,7 +67,7 @@ fn the_dose_build_decodes_byte_identically_and_engages() {
     }
     assert!(
         dosed > 0,
-        "no block was dosed in the Workers plan: Cells admitted nothing (dose {} MB)",
+        "no block was dosed in eager Cells workers: Cells admitted nothing (dose {} MB)",
         mibz2::dose::DOSE_MB
     );
 }

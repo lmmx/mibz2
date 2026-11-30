@@ -24,9 +24,9 @@ Only three decoder routing files change (`src/lib.rs`, `src/parallel.rs`, `src/r
 - **Pre-run gates (VOID on failure):**
   - Clean source checkout with exact 3-file decoder diff (`src/lib.rs`, `src/parallel.rs`, `src/read.rs`) against `BASE`.
   - Default features only (`features == ""`).
-  - Distinct SHA-256 between isolated `base` and `cand` `ab` binaries.
+  - Source-built binaries only (`--base-ab`/`--cand-ab`/`--windows-exe` are diagnostic-only and VOID for registered runs, enforced in both `run` and `score`); distinct SHA-256 between isolated `base` and `cand` `ab` binaries.
   - Non-empty disassembly identity check (`nm -p` / `nm -pC` + `objdump -d`, `instructions > 0` on `<mibz2::open::lanes::Walk>::run::<4>` in both `base` and `cand`).
-  - Untimed `AB_SHA256=1` 100% C `libbzip2` parity on all `21` cells for both `base` and `cand`.
+  - Untimed `AB_SHA256=1` 100% C `libbzip2` parity on all `21` cells for both `base` and `cand` (`42` records in `parity.jsonl`, re-verified against `refs.json` `out`/`sha256`/`hash` by `score`), plus required 64-bit output `hash` match on every timed sample in `runs.jsonl`.
   - Dict-safe `check_no_quota` on `ab env --facts`.
 
 ## 3. Frozen Stop-Test Decision Rules (Re-Frozen 30 November 2026)
