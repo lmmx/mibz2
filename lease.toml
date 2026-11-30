@@ -1,10 +1,10 @@
 id = "release-0-5-21"
-holder = "claude"
-instance = "e555eded4780f09d"
-session = "ef1e250a10c1"
-claimed_at = "2026-11-29T23:53:40+00:00"
-expires = "2026-11-30T07:53:40+00:00"
+holder = "claude-code"
+instance = "a55b374bc698ad50"
+session = "4a1b1506ce82"
+claimed_at = "2026-11-30T01:24:56+00:00"
+expires = "2026-11-30T04:24:56+00:00"
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
 mechanisms = ["release"]
-base = "35838abde240f9f0bde0a2286e7d29f119b8c144"
-released = true
+base = "d96d04720276675af6e8a11bd5f4c5ed27c776fa"
+released = false
