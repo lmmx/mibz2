@@ -1,0 +1,11 @@
+action = "merge-pr-1900"
+by = "antigravity"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796066682
+dep = "pr:1900@a2e74906f44173d2d2b8d2cb00f2742f2b9a5e63"
+independent = false
+key = "permutation-product-discovery--merge-pr-1900"
+next = "squash-merge PR #1900 at exact head a2e74906f44173d2d2b8d2cb00f2742f2b9a5e63 once no-ai-attribution, check-commit, scope and Frontier check pass (pre-commit.ci already green)"
+priority = 2
+state = "waiting"
