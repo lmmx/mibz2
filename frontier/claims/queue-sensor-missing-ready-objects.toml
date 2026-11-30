@@ -11,6 +11,10 @@ mechanisms = ["workstation-replenishment"]
 needs_louis = ""
 question = """
 In `frontier/tools/frontier.py`, `_ready_since_release` determines whether a pre-watermark queue entry outside `RECENT_QUEUE_TAIL = 3` was tagged since the last release by running `git log --no-walk=unsorted --ignore-missing --format=%H %ct <shas>` against the local object store. In a master-only single-branch checkout (the standard Antigravity own-clone shape in `frontier/SWARM.md` and Codex cloud checkouts), an unmerged recipe branch's `ready/<recipe>` commit is not present locally, so `--ignore-missing` silently drops it. On 30 November 2026 (`2026-11-30T175145Z-aedfd9.md`, delta `2026-11-30-lane-walk-r2-queue-observation.md`), `bench-recalibrate-0523-r2` was prepended at line 14 of `bench/workstation-queue.txt` at pin `a1e58ca2`, so `frontier.py workstation` listed `bench-recalibrate-0523-r2@a1e58ca2` as outstanding in the whole-queue exact-pin ledger while the replenishment sensor simultaneously reported a starved queue (0 runnable) until `bench/recalibrate-0523-r2` was manually fetched. Make `read_workstation_queue_state` agree with the exact-pin ledger in master-only clones without re-introducing false positives from legacy pre-evidence queue entries and without fetching all repository branches (which timed out in `2026-11-30T110900Z-e4b91d.md`). Candidate mechanisms to compare: (a) check `origin/master`'s own commit history for `bench/workstation-queue.txt` since the last release tag (available in every full-master single-branch clone with zero extra network fetches), or (b) fetch commit metadata only for pre-watermark ready entries that lack archived evidence.
+
+**Consolidated 30 November 2026 (absorbing `queue-sensor-single-branch`, Flag in `2026-11-30-queue-sensor-single-branch-consolidate.md`):**
+- Under candidate (a), explicitly compare `origin/master:bench/workstation-queue.txt` against `<last_release_tag>:bench/workstation-queue.txt` (both locally readable in a single-branch full-master clone once `_last_release_tag()` succeeds; verified on `v0.5.22..0f9335f7`, where `bench-release-preflight` was also prepended at line 14) and treat any ready entry whose queue line was added or modified since the last release tag as post-release, **unioned** with `_ready_since_release` for unchanged pre-existing lines whose ready tag moved to a locally present commit dated at or after the release tag. Note the residual boundary when comparing (a) and (b): if an unchanged pre-existing line has its `ready/<recipe>` tag moved to a non-master commit absent locally, (a) alone misses it while (b) catches it.
+- Preserve as an explicit fixture under `stop_test` item (3) the third case from `queue-sensor-single-branch`: a pre-existing queue line present at `<last_release_tag>` whose ready commit is locally present and dated `>=` the last release tag remains counted runnable.
 """
 why = """
 Prepended P1 release recalibrations and preflights land ahead of the watermark and outside the last-three tail. Dropping them in master-only clones makes `brief` falsely declare the workstation starved and attract duplicate queueing or release confusion while the workstation already has an active pin.
@@ -22,4 +26,11 @@ done_when = """
 Fix and frozen tests merged under exact-head checks, verified in a single-branch master-only fixture clone, with delta recording the chosen mechanism and `brief` runtime impact.
 """
 premises = ["frontier/incidents/2026-11-30T175145Z-aedfd9.md", "frontier/deltas/2026-11-30-lane-walk-r2-queue-observation.md", "frontier/deltas/2026-11-29-queue-sensor-tail-window.md", "frontier/tools/frontier.py"]
-links = ["frontier/claims/queue-sensor-tail-window.toml", "frontier/incidents/review-2026-11-30T175145Z-aedfd9.md", "frontier/SWARM.md"]
+links = [
+  "frontier/claims/queue-sensor-tail-window.toml",
+  "frontier/claims/queue-sensor-single-branch.toml",
+  "frontier/claims/release-tag-shallow-clone.toml",
+  "frontier/incidents/review-2026-11-30T175145Z-aedfd9.md",
+  "docs/notebook/2026-11-30-synthesis-fifty-second-pass/README.md",
+  "frontier/SWARM.md",
+]
