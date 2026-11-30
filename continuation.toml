@@ -1,0 +1,11 @@
+action = "integrate-route-census"
+by = "codex"
+claim = "a6b-overlay-dict-route-scoped-rescue"
+critical = false
+declared_at = 1796061182
+dep = "pr:1836@9f05b7c3c371186024e1306a3521859ce6b6e8a6"
+independent = false
+key = "a6b-overlay-dict-route-scoped-rescue--integrate-route-census"
+next = "Take-review the card-and-delta consolidation at PR 1836 head 9f05b7c3c371186024e1306a3521859ce6b6e8a6 from an independent checkout, verify its integration lease, squash-merge on applicable checks, and finish-review. Keep the underlying rescue at idea."
+priority = 2
+state = "waiting"
