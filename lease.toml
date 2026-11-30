@@ -7,4 +7,4 @@ expires = "2026-11-30T09:21:22+00:00"
 owned_paths = ["src/open.rs", "src/parallel.rs"]
 mechanisms = ["fallback-walk-footprint"]
 base = "89c8dc8bbae6a8d9bad0eca17d7d897c239ebb35"
-released = false
+released = true
