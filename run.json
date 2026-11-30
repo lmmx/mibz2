@@ -1,14 +1,14 @@
 {
-  "archived": 34,
+  "archived": 37,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T21:36:43Z",
   "mode": "reswarm",
-  "reason": "34/40 peers independently verified and retired (added merged #1918 #1929 #1931; PR #1926 handoff; PR #1930 cold review + B4 hardening yield-review; PR #1940 low-thread-open-unification C6 review handoff); 6 remaining",
+  "reason": "37/40 peers independently verified and retired (added merged #1939 leaner-run-length-expander review, #1942; PR #1943 construction-oracle-lanes-replay handoff); 3 active (Peers 15, 23, 27)",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T19:36:43Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-11-30T21:09:49Z"
+  "unarchived": 3,
+  "updated_at": "2026-11-30T21:18:48Z"
 }
