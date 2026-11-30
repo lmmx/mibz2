@@ -5,12 +5,14 @@
 # Fresh independent sibling sessions to request for one explicit `swarm` or `re-swarm`, each told
 # only `take one`. A launch target, not a pool to refill or a quota of tasks to invent. 0 disables
 # launching peers. Independent of max_live_holds (limits.toml): siblings beyond the hold ceiling
-# consolidate, review, explore or synthesise. The two only happen to coincide now.
-swarm_size = 40
+# consolidate, review, explore or synthesise. Owner authorised doubling after the 40-peer
+# Antigravity wave reached its ceiling on 30 November 2026.
+swarm_size = 80
 
 # Claude Code cloud sibling ceiling per invocation, including siblings launched and archived during
 # it. The harness refused sibling 50 ("too many tasks at once", asoc-autom, 28 November 2026).
-# The launch target is the smaller of this and swarm_size.
+# The native Claude launch target is the smaller of this and swarm_size; verified non-Claude
+# ordinary peers use swarm_size, subject to their actual harness capacity.
 claude_swarm_size = 49
 
 # Experimental flux: one explicit owner command per bounded run. 0 disables recruitment even
