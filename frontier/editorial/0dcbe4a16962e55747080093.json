@@ -1,8 +1,8 @@
 {
   "topic": "0dcbe4a16962e55747080093",
-  "evidence_fingerprint": "125870ff5e894a2a7cc941c169ddeecfca3a8f3e93a0f7dc39b319f51e5643e0",
-  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
+  "evidence_fingerprint": "a5260d567310a38818a594ec5454c53a4a9bbee913a33e205208542ed859df94",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
   "disposition": "not-news",
   "posts": {},
-  "reason": "The queue regression fixture reproduces a release-validation job hidden behind three jobs with archived evidence. The reader now finds that fourth job using its ready commit's date relative to the latest release. This corrects internal workstation scheduling. The tests establish which jobs the reader reports as runnable. They measure neither decoding performance nor a change in decoded output. The November 26 article on dropping the coordinator mentions how the queue is serialized. Its explanation of that mechanism still holds."
+  "reason": "The release tag supplies the date used to recognize recent workstation jobs even when they sit ahead of three completed jobs. The revised sensor can fetch missing tag history in a shallow clone. This changes which jobs contributors see as ready. The queue serialization described in the November 26 article on dropping the coordinator still works the same way, and the decoder measurements in the November 30 run-length expander article cover a separate change. The revised evidence supports the existing internal maintenance assessment."
 }
