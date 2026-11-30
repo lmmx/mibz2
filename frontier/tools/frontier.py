@@ -184,6 +184,41 @@ def config(ref=None):
     return cfg
 
 
+def config_field_errors(cfg, limits_file_exists=False):
+    """Named defects in a parsed config.toml's settings fields (frontier-damage-hardening).
+
+    `check` reports these as errors so a hand-edited setting cannot merge. They change no
+    runtime gate: `config()` still parses as before, and readers fall back through
+    `max_open_claims()`. Omitting `limits_file` while `frontier/limits.toml` exists would
+    silently move the reservation ceiling back to the legacy key, so it is named here too.
+    """
+    errs = []
+    if "max_open_claims" in cfg:
+        moc = cfg["max_open_claims"]
+        if type(moc) is not int or moc < 1:
+            errs.append(f"max_open_claims must be a positive integer, not {moc!r}")
+    if "protected" in cfg:
+        prot = cfg["protected"]
+        if type(prot) is not list or not all(type(x) is str and x for x in prot):
+            errs.append(f"protected must be a list of non-empty path strings, not {prot!r}")
+    if "limits_file" not in cfg and limits_file_exists:
+        errs.append("omits limits_file while frontier/limits.toml exists, so the legacy max_live_holds "
+                    "would silently replace limits.toml's ceiling")
+    return errs
+
+
+def max_open_claims(cfg, default=12):
+    """cfg's admission cap, or the default when the setting is absent or mistyped (check names it)."""
+    moc = cfg.get("max_open_claims", default) if isinstance(cfg, dict) else default
+    return moc if type(moc) is int and moc >= 1 else default
+
+
+def protected_paths(cfg):
+    """cfg's protected path strings, skipping anything mistyped (check names it)."""
+    prot = cfg.get("protected", []) if isinstance(cfg, dict) else []
+    return [x for x in prot if type(x) is str and x] if type(prot) is list else []
+
+
 def swarm_module():
     """frontier/tools/swarm.py (SWARM.md's mechanics), or None in a checkout without it."""
     import importlib.util
@@ -260,7 +295,7 @@ def consolidation_state(claims, all_holds, eff_p=None, pending=()):
     if mod is None:
         return [], []
     try:
-        max_open = config().get("max_open_claims", 12)
+        max_open = max_open_claims(config())
     except (OSError, ValueError):
         max_open = 12
     held = {k for k, (_, v) in all_holds.items() if live(v)}
@@ -2750,7 +2785,7 @@ def release_completion_state(
     live_holds = {k: v for k, (_, v) in all_holds.items() if live(v)}
     try:
         local_cfg = config()
-        max_open = local_cfg.get("max_open_claims", 12)
+        max_open = max_open_claims(local_cfg)
     except (OSError, ValueError):
         local_cfg = {}
         max_open = 12
@@ -3407,7 +3442,7 @@ def result_to_release(
     live_holds = {k: v for k, (_, v) in all_holds.items() if live(v)}
     try:
         cfg = config()
-        max_open = cfg.get("max_open_claims", 12)
+        max_open = max_open_claims(cfg)
     except (OSError, ValueError):
         max_open = 12
     try:
@@ -4249,14 +4284,22 @@ def check(pr_event=None):
     elif brief_section(readme) is None:
         errs.append("README.md: missing the <!-- brief --> ... <!-- /brief --> markers that brief prints")
     # 5. the admission budget and protected files (warnings, using origin/master config)
+    # Each snapshot is read on its own, so a broken working-tree config.toml still meets
+    # master's protected list, and its error is reported beside everything steps 1-4 found.
+    base_cfg = local_cfg = None
     try:
-        base_cfg = config("origin/master") if base else config()
         local_cfg = config()
     except (OSError, ValueError) as exc:
-        print(f"error: invalid frontier configuration: {exc}")
-        return 1
+        errs.append(f"invalid frontier configuration: {exc}")
+    try:
+        base_cfg = config("origin/master") if base else local_cfg
+    except (OSError, ValueError) as exc:
+        errs.append(f"invalid frontier configuration on origin/master: {exc}")
+    if local_cfg is not None:
+        errs += [f"frontier/config.toml: {e}"
+                 for e in config_field_errors(local_cfg, (ROOT / "limits.toml").exists())]
     n_open = sum(c.get("status") == "open" for c in claims)
-    if n_open > base_cfg.get("max_open_claims", 12):
+    if n_open > max_open_claims(base_cfg or local_cfg or {}):
         warn.append(f"{n_open} open claims, over max_open_claims: leave new ones at status idea")
     if base:
         rc, touched = git("diff", "--name-only", base)
@@ -4265,7 +4308,7 @@ def check(pr_event=None):
             untracked.splitlines() if rc_u == 0 else []
         )
         protected = list(
-            dict.fromkeys(base_cfg.get("protected", []) + local_cfg.get("protected", []))
+            dict.fromkeys(protected_paths(base_cfg or {}) + protected_paths(local_cfg or {}))
         )
         hit = [t for t in changed if any(overlaps(t, p) for p in protected)]
         if hit:
