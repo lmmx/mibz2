@@ -1,0 +1,8 @@
+{
+  "topic": "0c4956a2df6830f39f835975",
+  "evidence_fingerprint": "2e1ba9544fb7a4200a019c7857f58499ce5dca2ddb937bc8f66d2d31af2d1871",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "The four tests exercise a launcher's ability to inspect a peer's separate Git clone before retiring it. They establish which local work prevents retirement. The source records the hosted runtime trial as future work. The November 26 article on dropping the coordinator already explains why two checkouts need a shared remote claim. The new procedure adds a way to check for unpublished work after a session finishes. Its audience is the people running the repository, and the evidence supports documenting it in the swarm instructions."
+}
