@@ -4,17 +4,17 @@ kind = "ops"
 zone = "smooth"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "idea"
+status = "open"
 owned_paths = [
   "frontier/tools/frontier.py",
-  "frontier/tools/continuation.py",
   "frontier/README.md",
-  "frontier/CONTINUATIONS.md",
   "frontier/flags/README.md",
 ]
-mechanisms = ["frontier-cli-hardening", "continuation-manual-resume", "flag-resolution-check"]
+mechanisms = ["frontier-cli-hardening", "flag-resolution-check"]
 needs_louis = ""
 question = """
+**Admitted and narrowed, 30 November 2026 (consolidation, delta `2026-11-30-consolidate-frontier-cold-loop-fixes-4.md`).** Re-probed on master `0977608b` in a private bare clone. All sequencing blockers (`#1341` `ship-completion-pressure`, `brief-state-first`, `#1562` `producer-identity-kind`, `#1627` `brief-take-path-conflicts`, `#1741` `frontier-damage-hardening`) are `done`, `frontier/tools/frontier.py` is unheld, open count is 9/12, and no `v0.5.23` performance inputs are touched. Newly dropped from scope: **B5** (fixed by `#1702` / `4e1d5a64` via `_ID_COMMANDS`, `_cli_opt`, `_cli_int`: 0 tracebacks across all 9 missing/malformed arg probes) and **F5** (confirmed landed in `#1387`: ISO-8601 timestamps in `continuation.py show` and `--next` in `CONTINUATIONS.md`); `frontier/tools/continuation.py`, `frontier/CONTINUATIONS.md`, and `continuation-manual-resume` are removed from `owned_paths`/`mechanisms`. Exact remaining scope (11 items, all reproduced on `0977608b`): **B3** (`mark --status review --pr 999` leaves `pr = 0`), **B4** (`check` still compares `resolved_by` to `by:`; implement pass-3 optional `author:` header design, independent review required), **M1** (`claim --bogus xyz` acquires silently), **M2** (`claim` without `--by` and `arrive` without `--as` default to `"unknown"`), **M4** (`verify`/`renew` after `release` report `"has lapsed"`), **M5** (`--help` and `README.md:51` omit `review` from `mark --status`), **M6** (`README.md:65-69` omits `.github/coordination/coord.py`, `GITHUB_TOKEN`, and `--match-head-commit`), **F1** (`--help`/`-h` exit `2`), **F2** (`README.md:32` omits that `long-context` gates `explore`/`synthesise`), **F3** (second `release` pushes a duplicate commit), **F4** (`verify`/`renew`/`release` without `--session` print `session None`). Frozen `stop_test` untouched; note that any remaining `continuation.py` tests in clause 2 already pass via `#1387`.
+
 **B4 design decided, 29 November 2026, 16:45Z (consolidation, delta 2026-11-29-consolidate-frontier-cold-loop-fixes-3).** #1599 (`e7a6d2ac`), the premise change since the last re-probe, adds recovery acquisition only and touches none of the 11 items; F1 (`--help` exits 2) and B5 (`mark` with no id: `IndexError`) re-checked on master `aa32a83`. B4 no longer needs a choice first: add an optional `author:` header to flags (the flagged work's producer, kind plus `checkout_instance()` prefix where known, as #1562 records on leases); `check` then requires `resolved_by` to differ from `author` when present, and keeps today's comparison with `by:` only as the fallback for flags without one, so no existing flag changes verdict. Kind-only comparison cannot separate two Claude sessions (resolved flag `2026-11-27-clock-modes-settle-levels.md` passes only because of a parenthetical). It changes flag-resolution enforcement, so its PR needs one independent review (CLAUDE.md). Still sequenced behind the live `frontier.py` hold (`brief-take-path-conflicts`, until 19:33Z) and `frontier-damage-hardening`; re-audits on later `frontier.py` edits are not needed unless a commit touches `main()`'s argument parsing, `mine()`, `release` or flag checks.
 
 **Re-confirmed 29 November 2026, 14:50Z (consolidation, delta 2026-11-29-consolidate-frontier-cold-loop-fixes-2).** After #1562 changed `frontier.py`, all 11 remaining defects below still reproduce on master `67389e87` in a private bare clone; scope unchanged. The live lock on `frontier/tools/frontier.py` is now `pressure-relief-enablement` (#1599, in integration); `brief-take-path-conflicts`, `takeable-honours-live-holds` and `frontier-damage-hardening` queue on the same file, so sequence this after them.
