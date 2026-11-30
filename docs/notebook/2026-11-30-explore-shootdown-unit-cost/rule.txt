@@ -1,0 +1,18 @@
+Written before data (2026-11-29T23:57Z), master 35838abd (src identical to v0.5.21 candidate 34160f8a).
+Question: explore-text-shootdowns bounds text's kernel route at "~600 shootdowns x ~5 us = 3 ms" against
+77 ms of extra i9 text worker CPU. The 5 us is assumed. Synthesis 41 attributes pattern's 4T CPU loss under a
+fixed 128 KiB threshold (+12%) to the same mmap churn. Calibrate the unit cost on pattern.
+
+Arms (env only, one binary): churn = MALLOC_MMAP_THRESHOLD_=131072; big = MALLOC_MMAP_THRESHOLD_ =
+MALLOC_TRIM_THRESHOLD_ = 268435456; default = no env. Corpora: pattern (ab gen 4), text (ab gen 8). t = 4.
+One decode_parallel a process (probe.rs), rusage delta, wall, /proc/interrupts TLB-row delta (all CPUs).
+30 shuffled interleaved rounds. Bootstrap 95% intervals (2000 resamples) on differences of medians.
+
+Estimand k = (median cpu_churn - median cpu_big) / (median ipi_churn - median ipi_big), pattern, t = 4,
+cpu = user + sys in ms, reported in us per shootdown.
+- Bound HOLDS if k's upper 95% <= 20 us (600 shootdowns <= 12 ms, under 1/6 of 77 ms).
+- Bound FAILS if k's lower 95% >= 60 us (>= 36 ms, about half of 77 ms).
+- If the IPI difference's 95% interval contains 0 while the CPU difference's lower 95% > 0: the IPI count does
+  not carry the cost, and the bound's premise (cost proportional to shootdowns) is UNSUPPORTED.
+- Otherwise UNRESOLVED.
+Text's k is reported descriptively, not decisive. Wall is reported, not decisive (VM noise).
