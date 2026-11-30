@@ -1,6 +1,6 @@
 {
   "archived": 15,
-  "attempts": 16,
+  "attempts": 17,
   "blocked": 0,
   "bounds": {
     "check_minutes": 5,
@@ -451,7 +451,7 @@
         "unhanded": 0,
         "workstation": "every one of 52 signalled queue entry(ies) has exact-pin evidence"
       },
-      "charged": 1,
+      "charged": 2,
       "held": [],
       "master": "69bc1ec026ee9223ef9439fdd7e6a6ba8a1fd4fd",
       "n": 3,
@@ -672,11 +672,11 @@
   ],
   "mode": "pulse",
   "phase": "admitting",
-  "reason": "charged attempt 16",
+  "reason": "charged attempt 17",
   "requested": null,
   "started": 15,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-11-30T14:47:24Z"
+  "updated_at": "2026-11-30T14:47:36Z"
 }
