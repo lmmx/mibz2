@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T22:46:12Z",
   "mode": "swarm",
-  "reason": "Six of six available peer slots started; configured ordinary target 40. First peer verified on current master in its independent full-history checkout, with GitHub access and a live reservation. Native archives=0; verified terminal retirements=0; outstanding custody=6. No refused start or refill. Bounded join active.",
+  "reason": "Native archives=0; verified terminal retirements=1; outstanding custody=5. The terminal peer passed independent depart, no active clone processes, released lease, exact-head continuation for #1935. No refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-11-30T20:46:12Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-30T20:49:40Z"
+  "updated_at": "2026-11-30T20:55:13Z"
 }
