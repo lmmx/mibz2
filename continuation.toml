@@ -1,0 +1,11 @@
+action = "read-preflight"
+by = "claude"
+claim = "release-0-5-22"
+critical = true
+declared_at = 1796007356
+dep = "evidence:bench-release-preflight@91b7d73f2986c9c6c276e658e5c742c79356a13d"
+independent = false
+key = "release-0-5-22--read-preflight"
+next = "read recalibrate-0522/\u2026 (recipe d966f73c, pin 91b7d73f) and release-preflight/\u2026 bundles on origin/evidence: SHA-256, release_preflight.py judge, audit both recalibration families (hold_max 9 pinned), receipt per 2026-11-29-release-0-5-20-readback.md with preflight_candidate=91b7d73f2986c9c6c276e658e5c742c79356a13d, preflight_base=a9616449ed7a63d156fca2d3929b2ab876074d64, preflight_recalibration_commit=91b7d73f\u2026; also read the \u00a73.2 Benchmark dispatched on master base=a9616449 and name its CPU; dequeue both; verify; Deploy Release bump=patch"
+priority = 1
+state = "waiting"
