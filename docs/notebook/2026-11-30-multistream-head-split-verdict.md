@@ -46,5 +46,5 @@ the head search (6-18 ms) inside the split clock.
 STOP, per the registration: a `frontier/dead-ends.tsv` row scoped to whole-stream splitting of multistream
 input on the i9 at 400-900 kB streams. Not ruled out: several scanners each feeding whole streams into the one
 bounded worker pool (the registration's other production form), whose workers would stay at the shipped count
-and so not multiply walks. Its price is set by `fallback-walk-footprint` and the text inflation, not by the scan;
+and so not multiply walks. Its price is set by the text inflation, not by the scan; `fallback-walk-footprint`'s read of 93df8c47 (same day) finds that inflation is not L3 capacity but a higher per-miss cost under ten concurrent text threads (NOT-L3);
 no new claim is opened (consolidation pressure elevated; the residual on Wikidata is a tie).
