@@ -1,0 +1,10 @@
+id = "orphaned-pr-handoff"
+holder = "antigravity"
+instance = "f8a6683989b046da"
+session = "5ac2b885e6e1"
+claimed_at = "2026-11-30T10:17:28+00:00"
+expires = "2026-11-30T18:17:28+00:00"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["frontier-integration"]
+base = "fe9abab2bf0823a6802b5b8dff6a9b979ae760e8"
+released = false
