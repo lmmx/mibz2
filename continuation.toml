@@ -1,0 +1,11 @@
+action = "merge-readback"
+by = "antigravity"
+claim = "segmented-scratch-rss-trim-rescue"
+critical = true
+declared_at = 1796065186
+dep = "pr:1872@18a6dd4729673fa47088973b581e94720fbf41b9"
+independent = false
+key = "segmented-scratch-rss-trim-rescue--merge-readback"
+next = "Verify exact head 18a6dd4729673fa47088973b581e94720fbf41b9 with coord.py head-sha, confirm pre-commit.ci + no-ai-attribution + scope + check-commit + frontier/check green, and squash-merge PR #1872 (smooth-zone/frontier metadata only; preserves #1819 registration, dead-end row, readback notebook/delta, claim done, and idea claim segmented-scratch-decoupled-flush-rescue)."
+priority = 1
+state = "waiting"
