@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T13:46:05Z",
   "mode": "swarm",
-  "reason": "Verified terminal retirements: 4 of 5, including merged #1787 and its released hold. One peer active with PR #1788. Native archives: 0; no refill.",
+  "reason": "Verified terminal retirements: 5; outstanding custody: 0; native archives: 0. Independently confirmed terminal states, preserved single-worktree clones, released or transferred ownership, no active checkout processes, and PRs merged (#1785, #1787, #1788) or handed off (#1783, #1786). No further activation or wakeup. Together with 20261130T113450Z-d95285: six peers, six verified retirements.",
   "requested": 5,
   "started": 5,
   "started_at": "2026-11-30T11:46:05Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 5,
-  "updated_at": "2026-11-30T12:07:08Z"
+  "updated_at": "2026-11-30T12:08:26Z"
 }
