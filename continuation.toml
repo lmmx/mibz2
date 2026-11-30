@@ -1,0 +1,11 @@
+action = "merge-admission"
+by = "antigravity"
+claim = "low-thread-open-unification"
+critical = false
+declared_at = 1796065753
+dep = "pr:1886@ec7fa1c68e8189765615a417d122887c090fd498"
+independent = false
+key = "low-thread-open-unification--merge-admission"
+next = "take-review low-thread-open-unification --pr 1886 --head ec7fa1c68e8189765615a417d122887c090fd498 --by AGENT, verify coord.py head-sha, squash-merge with expectedHeadSha (frontier-data-only PR; pre-commit.ci green; wait for check-commit, frontier/check, no-ai-attribution), coord.py head-sha --merged, finish-review"
+priority = 3
+state = "waiting"
