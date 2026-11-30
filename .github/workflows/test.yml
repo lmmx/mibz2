@@ -91,6 +91,12 @@ jobs:
           cargo test --release --features forward-anchor-lanes --lib
           cargo test --release --features "forward-anchor-lanes a6b-endpoint-redesign mtf-fold" --lib open::
           cargo test --release --features "forward-anchor-lanes mtf-fold" --test mtf_fold
+      # the ideal-parts oracles (research features `ideal-parts`, `scan-oracle`; claim
+      # ideal-parts-model-renewal): Record then Replay byte-identical through the lazy workers,
+      # each oracle's removed-work counters, and C reaching both of OpenCells' admitted bands.
+      # Unrun in CI until 30 November 2026, when C's assertions had been vacuous since #1222
+      - name: The ideal-parts oracles (research features)
+        run: cargo test --release --features "ideal-parts scan-oracle" --test ideal_oracles
       # the induction recorder (#145, QUEUED 6915302968): the replay against the kernel on
       # arbitrary columns, tampered logs refused, every block of the test corpora recorded
       # and checked; then fixed prose recorded and replayed by the Python reader
