@@ -1,5 +1,5 @@
 {
-  "archived": 30,
+  "archived": 31,
   "attempts": 32,
   "blocked": 0,
   "bounds": {
@@ -849,11 +849,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g4: #4 (#1727 config hardening) and #9 (#1728 head-card sensor) archived; #2 (multistream-head-split queue) and #6 (#1735 fallback-walk-footprint queue) active",
+  "reason": "g4: #6 (queued bench-text-walk-l3 @829ff1c7; #1734 #1735) archived; #2 (multistream-head-split queue PR, rust CI) active",
   "requested": null,
   "started": 32,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-30T06:50:28Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T06:56:38Z"
 }
