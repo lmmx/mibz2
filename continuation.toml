@@ -1,0 +1,11 @@
+action = "merge-refreshed-assessment"
+by = "codex"
+claim = "editorial-09dc7a9d53365381dace761f"
+critical = false
+declared_at = 1796072261
+dep = "pr:1938@021f9601860ae96b6f984a87c42295ee94ea3004"
+independent = false
+key = "editorial-09dc7a9d53365381dace761f--merge-refreshed-assessment"
+next = "Check the receipt against the current evidence and blog corpus, then merge at the verified head when applicable checks pass."
+priority = 3
+state = "waiting"
