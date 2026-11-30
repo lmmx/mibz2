@@ -9,3 +9,6 @@ key = "release-tag-shallow-clone--merge-fix"
 next = "Verify the exact PR head, merge the tested release-tag lookup on green, and close the continuation."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "8333866391f5"
+waiter_until = 1796052042
