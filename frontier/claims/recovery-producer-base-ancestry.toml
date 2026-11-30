@@ -1,0 +1,22 @@
+id = "recovery-producer-base-ancestry"
+title = "Check the producer lease base before advertising an orphan PR as recoverable"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+mechanisms = ["recovery-supply-producer-ancestry"]
+needs_louis = ""
+question = """
+Can the recovery projection distinguish an acquirable orphan PR from one whose head predates the base of its released producer lease? The acquiring command already checks this ancestry. Surface the exact PR head and base when lineage needs repair. An unreadable ancestry must also keep the action out of launch supply. Retain the existing recovery behavior for absent leases and finished consolidation leases.
+"""
+why = """
+On master 0f9335f7, the only eligible repair in brief was an attempt to take PR #1864. The reader had full Git history. Acquisition refused on the released producer's base, so the advertised action supplied no work.
+"""
+stop_test = """
+Build a local Git history with two diverging descendants of a common parent. Give the released producer lease one descendant as its base and the undeclared PR the other as its head. The projection must name the mismatch, contribute zero eligible remedies for it, and agree with take-review's refusal. A head descending from that base remains recoverable when the other conditions pass. An unavailable ancestry contributes zero supply. Cover absent and finished consolidation lease cases. Run the pressure-relief and frontier suites.
+"""
+done_when = "A tested change makes brief and recovery admission agree with the existing acquisition gate on these fixtures."
+premises = ["frontier/tools/pressure_relief.py", "frontier/tools/frontier.py", "frontier/incidents/2026-11-30T185800Z-9b4c2e.md"]
+links = ["frontier/incidents/review-2026-11-30T185800Z-9b4c2e.md"]
