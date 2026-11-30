@@ -308,15 +308,34 @@ class HeadCardProjectionTests(unittest.TestCase):
             self.assertEqual(a.state, "eligible", card)
             self.assertIn("take-review c --pr 7", a.reason)
 
-    def test_undeclared_head_card_is_blocked_with_its_status(self):
-        for card, words in (({"id": "c", "status": "open"}, "open with pr = None"),
-                            ({"id": "c", "status": "review", "pr": 8}, "review with pr = 8"),
-                            ({"id": "c", "status": "dropped", "pr": 8}, "dropped with pr = 8"),
-                            ({}, "absent or unreadable")):
+    def test_undeclared_head_card_routes_to_recover_unless_live_or_wrong_pr(self):
+        # Explicit wrong-PR cards remain blocked (lineage mismatch, never --recover).
+        for card, words in (({"id": "c", "status": "review", "pr": 8}, "review with pr = 8"),
+                            ({"id": "c", "status": "dropped", "pr": 8}, "dropped with pr = 8")):
             a = self.act("c", card)
             self.assertEqual(a.state, "blocked", card)
             self.assertIn(words, a.reason)
             self.assertNotIn("take-review c", a.reason)
+        # Undeclared head cards without a live hold project take-review --recover.
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
+        expired = {"c": ("s", {"live": False, "holder": "prod", "released": False})}
+        finished_cons = {"c": ("s", {"live": False, "holder": "cons", "purpose": "consolidation",
+                                     "released": True, "pr": 99, "terminal": "a" * 40})}
+        for holds in ({}, released, expired, finished_cons):
+            for card, words in (({"id": "c", "status": "open"}, "open with pr = None"),
+                                ({"id": "c", "status": "idea"}, "idea with pr = None"),
+                                ({}, "absent or unreadable")):
+                a = self.act("c", card, holds)
+                self.assertEqual(a.state, "eligible", (holds, card))
+                self.assertIn(f"take-review c --pr 7 --head {self.H} --recover --by AGENT", a.reason)
+                self.assertIn("provenance unattested", a.reason)
+                self.assertIn(words, a.reason)
+        # Live producer hold stays held even when head card is undeclared (including review w/o pr).
+        live_prod = {"c": ("s", {"live": True, "holder": "prod"})}
+        for card in ({"id": "c", "status": "open"}, {"id": "c", "status": "review"}, {}):
+            a = self.act("c", card, live_prod)
+            self.assertEqual(a.state, "held", card)
+            self.assertIn("held by prod", a.reason)
 
     def test_declared_review_head_keeps_todays_take_review(self):
         unobserved = self.act("c", None)
@@ -334,11 +353,28 @@ class HeadCardProjectionTests(unittest.TestCase):
     def test_structural_and_sensed_paths_carry_head_cards(self):
         pr = {"number": 7, "head": {"sha": self.H}, "body": "Claim: c", "state": "open",
               "base": {"ref": "master"}}
-        sensed = p.sensed_frontier([], claims=self.claims, all_holds={}, live=_live, prs=[pr],
-                                   head_cards={7: {"id": "c", "status": "open"}})
-        a = sensed["actions"][f"integration:7:{self.H}"]
-        self.assertEqual(a.state, "blocked")
-        self.assertIn("undeclared handoff", a.reason)
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
+        for holds in ({}, released):
+            sensed = p.sensed_frontier([], claims=self.claims, all_holds=holds, live=_live,
+                                       prs=[pr], head_cards={7: {"id": "c", "status": "open"}})
+            key = f"integration:7:{self.H}"
+            self.assertEqual(sensed["actions"][key].state, "eligible")
+            self.assertIn(key, sensed["eligible"])
+            lines = "\n".join(p.frontier_lines(sensed))
+            self.assertIn("CODE RED", lines)
+            self.assertIn(f"take-review c --pr 7 --head {self.H} --recover --by AGENT", lines)
+        # Live producer hold produces no alarm and no takeable recovery remedy.
+        live_sensed = p.sensed_frontier([], claims=self.claims,
+                                        all_holds={"c": ("s", {"live": True, "holder": "prod"})},
+                                        live=_live, prs=[pr],
+                                        head_cards={7: {"id": "c", "status": "open"}})
+        self.assertFalse(live_sensed["eligible"])
+        self.assertFalse(live_sensed.get("alarms"))
+        # Wrong-PR head card stays blocked (no eligible remedy).
+        wrong = p.sensed_frontier([], claims=self.claims, all_holds={}, live=_live, prs=[pr],
+                                  head_cards={7: {"id": "c", "status": "review", "pr": 8}})
+        self.assertEqual(wrong["actions"][f"integration:7:{self.H}"].state, "blocked")
+        self.assertFalse(wrong["eligible"])
 
     def test_head_card_reads_claims_then_blog_by_id(self):
         class F:
@@ -509,7 +545,7 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         self.assertIn("capacity", str(cm.exception))
 
     def test_projection_agrees_with_take_review_on_the_exact_head(self):
-        """Differential: the projected state is eligible exactly when take-review acquires."""
+        """Differential: the projected state and flag match when take-review acquires."""
         from unittest import mock
         tf = self.tf
         head, pr = self._pr("c2", 64, self._implement)
@@ -520,13 +556,17 @@ class RecoveryAcquisitionTests(unittest.TestCase):
             taker.git("fetch", "-q", "--no-tags", "origin", "refs/pull/64/head")
             card = p.head_card(taker, h, "c2")
             return p.integration_action(64, h, "c2", claims=claims, all_holds=taker.holds(),
-                                        live=taker.live, card=card).state
+                                        live=taker.live, card=card)
 
-        self.assertEqual(projected(head), "blocked")  # head card still open, no pr
+        # Undeclared head card with no hold: projected eligible WITH --recover; ordinary refuses.
+        act = projected(head)
+        self.assertEqual(act.state, "eligible")
+        self.assertIn("--recover", act.reason)
         with mock.patch.object(taker, "read_pr", return_value=pr):
             with self.assertRaises(SystemExit) as cm:
                 taker.take_review("c2", 64, head, "taker", 1)
-        self.assertIn("not declared", str(cm.exception))
+            self.assertIn("not declared", str(cm.exception))
+        # Closing head card: projected eligible WITHOUT --recover; ordinary acquires.
         author = self.sb.clone("author-64b")
         tf._git(author, "fetch", "origin", "refs/pull/64/head")
         tf._git(author, "switch", "-c", "pr-64b", "FETCH_HEAD")
@@ -536,10 +576,62 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         tf._git(author, "push", "-f", "origin", "HEAD:refs/pull/64/head")
         head = tf._git(author, "rev-parse", "HEAD")
         pr = {**pr, "head": {"sha": head}}
-        self.assertEqual(projected(head), "eligible")  # closing card: #1681 acquires it
+        act = projected(head)
+        self.assertEqual(act.state, "eligible")
+        self.assertNotIn("--recover", act.reason)
         with mock.patch.object(taker, "read_pr", return_value=pr):
             taker.take_review("c2", 64, head, "taker", 1)
         self.assertEqual(taker.holds()["c2"][1]["phase"], "integration")
+
+    def test_orphaned_undeclared_pr_end_to_end_stop_test(self):
+        """Hermetic stop_test (a)-(d) for orphaned-pr-handoff on a bare remote."""
+        from unittest import mock
+        producer = self._mod("producer", [])
+        producer.claim("c2", "producer", 1)
+        session = producer.holds()["c2"][1]["session"]
+        head, pr = self._pr("c2", 65, self._implement)
+        taker = self._mod("taker", [pr])
+        claims = {"c2": taker._trunk_item("c2")}
+        taker.git("fetch", "-q", "--no-tags", "origin", "refs/pull/65/head")
+        card = p.head_card(taker, head, "c2")
+
+        # (b) Live producer hold: brief projects no takeable remedy and --recover refuses.
+        sensed_live = p.sensed_frontier([], claims=claims, all_holds=taker.holds(),
+                                        live=taker.live, prs=[pr], head_cards={65: card})
+        self.assertFalse(sensed_live["eligible"])
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                taker.take_review("c2", 65, head, "taker", 1, recover=True)
+            self.assertIn("still held live", str(cm.exception))
+
+        # Producer departs and releases hold without declaring the PR head card.
+        self.assertEqual(producer.main(["frontier", "release", "c2", "--session", session]), 0)
+
+        # (d) brief lists the recovery as a takeable remedy.
+        sensed = p.sensed_frontier([], claims=claims, all_holds=taker.holds(),
+                                   live=taker.live, prs=[pr], head_cards={65: card})
+        key = f"integration:65:{head}"
+        self.assertIn(key, sensed["eligible"])
+        brief_text = "\n".join(p.frontier_lines(sensed))
+        self.assertIn("CODE RED", brief_text)
+        self.assertIn(f"take-review c2 --pr 65 --head {head} --recover --by AGENT", brief_text)
+
+        # (a)+(c) Different instance acquires in one command and lease records unattested provenance.
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            rc = taker.main([
+                "frontier", "take-review", "c2", "--pr", "65", "--head", head,
+                "--by", "taker", "--hours", "1", "--recover",
+            ])
+        self.assertEqual(rc, 0)
+        lease = taker.holds()["c2"][1]
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"]), ("integration", 65, head))
+        self.assertEqual(lease["provenance"], "unattested")
+
+        # Once acquired, the recovery pressure decays cleanly.
+        after = p.sensed_frontier([], claims=claims, all_holds=taker.holds(),
+                                  live=taker.live, prs=[pr], head_cards={65: card})
+        self.assertFalse(after["eligible"])
+        self.assertFalse(after.get("alarms"))
 
 
 if __name__ == "__main__":

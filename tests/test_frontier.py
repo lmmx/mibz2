@@ -2320,6 +2320,167 @@ class TestFrontierStress(unittest.TestCase):
             self.assertIn("not declared this claim ready for handoff", str(cm.exception))
             self.assertNotIn(cid, mod.holds())
 
+    def test_take_review_recover_orphaned_undeclared_pr(self) -> None:
+        """Stop test (a)-(c): take-review --recover acquires undeclared PRs only off live holds.
+
+        Covers: (a) released, expired and finished-consolidation holds with undeclared head cards
+        acquired by a different instance via one CLI command, (b) live producer hold refusal,
+        (c) unattested provenance, plus wrong-PR, same-instance, conflict, unadmitted and
+        owner-decision guards.
+        """
+        reviewer = _load_frontier_module(self.sb.clone("recover-reviewer"))
+
+        # (a)+(c) Released producer hold with an undeclared head card (open, no `pr`):
+        # ordinary take-review refuses; producer's own checkout refuses --recover;
+        # a different instance acquires in one CLI command with unattested provenance.
+        author, _, pr = self._released_pr_handoff(
+            "c1", status="open", number=71, include_pr=False, release=True
+        )
+        # Add a non-record implementation file to verify diff paths join owned_paths.
+        impl = author / "docs" / "orphan_impl.md"
+        impl.write_text("orphan work\n")
+        _git(author, "add", str(impl))
+        _git(author, "commit", "-m", "add orphan impl")
+        _git(author, "push", "-f", "origin", "HEAD:refs/pull/71/head")
+        head = _git(author, "rev-parse", "HEAD")
+        pr = {**pr, "head": {"sha": head}}
+
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c1", 71, head, "reviewer", 1)
+            self.assertIn("not declared this claim ready for handoff", str(cm.exception))
+
+        own = _load_frontier_module(author)
+        with mock.patch.object(own, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                own.take_review("c1", 71, head, "reviewer", 1, recover=True)
+            self.assertIn("different from the producer", str(cm.exception))
+
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            rc = reviewer.main([
+                "frontier", "take-review", "c1", "--pr", "71", "--head", head,
+                "--by", "reviewer", "--hours", "1", "--recover",
+            ])
+        self.assertEqual(rc, 0)
+        got = reviewer.holds()["c1"][1]
+        self.assertEqual((got["phase"], got["pr"], got["pr_head"]), ("integration", 71, head))
+        self.assertEqual(got["provenance"], "unattested")
+        self.assertEqual(got["producer"], "producer")
+        self.assertEqual(got["producer_instance"], own.checkout_instance())
+        self.assertIn("docs/orphan_impl.md", got["owned_paths"])
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            self.assertEqual(
+                reviewer.main(["frontier", "verify", "c1", "--session", got["session"]]), 0
+            )
+            # After declaring handoff on a new head, yield + ordinary take-review preserves
+            # unattested provenance and producer separation.
+            reviewer.yield_review("c1", got["session"])
+        card = author / "frontier" / "claims" / "c1.toml"
+        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 71', 1))
+        _git(author, "commit", "-am", "declare review on recovered PR")
+        _git(author, "push", "origin", "HEAD:refs/pull/71/head")
+        new_head = _git(author, "rev-parse", "HEAD")
+        pr_new = {**pr, "head": {"sha": new_head}}
+        with mock.patch.object(reviewer, "read_pr", return_value=pr_new):
+            reviewer.take_review("c1", 71, new_head, "reviewer", 1)
+        got2 = reviewer.holds()["c1"][1]
+        self.assertEqual((got2["pr_head"], got2["provenance"]), (new_head, "unattested"))
+        self.assertEqual(got2["producer_instance"], own.checkout_instance())
+        # Finish so c1 frees a budget slot for the remaining checks.
+        _git(author, "push", "origin", "HEAD:master")
+        merged = {**pr_new, "state": "closed", "merged": True, "merge_commit_sha": new_head}
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            reviewer.finish_review("c1", 71, new_head)
+
+        # (a)+(c) Expired producer hold with an undeclared `idea` head card and stale `needs_louis`
+        # (while origin/master is `open` with empty `needs_louis`, mirroring PR #1743).
+        author2, _, pr2 = self._released_pr_handoff(
+            "c2", status="idea", number=72, include_pr=False, release=False, expire=True
+        )
+        card2 = author2 / "frontier" / "claims" / "c2.toml"
+        card2.write_text(card2.read_text() + '\nneeds_louis = "stale blocker"\n')
+        _git(author2, "commit", "-am", "stale needs_louis on undeclared head")
+        _git(author2, "push", "-f", "origin", "HEAD:refs/pull/72/head")
+        head2 = _git(author2, "rev-parse", "HEAD")
+        pr2 = {**pr2, "head": {"sha": head2}}
+        with mock.patch.object(reviewer, "read_pr", return_value=pr2):
+            with self.assertRaises(SystemExit):
+                reviewer.take_review("c2", 72, head2, "reviewer", 1)
+            reviewer.take_review("c2", 72, head2, "reviewer", 1, recover=True)
+        got_exp = reviewer.holds()["c2"][1]
+        self.assertEqual((got_exp["phase"], got_exp["pr"], got_exp["provenance"]),
+                         ("integration", 72, "unattested"))
+
+        # (a)+(c) Released consolidation hold (like PR #1743 post-#1746) recovers with unattested
+        # provenance and merge-base work base.
+        author3, head3, pr3 = self._released_pr_handoff(
+            "c4", status="idea", number=73, include_pr=False, release=True
+        )
+        sha3, lease3 = reviewer.holds()["c4"]
+        self.assertTrue(reviewer.write_lease(
+            "c4", {**lease3, "purpose": "consolidation", "base": "f" * 40,
+                   "owned_paths": [], "mechanisms": []}, sha3, sha3
+        )[0])
+        with mock.patch.object(reviewer, "read_pr", return_value=pr3):
+            reviewer.take_review("c4", 73, head3, "reviewer", 1, recover=True)
+        got_cons = reviewer.holds()["c4"][1]
+        self.assertEqual((got_cons["phase"], got_cons["producer"], got_cons["provenance"]),
+                         ("integration", "unattested", "unattested"))
+        self.assertNotIn("purpose", got_cons)
+
+        # (b) Live producer hold with an undeclared head card MUST refuse --recover.
+        _, head_live, pr_live = self._released_pr_handoff(
+            "c3", status="open", number=74, include_pr=False, release=False, expire=False
+        )
+        with mock.patch.object(reviewer, "read_pr", return_value=pr_live):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c3", 74, head_live, "reviewer", 1, recover=True)
+            self.assertIn("still held live", str(cm.exception))
+        self.assertEqual(reviewer.holds()["c3"][1]["holder"], "producer")
+        self.assertIsNone(reviewer.holds()["c3"][1].get("phase"))
+
+        # Release c4 so the 3-slot sandbox budget has room for the remaining subtests
+        # (c2 and c3 stay live: 2/3).
+        with mock.patch.object(reviewer, "read_pr", return_value={**pr3, "state": "closed", "merged": False}):
+            reviewer.finish_review("c4", 73, head3, cancelled=True)
+
+        # Wrong-PR head card (explicitly pointing at PR #99) refuses --recover as lineage mismatch.
+        author_bad, _, pr_bad = self._released_pr_handoff(
+            "run-a", status="review", number=75, include_pr=False, release=True
+        )
+        bad_card = author_bad / "frontier" / "claims" / "run-a.toml"
+        bad_card.write_text(bad_card.read_text().replace('status = "review"', 'status = "review"\npr = 99', 1))
+        _git(author_bad, "commit", "-am", "wrong pr number")
+        _git(author_bad, "push", "-f", "origin", "HEAD:refs/pull/75/head")
+        head_bad = _git(author_bad, "rev-parse", "HEAD")
+        pr_bad = {**pr_bad, "head": {"sha": head_bad}}
+        with mock.patch.object(reviewer, "read_pr", return_value=pr_bad):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("run-a", 75, head_bad, "reviewer", 1, recover=True)
+            self.assertIn("names a different PR (#99)", str(cm.exception))
+
+        # Live-hold path conflict: an orphaned PR whose diff edits a path owned by another live
+        # hold (run-a owns `bench/workstation-queue.txt`) is refused.
+        with mock.patch.object(reviewer, "read_pr", return_value={**pr2, "state": "closed", "merged": False}):
+            reviewer.finish_review("c2", 72, head2, cancelled=True)
+        holder = _load_frontier_module(self.sb.clone("queue-holder"))
+        holder.claim("run-a", "queue-holder", 1)
+        conflict_author, _, pr_conf = self._released_pr_handoff(
+            "c4", status="open", number=76, include_pr=False, release=True
+        )
+        conflict_file = conflict_author / "bench" / "workstation-queue.txt"
+        conflict_file.parent.mkdir(parents=True, exist_ok=True)
+        conflict_file.write_text("# conflicting queue edit\n")
+        _git(conflict_author, "add", str(conflict_file))
+        _git(conflict_author, "commit", "-m", "touch live held path")
+        _git(conflict_author, "push", "-f", "origin", "HEAD:refs/pull/76/head")
+        head_conf = _git(conflict_author, "rev-parse", "HEAD")
+        pr_conf = {**pr_conf, "head": {"sha": head_conf}}
+        with mock.patch.object(reviewer, "read_pr", return_value=pr_conf):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c4", 76, head_conf, "reviewer", 1, recover=True)
+            self.assertIn("overlaps another live reservation", str(cm.exception))
+
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
         _, head, pr = self._released_pr_handoff("run-a", status="open", number=42)

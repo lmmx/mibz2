@@ -9,7 +9,7 @@
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
     frontier.py release ID --session S              end your hold (after your PR has merged)
-    frontier.py take-review ID --pr N --head SHA --by AGENT   transfer submitted reservation
+    frontier.py take-review ID --pr N --head SHA --by AGENT [--recover]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
     frontier.py finish-review ID --pr N --head SHA   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
@@ -1088,28 +1088,52 @@ def check_review_pr(cid, number, head, *, merged=False):
 CLOSING = ("done", "dropped")
 
 
-def review_card(cid, number, head, *, statuses=("review",), closing=False):
-    """Fetch the immutable PR head and require the producer's PR card declaration.
+def _card_declares(c, number, *, statuses=("review",), closing=False):
+    """True iff parsed card `c` declares handoff (or closing disposition) for PR `number`."""
+    if not isinstance(c, dict) or not c.get("id"):
+        return False
+    pr = c.get("pr")
+    if c.get("status") in statuses and type(pr) is int and pr == number:
+        return True
+    # A closing card may omit `pr` (check doesn't require it): read that as 0.
+    pr = 0 if pr is None else pr
+    return bool(closing and c.get("status") in CLOSING and type(pr) is int and pr in (number, 0))
 
-    With ``closing``, a head card that disposes of the claim (done or dropped) also
-    declares the PR: a drop names no PR of its own, so its ``pr`` may be 0, never another.
-    """
+
+def _card_other_pr(c, number):
+    """Positive PR number named by `c` if it differs from `number`, else None."""
+    if not isinstance(c, dict):
+        return None
+    pr = c.get("pr")
+    return pr if type(pr) is int and pr > 0 and pr != number else None
+
+
+def _fetch_head_card(cid, number, head):
+    """Fetch the immutable PR head and return `cid`'s parsed card there, or {} if absent/invalid."""
     rc, out = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
     if rc or git("rev-parse", "FETCH_HEAD")[1] != head:
         sys.exit(f"cannot fetch exact PR #{number} head: {out}")
     for dirname in ("claims", "blog"):
         rc, body = git("show", f"{head}:frontier/{dirname}/{cid}.toml")
         if rc == 0:
-            c = tomllib.loads(body)
-            if c.get("id") != cid:
-                continue
-            pr = c.get("pr")
-            if c.get("status") in statuses and type(pr) is int and pr == number:
+            try:
+                c = tomllib.loads(body)
+            except tomllib.TOMLDecodeError:
+                return {}
+            if c.get("id") == cid:
                 return c
-            # A closing card may omit `pr` (check doesn't require it): read that as 0.
-            pr = 0 if pr is None else pr
-            if closing and c.get("status") in CLOSING and type(pr) is int and pr in (number, 0):
-                return c
+    return {}
+
+
+def review_card(cid, number, head, *, statuses=("review",), closing=False):
+    """Fetch the immutable PR head and require the producer's PR card declaration.
+
+    With ``closing``, a head card that disposes of the claim (done or dropped) also
+    declares the PR: a drop names no PR of its own, so its ``pr`` may be 0, never another.
+    """
+    c = _fetch_head_card(cid, number, head)
+    if _card_declares(c, number, statuses=statuses, closing=closing):
+        return c
     sys.exit(f"PR #{number} has not declared this claim ready for handoff")
 
 
@@ -1140,6 +1164,15 @@ def pr_paths(number, head):
 
 
 ADMISSION_RECORD_PREFIXES = ("frontier/deltas/", "frontier/incidents/")
+_FRONTIER_LEDGER_FILES = ("frontier/surface.tsv", "frontier/dead-ends.tsv", "frontier/ledger.tsv")
+
+
+def _is_frontier_record(cid, path):
+    """True for `cid`'s own card and append-only frontier records (never code or tools)."""
+    return (
+        path in (f"frontier/claims/{cid}.toml", f"frontier/blog/{cid}.toml", *_FRONTIER_LEDGER_FILES)
+        or path.startswith(ADMISSION_RECORD_PREFIXES)
+    )
 
 
 def admission_shaped(cid, paths):
@@ -1154,8 +1187,14 @@ def admission_shaped(cid, paths):
     )
 
 
-def take_review(cid, number, head, by, hours):
-    """Transfer a live claim reservation, or resume a released/expired PR claim into integration."""
+def take_review(cid, number, head, by, hours, *, recover=False):
+    """Transfer a live claim reservation, or resume a released/expired PR claim into integration.
+
+    With ``recover=True``, an admitted claim's PR whose exact-head card has not declared a
+    handoff (and does not name a different PR) may be acquired into integration once any
+    producer hold is released, expired or absent. Live producer holds still refuse, and the
+    acquired integration lease records ``provenance = "unattested"``.
+    """
     hours = lifetime(hours)
     if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
         sys.exit("invalid claim id")
@@ -1168,6 +1207,7 @@ def take_review(cid, number, head, by, hours):
     # claim's own consolidation: card plus records. Its implementation PR instead
     # needs admission first (`claim ID --consolidate`), never a review lease.
     admission = trunk.get("status") in ("idea", "blocked") and not trunk.get("needs_louis")
+    orphan_recovery = False
     if admission:
         paths = pr_paths(number, head)
         if paths is None:
@@ -1182,6 +1222,14 @@ def take_review(cid, number, head, by, hours):
             c = {}
         if c.get("id") != cid:
             sys.exit(f"PR #{number} does not carry {cid}'s card at its exact head")
+    elif recover:
+        c = _fetch_head_card(cid, number, head)
+        orphan_recovery = not _card_declares(c, number, statuses=("open", "review"), closing=True)
+        if orphan_recovery:
+            other_pr = _card_other_pr(c, number)
+            if other_pr is not None:
+                sys.exit(f"PR #{number}'s exact-head {cid} card names a different PR (#{other_pr}); "
+                         "reconcile lineage")
     else:
         # A PR that closes the claim (done, or dropped with pr = 0) is its disposition;
         # `claim` refuses it as pending, so take-review is its only acquisition path.
@@ -1190,7 +1238,7 @@ def take_review(cid, number, head, by, hours):
         not admission and trunk.get("status") not in ("open", "review")
     ):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
-    if c.get("needs_louis"):
+    if not orphan_recovery and c.get("needs_louis"):
         sys.exit(f"{cid} requires an owner decision")
     rest, quiet_at, words = rest_state()
     if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
@@ -1223,6 +1271,11 @@ def take_review(cid, number, head, by, hours):
     if is_live and admission and lease.get("purpose") == "consolidation":
         sys.exit(f"{cid}'s consolidation is still held by {lease.get('holder')}; "
                  "its holder integrates it, or wait for release or expiry")
+    if orphan_recovery and is_live and lease.get("phase") is None:
+        sys.exit(
+            f"refused: {cid} is still held live by {lease.get('holder')}; "
+            "--recover applies only when the producer hold is released, expired or absent"
+        )
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
     if not is_live and sum(budgeted(v) for _, v in all_holds.values()) >= reservation_limit():
@@ -1256,10 +1309,18 @@ def take_review(cid, number, head, by, hours):
                  "(the producer's lease records no instance, so an equal name cannot be told apart)")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
+    diff_paths = []
+    if orphan_recovery:
+        changed = pr_paths(number, head)
+        if changed is None:
+            sys.exit(f"cannot read PR #{number}'s exact diff; refusing orphan recovery")
+        diff_paths = [p for p in changed if not _is_frontier_record(cid, p)]
     trunk_paths = [] if admission else list(trunk.get("owned_paths", []) or [])
     card_paths = [] if admission else list(c.get("owned_paths", []) or [])
     owned_paths = list(
-        dict.fromkeys(list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths))
+        dict.fromkeys(
+            list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths) + diff_paths
+        )
     )
     mechanisms = list(
         dict.fromkeys(
@@ -1286,6 +1347,8 @@ def take_review(cid, number, head, by, hours):
         "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "released": False,
     }
+    if orphan_recovery or recovered:
+        updated["provenance"] = "unattested"
     if producer_instance:
         updated["producer_instance"] = producer_instance
     else:
@@ -1299,7 +1362,11 @@ def take_review(cid, number, head, by, hours):
     if not ok:
         sys.exit(f"integration not acquired: {out}")
     print(f"acquired integration {cid} for PR #{number}; your session is {updated['session']}")
-    if recovered:
+    if orphan_recovery:
+        print("Recovered orphaned undeclared PR: provenance unattested. This lease is ownership "
+              "of the integration, not independent approval of the inherited implementation; "
+              "rebase/update the head card, then verify every review, CI and merge gate.")
+    elif recovered:
         print("Recovered unreserved exact-pin work: provenance unattested. This lease is ownership "
               "of the integration, not independent approval of the inherited implementation; "
               "every review, CI and merge gate applies as written.")
@@ -5260,7 +5327,14 @@ def main(argv):
         claim(argv[2], opt("--by", "unknown"), opt("--hours", "8"), consolidate="--consolidate" in argv)
         presence_checkpoint("active", argv[2])
     elif cmd == "take-review":
-        take_review(argv[2], _cli_int(opt("--pr", "0"), "--pr"), opt("--head"), opt("--by", "unknown"), opt("--hours", "8"))
+        take_review(
+            argv[2],
+            _cli_int(opt("--pr", "0"), "--pr"),
+            opt("--head"),
+            opt("--by", "unknown"),
+            opt("--hours", "8"),
+            recover="--recover" in argv,
+        )
         presence_checkpoint("integrating", argv[2])
     elif cmd == "yield-review":
         yield_review(argv[2], opt("--session"))
