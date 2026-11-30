@@ -1,0 +1,11 @@
+action = "merge-55"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796075446
+dep = "pr:1947@b74eb0e265684dd74183099276a1c54b966df56d"
+independent = false
+key = "synthesise--merge-55"
+next = "Verify the exact PR head, integrate the packed-band synthesis, and keep the recurring claim open."
+priority = 2
+state = "waiting"
