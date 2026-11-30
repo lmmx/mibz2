@@ -1,0 +1,11 @@
+id = "queue-sensor-single-branch"
+holder = "antigravity"
+instance = "f41b6923a0c1693b"
+session = "5b1030652a89"
+claimed_at = "2026-11-30T18:40:12+00:00"
+expires = "2026-12-01T02:40:12+00:00"
+owned_paths = []
+mechanisms = []
+base = "b8d1122b787abfe385fb716fcd9b067404160646"
+released = false
+purpose = "consolidation"
