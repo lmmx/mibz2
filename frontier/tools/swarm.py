@@ -17,6 +17,7 @@
     swarm.py run barrier TAG                  pulse only: read-only barrier report for a wakeup
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
     swarm.py depart [--prune]                 departure check; --prune deletes local branches already on a remote ref
+    swarm.py depart --repo DIR                the same check, read-only, on a finished peer's own clone
     swarm.py feedback [--advance | --init]    new deltas and incidents since the feedback cursor
 
 Run records and the feedback cursor live off master, each on its own branch, as `hold/*` does:
@@ -1923,7 +1924,24 @@ def _main(argv):
         print("\n".join(consolidation_lines(overview, cands, limit=len(cands) or 1)))
         return 0
     if cmd == "depart":
-        return depart(prune="--prune" in argv)
+        target = opt("--repo")
+        if target is None:
+            return depart(prune="--prune" in argv)
+        # A custodian's check of a finished peer's own clone (SWARM.md, "Shared-filesystem
+        # runtimes"): the peer's work is the peer's to prune, so --repo is diagnosis only.
+        if "--prune" in argv:
+            print("departure: --prune refused with --repo; a custodian never deletes a peer's refs")
+            return 2
+        global REPO
+        path = pathlib.Path(target).resolve()
+        rc = subprocess.run(
+            ["git", "-C", str(path), "rev-parse", "--show-toplevel"], capture_output=True, text=True
+        )
+        if rc.returncode or pathlib.Path(rc.stdout.strip()).resolve() != path:
+            print("departure: UNKNOWN (--repo is not the top of a git checkout; nothing changed)")
+            return 1
+        REPO = path
+        return depart()
     if cmd == "feedback":
         return feedback(advance="--advance" in argv, init="--init" in argv)
     print(__doc__)
