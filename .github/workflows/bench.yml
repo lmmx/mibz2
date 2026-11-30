@@ -22,7 +22,8 @@
 # decoders (libbzip2, libbz2-rs, bz2ngrs, bz2ng) run at 1 thread only (examples/ab.rs:
 # `parallel`).
 #
-# The workload: the crate's corpora (`ab gen`, tests/common/mod.rs) at a small scale, and
+# The workload: the crate's corpora (`ab gen`, tests/common/mod.rs; text the pinned tree of
+# tag v0.5.22) at a small scale, and
 # 12 MB of the Wikidata dump's own bzip2 blocks (bench/wikidata.json: byte-range windows
 # of a dated dump, each window's SHA-256 and the corpus's pinned). At 1 thread, at 2 (one
 # CPU on each of 2 cores, `--spread`: the runners' 4 CPUs are 2 cores) and at the runner's
@@ -206,8 +207,14 @@ jobs:
             echo "base arm: AB_SAMPLE_MS=$BASE_SAMPLE_MS"
           fi
 
+      # text is the pinned tree's (tests/common `bench_corpora`, the same bytes at every
+      # commit; this checkout's full history holds it); its size and SHA-256 are recorded
       - name: Corpora
-        run: bin/ab gen corpora "$SCALE"
+        run: |
+          bin/ab gen corpora "$SCALE" 2> gen.txt || { cat gen.txt; exit 1; }
+          cat gen.txt
+          grep -m1 '^text source: ' gen.txt >> "$GITHUB_STEP_SUMMARY"
+          grep -q '^text source: pinned ' gen.txt || { echo "::error::ab gen's text is not the pinned tree"; exit 1; }
 
       # Wikimedia serves a dated dump for about six weeks: the windows are kept on the
       # bench-data branch once a master run has read them, and read from there first

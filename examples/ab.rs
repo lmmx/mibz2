@@ -3,7 +3,8 @@
 //! joining, RLE1, CRCs), its output hashed so every arm's bytes are compared.
 //!
 //! ```text
-//! ab gen DIR [SCALE]                 the crate's corpora (tests/common), libbzip2 -9, into DIR
+//! ab gen DIR [SCALE]                 the crate's corpora (tests/common), libbzip2 -9, into DIR;
+//!                                     text from the pinned tree (`bench_corpora`), its SHA-256 printed
 //! ab run OUT.jsonl [options] FILE..  time the arms on each file; one JSON line a run
 //!     --arms a,b,c     arms (default mibz2,pbz2,lbzip2); ARM@EXE runs ARM in another
 //!                      build of this harness (a baseline commit's, or bench/alternatives'),
@@ -2903,7 +2904,21 @@ fn gen(args: &[String]) {
     let dir = std::path::Path::new(&args[0]);
     let scale: usize = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(8);
     std::fs::create_dir_all(dir).unwrap();
-    for (name, data) in common::corpora(scale) {
+    let (corpora, source) = common::bench_corpora(scale);
+    if let Err(why) = &source {
+        eprintln!("ab gen: warning: the pinned bench text is unreadable, so text is this checkout's tree: {why}");
+    }
+    for (name, data) in corpora {
+        if name == "text" {
+            let mut s = Sha256::new();
+            s.update(&data);
+            let source = source.as_ref().unwrap_or_else(|e| e);
+            eprintln!(
+                "text source: {source}, {} bytes, sha256 {}",
+                data.len(),
+                s.hex()
+            );
+        }
         let z = common::compress(&data, 9);
         let p = dir.join(format!("{}.bz2", name.replace(' ', "")));
         // (a new file: never written through a hard link to someone else's)
@@ -5878,5 +5893,65 @@ mod tests {
         let not_allowed = (0..1024).find(|c| !mine.contains(c)).unwrap();
         assert!(Held::start(not_allowed, false, false).is_err());
         assert!(soon(|| spinners() == 0), "no thread left behind");
+    }
+}
+
+#[cfg(test)]
+mod bench_text_tests {
+    use super::*;
+
+    fn sha(data: &[u8]) -> String {
+        let mut s = Sha256::new();
+        s.update(data);
+        s.hex()
+    }
+
+    /// `ab gen`'s text is the pinned tree's, the same bytes at every commit: one copy and
+    /// scales 4, 8 and 16 by size and SHA-256, the rest of the set as the tests'. Needs the
+    /// pinned commit's objects (a full clone, as the bench's): elsewhere it says so and
+    /// passes, unless `MIBZ2_BENCH_TEXT_REQUIRED=1`.
+    #[test]
+    fn bench_text_is_the_pinned_tree() {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let one = match common::pinned_text_one(root) {
+            Ok(one) => one,
+            Err(why) => {
+                let required = std::env::var("MIBZ2_BENCH_TEXT_REQUIRED").is_ok_and(|v| v == "1");
+                assert!(!required, "the pinned text is unreadable: {why}");
+                eprintln!("skipped: the pinned text is unreadable here ({why})");
+                return;
+            }
+        };
+        let want = "39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3";
+        assert_eq!((one.len(), sha(&one).as_str()), (7_937_675, want));
+        for (scale, len, want) in [
+            (
+                4,
+                15_875_364,
+                "d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a",
+            ),
+            (
+                8,
+                31_750_742,
+                "9a0864f77bc3111278e464de52c63b469c4892bf5826a8bf4ed2d675fb0a17c4",
+            ),
+            (
+                16,
+                55_563_809,
+                "e2cefd25c70c715423c4f286c83a0a156fd11193c4cf2818688bb12220457d03",
+            ),
+        ] {
+            let text = common::repeated_text(&one, scale);
+            assert_eq!(
+                (text.len(), sha(&text).as_str()),
+                (len, want),
+                "scale {scale}"
+            );
+        }
+        let (bench, source) = common::bench_corpora(1);
+        assert!(source.is_ok(), "{source:?}");
+        let tests = common::corpora(1);
+        assert_eq!(bench[0], ("text", common::repeated_text(&one, 1)));
+        assert_eq!(bench[1..], tests[1..]);
     }
 }
