@@ -1,14 +1,14 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custody_deadline": "2026-11-30T12:21:48Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "all 20 of 20 own-clone peers launched on hosted devbox after preflight on peer 1; 0 refusals; awaiting peer completions under custody",
   "requested": 20,
-  "started": null,
+  "started": 20,
   "started_at": "2026-11-30T10:21:48Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-11-30T10:21:48Z"
+  "state": "active",
+  "unarchived": 20,
+  "updated_at": "2026-11-30T10:26:24Z"
 }
