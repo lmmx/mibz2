@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T19:45:44Z",
   "mode": "swarm",
-  "reason": "Five verified terminal retirements. #1839 merged and its tested checkout and released hold verified. One peer is finishing the release preflight handoff after merging recalibration readback #1840. Native archives zero.",
+  "reason": "Six verified terminal retirements, zero outstanding custody, zero native archives. Independent preserved single-worktree clones, native completion, inactive checkouts and released or transferred holds verified. PRs #1834 #1835 #1836 #1837 #1838 #1839 #1840 #1842 merged. #1819 awaits exact-pin scoring. Physical release preflight queue, ready tag and waiting continuation verified at c0e9725a. No wakeup, reactivation or refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-11-30T17:45:44Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-11-30T18:02:06Z"
+  "updated_at": "2026-11-30T18:30:24Z"
 }
