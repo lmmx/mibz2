@@ -1,0 +1,11 @@
+action = "merge-pr1873"
+by = "antigravity"
+claim = "lane-walk-text-regression-repair"
+critical = false
+declared_at = 1796065564
+dep = "pr:1873@713337b0f36ed1696154041f4af60bb0689b96e3"
+independent = false
+key = "lane-walk-text-regression-repair--merge-pr1873"
+next = "verify green checks and pre-commit.ci on #1873 at 713337b0f36ed1696154041f4af60bb0689b96e3, run coord.py head-sha before and after squash-merge with explicit commit message and expectedHeadSha, then finish-review"
+priority = 1
+state = "waiting"
