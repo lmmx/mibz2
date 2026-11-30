@@ -1,0 +1,11 @@
+action = "merge-f4a-contract"
+by = "codex"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796051210
+dep = "pr:1813@07bd1a32ce8b3ad77a90647b65687dda9410937a"
+independent = false
+key = "permutation-atlas-valuation--merge-f4a-contract"
+next = "Verify the valuation hold and exact head, squash merge PR 1813, and release the claim."
+priority = 2
+state = "waiting"
