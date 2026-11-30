@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *(frontier)* check names claim field type and range defects ([#1712](https://github.com/lmmx/mibz2/pull/1712))
 - *(frontier)* mark rewrites exactly the status key; CLI misuse is a usage error ([#1702](https://github.com/lmmx/mibz2/pull/1702))
 
+### <!-- 3 -->Performance
+
+- *(rle)* ship the raw-AVX2 RLE1 unrle as the default AVX2 kernel, switch-free ([#1703](https://github.com/lmmx/mibz2/pull/1703))
+
 ### <!-- 4 -->Documentation
 
 - *(notebook)* synthesis 45, the fourth text-cliff replicate and a text corpus that moves with the tree ([#1718](https://github.com/lmmx/mibz2/pull/1718))
@@ -43,7 +47,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - admit bundle-pin-provenance (P1) ([#1706](https://github.com/lmmx/mibz2/pull/1706))
 - *(incidents)* review the sync refusal and the release-scaling pin miss ([#1705](https://github.com/lmmx/mibz2/pull/1705))
 - *(consolidate)* retain scanner-two-lane-interleave; synthesis 43's note moved its fingerprint ([#1708](https://github.com/lmmx/mibz2/pull/1708))
-- ship the raw-AVX2 RLE1 unrle as the default AVX2 kernel, switch-free ([#1703](https://github.com/lmmx/mibz2/pull/1703))
 - *(fallback-walk-footprint)* narrow; the PMU cell is a short counters recipe ([#1700](https://github.com/lmmx/mibz2/pull/1700))
 - *(incidents)* pulse barrier cannot see the release-scaling bundle's pin ([#1698](https://github.com/lmmx/mibz2/pull/1698))
 - extend pulse window and generation ceiling within existing attempt budget ([#1697](https://github.com/lmmx/mibz2/pull/1697))
@@ -52,6 +55,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - a damaged hold ref fails closed instead of bricking the swarm ([#1687](https://github.com/lmmx/mibz2/pull/1687))
 - *(synthesise)* pass 42, the churn costs sleeping, not shootdowns ([#1691](https://github.com/lmmx/mibz2/pull/1691))
 - independent review of #1687, take-review gap on damaged leases ([#1693](https://github.com/lmmx/mibz2/pull/1693))
+- **The RLE1 run-length decode is a two-load AVX2 kernel (#1703).** On AVX2, `rle::unrle`
+  calls the raw-AVX2 kernel directly: 62-byte strides, two adjacent-byte compares, AVX2 literal
+  copies and run fills, with no `memcpy`, `memset` or `vzeroupper` in its loop. The four-load
+  kernel and the unused two-load `find_runs` arm are deleted (`src/rle.rs` only; net `unsafe`
+  removed; Miri clean with AVX2). Its adoption run (CI Benchmark 46337139805, AMD EPYC 9V74) met
+  PERFORMANCE-POLICY §2 on every clause: `text` 1T −6.6% (−7.3, −5.9), `runs` and `onebyte`
+  −5.7% to −10.2% at every thread count, the RLE1 stage −45.1%, same bytes, peak RSS within
+  +4.4%. A valid-stream differential against libbzip2 (#1721), 8,400 decodes of 1.12 GB of
+  RLE1-dense originals at levels 1 to 9, returned the original bytes every time.
+
+**The paired run on CI (RELEASING §3.2)** compared `v0.5.21` at `a9616449` with master `91b7d73f`
+(Benchmark run [46341360671](https://github.com/lmmx/mibz2/actions/runs/46341360671), **AMD EPYC
+7763 64-Core Processor**, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1). Same bytes
+on every cell. Faster beyond noise: `text` 1T −7.4% (−8.5, −6.1), Wikidata 1T −2.6% (−3.1, −2.0),
+`runs` 1T/2T/4T −1.7% to −3.1%, `onebyte` 2T/4T −2.5%/−3.5%; no cell slower beyond noise.
+
+**Pre-release physical i9 regression gate (RELEASING §3.5): VALID PASS.** Candidate `91b7d73f`
+against `v0.5.21` (`a9616449`) on the i9-10900K (`release-preflight/20261130T035502Z.tar.gz`,
+evidence `99da5f8d`, sha256 `43223390…a4bb2`, 12 paired rounds, byte parity on every cell, no
+primary, secondary or memory failure). Between `91b7d73f` and the tag only `frontier/`, `docs/`,
+the workstation queue and frontier tooling tests changed, which `release_preflight.py verify`
+checked in Deploy Release. Wall ratios candidate/base [95% CI]; no primary interval lies wholly
+above 1:
+- **Wikidata:** 1T 0.971 [0.934, 1.010], 2T 1.006, 4T 0.982 [0.965, 0.999] (faster), 8T 1.000
+  [0.993, 1.007], 10T 1.000 [0.976, 1.024], 12T 0.976, 16T 0.973, 20T 0.996 [0.952, 1.041].
+- **`text`:** 1T 0.932 [0.927, 0.937] (faster), 2T 1.022, 4T 1.009, 8T 1.011 [0.981, 1.042],
+  10T 0.972 [0.930, 1.016], 12T 1.019, 16T 1.055 [0.985, 1.129], 20T 0.999.
+- **Secondary:** `onebyte` 10T 0.961, `pattern` 1T 0.960 and `runs` 8T 0.976 faster beyond noise;
+  `random` and `records` within noise. Largest primary peak-RSS ratio 1.013 (Wikidata 12T, +0.6 MB).
+
+**Worker counts (RELEASING §5c): recalibrated, unchanged.** `classify_paths(["src/rle.rs"])`
+requires it. The i9 sweep at the candidate (`recalibrate-0522/run-20261130T030136Z.tar.gz`,
+evidence `d8640ad3`, sha256 `fef99d9a…d89e85`; recipe `d966f73c`, its `src/` and `Cargo.*`
+identical to `91b7d73f`; 12 paired rounds, Holm α 0.025; decision rule frozen before data) keeps
+the reference trim at every judged count, pinned (4, 6, 8, 10) and unpinned (4, 6, 8, 10, 12, 16,
+20). Its only Holm rejection was pinned 10 threads with 8 workers, faster on Wikidata ×4 (0.906
+[0.900, 0.912]) but slower on `text` (1.109 [1.082, 1.137]): a finding, not adopted, as in
+0.5.18 to 0.5.20.
+
+**Features reviewed (RELEASING §3.3):** `Cargo.toml` and `pyproject.toml` differ from `v0.5.21`
+only in their version; their features stand as 0.5.21 reviewed them.
+
+**Release scaling (RELEASING §5) and the team threshold (§5a):** queued on the i9 at the tag
+commit `88178376`; recorded here when they return.
 
 ## [0.5.21](https://github.com/lmmx/mibz2/compare/v0.5.20...v0.5.21) - 2026-11-30
 
