@@ -1,14 +1,14 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custody_deadline": "2026-11-30T13:46:05Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Remaining five of six authorized peers launched with 20261130T113450Z-d95285. Finite non-refilling batch with verified terminal retirement; native archives zero.",
   "requested": 5,
-  "started": null,
+  "started": 5,
   "started_at": "2026-11-30T11:46:05Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-11-30T11:46:05Z"
+  "state": "active",
+  "unarchived": 5,
+  "updated_at": "2026-11-30T11:47:00Z"
 }
