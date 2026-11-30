@@ -1,10 +1,11 @@
-id = "multistream-head-split"
+id = "take-review-disposition-pr"
 holder = "claude"
-instance = "776ae46835873dda"
-session = "7b6e910b55ab"
-claimed_at = "2026-11-30T07:25:51+00:00"
-expires = "2026-11-30T10:25:51+00:00"
+instance = "d00a272bf528db5b"
+session = "b5dfef5a59cd"
+claimed_at = "2026-11-30T07:26:52+00:00"
+expires = "2026-11-30T15:26:52+00:00"
 owned_paths = []
-mechanisms = ["scan"]
+mechanisms = []
 base = "78ce5166de80df8682400c6548d147f14c6f5b6b"
 released = false
+purpose = "consolidation"
