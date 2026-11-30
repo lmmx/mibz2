@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T18:22:34Z",
   "mode": "swarm",
-  "reason": "One fresh preflight peer. Prior batch: six verified retirements, five PRs now merged and #1812 handed off at b299dbf1. Departure feedback reviewed from prior launch revision to c0e9725a; shared cursor absent, existing wording sufficient. Finite six-peer limit.",
+  "reason": "All six fresh peers started. First full-history clone on verified master c0e9725a, one worktree, independent objects. Bounded completion, no refill, independent terminal retirement checks.",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-11-30T16:22:34Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-11-30T16:22:48Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-11-30T16:23:56Z"
 }
