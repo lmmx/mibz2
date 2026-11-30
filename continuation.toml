@@ -1,0 +1,11 @@
+action = "queue-green-i9"
+by = "codex"
+claim = "segmented-scratch-rss-trim-rescue"
+critical = true
+declared_at = 1796056340
+dep = "pr:1819@0e422376d2abf3317c20c05d1ec106402bc8cdf5"
+independent = false
+key = "segmented-scratch-rss-trim-rescue--queue-green-i9"
+next = "Read the independent C6 review delta on #1819. After exact-head CI passes, reacquire the review, verify the hold, check queue history, tags and evidence, then set ready/bench-segmented-scratch and queue it with the frozen --base-ref=a176654b8c45a3b6c811d9f7d4dea962987cd507. Leave #1819 open until its exact-pin i9 evidence is scored."
+priority = 1
+state = "waiting"
