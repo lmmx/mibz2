@@ -1,10 +1,10 @@
 id = "permutation-atlas-valuation"
-holder = "claude"
-instance = "8f01c170c247247c"
-session = "109806812829"
-claimed_at = "2026-11-30T14:51:45+00:00"
-expires = "2026-11-30T17:51:45+00:00"
+holder = "codex"
+instance = "c5e64be8bba9f175"
+session = "41e7b6963757"
+claimed_at = "2026-11-30T15:03:55+00:00"
+expires = "2026-11-30T23:03:55+00:00"
 owned_paths = ["frontier/atlas/catalog.json", "frontier/atlas/valuations/", "research/permutation-valuation-probes/"]
 mechanisms = ["permutation-atlas-valuation"]
-base = "69bc1ec026ee9223ef9439fdd7e6a6ba8a1fd4fd"
-released = true
+base = "9a6138869c9f9bb5fa0f7a18277d90e683864c43"
+released = false
