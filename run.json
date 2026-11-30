@@ -1,14 +1,14 @@
 {
-  "archived": 1,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T21:36:43Z",
   "mode": "reswarm",
-  "reason": "Peer 01 verified (depart --repo exit 0, clean worktree, 0 procs, hold released, merged PR #1884) and retired; 39 active",
+  "reason": "6/40 peers independently verified (depart --repo exit 0, clean single worktree, 0 procs, 0 live holds) and retired (merged #1873 #1884 #1886 #1900 #1901; closed #1882 + PR #1906); 34 remaining",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T19:36:43Z",
   "state": "active",
-  "unarchived": 39,
-  "updated_at": "2026-11-30T19:58:26Z"
+  "unarchived": 34,
+  "updated_at": "2026-11-30T20:24:02Z"
 }
