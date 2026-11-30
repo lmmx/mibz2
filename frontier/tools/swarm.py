@@ -15,6 +15,8 @@
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
     swarm.py run open TAG --generation G --unarchived N --unhanded N --uncertain N --spare N
                           pulse only: pass the barrier and open generation G (no refill within it)
+    swarm.py run start --mode pulse --custody terminal    use independently audited peer clones
+    swarm.py run retire TAG --attempt N --peer HANDLE --repo DIR --evidence FULL_SHA --verified-terminal
     swarm.py run seal TAG --reason R          pulse only: end the open generation's admission early
     swarm.py run barrier TAG                  pulse only: read-only barrier report for a wakeup
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
@@ -373,6 +375,8 @@ def _validate_pulse_ledger(tag, record):
         total += charged
     if total != attempts:
         raise RuntimeError(f"lifetime and generation charges disagree for {tag}; admit nobody")
+    if "custody_mode" in record or "terminal_peers" in record:
+        _terminal_peers(record)
     if generations:
         last = generations[-1]
         if bool(last.get("sealed")) != (phase == "barrier"):
@@ -447,7 +451,7 @@ def valid_custodian(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{16}", value) is not None
 
 
-def run_start(mode, requested):
+def run_start(mode, requested, custody=None):
     unknown = fetch_master()
     if unknown:
         sys.exit(f"not started: {unknown}")
@@ -471,6 +475,10 @@ def run_start(mode, requested):
         **{k: None for k in COUNTS},
         "reason": "started",
     }
+    if custody is not None:
+        if mode != "pulse" or custody != "terminal":
+            raise ValueError("--custody terminal applies only to a new pulse")
+        record.update(custody_mode="terminal", terminal_peers=[], archived=0)
     custodian = None
     if mode != "flux":
         frontier = _frontier()
@@ -612,7 +620,7 @@ def _mine(tag, *, readonly=False):
     return sha, data
 
 
-def run_note(tag, counts, state, reason):
+def run_note(tag, counts, state, reason, *, busy_headroom=None, generation=None):
     sha, data = _mine(tag)
     if data["state"] == "stopped":
         sys.exit(f"run {tag} is stopped; a stopped run is final")
@@ -620,6 +628,29 @@ def run_note(tag, counts, state, reason):
         sys.exit(f"state must be one of {RUN_STATES}")
     if state == "active" and data["state"] == "draining":
         sys.exit("a draining run cannot become active again")
+    if data.get("custody_mode") == "terminal":
+        peers = _terminal_peers(data)
+        if counts.get("archived") not in (None, 0):
+            raise RuntimeError("terminal retirement cannot be counted as native archival")
+        started = counts.get("started") if counts.get("started") is not None else data.get("started")
+        raw = counts.get("unarchived") if counts.get("unarchived") is not None else data.get("unarchived")
+        if started != raw or (started is not None and not 0 <= started <= len(peers)):
+            raise RuntimeError("started and raw unarchived counts must agree within charged attempts")
+        if state == "stopped" and any("evidence" not in peer for peer in peers):
+            deadline = _parse_time(data.get("custody_deadline", ""))
+            if deadline is None or now() < deadline:
+                raise RuntimeError("outstanding terminal custody; drain until verified or the custody deadline")
+        if busy_headroom is not None:
+            if not data["generations"] or generation != data["generation"] or busy_headroom < 0:
+                raise RuntimeError("native occupied-slot observation requires the current generation")
+            gen = data["generations"][-1]
+            first = len(peers) - gen["charged"]
+            if ("busy_headroom" in gen or started is None or started <= first
+                    or all("evidence" in peer for peer in peers[first:started])):
+                raise RuntimeError("capacity baseline needs a freshly observed running generation peer")
+            gen["busy_headroom"] = busy_headroom
+    elif busy_headroom is not None:
+        raise ValueError("busy-headroom observations require terminal pulse custody")
     data.update({k: v for k, v in counts.items() if v is not None})
     data.update({"state": state or data["state"], "reason": reason, "updated_at": stamp(now())})
     ok, out = write_ref(
@@ -1229,8 +1260,107 @@ def _pulse_capacity(concurrent, spare, headroom, arrivals, transfers=0):
     return min(headroom, max(0, admissible - arrivals)), []
 
 
+def _terminal_peers(data):
+    """Validate the one-to-one binding of charged attempts, native handles and private clones."""
+    peers = data.get("terminal_peers")
+    if data.get("custody_mode") != "terminal" or not isinstance(peers, list):
+        raise RuntimeError("invalid terminal custody ledger")
+    if len(peers) != data["attempts"] or data.get("archived") != 0:
+        raise RuntimeError("terminal custody ledger disagrees with attempts or native archives")
+    handles, instances = set(), set()
+    for peer in peers:
+        if not isinstance(peer, dict):
+            raise RuntimeError("unreadable terminal peer binding")
+        handle, instance = peer.get("handle"), peer.get("instance")
+        if (not isinstance(handle, str) or not handle or not valid_custodian(instance)
+                or handle in handles or instance in instances or instance == data["custodian"]):
+            raise RuntimeError("invalid or reused terminal peer binding")
+        if "evidence" in peer and not re.fullmatch(r"[0-9a-f]{40}", str(peer["evidence"])):
+            raise RuntimeError("invalid terminal retirement evidence pin")
+        handles.add(handle)
+        instances.add(instance)
+    return peers
+
+
+def _peer_checkout(repo):
+    """Identify a separate own-clone checkout on the same remote using the trusted controller."""
+    if not repo:
+        raise RuntimeError("supply the independent peer's --repo")
+    path = pathlib.Path(repo).resolve()
+    rc, root = git("-C", str(path), "rev-parse", "--show-toplevel")
+    if rc or pathlib.Path(root).resolve() != path:
+        raise RuntimeError("peer path is not a checkout root")
+    local = git("rev-parse", "--path-format=absolute", "--git-common-dir")
+    other = git("-C", str(path), "rev-parse", "--path-format=absolute", "--git-common-dir")
+    remote = git("remote", "get-url", "origin")
+    if (local[0] or other[0] or pathlib.Path(local[1]).resolve() == pathlib.Path(other[1]).resolve()
+            or remote[0] or git("-C", str(path), "remote", "get-url", "origin") != remote):
+        raise RuntimeError("terminal peer needs a separate clone of the same origin")
+    rc, trees = git("-C", str(path), "worktree", "list", "--porcelain")
+    if rc or sum(line.startswith("worktree ") for line in trees.splitlines()) != 1:
+        raise RuntimeError("peer checkout has additional or unreadable worktrees")
+    f = _frontier()
+    f.REPO = path
+    instance = f.checkout_instance()
+    if not valid_custodian(instance):
+        raise RuntimeError("cannot identify the peer checkout")
+    return path, instance
+
+
+def pulse_retire(tag, attempt, handle, repo, evidence, verified):
+    """Record independent native verification only after rechecking preservation and ownership."""
+    sha, data = _mine(tag)
+    peers = _terminal_peers(data)
+    if data["state"] == "stopped" or not verified or not attempt or not 1 <= attempt <= len(peers):
+        raise RuntimeError("retirement needs an outstanding charged attempt and verified terminal observation")
+    peer = peers[attempt - 1]
+    path, instance = _peer_checkout(repo)
+    if handle != peer["handle"] or instance != peer["instance"] or "evidence" in peer:
+        raise RuntimeError("retirement does not match an outstanding native handle and checkout")
+    if not re.fullmatch(r"[0-9a-f]{40}", evidence or ""):
+        raise RuntimeError("retirement needs the full verified integration or handoff commit")
+    checked = subprocess.run([sys.executable, __file__, "depart", "--repo", str(path)], check=False)
+    if checked.returncode:
+        raise RuntimeError("peer checkout preservation unknown or incomplete")
+    rc, refs = git("-C", str(path), "for-each-ref", "--contains", evidence,
+                   "--format=%(objectname) %(refname:strip=3)", "refs/remotes/origin")
+    rc_live, live = git("-C", str(path), "ls-remote", "--heads", "origin")
+    live_tips = {tuple(row.split()) for row in live.splitlines()}
+    if rc or rc_live or not any(
+        (sha, f"refs/heads/{name}") in live_tips for sha, name in (row.split() for row in refs.splitlines())
+    ):
+        raise RuntimeError("retirement evidence is not reachable from the peer's fetched origin")
+    f = _frontier()
+    for claim, (_, lease) in f.holds(strict=True).items():
+        if f.live(lease) and lease.get("instance") == instance and lease.get("phase") != "parked":
+            raise RuntimeError(f"peer still owns {claim}; release or transfer it before retirement")
+    peer.update(evidence=evidence, retired_at=stamp(now()))
+    data["updated_at"] = stamp(now())
+    _pulse_write(tag, sha, data, f"verified terminal retirement for attempt {attempt}")
+    print(f"attempt {attempt}: verified terminal retirement of {handle}; native archives 0")
+
+
+def _terminal_barrier(data, unarchived, outstanding, headroom):
+    peers = _terminal_peers(data)
+    retired = sum("evidence" in peer for peer in peers)
+    blocked = []
+    if unarchived != len(peers) or retired != len(peers) or outstanding != 0:
+        blocked.append(f"terminal custody: {len(peers)} charged, {retired} independently retired; "
+                       "fresh --unarchived must account for every creation and --outstanding must be zero")
+    if headroom is None or headroom <= 0:
+        blocked.append("fresh positive native headroom required")
+    recovered = None
+    if data["generations"]:
+        busy = data["generations"][-1].get("busy_headroom")
+        if type(busy) is not int or busy < 0 or headroom is None or headroom <= busy:
+            blocked.append("native recruitment capacity has not demonstrably recovered")
+        else:
+            recovered = headroom - busy
+    return blocked, recovered
+
+
 def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare, *,
-               headroom=None, arrivals=None, transfers=0, independent_runs=()):
+               headroom=None, arrivals=None, transfers=0, independent_runs=(), outstanding=None):
     """Pass the barrier and open the next generation, by compare-and-swap. No other path opens one.
 
     Every observation is the custodian's fresh native count; None is unknown and admits nobody.
@@ -1258,16 +1388,26 @@ def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare, *,
     if stops:
         return _pulse_drain(tag, sha, data, "; ".join(stops))
     seen = {"unarchived": unarchived, "unhanded": unhanded, "uncertain": uncertain, "spare": spare}
+    terminal = data.get("custody_mode") == "terminal"
+    recovered = None
+    if terminal:
+        retirement, recovered = _terminal_barrier(data, unarchived, outstanding, headroom)
+        seen.update(outstanding=outstanding)
     blocked = [f"{k} is unknown" for k, v in seen.items() if v is None]
     blocked += [
         f"{k} {v} is not 0"
         for k, v in seen.items()
-        if k != "spare" and isinstance(v, int) and v != 0
+        if k != "spare" and not (terminal and k == "unarchived") and isinstance(v, int) and v != 0
     ]
     others, concurrent = _pulse_other_runs(tag, data, independent_runs)
     blocked += [f"prior custody unfinished: {o}" for o in others]
     spare, limits = _pulse_capacity(concurrent, spare, headroom, arrivals, transfers)
     blocked.extend(limits)
+    if terminal:
+        blocked.extend(retirement)
+        if recovered is not None and spare is not None:
+            spare = min(spare, recovered)
+        seen["recovered"] = recovered
     seen.update(headroom=headroom, arrivals=arrivals, transfers=transfers)
     ws = workstation_barrier()
     if ws["state"] == "unknown":
@@ -1345,12 +1485,21 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
             refused.append("no independently takeable work")
     if refused:
         sys.exit("not charged; admit nobody:\n- " + "\n- ".join(refused))
+    if data.get("custody_mode") == "terminal":
+        if obs.get("headroom") is None or obs["headroom"] <= 0:
+            raise RuntimeError("terminal pulse charges require fresh positive native headroom")
+        handle = obs.get("peer")
+        if not handle or not re.fullmatch(r"[a-zA-Z0-9_./-]{1,160}", handle):
+            raise ValueError("charge needs the intended fresh native --peer handle")
+        _, instance = _peer_checkout(obs.get("repo"))
+        data["terminal_peers"].append({"handle": handle, "instance": instance})
     data["attempts"] = data.get("attempts", 0) + 1
     gen["charged"] = gen.get("charged", 0) + 1
     if gen["charged"] >= gen["planned"]:
         data["phase"] = "barrier"
         gen["sealed"] = "spent"
     data.update(updated_at=stamp(t), reason=f"charged attempt {data['attempts']}")
+    _validate_pulse_ledger(tag, data)
     _pulse_write(tag, sha, data, f"charge {data['attempts']}")
     print(
         f"charged attempt {data['attempts']} of {max_attempts} (generation {gen['n']}: "
@@ -1382,7 +1531,8 @@ def pulse_words(d):
     return f" generation {d.get('generation')}/{(d.get('bounds') or {}).get('generations')} ({d.get('phase')})"
 
 
-def pulse_barrier(tag, independent_runs=(), spare=None, headroom=None, arrivals=None, transfers=0):
+def pulse_barrier(tag, independent_runs=(), spare=None, headroom=None, arrivals=None, transfers=0,
+                  *, unarchived=None, outstanding=None, unhanded=None, uncertain=None):
     """Read-only: the run's position and the shared parts of the next barrier. Changes nothing."""
     unknown = fetch_master()
     if unknown:
@@ -1418,10 +1568,21 @@ def pulse_barrier(tag, independent_runs=(), spare=None, headroom=None, arrivals=
         print(f"  - outstanding: {r} @ {p}")
     if ws["held"]:
         print(f"  - held, excluded: {', '.join(ws['held'])}")
-    print(
-        "- sessions: the custodian's fresh native counts (unarchived, unhanded, uncertain) must "
-        "each be 0, and spare work known, for `run open`"
-    )
+    if data.get("custody_mode") == "terminal":
+        reasons, recovered = _terminal_barrier(data, unarchived, outstanding, headroom)
+        reasons += [f"{key} must be observed zero" for key, value in
+                    (("unhanded", unhanded), ("uncertain", uncertain)) if value != 0]
+        if arrivals is None or spare is None:
+            reasons.append("fresh eligible supply and pending arrivals required")
+        limits.extend(reasons)
+        retired = sum("evidence" in p for p in data["terminal_peers"])
+        print(f"- native archives 0; verified terminal retirements {retired}; "
+              f"observed recovered capacity {recovered}")
+        for reason in reasons:
+            print(f"- {reason}")
+    else:
+        print("- sessions: fresh unarchived, unhanded and uncertain counts must each be 0, "
+              "and spare work known, for `run open`")
     return 0 if ws["state"] == "clear" and not others and not limits else 1
 
 
@@ -1564,6 +1725,9 @@ def depart(prune=False):
         return unique_count(sha) == 0
 
     rc, refs = git("for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads")
+    if rc:
+        print("departure: UNKNOWN (local refs unreadable)")
+        return 1
     rc_h, current = git("symbolic-ref", "-q", "--short", "HEAD")
     current = current if rc_h == 0 else None
     redundant, local_only = {}, {}
@@ -1576,14 +1740,24 @@ def depart(prune=False):
     detached = None
     if current is None:
         rc, head = git("rev-parse", "HEAD")
-        if rc == 0 and not preserved(head):
-            detached = unique_count(head)
-    rc, status = git("status", "--porcelain")
-    changed = len([x for x in status.splitlines() if x.strip()])
-    rc, stash = git("stash", "list")
-    stashes = len([x for x in stash.splitlines() if x.strip()])
-    rc, wt = git("worktree", "list", "--porcelain")
-    worktrees = len([x for x in wt.splitlines() if x.startswith("worktree ")])
+        if rc or rc_h != 1:
+            print("departure: UNKNOWN (HEAD unreadable)")
+            return 1
+        detached = unique_count(head)
+        if detached is None:
+            print("departure: UNKNOWN (detached history unreadable)")
+            return 1
+        if detached == 0:
+            detached = None
+    rc_status, status = git("status", "--porcelain", "--untracked-files=all")
+    rc_stash, stash = git("stash", "list")
+    rc_wt, wt = git("worktree", "list", "--porcelain")
+    if rc_status or rc_stash or rc_wt:
+        print("departure: UNKNOWN (checkout status, stash or worktrees unreadable)")
+        return 1
+    changed = len(status.splitlines())
+    stashes = len(stash.splitlines())
+    worktrees = sum(line.startswith("worktree ") for line in wt.splitlines())
     unpreserved = bool(local_only) or detached is not None or changed or stashes
 
     pruned = []
@@ -2079,18 +2253,19 @@ def _main(argv):
         if sub == "start":
             if opt("--mode") not in MODES:
                 sys.exit(f"--mode must be one of {MODES}")
-            run_start(opt("--mode"), num("--requested"))
+            run_start(opt("--mode"), num("--requested"), opt("--custody"))
         elif sub == "note":
             run_note(
                 argv[3],
                 {k: num(f"--{k}") for k in COUNTS},
                 opt("--state"),
                 opt("--reason", "checkpoint"),
+                busy_headroom=num("--busy-headroom"), generation=num("--generation"),
             )
         elif sub == "charge":
             obs = {k: num("--" + k.replace("_", "-")) for k in FLOW_OBSERVATIONS}
             obs.update(reliable=num("--reliable"), arrivals=num("--arrivals"), can=opt("--can"))
-            obs.update(headroom=num("--headroom"), transfers=num("--transfers") or 0)
+            obs.update(peer=opt("--peer"), repo=opt("--repo"), headroom=num("--headroom"), transfers=num("--transfers") or 0)
             return run_charge(argv[3], num("--live"), num("--spare"), obs,
                               generation=num("--generation"), attempt=num("--attempt"),
                               independent_runs=independent_runs)
@@ -2106,11 +2281,18 @@ def _main(argv):
                 num("--spare"),
                 headroom=num("--headroom"), arrivals=num("--arrivals"),
                 independent_runs=independent_runs, transfers=num("--transfers") or 0,
+                outstanding=num("--outstanding"),
             )
+        elif sub == "retire":
+            pulse_retire(argv[3], num("--attempt"), opt("--peer"), opt("--repo"),
+                         opt("--evidence"), "--verified-terminal" in argv)
         elif sub == "seal":
             pulse_seal(argv[3], opt("--reason", "sealed by the custodian"))
         elif sub == "barrier":
-            return pulse_barrier(argv[3], independent_runs, num("--spare"), num("--headroom"), num("--arrivals"), num("--transfers") or 0)
+            return pulse_barrier(argv[3], independent_runs, num("--spare"), num("--headroom"),
+                                 num("--arrivals"), num("--transfers") or 0,
+                                 unarchived=num("--unarchived"), outstanding=num("--outstanding"),
+                                 unhanded=num("--unhanded"), uncertain=num("--uncertain"))
         else:
             print(__doc__)
             return 2
