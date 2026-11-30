@@ -1,14 +1,14 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 1,
   "custody_deadline": "2026-11-30T12:21:48Z",
   "mode": "swarm",
-  "reason": "peers 7, 5, 10 retired (depart --repo exit 0, holds released; PRs #1757, #1761, #1762 merged); peer 13 blocked (unreleased hold/orphaned-pr-handoff after clone cleanup destroyed .git/frontier-instance; incident 2026-11-30T110900Z-e4b91d.md merged via PR #1765); peers 4, 11 under depart check; 14 active",
+  "reason": "peers 7, 5, 10, 11 retired (depart --repo exit 0, holds released; PRs #1757, #1761, #1762, #1763 merged); peer 13 blocked (unreleased hold/orphaned-pr-handoff; incident PR #1765 merged); peer 4 under depart check; 14 active",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-30T10:21:48Z",
   "state": "active",
-  "unarchived": 17,
-  "updated_at": "2026-11-30T11:17:49Z"
+  "unarchived": 16,
+  "updated_at": "2026-11-30T11:18:13Z"
 }
