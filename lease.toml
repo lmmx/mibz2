@@ -1,10 +1,10 @@
-id = "permutation-atlas-valuation"
+id = "permutation-product-discovery"
 holder = "antigravity"
-instance = "1f56cce8fb2989ef"
-session = "ddea83d9b152"
-claimed_at = "2026-11-30T20:19:29+00:00"
-expires = "2026-12-01T04:19:29+00:00"
-owned_paths = ["frontier/atlas/catalog.json", "frontier/atlas/valuations/", "research/permutation-valuation-probes/"]
-mechanisms = ["permutation-atlas-valuation"]
+instance = "708e364f4b270a5c"
+session = "bc7749b9d295"
+claimed_at = "2026-11-30T20:20:28+00:00"
+expires = "2026-12-01T04:20:28+00:00"
+owned_paths = ["frontier/atlas/products/", "research/permutation-product-probes/"]
+mechanisms = ["permutation-product-discovery"]
 base = "0f9335f722ebeac1836679a1e22a180ad4fe3e0f"
 released = false
