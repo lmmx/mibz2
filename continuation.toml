@@ -1,0 +1,11 @@
+action = "merge-v4"
+by = "antigravity"
+claim = "permutation-constructor-golf"
+critical = false
+declared_at = 1796064579
+dep = "pr:1867@7dd9b79431ed0150c272b420ac0177846f8701a3"
+independent = false
+key = "permutation-constructor-golf--merge-v4"
+next = "Verify exact head 7dd9b79431ed0150c272b420ac0177846f8701a3 green (check, check-commit, no-ai-attribution, applicable CI, pre-commit.ci; pull_request_target mirror cancelled by concurrency) and squash-merge #1867 with author-written message (no AI attribution); recurring claim stays open"
+priority = 2
+state = "waiting"
