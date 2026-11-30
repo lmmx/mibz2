@@ -1,0 +1,36 @@
+id = "queue-sensor-single-branch"
+title = "Workstation queue sensor detects post-release insertions in single-branch master-only clones"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 3
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["workstation-replenishment"]
+needs_louis = ""
+question = """
+`read_workstation_queue_state` supplements its last-three tail window with `_ready_since_release(shas)` (`frontier/tools/frontier.py:1744-1770`), which runs `git log --no-walk=unsorted --ignore-missing --format=%H %ct *shas`. In a `--single-branch` master-only clone (mandated for shared-filesystem own-clone peers by `frontier/SWARM.md` after full-ref clone timeouts, incident `2026-11-30T110900Z-e4b91d`), any pre-watermark ready tag pointing at a non-master recipe branch commit (such as `bench-recalibrate-0523-r2@a1e58ca2`, line 14 of 68 in `bench/workstation-queue.txt`) is absent from the local object store and silently omitted by `--ignore-missing`. As recorded in incident `2026-11-30T175145Z-aedfd9.md`, `frontier.py workstation` then contradicts itself in one run: its whole-queue exact-pin ledger reports the pin outstanding while its replenishment sensor declares the queue starved.
+
+Make pre-watermark post-release detection work in a master-only `--single-branch` clone without fetching all refs or recipe branches. For example, compare `origin/master:bench/workstation-queue.txt` against `<last_release_tag>:bench/workstation-queue.txt` (both guaranteed present in a master-only clone once `_last_release_tag()` succeeds) and treat any ready entry whose recipe line was added or modified since the last release tag as post-release, unioned with the existing `_ready_since_release` commit-date check for older lines whose ready tag moved without editing the queue file. Keep the existing exclusion of pre-release 19 November legacy entries whose bundles omit their tagged commits.
+"""
+why = """
+Every `--single-branch` peer otherwise undercounts queued release or adoption runs inserted ahead of the tail window and can falsely report workstation starvation while an i9 run is still owed.
+"""
+stop_test = """
+Freeze hermetic fixtures in `tests/test_frontier.py` before editing `frontier.py`: (1) in a single-branch master-only clone that lacks a recipe branch commit `C`, a ready entry at `C` inserted above the last-3 tail in `bench/workstation-queue.txt` after the last release tag (with no evidence bundle for `C`) is counted runnable by `read_workstation_queue_state`; (2) a pre-release legacy ready entry present in the last release tag's queue file without evidence and outside the tail window is still not counted; (3) an entry whose line existed at the last release tag but whose ready commit is locally present and dated at or after the release tag remains counted; (4) missing evidence ref and unreadable bundle still return `unknown`. Full `tests/test_frontier.py` and `frontier.py check` pass.
+"""
+done_when = """
+Fix and single-branch fixtures merged to master with exact-head checks and a delta referencing incident `2026-11-30T175145Z-aedfd9.md`.
+"""
+premises = [
+  "frontier/incidents/2026-11-30T175145Z-aedfd9.md",
+  "frontier/deltas/2026-11-30-lane-walk-r2-queue-observation.md",
+  "frontier/tools/frontier.py",
+  "frontier/SWARM.md",
+]
+links = [
+  "frontier/claims/queue-sensor-tail-window.toml",
+  "frontier/claims/release-tag-shallow-clone.toml",
+  "docs/notebook/2026-11-30-synthesis-fifty-second-pass/README.md",
+]
