@@ -1,14 +1,14 @@
 {
-  "archived": 36,
+  "archived": 37,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T23:54:18Z",
   "mode": "reswarm",
-  "reason": "owner stop-recruitment (usage quota almost exhausted): draining final 4 active Wave 2 peers (01, 03, 16, 27); no new peers or Wave 3 will be started",
+  "reason": "draining on owner stop-recruitment: 37/40 verified and retired (added Peer 02 #1970 review delta, Peer 01 P1 release-0-5-23 #1971/#1972 queuing bench-recalibrate-0523-r3); 3 active (Peers 03, 16, 27); no new peers will start",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T21:54:18Z",
   "state": "draining",
-  "unarchived": 4,
-  "updated_at": "2026-11-30T23:22:40Z"
+  "unarchived": 3,
+  "updated_at": "2026-11-30T23:27:19Z"
 }
