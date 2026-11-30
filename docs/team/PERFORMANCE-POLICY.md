@@ -34,6 +34,7 @@ A performance change is **accepted** on its CI paired bench when all of these ho
 3. **Bounded secondary losses:**
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
+   - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` (point estimate, wall time) is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
    - **More than 10%:** needs Louis's sign-off. The Coordinator may defer or abandon such a change without asking.
 4. **Memory:** peak RSS grows by no more than 10% on any corpus, or the growth is traded for speed:
    - **Accepted by rule:** more than 10% is accepted when all of these hold:
@@ -138,3 +139,5 @@ demonstrably near-unchanged, the evidence is:
 - **Earlier verdicts stand as recorded.** #324's registered no-harm rule failed (`random` 1t +5.3%, `records` 1t +2.1% wall, run 3 of 42747668401), and that verdict is not relabelled.
 - **#324 itself** is judged under this policy on its merged head's fresh CI bench.
 - **Why the numbers are what they are:** the 5% and 10% tiers were chosen with #324's figures known, following Louis's statement that its trade-off is acceptable. They are not presented as blind.
+
+- **29 November 2026 — narrow random exception:** the owner favours Wikidata and text over synthetic incompressible data. The 6% ceiling is an explicit policy choice made with #1567's results known, not a blind experimental threshold. #1567's original STOP (including its tighter secondary and memory criteria) remains immutable. A separate production admission may use the revised standing policy on a fresh current-master candidate under the normal exact-head evidence and safety gates, as with #324; no repeat of the old pinned experiment and no relabelling its verdict. Keep `records` and every other secondary corpus and its original policy limits unchanged. A causal explanation is optional if the new production admission passes.
