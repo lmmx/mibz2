@@ -174,6 +174,36 @@ class SwarmTests(unittest.TestCase):
         self.assertEqual(mod.launch_target(values), 0)
         self.assertTrue(any("swarm_size" in p for p in problems))
 
+    def test_equivalent_peer_target_preserves_claude_ceiling(self):
+        sb = Sandbox(self.tmp, SETTINGS.replace("swarm_size = 20", "swarm_size = 80"))
+        a = sb.clone("a")
+        mod = module(a)
+        values, problems = mod.settings()
+        self.assertEqual(problems, [])
+        self.assertEqual(mod.launch_target(values), 49)
+        self.assertEqual(mod.launch_target(values, equivalent_peers=True), 80)
+        self.assertEqual(mod.launch_target({"invalid": ["swarm_size"]}, equivalent_peers=True), 0)
+        self.assertEqual(mod.launch_target({}, equivalent_peers=True), 0)
+        self.assertEqual(mod.launch_target({"swarm_size": 0}, equivalent_peers=True), 0)
+        r = tool(a, "swarm.py", "settings")
+        self.assertIn("equivalent-peer launch target: 80", r.stdout)
+        refused = tool(a, "swarm.py", "run", "start", "--mode", "swarm", "--requested", "80")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("launch target 49", refused.stderr)
+        for mode in ("flux", "pulse"):
+            refused = tool(a, "swarm.py", "run", "start", "--mode", mode, "--equivalent-peers")
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn("ordinary swarm or reswarm only", refused.stderr)
+        refused = tool(
+            a, "swarm.py", "run", "start", "--mode", "reswarm",
+            "--equivalent-peers", "--requested", "81",
+        )
+        self.assertNotEqual(refused.returncode, 0)
+        tag = self._start(a, "--mode", "reswarm", "--equivalent-peers", "--requested", "80")
+        _, data = mod.read_ref(f"refs/heads/swarm/run/{tag}", "run.json")
+        self.assertEqual(data["requested"], 80)
+        self.assertIs(data["equivalent_peers"], True)
+
     def test_missing_file_is_legacy_not_quiet(self):
         sb = Sandbox(self.tmp, settings=None)
         mod = module(sb.clone("a"))
