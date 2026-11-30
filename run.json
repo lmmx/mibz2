@@ -1,5 +1,5 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 6,
   "blocked": 0,
   "bounds": {
@@ -229,11 +229,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "10:06Z: #3 (synthesis 48 merged) and #4 (#1741 merged) archived; #2 awaiting CI on its PR; #5 PR handoff refused; #6 working",
+  "reason": "10:14Z: #6 archived (lanes RSS readback merged); #2 waiting on CI; #5 PR handoff refused",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-11-30T10:07:41Z"
+  "unarchived": 2,
+  "updated_at": "2026-11-30T10:13:57Z"
 }
