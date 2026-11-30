@@ -1,0 +1,11 @@
+action = "merge-port-scope"
+by = "codex"
+claim = "ideal-parts-model-renewal"
+critical = false
+declared_at = 1796056195
+dep = "pr:1827@ceed24ba23e499ff9050cd9a5f81b837a46d5ccb"
+independent = false
+key = "ideal-parts-model-renewal--merge-port-scope"
+next = "Verify the live hold and merge the consolidation delta at this exact head after applicable checks pass. The pull_request_target mirror reads master and GitHub cancelled it before steps."
+priority = 2
+state = "waiting"
