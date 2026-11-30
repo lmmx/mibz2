@@ -1,11 +1,11 @@
-id = "queue-sensor-missing-ready-objects"
+id = "frontier-cold-loop-fixes"
 holder = "antigravity"
-instance = "17e31f35a8db06dd"
-session = "47a0e5ea1934"
-claimed_at = "2026-11-30T18:50:34+00:00"
-expires = "2026-12-01T02:50:34+00:00"
+instance = "0486f0a2fd7eac84"
+session = "872445cfbb03"
+claimed_at = "2026-11-30T18:51:21+00:00"
+expires = "2026-12-01T02:51:21+00:00"
 owned_paths = []
 mechanisms = []
-base = "b8d1122b787abfe385fb716fcd9b067404160646"
+base = "0977608b7e1531d6d7f331733e394caf57571972"
 released = false
 purpose = "consolidation"
