@@ -1,14 +1,14 @@
 {
-  "archived": 15,
+  "archived": 16,
   "attempts": 0,
   "blocked": 1,
   "custody_deadline": "2026-11-30T12:21:48Z",
   "mode": "swarm",
-  "reason": "15 retired (peers 7, 5, 10, 11, 4, 8, 19, 9, 16, 14, 2, 6, 17, 12, 20; PRs #1757, #1761-#1764, #1766-#1774, #1776 merged); peer 13 blocked (unreleased hold/orphaned-pr-handoff; incident PR #1765 merged); 4 active (peers 1, 3, 15, 18)",
+  "reason": "16 retired (peers 7, 5, 10, 11, 4, 8, 19, 9, 16, 14, 2, 6, 17, 12, 20, 15; PRs #1757, #1761-#1764, #1766-#1774, #1776, #1779 merged); peer 13 blocked (unreleased hold/orphaned-pr-handoff; incident PR #1765 merged); 3 active (peers 1, 3, 18)",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-30T10:21:48Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-11-30T11:28:58Z"
+  "unarchived": 4,
+  "updated_at": "2026-11-30T11:34:33Z"
 }
