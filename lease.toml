@@ -1,9 +1,9 @@
-id = "bundle-pin-provenance"
+id = "scanner-two-lane-interleave"
 holder = "claude"
-instance = "cbf174f95a652ad0"
-session = "6ab04377b9b4"
-claimed_at = "2026-11-30T02:31:14+00:00"
-expires = "2026-11-30T06:31:14+00:00"
+instance = "b36a269d78fe99bb"
+session = "b7de736ec93b"
+claimed_at = "2026-11-30T02:31:24+00:00"
+expires = "2026-11-30T10:31:24+00:00"
 owned_paths = []
 mechanisms = []
 base = "91b7d73f2986c9c6c276e658e5c742c79356a13d"
