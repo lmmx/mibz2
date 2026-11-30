@@ -1,0 +1,11 @@
+id = "atlas-reader-shallow-clone"
+holder = "antigravity"
+instance = "b406a0eb3324ebee"
+session = "a92861936ec1"
+claimed_at = "2026-11-30T18:53:54+00:00"
+expires = "2026-11-30T20:53:54+00:00"
+owned_paths = []
+mechanisms = []
+base = "0977608b7e1531d6d7f331733e394caf57571972"
+released = false
+purpose = "consolidation"
