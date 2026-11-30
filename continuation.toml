@@ -9,3 +9,6 @@ key = "permutation-atlas-valuation--merge-f4a-contract"
 next = "Verify the valuation hold and exact head, squash merge PR 1813, and release the claim."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "7573e5067e4b"
+waiter_until = 1796052118
