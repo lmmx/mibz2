@@ -1,5 +1,5 @@
 {
-  "archived": 23,
+  "archived": 26,
   "attempts": 32,
   "blocked": 0,
   "bounds": {
@@ -897,11 +897,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "generation 4 opened at master a176654b: 9 of 9 started, 0 refused",
+  "reason": "15:50Z: g4 #1 (a6b overlay route ruled out; #1795 closed, hold released, unblocking release repair), #3 (#1821 shallow-clone tag fix), #8 (arm C note) archived; #2 #4 #5 #6 #7 #9 remain",
   "requested": null,
   "started": 32,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 9,
-  "updated_at": "2026-11-30T15:37:30Z"
+  "unarchived": 6,
+  "updated_at": "2026-11-30T15:50:06Z"
 }
