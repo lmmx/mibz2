@@ -6049,6 +6049,86 @@ class TestMergedIntoChain(unittest.TestCase):
             self.assertEqual(self._errs(items), [], end)
 
 
+class TestLoaderResilience(unittest.TestCase):
+    """One damaged frontier file is a named error in `check`, never a traceback (frontier-damage-hardening)."""
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-loaders-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.repo = self.sb.clone("agent")
+        self.fr = self.repo / "frontier"
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _assert_named(self, cmd: str, needle: str) -> subprocess.CompletedProcess[str]:
+        r = self.sb.run_frontier(self.repo, cmd)
+        out = r.stdout + r.stderr
+        self.assertNotIn("Traceback", out, out)
+        self.assertIn(needle, out, out)
+        return r
+
+    def _assert_survives(self, cmd: str) -> None:
+        r = self.sb.run_frontier(self.repo, cmd)
+        self.assertNotIn("Traceback", r.stdout + r.stderr, r.stdout + r.stderr)
+
+    def test_invalid_toml_claim_is_named_and_others_still_checked(self) -> None:
+        (self.fr / "claims" / "bad.toml").write_text('id = "bad"\ntitle = "unterminated\n')
+        (self.fr / "claims" / "c3.toml").write_text(_claim_toml("c3") + 'kind = "dup"\n')
+        r = self._assert_named("check", "claims/bad.toml: invalid TOML")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("claims/c3.toml: invalid TOML", r.stdout)
+        for cmd in ("brief", "status"):
+            r = self._assert_named(cmd, "claims/bad.toml: invalid TOML")
+            self.assertEqual(r.returncode, 2)
+
+    def test_non_utf8_and_broken_symlink_claims_are_named(self) -> None:
+        (self.fr / "claims" / "latin.toml").write_bytes(b'id = "latin"\ntitle = "caf\xe9"\n')
+        (self.fr / "blog").mkdir(exist_ok=True)
+        (self.fr / "blog" / "gone.toml").symlink_to(self.fr / "blog" / "nowhere.toml")
+        r = self._assert_named("check", "claims/latin.toml: invalid UTF-8")
+        self.assertIn("blog/gone.toml: broken symlink", r.stdout)
+
+    def test_non_utf8_delta_skipped_by_brief_and_named_by_load(self) -> None:
+        (self.fr / "deltas" / "2026-11-30-latin.md").write_bytes(b"claim: c1\nby: x\n\ncaf\xe9\n")
+        self._assert_named("brief", "deltas/2026-11-30-latin.md: invalid UTF-8")
+        self._assert_survives("status")
+        mod = _load_frontier_module(self.repo)
+        mod.ROOT = self.fr
+        entries, errs = mod.heads_checked("deltas", mod.DELTA_HEAD)
+        self.assertEqual(len(errs), 1)
+        self.assertTrue(entries, "the readable delta is still returned")
+
+    def test_empty_tsvs_are_named(self) -> None:
+        for name in ("surface.tsv", "dead-ends.tsv"):
+            (self.fr / name).write_text("")
+        r = self._assert_named("check", "surface.tsv: file is empty")
+        self.assertIn("dead-ends.tsv: file is empty", r.stdout)
+        self._assert_survives("brief")
+        self._assert_survives("status")
+
+    def test_missing_tsv_is_named(self) -> None:
+        (self.fr / "surface.tsv").unlink()
+        self._assert_named("check", "surface.tsv: file does not exist")
+        self._assert_survives("status")
+
+    def test_missing_brief_markers(self) -> None:
+        readme = self.fr / "README.md"
+        readme.write_text(readme.read_text().replace("<!-- /brief -->", ""))
+        self._assert_named("check", "README.md: missing the <!-- brief -->")
+        r = self._assert_named("brief", "The loop: unavailable")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_read_tsv_checked_shapes(self) -> None:
+        mod = _load_frontier_module(self.repo)
+        mod.ROOT = self.fr
+        (self.fr / "dead-ends.tsv").write_text("claim\tverdict\nx\tKILL\n")
+        rows, errs = mod.read_tsv_checked("dead-ends.tsv", mod.DEAD_COLS)
+        self.assertEqual(len(rows), 2)
+        self.assertIn("dead-ends.tsv: header must be", errs[0])
+        self.assertIn("dead-ends.tsv line 2: 2 columns", errs)
+
+
 class TestMarkAndCliUsage(unittest.TestCase):
     """`mark` rewrites exactly the top-level status; CLI misuse is a usage error, never a traceback."""
 
