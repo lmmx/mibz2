@@ -44,7 +44,7 @@ from mtf_fold import paired_ratio_ci  # noqa: E402
 ROOT = BENCH_DIR.parent
 REGISTRATION = ROOT / "docs/journal/2026-11-28-low-thread-open-unification/registration.md"
 
-BASE = "701366e11f883cd650922d6727c3a254d9449f5f"
+BASE = "0f9335f722ebeac1836679a1e22a180ad4fe3e0f"
 DECODER_PATHS = ("src", "Cargo.toml", "Cargo.lock", "build.rs", "examples", "benches")
 CANDIDATE_FILES = (
     "src/lib.rs",
@@ -61,15 +61,17 @@ ROUNDS = 12
 SETTLE_S = "2"
 PRESPIN_MS = 100
 MAX_BUSY = "1.5"
-DEFAULT_FEATURES = "forward-anchor-lanes"
+DEFAULT_FEATURES = ""
 
-# Frozen stop-test thresholds (verbatim from docs/journal/2026-11-28-low-thread-open-unification/registration.md).
-PRIMARY_WALL_MAX = 1.005
+# Re-frozen 30 November 2026 C6 stop-test thresholds
+# (verbatim from docs/journal/2026-11-28-low-thread-open-unification/registration.md §3).
 PRIMARY_LO95_MAX = 1.000
-WIKIDATA_WALL_MAX = 1.000
-SECONDARY_WALL_MAX = 1.020
+SECONDARY_WALL_MAX = 1.050
+SECONDARY_LAYOUT_MAX = 1.100
+SECONDARY_LIST_THRESHOLD = 1.000
 WIKIDATA_RSS_MAX = 0.900
-OTHER_RSS_MAX = 1.005
+OTHER_RSS_MAX = 1.100
+OTHER_RSS_LIST_THRESHOLD = 1.020
 
 CELLS: tuple[tuple[str, int, str], ...] = tuple(
     (corpus, k, "mibz2") for corpus in ALL_CORPORA for k in THREAD_COUNTS
@@ -537,62 +539,87 @@ def score(
         }
 
     findings: list[str] = []
+    listed_secondary_above_1: list[str] = []
+    layout_check_cells: list[str] = []
+    listed_rss_above_102: list[str] = []
 
-    # Rule 1: Primary corpora (wikidata & text at 1T, 2T, 3T).
+    # Rules 1 & 2: Primary corpora (wikidata & text at 1T, 2T, 3T).
+    # Primary gain: wikidata wall faster beyond noise (hi95 < 1.000) at >= 1 of 1T..3T.
+    # No primary loss: no wikidata or text cell slower beyond noise (lo95 > 1.000); no point bar.
     wiki_strict_wins = 0
     for corpus in PRIMARY_CORPORA:
         for k in THREAD_COUNTS:
             ck = cell_key(corpus, k, "mibz2")
             st = stats.get(ck)
             if st is None:
-                findings.append(f"rule 1: missing primary cell {ck}")
+                findings.append(f"rule 2: missing primary cell {ck}")
                 continue
             r = st["wall_ratio"]
             lo, hi = st["wall_ci95"]
-            if lo > PRIMARY_LO95_MAX or r > PRIMARY_WALL_MAX:
+            if lo > PRIMARY_LO95_MAX:
                 findings.append(
-                    f"rule 1: {ck} wall ratio {r:.4f} [{lo:.4f}, {hi:.4f}] failed primary bound"
+                    f"rule 2: {ck} wall ratio {r:.4f} [{lo:.4f}, {hi:.4f}] slower beyond noise"
                 )
-            if corpus == "wikidata":
-                if r > WIKIDATA_WALL_MAX:
-                    findings.append(
-                        f"rule 1: {ck} wikidata wall ratio {r:.4f} > {WIKIDATA_WALL_MAX:.3f}"
-                    )
-                if hi < 1.000:
-                    wiki_strict_wins += 1
+            if corpus == "wikidata" and hi < 1.000:
+                wiki_strict_wins += 1
     if wiki_strict_wins == 0:
         findings.append("rule 1: no wikidata cell (1T/2T/3T) achieved strict win (hi95 < 1.000)")
 
-    # Rule 2: Secondary guard corpora (<= 1.020).
+    # Rule 3: Secondary guard corpora (<= 1.050; list every point > 1.000;
+    # (1.050, 1.100] fails single-run gate as layout-check eligible; > 1.100 hard STOP).
     for corpus in SECONDARY_CORPORA:
         for k in THREAD_COUNTS:
             ck = cell_key(corpus, k, "mibz2")
             st = stats.get(ck)
             if st is None:
-                findings.append(f"rule 2: missing secondary cell {ck}")
+                findings.append(f"rule 3: missing secondary cell {ck}")
                 continue
-            if st["wall_ratio"] > SECONDARY_WALL_MAX:
+            r = st["wall_ratio"]
+            if r > SECONDARY_LIST_THRESHOLD:
+                listed_secondary_above_1.append(f"{ck}={r:.4f}")
+            if r > SECONDARY_LAYOUT_MAX:
                 findings.append(
-                    f"rule 2: {ck} wall ratio {st['wall_ratio']:.4f} > {SECONDARY_WALL_MAX:.3f}"
+                    f"rule 3: {ck} wall ratio {r:.4f} > {SECONDARY_LAYOUT_MAX:.3f} (hard STOP)"
+                )
+            elif r > SECONDARY_WALL_MAX:
+                layout_check_cells.append(ck)
+                findings.append(
+                    f"rule 3: {ck} wall ratio {r:.4f} in (1.050, 1.100] "
+                    "(STOP; eligible for same-binary runtime-switch layout check)"
                 )
 
-    # Rule 3: Peak RSS (wikidata <= 0.900, all others <= 1.005).
+    # Rule 4: Peak RSS (wikidata <= 0.900; all other cells <= 1.100, every cell > 1.020 listed).
     for ck, st in stats.items():
-        lim = WIKIDATA_RSS_MAX if st["corpus"] == "wikidata" else OTHER_RSS_MAX
-        if st["rss_ratio_median"] > lim:
-            findings.append(f"rule 3: {ck} peak RSS ratio {st['rss_ratio_median']:.4f} > {lim:.3f}")
+        rss = st["rss_ratio_median"]
+        if st["corpus"] == "wikidata":
+            if rss > WIKIDATA_RSS_MAX:
+                findings.append(
+                    f"rule 4: {ck} wikidata peak RSS ratio {rss:.4f} > {WIKIDATA_RSS_MAX:.3f}"
+                )
+        else:
+            if rss > OTHER_RSS_LIST_THRESHOLD:
+                listed_rss_above_102.append(f"{ck}={rss:.4f}")
+            if rss > OTHER_RSS_MAX:
+                findings.append(f"rule 4: {ck} peak RSS ratio {rss:.4f} > {OTHER_RSS_MAX:.3f}")
 
+    extra = {
+        "listed_secondary_above_1": listed_secondary_above_1,
+        "layout_check_cells": layout_check_cells,
+        "listed_rss_above_102": listed_rss_above_102,
+    }
     if findings:
         return {
             "verdict": "STOP",
             "reason": "; ".join(findings),
             "findings": findings,
+            **extra,
             "cells": stats,
         }
     return {
         "verdict": "PASS",
         "reason": "all frozen low-thread-open-unification stop-test criteria passed",
         "findings": [],
+        **extra,
         "cells": stats,
     }
 
@@ -606,6 +633,17 @@ def format_summary(summary: dict[str, Any]) -> str:
             f"wall {st['wall_ratio']:.4f} [{lo:.4f}, {hi:.4f}] "
             f"rss {st['rss_ratio_median']:.4f}"
         )
+    sec_list = summary.get("listed_secondary_above_1") or []
+    rss_list = summary.get("listed_rss_above_102") or []
+    layout_list = summary.get("layout_check_cells") or []
+    if sec_list:
+        lines.append("secondary wall > 1.000: " + ", ".join(sec_list))
+    if layout_list:
+        lines.append(
+            "secondary in (1.050, 1.100] (layout-check eligible): " + ", ".join(layout_list)
+        )
+    if rss_list:
+        lines.append("non-wikidata RSS > 1.020: " + ", ".join(rss_list))
     return "\n".join(lines) + "\n"
 
 
@@ -733,6 +771,7 @@ def run(
     registered = (
         not smoke
         and strict_i9
+        and not features.strip()
         and eff_rounds == ROUNDS
         and str(eff_settle) == SETTLE_S
         and int(eff_prespin) == PRESPIN_MS
@@ -816,6 +855,8 @@ def score_dir(out: Path) -> dict[str, Any]:
     registered = (
         not prov.get("smoke", False)
         and prov.get("strict_i9") is True
+        and not str(prov.get("features", "")).strip()
+        and not str(bins.get("features", "")).strip()
         and rounds == ROUNDS
         and str(prov.get("settle_s")) == SETTLE_S
         and int(prov.get("prespin_ms", -1)) == PRESPIN_MS

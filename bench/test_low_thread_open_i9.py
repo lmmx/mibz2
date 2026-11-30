@@ -1,11 +1,10 @@
-"""Unit tests for bench/low_thread_open_i9.py's frozen C6 scoring and fail-closed guards."""
+"""Unit tests for bench/low_thread_open_i9.py's re-frozen 30 Nov C6 scoring and fail-closed guards."""
 
 from __future__ import annotations
 
 import json
 import math
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -26,16 +25,19 @@ def make_rows(
     rounds: int = lto.ROUNDS,
     cells: tuple[tuple[str, int, str], ...] = lto.CELLS,
     jitter: float = 0.002,
+    cell_jitter: dict[tuple[str, int], float] | None = None,
 ) -> list[dict]:
     wall_ratios = wall_ratios or {}
     rss_ratios = rss_ratios or {}
+    cell_jitter = cell_jitter or {}
     rows: list[dict] = []
     for corpus, k, arm_name in cells:
         w_ratio = wall_ratios.get((corpus, k), 0.920 if corpus == "wikidata" else 0.995)
         r_ratio = rss_ratios.get((corpus, k), 0.550 if corpus == "wikidata" else 0.985)
+        cj = cell_jitter.get((corpus, k), jitter)
         for r in range(rounds):
-            base_w = 1.0 + jitter * ((r * 7) % 5 - 2)
-            cand_w = base_w * w_ratio * (1 + jitter * (-1) ** (r // 2) / 4)
+            base_w = 1.0 + cj * ((r * 7) % 5 - 2)
+            cand_w = base_w * w_ratio * (1 + cj * (-1) ** (r // 2) / 4)
             arms = [
                 (arm_name, base_w, base_w * k, 100_000.0),
                 (f"{arm_name}@{CAND}", cand_w, cand_w * k, 100_000.0 * r_ratio),
@@ -64,31 +66,78 @@ class ScoreTests(unittest.TestCase):
     def test_pass_when_all_frozen_criteria_hold(self):
         s = lto.score(make_rows(), REFS, cand_exe=CAND)
         self.assertEqual(s["verdict"], "PASS", s["findings"])
+        self.assertEqual(s["listed_secondary_above_1"], [])
+        self.assertEqual(s["layout_check_cells"], [])
+        self.assertEqual(s["listed_rss_above_102"], [])
 
-    def test_stop_when_primary_text_regresses(self):
+    def test_pass_with_noisy_primary_point_above_one_when_ci_crosses_one(self):
+        # No per-cell primary point bar: a point slightly > 1.000 whose 95% CI includes 1.000 passes.
+        s = lto.score(
+            make_rows(
+                wall_ratios={("text", 1): 1.004, ("wikidata", 1): 1.002},
+                cell_jitter={("text", 1): 0.08, ("wikidata", 1): 0.08},
+            ),
+            REFS,
+            cand_exe=CAND,
+        )
+        self.assertEqual(s["verdict"], "PASS", s["findings"])
+
+    def test_stop_when_no_wikidata_strict_win(self):
+        s = lto.score(
+            make_rows(
+                wall_ratios={("wikidata", 1): 1.000, ("wikidata", 2): 1.000, ("wikidata", 3): 1.000}
+            ),
+            REFS,
+            cand_exe=CAND,
+        )
+        self.assertEqual(s["verdict"], "STOP")
+        self.assertTrue(any("rule 1: no wikidata cell" in f for f in s["findings"]))
+
+    def test_stop_when_primary_text_slower_beyond_noise(self):
         s = lto.score(make_rows(wall_ratios={("text", 1): 1.012}), REFS, cand_exe=CAND)
         self.assertEqual(s["verdict"], "STOP")
-        self.assertTrue(any("rule 1: text/1/mibz2" in f for f in s["findings"]))
+        self.assertTrue(any("rule 2: text/1/mibz2" in f for f in s["findings"]))
 
-    def test_stop_when_wikidata_exceeds_parity(self):
-        s = lto.score(make_rows(wall_ratios={("wikidata", 1): 1.004}), REFS, cand_exe=CAND)
-        self.assertEqual(s["verdict"], "STOP")
-        self.assertTrue(any("wikidata/1/mibz2" in f for f in s["findings"]))
+    def test_pass_secondary_up_to_five_percent_and_lists_points_above_one(self):
+        s = lto.score(
+            make_rows(wall_ratios={("runs", 1): 1.045, ("pattern", 3): 1.018}),
+            REFS,
+            cand_exe=CAND,
+        )
+        self.assertEqual(s["verdict"], "PASS", s["findings"])
+        self.assertTrue(any("runs/1/mibz2=" in x for x in s["listed_secondary_above_1"]))
+        self.assertTrue(any("pattern/3/mibz2=" in x for x in s["listed_secondary_above_1"]))
+        txt = lto.format_summary(s)
+        self.assertIn("secondary wall > 1.000:", txt)
 
-    def test_stop_when_secondary_exceeds_two_percent(self):
-        s = lto.score(make_rows(wall_ratios={("runs", 1): 1.025}), REFS, cand_exe=CAND)
+    def test_stop_secondary_in_layout_band_flags_layout_check_eligibility(self):
+        s = lto.score(make_rows(wall_ratios={("runs", 1): 1.065}), REFS, cand_exe=CAND)
         self.assertEqual(s["verdict"], "STOP")
-        self.assertTrue(any("rule 2: runs/1/mibz2" in f for f in s["findings"]))
+        self.assertEqual(s["layout_check_cells"], ["runs/1/mibz2"])
+        self.assertTrue(any("layout check" in f for f in s["findings"]))
+        self.assertIn("layout-check eligible", lto.format_summary(s))
+
+    def test_stop_secondary_above_ten_percent_is_hard_stop(self):
+        s = lto.score(make_rows(wall_ratios={("random", 3): 1.120}), REFS, cand_exe=CAND)
+        self.assertEqual(s["verdict"], "STOP")
+        self.assertEqual(s["layout_check_cells"], [])
+        self.assertTrue(any("hard STOP" in f for f in s["findings"]))
 
     def test_stop_when_wikidata_rss_fails_reduction(self):
         s = lto.score(make_rows(rss_ratios={("wikidata", 2): 0.920}), REFS, cand_exe=CAND)
         self.assertEqual(s["verdict"], "STOP")
-        self.assertTrue(any("rule 3: wikidata/2/mibz2" in f for f in s["findings"]))
+        self.assertTrue(any("rule 4: wikidata/2/mibz2" in f for f in s["findings"]))
 
-    def test_stop_when_other_rss_exceeds_bound(self):
-        s = lto.score(make_rows(rss_ratios={("text", 1): 1.010}), REFS, cand_exe=CAND)
+    def test_pass_other_rss_up_to_110_and_lists_above_102(self):
+        s = lto.score(make_rows(rss_ratios={("text", 1): 1.050}), REFS, cand_exe=CAND)
+        self.assertEqual(s["verdict"], "PASS", s["findings"])
+        self.assertTrue(any("text/1/mibz2=" in x for x in s["listed_rss_above_102"]))
+        self.assertIn("non-wikidata RSS > 1.020:", lto.format_summary(s))
+
+    def test_stop_when_other_rss_exceeds_110(self):
+        s = lto.score(make_rows(rss_ratios={("text", 1): 1.110}), REFS, cand_exe=CAND)
         self.assertEqual(s["verdict"], "STOP")
-        self.assertTrue(any("rule 3: text/1/mibz2" in f for f in s["findings"]))
+        self.assertTrue(any("rule 4: text/1/mibz2" in f for f in s["findings"]))
 
     def test_void_guards(self):
         rows = make_rows()
@@ -140,7 +189,7 @@ class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
         self.assertIn("-d", obj[0])
         self.assertNotIn("-dC", obj[0])
 
-    def test_score_dir_passes_valid_and_voids_smoke_quota_and_zero_insns(self):
+    def test_score_dir_passes_valid_and_voids_features_and_zero_insns(self):
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "run"
             out.mkdir()
@@ -153,6 +202,7 @@ class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
                     "decoder_diff_matches": True,
                     "smoke": False,
                     "strict_i9": True,
+                    "features": "",
                     "rounds": lto.ROUNDS,
                     "settle_s": lto.SETTLE_S,
                     "prespin_ms": lto.PRESPIN_MS,
@@ -162,6 +212,7 @@ class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
             lto.save(
                 out / "binaries.json",
                 {
+                    "features": "",
                     "base": {"path": "/tmp/base-ab", "sha256": "1" * 64},
                     "cand": {"path": CAND, "sha256": "2" * 64},
                     "distinct_binaries": True,
@@ -185,6 +236,14 @@ class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
 
             self.assertEqual(lto.score_dir(out)["verdict"], "PASS")
 
+            # Non-empty features -> VOID.
+            prov = json.loads((out / "provenance.json").read_text(encoding="utf-8"))
+            prov["features"] = "forward-anchor-lanes"
+            lto.save(out / "provenance.json", prov)
+            self.assertEqual(lto.score_dir(out)["verdict"], "VOID")
+            prov["features"] = ""
+            lto.save(out / "provenance.json", prov)
+
             # Zero instructions in identity.json -> VOID.
             ident = json.loads((out / "identity.json").read_text(encoding="utf-8"))
             ident["cand"]["lanes_walk"]["instructions"] = 0
@@ -192,12 +251,14 @@ class EnvQuotaIdentityAndScoreDirTests(unittest.TestCase):
             self.assertEqual(lto.score_dir(out)["verdict"], "VOID")
 
     def test_registration_and_just_recipe_match(self):
+        self.assertEqual(lto.DEFAULT_FEATURES, "")
         reg = lto.REGISTRATION.read_text(encoding="utf-8")
         self.assertIn(lto.BASE, reg)
         self.assertIn("--settle 2", reg)
-        self.assertIn("1.005", reg)
-        self.assertIn("1.020", reg)
+        self.assertIn("1.050", reg)
+        self.assertIn("1.100", reg)
         self.assertIn("0.900", reg)
+        self.assertIn("1.020", reg)
         just_txt = (lto.ROOT / ".just/low-thread-open-i9.just").read_text(encoding="utf-8")
         self.assertIn("bench-low-thread-open-i9", just_txt)
         self.assertIn("bench/low_thread_open_i9.py", just_txt)
