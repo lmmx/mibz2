@@ -745,7 +745,13 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 30 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0522---2026-11-30>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.21...v0.5.22>)
 
-**Changes:** sense ideal-parts renewal, permutation atlas and evidence-backed editorial assessment ([\#1663](<https://github.com/lmmx/mibz2/pull/1663>)); name damaged claim, delta, TSV and brief-marker files instead of tracebacks ([\#1720](<https://github.com/lmmx/mibz2/pull/1720>)); check names claim field type and range defects ([\#1712](<https://github.com/lmmx/mibz2/pull/1712>)); mark rewrites exactly the status key; CLI misuse is a usage error ([\#1702](<https://github.com/lmmx/mibz2/pull/1702>)).
+- The RLE1 run-length decode is a two-load AVX2 kernel (\#1703). On AVX2, `rle::unrle` calls the raw-AVX2 kernel directly: 62-byte strides, two adjacent-byte compares, AVX2 literal copies and run fills, with no `memcpy`, `memset` or `vzeroupper` in its loop.
+- The paired run on CI compared `v0.5.21` at `a9616449` with master `91b7d73f` (Benchmark run 46341360671, AMD EPYC 7763 64-Core Processor, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1).
+- Pre-release physical i9 regression gate: VALID PASS.
+- Worker counts: recalibrated, unchanged.
+- Features reviewed: `Cargo.toml` and `pyproject.toml` differ from `v0.5.21` only in their version; their features stand as 0.5.21 reviewed them.
+
+**Changes:** sense ideal-parts renewal, permutation atlas and evidence-backed editorial assessment ([\#1663](<https://github.com/lmmx/mibz2/pull/1663>)); name damaged claim, delta, TSV and brief-marker files instead of tracebacks ([\#1720](<https://github.com/lmmx/mibz2/pull/1720>)); check names claim field type and range defects ([\#1712](<https://github.com/lmmx/mibz2/pull/1712>)); mark rewrites exactly the status key; CLI misuse is a usage error ([\#1702](<https://github.com/lmmx/mibz2/pull/1702>)); ship the raw-AVX2 RLE1 unrle as the default AVX2 kernel, switch-free ([\#1703](<https://github.com/lmmx/mibz2/pull/1703>)).
 
 ### 0.5.21
 
