@@ -1,10 +1,11 @@
 id = "runt-exempt-window-rows"
-holder = "claude-code"
-session = "a58069b51d94"
-claimed_at = "2026-11-29T11:26:47+00:00"
-expires = "2026-11-29T13:26:47+00:00"
+holder = "antigravity"
+instance = "e92da74340fb67c6"
+session = "05444c364cd3"
+claimed_at = "2026-11-30T18:40:47+00:00"
+expires = "2026-12-01T02:40:47+00:00"
 owned_paths = []
 mechanisms = []
-base = "7ee1731b054886920ae2a9ac658807e6215b4bd1"
-released = true
+base = "b8d1122b787abfe385fb716fcd9b067404160646"
+released = false
 purpose = "consolidation"
