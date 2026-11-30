@@ -1,0 +1,25 @@
+id = "rle1-raw-unrle-adopt"
+title = "Ship the raw-AVX2 RLE1 unrle (zero hot-loop memcpy/memset/vzeroupper) as the default AVX2 kernel, switch-free"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "open"
+pr = 0
+owned_paths = ["src/rle.rs"]
+mechanisms = ["rle1-raw-avx2-unrle"]
+needs_louis = ""
+question = """
+Successor of `rle1-unrle-runtime-switch` (delta 2026-11-30-rle1-unrle-runtime-switch). One same-binary CI run (Benchmark 46326237980, scaffold 1e23bf52, base 35838abd, 4-vCPU runner, 630/630 runs exact) held layout fixed: the raw-AVX2 `unrle_avx2_2load` against the 4-load `unrle_avx2` in one binary is faster beyond noise on text 1T (0.941), runs (0.936/0.936/0.953), onebyte (0.916/0.961/0.929), pattern 1T and wikidata 1T, and slower beyond noise in NO cell (random 0.997/0.986/0.993). Against the merge base it misses nowhere either. The earlier clause-2 STOPs on `random` did not reproduce; meanwhile the layout-only placebo (4-load arm, head binary, against base) itself missed on random 2T (+3.0%) and pattern 2T (+7.5%), so a single head-versus-base run at a 2% bar is layout-fragile on these runners.
+
+Build: `src/rle.rs` dispatching `unrle_avx2_2load` (from `origin/build/rle1-split-arm-b` c9eda6a2, with its tests) with no switch, no `black_box`, and the 4-load kernel deleted; `find_runs` unchanged (its 2-load arm gained nothing). Merge only after v0.5.21 publishes (src/ is in the pinned perf-fp).
+"""
+why = """
+A -57% RLE1 stage cut worth text 1T -7.2% and runs -5..-7% end to end against base (same run), exact, with zero extra memory, whose only counter-evidence is now shown to be within layout noise.
+"""
+stop_test = """
+To be frozen by the taker before data (C1a). Draft: PERFORMANCE-POLICY.md section 2 on the PR's own CI Benchmark against its merge base (primary gain, no primary loss; secondary <= 2% slower beyond noise at every thread count; peak RSS <= 1.005x beyond noise). Because a layout-only placebo already misses at that bar on this runner class, the taker should register before data how a lone secondary miss is adjudicated (e.g. one pre-registered re-run of the failing cell's corpus, or an A/A placebo arm in the same run), never by relaxing the bar afterwards. Exactness: full `cargo test --release`; Miri with +avx2,+bmi1 on the rle tests; objdump shows `unrle_avx2_2load` called and the 4-load kernel absent.
+"""
+done_when = "Merged as the default under its frozen rule, or a scoped STOP recorded with the measured cells."
+premises = ["frontier/deltas/2026-11-30-rle1-unrle-runtime-switch.md", "docs/notebook/2026-11-30-rle1-unrle-runtime-switch-registration.md", "src/rle.rs"]
+links = ["frontier/claims/rle1-unrle-runtime-switch.toml", "origin/build/rle1-split-arm-b (c9eda6a2)", "origin/build/rle1-unrle-runtime-switch (1e23bf52)"]
