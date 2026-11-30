@@ -1,0 +1,52 @@
+id = "segmented-scratch-rss-trim-rescue"
+title = "Rescue SegScratch flat chunk arena and tt reserve cap under PERFORMANCE-POLICY §2 memory-gain gate"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+expected_utility = 3
+owned_paths = ["src/bwt.rs", "src/runs.rs", "src/coop.rs", "src/trace.rs", "src/parallel.rs"]
+mechanisms = ["segmented-scratch-arena"]
+needs_louis = ""
+question = """
+`segmented-scratch-rss-trim` STOPped at frozen Gate 3 on 29 November 2026 (dead-end #84; `origin/build/segmented-scratch-rss-trim` `e377971c` on master `aa32a836`, notebook `docs/notebook/2026-11-29-segmented-scratch-gate3.md`): Gate 2 passed in full (clippy under default/`trace`/`forward-anchor-lanes`/`walk-stats`, tests 213/213, Miri 6/6 0 UB, net `-26` `unsafe` lines, 18/18 byte-exact parity) with no CPU regression (highest 95% CI lower bound 0.970), and primary `text/1W` RSS fell `-16.5%` (`17.87 -> 14.89 MiB`, `0.8348`, max `0.8378`), `text/8W` `-12.7%` (`81.42 -> 70.77 MiB`, `0.8730`), and `pattern/8W` `-15.6%` (`0.8435`). Only four self-imposed VM ratio bars failed (`records/1W` `0.883`, `random/1W` `0.885` vs `<= 0.88`; `text-x4/8W` `0.912`, `records-x4/8W` `0.874` vs `<= 0.86`). That STOP stands permanently under C2; never reuse Gate 3's data or re-run that registration.
+
+Three findings since Gate 3 define a clean, standalone rescue on current `master` (`e773d202`):
+1. **Clean rebase:** zero commits since `b4135e21` touch any of the five `owned_paths` (`src/bwt.rs`, `src/runs.rs`, `src/coop.rs`, `src/trace.rs`, `src/parallel.rs`). `e377971c` merges cleanly onto `origin/master` `e773d202` (`git merge-tree` exit 0, tree `dd511728`, zero conflicts). Only two `src/` commits landed since `aa32a836`: `#1594` (`src/stream.rs`) and `#1703` (`src/rle.rs`).
+2. **Standalone, not combined with `#1660` (`input-window-rss-trim`):** `#1660` (`523525ab`) STOPped on the i9 (dead-end #85, `pattern/8` wall `1.0912x`), superseded by unbuilt `input-window-rss-trim-rescue`. Crucially, `e377971c:src/bwt.rs:892,927` (`prepare_arena`) allocates a single `seg_arena_chunks(900_000, 512) * 512 = 2,269 * 512 = 1,161,728 B` (`1,134.5 KiB`) `arena: Vec<u8>` per fallback worker. On current `master` (`CHUNK = 4 MiB` ratchets glibc's `M_MMAP_THRESHOLD` to `4 MiB`), that `1,134.5 KiB` vector stays on the `brk` heap (zero new `mmap`/`munmap` pairs). Under a lowered or fixed threshold (`<= 512 KiB`, as in `input-window-rss-trim-rescue`, macOS or musl), a monolithic `1,134.5 KiB` arena would add 1 `mmap`/`munmap` teardown pair per fallback worker (`+8` at `8W`), reproducing `#1660`'s `mmap_lock` teardown contention (`docs/notebook/2026-11-30-input-window-rss-trim-munmap-stacks/README.md`). Rescue standalone on current `master` first; if later composed with `input-window-rss-trim-rescue` or tuned for fixed-threshold allocators, back `arena` with sub-threshold slabs (`<= 128/256 KiB`).
+3. **Registration design (synthesis 39 & 43, `PERFORMANCE-POLICY.md` §2):**
+   - *Target machine & allocator recording (synthesis 39):* VM ratio denominators shift with machine and THP policy (`text/1W` `23.32` vs `17.87 MiB` on identical code). Freeze the adoption gate directly on the physical i9-10900K (C6, paired against current `master`, recording THP and glibc/malloc settings) rather than gating on machine-fragile secondary VM ratios.
+   - *Standing policy bars (synthesis 43):* `PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain") accepts `>= 10%` primary peak RSS reduction (95% CI wholly below `0.90x` on `text` 1T and/or 8T, where fallback `SegScratch` executes; note `wikidata` 8T routes mostly to `OpenCells`, while `wikidata` 1T/4T hits fallback), zero primary wall regression beyond noise, and secondary wall losses `<= 5%` point (rule 3; do not use a `<= 1.02` secondary bar that fails on null layout draws; `#1573`'s 5-6% `random` exception requires a primary speed gain and does not apply to a pure memory gain).
+
+Rebase `e377971c` onto current `master`, re-verify Gate 2 in full (including `wikidata` and `--features forward-anchor-lanes` parity), freeze a C6 i9 adoption registration under `PERFORMANCE-POLICY.md` §2 before any new data, get one independent C6 review, queue on the i9, and land if it passes.
+"""
+why = """
+Optimise and rescue (CLAUDE.md, 27 November 2026) and PERFORMANCE-POLICY.md §2 ("A memory gain is a gain"): `e377971c` is already exact, Miri-clean (6/6, 0 UB), cuts `unsafe` by 26 lines, bounds `trace::totals(&l).max`, merges cleanly onto current `master`, and measured -12.7..-16.5% primary `text` peak RSS with zero CPU cost. It stopped only on overly tight VM secondary ratio bars whose denominator was machine-dependent. Admitting this clean rescue also supplies the starved workstation validation queue with a ready, conflict-free i9 adoption candidate.
+"""
+stop_test = """
+To be frozen by the taker before any new data (RULES C1a / C6; C2 never relaxed):
+1. Safety & exactness on current master: net `<= 0` `unsafe` lines; `cargo fmt --check`; `cargo clippy --all-targets -- -D warnings` across default, `trace`, `forward-anchor-lanes`, and `walk-stats`; full `cargo test` (`bwt::tests::*`, `coop::tests::*`, `trace::tests::*`); Miri `0 UB` on `bwt::tests::miri_*`, `coop::tests::miri_walk_room_handoffs`, and `open::b5::miri_open_kernel_small_columns`; `100%` `AB_SHA256=1` parity vs C `libbzip2` across all 7 corpora (including `wikidata` and `--features forward-anchor-lanes`).
+2. Physical i9-10900K C6 adoption registration (`PERFORMANCE-POLICY.md` §2 "A memory gain is a gain", one independent C6 review before queueing, THP and glibc/malloc settings recorded in the bundle): paired against current master merge base (`n >= 16` order-balanced rounds):
+   - Primary memory gain: peak RSS `<= 0.90x` with 95% CI wholly below `0.900` on primary `text` (at 1T and/or 8T);
+   - No primary wall regression beyond noise on `text` or `wikidata` at any tested thread count;
+   - Secondary wall losses bounded by `PERFORMANCE-POLICY.md` §2 rule 3 (`<= 5%` point; `#1573`'s 5-6% `random` exception does not apply without a primary speed gain).
+Do not reuse Gate 3's (`2026-11-29-segmented-scratch-gate3.md`) or the dissection's data as evidence, and never re-run `segmented-scratch-rss-trim`'s stopped registration. Otherwise STOP and record a scoped row in `frontier/dead-ends.tsv`.
+"""
+done_when = """
+Rebased onto current `master`, passing safety/exactness checks, independent C6 review, and its frozen i9 adoption gate, merged to `master` with updated `trace.rs` bounded footprint ledger and delta (or closed with a scoped `frontier/dead-ends.tsv` row).
+"""
+premises = [
+  "docs/notebook/2026-11-29-segmented-scratch-gate3.md",
+  "docs/notebook/2026-11-29-synthesis-thirty-ninth-pass.md",
+  "docs/notebook/2026-11-30-synthesis-forty-third-pass/README.md",
+  "docs/notebook/2026-11-30-input-window-rss-trim-munmap-stacks/README.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "frontier/dead-ends.tsv",
+]
+links = [
+  "frontier/claims/segmented-scratch-rss-trim.toml",
+  "frontier/claims/input-window-rss-trim-rescue.toml",
+  "docs/notebook/2026-11-28-segmented-scratch-rss-dissection.md",
+  "docs/notebook/2026-11-28-preserved-prototype-branches.md",
+]

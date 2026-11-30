@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "blocked"
+status = "dropped"
+merged_into = "segmented-scratch-rss-trim-rescue"
 owned_paths = ["src/bwt.rs", "src/runs.rs", "src/coop.rs", "src/trace.rs", "src/parallel.rs"]
 mechanisms = ["segmented-scratch-arena"]
 needs_louis = ""
@@ -20,6 +21,8 @@ Gate 3 STOP, 29 November 2026 (delta `2026-11-29-segmented-scratch-rss-trim.md`,
 Correction, 29 November 2026 (thirty-ninth synthesis, docs/notebook/2026-11-29-synthesis-thirty-ninth-pass.md): the gate-3 note's reading that "the control has shrunk under" the saving is not what happened. Rebuilt here from the prototype's own base `b4135e21` and from `aa32a836` (4-vCPU Xeon, glibc 2.39, THP `madvise`, n=5), the 1W controls agree within 0.3 MiB (text 17.95 vs 17.64, onebyte 29.68 vs 29.45, records 23.36 vs 23.16 MiB) and match gate 3's, not the dissection's (23.32 text, 50.14 onebyte). The denominator moved with the machine, not the code (#1343 is the only `src/` change between them). It also sits on the allocator's huge-page policy: `GLIBC_TUNABLES=glibc.malloc.hugetlb=1` alone takes text/1W to 23.23 MiB (records 25.37, onebyte 31.62, so this explains only part of the gap), and no bundle records THP. The cells that failed (records/1W, random/1W) kept their controls and lost about 0.6 MiB of saving (-2.78 vs -3.40, -2.60 vs -3.21). So a rescue under rule (a) inherits machine-dependent ratio bars, and (b)'s absolute saving is machine-dependent too. A rescue registration should fix the gate machine and record its THP and malloc settings, or go straight to the i9, the adoption machine, where both terms are the ones that matter.
 
 Noted 30 November 2026 (synthesis 43, docs/notebook/2026-11-30-synthesis-forty-third-pass/): two layout-only CI arms missed a 2% secondary bar on 2 and 3 of 15 cells, with per-cell layout offsets of about 2% that do not transfer between builds (r = +0.04) and a mean within-run half-width of 3.2%. A guard bar at or below 1.02 (point, or CI upper) fails a null change on layout or noise alone. PERFORMANCE-POLICY section 2 rule 3's own bar is 5% (point). Choose the bar before data accordingly; attribute a guard loss to the mechanism only with a same-binary arm.
+
+Consolidated 30 November 2026 (delta `2026-11-30-segmented-scratch-rss-trim-consolidate.md`): premise drift (`PERFORMANCE-POLICY.md` `#1573`, `680b75d6`) is a narrow 5-6% `random`-only exception alongside a primary speed gain and does not affect this Gate 3 STOP or C2. Because this claim's frozen `stop_test` already STOPped at Gate 3 (dead-end #84) and can never be relaxed, keeping it at `blocked` leaves an uncompleteable obligation, and rescue option (a) ("combine with `input-window-rss-trim`") is superseded after `#1660` STOPped on `pattern/8` (`1.0912x`) and `4a0663f0` showed `mmap`/`munmap` teardown contention under lowered `M_MMAP_THRESHOLD`. Closed as `dropped` with `merged_into = "segmented-scratch-rss-trim-rescue"` (admitted at `open`, P2) to carry the standalone rescue under a freshly frozen `PERFORMANCE-POLICY.md` §2 registration. Gate 3's STOP and dead-end #84 stand unchanged.
 """
 why = """
 Under `docs/team/PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain"), `>= 10%` primary RSS reduction with zero slowdown is directly shippable, and `text` is a primary corpus. Our strictly-local prototype (`explore/seg-scratch-rss`, `02dd5b95`, net `-26` `unsafe` lines, 4/4 Miri PASS, 56/56 `AB_SHA256=1` C `libbzip2` parity) cut `VmHWM` on `text/1W` by `-15.5%..-16.5%` (`-3.6..-3.9 MiB`), `records/1W` by `-15.0%..-15.9%`, `random/1W` by `-14.0%..-14.2%`, `wikidata/1W` by `-11.1%..-11.3%`, `pattern/8W` by `-18.4%..-18.8%` (`-12.5..-12.9 MiB`), `records/8W` by `-11.5%..-13.3%`, `random/8W` by `-11.9%..-12.7%`, and steady-state `8W` (`x4` streams) by `-15.9%` (`text-x4`, `-16.5 MiB`), `-19.6%` (`records-x4`, `-21.0 MiB`), and `-15.3%` (`random-x4`, `-15.8 MiB`) with neutral-to-faster `JCC-32B` CPU (`records/1W` `0.9985x`, `random/1W` `0.9997x`, `text/8W` `0.9820x`, `random/8W` `0.9662x`). It stacks 100% orthogonally with `input-window-rss-trim` (`#1401`) and bounds `trace::totals(&l).max` from `None` to `Some(...)`.
@@ -42,5 +45,6 @@ premises = [
 ]
 links = [
   "frontier/claims/input-window-rss-trim.toml",
+  "frontier/claims/segmented-scratch-rss-trim-rescue.toml",
   "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]
