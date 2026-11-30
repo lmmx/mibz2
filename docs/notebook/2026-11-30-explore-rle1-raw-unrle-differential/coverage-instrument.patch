@@ -1,0 +1,41 @@
+diff --git a/examples/bzcat.rs b/examples/bzcat.rs
+index e9f0ad23..df28c6c6 100644
+--- a/examples/bzcat.rs
++++ b/examples/bzcat.rs
+@@ -60,5 +60,6 @@ fn main() {
+             }
+         }
+     });
++    if std::env::var_os("RLE_COV").is_some() { let c = &mibz2::rle::COV; eprintln!("COV avx2_calls={} avx2_bytes={} scalar_calls={} inplace_calls={}", c[0].load(std::sync::atomic::Ordering::Relaxed), c[1].load(std::sync::atomic::Ordering::Relaxed), c[2].load(std::sync::atomic::Ordering::Relaxed), c[3].load(std::sync::atomic::Ordering::Relaxed)); }
+     std::process::exit(code);
+ }
+diff --git a/src/rle.rs b/src/rle.rs
+index 39106a8a..05e854f3 100644
+--- a/src/rle.rs
++++ b/src/rle.rs
+@@ -19,7 +19,9 @@ pub fn unrle(rle: &[u8], out: &mut Vec<u8>, k: Kernels) -> Result<(), ErrorKind>
+ }
+ 
+ /// From `rle[i..]` (i at a run's start or a literal, never inside a run)
++pub static COV: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic::AtomicU64::new(0) }; 4];
+ pub fn unrle_scalar(rle: &[u8], out: &mut Vec<u8>, mut i: usize) -> Result<(), ErrorKind> {
++    COV[2].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+     let n = rle.len();
+     out.reserve(n - i.min(n));
+     while i < n {
+@@ -96,6 +98,7 @@ unsafe fn avx2_fill_run(dst: *mut u8, c: u8, run: usize) {
+ #[cfg(target_arch = "x86_64")]
+ #[target_feature(enable = "avx2,bmi1")]
+ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
++    COV[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed); COV[1].fetch_add(rle.len() as u64, std::sync::atomic::Ordering::Relaxed);
+     use std::arch::x86_64::*;
+     let n = rle.len();
+     // The same reservation as the 4-load kernel this replaced: the output never holds a byte
+@@ -250,6 +253,7 @@ pub(crate) fn unrle_in_place(
+     stage: &mut Vec<u8>,
+     k: Kernels,
+ ) -> Result<u32, ErrorKind> {
++    COV[3].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+     let n = buf.len();
+     if n > u32::MAX as usize {
+         // (no block is this long: `Run`'s offsets are 32 bits)

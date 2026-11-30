@@ -1,0 +1,4 @@
+602256 cases in 300 s (seed 20261130, mode classic), 0 failures
+13389 read-api cases in 300 s (seed 3011261, forward_lanes=false), 0 failures
+       43  libbzip2 decodes, this refuses (Randomised)
+        1  libbzip2 decodes, this refuses (Randomised)
