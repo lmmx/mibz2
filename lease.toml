@@ -1,11 +1,11 @@
 id = "fallback-walk-footprint"
 holder = "claude"
-instance = "b4e7a94ba2c78e4f"
-session = "96742881d890"
-claimed_at = "2026-11-30T01:44:51+00:00"
-expires = "2026-11-30T03:44:51+00:00"
+instance = "8856bd20c7d75dbe"
+session = "32110cbef827"
+claimed_at = "2026-11-30T04:30:59+00:00"
+expires = "2026-11-30T06:30:59+00:00"
 owned_paths = []
 mechanisms = []
-base = "e2f1c054d9f6d240260518b2225d68ba4e7461bd"
-released = true
+base = "77878d822039415674f7874eddc49e258cc18eba"
+released = false
 purpose = "consolidation"
