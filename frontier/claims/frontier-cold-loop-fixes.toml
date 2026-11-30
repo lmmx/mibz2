@@ -4,7 +4,7 @@ kind = "ops"
 zone = "smooth"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "review"
+status = "done"
 pr = 1930
 owned_paths = [
   "frontier/tools/frontier.py",
