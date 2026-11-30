@@ -425,11 +425,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "charged attempt 14",
+  "reason": "g2 open at 91b7d73f: 9 of 9 charged and started, each told only take one",
   "requested": null,
-  "started": 5,
+  "started": 14,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 0,
-  "updated_at": "2026-11-30T02:28:55Z"
+  "unarchived": 9,
+  "updated_at": "2026-11-30T02:29:16Z"
 }
