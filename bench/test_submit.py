@@ -180,5 +180,64 @@ class Submit(unittest.TestCase):
         self.assertFalse(Path(self.env["FAKE_COMMENTS"]).exists())
 
 
+BUNDLE = Path(__file__).resolve().parent / "bundle.sh"
+
+
+class BundleRecordsCommit(unittest.TestCase):
+    """bench/bundle.sh records the checkout's commit when the recipe recorded no pin, so the
+    queue's exact-pin ledger can read every bundle (incident 2026-11-30T012600Z-656beb)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.work = self.tmp / "work"
+        self.work.mkdir()
+        git(self.work, "init", "-q")
+        git(self.work, "config", "user.name", "Test")
+        git(self.work, "config", "user.email", "test@example.com")
+        git(self.work, "commit", "-q", "--allow-empty", "-m", "c")
+        self.head = git(self.work, "rev-parse", "HEAD")
+        self.env = {**os.environ}
+        self.env.pop("SUBMIT_BUNDLES", None)
+
+    def run_dir(self, root):
+        d = root / "target" / "release-scaling" / "run-20261130T001401Z"
+        d.mkdir(parents=True)
+        (d / "console.log").write_text("bench-release-scaling: v2 against v1\n")
+        return d
+
+    def bundle(self, d, cwd):
+        subprocess.run(
+            ["bash", str(BUNDLE), str(d)], cwd=cwd, env=self.env, check=True,
+            capture_output=True, text=True,
+        )
+        with tarfile.open(f"{d}.tar.gz") as t:
+            return {m.name: t.extractfile(m).read().decode() for m in t.getmembers() if m.isfile()}
+
+    def test_a_bundle_without_a_pin_carries_the_checkout_head(self):
+        d = self.run_dir(self.work)
+        files = self.bundle(d, self.work)
+        self.assertEqual(files[f"{d.name}/commit.txt"].strip(), self.head)
+
+    def test_a_pin_the_recipe_recorded_is_left_alone(self):
+        for name in ("commit.txt", "commits.txt", "provenance.json"):
+            with self.subTest(name=name):
+                root = self.tmp / name
+                d = self.run_dir(root)
+                (d / "recorded").mkdir()
+                (d / "recorded" / name).write_text("c" * 40 + "\n")
+                files = self.bundle(d, self.work)
+                self.assertNotIn(f"{d.name}/commit.txt", files)
+                self.assertEqual(files[f"{d.name}/recorded/{name}"].strip(), "c" * 40)
+
+    def test_outside_a_checkout_nothing_is_written_and_the_bundle_still_packs(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        self.env["GIT_CEILING_DIRECTORIES"] = str(self.tmp)
+        d = self.run_dir(outside)
+        files = self.bundle(d, outside)
+        self.assertNotIn(f"{d.name}/commit.txt", files)
+        self.assertIn(f"{d.name}/console.log", files)
+
+
 if __name__ == "__main__":
     sys.exit(unittest.main())
