@@ -1,5 +1,5 @@
 {
-  "archived": 22,
+  "archived": 23,
   "attempts": 23,
   "blocked": 0,
   "bounds": {
@@ -637,11 +637,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g3: #3 (#1720 loaders) archived; #1 (release-0-5-22 readback) active",
+  "reason": "g3 complete: 9 of 9 archived, unpushed_work false; v0.5.22 published (#1714 #1722 #1723), RLE1 differential tests (#1721), loaders (#1720), synthesis 45 (#1718), consolidations (#1715 #1716 #1719), #1573/#1717",
   "requested": null,
   "started": 23,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-30T05:01:48Z"
+  "unarchived": 0,
+  "updated_at": "2026-11-30T05:58:03Z"
 }
