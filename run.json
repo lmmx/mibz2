@@ -1,5 +1,5 @@
 {
-  "archived": 26,
+  "archived": 28,
   "attempts": 32,
   "blocked": 0,
   "bounds": {
@@ -897,11 +897,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "15:50Z: g4 #1 (a6b overlay route ruled out; #1795 closed, hold released, unblocking release repair), #3 (#1821 shallow-clone tag fix), #8 (arm C note) archived; #2 #4 #5 #6 #7 #9 remain",
+  "reason": "15:57Z: g4 #4 (synthesis 50) and #5 (mmap threshold explore, 5f567872) archived; #2 #6 #7 #9 awaiting CI",
   "requested": null,
   "started": 32,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-11-30T15:50:06Z"
+  "unarchived": 4,
+  "updated_at": "2026-11-30T15:57:38Z"
 }
