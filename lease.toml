@@ -1,0 +1,10 @@
+id = "bundle-records-commit"
+holder = "claude"
+instance = "9ac8a675af247e82"
+session = "0a2ee7ba844e"
+claimed_at = "2026-11-30T02:33:08+00:00"
+expires = "2026-11-30T04:33:08+00:00"
+owned_paths = ["bench/bundle.sh", "bench/test_submit.py"]
+mechanisms = []
+base = "91b7d73f2986c9c6c276e658e5c742c79356a13d"
+released = false
