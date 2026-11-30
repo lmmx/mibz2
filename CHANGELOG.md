@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.22](https://github.com/lmmx/mibz2/compare/v0.5.21...v0.5.22) - 2026-11-30
+
+### <!-- 1 -->Features
+
+- *(frontier)* sense ideal-parts renewal, permutation atlas and evidence-backed editorial assessment ([#1663](https://github.com/lmmx/mibz2/pull/1663))
+
+### <!-- 2 -->Bug Fixes
+
+- *(frontier)* name damaged claim, delta, TSV and brief-marker files instead of tracebacks ([#1720](https://github.com/lmmx/mibz2/pull/1720))
+- *(frontier)* check names claim field type and range defects ([#1712](https://github.com/lmmx/mibz2/pull/1712))
+- *(frontier)* mark rewrites exactly the status key; CLI misuse is a usage error ([#1702](https://github.com/lmmx/mibz2/pull/1702))
+
+### <!-- 4 -->Documentation
+
+- *(notebook)* synthesis 45, the fourth text-cliff replicate and a text corpus that moves with the tree ([#1718](https://github.com/lmmx/mibz2/pull/1718))
+- valid-stream differential of the raw-AVX2 RLE1 unrle against libbzip2 ([#1721](https://github.com/lmmx/mibz2/pull/1721))
+- *(notebook)* synthesis 44, text's 10-over-8-core cliff replicates in worker CPU but its wall crosses a clock-regime switch ([#1711](https://github.com/lmmx/mibz2/pull/1711))
+- *(notebook)* synthesis 43, the 2% secondary bar sits inside CI's layout floor ([#1701](https://github.com/lmmx/mibz2/pull/1701))
+- *(changelog)* record 0.5.21 i9 release-scaling and crossover; close release-0-5-21 ([#1699](https://github.com/lmmx/mibz2/pull/1699))
+- *(changelog)* 0.5.21 measured notes and moonshot lockfile ([#1695](https://github.com/lmmx/mibz2/pull/1695))
+
+### <!-- 9 -->Other
+
+- *(release-0-5-22)* read both i9 gates; recalibration keeps the trims, preflight PASS ([#1714](https://github.com/lmmx/mibz2/pull/1714))
+- retain u8-syms-handover-build at idea; record the pre-build's drift and the smaller re-port ([#1719](https://github.com/lmmx/mibz2/pull/1719))
+- accept a 5-6% random loss beside a beyond-noise primary gain ([#1573](https://github.com/lmmx/mibz2/pull/1573))
+- narrow low-thread-open-unification's re-freeze bars to policy ([#1717](https://github.com/lmmx/mibz2/pull/1717))
+- admit fallback-walk-footprint and drop its i9 capability tag ([#1715](https://github.com/lmmx/mibz2/pull/1715))
+- *(ideal-parts-model-renewal)* narrow to the five-oracle port on master ([#1716](https://github.com/lmmx/mibz2/pull/1716))
+- delta for the bundle-pin-provenance admission ([#1713](https://github.com/lmmx/mibz2/pull/1713))
+- *(bundle)* record the checkout's commit when a recipe records no pin ([#1709](https://github.com/lmmx/mibz2/pull/1709))
+- *(release-0-5-22)* open the 0.5.22 release; queue its §5c recalibration and §3.5 preflight at 91b7d73f ([#1707](https://github.com/lmmx/mibz2/pull/1707))
+- *(editorial)* text-shootdowns note is not-news, a VM-bounded negative result ([#1710](https://github.com/lmmx/mibz2/pull/1710))
+- admit bundle-pin-provenance (P1) ([#1706](https://github.com/lmmx/mibz2/pull/1706))
+- *(incidents)* review the sync refusal and the release-scaling pin miss ([#1705](https://github.com/lmmx/mibz2/pull/1705))
+- *(consolidate)* retain scanner-two-lane-interleave; synthesis 43's note moved its fingerprint ([#1708](https://github.com/lmmx/mibz2/pull/1708))
+- ship the raw-AVX2 RLE1 unrle as the default AVX2 kernel, switch-free ([#1703](https://github.com/lmmx/mibz2/pull/1703))
+- *(fallback-walk-footprint)* narrow; the PMU cell is a short counters recipe ([#1700](https://github.com/lmmx/mibz2/pull/1700))
+- *(incidents)* pulse barrier cannot see the release-scaling bundle's pin ([#1698](https://github.com/lmmx/mibz2/pull/1698))
+- extend pulse window and generation ceiling within existing attempt budget ([#1697](https://github.com/lmmx/mibz2/pull/1697))
+- *(explore)* on text neither shootdowns nor sleeps carry wall, so pass 42's kernel bound tightens ([#1692](https://github.com/lmmx/mibz2/pull/1692))
+- *(rle1-unrle-runtime-switch)* same-binary run clears the raw-AVX2 unrle; random STOPs were layout ([#1696](https://github.com/lmmx/mibz2/pull/1696))
+- a damaged hold ref fails closed instead of bricking the swarm ([#1687](https://github.com/lmmx/mibz2/pull/1687))
+- *(synthesise)* pass 42, the churn costs sleeping, not shootdowns ([#1691](https://github.com/lmmx/mibz2/pull/1691))
+- independent review of #1687, take-review gap on damaged leases ([#1693](https://github.com/lmmx/mibz2/pull/1693))
+
 ## [0.5.21](https://github.com/lmmx/mibz2/compare/v0.5.20...v0.5.21) - 2026-11-30
 
 ### <!-- 1 -->Features
