@@ -44,10 +44,21 @@ performance analysis, operational laws and factorial design included, is in the 
 [Beneath the queueing network](2026-11-25-the-decoder-as-a-queueing-network-notes.md), and is not
 repeated here.
 
-Every saving in sections 6 to 9 is a forecast. The designs come from a second pass over the
-experiment's results, referred to here as the design analysis
-([the design analysis](https://github.com/lmmx/mibz2/blob/7fab624eb204c591b0a72c925cf90bbad401396a/research/neon-movement/IDEAL-PARTS-2.md)); none has been built or measured, and each is
-written with the smallest measurement that would reject it.
+Every saving in sections 6 to 9 is a forecast against the 25 November decoder baseline. The designs
+come from a second pass over the experiment's results, referred to here as the design analysis
+([the design analysis](https://github.com/lmmx/mibz2/blob/7fab624eb204c591b0a72c925cf90bbad401396a/research/neon-movement/IDEAL-PARTS-2.md)); none had been built or measured when this companion was
+published, and each is written with the smallest measurement that would reject it.
+
+*Update (30 November 2026).* Forward wiring with lanes ([§8](#8-forward-wiring-and-multi-lane-emission))
+has since been built and measured behind an experimental feature on the ten-core Core i9-10900K.
+In [section 3 of Walking the Burrows–Wheeler cycle forward across four lanes](2026-11-28-four-lanes-forward.md#3-ten-core-measurements-and-the-bottleneck-flip),
+it cut single-worker Wikidata decode time by 17.2% (1.353 s to 1.113 s) and flipped eight-worker
+decoding from worker-bound to scanner-bound. In the subsequent
+[bounded-scratch recheck](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md#4-the-causal-test-on-physical-silicon),
+limiting each worker's slab arena to 80 KiB removed 99.1% of the experimental eight-worker scanner
+cycle excess. Pinned-scanner throughput rose to 4.96 GB/s (169.1 ms against 191.0 ms baseline). The
+forecasts and comparison table below remain anchored to the 25 November decoder baseline; a current
+full ideal-parts matrix on the changed decoder still awaits measurement.
 
 ## 1. The formal design space
 
@@ -520,12 +531,18 @@ peak memory under 75 MB.
 | **Forward wiring with lanes** | wiring, emission, final expansion | 280–340 ms at one worker | 1.0–1.5 MB scratch a worker; stitching the arcs | saves < 190 ms at one worker |
 | **Pooled scan** | where the Huffman scan runs | 172–175 ms at eight workers; 130–145 ms with cheaper construction | the marker search; a compressed look-ahead window | marker search > 10 ms, or < 7% faster than 195 ms |
 
-All four are forecasts by one analysis, with different degrees of support, and the one-worker figures
-say nothing directly about eight workers, where the scanner limits. Read with the experiment, they sort
-themselves. The fold and the forward wiring reduce the workers' demand and so lower the knee; the pooled
-scan removes the serial limit above it; and the largest prize lies in combining a worker-side reduction
-with the pooled scan. The induction schedule is narrow, but its census is the cheapest of the four
-measurements to run.
+All four are forecasts by one analysis against the 25 November decoder baseline, with different
+degrees of support, and the one-worker figures say nothing directly about eight workers, where the
+scanner limits. Read with the experiment, they sort themselves. The fold and the forward wiring
+reduce the workers' demand and so lower the knee; the pooled scan removes the serial limit above it;
+and the largest prize lies in combining a worker-side reduction with the pooled scan. The induction
+schedule is narrow, but its census is the cheapest of the four measurements to run. As noted in the
+30 November update above, forward wiring with lanes has since been built and measured behind an
+experimental feature
+([section 3 of Walking the Burrows–Wheeler cycle forward across four lanes](2026-11-28-four-lanes-forward.md#3-ten-core-measurements-and-the-bottleneck-flip)).
+A subsequent 80 KiB bounded-scratch arena removed 99.1% of excess eight-worker scanner cycles
+([bounded-scratch recheck](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md#4-the-causal-test-on-physical-silicon)).
+A renewed full ideal-parts matrix on the changed decoder still awaits measurement.
 
 Three mathematical questions remain open behind them. The first is closure: whether some representation
 of composed retained-row transitions stays compact after composition, which §4's negative result rules
@@ -547,3 +564,4 @@ main post's matrix, at the part of the decoder where it could pay.
 - The induction counts: [the induction record, §5.6](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/monodromy/2026-11-10-rauzy-veech.md), and [the census](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/rauzy-census/README.md).
 - The independent review of the experiment, [recorded in full](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt.md), and its reviews of the main post, [recorded in full](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt-on-the-post.md); journal §91.
 - [The floor run](https://github.com/lmmx/mibz2/pull/917).
+- Follow-up measurements (30 November 2026 update): [Walking the Burrows–Wheeler cycle forward across four lanes](2026-11-28-four-lanes-forward.md#3-ten-core-measurements-and-the-bottleneck-flip), [How shrinking one thread's scratch memory sped up a different thread](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md#4-the-causal-test-on-physical-silicon), [the bounded-scratch recheck verdict](https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md), and [the decoder system baseline](https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/frontier/DECODER.md).
