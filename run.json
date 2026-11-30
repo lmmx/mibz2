@@ -1,5 +1,5 @@
 {
-  "archived": 28,
+  "archived": 31,
   "attempts": 32,
   "blocked": 0,
   "bounds": {
@@ -897,11 +897,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "15:57Z: g4 #4 (synthesis 50) and #5 (mmap threshold explore, 5f567872) archived; #2 #6 #7 #9 awaiting CI",
+  "reason": "16:17Z: g4 #2 (#1819 handed off for review), #7 (v3 interval-replay constructor), #9 (#1758 take-review --recover merged c0e9725a) archived; #6 remains",
   "requested": null,
   "started": 32,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-11-30T15:57:38Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T16:17:14Z"
 }
