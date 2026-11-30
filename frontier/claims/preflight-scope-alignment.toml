@@ -1,0 +1,35 @@
+id = "preflight-scope-alignment"
+title = "Align release_preflight §5c/non-performance scope with frontier.py candidate invalidation"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/release_preflight.py", "frontier/tools/frontier.py", "bench/test_release_preflight.py", "tests/test_frontier.py"]
+mechanisms = ["release-preflight-scope"]
+needs_louis = ""
+question = """
+On 30 November 2026 (#1865, b6fc2cfd), editing `.github/ci_scope.py` alone invalidated both passed physical i9 runs for v0.5.23 (17e59841 §5c recalibration and 0cabfed8 VALID PASS preflight at c0e9725a), even though zero bytes of src/, python/, Cargo.*, pyproject.toml, build.rs, examples/ab.rs, rust-toolchain.toml, CI.yml or deploy.yml changed and `.github/ci_scope.py` unconditionally returns full=True on `refs/tags/*`.
+
+Two mismatches caused this: (1) `bench/release_preflight.py:_check_recalibration_5c` tests `not is_non_performance_path(p)` rather than its own `is_worker_cost_path(p)` (plus toolchain/Cargo build-flag inputs), so non-Rust CI files invalidate §5c recalibration; (2) `frontier/tools/frontier.py:performance_input_fingerprint` hashes only `PERFORMANCE_INPUT_PATHS` (`perf-fp 68d94c6faf1d6dca` unchanged, so `brief` never flagged `#1865` to defer) while `release_preflight.py:NON_PERFORMANCE_EXACT` omits `.github/ci_scope.py`.
+
+Audit and align the §3.5 non-performance set, §5c worker-cost staleness predicate, and `frontier.py`'s candidate-invalidation / deferral sensor so `brief` and `verify` agree on every path and fail closed on unknown paths, toolchain/Cargo files, and release/build workflows. Because this touches release-gate enforcement, take it between releases with independent review; never waive an active release's gate.
+"""
+why = """
+Prevents routine CI-filter and check-only workflow edits from silently invalidating completed physical i9 release runs or disagreeing between `brief`'s deferral warning and `release_preflight.py verify`.
+"""
+stop_test = """
+Freeze regression fixtures before editing: (1) editing only `.github/ci_scope.py` (verified release-tag invariant) keeps §5c recalibration and §3.5 preflight valid iff both `brief` and `verify` agree on its classification; (2) editing any `src/` worker-cost file, `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `.cargo/`, `.github/workflows/CI.yml`, or `.github/workflows/deploy.yml` still fails closed in both `brief` (`candidate_invalidation_check`) and `release_preflight.py verify`; (3) editing a non-worker-cost performance path (e.g. `pyproject.toml`) invalidates §3.5 without falsely claiming worker-cost files changed in §5c; (4) `bench/test_release_preflight.py` and `tests/test_frontier.py` pass with independent review on the exact PR head.
+"""
+done_when = "Aligned scope predicates and regression tests merged with independent review, verified between releases."
+premises = [
+  "bench/release_preflight.py",
+  "frontier/tools/frontier.py",
+  ".github/ci_scope.py",
+  "docs/notebook/2026-11-30-synthesis-fifty-sixth-pass/README.md",
+]
+links = [
+  "frontier/deltas/2026-11-30-release-0523-repin-after-ci-scope.md",
+  "frontier/deltas/2026-11-30-synthesise-56.md",
+  "frontier/claims/release-0-5-23.toml",
+]
