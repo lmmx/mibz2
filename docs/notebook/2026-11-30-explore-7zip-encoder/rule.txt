@@ -1,0 +1,23 @@
+Frozen 2026-11-30 07:4xZ before any timing or structure data (explore, master 78ce5166).
+
+Question: does encoder provenance other than libbzip2/lbzip2/pbzip2 -- specifically
+7-Zip 23.01's BZip2 encoder (-mx=5 one pass; -mx=9 multi-pass with block splitting
+and table optimisation) -- change mibz2's correctness or decode cost?
+
+Corpora (built here, sha256 recorded): text = tar of this repo's tracked files
+(git archive), binary = tar of /usr/lib/x86_64-linux-gnu shared objects, each cut to 48 MiB.
+Encoders: bzip2 -9 (reference), lbzip2 -9 -n4, pbzip2 -9 -p4, 7z -tbzip2 -mx=5 -mmt=1,
+7z -tbzip2 -mx=9 -mmt=1.
+
+Decision rule:
+1. Correctness: target/release/examples/bzcat at t=1 and t=4 must reproduce the
+   original's sha256 for every (corpus, encoder). Any mismatch or error is a defect:
+   flag + incident, stop timing that cell.
+2. Cost: 9 interleaved rounds, wall of bzcat at t=1 and t=4, ratio of medians against
+   bzip2 -9 on the same corpus, 95% bootstrap CI (2000 resamples, per-round pairing).
+   An encoder is MATERIAL if its CI excludes 1 and |ratio-1| >= 0.10 at either t.
+   MATERIAL with a structural cause found -> idea claim with its own stop test.
+   Otherwise recorded as null; VM-only (4 vCPU), no i9 transfer claimed.
+3. Structure (descriptive, no verdict): blocks per stream, block-size distribution
+   (decoded bytes), runts (< 1000 symbols), tables per block, max code length,
+   selectors per block.

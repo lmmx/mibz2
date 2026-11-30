@@ -4,7 +4,7 @@ kind = "probe"
 zone = "smooth"
 needs = ["shell", "rust", "i9"]
 priority = 3
-status = "open"
+status = "done"
 owned_paths = []
 mechanisms = ["scan"]
 needs_louis = ""
@@ -17,6 +17,8 @@ Attribution before data, 29 November 2026 (consolidation of synthesise-38's flag
 
 
 Registered 30 November 2026, before any i9 data (C1a; delta 2026-11-30-multistream-head-split-recipe): docs/notebook/2026-11-30-multistream-head-split-registration.md, recipe `just bench-stream-split` (bench/stream_split.py), resolving the stop test's suggested rule without changing it. "Upper bound" is r(8) of the nine paired ratios split(c) / decode_parallel(c - 1) by round, sorted (~96% distribution-free interval of the median); the STOP's ">= 0.95 on both text files" is read on the lower bound r(2), so a STOP needs confidence too. The "same with decode_parallel(c - 1) paired by c" is the gated pairing; matched-thread pairs are covered by the k = 1..9 sweep. The text corpus is rebuilt from commit 67389e87's blobs (`ab gen` text changes every commit) and reproduces the VM explore's files bit for bit; Wikidata x4 native (48 streams) and its ms400k re-encoding are recorded, not gated.
+
+Read 30 November 2026 (delta 2026-11-30-multistream-head-split-verdict): STOP on the physical i9 (origin/evidence 1ea67f8e, sha256 ea917c16): split(c = 10) / decode_parallel(9) text ms400k 1.153 [1.074, 1.272], ms900k 1.396 [1.128, 1.416]. Dead-ends row and docs/notebook/2026-11-30-multistream-head-split-verdict.md.
 """
 why = """
 Multistream is the shape of the most widely read large .bz2 files (Wikipedia's pages-articles-multistream dumps, one stream per 100 pages; pbzip2 output). If the scanner-bound text regime on the i9 converts, a production form (stream-split only when the scanner binds, or several scanners each taking whole streams into the one worker pool) is a 1.3-2.0x derived lever on those files at 10 threads, with no speculation, Finder or seam handling, unlike `pooled-scan-hybrid`. On Wikidata-like content (k* 7.2-9.5) the same formula loses or ties, so it is input-conditional by design.
