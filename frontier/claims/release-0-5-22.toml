@@ -1,0 +1,37 @@
+id = "release-0-5-22"
+title = "Release 0.5.22: the raw-AVX2 RLE1 unrle becomes the default AVX2 kernel (#1703)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+pr = 0
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.22 by `docs/RELEASING.md`, step by step. One default-path software commit has merged to `master` since `v0.5.21` (`a9616449ed7a63d156fca2d3929b2ab876074d64`):
+- `#1703` (`91b7d73f29`): on AVX2, `rle::unrle` calls the raw-AVX2 two-load kernel directly (62-byte strides, two compares, AVX2 literal copies and run fills); the four-load kernel and the unused two-load `find_runs` arm are deleted (`src/rle.rs` only, net unsafe removed, Miri clean). CI Benchmark 46337139805 under PERFORMANCE-POLICY §2: ACCEPT on every clause; text 1T −6.6%, runs/onebyte −5.7..−10.2%, Wikidata neutral, RLE1 stage −45.1%. No i9 evidence for this kernel alone.
+
+Path classification (`bench/release_preflight.py classify_paths(["src/rle.rs"])`, run 30 November 2026) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/rle.rs` is worker-cost). Pin the stable candidate on `master`, run the §3.1/§3.2 CI checks, the §5c worker-count recalibration (or its recorded disposition), the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.21`), publish `v0.5.22` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. Opened 30 November 2026 when `frontier.py brief` reported release due: 1 default-path software commit on master since v0.5.21, no live release claim.
+"""
+stop_test = """
+Frozen before data: done when (1) `master` is green (`Test`, `Fingerprint`, `Documentation site`); (2) the §3.2 paired CI `Benchmark` of `v0.5.21` against `master` has run and its CPU is named; (3) the §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed; (4) the §5c recalibration has a recorded verdict on the pinned candidate; (5) `python3 bench/release_preflight.py verify` passes on the pinned `v0.5.22` candidate against `v0.5.21`, including the §3.5 physical i9 preflight bundle SHA-256 verification; (6) `Deploy Release` (`bump = patch`) has published the crate and Python package, both verified on crates.io, PyPI and docs.rs; (7) the post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs of `v0.5.22` are queued on the i9 and recorded in `CHANGELOG.md` when they return; (8) a completion delta is committed. The release is described strictly by measured numbers, never targets or projections.
+"""
+done_when = """
+0.5.22 published, verified on crates.io/PyPI/docs.rs, `CHANGELOG.md` updated from measured benches, post-tag i9 runs queued (and recorded when returned), and completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1703",
+  "frontier/claims/rle1-raw-unrle-adopt.toml",
+  "frontier/claims/release-0-5-21.toml",
+]

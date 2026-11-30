@@ -2,15 +2,19 @@
     swarm.py settings                         launch target, Claude ceiling, quiet state, flux bounds
     swarm.py incidents                        unreviewed operational incident reports, by kind
     swarm.py runs                             every run record on origin (swarm/run/*)
-    swarm.py run start --mode swarm|reswarm|flux [--requested N]   publish a new run record
+    swarm.py run start --mode swarm|reswarm|flux|pulse [--requested N]   publish a new run record
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
                           [--state launching|active|draining|stopped] --reason R
     swarm.py run charge TAG --live N --spare N --useful N --pending N --duplicates N
                            --capability-blocked N --reliable 1|0 [--arrivals N] [--can a,b]
-                                              flux only: one attempt, before each creation
+                                              flux and pulse: one attempt, before each creation
     swarm.py regulate [--arrivals N] [--headroom N] [--can a,b]
                                               regulatory swarm: distinct takeable recovery actions
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
+    swarm.py run open TAG --generation G --unarchived N --unhanded N --uncertain N --spare N
+                          pulse only: pass the barrier and open generation G (no refill within it)
+    swarm.py run seal TAG --reason R          pulse only: end the open generation's admission early
+    swarm.py run barrier TAG                  pulse only: read-only barrier report for a wakeup
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
     swarm.py depart [--prune]                 departure check; --prune deletes local branches already on a remote ref
     swarm.py feedback [--advance | --init]    new deltas and incidents since the feedback cursor
@@ -47,6 +51,17 @@ INTS = (
     "flux_check_minutes",
     "flux_max_rate",
 )
+# Pulsed flux (frontier/SWARM.md, "Pulse"): optional keys, validated when present and required
+# only to start a pulse run, so ordinary swarm and asynchronous flux read exactly as before.
+PULSE_INTS = (
+    "pulse_enabled",
+    "pulse_generations",
+    "pulse_wave_size",
+    "pulse_max_launches",
+    "pulse_minutes",
+    "pulse_reserve_minutes",
+    "pulse_check_minutes",
+)
 CLAUDE_DEFAULT = 49
 FLOW_START_RATE = 2  # admissions per window before any absorption has been observed
 FLOW_OBSERVATIONS = ("useful", "pending", "duplicates", "capability_blocked")
@@ -66,7 +81,8 @@ CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
 FEEDBACK_REF = "refs/heads/swarm/feedback"
 FLUX_POINTER = "refs/heads/swarm/flux"
-MODES = ("swarm", "reswarm", "flux")
+MODES = ("swarm", "reswarm", "flux", "pulse")
+RECRUITING = ("flux", "pulse")  # modes sharing the one-at-a-time pointer and the charge ledger
 RUN_STATES = ("launching", "active", "draining", "stopped")
 COUNTS = ("started", "archived", "unarchived", "blocked")
 INCIDENT_NAME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{6}Z-[0-9a-f]{4,}\.md")
@@ -135,8 +151,17 @@ def settings(ref="origin/master"):
         return {"present": True, "unreadable": True}, [f"{SETTINGS} is not valid TOML: {exc}"]
     values, problems = {"present": True}, []
     for key in raw:
-        if key not in INTS and key != "quiet_at":
+        if key not in INTS and key not in PULSE_INTS and key != "quiet_at":
             problems.append(f"{SETTINGS}: unknown key {key!r}")
+    for key in PULSE_INTS:
+        if key not in raw:
+            continue
+        v = raw[key]
+        if type(v) is not int or v < 0:
+            problems.append(f"{SETTINGS}: {key} must be a non-negative integer, not {v!r}")
+            values.setdefault("invalid", []).append(key)
+            continue
+        values[key] = v
     for key in INTS:
         v = raw.get(key)
         if v is None:
@@ -308,7 +333,7 @@ def run_start(mode, requested):
     t = now()
     record = {
         "mode": mode,
-        "state": "launching" if mode != "flux" else "active",
+        "state": "active" if mode in RECRUITING else "launching",
         "started_at": stamp(t),
         "updated_at": stamp(t),
         "custody_deadline": stamp(t + dt.timedelta(minutes=CUSTODY_MINUTES)),
@@ -317,21 +342,31 @@ def run_start(mode, requested):
         **{k: None for k in COUNTS},
         "reason": "started",
     }
-    if mode == "flux":
-        if values.get("flux_enabled") != 1:
-            sys.exit("not started: flux_enabled is not 1 in frontier/swarm.toml")
-        bounds = {
-            k[5:]: values.get(k) for k in INTS if k.startswith("flux_") and k != "flux_enabled"
-        }
-        if not all(isinstance(v, int) and v > 0 for v in bounds.values()):
-            sys.exit(f"not started: every flux bound must be a positive integer ({bounds})")
+    if mode in RECRUITING:
+        if mode == "flux":
+            if values.get("flux_enabled") != 1:
+                sys.exit("not started: flux_enabled is not 1 in frontier/swarm.toml")
+            bounds = {
+                k[5:]: values.get(k) for k in INTS if k.startswith("flux_") and k != "flux_enabled"
+            }
+            if not all(isinstance(v, int) and v > 0 for v in bounds.values()):
+                sys.exit(f"not started: every flux bound must be a positive integer ({bounds})")
+        else:
+            if values.get("pulse_enabled") != 1:
+                sys.exit("not started: pulse_enabled is not 1 in frontier/swarm.toml")
+            bounds = {k[6:]: values.get(k) for k in PULSE_INTS if k != "pulse_enabled"}
+            if not all(isinstance(v, int) and v > 0 for v in bounds.values()):
+                sys.exit(f"not started: every pulse bound must be a positive integer ({bounds})")
+            if bounds["reserve_minutes"] >= bounds["minutes"]:
+                sys.exit("not started: pulse_reserve_minutes must be below pulse_minutes")
         bounds["claude_ceiling"] = values.get("claude_swarm_size", CLAUDE_DEFAULT)
         live_runs = [
-            r for r in runs() if r[2].get("mode") == "flux" and r[2].get("state") != "stopped"
+            r for r in runs() if r[2].get("mode") in RECRUITING and r[2].get("state") != "stopped"
         ]
         if live_runs:
             sys.exit(
-                f"not started: flux run {live_runs[0][0]} is {live_runs[0][2]['state']}; one at a time"
+                f"not started: {live_runs[0][2].get('mode')} run {live_runs[0][0]} is "
+                f"{live_runs[0][2]['state']}; one at a time (flux and pulse share one)"
             )
         # The pointer serialises starts: of two racing custodians exactly one moves it.
         ptr_sha, ptr = read_ref(FLUX_POINTER, "flux.json")
@@ -347,7 +382,15 @@ def run_start(mode, requested):
                     f"not started: flux run {ptr['run']} is {prev.get('state')}; one at a time"
                 )
         record["bounds"] = bounds
-        record["deadline"] = stamp(t + dt.timedelta(minutes=bounds["minutes"]))
+        if mode == "flux":
+            record["deadline"] = stamp(t + dt.timedelta(minutes=bounds["minutes"]))
+        else:
+            # One fixed window: the custody deadline is the end of the run, drain included; the
+            # recruitment cutoff keeps the reserve before it. Nothing extends either.
+            end = t + dt.timedelta(minutes=bounds["minutes"])
+            record["custody_deadline"] = stamp(end)
+            record["deadline"] = stamp(end - dt.timedelta(minutes=bounds["reserve_minutes"]))
+            record.update(generation=0, phase="barrier", generations=[])
     else:
         target = launch_target(values)
         if requested is None:
@@ -360,8 +403,8 @@ def run_start(mode, requested):
     ok, out = write_ref(RUN_PREFIX + tag, "run.json", record, "", f"run {tag}: {mode} started")
     if not ok:
         sys.exit(f"not published:\n{out}")
-    if mode == "flux":
-        ok, out = write_ref(FLUX_POINTER, "flux.json", {"run": tag}, ptr_sha, f"flux run {tag}")
+    if mode in RECRUITING:
+        ok, out = write_ref(FLUX_POINTER, "flux.json", {"run": tag}, ptr_sha, f"{mode} run {tag}")
         if not ok:
             rsha, rec = read_ref(RUN_PREFIX + tag, "run.json")
             rec.update(
@@ -382,9 +425,15 @@ def run_start(mode, requested):
                 f"not started: another custodian moved the flux pointer first, or the push failed:\n{out}"
             )
     print(f"run {tag} published ({mode}); tag every session and wakeup with it")
-    if mode == "flux":
+    if mode in RECRUITING:
         print(
             f"recruitment deadline {record['deadline']}; custody deadline {record['custody_deadline']}"
+        )
+    if mode == "pulse":
+        b = record["bounds"]
+        print(
+            f"pulse: at most {b['generations']} generation(s) of {b['wave_size']}, {b['max_launches']} "
+            f"attempts in all; open generation 1 with `swarm.py run open {tag} --generation 1 ...`"
         )
 
 
@@ -527,6 +576,8 @@ def run_charge(tag, live_count, spare, obs=None):
     if unknown:
         sys.exit(f"not charged; admit nobody: {unknown}")
     sha, data = _mine(tag)
+    if data.get("mode") == "pulse":
+        return pulse_charge(tag, sha, data)
     _, ptr = read_ref(FLUX_POINTER, "flux.json")
     if (ptr or {}).get("run") != tag:
         sys.exit(
@@ -824,7 +875,7 @@ def regulate(arrivals, headroom, can):
         pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps
     )
     eligible = reg["eligible"]
-    free = max(0, limit - sum(1 for _, v in all_holds.values() if f.live(v)))
+    free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))
     n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
     print(f"Regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
     for key, origins in eligible.items():
@@ -876,6 +927,276 @@ def replay(trace, ceiling, fixed=None):
             n, live, spare, left = n + 1, live + 1, spare - 1, left - 1
         rows.append((o["t"], n, None if fixed is not None else flow["rate"], why))
     return rows
+
+
+# ---------------------------------------------------------------- pulsed flux
+
+
+def _frontier():
+    """frontier.py as a module (its whole-queue ledger), or None in a checkout without it."""
+    import importlib.util
+
+    path = ROOT / "tools" / "frontier.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("swarm_frontier", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.REPO, mod.ROOT = REPO, ROOT
+    return mod
+
+
+def workstation_barrier():
+    """The repository queue's exact-pin ledger (frontier.py), fresh; `unknown` on any failure.
+
+    Only the queue, its ready/hold tags and origin/evidence are read. An outstanding pin is
+    occupied capacity whether or not it is observed running; physical state stays unknown.
+    """
+    blank = {"outstanding": [], "evidenced": [], "held": [], "unsignalled": [], "orphans": []}
+    mod = _frontier()
+    if mod is None:
+        return {**blank, "state": "unknown", "reason": "frontier/tools/frontier.py is missing"}
+    try:
+        return mod.workstation_ledger(mod.read_workstation_queue_state(fetch=True))
+    except Exception as exc:  # noqa: BLE001 - an unreadable barrier is never a clear one
+        return {**blank, "state": "unknown", "reason": f"ledger failed: {exc}"}
+
+
+def _pulse_limits(data, values):
+    """(generations, wave size, attempts) ceilings: the run's bounds or lower current settings."""
+    b = data.get("bounds") or {}
+    gens = min(b.get("generations", 0), values.get("pulse_generations", 0))
+    wave = min(b.get("wave_size", 0), values.get("pulse_wave_size", 0))
+    attempts = min(
+        b.get("max_launches", 0),
+        values.get("pulse_max_launches", 0),
+        b.get("claude_ceiling", CLAUDE_DEFAULT),
+        values.get("claude_swarm_size", CLAUDE_DEFAULT),
+    )
+    return gens, wave, attempts
+
+
+def _pulse_gates(tag, data, t):
+    """(stops, pauses, values): stop conditions drain the run; pauses only refuse this call."""
+    _, ptr = read_ref(FLUX_POINTER, "flux.json")
+    values, problems = settings()
+    state, words = tempo(values)
+    _, _, max_attempts = _pulse_limits(data, values)
+    cutoff = _parse_time(data.get("deadline", ""))
+    pauses = [
+        why
+        for bad, why in [
+            (
+                (ptr or {}).get("run") != tag,
+                f"the flux pointer names {(ptr or {}).get('run')}, not {tag}",
+            ),
+            (data.get("mode") != "pulse", "not a pulse run"),
+            (data.get("state") != "active", f"run is {data.get('state')}"),
+            (bool(problems), "settings are not clean: " + "; ".join(problems)),
+            (bool(drained()), str(drained())),
+        ]
+        if bad
+    ]
+    stops = [
+        why
+        for bad, why in [
+            (values.get("pulse_enabled") != 1, "pulse_enabled is not 1 (owner stop)"),
+            (state == "quiet", words),
+            (cutoff is None or t >= cutoff, "the recruitment cutoff has passed"),
+            (
+                data.get("attempts", 0) >= max_attempts,
+                f"attempts {data.get('attempts')} of {max_attempts} spent",
+            ),
+        ]
+        if bad
+    ]
+    return stops, pauses, values
+
+
+def _pulse_write(tag, sha, data, message):
+    ok, out = write_ref(RUN_PREFIX + tag, "run.json", data, sha, f"run {tag}: {message}")
+    if not ok:
+        sys.exit(f"not recorded (race or push failure); admit nobody:\n{out}")
+
+
+def _pulse_drain(tag, sha, data, reason):
+    data.update(state="draining", phase="barrier", reason=reason, updated_at=stamp(now()))
+    _pulse_write(tag, sha, data, f"draining, {reason}")
+    print(
+        f"run {tag}: draining ({reason}); admit nobody, keep custody until every sibling is "
+        f"archived or the custody deadline {data.get('custody_deadline')}, then `run note "
+        f"{tag} --state stopped`"
+    )
+
+
+def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare):
+    """Pass the barrier and open the next generation, by compare-and-swap. No other path opens one.
+
+    Every observation is the custodian's fresh native count; None is unknown and admits nobody.
+    A satisfied barrier with no takeable work finishes the run early rather than admitting.
+    """
+    unknown = fetch_master()
+    if unknown:
+        sys.exit(f"not opened; admit nobody: {unknown}")
+    sha, data = _mine(tag)
+    t = now()
+    stops, pauses, values = _pulse_gates(tag, data, t)
+    if pauses:
+        sys.exit("not opened; admit nobody (pause, not a stop):\n- " + "\n- ".join(pauses))
+    gens, wave, max_attempts = _pulse_limits(data, values)
+    current = data.get("generation", 0)
+    if generation != current + 1:
+        sys.exit(
+            f"not opened: generation {generation} requested, but the record is at generation "
+            f"{current}; a duplicate or stale wakeup opens nothing"
+        )
+    if data.get("phase") != "barrier":
+        sys.exit(f"not opened: generation {current} is still admitting; seal it first")
+    if current >= gens:
+        stops.append(f"{current} of {gens} generation(s) complete")
+    if stops:
+        return _pulse_drain(tag, sha, data, "; ".join(stops))
+    seen = {"unarchived": unarchived, "unhanded": unhanded, "uncertain": uncertain, "spare": spare}
+    blocked = [f"{k} is unknown" for k, v in seen.items() if v is None]
+    blocked += [
+        f"{k} {v} is not 0"
+        for k, v in seen.items()
+        if k != "spare" and isinstance(v, int) and v != 0
+    ]
+    others = [
+        f"{r[2].get('mode')} run {r[0]} is {r[2].get('state')}"
+        for r in runs()
+        if r[0] != tag and r[2].get("state") != "stopped"
+    ]
+    blocked += [f"prior custody unfinished: {o}" for o in others]
+    ws = workstation_barrier()
+    if ws["state"] == "unknown":
+        blocked.append(f"workstation barrier unknown: {ws['reason']}")
+    elif ws["outstanding"]:
+        pins = ", ".join(f"{r}@{p[:12]}" for r, p in ws["outstanding"])
+        blocked.append(f"workstation barrier: outstanding exact pin(s) {pins}")
+    if blocked:
+        sys.exit(
+            f"not opened; generation {generation} waits at the barrier:\n- " + "\n- ".join(blocked)
+        )
+    if spare == 0:
+        return _pulse_drain(tag, sha, data, "barrier clear but no independently takeable work")
+    planned = min(wave, spare, max_attempts - data.get("attempts", 0))
+    if planned <= 0:
+        return _pulse_drain(tag, sha, data, f"no admissible start (wave size {wave})")
+    _, master = git("rev-parse", "refs/remotes/origin/master")
+    gens_list = data.setdefault("generations", [])
+    if gens_list:
+        gens_list[-1].setdefault("closed_at", stamp(t))
+    gens_list.append(
+        {
+            "n": generation,
+            "opened_at": stamp(t),
+            "master": master,
+            "planned": planned,
+            "charged": 0,
+            "barrier": {**seen, "workstation": ws["reason"]},
+            "observed_pins": [[r, p] for r, p in ws["evidenced"]],
+            "held": ws["held"],
+            "orphan_tags": len(ws["orphans"]),
+        }
+    )
+    data.update(
+        generation=generation,
+        phase="admitting",
+        updated_at=stamp(t),
+        reason=f"generation {generation} open: up to {planned} start(s)",
+    )
+    _pulse_write(tag, sha, data, f"open generation {generation}")
+    print(
+        f"generation {generation} of {gens} open at master {master[:12]}: up to {planned} start(s). "
+        f"Charge each with `swarm.py run charge {tag}` before creating it, told only `take one`; "
+        "no refill within the generation"
+    )
+    if ws["held"]:
+        print(f"held recipes, excluded from the barrier: {', '.join(ws['held'])}")
+
+
+def pulse_charge(tag, sha, data):
+    """One attempt inside the open generation; the generation seals itself when it is spent."""
+    t = now()
+    stops, pauses, values = _pulse_gates(tag, data, t)
+    _, _, max_attempts = _pulse_limits(data, values)
+    refused = pauses + stops
+    gen = (data.get("generations") or [{}])[-1]
+    if data.get("phase") != "admitting":
+        refused.append(f"generation {data.get('generation')} is not admitting (no refill)")
+    elif gen.get("charged", 0) >= gen.get("planned", 0):
+        refused.append(
+            f"generation {gen.get('n')} spent {gen.get('charged')} of {gen.get('planned')}"
+        )
+    if refused:
+        sys.exit("not charged; admit nobody:\n- " + "\n- ".join(refused))
+    data["attempts"] = data.get("attempts", 0) + 1
+    gen["charged"] = gen.get("charged", 0) + 1
+    if gen["charged"] >= gen["planned"]:
+        data["phase"] = "barrier"
+        gen["sealed"] = "spent"
+    data.update(updated_at=stamp(t), reason=f"charged attempt {data['attempts']}")
+    _pulse_write(tag, sha, data, f"charge {data['attempts']}")
+    print(
+        f"charged attempt {data['attempts']} of {max_attempts} (generation {gen['n']}: "
+        f"{gen['charged']} of {gen['planned']}): create exactly one sibling now, told only "
+        "`take one`; on refusal or doubt, seal or drain (never refund or retry)"
+    )
+
+
+def pulse_seal(tag, reason):
+    """End the open generation's admission early (a harness refusal, doubt): no refill after."""
+    sha, data = _mine(tag)
+    if data.get("mode") != "pulse" or data.get("phase") != "admitting":
+        sys.exit(f"nothing to seal: run {tag} is not a pulse run with an admitting generation")
+    gen = data["generations"][-1]
+    gen["sealed"] = reason
+    data.update(
+        phase="barrier", reason=f"generation {gen['n']} sealed: {reason}", updated_at=stamp(now())
+    )
+    _pulse_write(tag, sha, data, f"seal generation {gen['n']}")
+    print(
+        f"run {tag}: generation {gen['n']} sealed at {gen['charged']} of {gen['planned']} ({reason})"
+    )
+
+
+def pulse_words(d):
+    """' generation G/N (phase)' for a pulse record, else ''."""
+    if d.get("mode") != "pulse":
+        return ""
+    return f" generation {d.get('generation')}/{(d.get('bounds') or {}).get('generations')} ({d.get('phase')})"
+
+
+def pulse_barrier(tag):
+    """Read-only: the run's position and the shared parts of the next barrier. Changes nothing."""
+    unknown = fetch_master()
+    if unknown:
+        print(f"barrier unknown: {unknown}")
+        return 1
+    _, data = _mine(tag)
+    values, _ = settings()
+    gens, wave, attempts = _pulse_limits(data, values)
+    print(
+        f"run {tag}: {data.get('state')}, generation {data.get('generation')} of {gens} "
+        f"({data.get('phase')}), attempts {data.get('attempts')} of {attempts}; recruitment cutoff "
+        f"{data.get('deadline')}, custody deadline {data.get('custody_deadline')}"
+    )
+    others = [r for r in runs() if r[0] != tag and r[2].get("state") != "stopped"]
+    for r in others:
+        print(f"- prior custody unfinished: {r[2].get('mode')} run {r[0]} is {r[2].get('state')}")
+    ws = workstation_barrier()
+    print(f"- workstation: {ws['state']} ({ws['reason']}); physical state unknown")
+    for r, p in ws["outstanding"]:
+        print(f"  - outstanding: {r} @ {p}")
+    if ws["held"]:
+        print(f"  - held, excluded: {', '.join(ws['held'])}")
+    print(
+        "- sessions: the custodian's fresh native counts (unarchived, unhanded, uncertain) must "
+        "each be 0, and spare work known, for `run open`"
+    )
+    return 0 if ws["state"] == "clear" and not others else 1
 
 
 # ---------------------------------------------------------------- incidents
@@ -1509,6 +1830,7 @@ def _main(argv):
         print(
             "flux: " + ", ".join(f"{k[5:]} {values.get(k)}" for k in INTS if k.startswith("flux_"))
         )
+        print("pulse: " + ", ".join(f"{k[6:]} {values.get(k)}" for k in PULSE_INTS))
         state, words = tempo(values)
         print(words or "open: no quiet time set")
         for p in problems:
@@ -1520,7 +1842,7 @@ def _main(argv):
     if cmd == "runs":
         for tag, _, d in runs():
             print(
-                f"{tag}: {d.get('mode')} {d.get('state')}, attempts {d.get('attempts')}, "
+                f"{tag}: {d.get('mode')} {d.get('state')}{pulse_words(d)}, attempts {d.get('attempts')}, "
                 + ", ".join(f"{k} {d.get(k)}" for k in COUNTS)
                 + f"; {d.get('reason')} ({d.get('updated_at')})"
             )
@@ -1542,6 +1864,21 @@ def _main(argv):
             obs = {k: num("--" + k.replace("_", "-")) for k in FLOW_OBSERVATIONS}
             obs.update(reliable=num("--reliable"), arrivals=num("--arrivals"), can=opt("--can"))
             return run_charge(argv[3], num("--live"), num("--spare"), obs)
+        elif sub == "open":
+            if num("--generation") is None:
+                raise ValueError("--generation is required")
+            pulse_open(
+                argv[3],
+                num("--generation"),
+                num("--unarchived"),
+                num("--unhanded"),
+                num("--uncertain"),
+                num("--spare"),
+            )
+        elif sub == "seal":
+            pulse_seal(argv[3], opt("--reason", "sealed by the custodian"))
+        elif sub == "barrier":
+            return pulse_barrier(argv[3])
         else:
             print(__doc__)
             return 2

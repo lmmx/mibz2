@@ -34,7 +34,7 @@ A performance change is **accepted** on its CI paired bench when all of these ho
 3. **Bounded secondary losses:**
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
-   - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
+   - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` (point estimate, wall time) is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
    - **More than 10%:** needs Louis's sign-off. The Coordinator may defer or abandon such a change without asking.
 4. **Memory:** peak RSS grows by no more than 10% on any corpus, or the growth is traded for speed:
    - **Accepted by rule:** more than 10% is accepted when all of these hold:

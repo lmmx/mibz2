@@ -49,5 +49,6 @@ premises = [
 links = [
   "frontier/deltas/2026-11-28-post-1328-a6b-dict-dissection.md",
   "frontier/claims/a6b-zero-rss-endpoint-build.toml",
+  "frontier/deltas/2026-11-29-a6b-zero-rss-readback.md",
   "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]

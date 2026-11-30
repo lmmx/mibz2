@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
+status = "done"
 owned_paths = ["src/rle.rs"]
 mechanisms = ["rle1-2load-m1-filter", "rle1-raw-avx2-unrle"]
 needs_louis = ""
@@ -12,8 +12,6 @@ question = """
 `rle1-2load-filter-build` (PR #1567, head `df6c129a`) STOPPED on its frozen clause 2, though its kernel works: on CI's paired bench (AMD EPYC 7763, 10 rounds) the RLE1 stage was -56.5% (-57.0, -56.0) on the Wikidata blocks; text was -5.9% at 1T and -3.7% at 2T, onebyte and runs -3.0..-4.3% at every thread count, wikidata 1T -1.8%. But `random` was slower beyond noise: +2.6% (1T), +5.1% (2T), +3.9% (4T). Separately, runs 2T peak RSS was +0.6% beyond noise against the 1.005x bar.
 
 On `random`, RLE1 is 0.6% of a decode (0.29-0.35 c/B of ~49 c/B, `examples/phases` on a 4-vCPU Intel VM, head and base level) and MTF+RLE2 is 55%. So RLE1 alone cannot explain a 2.6% total-wall loss. Is it code layout or a CI artefact, or a real AMD effect of the new kernels?
-
-Owner policy decision (29 November): defer this diagnostic as an independent idea while `rle1-2load-policy-admission` assesses the preserved implementation under the newly authorised production policy. The original frozen diagnostic and prior STOP remain unchanged; a causal explanation is not an extra adoption gate if the separate production admission passes. Reconsider this diagnostic if it would change a remaining integration decision.
 
 Smallest discriminating run: a placebo arm, the head's `src/rle.rs` with both new kernels compiled and the old 4-load `find_runs_avx2`/`unrle_avx2` kept and dispatched to (the new ones `#[allow(dead_code)]`, kept from elimination with `std::hint::black_box` on a fn pointer), on CI's paired bench against its merge base.
 """

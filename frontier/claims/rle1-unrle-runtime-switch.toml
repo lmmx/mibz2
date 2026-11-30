@@ -1,0 +1,27 @@
+id = "rle1-unrle-runtime-switch"
+title = "Hold code layout fixed for the raw-AVX2 unrle: one binary, both unrle kernels, a run-time switch, so arm against arm measures the mechanism alone"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 3
+status = "done"
+pr = 0
+owned_paths = ["src/rle.rs", "examples/ab.rs"]
+mechanisms = ["rle1-raw-avx2-unrle"]
+needs_louis = ""
+question = """
+**Admitted 29 November 2026 (consolidation, delta 2026-11-29-consolidate-rle1-unrle-runtime-switch).** Premises re-read on master `34160f8a`: `src/rle.rs` still dispatches the 4-load `unrle_avx2`, and the raw-AVX2 kernel exists only on `origin/build/rle1-split-arm-b` (`c9eda6a2`), so the scaffold is a cherry-pick of that kernel beside the base one, not a re-port. One extra discriminating property of the same-binary design: both arms run on the same runner in the same `ab run`, which also removes the cross-runner confound the split-arm runs carried (arm a on EPYC 9V74, arm b on EPYC 7763). Never re-run `92199b89` or `c9eda6a2` unchanged. `Kernels` lives in `src/lib.rs`, outside `owned_paths`: a relaxed atomic in `src/rle.rs` keeps the switch inside them; a `Kernels` field needs `src/lib.rs` added to `owned_paths` before claiming.
+
+`rle1-2load-split-arms` (29 November 2026) found that the raw-AVX2 `unrle_avx2` (zero hot-loop memcpy/memset/vzeroupper; branch `origin/build/rle1-split-arm-b`, `c9eda6a2`) carries the whole RLE1 stage gain: -56.9% (-57.0, -56.7) on CI, with text 1T -8.8%, runs -2.8..-3.4% at every thread count, and wikidata 1T -2.6%, all faster beyond noise. It also carries the `random` loss: +2.03% at 1T and +2.71% at 2T, slower beyond noise, against a 2% bar (Benchmark run 46319701164). The 2-load `find_runs` alone gains nothing (run 46319698161). Every comparison so far set a head binary against the merge base's binary. On `random`, RLE1 is 0.6% of a decode, and the base-to-head change realigns 0/327 functions' 64-byte starts (`docs/notebook/2026-11-29-explore-rle1-placebo-layout.md`). So the loss may be layout, not the kernel.
+
+Design: one binary holding both `unrle_avx2` (4-load base) and the raw-AVX2 kernel, chosen per call by a field read once per block (e.g. a `Kernels` flag, or a relaxed atomic set by a new `ab` arm such as `mibz2-rle-old`). Run `mibz2`, `mibz2-rle-old` and `@base` in one `ab run` on CI. Arm against arm (same binary, same layout) gives the mechanism; each arm against base gives layout. If the mechanism is clean on `random`, the shipping question becomes layout robustness. If it is not, the next lever is a dispatch gate on run density, sending a run-free block to the 4-load kernel. Either is a distinct change, not a re-run.
+"""
+why = """
+A -57% stage cut, worth text 1T -8.8% end to end on CI, is a substantial, correct, exact component gain. Two frozen STOPs so far rest on head-against-base comparisons that cannot hold layout fixed. The optimise-and-rescue rule (CLAUDE.md) calls for the smallest discriminating change before shelving.
+"""
+stop_test = """
+To be frozen by the taker before data (C1a), in the PR body or a registration file: the arm-against-arm rule on `random` (and every secondary corpus) at 1T/2T/4T, the intervals and repeats, and the shipping bar. The shipping bar stays the original `rle1-2load-filter-build` clause 2 (secondary <= 2% slower beyond noise at every thread count, peak RSS <= 1.005x beyond noise, PERFORMANCE-POLICY.md section 2), measured against the merge base. The switch is diagnostic scaffolding: it is not shipped, and the switch-free kernel is what is measured for adoption. Exactness, Miri with +avx2,+bmi1, and objdump of the dispatched calls are as in clause 1.
+"""
+done_when = "Both arms of one same-binary CI run read and recorded: either a layout verdict with a robust-shipping successor, or a scoped mechanism dead-end row with the run-density gate as the named next lever (or its own dead-end)."
+premises = ["frontier/deltas/2026-11-29-rle1-2load-split-arms.md", "docs/notebook/2026-11-29-explore-rle1-placebo-layout.md", "src/rle.rs"]
+links = ["frontier/claims/rle1-2load-split-arms.toml", "frontier/claims/rle1-2load-random-discriminator.toml", "origin/build/rle1-split-arm-b (c9eda6a2)"]

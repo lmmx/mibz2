@@ -1,0 +1,41 @@
+id = "pinned-trim-cliffs-rescue"
+title = "Remove the i9's pinned 7T and 9T cliffs with one-core-for-the-scanner trims, re-registered on their own after #1282's STOP"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["src/parallel.rs"]
+mechanisms = ["pinned-trim-cells"]
+needs_louis = ""
+question = """
+#1282 (head c406fee6: `LAZY_FROM_THREADS` 8 -> 4, pinned trims 5T -> 4, 7T -> 6, 9T -> 7 workers, window scaled whenever n < threads) STOPped on its frozen i9 clause 2 (bundle `plan-schedule/run-20261129T140735Z`, sha256 `7b01f66c8b12b661d9114ac4de49b1f259bd77ed0237b1576da3b7a44766effc`, vs merge base 7ee1731b, 12 order-balanced rounds). The STOP binds that implementation. The advantage it measured is large and on the primary corpus: pinned wikidata x4 at 7T 0.6701x [0.6630, 0.6773] wall with 0.3704x peak RSS (and 7T now faster than 6T), at 9T 0.9154x [0.9085, 0.9223] with 0.8711x, and at 5T 0.8612x [0.8502, 0.8723] with 0.3924x. All three passed their RSS bars, and 7T and 9T passed their wall bars too.
+
+Of the two failed gates, one is a miss on a real gain: 5T wall 0.8612x against <= 0.85x. The other is not caused by the change: unpinned 8T RSS was 1.0213x against <= 1.02x on a cell where base and head build the same decoder (Workers(8), lazy, no trim, full window). Reading the diff, 19 of the 22 cells have that same dispatch at base and head: every pinned cell at 4, 6, 8 and 10, every unpinned cell, and every guard. Across them the RSS ratios run 0.9859x to 1.0213x and one wall interval excludes 1 (text pinned 4T 1.0133x [1.0052, 1.0216]). That is this run's layout and noise floor, the one synthesis pass 36 named.
+
+Rescue: build a distinct, narrower implementation, for example only the pinned 7T and 9T cells in `trim_cell` with `LAZY_FROM_THREADS` unchanged, and freeze a new registration before any data. Its wall and RSS bars for 7T and 9T are #1282's frozen ones. Its neutral gates either come from the frozen `PERFORMANCE-POLICY.md` §2 rules or are scoped to cells whose dispatch changes, with the dispatch-identical cells reported as a measured null. Either choice is the taker's, written down before data, and gets one independent C6 review. 5T goes back in only with a distinct mechanism (another worker count or window), never as c406fee6's 5T cell re-run under the same bar. Whether `LAZY_FROM_THREADS = 4` pays off the i9 (clause 3, CI) is a separate question with its own rule.
+
+Retained and narrowed 29 November 2026 (consolidation, delta 2026-11-29-pinned-trim-cliffs-rescue-consolidate). Re-read on master `8904c6a9`. The premise drift `brief` reported is an unrelated dead-ends row (#1635, segmented scratch arena); `src/parallel.rs` is byte-identical to #1282's merge base `7ee1731b` on master, v0.5.20 shipped without touching the trims, and `c406fee6` merges onto master with one conflict only, in `frontier/claims/plan-schedule-and-lazy-threshold.toml` (code, bench and recipe merge cleanly). Two later readings refine the registration the taker freezes; neither reopens #1282 (C2).
+(1) **5T.** Synthesis pass 37 (`docs/notebook/2026-11-29-synthesis-thirty-seventh-pass.md`) finds the pinned i9 curve is a work bound at 3-7 workers: workers × wall = W ≈ 1.442 worker-s (1.416-1.461) on Wikidata ×4 from the base arm's own dispatch-identical cells, which predicts a four-worker 5T at 0.862 (0.847-0.874); measured 0.8612. #1282's ≤ 0.85x bar required beating that bound, so the 5T miss is the bar's, not the trim's. The taker may therefore keep 5T → 4 workers in the narrowed arm with a bar derived before new data from the work bound (for example ≤ 0.88x, just above the bound's upper end of 0.874), stating that it was derived from the bundle that failed the old bar, for its C6 reviewer to judge. The earlier "only with a distinct mechanism" remains the conservative option.
+(2) **Neutral and RSS gates.** Synthesis pass 38 (`docs/notebook/2026-11-29-synthesis-thirty-eighth-pass.md`) shows that #1282's 19 dispatch-identical cells span 0.986-1.021x RSS and the unpinned 8T base arm alone spans 60.9-64.9 MB (6.5%), so a ±2% median-RSS bar on an unchanged cell fails at about its own noise rate. Prefer the claim's second option: gate only cells whose dispatch changes, and report the dispatch-identical cells as the run's measured null, with a test that prints the plan, window and kernel for each cell at base and head (the STOP read "dispatch-identical" from the diff, not from a printed plan).
+Unchanged: the 7T and 9T bars (#1282 clause 2), physical i9 paired against the master merge base, one independent C6 review before queueing, and never re-running `c406fee6` as it stands. `input-window-rss-trim` (held) may narrow the RSS null if it lands first; the taker re-reads it then.
+"""
+why = """
+Optimise and rescue (CLAUDE.md, 27 November 2026): a correct prototype showed a 33% wall and 63% RSS cut at pinned 7T on Wikidata, the primary workload, and the registered bundle STOPped on a 1.1-point miss at 5T and on a null cell. That is not evidence against the 7T and 9T trims.
+"""
+stop_test = """
+To be frozen by the taker before data (C1a/C6): a registration with the 7T and 9T bars copied from #1282's clause 2 (7T wall <= 0.75x, faster than 6T, RSS <= 0.45x; 9T wall <= 1.02x, RSS <= 0.92x), neutral and guard rules stated as above, physical i9 paired against the master merge base, one independent C6 review before queueing. Otherwise STOP with a scoped dead-end row.
+"""
+done_when = """
+Merged with its i9 adoption PASS, or a dead-ends row scoped to the narrowed implementation.
+"""
+premises = [
+  "frontier/dead-ends.tsv",
+  "frontier/deltas/2026-11-29-plan-schedule-i9-stop.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1282",
+  "frontier/claims/plan-schedule-and-lazy-threshold.toml",
+  "docs/notebook/2026-11-29-synthesis-thirty-sixth-pass.md",
+]

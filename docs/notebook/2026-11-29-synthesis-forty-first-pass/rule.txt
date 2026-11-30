@@ -1,0 +1,4 @@
+Written before data (2026-11-29T23:23Z). pattern.bz2 (ab gen 4), `ab child mibz2 4`, base 8904c6a9 vs head 523525ab, 40 shuffled rounds per (arm, env).
+Churn account SUPPORTED if: default CPU head/base 95% lower > 1.00 AND under MALLOC_MMAP_THRESHOLD_=4194304 the CPU ratio's 95% interval contains 1.00 (or upper < 1.02).
+Churn account REFUTED if: under the pinned threshold the CPU ratio's 95% lower > 1.02.
+Otherwise UNRESOLVED. Wall is reported but not decisive (26 ms runs, VM noise).
