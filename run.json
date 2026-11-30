@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T16:59:02Z",
   "mode": "swarm",
-  "reason": "Six fresh peers started. First clone verified independent, full master ancestry, single worktree and GitHub access. Bounded completion and per-peer custody verification; no refill or further activation after retirement.",
+  "reason": "One verified terminal retirement, five active. PR #1809 handed off on 1933b2d8 with a matching waiting continuation. Origin release and clean, preserved idle checkout independently verified. Native archives: 0.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-11-30T14:59:02Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-30T15:01:25Z"
+  "updated_at": "2026-11-30T15:09:45Z"
 }
