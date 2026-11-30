@@ -159,6 +159,48 @@ def workstation_ledger(queue_state):
 # Exact-head memo of observed PR shapes: {(number, head): admission-shaped?}. A pure
 # function of immutable commits, filled by `observe`, read when `shapes` is not given.
 OBSERVED_SHAPES = {}
+# (number, head) -> the PR's linked claim card as its exact head has it ({} when the head
+# carries none or it is unreadable). Same memo discipline; read when `head_cards` is not given.
+OBSERVED_HEAD_CARDS = {}
+CLOSING = ("done", "dropped")  # frontier.CLOSING: a head card that disposes of the claim
+
+
+def head_card(f, head, cid):
+    """`cid`'s card at the exact commit `head`, as `frontier.review_card` reads it.
+
+    Claims first, then blog cards, each only when its `id` matches. {} when the head carries
+    no such card or it does not parse: take-review cannot accept it either way.
+    """
+    import tomllib
+
+    if not cid or not all(ch.isalnum() or ch in "_-" for ch in cid):
+        return {}
+    for dirname in ("claims", "blog"):
+        rc, body = f.git("show", f"{head}:frontier/{dirname}/{cid}.toml")
+        if rc:
+            continue
+        try:
+            card = tomllib.loads(body)
+        except tomllib.TOMLDecodeError:
+            return {}
+        if card.get("id") == cid:
+            return card
+    return {}
+
+
+def head_declares(card, number):
+    """take-review's head-card gate (`review_card(statuses=("open", "review"), closing=True)`).
+
+    The exact head must name this PR: open or review with `pr = number`, or close the claim
+    (done, or dropped) with `pr` of 0, absent, or `number`.
+    """
+    if not isinstance(card, dict):
+        return False
+    pr, status = card.get("pr"), card.get("status")
+    if status in ("open", "review") and type(pr) is int and pr == number:
+        return True
+    pr = 0 if pr is None else pr
+    return status in CLOSING and type(pr) is int and pr in (number, 0)
 
 
 def _lease(cid, all_holds):
@@ -166,8 +208,12 @@ def _lease(cid, all_holds):
     return found[1] if found else None
 
 
-def claim_action(cid, *, claims, all_holds, live, can=None):
-    """Classify `claim:<id>` by the existing atomic acquisition path (`claim`)."""
+def claim_action(cid, *, claims, all_holds, live, can=None, conflicts=None):
+    """Classify `claim:<id>` by the existing atomic acquisition path (`claim`).
+
+    `conflicts` is `frontier.conflicts`, the overlap test `claim` itself refuses on; when it
+    is given, a claim whose paths or mechanisms another live hold covers is held, not eligible.
+    """
     key = f"claim:{cid}"
     c = claims.get(cid)
     if c is None:
@@ -183,6 +229,13 @@ def claim_action(cid, *, claims, all_holds, live, can=None):
     missing = sorted(set(c.get("needs") or []) - set(can)) if can else []
     if missing:
         return Action(key, "external", reason=f"needs {', '.join(missing)}")
+    if conflicts is not None:
+        hit = conflicts(cid, c.get("owned_paths") or [], c.get("mechanisms") or [],
+                        all_holds or {})
+        if hit:
+            other, holder, shared = hit[0][0], hit[0][1], hit[0][2]
+            return Action(key, "held", reason=f"overlaps live hold {other} (held by {holder}) on "
+                          f"{', '.join(map(str, shared))}")
     return Action(key, "eligible", reason=f"`frontier.py claim {cid} --by AGENT`")
 
 
@@ -197,11 +250,14 @@ def consolidation_action(cid, *, all_holds, live):
 
 
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
-                       shape=None):
+                       shape=None, card=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
     `shape` is True when the exact diff is admission-shaped (the claim's own card plus
     records, `frontier.admission_shaped`), False for an implementation, None unobserved.
+    `card` is the linked claim's card at the exact head (`head_card`; {} when absent), None
+    unobserved. When observed it is judged as take-review judges it (`head_declares`), so a
+    head that has not declared the handoff is never projected as an eligible take-review.
     An implementation of an unadmitted claim depends on `consolidate:<id>`; an admitted,
     unreserved PR and an unheld admission PR are recoverable with take-review.
     """
@@ -228,12 +284,23 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
                           reason=f"claim {header} is not admitted; its implementation waits on admission")
         if lease is not None and live(lease):
             return Action(key, "held", reason=f"{header} consolidation held by {lease.get('holder')}")
+        if card is not None and card.get("id") != header:
+            return Action(key, "blocked", reason=f"PR #{number}'s exact head carries no {header} "
+                          "card; take-review cannot integrate the admission")
         return Action(key, "eligible", reason=f"{how} (integrates this admission PR)")
+    # take-review reads a live producer's handoff from the head card, not master's.
+    handoff = (card if card is not None else c).get("status")
     if lease is not None and live(lease) and lease.get("phase") != "parked":
-        if lease.get("phase") == "integration" or c.get("status") != "review":
+        if lease.get("phase") == "integration" or handoff != "review":
             return Action(key, "held", reason=f"{header} held by {lease.get('holder')}")
     if status not in ("open", "review"):
         return Action(key, "blocked", reason=f"claim {header} is {status}; reconcile terminal disposition")
+    if card is not None and not head_declares(card, number):
+        declared = (f"{card.get('status')} with pr = {card.get('pr')}" if card
+                    else "absent or unreadable")
+        return Action(key, "blocked", reason=(
+            f"PR #{number}'s exact-head {header} card is {declared}: take-review refuses an "
+            f"undeclared handoff; its producer finishes it, or marks review with pr = {number}"))
     if lease is None:
         return Action(key, "eligible",
                       reason=f"{how} (recovers unreserved work; provenance unattested, gates unchanged)")
@@ -245,7 +312,7 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     return Action(key, "eligible", reason=how)
 
 
-def structural_signals(prs, claims, all_holds, live, shapes=None):
+def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=None):
     """Cheap whole-open-PR coverage, including items outside the bounded check scan.
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
@@ -255,6 +322,7 @@ def structural_signals(prs, claims, all_holds, live, shapes=None):
     """
     signals = []
     shapes = shapes or {}
+    head_cards = head_cards or {}
     for p in prs or ():
         n, head = p.get("number"), (p.get("head") or {}).get("sha")
         cid = claim_header(p.get("body"))
@@ -263,7 +331,7 @@ def structural_signals(prs, claims, all_holds, live, shapes=None):
                 or (p.get("base") or {}).get("ref", "master") != "master"):
             continue
         a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
-                               shape=shapes.get(n))
+                               shape=shapes.get(n), card=head_cards.get(n))
         c = claims.get(cid) or {}
         lease = _lease(cid, all_holds)
         stranded = (a.state == "eligible" and (
@@ -276,7 +344,8 @@ def structural_signals(prs, claims, all_holds, live, shapes=None):
 
 
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
-                    release_ids=(), can=None, fresh=True, shapes=None):
+                    release_ids=(), can=None, fresh=True, shapes=None, head_cards=None,
+                    conflicts=None):
     """One deduplicated first-priority recovery frontier from fresh shared state.
 
     Adds supply and release obstructions (from frontier's existing derivations)
@@ -295,12 +364,16 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     if shapes is None:
         shapes = {n: OBSERVED_SHAPES[(n, h)] for n, h in heads.items() if (n, h) in OBSERVED_SHAPES}
     shapes = dict(shapes)
+    if head_cards is None:
+        head_cards = {n: OBSERVED_HEAD_CARDS[(n, h)] for n, h in heads.items()
+                      if (n, h) in OBSERVED_HEAD_CARDS}
+    head_cards = dict(head_cards)
     if fresh is True:
-        signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes))
+        signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes, head_cards))
 
     def integration_key(n, h):
         a = integration_action(n, h, headers.get(n), claims=claims, all_holds=all_holds,
-                               live=live, can=can, shape=shapes.get(n))
+                               live=live, can=can, shape=shapes.get(n), card=head_cards.get(n))
         for dep in a.dependencies:
             if dep.startswith("consolidate:"):
                 actions[dep] = consolidation_action(dep.split(":", 1)[1],
@@ -309,7 +382,8 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
         return a.key
 
     def claim_key(cid):
-        a = claim_action(cid, claims=claims, all_holds=all_holds, live=live, can=can)
+        a = claim_action(cid, claims=claims, all_holds=all_holds, live=live, can=can,
+                         conflicts=conflicts)
         actions[a.key] = a
         return a.key
 
@@ -479,6 +553,7 @@ def observe(*, limit=12, queue_state=None, f=None):
             if changed is not None:
                 OBSERVED_SHAPES[(number, head)] = f.admission_shaped(
                     f.claim_header(pr.get("body")), changed)
+        OBSERVED_HEAD_CARDS[(number, head)] = head_card(f, head, f.claim_header(pr.get("body")))
         signals.extend(lineage_signals(number, head, f.claim_header(pr.get("body")),
                                        cards, fresh=True))
         if not repo or not shutil.which("gh"):
@@ -568,7 +643,8 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                 signals = [sig for sig in signals if not sig.action.startswith("integration:")]
         projected = sensed_frontier(
             signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
-            pressure=pressure, release_ids=release_ids, can=can, fresh=True)
+            pressure=pressure, release_ids=release_ids, can=can, fresh=True,
+            conflicts=getattr(f, "conflicts", None))
     except (Exception, SystemExit) as exc:  # the sensor must never break brief
         return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
                 "this is not an empty frontier"]
