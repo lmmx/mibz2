@@ -1,14 +1,14 @@
 {
-  "archived": 7,
+  "archived": 9,
   "attempts": 0,
   "blocked": 1,
   "custody_deadline": "2026-11-30T12:21:48Z",
   "mode": "swarm",
-  "reason": "peers 7, 5, 10, 11, 4, 8, 19 retired (depart --repo exit 0, holds released; PRs #1757, #1761, #1762, #1763, #1764, #1766, #1767 merged); peer 13 blocked (unreleased hold/orphaned-pr-handoff; incident PR #1765 merged); 12 active",
+  "reason": "peers 7, 5, 10, 11, 4, 8, 19, 9, 16 retired (depart --repo exit 0, holds released; PRs #1757, #1761, #1762, #1763, #1764, #1766, #1767, #1772, #1771 merged); peer 13 blocked (unreleased hold/orphaned-pr-handoff; incident PR #1765 merged); peer 14 under depart check; 9 active",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-30T10:21:48Z",
   "state": "active",
-  "unarchived": 13,
-  "updated_at": "2026-11-30T11:20:39Z"
+  "unarchived": 11,
+  "updated_at": "2026-11-30T11:22:14Z"
 }
