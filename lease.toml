@@ -1,10 +1,11 @@
 id = "scanner-two-lane-interleave"
 holder = "claude"
-session = "47213171a509"
-claimed_at = "2026-11-29T13:29:33+00:00"
-expires = "2026-11-29T16:29:33+00:00"
+instance = "b36a269d78fe99bb"
+session = "b7de736ec93b"
+claimed_at = "2026-11-30T02:31:24+00:00"
+expires = "2026-11-30T10:31:24+00:00"
 owned_paths = []
 mechanisms = []
-base = "87b6571bb0230d797c21281a4ff56457f82630e3"
-released = true
+base = "91b7d73f2986c9c6c276e658e5c742c79356a13d"
+released = false
 purpose = "consolidation"
