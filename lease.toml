@@ -1,0 +1,11 @@
+id = "bench-text-corpus-fixed"
+holder = "claude"
+instance = "bbec07fa749ae921"
+session = "7e0e1daa57dc"
+claimed_at = "2026-11-30T06:10:48+00:00"
+expires = "2026-11-30T09:10:48+00:00"
+owned_paths = []
+mechanisms = []
+base = "e719be13ee74772055180bfce4cf08b9f95a265a"
+released = false
+purpose = "consolidation"
