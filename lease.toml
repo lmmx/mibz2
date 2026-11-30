@@ -1,10 +1,10 @@
 id = "frontier-damage-hardening"
 holder = "claude"
-instance = "d4b852ff3e33c6c4"
-session = "664d047259ec"
-claimed_at = "2026-11-30T06:09:13+00:00"
-expires = "2026-11-30T09:09:13+00:00"
+instance = "9638d387a38a417d"
+session = "a00e7be6261d"
+claimed_at = "2026-11-30T07:27:14+00:00"
+expires = "2026-11-30T10:27:14+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/continuation.py"]
 mechanisms = ["frontier-damage-hardening"]
-base = "89c8dc8bbae6a8d9bad0eca17d7d897c239ebb35"
-released = true
+base = "78ce5166de80df8682400c6548d147f14c6f5b6b"
+released = false
