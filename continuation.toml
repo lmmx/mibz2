@@ -1,0 +1,11 @@
+action = "merge-return-band-alignment"
+by = "antigravity"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796066484
+dep = "pr:1901@e65d3ae4cede68ee3da64ac893ce09f1f62cb9c8"
+independent = false
+key = "permutation-atlas-valuation--merge-return-band-alignment"
+next = "Verify exact head e65d3ae4cede68ee3da64ac893ce09f1f62cb9c8 with coord.py head-sha, confirm check-commit, no-ai-attribution, frontier check, scope and pre-commit.ci - pr green (code/wheel/sdist jobs unreachable on this atlas/valuation/delta-only diff vs merge base f657bfde; mirror cancelled by concurrency), squash-merge PR #1901 with expectedHeadSha and explicit message (no AI attribution), confirm coord.py head-sha --merged, and close continuation; recurring claim permutation-atlas-valuation stays open."
+priority = 2
+state = "waiting"
