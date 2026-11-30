@@ -1627,6 +1627,59 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("generation 1 of 3 open", r.stdout)
 
+    def test_foreign_reswarm_does_not_clock_generation_five(self):
+        # #1904: after 32 verified departures, an independent 40-peer wave still has 35 peers.
+        b = self.sb.clone("other-custodian")
+        batch = tool(b, "swarm.py", "run", "start", "--mode", "reswarm").stdout.split()[1]
+        config = PULSE.replace("pulse_generations = 3", "pulse_generations = 12")
+        config = config.replace("pulse_max_launches = 5", "pulse_max_launches = 45")
+        self.sb.commit("frontier/swarm.toml", config)
+        tag = self.start()
+        generations = [{"n": n, "planned": 8, "charged": 8, "sealed": "spent"} for n in range(1, 5)]
+        self.edit(tag, generation=4, attempts=32, started=32, archived=32, generations=generations)
+        args = ["--generation", "5", "--unarchived", "0", "--unhanded", "0",
+                "--uncertain", "0", "--spare", "4"]
+        for state in ("launching", "active", "draining"):
+            self.edit(batch, state=state, started=40, archived=5, unarchived=35)
+            result = tool(self.a, "swarm.py", "run", "barrier", tag)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("independent reswarm", result.stdout)
+            for capacity in ([], ["--headroom", "0", "--arrivals", "0"],
+                             ["--headroom", "3", "--arrivals", "4"]):
+                result = tool(self.a, "swarm.py", "run", "open", tag, *args, *capacity)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(self.record(tag)[1]["generation"], 4)
+        # Limit both by actual native headroom and by the remaining distinct supply.
+        before = self.record(tag)[1]
+        capacity = ["--headroom", "3", "--arrivals", "3"]
+        result = tool(self.a, "swarm.py", "run", "open", tag, *args, *capacity)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
+        self.edit(tag, **before)
+        self.edit(batch, state="stopped")
+        result = tool(self.a, "swarm.py", "run", "open", tag, *args, *capacity)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
+
+    def test_legacy_finite_attribution_requires_current_native_attestation(self):
+        tag = self.start()
+        b = self.sb.clone("legacy")
+        batch = tool(b, "swarm.py", "run", "start", "--mode", "swarm").stdout.split()[1]
+        m = module(self.a)
+        sha, old = self.record(batch)
+        old.pop("custodian", None)
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + batch, "run.json", old, sha, "legacy")[0])
+        pin = self.record(batch)[0]
+        report = ["swarm.py", "run", "barrier", tag]
+        self.assertNotEqual(tool(self.a, *report).returncode, 0)
+        args = ["--independent-run", f"{batch}@{pin}"]
+        self.assertEqual(tool(self.a, *report, *args).returncode, 0)
+        self.edit(batch, state="draining")
+        self.assertNotEqual(tool(self.a, *report, *args).returncode, 0)
+        self.edit(batch, custodian=self.record(tag)[1]["custodian"])
+        current = ["--independent-run", f"{batch}@{self.record(batch)[0]}"]
+        self.assertNotEqual(tool(self.a, *report, *current).returncode, 0)
+
     def test_departure_observations_block_and_unknown_admits_nobody(self):
         tag = self.start()
         before = self.record(tag)[0]
