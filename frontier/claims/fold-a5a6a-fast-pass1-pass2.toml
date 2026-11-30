@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "idea"
+status = "dropped"
+merged_into = "mtf-fold-streaming-admission"
 owned_paths = ["src/runs/fold.rs", "src/open.rs", "src/open/outq.rs"]
 mechanisms = ["mtf-fold-pass1-vptest", "outq-slot8-hoist-nomark"]
 needs_louis = ""
@@ -16,6 +17,8 @@ In `#1305` (`docs/notebook/2026-11-28-explore-composed-worker-stack.md`), `A5+A6
 4. Accelerate `bitmap_within_dense_cap` with `#[target_feature(enable = "bmi1,bmi2,lzcnt")]` + inner `while w != 0` + `_bzhi_u64` (`-38.4%..-41.3%` on Wikidata's 31 dense-band blocks, `0` stack stores, `0` `vzeroupper`).
 
 Does porting this `F8` stack into `src/runs/fold.rs`, `src/open.rs`, and `src/open/outq.rs` (sequenced after `mtf-fold-streaming-admission`) cut `wikidata` `1W` `OpenCells` worker CPU by `>= 3.0%` on both `base` and `jcc` (`>= 4.0%` `native`) with `0 B` RSS growth, `0` `vzeroupper`/`0` `ymm` in `fill_batch_avx2` and `push_slow`, Miri `0` UB, and zero guard regressions across all 6 guard corpora?
+
+**Merged into `mtf-fold-streaming-admission` on 30 November 2026 (consolidation, delta `2026-11-30-fold-a5a6a-fast-pass1-pass2-merge.md`).** Primary-code audit against `origin/master` (`ae059fbf`) and both preserved branches confirmed that `origin/build/mtf-fold-full-f8` (`16f37aa2596273911d02219ad9d8da6da78c8fb8`) is a strict superset of `origin/build/fold-a5a6a-fast-pass1-pass2` (`4fe4f865e128dc104d39d5e1c94c6a2b6c8b8a00`): `4fe4f865` is an earlier precursor that implements levers (1)–(3) but omits lever (4) (`bitmap_prescan_bmi2`) and lazy `thin[a]` (`cap_thin: [u32; 256]`), whereas `16f37aa2` already carries all four levers, lazy `thin[a]`, `buf.len()` preservation (`src/open.rs:1364`), streaming admission, single-buffer output pooling, and `bench-mtf-fold-i9` (cherry-picking cleanly across `src/` onto `origin/master` with zero changes to `src/runs/fold.rs`, `src/open.rs`, `src/open/outq.rs`, or `src/lib.rs` since `60db3337`). Carrying a second obligation over the exact same `src/` paths would duplicate work; obligations, `Slot8` coordination with `default-a5a6a-fast-build` (`f451359d`), and synthesis-43 / `#1751` re-freeze notes move to `mtf-fold-streaming-admission` via an advisory Flag.
 """
 why = """
 Directly attacks the #2 remaining `B4` worker stage (`30.0%` of `B4` worker CPU, worth `~-3.7%..-6.6%` of total `B4` worker CPU on top of `mtf-fold-streaming-admission`), reuses `#1274`'s i9-verified Pass 1 mechanism, keeps `src/open/outq.rs` strictly `#![forbid(unsafe_code)]`, adds `0 B` heap/RSS, and preserves `s.ll.len()` to prevent the `21.5–22.3 ms` `memset(0)` trap when composed with `L6a`.
