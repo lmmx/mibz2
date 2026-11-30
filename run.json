@@ -13,15 +13,218 @@
   },
   "custody_deadline": "2026-11-30T13:19:44Z",
   "deadline": "2026-11-30T12:49:44Z",
-  "generation": 0,
-  "generations": [],
+  "generation": 1,
+  "generations": [
+    {
+      "barrier": {
+        "spare": 5,
+        "unarchived": 0,
+        "uncertain": 0,
+        "unhanded": 0,
+        "workstation": "every one of 46 signalled queue entry(ies) has exact-pin evidence"
+      },
+      "charged": 0,
+      "held": [],
+      "master": "e2f1c054d9f6d240260518b2225d68ba4e7461bd",
+      "n": 1,
+      "observed_pins": [
+        [
+          "bench-miss-cost",
+          "5291bf2d5fdc81aa4aca92a902e2f5e3f547aaa0"
+        ],
+        [
+          "bench-eager-trim",
+          "8426934abb7dc196a23a38cd62b633f43e8fb193"
+        ],
+        [
+          "bench-fused",
+          "27c39f9f8447917b9bff678868f1adf1a884d0ee"
+        ],
+        [
+          "bench-knee",
+          "710c52a43270fef945d658147e8ff5b45730537e"
+        ],
+        [
+          "bench-unpinned",
+          "ee6ae471b2853008d70434668872955602b099c5"
+        ],
+        [
+          "bench-imc-ten",
+          "d0d9426658464df803a5b577f8b6660ca4433899"
+        ],
+        [
+          "bench-admit",
+          "bb0041305264beb35451c10446824579072d93d9"
+        ],
+        [
+          "bench-recalibrate",
+          "cee992969fd92736abb2c5aa2431b789eb391647"
+        ],
+        [
+          "bench-sustain",
+          "3b8aa41d474e1fa3a95cc7f5bb59060e0d7f542b"
+        ],
+        [
+          "bench-open-return",
+          "8045ce811358070fa47afbb4c055a58aecc4ccd6"
+        ],
+        [
+          "bench-opend-sweep",
+          "23b7ae315ff82e7738889c45a1b849b9f7c1a8c5"
+        ],
+        [
+          "bench-open-port-3",
+          "db004d00c1715d65f541184f9eb92eb85b200f7b"
+        ],
+        [
+          "bench-recalibrate-057",
+          "9ba4416acc9911f2dbd668e6d9895be52c485a76"
+        ],
+        [
+          "bench-open-vec16",
+          "df4accbbe72b7f06879115fe44656b8cd4135154"
+        ],
+        [
+          "bench-recalibrate-058",
+          "c695b930687aac71fcedcd338511f84ce330af2c"
+        ],
+        [
+          "bench-open-lanes",
+          "6173c14b2eafb1c69404f020c8ca80fcbc1412d1"
+        ],
+        [
+          "bench-open-r4",
+          "2d56f627ea3bd7d0fe28dff3dc4808c9175feed1"
+        ],
+        [
+          "bench-open-diet",
+          "ad512470518b06362b781f14a9580663e236de73"
+        ],
+        [
+          "bench-recalibrate-diet",
+          "d62890fb765f79b5c7a1ad1d083d1c86713a67fd"
+        ],
+        [
+          "bench-open-relay8",
+          "69f9f988ba5664b75dc18c4d79786ef8ce3cc677"
+        ],
+        [
+          "bench-open-stack",
+          "be71c41d76b3d38e1ecf95a70e5c28ede4ea09c9"
+        ],
+        [
+          "bench-open-r5",
+          "ef8e9d88c084072977d9b53b8cec05d8720e8954"
+        ],
+        [
+          "bench-recalibrate-stack",
+          "4792f7fc65f66ad73e95e36fdd9a80c6b805018b"
+        ],
+        [
+          "bench-emit-cost",
+          "1aa8757501ca1887283e72af92c95fd03435d063"
+        ],
+        [
+          "bench-parscan-c37",
+          "d022f2b66b82f9ccc13c9de61467e98e071f2d4e"
+        ],
+        [
+          "bench-wormhole-plateau",
+          "3dd05e450e8fff361d431a50abbf8395c1ee0bed"
+        ],
+        [
+          "bench-block-reader-on-wormhole",
+          "c3718eb192649e76214eff54b3b480ef742996b8"
+        ],
+        [
+          "bench-recalibrate-plateau",
+          "1bc8c8b8a35cf38102e1f996f9e571d765a02fca"
+        ],
+        [
+          "bench-parscan-stream",
+          "584d0c2e090c7845de002a94da542746ef653a35"
+        ],
+        [
+          "bench-block-symbols-tiled-zero-fill",
+          "a257fe1a8e20aefd5b771049860de68d729a79aa"
+        ],
+        [
+          "bench-squared-trace-prescreen",
+          "7aea9ffae957cac931fb15893c41a9ddce708ab1"
+        ],
+        [
+          "bench-emit-cost-sq",
+          "92a09f1473fa303029cbb158206b71e799cc131b"
+        ],
+        [
+          "bench-four-arm",
+          "5731db1908d58fa4a51d22baf473d2f61ccd670e"
+        ],
+        [
+          "bench-scan-profile",
+          "a02e59e711fc18c21df2ba38fa0238417da66456"
+        ],
+        [
+          "bench-character",
+          "94cb742dfb2168c9b8aadd27246f43349e171a6d"
+        ],
+        [
+          "bench-ideal-matrix",
+          "e9d5e778251d4cba3d51922d29688318ef23eca6"
+        ],
+        [
+          "bench-zero-copy-floor",
+          "1e27e46f972f37cf25678c1ba43c936453d772ba"
+        ],
+        [
+          "bench-pooled-scan",
+          "1f6a578ce3c1d48c0e1ff67e43c7c87a4aa11186"
+        ],
+        [
+          "bench-scanner-seam-window",
+          "3ae44390ade27cf105fc301b702e2eca9ab25fe2"
+        ],
+        [
+          "bench-a6b-endpoint",
+          "bdcfeeeb2154a90dda0f24ea8069cb8710168184"
+        ],
+        [
+          "bench-scanner-coalesced",
+          "96e574a7b3b12d3dfa86e85f02538851e5a1e6e7"
+        ],
+        [
+          "bench-jcc-aligned-release",
+          "256566b7ceaa45913b0615199e6ef69d02c00603"
+        ],
+        [
+          "bench-scanner-adaptive-seam",
+          "0fda23812aecd8e170a88cb226933cf0fe318630"
+        ],
+        [
+          "bench-runs-front-i9",
+          "18d4d6c41ada9179b87420b2b81c78de239d50be"
+        ],
+        [
+          "bench-a6b-zero-rss",
+          "b741d123031a1ea469f35c7de178c605da2db8f4"
+        ],
+        [
+          "bench-input-window-rss-trim",
+          "523525ab02e7ec451663ade8a2bbb7eedf2f0416"
+        ]
+      ],
+      "opened_at": "2026-11-30T01:40:48Z",
+      "orphan_tags": 52,
+      "planned": 5
+    }
+  ],
   "mode": "pulse",
-  "phase": "barrier",
-  "reason": "generation 1 waits at barrier: bench-release-scaling@a9616449 bundle (evidence 875a979) carries no commit.txt, so ledger cannot see it; clears only when release-0-5-21 readback retires the queue line; incident PR #1698",
+  "phase": "admitting",
+  "reason": "generation 1 open: up to 5 start(s)",
   "requested": null,
   "started": 0,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-11-30T01:22:15Z"
+  "updated_at": "2026-11-30T01:40:48Z"
 }
