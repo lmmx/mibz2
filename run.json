@@ -1,5 +1,5 @@
 {
-  "archived": 33,
+  "archived": 36,
   "attempts": 41,
   "blocked": 0,
   "bounds": {
@@ -1061,11 +1061,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g5: #6 archived with an empty draw (readbacks and explore/synthesise all held; did not try editorial/consolidation); 8 active",
+  "reason": "g5: #2 (#1737), #3 (#1738 text slowdown NOT L3), #8 (#1741 at review) archived; #1 #4 #5 #7 (bisecting oracle failure on master) #9 active",
   "requested": null,
   "started": 41,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 8,
-  "updated_at": "2026-11-30T07:33:09Z"
+  "unarchived": 5,
+  "updated_at": "2026-11-30T07:39:49Z"
 }
