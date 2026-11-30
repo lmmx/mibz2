@@ -6,6 +6,7 @@
 - **Kind:** `online`, unpriced. Not a price-linked `catalog.json` row.
 - **Frozen protocol:** `research/permutation-constructor-probes/band-bipartite-f1a/protocol-v3.md`, committed at `925813784d573e9eb368142c76a3a0ca5211043d` before any `v3` timing.
 - **Implementation:** `8e3612c9f75e1ba13619886ca8f0ff4dbba64ae8` (`run_band_bipartite_v3` in `src/band_bipartite.rs`; `#![forbid(unsafe_code)]`, standalone crate, no `src/` or root `Cargo.toml` change).
+- **Pin reachability:** both pins sit on branch `research/constructor-golf-v3-pins`, whose tip is `8e3612c9` and whose parent is `92581378`. The squash merge carries a byte-identical `src/` (`git diff --stat 8e3612c9 <merge> -- research/permutation-constructor-probes/band-bipartite-f1a/src` is empty).
 - **Raw logs:** `data/heldout_v3_container.txt`, `data/exact_v3_container.txt` in the probe directory.
 
 ## What changed
