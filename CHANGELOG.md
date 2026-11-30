@@ -97,8 +97,30 @@ the reference trim at every judged count, pinned (4, 6, 8, 10) and unpinned (4, 
 **Features reviewed (RELEASING §3.3):** `Cargo.toml` and `pyproject.toml` differ from `v0.5.21`
 only in their version; their features stand as 0.5.21 reviewed them.
 
-**Release scaling (RELEASING §5) and the team threshold (§5a):** queued on the i9 at the tag
-commit `88178376`; recorded here when they return.
+**Release scaling (RELEASING §5):** 0.5.22 against 0.5.21 on the i9-10900K
+(`release-scaling/run-20261130T053622Z`, evidence `e57a1500`, sha256 `645034e2…f92d6`, commit
+`88178376`; `bench/release-scaling/2026-11-30-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.22/`, 10
+rounds, Wikidata 210 MB, 240/240 byte-identical): **flat at every count, on wall and on CPU.**
+Every 0.5.21/0.5.22 wall interval spans 1: 1.001 [0.957, 1.046] at 1 thread (best walls 0.340 and
+0.342 s), 0.990 at 2, 0.992 at 4, 0.996 [0.989, 1.003] at 8, 1.003 [0.995, 1.012] at 10, and
+0.996–1.036 at 12, 16 and 20 (SMT, unpinned). No CPU interval excludes 1. This corpus is
+Wikidata, where the preflight's 1-thread gain was within noise (0.971 [0.934, 1.010]); the
+release's measured gain is on `text` and the run-heavy inputs, above. lbzip2 2.5 is 6.91× the
+wall at 1 thread, 7.89× at 8 and 8.71× at 10. No pooled ratio moved, so no within-mode reading
+(§5.4) is needed.
+
+**The team threshold (RELEASING §5a): unmoved.** `crossover/run-20261130T054722Z`, evidence
+`c628a785` (sha256 `d8d604ef…c245c`, commit `88178376`, 10 rounds on Wikidata, 400/400 same
+bytes). No team arm is faster than the shipped decoder at any count: `mibz2-team2` is
+1.234–2.397 wall and `mibz2-team3` is 1.412–2.337 wall at 4–10 threads. At the trimmed worker
+counts, `mibz2-workers-w` is 1.305 [1.260, 1.351] at 6 threads, 1.035 [1.013, 1.058] at 8 and
+1.065 [1.046, 1.084] at 10. At 4 threads it is 0.978 [0.957, 0.998] wall, the first run whose
+upper bound falls below 1 there (0.989 spanning 1 at 0.5.21), for 1.069 [1.055, 1.083] CPU and 89
+vs 69 MB RSS. That concerns the 4-thread worker plan, not the team threshold; the §5c
+recalibration on the same decoder inputs kept the shipped lazy `4/16` against its alternatives
+under Holm correction, so this single uncorrected interval is recorded here, not adopted. Sanity (the same plan as shipped): 0.977 [0.947, 1.007] at 5,
+0.987 [0.967, 1.008] at 7 and 1.002 [0.973, 1.032] at 9 threads, every CPU interval spanning 1.
+SMT counts (12, 16, 20), reported only: `mibz2-workers-w` 0.981–1.115 wall (1.324–1.549 CPU).
 
 ## [0.5.21](https://github.com/lmmx/mibz2/compare/v0.5.20...v0.5.21) - 2026-11-30
 
