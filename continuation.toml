@@ -1,0 +1,11 @@
+action = "integrate-retained-fold"
+by = "codex"
+claim = "mtf-fold-streaming-admission"
+critical = false
+declared_at = 1796039945
+dep = "pr:1786@3b2bdf7f8311d69cf64d1f47cd78356a168f0e7e"
+independent = true
+key = "mtf-fold-streaming-admission--integrate-retained-fold"
+next = "Resolve the disposition-only verify refusal documented in frontier/incidents/2026-11-30T115853Z-dca7aa.md through ordinary frontier integration work, then acquire and integrate #1786 at the pinned head once all gates pass. Retain idea status and the frozen stop test."
+priority = 2
+state = "waiting"
