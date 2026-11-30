@@ -1,14 +1,14 @@
 {
-  "archived": 25,
+  "archived": 35,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T23:54:18Z",
   "mode": "reswarm",
-  "reason": "Wave 2: 25/40 peers independently verified and retired (added merged #1866 #1877 #1885 #1889 #1891 #1893 #1898 #1950 #1951 #1953 #1954 #1955 synthesis-56 #1956 #1957 #1958 #1959 #1960); 9 idle being verified, 6 active",
+  "reason": "Wave 2: 35/40 peers independently verified and retired (added merged #1961 #1962 #1963 #1964 #1965 #1966 #1967 #1968; closed stale #1926; PR #1969 P1 admission handoff; PR #1940 remediation yield-review); 1 idle verifying (Peer 02), 4 active (Peers 01, 03, 16, 27)",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T21:54:18Z",
   "state": "active",
-  "unarchived": 15,
-  "updated_at": "2026-11-30T23:07:26Z"
+  "unarchived": 5,
+  "updated_at": "2026-11-30T23:11:11Z"
 }
