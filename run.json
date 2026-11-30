@@ -1,5 +1,5 @@
 {
-  "archived": 12,
+  "archived": 14,
   "attempts": 14,
   "blocked": 0,
   "bounds": {
@@ -425,11 +425,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g2: #3 (deferred pin fix to #1709, branch preserved) and #7 (#1712 claim-field validation) archived; #4 (#1709) and #9 active",
+  "reason": "g2 complete: 9 of 9 archived, unpushed_work false; bundle-pin-provenance fix merged (#1709), claim-field validation (#1712), release-0-5-22 opened (#1707)",
   "requested": null,
   "started": 14,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-30T03:14:32Z"
+  "unarchived": 0,
+  "updated_at": "2026-11-30T03:27:02Z"
 }
