@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.21](https://github.com/lmmx/mibz2/compare/v0.5.20...v0.5.21) - 2026-11-30
+
+### <!-- 1 -->Features
+
+- *(frontier)* starved-queue prototype supply and read-only ready-tag hygiene ([#1676](https://github.com/lmmx/mibz2/pull/1676))
+- *(frontier)* pulsed flux generations, rebased from #1540 onto master ([#1655](https://github.com/lmmx/mibz2/pull/1655))
+
+### <!-- 3 -->Performance
+
+- *(stream)* keep the scanner's syms buffer across a stream's end ([#1594](https://github.com/lmmx/mibz2/pull/1594))
+
+### <!-- 4 -->Documentation
+
+- *(notebook)* pinned i9 wall as floor x excess, and the 5T rescue's room ([#1659](https://github.com/lmmx/mibz2/pull/1659))
+- *(changelog)* record 0.5.20 i9 release-scaling and crossover; close release-0-5-20 ([#1639](https://github.com/lmmx/mibz2/pull/1639))
+- *(changelog)* 0.5.20 measured notes and moonshot lockfile ([#1638](https://github.com/lmmx/mibz2/pull/1638))
+
+### <!-- 9 -->Other
+
+- *(release-0-5-21)* v0.5.21 i9 preflight read, PASS; dequeued ([#1690](https://github.com/lmmx/mibz2/pull/1690))
+- *(explore)* text's extra shootdowns are mremap ratchets and an arena-side source, too small for its walk cliff ([#1688](https://github.com/lmmx/mibz2/pull/1688))
+- *(release-0-5-21)* preflight queued at 34160f8a; paired CI bench neutral ([#1689](https://github.com/lmmx/mibz2/pull/1689))
+- forty-first synthesis, #1660's pattern/8 loss is mmap churn after all ([#1686](https://github.com/lmmx/mibz2/pull/1686))
+- *(low-thread-open-unification)* retain at the current fingerprint (consolidation) ([#1685](https://github.com/lmmx/mibz2/pull/1685))
+- admit rle1-unrle-runtime-switch (consolidation) ([#1684](https://github.com/lmmx/mibz2/pull/1684))
+- *(rle1-2load-split-arms)* both split arms STOP; unrle carries the stage gain and the random loss ([#1682](https://github.com/lmmx/mibz2/pull/1682))
+- take-review acquires a pending PR whose head card closes the claim ([#1681](https://github.com/lmmx/mibz2/pull/1681))
+- review receipts for incidents 184237Z-2bca59 and 184445Z-2c15ce ([#1680](https://github.com/lmmx/mibz2/pull/1680))
+- *(input-window-rss-trim)* i9 readback STOP on pattern/8; rescue for exposed per-block buffer churn ([#1678](https://github.com/lmmx/mibz2/pull/1678))
+- fortieth synthesis, false CODE REDs share one cause, and #1660's pattern STOP is not the allocator ([#1679](https://github.com/lmmx/mibz2/pull/1679))
+- admit rle1-2load-split-arms (consolidation) ([#1675](https://github.com/lmmx/mibz2/pull/1675))
+- *(explore)* 1 MiB scanner lookahead covers every standard-encoder block ([#1677](https://github.com/lmmx/mibz2/pull/1677))
+- queue sensor counts unevidenced ready entries since the last release, not only the last three ([#1669](https://github.com/lmmx/mibz2/pull/1669))
+- independent review of the take-review-closing-card fix, delta ([#1671](https://github.com/lmmx/mibz2/pull/1671))
+- take-review-closing-card handoff delta (fix preserved on branch) ([#1670](https://github.com/lmmx/mibz2/pull/1670))
+- idea sensed-integration-head-card, delta ([#1668](https://github.com/lmmx/mibz2/pull/1668))
+- card take-review-closing-card (take-review deadlock on disposition PRs) ([#1667](https://github.com/lmmx/mibz2/pull/1667))
+- record the disposition-PR acquisition deadlock; drop take-review-lapsed-consolidation ([#1666](https://github.com/lmmx/mibz2/pull/1666))
+- drop take-review-consolidation-base (duplicate of #1653), delta ([#1656](https://github.com/lmmx/mibz2/pull/1656))
+- mark pulsed-flux done after #1655; integration delta ([#1664](https://github.com/lmmx/mibz2/pull/1664))
+- drop take-review-stale-lease-base (duplicate); mark consolidation-lease-base-relief done after #1653 ([#1662](https://github.com/lmmx/mibz2/pull/1662))
+- drop consolidation-lease-recovery (duplicate of #1653) ([#1661](https://github.com/lmmx/mibz2/pull/1661))
+- take-review recovers a PR whose only hold is a finished consolidation lease ([#1653](https://github.com/lmmx/mibz2/pull/1653))
+- thirty-ninth synthesis, the release-scaling recipe writes no pin, and the segmented arena's denominator moved with the machine ([#1658](https://github.com/lmmx/mibz2/pull/1658))
+- rest take-review-lapsed-consolidation (duplicate of #1653) ([#1654](https://github.com/lmmx/mibz2/pull/1654))
+- drop consolidation-base-recovery, a duplicate of #1653 ([#1657](https://github.com/lmmx/mibz2/pull/1657))
+- delta on the duplicate repair burst behind #1540's deadlock ([#1651](https://github.com/lmmx/mibz2/pull/1651))
+- retain and narrow pinned-trim-cliffs-rescue (consolidation) ([#1649](https://github.com/lmmx/mibz2/pull/1649))
+- close #1540 to break the pulsed-flux admission deadlock ([#1652](https://github.com/lmmx/mibz2/pull/1652))
+- record the seven parallel remedies for #1540's CODE RED ([#1650](https://github.com/lmmx/mibz2/pull/1650))
+- admit workstation-prototype-supply with its #1540 implementation pin ([#1647](https://github.com/lmmx/mibz2/pull/1647))
+- incident, six claim ids registered for one CODE RED remedy ([#1648](https://github.com/lmmx/mibz2/pull/1648))
+- register consolidation-base-recovery, the take-review deadlock behind #1540 ([#1642](https://github.com/lmmx/mibz2/pull/1642))
+- open consolidation-lease-recovery (P1, CODE RED #1540 has no acquisition path) ([#1640](https://github.com/lmmx/mibz2/pull/1640))
+- open take-review-consolidation-base (CODE RED acquisition deadlock on #1540) ([#1643](https://github.com/lmmx/mibz2/pull/1643))
+- register take-review-stale-lease-base (impossible acquisition behind #1540) ([#1641](https://github.com/lmmx/mibz2/pull/1641))
+- register take-review-lapsed-consolidation (CODE RED #1540 has no acquisition path) ([#1644](https://github.com/lmmx/mibz2/pull/1644))
+- multistream-head-split attribution names a traced S/W source (consolidation) ([#1646](https://github.com/lmmx/mibz2/pull/1646))
+
 ## [0.5.20](https://github.com/lmmx/mibz2/compare/v0.5.19...v0.5.20) - 2026-11-29
 
 ### <!-- 1 -->Features
