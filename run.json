@@ -1,5 +1,5 @@
 {
-  "archived": 21,
+  "archived": 22,
   "attempts": 23,
   "blocked": 0,
   "bounds": {
@@ -637,11 +637,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g3: #2 (synthesis 45, #1718) archived; #1 (release readback) and #3 (#1720) active",
+  "reason": "g3: #3 (#1720 loaders) archived; #1 (release-0-5-22 readback) active",
   "requested": null,
   "started": 23,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-30T04:55:55Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T05:01:48Z"
 }
