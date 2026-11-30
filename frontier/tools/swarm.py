@@ -1,8 +1,9 @@
 """Launch, quiet, run records, incidents and departure feedback: the mechanics of frontier/SWARM.md.
-    swarm.py settings                         launch target, Claude ceiling, quiet state, flux bounds
+    swarm.py settings                         launch targets, Claude ceiling, quiet state, flux bounds
     swarm.py incidents                        unreviewed operational incident reports, by kind
     swarm.py runs                             every run record on origin (swarm/run/*)
     swarm.py run start --mode swarm|reswarm|flux|pulse [--requested N]   publish a new run record
+                          [--equivalent-peers]  ordinary non-Claude peers, after verified preflight
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
                           [--state launching|active|draining|stopped] --reason R
     swarm.py run charge TAG --live N --spare N --useful N --pending N --duplicates N
@@ -219,10 +220,12 @@ def drained(ref="origin/master"):
     return "drain: max_live_holds is 0" if cap == 0 else None
 
 
-def launch_target(values):
-    """The number of fresh siblings one explicit `swarm` may request. Invalid means none."""
+def launch_target(values, *, equivalent_peers=False):
+    """Ordinary launch ceiling; opt in only for verified non-Claude equivalent peers."""
     if "invalid" in values or values.get("unreadable") or "swarm_size" not in values:
         return 0
+    if equivalent_peers:
+        return max(0, values["swarm_size"])
     claude = values.get("claude_swarm_size", CLAUDE_DEFAULT)
     return max(0, min(values["swarm_size"], claude))
 
@@ -319,7 +322,9 @@ def runs():
     return sorted(found, key=lambda r: r[2].get("started_at", ""), reverse=True)
 
 
-def run_start(mode, requested):
+def run_start(mode, requested, *, equivalent_peers=False):
+    if equivalent_peers and mode not in ("swarm", "reswarm"):
+        sys.exit("--equivalent-peers is for ordinary swarm or reswarm only")
     unknown = fetch_master()
     if unknown:
         sys.exit(f"not started: {unknown}")
@@ -393,7 +398,9 @@ def run_start(mode, requested):
             record["deadline"] = stamp(end - dt.timedelta(minutes=bounds["reserve_minutes"]))
             record.update(generation=0, phase="barrier", generations=[])
     else:
-        target = launch_target(values)
+        target = launch_target(values, equivalent_peers=equivalent_peers)
+        if equivalent_peers:
+            record["equivalent_peers"] = True
         if requested is None:
             requested = target
         if not 0 < requested <= target:
@@ -1829,6 +1836,10 @@ def _main(argv):
             f"Claude ceiling {values.get('claude_swarm_size', CLAUDE_DEFAULT)})"
         )
         print(
+            f"equivalent-peer launch target: {launch_target(values, equivalent_peers=True)} "
+            "(ordinary non-Claude swarm/reswarm only; actual harness headroom and preflight apply)"
+        )
+        print(
             "flux: " + ", ".join(f"{k[5:]} {values.get(k)}" for k in INTS if k.startswith("flux_"))
         )
         print("pulse: " + ", ".join(f"{k[6:]} {values.get(k)}" for k in PULSE_INTS))
@@ -1853,7 +1864,9 @@ def _main(argv):
         if sub == "start":
             if opt("--mode") not in MODES:
                 sys.exit(f"--mode must be one of {MODES}")
-            run_start(opt("--mode"), num("--requested"))
+            run_start(
+                opt("--mode"), num("--requested"), equivalent_peers="--equivalent-peers" in argv
+            )
         elif sub == "note":
             run_note(
                 argv[3],
