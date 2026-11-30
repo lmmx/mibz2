@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T23:40:38Z",
   "mode": "reswarm",
-  "reason": "Native archives=0; verified terminal retirements=5; outstanding custody=1. Verified merged #1933 #1935 #1947, parked exact-head handoffs #1940 #1943, preserved independent checkouts. Remaining peer is handling #1930. No refill.",
+  "reason": "Finite reswarm complete: six fresh peers started in six available slots, target 40, 0 refusals, no refill. Native archives=0; verified terminal retirements=6; outstanding custody=0. Each checkout independently clean, preserved and idle. Four merges verified on master: #1930 #1933 #1935 #1947, corresponding holds released. Two integration reservations yielded and exact heads verified on origin: #1940 b72b7eff (repairs required), #1943 86084405 (wait for v0.5.23 publication). No custody wakeup outstanding.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-11-30T21:40:38Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-11-30T21:56:19Z"
+  "updated_at": "2026-11-30T21:56:58Z"
 }
