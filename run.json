@@ -1,5 +1,5 @@
 {
-  "archived": 0,
+  "archived": 3,
   "attempts": 5,
   "blocked": 0,
   "bounds": {
@@ -221,11 +221,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "generation 1 open at e2f1c054 (barrier cleared after #1699): 5 of 5 charged and started, each told only take one",
+  "reason": "g1: #1 (PR #1704 review handoff), #4, #5 archived, unpushed_work false; #2, #3 still active",
   "requested": null,
   "started": 5,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-11-30T01:42:07Z"
+  "unarchived": 2,
+  "updated_at": "2026-11-30T01:59:24Z"
 }
