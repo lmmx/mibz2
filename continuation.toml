@@ -1,0 +1,11 @@
+action = "integrate-incident-review"
+by = "codex"
+claim = "recovery-producer-base-ancestry"
+critical = false
+declared_at = 1796070153
+dep = "pr:1909@6a3ff78934b19013561874e0063c69beb7b4035e"
+independent = false
+key = "recovery-producer-base-ancestry--integrate-incident-review"
+next = "Verify the applicable PR checks and legacy statuses on this exact head, then integrate the incident receipt and idea through the ordinary exact-head squash merge gates. If already merged, verify and mark this continuation done."
+priority = 2
+state = "waiting"
