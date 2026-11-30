@@ -1513,6 +1513,49 @@ class PulseTests(unittest.TestCase):
 
     # ------------------------------------------------------------ cases
 
+    def test_terminal_custody_requires_preservation_and_recovered_capacity(self):
+        repo = self.sb.clone("independent")
+        def run(*args):
+            return tool(self.a, "swarm.py", "run", *args)
+        started = run("start", "--mode", "pulse", "--custody", "terminal")
+        self.assertEqual(started.returncode, 0, started.stderr)
+        tag = started.stdout.split()[1]
+        shared = ["--headroom", "2", "--arrivals", "0", "--spare", "2"]
+        local = ["--unhanded", "0", "--uncertain", "0", "--outstanding", "0"]
+        first = ["open", tag, "--generation", "1", "--unarchived", "0", *local, *shared]
+        self.assertEqual(run(*first).returncode, 0)
+        charge = ["charge", tag, "--generation", "1", "--attempt", "1", *shared]
+        self.assertNotEqual(run(*charge).returncode, 0)
+        self.assertNotEqual(run(*charge, "--peer", "one", "--repo", str(self.a)).returncode, 0)
+        admitted = run(*charge, "--peer", "one", "--repo", str(repo))
+        self.assertEqual(admitted.returncode, 0, admitted.stderr)
+        self.assertEqual(run("seal", tag, "--reason", "bounded wave").returncode, 0)
+        note = ["note", tag, "--started", "1", "--archived", "0", "--unarchived", "1",
+                "--busy-headroom", "1", "--generation", "1"]
+        self.assertEqual(run(*note).returncode, 0)
+        self.assertNotEqual(run("note", tag, "--archived", "1").returncode, 0)
+        second = ["open", tag, "--generation", "2", "--unarchived", "1", *local]
+        self.assertNotEqual(run(*second, *shared).returncode, 0)
+        evidence = ["retire", tag, "--attempt", "1", "--peer", "one", "--repo", str(repo),
+                    "--evidence", self.seed_sha()]
+        self.assertNotEqual(run(*evidence).returncode, 0)
+        dirty = repo / "unpublished"
+        dirty.write_text("preserve this")
+        self.assertNotEqual(run(*evidence, "--verified-terminal").returncode, 0)
+        dirty.unlink()
+        done = run(*evidence, "--verified-terminal")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotEqual(run(*evidence, "--verified-terminal").returncode, 0)
+        self.assertNotEqual(run(*second, "--headroom", "1", "--spare", "2", "--arrivals", "0").returncode, 0)
+        self.assertNotEqual(run(*second[:-1], "1", *shared).returncode, 0)
+        opened = run(*second, *shared)
+        self.assertEqual(opened.returncode, 0, opened.stderr)
+        record = self.record(tag)[1]
+        self.assertEqual(record["archived"], 0)
+        self.assertEqual(record["unarchived"], 1)
+        self.assertEqual(record["generations"][-1]["planned"], 1)
+        self.assertEqual(record["terminal_peers"][0]["evidence"], self.seed_sha())
+
     def test_start_bounds_window_and_one_recruiting_run(self):
         tag = self.start()
         _, d = self.record(tag)
