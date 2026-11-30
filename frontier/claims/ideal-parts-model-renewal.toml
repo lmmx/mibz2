@@ -5,7 +5,8 @@ zone = "smooth"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
 status = "open"
-owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts"]
+pr = 1743
+owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts", "tests/ideal_oracles.rs"]
 mechanisms = ["decoder-characterisation"]
 model_refresh = true
 needs_louis = ""
@@ -18,6 +19,7 @@ Narrowed 30 November 2026 (consolidation, delta `2026-11-30-ideal-parts-model-re
 - **C's scope on the current default:** the construction hook sits only in the open kernel's `try_run` (`src/open.rs`). Blocks `OpenCells` sends to `Segmented` are recorded as refused and run real. On Wikidata that covers the run route. On text, where about 11 of 12 blocks take `Segmented` (`fallback-walk-footprint`), a C-ideal arm removes almost nothing, so a text cell needs a `Segmented` construction oracle or must declare C as open-route-only.
 - **Sequencing:** two pending default changes would make a renewal stale at once. The forward-anchor-lanes promotion (`forward-emission-promote-decision`, needs Louis) replaces the emission E would oracle and changes the OpenCells route, and v0.5.22 is in candidate validation. Neither blocks the port.
 - **The smallest renewal:** (1) port the driver, analysis and recipe onto master for S, C, M, R and D, with a hermetic Record-then-Replay byte-identity test per oracle. (2) Port or rewrite E only after the promotion decision, against whichever emission ships. (3) Register one cell: Wikidata x4, the shipped 8-worker plan, all-real plus 5 singles plus 10 pairs (16 arms), at least 8 paired rounds, with the frozen VOID rules (removed-part busy time at most 5%, byte identity, i9, pin). Wider counts, text and E come later, as separate registered cells.
+Corrected 30 November 2026 (consolidation, delta `2026-11-30-ideal-parts-oracle-coverage.md`), checked on master `78ce5166`: the narrowing above missed `tests/ideal_oracles.rs` (#895), which already runs C, M, R and D end to end, Record then Replay through the lazy workers at 1, 4 and 8 workers, with byte identity and removed-work counters, plus all four composed. No CI job ran it, and C's test failed on master: since #1222 recalibrated `OpenCellsOf::cap` to 1/64 <= r/n < 0.21 (bisected), no block of the test corpora reaches `try_run` (`runs` sits at r/n ~ 0.008, the rest are refused), so every C assertion was vacuous and the one hard check (`runs x3 indexed`) failed. Fixed in that PR: two Wikidata-like record fixtures, one in each admitted band (`keyed`, r/n ~ 0.13, dense-capped; `keyed x3`, r/n ~ 0.08, outright, three streams), a hard assertion that C constructs every block of both, and a `test.yml` step running `--features "ideal-parts scan-oracle" --test ideal_oracles`. Step (1) above is therefore smaller: the identity tests exist for C, M, R and D; S still has an end-to-end Record-then-Replay test only under `mtf-fold` (`tests/mtf_fold.rs`), not on the default route, and the driver, analysis and recipe remain to port. The registered cell's VOID rules should also VOID a C arm whose constructed count is zero on the cell's corpus, since route recalibrations silently move blocks out of the hook.
 """
 why = """
 The old S×C interaction guided successful research; subsequent default changes and conditional lanes results invalidate its use as a current ranking. The historical experiment and the new sensed receipt distinguish current, stale and unknown. A new model should direct mathematical and adoption work without owner assignment.
