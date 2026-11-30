@@ -6461,6 +6461,221 @@ class TestClaimFieldTypes(unittest.TestCase):
         self.assertEqual(bad, {})
 
 
+class TestColdLoopFixes(unittest.TestCase):
+    """Hermetic regression tests for frontier-cold-loop-fixes (B3, B4, M1, M2, M4, M5, F1, F3, F4)."""
+
+    def setUp(self) -> None:
+        """Create a fresh isolated bare remote and load frontier module."""
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-cold-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.mod = _load_frontier_module(REPO_ROOT)
+
+    def tearDown(self) -> None:
+        """Remove temporary sandbox directory."""
+        self._td.cleanup()
+
+    def _cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(REPO_ROOT / "frontier" / "tools" / "frontier.py"), *args],
+            capture_output=True, text=True, cwd=REPO_ROOT, timeout=60,
+        )
+
+    def test_f1_help_exits_zero_and_m5_mentions_review_and_pr(self) -> None:
+        """`--help` and `-h` exit 0 (F1) and name `review` and `--pr` on `mark` (M5/B3)."""
+        for flag in ("--help", "-h"):
+            res = self._cli(flag)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertIn("mark ID --status open|idea|review|done|dropped|blocked [--pr N]", res.stdout)
+        sub = self._cli("mark", "--help")
+        self.assertEqual(sub.returncode, 0, sub.stderr)
+        self.assertIn("review", sub.stdout)
+        self.assertIn("--pr", sub.stdout)
+
+    def test_m1_unknown_flags_and_typos_are_refused_without_acquiring(self) -> None:
+        """Unknown flags and typos exit 2 and never acquire a hold (M1)."""
+        a = self.sb.clone("agent-a")
+        for bad in (
+            ("claim", "c1", "--by", "agent-a", "--bogus", "xyz"),
+            ("claim", "c1", "--by", "agent-a", "--session", "s1"),
+            ("claim", "c1", "--by", "agent-a", "--hour", "2"),
+            ("brief", "--bogus"),
+            ("mark", "c1", "--status", "open", "--bogus", "1"),
+        ):
+            r = self.sb.run_frontier(a, *bad)
+            self.assertEqual(r.returncode, 2, (bad, r.stdout, r.stderr))
+            self.assertIn("unrecognized arguments", r.stderr, bad)
+            self.assertNotIn("Traceback", r.stderr, bad)
+        r_typo = self.sb.run_frontier(a, "claim", "c1", "--agent", "agent-a", "--hour", "2")
+        self.assertEqual(r_typo.returncode, 2, r_typo.stderr)
+        self.assertIn("error:", r_typo.stderr)
+        self.assertEqual(self.sb.run_frontier(a, "holds").stdout.strip(), "")
+
+    def test_m2_required_by_and_as_never_default_to_unknown(self) -> None:
+        """Missing or blank `--by` / `--as` exit 2 instead of recording `unknown` (M2)."""
+        a = self.sb.clone("agent-a")
+        for bad in (
+            ("claim", "c1"),
+            ("claim", "c1", "--by", "   "),
+            ("take-review", "c1", "--pr", "1", "--head", "a" * 40),
+            ("arrive",),
+            ("arrive", "--as", "  "),
+        ):
+            r = self.sb.run_frontier(a, *bad)
+            self.assertEqual(r.returncode, 2, (bad, r.stdout, r.stderr))
+            self.assertIn("usage:", r.stderr, bad)
+            self.assertNotIn("Traceback", r.stderr, bad)
+        self.assertEqual(self.sb.run_frontier(a, "holds").stdout.strip(), "")
+
+    def test_f4_missing_session_is_usage_error_never_session_none(self) -> None:
+        """Missing `--session` on verify/renew/release/yield-review exits 2 cleanly (F4)."""
+        a = self.sb.clone("agent-a")
+        for cmd in ("verify", "renew", "release", "yield-review"):
+            r = self.sb.run_frontier(a, cmd, "c1")
+            self.assertEqual(r.returncode, 2, (cmd, r.stdout, r.stderr))
+            self.assertIn("--session", r.stderr, cmd)
+            self.assertNotIn("session None", r.stdout + r.stderr, cmd)
+
+    def test_m4_and_f3_released_hold_reports_released_and_double_release_is_idempotent(self) -> None:
+        """After release, verify/renew say 'was already released' (M4) and a second release pushes no commit (F3)."""
+        a = self.sb.clone("agent-a")
+        b = self.sb.clone("agent-b")
+        r_claim = self.sb.run_frontier(a, "claim", "c1", "--by", "agent-a")
+        self.assertEqual(r_claim.returncode, 0, r_claim.stdout + r_claim.stderr)
+        sess = _extract_session(r_claim.stdout)
+
+        r_rel1 = self.sb.run_frontier(a, "release", "c1", "--session", sess)
+        self.assertEqual(r_rel1.returncode, 0, r_rel1.stdout + r_rel1.stderr)
+        self.assertIn("released c1", r_rel1.stdout)
+        tip_after_first = _git(a, "ls-remote", "--heads", "origin", "hold/c1").strip().split()[0]
+
+        # M4: verify and renew distinguish already-released from TTL-lapsed
+        for cmd in ("verify", "renew"):
+            r_post = self.sb.run_frontier(a, cmd, "c1", "--session", sess)
+            self.assertNotEqual(r_post.returncode, 0, (cmd, r_post.stdout, r_post.stderr))
+            self.assertIn("was already released", r_post.stderr, cmd)
+            self.assertNotIn("has lapsed", r_post.stderr, cmd)
+
+        # F3: second release by same session/instance is a no-op with exit 0 and unchanged ref tip
+        r_rel2 = self.sb.run_frontier(a, "release", "c1", "--session", sess)
+        self.assertEqual(r_rel2.returncode, 0, r_rel2.stdout + r_rel2.stderr)
+        self.assertIn("already released", r_rel2.stdout)
+        tip_after_second = _git(a, "ls-remote", "--heads", "origin", "hold/c1").strip().split()[0]
+        self.assertEqual(tip_after_first, tip_after_second)
+
+        # Wrong session or different checkout instance is still refused
+        self.assertNotEqual(self.sb.run_frontier(a, "release", "c1", "--session", "000000000000").returncode, 0)
+        self.assertNotEqual(self.sb.run_frontier(b, "release", "c1", "--session", sess).returncode, 0)
+
+    def test_b3_mark_sets_or_inserts_pr_and_passes_check(self) -> None:
+        """`mark --status review --pr N` updates/inserts `pr`, rejects invalid `--pr`, and passes `check` (B3)."""
+        a = self.sb.clone("agent-a")
+        claim_path = a / "frontier" / "claims" / "c1.toml"
+
+        # Case 1: card has no `pr` key yet -> inserts `pr = 999` after `status = "review"`
+        text_no_pr = re.sub(r"(?m)^pr\s*=.*\n", "", claim_path.read_text())
+        claim_path.write_text(text_no_pr)
+        r_ins = self.sb.run_frontier(a, "mark", "c1", "--status", "review", "--pr", "999")
+        self.assertEqual(r_ins.returncode, 0, r_ins.stdout + r_ins.stderr)
+        self.assertIn("pr 999", r_ins.stdout)
+        parsed = self.mod.tomllib.loads(claim_path.read_text())
+        self.assertEqual(parsed["status"], "review")
+        self.assertEqual(parsed["pr"], 999)
+        r_chk = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_chk.returncode, 0, r_chk.stdout + r_chk.stderr)
+
+        # Case 2: card already has `pr = 999` -> rewrites in place to `pr = 1234`
+        r_upd = self.sb.run_frontier(a, "mark", "c1", "--status", "review", "--pr", "1234")
+        self.assertEqual(r_upd.returncode, 0, r_upd.stdout + r_upd.stderr)
+        parsed2 = self.mod.tomllib.loads(claim_path.read_text())
+        self.assertEqual(parsed2["pr"], 1234)
+
+        # Case 3: resetting back to open with --pr 0 works
+        r_rst = self.sb.run_frontier(a, "mark", "c1", "--status", "open", "--pr", "0")
+        self.assertEqual(r_rst.returncode, 0, r_rst.stdout + r_rst.stderr)
+        self.assertEqual(self.mod.tomllib.loads(claim_path.read_text())["pr"], 0)
+
+        # Case 4: invalid --pr on review (0 or negative) is refused cleanly
+        for bad_pr in ("0", "-5"):
+            r_bad = self.sb.run_frontier(a, "mark", "c1", "--status", "review", "--pr", bad_pr)
+            self.assertNotEqual(r_bad.returncode, 0, bad_pr)
+            self.assertNotIn("Traceback", r_bad.stderr, bad_pr)
+
+        # Unit check: decoy `pr = 0` inside multiline string is untouched
+        decoy = 'id = "c"\nquestion = """\nstatus = "open"\npr = 0\n"""\nstatus = "open"\npr = 0  # old\n'
+        rewritten = self.mod.set_status_text(decoy, "review", "c.toml", pr=42)
+        data = self.mod.tomllib.loads(rewritten)
+        self.assertEqual(data["status"], "review")
+        self.assertEqual(data["pr"], 42)
+        self.assertEqual(data["question"], 'status = "open"\npr = 0\n')
+        self.assertIn("pr = 42  # old", rewritten)
+
+    def test_b4_flag_resolution_with_optional_author_header(self) -> None:
+        """When `author:` is present, `check` enforces `resolved_by != author`, allows filer to resolve, and guards `author:` (B4)."""
+        a = self.sb.clone("agent-a")
+        flag = a / "frontier" / "flags" / "2026-11-30-author-flag.md"
+
+        def write_flag(by="agent-b", author="agent-a", status="open", resolved_by=None, extra=""):
+            lines = ["flags: c1", "invariant: C2", f"by: {by}"]
+            if author is not None:
+                lines.append(f"author: {author}")
+            lines.append(f"status: {status}")
+            if resolved_by is not None:
+                lines.append(f"resolved_by: {resolved_by}")
+            if extra:
+                lines.append(extra)
+            lines.append("")
+            lines.append("**Evidence:** test.")
+            flag.write_text("\n".join(lines) + "\n")
+
+        # Author self-dismissal (exact or with parenthetical) is rejected
+        for self_rb in ("agent-a", "agent-a (fixed it myself)"):
+            write_flag(status="resolved", resolved_by=self_rb)
+            r = self.sb.run_frontier(a, "check")
+            self.assertEqual(r.returncode, 1, (self_rb, r.stdout))
+            self.assertIn("different agent from author:", r.stdout, self_rb)
+
+        # Flag filer (by: agent-b) CAN close its own flag once verified fixed when author is agent-a
+        write_flag(status="resolved", resolved_by="agent-b")
+        r_filer = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_filer.returncode, 0, r_filer.stdout + r_filer.stderr)
+
+        # Independent third party CAN resolve
+        write_flag(status="resolved", resolved_by="agent-c")
+        r_third = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_third.returncode, 0, r_third.stdout + r_third.stderr)
+
+        # Same kind with distinct checkout_instance() prefixes: different instance passes, same instance fails
+        write_flag(by="claude-code/2222bbbb", author="claude-code/1111aaaa",
+                   status="resolved", resolved_by="claude-code/1111aaaa (note)")
+        self.assertEqual(self.sb.run_frontier(a, "check").returncode, 1)
+        write_flag(by="claude-code/2222bbbb", author="claude-code/1111aaaa",
+                   status="resolved", resolved_by="claude-code/2222bbbb")
+        r_inst = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_inst.returncode, 0, r_inst.stdout + r_inst.stderr)
+
+        # Blank or repeated author: is rejected
+        write_flag(author="", status="open")
+        r_blank = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_blank.returncode, 1, r_blank.stdout)
+        self.assertIn("blank optional header author:", r_blank.stdout)
+
+        write_flag(author="agent-a", status="open", extra="author: agent-z")
+        r_dup = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_dup.returncode, 1, r_dup.stdout)
+        self.assertIn("repeated header key(s) author", r_dup.stdout)
+
+        # Committed flag's `author:` cannot be rewritten or deleted on a branch
+        write_flag(author="agent-a", status="open")
+        _git(a, "add", str(flag))
+        _git(a, "commit", "-m", "add open flag with author")
+        _git(a, "push", "origin", "HEAD:master")
+        _git(a, "fetch", "origin", "master")
+        write_flag(author="agent-z", status="resolved", resolved_by="agent-a")
+        r_rewrite = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_rewrite.returncode, 1, r_rewrite.stdout)
+        self.assertIn("flag provenance `author:` cannot be rewritten", r_rewrite.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
 
