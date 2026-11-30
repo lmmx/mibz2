@@ -1,0 +1,11 @@
+action = "merge-reviewed-cli"
+by = "codex"
+claim = "frontier-cold-loop-fixes"
+critical = false
+declared_at = 1796075488
+dep = "pr:1930@afcc147d92e5086060d21a1f59d0c29a61c58c4a"
+independent = false
+key = "frontier-cold-loop-fixes--merge-reviewed-cli"
+next = "Verify the independent review and applicable CI at afcc147d, squash PR 1930 with its expected head, then finish-review."
+priority = 1
+state = "waiting"
