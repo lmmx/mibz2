@@ -7,4 +7,4 @@ expires = "2026-12-01T02:41:18+00:00"
 owned_paths = ["frontier/atlas/catalog.json", "frontier/atlas/valuations/", "research/permutation-valuation-probes/"]
 mechanisms = ["permutation-atlas-valuation"]
 base = "b8d1122b787abfe385fb716fcd9b067404160646"
-released = false
+released = true
