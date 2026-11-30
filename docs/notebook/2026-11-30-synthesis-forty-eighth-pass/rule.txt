@@ -1,0 +1,27 @@
+Frozen before any data, 30 November 2026, master da42397b, 4-vCPU cloud VM.
+
+Question: is lbzip2/pbzip2 runt dilution pure window-place dilution (runt places
+hold window places and nothing else), and does runt *shape* (alternating vs grouped)
+matter at a fixed runt size? The 7-Zip explore compared alternating 600 B runts with
+grouped 14 KB pieces, so shape and size were confounded.
+
+Corpus: the first 48 MiB of a tar of /usr/lib/x86_64-linux-gnu (this container).
+Three cuttings of the same bytes, each piece compressed by reference bzip2 -9 as its
+own stream and the streams concatenated (one block per stream):
+  BASE: pieces of 860,000 B (no runts).
+  ALT:  pieces alternate 859,400 B then 600 B (F R F R ...).
+  GRP:  in groups of 20: 20 pieces of 859,400 B then 20 pieces of 600 B.
+ALT and GRP have the same piece-size multiset; every file decodes to the corpus.
+
+Decoder: examples/bzcat at master, t = 4, explicit slots. Cells:
+  BASE s = 8, 16, 32;  ALT s = 16, 32;  GRP s = 16.
+10 interleaved rounds (seeded shuffle), wall per run; ratios are per-round paired
+against BASE s = 16 (or as named), geometric-mean ratio with a 95% bootstrap CI.
+
+Decision rule (descriptive probe, no adoption consequence):
+ H-place (pure place dilution): ALT s=16 has 8 full places in a window of 16, BASE s=8 has 8.
+   SUPPORTED if ALT16/BASE8 lies within [0.97, 1.03]; and ALT32/BASE16 within [0.97, 1.03].
+   If ALT32/BASE16 CI lower bound > 1.03: a per-runt cost the window cannot recover
+   (runt-exempt-window-rows' ceiling is below the full gap).
+ H-shape (alternation matters at fixed runt size): GRP16/BASE16 upper CI < ALT16/BASE16 lower CI.
+ Dilution present at all: ALT16/BASE16 CI lower bound > 1.02; else the probe is null on this VM.
