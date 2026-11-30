@@ -290,6 +290,11 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
       --arm "lbzip2=lbzip2 $lb" "${files[@]}"
     cp "$W/runs.jsonl" "$W/env.json" "$W/lscpu.txt" "$W/summary.txt" "$O/"
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
+    # (the commit this ran from, which the ready tag pins: the evidence sensor matches the
+    # bundle through it; NEW and OLD are recorded beside it)
+    git rev-parse HEAD > "$O/commit.txt"
+    printf 'head %s\nnew %s %s\nold %s %s\n' "$(cat "$O/commit.txt")" \
+      "$NEW" "$(git rev-parse "$NEW^{commit}")" "$OLD" "$(git rev-parse "$OLD^{commit}")" > "$O/releases.txt"
     bash bench/bundle.sh "$O"
 
 # The Cells induction elision (#408) against its merge base on this machine, at the thread

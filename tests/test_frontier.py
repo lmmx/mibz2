@@ -3521,11 +3521,16 @@ class TestResultToRelease(unittest.TestCase):
 
     def _publish_evidence(
         self,
-        bundles: dict[str, str | dict | None],
+        bundles: dict[str, str | dict | bytes | None],
         *,
         message: str = "evidence: fixture/run-20261127T000000Z",
         sidecar_override: dict[str, str] | None = None,
     ) -> str:
+        """Advance `origin/evidence` with bundles.
+
+        A str is written as commit.txt, a dict as provenance.json, bytes are a finished tarball
+        (such as one `bench/bundle.sh` made) and None is an empty tarball.
+        """
         seed = self.sb.seed
         index = self.sb.tmp / f"r2r-ev-index-{secrets_counter[0]}"
         secrets_counter[0] += 1
@@ -3542,17 +3547,20 @@ class TestResultToRelease(unittest.TestCase):
         for rel_path, payload in bundles.items():
             stamp = pathlib.PurePosixPath(rel_path).name.removesuffix(".tar.gz")
             buf = io.BytesIO()
-            with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-                if isinstance(payload, dict):
-                    data = json.dumps(payload).encode()
-                    ti = tarfile.TarInfo(name=f"{stamp}/provenance.json")
-                    ti.size = len(data)
-                    tf.addfile(ti, io.BytesIO(data))
-                elif payload is not None:
-                    data = f"{payload}\n".encode()
-                    ti = tarfile.TarInfo(name=f"{stamp}/commit.txt")
-                    ti.size = len(data)
-                    tf.addfile(ti, io.BytesIO(data))
+            if isinstance(payload, bytes):
+                buf.write(payload)
+            else:
+                with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+                    if isinstance(payload, dict):
+                        data = json.dumps(payload).encode()
+                        ti = tarfile.TarInfo(name=f"{stamp}/provenance.json")
+                        ti.size = len(data)
+                        tf.addfile(ti, io.BytesIO(data))
+                    elif payload is not None:
+                        data = f"{payload}\n".encode()
+                        ti = tarfile.TarInfo(name=f"{stamp}/commit.txt")
+                        ti.size = len(data)
+                        tf.addfile(ti, io.BytesIO(data))
             raw = buf.getvalue()
             blob = subprocess.run(
                 ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
@@ -4121,6 +4129,70 @@ class TestResultToRelease(unittest.TestCase):
         sec_c = self._section(brief_c, "## Result-to-release")
         self.assertNotIn("merged-default", sec_c)
         self.assertNotIn("awaiting scaling", sec_c)
+
+    def _bundle_release_scaling_run(self, cwd: pathlib.Path, stamp: str) -> bytes:
+        """Pack a release-scaling attempt's normal outputs with `bench/bundle.sh` from `cwd`.
+
+        Returns the tarball's bytes.
+        """
+        run = self.sb.tmp / "bundles" / stamp
+        (run / "recorded").mkdir(parents=True)
+        for name in ("console.log", "runs.jsonl", "env.json", "lscpu.txt", "summary.txt"):
+            (run / name).write_text(f"{name}\n", encoding="utf-8")
+        (run / "recorded" / "summary.json").write_text("{}\n", encoding="utf-8")
+        (run / "toolchain.txt").write_text("rustc fixture\n", encoding="utf-8")
+        r = subprocess.run(
+            ["bash", str(REPO_ROOT / "bench" / "bundle.sh"), str(run)],
+            cwd=cwd, capture_output=True, text=True, env={**os.environ, "SUBMIT_BUNDLES": ""},
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return (run.parent / f"{stamp}.tar.gz").read_bytes()
+
+    # bundle-pin-provenance stop test (1), (2): the release card sees a bench/bundle.sh bundle
+    def test_r2r_08c_release_scaling_bundle_from_bundle_sh_matches_its_tag(self) -> None:
+        """A bench/bundle.sh bundle made at the tagged commit is the release's scaling evidence.
+
+        The same outputs packed outside a checkout carry no pin and are never matched.
+        """
+        self._publish_evidence({})
+        self._reset_state({}, ledger_rows=[])
+        seed = self.sb.seed
+        _git(seed, "tag", "v0.5.17")
+        _git(seed, "push", "origin", "v0.5.17")
+        tag_sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "tag", "v0.5.18")
+        _git(seed, "push", "origin", "v0.5.18")
+        release = {
+            "release-0-5-18": _claim_toml(
+                "release-0-5-18", kind="ops", zone="striated", status="open", priority=1,
+                owned_paths=["CHANGELOG.md"],
+            ),
+        }
+        queue = f"# repo: lmmx/mibz2\nbench-release-scaling  master  v0.5.18 against v0.5.17\n"
+        self._reset_state(release, queue_text=queue)
+        self._tag_ready("bench-release-scaling", tag_sha)
+        # (2) no checkout, so no pin: never matched, by timestamp, path or anything else
+        outside = self.sb.tmp / "not-a-checkout"
+        outside.mkdir()
+        unpinned = self._bundle_release_scaling_run(outside, "run-20261130T001401Z")
+        with tarfile.open(fileobj=io.BytesIO(unpinned), mode="r:gz") as tf:
+            names = {pathlib.PurePosixPath(m.name).name for m in tf.getmembers()}
+        self.assertNotIn("commit.txt", names)
+        self._publish_evidence({"release-scaling/run-20261130T001401Z.tar.gz": unpinned})
+        r_a = self.sb.clone("r2r-08c-a")
+        sec_a = self._section(self._run_brief_and_status(r_a, can={"shell", "repo-write"})[0],
+                              "## Result-to-release")
+        self.assertNotIn("evidence archived", sec_a)
+        self.assertIn(f"pinned at {tag_sha[:8]} awaiting i9 bundle", sec_a)
+        # (1) the same outputs bundled in a checkout at the tag: matched
+        checkout = self.sb.clone("r2r-08c-run")
+        _git(checkout, "checkout", "-q", "--detach", tag_sha)
+        pinned = self._bundle_release_scaling_run(checkout, "run-20261130T101401Z")
+        ev_sha = self._publish_evidence({"release-scaling/run-20261130T101401Z.tar.gz": pinned})
+        r_b = self.sb.clone("r2r-08c-b")
+        sec_b = self._section(self._run_brief_and_status(r_b, can={"shell", "repo-write"})[0],
+                              "## Result-to-release")
+        self.assertIn(f"release-scaling evidence archived at origin/evidence {ev_sha[:8]}", sec_b)
 
     def test_r2r_08b_live_untagged_release_is_not_released(self) -> None:
         """A live release claim whose own tag does not exist yet is in progress, not released."""
@@ -6024,6 +6096,81 @@ class TestMarkAndCliUsage(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0, args)
             self.assertIn("usage:", res.stderr, args)
             self.assertNotIn("Traceback", res.stderr, args)
+
+
+class TestBundlePinProvenance(unittest.TestCase):
+    """bundle-pin-provenance stop test (3): every bundle carries a 40-hex pin."""
+
+    def setUp(self) -> None:
+        """Create a scratch directory."""
+        self._td = tempfile.TemporaryDirectory(prefix="bundle-pin-")
+        self.tmp = pathlib.Path(self._td.name)
+
+    def tearDown(self) -> None:
+        """Remove the scratch directory."""
+        self._td.cleanup()
+
+    def _checkout(self) -> tuple[pathlib.Path, str]:
+        repo = self.tmp / "checkout"
+        repo.mkdir()
+        _git(repo, "init", "-q")
+        (repo / "README").write_text("x\n")
+        _git(repo, "add", "README")
+        _git(repo, "commit", "-q", "-m", "fixture")
+        return repo, _git(repo, "rev-parse", "HEAD")
+
+    def _bundle(self, cwd: pathlib.Path, run: pathlib.Path) -> dict[str, bytes]:
+        r = subprocess.run(
+            ["bash", str(REPO_ROOT / "bench" / "bundle.sh"), str(run)],
+            cwd=cwd, capture_output=True, text=True, env={**os.environ, "SUBMIT_BUNDLES": ""},
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with tarfile.open(run.parent / f"{run.name}.tar.gz", mode="r:gz") as tf:
+            return {m.name: tf.extractfile(m).read() for m in tf.getmembers() if m.isfile()}
+
+    def test_bundle_sh_records_the_checkout_head(self) -> None:
+        """A recipe that wrote no pin gets the checkout's HEAD as commit.txt."""
+        repo, head = self._checkout()
+        run = repo / "target" / "fixture" / "run-1"
+        run.mkdir(parents=True)
+        (run / "console.log").write_text("ran\n")
+        files = self._bundle(repo, run)
+        self.assertEqual(files["run-1/commit.txt"].decode(), head + "\n")
+        self.assertIn("run-1/console.log", files)
+
+    def test_bundle_sh_keeps_a_recipe_written_commit(self) -> None:
+        """A recipe's own commit.txt is never overwritten."""
+        repo, head = self._checkout()
+        run = repo / "target" / "fixture" / "run-2"
+        run.mkdir(parents=True)
+        (run / "commit.txt").write_text("a" * 40 + "\n")
+        files = self._bundle(repo, run)
+        self.assertEqual(files["run-2/commit.txt"].decode(), "a" * 40 + "\n")
+
+    def test_bundle_sh_outside_a_checkout_writes_no_pin_and_still_bundles(self) -> None:
+        """Outside a Git checkout nothing is guessed, and the bundle is still made."""
+        run = self.tmp / "loose" / "run-3"
+        run.mkdir(parents=True)
+        (run / "console.log").write_text("ran\n")
+        files = self._bundle(self.tmp / "loose", run)
+        self.assertNotIn("run-3/commit.txt", files)
+        self.assertIn("run-3/console.log", files)
+
+    def test_every_bundling_recipe_goes_through_bundle_sh(self) -> None:
+        """Every recipe packs its attempt with bench/bundle.sh, so each bundle gets its pin.
+
+        The release-scaling recipe also writes its own, before bundling.
+        """
+        just = sorted((REPO_ROOT / ".just").glob("*.just"))
+        self.assertTrue(just)
+        for path in just:
+            for line in path.read_text().splitlines():
+                code = line.split("#", 1)[0]
+                # (a recipe that packs a tarball of its own would bypass the pin)
+                self.assertNotRegex(code, r"\btar\b[^|]*-c[a-z]*z", f"{path.name}: {line.strip()}")
+        text = (REPO_ROOT / ".just" / "bench.just").read_text()
+        body = text.split("\nbench-release-scaling ", 1)[1].split("\n\n", 1)[0]
+        self.assertLess(body.index('> "$O/commit.txt"'), body.index('bash bench/bundle.sh "$O"'))
 
 
 if __name__ == "__main__":
