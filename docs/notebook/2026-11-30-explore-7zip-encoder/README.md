@@ -19,7 +19,7 @@ the halves compress smaller. Does that encoder change correctness or decode cost
   through `bzip2 -d`.
 - **Decoder.** `target/release/examples/bzcat` (default features), timed in 9
   interleaved rounds at t=1 and t=4 (`harness.py`, `rows.jsonl`, `analyse.py`, `table.txt`).
-- **Census.** `census/` is a throwaway crate over `mibz2::scan` that parses block
+- **Census.** `census/main.rs` is a throwaway program over `mibz2::scan` that parses block
   headers. Per-block decoded sizes come from `bzip2recover` (`census/*.recsizes.tsv`).
 
 ## Results

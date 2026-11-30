@@ -1,3 +1,6 @@
+// Throwaway census crate (not built by the workspace). To rebuild: a new crate with
+//   [dependencies] mibz2 = { path = "<checkout>", default-features = false }
+// and this file as src/main.rs; run `enc-census FILE.bz2 > FILE.tsv`.
 // Per-block header census: one TSV line a block.
 // stream level start_bit bits n_groups n_selectors max_len min_len used_syms
 fn bit(d: &[u8], p: u64) -> u32 {
