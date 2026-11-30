@@ -4939,10 +4939,61 @@ def presence_checkpoint(state=None, claim_id=None, caps=None, *, ended=None):
         print(f"(presence not refreshed: {exc})", file=sys.stderr)
 
 
+_ID_COMMANDS = frozenset({"claim", "take-review", "yield-review", "finish-review", "cancel-review",
+                          "verify", "renew", "release", "mark"})
+_STATUS_LINE = re.compile(r"""(?m)^(status[ \t]*=[ \t]*)("[^"\n]*"|'[^'\n]*')([ \t]*(?:#[^\n]*)?)$""")
+
+
+def _cli_opt(argv, name, default=None):
+    """An option's value; a dangling option or one followed by another option is a usage error."""
+    if name not in argv:
+        return default
+    i = argv.index(name)
+    if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
+        sys.exit(f"usage: {name} needs a value")
+    return argv[i + 1]
+
+
+def _cli_int(value, name):
+    """A whole-number option, or a usage error naming it (never a traceback)."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        sys.exit(f"usage: {name} must be a whole number, not {value!r}")
+
+
+def set_status_text(text, status, name="card"):
+    """Rewrite a card's top-level `status`, keeping its quoting style's line and any inline comment.
+
+    Exactly one key changes: the result must parse, carry the new status and equal the
+    original in every other key, or nothing is written (`mark` never exits 0 unchanged).
+    """
+    try:
+        before = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        sys.exit(f"not marked: {name} is not valid TOML ({exc})")
+    if "status" not in before:
+        sys.exit(f"not marked: {name} has no top-level status")
+    for m in _STATUS_LINE.finditer(text):
+        new = text[: m.start()] + f'{m[1]}"{status}"{m[3]}' + text[m.end():]
+        try:
+            after = tomllib.loads(new)
+        except tomllib.TOMLDecodeError:
+            continue
+        if after.get("status") == status and {k: v for k, v in after.items() if k != "status"} == {
+            k: v for k, v in before.items() if k != "status"
+        }:
+            return new
+    sys.exit(f"not marked: no single top-level status line found in {name}")
+
+
 def main(argv):
     """Dispatch a subcommand."""
     cmd = argv[1] if len(argv) > 1 else "brief"
-    opt = lambda name, default=None: argv[argv.index(name) + 1] if name in argv else default  # noqa: E731
+    opt = lambda name, default=None: _cli_opt(argv, name, default)  # noqa: E731
+    if cmd in _ID_COMMANDS:
+        if len(argv) < 3 or argv[2].startswith("--"):
+            sys.exit(f"usage: {cmd} ID ... (missing claim id)")
     can = [c for c in (opt("--can") or "").split(",") if c]
     if cmd == "brief":
         presence_checkpoint(caps=can or None)
@@ -4967,13 +5018,13 @@ def main(argv):
         claim(argv[2], opt("--by", "unknown"), opt("--hours", "8"), consolidate="--consolidate" in argv)
         presence_checkpoint("active", argv[2])
     elif cmd == "take-review":
-        take_review(argv[2], int(opt("--pr", "0")), opt("--head"), opt("--by", "unknown"), opt("--hours", "8"))
+        take_review(argv[2], _cli_int(opt("--pr", "0"), "--pr"), opt("--head"), opt("--by", "unknown"), opt("--hours", "8"))
         presence_checkpoint("integrating", argv[2])
     elif cmd == "yield-review":
         yield_review(argv[2], opt("--session"))
         presence_checkpoint(ended=argv[2])
     elif cmd in ("finish-review", "cancel-review"):
-        finish_review(argv[2], int(opt("--pr", "0")), opt("--head"), cancelled=cmd == "cancel-review")
+        finish_review(argv[2], _cli_int(opt("--pr", "0"), "--pr"), opt("--head"), cancelled=cmd == "cancel-review")
         presence_checkpoint(ended=argv[2])
     elif cmd == "arrive":
         try:
@@ -5060,9 +5111,7 @@ def main(argv):
         )
         if not p or opt("--status") not in STATES:
             sys.exit(f"usage: mark ID --status {'|'.join(sorted(STATES))}")
-        p.write_text(
-            re.sub(r'(?m)^status = ".*"$', f'status = "{opt("--status")}"', p.read_text(), count=1)
-        )
+        p.write_text(set_status_text(p.read_text(), opt("--status"), p.name))
         print(f"{argv[2]}: status {opt('--status')} (commit this in your PR)")
     else:
         print(__doc__)
