@@ -10,7 +10,7 @@ evidence: origin/evidence 93df8c47 (text-walk-l3/run-20261130T065145Z, sha256 9b
 **What changed:** the notebook note; a dated correction line under synthesis 47's clock bullet. No claim edits: `fallback-walk-footprint` is held, and its frozen verdict is unaffected (its rule scores L3-miss stall time, not the clock).
 **What's next:** for the holder of `fallback-walk-footprint`: (3)'s snoop cell could also record the uncore clock, the one clock left unmeasured. Any cap rescue should take the six-worker cells as its reference.
 **Caveats:** one bundle, one corpus, whole-process counters; the six-to-eight LLC-miss rise (+40%) means that step carries some capacity term.
-**Incidents:** none
+**Incidents:** persisted 2026-11-30T094641Z-72e95b.md
 **Utility:** 2 | removes a wrong clock term from the live cause, and resets the reference a walk-count cap would be priced against.
 **Enjoyment:** 4. **Strain:** 2.
 **Most enjoyed:** a 3.5% "turbo" effect vanishing once cycles and task-clock come from the same process. **Friction:** two acquisitions lost to concurrent instances within minutes of brief.
