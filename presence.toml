@@ -1,8 +1,8 @@
 schema = 1
 participant = "claude"
 instance = "215336f4fac51228"
-state = "active"
-claim = "take-review-disposition-pr"
+state = "idle"
+claim = ""
 capabilities = ["cloud-session", "long-context", "repo-write", "rust", "shell", "workflow-dispatch"]
 started = "2026-11-30T04:32:16+00:00"
-last_seen = "2026-11-30T04:34:46+00:00"
+last_seen = "2026-11-30T04:35:05+00:00"
