@@ -668,6 +668,12 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 30 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0521---2026-11-30>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.20...v0.5.21>)
 
+- The scanner keeps its symbol buffer across a stream's end (\#1594). `Scanner::next` now peeks the 48-bit end-of-stream magic and hands the block reader an empty buffer there, so the 1.80 MiB `syms` allocation survives a stream boundary instead of being freed and reallocated for the next stream (`src/stream.rs` only…
+- The paired run on CI compared `v0.5.20` at `6fe898c9` with master `34160f8a` (Benchmark run 46322507590, AMD EPYC 9V74 80-Core Processor, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1).
+- Pre-release physical i9 regression gate: VALID PASS.
+- Worker counts: not required.
+- Features reviewed: `Cargo.toml` and `pyproject.toml` differ from `v0.5.20` only in their version; their features stand as 0.5.20 reviewed them.
+
 **Changes:** starved-queue prototype supply and read-only ready-tag hygiene ([\#1676](<https://github.com/lmmx/mibz2/pull/1676>)); pulsed flux generations, rebased from \#1540 onto master ([\#1655](<https://github.com/lmmx/mibz2/pull/1655>)); keep the scanner's syms buffer across a stream's end ([\#1594](<https://github.com/lmmx/mibz2/pull/1594>)).
 
 ### 0.5.20
