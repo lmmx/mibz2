@@ -1,0 +1,26 @@
+id = "construction-oracle-lanes-replay"
+title = "Make the construction oracle's replay walk the four lanes, and time production construction and walk per block"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["src/open.rs", "src/ideal/construction.rs"]
+mechanisms = ["ideal-construction-replay-fidelity"]
+needs_louis = ""
+question = """
+Found 30 November 2026 (valuation receipt `frontier/atlas/valuations/2026-11-30-second-disposition.md`, master `69bc1ec0`). Under `ideal-construction` `Mode::Replay`, `Kernel::try_run` emits every recorded block through `walk_slices`, which for `predecessor = None` is `emit`, the serial single-cursor walk. Since #1775 production's `Kernel::walk` takes `lanes::walk` (four-lane forward walk) whenever `lanes::fits` holds. A C-ideal arm on the current default therefore removes construction and also reverts the consumer to the pre-0.5.23 walk, so `T_real - T_replay = C0 + E_lanes - E_serial`. The release's CI open-route diagnostic (Benchmark 46418069640, lazy 1T Wikidata 0.934 [0.926, 0.943] vs v0.5.22, #1775 the only change) sizes `E_serial - E_lanes` at about 6-7% of 1-worker wall, about twice the 3% saving the atlas price and C6 bars test. `lanes::walk` mutates (tags 16 anchors with bit 31, then clears them), so a shared frozen `&Built` cannot be passed directly.
+Smallest change, research features only, default build byte-for-byte unchanged in behaviour: (1) when `lanes::fits`, Replay copies the recorded `edges[..m]` into the kernel's `edges` scratch and runs `lanes::walk`, reporting the copy's time so the ideal-parts VOID rule (removed-part busy time at most 5%) can judge it; otherwise `walk_slices` as now; (2) per-thread nanosecond counters around `construct_capped` and `walk` under `ideal-construction`, exported like `replay_stats`, giving production C0 and E0 per block; (3) a test that Replay takes the lanes walk on admitted fixtures (coordinate with `ideal-parts-model-renewal`, which owns `tests/ideal_oracles.rs`).
+Timing: `src/open.rs` is a 0.5.23 release performance input (RELEASING §2a, defer `src/` merges until publication) and sits in live hold `a6b-overlay-dict-rescue` (#1795). Branch work may start; the merge waits for both.
+"""
+why = """
+Unblocks two existing obligations: the first current atlas price (`permutation-atlas-valuation`, f4a cell: C0 and E0 at the current default) and a valid C arm in `ideal-parts-model-renewal`'s registered cell. Without it every C-ideal measurement on the shipped decoder is biased low by more than the margin it is meant to test.
+"""
+stop_test = """
+Done when, with `--features "ideal-parts scan-oracle"`: Replay's emitted bytes stay identical to Real on every fixture in `tests/ideal_oracles.rs`; a test shows Replay took the lanes walk on each block where `lanes::fits`; the construction and walk counters are non-zero on admitted blocks and zero with the feature off; `cargo test` (default features) and Miri-relevant suites unchanged; no new `unsafe`. Otherwise record what blocks it.
+"""
+done_when = """
+Merged after 0.5.23 publication with a delta, and the valuation claim notified via its next-trigger line.
+"""
+premises = ["src/open.rs", "src/ideal/construction.rs", "src/open/lanes.rs", "frontier/atlas/valuations/2026-11-30-second-disposition.md"]
+links = ["frontier/claims/permutation-atlas-valuation.toml", "frontier/claims/ideal-parts-model-renewal.toml", "https://github.com/lmmx/mibz2/pull/1775"]
