@@ -1,6 +1,6 @@
 # Adaptive permutation compression: a reusable discovery, construction and selection library
 
-**Owner's revised investment criterion (26 November 2026):** no standalone implementation programme solely for general-purpose compression or memory savings. First identify a concrete computational advantage for mibz2, with a credible construction-plus-consumer budget and a measured relevant improvement over matched controls. The separate decoder investigations establish that case; the standalone package then generalises the useful mathematics while preserving its independence. Until that application case exists, keep this design as an unadmitted idea, not an implementation task. The scoped #998 STOP stands; do not reinterpret a storage-only result as a decoder win.
+**Owner's revised investment criterion (30 November 2026):** bounded, independently useful experimental software may be incubated before a paid decoder win when a demonstrated desirable product or a precise, testable primitive has a named relationship to the [permutation atlas](../../frontier/atlas/README.md). This supersedes the 26 November admission restriction for incubation, not the existing library feasibility or decoder adoption tests. Preserve all scoped STOPs; no storage-only result is a decoder win. No open-ended general-purpose programme, root dependency or external release.
 
 ## 1. Origin and intent
 
@@ -10,7 +10,7 @@ The earlier [software survey](../../docs/journal/2026-11-24-algorithm-level/brie
 
 The [permutation-patterns discussion](../../docs/journal/2026-11-24-algorithm-level/permutation-patterns/chatgpt-response.md) contains the original detailed literature leads and the distinction between pattern structure and iteration. The new project is a generalisation, independent of the decoder-specific pattern and ideal-structure experiments.
 
-The maintainer explicitly wants complexity metadata to be *input to the algorithm that selects representations*, and experiments on different kinds of permutations, e.g. LF of Wikidata versus ordinary text. Abstract entirely from decompression and from Rauzy–Veech induction. General usefulness is not sufficient reason for this project to fund implementation; the application must benefit first.
+The maintainer explicitly wants complexity metadata to be *input to the algorithm that selects representations*, and experiments on different kinds of permutations, e.g. LF of Wikidata versus ordinary text. Abstract entirely from decompression and from Rauzy–Veech induction. Independent utility is a legitimate bounded research output; connect each slice to a measured atlas witness or a precise plausible computational primitive. Decoder integration still needs a paid application win.
 
 ## 2. Mathematical object and contract
 

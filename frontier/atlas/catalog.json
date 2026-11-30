@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "targets": [
+    {
+      "id": "f1a",
+      "title": "Short reused-word labelled first-return map",
+      "contract": "F1a_repair_inl16; tau=2; words <=16 B; zero one-use inline words",
+      "related_family": "labelled-contraction",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, warm, baseline x86-64, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; prebuilt four-lane control",
+        "source": {
+          "commit": "943abeb5f6fbe854eb5cb69aa34fe45c826cfd2c",
+          "path": "docs/journal/2026-11-24-algorithm-level/ideal-permutation-structures/results.md"
+        },
+        "control_consumer_ms": 80.21,
+        "consumer_ms": 40.1,
+        "visits": 4534061,
+        "representation_kib_per_block": 270.7,
+        "offline_build_ms": 8772
+      },
+      "scope_note": "Exact prebuilt witness, no established profitable online constructor for this product.",
+      "prices": [],
+      "records": [],
+      "levers": []
+    },
+    {
+      "id": "f1b",
+      "title": "Unbounded reused-word labelled first-return map",
+      "contract": "F1b_repair_unb; tau=2; zero one-use inline words",
+      "related_family": "labelled-contraction",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, warm, baseline x86-64, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; prebuilt four-lane control",
+        "source": {
+          "commit": "943abeb5f6fbe854eb5cb69aa34fe45c826cfd2c",
+          "path": "docs/journal/2026-11-24-algorithm-level/ideal-permutation-structures/results.md"
+        },
+        "control_consumer_ms": 80.21,
+        "consumer_ms": 27.95,
+        "visits": 2779132,
+        "representation_kib_per_block": 431.1,
+        "offline_build_ms": 11280
+      },
+      "scope_note": "Exact prebuilt witness, no established profitable online constructor for this product.",
+      "prices": [],
+      "records": [],
+      "levers": []
+    },
+    {
+      "id": "f4a",
+      "title": "Four-lane reused-word labelled first-return map",
+      "contract": "F4a_repair_unb_4lane; same product as F1b with four-lane consumer",
+      "related_family": "labelled-contraction",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, warm, baseline x86-64, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; prebuilt four-lane control",
+        "source": {
+          "commit": "943abeb5f6fbe854eb5cb69aa34fe45c826cfd2c",
+          "path": "docs/journal/2026-11-24-algorithm-level/ideal-permutation-structures/results.md"
+        },
+        "control_consumer_ms": 80.21,
+        "consumer_ms": 25.88,
+        "visits": 2779132,
+        "representation_kib_per_block": 431.1,
+        "offline_build_ms": 11319
+      },
+      "scope_note": "Exact prebuilt witness, no established profitable online constructor for this product.",
+      "prices": [],
+      "records": [],
+      "levers": []
+    },
+    {
+      "id": "f3c",
+      "title": "Co-located transition and word data",
+      "contract": "F3c_repair_edge12; 76.2% one-use inline edges; audit transcript dependence before treating as reusable software",
+      "related_family": "labelled-contraction",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, warm, baseline x86-64, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; prebuilt four-lane control",
+        "source": {
+          "commit": "943abeb5f6fbe854eb5cb69aa34fe45c826cfd2c",
+          "path": "docs/journal/2026-11-24-algorithm-level/ideal-permutation-structures/results.md"
+        },
+        "control_consumer_ms": 80.21,
+        "consumer_ms": 16.24,
+        "visits": 1225446,
+        "representation_kib_per_block": 424.1,
+        "offline_build_ms": 11885
+      },
+      "scope_note": "Ceiling only; one-use inline words require audit.",
+      "prices": [],
+      "records": [],
+      "levers": []
+    }
+  ],
+  "families": [
+    {
+      "id": "labelled-contraction",
+      "source": {
+        "commit": "943abeb5f6fbe854eb5cb69aa34fe45c826cfd2c",
+        "path": "frontier/deltas/2026-11-27-bwt-contraction-constructor-rescue.md"
+      },
+      "note": "STOP remains binding for tested post-A6c F-bucket constructor and related methods; not an impossibility theorem or a record for the exact four products. r1_clean1_2part native contraction 95.94 ms (old 111.44), paid C+E still loses. Tested bare prep+chase floor 30.6 ms exceeded ~24–25 ms VM budget. Distinct upstream/band-space, fused, or other non-row-chase levers require new evidence."
+    }
+  ]
+}

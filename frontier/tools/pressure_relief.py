@@ -590,6 +590,17 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
         import importlib.util
         from pathlib import Path
         spec = importlib.util.spec_from_file_location(
+            "frontier_permutation_atlas", Path(__file__).with_name("permutation_atlas.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_atlas(f))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Permutation atlas",
+                      f"- UNKNOWN: atlas reader unavailable ({type(exc).__name__})"])
+    try:
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
             "frontier_editorial_pressure", Path(__file__).with_name("editorial_pressure.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
