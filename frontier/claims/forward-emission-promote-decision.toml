@@ -1,14 +1,16 @@
 id = "forward-emission-promote-decision"
-title = "Owner decision: promote #1312 bounded-slab forward-anchor-lanes on 22f2d7d6 or require fresh i9 C6 re-run"
-kind = "decision"
-zone = "smooth"
-needs = ["repo-write"]
+title = "Owner-approved promotion of #1312 bounded-slab forward-anchor-lanes to default OpenCells"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "blocked"
-owned_paths = []
+status = "open"
+owned_paths = ["Cargo.toml", "src/open.rs", "src/open/lanes.rs", "frontier/DECODER.md", "frontier/surface.tsv"]
 mechanisms = ["forward-anchor-lanes-bounded-rss"]
-needs_louis = "Option 1 (Recommended): authorise promoting #1312 bounded-slab forward-anchor-lanes (575fa98a, #![forbid(unsafe_code)]) directly to default OpenCells on physical i9 bundle 22f2d7d6 (10/11 C6 clauses PASS: -12.3% 1W, -12.7% 6W, -8.13% 8W / -10.01% CPU, -8.25% 10W, -8.68% 12W, 12/12 guards clean, 6..12W RSS -132..-972 KiB, 1W RSS GM 1.0143x, floor +20 KiB; sole miss was sub-quantum +512 KiB median step on 3-thread mibz2-workers-lazy -t 1, +868 KiB = one ~900 KiB ready-block pipeline quantum; turnkey promotion PR ready). Option 2: require a fresh ~22 min physical i9 C6 adoption run under a calibrated 1T RSS rule (or composed with u8 SymBuf / #1328 -1.1 MiB 1W RSS)."
+needs_louis = ""
 question = """
+**Owner decision, 30 November 2026: Option 1 approved.** Promote the bounded-slab four-lane forward emission from #1312, as tested at 575fa98a on physical evidence 22f2d7d6, directly to default OpenCells without a second standalone C6 adoption run of that identical candidate. The original frozen result remains DO NOT ADOPT: wikidata/1 median peak RSS +868 KiB exceeded +512 KiB. This is explicit, scoped owner authorisation, not a retrospective PASS or a general change to the RSS rule. The independent readback found the RSS mode is order-associated, not established to be caused by the faster candidate; preserve that caveat. Acquire the existing striated claim, rebase the preserved promotion a79d3b886ad2a3abd1b7903f951c8a2b83332b6c onto current master, verify exactness and unchanged bounded-slab mechanism, retain all applicable safety, paired CI, exact-head review and release gates, and fill the evidence placeholders with actual evidence. Materially changed performance/safety inputs require the applicable fresh validation; the approval does not waive release recalibration/preflight. Coordinate via existing holds and do not disturb another holder. The original question and stop test below are historical and retained.
+
 Physical i9-10900K C6 bundle `origin/evidence 22f2d7d6` (`forward-adopt-rescue/run-20261128T164925Z.tar.gz`, SHA-256 `01c248a0...`, recorded unrelaxed as `DO NOT ADOPT` under RULES C2 in `docs/notebook/2026-11-28-forward-adopt-rescue-i9-verdict.md`, PR `#1394`) proved `#1312` bounded-slab `forward-anchor-lanes` (`<= 80 KiB/worker`, `#![forbid(unsafe_code)]`) passes 10/11 frozen C6 clauses and every rule of `docs/team/PERFORMANCE-POLICY.md` §2:
 - `wikidata/1`: `0.8773 [0.8751, 0.8795]` (`-12.27%`, retired insns `18.34B -> 15.36B`), RSS GM `1.0143x <= 1.020x`;
 - `wikidata/6`: `0.8732 [0.8703, 0.8762]` (`-12.68%`), peak RSS `-972 KiB` (`0.9852x`);
@@ -42,5 +44,7 @@ links = [
   "frontier/claims/forward-emission-bounded-slab-rescue.toml",
   "docs/journal/2026-11-28-forward-emission-bounded-slab-rescue/registration.md",
   "frontier/deltas/2026-11-28-forward-emission-promote-decision.md",
+  "frontier/deltas/2026-11-30-forward-emission-owner-approval.md",
+  "docs/journal/decisions.md",
   "docs/notebook/2026-11-28-preserved-prototype-branches.md",
 ]
