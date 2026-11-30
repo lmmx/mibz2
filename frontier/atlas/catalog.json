@@ -106,6 +106,14 @@
         "path": "frontier/atlas/products/2026-11-30-return-band-census.md"
       },
       "note": "OBSTRUCTION for replacing the 4 B/anchor edge table with a full band table at width-rule anchors (A16: B = 0.544 m > m/3, 16 B/band = 2.17x edges on 233 primary Wikidata blocks; B = 0.83-0.98 r across w = 2..64 because d = r - 1 on a BWT). Scoped to full-table replacement at width-rule anchors; does not touch F1a/F1b/F4a witnesses, run-aligned anchor sets, retained-coordinate mixed tables or dense move-structure FL."
+    },
+    {
+      "id": "labelled-return-bands-aligned",
+      "source": {
+        "commit": "b8d1122b787abfe385fb716fcd9b067404160646",
+        "path": "frontier/atlas/products/2026-11-30-return-band-alignment.md"
+      },
+      "note": "STRUCTURAL SPACE WITNESS (no timings or price) from exact BWT identity B(A) = a + d_reach + e_reach (141,764/141,764 finite BWTs; 4,741/4,741 real cells). Avoiding thin L-runs cuts d_reach 7x on 233 primary Wikidata blocks: fbucket_top1 (B = 0.123 r = 0.059 m, 16B+dict = 54.18 MB, +8 B/word = 60.29 MB) and prefix_12pct (B = 0.137 r = 0.079 m, 55.71 / 63.12 MB) pass all three frozen criteria on 233/233 blocks vs A16 control (113.77 / 115.26 MB), leaving 2.84x / 2.57x band-growth headroom for d-balancing. Not a consumer witness: unbalanced ff/vis = 35.2-40.9 (max 4,240), 78.5-78.7% one-use dict bytes, and 26.2-31.6 M visits (3.5-5.6x F1a/F1b on held-out). Next falsifier: Nishimoto-Tabei d-balancing charging full directory bytes."
     }
   ]
 }
