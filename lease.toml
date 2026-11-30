@@ -1,10 +1,10 @@
-id = "rle1-raw-unrle-adopt"
+id = "multistream-head-split"
 holder = "claude"
-instance = "079a7bc3af1caafa"
-session = "c08305e0924c"
-claimed_at = "2026-11-30T01:42:50+00:00"
-expires = "2026-11-30T05:42:50+00:00"
-owned_paths = ["src/rle.rs"]
-mechanisms = ["rle1-raw-avx2-unrle"]
+instance = "b4df77a57da671ba"
+session = "b043e6ef7abe"
+claimed_at = "2026-11-30T01:43:06+00:00"
+expires = "2026-11-30T05:43:06+00:00"
+owned_paths = []
+mechanisms = ["scan"]
 base = "e2f1c054d9f6d240260518b2225d68ba4e7461bd"
 released = false
