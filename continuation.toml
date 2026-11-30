@@ -1,7 +1,7 @@
-acquired_at = 1796061306
+acquired_at = 1796063119
 acquired_by = "codex"
 acquired_session = "b31b55ad35d4"
-acquired_until = 1796063106
+acquired_until = 1796066719
 action = "read-r2-calibration"
 by = "codex"
 claim = "lane-walk-text-regression-repair"
