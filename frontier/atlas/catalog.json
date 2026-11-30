@@ -114,6 +114,14 @@
         "path": "frontier/atlas/products/2026-11-30-return-band-alignment.md"
       },
       "note": "STRUCTURAL SPACE WITNESS (no timings or price) from exact BWT identity B(A) = a + d_reach + e_reach (141,764/141,764 finite BWTs; 4,741/4,741 real cells). Avoiding thin L-runs cuts d_reach 7x on 233 primary Wikidata blocks: fbucket_top1 (B = 0.123 r = 0.059 m, 16B+dict = 54.18 MB, +8 B/word = 60.29 MB) and prefix_12pct (B = 0.137 r = 0.079 m, 55.71 / 63.12 MB) pass all three frozen criteria on 233/233 blocks vs A16 control (113.77 / 115.26 MB), leaving 2.84x / 2.57x band-growth headroom for d-balancing. Not a consumer witness: unbalanced ff/vis = 35.2-40.9 (max 4,240), 78.5-78.7% one-use dict bytes, and 26.2-31.6 M visits (3.5-5.6x F1a/F1b on held-out). Next falsifier: Nishimoto-Tabei d-balancing charging full directory bytes."
+    },
+    {
+      "id": "labelled-return-bands-balanced",
+      "source": {
+        "commit": "e08939aca23bf0dae06fe1f9903cf7c11949a13f",
+        "path": "frontier/atlas/products/2026-11-30-return-band-balancing.md"
+      },
+      "note": "BALANCED STRUCTURAL WITNESS (no timings or price) from exact d-balancing bound T <= max(0, floor(S_0/d) - 1), c_max <= 2d, dict invariant (266,926 finite + 4,800 seeded runs; 6,896/6,896 real cells). On 233 primary Wikidata blocks (and #992 117/116 split), 4/6 decision-bearing cells pass all 4 criteria: fbucket_top1 d=2/4 (233/233 blocks, tot4 66.82/61.91 MB, tot8 69.88/64.97 MB vs 113.77 MB ctrl, ff/vis 0.88/1.55, ff_max 4/8) and prefix_12pct d=2/4 (232/233 & 233/233 blocks, tot4 68.51/63.87 MB, tot8 72.21/67.58 MB, ff/vis 0.82/1.40, ff_max 4/8); d=8 fails navigation (ff/vis 2.26-2.35). Median tot4 (232-251 KiB/blk) fits 256 KiB L2, mean (260-287 KiB/blk) and p95 (452-507 KiB/blk) spill to L3 while hot reused dict (20-22 KiB/blk, 97.5-98.1% of visits) fits L1d. Not yet a consumer witness: 15.67/13.05 M held-out visits (2.9-5.6x F1a/F1b) require a matched prebuilt consumer benchmark."
     }
   ]
 }
