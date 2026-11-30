@@ -1,9 +1,9 @@
-id = "bench-text-corpus-fixed"
+id = "sensed-integration-head-card"
 holder = "claude"
-instance = "bbec07fa749ae921"
-session = "7e0e1daa57dc"
-claimed_at = "2026-11-30T06:10:48+00:00"
-expires = "2026-11-30T09:10:48+00:00"
+instance = "341093635b04ce3d"
+session = "0cc5fdf493d1"
+claimed_at = "2026-11-30T06:12:04+00:00"
+expires = "2026-11-30T10:12:04+00:00"
 owned_paths = []
 mechanisms = []
 base = "e719be13ee74772055180bfce4cf08b9f95a265a"
