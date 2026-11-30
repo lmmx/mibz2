@@ -3542,17 +3542,21 @@ class TestResultToRelease(unittest.TestCase):
         for rel_path, payload in bundles.items():
             stamp = pathlib.PurePosixPath(rel_path).name.removesuffix(".tar.gz")
             buf = io.BytesIO()
-            with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-                if isinstance(payload, dict):
-                    data = json.dumps(payload).encode()
-                    ti = tarfile.TarInfo(name=f"{stamp}/provenance.json")
-                    ti.size = len(data)
-                    tf.addfile(ti, io.BytesIO(data))
-                elif payload is not None:
-                    data = f"{payload}\n".encode()
-                    ti = tarfile.TarInfo(name=f"{stamp}/commit.txt")
-                    ti.size = len(data)
-                    tf.addfile(ti, io.BytesIO(data))
+            if isinstance(payload, bytes):
+                # (a whole tarball, as a recipe's bench/bundle.sh packed it)
+                buf.write(payload)
+            else:
+                with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+                    if isinstance(payload, dict):
+                        data = json.dumps(payload).encode()
+                        ti = tarfile.TarInfo(name=f"{stamp}/provenance.json")
+                        ti.size = len(data)
+                        tf.addfile(ti, io.BytesIO(data))
+                    elif payload is not None:
+                        data = f"{payload}\n".encode()
+                        ti = tarfile.TarInfo(name=f"{stamp}/commit.txt")
+                        ti.size = len(data)
+                        tf.addfile(ti, io.BytesIO(data))
             raw = buf.getvalue()
             blob = subprocess.run(
                 ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
@@ -4121,6 +4125,76 @@ class TestResultToRelease(unittest.TestCase):
         sec_c = self._section(brief_c, "## Result-to-release")
         self.assertNotIn("merged-default", sec_c)
         self.assertNotIn("awaiting scaling", sec_c)
+
+    def _bundle_sh(self, cwd: pathlib.Path, stamp: str, *, ceiling: bool = False) -> bytes:
+        """Pack a release-scaling run directory with the real bench/bundle.sh, from `cwd`."""
+        run = self.sb.tmp / f"bundle-{stamp}" / stamp
+        run.mkdir(parents=True)
+        # (bench-release-scaling's own outputs: none of them names a commit)
+        for name, text in {
+            "console.log": "bench-release-scaling: v0.5.18 against v0.5.17\n",
+            "summary.txt": "summary\n",
+            "runs.jsonl": "{}\n",
+        }.items():
+            (run / name).write_text(text, encoding="utf-8")
+        env = {**os.environ}
+        env.pop("SUBMIT_BUNDLES", None)
+        if ceiling:
+            env["GIT_CEILING_DIRECTORIES"] = str(cwd.parent)
+        script = REPO_ROOT / "bench" / "bundle.sh"
+        subprocess.run(
+            ["bash", str(script), str(run)], cwd=cwd, env=env, check=True, capture_output=True
+        )
+        return (run.parent / f"{stamp}.tar.gz").read_bytes()
+
+    def test_r2r_08c_bundle_sh_pin_lets_release_scaling_evidence_match(self) -> None:
+        """A bundle packed by bench/bundle.sh at the tag commit matches its pin.
+
+        bundle-pin-provenance: the release card reports the release-scaling evidence archived;
+        a bundle with no pin file never matches (no timestamp or console fallback).
+        """
+        self._publish_evidence({})
+        self._reset_state({}, ledger_rows=[])
+        seed = self.sb.seed
+        _git(seed, "tag", "v0.5.17")
+        _git(seed, "push", "origin", "v0.5.17")
+        claims = {
+            "release-0-5-18": _claim_toml(
+                "release-0-5-18",
+                kind="ops",
+                zone="striated",
+                status="open",
+                priority=1,
+                owned_paths=["CHANGELOG.md"],
+            ),
+        }
+        self._reset_state(claims)
+        tag_sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "tag", "v0.5.18")
+        _git(seed, "push", "origin", "v0.5.18")
+        self._tag_ready("bench-release-scaling", tag_sha)
+
+        # (2) packed outside any checkout: no pin, so the card still awaits the bundle
+        outside = self.sb.tmp / "no-checkout" / "cwd"
+        outside.mkdir(parents=True)
+        unpinned = self._bundle_sh(outside, "run-20261130T001401Z", ceiling=True)
+        with tarfile.open(fileobj=io.BytesIO(unpinned)) as tf:
+            names = {pathlib.PurePosixPath(m.name).name for m in tf.getmembers()}
+        self.assertFalse(names & {"commit.txt", "commits.txt", "provenance.json"})
+        self._publish_evidence({"release-scaling/run-20261130T001401Z.tar.gz": unpinned})
+        clone_a = self.sb.clone("r2r-08c-a")
+        brief_a, _ = self._run_brief_and_status(clone_a, can={"shell", "repo-write"})
+        sec_a = self._section(brief_a, "## Result-to-release")
+        self.assertNotIn("release-scaling evidence archived", sec_a)
+        self.assertIn(f"bench-release-scaling pinned at {tag_sha[:8]} awaiting i9 bundle", sec_a)
+
+        # (1) packed in the checkout at the tag commit, as the queue runs it: the pin matches
+        pinned = self._bundle_sh(seed, "run-20261130T101401Z")
+        self._publish_evidence({"release-scaling/run-20261130T101401Z.tar.gz": pinned})
+        clone_b = self.sb.clone("r2r-08c-b")
+        brief_b, _ = self._run_brief_and_status(clone_b, can={"shell", "repo-write"})
+        sec_b = self._section(brief_b, "## Result-to-release")
+        self.assertIn("release-scaling evidence archived at origin/evidence", sec_b)
 
     def test_r2r_08b_live_untagged_release_is_not_released(self) -> None:
         """A live release claim whose own tag does not exist yet is in progress, not released."""
