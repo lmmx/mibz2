@@ -897,11 +897,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "17:10Z: generation 4 complete, all 9 archived (#6 #1824 band-table rejected on 431 blocks)",
+  "reason": "stop pulse (owner, 19:12Z)",
   "requested": null,
   "started": 32,
   "started_at": "2026-11-30T09:37:57Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 0,
-  "updated_at": "2026-11-30T17:10:09Z"
+  "updated_at": "2026-11-30T19:11:49Z"
 }
