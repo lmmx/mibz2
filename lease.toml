@@ -1,0 +1,11 @@
+id = "fold-a5a6a-fast-pass1-pass2"
+holder = "antigravity"
+instance = "83a79263370e7e56"
+session = "a87b480d9425"
+claimed_at = "2026-11-30T11:05:26+00:00"
+expires = "2026-11-30T19:05:26+00:00"
+owned_paths = []
+mechanisms = []
+base = "e773d20212f57513ea63b5d014feca1e4fce6fa2"
+released = false
+purpose = "consolidation"
