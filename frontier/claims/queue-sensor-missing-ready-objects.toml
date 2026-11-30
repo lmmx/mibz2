@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 3
-status = "idea"
+status = "dropped"
+merged_into = "queue-sensor-single-branch"
 pr = 0
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["workstation-replenishment"]
@@ -14,6 +15,8 @@ In `frontier/tools/frontier.py`, `_ready_since_release` determines whether a pre
 """
 why = """
 Prepended P1 release recalibrations and preflights land ahead of the watermark and outside the last-three tail. Dropping them in master-only clones makes `brief` falsely declare the workstation starved and attract duplicate queueing or release confusion while the workstation already has an active pin.
+
+Consolidated 30 November 2026 (delta `2026-11-30-queue-sensor-missing-ready-objects-merge.md`): duplicate of live `idea` claim `queue-sensor-single-branch` (#1851, `1946ab78`), which tracks the same `_ready_since_release` / `read_workstation_queue_state` single-branch blind spot for incident `2026-11-30T175145Z-aedfd9.md` with identical `owned_paths`, `mechanisms`, and priority. Merged into `queue-sensor-single-branch` with an advisory Flag carrying candidate mechanism (b), present/absent legacy-object exclusion, exact-pin ledger agreement, `brief` runtime reporting, and the incident review pointer (`review-2026-11-30T175145Z-aedfd9.md`).
 """
 stop_test = """
 Freeze hermetic tests in `tests/test_frontier.py` before the fix: (1) a master-only clone lacking the commit object of a pre-watermark, pre-tail `ready/<recipe>` entry added to `bench/workstation-queue.txt` after the last release tag counts that entry as runnable (`state == "replenished"`) and agrees with the exact-pin ledger; (2) a pre-release legacy ready entry without evidence whose object is either present or absent is still not counted; (3) entries after the watermark, missing release tags, and unreadable evidence bundles preserve existing behaviour; (4) no bulk ref fetch is introduced. Existing `test_frontier.py` queue-sensor tests pass unchanged.
@@ -22,4 +25,4 @@ done_when = """
 Fix and frozen tests merged under exact-head checks, verified in a single-branch master-only fixture clone, with delta recording the chosen mechanism and `brief` runtime impact.
 """
 premises = ["frontier/incidents/2026-11-30T175145Z-aedfd9.md", "frontier/deltas/2026-11-30-lane-walk-r2-queue-observation.md", "frontier/deltas/2026-11-29-queue-sensor-tail-window.md", "frontier/tools/frontier.py"]
-links = ["frontier/claims/queue-sensor-tail-window.toml", "frontier/incidents/review-2026-11-30T175145Z-aedfd9.md", "frontier/SWARM.md"]
+links = ["frontier/claims/queue-sensor-single-branch.toml", "frontier/claims/queue-sensor-tail-window.toml", "frontier/incidents/review-2026-11-30T175145Z-aedfd9.md", "frontier/SWARM.md"]
