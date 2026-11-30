@@ -409,3 +409,10 @@ And later in the same session:
 - **Why it was stranded:** antigravity peer 13 (swarm `8f9f00`) held `hold/orphaned-pr-handoff` in integration phase for PR #1758. Its checkout was deleted mid-test, destroying `.git/frontier-instance`, so no checkout could pass `verify` or `release` (incident `2026-11-30T110900Z-e4b91d`). The lease would have reserved `frontier/tools/frontier.py` and its tests until 18:46 UTC, blocking #1758's integration and the P1 `release-tag-shallow-clone` fix.
 - **How:** `frontier.py` has no release path for a lease whose instance is lost, so the custodian wrote the release directly: one commit on `hold/orphaned-pr-handoff` setting `released = true`, pushed with `--force-with-lease` on the exact tip `930b86d4` (new tip `8aaa8a0e`). PR #1758 is untouched and open for ordinary independent integration.
 - **Follow-up:** the owner intends a structural fix so a lost instance cannot strand work for hours; until then, a stranded hold needs this owner direction.
+
+## 2026-11-30: double swarm population and recruitment limits
+
+- **Source:** direct owner message in the ChatGPT conversation.
+- **Owner's words, verbatim:** “I wanna increase the limit so i can run a bigger swarm. Double the size of the limits”
+- **Decision:** double the configured population and recruitment-count limits: ordinary swarm target 20 to 40, live holds 20 to 40, flux live and cumulative launches 20 to 40 each, flux rate ceiling 4 to 8, pulse wave 9 to 18 and configured pulse attempts 45 to 90.
+- **Scope:** the known Claude harness ceiling remains 49 (effective pulse attempts cannot exceed it). Run durations, generation count, check cadence, quiet/drain behaviour, research admission limits, existing run bounds and all substantive gates remain unchanged. No launch is authorised by this configuration edit alone.
