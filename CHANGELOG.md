@@ -101,9 +101,27 @@ Wall ratios candidate/base [95% CI]; every primary interval spans 1:
 **Features reviewed (RELEASING §3.3):** `Cargo.toml` and `pyproject.toml` differ from `v0.5.20`
 only in their version; their features stand as 0.5.20 reviewed them.
 
-**Release scaling and team threshold (RELEASING §5, §5a):** `bench-release-scaling` (0.5.21 vs
-0.5.20) and `bench-crossover` are queued at `v0.5.21` (`a9616449`, #1694, ready tags confirmed on origin); their figures and verdicts
-will be recorded here once the i9 bundles return.
+**Release scaling (RELEASING §5):** 0.5.21 against 0.5.20 on the i9-10900K
+(`release-scaling/run-20261130T001401Z`, evidence `875a979f`, sha256 `f2a9e65f…f4efd`;
+`bench/release-scaling/2026-11-30-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.21/`, 10 rounds,
+Wikidata 210 MB, 240/240 byte-identical): **flat at every count, on wall and on CPU**, as expected
+for a change that acts only at a stream's end on a single-stream corpus. Every 0.5.20/0.5.21 wall
+interval spans 1: 0.980 [0.959, 1.001] at 1 thread (best walls 0.342 and 0.345 s), 0.992 at 2,
+1.025 [0.996, 1.055] at 4, 1.000 [0.993, 1.007] at 8, 1.010 [0.990, 1.031] at 10, and 0.953–0.987
+at 12, 16 and 20 (SMT, unpinned). No CPU interval excludes 1. lbzip2 2.5 is 6.63× the wall at 1
+thread, 7.93× at 8 and 8.69× at 10. The bundle carries no `commit.txt`; its pin is the
+`ready/bench-release-scaling` tag at `a9616449` (`v0.5.21`), and `meta.json` names the arms 0.5.21
+and 0.5.20.
+
+**The team threshold (RELEASING §5a): unmoved.** `crossover/run-20261130T002501Z`, evidence
+`ffc90f42` (sha256 `28f56408…d42af`, commit `a9616449`, 10 rounds on Wikidata, 400/400 same
+bytes). No forced arm is faster than the shipped decoder at any count: `mibz2-team2` is
+1.225–2.396 wall and `mibz2-team3` is 1.401–2.252 wall at 4–10 threads. At the trimmed worker
+counts, `mibz2-workers-w` is 1.318 [1.275, 1.361] at 6 threads, 1.042 [1.022, 1.062] at 8 and
+1.048 [1.022, 1.074] at 10; at 4 threads it is 0.989 [0.973, 1.005] wall (spanning 1) for 1.084
+[1.065, 1.104] CPU and 80 vs 69 MB RSS. Sanity (the same plan as shipped): 1.007 [0.971, 1.043]
+at 5, 0.981 [0.961, 1.001] at 7 and 0.987 [0.950, 1.026] at 9 threads, every CPU interval spanning
+1. SMT counts (12, 16, 20), reported only: `mibz2-workers-w` 0.985–1.123 wall (1.341–1.566 CPU).
 
 ## [0.5.20](https://github.com/lmmx/mibz2/compare/v0.5.19...v0.5.20) - 2026-11-29
 
