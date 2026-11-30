@@ -5822,5 +5822,158 @@ class TestPrototypeSupplyIntegration(unittest.TestCase):
         self.assertIn("- dequeue: bench-r1", out)
 
 
+def _push_raw_hold(repo: pathlib.Path, ref_name: str, files: dict[str, bytes]) -> None:
+    """Push a hand-made commit onto `refs/heads/hold/<ref_name>` (damage fixture)."""
+    entries = ""
+    for name, data in files.items():
+        res = subprocess.run(
+            ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
+            input=data, capture_output=True, check=True,
+        )
+        entries += f"100644 blob {res.stdout.decode().strip()}\t{name}\n"
+    tree = subprocess.run(
+        ["git", "-C", str(repo), "mktree"], input=entries.encode(), capture_output=True, check=True
+    ).stdout.decode().strip()
+    sha = _git(repo, "commit-tree", tree, "-m", f"damaged hold {ref_name}")
+    _git(repo, "push", "-q", "origin", f"{sha}:refs/heads/hold/{ref_name}")
+
+
+class TestFrontierLeaseDamage(unittest.TestCase):
+    """One damaged hold ref neither bricks the swarm nor silently drops its lock."""
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-damage-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.a = self.sb.clone("agent-a")
+        self.mod = _load_frontier_module(self.a)
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def test_holder_with_quotes_writes_valid_toml(self) -> None:
+        """`--by "o'reilly"` and `--by 'bot"quote'` round-trip; nobody else is bricked."""
+        for cid, by in (("c1", "o'reilly"), ("c2", 'bot"quote\\x')):
+            r = self.sb.run_frontier(self.a, "claim", cid, "--by", by)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            lease = self.mod.holds()[cid][1]
+            self.assertNotIn("_malformed", lease)
+            self.assertEqual(lease["holder"], by)
+        b = self.sb.clone("agent-b")
+        for args in (("brief",), ("holds",), ("claim", "c3", "--by", "agent-b")):
+            r = self.sb.run_frontier(b, *args)
+            self.assertEqual(r.returncode, 0, f"{args}: {r.stdout}{r.stderr}")
+            self.assertNotIn("Traceback", r.stderr)
+
+    def test_toml_value_rejects_unknown_types(self) -> None:
+        self.assertEqual(self.mod._toml_value(["a'b", 'c"d']), '["a\'b", "c\\"d"]')
+        self.assertEqual(self.mod._toml_value(True), "true")
+        with self.assertRaises(TypeError):
+            self.mod._toml_value(1.5)
+
+    def test_unparseable_lease_fails_closed_without_crashing(self) -> None:
+        """Invalid TOML on run-a's hold: brief runs, run-a and its trunk overlap are refused."""
+        _push_raw_hold(self.a, "run-a", {"lease.toml": b'holder = "o"reilly"\n'})
+        sha, lease = self.mod.holds()["run-a"]
+        self.assertIn("invalid TOML", lease["_malformed"])
+        self.assertTrue(self.mod.live(lease))
+        self.assertFalse(self.mod.budgeted(lease))
+        b = self.sb.clone("agent-b")
+        r = self.sb.run_frontier(b, "brief")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("run-a: malformed", r.stdout)
+        r = self.sb.run_frontier(b, "claim", "run-a", "--by", "agent-b")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("malformed", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        # run-b shares run-a's trunk owned_paths: the lock still holds.
+        r = self.sb.run_frontier(b, "claim", "run-b", "--by", "agent-b")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("would share", r.stderr)
+        # Unrelated work is still admitted.
+        r = self.sb.run_frontier(b, "claim", "c1", "--by", "agent-b")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_missing_non_utf8_nested_and_partial_leases_are_marked(self) -> None:
+        _push_raw_hold(self.a, "c1", {"other.txt": b"no lease here\n"})
+        _push_raw_hold(self.a, "c2", {"lease.toml": b'holder = "\xff"\n'})
+        _push_raw_hold(self.a, "c3/nested", {"lease.toml": b'holder = "x"\n'})
+        _push_raw_hold(self.a, "c4", {"lease.toml": b'holder = "a"\n'})  # no expires
+        _push_raw_hold(self.a, "race-a", {"lease.toml": b'holder = "a"\nexpires = '
+                       b'"2999-01-01T00:00:00+00:00"\nreleased = "false"\n'})
+        all_holds = self.mod.holds()
+        for cid, reason in (("c1", "no readable lease.toml"), ("c2", "not UTF-8"),
+                            ("c3/nested", "nested hold ref"), ("c4", "expires"),
+                            ("race-a", "released must be a bool")):
+            self.assertIn(reason, all_holds[cid][1]["_malformed"], cid)
+            self.assertTrue(self.mod.live(all_holds[cid][1]))
+            self.assertFalse(self.mod.budgeted(all_holds[cid][1]))
+        r = self.sb.run_frontier(self.a, "holds")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("c1: malformed", r.stdout)
+
+    def test_well_formed_released_lease_needs_no_expires(self) -> None:
+        _push_raw_hold(self.a, "c1", {"lease.toml": b'holder = "a"\nreleased = true\n'})
+        lease = self.mod.holds()["c1"][1]
+        self.assertNotIn("_malformed", lease)
+        self.assertFalse(self.mod.live(lease))
+
+    def test_released_lease_with_bad_expires_is_not_read(self) -> None:
+        """A released lease's expiry is never parsed, so garbage there crashes nobody."""
+        _push_raw_hold(self.a, "c1", {"lease.toml": b'holder = "a"\nreleased = true\n'
+                       b'expires = "garbage"\n'})
+        lease = self.mod.holds()["c1"][1]
+        self.assertNotIn("_malformed", lease)
+        self.assertFalse(self.mod.live(lease))
+        r = self.sb.run_frontier(self.sb.clone("agent-b"), "brief")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_take_review_refuses_malformed_hold(self) -> None:
+        """A damaged integration lease is refused with its reason, never parsed."""
+        _push_raw_hold(self.a, "c1", {"lease.toml": b'holder = "a"\nphase = "integration"\n'
+                       b'expires = "not-a-time"\n'})
+        m = self.mod
+        stubs = {"check_review_pr": lambda *a: None, "_fetch_master": lambda **k: (True, ""),
+                 "_trunk_item": lambda cid: {"id": cid, "status": "open"},
+                 "review_card": lambda *a, **k: {"id": "c1", "status": "review"},
+                 "rest_state": lambda: ("open", None, "")}
+        saved = {k: getattr(m, k) for k in stubs}
+        try:
+            for k, v in stubs.items():
+                setattr(m, k, v)
+            with self.assertRaises(SystemExit) as cm:
+                m.take_review("c1", 1, "0" * 40, "agent-b", 4)
+        finally:
+            for k, v in saved.items():
+                setattr(m, k, v)
+        self.assertIn("malformed", str(cm.exception.code))
+
+class TestMergedIntoChain(unittest.TestCase):
+    """`check` follows merged_into chains over the full claim set."""
+
+    def setUp(self) -> None:
+        self.mod = _load_frontier_module(REPO_ROOT)
+
+    def _errs(self, items):
+        return self.mod._merged_chain_errors(items[0], items)
+
+    def test_two_claim_cycle_fails(self) -> None:
+        items = [{"id": "a", "status": "dropped", "merged_into": "b"},
+                 {"id": "b", "status": "dropped", "merged_into": "a"}]
+        self.assertIn("cycle", " ".join(self._errs(items)))
+
+    def test_chain_ending_at_dropped_fails(self) -> None:
+        items = [{"id": "a", "status": "dropped", "merged_into": "b"},
+                 {"id": "b", "status": "dropped", "merged_into": "c"},
+                 {"id": "c", "status": "dropped"}]
+        self.assertIn("ends at a dropped claim", " ".join(self._errs(items)))
+
+    def test_chain_ending_at_done_or_open_passes(self) -> None:
+        for end in ("done", "open", "idea"):
+            items = [{"id": "a", "status": "dropped", "merged_into": "b"},
+                     {"id": "b", "status": "dropped", "merged_into": "c"},
+                     {"id": "c", "status": end}]
+            self.assertEqual(self._errs(items), [], end)
+
+
 if __name__ == "__main__":
     unittest.main()
