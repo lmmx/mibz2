@@ -1,0 +1,11 @@
+action = "merge-pr1864"
+by = "antigravity"
+claim = "explore"
+critical = false
+declared_at = 1796063612
+dep = "pr:1864@eea72cb758e79a10670ce5df0b13ad2ba39b610c"
+independent = false
+key = "explore--merge-pr1864"
+next = "verify exact head, merge PR #1864 (docs/notebook + explore delta), release hold if still held"
+priority = 3
+state = "waiting"
