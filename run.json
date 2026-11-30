@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T23:40:38Z",
   "mode": "reswarm",
-  "reason": "Native archives=0; verified terminal retirements=2; outstanding custody=4. Two independent peers finished with verified merges #1933 and #1935, released reservations, preserved idle checkouts. Exact release recalibration continuation names the merged head. No refill.",
+  "reason": "Native archives=0; verified terminal retirements=3; outstanding custody=3. #1933 and #1935 merged; #1943 independently reviewed and parked with exact-head handoff pending v0.5.23 publication. Terminal peers and clones independently verified. No refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-11-30T21:40:38Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-30T21:49:46Z"
+  "updated_at": "2026-11-30T21:51:48Z"
 }
