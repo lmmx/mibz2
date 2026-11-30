@@ -1,0 +1,18 @@
+Decision rule, written 2026-11-30 before any data (RULES C1a). Explore, VM, 4 vCPU.
+
+Question: is the +868 KiB wikidata/1 median peak-RSS step that failed the forward-anchor-lanes
+C6 sub-clause (bundle 22f2d7d6) a timing artefact (which pipeline-buffer mode a run lands in
+depends on how far the worker runs ahead of main's drain), rather than memory the lanes hold?
+
+Cells: `ab child mibz2-workers-lazy 1 x4.bz2` (registered wikidata x4, sha256 0b820d14...),
+every thread under `taskset -c 1` (one CPU, as the i9's 1T cells), master (one commit) built twice:
+base (default features) and lanes (--features forward-anchor-lanes), same commit.
+Drain: fast (64-bit hash, as timed cells) or slow (AB_SHA256=1: main also SHA-256s every byte;
+changes main's speed only, no decoder code or allocation; Sha256 state is bytes).
+24 rounds, each round runs the 4 cells in a fresh random order. Metric: rss_kb (child's peak).
+
+P3 (timing moves base): base slow-drain median rss - base fast-drain median >= +512 KiB.
+P2 (no lanes memory beyond timing): under slow drain, lanes median - base median <= +128 KiB.
+CONFIRMED (timing artefact) if P2 and P3 hold. REFUTED if the slow-drain lanes-base median
+delta > +512 KiB. Otherwise INCONCLUSIVE. Reported beside: per-cell min (floor), mode
+histogram (900 KiB bins), walls. VM numbers do not transfer to the i9; this tests mechanism.
