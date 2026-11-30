@@ -1,5 +1,5 @@
 {
-  "archived": 22,
+  "archived": 23,
   "attempts": 28,
   "blocked": 0,
   "bounds": {
@@ -1037,11 +1037,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g5 (final) opened at 35838abd with spare 6; 6 started (attempts 23-28)",
+  "reason": "g5: 05 archived (#1687 review merged as #1693); 01-04, 06 working",
   "requested": null,
   "started": 28,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-11-29T23:52:57Z"
+  "unarchived": 5,
+  "updated_at": "2026-11-30T00:07:05Z"
 }
