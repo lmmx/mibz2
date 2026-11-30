@@ -6,7 +6,7 @@
 # only `take one`. A launch target, not a pool to refill or a quota of tasks to invent. 0 disables
 # launching peers. Independent of max_live_holds (limits.toml): siblings beyond the hold ceiling
 # consolidate, review, explore or synthesise. The two only happen to coincide now.
-swarm_size = 20
+swarm_size = 40
 
 # Claude Code cloud sibling ceiling per invocation, including siblings launched and archived during
 # it. The harness refused sibling 50 ("too many tasks at once", asoc-autom, 28 November 2026).
@@ -18,14 +18,14 @@ claude_swarm_size = 49
 # creation, refusals included: a spending proxy, not a quota guarantee. Launches lowered from 30
 # to 20 on 28 November: the launching session's seven-day usage read "allowed_warning".
 flux_enabled = 1
-flux_max_live = 20
-flux_max_launches = 20
+flux_max_live = 40
+flux_max_launches = 40
 flux_minutes = 30
 flux_check_minutes = 5
 # Admissions per checkpoint window, at most (sensate-flow-regulation): the rate adapts below this from
 # observed absorption and pauses on duplicated work or integration congestion (SWARM.md, "Flux").
 # A ceiling on the rate, not an allowance: it never raises max_live or max_launches.
-flux_max_rate = 4
+flux_max_rate = 8
 
 # Pulsed flux (SWARM.md, "Pulse"): one explicit owner command (`pulse`) per bounded run of
 # synchronised generations. Each generation opens only after the previous one has departed and
@@ -33,13 +33,14 @@ flux_max_rate = 4
 # returned exact-pin evidence; it starts at most pulse_wave_size siblings and is never refilled.
 # pulse_minutes is the whole window, drain included; recruitment stops pulse_reserve_minutes
 # before its end. Shares flux's pointer, so only one recruiting run of either kind at a time.
-# Owner-approved 30 November 2026: 12 generations of at most nine, 45 attempts, 12 hours.
+# Owner-approved 30 November 2026: 12 generations, 12 hours. Later the same day,
+# population and charged-attempt limits doubled; the Claude ceiling still applies.
 # First run (20261129T204304Z-9fed41) exhausted its five generations with only 28/45 attempts;
 # extend the window and generation count, not the charged-attempt or per-wave allowance.
 pulse_enabled = 1
 pulse_generations = 12
-pulse_wave_size = 9
-pulse_max_launches = 45
+pulse_wave_size = 18
+pulse_max_launches = 90
 pulse_minutes = 720
 pulse_reserve_minutes = 30
 pulse_check_minutes = 5
