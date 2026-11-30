@@ -1,11 +1,10 @@
-id = "sensed-integration-head-card"
+id = "synthesise"
 holder = "claude"
-instance = "341093635b04ce3d"
-session = "0cc5fdf493d1"
-claimed_at = "2026-11-30T06:12:04+00:00"
-expires = "2026-11-30T10:12:04+00:00"
+instance = "5e6fdd5943d2f79e"
+session = "d9c3b6ae3648"
+claimed_at = "2026-11-30T06:12:19+00:00"
+expires = "2026-11-30T09:12:19+00:00"
 owned_paths = []
 mechanisms = []
 base = "e719be13ee74772055180bfce4cf08b9f95a265a"
 released = false
-purpose = "consolidation"
