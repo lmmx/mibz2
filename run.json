@@ -1,14 +1,14 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T12:21:48Z",
   "mode": "swarm",
-  "reason": "peer 7 retired after custodian depart --repo exit 0 and verified hold release (PR #1757 merged); 19 peers active",
+  "reason": "peers 7, 5 retired after custodian depart --repo exit 0 and verified hold release (PRs #1757, #1761 merged); 18 peers active",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-30T10:21:48Z",
   "state": "active",
-  "unarchived": 19,
-  "updated_at": "2026-11-30T11:10:01Z"
+  "unarchived": 18,
+  "updated_at": "2026-11-30T11:14:31Z"
 }
