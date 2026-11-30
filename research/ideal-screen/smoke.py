@@ -34,6 +34,11 @@ def main(binary):
                 for part, counts in zip("SMR", row["real_replay_smr"], strict=True):
                     assert counts == ([0, blocks] if part in parts else [blocks, 0])
                 assert row["discarded_bytes"] == (len(output) if "D" in parts else 0)
+                assert len(row["store_bytes_smr"]) == 3 and all(b > 0 for b in row["store_bytes_smr"])
+                for idx, part in enumerate("SM"):
+                    if part in parts:
+                        assert row["lock_acquires_sm"][idx] == 0
+                        assert row["frozen_lock_free_sm"][idx] is True
         for arm, expected in [("D", "0" * 64), ("C", digest), ("E", digest)]:
             invalid = subprocess.run([binary, corpus, "8", arm, expected], capture_output=True, timeout=60)
             assert invalid.returncode != 0 and not invalid.stdout
