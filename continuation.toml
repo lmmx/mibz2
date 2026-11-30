@@ -1,0 +1,11 @@
+action = "merge-equal-blocks"
+by = "codex"
+claim = "permutation-compression-incubation"
+critical = false
+declared_at = 1796040081
+dep = "pr:1788@c5afb2ce89d442a09582cfc740cb9e5743f2b0d2"
+independent = false
+key = "permutation-compression-incubation--merge-equal-blocks"
+next = "Verify applicable checks and merge the standalone measured block map slice"
+priority = 2
+state = "waiting"
