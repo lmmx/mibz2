@@ -1,0 +1,11 @@
+action = "merge-audit-hardening"
+by = "antigravity"
+claim = "ideal-parts-model-renewal"
+critical = false
+declared_at = 1796066699
+dep = "pr:1903@df852fd7fd649616d0c2f5d884225e2cf40c2aa3"
+independent = false
+key = "ideal-parts-model-renewal--merge-audit-hardening"
+next = "verify pre-commit.ci, check-commit, no-ai-attribution and frontier/check green on PR #1903 at df852fd7fd649616d0c2f5d884225e2cf40c2aa3 (skipping unreachable root Rust/wheel/sdist/site jobs vs merge base 0977608b per CLAUDE.md), run coord.py head-sha before and after, squash-merge with explicit message and no AI attribution"
+priority = 2
+state = "waiting"
