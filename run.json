@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T13:34:50Z",
   "mode": "swarm",
-  "reason": "Owner clarified verified terminal retirement. First peer still working. Remaining five of the same six-peer authorization recorded under 20261130T114605Z-79bda2. No refill; native archive unavailable.",
+  "reason": "Verified terminal retirement: 1; outstanding custody: 0; native archives: 0. PR #1783 durable on f1f8d41b54; original hold released/transferred. Independent depart exit 0, one clean worktree, zero stashes, no active checkout process. No further activation.",
   "requested": 20,
   "started": 1,
   "started_at": "2026-11-30T11:34:50Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-11-30T11:46:57Z"
+  "updated_at": "2026-11-30T11:52:09Z"
 }
