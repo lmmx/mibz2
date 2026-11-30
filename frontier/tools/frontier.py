@@ -3890,6 +3890,46 @@ def news():
     return 0
 
 
+_CLAIM_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
+_STR_LIST_FIELDS = ("needs", "owned_paths", "mechanisms", "premises", "links")
+_NONEMPTY_STR_FIELDS = ("title", "question", "stop_test")
+_STR_FIELDS = ("needs_louis", "why", "done_when")
+
+
+def _claim_field_errors(c):
+    """Type and range defects in one claim or card's fields, as named messages.
+
+    A hand-edited `owned_paths = "src/foo.rs"` or `priority = "1"` used to pass `check`
+    and then mislead or crash `brief`, `claim` and the overlap test (claim
+    frontier-damage-hardening, prove-frontier-damaged). Every rule here holds for every
+    claim and card on master when it was added; `pr = 0` stays the "no PR" convention.
+    """
+    errs = []
+    cid = c.get("id")
+    if "id" in c and not (isinstance(cid, str) and _CLAIM_ID_RE.fullmatch(cid)):
+        errs.append(f"id {cid!r} must be lowercase letters, digits, '.', '_' or '-' (ref-safe)")
+    if "priority" in c:
+        pri = c["priority"]
+        if type(pri) is not int or not 1 <= pri <= 5:
+            errs.append(f"priority {pri!r} must be an integer 1-5")
+    for key in _STR_LIST_FIELDS:
+        v = c.get(key)
+        if key in c and not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
+            errs.append(f"{key} must be a list of strings, not {type(v).__name__}")
+    for key in _NONEMPTY_STR_FIELDS:
+        if key in c and not (isinstance(c[key], str) and c[key].strip()):
+            errs.append(f"{key} must be a non-empty string")
+    for key in _STR_FIELDS:
+        if key in c and not isinstance(c[key], str):
+            errs.append(f"{key} must be a string, not {type(c[key]).__name__}")
+    pr = c.get("pr")
+    if "pr" in c and (type(pr) is not int or pr < 0):
+        errs.append(f"pr {pr!r} must be a non-negative integer (0 for none)")
+    elif c.get("status") == "review" and not (type(pr) is int and pr > 0):
+        errs.append("status review needs pr = <the PR number under review>")
+    return errs
+
+
 def check(pr_event=None):
     """Validate the frontier's files (five checks); return 1 on any error."""
     errs, warn = [], []
@@ -3902,10 +3942,11 @@ def check(pr_event=None):
         n = c["_path"].name
         errs += [f"{n}: missing {k}" for k in REQUIRED if k not in c]
         errs += [f"{n}: id must equal the file name"] if c.get("id") != c["_path"].stem else []
+        errs += [f"{n}: {e}" for e in _claim_field_errors(c)]
         for key, allowed in (("kind", KINDS), ("zone", ZONES), ("status", STATES)):
             if c.get(key) not in allowed:
                 errs.append(f"{n}: {key} {c.get(key)!r} not in {sorted(allowed)}")
-        for prem in c.get("premises", []):
+        for prem in c.get("premises", []) if isinstance(c.get("premises"), list) else []:
             if not (REPO / prem).exists():
                 errs.append(f"{n}: premise path does not exist: {prem}")
         eu = c.get("expected_utility")
