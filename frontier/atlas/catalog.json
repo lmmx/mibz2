@@ -98,6 +98,14 @@
         "path": "frontier/deltas/2026-11-27-bwt-contraction-constructor-rescue.md"
       },
       "note": "STOP remains binding for tested post-A6c F-bucket constructor and related methods; not an impossibility theorem or a record for the exact four products. r1_clean1_2part native contraction 95.94 ms (old 111.44), paid C+E still loses. Tested bare prep+chase floor 30.6 ms exceeded ~24–25 ms VM budget. Distinct upstream/band-space, fused, or other non-row-chase levers require new evidence."
+    },
+    {
+      "id": "labelled-return-bands",
+      "source": {
+        "commit": "05f2c6fc32bb071b5290323907fbca1769fb91aa",
+        "path": "frontier/atlas/products/2026-11-30-return-band-census.md"
+      },
+      "note": "OBSTRUCTION for replacing the 4 B/anchor edge table with a full band table at width-rule anchors (A16: B = 0.544 m > m/3, 16 B/band = 2.17x edges on 233 primary Wikidata blocks; B = 0.83-0.98 r across w = 2..64 because d = r - 1 on a BWT). Scoped to full-table replacement at width-rule anchors; does not touch F1a/F1b/F4a witnesses, run-aligned anchor sets, retained-coordinate mixed tables or dense move-structure FL."
     }
   ]
 }
