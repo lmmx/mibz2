@@ -1,0 +1,11 @@
+action = "merge-order-readback"
+by = "codex"
+claim = "explore"
+critical = false
+declared_at = 1796061201
+dep = "pr:1838@f7179e846d6d8d067831bdbbdb064de4e946580f"
+independent = false
+key = "explore--merge-order-readback"
+next = "Verify the submitted head and applicable checks, squash merge PR 1838, and release the exploration hold."
+priority = 3
+state = "waiting"
