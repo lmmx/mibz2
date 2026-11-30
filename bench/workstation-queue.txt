@@ -11,6 +11,7 @@
 # channel: 145
 #
 # recipe                       branch                    what it measures
+bench-recalibrate-0523-r2    bench/recalibrate-0523-r2    Release 0.5.23 worker-count recalibration at c0e9725a after the pinned 7T/9T trim adoption (#1783); frozen recipe a1e58ca2, before the physical preflight against v0.5.22 (#1830).
 bench-miss-cost              bench/miss-cost           contention counters at 10 threads, W = 10/9/8/7, THP arm and load-latency sampling (#529; MONODROMY record 47 frozen before the data)
 bench-eager-trim             bench/eager-trim          eager against lazy at the trimmed counts: 6, 4 and 10 threads (#533; MONODROMY record 49 frozen before the data; docs/journal/2026-11-17-eager-trim.md)
 bench-fused                  perf/fused-finish         the CRC folded into RLE1 (#535): 10 threads (both arms 10/40, pinned) and 12 threads (7/28); adoption registration docs/journal/2026-11-17-fused-finish-registration.md, Researcher PROCEED 6947023492
