@@ -9,3 +9,6 @@ key = "explore--merge-pr1864"
 next = "verify exact head, merge PR #1864 (docs/notebook + explore delta), release hold if still held"
 priority = 3
 state = "waiting"
+waiter_holder = "antigravity"
+waiter_session = "0981bc23a7e4"
+waiter_until = 1796064538
