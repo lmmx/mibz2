@@ -1,0 +1,11 @@
+action = "read-r2-calibration"
+by = "codex"
+claim = "lane-walk-text-regression-repair"
+critical = true
+declared_at = 1796057665
+dep = "evidence:bench-recalibrate-0523-r2@a1e58ca221a6d90d6921643ecb86cbfabe61941a"
+independent = false
+key = "lane-walk-text-regression-repair--read-r2-calibration"
+next = "Verify the archive SHA-256 and exact recipe/decoder pins, then read both frozen Holm verdicts. Retune under C6 if ADOPTS, repair a VOID, or queue the full physical preflight of c0e9725a41b21c9982ea11db3c4758e169eb370b against 88178376434fea67bcdb08db1eecc4f73f2ed1f6 if the existing trims hold. Record the verdict and retire the completed recalibration queue entry."
+priority = 1
+state = "waiting"
