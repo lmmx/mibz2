@@ -1,0 +1,95 @@
+CONTINUITY OK: 5172 rows (431 total, 233 primary, 116 held-out); exact match to return-band-sparse-limits!
+
+=== PRIMARY 233 BLOCKS (233 blocks, n=209697662, r=15141602) ===
+family             K_avg   vis/n     B_bal    B/r  a_max  U1(MB)   U1/n  1use_v    tot4    tot8   med4   ff/v u1inc rule              
+top_2gram            0.0  0.0457   1926377  0.127      2   29.75 14.19%   7.42%   70.25   73.74  264.6  0.758     0 control           
+top_3gram            0.0  0.0272   1743680  0.115      2   35.21 16.79%  12.14%   74.53   77.90  279.4  0.660     0 control           
+t3_mix_l64_k8        7.4  0.0272   1747759  0.115     10   34.46 16.43%  12.15%   74.02   77.41  276.9  0.660     0 Q1:FAIL(U1/1uv)   
+t3_mix_l32_k8        8.0  0.0274   1761798  0.116     10   32.89 15.69%  12.14%   72.89   76.32  272.2  0.661     0 Q1:FAIL(U1/1uv)   
+t3_mix_l32_k16      15.9  0.0275   1768847  0.117     18   32.43 15.47%  12.16%   72.69   76.14  271.4  0.660     0 Q1:FAIL(U1/1uv)   
+t3_mix_l16_k16      16.0  0.0293   2081544  0.137     18   29.57 14.10%  15.77%   76.09   80.68  283.6  0.631     0 Q1:FAIL(U1/1uv,tot)
+t3_mix_l16_k32      32.0  0.0295   2098996  0.139     34   28.93 13.79%  15.82%   75.91   80.56  282.3  0.630     1 Q1:FAIL(U1/1uv,tot)
+t3_1g_l32_k8         1.0  0.0272   1746273  0.115      8   35.05 16.71%  12.15%   74.47   77.85  279.4  0.660     0 Q1:FAIL(U1/1uv)   
+t3_1g_l16_k16        3.6  0.0273   1758076  0.116     10   34.47 16.44%  12.16%   74.26   77.67  279.1  0.660     0 Q1:FAIL(U1/1uv)   
+t2_mix_l32_k16      15.8    processed 300/431 blocks...
+   27.77 13.24%   7.44%   68.87   72.41  256.8  0.757     0 Q1:FAIL(U1/1uv)   
+frozen_mix_l32_k8    8.0  0.0273   1750830  0.116     10   34.26 16.34%  12.13%   73.79   77.19  275.9  0.661     0 Q2:FAIL(U1/1uv)   
+frozen_mix_l32_k16  16.0  0.0273   1753027  0.116     16   33.96 16.20%  12.13%   73.54   76.95  274.5  0.661     0 Q2:FAIL(U1/1uv)   
+  Q2 transfer frozen_mix_l32_k8 vs t3_mix_l32_k8: U1_red=0.95 MB / 2.32 MB (40.9%), tot4=73.79 vs t3 74.53 MB, vis/n=0.0273 => Q2:FAIL
+  Q2 transfer frozen_mix_l32_k16 vs t3_mix_l32_k16: U1_red=1.25 MB / 2.78 MB (44.9%), tot4=73.54 vs t3 74.53 MB, vis/n=0.0273 => Q2:FAIL
+
+Extra stats (core KiB/blk, edge8 MB, Claim 2/3 step counts) for PRIMARY 233 BLOCKS:
+  top_2gram          m=   9585321 a_tot=    450 core= 25.9 KiB/b med8=277.9 KiB/b edge8= 81.26 MB lit= 0.00% ff<=2= 95.3% k1=0 k23=0 u1_inc=0 dict_inc=0
+  top_3gram          m=   5698712 a_tot=    459 core= 33.7 KiB/b med8=291.7 KiB/b edge8= 72.80 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+  t3_mix_l64_k8      m=   5709091 a_tot=   2169 core= 34.4 KiB/b med8=289.6 KiB/b edge8= 72.29 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=1719 u1_inc=0 dict_inc=0
+  t3_mix_l32_k8      m=   5746606 a_tot=   2315 core= 35.1 KiB/b med8=284.8 KiB/b edge8= 71.11 MB lit= 0.00% ff<=2= 96.7% k1=2 k23=1857 u1_inc=0 dict_inc=0
+  t3_mix_l32_k16     m=   5758614 a_tot=   4155 core= 35.6 KiB/b med8=283.7 KiB/b edge8= 70.88 MB lit= 0.00% ff<=2= 96.7% k1=4 k23=3711 u1_inc=0 dict_inc=0
+  t3_mix_l16_k16     m=   6152343 a_tot=   4165 core= 36.1 KiB/b med8=300.1 KiB/b edge8= 71.99 MB lit= 0.00% ff<=2= 96.8% k1=11 k23=3717 u1_inc=0 dict_inc=0
+  t3_mix_l16_k32     m=   6183714 a_tot=   7837 core= 36.7 KiB/b med8=299.1 KiB/b edge8= 71.71 MB lit= 0.00% ff<=2= 96.8% k1=16 k23=7440 u1_inc=1 dict_inc=1
+  t3_1g_l32_k8       m=   5703157 a_tot=    678 core= 33.9 KiB/b med8=291.6 KiB/b edge8= 72.73 MB lit= 0.00% ff<=2= 96.7% k1=240 k23=0 u1_inc=0 dict_inc=0
+  t3_1g_l16_k16      m=   5725905 a_tot=   1139 core= 34.5 KiB/b med8=291.4 KiB/b edge8= 72.45 MB lit= 0.00% ff<=2= 96.8% k1=837 k23=0 u1_inc=0 dict_inc=0
+  t2_mix_l32_k16     m=   9624789 a_tot=   4120 core= 27.3 KiB/b med8=269.7 KiB/b edge8= 79.88 MB lit= 0.00% ff<=2= 95.3% k1=2 k23=3688 u1_inc=0 dict_inc=0
+  frozen_mix_l32_k8  m=   5721520 a_tot=   1545 core= 34.0 KiB/b med8=288.2 KiB/b edge8= 72.06 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+  frozen_mix_l32_k16 m=   5729546 a_tot=   2365 core= 34.0 KiB/b med8=287.6 KiB/b edge8= 71.82 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+
+=== HELD-OUT 116 BLOCKS (116 blocks, n=104398845, r=7508693) ===
+family             K_avg   vis/n     B_bal    B/r  a_max  U1(MB)   U1/n  1use_v    tot4    tot8   med4   ff/v u1inc rule              
+top_2gram            0.0  0.0455    960384  0.128      2   14.90 14.27%   7.37%   35.40   37.15  261.4  0.781     0 control           
+top_3gram            0.0  0.0271    868627  0.116      2   17.72 16.97%  12.04%   37.70   39.39  278.4  0.662     0 control           
+t3_mix_l64_k8        7.6  0.0272    870648  0.116     10   17.36 16.62%  12.05%   37.47   39.16  276.8  0.662     0 Q1:FAIL(U1/1uv)   
+t3_mix_l32_k8        8.0  0.0274    877551  0.117     10   16.53 15.83%  12.03%   36.85   38.57  271.6  0.662     0 Q1:FAIL(U1/1uv)   
+t3_mix_l32_k16      15.9  0.0274    881341  0.117     18   16.27 15.59%  12.06%   36.74   38.47  270.9  0.662     0 Q1:FAIL(U1/1uv)   
+t3_mix_l16_k16      16.0  0.0293   1033862  0.138     18   14.81 14.18%  15.51%   38.31   40.59  283.3  0.632     0 Q1:FAIL(U1/1uv,tot)
+t3_mix_l16_k32      32.0  0.0294   1043437  0.139     34   14.44 13.83%  15.55%   38.20   40.50  282.2  0.631     0 Q1:FAIL(U1/1uv,tot)
+t3_1g_l32_k8         1.1  0.0272    870106  0.116      8   17.63 16.89%  12.06%   37.68   39.37  277.7  0.662     0 Q1:FAIL(U1/1uv)   
+t3_1g_l16_k16        3.6  0.0272    875535  0.117     10   17.37 16.64%  12.07%   37.58   39.29  277.4  0.661     0 Q1:FAIL(U1/1uv)   
+t2_mix_l32_k16      15.8  0.0457    967331  0.129     18   13.85 13.27%   7.39%   34.67   36.45  255.2  0.780     0 Q1:FAIL(U1/1uv)   
+frozen_mix_l32_k8    8.0  0.0272    872248  0.116     10   17.22 16.49%  12.03%   37.32   39.02  275.1  0.663     0 Q2:FAIL(U1/1uv)   
+frozen_mix_l32_k16  16.0  0.0273    873426  0.116     16   17.08 16.36%  12.03%   37.19   38.90  273.0  0.662     0 Q2:FAIL(U1/1uv)   
+  Q2 transfer frozen_mix_l32_k8 vs t3_mix_l32_k8: U1_red=0.50 MB / 1.19 MB (42.0%), tot4=37.32 vs t3 37.70 MB, vis/n=0.0272 => Q2:FAIL
+  Q2 transfer frozen_mix_l32_k16 vs t3_mix_l32_k16: U1_red=0.64 MB / 1.45 MB (44.0%), tot4=37.19 vs t3 37.70 MB, vis/n=0.0273 => Q2:FAIL
+
+Extra stats (core KiB/blk, edge8 MB, Claim 2/3 step counts) for HELD-OUT 116 BLOCKS:
+  top_2gram          m=   4749592 a_tot=    223 core= 28.5 KiB/b med8=274.0 KiB/b edge8= 40.78 MB lit= 0.00% ff<=2= 94.8% k1=0 k23=0 u1_inc=0 dict_inc=0
+  top_3gram          m=   2832044 a_tot=    227 core= 37.0 KiB/b med8=290.9 KiB/b edge8= 36.82 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+  t3_mix_l64_k8      m=   2837012 a_tot=   1104 core= 37.7 KiB/b med8=288.7 KiB/b edge8= 36.58 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=882 u1_inc=0 dict_inc=0
+  t3_mix_l32_k8      m=   2855843 a_tot=   1149 core= 38.4 KiB/b med8=283.8 KiB/b edge8= 35.95 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=923 u1_inc=0 dict_inc=0
+  t3_mix_l32_k16     m=   2862381 a_tot=   2062 core= 39.0 KiB/b med8=283.2 KiB/b edge8= 35.82 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=1843 u1_inc=0 dict_inc=0
+  t3_mix_l16_k16     m=   3055989 a_tot=   2076 core= 39.4 KiB/b med8=300.0 KiB/b edge8= 36.27 MB lit= 0.00% ff<=2= 96.8% k1=4 k23=1852 u1_inc=0 dict_inc=0
+  t3_mix_l16_k32     m=   3073482 a_tot=   3909 core= 40.1 KiB/b med8=299.1 KiB/b edge8= 36.10 MB lit= 0.00% ff<=2= 96.7% k1=5 k23=3707 u1_inc=0 dict_inc=0
+  t3_1g_l32_k8       m=   2834520 a_tot=    342 core= 37.3 KiB/b med8=290.3 KiB/b edge8= 36.79 MB lit= 0.00% ff<=2= 96.7% k1=124 k23=0 u1_inc=0 dict_inc=0
+  t3_1g_l16_k16      m=   2844484 a_tot=    562 core= 37.8 KiB/b med8=289.6 KiB/b edge8= 36.66 MB lit= 0.00% ff<=2= 96.7% k1=415 k23=0 u1_inc=0 dict_inc=0
+  t2_mix_l32_k16     m=   4770131 a_tot=   2054 core= 30.0 KiB/b med8=267.6 KiB/b edge8= 40.05 MB lit= 0.00% ff<=2= 94.8% k1=0 k23=1835 u1_inc=0 dict_inc=0
+  frozen_mix_l32_k8  m=   2844215 a_tot=    824 core= 37.4 KiB/b med8=287.4 KiB/b edge8= 36.45 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+  frozen_mix_l32_k16 m=   2848772 a_tot=   1287 core= 37.2 KiB/b med8=285.5 KiB/b edge8= 36.32 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+
+=== ALL 431 BLOCKS (431 blocks, n=209706557, r=15148086) ===
+family             K_avg   vis/n     B_bal    B/r  a_max  U1(MB)   U1/n  1use_v    tot4    tot8   med4   ff/v u1inc rule              
+top_2gram            0.0  0.0457   1927061  0.127      2   29.75 14.19%   7.43%   70.27   73.77  232.0  0.758     0 control           
+top_3gram            0.0  0.0272   1744253  0.115      2   35.22 16.79%  12.14%   74.55   77.93  248.9  0.660     0 control           
+t3_mix_l64_k8        4.0  0.0272   1748333  0.115     10   34.47 16.44%  12.15%   74.04   77.44  247.5  0.660     0 Q1:FAIL(U1/1uv)   
+t3_mix_l32_k8        4.3  0.0274   1762385  0.116     10   32.90 15.69%  12.15%   72.91   76.34  242.6  0.661     0 Q1:FAIL(U1/1uv)   
+t3_mix_l32_k16       8.7  0.0275   1769434  0.117     18   32.44 15.47%  12.17%   72.71   76.16  241.6  0.660     0 Q1:FAIL(U1/1uv)   
+t3_mix_l16_k16       8.8  0.0293   2082192  0.137     18   29.58 14.11%  15.78%   76.11   80.70  256.4  0.631     0 Q1:FAIL(U1/1uv,tot)
+t3_mix_l16_k32      17.5  0.0295   2099644  0.139     34   28.93 13.80%  15.82%   75.93   80.58  256.0  0.630     1 Q1:FAIL(U1/1uv,tot)
+t3_1g_l32_k8         0.6  0.0272   1746850  0.115      8   35.06 16.72%  12.16%   74.49   77.88  248.9  0.660     0 Q1:FAIL(U1/1uv)   
+t3_1g_l16_k16        2.0  0.0273   1758700  0.116     10   34.48 16.44%  12.17%   74.28   77.70  248.2  0.660     0 Q1:FAIL(U1/1uv)   
+t2_mix_l32_k16       8.6  0.0459   1940434  0.128     18   27.77 13.24%   7.45%   68.89   72.44  225.4  0.757     0 Q1:FAIL(U1/1uv)   
+frozen_mix_l32_k8    8.0  0.0273   1751238  0.116     10   34.27 16.34%  12.14%   73.81   77.21  246.1  0.661     0 Q2:FAIL(U1/1uv)   
+frozen_mix_l32_k16  16.0  0.0273   1753435  0.116     16   33.97 16.20%  12.14%   73.56   76.97  244.9  0.661     0 Q2:FAIL(U1/1uv)   
+  Q2 transfer frozen_mix_l32_k8 vs t3_mix_l32_k8: U1_red=0.95 MB / 2.32 MB (40.9%), tot4=73.81 vs t3 74.55 MB, vis/n=0.0273 => Q2:FAIL
+  Q2 transfer frozen_mix_l32_k16 vs t3_mix_l32_k16: U1_red=1.25 MB / 2.78 MB (44.9%), tot4=73.56 vs t3 74.55 MB, vis/n=0.0273 => Q2:FAIL
+
+Extra stats (core KiB/blk, edge8 MB, Claim 2/3 step counts) for ALL 431 BLOCKS:
+  top_2gram          m=   9586029 a_tot=    800 core= 14.0 KiB/b med8=243.7 KiB/b edge8= 81.28 MB lit= 0.00% ff<=2= 95.3% k1=0 k23=0 u1_inc=0 dict_inc=0
+  top_3gram          m=   5699297 a_tot=    817 core= 18.2 KiB/b med8=261.0 KiB/b edge8= 72.81 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+  t3_mix_l64_k8      m=   5709677 a_tot=   2528 core= 18.6 KiB/b med8=258.7 KiB/b edge8= 72.30 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=1720 u1_inc=0 dict_inc=0
+  t3_mix_l32_k8      m=   5747206 a_tot=   2686 core= 19.0 KiB/b med8=254.3 KiB/b edge8= 71.13 MB lit= 0.00% ff<=2= 96.7% k1=2 k23=1871 u1_inc=0 dict_inc=0
+  t3_mix_l32_k16     m=   5759214 a_tot=   4526 core= 19.3 KiB/b med8=253.5 KiB/b edge8= 70.89 MB lit= 0.00% ff<=2= 96.7% k1=4 k23=3725 u1_inc=0 dict_inc=0
+  t3_mix_l16_k16     m=   6153005 a_tot=   4588 core= 19.5 KiB/b med8=272.1 KiB/b edge8= 72.00 MB lit= 0.00% ff<=2= 96.8% k1=21 k23=3774 u1_inc=0 dict_inc=0
+  t3_mix_l16_k32     m=   6184376 a_tot=   8260 core= 19.8 KiB/b med8=271.6 KiB/b edge8= 71.72 MB lit= 0.00% ff<=2= 96.8% k1=26 k23=7497 u1_inc=1 dict_inc=1
+  t3_1g_l32_k8       m=   5703746 a_tot=   1040 core= 18.3 KiB/b med8=260.9 KiB/b edge8= 72.74 MB lit= 0.00% ff<=2= 96.7% k1=244 k23=0 u1_inc=0 dict_inc=0
+  t3_1g_l16_k16      m=   5726541 a_tot=   1535 core= 18.7 KiB/b med8=260.2 KiB/b edge8= 72.46 MB lit= 0.00% ff<=2= 96.8% k1=877 k23=0 u1_inc=0 dict_inc=0
+  t2_mix_l32_k16     m=   9625501 a_tot=   4474 core= 14.8 KiB/b med8=238.2 KiB/b edge8= 79.89 MB lit= 0.00% ff<=2= 95.3% k1=2 k23=3692 u1_inc=0 dict_inc=0
+  frozen_mix_l32_k8  m=   5721938 a_tot=   1841 core= 18.4 KiB/b med8=257.4 KiB/b edge8= 72.08 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
+  frozen_mix_l32_k16 m=   5729964 a_tot=   2661 core= 18.4 KiB/b med8=256.5 KiB/b edge8= 71.83 MB lit= 0.00% ff<=2= 96.7% k1=0 k23=0 u1_inc=0 dict_inc=0
