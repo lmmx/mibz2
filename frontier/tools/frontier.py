@@ -86,6 +86,8 @@ NEWS_KINDS = {"discovery", "advance"}
 IN_PROGRESS = ["outline", "draft", "review", "revise", "ready"]
 REQUIRED = ["id", "title", "kind", "zone", "needs", "priority", "status", "question", "stop_test"]
 DELTA_HEAD = ["claim:", "by:", "outcome:", "evidence:"]
+# The outcomes a new delta may record (frontier/deltas/README.md); older deltas keep theirs.
+DELTA_OUTCOMES = ("done", "partial", "blocked", "dropped")
 FLAG_HEAD = ["flags:", "invariant:", "by:", "status:"]
 DEAD_COLS = ["claim", "verdict", "what it showed", "evidence"]
 SURFACE_COLS = ["target", "part", "what", "room_1w", "room_8w", "state", "evidence", "claims"]
@@ -470,18 +472,49 @@ def load(dirname):
 
 
 def _parse_head(lines, head):
-    """Parse `key: value` header lines from a delta or flag Markdown file."""
+    """Parse `key: value` header lines from a delta or flag Markdown file.
+
+    A repeated `status:` fails closed: any `status: open` among the header lines keeps the flag
+    open, so a later `status: resolved` cannot silently lift it (`check` names the duplicate).
+    """
     h = {}
     for line in lines[: len(head) + 3]:
         if ":" in line and not line.startswith("**"):
             k, v = line.split(":", 1)
-            h[k.strip()] = v.strip()
+            k, v = k.strip(), v.strip()
+            if k == "status" and h.get("status") == "open":
+                continue
+            h[k] = v
     if "resolved_by" not in h:
         for line in lines:
             if line.startswith("resolved_by:"):
                 h["resolved_by"] = line.split(":", 1)[1].strip()
                 break
     return h
+
+
+# Header keys whose repetition `check` refuses: the fixed headers, plus the flag fields that
+# carry resolution and provenance.
+HEAD_EXTRA_KEYS = ("resolved_by", "flagged_author")
+
+
+def head_duplicates(lines, head):
+    """The header keys repeated in a delta or flag (a second value would shadow the first)."""
+    keys = {k[:-1] for k in head} | set(HEAD_EXTRA_KEYS)
+    seen, dups = set(), set()
+    for line in lines[: len(head) + 3]:
+        if ":" in line and not line.startswith("**"):
+            k = line.split(":", 1)[0].strip()
+            if k in keys:
+                (dups if k in seen else seen).add(k)
+    if sum(1 for line in lines if line.startswith("resolved_by:")) > 1:
+        dups.add("resolved_by")
+    return sorted(dups)
+
+
+def flag_targets(h):
+    """A flag's `flags:` scope tokens; a comma also separates, so `a, b` still scopes `a` (fail closed)."""
+    return [t for t in re.split(r"[\s,]+", h.get("flags", "") or "") if t]
 
 
 def heads_checked(dirname, head):
@@ -864,7 +897,7 @@ def item(cid, ref="origin/master", fetch=True, required=True):
 
 def _flag_matches(h, cid, claim_data=None):
     """Whether flag header `h` applies to `cid` by id or by premise/owned path."""
-    targets = h.get("flags", "").split()
+    targets = flag_targets(h)
     if cid in targets:
         return True
     if not claim_data:
@@ -4175,8 +4208,17 @@ def check(pr_event=None):
         for p, lines, h in heads(d, head):
             if not all(any(line.startswith(k) for line in lines[: len(head) + 2]) for k in head):
                 errs.append(f"{d}/{p.name}: the first lines must be {' / '.join(head)}")
+            else:
+                blank = [k for k in head if not (h.get(k[:-1]) or "").strip()]
+                if blank:
+                    errs.append(f"{d}/{p.name}: blank required header(s) {' '.join(blank)}")
+            dups = head_duplicates(lines, head)
+            if dups:
+                errs.append(f"{d}/{p.name}: repeated header key(s) {', '.join(dups)}; one value each")
             if d == "deltas" and len(lines) > 40:
                 errs.append(f"deltas/{p.name}: {len(lines)} lines, over 40")
+            if d == "flags" and "," in (h.get("flags") or ""):
+                errs.append(f"flags/{p.name}: `flags:` is space-separated, not comma-separated")
             if d == "flags":
                 st = h.get("status")
                 if st not in ("open", "resolved"):
@@ -4207,6 +4249,7 @@ def check(pr_event=None):
         )
         if rc != 0:
             errs.append(f"git diff against merge-base {base[:8]} failed: {diff}")
+        new_deltas = set()
         for line in diff.splitlines() if rc == 0 else []:
             st, path = line.split("\t", 1)
             if path.endswith("README.md"):
@@ -4234,6 +4277,14 @@ def check(pr_event=None):
                         cur_h = _parse_head(cur_text.splitlines(), FLAG_HEAD)
                         if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
                             errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
+                        if old_h.get("invariant") and cur_h.get("invariant") != old_h.get("invariant"):
+                            errs.append(f"{path}: flag `invariant:` cannot be rewritten")
+                        lost = set(flag_targets(old_h)) - set(flag_targets(cur_h))
+                        if lost:
+                            errs.append(f"{path}: flag scope `flags:` cannot be narrowed "
+                                        f"(removes {' '.join(sorted(lost))}); resolve it instead")
+                elif "/deltas/" in path and st.startswith("A"):
+                    new_deltas.add(path)
             elif path.endswith(".toml") and st.startswith("D"):
                 errs.append(f"{path}: a claim or card is never deleted; drop it with the reason (or merged_into)")
             elif path.endswith(".toml") and st.startswith("M"):
@@ -4263,6 +4314,17 @@ def check(pr_event=None):
                             and not cur_c.get("merged_into")):
                         errs.append(f"{path}: a release-critical claim is dropped only with merged_into "
                                     "naming the live claim that now carries its obligation")
+        # A new delta (committed on this branch or not yet added) records one of the README's
+        # outcomes; deltas already on master keep whatever they recorded.
+        rc_new, untracked = git("ls-files", "--others", "--exclude-standard", "--", "frontier/deltas")
+        new_deltas |= set(untracked.splitlines()) if rc_new == 0 else set()
+        for path in sorted(new_deltas):
+            if not path.endswith(".md") or path.endswith("README.md") or not (REPO / path).is_file():
+                continue
+            text = _read_utf8(REPO / path, path)[0]
+            oc = _parse_head(text.splitlines(), DELTA_HEAD).get("outcome", "") if text else ""
+            if oc and oc not in DELTA_OUTCOMES:
+                errs.append(f"{path}: outcome {oc!r} is not one of {' | '.join(DELTA_OUTCOMES)}")
         rc_dead, old_dead = git("show", f"{base}:frontier/dead-ends.tsv")
         if rc_dead == 0:
             cur_dead = {

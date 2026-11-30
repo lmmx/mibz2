@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "open"
+status = "review"
 pr = 1687
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/continuation.py"]
 mechanisms = ["frontier-damage-hardening"]
@@ -44,6 +44,8 @@ Landed 30 November 2026 (delta 2026-11-30-frontier-damage-hardening-fields): `ch
 Landed 30 November 2026 (delta 2026-11-30-frontier-damage-hardening-loaders): named errors, never tracebacks, for invalid TOML, invalid UTF-8 and broken symlinks among claims, cards, deltas and flags (`load_checked`, `heads_checked`); missing, empty or misshapen TSVs (`read_tsv_checked`); missing `<!-- brief -->` markers (`brief_section`); and `check`'s diff loop re-parsing a broken modified claim. Still open: flag-header bypasses (needs independent review: flag scope enforcement) and `config.toml` validation.
 
 Landed 30 November 2026 (delta 2026-11-30-frontier-damage-hardening-config): `check` names a mistyped `max_open_claims` (not a positive int) or `protected` (not a list of non-empty strings), and `config.toml` omitting `limits_file` while `frontier/limits.toml` exists (C14, C16, C17); readers fall back through `max_open_claims()` / `protected_paths()` instead of a `TypeError`; an unreadable config is reported beside steps 1-4's errors, and a broken working-tree config still meets master's protected list. No runtime gate changed. Still open: flag-header bypasses only (needs independent review).
+
+Built 30 November 2026 (delta 2026-11-30-frontier-damage-hardening-flags): the flag-header bypasses. At runtime a comma in `flags:` still scopes each id and a repeated `status:` keeps an open flag open; `check` names repeated header keys, blank required headers, a comma in `flags:`, a modified flag narrowing `flags:` or rewriting `invariant:`, and a new delta outcome outside the README enum. Awaiting independent review; once merged no item remains.
 """
 why = """
 One typo in a claim field (`owned_paths = "src/foo.rs"`), one apostrophe in `--by`, one malformed `hold/*` or `wait/*` ref, or a comma in `flags: a, b` currently crashes or bypasses swarm-wide coordination and flag invariants. All 18 fixes are already proven on scratch copies with zero regressions. Note: the `continuation.py` portion (Defect #9) is already landed separately on `ops/continuation-hardening`, leaving only the `frontier/tools/frontier.py` items once `#1341` merges.
