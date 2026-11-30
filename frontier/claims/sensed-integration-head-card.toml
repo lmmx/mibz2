@@ -4,12 +4,14 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "idea"
+status = "open"
 pr = 0
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["sensed-recovery-projection"]
 needs_louis = ""
 question = """
+**Narrowed and admitted 30 November 2026 (consolidation, delta 2026-11-30-consolidate-sensed-integration-head-card).** Premise moved: #1681 (`ac1e543f`) made `take_review` acquire a pending PR whose exact-head card closes the claim (`done`, or `dropped` with `pr` 0 or N, through `review_card(..., closing=True)`). The #1656 case is therefore now a *true* take-review remedy, and projecting a smooth-zone route instead would be the false one. Stop clauses (1) and (2) are read against that: a closing head card stays projected as take-review because it is now acquirable; neither a smooth-only route nor a striated block is introduced for it. Remaining divergence, re-read on master `89c8dc8b`: `integration_action` never sees the head card at all, so a head card that declares nothing (for example still `open` with no `pr = N`, or `review` naming another PR) is projected as eligible while `take_review` refuses "has not declared this claim ready for handoff"; and a live producer lease with phase unset is judged by the master card's status, while `take_review` judges the head card's. `claim_action` still omits `conflicts()` (clause 4). Scope now: `observe` records the header claim's exact-head card; `integration_action` applies `take_review`'s own head-card predicate when that card was observed (unobserved keeps today's projection, so clause 5 holds), blocking with the head card's status and `pr` in the reason; `claim_action` reports a path or mechanism conflict with a live hold as held. Only `pressure_relief.py` and its tests; the general eligibility split stays out of scope while `frontier.py` is held (`frontier-damage-hardening`).
+
 `pressure_relief.integration_action` classifies an open PR from the master card and the hold only. `frontier.take_review` also requires, through `review_card`, that the card at the PR's exact head is at status open or review with `pr` equal to the PR number. A PR that drops or finishes its own card (head card `status = "dropped"` or `"done"`, `pr = 0`) therefore gets projected as an eligible `take-review` that can never succeed.
 
 Observed 29 November 2026, about 20:50Z: brief's CODE RED for PR #1656 (head 8b62bd39, `Claim: take-review-consolidation-base`, head card dropped with `pr = 0`) projected `take-review take-review-consolidation-base --pr 1656 --head 8b62bd39…`. It refused with "PR #1656 has not declared this claim ready for handoff", and `claim` refused with "already has a pending PR". The red `check` was a merge-ordering dependency: its `merged_into` target arrived with #1653 after the branch was cut, so all it needed was a branch update. Another instance took the route that actually worked: update the branch, then integrate it as smooth-zone frontier data with no hold on exact-head gates (squash 8d9b466f). Two instances spent effort on the impossible remedy at the same moment.
