@@ -1,0 +1,11 @@
+action = "integrate-pr1943-after-publication"
+by = "codex"
+claim = "construction-oracle-lanes-replay"
+critical = false
+declared_at = 1796075437
+dep = "manual:Verify v0.5.23 publication on crates.io and PyPI before integrating PR 1943 at 860844053657d2dd8d2f91803e76a060f41d067a."
+independent = false
+key = "construction-oracle-lanes-replay--integrate-pr1943-after-publication"
+next = "After publication, acquire take-review for PR 1943 at 860844053657d2dd8d2f91803e76a060f41d067a, recheck its head and mergeability and both CI status sources, squash at the expected head, then finish-review. Independent local Rust 1.90 run of ideal_construction_lanes and ideal_oracles passed 8 tests, 1 ignored. On this head 28 checks succeeded including Rust and Miri, 5 were skipped, pre-commit passed, and the macOS x86_64 job 142184158416 was canceled with no runner assigned and no steps. Cite the standing macOS exception in the squash message if it still applies."
+priority = 2
+state = "waiting"
