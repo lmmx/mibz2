@@ -9,3 +9,6 @@ key = "synthesise--merge-55"
 next = "Verify the exact PR head, integrate the packed-band synthesis, and keep the recurring claim open."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "d12ea121a3be"
+waiter_until = 1796076431
