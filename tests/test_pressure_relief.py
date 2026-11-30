@@ -289,6 +289,89 @@ class LiveAdapterTests(unittest.TestCase):
         self.assertTrue(all(line.startswith("- unknown") for line in lines))
 
 
+class HeadCardProjectionTests(unittest.TestCase):
+    """sensed-integration-head-card: the projection judges the exact-head card as take-review does."""
+
+    H = "b" * 40
+    claims = {"c": {"id": "c", "status": "open", "needs": [], "owned_paths": ["src/x.rs"],
+                    "mechanisms": ["m"]},
+              "r": {"id": "r", "status": "review", "needs": []}}
+
+    def act(self, claim, card, holds=None):
+        return p.integration_action(7, self.H, claim, claims=self.claims, all_holds=holds or {},
+                                    live=_live, card=card)
+
+    def test_closing_head_card_stays_take_review(self):  # #1681: acquirable, so not false
+        for card in ({"id": "c", "status": "dropped", "pr": 0}, {"id": "c", "status": "done"},
+                     {"id": "c", "status": "done", "pr": 7}):
+            a = self.act("c", card)
+            self.assertEqual(a.state, "eligible", card)
+            self.assertIn("take-review c --pr 7", a.reason)
+
+    def test_undeclared_head_card_is_blocked_with_its_status(self):
+        for card, words in (({"id": "c", "status": "open"}, "open with pr = None"),
+                            ({"id": "c", "status": "review", "pr": 8}, "review with pr = 8"),
+                            ({"id": "c", "status": "dropped", "pr": 8}, "dropped with pr = 8"),
+                            ({}, "absent or unreadable")):
+            a = self.act("c", card)
+            self.assertEqual(a.state, "blocked", card)
+            self.assertIn(words, a.reason)
+            self.assertNotIn("take-review c", a.reason)
+
+    def test_declared_review_head_keeps_todays_take_review(self):
+        unobserved = self.act("c", None)
+        declared = self.act("c", {"id": "c", "status": "review", "pr": 7})
+        self.assertEqual((declared.state, declared.reason), (unobserved.state, unobserved.reason))
+        self.assertEqual(declared.state, "eligible")
+
+    def test_live_producer_is_judged_by_the_head_card(self):
+        holds = {"r": ("s", {"live": True, "holder": "prod"})}
+        self.assertEqual(self.act("r", None, holds).state, "eligible")  # master says review
+        self.assertEqual(self.act("r", {"id": "r", "status": "open", "pr": 7}, holds).state, "held")
+        self.assertEqual(self.act("r", {"id": "r", "status": "review", "pr": 7}, holds).state,
+                         "eligible")
+
+    def test_structural_and_sensed_paths_carry_head_cards(self):
+        pr = {"number": 7, "head": {"sha": self.H}, "body": "Claim: c", "state": "open",
+              "base": {"ref": "master"}}
+        sensed = p.sensed_frontier([], claims=self.claims, all_holds={}, live=_live, prs=[pr],
+                                   head_cards={7: {"id": "c", "status": "open"}})
+        a = sensed["actions"][f"integration:7:{self.H}"]
+        self.assertEqual(a.state, "blocked")
+        self.assertIn("undeclared handoff", a.reason)
+
+    def test_head_card_reads_claims_then_blog_by_id(self):
+        class F:
+            files = {f"{self.H}:frontier/claims/c.toml": 'id = "other"\n',
+                     f"{self.H}:frontier/blog/c.toml": 'id = "c"\nstatus = "review"\npr = 7\n',
+                     f"{self.H}:frontier/claims/bad.toml": 'id = \n'}
+
+            def git(self, *args):
+                body = self.files.get(args[1])
+                return (0, body) if body is not None else (128, "")
+        self.assertEqual(p.head_card(F(), self.H, "c")["status"], "review")
+        self.assertEqual(p.head_card(F(), self.H, "bad"), {})
+        self.assertEqual(p.head_card(F(), self.H, "missing"), {})
+        self.assertEqual(p.head_card(F(), self.H, "../x"), {})
+
+    def test_claim_conflicting_with_a_live_hold_is_held(self):
+        import test_frontier as tf
+        f = tf._load_frontier_module(pathlib.Path(tf.__file__).resolve().parent.parent)
+        live = {"live": True, "holder": "other", "owned_paths": ["src/"], "mechanisms": []}
+        holds = {"elsewhere": ("s", live)}
+        from unittest import mock
+        with mock.patch.object(f, "live", _live):
+            a = p.claim_action("c", claims=self.claims, all_holds=holds, live=_live,
+                               conflicts=f.conflicts)
+        self.assertEqual(a.state, "held")
+        self.assertIn("elsewhere", a.reason)
+        free = p.claim_action("c", claims=self.claims, all_holds={}, live=_live,
+                              conflicts=f.conflicts)
+        self.assertEqual(free.state, "eligible")
+        unchecked = p.claim_action("c", claims=self.claims, all_holds=holds, live=_live)
+        self.assertEqual(unchecked.state, "eligible")  # no conflicts callable: as before
+
+
 class RecoveryAcquisitionTests(unittest.TestCase):
     """The repaired acquisition seam, end to end on a hermetic bare remote (no GitHub)."""
 
@@ -424,6 +507,39 @@ class RecoveryAcquisitionTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as cm:
                 taker.take_review("idea-one", 63, head, "taker", 1)
         self.assertIn("capacity", str(cm.exception))
+
+    def test_projection_agrees_with_take_review_on_the_exact_head(self):
+        """Differential: the projected state is eligible exactly when take-review acquires."""
+        from unittest import mock
+        tf = self.tf
+        head, pr = self._pr("c2", 64, self._implement)
+        taker = self._mod("taker", [pr])
+        claims = {"c2": taker._trunk_item("c2")}
+
+        def projected(h):  # as observe: fetch the exact head, then read its card
+            taker.git("fetch", "-q", "--no-tags", "origin", "refs/pull/64/head")
+            card = p.head_card(taker, h, "c2")
+            return p.integration_action(64, h, "c2", claims=claims, all_holds=taker.holds(),
+                                        live=taker.live, card=card).state
+
+        self.assertEqual(projected(head), "blocked")  # head card still open, no pr
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                taker.take_review("c2", 64, head, "taker", 1)
+        self.assertIn("not declared", str(cm.exception))
+        author = self.sb.clone("author-64b")
+        tf._git(author, "fetch", "origin", "refs/pull/64/head")
+        tf._git(author, "switch", "-c", "pr-64b", "FETCH_HEAD")
+        card = author / "frontier" / "claims" / "c2.toml"
+        card.write_text(card.read_text().replace('status = "open"', 'status = "dropped"\npr = 0'))
+        tf._git(author, "commit", "-am", "drop with pr 0")
+        tf._git(author, "push", "-f", "origin", "HEAD:refs/pull/64/head")
+        head = tf._git(author, "rev-parse", "HEAD")
+        pr = {**pr, "head": {"sha": head}}
+        self.assertEqual(projected(head), "eligible")  # closing card: #1681 acquires it
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            taker.take_review("c2", 64, head, "taker", 1)
+        self.assertEqual(taker.holds()["c2"][1]["phase"], "integration")
 
 
 if __name__ == "__main__":
