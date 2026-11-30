@@ -20,6 +20,8 @@ question = """
    - Caveat to guard: `t2 s8 def` showed `+3.46%..+4.50%` wall on the loaded 2-vCPU VM despite `0.999x` RSS and `1.009x` CPU.
 
 Queued strictly behind `#1282` (`plan-schedule-fix`) on `src/parallel.rs`: does landing rows-based runt-exempt admission (`RUNT_ROWS = 1_200`, optionally gated to `threads >= 4` / `slots >= 12` if `t = 2` regresses on quiet hardware) recover Wikimedia `t = 4` (`>= 3%` on quiet 4-vCPU runner) or physical i9 `k = 8` (`>= 0.5%`) with `<= 1.05x` peak RSS on `zeros-20blk`/`onebyte`/`runs`/`pattern` and zero regressions on `bzip2-9` control or `t = 2`?
+
+Observed 30 November 2026 (explore, delta 2026-11-30-explore-7zip-encoder; 4-vCPU VM, descriptive, 7 rounds, medians): on a 48 MiB binary tar re-encoded by lbzip2 `-9` (44 of 100 blocks are ~600 B tail runts, alternating with full blocks), `bzcat` wall against bzip2 `-9` is 1.158x at t = 4, s = 16 (production) and 1.005x at s = 32; at t = 1 it is 1.286x at s = 2 but 0.975x at s = 4 (production). 7-Zip `-mx=9` on the same bytes writes 265 split pieces of ~14 KB in consecutive runs and is 0.987x at t = 4, s = 16: grouped mid-size pieces need no exemption, consistent with `RUNT_ROWS = 1_200` leaving them unexempt. Runt shape (alternation), not count alone, sets the dilution.
 """
 why = """
 Real Wikimedia dumps (`lbzip2`/`pbzip2`) contain ~46% tiny runts that halve the effective full-block window at `SLOTS_PER_THREAD = 4` (and more acutely at `2 x threads` or oversubscribed `4 x phys`). Rows-based exemption with scanner-side `spare_syms` detachment eliminates the premise defect of `runt-exempt-window` with a mathematical `< 64 KiB` per-place bound, zero `unsafe`, zero overhead on runt-free streams, and `1.000x` RSS on 977 MB all-zero blocks.

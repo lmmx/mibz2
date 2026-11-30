@@ -1,0 +1,8 @@
+[package]
+name = "enc-census"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+mibz2 = { path = "/home/user/mibz2", default-features = false }
+[profile.release]
+debug = false
