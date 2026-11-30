@@ -16,7 +16,8 @@ fn pinned_trim_dispatch() {
             };
             with_machine(machine, || {
                 let plan = Plan::for_threads(threads);
-                let dec = StreamDecoder::new(threads, threads * SLOTS_PER_THREAD, Kernels::detect());
+                let dec =
+                    StreamDecoder::new(threads, threads * SLOTS_PER_THREAD, Kernels::detect());
                 println!(
                     "dispatch {affinity} {threads} {plan:?} {} {} {}",
                     dec.threads(),
