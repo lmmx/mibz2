@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T13:46:05Z",
   "mode": "swarm",
-  "reason": "Remaining five of six authorized peers launched with 20261130T113450Z-d95285. Finite non-refilling batch with verified terminal retirement; native archives zero.",
+  "reason": "Verified terminal retirements: 3 of 5. PR #1783 parked for independent review, #1786 handed off at its exact head, #1785 merged. Each terminal checkout passed independent preservation, ownership and process checks. Two workers remain. Native archives: 0; no refill.",
   "requested": 5,
   "started": 5,
   "started_at": "2026-11-30T11:46:05Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-11-30T11:47:00Z"
+  "updated_at": "2026-11-30T12:01:59Z"
 }
