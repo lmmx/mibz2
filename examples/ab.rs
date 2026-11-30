@@ -885,6 +885,36 @@ impl Drop for Held {
     }
 }
 
+/// An occupancy arm's workers and blocks in flight: `mibz2-occ-N-S`, N and S at least 1
+fn occ_arm(arm: &str) -> Option<(usize, usize)> {
+    let (n, s) = arm.strip_prefix("mibz2-occ-")?.split_once('-')?;
+    let (n, s): (usize, usize) = (n.parse().ok()?, s.parse().ok()?);
+    (n >= 1 && s >= 1).then_some((n, s))
+}
+
+#[cfg(test)]
+mod occ_arm_tests {
+    use super::occ_arm;
+
+    #[test]
+    fn occupancy_arms_parse() {
+        assert_eq!(occ_arm("mibz2-occ-8-32"), Some((8, 32)));
+        assert_eq!(occ_arm("mibz2-occ-6-24"), Some((6, 24)));
+        assert_eq!(occ_arm("mibz2-occ-2-8"), Some((2, 8)));
+        for bad in [
+            "mibz2-occ-9",
+            "mibz2-occ-0-36",
+            "mibz2-occ-9-0",
+            "mibz2-occ-x-36",
+            "mibz2-occ--36",
+            "mibz2-occ-9-36-1",
+            "mibz2",
+        ] {
+            assert_eq!(occ_arm(bad), None, "{bad}");
+        }
+    }
+}
+
 /// A census reading: thread `tid` is now called `name`. The latest name wins: a new thread
 /// carries its parent's name (`ab`) until it names itself, and a reading can fall between
 fn census_saw(seen: &mut BTreeMap<u64, String>, tid: u64, name: &str) {
@@ -1384,6 +1414,19 @@ fn decode(
             };
             drain(
                 fbz::Reader::open(path, opts).map_err(|e| e.to_string())?,
+                h,
+                last,
+            )
+        }
+        // fixed-worker occupancy arms: production's lazy workers (`mibz2-workers-lazy`'s
+        // route) with N workers and S blocks in flight whatever the thread count asked, so a
+        // pinned 8-core cell and a pinned 10-core cell run the same workers on the same blocks
+        // (`fallback-walk-footprint`; carried from `bench/recalibrate-0520`)
+        a if a.starts_with("mibz2-occ-") => {
+            let (n, s) =
+                occ_arm(a).ok_or_else(|| format!("unknown arm {a} (mibz2-occ-WORKERS-SLOTS)"))?;
+            drain(
+                mibz2::BzReader::parallel_workers(open()?, n, s, mibz2::Kernels::detect(), true),
                 h,
                 last,
             )
