@@ -1,10 +1,10 @@
-id = "a6b-overlay-dict-rescue"
+id = "permutation-atlas-valuation"
 holder = "claude"
-instance = "1c8ba0ad8b4ac6ca"
-session = "f2294b57f7e5"
-claimed_at = "2026-11-30T12:15:49+00:00"
-expires = "2026-11-30T18:15:49+00:00"
-owned_paths = ["src/open/endpoint.rs", "src/open.rs"]
-mechanisms = ["construction-induction-dict", "edges-overlay-aos-u64", "a6b-per-ch-disjoint-l1d-dict", "a6b-o1-sampled-long-hash", "a6b-zero-bc-chunks-setup"]
+instance = "dea5a774c8523dc5"
+session = "a05313277b89"
+claimed_at = "2026-11-30T12:16:49+00:00"
+expires = "2026-11-30T16:16:49+00:00"
+owned_paths = ["frontier/atlas/catalog.json", "frontier/atlas/valuations/", "research/permutation-valuation-probes/"]
+mechanisms = ["permutation-atlas-valuation"]
 base = "4447cfa6b40af25eb39ff0640585823289253f5c"
 released = false
