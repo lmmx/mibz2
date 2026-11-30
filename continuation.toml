@@ -9,3 +9,6 @@ key = "editorial-09dc7a9d53365381dace761f--merge-assessment"
 next = "Verify the current assessment, merge the receipt, then release the editorial reservation."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "294029d2a445"
+waiter_until = 1796073029
