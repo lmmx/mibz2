@@ -1,9 +1,9 @@
-id = "segmented-fused-postwalk-powered"
+id = "a6b-post1328-fast-build"
 holder = "antigravity"
-instance = "31f07d9e833e49cb"
-session = "c790339c8d24"
-claimed_at = "2026-11-30T10:59:05+00:00"
-expires = "2026-11-30T18:59:05+00:00"
+instance = "a615a4a7a616ca38"
+session = "a3a8ad5b2d65"
+claimed_at = "2026-11-30T11:00:25+00:00"
+expires = "2026-11-30T19:00:25+00:00"
 owned_paths = []
 mechanisms = []
 base = "db766881953b142ac99016bab889fabaca4facdc"
