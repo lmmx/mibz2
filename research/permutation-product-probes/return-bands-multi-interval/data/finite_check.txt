@@ -1,0 +1,40 @@
+=== Claim 1: Prefix-free K-interval disjointness & a / e_reach bounds ===
+  binary (n=2..=8, K in {2,3}): 14,947 cases PASS (0 failures)
+  ternary (n=2..=5, K in {2,3}): 16,713 cases PASS (0 failures)
+  Claim 1 TOTAL: 31,660 cases PASS (0 failures), antichain_reductions=16,276, max a/(K'+1)=1.0000, max e_reach/a=1.5000
+
+=== Claim 2: Unconditional 1-gram U_1 and dict_bytes monotonicity ===
+  binary-all-A1 (n=2..=7): 3,140 (BWT, A_1, c) cases PASS (0 failures)
+  ternary-all-A1 (n=2..=5): 2,460 (BWT, A_1, c) cases PASS (0 failures)
+  binary-n8-kgram-A1: 680 cases PASS (0 failures)
+  ternary-n6-kgram-A1: 4,302 cases PASS (0 failures)
+  seeded-500 (n in {50,200}, alpha in {4,16}): 23,700 cases PASS (0 failures)
+  Claim 2 TOTAL: 34,282 cases PASS (0 failures), strict_u1_drops=23,450, strict_dict_drops=23,631
+
+=== Claim 3: Context-dependent non-monotonicity for k >= 2 (k = 2 witnesses) ===
+  binary (n=2..=12): tested=31,255, U1_increases=177, dict_increases=74, both_increases=74
+    min U1-increase: n=5, canon=00101, orig_ptr=2, u='1', w='00', U1: 0->2 (+2), dict: 2->2 (+0)
+      L=[1, 1, 0, 0, 0] F=[0, 0, 0, 1, 1] FL=[2, 3, 4, 0, 1]
+      words_before=['0', '10', '10']
+      words_after =['0', '10', '1', '0']
+    min dict-increase: n=7, canon=0001001, orig_ptr=4, u='1', w='01', U1: 0->5 (+5), dict: 3->5 (+2)
+      L=[1, 1, 0, 0, 0, 0, 0] F=[0, 0, 0, 0, 0, 1, 1] FL=[2, 3, 4, 5, 6, 0, 1]
+      words_before=['0', '100', '100']
+      words_after =['0', '10', '0', '100']
+    min BOTH-increase: n=7, canon=0001001, orig_ptr=4, u='1', w='01', U1: 0->5 (+5), dict: 3->5 (+2)
+      L=[1, 1, 0, 0, 0, 0, 0] F=[0, 0, 0, 0, 0, 1, 1] FL=[2, 3, 4, 5, 6, 0, 1]
+      words_before=['0', '100', '100']
+      words_after =['0', '10', '0', '100']
+  ternary (n=2..=8): tested=212,882, U1_increases=1,250, dict_increases=304, both_increases=304
+    min U1-increase: n=5, canon=00101, orig_ptr=2, u='1', w='00', U1: 0->2 (+2), dict: 2->2 (+0)
+      L=[1, 1, 0, 0, 0] F=[0, 0, 0, 1, 1] FL=[2, 3, 4, 0, 1]
+      words_before=['0', '10', '10']
+      words_after =['0', '10', '1', '0']
+    min dict-increase: n=7, canon=0001001, orig_ptr=4, u='1', w='01', U1: 0->5 (+5), dict: 3->5 (+2)
+      L=[1, 1, 0, 0, 0, 0, 0] F=[0, 0, 0, 0, 0, 1, 1] FL=[2, 3, 4, 5, 6, 0, 1]
+      words_before=['0', '100', '100']
+      words_after =['0', '10', '0', '100']
+    min BOTH-increase: n=7, canon=0001001, orig_ptr=4, u='1', w='01', U1: 0->5 (+5), dict: 3->5 (+2)
+      L=[1, 1, 0, 0, 0, 0, 0] F=[0, 0, 0, 0, 0, 1, 1] FL=[2, 3, 4, 5, 6, 0, 1]
+      words_before=['0', '100', '100']
+      words_after =['0', '10', '0', '100']
