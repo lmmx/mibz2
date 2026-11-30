@@ -7,4 +7,4 @@ expires = "2026-11-30T18:26:22+00:00"
 owned_paths = ["Cargo.toml", "src/open.rs", "src/open/lanes.rs", "frontier/DECODER.md", "frontier/surface.tsv"]
 mechanisms = ["forward-anchor-lanes-bounded-rss"]
 base = "db766881953b142ac99016bab889fabaca4facdc"
-released = false
+released = true
