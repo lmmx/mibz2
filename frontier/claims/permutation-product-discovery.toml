@@ -1,0 +1,25 @@
+id = "permutation-product-discovery"
+title = "Discover desirable exact permutation products and operations (recurring)"
+kind = "probe"
+zone = "striated"
+needs = ["shell","math","long-context"]
+priority = 2
+status = "open"
+owned_paths = ["frontier/atlas/products/","research/permutation-product-probes/"]
+mechanisms = ["permutation-product-discovery"]
+atlas_targets = ["f1a", "f1b", "f4a"]
+needs_louis = ""
+question = """
+Take one distinct unanswered mathematical question from the persistent atlas, original sources or recent literature. No pre-existing fast constructor or registered lever is needed: discovering the useful structure is the work. Start from the four historical witnesses, or a distinct generic operation with precise contract. Investigate structural certificates, counterexamples, labelled return maps, interval/band composition, sparse exceptions or another justified family. Read scoped STOPs first; do not repeat them. Establish a real prebuilt product's value with matched controls or establish a precise conjecture, falsifier or obstruction. Record append-only receipt in frontier/atlas/products/; standalone probe code only under research/permutation-product-probes/. The valuation claim owns catalogue import. Open a new bounded successor at idea only if it requires work outside this scope. This is recurring, one contribution per take; leave open while another distinct question is credible, otherwise explicitly defer via ordinary consolidation until new evidence or question. No new spending or automatic launch.
+"""
+why = """
+The atlas must not wait for an already discovered constructor lever before permitting discovery. Historical F1a/F1b/F4a demonstrate independent product value; a mathematical hypothesis can be pursued before online feasibility is known.
+"""
+stop_test = """
+For each take freeze the question, contract, primary source and smallest bounded falsifier before data. For numerical comparisons freeze corpus/train-held-out split, baseline, placement/cache, repeats and budget. Check exact coordinates, cycles, labels, coverage and actual consumer; report full bytes and distinguish proof, diagnostic, proposal and witnessed product. No transcript-as-representation, uncharged mapping, fabricated timings, unchanged retry or root source changes. A proposed target is not a measured witness; retain negative findings. No workstation queue or spending change.
+"""
+done_when = """
+One immutable source-pinned product/lever/obstruction receipt, reproducible evidence and delta with scoped disposition and new question if warranted. Return to ordinary open work or dormant consolidation, not a permanent person. No production claim from ideal value.
+"""
+premises = ["docs/journal/2026-11-30-permutation-research-programme.md","frontier/atlas/README.md","frontier/atlas/catalog.json","docs/journal/2026-11-24-algorithm-level/ideal-permutation-structures/results.md"]
+links = ["frontier/atlas/products/README.md","frontier/claims/permutation-constructor-golf.toml","frontier/claims/permutation-atlas-valuation.toml","docs/journal/2026-11-30-permutation-arxiv-leads/README.md"]

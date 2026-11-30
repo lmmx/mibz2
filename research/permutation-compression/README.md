@@ -6,6 +6,7 @@
 
 **Purpose:** reusable mathematical software for discovering, constructing, selecting and evaluating exact compressed representations of finite permutations. The library learns which representation fits the input and the operations requested, including the cost of finding and building it. The object is the permutation, not a compressed text or a particular inverse-BWT algorithm.
 
+- [Persistent mathematical research programme](../../docs/journal/2026-11-30-permutation-research-programme.md)
 - [Full research and application specification](DESIGN.md)
 - [First swarm work item](../../frontier/claims/permutation-compression-incubation.toml)
 - [Permutation-patterns discussion, preserved verbatim](../../docs/journal/2026-11-24-algorithm-level/permutation-patterns/chatgpt-response.md)
