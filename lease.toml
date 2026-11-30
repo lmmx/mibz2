@@ -1,0 +1,11 @@
+id = "recovery-producer-base-ancestry"
+holder = "antigravity"
+instance = "835d2661e7e4dcc2"
+session = "865b48c29d2d"
+claimed_at = "2026-11-30T22:15:52+00:00"
+expires = "2026-12-01T06:15:52+00:00"
+owned_paths = []
+mechanisms = []
+base = "28c1153f7640c698dc7cb6b70cfa21d9b29da42f"
+released = false
+purpose = "consolidation"
