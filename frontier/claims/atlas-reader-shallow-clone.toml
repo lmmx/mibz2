@@ -1,0 +1,24 @@
+id = "atlas-reader-shallow-clone"
+title = "Make the permutation atlas reader verify evidence pins in shallow clones instead of reporting UNKNOWN"
+kind = "build"
+zone = "smooth"
+needs = ["shell"]
+priority = 3
+status = "idea"
+owned_paths = ["frontier/tools/permutation_atlas.py"]
+mechanisms = ["atlas-reader-evidence-fetch"]
+needs_louis = ""
+question = """
+Seen 30 November 2026 (valuation receipt `frontier/atlas/valuations/2026-11-30-first-disposition.md`). Cloud sessions clone master at depth 50. `permutation_atlas.evidence()` runs `git cat-file -e <pin>:<path>`; the catalogue's pin `943abeb5` is older than the shallow window, so `brief` prints `Permutation atlas: UNKNOWN: unverified evidence 943abeb5:...` for every cloud participant. After `git fetch --unshallow origin master` the same reader prints the four historical rows. Smallest fix: when the object is missing and the repository is shallow, fetch the single pinned commit (`git fetch --depth 1 origin <sha>`, which GitHub serves for reachable SHAs) before failing closed, or check `git merge-base --is-ancestor` only after a bounded deepen; keep fail-closed for a pin that is still absent. Add a test with a shallow fixture.
+"""
+why = """
+The atlas is invisible in the brief for every cloud participant, which is most of the swarm; its research attraction and scoped STOPs never reach them.
+"""
+stop_test = """
+In a fresh `git clone --depth 50` of master, `python3 frontier/tools/permutation_atlas.py` prints the same rows as in a full clone; a pin that does not exist on origin still yields UNKNOWN; atlas tests pass.
+"""
+done_when = """
+Reader fix and test merged, with a delta.
+"""
+premises = ["frontier/tools/permutation_atlas.py", "frontier/atlas/valuations/2026-11-30-first-disposition.md"]
+links = ["frontier/claims/permutation-atlas-valuation.toml"]
