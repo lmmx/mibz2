@@ -31,6 +31,8 @@ pub struct BuildTimings {
     pub rank_build_ns: u64,
     pub wire_ns: u64,
     pub emit_ns: u64,
+    /// Part of `rank_build_ns` (outq -> q_ranks decode); reported, not added to totals.
+    pub qdec_ns: u64,
 }
 
 impl BuildTimings {
@@ -43,6 +45,7 @@ impl BuildTimings {
         self.rank_build_ns += o.rank_build_ns;
         self.wire_ns += o.wire_ns;
         self.emit_ns += o.emit_ns;
+        self.qdec_ns += o.qdec_ns;
     }
 
     pub fn total_c_ns(&self) -> u64 {
@@ -266,6 +269,9 @@ pub struct BandBipScratch {
     dense_touched: Vec<u16>,
     elim_v: Vec<u32>,
     elim_code: Vec<u32>,
+    // v3 census-recorded intersection intervals (8 B each) + short-word pairs in order
+    iv_rec: Vec<u64>,
+    iv_pairs: Vec<(u32, u32)>,
 }
 
 impl Default for BandBipScratch {
@@ -297,6 +303,8 @@ impl Default for BandBipScratch {
             dense_touched: Vec::with_capacity(4096),
             elim_v: Vec::new(),
             elim_code: Vec::new(),
+            iv_rec: Vec::new(),
+            iv_pairs: Vec::new(),
         }
     }
 }
@@ -333,6 +341,11 @@ impl BandBipScratch {
         total += self.kept_bits.len() * 8 + self.prefix.len() * 4;
         total += self.elim_v.len() * 4 + self.elim_code.len() * 4;
         total as u64
+    }
+
+    fn peak_bytes_v3(&self, core: &OpenCore, m: usize, k_bytes: usize, full_short: bool) -> u64 {
+        self.peak_bytes_v2(core, m, k_bytes, full_short)
+            + (self.iv_rec.len() * 8 + self.iv_pairs.len() * 8) as u64
     }
 }
 
@@ -1552,6 +1565,7 @@ pub fn run_band_bipartite_v2(
     // Phase 3a: Sequential outq -> q_ranks decode + kept_bits + sequential elim_v/elim_code + prefix
     let tr0 = Instant::now();
     core.decode_outq_to_flat_q(m as usize, &heads, &f.thin, out);
+    tm.qdec_ns = tr0.elapsed().as_nanos() as u64;
 
     let nwords = ((m as usize) + 63) >> 6;
     if scratch.kept_bits.len() < nwords {
@@ -1828,6 +1842,560 @@ pub fn run_band_bipartite_v2(
         );
         bm.fused_codes_minted = u64::from(fused_minted);
         bm.peak_scratch_bytes = scratch.peak_bytes_v2(core, m as usize, k_bytes, full_short);
+        Some(bm)
+    } else {
+        None
+    };
+
+    (tm, met)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn run_band_bipartite_v3(
+    core: &mut OpenCore,
+    scratch: &mut BandBipScratch,
+    records: &[u16],
+    n: usize,
+    p: u32,
+    limit: u32,
+    cfg: BandBipConfig,
+    collect_metrics: bool,
+    out: &mut Vec<u8>,
+) -> (BuildTimings, Option<BlockMetrics>) {
+    let mut tm = BuildTimings::default();
+    let (a6a_ns, a6b_ns, f, heads, cursors) =
+        core.run_a6a_a6b_outq_thin(&mut scratch.thin_runs, records, n as u32, p, limit, out);
+    tm.a6a_ns = a6a_ns;
+    tm.a6b_ns = a6b_ns;
+
+    let m = f.m;
+    let mark = f.mark;
+    let orig_dict_len = core.lens.len();
+
+    if m <= 2 {
+        let tw0 = Instant::now();
+        let (bits, _wide) = core.wire_forward_outq(m as usize, &heads, &cursors, out);
+        tm.wire_ns = tw0.elapsed().as_nanos() as u64;
+        let te0 = Instant::now();
+        crate::open_core::emit_fwd(
+            &core.edges[..m as usize],
+            &core.extra,
+            &core.spelling,
+            &core.inline16,
+            &core.lens,
+            n,
+            mark,
+            bits,
+            out,
+        );
+        tm.emit_ns = te0.elapsed().as_nanos() as u64;
+        let met = if collect_metrics {
+            let mut bm = audit_block(core, scratch, m, m, mark, bits, orig_dict_len, 0, true, n);
+            bm.peak_scratch_bytes = scratch.peak_bytes_v2(core, m as usize, 1, false);
+            Some(bm)
+        } else {
+            None
+        };
+        return (tm, met);
+    }
+
+    // Active-byte remapping so lit tables stay L1d/L2-resident
+    let mut byte_to_dense = [255u8; 256];
+    let mut dense_to_byte = [0u8; 256];
+    let mut k_bytes = 0usize;
+    for a in 0..256 {
+        if f.thin[a] > 0 || f.thick_rows[a] > 0 {
+            byte_to_dense[a] = k_bytes as u8;
+            dense_to_byte[k_bytes] = a as u8;
+            k_bytes += 1;
+        }
+    }
+    let stride = k_bytes.max(1);
+
+    // Phase 1: Sort B bands by dst
+    let ts0 = Instant::now();
+    sort_bands_by_dst(core, scratch);
+    tm.band_sort_ns = ts0.elapsed().as_nanos() as u64;
+
+    // Phase 2: Sequential band-intersection census + greedy Max-Directed-Cut
+    let tc0 = Instant::now();
+    let q_starts = starts(f.thin);
+    let mut stream = q_starts;
+    let mut b_cur = cursors;
+    let mut di = 0usize;
+    let mut j = 0u32;
+    let mut isect_intervals = 0u64;
+    let full_short = cfg.mode == DigramMode::FullShort;
+    scratch.iv_rec.clear();
+    scratch.iv_pairs.clear();
+
+    for &tr in &scratch.thin_runs {
+        let a = (tr >> 8) as usize;
+        let mut rem = u32::from(tr & 0xFF);
+        let mut z = stream[a];
+        while rem > 0 {
+            let ci = b_cur[a];
+            let b = core.bands[ci];
+            let bend = b.end();
+            let bp = scratch.bands_by_dst[di];
+            let span = rem.min(bend - z).min(bp.end_dst - j);
+            isect_intervals += 1;
+
+            let cnt = span - u32::from(j <= mark && mark < j + span);
+            let c1 = b.code();
+            let c2 = bp.code;
+            // Record: zp0 (32) | key (16) << 32 | span (8) << 48 | kind (8) << 56.
+            // kind 0: never fused; 1: literal digram, key = dense index; 2: short-word pair,
+            // (c1, c2) appended to iv_pairs in interval order.
+            let zp0 = u64::from(bp.z_start + (j - bp.dst));
+            let mut rec = zp0 | (u64::from(span) << 48);
+            if c1 != c2 {
+                if c1 < 256 && c2 < 256 {
+                    let d1 = usize::from(byte_to_dense[c1 as usize]);
+                    let d2 = usize::from(byte_to_dense[c2 as usize]);
+                    let idx = d1 * stride + d2;
+                    rec |= ((idx as u64) << 32) | (1u64 << 56);
+                    if cnt > 0 {
+                        let cur = scratch.dense_counts[idx];
+                        if cur == 0 {
+                            scratch.dense_touched.push(idx as u16);
+                        }
+                        scratch.dense_counts[idx] = cur + cnt;
+                    }
+                } else if full_short {
+                    let l1 = core.lens[c1 as usize];
+                    let l2 = core.lens[c2 as usize];
+                    if l1 != LONG && l2 != LONG && usize::from(l1) + usize::from(l2) <= INLINE {
+                        rec |= 2u64 << 56;
+                        scratch.iv_pairs.push((c1, c2));
+                        if cnt > 0 {
+                            scratch.pair_ht.add_count(c1, c2, cnt);
+                        }
+                    }
+                }
+            }
+            scratch.iv_rec.push(rec);
+
+            j += span;
+            z += span;
+            rem -= span;
+            if z == bend {
+                b_cur[a] = ci + 1;
+            }
+            if j == bp.end_dst {
+                di += 1;
+            }
+        }
+        stream[a] = z;
+    }
+    debug_assert_eq!(j, m);
+    debug_assert_eq!(di, scratch.bands_by_dst.len());
+
+    scratch.digrams.clear();
+    for &idx16 in &scratch.dense_touched {
+        let idx = usize::from(idx16);
+        let w = scratch.dense_counts[idx];
+        scratch.dense_counts[idx] = 0;
+        if w >= 2 {
+            let d1 = idx / stride;
+            let d2 = idx % stride;
+            scratch.digrams.push((
+                u32::from(dense_to_byte[d1]),
+                u32::from(dense_to_byte[d2]),
+                w,
+            ));
+        }
+    }
+    if full_short {
+        for &slot in &scratch.pair_ht.touched {
+            let w = scratch.pair_ht.vals[slot];
+            if w >= 2 {
+                let k = scratch.pair_ht.keys[slot];
+                scratch
+                    .digrams
+                    .push(((k >> 32) as u32, (k & 0xFFFF_FFFF) as u32, w));
+            }
+        }
+    }
+
+    let elim_total = solve_max_directed_cut(orig_dict_len, scratch);
+    tm.census_cut_ns = tc0.elapsed().as_nanos() as u64;
+
+    // Gate check: fall back directly to production wire_forward_outq (skips q_ranks decode!)
+    if elim_total == 0 || (elim_total as f64) < cfg.min_cut_frac * (m as f64) {
+        for &c in &scratch.touched_codes {
+            scratch.code_to_local[c as usize] = u32::MAX;
+        }
+        scratch.dense_touched.clear();
+        if full_short {
+            scratch.pair_ht.clear();
+        }
+        let tw0 = Instant::now();
+        let (bits, _wide) = core.wire_forward_outq(m as usize, &heads, &cursors, out);
+        tm.wire_ns = tw0.elapsed().as_nanos() as u64;
+
+        let te0 = Instant::now();
+        if cfg.four_lane {
+            crate::open_core::emit_fwd_4lane_online(
+                &mut core.edges[..m as usize],
+                &core.extra,
+                &core.spelling,
+                &core.inline16,
+                &core.lens,
+                n,
+                mark,
+                bits,
+                &mut core.lane_bufs,
+                out,
+            );
+        } else {
+            crate::open_core::emit_fwd(
+                &core.edges[..m as usize],
+                &core.extra,
+                &core.spelling,
+                &core.inline16,
+                &core.lens,
+                n,
+                mark,
+                bits,
+                out,
+            );
+        }
+        tm.emit_ns = te0.elapsed().as_nanos() as u64;
+
+        let met = if collect_metrics {
+            let mut bm = audit_block(
+                core,
+                scratch,
+                m,
+                m,
+                mark,
+                bits,
+                orig_dict_len,
+                isect_intervals,
+                true,
+                n,
+            );
+            bm.peak_scratch_bytes = scratch.peak_bytes_v3(core, m as usize, k_bytes, full_short);
+            Some(bm)
+        } else {
+            None
+        };
+        return (tm, met);
+    }
+
+    // Phase 2b: Dictionary materialisation into L1d dense_fused (u16) + optional pair_ht
+    let td0 = Instant::now();
+    if full_short {
+        scratch.pair_ht.clear_vals_keep_keys();
+    }
+    let mut fused_minted = 0u32;
+    let mut lit_overflow = false;
+    for i in 0..scratch.digrams.len() {
+        let (c1, c2, _w) = scratch.digrams[i];
+        let u = scratch.code_to_local[c1 as usize] as usize;
+        let v = scratch.code_to_local[c2 as usize] as usize;
+        if scratch.side[u] == 0 && scratch.side[v] == 1 {
+            let l1 = usize::from(core.lens[c1 as usize]);
+            let l2 = usize::from(core.lens[c2 as usize]);
+            let new_len = l1 + l2;
+            debug_assert!(new_len <= INLINE);
+            let mut slot = [0u8; INLINE];
+            slot[..l1].copy_from_slice(&core.inline16[c1 as usize][..l1]);
+            slot[l1..new_len].copy_from_slice(&core.inline16[c2 as usize][..l2]);
+            let new_code = core.lens.len() as u32;
+            core.inline16.push(slot);
+            core.lens.push(new_len as u8);
+            fused_minted += 1;
+            if c1 < 256 && c2 < 256 {
+                let d1 = usize::from(byte_to_dense[c1 as usize]);
+                let d2 = usize::from(byte_to_dense[c2 as usize]);
+                let idx = d1 * stride + d2;
+                if new_code < u32::from(u16::MAX) {
+                    scratch.dense_fused[idx] = new_code as u16;
+                } else {
+                    scratch.dense_fused[idx] = u16::MAX;
+                    scratch.pair_ht.add_count(c1, c2, new_code);
+                    lit_overflow = true;
+                }
+            } else {
+                scratch.pair_ht.set_existing(c1, c2, new_code);
+            }
+        }
+    }
+    for &c in &scratch.touched_codes {
+        scratch.code_to_local[c as usize] = u32::MAX;
+    }
+    tm.dict_mat_ns = td0.elapsed().as_nanos() as u64;
+
+    // Phase 3a: Sequential outq -> q_ranks decode + kept_bits + sequential elim_v/elim_code + prefix
+    let tr0 = Instant::now();
+    core.decode_outq_to_flat_q(m as usize, &heads, &f.thin, out);
+    tm.qdec_ns = tr0.elapsed().as_nanos() as u64;
+
+    let nwords = ((m as usize) + 63) >> 6;
+    if scratch.kept_bits.len() < nwords {
+        scratch.kept_bits.resize(nwords, !0u64);
+    }
+    scratch.kept_bits[..nwords].fill(!0u64);
+    if (m & 63) != 0 {
+        scratch.kept_bits[nwords - 1] = (1u64 << (m & 63)) - 1;
+    }
+    scratch.elim_v.clear();
+    scratch.elim_v.reserve(elim_total as usize);
+    scratch.elim_code.clear();
+    scratch.elim_code.reserve(elim_total as usize);
+
+    let iv_rec = std::mem::take(&mut scratch.iv_rec);
+    let iv_pairs = std::mem::take(&mut scratch.iv_pairs);
+    let mut pi = 0usize;
+    j = 0;
+    for &r in &iv_rec {
+        let zp0 = (r & 0xFFFF_FFFF) as usize;
+        let key = ((r >> 32) & 0xFFFF) as usize;
+        let span = ((r >> 48) & 0xFF) as u32;
+        let kind = (r >> 56) as u8;
+        let fused = match kind {
+            1 => {
+                let fv = scratch.dense_fused[key];
+                if fv == u16::MAX && lit_overflow {
+                    let c1 = u32::from(dense_to_byte[key / stride]);
+                    let c2 = u32::from(dense_to_byte[key % stride]);
+                    scratch.pair_ht.get(c1, c2)
+                } else {
+                    u32::from(fv)
+                }
+            }
+            2 => {
+                let (c1, c2) = iv_pairs[pi];
+                pi += 1;
+                scratch.pair_ht.get(c1, c2)
+            }
+            _ => 0,
+        };
+
+        if fused != 0 {
+            let has_mark = j <= mark && mark < j + span;
+            if !has_mark {
+                clear_range(&mut scratch.kept_bits[..nwords], j, span);
+                scratch
+                    .elim_v
+                    .extend_from_slice(&core.q_ranks[zp0..zp0 + span as usize]);
+                scratch
+                    .elim_code
+                    .resize(scratch.elim_code.len() + span as usize, fused);
+            } else {
+                for t in 0..span {
+                    let jt = j + t;
+                    if jt != mark {
+                        scratch.kept_bits[(jt >> 6) as usize] &= !(1u64 << (jt & 63));
+                        scratch.elim_v.push(core.q_ranks[zp0 + t as usize]);
+                        scratch.elim_code.push(fused);
+                    }
+                }
+            }
+        }
+        j += span;
+    }
+    debug_assert_eq!(j, m);
+    debug_assert_eq!(pi, iv_pairs.len());
+    scratch.iv_rec = iv_rec;
+    scratch.iv_pairs = iv_pairs;
+    debug_assert_eq!(scratch.elim_v.len(), elim_total as usize);
+
+    // Reset dense_fused and pair_ht immediately (no longer needed in Pass 3b!)
+    for &idx16 in &scratch.dense_touched {
+        scratch.dense_fused[usize::from(idx16)] = 0;
+    }
+    scratch.dense_touched.clear();
+    if full_short || lit_overflow {
+        scratch.pair_ht.clear();
+    }
+
+    // Build prefix-sum rank1 table (always needed for elim_idx = j - rank1(j)!)
+    if scratch.prefix.len() < nwords + 1 {
+        scratch.prefix.resize(nwords + 1, 0);
+    }
+    let mut acc = 0u32;
+    for w in 0..nwords {
+        scratch.prefix[w] = acc;
+        acc += scratch.kept_bits[w].count_ones();
+    }
+    scratch.prefix[nwords] = acc;
+    debug_assert_eq!(acc, m - elim_total);
+
+    let (m_final, mark_final) = if cfg.compact {
+        (acc, rank1(&scratch.kept_bits, &scratch.prefix, mark))
+    } else {
+        (m, mark)
+    };
+    tm.rank_build_ns = tr0.elapsed().as_nanos() as u64;
+
+    // Phase 3b: Band-Order Sequential Wiring (ZERO thin_runs, ZERO bands_by_dst, ZERO 256-way scatter!)
+    let tw0 = Instant::now();
+    let bits = (u32::BITS - (m_final.saturating_sub(1)).leading_zeros()).max(1);
+    let wide = core.lens.len() - 1 > (u32::MAX >> bits) as usize;
+    if core.edges.len() < m_final as usize {
+        core.edges.resize(m_final as usize, 0);
+    }
+    core.extra.clear();
+    if wide {
+        core.extra.resize(m_final as usize, 0);
+    }
+
+    let kept_bits = &scratch.kept_bits[..nwords];
+    let prefix = &scratch.prefix;
+    let elim_v = &scratch.elim_v;
+    let elim_code = &scratch.elim_code;
+    let q_ranks = &core.q_ranks;
+
+    let mut k = 0usize;
+    if cfg.compact && !wide {
+        for a in 0..256 {
+            let end = cursors.get(a + 1).copied().unwrap_or(core.bands.len());
+            for &b in &core.bands[cursors[a]..end] {
+                let bend = b.end() as usize;
+                let span = bend - k;
+                let u0 = b.dst();
+                let pack_c1 = b.code() << bits;
+                let mut ru = rank1(kept_bits, prefix, u0) as usize;
+                let qs = &q_ranks[k..bend];
+                for t in 0..span {
+                    let jt = qs[t];
+                    if is_kept(kept_bits, jt) {
+                        if is_kept(kept_bits, u0 + t as u32) {
+                            let rj = rank1(kept_bits, prefix, jt);
+                            core.edges[ru] = pack_c1 | rj;
+                            ru += 1;
+                        }
+                    } else {
+                        let rj = rank1(kept_bits, prefix, jt);
+                        let ei = (jt - rj) as usize;
+                        let v = elim_v[ei];
+                        let fc = elim_code[ei];
+                        let rv = rank1(kept_bits, prefix, v);
+                        core.edges[ru] = (fc << bits) | rv;
+                        ru += 1;
+                    }
+                }
+                k = bend;
+            }
+        }
+    } else if cfg.compact {
+        for a in 0..256 {
+            let end = cursors.get(a + 1).copied().unwrap_or(core.bands.len());
+            for &b in &core.bands[cursors[a]..end] {
+                let bend = b.end() as usize;
+                let span = bend - k;
+                let u0 = b.dst();
+                let c1 = b.code();
+                let mut ru = rank1(kept_bits, prefix, u0) as usize;
+                let qs = &q_ranks[k..bend];
+                for t in 0..span {
+                    let jt = qs[t];
+                    if is_kept(kept_bits, jt) {
+                        if is_kept(kept_bits, u0 + t as u32) {
+                            let rj = rank1(kept_bits, prefix, jt);
+                            core.edges[ru] = rj;
+                            core.extra[ru] = c1;
+                            ru += 1;
+                        }
+                    } else {
+                        let rj = rank1(kept_bits, prefix, jt);
+                        let ei = (jt - rj) as usize;
+                        let v = elim_v[ei];
+                        let fc = elim_code[ei];
+                        let rv = rank1(kept_bits, prefix, v);
+                        core.edges[ru] = rv;
+                        core.extra[ru] = fc;
+                        ru += 1;
+                    }
+                }
+                k = bend;
+            }
+        }
+    } else {
+        for a in 0..256 {
+            let end = cursors.get(a + 1).copied().unwrap_or(core.bands.len());
+            for &b in &core.bands[cursors[a]..end] {
+                let bend = b.end() as usize;
+                let span = bend - k;
+                let u0 = b.dst();
+                let c1 = b.code();
+                let pack_c1 = if wide { 0 } else { c1 << bits };
+                let qs = &q_ranks[k..bend];
+                for t in 0..span {
+                    let jt = qs[t];
+                    let ut = u0 + t as u32;
+                    if is_kept(kept_bits, jt) {
+                        if is_kept(kept_bits, ut) {
+                            core.edges[ut as usize] = pack_c1 | jt;
+                            if wide {
+                                core.extra[ut as usize] = c1;
+                            }
+                        }
+                    } else {
+                        let rj = rank1(kept_bits, prefix, jt);
+                        let ei = (jt - rj) as usize;
+                        let v = elim_v[ei];
+                        let fc = elim_code[ei];
+                        core.edges[ut as usize] = if wide { v } else { (fc << bits) | v };
+                        if wide {
+                            core.extra[ut as usize] = fc;
+                        }
+                    }
+                }
+                k = bend;
+            }
+        }
+    }
+    tm.wire_ns = tw0.elapsed().as_nanos() as u64;
+
+    // Emit using exact production forward consumer
+    let te0 = Instant::now();
+    if cfg.four_lane {
+        crate::open_core::emit_fwd_4lane_online(
+            &mut core.edges[..m_final as usize],
+            &core.extra,
+            &core.spelling,
+            &core.inline16,
+            &core.lens,
+            n,
+            mark_final,
+            bits,
+            &mut core.lane_bufs,
+            out,
+        );
+    } else {
+        crate::open_core::emit_fwd(
+            &core.edges[..m_final as usize],
+            &core.extra,
+            &core.spelling,
+            &core.inline16,
+            &core.lens,
+            n,
+            mark_final,
+            bits,
+            out,
+        );
+    }
+    tm.emit_ns = te0.elapsed().as_nanos() as u64;
+
+    let met = if collect_metrics {
+        let mut bm = audit_block(
+            core,
+            scratch,
+            m,
+            m_final,
+            mark_final,
+            bits,
+            orig_dict_len,
+            isect_intervals,
+            false,
+            n,
+        );
+        bm.fused_codes_minted = u64::from(fused_minted);
+        bm.peak_scratch_bytes = scratch.peak_bytes_v3(core, m as usize, k_bytes, full_short);
         Some(bm)
     } else {
         None
