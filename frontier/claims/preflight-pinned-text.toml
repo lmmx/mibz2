@@ -1,0 +1,30 @@
+id = "preflight-pinned-text"
+title = "Give the release preflight's ab gen the repository's git objects, so its text is the pinned v0.5.22 tree"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 3
+status = "idea"
+owned_paths = ["bench/release_preflight.py"]
+mechanisms = ["bench-corpus-pin"]
+needs_louis = ""
+question = """
+Seen 30 November 2026 (`docs/notebook/2026-11-30-text-never-reaches-the-lane-walk.md`). `release_preflight.py` builds each arm in a temporary tree that lacks v0.5.22's git objects, then runs `ab-candidate gen DIR 4`. As a result, `tests/common::bench_corpora` cannot read `BENCH_TEXT_COMMIT` and falls back to the candidate's own source tree.
+
+The 0.5.23 bundle's `console.log` shows the fallback: "pinned v0.5.22 unavailable: git ls-tree … failed". Its text sha256 is 686796ce…, not the pinned text. The paired comparison is still valid, but every release's preflight measures a different text, which defeats #1740. The warning reaches only `console.log`; `inputs.txt` records the digest but not the source.
+
+Smallest fix: run `gen` with the repository's object store visible, for example `GIT_DIR` set to the repository's common dir, if `commit_text_one` honours it. Record `text_source` in `inputs.txt`, and fail the recipe, or mark it in `preflight.md`, when the source is not `pinned`.
+
+This changes a frozen gate's input corpus, so take it between releases, with one independent review, not mid-release.
+"""
+why = """
+Release-to-release comparability of the i9 gate's primary text cells. The 0.5.23 gate failed on a text cell.
+"""
+stop_test = """
+A dry run of the preflight corpus step prints `text source: pinned v0.5.22` and records it in `inputs.txt`. A fallback is visible in `preflight.md`. Tests pass.
+"""
+done_when = """
+Fix and test merged with a delta, before the next release's preflight is queued.
+"""
+premises = ["bench/release_preflight.py", "tests/common/mod.rs", "docs/notebook/2026-11-30-text-never-reaches-the-lane-walk.md"]
+links = ["frontier/claims/lane-walk-text-regression-repair.toml"]
