@@ -22,6 +22,8 @@ The sole failing sub-clause was `wikidata/1 delta_rss = +868.0 KiB > +512.0 KiB`
 Under RULES C2, agents preserved `DO NOT ADOPT` without relaxing the frozen rule. Should we:
 - **Option 1 (Recommended):** authorise promoting `#1312` (`575fa98a`) directly to the default `OpenCells` walk on the strength of `22f2d7d6` (saving a redundant 22-minute i9 re-run on the exact same binary; turnkey promotion pre-build ready); or
 - **Option 2:** run a fresh ~22 min physical i9 C6 adoption under a calibrated 1T RSS rule (standalone or composed with `u8 SymBuf` / `#1328`)?
+
+Evidence 30 November 2026 (explore, `docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/`, VM): the failed clause's premise holds by intervention. Slowing only the reader moves base's own 1T median peak RSS by +5.7 MiB and flips lanes-base to -2.9 MiB, while fast drain reproduces +916 KiB; peak RSS counts the most recycled buffers ever live, so the 1T median reads scheduling, not lanes memory. C2 is untouched.
 """
 why = """
 Avoids either unilaterally overriding a frozen C2 verdict (prohibited) or wasting ~22 minutes of physical i9 time re-benchmarking the identical `575fa98a` binary solely to remove a sub-quantum `+512 KiB` median-step sub-clause on 3-thread `mibz2-workers-lazy -t 1`.
