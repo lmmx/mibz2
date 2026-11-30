@@ -1,0 +1,8 @@
+{
+  "topic": "0442e884e60d3c2e27fa3376",
+  "evidence_fingerprint": "1d486cdefba15d818fc34a930dd563a85dc85001e44323a3faeeee58d4d0b857",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "Internal claim-consolidation and static merge-tree bookkeeping on the unadmitted idea claim mtf-fold-streaming-admission, with no decoder execution, timing, new discovery, or shipped software change. The delta records retaining mtf-fold-streaming-admission at status idea after forward-lane promotion (#1775, d025effb6e), absorbing two dropped predecessor claims (fold-a5a6a-fast-pass1-pass2 and mtf-fold-run), verifying textual mergeability of preserved prototype branch origin/build/mtf-fold-full-f8 (16f37aa2) with only a one-line Justfile conflict, and carrying forward the 26 November K1-K4/VOID diagnostic registration (with a reminder to register a two-second settle before collecting data) ahead of any C6 adoption run. Process and backlog organisation is not blog news (frontier/README.md, 'The blog board'; frontier/EDITORIAL.md). Corpus checked (64 published posts at blog tree 31ec86b3337a): 2026-11-26-from-bottlenecks-to-better-algorithms.md introduces the direct MTF-into-construction fold design and 2026-11-27-stages-built-to-fit-together.md (sections 5 and 7) covers the x86-64 register-spill obstruction, L1-batched rescue, and prototype status; neither overstates hardware adoption. Any future VM guard-rescue pass or physical i9 verdict on the rebased prototype would be assessed afresh when evidence arrives."
+}

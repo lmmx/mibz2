@@ -1,0 +1,94 @@
+# Independent reproduction of e08939ac:frontier/atlas/products/2026-11-30-return-band-balancing.md
+# Plus audit of 23338ce3:frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v4-bipartite-wiring.md
+
+# Environment
+CPU(s):        2
+Model name:    Intel(R) Xeon(R) CPU @ 2.30GHz (KVM)
+L1d cache:     32 KiB (1 instance)
+L2 cache:      256 KiB (1 instance)
+L3 cache:      45 MiB (1 instance)
+Toolchain:     rustc 1.99.1 (58cf8f9c3 2026-10-13) / cargo 1.99.1 (5f94df478 2026-08-27)
+Baseline:      origin/master 801445faaff5bd37c8982dca9bf1ce259f122f6a
+Fingerprint:   68d94c6faf1d6dcad1b4741a99aeb4e7db5d09b5dc4756251fef1b314a8a0add
+Probe crate:   research/permutation-product-probes/return-bands-balanced (unchanged since e08939ac)
+Build:         CARGO_TARGET_DIR=/tmp/val-target-27 cargo build --release --locked --manifest-path research/permutation-product-probes/return-bands-balanced/Cargo.toml
+
+# Provenance check (PR #1900 — return-band-balancing)
+commit d30d4eee77cc7463f67a78e830cd84594065a217 (authored 2026-11-30T18:42:43Z):
+  added only research/permutation-product-probes/return-bands-balanced/registration.md
+  blob sha: 9dcdbccea926e58c073ffc1492a84787e28a475e
+commit a2e74906f44173d2d2b8d2cb00f2742f2b9a5e63 (authored 2026-11-30T19:13:02Z):
+  added finite checker, standalone Rust probe, archived data, product receipt and delta without modifying registration.md
+merged e08939aca23bf0dae06fe1f9903cf7c11949a13f (2026-11-30T20:08:13Z):
+  git rev-parse e08939ac:research/permutation-product-probes/return-bands-balanced/registration.md
+  -> 9dcdbccea926e58c073ffc1492a84787e28a475e (identical)
+
+# Provenance check (PR #1867 — band-bipartite-f1a v4)
+commit 4582d352000afdde7e8a659f4c86c9a155c10aff (authored 2026-11-30T18:33:53Z):
+  added only research/permutation-constructor-probes/band-bipartite-f1a/protocol-v4.md
+  blob sha: 3fec1b43d1e5ff98e3a2380afb27715f0e0438ca
+merged 23338ce3c705bef1f6da58c4810182c3dfefc123 (2026-11-30T20:22:18Z):
+  git rev-parse 23338ce3:research/permutation-constructor-probes/band-bipartite-f1a/protocol-v4.md
+  -> 3fec1b43d1e5ff98e3a2380afb27715f0e0438ca (identical)
+
+# Finite exhaustive verification (check_finite.py)
+c7d0546ee3377acabfff8cb21ed3995ff31dcb55a0c0680d33e78dcbeb102f2e  /tmp/finite_check_repro_27.txt
+diff -u research/permutation-product-probes/return-bands-balanced/data/finite_check.txt /tmp/finite_check_repro_27.txt -> exit 0 (0 bytes)
+binary_bwt: 86,870 PASS (d=1,2); ternary_bwt: 54,894 PASS (d=1,2); general_n1_5_d1: 125,162 PASS (3 orders)
+seeded_400: 400 x 4 d x 3 orders = 4,800 runs PASS; explicit cascade witness n=16 d=1 PASS; 0 failures
+
+# Corpus rebuild from origin/bench-data (a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a)
+431 blocks, 209700196 bytes, 0 windows failed (identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks)
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  /tmp/val-wikidata-27.bz2 (11854933 bytes)
+
+# Exact byte-for-byte reproduction of probe output
+f95e5bcc355ed3a0c9bd2392819cf289b5768b974035c22168e97b986ce2af5c  /tmp/val-census-27.tsv
+f5b4f8cf6d5b9937455f5d3777e9e794b65df0652bfc671388b77428968d0d11  /tmp/val-summary-27.txt
+diff -u research/permutation-product-probes/return-bands-balanced/data/census.tsv /tmp/val-census-27.tsv -> exit 0 (0 bytes)
+diff -u research/permutation-product-probes/return-bands-balanced/data/summary.txt /tmp/val-summary-27.txt -> exit 0 (0 bytes)
+
+# Independent TSV invariant, alignment-parity, #992 train/held-out split, and per-block audit
+total rows: 6896 (431 blocks x 16 cells); invariant errors: 0; alignment d=inf diffs: 0
+
+# Exact #992 split (first 117 primary = train, last 116 primary = held-out)
+l_le_16      d=inf prim(233):  m=26567581 B=14438638 4m+d=113.77MB (476.8K/b) +d8=115.26MB ff/v=0.2126 ffm=15
+l_le_16      d=inf train(117): m=13042101 B=7282713  4m+d=55.82MB  (465.9K/b) +d8=56.53MB  ff/v=0.2125 ffm=15
+l_le_16      d=inf held(116):  m=13525480 B=7155925  4m+d=57.94MB  (487.8K/b) +d8=58.73MB  ff/v=0.2127 ffm=15
+fbucket_top1 d=1   prim(233):  infl=1.6398x B/r=0.2017 B/m=0.0968 t4=76.31MB (319.8K/b) t8=79.36MB (332.6K/b) ff/v=0.5076 ffm=2
+fbucket_top1 d=1   held(116):  infl=1.6404x B/r=0.2021 B/m=0.0969 t4=38.07MB (320.5K/b) t8=39.57MB (333.2K/b) ff/v=0.5080 ffm=2
+fbucket_top1 d=2   prim(233):  infl=1.3216x B/r=0.1626 B/m=0.0780 t4=66.82MB (280.1K/b) t8=69.88MB (292.9K/b) ff/v=0.8821 ffm=4
+fbucket_top1 d=2   train(117): infl=1.3230x B/r=0.1625 B/m=0.0780 t4=33.49MB (279.5K/b) t8=35.04MB (292.5K/b) ff/v=0.8809 ffm=4
+fbucket_top1 d=2   held(116):  infl=1.3203x B/r=0.1627 B/m=0.0780 t4=33.34MB (280.6K/b) t8=34.84MB (293.3K/b) ff/v=0.8834 ffm=4
+fbucket_top1 d=4   prim(233):  infl=1.1568x B/r=0.1423 B/m=0.0683 t4=61.91MB (259.5K/b) t8=64.97MB (272.3K/b) ff/v=1.5462 ffm=8
+fbucket_top1 d=4   train(117): infl=1.1584x B/r=0.1423 B/m=0.0683 t4=31.02MB (258.9K/b) t8=32.57MB (271.9K/b) ff/v=1.5446 ffm=8
+fbucket_top1 d=4   held(116):  infl=1.1552x B/r=0.1423 B/m=0.0682 t4=30.89MB (260.1K/b) t8=32.39MB (272.7K/b) ff/v=1.5478 ffm=8
+fbucket_top1 d=8   prim(233):  infl=1.0748x B/r=0.1322 B/m=0.0634 t4=59.47MB (249.2K/b) t8=62.52MB (262.0K/b) ff/v=2.3465 ffm=16
+fbucket_top1 d=8   held(116):  infl=1.0736x B/r=0.1323 B/m=0.0634 t4=29.69MB (249.9K/b) t8=31.19MB (262.5K/b) ff/v=2.3544 ffm=16
+prefix_12pct d=1   prim(233):  infl=1.5392x B/r=0.2115 B/m=0.1221 t4=77.37MB (324.3K/b) t8=81.07MB (339.8K/b) ff/v=0.4541 ffm=2
+prefix_12pct d=1   held(116):  infl=1.5328x B/r=0.2132 B/m=0.1226 t4=38.58MB (324.8K/b) t8=40.43MB (340.3K/b) ff/v=0.4559 ffm=2
+prefix_12pct d=2   prim(233):  infl=1.2731x B/r=0.1749 B/m=0.1010 t4=68.51MB (287.1K/b) t8=72.21MB (302.7K/b) ff/v=0.8175 ffm=4
+prefix_12pct d=2   train(117): infl=1.2779x B/r=0.1734 B/m=0.1006 t4=34.34MB (286.7K/b) t8=36.20MB (302.2K/b) ff/v=0.8086 ffm=4
+prefix_12pct d=2   held(116):  infl=1.2683x B/r=0.1764 B/m=0.1015 t4=34.16MB (287.6K/b) t8=36.01MB (303.1K/b) ff/v=0.8265 ffm=4
+prefix_12pct d=4   prim(233):  infl=1.1339x B/r=0.1558 B/m=0.0900 t4=63.87MB (267.7K/b) t8=67.58MB (283.2K/b) ff/v=1.3954 ffm=8
+prefix_12pct d=4   train(117): infl=1.1370x B/r=0.1543 B/m=0.0895 t4=32.01MB (267.2K/b) t8=33.87MB (282.7K/b) ff/v=1.3980 ffm=8
+prefix_12pct d=4   held(116):  infl=1.1308x B/r=0.1572 B/m=0.0905 t4=31.87MB (268.3K/b) t8=33.71MB (283.8K/b) ff/v=1.3928 ffm=8
+prefix_12pct d=8   prim(233):  infl=1.0639x B/r=0.1462 B/m=0.0844 t4=61.55MB (258.0K/b) t8=65.25MB (273.5K/b) ff/v=2.2585 ffm=16
+prefix_12pct d=8   held(116):  infl=1.0621x B/r=0.1477 B/m=0.0850 t4=30.72MB (258.6K/b) t8=32.56MB (274.1K/b) ff/v=2.2236 ffm=16
+all_rows     d=1   prim(233):  infl=1.0873x B/r=1.0873 t4=263.42MB (1104.1K/b) held=130.69MB (1100.2K/b) ff/v=0.3835 ffm=2
+all_rows     d=2   prim(233):  infl=1.0370x B/r=1.0370 t4=251.24MB (1053.0K/b) held=124.60MB (1049.0K/b) ff/v=0.5960 ffm=4
+all_rows     d=4   prim(233):  infl=1.0153x B/r=1.0153 t4=245.97MB (1030.9K/b) held=121.97MB (1026.8K/b) ff/v=0.8468 ffm=8
+all_rows     d=8   prim(233):  infl=1.0061x B/r=1.0061 t4=243.74MB (1021.6K/b) held=120.87MB (1017.5K/b) ff/v=1.1879 ffm=16
+
+# Per-block pass rates across 233 primary blocks (individual block gates)
+fbucket_top1 d=1: 230/233 (nav=233, sub=230, bytes=233, sp=233) max(ff/v)=0.593 max(B/r)=0.2942 max(B/m)=0.2072 max(t8/ctrl)=0.8693
+fbucket_top1 d=2: 233/233 (nav=233, sub=233, bytes=233, sp=233) max(ff/v)=1.043 max(B/r)=0.2412 max(B/m)=0.1693 max(t8/ctrl)=0.7677
+fbucket_top1 d=4: 233/233 (nav=233, sub=233, bytes=233, sp=233) max(ff/v)=1.800 max(B/r)=0.2111 max(B/m)=0.1494 max(t8/ctrl)=0.7120
+fbucket_top1 d=8:   7/233 (nav=7,   sub=233, bytes=233, sp=233) max(ff/v)=3.150 max(B/r)=0.1989 max(B/m)=0.1402 max(t8/ctrl)=0.6837
+prefix_12pct d=1: 229/233 (nav=233, sub=229, bytes=233, sp=233) max(ff/v)=0.550 max(B/r)=0.3012 max(B/m)=0.2585 max(t8/ctrl)=0.8672
+prefix_12pct d=2: 232/233 (nav=233, sub=232, bytes=233, sp=233) max(ff/v)=0.938 max(B/r)=0.2538 (blk 383) max(B/m)=0.2171 max(t8/ctrl)=0.7749
+prefix_12pct d=4: 233/233 (nav=233, sub=233, bytes=233, sp=233) max(ff/v)=1.690 max(B/r)=0.2262 max(B/m)=0.1943 max(t8/ctrl)=0.7213
+prefix_12pct d=8:  18/233 (nav=18,  sub=233, bytes=233, sp=233) max(ff/v)=2.774 max(B/r)=0.2144 max(B/m)=0.1834 max(t8/ctrl)=0.6996
+
+# Non-primary boundary (198 tiny blocks) and field-width headroom (d=2)
+fbucket_top1 d=2 non-prim(198): n=8895 m=1623 B_bal=1467 B/m=0.9039 t8=40375 vs ctrl=35206; max per-block dict_bytes=225097, W_dist=8566, B_bal=23661
+prefix_12pct d=2 non-prim(198): n=8895 m=1208 B_bal=1117 B/m=0.9247 t8=33571 vs ctrl=35206; max per-block dict_bytes=218170, W_dist=8716, B_bal=24424

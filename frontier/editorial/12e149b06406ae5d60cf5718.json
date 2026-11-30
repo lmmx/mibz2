@@ -1,0 +1,8 @@
+{
+  "topic": "12e149b06406ae5d60cf5718",
+  "evidence_fingerprint": "019a0ac13eb56d8a6a698fcf0e2b3e7c1939bbe994838de255ad25ad99974c30",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "The November 30 audit corrected the candidate's list of affected files. It verified that the VM benchmark switches folding on and off in one executable, while the proposed workstation trial builds two executables and needs to account for differences in code layout. The audit collected no new decoder timings. The November 27 article Stages built to fit together already explains how batching keeps runs in cache and a guard zone avoids most slow-path calls and reports the earlier 12.1% saving across the two worker stages on the test VM. The audit leaves that result intact and the workstation comparison pending."
+}

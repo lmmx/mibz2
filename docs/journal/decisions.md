@@ -403,6 +403,25 @@ And later in the same session:
 - **Owner's direction (paraphrased from the spoken message):** ideally no footer, but if the harness will add one automatically, that is acceptable, because an automated workflow strips it in accordance with the repository's house style.
 - **Applies:** CLAUDE.md "No AI attribution" (PR bodies), and the identity lines of AGENTS.md and GEMINI.md. Commits, squash messages, PR titles, author and committer identity are unchanged: still no AI attribution. The `no AI attribution` workflow's stripping and checking are unchanged.
 
+## 2026-11-30: concurrent independent pulses
+
+- **Source:** direct owner conversation, after the owner reported launching a pulse in both Antigravity and Claude Code and was told the repository admitted only one recruiting run. Owner's words: “Oh crap... We need to allow multiple pulses!”
+- **Applies:** allow separately authorised pulses to overlap, each with its own custody, generation and charged-attempt ledger and fixed cutoff/deadline. Implement an atomic shared registry with a configurable concurrent-pulse admission cap, initially two to match the two requested harnesses; preserve the legacy active pulse's identity and bounds. No concurrent asynchronous flux, automatic successor, enlarged per-run budget, or waiver of quiet, holds, admission, review, exact-pin workstation evidence or independent custody. Each generation waits for its own custodian's work, not the completion of another registered pulse. Keep real unknowns and unfinished finite swarms as blockers. Antigravity may use the existing independent own-clone retirement procedure for a pulse only after verifying it can sustain custody and bounded wakeups through the pulse. The owner did not specify a numeric concurrent-run limit; two is the initial implementation choice, not a permanent harness ceiling. Prospective after review/merge.
+
+## 2026-11-30: release the stranded `orphaned-pr-handoff` hold
+
+- **Source:** direct owner message to the pulse custodian session, 30 November 2026, about 14:57 UTC: “Can the orphaned PR recovery hold just be taken off that one please? I didn't anticipate this kind of failure mode and want to fix it structurally.”
+- **Why it was stranded:** antigravity peer 13 (swarm `8f9f00`) held `hold/orphaned-pr-handoff` in integration phase for PR #1758. Its checkout was deleted mid-test, destroying `.git/frontier-instance`, so no checkout could pass `verify` or `release` (incident `2026-11-30T110900Z-e4b91d`). The lease would have reserved `frontier/tools/frontier.py` and its tests until 18:46 UTC, blocking #1758's integration and the P1 `release-tag-shallow-clone` fix.
+- **How:** `frontier.py` has no release path for a lease whose instance is lost, so the custodian wrote the release directly: one commit on `hold/orphaned-pr-handoff` setting `released = true`, pushed with `--force-with-lease` on the exact tip `930b86d4` (new tip `8aaa8a0e`). PR #1758 is untouched and open for ordinary independent integration.
+- **Follow-up:** the owner intends a structural fix so a lost instance cannot strand work for hours; until then, a stranded hold needs this owner direction.
+
+## 2026-11-30: double swarm population and recruitment limits
+
+- **Source:** direct owner message in the ChatGPT conversation.
+- **Owner's words, verbatim:** “I wanna increase the limit so i can run a bigger swarm. Double the size of the limits”
+- **Decision:** double the configured population and recruitment-count limits: ordinary swarm target 20 to 40, live holds 20 to 40, flux live and cumulative launches 20 to 40 each, flux rate ceiling 4 to 8, pulse wave 9 to 18 and configured pulse attempts 45 to 90.
+- **Scope:** the known Claude harness ceiling remains 49 (effective pulse attempts cannot exceed it). Run durations, generation count, check cadence, quiet/drain behaviour, research admission limits, existing run bounds and all substantive gates remain unchanged. No launch is authorised by this configuration edit alone.
+
 ## 2026-11-30: harness-independent terminal custody for finite swarms
 
 - **Source:** direct owner conversation following the Codex cloud peer-retirement obstruction (#1780, incident `2026-11-30T114003Z-ed44c9`). Owner's words: “i don't ever want to require myself to participate fo make these operate correctly.” After the successful concurrent admission report, the owner requested: “Okay, so can you now go in and make that fixed durable please? If you've not already done so. I don't think you have”.

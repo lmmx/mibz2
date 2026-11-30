@@ -1,0 +1,10 @@
+{
+  "topic": "1184718c5b7d4b94c9db79e9",
+  "evidence_fingerprint": "44a2ca850eefb863ccb0271b64065ff084a106c50bd24dd10c60963edf54c08b",
+  "blog_tree": "5e3a4d79ac48d522d05550012fb1c211c2342ea7",
+  "disposition": "update",
+  "posts": {
+    "docs/site/blog/2026-11-17-modelling-the-cache-to-rightsize-workers.md": "5c5b34c0ee9a99c7d633819ee150f2159796b8cc"
+  },
+  "reason": "Section 5 records the released worker counts at four, six, eight and ten threads on the Core i9-10900K and remains unchanged at blob 5c5b34c0. Add a dated follow-up for the two intervening counts now tuned on master. With seven requested threads pinned one per physical core, the decoder switched from seven eager workers with 28 blocks in flight to six lazy workers with 24. On four concatenated copies of the Wikidata extract, median wall time fell from 378 to 233 ms (below the 259 ms six-thread median) and median peak memory from 153 to 59 MiB. With nine pinned threads, reducing the lazy workers from nine to seven cut paired wall time by 12% (211 to 186 ms) and median peak memory by 10% (68 to 61 MiB) on the same input. Record the trade-off for readers choosing a thread count: small records and random inputs took about 2% longer at nine. The experiment changed worker count, window and (at seven) worker implementation together, establishing their combined effect under this affinity; the policy for other machines and unpinned runs is unchanged. None of the five subsequent 30 November blog updates (sixteen-at-a-stroke, complementary-bottlenecks, from-bottlenecks-to-better-algorithms, clock-modes-and-memory-noise, or leaner-run-length-expander) cover these pinned worker settings."
+}

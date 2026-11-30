@@ -195,10 +195,42 @@ def format_atlas(f):
         if rc:
             raise ValueError("catalog unavailable")
         catalog = json.loads(raw)
+        shallow = None
+        seen_commits = {}
+
+        def ensure_commit(ref):
+            nonlocal shallow
+            if not isinstance(ref, str) or not SHA.fullmatch(ref):
+                return False
+            if ref in seen_commits:
+                return seen_commits[ref]
+            if f.git("cat-file", "-e", f"{ref}^{{commit}}")[0] == 0:
+                seen_commits[ref] = True
+                return True
+            if shallow is None:
+                rc_s, out_s = f.git("rev-parse", "--is-shallow-repository")
+                shallow = rc_s == 0 and out_s.strip() == "true"
+            if not shallow:
+                seen_commits[ref] = False
+                return False
+            rc_f, _ = f.git(
+                "fetch", "-q", "--depth", "1", "--no-tags", "--no-write-fetch-head",
+                "origin", ref,
+            )
+            ok = rc_f == 0 and f.git("cat-file", "-e", f"{ref}^{{commit}}")[0] == 0
+            seen_commits[ref] = ok
+            return ok
+
         def fingerprint(ref):
+            if not ensure_commit(ref):
+                return None
             return f.performance_input_fingerprint(ref).get("full_sha256")
+
         def read_source(ref, path):
+            if not ensure_commit(ref):
+                return False
             return f.git("cat-file", "-e", f"{ref}:{path}")[0] == 0
+
         result = evaluate(catalog, fingerprint(pin), fingerprint, read_source)
         if f.git("rev-parse", "origin/master")[1] != pin:
             raise ValueError("master moved")

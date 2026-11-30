@@ -249,6 +249,14 @@ def consolidation_action(cid, *, all_holds, live):
                   reason=f"`frontier.py claim {cid} --consolidate --by AGENT` (admit, narrow or rest)")
 
 
+def _other_pr(card, number):
+    """Positive PR number named by `card` if it differs from `number`, else None."""
+    if not isinstance(card, dict):
+        return None
+    pr = card.get("pr")
+    return pr if type(pr) is int and pr > 0 and pr != number else None
+
+
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
                        shape=None, card=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
@@ -256,8 +264,10 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     `shape` is True when the exact diff is admission-shaped (the claim's own card plus
     records, `frontier.admission_shaped`), False for an implementation, None unobserved.
     `card` is the linked claim's card at the exact head (`head_card`; {} when absent), None
-    unobserved. When observed it is judged as take-review judges it (`head_declares`), so a
-    head that has not declared the handoff is never projected as an eligible take-review.
+    unobserved. When observed it is judged as take-review judges it (`head_declares`): a
+    live producer hold with an undeclared head card is held; a released, expired, absent
+    or parked hold with an undeclared head card (not naming a different PR) is recoverable
+    via `take-review --recover`.
     An implementation of an unadmitted claim depends on `consolidate:<id>`; an admitted,
     unreserved PR and an unheld admission PR are recoverable with take-review.
     """
@@ -288,27 +298,41 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
             return Action(key, "blocked", reason=f"PR #{number}'s exact head carries no {header} "
                           "card; take-review cannot integrate the admission")
         return Action(key, "eligible", reason=f"{how} (integrates this admission PR)")
+    # Finished consolidation leases do not bind an implementation PR (mirrors frontier.py).
+    if lease is not None and lease.get("purpose") == "consolidation" and not live(lease):
+        lease = None
+    if lease is not None and lease.get("_malformed"):
+        return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
     # take-review reads a live producer's handoff from the head card, not master's.
+    # A live producer hold with an undeclared head card stays held (--recover refuses it).
     handoff = (card if card is not None else c).get("status")
+    undeclared = card is not None and not head_declares(card, number)
     if lease is not None and live(lease) and lease.get("phase") != "parked":
-        if lease.get("phase") == "integration" or handoff != "review":
+        if lease.get("phase") == "integration" or handoff != "review" or undeclared:
             return Action(key, "held", reason=f"{header} held by {lease.get('holder')}")
     if status not in ("open", "review"):
         return Action(key, "blocked", reason=f"claim {header} is {status}; reconcile terminal disposition")
-    if card is not None and not head_declares(card, number):
+    if lease is not None:
+        if lease.get("phase") in ("integration", "parked") and lease.get("pr") != number:
+            return Action(key, "blocked",
+                          reason=f"reservation belongs to a different PR (#{lease.get('pr')}); reconcile lineage")
+        if lease.get("terminal") and lease.get("pr") != number:
+            return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
+    if undeclared:
         declared = (f"{card.get('status')} with pr = {card.get('pr')}" if card
                     else "absent or unreadable")
-        return Action(key, "blocked", reason=(
-            f"PR #{number}'s exact-head {header} card is {declared}: take-review refuses an "
-            f"undeclared handoff; its producer finishes it, or marks review with pr = {number}"))
+        other_pr = _other_pr(card, number)
+        if other_pr is not None:
+            return Action(key, "blocked", reason=(
+                f"PR #{number}'s exact-head {header} card is {declared}: "
+                f"names a different PR (#{other_pr}); reconcile lineage"))
+        recover_how = f"`frontier.py take-review {header} --pr {number} --head {head} --recover --by AGENT`"
+        return Action(key, "eligible", reason=(
+            f"{recover_how} (recovers orphaned undeclared PR; exact-head card is {declared}; "
+            "provenance unattested, gates unchanged)"))
     if lease is None:
         return Action(key, "eligible",
                       reason=f"{how} (recovers unreserved work; provenance unattested, gates unchanged)")
-    if lease.get("phase") in ("integration", "parked") and lease.get("pr") != number:
-        return Action(key, "blocked",
-                      reason=f"reservation belongs to a different PR (#{lease.get('pr')}); reconcile lineage")
-    if lease.get("terminal") and lease.get("pr") != number:
-        return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
     return Action(key, "eligible", reason=how)
 
 
@@ -317,8 +341,8 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
     do not become orphan repairs. A red/lineage signal can still explain their state.
-    An unreserved or unadmitted pending PR is a stranded root even when a recovery
-    path exists: the pressure persists until that path is taken and relieves it.
+    An unreserved, unadmitted or undeclared orphaned pending PR is a stranded root
+    even when a recovery path exists: the pressure persists until taken and relieved.
     """
     signals = []
     shapes = shapes or {}
@@ -330,12 +354,14 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
                 or cid in (None, "none") or p.get("state", "open") != "open"
                 or (p.get("base") or {}).get("ref", "master") != "master"):
             continue
+        card = head_cards.get(n)
         a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
-                               shape=shapes.get(n), card=head_cards.get(n))
+                               shape=shapes.get(n), card=card)
         c = claims.get(cid) or {}
         lease = _lease(cid, all_holds)
+        undeclared = card is not None and not head_declares(card, n)
         stranded = (a.state == "eligible" and (
-            lease is None or c.get("status") in ("idea", "blocked")))
+            lease is None or c.get("status") in ("idea", "blocked") or undeclared))
         if a.state == "blocked" or stranded:
             signals.append(Signal(f"admission-deadlock:{n}:{head}", a.key, a.reason))
         if p.get("mergeable") is False:

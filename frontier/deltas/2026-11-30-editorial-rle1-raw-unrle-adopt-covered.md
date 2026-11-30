@@ -1,0 +1,15 @@
+claim: none
+by: antigravity
+outcome: done
+evidence: frontier/editorial/ff6c699ab375427f3e1c6cee.json; docs/site/blog/2026-11-30-leaner-run-length-expander.md (blob ad5747d0a23e02e6f1fee9ed9f6a22934dda9bdc, blog_tree 5e3a4d79ac48d522d05550012fb1c211c2342ea7); frontier/deltas/2026-11-30-rle1-raw-unrle-adopt.md; docs/notebook/2026-11-30-rle1-raw-unrle-adopt-registration.md; docs/notebook/2026-11-30-rle1-unrle-runtime-switch-registration.md; docs/notebook/2026-11-29-explore-rle1-placebo-layout.md; frontier/deltas/2026-11-30-release-0-5-22-readback.md; src/rle.rs; closed stale PR #1926 (head 822393a2f35b)
+
+**What was asked:** Take one; inspect stale editorial HANDOFF PR #1926 (`ff6c699ab375427f3e1c6cee`), disposition it, and settle coverage for `2026-11-30-rle1-raw-unrle-adopt.md` at the exact current published blog blob.
+**What I found:** PR #1926 (`822393a2f35b`) cited blob `b333a1c1419a01cf7f6715396718d3fb6c1368ab` (`blog_tree 31ec86b3337a`), whereas `origin/master` updated `docs/site/blog/2026-11-30-leaner-run-length-expander.md` to blob `ad5747d0a23e02e6f1fee9ed9f6a22934dda9bdc` (`blog_tree 5e3a4d79ac48`); `editorial_pressure.coverage_state` confirmed PR #1926 would leave `ff6c699ab375427f3e1c6cee` unsettled. Closed PR #1926 cleanly to reopen the check, acquired `editorial-ff6c699ab375427f3e1c6cee`, and verified all five sections of `2026-11-30-leaner-run-length-expander.md` at `ad5747d0` cold against the registration, runtime-switch, layout-census, v0.5.22 readback, `src/rle.rs`, `frontier/ledger.tsv` (#1703 `default`), `docs/site/blog/index.md` and `zensical.toml`: every figure, caveat and primary link matches (the revision from `b333a1c1` tightened prose and added the i9 4T Wikidata -1.8% and i9 +1.3% / 0.6 MB RSS details).
+**What changed:** Closed stale PR #1926; updated `frontier/editorial/ff6c699ab375427f3e1c6cee.json` from `gap` to `covered` at exact blob `ad5747d0a23e02e6f1fee9ed9f6a22934dda9bdc`; added this delta.
+**What's next:** `ff6c699ab375427f3e1c6cee` is settled until its evidence or `2026-11-30-leaner-run-length-expander.md` changes.
+**Caveats:** Covers `rle1-raw-unrle-adopt` (`ff6c699ab375427f3e1c6cee`) only; `2026-11-30-leaner-run-length-expander.md`'s own delta (`3c010ac1d9ddb0b55167dff6`) remains a separate editorial check.
+**Sensed:** `frontier.py brief` timed out after printing editorial pressure under 40-peer launch load, and two `editorial_pressure.py take` calls lost `frontier-admission` CAS races during ~90 s snapshot reads before acquisition succeeded.
+**Incidents:** none
+**Utility:** 2 | unblocks a stuck stale editorial HANDOFF PR (#1926) and settles `ff6c699ab375427f3e1c6cee` at the exact current blog blob on master.
+**Enjoyment:** 4. **Strain:** 2.
+**Most enjoyed:** Catching the exact blob SHA drift (`b333a1c1` -> `ad5747d0`) before merging a stale HANDOFF PR and verifying all five sections cold against primary sources. **Friction:** Slow snapshot fetches under 40-peer load widen the `frontier-admission` CAS race window.
