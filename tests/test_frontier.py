@@ -5917,6 +5917,35 @@ class TestFrontierLeaseDamage(unittest.TestCase):
         self.assertNotIn("_malformed", lease)
         self.assertFalse(self.mod.live(lease))
 
+    def test_released_lease_with_bad_expires_is_not_read(self) -> None:
+        """A released lease's expiry is never parsed, so garbage there crashes nobody."""
+        _push_raw_hold(self.a, "c1", {"lease.toml": b'holder = "a"\nreleased = true\n'
+                       b'expires = "garbage"\n'})
+        lease = self.mod.holds()["c1"][1]
+        self.assertNotIn("_malformed", lease)
+        self.assertFalse(self.mod.live(lease))
+        r = self.sb.run_frontier(self.sb.clone("agent-b"), "brief")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_take_review_refuses_malformed_hold(self) -> None:
+        """A damaged integration lease is refused with its reason, never parsed."""
+        _push_raw_hold(self.a, "c1", {"lease.toml": b'holder = "a"\nphase = "integration"\n'
+                       b'expires = "not-a-time"\n'})
+        m = self.mod
+        stubs = {"check_review_pr": lambda *a: None, "_fetch_master": lambda **k: (True, ""),
+                 "_trunk_item": lambda cid: {"id": cid, "status": "open"},
+                 "review_card": lambda *a, **k: {"id": "c1", "status": "review"},
+                 "rest_state": lambda: ("open", None, "")}
+        saved = {k: getattr(m, k) for k in stubs}
+        try:
+            for k, v in stubs.items():
+                setattr(m, k, v)
+            with self.assertRaises(SystemExit) as cm:
+                m.take_review("c1", 1, "0" * 40, "agent-b", 4)
+        finally:
+            for k, v in saved.items():
+                setattr(m, k, v)
+        self.assertIn("malformed", str(cm.exception.code))
 
 class TestMergedIntoChain(unittest.TestCase):
     """`check` follows merged_into chains over the full claim set."""

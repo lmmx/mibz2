@@ -521,10 +521,10 @@ def live(lease):
     """Whether a lease is in force: not released and not expired. A malformed lease is."""
     if lease.get("_malformed"):
         return True
+    if lease.get("released"):  # before expires: a released lease's expiry is never read
+        return False
     exp = dt.datetime.fromisoformat(lease.get("expires", "1970-01-01T00:00:00+00:00"))
-    return not lease.get("released") and (
-        lease.get("phase") in ("integration", "parked") or exp > now()
-    )
+    return lease.get("phase") in ("integration", "parked") or exp > now()
 
 
 def budgeted(lease):
@@ -1059,6 +1059,9 @@ def take_review(cid, number, head, by, hours):
         lease = {"id": cid, "producer": "unattested", "base": work_base,
                  "owned_paths": [], "mechanisms": [], "released": True,
                  "provenance": "unattested"}
+    if lease and lease.get("_malformed"):
+        sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); it fails closed "
+                 "until a well-formed lease replaces it (frontier/README.md)")
     is_live = live(lease)
     if is_live and admission and lease.get("purpose") == "consolidation":
         sys.exit(f"{cid}'s consolidation is still held by {lease.get('holder')}; "
