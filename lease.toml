@@ -1,9 +1,9 @@
-id = "segmented-scratch-rss-trim"
+id = "default-a5a6a-fast-build"
 holder = "antigravity"
-instance = "6f886fd9a6847ec7"
-session = "4cabdcd269c4"
-claimed_at = "2026-11-30T11:00:49+00:00"
-expires = "2026-11-30T19:00:49+00:00"
+instance = "2204696dcfd81b69"
+session = "5e6b158757a1"
+claimed_at = "2026-11-30T11:01:36+00:00"
+expires = "2026-11-30T19:01:36+00:00"
 owned_paths = []
 mechanisms = []
 base = "db766881953b142ac99016bab889fabaca4facdc"
