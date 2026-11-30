@@ -1,0 +1,11 @@
+action = "merge-interval-replay-valuation"
+by = "codex"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796056240
+dep = "merged:1829@f9ca7e0a0c18394130b18e9753ff8f029283d361"
+independent = false
+key = "permutation-atlas-valuation--merge-interval-replay-valuation"
+next = "Verify the exact squash merge and release the recurring valuation hold."
+priority = 2
+state = "waiting"
