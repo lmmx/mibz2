@@ -1,7 +1,7 @@
 id = "pinned-trim-cliffs-rescue"
 holder = "claude"
 instance = "b9d2dab028aba059"
-session = "7d17a397029c"
+session = "3e683998b2d7"
 claimed_at = "2026-11-30T11:39:11+00:00"
 expires = "2026-11-30T20:15:27+00:00"
 owned_paths = ["src/parallel.rs"]
@@ -9,7 +9,7 @@ mechanisms = ["pinned-trim-cells"]
 base = "b1b3326b3cec32ba265e085a315951de802dbad7"
 released = false
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 1783
 pr_head = "67219862e623bf4538e09d801580de53c2f1e018"
 producer_instance = "472cdcdd2382a592"
