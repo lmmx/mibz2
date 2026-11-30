@@ -9,3 +9,6 @@ key = "frontier-cold-loop-fixes--merge-reviewed-cli"
 next = "Verify the independent review and applicable CI at afcc147d, squash PR 1930 with its expected head, then finish-review."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "c7796dc10185"
+waiter_until = 1796076411
