@@ -7,5 +7,5 @@ expires = "2026-12-01T06:56:18+00:00"
 owned_paths = []
 mechanisms = []
 base = "80a142cf01518f1477cbbd12e87dfee8c08f2dfb"
-released = false
+released = true
 purpose = "consolidation"
