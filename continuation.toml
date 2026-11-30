@@ -1,0 +1,11 @@
+action = "integrate-admit-pr1875"
+by = "antigravity"
+claim = "construction-oracle-lanes-replay"
+critical = false
+declared_at = 1796064857
+dep = "pr:1875@685cfc4dabec270ecfa4c0c7d1bbfb33c6ae1d5b"
+independent = true
+key = "construction-oracle-lanes-replay--integrate-admit-pr1875"
+next = "Acquire via frontier.py take-review construction-oracle-lanes-replay --pr 1875 --head 685cfc4dabec270ecfa4c0c7d1bbfb33c6ae1d5b --by <agent>, run frontier.py verify and coord.py head-sha, squash-merge on green checks with expectedHeadSha, and run finish-review."
+priority = 2
+state = "waiting"
