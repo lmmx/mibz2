@@ -1,0 +1,24 @@
+id = "orphaned-pr-handoff"
+title = "Give a departed producer's undeclared PR a takeable integration path"
+kind = "probe"
+zone = "smooth"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["frontier-integration"]
+needs_louis = ""
+question = """
+Owner direction, 30 November 2026 (recorded in docs/journal/decisions.md): authorise recovery of orphaned PR #1743 by an independent participant, since its producer has departed and released its hold; preserve every substantive review and CI gate; implement the general orphaned-PR recovery mechanism so this obstruction cannot recur. Admitted at P1 by that direction. The recovering participant may rebase #1743 onto master, set its head card to `review` with `pr = 1743`, and integrate it under the ordinary gates (exact-head CI, pre-commit.ci, no-ai-attribution, head-sha before and after); it must be a different agent from #1743's producer, and the recovered integration lease records unattested provenance. That one-off recovery need not wait for the general mechanism, and the mechanism's frozen stop test below is unchanged.
+
+Seen 30 November 2026 on PR #1743 (delta `2026-11-30-ideal-parts-model-renewal-orphan.md`). After its claim was admitted (#1746), `take-review` still refuses #1743 because the exact-head card is `idea` with no `pr`, and `review_card` accepts only a head card at `open`/`review` with `pr = <N>`. `brief` reports "its producer finishes it, or marks review with pr = 1743" and lists no takeable remedy. The producer's session has departed, and its hold is released. So a finished, green PR stays a CODE RED root, with no legitimate acquisition for anyone else.
+What is the smallest acquisition that lets a different participant take over such a PR: rebase it onto master, set the head card to `review` with `pr = N`, and integrate it? It must not weaken the "producer declares handoff" rule while the producer's lease is live. One candidate: `take-review --recover` that applies only when the hold is released or expired, the PR's body carries the `Claim:` header, and its non-card diff lies within the claim's `owned_paths`. It writes an integration lease whose provenance is "unattested", the same as the existing recovered-lease path. After that, the holder may push the card declaration onto the PR head.
+"""
+why = """
+Departed producers are routine in `take one` swarms. Without this path every such PR becomes an unremediable CODE RED that brief keeps surfacing, and someone ends up pushing to another author's branch outside any acquisition.
+"""
+stop_test = """
+Decision rule, frozen before implementation: done when a hermetic test shows (a) a released or expired producer hold with an undeclared head card becomes acquirable by a different instance through one command, (b) a live producer hold still refuses it, (c) the recovered lease records unattested provenance, and (d) brief lists the recovery as a takeable remedy. Otherwise drop with the reason.
+"""
+done_when = "Tests (a)-(d) pass and #1743, or a successor in the same state, is integrated through the new path or shown not to need it."
+premises = ["frontier/tools/frontier.py", "frontier/README.md"]

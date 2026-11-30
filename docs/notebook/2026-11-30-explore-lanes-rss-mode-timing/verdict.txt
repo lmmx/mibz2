@@ -1,0 +1,9 @@
+rows 96; output 64-bit hashes ['0bb184f44d120804']; slow-drain SHA-256s 1
+base  fast n=24 rss median    33358 min 33180 max 37508 | modes above floor (900 KiB bins) {0: 15, 1: 4, 2: 2, 4: 3} | wall median 2.290 s
+base  slow n=24 rss median    39096 min 35072 max 39276 | modes above floor (900 KiB bins) {0: 8, 1: 1, 4: 15} | wall median 6.495 s
+lanes fast n=24 rss median    34274 min 33412 max 38332 | modes above floor (900 KiB bins) {0: 13, 1: 2, 2: 3, 4: 4, 5: 2} | wall median 2.123 s
+lanes slow n=24 rss median    36150 min 35164 max 39404 | modes above floor (900 KiB bins) {0: 11, 1: 2, 4: 11} | wall median 6.454 s
+fast-drain lanes-base median delta +916 KiB
+P3 base slow-fast +5738 KiB (>= +512: True)
+P2 slow-drain lanes-base -2946 KiB (<= +128: True)
+verdict CONFIRMED

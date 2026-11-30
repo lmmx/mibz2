@@ -1,12 +1,12 @@
-//! Research only (`forward-anchor-lanes`; claim `forward-emission-bounded-slab-rescue`):
-//! the open kernel's emission walk over forward links from sampled anchors, four lanes at a time,
-//! with strictly bounded per-worker slab scratch (`<= 4 * SLAB` active slabs + `< ANCHORS * SLAB`
-//! tail buffer, zero retained full-block slab pool).
+//! The open kernel's default emission walk over forward links from sampled anchors, four lanes
+//! at a time, with strictly bounded per-worker slab scratch (`<= 4 * SLAB` active slabs +
+//! `< ANCHORS * SLAB` tail buffer, zero retained full-block slab pool).
 //!
-//! The shipped walk follows one cursor (or, for `m >= 65,536`, two cursors over XOR links) from
-//! the marked row, so each step's load waits on the previous one. Here 16 rows of the retained
-//! cycle, `mark + k*m/16 (mod m)`, are tagged with bit 31 of their edge. Four lanes start at
-//! four of them and walk forward independently, so four loads are in flight.
+//! For blocks where `lanes::fits` is false (`wide`, `m < MIN_ROWS`, code-width overflow, or
+//! predecessor-seeded), the kernel falls back to the single-/two-cursor walk over XOR links
+//! (`super::emit`), where each step's load waits on the previous one. Here 16 rows of the
+//! retained cycle, `mark + k*m/16 (mod m)`, are tagged with bit 31 of their edge. Four lanes
+//! start at four of them and walk forward independently, so four loads are in flight.
 //!
 //! Each active lane owns one fixed-size `Box<[u8; SLAB]>` slab (`SLAB = 4 KiB`, 4 slabs = 16 KiB
 //! per worker, fitting inside half of L1d). Whenever a lane fills its `SLAB`-byte buffer for its

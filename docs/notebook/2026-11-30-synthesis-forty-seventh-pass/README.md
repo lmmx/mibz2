@@ -24,6 +24,7 @@ Text, the same eight workers (`mibz2-occ-8-32`) on 8 and on 10 pinned cores, med
 - **Of the 0.567e9 added cycles, 0.384e9 (68%) are memory stalls that were not L3 misses; 0.053e9 (9%) are L3-miss stalls.** LLC misses are flat (0.967). The six-worker control is flat on every row.
 - **Flat instructions rule out spinning.** A worker waiting by spinning retires instructions. So the extra CPU is service that stalls, which corrects the 28 November reading ("those cycles are waiting, not service", `2026-11-28-explore-shipped-knee-worker-bound.md`), itself built on `thread_cpu`'s 10 ms ticks that pass 38 found unusable at this size.
 - **The clock contributes about 3.5% of the 34% task-clock rise:** the 10900K's all-core turbo is lower with ten cores busy.
+  - *Correction (explore, 30 Nov):* that figure divides one event group's cycles by another group's task-clock. Within group 3, which counts both in one process, the clock is 4.882 GHz on both 8 and 10 cores, so none of the rise is turbo ([note](../2026-11-30-explore-walk-cliff-clock/README.md)).
 - **Why L3 hits:** a 400k block's T-vector is 1.5 MiB and a 900k block's 3.4 MiB, six to fourteen times a 256 KiB L2. Every walk step that leaves L1 is served by the shared L3, so the walk is bound by L3-hit latency. More walks at once leave the hit count roughly fixed and make each hit slower. That is consistent with queueing in the shared L3 and ring, inferred from the stall split; no counter here measures latency directly.
 
 ## 2. The occupancy traces: per-block cost follows live T-vector bytes
