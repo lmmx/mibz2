@@ -157,7 +157,8 @@ def score(rows, refs):
 def run(out, tmp, base_ref):
     check_baseline_env()
     save(out / "allocator.json", check_allocator_env())
-    check_host_i9(out)
+    host = check_host_i9(out)
+    all_cpus = ",".join(map(str, host["cpus_allowed"]))
     (out / "registration.md").write_bytes(REGISTRATION.read_bytes())
     bins = build(tmp, out, base_ref)
     facts = json.loads(command(bins["head"], "env", "--facts"))
@@ -214,6 +215,7 @@ def run(out, tmp, base_ref):
                         "--max-busy",
                         "1.5",
                         "--machine-state",
+                        "--unpinned",
                         inputs[corpus],
                         env={**os.environ, "AB_MACHINE_STATE": "1"},
                     )
@@ -221,7 +223,7 @@ def run(out, tmp, base_ref):
                     if (row.get("arm"), row.get("threads"), row.get("cpus")) != (
                         requested,
                         threads,
-                        "all",
+                        all_cpus,
                     ):
                         raise InvalidRun("unexpected child")
                     validate_output(row, refs[corpus])
