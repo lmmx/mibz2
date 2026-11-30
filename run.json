@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T22:46:12Z",
   "mode": "swarm",
-  "reason": "Native archives=0; verified terminal retirements=5; outstanding custody=1. Five checked on origin and in their independent clones. #1911 merged; exact-head handoffs #1933 #1935 #1936 #1938 #1941, holds released. #1934 and #1937 were closed and replaced. Remaining peer is active on #1910. No refill.",
+  "reason": "Finite batch complete, 6 of 6 available peer slots started, configured target 40, 0 refused, no refill. Native archives=0; verified terminal retirements=6; outstanding custody=0. All six completed turns and independent clones checked: work preserved, no active clone processes, no remaining live peer reservations. Merged #1910 and #1911. Exact-head handoffs #1933 #1935 #1936 #1938 #1941; #1934 and #1937 superseded. No wakeup outstanding.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-11-30T20:46:12Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-11-30T21:04:20Z"
+  "updated_at": "2026-11-30T21:08:51Z"
 }
