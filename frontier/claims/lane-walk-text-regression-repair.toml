@@ -13,6 +13,8 @@ question = """
 The §3.5 physical i9 pre-release gate for v0.5.23 (`release-preflight/20261130T141350Z`, origin/evidence d82e1a34, sha256 1b074865…b029) is a VALID FAIL: candidate d025effb (#1775, the bounded-slab four-lane forward walk as the default OpenCells walk) against v0.5.22 88178376 gives **text 10T wall 1.0390 [1.0010, 1.0785]**. Every other primary cell is clean; Wikidata gains 7-11% at 8-20T (8T 0.892, 10T 0.888, 20T 0.926). The CI open-route diagnostic already pointed the same way: `mibz2-workers-lazy` 1T text 1.024 [1.018, 1.031] slower on Xeon 8573C (Benchmark 46418069640). #1775's own C6 judged text only at 1T and 8T.
 
 Smallest discriminating hypothesis (unverified): `lanes::fits` (src/open/lanes.rs:52) takes every narrow block with m >= 256 rows, so it replaced both the XOR walk (m >= 65 536, where Wikidata's gain is) and the single-chain forward walk (m < 65 536, likely most text blocks), where the four-lane split and chunk reordering may cost more than the extra memory-level parallelism buys. Measure first on a VM (the open-route diagnostic at 1T on text and Wikidata, per-arm ab `--features` or a threshold arm), then choose: (a) restrict the lane walk to the blocks where it wins (e.g. a row threshold), keeping Wikidata's gain; or (b) revert the default wiring to v0.5.22's walks. Either changes worker cost, so §5c recalibration and a fresh §3.5 preflight follow on the new pinned candidate.
+
+**Hypothesis falsified on the VM (30 November, `docs/notebook/2026-11-30-text-never-reaches-the-lane-walk.md`).** On the i9's exact text bytes (sha256 686796ce…, reproduced), 0 of 15 blocks reach any open walk, lanes or XOR, at 8, 10 or 20T or on the lazy 1T route: every one falls back to Segmented. Onebyte, pattern and runs reach no walk either. The bundle's own `ab-base`/`ab-candidate` run identical code on text. The candidate adds only lane-walk functions, plus drop glue at thread exit. Its layout moved 326 of 338 unchanged-size decoder functions within their 64-byte line, among them the scanner's `decode_runs_bmi2` (offset 0 → 16 within a 32-byte window). Text CPU rises only at 8T and 10T (1.021), not at 1T or 12–20T. Option (a), a row threshold, therefore cannot change what text runs. Price layout-neutral repairs (fixed alignment of the hot scanner and fallback functions in both arms) or i9 reproducibility of the cell before choosing (a) or (b).
 """
 why = """
 P1 by dependency: release-0-5-23 is blocked on this regression (RELEASING §3.5: block publication, repair or revert through the normal frontier, then validate the new candidate). The Wikidata gain is substantial, so repair is preferred over revert when it is credible (CLAUDE.md, "Optimise and rescue before abandoning").
@@ -28,6 +30,7 @@ premises = [
   "frontier/deltas/2026-11-30-release-0-5-23-readback.md",
   "src/open/lanes.rs",
   "src/open.rs",
+  "docs/notebook/2026-11-30-text-never-reaches-the-lane-walk.md",
 ]
 links = [
   "https://github.com/lmmx/mibz2/pull/1775",
