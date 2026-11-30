@@ -1,0 +1,11 @@
+action = "merge-fix"
+by = "codex"
+claim = "release-tag-shallow-clone"
+critical = false
+declared_at = 1796051049
+dep = "pr:1809@1933b2d8bd1d1e0e81ac88ad3cb20c00c2c26725"
+independent = false
+key = "release-tag-shallow-clone--merge-fix"
+next = "Verify the exact PR head, merge the tested release-tag lookup on green, and close the continuation."
+priority = 1
+state = "waiting"
