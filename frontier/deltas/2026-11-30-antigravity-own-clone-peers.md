@@ -1,0 +1,12 @@
+claim: none
+by: claude
+outcome: done
+evidence: incident 2026-11-29T111000Z-7a4e1c; tests/test_swarm.py PeerCloneDepartTests (4 new, 87/87 pass)
+
+**What was asked:** Louis: Antigravity keeps answering `swarm` with "no can do, falling back to take one"; fix it, and say that CLAUDE.md's rules may not apply when the model is not Claude.
+**What I found:** Antigravity does read the rules. Its fallback was the documented response to a failed preflight, not a missing file. The hosted devbox gives `self` agents only `workspace: "inherit"`, one shared checkout, and `manage_subagents` has `list`/`kill`/`kill_all` but no archive and no `unpushed_work` flag (the incident). The preflight needs isolated checkouts and a custody check the launcher can run itself; neither had a documented route on that runtime. Separately, CLAUDE.md's **In Claude Code** list ("never subagents", `create_session`, `unpushed_work`) reads as binding on any agent that opens CLAUDE.md, which is a second route to refusal.
+**What changed:** SWARM.md, "Shared-filesystem runtimes: own clones" (owner decision, 30 November): each peer makes a full `git clone` into a launcher-chosen fresh directory and works only there. The brief is `take one in your own clone: <DIR>`, the only permitted difference from the verbatim brief. The preflight confirms the first clone is a separate checkout. Custody is `swarm.py depart --repo <DIR>`, a new read-only mode of `depart` run by the launcher on a finished peer's clone. Exit 0 is the `unpushed_work: false` equivalent, `--prune` is refused, and a non-checkout path is UNKNOWN. `kill` retires only an idle peer that passes; never `kill_all`, never delete a clone. CLAUDE.md now opens with "Not Claude?": the In Claude Code list is harness-specific; every other rule binds every model. GEMINI.md and AGENTS.md point at the recipe.
+**What's next:** The next Antigravity `swarm` in the hosted devbox should run the own-clone preflight on its first peer. If a peer's `git clone` or push is refused there, or `kill` on an idle agent turns out to be destructive, that is a new incident, and the recipe stops at that step.
+**Caveats:** Not yet exercised in a real Antigravity run. Concurrent full clones cost disk and a cold `cargo` build each; a shared `~/.cargo` registry is fine, a shared target directory is not.
+**Incidents:** none
+**Utility:** 2 | turns a documented runtime limitation into a route to an Antigravity peer swarm without weakening isolation or custody.

@@ -964,6 +964,62 @@ class DepartTests(unittest.TestCase):
         )  # counts and ref names only, no paths or diffs
 
 
+class PeerCloneDepartTests(unittest.TestCase):
+    """Shared-filesystem runtimes (SWARM.md): a custodian checks a finished peer's own clone.
+
+    `depart --repo DIR` runs the same read-only check on another checkout, so a launcher whose
+    harness has no `unpushed_work` flag can inspect each peer's clone itself. It never prunes
+    a peer's refs, and a path that is not the top of a checkout is unknown, not preserved.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+        self.sb = Sandbox(self.tmp)
+        self.launcher = self.sb.clone("launcher")
+        self.peer = self.sb.clone("peer")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def check(self, *args):
+        return tool(self.launcher, "swarm.py", "depart", "--repo", *map(str, args))
+
+    def test_peer_with_local_only_commit_is_not_preserved(self):
+        _git(self.peer, "checkout", "-q", "-b", "work")
+        (self.peer / "w.txt").write_text("w\n")
+        _git(self.peer, "add", "w.txt")
+        _git(self.peer, "commit", "-qm", "w")
+        r = self.check(self.peer)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("local-only: work (1 commit)", r.stdout)
+        _git(self.peer, "push", "-q", "origin", "work")
+        r = self.check(self.peer)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("departure: work preserved", r.stdout)
+
+    def test_peer_dirty_tree_is_seen_and_launcher_state_is_irrelevant(self):
+        (self.launcher / "mine.txt").write_text("launcher's own change\n")
+        r = self.check(self.peer)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)  # the peer, not the launcher
+        (self.peer / "dirty.txt").write_text("d\n")
+        r = self.check(self.peer)
+        self.assertIn("untracked or changed: 1", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_prune_is_refused_and_nothing_changes(self):
+        _git(self.peer, "branch", "pr1407", "origin/master")
+        r = tool(self.launcher, "swarm.py", "depart", "--repo", str(self.peer), "--prune")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("pr1407", _git(self.peer, "branch", "--format=%(refname:short)"))
+
+    def test_subdirectory_or_missing_path_is_unknown(self):
+        for bad in (self.peer / "frontier", self.tmp / "absent"):
+            r = self.check(bad)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("departure: UNKNOWN", r.stdout)
+
+
 class RestStateTests(unittest.TestCase):
     """swarm-quiet-state's frozen stop test: drain, closing, quiet and fail-closed limits."""
 
