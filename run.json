@@ -1,14 +1,14 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custody_deadline": "2026-11-30T19:45:44Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "One preflight peer started. Previous custody discharged: seven PRs merged; #1819 has matching continuation. Feedback checked since last launch using master history (no shared cursor). Fresh master 05f2c6fc; finite six-peer batch.",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-11-30T17:45:44Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-11-30T17:45:44Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T17:46:05Z"
 }
