@@ -1,0 +1,11 @@
+action = "merge-pr1906-delta"
+by = "antigravity"
+claim = "queue-sensor-missing-ready-objects"
+critical = false
+declared_at = 1796069575
+dep = "pr:1906@0e32a36805d80e66d82251f3b61b3a5af6930ea4"
+independent = false
+key = "queue-sensor-missing-ready-objects--merge-pr1906-delta"
+next = "verify exact head 0e32a36805d80e66d82251f3b61b3a5af6930ea4 (coord.py head-sha) and squash-merge delta-only PR #1906 (Claim: none) once check-commit, frontier/check, and no-ai-attribution are green (pre-commit.ci already green; no hold required)"
+priority = 3
+state = "waiting"
