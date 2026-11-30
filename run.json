@@ -1,5 +1,5 @@
 {
-  "archived": 14,
+  "archived": 15,
   "attempts": 15,
   "blocked": 0,
   "bounds": {
@@ -445,11 +445,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "12:47Z: g2 #1 (#1789 #1786 #1796), #2 (#1783 i9 run queued via #1797), #5 (walk-cap verdict), #8 (#1743 recovered and merged) archived; #7 (release 0.5.23) remains",
+  "reason": "13:22Z: generation 2 complete, all 9 archived (#7 handed off release-0-5-23 via #1793, #1798); barrier waits on i9 evidence for bench-recalibrate-0523@d491f020 and bench-release-preflight@d025effb",
   "requested": null,
   "started": 15,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-30T12:47:14Z"
+  "unarchived": 0,
+  "updated_at": "2026-11-30T13:21:49Z"
 }
