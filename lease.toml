@@ -1,10 +1,10 @@
 id = "fallback-walk-footprint"
 holder = "claude"
-instance = "4e93c57d31713515"
-session = "086fda4c1a70"
-claimed_at = "2026-11-30T06:09:55+00:00"
-expires = "2026-11-30T09:21:22+00:00"
+instance = "c7d0f31188b10258"
+session = "69afeee12bf6"
+claimed_at = "2026-11-30T07:25:42+00:00"
+expires = "2026-11-30T10:25:42+00:00"
 owned_paths = ["src/open.rs", "src/parallel.rs"]
 mechanisms = ["fallback-walk-footprint"]
-base = "89c8dc8bbae6a8d9bad0eca17d7d897c239ebb35"
-released = true
+base = "78ce5166de80df8682400c6548d147f14c6f5b6b"
+released = false
