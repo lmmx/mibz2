@@ -54,7 +54,11 @@ def check_dispatch(tables):
             raise InvalidRun(f"unexpected candidate dispatch at {t}")
 
 
-def build(tmp, out, base_ref):
+def spread_mask(cores, threads):
+    return ",".join(str(core[0]) for core in cores[:threads])
+
+
+def build(tmp, out, base_ref, cores):
     if base_ref != BASE:
         raise InvalidRun(f"registered base is {BASE}")
     head = command("git", "rev-parse", "HEAD")
@@ -106,26 +110,47 @@ def build(tmp, out, base_ref):
         bins[arm] = target / "release/examples/ab"
         probe = src / "tests/pinned_trim_dispatch.rs"
         shutil.copyfile(ROOT / "tests/pinned_trim_dispatch.rs", probe)
-        log = command(
+        command(
             "cargo",
             "test",
+            "--release",
             "--locked",
             "--test",
             "pinned_trim_dispatch",
-            "--",
-            "--nocapture",
+            "--no-run",
             cwd=src,
             env=env,
         )
-        (out / f"dispatch-{arm}.txt").write_text(log + "\n")
         tables[arm] = {}
-        for line in log.splitlines():
-            if line.startswith("dispatch "):
-                _, affinity, threads, *route = line.split()
-                key = (affinity, int(threads))
-                if key in tables[arm]:
-                    raise InvalidRun(f"duplicate route {key}")
-                tables[arm][key] = route
+        with (out / f"dispatch-{arm}.txt").open("x") as log:
+            for affinity, threads in sorted({(a, t) for _, a, t in CELLS}):
+                mask = spread_mask(cores, threads) if affinity == "pinned" else "all"
+                prefix = ["taskset", "-c", mask] if affinity == "pinned" else []
+                output = command(
+                    *prefix,
+                    "cargo",
+                    "test",
+                    "--release",
+                    "--locked",
+                    "--test",
+                    "pinned_trim_dispatch",
+                    "--",
+                    "--ignored",
+                    "--exact",
+                    "pinned_trim_dispatch",
+                    "--nocapture",
+                    cwd=src,
+                    env={**env, "MIBZ2_PROBE_THREADS": str(threads)},
+                )
+                print(f"{affinity} {threads} cpus={mask}\n{output}", file=log)
+                routes = [
+                    line.split()[1:] for line in output.splitlines() if line.startswith("dispatch ")
+                ]
+                if len(routes) != 1 or len(routes[0]) != 4:
+                    raise InvalidRun(
+                        f"expected one dispatch observation at {arm} {affinity} {threads}"
+                    )
+                tables[arm][affinity, threads] = routes[0]
         if arm == "base":
             probe.unlink()
     check_dispatch(tables)
@@ -198,7 +223,7 @@ def run(out, tmp, base_ref):
     if any(len(core) != 2 for core in cores):
         raise InvalidRun("two logical CPUs per physical core required")
     shutil.copyfile(REGISTRATION, out / "registration.md")
-    bins = build(tmp, out, base_ref)
+    bins = build(tmp, out, base_ref, cores)
     facts = json.loads(command(bins["head"], "env", "--facts"))
     check_no_quota(facts)
     save(out / "env.json", facts)
@@ -209,7 +234,7 @@ def run(out, tmp, base_ref):
     refs = {name: reference(path) for name, path in inputs.items()}
     with (out / "parity.jsonl").open("x") as log:
         for corpus, affinity, threads in CELLS:
-            mask = ",".join(str(core[0]) for core in cores[:threads])
+            mask = spread_mask(cores, threads)
             prefix = ["taskset", "-c", mask] if affinity == "pinned" else []
             for arm, binary in bins.items():
                 raw = command(
@@ -262,7 +287,7 @@ def run(out, tmp, base_ref):
                         env={**os.environ, "AB_MACHINE_STATE": "1"},
                     )
                     row = json.loads(result.read_text())
-                    mask = ",".join(str(core[0]) for core in cores[:threads]) if args else "all"
+                    mask = spread_mask(cores, threads) if args else "all"
                     if (row.get("arm"), row.get("threads"), row.get("cpus")) != (
                         requested,
                         threads,
