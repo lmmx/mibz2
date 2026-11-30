@@ -1,5 +1,5 @@
 {
-  "archived": 20,
+  "archived": 21,
   "attempts": 23,
   "blocked": 0,
   "bounds": {
@@ -673,11 +673,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "15:10Z: g3 #1 (7T-cliff fix 386229c6) and #2 (#1799: release 0.5.23 preflight valid FAIL, text 10T 1.039 [1.001,1.079]; release blocked on P1 lane-walk-text-regression-repair) archived; #6 #7 #8 remain",
+  "reason": "15:23Z: g3 #6 (blog post merged) archived; #7 #8 awaiting CI",
   "requested": null,
   "started": 23,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-11-30T15:10:09Z"
+  "unarchived": 2,
+  "updated_at": "2026-11-30T15:22:40Z"
 }
