@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 3
-status = "idea"
+status = "dropped"
 mechanisms = ["spelling"]
 owned_paths = ["src/open.rs", "src/open/endpoint.rs"]
 needs_louis = ""
@@ -13,6 +13,7 @@ Pre-compute right-aligned 16-byte inline words (`inline_back: Vec<[u8; 16]>`) on
 In the `rauzy-output` census (with full `A6a+A6b+A6c+A7` including the real pointer-chase walk), this cut full `A7` by 15.0-16.9% and `C+E` to 0.928-0.935x (+76.4 ms anchored / +69.1 ms prop = +5.3-5.9% of the 1,306 ms 1-worker wall on wikidata x4) at ~0 cost in A6b, zero `unsafe`, and 100% byte-identical output.
 Note: superseded if `forward-emission` replaces `emit_bidirectional` as the production default; admit only if bidirectional emission stays shipped or as a fast interim win before `forward-emission` lands.
 Deferred 28 November 2026 (consolidation, delta 2026-11-28-consolidate-preshifted-inline-back) until `forward-emission-promote-decision` is settled. On master, `emit_bidirectional` (src/open.rs:1488, its shift at :1532) still runs for every non-wide block with m >= 65,536. Under `forward-anchor-lanes` it runs only where `lanes::fits` fails (src/open.rs:596-599), and the lane walk took all 233 wikidata blocks (#1110). If the bounded-slab promotion lands, drop this claim: the frozen wikidata gate can no longer be reached. If the promotion is declined, admit it as stated.
+Dropped 30 November 2026 (consolidation, delta 2026-11-30-consolidate-preshifted-inline-back): `forward-emission-promote-decision` settled and landed on master in #1775 (`d025effb6e`). Checked on master `3d383661`: `src/open.rs:595-596,762-777` now dispatches unconditionally to `lanes::walk` whenever `lanes::fits` holds (`!wide && m >= 256 && words - 1 <= ((u32::MAX >> 1) >> bits)` in `src/open/lanes.rs:52-54`), leaving `emit_bidirectional` reachable only in the 1-bit code-width overflow band `((u32::MAX >> 1) >> bits) < words - 1 <= (u32::MAX >> bits)` (`8,192..=16,383` words at `bits = 18`). On `wikidata` (`spelling/README.md` §1.1, max `1,712` dictionary entries/block, `wide = 0`), `emit_bidirectional` runs on 0/233 Open blocks (0.0%), so the frozen `wikidata x4` gate (>= 3.0% at 1W and 8W) is unreachable. All rauzy-census PASS evidence stays preserved if #1775 is ever reverted.
 """
 why = """
 Directly attacks `E-spelling`'s 24-27% back-side shift overhead (298 ms at 1w / 37 ms at 8w on i9), saving ~69-76 ms at 1 worker (~5.3-5.9% of 1,306 ms) and ~10 ms/worker at 8 workers (~5.6% of worker busy, unlocking worker slack for pooled/hybrid scan).
