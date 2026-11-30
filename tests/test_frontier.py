@@ -3542,17 +3542,21 @@ class TestResultToRelease(unittest.TestCase):
         for rel_path, payload in bundles.items():
             stamp = pathlib.PurePosixPath(rel_path).name.removesuffix(".tar.gz")
             buf = io.BytesIO()
-            with tarfile.open(fileobj=buf, mode="w:gz") as tf:
-                if isinstance(payload, dict):
-                    data = json.dumps(payload).encode()
-                    ti = tarfile.TarInfo(name=f"{stamp}/provenance.json")
-                    ti.size = len(data)
-                    tf.addfile(ti, io.BytesIO(data))
-                elif payload is not None:
-                    data = f"{payload}\n".encode()
-                    ti = tarfile.TarInfo(name=f"{stamp}/commit.txt")
-                    ti.size = len(data)
-                    tf.addfile(ti, io.BytesIO(data))
+            if isinstance(payload, bytes):
+                # a tarball made elsewhere (by bench/bundle.sh), archived as it is
+                buf.write(payload)
+            else:
+                with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+                    if isinstance(payload, dict):
+                        data = json.dumps(payload).encode()
+                        ti = tarfile.TarInfo(name=f"{stamp}/provenance.json")
+                        ti.size = len(data)
+                        tf.addfile(ti, io.BytesIO(data))
+                    elif payload is not None:
+                        data = f"{payload}\n".encode()
+                        ti = tarfile.TarInfo(name=f"{stamp}/commit.txt")
+                        ti.size = len(data)
+                        tf.addfile(ti, io.BytesIO(data))
             raw = buf.getvalue()
             blob = subprocess.run(
                 ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
@@ -4410,7 +4414,7 @@ class TestShipCompletionPressure(unittest.TestCase):
 
     def _ev(
         self,
-        bundles: dict[str, str | dict | None],
+        bundles: dict[str, str | dict | bytes | None],
         *,
         message: str = "evidence: fixture/run-20261128T000000Z",
         sidecar_override: dict[str, str] | None = None,
@@ -4922,6 +4926,95 @@ class TestShipCompletionPressure(unittest.TestCase):
         brief_d, status_d, _ = self._run(r_done, can={"shell", "repo-write", "workflow-dispatch"})
         for out in (brief_d, status_d):
             self.assertIn("- nothing", self._section(out, "## Release due (P1)"))
+
+    # bundle-pin-provenance: a release-scaling bundle made by bench/bundle.sh names its pin
+    def _scaling_run_dir(self, name: str) -> pathlib.Path:
+        """A bench-release-scaling run directory with only the recipe's own outputs (no pin)."""
+        run = self.sb.tmp / f"scaling-{name}" / "run-20261130T001401Z"
+        (run / "recorded").mkdir(parents=True)
+        (run / "console.log").write_text("bench-release-scaling: v0.5.18 against v0.5.17\n")
+        (run / "runs.jsonl").write_text('{"arm": "mibz2", "threads": 1}\n')
+        (run / "summary.txt").write_text("mibz2 1.000\n")
+        (run / "env.json").write_text("{}\n")
+        (run / "lscpu.txt").write_text("Model name: fixture\n")
+        (run / "recorded" / "record.json").write_text("{}\n")
+        return run
+
+    def _bundle_with_script(self, run: pathlib.Path, checkout: pathlib.Path) -> bytes:
+        """Pack `run` with the real bench/bundle.sh, installed in `checkout` (untracked)."""
+        script = checkout / "bench" / "bundle.sh"
+        script.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "bench" / "bundle.sh", script)
+        env = {k: v for k, v in os.environ.items() if k != "SUBMIT_BUNDLES"}
+        subprocess.run(
+            ["bash", "bench/bundle.sh", str(run)], check=True, capture_output=True, env=env, cwd=checkout
+        )
+        return pathlib.Path(f"{run}.tar.gz").read_bytes()
+
+    def _published_scaling_fixture(self) -> str:
+        self._ev({})
+        self._reset({}, ledger_rows=[])
+        _git(self.sb.seed, "tag", "v0.5.17")
+        _git(self.sb.seed, "push", "origin", "v0.5.17")
+        self._commit_default_change("src/open.rs", 1234)
+        tag_sha = _git(self.sb.seed, "rev-parse", "HEAD")
+        _git(self.sb.seed, "tag", "v0.5.18")
+        _git(self.sb.seed, "push", "origin", "v0.5.18")
+        self._reset(
+            {
+                "release-0-5-18": _claim_toml(
+                    "release-0-5-18",
+                    kind="ops",
+                    zone="striated",
+                    status="open",
+                    priority=1,
+                    owned_paths=["CHANGELOG.md"],
+                )
+            },
+            queue_text="# repo: lmmx/mibz2\nbench-release-scaling bench/release-scaling post-tag v0.5.18\n",
+        )
+        self._tag_ready("bench-release-scaling", tag_sha)
+        return tag_sha
+
+    def test_bundle_pin_provenance_scaling_bundle_matches_its_ready_pin(self) -> None:
+        """bundle.sh adds commit.txt at the recipe's HEAD, so the release card sees the evidence."""
+        tag_sha = self._published_scaling_fixture()
+        # The workstation's checkout is at the ready-tagged commit when the recipe runs.
+        station = self.sb.clone("ship-pin-station")
+        _git(station, "checkout", "-q", "--detach", tag_sha)
+        run = self._scaling_run_dir("matched")
+        raw = self._bundle_with_script(run, station)
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
+            names = {pathlib.PurePosixPath(m.name).name: m for m in tf.getmembers() if m.isfile()}
+            self.assertIn("commit.txt", names)
+            self.assertEqual(tf.extractfile(names["commit.txt"]).read().decode().strip(), tag_sha)
+        self._ev({"release-scaling/run-20261130T001401Z.tar.gz": raw})
+        reader = self.sb.clone("ship-pin-reader")
+        brief_out, status_out, mod = self._run(reader, can={"shell", "repo-write"})
+        self.assertIn("release-scaling evidence archived", brief_out)
+        self.assertNotIn("awaiting i9 bundle", brief_out)
+        self.assertIn("release-scaling evidence archived", status_out)
+        qs = mod.read_workstation_queue_state()
+        ev = mod._inspect_recipe_evidence("bench-release-scaling", tag_sha, qs)
+        self.assertFalse(ev["error"])
+        self.assertEqual([b["stamp"] for b in ev["matched"]], ["run-20261130T001401Z"])
+
+    def test_bundle_pin_provenance_unpinned_bundle_still_does_not_match(self) -> None:
+        """A bundle with no pin file is never matched by timestamp, console text or path."""
+        tag_sha = self._published_scaling_fixture()
+        run = self._scaling_run_dir("unpinned")
+        # The console names the release and the bundle arrives after the tag: still no match.
+        (run / "console.log").write_text(f"bench-release-scaling: v0.5.18 against v0.5.17 at {tag_sha}\n")
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+            tf.add(run, arcname=run.name)
+        self._ev({"release-scaling/run-20261130T001401Z.tar.gz": buf.getvalue()})
+        reader = self.sb.clone("ship-unpinned-reader")
+        brief_out, _, mod = self._run(reader, can={"shell", "repo-write"})
+        self.assertNotIn("release-scaling evidence archived", brief_out)
+        self.assertIn("awaiting i9 bundle", brief_out)
+        qs = mod.read_workstation_queue_state()
+        self.assertEqual(mod._inspect_recipe_evidence("bench-release-scaling", tag_sha, qs)["matched"], [])
 
     # Fixture (8): optional experimental work cannot delay a ready release or steal release-critical P1
     def test_ship_08_optional_experimental_work_cannot_delay_ready_release(self) -> None:
@@ -6024,6 +6117,88 @@ class TestMarkAndCliUsage(unittest.TestCase):
             self.assertNotEqual(res.returncode, 0, args)
             self.assertIn("usage:", res.stderr, args)
             self.assertNotIn("Traceback", res.stderr, args)
+
+
+class TestBundleProvenance(unittest.TestCase):
+    """bench/bundle.sh names the run's commit unless the recipe already did (bundle-pin-provenance)."""
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="bundle-pin-")
+        self.tmp = pathlib.Path(self._td.name)
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _checkout(self, name: str, *, git_repo: bool = True) -> tuple[pathlib.Path, str]:
+        root = self.tmp / name
+        (root / "bench").mkdir(parents=True)
+        shutil.copy2(REPO_ROOT / "bench" / "bundle.sh", root / "bench" / "bundle.sh")
+        head = ""
+        if git_repo:
+            _git(root, "init", "-q")
+            (root / "README").write_text("fixture\n")
+            _git(root, "add", "README")
+            _git(root, "commit", "-q", "-m", "fixture")
+            head = _git(root, "rev-parse", "HEAD")
+        return root, head
+
+    def _bundle(
+        self, checkout: pathlib.Path, files: dict[str, str], *, env: dict[str, str] | None = None
+    ) -> dict[str, str]:
+        run = checkout / "target" / "fixture" / f"run-{len(list(self.tmp.rglob('run-*')))}"
+        run.mkdir(parents=True)
+        for rel, text in files.items():
+            (run / rel).write_text(text)
+        env = {**os.environ, **GIT_ENV, **(env or {})}
+        env.pop("SUBMIT_BUNDLES", None)
+        # As a recipe does: `bash bench/bundle.sh DIR` from the checkout's root.
+        subprocess.run(
+            ["bash", "bench/bundle.sh", str(run)],
+            check=True, capture_output=True, env=env, cwd=checkout,
+        )
+        out = {}
+        with tarfile.open(f"{run}.tar.gz", mode="r:gz") as tf:
+            for m in tf.getmembers():
+                if m.isfile():
+                    out[pathlib.PurePosixPath(m.name).name] = tf.extractfile(m).read().decode()
+        return out
+
+    def test_adds_commit_txt_at_the_checkouts_head(self) -> None:
+        root, head = self._checkout("plain")
+        got = self._bundle(root, {"console.log": "run\n", "runs.jsonl": "{}\n"})
+        self.assertEqual(got["commit.txt"].strip(), head)
+        self.assertRegex(got["commit.txt"], r"^[0-9a-f]{40}\n$")
+        self.assertEqual(got["console.log"], "run\n")
+
+    def test_recipe_written_pins_are_left_as_they_are(self) -> None:
+        root, head = self._checkout("own-pins")
+        other = "a" * 40
+        got = self._bundle(root, {"commit.txt": f"{other}\n"})
+        self.assertEqual(got["commit.txt"], f"{other}\n")
+        for name, text in (("commits.txt", f"head {other}\nbase {'b' * 40}\n"),
+                           ("provenance.json", json.dumps({"run_sha": other}))):
+            got = self._bundle(root, {name: text})
+            self.assertEqual(got[name], text)
+            self.assertNotIn("commit.txt", got, f"{name} already names the pin")
+
+    def test_outside_a_git_checkout_the_bundle_is_still_made(self) -> None:
+        root, _ = self._checkout("no-git", git_repo=False)
+        got = self._bundle(root, {"console.log": "run\n"}, env={"GIT_CEILING_DIRECTORIES": str(self.tmp)})
+        self.assertNotIn("commit.txt", got)
+        self.assertIn("console.log", got)
+
+    def test_every_recipe_bundles_through_bench_bundle_sh(self) -> None:
+        """Every recipe that packs a bundle calls the script that adds the pin, by that path."""
+        calls = 0
+        for jf in sorted((REPO_ROOT / ".just").glob("*.just")) + [REPO_ROOT / "Justfile"]:
+            if not jf.exists():
+                continue
+            for n, line in enumerate(jf.read_text().splitlines(), 1):
+                code = line.split("#", 1)[0]
+                for m in re.finditer(r"\bbash\s+(\S*bundle\.sh)\b", code):
+                    self.assertEqual(m.group(1), "bench/bundle.sh", f"{jf.name}:{n}")
+                    calls += 1
+        self.assertGreater(calls, 20)
 
 
 if __name__ == "__main__":
