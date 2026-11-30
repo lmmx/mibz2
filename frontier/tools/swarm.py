@@ -1358,6 +1358,20 @@ def _peer_checkout(repo):
     return path, instance
 
 
+def _verify_terminal_ownership(frontier, instance):
+    """Prove the peer has no live work, including when auditing a legacy lease."""
+    for claim, (_, lease) in frontier.holds(strict=True).items():
+        if lease.get("_malformed"):
+            raise RuntimeError(f"cannot verify release or transfer of malformed hold {claim}")
+        if not frontier.live(lease) or lease.get("phase") == "parked":
+            continue
+        owner = lease.get("instance")
+        if not valid_custodian(owner):
+            raise RuntimeError(f"cannot attribute live hold {claim} to a checkout")
+        if owner == instance:
+            raise RuntimeError(f"peer still owns {claim}; release or transfer it before retirement")
+
+
 def pulse_retire(tag, attempt, handle, repo, evidence, verified):
     """Record independent native verification only after rechecking preservation and ownership."""
     sha, data = _mine(tag)
@@ -1383,12 +1397,7 @@ def pulse_retire(tag, attempt, handle, repo, evidence, verified):
         (sha, f"refs/heads/{name}") in live_tips for sha, name in (row.split() for row in refs.splitlines())
     ):
         raise RuntimeError("retirement evidence is not reachable from the peer's fetched origin")
-    f = _frontier()
-    for claim, (_, lease) in f.holds(strict=True).items():
-        if lease.get("_malformed"):
-            raise RuntimeError(f"cannot verify release or transfer of malformed hold {claim}")
-        if f.live(lease) and lease.get("instance") == instance and lease.get("phase") != "parked":
-            raise RuntimeError(f"peer still owns {claim}; release or transfer it before retirement")
+    _verify_terminal_ownership(_frontier(), instance)
     peer.update(evidence=evidence, retired_at=stamp(now()))
     data["updated_at"] = stamp(now())
     _pulse_write(tag, sha, data, f"verified terminal retirement for attempt {attempt}")

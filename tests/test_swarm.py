@@ -1591,6 +1591,20 @@ class PulseTests(unittest.TestCase):
             frontier.holds(fetch=False, strict=True)
 
 
+    def test_terminal_retirement_refuses_unattributed_live_legacy_ownership(self):
+        m = module(self.a)
+        frontier = m._frontier()
+        lease = {"expires": "2099-01-01T00:00:00Z", "released": False}
+        frontier.holds = lambda **kwargs: {"legacy": ("pin", lease)}
+        for owner in (None, "", "invalid", "0123456789abcdef"):
+            lease["instance"] = owner
+            with self.assertRaises(RuntimeError):
+                m._verify_terminal_ownership(frontier, "0123456789abcdef")
+        lease["instance"] = "fedcba9876543210"
+        m._verify_terminal_ownership(frontier, "0123456789abcdef")
+        lease.update(instance=None, released=True)
+        m._verify_terminal_ownership(frontier, "0123456789abcdef")
+
     def test_start_bounds_window_and_one_recruiting_run(self):
         tag = self.start()
         _, d = self.record(tag)
