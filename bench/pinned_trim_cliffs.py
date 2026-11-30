@@ -25,7 +25,7 @@ from mtf_fold import paired_ratio_ci, topology
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRATION = ROOT / "docs/journal/2026-11-30-pinned-trim-cliffs/registration.md"
-BASE = "b1b3326b3cec32ba265e085a315951de802dbad7"
+BASE = "4447cfa6b40af25eb39ff0640585823289253f5c"
 ROUNDS = 12
 GUARDS = ("text", "records", "random")
 CELLS = (
