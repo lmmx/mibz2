@@ -14,9 +14,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import statistics
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,10 +31,14 @@ FACTORS = ["S", "M", "R", "D"]
 ARMS = ("none", "S", "M", "R", "D", "SM", "SR", "SD", "MR", "MD", "RD")
 REAL_CONTROL_ARM = "real-default"
 PLAN_KEYS = ("threads", "window", "lazy", "service", "pipelined")
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
+MIN_ROUNDS_GENERIC = 8
+MIN_ROUNDS_I9 = 12
 MAX_BROKEN_PIN_RATE = 0.10
 MAX_CONTROL_DRIFT_LOG = math.log(1.05)  # 5% symmetric bound on none / real-default
 MAX_CLOCK_RATIO_SPREAD = 0.05  # 5% cycles/ref-cycles spread across arms
+MIN_PERF_ENABLED_PCT = 99.9
 
 
 def _arm_factors(arm: str) -> list[str]:
@@ -51,17 +56,32 @@ def evaluate_run(
     void_reasons: list[str] = []
     warnings: list[str] = []
 
-    expected_rounds = int(plan.get("rounds", 8))
-    eff_min_rounds = max(8, expected_rounds if min_rounds is None else min_rounds)
+    expected_rounds = int(plan.get("rounds", MIN_ROUNDS_GENERIC))
+    round_floor = MIN_ROUNDS_I9 if require_i9 else MIN_ROUNDS_GENERIC
+    eff_min_rounds = max(round_floor, expected_rounds if min_rounds is None else min_rounds)
     expected_hash = plan.get("expected_output_sha256")
     settle_s = float(plan.get("settle_s", 0.0))
-    if 0.0 < settle_s < 1.0:
+    if settle_s < 0.0 or (0.0 < settle_s < 1.0):
         void_reasons.append(f"invalid settle_s={settle_s} inside HWP hysteresis window (0, 1.0)")
 
     cpu_model = str((plan.get("host") or {}).get("cpu_model") or "")
     is_i9 = "i9-10900K" in cpu_model
     if require_i9 and not is_i9:
         void_reasons.append(f"hardware mismatch: expected i9-10900K, got {cpu_model!r}")
+
+    git_info = plan.get("git") or {}
+    head_sha = git_info.get("head")
+    perf_fp = git_info.get("performance_fingerprint")
+    head_ok = isinstance(head_sha, str) and bool(mp.SHA.fullmatch(head_sha))
+    fp_ok = isinstance(perf_fp, str) and bool(SHA256.fullmatch(perf_fp))
+    clean_tree = git_info.get("dirty") is False
+    if require_i9:
+        if not clean_tree:
+            void_reasons.append(
+                f"dirty or unverified working tree (dirty={git_info.get('dirty')!r})"
+            )
+        if not head_ok or not fp_ok:
+            void_reasons.append("missing or invalid git head SHA or performance_fingerprint")
 
     screen_rows = [r for r in raw_rows if r.get("arm") in ARMS]
     ctrl_rows = [r for r in raw_rows if r.get("arm") == REAL_CONTROL_ARM]
@@ -125,7 +145,9 @@ def evaluate_run(
             or len(smr) != 3
         ):
             oracle_check_ok = False
-            void_reasons.append(f"missing/invalid blocks or real_replay_smr on round {r.get('round')} arm {arm}")
+            void_reasons.append(
+                f"missing/invalid blocks or real_replay_smr on round {r.get('round')} arm {arm}"
+            )
             continue
         for idx, part in enumerate(("S", "M", "R")):
             want = [0, blocks] if part in arm else [blocks, 0]
@@ -145,7 +167,20 @@ def evaluate_run(
             )
         locks = r.get("lock_acquires_sm")
         frozen = r.get("frozen_lock_free_sm")
-        if locks is not None and frozen is not None:
+        if (
+            not isinstance(locks, list)
+            or len(locks) != 2
+            or not all(type(x) is int for x in locks)
+            or not isinstance(frozen, list)
+            or len(frozen) != 2
+            or not all(type(x) is bool for x in frozen)
+        ):
+            lock_free_ok = False
+            void_reasons.append(
+                f"missing/invalid lock_acquires_sm or frozen_lock_free_sm on round "
+                f"{r.get('round')} arm {arm}"
+            )
+        else:
             for idx, part in enumerate(("S", "M")):
                 if part in arm:
                     if locks[idx] != 0 or not frozen[idx]:
@@ -155,7 +190,7 @@ def evaluate_run(
                             f"locks={locks[idx]}, frozen={frozen[idx]}"
                         )
         sb = r.get("store_bytes_smr")
-        if isinstance(sb, list) and len(sb) == 3 and all(isinstance(x, int) for x in sb):
+        if isinstance(sb, list) and len(sb) == 3 and all(type(x) is int for x in sb):
             store_bytes_seen.add(tuple(sb))
         if scanner_cpu is not None:
             pin_checked += 1
@@ -169,13 +204,16 @@ def evaluate_run(
                 f"scanner pin broken in {pin_broken}/{pin_checked} ({broken_rate:.1%}) > 10%"
             )
 
-    if len(store_bytes_seen) > 1:
+    store_bytes_varied = len(store_bytes_seen) > 1
+    if store_bytes_varied:
         warnings.append(f"store_bytes_smr varied across rows: {sorted(store_bytes_seen)}")
 
     # 4. Independent real-default control comparison (none vs real-default)
+    has_real_control = bool(plan.get("include_real_control"))
     control_summary: dict[str, Any] = {"present": bool(ctrl_rows)}
-    control_ok = True
-    if plan.get("include_real_control"):
+    control_ok = has_real_control
+    control_drift_warn = False
+    if has_real_control:
         by_round_none = {
             r["round"]: r["wall"]
             for r in screen_rows
@@ -206,21 +244,59 @@ def evaluate_run(
                 }
             )
             if abs(mean_d) > MAX_CONTROL_DRIFT_LOG:
+                control_drift_warn = True
                 warnings.append(
                     f"oracle-store control perturbation exceeds 5%: none/real-default="
                     f"{math.exp(mean_d):.4f} [{math.exp(lo_d):.4f}, {math.exp(hi_d):.4f}]"
                 )
+    elif require_i9:
+        void_reasons.append(
+            "real-default control is required under --require-i9 (renewal-s4-registration.md §4)"
+        )
 
-    # 5. Clock-mode stability check when perf cycles & ref-cycles are recorded
-    clock_summary: dict[str, Any] = {"present": False}
+    # 5. Clock-mode and perf-scope stability check when perf cycles & ref-cycles are recorded
+    clock_summary: dict[str, Any] = {"present": False, "scopes": [], "multiplexed_rows": 0}
     arm_ratios: dict[str, list[float]] = {}
+    perf_scopes: set[str] = set()
+    perf_rows = 0
+    mux_rows = 0
     for r in raw_rows:
-        perf = r.get("perf") or {}
+        perf = r.get("perf")
+        if not isinstance(perf, dict):
+            continue
+        perf_rows += 1
+        scope = perf.get("scope")
+        if isinstance(scope, str) and scope:
+            perf_scopes.add(scope)
         ev = perf.get("events") or {}
-        cyc = (ev.get("cycles") or {}).get("value")
-        ref = (ev.get("ref-cycles") or {}).get("value")
+        cyc_ev = ev.get("cycles") or {}
+        ref_ev = ev.get("ref-cycles") or {}
+        cyc = cyc_ev.get("value")
+        ref = ref_ev.get("value")
+        cyc_pct = cyc_ev.get("enabled_pct")
+        ref_pct = ref_ev.get("enabled_pct")
+        if (cyc_pct is not None and cyc_pct < MIN_PERF_ENABLED_PCT) or (
+            ref_pct is not None and ref_pct < MIN_PERF_ENABLED_PCT
+        ):
+            mux_rows += 1
         if cyc and ref and ref > 0:
             arm_ratios.setdefault(str(r.get("arm")), []).append(cyc / ref)
+
+    clock_summary["scopes"] = sorted(perf_scopes)
+    clock_summary["multiplexed_rows"] = mux_rows
+    whole_process_perf_warn = "whole-process" in perf_scopes
+    if whole_process_perf_warn:
+        warnings.append(
+            "perf counters used whole-process scope (Record/Check/sha256sum dilute timed-pass "
+            "ratios); prefer --perf-scope timed"
+        )
+    perf_mux_warn = mux_rows > 0
+    if perf_mux_warn:
+        warnings.append(
+            f"perf events multiplexed (<{MIN_PERF_ENABLED_PCT:.1f}% enabled) in "
+            f"{mux_rows}/{perf_rows} row(s)"
+        )
+    clock_spread_warn = False
     if arm_ratios:
         clock_summary["present"] = True
         arm_meds = {a: statistics.median(vs) for a, vs in arm_ratios.items()}
@@ -229,6 +305,7 @@ def evaluate_run(
         clock_summary["per_arm_median_cycles_per_ref"] = arm_meds
         clock_summary["spread_fraction"] = spread
         if spread > MAX_CLOCK_RATIO_SPREAD:
+            clock_spread_warn = True
             warnings.append(
                 f"clock ratio cycles/ref-cycles spread {spread:.2%} > {MAX_CLOCK_RATIO_SPREAD:.0%} "
                 "across arms (check i9 clock modes)"
@@ -277,9 +354,35 @@ def evaluate_run(
         }
 
     valid = not void_reasons and report is not None
-    receipt_eligible = valid and is_i9 and bool(plan.get("git", {}).get("head")) and bool(
-        plan.get("git", {}).get("performance_fingerprint")
-    ) and not plan.get("git", {}).get("dirty")
+    oracle_checks = "pass" if (oracle_check_ok and lock_free_ok and valid) else "fail"
+    if not has_real_control:
+        paired_controls = "absent"
+    elif not (control_ok and valid):
+        paired_controls = "fail"
+    elif control_drift_warn:
+        paired_controls = "review-required"
+    else:
+        paired_controls = "pass"
+
+    if not valid:
+        cache_controls = "fail"
+    elif store_bytes_varied or clock_spread_warn or perf_mux_warn or whole_process_perf_warn:
+        cache_controls = "review-required"
+    elif clock_summary["present"]:
+        cache_controls = "pass"
+    else:
+        cache_controls = "unmeasured"
+
+    receipt_eligible = (
+        valid
+        and is_i9
+        and head_ok
+        and fp_ok
+        and clean_tree
+        and oracle_checks == "pass"
+        and paired_controls == "pass"
+        and cache_controls == "pass"
+    )
 
     return {
         "verdict": "VALID" if valid else "VOID",
@@ -290,8 +393,9 @@ def evaluate_run(
         "host": plan.get("host"),
         "git": plan.get("git"),
         "plan": observed_plan,
-        "oracle_checks": "pass" if (oracle_check_ok and lock_free_ok and valid) else "fail",
-        "paired_controls": "pass" if (control_ok and valid) else "fail",
+        "oracle_checks": oracle_checks,
+        "paired_controls": paired_controls,
+        "cache_controls": cache_controls,
         "store_bytes_smr": list(next(iter(store_bytes_seen))) if len(store_bytes_seen) == 1 else None,
         "real_default_control": control_summary,
         "clock_controls": clock_summary,
@@ -310,6 +414,57 @@ def evaluate_run(
     }
 
 
+def build_receipt_candidate(
+    plan: dict[str, Any],
+    res: dict[str, Any],
+    *,
+    rows_path: str,
+    evidence: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Build a schema-1 frontier/model/receipt.json candidate if every gate passes."""
+    if not res.get("receipt_eligible"):
+        raise ValueError(
+            "run is not receipt_eligible "
+            f"(verdict={res.get('verdict')}, oracle_checks={res.get('oracle_checks')}, "
+            f"paired_controls={res.get('paired_controls')}, cache_controls={res.get('cache_controls')})"
+        )
+    if (
+        not isinstance(rows_path, str)
+        or not rows_path.startswith("frontier/model/")
+        or ".." in PurePosixPath(rows_path).parts
+        or not rows_path.endswith(".jsonl")
+    ):
+        raise ValueError(
+            f"rows_path must be a clean relative path under frontier/model/*.jsonl, got {rows_path!r}"
+        )
+    git_info = plan["git"]
+    baseline = git_info["head"]
+    fingerprint = git_info["performance_fingerprint"]
+    receipt = {
+        "schema": 1,
+        "state": "validated",
+        "baseline": baseline,
+        "fingerprint": fingerprint,
+        "evidence": evidence or [],
+        "cells": [
+            {
+                "label": res["label"],
+                "parts": list(FACTORS),
+                "rows": rows_path,
+                "oracle_checks": res["oracle_checks"],
+                "paired_controls": res["paired_controls"],
+                "cache_controls": res["cache_controls"],
+            }
+        ],
+    }
+    state, reason = mp.snapshot(
+        receipt, fingerprint, lambda pin: fingerprint if pin == baseline else None
+    )
+    if state != "current":
+        raise ValueError(f"emitted receipt failed model_pressure.snapshot: {state} ({reason})")
+    return receipt
+
+
 def format_report(res: dict[str, Any]) -> str:
     """Format a human-readable diagnostic summary."""
     lines = [
@@ -317,6 +472,8 @@ def format_report(res: dict[str, Any]) -> str:
         f"Cell: {res.get('label')}",
         f"Host: {(res.get('host') or {}).get('cpu_model')}",
         f"Observed plan: {res.get('plan')}",
+        f"Controls: oracle={res.get('oracle_checks')}, "
+        f"paired={res.get('paired_controls')}, cache={res.get('cache_controls')}",
     ]
     if res["store_bytes_smr"]:
         s_b, m_b, r_b = res["store_bytes_smr"]
@@ -364,6 +521,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--require-i9", action="store_true")
     ap.add_argument("--json", action="store_true", dest="as_json")
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--emit-receipt", type=Path, default=None)
+    ap.add_argument("--rows-path", default=None)
+    ap.add_argument("--evidence-commit", default=None)
+    ap.add_argument("--evidence-path", default=None)
     args = ap.parse_args(argv)
 
     plan = json.loads((args.run_dir / "plan.json").read_text(encoding="utf-8"))
@@ -375,6 +536,20 @@ def main(argv: list[str] | None = None) -> int:
     res = evaluate_run(plan, raw_rows, require_i9=args.require_i9)
     if args.out:
         args.out.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    if args.emit_receipt:
+        if not args.rows_path:
+            print("error: --emit-receipt requires --rows-path under frontier/model/", file=sys.stderr)
+            return 1
+        ev: list[dict[str, str]] = []
+        if args.evidence_commit and args.evidence_path:
+            ev.append({"commit": args.evidence_commit, "path": args.evidence_path})
+        try:
+            receipt = build_receipt_candidate(plan, res, rows_path=args.rows_path, evidence=ev)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        args.emit_receipt.parent.mkdir(parents=True, exist_ok=True)
+        args.emit_receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     if args.as_json:
         print(json.dumps(res, indent=2))
     else:

@@ -174,6 +174,7 @@ def resolve_placement(
             "taskset_cpus": others,
             "scanner_cpu": scpu,
             "scanner_core": score,
+            "real_control_cpus": sorted(others + score),
         }
     raise ValueError(f"unknown placement: {placement!r}")
 
@@ -308,10 +309,13 @@ def run_plan(
     use_perf: bool,
     timeout: float,
     prewarm_s: float,
+    perf_scope: str = "timed",
 ) -> dict[str, Any]:
     """Execute all randomized paired rounds and emit raw_runs.jsonl + normalized_rows.jsonl."""
     if plan["include_real_control"] and real_bin is None:
         raise ValueError("plan includes real-default control, so --real-bin is required")
+    if perf_scope not in ("timed", "whole"):
+        raise ValueError(f"unknown perf_scope: {perf_scope!r} (expected 'timed' or 'whole')")
     validate_settle(float(plan["settle_s"]))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "plan.json").write_text(
@@ -324,6 +328,7 @@ def run_plan(
     settle_s = float(plan["settle_s"])
     placement = plan["placement"]
     taskset_cpus = placement.get("taskset_cpus")
+    real_control_cpus = placement.get("real_control_cpus", taskset_cpus)
     scanner_cpu = placement.get("scanner_cpu")
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C", "LC_ALL": "C"}
 
@@ -331,6 +336,10 @@ def run_plan(
         t_end = time.monotonic() + prewarm_s
         while time.monotonic() < t_end:
             warm_cmd = [str(screen_bin), corpus, threads, "none", expected_sha]
+            if scanner_cpu is not None:
+                warm_cmd += ["--scanner-cpu", str(scanner_cpu)]
+            if taskset_cpus:
+                warm_cmd = ["taskset", "-c", ",".join(map(str, taskset_cpus))] + warm_cmd
             run_child_wait4(warm_cmd, env=env, timeout=timeout or None)
 
     raw_path = out_dir / "raw_runs.jsonl"
@@ -354,29 +363,47 @@ def run_plan(
                     base_cmd = [str(real_bin), corpus, threads, expected_sha]
                     if prespin_ms > 0:
                         base_cmd += ["--prespin-ms", str(prespin_ms)]
+                    arm_taskset = real_control_cpus
                 else:
                     base_cmd = [str(screen_bin), corpus, threads, arm, expected_sha]
                     if scanner_cpu is not None:
                         base_cmd += ["--scanner-cpu", str(scanner_cpu)]
                     if prespin_ms > 0:
                         base_cmd += ["--prespin-ms", str(prespin_ms)]
-                if taskset_cpus:
-                    base_cmd = ["taskset", "-c", ",".join(map(str, taskset_cpus))] + base_cmd
+                    arm_taskset = taskset_cpus
 
                 perf_file: Path | None = None
-                cmd = base_cmd
-                if use_perf:
-                    fd, pstr = tempfile.mkstemp(prefix="ideal-perf-", suffix=".csv")
-                    os.close(fd)
-                    perf_file = Path(pstr)
-                    cmd = ["perf", "stat", "-x,", "-o", str(perf_file), "-e", PERF_EVENTS, "--"] + cmd
-
+                fifo_dir: tempfile.TemporaryDirectory[str] | None = None
+                cmd = list(base_cmd)
+                recorded_scope = "timed-pass" if perf_scope == "timed" else "whole-process"
                 try:
+                    if use_perf and perf_scope == "timed":
+                        fifo_dir = tempfile.TemporaryDirectory(prefix="ideal-perf-ctl-")
+                        ctl_fifo = Path(fifo_dir.name) / "ctl"
+                        ack_fifo = Path(fifo_dir.name) / "ack"
+                        os.mkfifo(ctl_fifo)
+                        os.mkfifo(ack_fifo)
+                        cmd += ["--perf-ctl-fifo", str(ctl_fifo), "--perf-ack-fifo", str(ack_fifo)]
+                    if arm_taskset:
+                        cmd = ["taskset", "-c", ",".join(map(str, arm_taskset))] + cmd
+                    if use_perf:
+                        fd, pstr = tempfile.mkstemp(prefix="ideal-perf-", suffix=".csv")
+                        os.close(fd)
+                        perf_file = Path(pstr)
+                        perf_prefix = ["perf", "stat"]
+                        if perf_scope == "timed":
+                            assert fifo_dir is not None
+                            ctl_fifo = Path(fifo_dir.name) / "ctl"
+                            ack_fifo = Path(fifo_dir.name) / "ack"
+                            perf_prefix += ["-D", "-1", f"--control=fifo:{ctl_fifo},{ack_fifo}"]
+                        perf_prefix += ["-x,", "-o", str(perf_file), "-e", PERF_EVENTS, "--"]
+                        cmd = perf_prefix + cmd
+
                     res = run_child_wait4(cmd, env=env, timeout=timeout or None)
                     perf_data = None
                     if perf_file is not None and perf_file.exists():
                         perf_data = {
-                            "scope": "whole-process",
+                            "scope": recorded_scope,
                             "events": parse_perf_csv(
                                 perf_file.read_text(encoding="utf-8", errors="replace")
                             ),
@@ -384,6 +411,8 @@ def run_plan(
                 finally:
                     if perf_file is not None:
                         perf_file.unlink(missing_ok=True)
+                    if fifo_dir is not None:
+                        fifo_dir.cleanup()
 
                 meta = {
                     "round": rnd,
@@ -464,6 +493,12 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--real-bin", type=Path, default=None)
     pr.add_argument("--out", type=Path, required=True)
     pr.add_argument("--perf", action="store_true")
+    pr.add_argument(
+        "--perf-scope",
+        choices=("timed", "whole"),
+        default="timed",
+        help="Scope of perf stat when --perf is enabled (default: timed via FIFO control)",
+    )
     pr.add_argument("--timeout", type=float, default=180.0)
     pr.add_argument("--prewarm", type=float, default=0.0)
 
@@ -499,6 +534,7 @@ def main(argv: list[str] | None = None) -> int:
         use_perf=args.perf,
         timeout=args.timeout,
         prewarm_s=args.prewarm,
+        perf_scope=args.perf_scope,
     )
     print(json.dumps(summary))
     return 1 if summary["failed"] else 0
