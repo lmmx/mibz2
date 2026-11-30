@@ -6303,3 +6303,116 @@ class TestConfigValidation(unittest.TestCase):
         self.assertEqual(mod.protected_paths({"protected": ["a/", 3, ""]}), ["a/"])
         self.assertEqual(mod.config_field_errors({"max_open_claims": True, "protected": ["x"]}),
                          ["max_open_claims must be a positive integer, not True"])
+
+
+class TestFlagHeaderBypasses(unittest.TestCase):
+    """A hand-edited flag or delta header cannot lift a flag or pass `check` (F03, F06, F09, F10, F15, E06, E07, E13)."""
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-flags-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.repo = self.sb.clone("agent")
+        self.flag = self.repo / "frontier" / "flags" / "2026-11-26-initial.md"
+        self.new_flag = self.repo / "frontier" / "flags" / "2026-11-27-new.md"
+        self.new_delta = self.repo / "frontier" / "deltas" / "2026-11-27-new.md"
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _check(self) -> subprocess.CompletedProcess[str]:
+        r = self.sb.run_frontier(self.repo, "check")
+        self.assertNotIn("Traceback", r.stdout + r.stderr, r.stdout + r.stderr)
+        return r
+
+    def _flag(self, flags="c1", status="status: open", extra="") -> str:
+        return (f"flags: {flags}\ninvariant: traceability\nby: agent-b\n{status}\n{extra}\n"
+                "**Evidence:** x.\n")
+
+    def test_comma_separated_scope_still_blocks_and_fails_check(self) -> None:
+        """A comma in `flags:` still scopes each id at runtime and is a named `check` error (F06)."""
+        self.new_flag.write_text(self._flag("c1, c2"))
+        r = self.sb.run_frontier(self.repo, "claim", "c1", "--by", "agent")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("space-separated, not comma-separated", r.stdout)
+
+    def test_repeated_status_keeps_the_flag_open(self) -> None:
+        """A second `status:` line cannot lift an open flag (F09, F10)."""
+        self.new_flag.write_text(self._flag(status="status: open\nstatus: resolved", extra="resolved_by: agent-c"))
+        r = self.sb.run_frontier(self.repo, "claim", "c1", "--by", "agent")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("repeated header key(s) status", r.stdout)
+
+    def test_repeated_delta_header_and_blank_header_fail_check(self) -> None:
+        """Repeated or blank required headers are named (E07, E13, F15)."""
+        self.new_delta.write_text("claim: c1\nby: agent\noutcome: done\noutcome: partial\nevidence: x\n")
+        r = self._check()
+        self.assertIn("repeated header key(s) outcome", r.stdout)
+        self.new_delta.write_text("claim: c1\nby:\noutcome: done\nevidence: x\n")
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("blank required header(s) by:", r.stdout)
+        self.new_flag.write_text(self._flag(flags=""))
+        self.new_delta.unlink()
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("blank required header(s) flags:", r.stdout)
+
+    def test_new_delta_outcome_is_an_enum(self) -> None:
+        """A new delta records one of the README's outcomes (E06)."""
+        self.new_delta.write_text("claim: c1\nby: agent\noutcome: finished\nevidence: x\n")
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("outcome 'finished' is not one of", r.stdout)
+        self.new_delta.write_text("claim: c1\nby: agent\noutcome: partial\nevidence: x\n")
+        r = self._check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_legacy_delta_outcome_on_master_is_kept(self) -> None:
+        """A delta already on master keeps its historical outcome."""
+        self.new_delta.write_text("claim: c1\nby: agent\noutcome: progress\nevidence: x\n")
+        _git(self.repo, "add", str(self.new_delta))
+        _git(self.repo, "commit", "-m", "legacy outcome")
+        _git(self.repo, "push", "origin", "HEAD:master")
+        _git(self.repo, "fetch", "origin", "master")
+        r = self._check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_modified_flag_cannot_narrow_scope_or_rewrite_invariant(self) -> None:
+        """An edit to a flag may widen or resolve it, never retarget it (F03)."""
+        original = self.flag.read_text()
+        self.flag.write_text(original.replace("flags: flagged-init", "flags: other"))
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("flag scope `flags:` cannot be narrowed (removes flagged-init)", r.stdout)
+        self.flag.write_text(original.replace("conservation of evidence", "anything"))
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("flag `invariant:` cannot be rewritten", r.stdout)
+        # Widening the scope and resolving independently both stay legitimate.
+        self.flag.write_text(original.replace("flags: flagged-init", "flags: flagged-init c1")
+                             .replace("status: open", "status: resolved\nresolved_by: agent-c"))
+        r = self._check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_repeated_resolved_by_fails_check(self) -> None:
+        """Two `resolved_by:` lines are refused, since either could be read."""
+        self.flag.write_text(self.flag.read_text().replace(
+            "status: open", "status: resolved\nresolved_by: agent-c") + "resolved_by: agent-b\n")
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("repeated header key(s) resolved_by", r.stdout)
+
+    def test_parser_helpers(self) -> None:
+        """The scope splitter, status parser and duplicate finder in isolation."""
+        mod = _load_frontier_module(REPO_ROOT)
+        self.assertEqual(mod.flag_targets({"flags": "a, b,c  d"}), ["a", "b", "c", "d"])
+        self.assertEqual(mod.flag_targets({}), [])
+        lines = ["flags: a", "invariant: i", "by: x", "status: resolved", "status: open"]
+        self.assertEqual(mod._parse_head(lines, mod.FLAG_HEAD)["status"], "open")
+        self.assertEqual(mod.head_duplicates(lines, mod.FLAG_HEAD), ["status"])
+        self.assertEqual(mod.head_duplicates(["claim: a", "by: b", "outcome: done", "evidence: e",
+                                              "", "note: x", "note: y"], mod.DELTA_HEAD), [])
