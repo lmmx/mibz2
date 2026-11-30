@@ -6,6 +6,7 @@ needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "blocked"   # §3.5 i9 gate VALID FAIL on d025effb (text 10T); publication blocked until lane-walk-text-regression-repair yields a passing candidate
 pr = 0
+candidate_pin = "c0e9725a41b21c9982ea11db3c4758e169eb370b"
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
 mechanisms = ["release"]
 needs_louis = ""
