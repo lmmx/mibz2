@@ -10,5 +10,5 @@ evidence: d025effb6e (#1775), origin/build/mtf-fold-full-f8 at 16f37aa2, frontie
 **Caveats:** The merge-tree check establishes textual compatibility only. No decoder execution or timing was part of this consolidation.
 **Addresses:** 2026-11-30-fold-a5a6a-fast-pass1-pass2-merge.md, 2026-11-30-mtf-fold-run-merge.md
 **Retain obligations:** 6fb5a84249cd | The post-promotion prototype still has one independently testable guard rescue. Both predecessor obligations now travel with its exact pin and ordered tests.
-**Incidents:** none
+**Incidents:** persisted frontier/incidents/2026-11-30T115853Z-dca7aa.md
 **Utility:** 2 | Preserves the ideal-scanner diagnostic and removes ambiguity over which prototype and baseline to validate.
