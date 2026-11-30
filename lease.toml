@@ -1,0 +1,11 @@
+id = "leaner-run-length-expander"
+holder = "antigravity"
+instance = "ddc4a6939c44aeec"
+session = "e0fcb575ca49"
+claimed_at = "2026-11-30T20:35:34+00:00"
+expires = "2026-12-01T04:35:34+00:00"
+owned_paths = []
+mechanisms = []
+base = "58a0dd2d7feee721b19decff44f4606cdb152ecb"
+released = false
+purpose = "consolidation"
