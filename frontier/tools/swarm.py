@@ -351,6 +351,36 @@ def _recruiting_tags(ptr):
     return tags
 
 
+def _validate_pulse_ledger(tag, record):
+    """Refuse ambiguous spend, including a missing lifetime counter on a legacy pulse."""
+    generations = record.get("generations")
+    generation, attempts = record.get("generation"), record.get("attempts")
+    phase = record.get("phase")
+    if (not isinstance(generations, list) or type(generation) is not int
+            or generation != len(generations) or type(attempts) is not int
+            or phase not in ("admitting", "barrier") or (not generations and phase != "barrier")):
+        raise RuntimeError(f"invalid pulse ledger for {tag}; admit nobody")
+    total = 0
+    for n, entry in enumerate(generations, start=1):
+        if not isinstance(entry, dict):
+            raise RuntimeError(f"invalid generation {n} for {tag}; admit nobody")
+        planned, charged = entry.get("planned"), entry.get("charged")
+        if (type(entry.get("n")) is not int or entry["n"] != n or type(planned) is not int
+                or type(charged) is not int or planned <= 0 or not 0 <= charged <= planned):
+            raise RuntimeError(f"invalid generation {n} counts for {tag}; admit nobody")
+        if n < generation and not entry.get("sealed"):
+            raise RuntimeError(f"unsealed prior generation {n} for {tag}; admit nobody")
+        total += charged
+    if total != attempts:
+        raise RuntimeError(f"lifetime and generation charges disagree for {tag}; admit nobody")
+    if generations:
+        last = generations[-1]
+        if bool(last.get("sealed")) != (phase == "barrier"):
+            raise RuntimeError(f"generation {generation} seal disagrees with phase for {tag}; admit nobody")
+        if phase == "admitting" and last["charged"] == last["planned"]:
+            raise RuntimeError(f"generation {generation} already spent for {tag}; admit nobody")
+
+
 def _registered_recruiting(ptr):
     """Read every named record; fail closed on missing or invalid membership."""
     tags = _recruiting_tags(ptr)
@@ -370,6 +400,8 @@ def _registered_recruiting(ptr):
             raise RuntimeError(f"invalid recruiting run {tag}; admit nobody")
         if len(tags) > 1 and record.get("mode") != "pulse":
             raise RuntimeError("flux cannot share the recruitment registry; admit nobody")
+        if record["mode"] == "pulse" and record["state"] != "stopped":
+            _validate_pulse_ledger(tag, record)
         found[tag] = record
     return found
 
@@ -383,6 +415,12 @@ def _pulse_other_runs(tag, data, independent_runs):
     owner = data.get("custodian")
     if "custodian" in data and not valid_custodian(owner):
         raise RuntimeError(f"invalid custodian for {tag}; admit nobody")
+    native_owner = owner
+    if owner is None and independent_runs:
+        frontier = _frontier()
+        native_owner = frontier.checkout_instance() if frontier else None
+        if not valid_custodian(native_owner):
+            raise RuntimeError("cannot corroborate legacy custody from the launcher checkout")
     blocking, concurrent = [], []
     for other, revision, record in runs():
         if other == tag or record["state"] == "stopped":
@@ -395,7 +433,7 @@ def _pulse_other_runs(tag, data, independent_runs):
         other_owner = record.get("custodian")
         if "custodian" in record and not valid_custodian(other_owner):
             blocking.append(f"{row} (invalid custodian)")
-        elif owner and other_owner and owner == other_owner:
+        elif other_owner is not None and other_owner == native_owner:
             blocking.append(row)
         elif (owner and other_owner) or f"{other}@{revision}" in independent_runs:
             label = "concurrent" if mode == "pulse" else "independent"
@@ -564,6 +602,8 @@ def _mine(tag, *, readonly=False):
     sha, data = read_ref(RUN_PREFIX + tag, "run.json")
     if not data:
         sys.exit(f"no run record {tag} on origin")
+    if data.get("mode") == "pulse":
+        _validate_pulse_ledger(tag, data)
     if not readonly and "custodian" in data:
         frontier = _frontier()
         owner = data["custodian"]
@@ -711,6 +751,10 @@ def run_charge(tag, live_count, spare, obs=None, *, generation=None, attempt=Non
         sys.exit(
             f"not charged; admit nobody: the flux pointer names {(ptr or {}).get('run')}, not {tag} exclusively"
         )
+    for other, _, record in runs():
+        if other != tag and record["mode"] in RECRUITING and record["state"] != "stopped":
+            sys.exit(f"not charged; admit nobody: unresolved {record['mode']} run {other}; "
+                     "asynchronous flux requires exclusive recruitment")
     values, problems = settings()
     t = now()
     deadline = _parse_time(data.get("deadline", ""))
