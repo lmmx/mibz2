@@ -43,6 +43,25 @@ These runs inform; they don't decide. Nothing merges or releases on a release-sc
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
 
+### 2026-11-30: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.21** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-30-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.21>)
+
+**`wikidata`**
+
+| threads | 0.5.21 wall (median) | lbzip2 2.5 wall (median) | 0.5.20 wall (median) | lbzip2 2.5 against 0.5.21 | 0.5.20 against 0.5.21 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.388 s | 2.521 s | 0.374 s | \+562.9% (+537.0, +589.8) **slower** | −2.0% (−4.1, +0.1) |
+| 2 | 0.215 s | 1.330 s | 0.212 s | \+525.9% (+516.9, +534.9) **slower** | −0.8% (−2.2, +0.6) |
+| 4 | 0.130 s | 0.714 s | 0.133 s | \+448.5% (+439.5, +457.8) **slower** | \+2.5% (−0.4, +5.5) |
+| 8 | 0.065 s | 0.514 s | 0.065 s | \+692.6% (+686.8, +698.4) **slower** | \+0.0% (−0.7, +0.7) |
+| 10 | 0.058 s | 0.505 s | 0.059 s | \+769.2% (+761.0, +777.4) **slower** | \+1.0% (−1.0, +3.1) |
+| 12 | 0.059 s | 0.509 s | 0.058 s | \+729.8% (+683.4, +779.0) **slower** | −4.7% (−9.8, +0.7) |
+| 16 | 0.059 s | 0.501 s | 0.058 s | \+729.4% (+690.1, +770.7) **slower** | −2.1% (−6.7, +2.8) |
+| 20 | 0.059 s | 0.492 s | 0.059 s | \+722.9% (+693.5, +753.4) **slower** | −1.3% (−4.3, +1.9) |
+
+Every arm's output was the same bytes as the reference's.
+
 ### 2026-11-29: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
 10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.20** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-29-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.20>)
