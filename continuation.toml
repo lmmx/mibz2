@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "antigravity"
+claim = "a6b-overlay-dict-rescue"
+critical = true
+declared_at = 1796050573
+dep = "evidence:bench-a6b-overlay-dict@2a9ba07bcb5a749719975983b3902b9df9e4f082"
+independent = false
+key = "a6b-overlay-dict-rescue--read-i9"
+next = "read bench-a6b-overlay-dict bundle on origin/evidence for 2a9ba07bcb5a, verify SHA-256 and score_dir, then merge PR #1795 on PASS or record scoped dead-end row on STOP"
+priority = 1
+state = "waiting"
