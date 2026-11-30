@@ -5304,7 +5304,13 @@ def main(argv):
             sys.exit(f"{cid} conflicts on {shared} with live hold {k} (held by {holder})")
         _fetch_master(strict=True)
         c = item(cid, fetch=False, required=False)
-        if lease.get("purpose") == "consolidation" and c.get("status") != "open":
+        # A consolidation hold decides the card, not its work. Its own exact-head
+        # integration of a card-plus-records PR (take-review's only admission path) is that
+        # decision, whatever status it leaves; anything else under it is implementation.
+        consolidating = (lease.get("phase") == "integration"
+                         and admission_shaped(cid, pr_paths(lease["pr"], lease["pr_head"])))
+        if (lease.get("purpose") == "consolidation" and c.get("status") != "open"
+                and not consolidating):
             sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "
                      "so implementing it needs admission to open and an ordinary claim")
         claim_data = {
