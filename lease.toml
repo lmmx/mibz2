@@ -11,4 +11,4 @@ expires = "2026-11-30T19:01:11+00:00"
 owned_paths = ["frontier/editorial/fe210c4fab411cf6271fb3ab.json"]
 mechanisms = []
 base = "213a59798a39886d5ab6194ebf3fe7391874e478"
-released = false
+released = true
