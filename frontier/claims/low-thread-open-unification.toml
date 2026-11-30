@@ -16,6 +16,8 @@ question = """
 The same probe built with `--features forward-anchor-lanes` (#1110) flips every low thread count: OpenCells beats Cells at `t = 1, 2, 3` by -2.0% / -5.0% / -10.9% (base) and -9.1% / -14.4% / -13.7% (JCC-32B), at 0.44-0.61x peak RSS, 63/63 SHA-256 exact against libbzip2.
 
 Once the four-lane forward walk is the default on master, does routing `t = 1..3` onto OpenCells (and retiring `EagerCells` / `Seq(Cells)`) win on the i9 at `k = 1, 2, 3` without regressing any corpus?
+
+Noted 30 November 2026 (synthesis 43, docs/notebook/2026-11-30-synthesis-forty-third-pass/): two layout-only CI arms missed a 2% secondary bar on 2 and 3 of 15 cells, with per-cell layout offsets of about 2% that do not transfer between builds (r = +0.04) and a mean within-run half-width of 3.2%. A guard bar at or below 1.02 (point, or CI upper) fails a null change on layout or noise alone. PERFORMANCE-POLICY section 2 rule 3's own bar is 5% (point). Choose the bar before data accordingly; attribute a guard loss to the mechanism only with a same-binary arm.
 """
 why = """
 Removes a whole engine (5,154 LOC across 11 `src/cells*.rs` files unreachable from default paths, plus its 8.6 MiB/worker `Segmented` fallback on wikidata) while cutting `wikidata` 1T..3T CPU by 18.8%..28.9% on `#1312` bounded slabs alone (28.9%..34.2% composed with `#1328` + `default-a5a6a-fast` + `#1311`, zero guard regressions across 21 cells) at 0.48-0.56x peak RSS. Blocked until the bounded 80 KiB four-lane walk ships (`#1324`); do not admit to open before then.
