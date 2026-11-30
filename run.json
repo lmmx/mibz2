@@ -897,11 +897,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "stop pulse (owner, 19:12Z)",
+  "reason": "stopped on owner's 'stop pulse' at 19:12Z after generation 4 of 12: 32 of 45 attempts charged, 32 started, 32 archived, 0 refused, 0 exceptions. Generation 5 was waiting on another custodian's reswarm 4a145d. Highlights: #1743 recovered and merged; #1758 take-review --recover merged; #1821 shallow-clone release-tag fix; v0.5.23 preflight fail at text 10T recorded (#1799), repair claim open; owner rule change #1760 (harness PR footer acceptable).",
   "requested": null,
   "started": 32,
   "started_at": "2026-11-30T09:37:57Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 0,
-  "updated_at": "2026-11-30T19:11:49Z"
+  "updated_at": "2026-11-30T19:11:52Z"
 }
