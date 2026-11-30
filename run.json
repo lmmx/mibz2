@@ -1,5 +1,5 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 6,
   "blocked": 0,
   "bounds": {
@@ -229,11 +229,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "09:46Z check: generation 1 all 6 working",
+  "reason": "09:53Z: #1 archived; #5 completed but its PR creation was refused by the classifier (branch explore-walk-cliff-clock pushed, incident on branch), not archived; 4 working",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-11-30T09:46:11Z"
+  "unarchived": 5,
+  "updated_at": "2026-11-30T09:52:49Z"
 }
