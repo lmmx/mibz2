@@ -1,0 +1,11 @@
+action = "integrate-corpus-disposition"
+by = "codex"
+claim = "preflight-pinned-text"
+critical = false
+declared_at = 1796072066
+dep = "pr:1935@de799b042814276ffcaf012e6412796b0d722d3d"
+independent = true
+key = "preflight-pinned-text--integrate-corpus-disposition"
+next = "Take exact-head review of PR #1935, verify its card-plus-delta scope and checks, squash merge, then finish-review."
+priority = 3
+state = "waiting"
