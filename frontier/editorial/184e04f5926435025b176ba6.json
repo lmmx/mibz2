@@ -1,0 +1,10 @@
+{
+  "topic": "184e04f5926435025b176ba6",
+  "evidence_fingerprint": "b47f454f1e139d2d50f3d674425472af57d538f336af9eced816163bfe564033",
+  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
+  "disposition": "update",
+  "posts": {
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "365c1313721e8cc1980a5837fedef3407767eb1f"
+  },
+  "reason": "Section 2 already shows ordinary text slowing beyond six workers on the i9 and describes a separate Markdown turbo-ramp effect. Add the later pinned-core measurement to distinguish the causes. On one generated text corpus, eight workers took 60.0 ms on eight cores and 66.7 ms on ten. Their median core clock, measured with cycles and task-clock from the same process, was 4.882 GHz in both cases. Across the four event groups, the ten-core runs consumed 25–32% more cycles. At six workers the corresponding times were 55.4 and 55.9 ms. This gives the reader a measured example of extra cycles at steady core frequency and a six-worker reference. The November 28 clock-modes article measures the effect of pauses between runs. Preserve its finding and the earlier Markdown result. These whole-process counters leave the uncore clock and the benefit of a walk cap unmeasured."
+}
