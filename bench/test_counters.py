@@ -72,6 +72,97 @@ def go(d, env, reps=2, report_reps=None):
     return code, buf.getvalue()
 
 
+WALK_PERF = r'''#!/usr/bin/env python3
+import os, subprocess, sys
+a = sys.argv[1:]
+out = a[a.index("-o") + 1]
+events = a[a.index("-e") + 1].split(",")
+cmd = a[a.index("--") + 1:]
+if cmd[0] == "taskset":
+    cmd = cmd[3:]
+p = subprocess.run(cmd)
+mode = os.environ.get("STUB_WALK", "pass")
+arm, t = cmd[2], int(cmd[3])
+base = {"cycles": 1e9, "instructions": 2e9, "cycle_activity.stalls_total": 5e8,
+        "cycle_activity.stalls_mem_any": 3e8, "cycle_activity.stalls_l3_miss": 2e8,
+        "cycles:u": 9e8, "cycles:k": 1e8, "task-clock": 400.5}
+hot = arm == "mibz2-occ-8-32" and t == 10
+with open(out, "w") as f:
+    for e in events:
+        v = base.get(e, 1e6)
+        if hot and mode in ("pass", "notl3") and e == "task-clock":
+            v *= 1.35
+        if hot and mode == "pass" and e in ("cycle_activity.stalls_l3_miss", "cycle_activity.stalls_mem_any"):
+            v *= 3
+        if hot and mode == "notl3" and e == "cycles:k":
+            v *= 3
+        unit = "msec" if e == "task-clock" else ""
+        f.write(f"{v if e == 'task-clock' else int(v)},{unit},{e},1000,100.00,,\n")
+sys.exit(p.returncode)
+'''
+
+
+def walk_cases(d):
+    """`--events walk` and `cores`: the frozen verdict on stub counts, and its VOIDs"""
+    w = d / "walk"
+    w.mkdir()
+    (w / "perf").write_text(WALK_PERF)
+    (w / "perf").chmod(0o755)
+    results = []
+    for mode, verdict in (("pass", "PASS"), ("nocliff", "NO-CLIFF"), ("notl3", "NOT-L3")):
+        out = w / f"{mode}.jsonl"
+        e = {**os.environ, "PATH": f"{w}:{os.environ['PATH']}", "STUB_WALK": mode}
+        subprocess.run([sys.executable, str(HERE / "counters.py"), "run", "--ab", str(d / "ab"),
+                        "--arm", "mibz2-occ-8-32", "--arm", "mibz2-occ-6-24", "--threads", "8,10", "--reps", "3",
+                        "--file", "x.bz2", "--out", str(out), "--events", "walk", "--settle", "0.01"],
+                       env=e, capture_output=True, check=True)
+        recs = [json.loads(line) for line in open(out)]
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = counters.main(["counters.py", "cores", str(out), "--primary", "mibz2-occ-8-32",
+                                  "--control", "mibz2-occ-6-24", "--low", "8", "--high", "10", "--reps", "3"])
+        text = buf.getvalue()
+        ok = (code == 0 and len(recs) == 2 * 2 * 3 * 4 and all("rusage" in r for r in recs)
+              and f"Verdict (registration docs/journal/2026-11-30-text-walk-l3/registration.md): {verdict}\n" in text)
+        results.append(ok)
+        print(f"{'ok  ' if ok else 'FAIL'} cores on stub counts ({mode}): exit {code}, wants {verdict}")
+        if not ok:
+            print(text)
+    # a record with no resource usage, and the wrong event set, leave no verdict
+    lines = open(w / "pass.jsonl").read().splitlines()
+    r = json.loads(lines[0])
+    del r["rusage"]
+    (w / "norusage.jsonl").write_text("\n".join([json.dumps(r)] + lines[1:]) + "\n")
+    for name, path, extra, phrase in (
+        ("no resource usage", w / "norusage.jsonl", [], "no resource usage"),
+        ("the default events", w / "pass.jsonl", ["--events", "default"], "cores needs --events walk"),
+        ("a missing rep", w / "pass.jsonl", ["--reps", "4"], "runs missing"),
+    ):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = counters.main(["counters.py", "cores", str(path), "--primary", "mibz2-occ-8-32",
+                                  "--control", "mibz2-occ-6-24", "--low", "8", "--high", "10", "--reps", "3", *extra])
+        text = buf.getvalue()
+        ok = code == 1 and text.startswith("VOID") and phrase in text and "Verdict" not in text
+        results.append(ok)
+        print(f"{'ok  ' if ok else 'FAIL'} cores VOID on {name}: exit {code}")
+        if not ok:
+            print(text)
+    # perf's msec task-clock keeps its fraction
+    f = w / "p.csv"
+    f.write_text("400.50,msec,task-clock,1000,100.00,,\n12,,cycles:u,1000,100.00,,\n")
+    got = counters.parse_perf(f)
+    ok = got["task-clock"][0] == 400.5 and got["cycles:u"][0] == 12
+    results.append(ok)
+    print(f"{'ok  ' if ok else 'FAIL'} parse_perf keeps task-clock's fraction")
+    # the frozen rule's thresholds, as the registration states them
+    ok = counters.VERDICT_RULE == {"cliff_min": 1.15, "l3_time_min": 1.5, "l3_reps_above_one": 10 / 12,
+                                   "instructions_band": (0.98, 1.02), "over_control_min": 1.3, "explained_min": 0.5}
+    results.append(ok)
+    print(f"{'ok  ' if ok else 'FAIL'} the frozen rule is the registration's")
+    return results
+
+
 def main():
     d = setup()
     cases = [
@@ -114,6 +205,7 @@ def main():
     print(f"{'ok  ' if ok else 'FAIL'} the L2 events, the reference another build's: exit {code}, {len(recs)} records")
     if not ok:
         print(out)
+    results += walk_cases(d)
     failed = results.count(False)
     print(f"\n{len(results) - failed} of {len(results)} checks pass")
     return 1 if failed else 0

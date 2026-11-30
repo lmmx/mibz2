@@ -6,19 +6,24 @@ Standard library only.
 
     counters.py run --ab AB --arm A --arm B --threads 1,10 --reps 10 --file F --out C.jsonl [--events l2]
     counters.py report C.jsonl --ref A --cand B --threads 1,10 --reps 10 [--events l2]
+    counters.py cores C.jsonl --primary A --control B --low 8 --high 10 --reps 12 --events walk
 
 **Arms.** `NAME` runs `AB child NAME`; `NAME@EXE` runs another build's harness, `EXE child NAME`
 (as `ab run`'s arms), its records keeping the arm as given.
 
 **Events.** The default: the three groups below. `--events l2`: one group, cycles, instructions,
 L2 demand-request misses and references (`l2_rqsts.miss`, `l2_rqsts.references`), for W12's L2
-diagnostic (#145, the Coordinator's ruling on #506).
+diagnostic (#145, the Coordinator's ruling on #506). `--events walk`: the default's three groups
+and a fourth, cycles, user and kernel cycles (`cycles:u`, `cycles:k`) and `task-clock`, for
+`fallback-walk-footprint`'s cross-core cell (`cores` below).
 
 **How it counts.** Each rep runs each arm (`ab child ARM T FILE`) once per event group under
 `perf stat -x,` as this user (the workstation's `kernel.perf_event_paranoid` at 1 or less),
 pinned as `ab run --spread` pins: the first CPU of each of the first T cores. The groups hold
 four events each, cycles in every one, so no event is multiplexed. The arms alternate in order
-from rep to rep.
+from rep to rep. `--settle S` sleeps S seconds before every run, the same in every cell. Each
+record also carries the run's resource usage (`getrusage(RUSAGE_CHILDREN)` around it: user and
+system CPU, voluntary and involuntary context switches).
 
 **VOID** (exit 1, nothing reported), the report checks before it reads:
 - any (arm, threads, rep, group) missing or duplicated;
@@ -30,14 +35,25 @@ from rep to rep.
 output byte. Then the candidate over the reference, as the median of the reps' paired ratios.
 Then derived figures: instructions a cycle, branch misses a thousand instructions, store-forward
 blocks a thousand instructions, and the stall fractions of cycles.
+
+**`cores`** (`--events walk`): the same arm at two pinned core counts, `--high` over `--low`, as
+the median of the reps' paired ratios with a bootstrap 95% interval, for the primary arm and the
+control arm: cycles, instructions, `task-clock`, user and system CPU, context switches, and the
+L3-miss and memory stalls, as fractions of cycles and as time (`stalls_l3_miss / cycles` of the
+third group's run times that cell's `task-clock` of the fourth group's run). Then the verdict
+frozen in `docs/journal/2026-11-30-text-walk-l3/registration.md` (`VERDICT_RULE`).
 """
 import argparse
 import json
+import math
 import os
+import random
+import resource
 import statistics
 import subprocess
 import sys
 import tempfile
+import time
 
 EVENT_SETS = {
     "default": [
@@ -47,6 +63,8 @@ EVENT_SETS = {
     ],
     "l2": [["cycles", "instructions", "l2_rqsts.miss", "l2_rqsts.references"]],
 }
+WALK_GROUP = ["cycles", "cycles:u", "cycles:k", "task-clock"]
+EVENT_SETS["walk"] = EVENT_SETS["default"] + [WALK_GROUP]
 GROUPS = EVENT_SETS["default"]
 
 
@@ -100,11 +118,24 @@ def parse_perf(path):
             v = int(value)
         except ValueError:
             try:
-                v = int(float(value))
+                v = float(value)
+                v = int(v) if v.is_integer() else v
+                if not math.isfinite(v):
+                    v = None
             except ValueError:
                 v = None
         got[event] = (v, pct, value)
     return got
+
+
+def usage(before, after):
+    """The resources spent between two `getrusage(RUSAGE_CHILDREN)` readings"""
+    return {
+        "utime": after.ru_utime - before.ru_utime,
+        "stime": after.ru_stime - before.ru_stime,
+        "nvcsw": after.ru_nvcsw - before.ru_nvcsw,
+        "nivcsw": after.ru_nivcsw - before.ru_nivcsw,
+    }
 
 
 def run(a):
@@ -125,8 +156,12 @@ def run(a):
                                 cmd += ["taskset", "-c", cpus]
                             exe, name = harness(a.ab, arm)
                             cmd += [exe, "child", name, str(t), a.file]
+                            if a.settle > 0:
+                                time.sleep(a.settle)
+                            before = resource.getrusage(resource.RUSAGE_CHILDREN)
                             try:
                                 p = subprocess.run(cmd, capture_output=True, text=True)
+                                rec["rusage"] = usage(before, resource.getrusage(resource.RUSAGE_CHILDREN))
                             except OSError as e:
                                 rec["err"] = f"perf did not start: {e}"
                                 out.write(json.dumps(rec) + "\n")
@@ -148,17 +183,14 @@ def run(a):
     return 0
 
 
-def report(a):
-    global GROUPS
-    GROUPS = EVENT_SETS[a.events]
-    threads = [int(t) for t in a.threads.split(",")]
-    arms = [a.ref, a.cand]
-    roster = {(arm, t, r, g) for arm in arms for t in threads for r in range(a.reps) for g in range(len(GROUPS))}
+def load(runs, arms, threads, reps, need_rusage=False):
+    """The registered run's records by (arm, threads, rep, group), and every reason it is VOID"""
+    roster = {(arm, t, r, g) for arm in arms for t in threads for r in range(reps) for g in range(len(GROUPS))}
     rows, errors, outputs = {}, [], set()
-    if not os.path.exists(a.runs):
-        errors.append(f"{a.runs}: missing")
+    if not os.path.exists(runs):
+        errors.append(f"{runs}: missing")
     else:
-        for ln, line in enumerate(open(a.runs), 1):
+        for ln, line in enumerate(open(runs), 1):
             if not line.strip():
                 continue
             try:
@@ -172,6 +204,7 @@ def report(a):
                 continue
             if key not in roster:
                 errors.append(f"{key} not in the roster")
+                continue
             rows[key] = r
             if r.get("err") or r.get("rc") != 0 or r.get("child_err"):
                 errors.append(f"{key}: the run failed: {r.get('err') or r.get('child_err') or r.get('rc')}")
@@ -188,11 +221,26 @@ def report(a):
                     errors.append(f"{key}: {e} not counted ({c[2]!r})")
                 elif c[1] < 100.0:
                     errors.append(f"{key}: {e} multiplexed ({c[1]}% enabled)")
+            if need_rusage:
+                u = r.get("rusage")
+                if not isinstance(u, dict) or any(
+                    not isinstance(u.get(k), (int, float)) or u[k] < 0 for k in ("utime", "stime", "nvcsw", "nivcsw")
+                ):
+                    errors.append(f"{key}: no resource usage")
     missing = sorted(roster - set(rows))
     if missing:
         errors.append(f"{len(missing)} of {len(roster)} runs missing, e.g. {missing[:3]}")
     if len(outputs) > 1:
         errors.append(f"the arms' outputs differ: {sorted(outputs, key=str)[:3]}")
+    return rows, errors
+
+
+def report(a):
+    global GROUPS
+    GROUPS = EVENT_SETS[a.events]
+    threads = [int(t) for t in a.threads.split(",")]
+    arms = [a.ref, a.cand]
+    rows, errors = load(a.runs, arms, threads, a.reps)
     if errors:
         print(f"VOID: the counters do not make the registered run ({len(errors)} problems); nothing reported")
         for e in errors[:25]:
@@ -233,6 +281,138 @@ def report(a):
     return 0
 
 
+# The frozen (1) rule (docs/journal/2026-11-30-text-walk-l3/registration.md), on medians of the
+# reps' paired high-over-low ratios. Frozen before data; not to be changed once a bundle exists.
+VERDICT_RULE = {
+    "cliff_min": 1.15,  # the primary's task-clock ratio: below it the cliff is absent here
+    "l3_time_min": 1.5,  # the primary's L3-miss stall time ratio
+    "l3_reps_above_one": 10 / 12,  # the share of its reps whose ratio exceeds 1
+    "instructions_band": (0.98, 1.02),  # the primary's instructions ratio
+    "over_control_min": 1.3,  # the primary's L3-miss stall time ratio over the control's
+    "explained_min": 0.5,  # the primary's added L3-miss stall time over its added task-clock
+}
+
+
+def bootstrap(xs, n=4000, seed=0):
+    """The median and a 95% percentile-bootstrap interval of it"""
+    rng = random.Random(seed)
+    meds = sorted(statistics.median(rng.choices(xs, k=len(xs))) for _ in range(n))
+    return statistics.median(xs), meds[int(0.025 * n)], meds[int(0.975 * n) - 1]
+
+
+def cell_metrics(rows, arm, t, r):
+    """One (arm, cores, rep) cell's figures, a byte of output; times in nanoseconds a byte"""
+    g = {i: rows[(arm, t, r, i)] for i in range(len(GROUPS))}
+    out = g[0]["out"]
+
+    def c(i, e):
+        return g[i]["counts"][e][0]
+
+    walk = g[3]
+    clock = c(3, "task-clock") * 1e6  # perf reports msec
+    l3_frac = c(2, "cycle_activity.stalls_l3_miss") / c(2, "cycles")
+    mem_frac = c(2, "cycle_activity.stalls_mem_any") / c(2, "cycles")
+    u = walk["rusage"]
+    return {
+        "cycles": c(0, "cycles") / out,
+        "instructions": c(0, "instructions") / out,
+        "task-clock": clock / out,
+        "cycles:u": c(3, "cycles:u") / out,
+        "cycles:k": c(3, "cycles:k") / out,
+        "l3_stall_cycles": c(2, "cycle_activity.stalls_l3_miss") / out,
+        "l3_stall_frac": l3_frac,
+        "l3_stall_time": l3_frac * clock / out,
+        "mem_stall_frac": mem_frac,
+        "mem_stall_time": mem_frac * clock / out,
+        "non_l3_mem_stall_time": (mem_frac - l3_frac) * clock / out,
+        "llc_misses": c(1, "LLC-load-misses") / out,
+        "utime": u["utime"] * 1e9 / out,
+        "stime": u["stime"] * 1e9 / out,
+        "nvcsw": u["nvcsw"],
+        "nivcsw": u["nivcsw"],
+    }
+
+
+def judge(primary, control, reps):
+    """The frozen verdict from the two arms' {metric: (ratios, low medians, high medians)}"""
+    rule = VERDICT_RULE
+    cliff = statistics.median(primary["task-clock"][0])
+    l3 = statistics.median(primary["l3_stall_time"][0])
+    above = sum(x > 1.0 for x in primary["l3_stall_time"][0])
+    ins = statistics.median(primary["instructions"][0])
+    ctl = statistics.median(control["l3_stall_time"][0])
+    d_clock = primary["task-clock"][2] - primary["task-clock"][1]
+    d_l3 = primary["l3_stall_time"][2] - primary["l3_stall_time"][1]
+    explained = d_l3 / d_clock if d_clock > 0 else float("nan")
+    checks = [
+        (f"cliff present: task-clock ratio {cliff:.3f} >= {rule['cliff_min']}", cliff >= rule["cliff_min"]),
+        (f"L3-miss stall time ratio {l3:.3f} >= {rule['l3_time_min']}", l3 >= rule["l3_time_min"]),
+        (f"{above} of {reps} reps' L3-miss stall time ratios above 1 (at least "
+         f"{math.ceil(rule['l3_reps_above_one'] * reps)})", above >= math.ceil(rule["l3_reps_above_one"] * reps)),
+        (f"instructions ratio {ins:.4f} within {rule['instructions_band']}",
+         rule["instructions_band"][0] <= ins <= rule["instructions_band"][1]),
+        (f"over the control: {l3:.3f} / {ctl:.3f} = {l3 / ctl:.3f} >= {rule['over_control_min']}",
+         ctl > 0 and l3 / ctl >= rule["over_control_min"]),
+        (f"explained: added L3-miss stall time {explained:.1%} of added task-clock >= {rule['explained_min']:.0%}",
+         explained >= rule["explained_min"]),
+    ]
+    if not checks[0][1]:
+        verdict = "NO-CLIFF"
+    elif all(ok for _, ok in checks):
+        verdict = "PASS"
+    else:
+        verdict = "NOT-L3"
+    return verdict, checks
+
+
+def cores(a):
+    global GROUPS
+    GROUPS = EVENT_SETS[a.events]
+    if a.events != "walk":
+        print("VOID: cores needs --events walk (task-clock and the stall group)")
+        return 1
+    arms = [a.primary, a.control]
+    threads = [a.low, a.high]
+    rows, errors = load(a.runs, arms, threads, a.reps, need_rusage=True)
+    if not errors:
+        for arm in arms:
+            for t in threads:
+                for r in range(a.reps):
+                    if not rows[(arm, t, r, 0)]["counts"]["cycles"][0] or not rows[(arm, t, r, 2)]["counts"]["cycles"][0]:
+                        errors.append(f"{(arm, t, r)}: no cycles")
+    if errors:
+        print(f"VOID: the counters do not make the registered run ({len(errors)} problems); nothing reported")
+        for e in errors[:25]:
+            print(f"  {e}")
+        return 1
+    names = list(cell_metrics(rows, a.primary, a.low, 0))
+    table = {}
+    for arm in arms:
+        lo = [cell_metrics(rows, arm, a.low, r) for r in range(a.reps)]
+        hi = [cell_metrics(rows, arm, a.high, r) for r in range(a.reps)]
+        table[arm] = {}
+        print(f"\n{arm}: {a.high} cores over {a.low}, the median of {a.reps} reps' paired ratios [95% bootstrap]")
+        print(f"  {'metric':24s} {'at ' + str(a.low):>14s} {'at ' + str(a.high):>14s}   ratio")
+        for m in names:
+            ratios = [h[m] / l_[m] for l_, h in zip(lo, hi) if l_[m] > 0]
+            ml, mh = statistics.median(x[m] for x in lo), statistics.median(x[m] for x in hi)
+            table[arm][m] = (ratios, ml, mh)
+            if len(ratios) == a.reps:
+                med, lo95, hi95 = bootstrap(ratios)
+                print(f"  {m:24s} {ml:14.6g} {mh:14.6g}   {med:.3f} [{lo95:.3f}, {hi95:.3f}]")
+            else:
+                print(f"  {m:24s} {ml:14.6g} {mh:14.6g}   n/a ({a.reps - len(ratios)} reps at zero)")
+    for m in ("task-clock", "l3_stall_time", "instructions"):
+        if len(table[a.primary][m][0]) != a.reps or len(table[a.control][m][0]) != a.reps:
+            print(f"VOID: {m} is zero in some rep; no verdict")
+            return 1
+    verdict, checks = judge(table[a.primary], table[a.control], a.reps)
+    print(f"\nVerdict (registration docs/journal/2026-11-30-text-walk-l3/registration.md): {verdict}")
+    for text, ok in checks:
+        print(f"  [{'x' if ok else ' '}] {text}")
+    return 0
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -244,6 +424,7 @@ def main(argv):
     r.add_argument("--file", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--events", choices=sorted(EVENT_SETS), default="default")
+    r.add_argument("--settle", type=float, default=0.0)
     p = sub.add_parser("report")
     p.add_argument("runs")
     p.add_argument("--ref", required=True)
@@ -251,8 +432,16 @@ def main(argv):
     p.add_argument("--threads", required=True)
     p.add_argument("--reps", type=int, default=10)
     p.add_argument("--events", choices=sorted(EVENT_SETS), default="default")
+    c = sub.add_parser("cores")
+    c.add_argument("runs")
+    c.add_argument("--primary", required=True)
+    c.add_argument("--control", required=True)
+    c.add_argument("--low", type=int, required=True)
+    c.add_argument("--high", type=int, required=True)
+    c.add_argument("--reps", type=int, default=12)
+    c.add_argument("--events", choices=sorted(EVENT_SETS), default="walk")
     a = ap.parse_args(argv[1:])
-    return run(a) if a.cmd == "run" else report(a)
+    return {"run": run, "report": report, "cores": cores}[a.cmd](a)
 
 
 if __name__ == "__main__":
