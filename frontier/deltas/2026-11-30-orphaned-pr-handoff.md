@@ -1,7 +1,7 @@
 claim: orphaned-pr-handoff
 by: antigravity
 outcome: partial
-evidence: frontier/tools/frontier.py, frontier/tools/pressure_relief.py, tests/test_frontier.py, tests/test_pressure_relief.py
+evidence: PR #1758, commit 734c0c77, frontier/tools/frontier.py, frontier/tools/pressure_relief.py, tests/test_frontier.py, tests/test_pressure_relief.py
 
 **What was asked:** implement the general orphaned-PR recovery mechanism (owner direction, 30 November 2026) under the frozen stop test (a)-(d): acquire an undeclared PR off a released/expired/absent hold in one command, keep live producer holds refused, record unattested provenance, and surface the recovery as a takeable remedy in `brief`.
 **What I found:** `take_review` previously required `review_card` (`open`/`review` with `pr = N`, or closing), which deadlocked admitted claims whose producer departed without declaring the head card (such as PR #1743, whose head card is still `idea` with a stale `needs_louis` and whose prior hold is a released consolidation lease). Requiring non-card diff paths to lie strictly inside `trunk.owned_paths` would block smooth-zone claims and PR #1743 itself (which edits `tests/ideal_oracles.rs` and `.github/workflows/test.yml`); instead, reading the exact PR diff, excluding `cid`'s own card and frontier records, and checking all remaining diff paths against `conflicts(...)` preserves mutual exclusion across live holds without blocking legitimate recovery.
