@@ -1,0 +1,8 @@
+{
+  "topic": "5cd090cf2fe378696de3367e",
+  "evidence_fingerprint": "6436518484657b87548b09ed740ac718c472c5d2dfac951cbfd54ca32ae73da7",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "After the decoder changed how it selects blocks for OpenCells, the old fixtures exercised zero constructions. Two new fixtures reach that path, and CI now requires every block of each fixture to exercise it. This establishes coverage for the record-and-replay test. The complementary-bottlenecks article and its technical companion already explain how recorded answers measured the cost of construction in the historical decoder. The fixture repair supplies no new timing or interaction estimate for the current decoder."
+}
