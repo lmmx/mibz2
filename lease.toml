@@ -7,4 +7,4 @@ expires = "2026-11-30T05:30:29+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/continuation.py"]
 mechanisms = ["frontier-damage-hardening"]
 base = "91b7d73f2986c9c6c276e658e5c742c79356a13d"
-released = false
+released = true
