@@ -7,4 +7,4 @@ expires = "2026-12-01T06:22:09+00:00"
 owned_paths = ["frontier/atlas/products/", "research/permutation-product-probes/"]
 mechanisms = ["permutation-product-discovery"]
 base = "df39b77bf7d77a4c7426ee8a9f5ecf684788e358"
-released = false
+released = true
