@@ -1,5 +1,5 @@
 {
-  "archived": 39,
+  "archived": 40,
   "attempts": 41,
   "blocked": 0,
   "bounds": {
@@ -1061,11 +1061,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g5: #1 (#1740 pinned-text CI bench) and #4 (multistream head-split STOP: 2.4x slower at 10T) archived; #7 (bisect) and #9 (#1742) active",
+  "reason": "g5: #9 (7-Zip encoder explore, #1742) archived; #7 (bisecting oracle failure on master) active",
   "requested": null,
   "started": 41,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-30T07:59:58Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T08:07:04Z"
 }
