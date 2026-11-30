@@ -1514,6 +1514,99 @@ class PulseTests(unittest.TestCase):
         # A pulse run cannot be charged through flux's gates, nor a flux run opened.
         self.assertIn("not a pulse run", self.open(ftag, 1).stdout + self.open(ftag, 1).stderr)
 
+    def test_concurrent_pulses_migrate_legacy_pointer_and_keep_independent_barriers(self):
+        first = self.start()  # legacy single-run pointer and existing bounds
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        b = self.sb.clone("b")
+        second = self.start(b)
+        self.assertNotEqual(first, second)
+        m = module(self.a)
+        _, ptr = m.read_ref(m.FLUX_POINTER, "flux.json")
+        self.assertEqual(ptr["run"], first)
+        self.assertIn(second, ptr["pulses"])
+        self.assertEqual(self.open(first, 1, spare=1).returncode, 0)
+        self.assertEqual(self.charge(first).returncode, 0)
+        # The other run's work is not this run's custody, but shared evidence still gates both.
+        self.queue("bench-a")
+        pin = self.seed_sha()
+        self.tag("ready", "bench-a", pin)
+        self.assertIn("outstanding exact pin(s)", self.open(second, 1, repo=b).stderr)
+        self.evidence({"a/run-1.tar.gz": pin})
+        self.assertEqual(self.open(second, 1, spare=1, repo=b).returncode, 0)
+        self.assertEqual(self.charge(second, b).returncode, 0)
+        self.assertIn("unarchived 1 is not 0", self.open(first, 2, unarchived=1).stderr)
+        self.assertEqual(self.open(first, 2, spare=1).returncode, 0)
+        self.assertEqual(self.charge(first).returncode, 0)
+        self.assertEqual(self.record(first)[1]["attempts"], 2)
+        self.assertEqual(self.record(second)[1]["attempts"], 1)
+        report = tool(b, "swarm.py", "run", "barrier", second)
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        self.assertIn("concurrent pulse", report.stdout)
+        self.assertNotIn("prior custody unfinished", report.stdout)
+
+    def test_concurrent_pulse_cap_and_flux_exclusion(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        first, second = self.start(), self.start()
+        for mode in ("pulse", "flux"):
+            r = tool(self.a, "swarm.py", "run", "start", "--mode", mode)
+            self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        tool(self.a, "swarm.py", "run", "note", first, "--state", "draining")
+        self.assertNotEqual(
+            tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
+        )
+        tool(self.a, "swarm.py", "run", "note", first, "--state", "stopped")
+        third = self.start()
+        self.assertNotEqual(third, second)
+        self.assertEqual(self.open(second, 1, spare=1).returncode, 0)
+        self.assertEqual(self.charge(second).returncode, 0)
+        self.assertEqual(self.open(third, 1, spare=1).returncode, 0)
+        self.assertEqual(self.charge(third).returncode, 0)
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 1\n")
+        self.assertNotEqual(
+            tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
+        )
+        # A lower concurrent-run cap prevents new runs, not existing custody or budgeted charges.
+        self.assertEqual(self.open(second, 2, spare=1).returncode, 0)
+        self.assertEqual(self.charge(second).returncode, 0)
+
+    def test_concurrent_start_cas_loss_preserves_existing_pulse(self):
+        first = self.start()
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        m = module(self.a)
+        real = m.write_ref
+
+        def racing(ref, name, data, parent, message):
+            if ref == m.FLUX_POINTER:
+                _, current = m.read_ref(ref, name)
+                real(ref, name, current, parent, "concurrent registry update")
+            return real(ref, name, data, parent, message)
+
+        m.write_ref = racing
+        with self.assertRaises(SystemExit):
+            m.run_start("pulse", None)
+        m.write_ref = real
+        self.assertEqual(self.record(first)[1]["state"], "active")
+        self.assertEqual(
+            [d["state"] for tag, _, d in m.runs() if tag != first], ["stopped"]
+        )
+        self.assertEqual(self.open(first, 1, spare=1).returncode, 0)
+        self.assertEqual(self.charge(first).returncode, 0)
+
+    def test_orphan_pulse_is_not_an_authorised_concurrent_run(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        first = self.start()
+        m = module(self.a)
+        _, data = self.record(first)
+        orphan = "20261130T120000Z-abcdef"
+        self.assertTrue(m.write_ref(
+            m.RUN_PREFIX + orphan, "run.json", data, "", "unregistered run"
+        )[0])
+        self.assertNotEqual(
+            tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
+        )
+        self.assertNotEqual(self.open(orphan, 1).returncode, 0)
+        self.assertNotEqual(self.open(first, 1).returncode, 0)
+
     def test_start_refuses_without_pulse_settings(self):
         sb = Sandbox(self.tmp / "legacy") if (self.tmp / "legacy").mkdir() is None else None
         a = sb.clone("a")
