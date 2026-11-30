@@ -1,0 +1,46 @@
+# Privileged metadata-only repair, using trusted master code, never PR code.
+name: Repair PR integration footer
+
+on:
+  workflow_run:
+    workflows: ["no AI attribution"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Existing failed no AI attribution Actions run ID"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  repair:
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'failure' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.run_attempt == 1))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: write
+    concurrency:
+      group: repair-pr-footer-${{ github.event.workflow_run.id || inputs.run_id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify trusted checkout, remove only known terminal PR footer and rerun checker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/master
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 .github/scripts/repair_pr_footer.py

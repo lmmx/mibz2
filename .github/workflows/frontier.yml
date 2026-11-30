@@ -39,6 +39,9 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          if ! git diff --quiet "$BASE_SHA" HEAD -- .github/scripts/repair_pr_footer.py tests/test_repair_pr_footer.py .github/workflows/repair-pr-footer.yml .github/workflows/frontier.yml; then
+            python3 tests/test_repair_pr_footer.py
+          fi
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_frontier.py .github/workflows/frontier.yml; then
             python3 tests/test_frontier.py
           fi
