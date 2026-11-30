@@ -62,6 +62,7 @@ PULSE_INTS = (
     "pulse_minutes",
     "pulse_reserve_minutes",
     "pulse_check_minutes",
+    "pulse_max_concurrent",  # concurrent-run admission cap, not a per-run budget
 )
 CLAUDE_DEFAULT = 49
 FLOW_START_RATE = 2  # admissions per window before any absorption has been observed
@@ -83,7 +84,7 @@ RUN_PREFIX = "refs/heads/swarm/run/"
 FEEDBACK_REF = "refs/heads/swarm/feedback"
 FLUX_POINTER = "refs/heads/swarm/flux"
 MODES = ("swarm", "reswarm", "flux", "pulse")
-RECRUITING = ("flux", "pulse")  # modes sharing the one-at-a-time pointer and the charge ledger
+RECRUITING = ("flux", "pulse")  # modes sharing the CAS recruitment registry
 RUN_STATES = ("launching", "active", "draining", "stopped")
 COUNTS = ("started", "archived", "unarchived", "blocked")
 INCIDENT_NAME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{6}Z-[0-9a-f]{4,}\.md")
@@ -183,6 +184,7 @@ def settings(ref="origin/master"):
             values["unreadable"] = True
         else:
             values["quiet_at"] = t
+    values.setdefault("pulse_max_concurrent", 1)  # legacy single-pulse configuration
     return values, problems
 
 
@@ -319,6 +321,62 @@ def runs():
     return sorted(found, key=lambda r: r[2].get("started_at", ""), reverse=True)
 
 
+def _recruiting_tags(ptr):
+    """The legacy primary tag plus additional pulse tags; malformed state is not absence."""
+    if ptr is None:
+        return []
+    if not isinstance(ptr, dict):
+        raise RuntimeError("malformed recruitment registry; admit nobody")
+    primary, extra = ptr.get("run"), ptr.get("pulses", [])
+    if not isinstance(primary, str) or not primary or not isinstance(extra, list):
+        raise RuntimeError("malformed recruitment registry; admit nobody")
+    tags = [primary, *extra]
+    if any(not isinstance(t, str) or not t for t in tags) or len(set(tags)) != len(tags):
+        raise RuntimeError("malformed or duplicate recruitment registry tags; admit nobody")
+    return tags
+
+
+def _registered_recruiting(ptr):
+    """Read every named record; fail closed on missing or invalid membership."""
+    tags = _recruiting_tags(ptr)
+    found = {}
+    for tag in tags:
+        _, record = read_ref(RUN_PREFIX + tag, "run.json")
+        if record is None:
+            raise RuntimeError(
+                f"the flux pointer names {tag}, which has no record; "
+                "uncertain state admits nobody (report it in frontier/incidents/)"
+            )
+        if (
+            not isinstance(record, dict)
+            or record.get("mode") not in RECRUITING
+            or record.get("state") not in RUN_STATES
+        ):
+            raise RuntimeError(f"invalid recruiting run {tag}; admit nobody")
+        if len(tags) > 1 and record.get("mode") != "pulse":
+            raise RuntimeError("flux cannot share the recruitment registry; admit nobody")
+        found[tag] = record
+    return found
+
+
+def _pulse_other_runs(tag):
+    """Other authorised pulses have their own custody barrier, not a dependency on this one."""
+    _, ptr = read_ref(FLUX_POINTER, "flux.json")
+    registered = _registered_recruiting(ptr)
+    blocking, concurrent = [], []
+    for other, _, record in runs():
+        if other == tag or record.get("state") == "stopped":
+            continue
+        row = f"{record.get('mode')} run {other} is {record.get('state')}"
+        if other in registered and record.get("mode") == "pulse":
+            concurrent.append(row)
+        else:
+            # Preserve the existing finite-batch barrier; an unregistered pulse is also
+            # an unresolved start, not another authorised independent clock.
+            blocking.append(row)
+    return blocking, concurrent
+
+
 def run_start(mode, requested):
     unknown = fetch_master()
     if unknown:
@@ -355,33 +413,46 @@ def run_start(mode, requested):
         else:
             if values.get("pulse_enabled") != 1:
                 sys.exit("not started: pulse_enabled is not 1 in frontier/swarm.toml")
-            bounds = {k[6:]: values.get(k) for k in PULSE_INTS if k != "pulse_enabled"}
+            bounds = {
+                k[6:]: values.get(k)
+                for k in PULSE_INTS
+                if k not in ("pulse_enabled", "pulse_max_concurrent")
+            }
             if not all(isinstance(v, int) and v > 0 for v in bounds.values()):
                 sys.exit(f"not started: every pulse bound must be a positive integer ({bounds})")
             if bounds["reserve_minutes"] >= bounds["minutes"]:
                 sys.exit("not started: pulse_reserve_minutes must be below pulse_minutes")
         bounds["claude_ceiling"] = values.get("claude_swarm_size", CLAUDE_DEFAULT)
+        # One CAS registry serialises recruitment starts, but not their work or generations.
+        # Keep the primary legacy pointer so an already-started pulse can migrate without
+        # changing its tag, attempts, deadline or custody.
+        ptr_sha, ptr = read_ref(FLUX_POINTER, "flux.json")
+        registered = _registered_recruiting(ptr)
         live_runs = [
             r for r in runs() if r[2].get("mode") in RECRUITING and r[2].get("state") != "stopped"
         ]
-        if live_runs:
+        for other, _, current in live_runs:
+            if other not in registered:
+                sys.exit(
+                    f"not started: unresolved unregistered {current.get('mode')} run {other}; "
+                    "account for its custody before another start"
+                )
+        active = {
+            other: current
+            for other, current in registered.items()
+            if current["state"] != "stopped"
+        }
+        for other, current in active.items():
+            if mode == "flux" or current["mode"] == "flux":
+                sys.exit(
+                    f"not started: {current['mode']} run {other} is {current['state']}; "
+                    "one at a time for flux (exclusive of pulses)"
+                )
+        cap = values.get("pulse_max_concurrent", 1)
+        if mode == "pulse" and len(active) >= cap:
             sys.exit(
-                f"not started: {live_runs[0][2].get('mode')} run {live_runs[0][0]} is "
-                f"{live_runs[0][2]['state']}; one at a time (flux and pulse share one)"
+                f"not started: {len(active)} unfinished pulse run(s), concurrent cap {cap}"
             )
-        # The pointer serialises starts: of two racing custodians exactly one moves it.
-        ptr_sha, ptr = read_ref(FLUX_POINTER, "flux.json")
-        if ptr and ptr.get("run"):
-            _, prev = read_ref(RUN_PREFIX + ptr["run"], "run.json")
-            if prev is None:  # records are published before the pointer: this is not "no run"
-                sys.exit(
-                    f"not started: the flux pointer names {ptr['run']}, which has no record; "
-                    "uncertain state admits nobody (report it in frontier/incidents/)"
-                )
-            if prev.get("state") != "stopped":
-                sys.exit(
-                    f"not started: flux run {ptr['run']} is {prev.get('state')}; one at a time"
-                )
         record["bounds"] = bounds
         if mode == "flux":
             record["deadline"] = stamp(t + dt.timedelta(minutes=bounds["minutes"]))
@@ -400,12 +471,16 @@ def run_start(mode, requested):
             sys.exit(f"not started: requested {requested}, launch target {target}")
         record["requested"] = requested
     tag = f"{t.strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(3)}"
-    # The record first, then (flux) the pointer: a pointer never names a record that is not there.
+    # The record first, then the registry: it never names a record that is not there.
     ok, out = write_ref(RUN_PREFIX + tag, "run.json", record, "", f"run {tag}: {mode} started")
     if not ok:
         sys.exit(f"not published:\n{out}")
     if mode in RECRUITING:
-        ok, out = write_ref(FLUX_POINTER, "flux.json", {"run": tag}, ptr_sha, f"{mode} run {tag}")
+        members = [*active, tag]
+        pointer = {"run": members[0]}
+        if len(members) > 1:
+            pointer["pulses"] = members[1:]
+        ok, out = write_ref(FLUX_POINTER, "flux.json", pointer, ptr_sha, f"{mode} run {tag}")
         if not ok:
             rsha, rec = read_ref(RUN_PREFIX + tag, "run.json")
             rec.update(
@@ -423,7 +498,7 @@ def run_start(mode, requested):
                     file=sys.stderr,
                 )
             sys.exit(
-                f"not started: another custodian moved the flux pointer first, or the push failed:\n{out}"
+                f"not started: another custodian moved the recruitment registry first, or the push failed:\n{out}"
             )
     print(f"run {tag} published ({mode}); tag every session and wakeup with it")
     if mode in RECRUITING:
@@ -580,9 +655,9 @@ def run_charge(tag, live_count, spare, obs=None):
     if data.get("mode") == "pulse":
         return pulse_charge(tag, sha, data)
     _, ptr = read_ref(FLUX_POINTER, "flux.json")
-    if (ptr or {}).get("run") != tag:
+    if _recruiting_tags(ptr) != [tag]:
         sys.exit(
-            f"not charged; admit nobody: the flux pointer names {(ptr or {}).get('run')}, not {tag}"
+            f"not charged; admit nobody: the flux pointer names {(ptr or {}).get('run')}, not {tag} exclusively"
         )
     values, problems = settings()
     t = now()
@@ -980,6 +1055,9 @@ def _pulse_limits(data, values):
 def _pulse_gates(tag, data, t):
     """(stops, pauses, values): stop conditions drain the run; pauses only refuse this call."""
     _, ptr = read_ref(FLUX_POINTER, "flux.json")
+    members = _recruiting_tags(ptr)
+    if tag in members:
+        _registered_recruiting(ptr)
     values, problems = settings()
     state, words = tempo(values)
     _, _, max_attempts = _pulse_limits(data, values)
@@ -988,8 +1066,8 @@ def _pulse_gates(tag, data, t):
         why
         for bad, why in [
             (
-                (ptr or {}).get("run") != tag,
-                f"the flux pointer names {(ptr or {}).get('run')}, not {tag}",
+                tag not in members,
+                f"the flux pointer names {(ptr or {}).get('run')}, not {tag} (unregistered)",
             ),
             (data.get("mode") != "pulse", "not a pulse run"),
             (data.get("state") != "active", f"run is {data.get('state')}"),
@@ -1064,11 +1142,7 @@ def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare):
         for k, v in seen.items()
         if k != "spare" and isinstance(v, int) and v != 0
     ]
-    others = [
-        f"{r[2].get('mode')} run {r[0]} is {r[2].get('state')}"
-        for r in runs()
-        if r[0] != tag and r[2].get("state") != "stopped"
-    ]
+    others, concurrent = _pulse_other_runs(tag)
     blocked += [f"prior custody unfinished: {o}" for o in others]
     ws = workstation_barrier()
     if ws["state"] == "unknown":
@@ -1096,7 +1170,7 @@ def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare):
             "master": master,
             "planned": planned,
             "charged": 0,
-            "barrier": {**seen, "workstation": ws["reason"]},
+            "barrier": {**seen, "workstation": ws["reason"], "concurrent": concurrent},
             "observed_pins": [[r, p] for r, p in ws["evidenced"]],
             "held": ws["held"],
             "orphan_tags": len(ws["orphans"]),
@@ -1184,9 +1258,15 @@ def pulse_barrier(tag):
         f"({data.get('phase')}), attempts {data.get('attempts')} of {attempts}; recruitment cutoff "
         f"{data.get('deadline')}, custody deadline {data.get('custody_deadline')}"
     )
-    others = [r for r in runs() if r[0] != tag and r[2].get("state") != "stopped"]
-    for r in others:
-        print(f"- prior custody unfinished: {r[2].get('mode')} run {r[0]} is {r[2].get('state')}")
+    _, ptr = read_ref(FLUX_POINTER, "flux.json")
+    if tag not in _recruiting_tags(ptr):
+        print("- run is not registered for recruitment")
+        return 1
+    others, concurrent = _pulse_other_runs(tag)
+    for other in others:
+        print(f"- prior custody unfinished: {other}")
+    for other in concurrent:
+        print(f"- concurrent pulse (independent custody): {other}")
     ws = workstation_barrier()
     print(f"- workstation: {ws['state']} ({ws['reason']}); physical state unknown")
     for r, p in ws["outstanding"]:
