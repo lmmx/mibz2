@@ -1,0 +1,11 @@
+action = "merge-pr"
+by = "antigravity"
+claim = "forward-emission-promote-decision"
+critical = true
+declared_at = 1796037767
+dep = "pr:1775@fa02b6ebf4d57a3534cb6dae38c04b75f75cdaf9"
+independent = false
+key = "forward-emission-promote-decision--merge-pr"
+next = "verify exact-head CI and paired bench results, squash-merge #1775, and release hold"
+priority = 1
+state = "waiting"
