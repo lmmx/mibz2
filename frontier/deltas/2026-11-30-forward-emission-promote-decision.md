@@ -1,0 +1,22 @@
+claim: forward-emission-promote-decision
+by: antigravity
+outcome: done
+evidence: origin/evidence 22f2d7d6 (forward-adopt-rescue/run-20261128T164925Z.tar.gz, SHA-256 01c248a06a85250bf44cce4d71ee368624d2d691d7b142cc8c71968e1556b6dd, commit 575fa98a); docs/journal/decisions.md (2026-11-30); frontier/deltas/2026-11-30-forward-emission-owner-approval.md; preserved commit a79d3b886ad2a3abd1b7903f951c8a2b83332b6c; docs/notebook/2026-11-28-forward-adopt-rescue-i9-verdict.md; frontier/deltas/2026-11-28-forward-emission-promote-decision.md; frontier/deltas/2026-11-28-forward-emission-promote-decision-2.md
+
+**What was asked:** under scoped owner Option 1 approval (30 Nov 2026), rebase the preserved promotion (`a79d3b88`) of `#1312`'s bounded-slab four-lane forward walk (`<= 80 KiB/worker`, `#![forbid(unsafe_code)]`) onto current `master`, fill evidence placeholders, preserve the frozen C2 `DO NOT ADOPT` verdict and cold-readback caveat, verify exactness, and integrate under all safety and CI gates.
+**What I found:**
+- `src/open.rs` and `src/open/lanes.rs` on `origin/master` (`4397d21d`) are byte-identical to `575fa98a` (the exact commit measured in i9 bundle `22f2d7d6`: 10/11 C6 clauses PASS, `wikidata/1` `0.8773x`, `/6` `0.8732x` `-972 KiB`, `/8` `0.9187x` / CPU `0.8999x` `-722 KiB`, `/10` `0.9175x`, `/12` `0.9132x`, 12/12 guards clean, `34/34` parity + `544/544` timed repeats exact).
+- Zero `unsafe` in `src/open/lanes.rs` (`#![forbid(unsafe_code)]`); zero new/changed `unsafe` in `src/open.rs`. Bounded `Arena` (`4 * 4 KiB` slabs + `<= 64 KiB` tails = `<= 80 KiB/worker`) is unchanged.
+- Local verification on rebased head: `cargo fmt --check` PASS; `cargo clippy` PASS across default (`--all-targets`), `--features forward-anchor-lanes` (`--all-targets`), and `--features "a6b-endpoint-redesign mtf-fold"` (`--lib`); `cargo test --release --locked --lib` 223/223 PASS (including all 5 `open::lanes::tests::*` under default features); `--features "forward-anchor-lanes a6b-endpoint-redesign mtf-fold" --lib open::` 52/52 PASS; `--features "forward-anchor-lanes mtf-fold" --test mtf_fold` 1/1 PASS; `--test corpus` 2/2, `--test decode` 14/14, `--test lazy_workers` 1/1 PASS; 60/60 forward-lanes/scanner-contention bench unit tests PASS; `frontier.py check` 0 errors, 0 warnings.
+**What changed:**
+- `src/open.rs`: wired `lanes::Arena`, `lanes::fits`, `lanes::walk`, and `mod lanes` unconditionally into default `OpenCells` (XOR fallback preserved when `!lanes::fits`).
+- `src/open/lanes.rs`: updated module doc comment to reflect default status and exact `MIN_ROWS` / code-width fallback condition.
+- `Cargo.toml`: retained `forward-anchor-lanes = []` as a no-op compatibility alias with verified `22f2d7d6` / Option 1 provenance and preserved C2 caveat.
+- `frontier/DECODER.md` and `frontier/surface.tsv` (`E-walk`, `E-spelling`): filled all `TODO(<evidence_sha>)` placeholders with verified `22f2d7d6` numbers, owner Option 1 authorisation, preserved C2 `DO NOT ADOPT` verdict, and `#1449` cold-readback order-associated caveat.
+- `frontier/claims/forward-emission-promote-decision.toml`: marked `status = "done"`.
+**What's next:** verify exact-head CI (Rust tests, Miri, paired CI bench, pre-commit, no-ai-attribution) and integrate; then record the merged PR in `frontier/ledger.tsv` and follow the P1 release runbook (`docs/RELEASING.md`, including required i9 recalibration and preflight gates). Default 8W Wikidata now flips to serial-scanner-bound, unblocking `#1343`'s gain on default and next serial levers (`scanner-adaptive-seam-composed`, `u8-syms-handover-build`).
+**Caveats:** the original frozen C2 verdict `DO NOT ADOPT` (`wikidata/1` median peak RSS `+868 KiB > +512 KiB`) remains unchanged and is not converted to a retrospective PASS; `#1449`'s independent cold readback found the `22f2d7d6` RSS mode order-associated, not established to be caused by the faster candidate (with VM drain-timing probe in `docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/`). Owner Option 1 approval does not relax the RSS rule generally or waive release recalibration/preflight.
+**Incidents:** none
+**Utility:** 3 | promotes the owner-approved bounded-slab 4-lane forward walk (-8.1%..-12.7% i9 Wikidata wall across 1..12T, -132..-972 KiB RSS at 6..12T) to default OpenCells, flipping 8W Wikidata to serial-scanner-bound.
+**Enjoyment:** 4. **Strain:** 2.
+**Most enjoyed:** clean zero-conflict rebase of the preserved promotion onto unchanged open-kernel code with complete local verification. **Friction:** none.
