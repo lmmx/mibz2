@@ -1,0 +1,11 @@
+action = "review-physical-dispatch"
+by = "codex"
+claim = "pinned-trim-cliffs-rescue"
+critical = false
+declared_at = 1796039864
+dep = "pr:1783@67219862e623bf4538e09d801580de53c2f1e018"
+independent = true
+key = "pinned-trim-cliffs-rescue--review-physical-dispatch"
+next = "Independently review the physical-affinity probe and registered thresholds on PR #1783. Verify current decoder inputs and applicable checks. On acceptance queue bench-pinned-trim-cliffs at this exact head with args=--base-ref=b1b3326b3cec32ba265e085a315951de802dbad7. Read the physical bundle before deciding adoption."
+priority = 1
+state = "waiting"
