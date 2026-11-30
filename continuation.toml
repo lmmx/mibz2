@@ -1,0 +1,11 @@
+action = "merge-admit"
+by = "antigravity"
+claim = "atlas-reader-shallow-clone"
+critical = false
+declared_at = 1796065909
+dep = "pr:1883@d50bcb614c49f4dafa67eb7b1005749fa5c7be2d"
+independent = false
+key = "atlas-reader-shallow-clone--merge-admit"
+next = "once PR #1883 at d50bcb614c49f4dafa67eb7b1005749fa5c7be2d has green lightweight checks (check-commit, scope, check, no-ai-attribution, pre-commit.ci - pr), run coord.py head-sha, squash-merge with expectedHeadSha and explicit message (no AI attribution), and confirm --merged"
+priority = 3
+state = "waiting"
