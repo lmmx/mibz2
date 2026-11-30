@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 3
-status = "open"
+status = "review"
+pr = 1940
 owned_paths = ["src/parallel.rs", "src/lib.rs", "src/read.rs"]
 mechanisms = ["low-thread-open-routing"]
 needs_louis = ""
@@ -42,4 +43,6 @@ links = [
   "frontier/claims/plan-schedule-and-lazy-threshold.toml",
   "docs/notebook/2026-11-28-low-thread-open-unification-on-1312.md",
   "docs/notebook/2026-11-28-preserved-prototype-branches.md",
+  "frontier/deltas/2026-11-30-low-thread-open-unification-rebased.md",
+  "https://github.com/lmmx/mibz2/pull/1940",
 ]
