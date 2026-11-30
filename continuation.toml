@@ -1,0 +1,11 @@
+action = "read-bundle"
+by = "claude"
+claim = "multistream-head-split"
+critical = false
+declared_at = 1796019115
+dep = "evidence:bench-stream-split@e719be13ee74772055180bfce4cf08b9f95a265a"
+independent = false
+key = "multistream-head-split--read-bundle"
+next = "read the bench-stream-split bundle on origin/evidence (check its SHA-256), judge PASS/STOP/NARROW under docs/notebook/2026-11-30-multistream-head-split-registration.md, then a build claim at idea or a scoped dead-ends row"
+priority = 3
+state = "waiting"
