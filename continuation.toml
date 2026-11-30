@@ -1,0 +1,11 @@
+action = "merge-pass-53"
+by = "antigravity"
+claim = "synthesise"
+critical = false
+declared_at = 1796065077
+dep = "pr:1880@f04d2978bbfc9d16fb426183654b0b34c3f27d9c"
+independent = false
+key = "synthesise--merge-pass-53"
+next = "verify pre-commit.ci, check-commit, frontier/check, and no-ai-attribution green on PR #1880 head f04d2978bbfc9d16fb426183654b0b34c3f27d9c (unchanged code/test inputs vs merge base 0977608b), then squash-merge with coord.py head-sha and expectedHeadSha"
+priority = 2
+state = "waiting"
