@@ -9,3 +9,6 @@ key = "explore--merge-order-readback"
 next = "Verify the submitted head and applicable checks, squash merge PR 1838, and release the exploration hold."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "45a613581949"
+waiter_until = 1796062104
