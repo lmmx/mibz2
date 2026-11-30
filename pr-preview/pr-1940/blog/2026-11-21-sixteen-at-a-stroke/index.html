@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b34311d31a67">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=eb66b2abe17a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b34311d31a67">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=eb66b2abe17a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b34311d31a67">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=eb66b2abe17a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b34311d31a67">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=eb66b2abe17a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b34311d31a67">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=eb66b2abe17a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b34311d31a67">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=eb66b2abe17a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b34311d31a67">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=eb66b2abe17a">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -3978,6 +3978,7 @@
 <p>mibz2 0.5.8 ships the change. Its worker-count recalibration, the check of how many workers each machine should run, and its release-on-release scaling run are queued on the i9.</p>
 <p>In short, Open spent much of its time filing narrow runs into queues, and the filing loop's end was unpredictable. Writing a fixed sixteen and moving on by the true width removed the guess. The same shape was applied to the queue's length and to the walk's output. A benchmark that never ran Open nearly hid the gain, until a stage timing showed where to look. The step not yet taken is measuring the mispredictions themselves, with the processor's counters, so that the explanation in section 2 stands on its own data.</p>
 <p>The general lesson is about short loops whose length the data decides. Where such a loop has a small known maximum, it can often become one fixed-width operation and a variable advance. The buffer needs room for the overrun, and nothing may read past the true end. The decoder has other loops whose length the data decides, and we have not yet studied them this way. One candidate is the last stage, which expands bzip2's run-length codes into 4 to 255 copies of a byte. Its maximum is larger, so a fixed write there would need a different width, or a split into short and long runs.</p>
+<p><em>Update (30 November 2026):</em> <a href="../2026-11-30-leaner-run-length-expander/">mibz2 0.5.22 applied fixed-width 32-byte vector stores to that run-length expander</a>, nearly halving the stage and decoding ordinary text about 7% faster on one thread.</p>
 <hr />
 <p><strong>Research records:</strong>
 <a href="https://github.com/lmmx/mibz2/blob/8b54b0243c2448b647e53c81e95b6e999ae54ef0/docs/journal/2026-11-20-carbon-cycle2-bvsmc.md">the research line's cycle 2 journal</a> (the ablation and the C harness);
@@ -4146,21 +4147,21 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b34311d31a67"></script>
+        <script src="../../assets/javascripts/bench.js?v=eb66b2abe17a"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=b34311d31a67"></script>
+        <script src="../../assets/javascripts/couriers.js?v=eb66b2abe17a"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=b34311d31a67"></script>
+        <script src="../../assets/javascripts/blog.js?v=eb66b2abe17a"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=b34311d31a67"></script>
+        <script src="../../assets/javascripts/announce.js?v=eb66b2abe17a"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=b34311d31a67"></script>
+        <script src="../../assets/javascripts/frontier.js?v=eb66b2abe17a"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=b34311d31a67"></script>
+        <script src="../../assets/javascripts/observatory.js?v=eb66b2abe17a"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=b34311d31a67"></script>
+        <script src="../../assets/javascripts/katex.js?v=eb66b2abe17a"></script>
       
     
   </body>
