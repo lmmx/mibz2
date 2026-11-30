@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "state": "historical",
+  "reason": "25 November matrix predates current default; no exact current oracle baseline receipt",
+  "evidence": [
+    {
+      "commit": "7dd7b070",
+      "path": "docs/journal/2026-11-24-algorithm-level/ideal-parts/results/full/README.md"
+    },
+    {
+      "commit": "cc8ba137",
+      "path": "docs/journal/2026-11-24-algorithm-level/ideal-parts/results/floor/README.md"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Decoder system: the established research baseline
 
-Start here before choosing or pricing a performance investigation. This is a short living read-back of the established architecture, not a new mathematical model, acceptance rule, experiment or review process. The original [hybrid-system analysis, 25 November](../docs/journal/2026-11-24-algorithm-level/reading/hybrid-dynamical-systems/relevance/decoder-as-hybrid-system.md) is the conceptual source; [surface.tsv](surface.tsv) maps local opportunities. Update this page when evidence materially changes the system picture, not for every probe.
+Start here before choosing or pricing a performance investigation. The [recurrent ideal-parts model protocol](MODEL.md) governs research direction: read the fresh model status and its measured direct and complementary room before taking discretionary performance work; a stale matrix is a renewal obligation, not a current ranking. This is a short living read-back of the established architecture, not a new mathematical model, acceptance rule, experiment or review process. The original [hybrid-system analysis, 25 November](../docs/journal/2026-11-24-algorithm-level/reading/hybrid-dynamical-systems/relevance/decoder-as-hybrid-system.md) is the conceptual source; [surface.tsv](surface.tsv) maps local opportunities. Update this page when evidence materially changes the system picture, not for every probe.
 
 ## One coupled computation
 
