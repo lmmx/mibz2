@@ -9,3 +9,6 @@ key = "release-0-5-23--merge-validation-repin"
 next = "Acquire the release hold, verify PR 1933 at d797ebd4179776493406954f5e5b86d7c0232feb and its applicable checks, squash with the expected head, then resume prepare-recalibration-r3."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "bf587fbff317"
+waiter_until = 1796076002
