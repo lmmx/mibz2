@@ -18,7 +18,7 @@ Second, a zero-allocation change tripped a strict peak-memory check on our conti
 - **The slow runs did identical work at 12% lower frequency.** Instructions per byte and cycles per instruction stayed completely flat. Achieved clock rate fell from 1.764 to 1.552 cycles per reference cycle. That shift explained an earlier release check that looked 5.7% to 9.5% faster purely from unequal clock-mode draws.
 - **Pinning six workers to six cores cost an extra 17%.** A six-worker parallel decode spawns eight active threads including the reader and serial scanner. Leaving the run unpinned across ten cores ran 17.1% faster with identical executed instructions.
 - **Identical binaries fail tight multi-thread memory gates almost every time.** We collected 5,670 paired observations across six AMD and Intel server chips. Every single zero-change run exceeded a 1.005× multi-thread peak-memory bound, and 40.7% exceeded 1.030×.
-- **Single-thread peak memory is ten times quieter and catches real heap growth cleanly.** Run-to-run variation at one thread stays below 0.23%, and zero runs crossed 1.005×. Real per-worker heap additions stand out at 17 to 25 standard deviations at one thread and scale linearly with workers.
+- **Sequential single-thread peak memory is ten times quieter and catches real heap growth cleanly.** Run-to-run variation in a single-threaded sequential decode stays below 0.23%, and zero runs crossed 1.005×. Real per-worker heap additions stand out at 17 to 25 standard deviations there and scale linearly with workers. *(30 November update: a one-worker parallel pipeline can still jump in discrete buffer steps as drain timing shifts; see [Section 4](<#update-30-november-2026-one-worker-pipelines-are-still-pipelines>).)*
 
 ## 1\. The mystery of the bimodal desktop runs
 
@@ -93,7 +93,7 @@ Even an uncorrected 95% confidence interval flagged an identical binary as using
 
 The null dataset did not merely show noise; it split cleanly into two distinct physical regimes.
 
-At one thread, peak resident memory is nearly deterministic. Across all seven corpora and 27 runs, the run-to-run standard deviation sits between 0.13% and 0.23%. Not a single one-thread cell ever crossed 1.005×; the highest observed ratio was 1.0047×. Single-block inputs stay just as quiet at every thread count because only one block can be in flight at once.
+At one thread in a sequential decode, peak resident memory is nearly deterministic. Across all seven corpora and 27 runs, the run-to-run standard deviation sits between 0.13% and 0.23%. Not a single one-thread cell ever crossed 1.005×; the highest observed ratio was 1.0047×. Single-block inputs stay just as quiet at every thread count because only one block can be in flight at once.
 
 Add multiple threads over multi-block files, and the run-to-run variation widens 7× to 20×. Run standard deviation jumps to between 0.94% and 2.59%, and single-pair spread reaches 9.1%. Thread scheduling shifts how many decoded output blocks sit queued ahead of the writer and how per-thread allocator arenas expand.
 
@@ -105,7 +105,28 @@ Left: identical binaries trip every uncalibrated multi-thread point bound below 
 
 That two-regime split gives us a sharp diagnostic for real memory regressions. On our ten-core workstation, two earlier slab-allocating prototypes added +524 KiB per worker and +0.89 MiB per worker. At one thread, those modest additions stood out immediately at 17.4 and 24.8 standard deviations against a 0.18% pair spread. Across one, eight and ten workers, the first grew linearly from +0.58 MiB to +4.10 MiB to +5.29 MiB. The second grew from +0.89 MiB at one worker to +6.38 MiB at eight.
 
-Queue jitter never behaves that way. It is silent at one thread and fluctuates unpredictably by two to six percent across multi-thread cells. Checking heap invariance at one thread and verifying linear growth across worker counts separates genuine footprint regressions from allocator weather.
+Queue jitter never behaves that way in a sequential decode. It is silent when only one block is processed at a time, and fluctuates unpredictably by two to six percent across multi-thread cells. Checking heap invariance on a sequential path and verifying linear growth across worker counts separates genuine footprint regressions from allocator weather.
+
+### Update (30 November 2026): one-worker pipelines are still pipelines
+
+The quiet single-thread regime above applies to a single-threaded **sequential** decode, where no output queue exists. It does **not** apply unchanged to a **one-worker parallel pipeline**—a scanner thread, one worker thread and the main reader thread sharing a pool of recycled decoded output buffers. Even with a single worker, peak resident memory records the highest number of recycled output buffers simultaneously live at any instant during the decode. Because each full-sized bzip2 output block holds roughly 900 KiB, shifts in how far the worker gets ahead of the reader move peak memory in discrete \~900 KiB steps. When individual runs split between a low mode and a high mode, a sample median simply lands on whichever mode holds slightly more than half the runs—measuring drain scheduling rather than per-worker heap allocation.
+
+We tested that mechanism directly in a pre-registered virtual-machine intervention. A bounded-scratch four-lane forward-walk candidate (capped at 80 KiB of per-worker scratch) had passed every throughput and multi-thread memory check on the i9-10900K, yet crossed the one-worker median memory bound by 868 KiB against a 512 KiB limit. We ran 24 shuffled four-cell rounds on a single pinned virtual CPU decoding four concatenated copies of the Wikidata extract, with 96 of 96 outputs identical. Between cells we varied only the reader thread's drain speed, having it also compute a SHA-256 checksum of every decoded byte without touching decoder code or heap allocation:
+
+| one-worker pipeline cell (24 rounds, pinned VM CPU) | median peak RSS | floor (min RSS) | 900 KiB bins above floor | median wall |
+| --- | ---: | ---: | --- | ---: |
+| Baseline, fast drain | 33,358 KiB | 33,180 KiB | 0: 15 · 1: 4 · 2: 2 · 4: 3 | 2.290 s |
+| Four-lane candidate, fast drain | 34,274 KiB | 33,412 KiB | 0: 13 · 1: 2 · 2: 3 · 4: 4 · 5: 2 | 2.123 s |
+| Baseline, slow drain (reader checksum) | 39,096 KiB | 35,072 KiB | 0: 8 · 1: 1 · 4: 15 | 6.495 s |
+| Four-lane candidate, slow drain (reader checksum) | 36,150 KiB | 35,164 KiB | 0: 11 · 1: 2 · 4: 11 | 6.454 s |
+
+At fast drain, the faster worker reproduced the \~900 KiB bimodal step. Candidate minus baseline median peak memory was +916 KiB, while median wall time fell from 2.290 s to 2.123 s. Slowing only the reader thread shifted the unchanged baseline's median peak memory upward by +5,738 KiB. It also flipped candidate minus baseline to −2,946 KiB. The median was tracking which mode of a bimodal buffer-count distribution held at least 13 of 24 runs, not heap added by the worker.
+
+Three caveats keep the scope of that finding exact:
+
+- **Virtual-machine mechanism test only.** The 24-round intervention ran on a single pinned virtual CPU to isolate drain scheduling, not as a hardware transfer to the physical Core i9-10900K.
+- **Unexplained virtual-machine floor gap.** Comparing the minimum-memory runs (the floor with the fewest live buffers) still left the candidate 232 KiB above baseline at fast drain and 92 KiB above at slow drain. Both exceed the physical workstation bundle's 20 KiB floor gap and the candidate's 80 KiB per-worker scratch cap. What causes that extra virtual-machine floor gap (such as code layout or allocator rounding) remains unexplained.
+- **Run-order confounding on the physical workstation.** On the physical i9-10900K adoption bundle itself, an independent cold readback of the raw rows found that the high memory mode tracked pair position rather than the faster worker alone. All 7 high-mode runs occurred in the first position of a round, against 0 of 16 in the second (Fisher exact test p = 0.007). The candidate's median still failed its pre-registered bound, and the original frozen rejection verdict stands unchanged (separate owner review later approved promotion on the remaining evidence).
 
 ## 5\. What changes for every future benchmark
 
@@ -113,7 +134,7 @@ Both investigations turned directly into permanent rules for how we measure mibz
 
 - **Two-second settle pauses on physical workstations.** We replaced 0.2 s settle pauses with 2.0 s pauses so Intel hardware boost resets cleanly before every timed decode. We also avoid pinning parallel runs to fewer cores than their active thread count when measuring production scaling.
 - **Mode-aware counter analysis beside pooled ratios.** Every workstation bundle now records hardware cycle and instruction counters. Those counters separate clock-frequency drops from real executed work and check whether both arms occupied the same clock mode.
-- **Two-regime memory gates.** Zero-heap changes are checked tightly at one thread (within 1.010× or 0.5 MiB), where noise is below a quarter of a percent. Multi-thread continuous-integration cells use the calibrated noise bands and the project's 1.10× hard ceiling. Heap-adding designs must state their expected per-worker delta upfront and confirm linear scaling from one thread upward.
+- **Two-regime memory gates.** Zero-heap changes are checked tightly in a single-threaded sequential decode (within 1.010× or 0.5 MiB), where noise is below a quarter of a percent. *(30 November update: for a one-worker parallel pipeline, gate on the minimum floor, the within-mode shift or a sequential decode instead of a bare median.)* Multi-thread continuous-integration cells use the calibrated noise bands and the project's 1.10× hard ceiling. Heap-adding designs must state their expected per-worker delta upfront and confirm linear scaling from one thread upward.
 
 Pre-registered stop rules only protect your science if they do not cry wolf on normal hardware physics. Knowing how a 200-millisecond pause moves a desktop clock and how parallel queues move resident memory lets us keep our gates strict without chasing ghosts.
 
@@ -125,3 +146,5 @@ Pre-registered stop rules only protect your science if they do not cry wolf on n
 - Earlier 0.5.14 vs 0.5.15 release-scaling bundle re-analysed by clock mode: `origin/evidence` `bce3914d` (`release-scaling/run-20261127T140323Z.tar.gz`).
 - Multi-core turbo binning across active core counts: [cold readback notebook](<https://github.com/lmmx/mibz2/blob/c7fa3284/docs/notebook/2026-11-28-explore-scanner-inflation-is-clock.md>).
 - Strict-null peak-RSS calibration across 27 CI runs (6 server CPU models) and archived i9-10900K bundles: [calibration notebook](<https://github.com/lmmx/mibz2/blob/c7fa3284/docs/notebook/2026-11-28-rss-bound-calibration.md>), zero-heap bundles `77236472` ([\#1119](<https://github.com/lmmx/mibz2/pull/1119>)), `9de7b6e0` ([\#1034](<https://github.com/lmmx/mibz2/pull/1034>)), `9dacc085` ([\#1117](<https://github.com/lmmx/mibz2/pull/1117>)), and per-worker slab bundles `a6e427b1` ([\#1053](<https://github.com/lmmx/mibz2/pull/1053>)) and `e98948b6` ([\#1168](<https://github.com/lmmx/mibz2/pull/1168>)).
+- One-worker pipeline drain-timing intervention (30 November update): [drain-timing notebook](<https://github.com/lmmx/mibz2/blob/23338ce3/docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/README.md>) (`rule.txt`, `cells.jsonl`, `verdict.txt`, `analyse.py`) and [delta](<https://github.com/lmmx/mibz2/blob/23338ce3/frontier/deltas/2026-11-30-explore-lanes-rss-mode-timing.md>).
+- Physical i9-10900K bounded-slab four-lane adoption bundle and independent cold readbacks: `origin/evidence` `22f2d7d6` (`forward-adopt-rescue/run-20261128T164925Z.tar.gz`), [\#1449](<https://github.com/lmmx/mibz2/pull/1449>), [first cold readback](<https://github.com/lmmx/mibz2/blob/23338ce3/frontier/deltas/2026-11-28-forward-emission-promote-decision.md>), and [second cold readback](<https://github.com/lmmx/mibz2/blob/23338ce3/frontier/deltas/2026-11-28-forward-emission-promote-decision-2.md>).

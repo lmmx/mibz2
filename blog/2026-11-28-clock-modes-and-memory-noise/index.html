@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1a759c164bc6">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -1463,6 +1463,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="4. Two physical regimes of peak memory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#update-30-november-2026-one-worker-pipelines-are-still-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Update (30 November 2026): one-worker pipelines are still pipelines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3773,6 +3790,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="4. Two physical regimes of peak memory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#update-30-november-2026-one-worker-pipelines-are-still-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Update (30 November 2026): one-worker pipelines are still pipelines
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3850,9 +3884,11 @@ magnitude.</p>
 <li><strong>Identical binaries fail tight multi-thread memory gates almost every time.</strong> We collected 5,670
   paired observations across six AMD and Intel server chips. Every single zero-change run exceeded
   a 1.005× multi-thread peak-memory bound, and 40.7% exceeded 1.030×.</li>
-<li><strong>Single-thread peak memory is ten times quieter and catches real heap growth cleanly.</strong> Run-to-run
-  variation at one thread stays below 0.23%, and zero runs crossed 1.005×. Real per-worker heap
-  additions stand out at 17 to 25 standard deviations at one thread and scale linearly with workers.</li>
+<li><strong>Sequential single-thread peak memory is ten times quieter and catches real heap growth cleanly.</strong>
+  Run-to-run variation in a single-threaded sequential decode stays below 0.23%, and zero runs
+  crossed 1.005×. Real per-worker heap additions stand out at 17 to 25 standard deviations there and
+  scale linearly with workers. <em>(30 November update: a one-worker parallel pipeline can still jump
+  in discrete buffer steps as drain timing shifts; see <a href="#update-30-november-2026-one-worker-pipelines-are-still-pipelines">Section 4</a>.)</em></li>
 </ul>
 <h2 id="1-the-mystery-of-the-bimodal-desktop-runs">1. The mystery of the bimodal desktop runs<a class="headerlink" href="#1-the-mystery-of-the-bimodal-desktop-runs" title="Permanent link">&para;</a></h2>
 <p>Our ten-core Intel Core i9-10900K workstation normally repeats an 839 MB Wikidata decode within a
@@ -4062,10 +4098,10 @@ single server CPU family exhibited the same multi-threaded spread, with the wors
 reaching 1.0683×.</p>
 <h2 id="4-two-physical-regimes-of-peak-memory">4. Two physical regimes of peak memory<a class="headerlink" href="#4-two-physical-regimes-of-peak-memory" title="Permanent link">&para;</a></h2>
 <p>The null dataset did not merely show noise; it split cleanly into two distinct physical regimes.</p>
-<p>At one thread, peak resident memory is nearly deterministic. Across all seven corpora and 27 runs,
-the run-to-run standard deviation sits between 0.13% and 0.23%. Not a single one-thread cell ever
-crossed 1.005×; the highest observed ratio was 1.0047×. Single-block inputs stay just as quiet at
-every thread count because only one block can be in flight at once.</p>
+<p>At one thread in a sequential decode, peak resident memory is nearly deterministic. Across all seven
+corpora and 27 runs, the run-to-run standard deviation sits between 0.13% and 0.23%. Not a single
+one-thread cell ever crossed 1.005×; the highest observed ratio was 1.0047×. Single-block inputs
+stay just as quiet at every thread count because only one block can be in flight at once.</p>
 <p>Add multiple threads over multi-block files, and the run-to-run variation widens 7× to 20×. Run
 standard deviation jumps to between 0.94% and 2.59%, and single-pair spread reaches 9.1%. Thread
 scheduling shifts how many decoded output blocks sit queued ahead of the writer and how per-thread
@@ -4091,9 +4127,89 @@ worker. At one thread, those modest additions stood out immediately at 17.4 and 
 deviations against a 0.18% pair spread. Across one, eight and ten workers, the first grew linearly
 from +0.58 MiB to +4.10 MiB to +5.29 MiB. The second grew from +0.89 MiB at one worker to +6.38 MiB
 at eight.</p>
-<p>Queue jitter never behaves that way. It is silent at one thread and fluctuates unpredictably by two
-to six percent across multi-thread cells. Checking heap invariance at one thread and verifying
-linear growth across worker counts separates genuine footprint regressions from allocator weather.</p>
+<p>Queue jitter never behaves that way in a sequential decode. It is silent when only one block is
+processed at a time, and fluctuates unpredictably by two to six percent across multi-thread cells.
+Checking heap invariance on a sequential path and verifying linear growth across worker counts
+separates genuine footprint regressions from allocator weather.</p>
+<h3 id="update-30-november-2026-one-worker-pipelines-are-still-pipelines">Update (30 November 2026): one-worker pipelines are still pipelines<a class="headerlink" href="#update-30-november-2026-one-worker-pipelines-are-still-pipelines" title="Permanent link">&para;</a></h3>
+<p>The quiet single-thread regime above applies to a single-threaded <strong>sequential</strong> decode, where no
+output queue exists. It does <strong>not</strong> apply unchanged to a <strong>one-worker parallel pipeline</strong>—a
+scanner thread, one worker thread and the main reader thread sharing a pool of recycled decoded
+output buffers. Even with a single worker, peak resident memory records the highest number of
+recycled output buffers simultaneously live at any instant during the decode. Because each
+full-sized bzip2 output block holds roughly 900 KiB, shifts in how far the worker gets ahead of the
+reader move peak memory in discrete ~900 KiB steps. When individual runs split between a low mode
+and a high mode, a sample median simply lands on whichever mode holds slightly more than half the
+runs—measuring drain scheduling rather than per-worker heap allocation.</p>
+<p>We tested that mechanism directly in a pre-registered virtual-machine intervention. A
+bounded-scratch four-lane forward-walk candidate (capped at 80 KiB of per-worker scratch) had
+passed every throughput and multi-thread memory check on the i9-10900K, yet crossed the one-worker
+median memory bound by 868 KiB against a 512 KiB limit. We ran 24 shuffled four-cell rounds on a
+single pinned virtual CPU decoding four concatenated copies of the Wikidata extract, with 96 of 96
+outputs identical. Between cells we varied only the reader thread's drain speed, having it also
+compute a SHA-256 checksum of every decoded byte without touching decoder code or heap allocation:</p>
+<table>
+<thead>
+<tr>
+<th>one-worker pipeline cell (24 rounds, pinned VM CPU)</th>
+<th style="text-align: right;">median peak RSS</th>
+<th style="text-align: right;">floor (min RSS)</th>
+<th>900 KiB bins above floor</th>
+<th style="text-align: right;">median wall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline, fast drain</td>
+<td style="text-align: right;">33,358 KiB</td>
+<td style="text-align: right;">33,180 KiB</td>
+<td>0: 15 · 1: 4 · 2: 2 · 4: 3</td>
+<td style="text-align: right;">2.290 s</td>
+</tr>
+<tr>
+<td>Four-lane candidate, fast drain</td>
+<td style="text-align: right;">34,274 KiB</td>
+<td style="text-align: right;">33,412 KiB</td>
+<td>0: 13 · 1: 2 · 2: 3 · 4: 4 · 5: 2</td>
+<td style="text-align: right;">2.123 s</td>
+</tr>
+<tr>
+<td>Baseline, slow drain (reader checksum)</td>
+<td style="text-align: right;">39,096 KiB</td>
+<td style="text-align: right;">35,072 KiB</td>
+<td>0: 8 · 1: 1 · 4: 15</td>
+<td style="text-align: right;">6.495 s</td>
+</tr>
+<tr>
+<td>Four-lane candidate, slow drain (reader checksum)</td>
+<td style="text-align: right;">36,150 KiB</td>
+<td style="text-align: right;">35,164 KiB</td>
+<td>0: 11 · 1: 2 · 4: 11</td>
+<td style="text-align: right;">6.454 s</td>
+</tr>
+</tbody>
+</table>
+<p>At fast drain, the faster worker reproduced the ~900 KiB bimodal step. Candidate minus baseline
+median peak memory was +916 KiB, while median wall time fell from 2.290 s to 2.123 s. Slowing only
+the reader thread shifted the unchanged baseline's median peak memory upward by +5,738 KiB. It also
+flipped candidate minus baseline to −2,946 KiB. The median was tracking which mode of a bimodal
+buffer-count distribution held at least 13 of 24 runs, not heap added by the worker.</p>
+<p>Three caveats keep the scope of that finding exact:</p>
+<ul>
+<li><strong>Virtual-machine mechanism test only.</strong> The 24-round intervention ran on a single pinned virtual
+  CPU to isolate drain scheduling, not as a hardware transfer to the physical Core i9-10900K.</li>
+<li><strong>Unexplained virtual-machine floor gap.</strong> Comparing the minimum-memory runs (the floor with the
+  fewest live buffers) still left the candidate 232 KiB above baseline at fast drain and 92 KiB
+  above at slow drain. Both exceed the physical workstation bundle's 20 KiB floor gap and the
+  candidate's 80 KiB per-worker scratch cap. What causes that extra virtual-machine floor gap
+  (such as code layout or allocator rounding) remains unexplained.</li>
+<li><strong>Run-order confounding on the physical workstation.</strong> On the physical i9-10900K adoption bundle
+  itself, an independent cold readback of the raw rows found that the high memory mode tracked pair
+  position rather than the faster worker alone. All 7 high-mode runs occurred in the first position
+  of a round, against 0 of 16 in the second (Fisher exact test p = 0.007). The candidate's median
+  still failed its pre-registered bound, and the original frozen rejection verdict stands unchanged
+  (separate owner review later approved promotion on the remaining evidence).</li>
+</ul>
 <h2 id="5-what-changes-for-every-future-benchmark">5. What changes for every future benchmark<a class="headerlink" href="#5-what-changes-for-every-future-benchmark" title="Permanent link">&para;</a></h2>
 <p>Both investigations turned directly into permanent rules for how we measure mibz2 going forward:</p>
 <ul>
@@ -4103,11 +4219,13 @@ linear growth across worker counts separates genuine footprint regressions from 
 <li><strong>Mode-aware counter analysis beside pooled ratios.</strong> Every workstation bundle now records
   hardware cycle and instruction counters. Those counters separate clock-frequency drops from real
   executed work and check whether both arms occupied the same clock mode.</li>
-<li><strong>Two-regime memory gates.</strong> Zero-heap changes are checked tightly at one thread (within 1.010×
-  or 0.5 MiB), where noise is below a quarter of a percent. Multi-thread continuous-integration
-  cells use the calibrated noise bands and the project's 1.10× hard ceiling. Heap-adding designs
-  must state their expected per-worker delta upfront and confirm linear scaling from one thread
-  upward.</li>
+<li><strong>Two-regime memory gates.</strong> Zero-heap changes are checked tightly in a single-threaded
+  sequential decode (within 1.010× or 0.5 MiB), where noise is below a quarter of a percent.
+  <em>(30 November update: for a one-worker parallel pipeline, gate on the minimum floor, the
+  within-mode shift or a sequential decode instead of a bare median.)</em> Multi-thread
+  continuous-integration cells use the calibrated noise bands and the project's 1.10× hard ceiling.
+  Heap-adding designs must state their expected per-worker delta upfront and confirm linear scaling
+  from one thread upward.</li>
 </ul>
 <p>Pre-registered stop rules only protect your science if they do not cry wolf on normal hardware
 physics. Knowing how a 200-millisecond pause moves a desktop clock and how parallel queues move
@@ -4119,6 +4237,8 @@ resident memory lets us keep our gates strict without chasing ghosts.</p>
 <li>Earlier 0.5.14 vs 0.5.15 release-scaling bundle re-analysed by clock mode: <code>origin/evidence</code> <code>bce3914d</code> (<code>release-scaling/run-20261127T140323Z.tar.gz</code>).</li>
 <li>Multi-core turbo binning across active core counts: <a href="https://github.com/lmmx/mibz2/blob/c7fa3284/docs/notebook/2026-11-28-explore-scanner-inflation-is-clock.md">cold readback notebook</a>.</li>
 <li>Strict-null peak-RSS calibration across 27 CI runs (6 server CPU models) and archived i9-10900K bundles: <a href="https://github.com/lmmx/mibz2/blob/c7fa3284/docs/notebook/2026-11-28-rss-bound-calibration.md">calibration notebook</a>, zero-heap bundles <code>77236472</code> (<a href="https://github.com/lmmx/mibz2/pull/1119">#1119</a>), <code>9de7b6e0</code> (<a href="https://github.com/lmmx/mibz2/pull/1034">#1034</a>), <code>9dacc085</code> (<a href="https://github.com/lmmx/mibz2/pull/1117">#1117</a>), and per-worker slab bundles <code>a6e427b1</code> (<a href="https://github.com/lmmx/mibz2/pull/1053">#1053</a>) and <code>e98948b6</code> (<a href="https://github.com/lmmx/mibz2/pull/1168">#1168</a>).</li>
+<li>One-worker pipeline drain-timing intervention (30 November update): <a href="https://github.com/lmmx/mibz2/blob/23338ce3/docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/README.md">drain-timing notebook</a> (<code>rule.txt</code>, <code>cells.jsonl</code>, <code>verdict.txt</code>, <code>analyse.py</code>) and <a href="https://github.com/lmmx/mibz2/blob/23338ce3/frontier/deltas/2026-11-30-explore-lanes-rss-mode-timing.md">delta</a>.</li>
+<li>Physical i9-10900K bounded-slab four-lane adoption bundle and independent cold readbacks: <code>origin/evidence</code> <code>22f2d7d6</code> (<code>forward-adopt-rescue/run-20261128T164925Z.tar.gz</code>), <a href="https://github.com/lmmx/mibz2/pull/1449">#1449</a>, <a href="https://github.com/lmmx/mibz2/blob/23338ce3/frontier/deltas/2026-11-28-forward-emission-promote-decision.md">first cold readback</a>, and <a href="https://github.com/lmmx/mibz2/blob/23338ce3/frontier/deltas/2026-11-28-forward-emission-promote-decision-2.md">second cold readback</a>.</li>
 </ul>
 
 
@@ -4280,21 +4400,21 @@ resident memory lets us keep our gates strict without chasing ghosts.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/bench.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/couriers.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/blog.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/announce.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/frontier.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/observatory.js?v=1a759c164bc6"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/katex.js?v=1a759c164bc6"></script>
       
     
   </body>

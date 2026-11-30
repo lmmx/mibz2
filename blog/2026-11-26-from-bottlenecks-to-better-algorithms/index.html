@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1a759c164bc6">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -3952,10 +3952,20 @@ four concrete designs with their forecasts, costs and rejection tests. The gener
 performance analysis, operational laws and factorial design included, is in the earlier companion,
 <a href="../2026-11-25-the-decoder-as-a-queueing-network-notes/">Beneath the queueing network</a>, and is not
 repeated here.</p>
-<p>Every saving in sections 6 to 9 is a forecast. The designs come from a second pass over the
-experiment's results, referred to here as the design analysis
-(<a href="https://github.com/lmmx/mibz2/blob/7fab624eb204c591b0a72c925cf90bbad401396a/research/neon-movement/IDEAL-PARTS-2.md">the design analysis</a>); none has been built or measured, and each is
-written with the smallest measurement that would reject it.</p>
+<p>Every saving in sections 6 to 9 is a forecast against the 25 November decoder baseline. The designs
+come from a second pass over the experiment's results, referred to here as the design analysis
+(<a href="https://github.com/lmmx/mibz2/blob/7fab624eb204c591b0a72c925cf90bbad401396a/research/neon-movement/IDEAL-PARTS-2.md">the design analysis</a>); none had been built or measured when this companion was
+published, and each is written with the smallest measurement that would reject it.</p>
+<p><em>Update (30 November 2026).</em> Forward wiring with lanes (<a href="#8-forward-wiring-and-multi-lane-emission">§8</a>)
+has since been built and measured behind an experimental feature on the ten-core Core i9-10900K.
+In <a href="../2026-11-28-four-lanes-forward/#3-ten-core-measurements-and-the-bottleneck-flip">section 3 of Walking the Burrows–Wheeler cycle forward across four lanes</a>,
+it cut single-worker Wikidata decode time by 17.2% (1.353 s to 1.113 s) and flipped eight-worker
+decoding from worker-bound to scanner-bound. In the subsequent
+<a href="../2026-11-28-shrinking-worker-scratch-speeds-the-scanner/#4-the-causal-test-on-physical-silicon">bounded-scratch recheck</a>,
+limiting each worker's slab arena to 80 KiB removed 99.1% of the experimental eight-worker scanner
+cycle excess. Pinned-scanner throughput rose to 4.96 GB/s (169.1 ms against 191.0 ms baseline). The
+forecasts and comparison table below remain anchored to the 25 November decoder baseline; a current
+full ideal-parts matrix on the changed decoder still awaits measurement.</p>
 <h2 id="1-the-formal-design-space">1. The formal design space<a class="headerlink" href="#1-the-formal-design-space" title="Permanent link">&para;</a></h2>
 <p>The main post describes the decoder as a hybrid dynamical system and lists six things a redesign can
 change. Formally, such a system is a quadruple <span class="arithmatex">\(\mathcal H = (C, F, D, G)\)</span>. Its state <span class="arithmatex">\(x\)</span> <em>flows</em>,
@@ -4619,12 +4629,18 @@ peak memory under 75 MB.</p>
 </tr>
 </tbody>
 </table>
-<p>All four are forecasts by one analysis, with different degrees of support, and the one-worker figures
-say nothing directly about eight workers, where the scanner limits. Read with the experiment, they sort
-themselves. The fold and the forward wiring reduce the workers' demand and so lower the knee; the pooled
-scan removes the serial limit above it; and the largest prize lies in combining a worker-side reduction
-with the pooled scan. The induction schedule is narrow, but its census is the cheapest of the four
-measurements to run.</p>
+<p>All four are forecasts by one analysis against the 25 November decoder baseline, with different
+degrees of support, and the one-worker figures say nothing directly about eight workers, where the
+scanner limits. Read with the experiment, they sort themselves. The fold and the forward wiring
+reduce the workers' demand and so lower the knee; the pooled scan removes the serial limit above it;
+and the largest prize lies in combining a worker-side reduction with the pooled scan. The induction
+schedule is narrow, but its census is the cheapest of the four measurements to run. As noted in the
+30 November update above, forward wiring with lanes has since been built and measured behind an
+experimental feature
+(<a href="../2026-11-28-four-lanes-forward/#3-ten-core-measurements-and-the-bottleneck-flip">section 3 of Walking the Burrows–Wheeler cycle forward across four lanes</a>).
+A subsequent 80 KiB bounded-scratch arena removed 99.1% of excess eight-worker scanner cycles
+(<a href="../2026-11-28-shrinking-worker-scratch-speeds-the-scanner/#4-the-causal-test-on-physical-silicon">bounded-scratch recheck</a>).
+A renewed full ideal-parts matrix on the changed decoder still awaits measurement.</p>
 <p>Three mathematical questions remain open behind them. The first is closure: whether some representation
 of composed retained-row transitions stays compact after composition, which §4's negative result rules
 out only within one class. The second is a notion of moving together other than equal adjacent bytes,
@@ -4643,6 +4659,7 @@ main post's matrix, at the part of the decoder where it could pay.</p>
 <li>The induction counts: <a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/monodromy/2026-11-10-rauzy-veech.md">the induction record, §5.6</a>, and <a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/rauzy-census/README.md">the census</a>.</li>
 <li>The independent review of the experiment, <a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt.md">recorded in full</a>, and its reviews of the main post, <a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt-on-the-post.md">recorded in full</a>; journal §91.</li>
 <li><a href="https://github.com/lmmx/mibz2/pull/917">The floor run</a>.</li>
+<li>Follow-up measurements (30 November 2026 update): <a href="../2026-11-28-four-lanes-forward/#3-ten-core-measurements-and-the-bottleneck-flip">Walking the Burrows–Wheeler cycle forward across four lanes</a>, <a href="../2026-11-28-shrinking-worker-scratch-speeds-the-scanner/#4-the-causal-test-on-physical-silicon">How shrinking one thread's scratch memory sped up a different thread</a>, <a href="https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md">the bounded-scratch recheck verdict</a>, and <a href="https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/frontier/DECODER.md">the decoder system baseline</a>.</li>
 </ul>
 
 
@@ -4804,21 +4821,21 @@ main post's matrix, at the part of the decoder where it could pay.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/bench.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/couriers.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/blog.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/announce.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/frontier.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/observatory.js?v=1a759c164bc6"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/katex.js?v=1a759c164bc6"></script>
       
     
   </body>

@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1a759c164bc6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=801445faaff5">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1a759c164bc6">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4026,8 +4026,9 @@ How the resulting algorithms would work is the subject of a technical companion.
   the system cannot yet use it.</li>
 <li>The stand-in for emission still expanded every word into bytes, so the decoder's true floor is
   still to be measured.</li>
-<li>New mathematics can do less work (contraction) or make existing work yield more (enrichment); four
-  candidate algorithms follow, none yet built.</li>
+<li>New mathematics can do less work (contraction) or make existing work yield more (enrichment). Four
+  candidate algorithms followed, unbuilt on this 25 November decoder baseline; forward wiring with
+  lanes has since been built and measured (<a href="#8-from-characterisation-to-invention">§8</a>).</li>
 </ul>
 <div class="post-companion" data-role="has-companion">
 <p><strong>A technical companion</strong> develops the machinery: the interaction coefficients and their aliasing, the
@@ -4235,7 +4236,7 @@ give there. Two-part interactions carry about a fifth of the variation from six 
 one of them changes that conclusion entirely.</p>
 <h2 id="5-complementary-bottlenecks">5. Complementary bottlenecks<a class="headerlink" href="#5-complementary-bottlenecks" title="Permanent link">&para;</a></h2>
 <p>The interaction that dominates the experiment is between the scanner and construction. Its four
-configurations, as times rather than ratios:</p>
+configurations on the 25 November decoder baseline, as times rather than ratios:</p>
 <table>
 <thead>
 <tr>
@@ -4456,9 +4457,11 @@ be the answer in disguise, as each row's position in the text would be. Every ca
 by its real machine cost, in four currencies that keep a saving in one from being paid for in another
 (<a href="../2026-11-26-from-bottlenecks-to-better-algorithms/#5-the-four-currencies-of-computation">the companion, §5</a>).</p>
 <h3 id="four-candidates-and-what-they-answer">Four candidates, and what they answer<a class="headerlink" href="#four-candidates-and-what-they-answer" title="Permanent link">&para;</a></h3>
-<p>The measurements point to four concrete algorithms, each named by its mechanism. None has been built
-or measured; each comes with a forecast and with the smallest measurement that would reject it, and
-<a href="../2026-11-26-from-bottlenecks-to-better-algorithms/">the companion</a> develops them in turn.</p>
+<p>The measurements from the 25 November decoder baseline pointed to four concrete algorithms, each
+named by its mechanism. None had been built or measured when this post was written (see the
+30 November update in <a href="#8-from-characterisation-to-invention">§8</a> for the forward-lanes
+measurements); each comes with a forecast and with the smallest measurement that would reject it,
+and <a href="../2026-11-26-from-bottlenecks-to-better-algorithms/">the companion</a> develops them in turn.</p>
 <table>
 <thead>
 <tr>
@@ -4506,6 +4509,18 @@ word expansion in place.</p>
 ten workers. Once every other part is supplied, what binds at eight workers is the serial scan
 alone: 179.1 ms of 194.6 ms, or 92% of the wall
 (<a href="../2026-11-26-true-floor-and-pooled-scan/#2-what-remains-when-one-stage-at-a-time-is-real">the true-floor post</a>).</p>
+<p><em>Update (30 November 2026).</em> The matrix in §§4–5 records the 25 November decoder baseline, and one
+of its four candidates has since been built and measured. Behind an experimental feature on the
+ten-core Core i9-10900K, forward wiring with lanes cut single-worker Wikidata decode time by 17.2%
+(1.353 s to 1.113 s). At eight workers it flipped Wikidata from worker-bound to scanner-bound,
+reaching 184.4 ms with the real scanner and 168.3 ms with an ideal scanner
+(<a href="../2026-11-28-four-lanes-forward/#3-ten-core-measurements-and-the-bottleneck-flip">section 3 of Walking the Burrows–Wheeler cycle forward across four lanes</a>).
+In the subsequent <a href="../2026-11-28-shrinking-worker-scratch-speeds-the-scanner/#4-the-causal-test-on-physical-silicon">bounded-scratch recheck</a>,
+limiting each worker's slab arena to 80 KiB removed 99.1% of the experimental eight-worker scanner
+cycle excess, cutting excess scaling from 4.17% to 0.04%. Eight-worker peak memory fell below
+baseline (103.29 MiB against 104.61 MiB), and pinned-scanner throughput rose from 4.69 GB/s to
+4.96 GB/s (169.1 ms against 191.0 ms). Because the decoder itself has moved on since 25 November, a
+current full ideal-parts matrix still awaits measurement.</p>
 <p>Each measurement that remains has a single decision to make, and then it stops
 (<a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/plan.md">the plan</a>).</p>
 <table>
@@ -4549,6 +4564,7 @@ at all.</p>
 <li>The emission accounting: <a href="https://github.com/lmmx/mibz2/blob/7fab624eb204c591b0a72c925cf90bbad401396a/research/neon-movement/IDEAL-PARTS-2.md">the design analysis</a>; journal §90.</li>
 <li>The independent review of the experiment, <a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt.md">recorded in full</a>, and its review of an earlier version of this post, <a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt-on-the-post.md">recorded in full</a>; journal §91.</li>
 <li><a href="https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/plan.md">The plan</a>, and <a href="https://github.com/lmmx/mibz2/pull/917">the floor run</a>.</li>
+<li>Follow-up measurements (30 November 2026 update): <a href="../2026-11-28-four-lanes-forward/#3-ten-core-measurements-and-the-bottleneck-flip">Walking the Burrows–Wheeler cycle forward across four lanes</a>, <a href="../2026-11-28-shrinking-worker-scratch-speeds-the-scanner/#4-the-causal-test-on-physical-silicon">How shrinking one thread's scratch memory sped up a different thread</a>, <a href="https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md">the bounded-scratch recheck verdict</a>, and <a href="https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/frontier/DECODER.md">the decoder system baseline</a>.</li>
 </ul>
 
 
@@ -4710,21 +4726,21 @@ at all.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/bench.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/couriers.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/blog.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/announce.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/frontier.js?v=1a759c164bc6"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/observatory.js?v=1a759c164bc6"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=801445faaff5"></script>
+        <script src="../../assets/javascripts/katex.js?v=1a759c164bc6"></script>
       
     
   </body>
