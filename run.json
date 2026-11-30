@@ -1,14 +1,14 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T21:36:43Z",
   "mode": "reswarm",
-  "reason": "40 of 40 own-clone peers started on hosted devbox from master 2567fc6 after Peer 1 preflight, 0 refused; awaiting completions for custody",
+  "reason": "Peer 01 verified (depart --repo exit 0, clean worktree, 0 procs, hold released, merged PR #1884) and retired; 39 active",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T19:36:43Z",
   "state": "active",
-  "unarchived": 40,
-  "updated_at": "2026-11-30T19:43:17Z"
+  "unarchived": 39,
+  "updated_at": "2026-11-30T19:58:26Z"
 }
