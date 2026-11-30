@@ -380,14 +380,57 @@ def now():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
 
 
-def load(dirname):
-    """Every TOML item in a frontier directory, with its path."""
-    items = []
+def _read_utf8(p, rel):
+    """A frontier file's text, or (None, a named error) when it is a broken link, unreadable or not UTF-8."""
+    if p.is_symlink() and not p.exists():
+        return None, f"{rel}: broken symlink"
+    try:
+        return p.read_bytes().decode("utf-8"), None
+    except UnicodeDecodeError as exc:
+        return None, f"{rel}: invalid UTF-8 ({exc.reason} at byte {exc.start})"
+    except OSError as exc:
+        return None, f"{rel}: unreadable ({exc.strerror or exc})"
+
+
+def _toml_or_empty(p):
+    """A TOML file's table, or {} when it cannot be read or parsed (load_checked names that defect)."""
+    text, err = _read_utf8(p, str(p))
+    try:
+        return tomllib.loads(text) if err is None else {}
+    except tomllib.TOMLDecodeError:
+        return {}
+
+
+def load_checked(dirname):
+    """The TOML items in a frontier directory and a named error for each file that cannot be loaded.
+
+    One bad file (invalid TOML, invalid UTF-8, a broken symlink, a top-level array) is reported by
+    name; it never hides the others or surfaces as a traceback.
+    """
+    items, errs = [], []
     for p in sorted((ROOT / dirname).glob("*.toml")):
-        with open(p, "rb") as f:
-            d = tomllib.load(f)
+        rel = f"{dirname}/{p.name}"
+        text, err = _read_utf8(p, rel)
+        if err:
+            errs.append(err)
+            continue
+        try:
+            d = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as exc:
+            errs.append(f"{rel}: invalid TOML ({exc})")
+            continue
         d["_path"] = p
         items.append(d)
+    return items, errs
+
+
+def load(dirname):
+    """Every TOML item in a frontier directory, with its path; a named error and exit 2 on a bad file."""
+    items, errs = load_checked(dirname)
+    if errs:
+        for e in errs:
+            print(f"error: {e}", file=sys.stderr)
+        sys.exit(2)
     return items
 
 
@@ -406,15 +449,53 @@ def _parse_head(lines, head):
     return h
 
 
-def heads(dirname, head):
-    """The `key: value` header lines of each Markdown file in a directory, newest name first."""
-    out = []
+def heads_checked(dirname, head):
+    """Each Markdown file's header lines in a directory, newest name first, and a named error per unreadable file."""
+    out, errs = [], []
     for p in sorted((ROOT / dirname).glob("*.md"), reverse=True):
         if p.name == "README.md":
             continue
-        lines = p.read_text().splitlines()
+        text, err = _read_utf8(p, f"{dirname}/{p.name}")
+        if err:
+            errs.append(err)
+            continue
+        lines = text.splitlines()
         out.append((p, lines, _parse_head(lines, head)))
+    return out, errs
+
+
+def heads(dirname, head):
+    """The `key: value` header lines of each Markdown file in a directory, newest name first.
+
+    An unreadable file is skipped with a named warning (check reports it as an error), so one bad
+    delta never stops brief or status.
+    """
+    out, errs = heads_checked(dirname, head)
+    for e in errs:
+        print(f"warning: {e}", file=sys.stderr)
     return out
+
+
+def read_tsv_checked(name, cols):
+    """A frontier TSV's rows (header first) and its shape errors: missing, unreadable, empty, header, width."""
+    p = ROOT / name
+    if not p.exists() and not p.is_symlink():
+        return [], [f"{name}: file does not exist"]
+    text, err = _read_utf8(p, name)
+    if err:
+        return [], [err]
+    rows = [r.split("\t") for r in text.splitlines()]
+    if not rows:
+        return [], [f"{name}: file is empty; its header must be {cols}"]
+    errs = [f"{name}: header must be {cols}"] if rows[0] != cols else []
+    errs += [f"{name} line {i + 1}: {len(r)} columns" for i, r in enumerate(rows) if len(r) != len(cols)]
+    return rows, errs
+
+
+def brief_section(readme_text):
+    """The text between README.md's brief markers, or None when either marker is missing."""
+    m = re.search(r"<!-- brief -->(.*?)<!-- /brief -->", readme_text, re.S)
+    return m.group(1).strip() if m else None
 
 
 def _fetch_master(strict=False):
@@ -797,6 +878,14 @@ def table(rows):
     """A Markdown table from rows of strings, the first row the header."""
     out = ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
     return out + ["| " + " | ".join(r) + " |" for r in rows[1:]]
+
+
+def _tsv_table(name, cols):
+    """A frontier TSV as a Markdown table; an unreadable or empty file is a one-line note, never a traceback."""
+    rows, errs = read_tsv_checked(name, cols)
+    if not rows:
+        return [f"_{errs[0] if errs else name + ': empty'}; `frontier.py check` names the defect._"]
+    return table(rows)
 
 
 def claim_header(body):
@@ -3742,9 +3831,9 @@ def render():
         for p, _, h in heads("deltas", DELTA_HEAD)[:12]
     ] or ["- none"]
     out += ["", "## Dead ends (`dead-ends.tsv`)", ""]
-    out += table([line.split("\t") for line in (ROOT / "dead-ends.tsv").read_text().splitlines()])
+    out += _tsv_table("dead-ends.tsv", DEAD_COLS)
     out += ["", "## The surface (`surface.tsv`)", ""]
-    out += table([line.split("\t") for line in (ROOT / "surface.tsv").read_text().splitlines()])
+    out += _tsv_table("surface.tsv", SURFACE_COLS)
     done = [c["id"] for c in every if c.get("status") in ("done", "dropped")]
     return "\n".join(out + ["", f"Closed: {', '.join(done) or 'none'}.", ""])
 
@@ -3933,7 +4022,8 @@ def _claim_field_errors(c):
 def check(pr_event=None):
     """Validate the frontier's files (five checks); return 1 on any error."""
     errs, warn = [], []
-    claims, cards = load("claims"), load("blog")
+    (claims, claim_errs), (cards, card_errs) = load_checked("claims"), load_checked("blog")
+    errs += claim_errs + card_errs
     ledger_rows = None
     merged_prs = None
     merged_err = None
@@ -4103,19 +4193,27 @@ def check(pr_event=None):
                     )
                 elif "/flags/" in path and st.startswith("M"):
                     rc_old, old_body = git("show", f"{base}:{path}")
-                    if rc_old == 0 and (REPO / path).exists():
+                    cur_text = _read_utf8(REPO / path, path)[0] if (REPO / path).exists() else None
+                    if rc_old == 0 and cur_text is not None:
                         old_h = _parse_head(old_body.splitlines(), FLAG_HEAD)
-                        cur_h = _parse_head((REPO / path).read_text().splitlines(), FLAG_HEAD)
+                        cur_h = _parse_head(cur_text.splitlines(), FLAG_HEAD)
                         if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
                             errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
             elif path.endswith(".toml") and st.startswith("D"):
                 errs.append(f"{path}: a claim or card is never deleted; drop it with the reason (or merged_into)")
             elif path.endswith(".toml") and st.startswith("M"):
                 rc_old, old_body = git("show", f"{base}:{path}")
+                old_c = cur_c = None
                 if rc_old == 0 and (REPO / path).exists():
-                    old_c = tomllib.loads(old_body)
-                    cur_c = tomllib.loads((REPO / path).read_text())
-                    if old_c.get("stop_test", "").strip() != cur_c.get("stop_test", "").strip():
+                    # An unparseable side is already a named load error above (check fails); compare
+                    # only when both parse, so the frozen-field tests never raise a traceback.
+                    try:
+                        old_c = tomllib.loads(old_body)
+                        cur_c = tomllib.loads((REPO / path).read_bytes().decode("utf-8"))
+                    except (tomllib.TOMLDecodeError, UnicodeDecodeError, OSError):
+                        old_c = cur_c = None
+                if old_c is not None and cur_c is not None:
+                    if str(old_c.get("stop_test", "")).strip() != str(cur_c.get("stop_test", "")).strip():
                         errs.append(f"{path}: stop_test is frozen once committed (C2)")
                     # Consolidation may narrow or merge release-critical work, never make it vanish.
                     critical = old_c.get("priority") == 1 or old_c.get("kind") == "run" or str(
@@ -4123,7 +4221,7 @@ def check(pr_event=None):
                     dest = cur_c.get("merged_into")
                     if dest and dest != old_c.get("merged_into"):
                         tp = ROOT / "claims" / f"{dest}.toml"
-                        if tp.exists() and tomllib.loads(tp.read_text()).get("status") == "dropped":
+                        if tp.exists() and _toml_or_empty(tp).get("status") == "dropped":
                             errs.append(f"{path}: merged_into {dest!r} is itself dropped; name the live claim")
                     if (critical and cur_c.get("status") == "dropped"
                             and old_c.get("status") not in ("done", "dropped")
@@ -4133,30 +4231,23 @@ def check(pr_event=None):
         rc_dead, old_dead = git("show", f"{base}:frontier/dead-ends.tsv")
         if rc_dead == 0:
             cur_dead = {
-                line
-                for line in (ROOT / "dead-ends.tsv").read_text().splitlines()[1:]
-                if line.strip()
+                "\t".join(r)
+                for r in read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0][1:]
+                if "\t".join(r).strip()
             }
             for row_line in old_dead.splitlines()[1:]:
                 if row_line.strip() and row_line not in cur_dead:
                     errs.append(
                         f"frontier/dead-ends.tsv: existing verdict {row_line.split(chr(9), 1)[0]!r} was removed or rewritten"
                     )
-    # 4. the surface's shape
-    rows = [r.split("\t") for r in (ROOT / "surface.tsv").read_text().splitlines()]
-    errs += [f"surface.tsv: header must be {SURFACE_COLS}"] if rows[0] != SURFACE_COLS else []
-    errs += [
-        f"surface.tsv line {i + 1}: {len(r)} columns"
-        for i, r in enumerate(rows)
-        if len(r) != len(SURFACE_COLS)
-    ]
-    dead = [r.split("\t") for r in (ROOT / "dead-ends.tsv").read_text().splitlines()]
-    errs += [f"dead-ends.tsv: header must be {DEAD_COLS}"] if dead[0] != DEAD_COLS else []
-    errs += [
-        f"dead-ends.tsv line {i + 1}: {len(r)} columns"
-        for i, r in enumerate(dead)
-        if len(r) != len(DEAD_COLS)
-    ]
+    # 4. the surface's shape (and the dead ends', and the brief markers brief reads)
+    errs += read_tsv_checked("surface.tsv", SURFACE_COLS)[1]
+    errs += read_tsv_checked("dead-ends.tsv", DEAD_COLS)[1]
+    readme, readme_err = _read_utf8(ROOT / "README.md", "README.md")
+    if readme_err:
+        errs.append(readme_err)
+    elif brief_section(readme) is None:
+        errs.append("README.md: missing the <!-- brief --> ... <!-- /brief --> markers that brief prints")
     # 5. the admission budget and protected files (warnings, using origin/master config)
     try:
         base_cfg = config("origin/master") if base else config()
@@ -4202,8 +4293,13 @@ def brief_rule(rules=False):
     section differs from what this checkout last printed (with a note saying so). The cursor is a local,
     disposable file: deleting it, or an unreadable one, only means the rule is printed again.
     """
-    m = re.search(r"<!-- brief -->(.*?)<!-- /brief -->", (ROOT / "README.md").read_text(), re.S)
-    text = m.group(1).strip()
+    readme, err = _read_utf8(ROOT / "README.md", "frontier/README.md")
+    text = brief_section(readme) if readme is not None else None
+    if text is None:
+        return (
+            f"## The loop: unavailable ({err or 'frontier/README.md is missing its <!-- brief --> markers'})\n"
+            "Read frontier/README.md directly; `frontier.py check` names the defect."
+        )
     digest = hashlib.sha256(text.encode()).hexdigest()[:12]
     cursor = brief_cursor()
     try:
@@ -4366,7 +4462,7 @@ def brief(can, rules=False):
         print(
             f"\n## Or explore or synthesise (about one session in five): {', '.join(c['id'] for c in other)}"
         )
-    n_dead = len((ROOT / "dead-ends.tsv").read_text().splitlines()) - 1
+    n_dead = max(len(read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0]) - 1, 0)
     print(
         f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Read it before proposing a direction."
     )
