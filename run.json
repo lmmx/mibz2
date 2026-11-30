@@ -1,14 +1,14 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T19:49:54Z",
   "mode": "reswarm",
-  "reason": "Peers 5 (#1836) and 9 (#1812) retired after depart --repo exit 0; Peer 3 errored (depart --repo exit 0, 0 holds); 17 peers active",
+  "reason": "Peers 5 (#1836), 8 (#1843), 9 (#1812) retired after depart --repo exit 0; Peer 3 errored (depart --repo exit 0, 0 holds); 16 peers active",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-30T17:49:54Z",
   "state": "active",
-  "unarchived": 18,
-  "updated_at": "2026-11-30T18:10:35Z"
+  "unarchived": 17,
+  "updated_at": "2026-11-30T18:12:31Z"
 }
