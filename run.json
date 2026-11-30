@@ -229,11 +229,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "09:53Z: #1 archived; #5 completed but its PR creation was refused by the classifier (branch explore-walk-cliff-clock pushed, incident on branch), not archived; 4 working",
+  "reason": "09:59Z: no new archivals; #5 awaits PR handoff; #2 review_ready; #3,#4,#6 working",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-11-30T09:52:49Z"
+  "updated_at": "2026-11-30T09:59:01Z"
 }
