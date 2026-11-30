@@ -244,7 +244,8 @@ fn the_existing_plan_otherwise() {
         (Machine::pinned_i9(10), 8, false, 8, false),
         (Machine::pinned_i9(8), 8, false, 6, true),
         (Machine::pinned_i9(10), 10, false, 7, true),
-        (Machine::pinned_i9(7), 7, false, 7, false),
+        (Machine::pinned_i9(7), 7, false, 6, true),
+        (Machine::pinned_i9(9), 9, false, 7, true),
         // fewer cores than the threads asked: never trimmed
         (Machine::pinned_i9(4), 6, false, 6, false),
         (Machine::pinned_i9(4), 8, false, 8, false),

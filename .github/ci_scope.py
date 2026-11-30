@@ -19,13 +19,19 @@ def lightweight(path):
         "docs/RELEASING.md",
         "frontier/config.toml",
         "frontier/limits.toml",
+        "frontier/swarm.toml",
         "frontier/surface.tsv",
         "frontier/dead-ends.tsv",
+        "frontier/ledger.tsv",
+        "frontier/atlas/catalog.json",
+        "frontier/model/receipt.json",
     }:
         return True
     if path.endswith(".md") and path.startswith(
-        ("docs/journal/", "docs/team/", "docs/site/", "frontier/")
+        ("docs/journal/", "docs/notebook/", "docs/team/", "docs/site/", "frontier/")
     ):
+        return True
+    if path.startswith("frontier/editorial/") and path.endswith(".json"):
         return True
     return (
         path.startswith(("frontier/claims/", "frontier/blog/"))
@@ -82,15 +88,36 @@ def classify():
 
 
 def self_test():
-    assert not full_suite(["frontier/config.toml", "frontier/limits.toml", "frontier/flags/example.md"])
-    assert not full_suite(["docs/journal/entry.md", "docs/site/blog/post.md"])
-    assert not full_suite(["frontier/claims/new.toml", "frontier/surface.tsv"])
+    assert not full_suite([
+        "frontier/config.toml", "frontier/limits.toml",
+        "frontier/swarm.toml", "frontier/flags/example.md",
+    ])
+    assert not full_suite([
+        "docs/journal/entry.md",
+        "docs/notebook/2026-11-30-note/README.md",
+        "docs/site/blog/post.md",
+    ])
+    assert not full_suite([
+        "frontier/claims/new.toml", "frontier/surface.tsv", "frontier/ledger.tsv",
+    ])
+    assert not full_suite([
+        "frontier/editorial/12e149b06406ae5d60cf5718.json",
+        "frontier/editorial/config.json",
+        "frontier/atlas/catalog.json",
+        "frontier/model/receipt.json",
+    ])
     for path in (
         "src/lib.rs", "tests/fixtures/induction-prose.txt", "Cargo.toml",
         "Cargo.lock", "pyproject.toml", "python/mibz2/__init__.py",
         "examples/probe.rs", "bench/recipe.sh", ".github/workflows/test.yml",
         ".github/ci_scope.py", "frontier/tools/frontier.py",
-        "docs/scripts/build.py", "docs/journal/model.py", "unknown.file",
+        "docs/scripts/build.py", "docs/journal/model.py",
+        "docs/notebook/2026-11-30-note/verify.py",
+        "docs/notebook/2026-11-30-note/mmapdrv.rs",
+        "frontier/editorial/tool.py",
+        "frontier/convergence/fixtures.json",
+        "frontier/flux/replay-03c7dc.json",
+        "unknown.file",
         "README.md", "CHANGELOG.md", "rust-toolchain.toml",
     ):
         assert full_suite(["docs/journal/entry.md", path]), path

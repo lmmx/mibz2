@@ -1,0 +1,36 @@
+id = "leaner-run-length-expander"
+title = "A leaner expander for bzip2's first run-length step"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+pr = 1807
+owned_paths = []
+needs_louis = ""
+stage = "published"
+post = "docs/site/blog/2026-11-30-leaner-run-length-expander.md"
+drafted_by = "claude"
+reviewed_by = "antigravity"
+news_kind = "advance"
+news = "mibz2 0.5.22 expands bzip2's run-length step with half the vector loads and no library calls, cutting the stage by 45% and single-thread text decoding by about 7% on three processors."
+changes = [1703]
+editorial_topics = ["ff6c699ab375427f3e1c6cee"]
+question = """
+Editorial gap ff6c699ab375427f3e1c6cee: the default-path RLE1 kernel shipped in v0.5.22 had no post. Explain the neighbour-comparison run test on a worked example, the fixed-width stores, the measured stage and end-to-end effect on every machine, and the same-binary switch that separated the kernel from code placement.
+"""
+why = """
+A demonstrated default-path advance and a reusable measurement lesson (code placement alone produces 2-3% secondary losses), absent from every published post.
+"""
+stop_test = """
+The board's rules: strict build, check_render.py, check_prose.py reader gate; every figure traced to the adoption registration, the runtime-switch registration and the 0.5.22 release readback.
+"""
+done_when = """
+Published; follow-up passes (simulated reader, link-and-gloss) may improve it in small PRs.
+"""
+links = [
+  "docs/notebook/2026-11-30-rle1-raw-unrle-adopt-registration.md",
+  "docs/notebook/2026-11-30-rle1-unrle-runtime-switch-registration.md",
+  "docs/notebook/2026-11-29-explore-rle1-placebo-layout.md",
+  "frontier/deltas/2026-11-30-release-0-5-22-readback.md",
+]

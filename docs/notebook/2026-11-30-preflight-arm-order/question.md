@@ -1,0 +1,5 @@
+# Does binary order account for the text regression at 10 threads?
+
+Freeze this diagnostic before inspecting the raw rows. Use all archived release-preflight bundles through evidence commit d82e1a34. Verify each compressed bundle against its sidecar. For the text and Wikidata 10-thread cells, group each round's candidate/base wall ratio by which binary actually ran first. Use the row sequence only if it preserves execution order, as confirmed from the runner. Report counts and geometric means, including the full paired estimate. If a bundle lacks two identifiable arms or either order, say so.
+
+For the failing 0.5.23 candidate, a geometric mean above one in both orders would rule out the narrow explanation that only one order exhibits a slowdown on average. A crossover between the two orders would leave a position-sensitive result, without attributing the release failure to order alone. Compare signs across earlier bundles as context. No reruns, release decision, or changes to the frozen gate.

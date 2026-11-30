@@ -11,8 +11,9 @@ mod band_bipartite;
 mod open_core;
 
 use band_bipartite::{
-    contract_generic_bijection, run_band_bipartite, run_band_bipartite_v2, BandBipConfig,
-    BandBipScratch, BlockMetrics, BuildTimings, DigramMode,
+    contract_generic_bijection, run_band_bipartite, run_band_bipartite_v2, run_band_bipartite_v3,
+    run_band_bipartite_v4, run_band_bipartite_v5, BandBipConfig, BandBipScratch, BlockMetrics,
+    BuildTimings, DigramMode,
 };
 use mibz2::bwt::{build, walk, TVector};
 use mibz2::stream::{Event, Scanner, SliceSource};
@@ -377,6 +378,9 @@ enum ArmKind {
     CtrlFwd4Lane,
     BandBip(BandBipConfig),
     BandBipV2(BandBipConfig),
+    BandBipV3(BandBipConfig),
+    BandBipV4(BandBipConfig, u32),
+    BandBipV5(BandBipConfig, u32),
 }
 
 struct ArmSpec {
@@ -517,6 +521,41 @@ fn run_one_arm(
             collect_metrics,
             out,
         ),
+        ArmKind::BandBipV3(cfg) => run_band_bipartite_v3(
+            core,
+            scratch,
+            &blk.records,
+            blk.n,
+            blk.p,
+            PROD_LIMIT,
+            cfg,
+            collect_metrics,
+            out,
+        ),
+        ArmKind::BandBipV4(cfg, min_reuse) => run_band_bipartite_v4(
+            core,
+            scratch,
+            &blk.records,
+            blk.n,
+            blk.p,
+            PROD_LIMIT,
+            cfg,
+            min_reuse,
+            collect_metrics,
+            out,
+        ),
+        ArmKind::BandBipV5(cfg, min_reuse) => run_band_bipartite_v5(
+            core,
+            scratch,
+            &blk.records,
+            blk.n,
+            blk.p,
+            PROD_LIMIT,
+            cfg,
+            min_reuse,
+            collect_metrics,
+            out,
+        ),
     }
 }
 
@@ -599,6 +638,171 @@ fn all_exact_arms() -> Vec<ArmSpec> {
                 four_lane: false,
                 min_cut_frac: 0.0,
             }),
+        },
+        ArmSpec {
+            name: "v3_B1_uncompact",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::FullShort,
+                compact: false,
+                four_lane: false,
+                min_cut_frac: 0.0,
+            }),
+        },
+        ArmSpec {
+            name: "v3_B2_compact",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::FullShort,
+                compact: true,
+                four_lane: false,
+                min_cut_frac: 0.0,
+            }),
+        },
+        ArmSpec {
+            name: "v3_B3_compact_4l",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::FullShort,
+                compact: true,
+                four_lane: true,
+                min_cut_frac: 0.0,
+            }),
+        },
+        ArmSpec {
+            name: "v3_B4_lit_only",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::LitOnly,
+                compact: true,
+                four_lane: false,
+                min_cut_frac: 0.0,
+            }),
+        },
+        ArmSpec {
+            name: "v3_B4_lit_only_4l",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::LitOnly,
+                compact: true,
+                four_lane: true,
+                min_cut_frac: 0.0,
+            }),
+        },
+        ArmSpec {
+            name: "v4_B1_uncompact",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: false,
+                    four_lane: false,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B2_compact",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B3_compact_4l",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B4_lit_only",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B4_lit_only_4l",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B1_uncompact",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: false,
+                    four_lane: false,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B2_compact",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B3_compact_4l",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B4_lit_only",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B4_lit_only_4l",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.0,
+                },
+                0,
+            ),
         },
     ]
 }
@@ -765,7 +969,7 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
 
     println!("\n--- Phase breakdown (median ms across {repeats} repeats) ---");
     println!(
-        "{:<22} {:>7} {:>7} {:>7} {:>8} {:>7} {:>7} {:>7} {:>7} {:>7} {:>6} {:>6}",
+        "{:<22} {:>7} {:>7} {:>7} {:>8} {:>7} {:>7} {:>7} {:>7} {:>7} {:>7} {:>6} {:>6}",
         "arm",
         "a6a",
         "a6b",
@@ -773,6 +977,7 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
         "cens+cut",
         "dict",
         "rank",
+        "qdec",
         "wire",
         "emit",
         "isect/b",
@@ -786,7 +991,7 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
         };
         let m = &metrics[ai];
         println!(
-            "{:<22} {:>7.2} {:>7.2} {:>7.2} {:>8.2} {:>7.2} {:>7.2} {:>7.2} {:>7.2} {:>7.0} {:>6.0} {:>6}",
+            "{:<22} {:>7.2} {:>7.2} {:>7.2} {:>8.2} {:>7.2} {:>7.2} {:>7.2} {:>7.2} {:>7.2} {:>7.0} {:>6.0} {:>6}",
             arm.name,
             med(|t| t.a6a_ns),
             med(|t| t.a6b_ns),
@@ -794,6 +999,7 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
             med(|t| t.census_cut_ns),
             med(|t| t.dict_mat_ns),
             med(|t| t.rank_build_ns),
+            med(|t| t.qdec_ns),
             med(|t| t.wire_ns),
             med(|t| t.emit_ns),
             m.isect_intervals as f64 / nb as f64,
@@ -860,38 +1066,11 @@ fn cmd_train(wiki_path: &str, repeats: usize) {
             kind: ArmKind::CtrlFwd4Lane,
         },
         ArmSpec {
-            name: "v1_B2_compact",
-            kind: ArmKind::BandBip(BandBipConfig {
-                mode: DigramMode::FullShort,
-                compact: true,
-                four_lane: false,
-                min_cut_frac: 0.15,
-            }),
-        },
-        ArmSpec {
-            name: "v2_B1_uncompact",
-            kind: ArmKind::BandBipV2(BandBipConfig {
-                mode: DigramMode::FullShort,
-                compact: false,
-                four_lane: false,
-                min_cut_frac: 0.15,
-            }),
-        },
-        ArmSpec {
             name: "v2_B2_compact",
             kind: ArmKind::BandBipV2(BandBipConfig {
                 mode: DigramMode::FullShort,
                 compact: true,
                 four_lane: false,
-                min_cut_frac: 0.15,
-            }),
-        },
-        ArmSpec {
-            name: "v2_B3_compact_4l",
-            kind: ArmKind::BandBipV2(BandBipConfig {
-                mode: DigramMode::FullShort,
-                compact: true,
-                four_lane: true,
                 min_cut_frac: 0.15,
             }),
         },
@@ -905,13 +1084,118 @@ fn cmd_train(wiki_path: &str, repeats: usize) {
             }),
         },
         ArmSpec {
-            name: "v2_B4_lit_only_4l",
-            kind: ArmKind::BandBipV2(BandBipConfig {
-                mode: DigramMode::LitOnly,
+            name: "v3_B2_compact",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::FullShort,
                 compact: true,
-                four_lane: true,
+                four_lane: false,
                 min_cut_frac: 0.15,
             }),
+        },
+        ArmSpec {
+            name: "v3_B4_lit_only",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::LitOnly,
+                compact: true,
+                four_lane: false,
+                min_cut_frac: 0.15,
+            }),
+        },
+        ArmSpec {
+            name: "v4_B2_compact",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B3_compact_4l",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B4_lit_only",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B4_lit_only_4l",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B2_compact",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B3_compact_4l",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B4_lit_only",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B4_lit_only_4l",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: 0.15,
+                },
+                8,
+            ),
         },
     ];
     bench_suite("TRAIN wikidata[0..117]", train, &arms, repeats, false);
@@ -932,38 +1216,11 @@ fn cmd_bench(wiki_path: &str, repeats: usize, min_cut: f64) {
             kind: ArmKind::CtrlFwd4Lane,
         },
         ArmSpec {
-            name: "v1_B2_compact",
-            kind: ArmKind::BandBip(BandBipConfig {
-                mode: DigramMode::FullShort,
-                compact: true,
-                four_lane: false,
-                min_cut_frac: min_cut,
-            }),
-        },
-        ArmSpec {
-            name: "v2_B1_uncompact",
-            kind: ArmKind::BandBipV2(BandBipConfig {
-                mode: DigramMode::FullShort,
-                compact: false,
-                four_lane: false,
-                min_cut_frac: min_cut,
-            }),
-        },
-        ArmSpec {
             name: "v2_B2_compact",
             kind: ArmKind::BandBipV2(BandBipConfig {
                 mode: DigramMode::FullShort,
                 compact: true,
                 four_lane: false,
-                min_cut_frac: min_cut,
-            }),
-        },
-        ArmSpec {
-            name: "v2_B3_compact_4l",
-            kind: ArmKind::BandBipV2(BandBipConfig {
-                mode: DigramMode::FullShort,
-                compact: true,
-                four_lane: true,
                 min_cut_frac: min_cut,
             }),
         },
@@ -977,13 +1234,106 @@ fn cmd_bench(wiki_path: &str, repeats: usize, min_cut: f64) {
             }),
         },
         ArmSpec {
-            name: "v2_B4_lit_only_4l",
-            kind: ArmKind::BandBipV2(BandBipConfig {
-                mode: DigramMode::LitOnly,
+            name: "v3_B2_compact",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::FullShort,
                 compact: true,
-                four_lane: true,
+                four_lane: false,
                 min_cut_frac: min_cut,
             }),
+        },
+        ArmSpec {
+            name: "v3_B4_lit_only",
+            kind: ArmKind::BandBipV3(BandBipConfig {
+                mode: DigramMode::LitOnly,
+                compact: true,
+                four_lane: false,
+                min_cut_frac: min_cut,
+            }),
+        },
+        ArmSpec {
+            name: "v4_B2_compact",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: min_cut,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B4_lit_only",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: min_cut,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v4_B4_lit_only_4l",
+            kind: ArmKind::BandBipV4(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: min_cut,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B2_compact",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: min_cut,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B3_compact_4l",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::FullShort,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: min_cut,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B4_lit_only",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: false,
+                    min_cut_frac: min_cut,
+                },
+                8,
+            ),
+        },
+        ArmSpec {
+            name: "v5_B4_lit_only_4l",
+            kind: ArmKind::BandBipV5(
+                BandBipConfig {
+                    mode: DigramMode::LitOnly,
+                    compact: true,
+                    four_lane: true,
+                    min_cut_frac: min_cut,
+                },
+                8,
+            ),
         },
     ];
     bench_suite("HELDOUT wikidata[117..233]", heldout, &arms, repeats, false);

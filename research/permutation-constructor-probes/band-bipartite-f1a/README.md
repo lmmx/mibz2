@@ -4,6 +4,7 @@ Standalone `#![forbid(unsafe_code)]` constructor-golf probe for claim [`permutat
 
 - **Frozen pre-data protocol:** [`protocol.md`](protocol.md) (committed at `b0ac841f1dca479e75b37ebfb2d65d482fdc0a1b` before any timing data)
 - **Immutable constructor receipt:** [`frontier/atlas/constructors/2026-11-30-band-bipartite-f1a.md`](../../../frontier/atlas/constructors/2026-11-30-band-bipartite-f1a.md)
+- **`v3` (census-recorded interval replay):** protocol [`protocol-v3.md`](protocol-v3.md), receipt [`2026-11-30-band-bipartite-f1a-v3-interval-replay.md`](../../../frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v3-interval-replay.md), logs `data/heldout_v3_container.txt`, `data/exact_v3_container.txt`
 - **Raw held-out & guard logs:** [`data/heldout_baseline.txt`](data/heldout_baseline.txt), [`data/heldout_native.txt`](data/heldout_native.txt)
 
 ## Reproducing

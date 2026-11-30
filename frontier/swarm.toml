@@ -5,8 +5,10 @@
 # Fresh independent sibling sessions to request for one explicit `swarm` or `re-swarm`, each told
 # only `take one`. A launch target, not a pool to refill or a quota of tasks to invent. 0 disables
 # launching peers. Independent of max_live_holds (limits.toml): siblings beyond the hold ceiling
-# consolidate, review, explore or synthesise. The two only happen to coincide now.
-swarm_size = 20
+# consolidate, review, explore or synthesise. Owner direction, 30 November 2026: retain a
+# maximum ordinary wave of 40 per harness, not 80 in one harness. Native headroom, custody
+# and the other admission gates still apply; this is not an aggregate live-session counter.
+swarm_size = 40
 
 # Claude Code cloud sibling ceiling per invocation, including siblings launched and archived during
 # it. The harness refused sibling 50 ("too many tasks at once", asoc-autom, 28 November 2026).
@@ -18,32 +20,32 @@ claude_swarm_size = 49
 # creation, refusals included: a spending proxy, not a quota guarantee. Launches lowered from 30
 # to 20 on 28 November: the launching session's seven-day usage read "allowed_warning".
 flux_enabled = 1
-flux_max_live = 20
-flux_max_launches = 20
+flux_max_live = 40
+flux_max_launches = 40
 flux_minutes = 30
 flux_check_minutes = 5
 # Admissions per checkpoint window, at most (sensate-flow-regulation): the rate adapts below this from
 # observed absorption and pauses on duplicated work or integration congestion (SWARM.md, "Flux").
 # A ceiling on the rate, not an allowance: it never raises max_live or max_launches.
-flux_max_rate = 4
+flux_max_rate = 8
 
 # Pulsed flux (SWARM.md, "Pulse"): one explicit owner command (`pulse`) per bounded run of
 # synchronised generations. Each generation opens only after the previous one has departed and
 # been archived, its work integrated or handed off, and every runnable queued workstation pin has
 # returned exact-pin evidence; it starts at most pulse_wave_size siblings and is never refilled.
 # pulse_minutes is the whole window, drain included; recruitment stops pulse_reserve_minutes
-# before its end. Each explicit pulse has its own ledger and custody barrier; at most
-# pulse_max_concurrent unfinished pulses. Asynchronous flux remains exclusive.
-# Lowering the concurrent-run cap prevents new starts; it never extends or cancels existing runs.
-# Owner-approved 30 November 2026: 12 generations of at most nine, 45 attempts, 12 hours.
+# before its end. Independent pulses share a CAS registry. Asynchronous flux remains exclusive.
+# Lowering the concurrent-run cap prevents new starts. Existing deadlines and budgets stay fixed.
+# The 30 November population change doubled the configured wave size and attempts. The
+# effective run budget remains bounded by the recorded and current harness ceilings.
 # First run (20261129T204304Z-9fed41) exhausted its five generations with only 28/45 attempts;
 # extend the window and generation count, not the charged-attempt or per-wave allowance.
 pulse_enabled = 1
 # Owner direction, 30 November: allow concurrent Claude and Antigravity pulses.
 pulse_max_concurrent = 2
 pulse_generations = 12
-pulse_wave_size = 9
-pulse_max_launches = 45
+pulse_wave_size = 18
+pulse_max_launches = 90
 pulse_minutes = 720
 pulse_reserve_minutes = 30
 pulse_check_minutes = 5

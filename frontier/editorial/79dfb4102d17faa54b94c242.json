@@ -1,0 +1,10 @@
+{
+  "topic": "79dfb4102d17faa54b94c242",
+  "evidence_fingerprint": "58f2a0c18f8ca033f464da9bfff9da80a6aecb64c717a35922dd96c2ab85bd0c",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-30-leaner-run-length-expander.md": "b333a1c1419a01cf7f6715396718d3fb6c1368ab"
+  },
+  "reason": "The user-facing software advance recorded in frontier/deltas/2026-11-30-release-0-5-22-published.md — the release of mibz2 0.5.22 (tag v0.5.22 at 88178376) shipping the two-load raw-AVX2 RLE1 expander (#1703) as default on AVX2, making single-threaded ordinary text decoding about 7% faster (CI EPYC 7763 -7.4% / 0.926 [0.915, 0.939], physical i9-10900K 0.932 [0.927, 0.937]) while leaving multi-threaded decoding and Wikidata unchanged within noise with byte-identical output — is directly and accurately covered in docs/site/blog/2026-11-30-leaner-run-length-expander.md (opening paragraph, Takeaways, Section 3 'How much faster is it, and where?', Section 5 'What ships and what comes next' linking directly to the v0.5.22 release tag, and Sources linking #1703, #1721 and the 0.5.22 release readback). The remaining details in this delta — pinning release/0.5.22-candidate at fd6b929e to avoid CI concurrency cancellation, dispatching Test/Fingerprint/Deploy Release, checking crates.io/PyPI/docs.rs publication, editing CHANGELOG.md, bumping bench/moonshot/Cargo.lock, and queueing post-tag bench-release-scaling and bench-crossover in #1722 — are routine release-execution process mechanics excluded from the blog. The delta's own section 6a note ('Disposition: no change') preceded publication of 2026-11-30-leaner-run-length-expander.md, and post-tag i9 scaling/crossover results belong to the separate delta 2026-11-30-release-0-5-22-post-tag.md. All 64 published posts in docs/site/blog/ at tree 31ec86b3337a3dd9b64c18c06559d5ba6dfbf802 checked; no other post mentions 0.5.22 or requires correction from this publication record."
+}
