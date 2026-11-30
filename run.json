@@ -1,14 +1,14 @@
 {
-  "archived": 18,
+  "archived": 19,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T19:49:54Z",
   "mode": "reswarm",
-  "reason": "18 peers retired after depart --repo exit 0 and hold checks (#1812, #1836, #1843-#1853, #1855, #1861-#1863 merged; #1864 handed off via explore--merge-pr1864); Peer 3 errored (depart --repo exit 0, 0 holds); 1 peer active (Peer 2)",
+  "reason": "final: 20 of 20 own-clone peers started in paced batches of 5 after peer 1 preflight (master 05f2c6fc), 0 refused, no refill; 19 completed, passed custodian depart --repo exit 0 and hold-release checks, and were retired (17 merged PRs: #1812, #1836, #1843-#1853, #1855, #1861-#1863; 2 durable handoffs with exact-pin continuations: #1864 explore--merge-pr1864, #1867 permutation-constructor-golf--merge-v4); 1 unarchived (Peer 3 errored at 17:56Z with generic::not_found model not found before any hold or edit; depart --repo exit 0, 0 holds stranded; left un-killed; incident frontier/incidents/2026-11-30T175657Z-d286c0.md pushed on PR #1874 awaiting Actions queue); 0 active peers remain",
   "requested": 20,
   "started": 20,
   "started_at": "2026-11-30T17:49:54Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-30T18:44:16Z"
+  "state": "stopped",
+  "unarchived": 1,
+  "updated_at": "2026-11-30T18:56:30Z"
 }
