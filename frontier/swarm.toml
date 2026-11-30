@@ -32,11 +32,15 @@ flux_max_rate = 4
 # been archived, its work integrated or handed off, and every runnable queued workstation pin has
 # returned exact-pin evidence; it starts at most pulse_wave_size siblings and is never refilled.
 # pulse_minutes is the whole window, drain included; recruitment stops pulse_reserve_minutes
-# before its end. Shares flux's pointer, so only one recruiting run of either kind at a time.
+# before its end. Each explicit pulse has its own ledger and custody barrier; at most
+# pulse_max_concurrent unfinished pulses. Asynchronous flux remains exclusive.
+# Lowering the concurrent-run cap prevents new starts; it never extends or cancels existing runs.
 # Owner-approved 30 November 2026: 12 generations of at most nine, 45 attempts, 12 hours.
 # First run (20261129T204304Z-9fed41) exhausted its five generations with only 28/45 attempts;
 # extend the window and generation count, not the charged-attempt or per-wave allowance.
 pulse_enabled = 1
+# Owner direction, 30 November: allow concurrent Claude and Antigravity pulses.
+pulse_max_concurrent = 2
 pulse_generations = 12
 pulse_wave_size = 9
 pulse_max_launches = 45
