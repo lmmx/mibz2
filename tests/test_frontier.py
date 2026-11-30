@@ -5975,5 +5975,56 @@ class TestMergedIntoChain(unittest.TestCase):
             self.assertEqual(self._errs(items), [], end)
 
 
+class TestMarkAndCliUsage(unittest.TestCase):
+    """`mark` rewrites exactly the top-level status; CLI misuse is a usage error, never a traceback."""
+
+    def setUp(self) -> None:
+        self.mod = _load_frontier_module(REPO_ROOT)
+
+    def _set(self, text, status="done"):
+        return self.mod.set_status_text(text, status, "c.toml")
+
+    def test_double_single_and_inline_comment(self) -> None:
+        for line, want in (
+            ('status = "open"', 'status = "done"'),
+            ("status = 'open'", 'status = "done"'),
+            ('status = "open"  # was idea', 'status = "done"  # was idea'),
+            ("status='open'", 'status="done"'),
+        ):
+            text = f'id = "c"\n{line}\npriority = 2\n'
+            out = self._set(text)
+            self.assertIn(want, out, line)
+            self.assertEqual(self.mod.tomllib.loads(out)["status"], "done")
+            self.assertEqual(self.mod.tomllib.loads(out)["priority"], 2)
+
+    def test_decoy_inside_multiline_string_is_skipped(self) -> None:
+        text = 'id = "c"\nquestion = """\nstatus = "open"\n"""\nstatus = "open"\n'
+        out = self._set(text)
+        data = self.mod.tomllib.loads(out)
+        self.assertEqual(data["status"], "done")
+        self.assertEqual(data["question"], 'status = "open"\n')
+
+    def test_no_status_or_bad_toml_refuses(self) -> None:
+        for text in ('id = "c"\n', 'id = "c\nstatus = "open"\n',
+                     'id = "c"\nmeta = { status = "open" }\n'):
+            with self.assertRaises(SystemExit) as cm:
+                self._set(text)
+            self.assertIn("not marked", str(cm.exception.code), text)
+
+    def _cli(self, *args):
+        return subprocess.run([sys.executable, str(REPO_ROOT / "frontier" / "tools" / "frontier.py"), *args],
+                              capture_output=True, text=True, cwd=REPO_ROOT, timeout=60)
+
+    def test_cli_usage_errors_are_clean(self) -> None:
+        for args in (("claim",), ("verify", "--session", "s"), ("mark",), ("release",),
+                     ("claim", "c1", "--by"), ("renew", "c1", "--session", "--hours", "1"),
+                     ("take-review", "c1", "--pr", "abc", "--head", "x"),
+                     ("finish-review", "c1", "--pr", "1.5")):
+            res = self._cli(*args)
+            self.assertNotEqual(res.returncode, 0, args)
+            self.assertIn("usage:", res.stderr, args)
+            self.assertNotIn("Traceback", res.stderr, args)
+
+
 if __name__ == "__main__":
     unittest.main()
