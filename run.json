@@ -1,5 +1,5 @@
 {
-  "archived": 24,
+  "archived": 25,
   "attempts": 28,
   "blocked": 0,
   "bounds": {
@@ -1037,11 +1037,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "g5: 02 archived (synthesis 42); 01, 03, 04, 06 working (v0.5.21 published by 04)",
+  "reason": "g5: 04 archived (v0.5.21 published, #1690/#1695; release-scaling bundles queued for readback); 01, 03, 06 waiting on CI",
   "requested": null,
   "started": 28,
   "started_at": "2026-11-29T20:43:04Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-11-30T00:14:23Z"
+  "unarchived": 3,
+  "updated_at": "2026-11-30T00:28:37Z"
 }
