@@ -65,6 +65,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - register take-review-stale-lease-base (impossible acquisition behind #1540) ([#1641](https://github.com/lmmx/mibz2/pull/1641))
 - register take-review-lapsed-consolidation (CODE RED #1540 has no acquisition path) ([#1644](https://github.com/lmmx/mibz2/pull/1644))
 - multistream-head-split attribution names a traced S/W source (consolidation) ([#1646](https://github.com/lmmx/mibz2/pull/1646))
+- **The scanner keeps its symbol buffer across a stream's end (#1594).** `Scanner::next` now
+  peeks the 48-bit end-of-stream magic and hands the block reader an empty buffer there, so the
+  1.80 MiB `syms` allocation survives a stream boundary instead of being freed and reallocated
+  for the next stream (`src/stream.rs` only; `0` new `unsafe`). Its paired native run, registered
+  before data, measured multi-stream CPU −6.2% to −16.9% in five of six cells under a fixed
+  128 KiB mmap threshold (the allocator regime of the macOS wheels), with no default-glibc cell
+  regressing at 99%, peak RSS ratio 1.000 and identical output. It is a multi-stream allocator
+  effect, not an end-to-end decoder gain on single-stream input: the gates below, on
+  single-stream corpora, are neutral as expected.
+
+**The paired run on CI (RELEASING §3.2)** compared `v0.5.20` at `6fe898c9` with master `34160f8a`
+(Benchmark run [46322507590](https://github.com/lmmx/mibz2/actions/runs/46322507590), **AMD EPYC
+9V74 80-Core Processor**, 4 CPUs on 2 physical cores, 10 paired rounds, rustc 1.99.1). Same bytes
+on every cell; assessment: **no change detected** on the four declared measures (best-vs-best wall
+−0.6% (−5.4, +4.5)); every one of the 21 cells' wall and CPU intervals spans 1.
+
+**Pre-release physical i9 regression gate (RELEASING §3.5): VALID PASS.** Candidate `34160f8a`
+against `v0.5.20` (`6fe898c9`) on the i9-10900K (`release-preflight/20261129T232158Z.tar.gz`,
+evidence `11525917`, sha256 `ac5266f7…5cb15f`, 12 paired rounds, byte parity on every cell, no
+primary, secondary or memory failure). Between `34160f8a` and the tag only `frontier/`, `docs/`
+and the workstation queue changed, which `release_preflight.py verify` checked in Deploy Release.
+Wall ratios candidate/base [95% CI]; every primary interval spans 1:
+- **Wikidata:** 1T 1.014 [0.966, 1.064], 2T 0.994, 4T 0.995, 8T 0.999 [0.992, 1.006], 10T 1.017
+  [0.993, 1.042], 12T 0.992, 16T 0.995, 20T 1.013 [0.983, 1.044].
+- **`text`:** 1T 0.995 [0.986, 1.004], 2T 1.000, 4T 0.991, 8T 0.988, 10T 0.986 [0.962, 1.011],
+  12T 0.999, 16T 0.997, 20T 1.011 [0.976, 1.048].
+- **Secondary:** `random` 8T 1.017 [1.010, 1.025] and 10T 1.016 [1.004, 1.027] (about 0.5 ms on a
+  32 ms decode), under PERFORMANCE-POLICY §2's 5% bound for secondary losses and listed here; `records`, `pattern`, `runs`
+  and `onebyte` within noise. Largest primary peak-RSS ratio 1.025 (Wikidata 16T, +1.2 MB).
+
+**Worker counts (RELEASING §5c): not required.** `classify_paths(["src/stream.rs"])` gives
+`requires_recalibration = false`; the shipped trims stand.
+
+**Features reviewed (RELEASING §3.3):** `Cargo.toml` and `pyproject.toml` differ from `v0.5.20`
+only in their version; their features stand as 0.5.20 reviewed them.
+
+**Release scaling and team threshold (RELEASING §5, §5a):** `bench-release-scaling` (0.5.21 vs
+0.5.20) and `bench-crossover` are queued at `v0.5.21` (`a9616449`, #1694, ready tags confirmed on origin); their figures and verdicts
+will be recorded here once the i9 bundles return.
 
 ## [0.5.20](https://github.com/lmmx/mibz2/compare/v0.5.19...v0.5.20) - 2026-11-29
 
