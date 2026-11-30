@@ -1061,11 +1061,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "charged attempt 41",
+  "reason": "g5 open at 78ce5166 after text-walk-l3 (93df8c47) and stream-split (1ea67f8e) bundles returned: 9 of 9 charged and started; 4 attempts remain",
   "requested": null,
-  "started": 32,
+  "started": 41,
   "started_at": "2026-11-30T01:19:44Z",
   "state": "active",
-  "unarchived": 0,
-  "updated_at": "2026-11-30T07:25:50Z"
+  "unarchived": 9,
+  "updated_at": "2026-11-30T07:26:11Z"
 }
