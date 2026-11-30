@@ -4,13 +4,15 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 3
-status = "idea"
+status = "open"
 owned_paths = ["tests/common/mod.rs", "examples/ab.rs", ".github/workflows/bench.yml"]
 mechanisms = ["bench-corpus-identity"]
 needs_louis = ""
 question = """
 `ab gen`'s text (`tests/common/mod.rs` `corpora(scale)`) is the checkout's own `src/`, `tests/`, `examples/` and `README.md`, repeated to at least 3,000,000 x scale bytes. So text, a primary corpus (PERFORMANCE-POLICY.md), is a different input at every commit. The four §5c bundles 0518-0522 read 52.79, 53.86, 54.76 and 55.56 MB of text in 41 hours (`docs/notebook/2026-11-30-synthesis-forty-fifth-pass/`). One copy is 7,933,764 bytes on master, 74% `examples/`. At 7,999,988 bytes a copy, scale 16 drops from 7 copies to 6 (55.6 -> 48.0 MB, about 9 fewer blocks) and scale 8 from 4 to 3. That is about 66 KB of new source away. Paired verdicts are unaffected, since both arms decode one generated file. Cross-run comparisons are affected: cross-bundle ratios, absolute i9 text figures in DECODER.md and the surface, and release-to-release history.
 Which fix, frozen before any data? Options: (a) a fixed text snapshot stored on `bench-data` beside the Wikidata windows, read by `ab gen` when present, with the tree as fallback; (b) truncate text to exactly 3,000,000 x scale bytes, which fixes the length but not the composition; (c) record text's SHA-256 and size in every bundle and CI report, at minimum. One deliberate, recorded baseline break, not the accidental one.
+
+Admitted 30 November 2026 (consolidation, delta `2026-11-30-bench-text-corpus-fixed-admit.md`): the accidental break is closer than this morning's count. At master e719be13 one copy is 7,940,534 bytes, 59,454 short of the 7,999,988 that drops scale 16 from 7 copies to 6 (it was about 66 KB at synthesis 45, six hours earlier). A baseline that breaks no recent evidence exists: the tree of tag `v0.5.22` (88178376) gives one copy of 7,937,675 bytes and a scale-16 text of 55,563,809 bytes (7 copies, sha256 `e2cefd25c70c…`), the same copy count as the four §5c bundles and the release just tagged. Recommended route, for the taker to freeze: (a) with that tag's tree as the snapshot, stored on `bench-data` as the Wikidata windows are (the `.just/bench.just` recipes already `git archive origin/bench-data`), `ab gen` reading it when present and falling back to the tree with a printed warning; plus (c), the text's SHA-256 and size printed by `ab gen` and kept in each bundle. The tests' `corpora(1)` may keep reading the tree: only the bench input needs to be fixed, so a separate `bench_text(scale)` is enough. Whichever route, land (c) first, since it alone makes every later bundle's text identifiable.
 """
 why = """
 Text is one of two primary corpora, and its input drifts about 2.5% a day with a -13.6% step imminent. Every text number carried across runs, including the walk-concurrency cliff now being instrumented (`fallback-walk-footprint`), is on a different input. Cheap to fix and cheap to record.

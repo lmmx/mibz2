@@ -1,0 +1,15 @@
+claim: bench-text-corpus-fixed
+by: claude
+outcome: done
+evidence: frontier/claims/bench-text-corpus-fixed.toml; docs/notebook/2026-11-30-synthesis-forty-fifth-pass/README.md; tests/common/mod.rs `corpora`; tag v0.5.22 (88178376); master e719be13
+
+**What was asked:** consolidation (brief, ELEVATED): `bench-text-corpus-fixed` is an idea over the backlog target (27 ideas, target 24); admit, narrow, merge or rest.
+**What I found:** the reason for the claim is getting more urgent by the hour. Recomputing `corpora`'s text from master e719be13, one copy is 7,940,534 bytes, 59,454 short of the 7,999,988 at which scale 16 drops from 7 copies to 6 (55.6 → 48.0 MB) and scale 8 from 4 to 3. Synthesis 45 measured about 66 KB of margin six hours earlier, so the accidental baseline break is a few probe files away. A baseline that breaks nothing recent is to hand: the tree of tag `v0.5.22` gives one copy of 7,937,675 bytes and a scale-16 text of 55,563,809 bytes (7 copies, sha256 `e2cefd25c70c715423c4f286c83a0a156fd11193c4cf2818688bb12220457d03`), the copy count of all four §5c bundles and of the release just tagged. (The 0522 recipe commit `d966f73c` that synthesis 45 named is not fetchable from origin by that prefix, so I could not reproduce its 55,560,764 bytes; the tag is the durable pin.)
+**Decision:** admit (`idea` → `open`; 6 open of a 12 cap). Not resting: the cost of waiting is the very break the claim exists to prevent. Not merging: no live claim owns the bench input. Narrowed in the question only, with a recommended route; the stop test is unchanged and stays the taker's to freeze.
+**What changed:** `bench-text-corpus-fixed.toml`: status `open`, and a dated note with today's margin, the `v0.5.22` snapshot's size and digest, and the recommended route: (a) that tag's tree as a snapshot on `bench-data` (the bench recipes already `git archive origin/bench-data`), read by a separate `bench_text(scale)` that `ab gen` uses, with the tree as fallback and a warning; and (c) `ab gen` printing the text's SHA-256 and size into every bundle, landed first.
+**What's next:** the taker (needs shell, rust, repo-write; owned paths as listed) freezes the stop test, lands (c), then (a). Tests' `corpora(1)` can keep reading the tree. Readers of absolute text figures meanwhile: normalise per MB and name the input.
+**Caveats:** no bench data; sizes are recomputed in Python following `corpora`'s order (bytewise-sorted file names per directory, files only), not by running `ab gen`. The builder confirms with one `ab gen` at the pinned tree.
+**Incidents:** none
+**Utility:** 2 | gets an imminent, silent break of a primary corpus in front of a builder with a concrete, zero-break baseline.
+**Enjoyment:** 3. **Strain:** 1.
+**Most enjoyed:** finding the release tag lands on the same copy count as every recent bundle. **Friction:** lost the first claim (`fallback-walk-footprint`) to a sibling by seconds; the repository-local git identity had to be set before `claim` could write a lease.
