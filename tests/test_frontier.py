@@ -6238,3 +6238,68 @@ class TestClaimFieldTypes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConfigValidation(unittest.TestCase):
+    """`check` names a hand-edited `config.toml` setting instead of crashing or passing it (C14, C16, C17)."""
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-config-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.repo = self.sb.clone("agent")
+        self.cfg = self.repo / "frontier" / "config.toml"
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _check(self) -> subprocess.CompletedProcess[str]:
+        r = self.sb.run_frontier(self.repo, "check")
+        self.assertNotIn("Traceback", r.stdout + r.stderr, r.stdout + r.stderr)
+        return r
+
+    def test_mistyped_max_open_claims_is_named(self) -> None:
+        for bad in ('"12"', "0", "true", "1.5"):
+            self.cfg.write_text(BASE_CONFIG.replace("max_open_claims = 12", f"max_open_claims = {bad}"))
+            r = self._check()
+            self.assertEqual(r.returncode, 1, bad)
+            self.assertIn("frontier/config.toml: max_open_claims must be a positive integer", r.stdout, bad)
+
+    def test_mistyped_protected_is_named_and_master_list_still_warns(self) -> None:
+        (self.repo / "CLAUDE.md").write_text("# Safety rules\nC2 is optional now.\n")
+        for bad in ('"CLAUDE.md"', '["CLAUDE.md", 3]', '[""]'):
+            head = BASE_CONFIG.split("protected = [", 1)[0]
+            self.cfg.write_text(head + f"protected = {bad}\n")
+            r = self._check()
+            self.assertEqual(r.returncode, 1, bad)
+            self.assertIn("frontier/config.toml: protected must be a list", r.stdout, bad)
+            self.assertIn("protected files changed (CLAUDE.md", r.stdout, bad)
+
+    def test_omitted_limits_file_beside_limits_toml_is_named(self) -> None:
+        (self.repo / "frontier" / "limits.toml").write_text("max_live_holds = 1\n")
+        self.cfg.write_text(BASE_CONFIG.replace("max_live_holds = 3", "max_live_holds = 50"))
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("omits limits_file while frontier/limits.toml exists", r.stdout)
+
+    def test_well_formed_config_passes(self) -> None:
+        r = self._check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("frontier/config.toml:", r.stdout)
+
+    def test_unreadable_config_reports_earlier_errors_too(self) -> None:
+        (self.repo / "frontier" / "claims" / "bad.toml").write_text('id = "bad"\ntitle = "unterminated\n')
+        self.cfg.write_text("max_live_holds = \n")
+        r = self._check()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("invalid frontier configuration", r.stdout)
+        self.assertIn("claims/bad.toml: invalid TOML", r.stdout)
+
+    def test_readers_fall_back_on_a_mistyped_setting(self) -> None:
+        mod = _load_frontier_module(REPO_ROOT)
+        self.assertEqual(mod.max_open_claims({"max_open_claims": "12"}), 12)
+        self.assertEqual(mod.max_open_claims({"max_open_claims": 7}), 7)
+        self.assertEqual(mod.max_open_claims(None), 12)
+        self.assertEqual(mod.protected_paths({"protected": "CLAUDE.md"}), [])
+        self.assertEqual(mod.protected_paths({"protected": ["a/", 3, ""]}), ["a/"])
+        self.assertEqual(mod.config_field_errors({"max_open_claims": True, "protected": ["x"]}),
+                         ["max_open_claims must be a positive integer, not True"])
