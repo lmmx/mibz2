@@ -25,3 +25,14 @@ Decision rule (descriptive probe, no adoption consequence):
    (runt-exempt-window-rows' ceiling is below the full gap).
  H-shape (alternation matters at fixed runt size): GRP16/BASE16 upper CI < ALT16/BASE16 lower CI.
  Dilution present at all: ALT16/BASE16 CI lower bound > 1.02; else the probe is null on this VM.
+
+Addendum, written after run 1's data (run 1 null: no dilution from 600 B reference-bzip2
+runts) and before run 2's. Run 2 is a second, separately reported test; it does not
+alter run 1's verdict.
+Files added: LBZ = lbzip2 2.5 -9 -n4 of the same 48 MiB (100 blocks, 44 runts of
+620-4,161 B, alternating). LBZCUT = the same bytes cut at exactly LBZ's block boundaries,
+each piece its own reference bzip2 -9 stream (same places, reference encoding).
+Cells, t = 4: BASE s=16, 32; ALT s=16; LBZ s=16, 32; LBZCUT s=16. 12 interleaved rounds.
+ - Encoding, not places: LBZ16/LBZCUT16 lower CI > 1.03 and LBZCUT16/BASE16 upper CI < 1.03.
+ - Places: LBZCUT16/BASE16 lower CI > 1.03 and LBZ16/LBZCUT16 within [0.97, 1.03].
+ - Neither: LBZ16/BASE16 upper CI < 1.03 (the explore's +16% does not reproduce here).
