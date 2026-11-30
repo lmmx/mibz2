@@ -1,14 +1,14 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custody_deadline": "2026-11-30T19:49:54Z",
   "mode": "reswarm",
-  "reason": "started",
+  "reason": "20 of 20 own-clone peers started in paced batches of 5 after peer 1 preflight (master 05f2c6fc, single worktree, independent objects); 0 refused; no refill; custody active via depart --repo",
   "requested": 20,
-  "started": null,
+  "started": 20,
   "started_at": "2026-11-30T17:49:54Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-11-30T17:49:54Z"
+  "state": "active",
+  "unarchived": 20,
+  "updated_at": "2026-11-30T17:52:33Z"
 }
