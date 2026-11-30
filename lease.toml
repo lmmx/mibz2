@@ -7,4 +7,4 @@ expires = "2026-12-01T04:15:37+00:00"
 owned_paths = ["src/open.rs", "src/ideal/construction.rs"]
 mechanisms = ["ideal-construction-replay-fidelity"]
 base = "4c3ee104e8db84aadcef48a6b9826e72e9f615c7"
-released = false
+released = true
