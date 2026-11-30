@@ -1,10 +1,10 @@
-id = "permutation-atlas-valuation"
+id = "ideal-parts-model-renewal"
 holder = "claude"
-instance = "8f01c170c247247c"
-session = "109806812829"
-claimed_at = "2026-11-30T14:51:45+00:00"
-expires = "2026-11-30T17:51:45+00:00"
-owned_paths = ["frontier/atlas/catalog.json", "frontier/atlas/valuations/", "research/permutation-valuation-probes/"]
-mechanisms = ["permutation-atlas-valuation"]
+instance = "c04a6c6bee882b4d"
+session = "1c085a4ed583"
+claimed_at = "2026-11-30T14:50:47+00:00"
+expires = "2026-11-30T22:55:27+00:00"
+owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts", "tests/ideal_oracles.rs"]
+mechanisms = ["decoder-characterisation"]
 base = "69bc1ec026ee9223ef9439fdd7e6a6ba8a1fd4fd"
 released = false
