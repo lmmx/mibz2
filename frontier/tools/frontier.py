@@ -1657,6 +1657,23 @@ def _evidence_bundle_commit(ev_sha, rel_path):
     return ev_sha
 
 
+def _last_release_tag():
+    """Find the nearest release tag, fetching missing history once on a shallow clone."""
+    args = ("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "origin/master")
+    rc, tag = git(*args)
+    if rc == 0 and tag:
+        return tag
+    rc_s, shallow = git("rev-parse", "--is-shallow-repository")
+    fetch = ["fetch", "-q", "--tags", "origin"]
+    if rc_s == 0 and shallow.strip() == "true":
+        fetch.insert(2, "--unshallow")
+    fetch_rc, _ = git(*fetch)
+    if fetch_rc != 0:
+        return None
+    rc, tag = git(*args)
+    return tag if rc == 0 and tag else None
+
+
 def _ready_since_release(shas):
     """Return the subset of `shas` committed no earlier than the last release tag's commit.
 
@@ -1668,8 +1685,8 @@ def _ready_since_release(shas):
     """
     if not shas:
         return set()
-    rc, tag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "origin/master")
-    if rc != 0 or not tag:
+    tag = _last_release_tag()
+    if not tag:
         return set()
     rc, floor = git("log", "-1", "--format=%ct", f"{tag}^{{commit}}")
     if rc != 0 or not floor.strip().isdigit():
@@ -2521,8 +2538,8 @@ def _delta_disposes_bundle(claim_deltas, bundle):
 
 def _commits_since_tag():
     """Return (tag, commits, default_commits, experimental_only, recalibration_needed) or None."""
-    rc, tag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "origin/master")
-    if rc != 0 or not tag:
+    tag = _last_release_tag()
+    if not tag:
         return None
     rc, log = git(
         "log", "--first-parent", "--format=%h %s", f"{tag}..origin/master", "--", *RELEASE_PATHS
