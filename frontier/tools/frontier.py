@@ -525,6 +525,21 @@ def flag_targets(h):
     return [t for t in re.split(r"[\s,]+", h.get("flags", "") or "") if t]
 
 
+def _same_flag_agent(author, resolved_by):
+    """True unless author and resolved_by demonstrably name different agents (case-insensitive).
+
+    Two `kind/instance` tokens of the same kind count as different only when both carry distinct
+    non-empty instance suffixes; if either omits an instance, a matching kind fails closed.
+    """
+    a_id = (author.split()[0] if author else "").lower()
+    b_id = (resolved_by.split()[0] if resolved_by else "").lower()
+    if not a_id or not b_id or a_id == b_id:
+        return True
+    a_kind, _, a_inst = a_id.partition("/")
+    b_kind, _, b_inst = b_id.partition("/")
+    return a_kind == b_kind and (not a_inst or not b_inst)
+
+
 def heads_checked(dirname, head):
     """Each Markdown file's header lines in a directory, newest name first, and a named error per unreadable file."""
     out, errs = [], []
@@ -4321,9 +4336,7 @@ def check(pr_event=None):
                     rb = (h.get("resolved_by") or "").strip()
                     author = (h.get("author") or "").strip()
                     if author:
-                        rb_id = rb.split()[0] if rb else ""
-                        author_id = author.split()[0]
-                        if not rb or rb == author or rb_id == author_id:
+                        if not rb or _same_flag_agent(author, rb):
                             errs.append(
                                 f"flags/{p.name}: resolved flag needs resolved_by: by a different agent from author:"
                             )
@@ -4379,8 +4392,12 @@ def check(pr_event=None):
                         cur_h = _parse_head(cur_text.splitlines(), FLAG_HEAD)
                         if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
                             errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
-                        if old_h.get("author") and cur_h.get("author") != old_h.get("author"):
-                            errs.append(f"{path}: flag provenance `author:` cannot be rewritten")
+                        if (cur_h.get("author") or "") != (old_h.get("author") or ""):
+                            errs.append(
+                                f"{path}: flag provenance `author:` cannot be rewritten"
+                                if old_h.get("author")
+                                else f"{path}: flag provenance `author:` cannot be added retroactively"
+                            )
                         if old_h.get("invariant") and cur_h.get("invariant") != old_h.get("invariant"):
                             errs.append(f"{path}: flag `invariant:` cannot be rewritten")
                         lost = set(flag_targets(old_h)) - set(flag_targets(cur_h))

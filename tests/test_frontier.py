@@ -6627,8 +6627,8 @@ class TestColdLoopFixes(unittest.TestCase):
             lines.append("**Evidence:** test.")
             flag.write_text("\n".join(lines) + "\n")
 
-        # Author self-dismissal (exact or with parenthetical) is rejected
-        for self_rb in ("agent-a", "agent-a (fixed it myself)"):
+        # Author self-dismissal (exact, case-changed, or with parenthetical) is rejected
+        for self_rb in ("agent-a", "Agent-A", "agent-a (fixed it myself)"):
             write_flag(status="resolved", resolved_by=self_rb)
             r = self.sb.run_frontier(a, "check")
             self.assertEqual(r.returncode, 1, (self_rb, r.stdout))
@@ -6644,10 +6644,18 @@ class TestColdLoopFixes(unittest.TestCase):
         r_third = self.sb.run_frontier(a, "check")
         self.assertEqual(r_third.returncode, 0, r_third.stdout + r_third.stderr)
 
-        # Same kind with distinct checkout_instance() prefixes: different instance passes, same instance fails
-        write_flag(by="claude-code/2222bbbb", author="claude-code/1111aaaa",
-                   status="resolved", resolved_by="claude-code/1111aaaa (note)")
-        self.assertEqual(self.sb.run_frontier(a, "check").returncode, 1)
+        # Same kind with distinct checkout_instance() prefixes: different instance passes, same or omitted fails closed
+        for bad_author, bad_rb in (
+            ("claude-code/1111aaaa", "claude-code/1111aaaa (note)"),
+            ("claude-code/1111aaaa", "CLAUDE-CODE/1111AAAA"),
+            ("claude-code/1111aaaa", "claude-code"),
+            ("claude-code", "claude-code/1111aaaa"),
+            ("claude-code/1111aaaa", "claude-code/"),
+        ):
+            write_flag(by="claude-code/2222bbbb", author=bad_author,
+                       status="resolved", resolved_by=bad_rb)
+            r_bad_inst = self.sb.run_frontier(a, "check")
+            self.assertEqual(r_bad_inst.returncode, 1, (bad_author, bad_rb, r_bad_inst.stdout))
         write_flag(by="claude-code/2222bbbb", author="claude-code/1111aaaa",
                    status="resolved", resolved_by="claude-code/2222bbbb")
         r_inst = self.sb.run_frontier(a, "check")
@@ -6674,6 +6682,22 @@ class TestColdLoopFixes(unittest.TestCase):
         r_rewrite = self.sb.run_frontier(a, "check")
         self.assertEqual(r_rewrite.returncode, 1, r_rewrite.stdout)
         self.assertIn("flag provenance `author:` cannot be rewritten", r_rewrite.stdout)
+
+        # Committed legacy flag without `author:` cannot have `author:` injected retroactively to bypass `by:`
+        write_flag(author="agent-a", status="open")  # restore clean first flag
+        legacy_flag = a / "frontier" / "flags" / "2026-11-30-legacy-no-author.md"
+        legacy_flag.write_text("flags: c1\ninvariant: C2\nby: agent-a\nstatus: open\n\n**Evidence:** legacy.\n")
+        _git(a, "add", str(legacy_flag))
+        _git(a, "commit", "-m", "add open legacy flag without author")
+        _git(a, "push", "origin", "HEAD:master")
+        _git(a, "fetch", "origin", "master")
+        legacy_flag.write_text(
+            "flags: c1\ninvariant: C2\nby: agent-a\nauthor: decoy-agent\n"
+            "status: resolved\nresolved_by: agent-a\n\n**Evidence:** legacy.\n"
+        )
+        r_inject = self.sb.run_frontier(a, "check")
+        self.assertEqual(r_inject.returncode, 1, r_inject.stdout)
+        self.assertIn("flag provenance `author:` cannot be added retroactively", r_inject.stdout)
 
 
 if __name__ == "__main__":
