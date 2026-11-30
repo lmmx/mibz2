@@ -1,5 +1,5 @@
 {
-  "archived": 4,
+  "archived": 5,
   "attempts": 6,
   "blocked": 1,
   "bounds": {
@@ -229,11 +229,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "10:17Z: #1747 and #1754 (owner directions) merged by custodian; #5 blocked: PR for preserved branch explore-walk-cliff-clock refused by the permission classifier for both the sibling and the custodian; barrier cannot clear until it is opened; #2 waiting on CI",
+  "reason": "10:22Z: #2 archived (#1750, #1755 queue, #1756 merged; bench-text-walk-snoop queued for i9); #5 blocked on refused PR creation",
   "requested": null,
   "started": 6,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-11-30T10:15:31Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T10:22:13Z"
 }
