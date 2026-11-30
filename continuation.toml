@@ -1,0 +1,11 @@
+action = "score-i9"
+by = "codex"
+claim = "segmented-scratch-rss-trim-rescue"
+critical = true
+declared_at = 1796061101
+dep = "evidence:bench-segmented-scratch@0e422376d2abf3317c20c05d1ec106402bc8cdf5"
+independent = false
+key = "segmented-scratch-rss-trim-rescue--score-i9"
+next = "Acquire review of #1819 at 0e422376. Check the archive SHA-256 and commit pins, score the 18-cell C6 registration, preserve the verdict, and disposition #1819 under the release hold and performance policy."
+priority = 1
+state = "waiting"
