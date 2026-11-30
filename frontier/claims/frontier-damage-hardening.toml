@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
 status = "open"
+pr = 1687
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/continuation.py"]
 mechanisms = ["frontier-damage-hardening"]
 needs_louis = ""
