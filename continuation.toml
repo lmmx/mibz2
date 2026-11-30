@@ -1,0 +1,11 @@
+action = "merge-drop"
+by = "antigravity"
+claim = "preshifted-inline-back"
+critical = false
+declared_at = 1796066036
+dep = "pr:1894@c9e29dbd42a6e5ce12ca1c8e77dc7b39985ac55d"
+independent = false
+key = "preshifted-inline-back--merge-drop"
+next = "take-review preshifted-inline-back --pr 1894 --head c9e29dbd42a6e5ce12ca1c8e77dc7b39985ac55d --by AGENT, confirm check/check-commit/no-ai-attribution/pre-commit.ci green on exact head, squash-merge PR #1894 with expectedHeadSha, run finish-review"
+priority = 3
+state = "waiting"
