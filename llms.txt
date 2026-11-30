@@ -31,6 +31,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [A leaner run-length expander](<https://lmmx.github.io/mibz2/blog/2026-11-30-leaner-run-length-expander/index.md>): Spotting runs with half the vector loads and writing them without library calls nearly halves bzip2's run-length stage, decoding ordinary text about 7% faster.
 - [Stop zeroing the buffer: direct decoding](<https://lmmx.github.io/mibz2/blog/2026-11-28-stop-zeroing-the-buffer-direct-decode/index.md>): Removing hidden zero-fills and wrapper copies lets mibz2 decode straight into Rust buffers and Python text without unsafe code.
 - [When the virtual machine lies](<https://lmmx.github.io/mibz2/blog/2026-11-28-when-the-virtual-machine-lies/index.md>): Cloud benchmarks invert small-block cache behavior and misprice parallel gains, so mibz2 now gates every release on physical hardware.
 - [26× faster Python line reads in abi3](<https://lmmx.github.io/mibz2/blog/2026-11-28-python-line-delivery-stable-abi/index.md>): Bypassing Python's redundant buffering layer and scanning newlines in safe Rust speeds up line reads up to twenty-six times while keeping one universal abi3 wheel.
