@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T16:59:02Z",
   "mode": "swarm",
-  "reason": "Three verified terminal retirements, three peers still active. PR #1813 merged and PRs #1809 and #1812 handed off on exact heads. Git and hold checks passed for all three. Native archives: 0.",
+  "reason": "Six verified terminal retirements, zero outstanding custody, zero native archives. Independently verified each native completion, isolated clone, depart exit 0, clean single worktree, zero stashes, released ownership on origin and no active checkout process. Merged #1810, #1811, #1813, #1814. Exact-head handoffs #1809 (1933b2d8) and #1812 (b299dbf1). No refill, further activation or wakeup.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-11-30T14:59:02Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-11-30T15:15:32Z"
+  "updated_at": "2026-11-30T15:20:16Z"
 }
