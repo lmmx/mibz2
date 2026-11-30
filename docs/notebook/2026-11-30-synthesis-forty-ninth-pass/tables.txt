@@ -1,0 +1,31 @@
+=== 1. text-walk-snoop (origin/evidence 60b963b4) ===
+tarball sha256: 1cea4cbeb35f524cd4e0e3ffaea38f3172809ad072ad6821f28fac95b5d63440 (matches sidecar: True)
+commit: fdddc67303dd421542e2dbf513caf573a0587523
+bundle outcome: Verdict (registration docs/journal/2026-11-30-text-walk-snoop/registration.md): IN-CORE
+rows: 384, distinct (out, hash): [(55563809, '42f93fc1f921e585')]
+group 4 load_l3_hit == xsnp_none exact matches: 48/48
+
+Per-cell medians (12 reps; counts per output byte unless noted):
+arm               T  wall_ms    GHz    IPC   cyc/B  st_tot  st_mem  st_l3  non_l3   L1Dm    L2m    DDR DDR/L2m L2h+L3h+LLCm  lat_cyc  snoop_h
+mibz2-occ-6-24    8    54.65  4.880  1.073   30.23   17.45   13.75   3.95    9.81 1.2303 1.4358 0.0723   5.0% 0.1429 (11.6%)    249.4  0.00092
+mibz2-occ-6-24   10    54.62  4.885  1.074   30.13   17.32   13.68   3.99    9.69 1.2292 1.4292 0.0723   5.1% 0.1467 (11.9%)    255.0  0.00099
+mibz2-occ-8-32    8    60.95  4.881  0.859   38.28   24.98   19.97   5.68   14.30 1.2481 1.4326 0.0821   5.7% 0.1563 (12.5%)    332.3  0.00114
+mibz2-occ-8-32   10    68.42  4.879  0.675   48.95   35.51   28.27   6.94   21.33 1.2566 1.3971 0.0824   5.9% 0.1459 (11.6%)    378.0  0.00119
+
+Paired 10-core / 8-core wall ratios (rep medians across 8 groups):
+  mibz2-occ-6-24: median 1.0005 (range [0.9773, 1.0367], 6/12 > 1)
+  mibz2-occ-8-32: median 1.1236 (range [1.0764, 1.1526], 12/12 > 1)
+
+8-32 added cycles/B (group 2, 10 vs 8 cores): +10.67
+  stalls_total:            +10.53 (98.7%)
+  stalls_mem_any:          +8.30 (77.7%)
+    of which non-L3 mem:   +7.04 (65.9%)
+    of which L3-miss:      +1.26 (11.8%)
+  stalls_total - mem_any:  +2.23 (20.9%)
+
+=== 2. explore-lanes-rss-mode-timing (e4f3bd9e) ===
+rows: 96, distinct 64-bit hashes: ['0bb184f44d120804']
+  base  fast: n=24 min=33180 q25=33288 med=33358 q75=34304 max=37508
+  lanes fast: n=24 min=33412 q25=33596 med=34274 q75=37464 max=38332
+  base  slow: n=24 min=35072 q25=35772 med=39096 q75=39248 max=39276
+  lanes slow: n=24 min=35164 q25=35276 med=36150 q75=39372 max=39404

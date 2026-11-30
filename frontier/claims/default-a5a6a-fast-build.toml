@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
 status = "idea"
-owned_paths = ["src/open.rs", "src/open/outq.rs", "src/runs.rs"]
+owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs", "src/runs.rs"]
 mechanisms = ["default-a5a6a-slot8-lazy-thin"]
 needs_louis = ""
 question = """
@@ -18,6 +18,15 @@ Four 100% `#![forbid(unsafe_code)]` levers in `src/open/outq.rs` + `src/open.rs`
 4. Record `Runs::injective` (0 hot-loop instructions in `front_avx2`) so `OpenCells` runs a 256-record batch-hoisted `NO_MARK` / `NO_EPOCH` zero-lookahead loop (`process_chunk_slot8`) with outlined `#[cold] take_thick`, compiling to a 22-instruction (`107 B`) hot loop with `0` stack reloads, `0` stack stores, and `0` `records` bounds checks.
 
 Does shipping this zero-new-`unsafe` default `A6a` redesign on `master` pass all CI, Miri, exactness, disassembly, and whole-decoder performance gates?
+
+Narrowed and retained at `idea`, 30 November 2026 (consolidation, delta `2026-11-30-default-a5a6a-fast-build.md`; checked on master `99d2c426`).
+- **Premises & rebase check:** zero bytes changed on `origin/master` since `a5b51da2` in `src/open.rs`, `src/open/checks.rs`, `src/open/outq.rs`, or `src/runs.rs`. The preserved code commit `f451359d` (`origin/build/default-a5a6a-fast`) merges with zero conflicts onto both `origin/master` (`cargo test --lib open::` 46/46, `--features forward-anchor-lanes` 51/51, `cargo clippy --lib --features forward-anchor-lanes -- -D warnings` 0 warnings on `05675afc`) and `origin/build/promote-forward-anchor-lanes` (`a79d3b88`). The recipe commit `b1299350` has only one 1-line `Justfile` import conflict. `src/open/checks.rs` is added to `owned_paths` so the claim matches all four edited `src/` files.
+- **Why retained (not admitted yet):** `open` is `13/12` (`max_open_claims = 12`) and `forward-emission-promote-decision` (Option 1 approved 30 Nov 09:41Z) currently holds `src/open.rs`. Admit as soon as `open < 12` and `src/open.rs` is free (orthogonal to `a6b-overlay-dict-rescue` on `src/open/endpoint.rs`; works on both pre- and post-lanes `OpenCells`, where `A6a` rises from 16.4% to 18.2% of worker CPU).
+- **Four pre-data fixes required on `b1299350`'s unreviewed C6 i9 registration (`docs/journal/2026-11-28-default-a5a6a-fast/registration.md` and `bench/default_a5a6a_i9.py`) before C6 review and queueing** (leaving the claim's frozen VM `stop_test` below intact):
+  1. *Transfer prior (`WIKIDATA_1W_HI_MAX = 0.960`):* `<= 0.960` (`>= 4.0%`) is the VM bar in `stop_test` clause 3, not an i9 bar. `docs/notebook/2026-11-28-vm-i9-transfer-ledger.md` (`0.45x [0.20-0.47x]` Station `W` compute prior) prices this lever at `-2.6%..-3.8%` on the i9 (`~-3.9%` on post-lanes 1W), so `<= 0.960` on the i9 risks a false STOP on a real gain. Gate i9 primary gain on `wall_ci95_hi < 1.000` (`PERFORMANCE-POLICY.md` §2 rule 1, or `<= 0.985`).
+  2. *Post-lanes 8W masking (`WIKIDATA_8W_HI_MAX = 1.000`):* once `forward-emission-promote-decision` promotes bounded `forward-anchor-lanes` to default, i9 8W Wikidata (`mibz2/8`) becomes serial-scanner-bound (`frontier/DECODER.md`, `1950f77f`), while `wikidata/1` (`mibz2-workers-lazy`) and shipped 8T `wikidata/6` (`mibz2/6`, 6 workers) remain worker-bound. Gate the primary i9 wall win on `wikidata/1` and `wikidata/6`, keeping `wikidata/8` and `wikidata/10` under the no-primary-loss guard (`CI_lo <= 1.000`) and reporting worker CPU diagnostically.
+  3. *Bimodal `lazy/1` RSS jitter (`RSS_1W_GM_MAX = 1.005`, `+256 KiB`):* `docs/notebook/2026-11-28-rss-bound-calibration.md` §5's `k = 1` band came from eager single-threaded `mibz2/1`, not multi-threaded `mibz2-workers-lazy/1`; both `#1328` (`+510 KiB`) and `forward-anchor-lanes` (`+868 KiB`) hit `lazy/1`'s bimodal buffer-count mode (`frontier/deltas/2026-11-30-explore-lanes-rss-mode-timing.md`). Judge `lazy/1` RSS on its floor (minimum) or `<= 1.030` paired GM plus `k * delta_w` monotonicity across `k = 1, 6, 8, 10` (`<= 1.100` hard ceiling).
+  4. *Secondary guard layout floor (`GUARD_CI_LO_MAX = 1.020`):* `docs/notebook/2026-11-30-synthesis-forty-third-pass/README.md` showed ~2% uncorrelated cross-binary layout offsets make null builds fail a 2% guard bar. Drop the redundant `GUARD_CI_LO_MAX = 1.020` on secondary guards and rely on `PERFORMANCE-POLICY.md` §2 rule 3 (`<= 1.050` point listed; same-binary switch if attributing `(1.050, 1.100]`), plus re-pin `BASE` from `a5b51da2` to post-lanes `origin/master`.
 """
 why = """
 Delivers `-5.7%..-10.0%` 1W and `-7.3%..-8.4%` 8W whole-decoder Wikidata CPU directly on the shipped default `OpenCells` path (and `-7.6%..-8.6%` on `--features forward-anchor-lanes`) without waiting for `mtf-fold`, with `#![forbid(unsafe_code)]` in `src/open.rs` and `src/open/outq.rs`, `0` new `unsafe`, `0 B` extra heap/RSS, and zero guard regressions.
@@ -41,4 +50,7 @@ links = [
   "frontier/claims/a6c-wire-redesign.toml",
   "frontier/claims/runs-front-i9-rescue.toml",
   "docs/notebook/2026-11-28-preserved-prototype-branches.md",
+  "docs/notebook/2026-11-28-vm-i9-transfer-ledger.md",
+  "docs/notebook/2026-11-30-synthesis-forty-third-pass/README.md",
+  "frontier/deltas/2026-11-30-explore-lanes-rss-mode-timing.md",
 ]

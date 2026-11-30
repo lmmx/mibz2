@@ -23,3 +23,5 @@ For reader-facing exposition, the [editorial coverage sensor](EDITORIAL.md) obse
 ## Persistent counterfactual permutation targets
 
 The [permutation atlas](atlas/README.md) retains desirable exact products and their comparable constructor records across failed attempts. Current valuations are conditional on the performance fingerprint; a new independently useful library primitive can advance the record before it crosses a decoder budget. A crossing is an invitation to normal composed validation, not a change to existing acceptance or admission. The library incubates independently under bounded claims and never becomes a root dependency by default.
+
+The [persistent mathematical research programme](../docs/journal/2026-11-30-permutation-research-programme.md) separates four P2 obligations: product discovery, constructor improvement, independent software incubation and valuation. The first two can acquire bounded novel research before a current price or fast constructor exists; prices remain conditional on this model and the actual default. See the atlas receipt directories for unpriced results.

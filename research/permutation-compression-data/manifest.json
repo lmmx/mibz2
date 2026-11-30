@@ -1,0 +1,98 @@
+{
+  "dev-11-block": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "3e2b899e1d59b7f6ad4fa08d1b16e335a3a2d3916da8e085c0e285411101f35e",
+    "seed": 11,
+    "family": "block"
+  },
+  "dev-11-defect": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "95e4ca7442e75adfc195599876f52626f254e5968c2b0558f5a0a8c510ae6c9d",
+    "seed": 11,
+    "family": "defect"
+  },
+  "dev-11-random": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "58f212de2f5350f8d46972017bbf75435c80916d7370be7da2711c4c8e403e23",
+    "seed": 11,
+    "family": "random"
+  },
+  "dev-19-block": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "c569fafbfdf37ddc05674dc442b911add0c4c7bcfd42721bda6fe20184000d35",
+    "seed": 19,
+    "family": "block"
+  },
+  "dev-19-defect": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "abccad4977d3d13caf65143cb41e9131f6a79cfbea98c76f5e75101db200cc82",
+    "seed": 19,
+    "family": "defect"
+  },
+  "dev-19-random": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "bfa97efda27f3a0440e68bcd5d9e84038e7f395f7db662df572847c8be9ed09e",
+    "seed": 19,
+    "family": "random"
+  },
+  "held-31-block": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "e2d09f3e57061d507e9e21b918795e03c1545d489e23f3a07525347fdaa55249",
+    "seed": 31,
+    "family": "block"
+  },
+  "held-31-defect": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "95ebfa534615e957aebb755787bd730775e32797f8cca6dad2164dbfcfb861a7",
+    "seed": 31,
+    "family": "defect"
+  },
+  "held-31-random": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "3dd487b688f9be818735b36d44801d4a17aad97f839009e39275ef81a756022a",
+    "seed": 31,
+    "family": "random"
+  },
+  "held-53-block": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "b548980c62b00887919eef32cdb4679926e4ec92759a7e67e3bd580c54123726",
+    "seed": 53,
+    "family": "block"
+  },
+  "held-53-defect": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "b78d2704c389cddf7ff233748c3cdf79191b57fec462be069cd66355de77a801",
+    "seed": 53,
+    "family": "defect"
+  },
+  "held-53-random": {
+    "n": 65536,
+    "source": "synthetic-v1",
+    "sha256": "d28bf634940afe1cfa0df9e9c1a567d251f48a3cfacc4b7e45fb27faea8c2692",
+    "seed": 53,
+    "family": "random"
+  },
+  "dev-prose": {
+    "n": 65536,
+    "source": "docs/site/blog/2026-11-18-cutting-the-loop-open.md",
+    "sha256": "d673aa346f239b784118d5782d02ead1845951f5f4f7429972c8e5039ba81620",
+    "bytes_sha256": "b8be960da794fb2f6d6da06d2a213d6fed30ab6a2e995823f029f0606c9b9ff4"
+  },
+  "held-prose": {
+    "n": 65536,
+    "source": "docs/site/blog/2026-11-25-the-decoder-as-a-queueing-network.md",
+    "sha256": "effca202f55358e21772a11f06e509386e8edc35f4663902296499fc51ed1639",
+    "bytes_sha256": "bdaa3e0ed11750ff6ab0e1b996903f1f798d9d8e176088a90f94baa71bae7eaa"
+  }
+}

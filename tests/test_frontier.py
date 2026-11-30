@@ -749,6 +749,35 @@ class TestFrontierStress(unittest.TestCase):
         self.assertNotIn("#604", r.stdout)
         self.assertNotIn("#605", r.stdout)
 
+    def test_release_due_is_recognised_on_a_shallow_clone_past_the_tag(self) -> None:
+        """A depth-limited clone whose history stops above the last tag still sees a due release.
+
+        Cloud sessions start on depth-50 clones; with more commits than that since the tag,
+        `git describe` failed and the release state read "unknown" (0.5.20, 0.5.21, 0.5.23).
+        """
+        a = self.sb.clone("agent-shallow-seed")
+        _git(a, "tag", "v0.0.1")
+        _git(a, "push", "origin", "v0.0.1")
+        (a / "src").mkdir(exist_ok=True)
+        for i in range(4):
+            (a / "src" / "lib.rs").write_text(f"pub fn f() -> u32 {{ {i} }}\n")
+            _git(a, "add", "src/lib.rs")
+            _git(a, "commit", "-m", f"perf: software change {i}")
+        _git(a, "push", "origin", "master")
+        shallow = self.sb.tmp / "agent-shallow"
+        _git(self.sb.tmp, "clone", "--depth=2", f"file://{self.sb.remote}", str(shallow))
+        _git(shallow, "config", "--local", "user.name", GIT_ENV["GIT_AUTHOR_NAME"])
+        _git(shallow, "config", "--local", "user.email", GIT_ENV["GIT_AUTHOR_EMAIL"])
+        rc = subprocess.run(
+            ["git", "-C", str(shallow), "describe", "--tags", "--abbrev=0", "origin/master"],
+            capture_output=True,
+        ).returncode
+        self.assertNotEqual(rc, 0, "fixture must start with the tag out of the clone's reach")
+        r = self.sb.run_frontier(shallow, "check")
+        out = r.stdout + r.stderr
+        self.assertIn("release due: 4 software commit(s) on master since v0.0.1", out)
+        self.assertNotIn("cannot determine last release tag", out)
+
     def test_release_due_is_recognised_and_release_claims_are_p1(self) -> None:
         """Software merged since the last tag with no live release claim is a due release (P1)."""
         a = self.sb.clone("agent-a")
@@ -2273,6 +2302,41 @@ class TestFrontierStress(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mod.take_review("c3", 53, head, "reviewer", 1)
         self.assertEqual(mod.holds()["c3"][1]["purpose"], "consolidation")
+
+    def test_verify_passes_consolidation_integration_that_retains_idea(self) -> None:
+        """An integrator's exact-head card-plus-records PR for an idea claim verifies.
+
+        take-review grants such a PR a consolidation integration lease; verify used to
+        refuse every consolidation lease whose card was not open, so a PR that keeps the
+        claim at idea could never pass its pre-merge check (PR #1786).
+        """
+        author = self.sb.clone("idea-producer")
+        _git(author, "switch", "-c", "retain-idea-one")
+        card = author / "frontier" / "claims" / "idea-one.toml"
+        card.write_text(card.read_text().replace('status = "idea"', 'status = "idea"\n# retained', 1))
+        delta = author / "frontier" / "deltas" / "2026-11-30-idea-one-retain.md"
+        delta.parent.mkdir(parents=True, exist_ok=True)
+        delta.write_text("claim: idea-one\n")
+        _git(author, "add", str(card), str(delta))
+        _git(author, "commit", "-m", "retain idea-one")
+        _git(author, "push", "origin", "HEAD:refs/pull/61/head")
+        head = _git(author, "rev-parse", "HEAD")
+        pr = {"number": 61, "body": "Claim: idea-one", "head": {"sha": head},
+              "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
+        mod = _load_frontier_module(self.sb.clone("idea-integrator"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("idea-one", 61, head, "integrator", 1)
+            lease = mod.holds()["idea-one"][1]
+            self.assertEqual((lease["phase"], lease["purpose"]), ("integration", "consolidation"))
+            self.assertEqual(
+                mod.main(["frontier", "verify", "idea-one", "--session", lease["session"]]), 0)
+            # The same lease with no exact-head integration is still not implementation authority.
+            sha = mod.holds()["idea-one"][0]
+            bare = {k: v for k, v in lease.items() if k not in ("phase", "pr", "pr_head")}
+            self.assertTrue(mod.write_lease("idea-one", bare, sha, sha)[0])
+            with self.assertRaises(SystemExit) as cm:
+                mod.main(["frontier", "verify", "idea-one", "--session", lease["session"]])
+            self.assertIn("consolidation hold decides", str(cm.exception))
 
     def test_take_review_acquires_closing_disposition_pr(self) -> None:
         """A pending PR whose head card closes an open claim is acquirable by take-review.

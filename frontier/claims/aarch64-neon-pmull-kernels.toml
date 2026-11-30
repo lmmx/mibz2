@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
 status = "idea"
-owned_paths = ["src/lib.rs", "src/crc.rs", "src/mtf.rs", "src/runs.rs", "src/rle.rs"]
+owned_paths = ["src/lib.rs", "src/crc.rs", "src/mtf.rs", "src/runs.rs", "src/rle.rs", "src/parallel.rs", "tests/kernels.rs", "examples/mtf_column_front_probe.rs"]
 mechanisms = ["aarch64-neon-pmull-simd"]
 needs_louis = ""
 question = """
@@ -21,6 +21,12 @@ Local pre-build `build/aarch64-neon-pmull` (`ba4afe19`, documented in `docs/note
 Cross-compiled with `aarch64-linux-gnu-gcc` 13.3.0 and verified under `qemu-aarch64` 8.2.2 (`aarch64` clippy 0 warnings, `x86_64` clippy 0 warnings, `33/33` `x86_64` release tests, `25/25` `aarch64` unit tests, `kernels` 3/3, `mtf_kernels` 4/4, `corpus` 2/2, `decode` 14/14, and `20/20` `AB_SHA256=1` bit-for-bit parity vs C `libbzip2` across all 7 corpora including `209.7 MiB` `wikidata` at 1T and 4T).
 
 Sequenced behind `#1311` (`segmented-fused-postwalk-rescue`, which currently holds `src/lib.rs` and `src/rle.rs`), can we rebase `ba4afe19` onto `master`, pass independent B5 review of the new `unsafe` sites, and verify a real native `aarch64` speedup on Apple Silicon (`macos-15`) and/or Graviton (`ubuntu-24.04-arm`) with zero `x86_64` regression?
+
+Retained and narrowed 30 November 2026 (consolidation, delta `2026-11-30-aarch64-neon-pmull-kernels-consolidate`):
+- *Premise audit (`db766881` / `4f293b18`):* only two of seven listed premises changed since `b6004f8c`: `src/rle.rs` (`91b7d73f`, `#1703`, raw-AVX2 `unrle_avx2_2load` on `x86_64`) and `docs/team/PERFORMANCE-POLICY.md` (`680b75d6`, `#1573`, narrow 5–6% `random` exception). Neither weakens the `aarch64` case: `master` still has zero `aarch64` SIMD kernels in `src/{crc,mtf,runs,rle}.rs` and zero new `Kernels { ... }` literals since `ba4afe19`'s merge base `44c31e13`.
+- *Prototype compatibility:* `origin/build/aarch64-neon-pmull` (`ba4afe19`) cleanly 3-way merges (`git merge-tree` exit 0, tree `73ee0781`) and cherry-picks onto `master` with zero conflicts. On the cherry-picked tree (`x86_64`), `cargo clippy --all-targets -- -D warnings` (0 warnings), `tests/kernels.rs` (3/3), `Kernels` `compile_fail` doctest (1/1), and `#1703`'s `rle::tests::unrle_capacity_matches_the_ledger` (1/1) all pass (`unrle_neon` already reserves `n + 64`; update its stale `unrle_avx2` doc comment on rebase).
+- *Discharged wait & corrected paths:* `#1311` (`segmented-fused-postwalk-rescue`) closed unmerged on 28 November, so the sequencing wait on `src/lib.rs` and `src/rle.rs` is discharged. Added `src/parallel.rs` and `tests/kernels.rs` (edited by `ba4afe19`) plus `examples/mtf_column_front_probe.rs` (unguarded `x86_64`-only `MAX_RUN_WEIGHT` named in `stop_test` clause 1) to `owned_paths`.
+- *Native timing path for the taker:* `.github/workflows/bench.yml` currently runs only on `ubuntu-latest` (`x86_64`); only `CI.yml` uses `macos-15`. Running `stop_test` clause 2 without local `aarch64` hardware requires adding a dispatchable `macos-15` or `ubuntu-24.04-arm` bench path (protected `.github/workflows/`). Retained at `idea` (not admitted now) because `open` claims are at 13 against `max_open_claims = 12`.
 """
 why = """
 Apple Silicon and AWS Graviton are primary wheel targets in `.github/workflows/CI.yml`, yet every `aarch64` user currently pays full scalar CRC-32, MTF, `runs::front`, and RLE1 costs. ARMv8 baseline NEON is mandatory (zero runtime dispatch cost on `aarch64`, single-instruction 32B `tbl` shuffles with half the LUT size of AVX2) and `PMULL` is universal on Apple Silicon M1-M4 and Graviton2-4, delivering substantial `aarch64` decompression gains with zero `x86_64` codegen change or RSS growth.

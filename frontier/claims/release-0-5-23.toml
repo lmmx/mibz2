@@ -1,0 +1,40 @@
+id = "release-0-5-23"
+title = "Release 0.5.23: the bounded-slab four-lane forward walk becomes the default OpenCells emission walk (#1775)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "blocked"   # §3.5 i9 gate VALID FAIL on d025effb (text 10T); publication blocked until lane-walk-text-regression-repair yields a passing candidate
+pr = 0
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.23 by `docs/RELEASING.md`, step by step. One default-path software commit has merged to `master` since `v0.5.22` (`88178376434fea67bcdb08db1eecc4f73f2ed1f6`):
+- `#1775` (`d025effb6e`): the <= 80 KiB/worker bounded-slab four-lane forward emission walk (`src/open/lanes.rs`, `#![forbid(unsafe_code)]`) is wired unconditionally as the default OpenCells emission walk in `src/open.rs`, falling back to the XOR walk when `lanes::fits` is false; `forward-anchor-lanes` kept in `Cargo.toml` as a no-op alias. Promoted under scoped owner Option 1 approval on physical i9 bundle origin/evidence 22f2d7d6 (10/11 C6 clauses; the frozen C2 wikidata/1 RSS clause failed, +868 KiB, order-associated caveat #1449).
+
+Path classification (`bench/release_preflight.py classify_paths(["src/open.rs", "Cargo.toml"])`, run 30 November 2026) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/open.rs` is worker-cost). Pin the stable candidate `d025effb6ea7f07034d99a8152d927a91426ffae` (performance inputs byte-identical to master 4447cfa6), run the §3.1/§3.2 CI checks, the §5c worker-count recalibration, the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.22`), publish `v0.5.23` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. Opened 30 November 2026 when `frontier.py brief` reported release due: 1 default-path software commit on master since v0.5.22, no live release claim.
+"""
+stop_test = """
+Frozen before data: done when (1) `master` is green (`Test`, `Fingerprint`, `Documentation site`); (2) the §3.2 paired CI `Benchmark` of `v0.5.22` against `master` has run and its CPU is named; (3) the §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed; (4) the §5c recalibration has a recorded verdict on the pinned candidate; (5) `python3 bench/release_preflight.py verify` passes on the pinned `v0.5.23` candidate against `v0.5.22`, including the §3.5 physical i9 preflight bundle SHA-256 verification; (6) `Deploy Release` (`bump = patch`) has published the crate and Python package, both verified on crates.io, PyPI and docs.rs; (7) the post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs of `v0.5.23` are queued on the i9 and recorded in `CHANGELOG.md` when they return; (8) a completion delta is committed. The release is described strictly by measured numbers, never targets or projections.
+"""
+done_when = """
+0.5.23 published, verified on crates.io/PyPI/docs.rs, `CHANGELOG.md` updated from measured benches, post-tag i9 runs queued (and recorded when returned), and completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1775",
+  "frontier/claims/forward-emission-promote-decision.toml",
+  "frontier/claims/release-0-5-22.toml",
+  "frontier/claims/lane-walk-text-regression-repair.toml",
+  "frontier/deltas/2026-11-30-release-0-5-23-readback.md",
+]
+depends_on = ["lane-walk-text-regression-repair"]

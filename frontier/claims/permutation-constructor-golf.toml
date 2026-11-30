@@ -1,0 +1,25 @@
+id = "permutation-constructor-golf"
+title = "Establish and improve exact permutation constructor records (recurring)"
+kind = "build"
+zone = "striated"
+needs = ["shell","rust","math"]
+priority = 2
+status = "open"
+owned_paths = ["frontier/atlas/constructors/","research/permutation-constructor-probes/"]
+mechanisms = ["permutation-constructor-golf"]
+atlas_targets = ["f1a", "f1b", "f4a"]
+needs_louis = ""
+question = """
+Choose a named atlas product or precise primitive and implement one bounded distinct construction route or cost-reducing change. A first comparable exact online baseline is legitimate even before any fast one or price exists. Use F1a/F1b/F4a contracts, the original code and #1013/#1038 obstruction to avoid the failed full-row post-A6c chase and unchanged F-bucket arms. A new upstream run/band-space operation, certified interval construction, fused or other independently justified method may be investigated; none is presumed profitable. Record full costs including discovery, selection, materialisation, validation, mapping, peak scratch and real consumer, and preserve exact code/pins for another participant to beat. Use standalone prototype path only; the independent library's paths belong to its holder. Read library operations, propose a bounded incorporation if justified, do not duplicate implementation under both claims. Unpriced records are valid evidence receipts, not canonical price-linked rows. Recurring: after one bounded contribution leave open for an actual distinct credible improvement or first baseline; otherwise defer via consolidation until a new lever, material input or changed bound. Do not retry a frozen STOP to obtain a pass.
+"""
+why = """
+Persistent best-known exact construction costs are useful scientific and software outputs before a paid decoder gain. Improvement from a slow implementation is not an impossibility theorem or an adoption result.
+"""
+stop_test = """
+Freeze target contract, distinct mechanism, pre-data comparator, corpus/held-out split, controls/repeats, finite work and marginal-value stop before timing. Check exactness against explicit arrays or labelled reference on exhaustive small and deterministic real/guard cases including invalid and multicycle where applicable. Measure full paid C+E and persistent/peak memory with actual consumer; compare matched prior online record or explicitly establish first record. Preserve guard failures and old STOPs. A new comparable faster constructor is progress even below decoder budget; declare unresolved/no gain if not supported. No new root dependency, default changes, external publication, queued hardware experiment or spending.
+"""
+done_when = """
+Reproducible constructor/probe and immutable receipt with all costs, exactness, scope, source and any new record or obstruction, plus delta. Catalogue import through valuation after review; no fabricated current price. Further iteration only on distinct justified work.
+"""
+premises = ["docs/journal/2026-11-30-permutation-research-programme.md","frontier/atlas/README.md","frontier/atlas/catalog.json","docs/journal/2026-11-24-algorithm-level/ideal-permutation-structures/results.md"]
+links = ["frontier/atlas/constructors/README.md","frontier/claims/permutation-compression-incubation.toml","frontier/claims/permutation-atlas-valuation.toml","frontier/deltas/2026-11-27-bwt-contraction-constructor-rescue.md"]
