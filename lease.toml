@@ -1,9 +1,9 @@
-id = "synthesise"
-holder = "claude"
-instance = "14b38560b2480fa2"
-session = "7c9ca27551eb"
-claimed_at = "2026-11-30T04:31:43+00:00"
-expires = "2026-11-30T07:31:43+00:00"
+id = "explore"
+holder = "claude-code"
+instance = "18f3719c328dc829"
+session = "1581f3bc30d1"
+claimed_at = "2026-11-30T04:32:36+00:00"
+expires = "2026-11-30T07:32:36+00:00"
 owned_paths = []
 mechanisms = []
 base = "77878d822039415674f7874eddc49e258cc18eba"
