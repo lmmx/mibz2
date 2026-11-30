@@ -1,5 +1,5 @@
 {
-  "archived": 6,
+  "archived": 7,
   "attempts": 15,
   "blocked": 0,
   "bounds": {
@@ -445,11 +445,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "12:22Z: generation 2 all working (release 0.5.23, a6b rescue, #1783 review, fallback-walk-footprint, queue entry, verify fix)",
+  "reason": "12:28Z: g2 #4 archived (#1790 merged); #2 #5 #7 #8 #9 waiting on CI; #1 #3 #6 working",
   "requested": null,
   "started": 15,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 9,
-  "updated_at": "2026-11-30T12:21:29Z"
+  "unarchived": 8,
+  "updated_at": "2026-11-30T12:27:48Z"
 }
