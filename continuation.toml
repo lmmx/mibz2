@@ -1,0 +1,11 @@
+action = "merge-pr"
+by = "antigravity"
+claim = "atlas-reader-shallow-clone"
+critical = false
+declared_at = 1796070575
+dep = "pr:1910@5c9ad1aa256ff02b78ff626917ba682ed38a8575"
+independent = false
+key = "atlas-reader-shallow-clone--merge-pr"
+next = "take-review atlas-reader-shallow-clone --pr 1910 --head 5c9ad1aa256ff02b78ff626917ba682ed38a8575 --by <agent>, verify green Actions checks + pre-commit.ci status + coord.py head-sha, squash-merge with expectedHeadSha, finish-review"
+priority = 3
+state = "waiting"
