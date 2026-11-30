@@ -9,3 +9,6 @@ key = "ideal-parts-model-renewal--integrate-screen-arm"
 next = "Verify the live ideal-parts-model-renewal hold, CI and the exact PR head. Squash merge the single-arm research driver, then release. Continue the recurring model renewal with the paired scheduler and controls."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "1a391c4cc46a"
+waiter_until = 1796062250
