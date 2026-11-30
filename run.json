@@ -1,14 +1,14 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T03:23:52Z",
   "mode": "swarm",
-  "reason": "owner 'take one for it': 1 sibling (session_0187sPR7umneTJwumcPkFAw4) told only 'take one', to unblock pulse 874478's barrier via brief's P1",
+  "reason": "1 sibling took release-0-5-21 post-tag readback, merged #1699 (e2f1c05), archived with unpushed_work false; pulse 874478 barrier cleared",
   "requested": 1,
   "started": 1,
   "started_at": "2026-11-30T01:23:52Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-11-30T01:24:06Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-11-30T01:40:24Z"
 }
