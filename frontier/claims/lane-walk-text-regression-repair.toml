@@ -5,8 +5,8 @@ zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1      # on release-0-5-23's shortest completion path (RELEASING §2a, §3.5): inherits P1
 status = "open"
-pr = 0
-owned_paths = ["src/open.rs", "src/open/lanes.rs"]
+pr = 1873
+owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["release", "forward-walk", "regression-gate"]
 needs_louis = ""
 question = """
@@ -16,6 +16,8 @@ Smallest discriminating hypothesis (unverified): `lanes::fits` (src/open/lanes.r
 
 **Hypothesis falsified on the VM (30 November, `docs/notebook/2026-11-30-text-never-reaches-the-lane-walk.md`).** On the i9's exact text bytes (sha256 686796ce…, reproduced), 0 of 15 blocks reach any open walk, lanes or XOR, at 8, 10 or 20T or on the lazy 1T route: every one falls back to Segmented. Onebyte, pattern and runs reach no walk either. The bundle's own `ab-base`/`ab-candidate` run identical code on text. The candidate adds only lane-walk functions, plus drop glue at thread exit. Its layout moved 326 of 338 unchanged-size decoder functions within their 64-byte line, among them the scanner's `decode_runs_bmi2` (offset 0 → 16 within a 32-byte window). Text CPU rises only at 8T and 10T (1.021), not at 1T or 12–20T. Option (a), a row threshold, therefore cannot change what text runs. Price layout-neutral repairs (fixed alignment of the hot scanner and fallback functions in both arms) or i9 reproducibility of the cell before choosing (a) or (b).
 **Advisory, synthesis pass 50 (30 November, `docs/notebook/2026-11-30-synthesis-fiftieth-pass/`).** Three readings agree that this repair needs neither owned path. (1) Text runs identical code in both arms (above). (2) The CI open-route text 1.024 [1.018, 1.031] on Xeon is also identical executed code, so a ~2% layout cost is real. (3) The bundle's text row (1.002, 1.021, 0.994, 1.019, 1.039, 0.991, 0.994, 1.005 at 1-20T) and the 10T split across other corpora (three up, three down) show a layout tail, not a 10T systematic. The 26 ms failing cell is 1.027 without its worst round, and 16 judged primary cells give about 33% familywise false-FAIL odds under the null. That is a reading aid only; the frozen rule stands. d025effb is already stale: master's `src/parallel.rs` moved (pinned-trim-cliffs). So the shortest path is the next pinned candidate's §5c recalibration and §3.5 preflight, which must show text 8T/10T recovered against v0.5.22. It includes a6b-overlay-dict if that adopts on its returned bundle. Only if text fails again on unchanged executed code should a layout-neutral repair follow, priced before any revert.
+
+**Consolidated and narrowed (30 November 2026, addressing `2026-11-30-synthesise-50.md` Flag):** `owned_paths` narrowed from `src/open.rs` and `src/open/lanes.rs` (neither executes on text) to `bench/workstation-queue.txt` for dequeuing the active preflight once read; re-acquire `src/open*.rs` only if the new candidate fails §3.5 and needs a code repair or revert. Current verified state on pinned candidate `c0e9725a41b21c9982ea11db3c4758e169eb370b` (performance inputs byte-identical to `master`, `perf-fp 68d94c6faf1d6dca`): (1) §3.2 paired CI Benchmark `46462303211` (EPYC 9V74) measured 1T lazy text `1.000 [0.992, 1.008]` and Wikidata `0.928 [0.916, 0.940]` (`2026-11-30-lane-walk-text-regression-repair-ci.md`); (2) §5c physical i9 recalibration `bench-recalibrate-0523-r2` (`origin/evidence 17e59841`, SHA-256 `1b6acc91…0194`) retained every shipped trim across both families (`2026-11-30-lane-walk-i9-r2-recalibration.md`); (3) §3.5 physical i9 preflight `bench-release-preflight` (`c0e9725a41b2` vs `v0.5.22` `88178376`) is queued on `bench/workstation-queue.txt` (`#1842`, `test_workstation_queue.py` OK) with `ready/bench-release-preflight` verified at `c0e9725a41b21c9982ea11db3c4758e169eb370b` and continuation `lane-walk-text-regression-repair--read-r2-preflight` waiting on `origin/evidence`. Do not edit decoder code or hold this claim while waiting; resume when `evidence:bench-release-preflight@c0e9725a41b21c9982ea11db3c4758e169eb370b` arrives. Live follow-ons retained and properly sequenced: `release-0-5-23` (blocked on this §3.5 pass), `a6b-overlay-dict-route-scoped-rescue` (idea, sequenced after candidate validation), and `preflight-pinned-text` (idea, deferred between releases so the frozen gate's corpus stays unchanged mid-release).
 """
 why = """
 P1 by dependency: release-0-5-23 is blocked on this regression (RELEASING §3.5: block publication, repair or revert through the normal frontier, then validate the new candidate). The Wikidata gain is substantial, so repair is preferred over revert when it is credible (CLAUDE.md, "Optimise and rescue before abandoning").
@@ -37,4 +39,6 @@ links = [
   "https://github.com/lmmx/mibz2/pull/1775",
   "frontier/claims/release-0-5-23.toml",
   "frontier/claims/forward-emission-promote-decision.toml",
+  "frontier/deltas/2026-11-30-lane-walk-text-regression-repair-ci.md",
+  "frontier/deltas/2026-11-30-lane-walk-i9-r2-recalibration.md",
 ]
