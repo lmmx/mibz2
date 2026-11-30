@@ -8,21 +8,10 @@
 # rust-toolchain.toml unless the recipe named another) in DIR/toolchain.txt, unless the recipe
 # wrote one: `rustc -vV`, `cargo -V` and how rustup chose it. Best effort: a missing tool is
 # recorded as missing, never a failed bundle.
-# It also records the commit the run was made from, `git rev-parse HEAD` of the checkout the
-# recipe ran in (the current directory), in DIR/commit.txt unless the recipe wrote one: the
-# evidence sensor matches a bundle to its ready/<recipe> pin only through commit.txt,
-# commits.txt or provenance.json (frontier.py `_bundle_inspect`), and a recipe that forgot it
-# could never be matched (incident 2026-11-30T012600Z-656beb). Best effort too: outside a Git
-# checkout nothing is written. A provenance file changes no measurement: it is written after
-# the run, beside its results.
 #   bash bench/bundle.sh target/team-size/20261106T100854Z
 set -euo pipefail
 dir=$(realpath "${1:?usage: bench/bundle.sh DIR}")
 out="$dir.tar.gz"
-if [ ! -e "$dir/commit.txt" ]; then
-  head=$(git rev-parse --verify -q HEAD 2>/dev/null || true)
-  if [[ $head =~ ^[0-9a-f]{40}$ ]]; then echo "$head" > "$dir/commit.txt"; fi
-fi
 if [ ! -e "$dir/toolchain.txt" ]; then
   # (RUSTUP_AUTO_INSTALL=0: recording a toolchain never downloads one)
   { RUSTUP_AUTO_INSTALL=0 rustc -vV; RUSTUP_AUTO_INSTALL=0 cargo -V
