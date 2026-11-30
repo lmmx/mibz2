@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T20:08:44Z",
   "mode": "swarm",
-  "reason": "Three verified terminal departures. #1858 merged. #1854 and #1856 have exact-head handoffs. Three peers remain. Native archive count zero.",
+  "reason": "Five verified terminal departures with work preserved and released holds. #1858 #1859 #1860 merged. #1854 #1856 have exact-head handoffs. One peer remains on #1857. Native archive count zero.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-11-30T18:08:44Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-30T18:23:07Z"
+  "updated_at": "2026-11-30T18:27:00Z"
 }
