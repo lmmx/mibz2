@@ -7,4 +7,4 @@ expires = "2026-11-30T09:21:47+00:00"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["sensed-recovery-projection"]
 base = "001a7aaad2735a381ca1332c2357d4d2186e6455"
-released = false
+released = true
