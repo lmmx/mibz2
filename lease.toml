@@ -1,0 +1,10 @@
+id = "permutation-product-discovery"
+holder = "codex"
+instance = "86c64b57309dbb41"
+session = "05945eeffbaf"
+claimed_at = "2026-11-30T11:55:41+00:00"
+expires = "2026-11-30T19:55:41+00:00"
+owned_paths = ["frontier/atlas/products/", "research/permutation-product-probes/"]
+mechanisms = ["permutation-product-discovery"]
+base = "d025effb6ea7f07034d99a8152d927a91426ffae"
+released = false
