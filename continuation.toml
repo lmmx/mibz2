@@ -9,3 +9,6 @@ key = "forward-emission-promote-decision--merge-pr"
 next = "verify exact-head CI and paired bench results, squash-merge #1775, and release hold"
 priority = 1
 state = "waiting"
+waiter_holder = "antigravity"
+waiter_session = "d9c6e6ec431f"
+waiter_until = 1796040397
