@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T16:59:02Z",
   "mode": "swarm",
-  "reason": "First preflight peer started. Owner limit six including this peer; finite, no refill. Fresh master f23a1059; verify clone, terminal retirement and holds independently.",
+  "reason": "Six fresh peers started. First clone verified independent, full master ancestry, single worktree and GitHub access. Bounded completion and per-peer custody verification; no refill or further activation after retirement.",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-11-30T14:59:02Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-11-30T14:59:23Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-11-30T15:01:25Z"
 }
