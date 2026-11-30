@@ -478,7 +478,8 @@ def run_start(mode, requested, custody=None):
     if custody is not None:
         if mode != "pulse" or custody != "terminal":
             raise ValueError("--custody terminal applies only to a new pulse")
-        record.update(custody_mode="terminal", terminal_peers=[], archived=0)
+        record.update(custody_mode="terminal", terminal_peers=[], archived=0,
+                      custody_key=hashlib.sha256(_terminal_key(create=True)).hexdigest())
     custodian = None
     if mode != "flux":
         frontier = _frontier()
@@ -1271,8 +1272,8 @@ def _terminal_peers(data):
     for peer in peers:
         if not isinstance(peer, dict):
             raise RuntimeError("unreadable terminal peer binding")
-        handle, instance = peer.get("handle"), peer.get("instance")
-        if (not isinstance(handle, str) or not handle or not valid_custodian(instance)
+        handle, instance = peer.get("handle_digest"), peer.get("instance")
+        if (not isinstance(handle, str) or not re.fullmatch(r"[0-9a-f]{64}", handle) or not valid_custodian(instance)
                 or handle in handles or instance in instances or instance == data["custodian"]):
             raise RuntimeError("invalid or reused terminal peer binding")
         if "evidence" in peer and not re.fullmatch(r"[0-9a-f]{40}", str(peer["evidence"])):
@@ -1280,6 +1281,56 @@ def _terminal_peers(data):
         handles.add(handle)
         instances.add(instance)
     return peers
+
+
+def _private_path(repo, name):
+    rc, filename = git("-C", str(repo), "rev-parse", "--path-format=absolute", "--git-path", name)
+    if rc:
+        raise RuntimeError("cannot locate private terminal custody metadata")
+    return pathlib.Path(filename)
+
+
+def _terminal_key(create=False):
+    path = _private_path(REPO, "pulse-terminal-key")
+    try:
+        if create:
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            except FileExistsError:
+                pass
+            else:
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(secrets.token_bytes(32))
+        key = path.read_bytes()
+    except OSError as exc:
+        raise RuntimeError("private custody key unavailable") from exc
+    if len(key) != 32:
+        raise RuntimeError("invalid private custody key")
+    return key
+
+
+def _handle_digest(tag, data, handle):
+    if not handle:
+        raise ValueError("native peer handle required")
+    key = _terminal_key()
+    if hashlib.sha256(key).hexdigest() != data.get("custody_key"):
+        raise RuntimeError("launcher custody key changed")
+    return hashlib.blake2b(f"{tag}:{handle}".encode(), key=key, digest_size=32,
+                           person=b"pulse-handle").hexdigest()
+
+
+def _bind_clone(path, tag, attempt, digest, create=False):
+    """A fresh clone can be charged just once, even by competing launcher checkouts."""
+    marker = _private_path(path, "pulse-terminal-binding")
+    expected = f"{tag} {attempt} {digest}\n"
+    try:
+        if create:
+            with marker.open("x", encoding="ascii") as stream:
+                stream.write(expected)
+        elif marker.read_text(encoding="ascii") != expected:
+            raise RuntimeError("peer clone belongs to a different charge")
+    except (OSError, UnicodeError) as exc:
+        raise RuntimeError("peer clone binding is unavailable or already taken") from exc
 
 
 def _peer_checkout(repo):
@@ -1315,7 +1366,9 @@ def pulse_retire(tag, attempt, handle, repo, evidence, verified):
         raise RuntimeError("retirement needs an outstanding charged attempt and verified terminal observation")
     peer = peers[attempt - 1]
     path, instance = _peer_checkout(repo)
-    if handle != peer["handle"] or instance != peer["instance"] or "evidence" in peer:
+    digest = _handle_digest(tag, data, handle)
+    _bind_clone(path, tag, attempt, digest)
+    if digest != peer["handle_digest"] or instance != peer["instance"] or "evidence" in peer:
         raise RuntimeError("retirement does not match an outstanding native handle and checkout")
     if not re.fullmatch(r"[0-9a-f]{40}", evidence or ""):
         raise RuntimeError("retirement needs the full verified integration or handoff commit")
@@ -1332,6 +1385,8 @@ def pulse_retire(tag, attempt, handle, repo, evidence, verified):
         raise RuntimeError("retirement evidence is not reachable from the peer's fetched origin")
     f = _frontier()
     for claim, (_, lease) in f.holds(strict=True).items():
+        if lease.get("_malformed"):
+            raise RuntimeError(f"cannot verify release or transfer of malformed hold {claim}")
         if f.live(lease) and lease.get("instance") == instance and lease.get("phase") != "parked":
             raise RuntimeError(f"peer still owns {claim}; release or transfer it before retirement")
     peer.update(evidence=evidence, retired_at=stamp(now()))
@@ -1491,8 +1546,12 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
         handle = obs.get("peer")
         if not handle or not re.fullmatch(r"[a-zA-Z0-9_./-]{1,160}", handle):
             raise ValueError("charge needs the intended fresh native --peer handle")
-        _, instance = _peer_checkout(obs.get("repo"))
-        data["terminal_peers"].append({"handle": handle, "instance": instance})
+        path, instance = _peer_checkout(obs.get("repo"))
+        digest = _handle_digest(tag, data, handle)
+        if any(peer["handle_digest"] == digest for peer in data["terminal_peers"]):
+            raise RuntimeError("native handle already charged")
+        _bind_clone(path, tag, attempt, digest, create=True)
+        data["terminal_peers"].append({"handle_digest": digest, "instance": instance})
     data["attempts"] = data.get("attempts", 0) + 1
     gen["charged"] = gen.get("charged", 0) + 1
     if gen["charged"] >= gen["planned"]:

@@ -617,11 +617,21 @@ def holds(fetch=True, strict=True, status=None):
                 status["ok"] = False
             return {}
     rc, out = git("for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold")
+    if rc:
+        if strict:
+            sys.exit(f"cannot enumerate fetched holds:\n{out}")
+        if status is not None:
+            status["ok"] = False
+        return {}
     found = {}
     prefix = "refs/remotes/origin/hold/"
-    for line in out.splitlines() if rc == 0 else []:
+    for line in out.splitlines():
         parts = line.split()
-        if len(parts) != 2:
+        if len(parts) != 2 or not parts[1].startswith(prefix):
+            if strict:
+                sys.exit("invalid fetched hold inventory")
+            if status is not None:
+                status["ok"] = False
             continue
         sha, ref = parts
         found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, _read_lease(sha, ref))
