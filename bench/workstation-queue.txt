@@ -11,7 +11,6 @@
 # channel: 145
 #
 # recipe                       branch                    what it measures
-bench-release-preflight      bench/release-preflight-0523-r2  args=c0e9725a41b21c9982ea11db3c4758e169eb370b,88178376434fea67bcdb08db1eecc4f73f2ed1f6  Full physical 0.5.23 release preflight against v0.5.22 after the updated candidate retained all worker trims. Use the frozen primary and guard grid, including text at 8 and 10 threads.
 bench-miss-cost              bench/miss-cost           contention counters at 10 threads, W = 10/9/8/7, THP arm and load-latency sampling (#529; MONODROMY record 47 frozen before the data)
 bench-eager-trim             bench/eager-trim          eager against lazy at the trimmed counts: 6, 4 and 10 threads (#533; MONODROMY record 49 frozen before the data; docs/journal/2026-11-17-eager-trim.md)
 bench-fused                  perf/fused-finish         the CRC folded into RLE1 (#535): 10 threads (both arms 10/40, pinned) and 12 threads (7/28); adoption registration docs/journal/2026-11-17-fused-finish-registration.md, Researcher PROCEED 6947023492
