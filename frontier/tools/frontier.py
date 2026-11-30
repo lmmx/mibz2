@@ -269,9 +269,13 @@ def swarm_lines():
     words = rest_state()[2]
     out = [words] if words else []
     out.append(
-        f"- launch target for one explicit `swarm`: {mod.launch_target(values)} fresh siblings, each told "
+        f"- Claude launch target for one explicit `swarm`: {mod.launch_target(values)} fresh siblings, each told "
         "only `take one` (frontier/SWARM.md); flux "
         + ("enabled" if values.get("flux_enabled") == 1 else "disabled")
+    )
+    out.append(
+        f"- equivalent-peer launch target: {mod.launch_target(values, equivalent_peers=True)} "
+        "fresh siblings (ordinary non-Claude waves; actual headroom and preflight apply)"
     )
     out += [f"- illegible: {p}" for p in problems]
     try:
