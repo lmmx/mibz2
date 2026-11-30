@@ -172,11 +172,15 @@ def lines(rows, families):
         for l in r["novel_levers"]:
             out.append(f"  New evidenced lever {l['id']}: {l['note']}; inspect existing ownership/admission.")
         if not r["novel_levers"] and not r["cells"]:
-            out.append("  Dormant constructor search; retain witness and scoped failures; reprice on material change.")
+            out.append("  No current priced cell or registered untried lever; retain witness and scoped failures. Independent discovery/first-baseline research may still be takeable.")
     for f in families:
         out.append(f"- {f['id']} prior scope: {f['note']}")
-    out.append("- Independent library primitives may be incubated under normal bounded claim admission "
-               "before a paid decoder win. No new dependency, release, priority, or launch authority.")
+    out.append("- Research programme: docs/journal/2026-11-30-permutation-research-programme.md; "
+               "ordinary claims permutation-product-discovery, permutation-constructor-golf, "
+               "permutation-compression-incubation, permutation-atlas-valuation. "
+               "Inspect fresh claim/hold state; no extra admission or launch authority.")
+    out.append("- Unpriced receipts: frontier/atlas/products/ and frontier/atlas/constructors/; "
+               "valuation owns catalogue import. No inferred record or price from an empty ledger.")
     return out
 
 

@@ -1,5 +1,7 @@
 # Permutation representation research: recent arXiv leads
 
+For how these leads enter the ongoing research cycle, see [the persistent permutation research programme](../2026-11-30-permutation-research-programme.md).
+
 30 November 2026. Maintainer requested preservation of the preceding literature-survey answer verbatim and a mention in the permutation-library work task. The answer's prose, headings, links, emphasis, table and figure captions are retained below; the two chat illustrations are reproduced as static SVGs and ephemeral citation markers are replaced by versioned paper links. The survey is a set of hypotheses to investigate, not measured decoder performance, an exhaustive literature review, a mandatory port list, or permission for new spending.
 
 **Archival source check:** arXiv abstract records confirm the titles and submission dates of [2611.34733v1](https://arxiv.org/abs/2611.34733v1), [2611.32049v1](https://arxiv.org/abs/2611.32049v1), [2611.33738v1](https://arxiv.org/abs/2611.33738v1), and the 20 November revision [2502.12844v4](https://arxiv.org/abs/2502.12844v4). The original answer's “3 November” for 2611.02969 refers to its listing date; [submission metadata](https://arxiv.cnoctave.top/abs/2611.02969) records 2 November. The primary abstract page for that last paper was unavailable on this recheck. Read the actual papers and check their assumptions, implementations and applicability before relying on any suggested application. The earlier answer's account of the search window is preserved as stated.

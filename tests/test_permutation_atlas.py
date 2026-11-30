@@ -34,6 +34,15 @@ class AtlasTests(unittest.TestCase):
         self.assertAlmostEqual(r["historical_extra_budget_ms"], 40.11)
         self.assertEqual(r["cells"], [])
 
+    def test_empty_ledger_does_not_suppress_discovery(self):
+        rows = a.evaluate(self.catalog, FP, lambda _: FP, lambda *_: True)
+        text = "\n".join(a.lines(rows, self.catalog["families"]))
+        self.assertIn("Independent discovery/first-baseline research may still be takeable", text)
+        self.assertIn("permutation-product-discovery", text)
+        self.assertIn("Unpriced receipts", text)
+        self.assertNotIn("budget-crossing", text)
+        self.assertNotIn("Dormant constructor search", text)
+
     def test_crossing_uses_actual_consumer_and_required_margin(self):
         self.target["prices"] = [self.price]
         self.target["records"] = [self.record]
