@@ -1,14 +1,14 @@
 {
-  "archived": 37,
+  "archived": 40,
   "attempts": 0,
   "blocked": 0,
   "custody_deadline": "2026-11-30T20:18:12Z",
   "mode": "reswarm",
-  "reason": "37 peers verified (depart --repo exit 0, holds released) and retired (added Peers 8 #1895, 11 #1901, 24 merged #1880); 3 peers active (5, 27, 39)",
+  "reason": "final: 40 of 40 own-clone peers started on hosted devbox from master 1eeba188 after Peer 1 preflight, 0 refused, 0 blocked, 40/40 independently verified (idle, depart --repo exit 0, single clean worktree, no active process, origin holds released/terminal) and individually retired via kill; 0 active peers remain; merged PRs #1854 #1856 #1868 #1870 #1880 #1897; durable exact-head handoffs #1865 #1866 #1869 #1871 #1872 (P1 segmented-scratch i9 readback valid STOP, closed #1819) #1873 #1875 #1876 #1877 #1878 #1879 #1881 #1882 #1883 #1884 #1885 #1886 #1887 #1888 #1889 #1890 #1891 #1892 #1893 #1894 #1895 #1896 #1898 #1900 (permutation-product-discovery d-balancing PASS) #1901 (return-band-alignment valuation) #1903 (ideal-screen hardening); custodian relayed Peer 20 unpersisted rustup/brief incidents in PR #1899 before retiring Peer 20; no refill or automatic next wave",
   "requested": 40,
   "started": 40,
   "started_at": "2026-11-30T18:18:12Z",
-  "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-11-30T19:24:37Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-11-30T19:29:50Z"
 }
