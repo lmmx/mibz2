@@ -14,7 +14,7 @@
     frontier.py finish-review ID --pr N --head SHA   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
     frontier.py holds                               list the holds on origin
-    frontier.py mark ID --status open|idea|done|dropped|blocked   edit a claim's state (goes in your PR)
+    frontier.py mark ID --status open|idea|review|done|dropped|blocked [--pr N]   edit a claim's state (and pr) (goes in your PR)
     frontier.py arrive --as FAMILY [--can a,b] [--state S]   opt in to observational presence
     frontier.py touch [--state S] [--claim ID] [--can a,b] [--force]   refresh it (throttled)
     frontier.py depart                              publish a final departed record
@@ -43,6 +43,7 @@ FRONTIER_PRESENCE=off disables the checkpoint refresh. Standard library only (Py
 GitHub Actions.
 """
 
+import argparse
 import contextlib
 import datetime as dt
 import hashlib
@@ -490,12 +491,17 @@ def _parse_head(lines, head):
             if line.startswith("resolved_by:"):
                 h["resolved_by"] = line.split(":", 1)[1].strip()
                 break
+    if head == FLAG_HEAD and "author" not in h:
+        for line in lines:
+            if line.startswith("author:"):
+                h["author"] = line.split(":", 1)[1].strip()
+                break
     return h
 
 
 # Header keys whose repetition `check` refuses: the fixed headers, plus the flag fields that
 # carry resolution and provenance.
-HEAD_EXTRA_KEYS = ("resolved_by", "flagged_author")
+HEAD_EXTRA_KEYS = ("resolved_by", "author", "flagged_author")
 
 
 def head_duplicates(lines, head):
@@ -509,12 +515,29 @@ def head_duplicates(lines, head):
                 (dups if k in seen else seen).add(k)
     if sum(1 for line in lines if line.startswith("resolved_by:")) > 1:
         dups.add("resolved_by")
+    if head == FLAG_HEAD and sum(1 for line in lines if line.startswith("author:")) > 1:
+        dups.add("author")
     return sorted(dups)
 
 
 def flag_targets(h):
     """A flag's `flags:` scope tokens; a comma also separates, so `a, b` still scopes `a` (fail closed)."""
     return [t for t in re.split(r"[\s,]+", h.get("flags", "") or "") if t]
+
+
+def _same_flag_agent(author, resolved_by):
+    """True unless author and resolved_by demonstrably name different agents (case-insensitive).
+
+    Two `kind/instance` tokens of the same kind count as different only when both carry distinct
+    non-empty instance suffixes; if either omits an instance, a matching kind fails closed.
+    """
+    a_id = (author.split()[0] if author else "").lower()
+    b_id = (resolved_by.split()[0] if resolved_by else "").lower()
+    if not a_id or not b_id or a_id == b_id:
+        return True
+    a_kind, _, a_inst = a_id.partition("/")
+    b_kind, _, b_inst = b_id.partition("/")
+    return a_kind == b_kind and (not a_inst or not b_inst)
 
 
 def heads_checked(dirname, head):
@@ -4304,12 +4327,20 @@ def check(pr_event=None):
             if d == "flags" and "," in (h.get("flags") or ""):
                 errs.append(f"flags/{p.name}: `flags:` is space-separated, not comma-separated")
             if d == "flags":
+                if "author" in h and not (h.get("author") or "").strip():
+                    errs.append(f"flags/{p.name}: blank optional header author: (omit it when unknown)")
                 st = h.get("status")
                 if st not in ("open", "resolved"):
                     errs.append(f"flags/{p.name}: status {st!r} must be 'open' or 'resolved'")
                 elif st == "resolved":
-                    rb = h.get("resolved_by", "")
-                    if not rb or rb == h.get("by"):
+                    rb = (h.get("resolved_by") or "").strip()
+                    author = (h.get("author") or "").strip()
+                    if author:
+                        if not rb or _same_flag_agent(author, rb):
+                            errs.append(
+                                f"flags/{p.name}: resolved flag needs resolved_by: by a different agent from author:"
+                            )
+                    elif not rb or rb == h.get("by"):
                         errs.append(
                             f"flags/{p.name}: resolved flag needs resolved_by: by a different agent from by:"
                         )
@@ -4361,6 +4392,12 @@ def check(pr_event=None):
                         cur_h = _parse_head(cur_text.splitlines(), FLAG_HEAD)
                         if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
                             errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
+                        if (cur_h.get("author") or "") != (old_h.get("author") or ""):
+                            errs.append(
+                                f"{path}: flag provenance `author:` cannot be rewritten"
+                                if old_h.get("author")
+                                else f"{path}: flag provenance `author:` cannot be added retroactively"
+                            )
                         if old_h.get("invariant") and cur_h.get("invariant") != old_h.get("invariant"):
                             errs.append(f"{path}: flag `invariant:` cannot be rewritten")
                         lost = set(flag_targets(old_h)) - set(flag_targets(cur_h))
@@ -4763,6 +4800,10 @@ def mine(cid, session, all_holds=None):
     if lease.get("_malformed"):
         sys.exit(f"{cid}'s hold is malformed ({lease['_malformed']}); re-claim after repair")
     _same_instance_or_exit(lease, f"{cid} session {session}")
+    if lease.get("released"):
+        sys.exit(
+            f"{cid}'s hold by {session} was already released: re-claim it before any consequential action"
+        )
     if not live(lease) or lease.get("phase") == "parked" or (
         dt.datetime.fromisoformat(lease["expires"]) <= now()
     ):
@@ -5265,34 +5306,58 @@ def presence_checkpoint(state=None, claim_id=None, caps=None, *, ended=None):
         print(f"(presence not refreshed: {exc})", file=sys.stderr)
 
 
-_ID_COMMANDS = frozenset({"claim", "take-review", "yield-review", "finish-review", "cancel-review",
-                          "verify", "renew", "release", "mark"})
 _STATUS_LINE = re.compile(r"""(?m)^(status[ \t]*=[ \t]*)("[^"\n]*"|'[^'\n]*')([ \t]*(?:#[^\n]*)?)$""")
+_PR_LINE = re.compile(r"""(?m)^(pr[ \t]*=[ \t]*)(\d+)([ \t]*(?:#[^\n]*)?)$""")
 
 
-def _cli_opt(argv, name, default=None):
-    """An option's value; a dangling option or one followed by another option is a usage error."""
-    if name not in argv:
-        return default
-    i = argv.index(name)
-    if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
-        sys.exit(f"usage: {name} needs a value")
-    return argv[i + 1]
+def _nonempty(value):
+    """Require a non-blank CLI string option value."""
+    if not value or not value.strip():
+        raise argparse.ArgumentTypeError("must not be blank")
+    return value
 
 
-def _cli_int(value, name):
-    """A whole-number option, or a usage error naming it (never a traceback)."""
+def set_pr_text(text, pr, name="card"):
+    """Rewrite or insert a card's top-level `pr`, keeping any inline comment.
+
+    Exactly one key (`pr`) changes or is added: the result must parse, carry the new
+    integer `pr`, and equal the original in every other key, or nothing is written.
+    """
+    if type(pr) is not int or pr < 0:
+        sys.exit(f"not marked: pr must be a non-negative integer, not {pr!r}")
     try:
-        return int(value)
-    except (TypeError, ValueError):
-        sys.exit(f"usage: {name} must be a whole number, not {value!r}")
+        before = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        sys.exit(f"not marked: {name} is not valid TOML ({exc})")
+    if "pr" in before:
+        for m in _PR_LINE.finditer(text):
+            new = text[: m.start()] + f"{m[1]}{pr}{m[3]}" + text[m.end():]
+            try:
+                after = tomllib.loads(new)
+            except tomllib.TOMLDecodeError:
+                continue
+            if after.get("pr") == pr and {k: v for k, v in after.items() if k != "pr"} == {
+                k: v for k, v in before.items() if k != "pr"
+            }:
+                return new
+        sys.exit(f"not marked: no single top-level pr line found in {name}")
+    for m in _STATUS_LINE.finditer(text):
+        new = text[: m.end()] + f"\npr = {pr}" + text[m.end():]
+        try:
+            after = tomllib.loads(new)
+        except tomllib.TOMLDecodeError:
+            continue
+        if after.get("pr") == pr and {k: v for k, v in after.items() if k != "pr"} == before:
+            return new
+    sys.exit(f"not marked: could not insert top-level pr in {name}")
 
 
-def set_status_text(text, status, name="card"):
-    """Rewrite a card's top-level `status`, keeping its quoting style's line and any inline comment.
+def set_status_text(text, status, name="card", *, pr=None):
+    """Rewrite a card's top-level `status` (and optionally `pr`), keeping quoting and inline comments.
 
-    Exactly one key changes: the result must parse, carry the new status and equal the
-    original in every other key, or nothing is written (`mark` never exits 0 unchanged).
+    Only `status` (and `pr` when supplied) changes: the result must parse, carry the new
+    values and equal the original in every other key, or nothing is written (`mark` never
+    exits 0 unchanged).
     """
     try:
         before = tomllib.loads(text)
@@ -5309,26 +5374,113 @@ def set_status_text(text, status, name="card"):
         if after.get("status") == status and {k: v for k, v in after.items() if k != "status"} == {
             k: v for k, v in before.items() if k != "status"
         }:
-            return new
+            return set_pr_text(new, pr, name) if pr is not None else new
     sys.exit(f"not marked: no single top-level status line found in {name}")
+
+
+def _build_parser():
+    """Build the CLI argument parser for frontier.py."""
+    parser = argparse.ArgumentParser(
+        prog="frontier.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
+    sub = parser.add_subparsers(dest="cmd", metavar="COMMAND")
+
+    def add_cmd(name, help_text):
+        return sub.add_parser(name, help=help_text, allow_abbrev=False)
+
+    p_brief = add_cmd("brief", "print the frontier state (and loop rule when changed)")
+    p_brief.add_argument("--can", default="", help="comma-separated capabilities")
+    p_brief.add_argument("--rules", action="store_true", help="print the full loop rule")
+
+    add_cmd("status", "rewrite frontier/STATUS.md from files and open PRs")
+
+    p_check = add_cmd("check", "validate the frontier's files")
+    p_check.add_argument("--pr-event", default=None, help="GitHub pull_request event JSON path")
+
+    add_cmd("news", "list unposted default/experimental ledger changes")
+    add_cmd("workstation", "whole-queue exact-pin ledger, ready-tag plan, supply")
+    add_cmd("holds", "list the holds on origin")
+
+    p_claim = add_cmd("claim", "acquire a hold, atomically, on origin")
+    p_claim.add_argument("id", help="claim or blog card id")
+    p_claim.add_argument("--by", required=True, type=_nonempty, help="agent kind claiming the hold")
+    p_claim.add_argument("--hours", default="8", help="lease duration in hours (0.1..24)")
+    p_claim.add_argument("--consolidate", action="store_true", help="hold an idea/blocked claim for consolidation")
+
+    p_tr = add_cmd("take-review", "transfer a submitted reservation into integration")
+    p_tr.add_argument("id", help="claim or blog card id")
+    p_tr.add_argument("--pr", required=True, type=int, help="pull request number")
+    p_tr.add_argument("--head", required=True, type=_nonempty, help="exact 40-char PR head SHA")
+    p_tr.add_argument("--by", required=True, type=_nonempty, help="integrating agent kind")
+    p_tr.add_argument("--hours", default="8", help="lease duration in hours (0.1..24)")
+    p_tr.add_argument("--recover", action="store_true", help="recover an orphaned undeclared PR")
+
+    p_yr = add_cmd("yield-review", "park an unfinished integration")
+    p_yr.add_argument("id", help="claim or blog card id")
+    p_yr.add_argument("--session", required=True, type=_nonempty, help="active integration session id")
+
+    for name, help_text in (
+        ("finish-review", "recover/release a verified merged reservation"),
+        ("cancel-review", "release a verified closed-unmerged reservation"),
+    ):
+        p_fr = add_cmd(name, help_text)
+        p_fr.add_argument("id", help="claim or blog card id")
+        p_fr.add_argument("--pr", required=True, type=int, help="pull request number")
+        p_fr.add_argument("--head", required=True, type=_nonempty, help="exact 40-char PR head SHA")
+
+    p_arrive = add_cmd("arrive", "opt in to observational presence")
+    p_arrive.add_argument("--as", dest="as_family", required=True, type=_nonempty, help="participant family")
+    p_arrive.add_argument("--can", default="", help="comma-separated capabilities")
+    p_arrive.add_argument("--state", default="idle", help="initial presence state")
+
+    p_touch = add_cmd("touch", "refresh observational presence (throttled)")
+    p_touch.add_argument("--state", default=None, help="presence state")
+    p_touch.add_argument("--claim", default=None, help="active claim id")
+    p_touch.add_argument("--can", default="", help="comma-separated capabilities")
+    p_touch.add_argument("--force", action="store_true", help="bypass throttle")
+
+    add_cmd("depart", "publish a final departed presence record")
+    add_cmd("population", "observed instances, apart from reservations")
+
+    p_verify = add_cmd("verify", "exit 0 iff session holds id live and no open flag names it")
+    p_verify.add_argument("id", help="claim or blog card id")
+    p_verify.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
+
+    p_renew = add_cmd("renew", "extend your hold")
+    p_renew.add_argument("id", help="claim or blog card id")
+    p_renew.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
+    p_renew.add_argument("--hours", default="8", help="new lease duration in hours (0.1..24)")
+
+    p_release = add_cmd("release", "end your hold (after your PR has merged)")
+    p_release.add_argument("id", help="claim or blog card id")
+    p_release.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
+
+    p_mark = add_cmd("mark", "edit a claim's state (and optional pr) locally")
+    p_mark.add_argument("id", help="claim or blog card id")
+    p_mark.add_argument("--status", required=True, choices=sorted(STATES), help="new status")
+    p_mark.add_argument("--pr", type=int, default=None, help="PR number to record on the card")
+
+    return parser
 
 
 def main(argv):
     """Dispatch a subcommand."""
-    cmd = argv[1] if len(argv) > 1 else "brief"
-    opt = lambda name, default=None: _cli_opt(argv, name, default)  # noqa: E731
-    if cmd in _ID_COMMANDS:
-        if len(argv) < 3 or argv[2].startswith("--"):
-            sys.exit(f"usage: {cmd} ID ... (missing claim id)")
-    can = [c for c in (opt("--can") or "").split(",") if c]
+    parser = _build_parser()
+    raw_args = list(argv[1:]) if len(argv) > 1 else ["brief"]
+    args = parser.parse_args(raw_args)
+    cmd = args.cmd
+    can = [c for c in (getattr(args, "can", "") or "").split(",") if c]
     if cmd == "brief":
         presence_checkpoint(caps=can or None)
-        brief(set(can), rules="--rules" in argv)
+        brief(set(can), rules=args.rules)
     elif cmd == "status":
         (ROOT / "STATUS.md").write_text(render())
         print("wrote frontier/STATUS.md")
     elif cmd == "check":
-        return check(opt("--pr-event"))
+        return check(args.pr_event)
     elif cmd == "news":
         return news()
     elif cmd == "workstation":
@@ -5341,27 +5493,20 @@ def main(argv):
                 f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
             )
     elif cmd == "claim":
-        claim(argv[2], opt("--by", "unknown"), opt("--hours", "8"), consolidate="--consolidate" in argv)
-        presence_checkpoint("active", argv[2])
+        claim(args.id, args.by, args.hours, consolidate=args.consolidate)
+        presence_checkpoint("active", args.id)
     elif cmd == "take-review":
-        take_review(
-            argv[2],
-            _cli_int(opt("--pr", "0"), "--pr"),
-            opt("--head"),
-            opt("--by", "unknown"),
-            opt("--hours", "8"),
-            recover="--recover" in argv,
-        )
-        presence_checkpoint("integrating", argv[2])
+        take_review(args.id, args.pr, args.head, args.by, args.hours, recover=args.recover)
+        presence_checkpoint("integrating", args.id)
     elif cmd == "yield-review":
-        yield_review(argv[2], opt("--session"))
-        presence_checkpoint(ended=argv[2])
+        yield_review(args.id, args.session)
+        presence_checkpoint(ended=args.id)
     elif cmd in ("finish-review", "cancel-review"):
-        finish_review(argv[2], _cli_int(opt("--pr", "0"), "--pr"), opt("--head"), cancelled=cmd == "cancel-review")
-        presence_checkpoint(ended=argv[2])
+        finish_review(args.id, args.pr, args.head, cancelled=cmd == "cancel-review")
+        presence_checkpoint(ended=args.id)
     elif cmd == "arrive":
         try:
-            rec, (ok, msg) = presence_arrive(opt("--as", "unknown"), can, opt("--state", "idle"))
+            rec, (ok, msg) = presence_arrive(args.as_family, can, args.state)
         except ValueError as exc:
             sys.exit(f"not arrived: {exc}")
         if not ok:
@@ -5370,8 +5515,7 @@ def main(argv):
         print(f"present as {rec['participant']}/{rec['instance']} ({rec['state']}); "
               "refreshed at checkpoints, `depart` when leaving")
     elif cmd == "touch":
-        ok, msg = presence_touch(opt("--state"), opt("--claim"), can or None,
-                                 force="--force" in argv)
+        ok, msg = presence_touch(args.state, args.claim, can or None, force=args.force)
         print("presence refreshed" if ok else f"presence not refreshed: {msg}")
         return 0 if ok or msg == "throttled" else 1
     elif cmd == "depart":
@@ -5381,12 +5525,12 @@ def main(argv):
     elif cmd == "population":
         print("\n".join(presence_population(holds(strict=False))))
     elif cmd == "verify":
-        cid = argv[2]
+        cid = args.id
         rest, _, words = rest_state()
         if rest == "quiet":
             sys.exit(f"{cid}: not verified. {words} (no merge, tag or queue entry now)")
         all_holds = holds()
-        _, lease = mine(cid, opt("--session"), all_holds)
+        _, lease = mine(cid, args.session, all_holds)
         if lease.get("phase") == "integration":
             check_review_pr(cid, lease["pr"], lease["pr_head"])
         hit = conflicts(cid, lease.get("owned_paths", []), lease.get("mechanisms", []), all_holds)
@@ -5412,49 +5556,56 @@ def main(argv):
             sys.exit(f"{cid} has an open flag")
         print(f"{cid}: held live by this session; no open flag")
     elif cmd == "renew":
-        hours = lifetime(opt("--hours", "8"))
+        hours = lifetime(args.hours)
         rest, quiet_at, words = rest_state()
         if rest == "quiet":
             sys.exit(f"not renewed: {words}")
         admission = admission_snapshot()
-        sha, lease = mine(argv[2], opt("--session"))
+        sha, lease = mine(args.id, args.session)
         updated = {**lease, "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat()}
-        ok, out = write_lease(argv[2], updated, sha, sha, admission)
+        ok, out = write_lease(args.id, updated, sha, sha, admission)
         if not ok:
             print(f"not renewed:\n{out}", file=sys.stderr)
             return 1
         print(f"renewed until {updated['expires']}")
         presence_checkpoint()
     elif cmd == "release":
-        sha, lease = holds().get(argv[2], (None, None))
-        if not lease or lease.get("session") != opt("--session"):
-            sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
-        _same_instance_or_exit(lease, f"release {argv[2]}")
+        sha, lease = holds().get(args.id, (None, None))
+        if not lease or lease.get("session") != args.session:
+            sys.exit(f"{args.id} is not held by session {args.session}")
+        _same_instance_or_exit(lease, f"release {args.id}")
         if lease.get("phase") in ("integration", "parked"):
             sys.exit("use finish-review after merge, or yield-review before leaving")
+        if lease.get("released"):
+            print(f"{args.id} already released")
+            presence_checkpoint(ended=args.id)
+            return 0
         updated = {**lease, "released": True}
-        ok, out = write_lease(argv[2], updated, sha, sha)
+        ok, out = write_lease(args.id, updated, sha, sha)
         if not ok:
             print(f"not released (someone took over):\n{out}", file=sys.stderr)
             return 1
-        print(f"released {argv[2]}")
-        presence_checkpoint(ended=argv[2])
+        print(f"released {args.id}")
+        presence_checkpoint(ended=args.id)
     elif cmd == "mark":
         p = next(
             (
-                ROOT / d / f"{argv[2]}.toml"
+                ROOT / d / f"{args.id}.toml"
                 for d in ("claims", "blog")
-                if (ROOT / d / f"{argv[2]}.toml").exists()
+                if (ROOT / d / f"{args.id}.toml").exists()
             ),
             None,
         )
-        if not p or opt("--status") not in STATES:
-            sys.exit(f"usage: mark ID --status {'|'.join(sorted(STATES))}")
-        p.write_text(set_status_text(p.read_text(), opt("--status"), p.name))
-        print(f"{argv[2]}: status {opt('--status')} (commit this in your PR)")
-    else:
-        print(__doc__)
-        return 2
+        if not p:
+            sys.exit(f"not marked: unknown claim {args.id!r}")
+        if args.pr is not None:
+            if args.pr < 0:
+                sys.exit("usage: mark --pr must be a non-negative integer")
+            if args.status == "review" and args.pr <= 0:
+                sys.exit("usage: mark --pr must be a positive integer for --status review")
+        p.write_text(set_status_text(p.read_text(), args.status, p.name, pr=args.pr))
+        pr_note = f", pr {args.pr}" if args.pr is not None else ""
+        print(f"{args.id}: status {args.status}{pr_note} (commit this in your PR)")
     return 0
 
 
