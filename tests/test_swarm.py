@@ -1472,7 +1472,7 @@ class PulseTests(unittest.TestCase):
         return r.stdout.split()[1]
 
     def open(self, tag, gen, unarchived=0, unhanded=0, uncertain=0, spare=5, repo=None):
-        args = ["run", "open", tag, "--generation", str(gen)]
+        args = ["run", "open", tag, "--generation", str(gen), "--headroom", "5", "--arrivals", "0"]
         for k, v in (("unarchived", unarchived), ("unhanded", unhanded),
                      ("uncertain", uncertain), ("spare", spare)):
             if v is not None:
@@ -1480,7 +1480,10 @@ class PulseTests(unittest.TestCase):
         return tool(repo or self.a, "swarm.py", *args)
 
     def charge(self, tag, repo=None):
-        return tool(repo or self.a, "swarm.py", "run", "charge", tag)
+        _, data = self.record(tag)
+        return tool(repo or self.a, "swarm.py", "run", "charge", tag,
+                    "--generation", str(data["generation"]), "--attempt", str(data["attempts"] + 1),
+                    "--spare", "5", "--headroom", "5", "--arrivals", "0")
 
     def record(self, tag):
         return module(self.a).read_ref(f"refs/heads/swarm/run/{tag}", "run.json")
@@ -1539,14 +1542,18 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(self.charge(first).returncode, 0)
         self.assertEqual(self.record(first)[1]["attempts"], 2)
         self.assertEqual(self.record(second)[1]["attempts"], 1)
-        report = tool(b, "swarm.py", "run", "barrier", second)
+        report = tool(b, "swarm.py", "run", "barrier", second, "--spare", "1", "--headroom", "1", "--arrivals", "0")
         self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
         self.assertIn("concurrent pulse", report.stdout)
         self.assertNotIn("prior custody unfinished", report.stdout)
 
     def test_concurrent_pulse_cap_and_flux_exclusion(self):
         self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
-        first, second = self.start(), self.start()
+        b = self.sb.clone("b")
+        first = self.start()
+        duplicate = tool(self.a, "swarm.py", "run", "start", "--mode", "pulse")
+        self.assertIn("already has pulse", duplicate.stderr)
+        second = self.start(b)
         for mode in ("pulse", "flux"):
             r = tool(self.a, "swarm.py", "run", "start", "--mode", mode)
             self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1557,8 +1564,8 @@ class PulseTests(unittest.TestCase):
         tool(self.a, "swarm.py", "run", "note", first, "--state", "stopped")
         third = self.start()
         self.assertNotEqual(third, second)
-        self.assertEqual(self.open(second, 1, spare=1).returncode, 0)
-        self.assertEqual(self.charge(second).returncode, 0)
+        self.assertEqual(self.open(second, 1, spare=1, repo=b).returncode, 0)
+        self.assertEqual(self.charge(second, b).returncode, 0)
         self.assertEqual(self.open(third, 1, spare=1).returncode, 0)
         self.assertEqual(self.charge(third).returncode, 0)
         self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 1\n")
@@ -1566,13 +1573,13 @@ class PulseTests(unittest.TestCase):
             tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
         )
         # A lower concurrent-run cap prevents new runs, not existing custody or budgeted charges.
-        self.assertEqual(self.open(second, 2, spare=1).returncode, 0)
-        self.assertEqual(self.charge(second).returncode, 0)
+        self.assertEqual(self.open(second, 2, spare=1, repo=b).returncode, 0)
+        self.assertEqual(self.charge(second, b).returncode, 0)
 
     def test_concurrent_start_cas_loss_preserves_existing_pulse(self):
         first = self.start()
         self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
-        m = module(self.a)
+        m = module(self.sb.clone("racer"))
         real = m.write_ref
 
         def racing(ref, name, data, parent, message):
@@ -1591,6 +1598,21 @@ class PulseTests(unittest.TestCase):
         )
         self.assertEqual(self.open(first, 1, spare=1).returncode, 0)
         self.assertEqual(self.charge(first).returncode, 0)
+
+    def test_uncertain_registry_acknowledgement_preserves_the_published_run(self):
+        m = module(self.a)
+        real = m.write_ref
+
+        def ambiguous(ref, *args):
+            result = real(ref, *args)
+            return (False, "connection lost after push") if ref == m.FLUX_POINTER else result
+
+        m.write_ref = ambiguous
+        with self.assertRaisesRegex(SystemExit, "acknowledgement uncertain"):
+            m.run_start("pulse", None)
+        _, ptr = m.read_ref(m.FLUX_POINTER, "flux.json")
+        _, record = self.record(ptr["run"])
+        self.assertEqual((record["state"], record["attempts"]), ("active", 0))
 
     def test_orphan_pulse_is_not_an_authorised_concurrent_run(self):
         self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
@@ -1634,6 +1656,7 @@ class PulseTests(unittest.TestCase):
         config = PULSE.replace("pulse_generations = 3", "pulse_generations = 12")
         config = config.replace("pulse_max_launches = 5", "pulse_max_launches = 45")
         self.sb.commit("frontier/swarm.toml", config)
+        self.sb.commit("frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 80"))
         tag = self.start()
         generations = [{"n": n, "planned": 8, "charged": 8, "sealed": "spent"} for n in range(1, 5)]
         self.edit(tag, generation=4, attempts=32, started=32, archived=32, generations=generations)
@@ -1642,7 +1665,8 @@ class PulseTests(unittest.TestCase):
         for state in ("launching", "active", "draining"):
             self.edit(batch, state=state, started=40, archived=5, unarchived=35)
             result = tool(self.a, "swarm.py", "run", "barrier", tag)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("shared admission unknown", result.stdout)
             self.assertIn("independent reswarm", result.stdout)
             for capacity in ([], ["--headroom", "0", "--arrivals", "0"],
                              ["--headroom", "3", "--arrivals", "4"]):
@@ -1661,6 +1685,49 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
 
+    def test_shared_reservations_and_transfers_bound_overlap(self):
+        self.sb.commit("frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 1"))
+        other = self.sb.clone("holder")
+        hold = tool(other, "frontier.py", "claim", "c1", "--by", "tester")
+        self.assertEqual(hold.returncode, 0, hold.stderr)
+        tag = self.start()
+        tool(other, "swarm.py", "run", "start", "--mode", "swarm")
+        obs = ["--headroom", "2", "--spare", "2", "--arrivals", "0"]
+        local = ["--generation", "1", "--unarchived", "0", "--unhanded", "0", "--uncertain", "0"]
+        for sub, args in (("barrier", []), ("open", local)):
+            result = tool(self.a, "swarm.py", "run", sub, tag, *args, *obs)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("shared reservation headroom exhausted", result.stdout + result.stderr)
+        # A verified exact-head review transfers an existing reservation even at the ceiling.
+        result = tool(self.a, "swarm.py", "run", "open", tag, *local, *obs, "--transfers", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
+
+    def test_pinned_charge_and_mutations_belong_to_run_custodian(self):
+        tag = self.start()
+        self.assertEqual(self.open(tag, 1).returncode, 0)
+        other = self.sb.clone("observer")
+        args = ["swarm.py", "run", "charge", tag, "--generation", "1", "--attempt", "1"]
+        before = self.record(tag)[0]
+        for cmd in (args, ["swarm.py", "run", "seal", tag],
+                    ["swarm.py", "run", "note", tag, "--state", "stopped"]):
+            self.assertNotEqual(tool(other, *cmd).returncode, 0)
+        self.assertEqual(self.record(tag)[0], before)
+        self.assertEqual(tool(self.a, *args).returncode, 0)
+        self.assertNotEqual(tool(self.a, *args).returncode, 0)
+        self.assertEqual(self.record(tag)[1]["attempts"], 1)
+        batch = tool(other, "swarm.py", "run", "start", "--mode", "swarm").stdout.split()[1]
+        args[-1] = "2"
+        self.assertNotEqual(tool(self.a, *args).returncode, 0)
+        caps = ["--spare", "1", "--headroom", "1", "--arrivals", "1"]
+        report = tool(self.a, "swarm.py", "run", "barrier", tag, *caps)
+        self.assertNotEqual(report.returncode, 0)
+        self.assertIn("pending arrivals", report.stdout)
+        self.assertIn("pending arrivals", tool(self.a, *args, *caps).stderr)
+        self.edit(batch, custodian="bad")
+        self.assertIn("invalid custodian", tool(self.a, *args, *caps).stderr)
+        self.assertEqual(self.record(tag)[1]["attempts"], 1)
+
     def test_legacy_finite_attribution_requires_current_native_attestation(self):
         tag = self.start()
         b = self.sb.clone("legacy")
@@ -1670,7 +1737,7 @@ class PulseTests(unittest.TestCase):
         old.pop("custodian", None)
         self.assertTrue(m.write_ref(m.RUN_PREFIX + batch, "run.json", old, sha, "legacy")[0])
         pin = self.record(batch)[0]
-        report = ["swarm.py", "run", "barrier", tag]
+        report = ["swarm.py", "run", "barrier", tag, "--headroom", "1", "--spare", "1", "--arrivals", "0"]
         self.assertNotEqual(tool(self.a, *report).returncode, 0)
         args = ["--independent-run", f"{batch}@{pin}"]
         self.assertEqual(tool(self.a, *report, *args).returncode, 0)
@@ -1852,7 +1919,7 @@ class PulseTests(unittest.TestCase):
 
         m.write_ref = racing
         with self.assertRaises(SystemExit):
-            m.run_charge(tag, None, None)
+            m.run_charge(tag, None, None, generation=1, attempt=1)
         m.write_ref = real
         self.assertEqual(self.record(tag)[1]["attempts"], 0)
         sha, _ = m.read_ref(m.FLUX_POINTER, "flux.json")
