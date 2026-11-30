@@ -1,14 +1,14 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custody_deadline": "2026-11-30T13:34:50Z",
   "mode": "swarm",
-  "reason": "First independent peer started for the own-clone preflight. Six peer slots available in this runtime.",
+  "reason": "One preflight peer holds work. Admission stopped because no retirement operation for hosted peers could be verified. Incident PR #1780. Custodian monitoring bounded completion.",
   "requested": 20,
   "started": 1,
   "started_at": "2026-11-30T11:34:50Z",
-  "state": "launching",
+  "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-11-30T11:35:14Z"
+  "updated_at": "2026-11-30T11:40:45Z"
 }
