@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T16:59:02Z",
   "mode": "swarm",
-  "reason": "One verified terminal retirement, five active. PR #1809 handed off on 1933b2d8 with a matching waiting continuation. Origin release and clean, preserved idle checkout independently verified. Native archives: 0.",
+  "reason": "Three verified terminal retirements, three peers still active. PR #1813 merged and PRs #1809 and #1812 handed off on exact heads. Git and hold checks passed for all three. Native archives: 0.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-11-30T14:59:02Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-30T15:09:45Z"
+  "updated_at": "2026-11-30T15:15:32Z"
 }
