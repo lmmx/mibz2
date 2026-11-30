@@ -1,10 +1,10 @@
-id = "atlas-reader-shallow-clone"
+id = "lane-walk-text-regression-repair"
 holder = "antigravity"
-instance = "29a28fd45eadf603"
-session = "e2f006d95313"
-claimed_at = "2026-11-30T20:12:01+00:00"
-expires = "2026-12-01T04:12:01+00:00"
-owned_paths = ["frontier/tools/permutation_atlas.py"]
-mechanisms = ["atlas-reader-evidence-fetch"]
+instance = "deb2b6e80b536028"
+session = "47a82e82bb51"
+claimed_at = "2026-11-30T20:13:46+00:00"
+expires = "2026-12-01T04:13:46+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release", "forward-walk", "regression-gate"]
 base = "4c3ee104e8db84aadcef48a6b9826e72e9f615c7"
 released = false
