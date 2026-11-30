@@ -683,6 +683,12 @@ With no releases named, it compares the newest release tag with the one before i
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
 
+### 0.5.22
+
+30 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0522---2026-11-30>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.21...v0.5.22>)
+
+**Changes:** sense ideal-parts renewal, permutation atlas and evidence-backed editorial assessment ([\#1663](<https://github.com/lmmx/mibz2/pull/1663>)); name damaged claim, delta, TSV and brief-marker files instead of tracebacks ([\#1720](<https://github.com/lmmx/mibz2/pull/1720>)); check names claim field type and range defects ([\#1712](<https://github.com/lmmx/mibz2/pull/1712>)); mark rewrites exactly the status key; CLI misuse is a usage error ([\#1702](<https://github.com/lmmx/mibz2/pull/1702>)).
+
 ### 0.5.21
 
 30 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0521---2026-11-30>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.20...v0.5.21>)
