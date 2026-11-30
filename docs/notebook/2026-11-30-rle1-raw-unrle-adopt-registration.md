@@ -32,6 +32,29 @@ job. The 2% reading is reported beside the verdict, informatively, and decides n
 `rle` tests clean; the bench's output hashes agree between arms; objdump shows `unrle` calling
 `unrle_avx2_2load` and no 4-load `unrle_avx2` symbol.
 
-## Result
+## Result (read 30 November 2026)
 
-(filled after the run)
+CI Benchmark run 46337139805, head `ed8fcc71` (this rule committed in it), base `e2f1c054`,
+AMD EPYC 9V74, 4 CPUs on 2 cores, threads 1, 2, 4, 10 rounds. Same bytes on every run.
+
+| corpus | 1T | 2T | 4T |
+|---|--:|--:|--:|
+| wikidata | −1.2% (−2.4, +0.1) | −0.9% (−2.4, +0.6) | +0.1% (−2.2, +2.5) |
+| text | **−6.6% (−7.3, −5.9)** | +2.1% (−2.9, +7.3) | −2.9% (−10.1, +4.9) |
+| runs | **−6.4%** | **−5.7%** | **−6.9%** |
+| onebyte | **−10.2%** | **−8.3%** | **−8.7%** |
+| pattern | −0.9% | +3.4% (−8.3, +16.6) | −0.4% |
+| random | +3.3% (−0.5, +7.2) | −1.0% | +2.2% (−0.2, +4.7) |
+| records | +1.3% | −1.4% | +0.3% |
+
+Stages (wikidata, 1 CPU): RLE1 0.19 → 0.11 c/B, −45.1% (−45.5, −44.7); total −2.4%.
+Peak RSS: largest growth pattern 2T +4.4%; wikidata 4T +1.7%.
+
+1. Primary gain: PASS (text 1T faster beyond noise).
+2. No primary loss: PASS (no primary cell slower beyond noise).
+3. Secondary: PASS, none slower beyond noise; points over 0 listed: random 1T +3.3%,
+   pattern 2T +3.4%, random 4T +2.2%, records 1T +1.3%, records 4T +0.3% (all under 5%).
+4. Memory: PASS (all within +4.4%).
+
+Informative 2% reading: no cell is slower beyond noise, so no cell misses even at 2%.
+**Verdict: ACCEPT.** Merge as the default.
