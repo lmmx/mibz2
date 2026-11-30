@@ -1,5 +1,5 @@
 {
-  "archived": 10,
+  "archived": 14,
   "attempts": 15,
   "blocked": 0,
   "bounds": {
@@ -445,11 +445,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "12:41Z: g2 #3 (#1795 a6b rescue handed off for review), #6 (merged), #9 (#1794 merged; release-tag-shallow-clone fix handed off on P1 claim) archived; #1 #2 #5 #7 #8 remain",
+  "reason": "12:47Z: g2 #1 (#1789 #1786 #1796), #2 (#1783 i9 run queued via #1797), #5 (walk-cap verdict), #8 (#1743 recovered and merged) archived; #7 (release 0.5.23) remains",
   "requested": null,
   "started": 15,
   "started_at": "2026-11-30T09:37:57Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-11-30T12:40:52Z"
+  "unarchived": 1,
+  "updated_at": "2026-11-30T12:47:14Z"
 }
