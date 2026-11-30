@@ -1,11 +1,12 @@
 {
   "topic": "388dbd8a7f3e19e9d5006ad3",
-  "evidence_fingerprint": "3dfcb896804f0829e638c9e528f8425b832cd1afe3734d31aa940932830815fe",
-  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
-  "disposition": "update",
+  "evidence_fingerprint": "477012f1dc9ac345ee69a513e0e9c818171b0b9676c44482a91ad21f459b8766",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "covered",
   "posts": {
     "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "dac0767547fbd2111357da0a8ea3697e76f52405",
-    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "9d118bfbcc1df07b956f25fe8833cd9b8656626b"
+    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "9d118bfbcc1df07b956f25fe8833cd9b8656626b",
+    "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md": "8fbfc1430fff809d83879fe05ee23323d51e3428"
   },
-  "reason": "The 25 November 44-arm factorial experiment and scanner-construction complementarity (195 -> 184 ms C alone, 189 ms S alone, 125 ms both; q_SC = -0.110 at 6W and -0.071 at 8W) are already thoroughly covered in 2026-11-26-complementary-bottlenecks.md (§§3-5, 8) and its technical companion 2026-11-26-from-bottlenecks-to-better-algorithms.md (§2, §§6-9). Downstream uses and outcomes are already published across 2026-11-26-true-floor-and-pooled-scan.md (5.2 ms zero-copy floor; pooled-scan kill), 2026-11-27-stages-built-to-fit-together.md (direct fold and four-lane walk), 2026-11-27-why-the-scaling-ceiling-moves.md (0.5.15 scanner gain masked on Wikidata at 4-8T; corpus-dependent knee), 2026-11-28-four-lanes-forward.md (experimental four-lane walk flipping 8W Wikidata to scanner-bound), and 2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md (directly covering 2026-11-28-scanner-contention-bounded-recheck-verdict.md, bundle 1950f77f, 99.1% scanner L3-stall removal to 4.96 GB/s pinned). What needs an update: both 2026-11-26-complementary-bottlenecks.md (Takeaways, §7, §8) and 2026-11-26-from-bottlenecks-to-better-algorithms.md (intro, §§6-9) stopped updating after the 26 November floor run and still state that none of the four candidate algorithms has been built or measured, with no forward links to the Nov 26-28 results or explicit note that subsequent decoder changes make the 25 November 195 ms matrix historical so a changed decoder needs its opportunity map re-measured. No new standalone post is warranted: frontier/model/receipt.json remains historical and the recurrent renewal machinery (frontier/MODEL.md, frontier/tools/model_pressure.py) has not yet produced a renewed experimental matrix, so do not claim automated renewal is experimentally validated."
+  "reason": "Section 5 of Complementary bottlenecks gives all four historical eight-worker measurements. The decode took 195 ms with both stages running, 189 ms with the scan supplied, 184 ms with construction supplied, and 125 ms with both supplied. Section 10 of its technical companion uses that interaction to compare worker-side changes with a pooled scan, with costs and rejection criteria for each proposal. Shrinking worker scratch speeds the scanner reports the subsequent physical recheck, where bounding each worker’s scratch removed 99.1% of the scanner’s excess cycles. The full matrix still needs new measurements to price the current decoder."
 }
