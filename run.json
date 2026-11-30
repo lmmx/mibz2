@@ -4,11 +4,11 @@
   "blocked": 0,
   "custody_deadline": "2026-11-30T23:40:38Z",
   "mode": "reswarm",
-  "reason": "Native archives=0; verified terminal retirements=4; outstanding custody=2. Two merges (#1933 #1935); review and repair handoffs parked at exact heads for #1940 and #1943. All four terminal checkouts preserved and idle. No refill.",
+  "reason": "Native archives=0; verified terminal retirements=5; outstanding custody=1. Verified merged #1933 #1935 #1947, parked exact-head handoffs #1940 #1943, preserved independent checkouts. Remaining peer is handling #1930. No refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-11-30T21:40:38Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-11-30T21:53:12Z"
+  "updated_at": "2026-11-30T21:56:19Z"
 }
