@@ -1141,6 +1141,19 @@ def _card_other_pr(c, number):
     return pr if type(pr) is int and pr > 0 and pr != number else None
 
 
+def _inherited_open_pr(c, trunk, other_pr):
+    """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
+    return (
+        isinstance(c, dict)
+        and isinstance(trunk, dict)
+        and c.get("status") == "open"
+        and trunk.get("status") == "open"
+        and type(other_pr) is int
+        and other_pr > 0
+        and trunk.get("pr") == other_pr
+    )
+
+
 def _fetch_head_card(cid, number, head):
     """Fetch the immutable PR head and return `cid`'s parsed card there, or {} if absent/invalid."""
     rc, out = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
@@ -1261,8 +1274,18 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         if orphan_recovery:
             other_pr = _card_other_pr(c, number)
             if other_pr is not None:
-                sys.exit(f"PR #{number}'s exact-head {cid} card names a different PR (#{other_pr}); "
-                         "reconcile lineage")
+                if not _inherited_open_pr(c, trunk, other_pr):
+                    sys.exit(f"PR #{number}'s exact-head {cid} card names a different PR (#{other_pr}); "
+                             "reconcile lineage")
+                other = read_pr(other_pr)
+                if not (
+                    isinstance(other, dict)
+                    and other.get("number") == other_pr
+                    and other.get("state") == "closed"
+                    and other.get("merged") is True
+                ):
+                    sys.exit(f"PR #{number}'s exact-head {cid} card names a different PR (#{other_pr}); "
+                             "reconcile lineage")
     else:
         # A PR that closes the claim (done, or dropped with pr = 0) is its disposition;
         # `claim` refuses it as pending, so take-review is its only acquisition path.

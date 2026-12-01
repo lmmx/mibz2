@@ -165,6 +165,9 @@ OBSERVED_HEAD_CARDS = {}
 # (producer base, PR head) -> True/False/None. Reset each observation: unknown or
 # uninspected ancestry must never inherit permission from a previous snapshot.
 OBSERVED_ANCESTRY = {}
+# inherited trunk PR number -> True (merged) / False (open or unmerged) / None (unknown).
+# Reset each observation so uninspected PRs never inherit permission across snapshots.
+OBSERVED_MERGED_PRS = {}
 CLOSING = ("done", "dropped")  # frontier.CLOSING: a head card that disposes of the claim
 
 
@@ -176,6 +179,23 @@ def producer_ancestry(f, base, head):
     if rc == 0:
         return True
     if rc == 1 and f.git("rev-parse", "--is-shallow-repository") == (0, "false"):
+        return False
+    return None
+
+
+def pr_merged(f, number):
+    """Read whether an inherited trunk PR number is verified merged; unknown fails closed."""
+    if type(number) is not int or number < 1 or not hasattr(f, "read_pr"):
+        return None
+    try:
+        pr = f.read_pr(number)
+    except (Exception, SystemExit):
+        return None
+    if not isinstance(pr, dict) or pr.get("number") != number:
+        return None
+    if pr.get("state") == "closed" and pr.get("merged") is True:
+        return True
+    if pr.get("state") in ("open", "closed"):
         return False
     return None
 
@@ -272,8 +292,21 @@ def _other_pr(card, number):
     return pr if type(pr) is int and pr > 0 and pr != number else None
 
 
+def _inherited_open_pr(card, trunk, other_pr):
+    """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
+    return (
+        isinstance(card, dict)
+        and isinstance(trunk, dict)
+        and card.get("status") == "open"
+        and trunk.get("status") == "open"
+        and type(other_pr) is int
+        and other_pr > 0
+        and trunk.get("pr") == other_pr
+    )
+
+
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
-                       shape=None, card=None, ancestry=None):
+                       shape=None, card=None, ancestry=None, merged_prs=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
     `shape` is True when the exact diff is admission-shaped (the claim's own card plus
@@ -281,7 +314,8 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     `card` is the linked claim's card at the exact head (`head_card`; {} when absent), None
     unobserved. When observed it is judged as take-review judges it (`head_declares`): a
     live producer hold with an undeclared head card is held; a released, expired, absent
-    or parked hold with an undeclared head card (not naming a different PR) is recoverable
+    or parked hold with an undeclared head card (not naming a different PR, except when
+    an open head card inherits an open trunk card's verified-merged PR) is recoverable
     via `take-review --recover`.
     An implementation of an unadmitted claim depends on `consolidate:<id>`; an admitted,
     unreserved PR and an unheld admission PR are recoverable with take-review.
@@ -350,14 +384,27 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
         declared = (f"{card.get('status')} with pr = {card.get('pr')}" if card
                     else "absent or unreadable")
         other_pr = _other_pr(card, number)
+        inherited_note = ""
         if other_pr is not None:
-            return Action(key, "blocked", reason=(
-                f"PR #{number}'s exact-head {header} card is {declared}: "
-                f"names a different PR (#{other_pr}); reconcile lineage"))
+            if not _inherited_open_pr(card, c, other_pr):
+                return Action(key, "blocked", reason=(
+                    f"PR #{number}'s exact-head {header} card is {declared}: "
+                    f"names a different PR (#{other_pr}); reconcile lineage"))
+            known_merged = OBSERVED_MERGED_PRS if merged_prs is None else merged_prs
+            merged_state = known_merged.get(other_pr)
+            if merged_state is False:
+                return Action(key, "blocked", reason=(
+                    f"PR #{number}'s exact-head {header} card is {declared}: "
+                    f"names a different PR (#{other_pr}); reconcile lineage"))
+            if merged_state is not True:
+                return Action(key, "unknown", reason=(
+                    f"PR #{number}'s exact-head {header} card inherits open pr = {other_pr}, "
+                    "whose merge state is unknown; cannot advertise take-review"))
+            inherited_note = f"; inherited pr = {other_pr} verified merged"
         recover_how = f"`frontier.py take-review {header} --pr {number} --head {head} --recover --by AGENT`"
         return Action(key, "eligible", reason=(
-            f"{recover_how} (recovers orphaned undeclared PR; exact-head card is {declared}; "
-            "provenance unattested, gates unchanged)"))
+            f"{recover_how} (recovers orphaned undeclared PR; exact-head card is {declared}"
+            f"{inherited_note}; provenance unattested, gates unchanged)"))
     if lease is None:
         return Action(key, "eligible",
                       reason=f"{how} (recovers unreserved work; provenance unattested, gates unchanged)")
@@ -365,7 +412,7 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
 
 
 def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=None,
-                       ancestry=None):
+                       ancestry=None, merged_prs=None):
     """Cheap whole-open-PR coverage, including items outside the bounded check scan.
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
@@ -385,7 +432,8 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
             continue
         card = head_cards.get(n)
         a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
-                               shape=shapes.get(n), card=card, ancestry=ancestry)
+                               shape=shapes.get(n), card=card, ancestry=ancestry,
+                               merged_prs=merged_prs)
         c = claims.get(cid) or {}
         lease = _lease(cid, all_holds)
         undeclared = card is not None and not head_declares(card, n)
@@ -400,7 +448,7 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
 
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
                     release_ids=(), can=None, fresh=True, shapes=None, head_cards=None,
-                    conflicts=None, ancestry=None):
+                    conflicts=None, ancestry=None, merged_prs=None):
     """One deduplicated first-priority recovery frontier from fresh shared state.
 
     Adds supply and release obstructions (from frontier's existing derivations)
@@ -425,12 +473,12 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     head_cards = dict(head_cards)
     if fresh is True:
         signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes, head_cards,
-                                          ancestry))
+                                          ancestry, merged_prs))
 
     def integration_key(n, h):
         a = integration_action(n, h, headers.get(n), claims=claims, all_holds=all_holds,
                                live=live, can=can, shape=shapes.get(n), card=head_cards.get(n),
-                               ancestry=ancestry)
+                               ancestry=ancestry, merged_prs=merged_prs)
         for dep in a.dependencies:
             if dep.startswith("consolidate:"):
                 actions[dep] = consolidation_action(dep.split(":", 1)[1],
@@ -557,6 +605,7 @@ def observe(*, limit=12, queue_state=None, f=None):
     signals = []
     issues = []
     OBSERVED_ANCESTRY.clear()
+    OBSERVED_MERGED_PRS.clear()
     ok, _ = f._fetch_master(strict=False)
     if not ok:
         return [], ["master unavailable"], False
@@ -616,8 +665,15 @@ def observe(*, limit=12, queue_state=None, f=None):
             if changed is not None:
                 OBSERVED_SHAPES[(number, head)] = f.admission_shaped(
                     f.claim_header(pr.get("body")), changed)
-        OBSERVED_HEAD_CARDS[(number, head)] = head_card(f, head, f.claim_header(pr.get("body")))
-        signals.extend(lineage_signals(number, head, f.claim_header(pr.get("body")),
+        cid = f.claim_header(pr.get("body"))
+        card = head_card(f, head, cid)
+        OBSERVED_HEAD_CARDS[(number, head)] = card
+        other_pr = _other_pr(card, number) if not head_declares(card, number) else None
+        if other_pr is not None and other_pr not in OBSERVED_MERGED_PRS and hasattr(f, "_trunk_item"):
+            trunk = f._trunk_item(cid)
+            if _inherited_open_pr(card, trunk, other_pr):
+                OBSERVED_MERGED_PRS[other_pr] = pr_merged(f, other_pr)
+        signals.extend(lineage_signals(number, head, cid,
                                        cards, fresh=True))
         if not repo or not shutil.which("gh"):
             issues.append(f"PR {number}: latest check-run metadata unavailable")
