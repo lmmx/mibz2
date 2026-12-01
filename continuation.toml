@@ -9,3 +9,6 @@ key = "permutation-constructor-golf--v7-integrate"
 next = "Verify applicable exact-head checks, merge the retained diagnostic under the existing scope rule, and release the constructor hold."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "dbf85f03048a"
+waiter_until = 1796144813
