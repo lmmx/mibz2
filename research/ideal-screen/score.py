@@ -92,6 +92,17 @@ def _valid_int_dict(obj: Any, keys: tuple[str, ...]) -> bool:
     return isinstance(obj, dict) and all(_is_nonneg_int(obj.get(k)) for k in keys)
 
 
+def _norm_perf_event(name: str) -> str:
+    """Normalize perf stat event names (stripping PMU prefixes like cpu_core/.../ and :u/:k)."""
+    ev = name.strip()
+    if "/" in ev:
+        parts = ev.split("/", 2)
+        if len(parts) >= 2 and parts[1]:
+            ev = parts[1]
+    ev = ev.split(":", 1)[0].strip().lower()
+    return ev
+
+
 def evaluate_run(
     plan: dict[str, Any],
     raw_rows: list[dict[str, Any]],
@@ -122,6 +133,11 @@ def evaluate_run(
     round_floor = MIN_ROUNDS_I9 if require_i9 else MIN_ROUNDS_GENERIC
     eff_min_rounds = max(round_floor, expected_rounds if min_rounds is None else min_rounds)
     expected_hash = plan.get("expected_output_sha256")
+    expected_hash_ok = isinstance(expected_hash, str) and bool(SHA256.fullmatch(expected_hash))
+    if not expected_hash_ok:
+        void_reasons.append(
+            f"missing or invalid expected_output_sha256 in plan.json: {expected_hash!r}"
+        )
     settle_s = float(plan.get("settle_s", 0.0))
     if settle_s < 0.0 or (0.0 < settle_s < 1.0):
         void_reasons.append(f"invalid settle_s={settle_s} inside HWP hysteresis window (0, 1.0)")
@@ -169,7 +185,7 @@ def evaluate_run(
         void_reasons.append(f"output parity mismatch across rows: {sorted(map(str, hashes))}")
     else:
         observed_hash, observed_out = next(iter(hashes))
-        if expected_hash and observed_hash != expected_hash:
+        if expected_hash_ok and observed_hash != expected_hash:
             void_reasons.append(
                 f"output SHA-256 {observed_hash} differs from frozen expected {expected_hash}"
             )
@@ -193,6 +209,7 @@ def evaluate_run(
     pin_broken = 0
     scanner_cpu = (plan.get("placement") or {}).get("scanner_cpu")
     store_bytes_seen: set[tuple[int, ...]] = set()
+    store_distinct_seen: set[tuple[int, ...]] = set()
     c_record_seen: set[tuple[int, int, int, int]] = set()
 
     for r in screen_rows:
@@ -268,13 +285,17 @@ def evaluate_run(
                         or c_timed["construct_refused_ns"] != 0
                         or c_timed["walk_lanes"] != 0
                         or c_timed["walk_fallback"] != 0
+                        or c_timed["walk_ns"] != 0
+                        or c_timed["walk_lanes_ns"] != 0
+                        or c_timed["walk_fallback_ns"] != 0
                     ):
                         oracle_check_ok = False
                         void_reasons.append(
                             f"removed-work violation on round {r.get('round')} arm {arm} part C: "
                             f"constructed={c_timed['constructed']}, "
                             f"admitted={c_timed['construct_admitted']}, "
-                            f"refused={c_timed['construct_refused']}"
+                            f"refused={c_timed['construct_refused']}, "
+                            f"walk_ns={c_timed['walk_ns']}"
                         )
                     if c_timed["replayed"] != rec_adm or c_timed["refused_replayed"] != rec_ref:
                         oracle_check_ok = False
@@ -289,6 +310,11 @@ def evaluate_run(
                             f"C replay walk routing mismatch on round {r.get('round')} arm {arm}: "
                             f"replay=({c_timed['replay_lanes']},{c_timed['replay_fallback']}), "
                             f"record=({rec_lanes},{rec_fb})"
+                        )
+                    if rec_lanes > 0 and c_timed["replay_edge_copy_bytes"] <= 0:
+                        oracle_check_ok = False
+                        void_reasons.append(
+                            f"C replay missing edge-copy bytes on round {r.get('round')} arm {arm}"
                         )
                 else:
                     if (
@@ -341,6 +367,14 @@ def evaluate_run(
                 oracle_check_ok = False
                 void_reasons.append(
                     f"missing/invalid store_bytes_scmr on round {r.get('round')} arm {arm}"
+                )
+            sd = r.get("store_distinct_scmr")
+            if isinstance(sd, list) and len(sd) == 4 and all(type(x) is int and x > 0 for x in sd):
+                store_distinct_seen.add(tuple(sd))
+            else:
+                oracle_check_ok = False
+                void_reasons.append(
+                    f"missing/invalid store_distinct_scmr on round {r.get('round')} arm {arm}"
                 )
         else:
             locks_sm = r.get("lock_acquires_sm")
@@ -408,10 +442,12 @@ def evaluate_run(
                 f"scanner pin broken in {pin_broken}/{pin_checked} ({broken_rate:.1%}) > 10%"
             )
 
-    store_bytes_varied = len(store_bytes_seen) > 1
-    if store_bytes_varied:
+    store_bytes_varied = len(store_bytes_seen) > 1 or len(store_distinct_seen) > 1
+    if len(store_bytes_seen) > 1:
         store_key = "store_bytes_scmr" if has_c else "store_bytes_smr"
         warnings.append(f"{store_key} varied across rows: {sorted(store_bytes_seen)}")
+    if len(store_distinct_seen) > 1:
+        warnings.append(f"store_distinct_scmr varied across rows: {sorted(store_distinct_seen)}")
 
     # 3b. Construction replay edge-copy handover & cold-store walk diagnostics (reported)
     c_diag: dict[str, Any] | None = None
@@ -466,12 +502,6 @@ def evaluate_run(
             if none_c_ns and none_c_ns > 0:
                 ratio = copy_ns / none_c_ns
                 c_diag["edge_copy_over_construct_ratio"] = ratio
-                if ratio > EDGE_COPY_WARN_RATIO:
-                    warnings.append(
-                        f"C replay edge-copy handover is {ratio:.2%} (>{EDGE_COPY_WARN_RATIO:.0%}) "
-                        "of real construction CPU; interpret C room alongside handover "
-                        "(registration.md Clarification 6)"
-                    )
         if s_rows_c and sc_rows_c and workers_k:
             s_w_ns = statistics.median(x["walk_ns"] for x in s_rows_c)
             sc_w_ns = statistics.median(x["replay_walk_ns"] for x in sc_rows_c)
@@ -486,6 +516,14 @@ def evaluate_run(
                     )
             if per_arm_ratio:
                 c_diag["per_c_arm_edge_copy_ratio"] = per_arm_ratio
+                exceeding = {a: r for a, r in per_arm_ratio.items() if r > EDGE_COPY_WARN_RATIO}
+                if exceeding:
+                    summary_s = ", ".join(f"{a}={r:.2%}" for a, r in exceeding.items())
+                    warnings.append(
+                        f"C replay edge-copy handover exceeds {EDGE_COPY_WARN_RATIO:.0%} "
+                        f"of real construction CPU ({summary_s}); interpret C room alongside "
+                        "handover (registration.md Clarification 6)"
+                    )
 
     # 4. Independent real-default control comparison (none vs real-default)
     has_real_control = bool(plan.get("include_real_control"))
@@ -493,14 +531,45 @@ def evaluate_run(
     control_ok = has_real_control
     control_drift_warn = False
     if has_real_control:
-        by_round_none = {
-            r["round"]: r["wall"]
-            for r in screen_rows
-            if r.get("arm") == "none" and r.get("termination") == "success"
-        }
-        by_round_real = {
-            r["round"]: r["wall"] for r in ctrl_rows if r.get("termination") == "success"
-        }
+        by_round_none: dict[int, float] = {}
+        for r in screen_rows:
+            if r.get("arm") != "none" or r.get("termination") != "success":
+                continue
+            rnd, wall = r.get("round"), r.get("wall")
+            if (
+                type(rnd) is int
+                and type(wall) in (int, float)
+                and math.isfinite(wall)
+                and wall > 0
+                and rnd not in by_round_none
+            ):
+                by_round_none[rnd] = float(wall)
+        by_round_real: dict[int, float] = {}
+        for r in ctrl_rows:
+            if r.get("termination") != "success":
+                control_ok = False
+                continue
+            rnd, wall = r.get("round"), r.get("wall")
+            if (
+                type(rnd) is not int
+                or type(wall) not in (int, float)
+                or not math.isfinite(wall)
+                or wall <= 0
+            ):
+                control_ok = False
+                void_reasons.append(f"invalid timing or round on real-default row: round={rnd!r}")
+                continue
+            if r.get("copied_bytes") != r.get("out"):
+                control_ok = False
+                void_reasons.append(
+                    f"real-default copied_bytes mismatch on round {rnd}: "
+                    f"copied={r.get('copied_bytes')}, out={r.get('out')}"
+                )
+            if rnd in by_round_real:
+                control_ok = False
+                void_reasons.append(f"duplicate real-default row in round {rnd}")
+                continue
+            by_round_real[rnd] = float(wall)
         shared_rounds = sorted(set(by_round_none) & set(by_round_real))
         if len(shared_rounds) < eff_min_rounds:
             control_ok = False
@@ -534,12 +603,23 @@ def evaluate_run(
         )
 
     # 5. Clock-mode and perf-scope stability check when perf cycles & ref-cycles are recorded
-    clock_summary: dict[str, Any] = {"present": False, "scopes": [], "multiplexed_rows": 0}
+    successful_rows = [r for r in raw_rows if r.get("termination") == "success"]
+    expected_arms_for_perf = set(screen_arms) | ({REAL_CONTROL_ARM} if has_real_control else set())
+    clock_summary: dict[str, Any] = {
+        "present": False,
+        "scopes": [],
+        "perf_rows": 0,
+        "valid_clock_rows": 0,
+        "expected_rows": len(successful_rows),
+        "multiplexed_rows": 0,
+    }
     arm_ratios: dict[str, list[float]] = {}
     perf_scopes: set[str] = set()
     perf_rows = 0
+    valid_clock_rows = 0
     mux_rows = 0
-    for r in raw_rows:
+    missing_scope_rows = 0
+    for r in successful_rows:
         perf = r.get("perf")
         if not isinstance(perf, dict):
             continue
@@ -547,33 +627,72 @@ def evaluate_run(
         scope = perf.get("scope")
         if isinstance(scope, str) and scope:
             perf_scopes.add(scope)
-        ev = perf.get("events") or {}
-        cyc_ev = ev.get("cycles") or {}
-        ref_ev = ev.get("ref-cycles") or {}
+        else:
+            missing_scope_rows += 1
+        ev = perf.get("events")
+        if not isinstance(ev, dict):
+            ev = {}
+        norm_ev: dict[str, dict[str, Any]] = {}
+        row_mux = False
+        for ev_name, ev_obj in ev.items():
+            if not isinstance(ev_obj, dict):
+                continue
+            key = _norm_perf_event(str(ev_name))
+            if key not in norm_ev or norm_ev[key].get("value") is None:
+                norm_ev[key] = ev_obj
+            val = ev_obj.get("value")
+            pct = ev_obj.get("enabled_pct")
+            if isinstance(val, (int, float)) and math.isfinite(val):
+                if pct is None or not isinstance(pct, (int, float)) or not math.isfinite(pct):
+                    row_mux = True
+                elif pct < MIN_PERF_ENABLED_PCT:
+                    row_mux = True
+        if row_mux:
+            mux_rows += 1
+        cyc_ev = norm_ev.get("cycles") or {}
+        ref_ev = norm_ev.get("ref-cycles") or {}
         cyc = cyc_ev.get("value")
         ref = ref_ev.get("value")
-        cyc_pct = cyc_ev.get("enabled_pct")
-        ref_pct = ref_ev.get("enabled_pct")
-        if (cyc_pct is not None and cyc_pct < MIN_PERF_ENABLED_PCT) or (
-            ref_pct is not None and ref_pct < MIN_PERF_ENABLED_PCT
+        if (
+            isinstance(cyc, (int, float))
+            and isinstance(ref, (int, float))
+            and math.isfinite(cyc)
+            and math.isfinite(ref)
+            and cyc > 0
+            and ref > 0
         ):
-            mux_rows += 1
-        if cyc and ref and ref > 0:
-            arm_ratios.setdefault(str(r.get("arm")), []).append(cyc / ref)
+            valid_clock_rows += 1
+            arm_ratios.setdefault(str(r.get("arm")), []).append(float(cyc) / float(ref))
 
     clock_summary["scopes"] = sorted(perf_scopes)
+    clock_summary["perf_rows"] = perf_rows
+    clock_summary["valid_clock_rows"] = valid_clock_rows
     clock_summary["multiplexed_rows"] = mux_rows
     whole_process_perf_warn = "whole-process" in perf_scopes
+    perf_scope_warn = perf_rows > 0 and (missing_scope_rows > 0 or perf_scopes != {"timed-pass"})
     if whole_process_perf_warn:
         warnings.append(
             "perf counters used whole-process scope (Record/Check/sha256sum dilute timed-pass "
             "ratios); prefer --perf-scope timed"
         )
+    elif perf_scope_warn:
+        warnings.append(
+            f"perf counters missing or non-timed scope (scopes={sorted(perf_scopes)}, "
+            f"missing={missing_scope_rows}/{perf_rows}); require timed-pass"
+        )
     perf_mux_warn = mux_rows > 0
     if perf_mux_warn:
         warnings.append(
-            f"perf events multiplexed (<{MIN_PERF_ENABLED_PCT:.1f}% enabled) in "
-            f"{mux_rows}/{perf_rows} row(s)"
+            f"perf events multiplexed or missing enabled_pct (<{MIN_PERF_ENABLED_PCT:.1f}% enabled) "
+            f"in {mux_rows}/{perf_rows} row(s)"
+        )
+    perf_incomplete_warn = perf_rows > 0 and (
+        valid_clock_rows < len(successful_rows) or not (expected_arms_for_perf <= set(arm_ratios))
+    )
+    if perf_incomplete_warn:
+        warnings.append(
+            f"incomplete perf clock telemetry: {valid_clock_rows}/{len(successful_rows)} "
+            f"successful rows across {len(arm_ratios)}/{len(expected_arms_for_perf)} expected arms"
         )
     clock_spread_warn = False
     if arm_ratios:
@@ -646,16 +765,31 @@ def evaluate_run(
 
     if not valid:
         cache_controls = "fail"
-    elif store_bytes_varied or clock_spread_warn or perf_mux_warn or whole_process_perf_warn:
+    elif (
+        store_bytes_varied
+        or clock_spread_warn
+        or perf_mux_warn
+        or perf_scope_warn
+        or perf_incomplete_warn
+    ):
         cache_controls = "review-required"
     elif clock_summary["present"]:
         cache_controls = "pass"
     else:
         cache_controls = "unmeasured"
 
+    i9_lanes_ok = (not has_c) or (len(c_record_seen) == 1 and next(iter(c_record_seen))[2] > 0)
+    i9_rounds_ok = (
+        report is not None
+        and report["rounds"] >= MIN_ROUNDS_I9
+        and has_real_control
+        and control_summary.get("paired_rounds", 0) >= MIN_ROUNDS_I9
+    )
     receipt_eligible = (
         valid
         and is_i9
+        and i9_rounds_ok
+        and i9_lanes_ok
         and head_ok
         and fp_ok
         and clean_tree
