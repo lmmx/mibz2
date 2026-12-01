@@ -1,0 +1,11 @@
+action = "record-owner-hold-final"
+by = "codex"
+claim = "autonomous-swarm-article-draft"
+critical = false
+declared_at = 1796160136
+dep = "pr:2108@a55ce25446fb1f7c0f72ab09b5e74f07dad76df2"
+independent = false
+key = "autonomous-swarm-article-draft--record-owner-hold-final"
+next = "Read exact final PR head before merging metadata-only PR 2108; supersedes the earlier filename-only draft pin"
+priority = 1
+state = "waiting"
