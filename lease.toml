@@ -1,10 +1,10 @@
 id = "permutation-constructor-golf"
 holder = "antigravity"
-instance = "2a326b806f61b67a"
-session = "f3414c1fd50d"
-claimed_at = "2026-12-01T20:20:20+00:00"
-expires = "2026-12-02T04:20:20+00:00"
+instance = "d03426b7f5232a05"
+session = "a1f3000ec225"
+claimed_at = "2026-12-01T22:22:47+00:00"
+expires = "2026-12-02T06:22:47+00:00"
 owned_paths = ["frontier/atlas/constructors/", "research/permutation-constructor-probes/"]
 mechanisms = ["permutation-constructor-golf"]
-base = "b7c881dc938752213c6699e140144d0560b7620a"
-released = true
+base = "702f8bb0836d0c2b6969174cd3abf95822f0ce3d"
+released = false
