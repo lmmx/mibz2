@@ -1,11 +1,11 @@
 id = "default-a5a6a-fast-build"
 holder = "antigravity"
-instance = "2204696dcfd81b69"
-session = "5e6b158757a1"
-claimed_at = "2026-11-30T11:01:36+00:00"
-expires = "2026-11-30T19:01:36+00:00"
+instance = "1f0c5c3e49831e1d"
+session = "63e1f8e54ad5"
+claimed_at = "2026-12-01T19:09:38+00:00"
+expires = "2026-12-02T03:09:38+00:00"
 owned_paths = []
 mechanisms = []
-base = "db766881953b142ac99016bab889fabaca4facdc"
-released = true
+base = "0a1c87b306be0a1cca6c15955e19fedffe3ba539"
+released = false
 purpose = "consolidation"
