@@ -12,12 +12,19 @@
   },
   "custody_deadline": "2026-12-01T22:16:17Z",
   "deadline": "2026-12-01T20:46:17Z",
+  "flow": {
+    "admitted": 0,
+    "paused": true,
+    "rate": 0,
+    "recovery": 0,
+    "window": 0
+  },
   "mode": "flux",
-  "reason": "started",
+  "reason": "deferred: paused: integration congestion: 17 pending against 0 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; no recovery admission: no distinct takeable remedy beyond pending arrivals",
   "requested": null,
   "started": null,
   "started_at": "2026-12-01T20:16:17Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-01T20:16:17Z"
+  "updated_at": "2026-12-01T20:17:18Z"
 }
