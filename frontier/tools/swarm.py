@@ -1,6 +1,8 @@
 """Launch, quiet, run records, incidents and departure feedback: the mechanics of frontier/SWARM.md.
     swarm.py settings                         launch target, Claude ceiling, quiet state, flux bounds
     swarm.py incidents                        unreviewed operational incident reports, by kind
+    swarm.py incidents record FILE            publish a passive report or receipt without a PR
+    swarm.py incidents show NAME              read an off-master report or receipt
     swarm.py runs                             every run record on origin (swarm/run/*)
     swarm.py run start --mode swarm|reswarm|flux|pulse [--requested N]   publish a new run record
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
@@ -88,6 +90,7 @@ SIBLING_CAN = "shell,repo-write"  # what a fresh sibling is assumed to have, unl
 CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
 FEEDBACK_REF = "refs/heads/swarm/feedback"
+INCIDENT_REF = "refs/heads/swarm/incidents"
 FLUX_POINTER = "refs/heads/swarm/flux"
 MODES = ("swarm", "reswarm", "flux", "pulse")
 RECRUITING = ("flux", "pulse")  # modes sharing the CAS recruitment registry
@@ -1857,65 +1860,131 @@ def front_matter(text):
     return out
 
 
-def incidents(root=ROOT):
+def incident_snapshot():
+    """One guarded off-master record surface; failed reads are not empty state."""
+    sha, data = read_ref(INCIDENT_REF, "incidents.json")
+    if data is None and not sha:
+        return sha, {}
+    if not isinstance(data, dict) or any(
+        not isinstance(body, str)
+        or not INCIDENT_NAME.fullmatch(name.removeprefix("review-"))
+        for name, body in data.items()
+    ):
+        raise RuntimeError("malformed incident snapshot; shared state unknown")
+    return sha, data
+
+
+def record_incident(path):
+    """Append an immutable report or receipt, with no PR or claim."""
+    name = path.name
+    if not INCIDENT_NAME.fullmatch(name.removeprefix("review-")):
+        raise ValueError("invalid incident filename")
+    body = path.read_text(encoding="utf-8")
+    fm = front_matter(body) or {}
+    if not re.sub(r"^---\n.*?\n---\n", "", body, count=1, flags=re.S).strip():
+        raise ValueError("incident needs front matter and nonempty explanation")
+    sha, data = incident_snapshot()
+    if name.startswith("review-"):
+        report = name[7:]
+        if fm.get("report") != report or fm.get("disposition") not in DISPOSITIONS:
+            raise ValueError("invalid incident receipt")
+        if report not in data and git("show", f"origin/master:frontier/incidents/{report}")[0]:
+            raise ValueError("receipt needs an existing published report")
+    elif not all(fm.get(k) for k in ("kind", "by", "operation")):
+        raise ValueError("incident needs kind, by and operation")
+    rc, existing = git("show", f"origin/master:frontier/incidents/{name}")
+    if rc == 0:
+        raise ValueError("incident name already on master; do not duplicate it")
+    if name in data:
+        if data[name] == body:
+            print(f"already published: {name}")
+            return 0
+        raise ValueError("immutable incident name already published")
+    ok, why = write_ref(
+        INCIDENT_REF, "incidents.json", {**data, name: body}, sha,
+        f"record incident {name}",
+    )
+    print(f"published: {name}" if ok else f"incident NOT published: {why}")
+    return 0 if ok else 1
+
+
+def incidents(root=ROOT, remote=None):
     """(reports, problems). Each report: name, kind, reviewed."""
     d = root / "incidents"
-    if not d.is_dir():
-        return [], []
     reports, problems, receipts = [], [], {}
-    for p in sorted(d.iterdir()):
+    records = {}
+    for p in sorted(d.iterdir()) if d.is_dir() else []:
         if (
             p.name != "README.md"
             and not p.name.startswith(".")
             and (p.is_dir() or p.suffix != ".md")
         ):
             problems.append(f"incidents/{p.name}: not read; a report is incidents/<name>.md")
-    for p in sorted(d.glob("review-*.md")):
-        text = read_text(p)
+    for p in sorted(d.glob("*.md")):
+        if p.name != "README.md":
+            records[p.name] = read_text(p)
+    for name, body in (remote or {}).items():
+        if name in records and records[name] != body:
+            problems.append(f"incidents/{name}: conflicting local and remote records")
+            # A conflicting receipt cannot extinguish pressure.
+            records[name] = None
+        else:
+            records[name] = body
+    for name in sorted(records):
+        if not name.startswith("review-"):
+            continue
+        text = records[name]
         if text is None:
-            problems.append(f"incidents/{p.name}: not readable as UTF-8")
+            problems.append(f"incidents/{name}: not readable as UTF-8")
             continue
         fm = front_matter(text)
         body = re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S).strip()
         if (
             not fm
             or fm.get("disposition") not in DISPOSITIONS
-            or fm.get("report") != p.name[7:]
+            or fm.get("report") != name[7:]
             or not body
         ):
             problems.append(
-                f"incidents/{p.name}: a receipt names its report exactly (report: {p.name[7:]}), "
+                f"incidents/{name}: a receipt names its report exactly (report: {name[7:]}), "
                 f"gives a disposition in {sorted(DISPOSITIONS)} and an explanation; "
                 "the observation stays unreviewed"
             )
             continue
-        if not (d / fm["report"]).is_file():
+        if fm["report"] not in records:
             problems.append(
-                f"incidents/{p.name}: no report {fm['report']} beside it (orphan receipt)"
+                f"incidents/{name}: no report {fm['report']} beside it (orphan receipt)"
             )
             continue
         receipts[fm["report"]] = fm["disposition"]
-    for p in sorted(d.glob("*.md")):
-        if p.name == "README.md" or p.name.startswith("review-"):
+    for name in sorted(records):
+        if name.startswith("review-"):
             continue
-        text = read_text(p)
+        text = records[name]
         if text is None:
             problems.append(
-                f"incidents/{p.name}: not readable as UTF-8; it stays an unreviewed observation"
+                f"incidents/{name}: not readable as UTF-8; it stays an unreviewed observation"
             )
         fm = front_matter(text or "") or {}
-        if not INCIDENT_NAME.fullmatch(p.name) and p.name not in receipts:
-            problems.append(f"incidents/{p.name}: name it YYYY-MM-DDTHHMMSSZ-<hex>.md")
-        if not fm.get("kind") and p.name not in receipts:
-            problems.append(f"incidents/{p.name}: front matter needs kind, by and operation")
+        if not INCIDENT_NAME.fullmatch(name) and name not in receipts:
+            problems.append(f"incidents/{name}: name it YYYY-MM-DDTHHMMSSZ-<hex>.md")
+        if not fm.get("kind") and name not in receipts:
+            problems.append(f"incidents/{name}: front matter needs kind, by and operation")
         reports.append(
-            {"name": p.name, "kind": fm.get("kind", "unknown"), "reviewed": receipts.get(p.name)}
+            {"name": name, "kind": fm.get("kind", "unknown"), "reviewed": receipts.get(name)}
         )
     return reports, problems
 
 
 def incident_lines(root=ROOT):
-    reports, problems = incidents(root)
+    try:
+        _, remote = incident_snapshot()
+    except (RuntimeError, ValueError) as exc:
+        remote = {}
+        unavailable = [f"- incidents off-master unavailable (not absent): {exc}"]
+    else:
+        unavailable = []
+    reports, problems = incidents(root, remote)
     open_ = {}
     for r in reports:
         if not r["reviewed"]:
@@ -1926,7 +1995,7 @@ def incident_lines(root=ROOT):
         "(frontier/incidents/README.md). Not an assignment."
         for kind, names in sorted(open_.items())
     ]
-    return out + [f"- illegible: {p}" for p in problems]
+    return out + [f"- illegible: {p}" for p in problems] + unavailable
 
 
 # ---------------------------------------------------------------- departure feedback
@@ -2485,8 +2554,22 @@ def _main(argv):
             print(f"- {p}")
         return 1 if problems else 0
     if cmd == "incidents":
-        print("\n".join(incident_lines()) or "- no unreviewed incidents")
-        return 0
+        if len(argv) == 4 and argv[2] == "record":
+            unknown = fetch_master()
+            if unknown:
+                raise RuntimeError(unknown)
+            return record_incident(pathlib.Path(argv[3]))
+        if len(argv) == 4 and argv[2] == "show":
+            _, records = incident_snapshot()
+            if argv[3] not in records:
+                raise ValueError("no such off-master incident")
+            print(records[argv[3]], end="")
+            return 0
+        if len(argv) != 2:
+            raise ValueError("invalid incidents command")
+        lines = incident_lines()
+        print("\n".join(lines) or "- no unreviewed incidents")
+        return int(any("unavailable (not absent)" in line for line in lines))
     if cmd == "runs":
         for tag, _, d in runs():
             print(
