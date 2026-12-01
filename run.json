@@ -5,11 +5,11 @@
   "custodian": "026068eeffc21139",
   "custody_deadline": "2026-12-01T20:38:07Z",
   "mode": "swarm",
-  "reason": "40 of 40 own-clone peers started on hosted devbox from master e65e4e38 after Peer 1 preflight, 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=40; awaiting completions via reactive wakeup (bounded join)",
+  "reason": "Owner-directed hard stop after reported severe shared-devbox CPU oversubscription. No further recruitment or substantive work for this run is authorised. PR #2006 merged and its lease released. Native inventory and local preservation are unavailable to the recording operator; last verified checkpoint: native archives=0; physical retirements=0; verified terminal retirements=0; 40 peers not yet accounted for. Current native state and outstanding custody unknown; all 40 remain unresolved in this record pending evidence. Original custody deadline unchanged; this is an administrative stop request, not verified departure, recovered capacity or final closure.",
   "requested": 40,
   "started": 40,
   "started_at": "2026-12-01T18:38:07Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 40,
-  "updated_at": "2026-12-01T18:41:00Z"
+  "updated_at": "2026-12-01T18:52:15Z"
 }
