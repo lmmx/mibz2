@@ -1,0 +1,10 @@
+id = "autonomous-swarm-article-draft"
+holder = "antigravity"
+instance = "c78b7152d4b9ff60"
+session = "fd9b6f626350"
+claimed_at = "2026-12-01T18:33:27+00:00"
+expires = "2026-12-01T22:33:27+00:00"
+owned_paths = []
+mechanisms = []
+base = "6e7ab44eec7c0b2cbc2c380f6d0510dd9cc7c2ba"
+released = false
