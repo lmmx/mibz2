@@ -5,11 +5,11 @@
   "custodian": "1bbb521c4ae5da33",
   "custody_deadline": "2026-12-01T22:13:05Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master b7c881dc (owner cap 10, swarm_size 40); native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=8; retired Peer 9 (PR #2047 merged d9e8572e) and Peer 1 (PR #2045 closed, PR #2066 merged 1ce99591); bounded reactive join active",
+  "reason": "10 of 10 own-clone peers started from master b7c881dc (owner cap 10, swarm_size 40); native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=7; retired Peer 9 (PR #2047 merged d9e8572e), Peer 1 (PR #2045 closed, PR #2066 merged 1ce99591), Peer 4 (PR #2080 merged 67047775); bounded reactive join active",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T20:13:05Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-01T20:26:18Z"
+  "updated_at": "2026-12-01T20:33:55Z"
 }
