@@ -1,10 +1,11 @@
-id = "pulse-reconnect-drain-recovery"
+id = "fallback-walk-footprint"
 holder = "codex"
 instance = "9fc738cad67f615c"
-session = "a7798eaf9610"
-claimed_at = "2026-12-01T10:03:41+00:00"
-expires = "2026-12-01T18:03:41+00:00"
-owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/SWARM.md"]
-mechanisms = ["recruiting-run-recovery"]
+session = "581ecd4d54e4"
+claimed_at = "2026-12-01T10:04:00+00:00"
+expires = "2026-12-01T18:04:00+00:00"
+owned_paths = []
+mechanisms = []
 base = "2d6e79f9de28b7be4080ab36d4b33d7c966622be"
 released = false
+purpose = "consolidation"
