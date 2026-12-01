@@ -1,7 +1,7 @@
 id = "admission-read-window"
 holder = "antigravity"
 instance = "9bb9d1c575bd1957"
-session = "fa7e335772b1"
+session = "cff96b38f651"
 claimed_at = "2026-12-01T19:04:28+00:00"
 expires = "2026-12-01T19:26:03+00:00"
 owned_paths = []
@@ -10,7 +10,7 @@ base = "28ef7ac6e0e4dff2540688eb5fcc5164630fe280"
 released = false
 purpose = "consolidation"
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 2031
 pr_head = "4315812652a6a3d3de70cc42f9903f0a469862fc"
 producer_instance = "badf5f5ad1902666"
