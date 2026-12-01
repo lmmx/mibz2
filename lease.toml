@@ -1,0 +1,11 @@
+id = "take-review-parked-consolidation"
+holder = "antigravity"
+instance = "f9b3c59d94783ee0"
+session = "3719ce7a25ef"
+claimed_at = "2026-12-01T20:58:05+00:00"
+expires = "2026-12-02T04:58:05+00:00"
+owned_paths = []
+mechanisms = []
+base = "851055cd49b7b517355f3f8f6511333371da1a3c"
+released = false
+purpose = "consolidation"
