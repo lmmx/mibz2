@@ -1,11 +1,11 @@
 id = "segmented-fused-postwalk-powered"
 holder = "antigravity"
-instance = "31f07d9e833e49cb"
-session = "c790339c8d24"
-claimed_at = "2026-11-30T10:59:05+00:00"
-expires = "2026-11-30T18:59:05+00:00"
+instance = "39fc2d80f83b331a"
+session = "cfa4539876a7"
+claimed_at = "2026-12-01T19:10:34+00:00"
+expires = "2026-12-02T03:10:34+00:00"
 owned_paths = []
 mechanisms = []
-base = "db766881953b142ac99016bab889fabaca4facdc"
-released = true
+base = "70fec446c8d85ab736855b8ee6df285d5f641e0e"
+released = false
 purpose = "consolidation"
