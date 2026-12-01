@@ -5,11 +5,11 @@
   "custodian": "19357a41bbf6d5eb",
   "custody_deadline": "2026-12-01T23:16:16Z",
   "mode": "swarm",
-  "reason": "Regulatory batch: bound 1, native peer headroom 6, one own-clone peer started; native archives=0; verified terminal retirements=0; outstanding custody=1; bounded join in progress.",
+  "reason": "Regulatory batch complete: PR 2108 merged at verified head ec5281340a840a8ee8d4b4e39d8c7950238832b8; owner article hold recorded; peer reports fresh eligible scope zero. Native completed turn observed, own-clone depart passed, reservation parked on origin, no active peer processes. native archives=0; verified terminal retirements=1; outstanding custody=0. No refill or wakeup.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-01T21:16:16Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-01T21:16:35Z"
+  "updated_at": "2026-12-01T21:27:17Z"
 }
