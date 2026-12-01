@@ -179,7 +179,7 @@ These are options, not a choice of venue or authorisation to cross-post. Keep pu
 
 - [Initial autonomous swarm reflection](2026-12-01-autonomous-swarm-reflection.md) — original articulation of task formation and the coordinator/custodian distinction.
 - [Bluesky reception record (PR #1993)](https://github.com/lmmx/mibz2/pull/1993) — separate documentary transcription and source provenance.
-- Twitter reception — separate documentary record intended, including requests for more context; not yet supplied to this record.
+- [Twitter reception record (PR #1994)](https://github.com/lmmx/mibz2/pull/1994) — the follow-up on whether custody entails task allocation, including the diagram used in the reply; earlier Twitter material remains to be supplied.
 - Subsequent owner reflections and speech-to-text notes — append to this record when they concern presentation, while preserving any separate primary-source records.
 
 ## Source: maintainer's spoken note, 1 December 2026
