@@ -6,10 +6,12 @@ needs = ["shell", "rust"]
 priority = 3
 status = "review"
 pr = 1940
-owned_paths = ["src/parallel.rs", "src/lib.rs", "src/read.rs"]
+owned_paths = ["src/parallel.rs", "src/lib.rs", "src/read.rs", "src/open.rs", "bench/low_thread_open_i9.py", "bench/test_low_thread_open_i9.py"]
 mechanisms = ["low-thread-open-routing"]
 needs_louis = ""
 question = """
+1 December 2026 occupancy repair scope, frozen before implementation: #1943 merged at cc2dfab6bcea4dea8fcfea4856980b979f5ba907 and its src/open.rs reservation is released. Acquire the expanded exact-head reservation before editing. OpenCells must expose its fallback allocation buffers under cfg(test/trace), preserving every occupancy ledger assertion. Reproduce actual_workers_export_route_history, delegate the existing Segmented buffer inventory, and verify the same test and targeted OpenCells tests pass. Default-feature decoder behavior must remain unchanged by the trace repair; reconcile the control to cc2dfab6 before data. The C6 performance thresholds and all earlier verdicts are unchanged.
+
 **Deferred 29 November 2026 (consolidation, delta 2026-11-29-consolidate-low-thread-open-unification).** The lever this waits on is named and owner-held: `forward-emission-promote-decision` (`needs_louis`, Option 1 promotes `forward-anchor-lanes` to default). On master `aa32a836` the feature is still off by default (`Cargo.toml` `default = []`), so the measured low-thread win (which needs the lanes) is not available to ship, and without them OpenCells is +12.1% slower at `t = 1`. The preserved prototype `origin/build/low-thread-open-on-1312` `34930ba7` still cherry-picks onto master with one trivial `Justfile` conflict and none in `src/`, so no re-port is needed. Admit this claim the day the lanes become default; do not re-consolidate it before then.
 
 `docs/journal/2026-11-27-explore/eager-cells-and-seq-open-dissection.md` (#1194) STOPped an immediate switch of `t = 1, 2` from `Seq(Cells)` / `EagerCells` to `OpenCells` on current master: at `t = 1` on baseline x86-64, warm wikidata `Seq(OpenCells)` is +12.1% and `Seq(OpenR2Cells)` +9.2% [+2.4%, +16.5%] slower, matching the i9 `k = 1` ratio (1.123x, `bce3914d`).
