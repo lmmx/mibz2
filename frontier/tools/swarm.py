@@ -1892,7 +1892,7 @@ def record_incident(path):
             raise ValueError("receipt needs an existing published report")
     elif not all(fm.get(k) for k in ("kind", "by", "operation")):
         raise ValueError("incident needs kind, by and operation")
-    rc, existing = git("show", f"origin/master:frontier/incidents/{name}")
+    rc, _ = git("show", f"origin/master:frontier/incidents/{name}")
     if rc == 0:
         raise ValueError("incident name already on master; do not duplicate it")
     if name in data:
@@ -1923,11 +1923,13 @@ def incidents(root=ROOT, remote=None):
     for p in sorted(d.glob("*.md")):
         if p.name != "README.md":
             records[p.name] = read_text(p)
+    conflicts = set()
     for name, body in (remote or {}).items():
         if name in records and records[name] != body:
             problems.append(f"incidents/{name}: conflicting local and remote records")
             # A conflicting receipt cannot extinguish pressure.
             records[name] = None
+            conflicts.add(name)
         else:
             records[name] = body
     for name in sorted(records):
@@ -1956,7 +1958,8 @@ def incidents(root=ROOT, remote=None):
                 f"incidents/{name}: no report {fm['report']} beside it (orphan receipt)"
             )
             continue
-        receipts[fm["report"]] = fm["disposition"]
+        if fm["report"] not in conflicts:
+            receipts[fm["report"]] = fm["disposition"]
     for name in sorted(records):
         if name.startswith("review-"):
             continue
@@ -2132,12 +2135,29 @@ def feedback(advance=False, init=False):
         sha, cur = read_ref(FEEDBACK_REF, "feedback.json")
     except (RuntimeError, ValueError) as exc:
         sys.exit(f"{exc}; cursor unchanged")
+    try:
+        incident_head, incident_data = incident_snapshot()
+        incident_base = (cur or {}).get("incidents_reviewed_through", "")
+        previous = {}
+        if incident_base:
+            if not incident_head or git("merge-base", "--is-ancestor", incident_base, incident_head)[0]:
+                raise RuntimeError("incident feedback cursor is not an ancestor")
+            rc, previous_body = git("show", f"{incident_base}:incidents.json")
+            if rc:
+                raise RuntimeError("cannot read incident feedback cursor")
+            previous = json.loads(previous_body)
+            if not isinstance(previous, dict) or any(
+                incident_data.get(name) != body for name, body in previous.items()
+            ):
+                raise RuntimeError("incident history changed")
+    except (RuntimeError, ValueError) as exc:
+        sys.exit(f"{exc}; cursor unchanged")
     base = (cur or {}).get("reviewed_through")
     if not base and init:
         ok, msg = write_ref(
             FEEDBACK_REF,
             "feedback.json",
-            {"reviewed_through": head},
+            {"reviewed_through": head, "incidents_reviewed_through": incident_head},
             "",
             f"feedback cursor initialised at {head[:12]}",
         )
@@ -2173,11 +2193,14 @@ def feedback(advance=False, init=False):
         f = _fields(body)
         if f:
             print(f"- {n}: " + " | ".join(f"{k}: {v[:110]}" for k, v in f.items()))
+    for name in sorted(incident_data.keys() - previous.keys()):
+        fm = front_matter(incident_data[name]) or {}
+        print(f"- swarm/incidents:{name}: incident {fm.get('kind', fm.get('disposition', '?'))}")
     if advance:
         ok, msg = write_ref(
             FEEDBACK_REF,
             "feedback.json",
-            {"reviewed_through": head},
+            {"reviewed_through": head, "incidents_reviewed_through": incident_head},
             sha,
             f"feedback reviewed through {head[:12]}",
         )
