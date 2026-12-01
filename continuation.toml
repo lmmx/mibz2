@@ -1,0 +1,11 @@
+action = "merge-reviewed-consolidation"
+by = "codex"
+claim = "preflight-scope-alignment"
+critical = false
+declared_at = 1796148847
+dep = "pr:2003@e0f5e31cb4e78a0d9a5512ad6305dab5a634e653"
+independent = false
+key = "preflight-scope-alignment--merge-reviewed-consolidation"
+next = "Independent audit reproduced all eleven path cases; verify applicable checks and exact head, then squash PR 2003 and finish-review. Retain idea status and frozen stop test."
+priority = 2
+state = "waiting"
