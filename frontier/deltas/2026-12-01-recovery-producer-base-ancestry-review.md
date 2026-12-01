@@ -11,5 +11,5 @@ evidence: PR #1996; reviewed implementation d37df19a9864481f8fe0268135727bb82028
 **CI:** Reviewed head has passing pre-commit status, frontier, attribution, commit, Rust, fuzz, Python and applicable packaging checks. Cancelled macOS x86_64 job 142810042562 has an empty steps list; standing macOS-runner exception applies. Earlier cancelled mirror/attribution attempts have successful later runs on this head.
 **Merge scope:** Record-only follow-up changes no code, tests, site or workflow inputs relative to d37df19a9864481f8fe0268135727bb82028c2bd; only relevant record checks must refresh. Exact-head and ownership gates remain required.
 **What's next:** #1864 still requires its own producer-lineage repair; this change must no longer advertise it as available work. Independent local Git ancestry read confirms that exact historical #1864 pair returns false. No live recruitment was used as a test.
-**Incidents:** none.
+**Incidents:** persisted frontier/incidents/2026-12-01T181100Z-f1e5c9.md (PR-body CLI failure; REST publication succeeded).
 **Utility:** 2 | Makes the recovery supply estimate agree with the existing atomic acquisition gate.
