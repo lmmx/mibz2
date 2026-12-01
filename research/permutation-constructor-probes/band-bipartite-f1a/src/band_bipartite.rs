@@ -63,7 +63,7 @@ impl BuildTimings {
     }
 }
 
-#[derive(Clone, Copy, Default, Debug)]
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub struct BlockMetrics {
     pub m_orig: u64,
     pub m_final: u64,
@@ -3154,7 +3154,10 @@ pub fn run_band_bipartite_v4(
         }
 
         let (span, fused) = if tag == 0 {
-            ((rec >> 16) & 0xFF, scratch.dense_counts[(rec & 0xFFFF) as usize])
+            (
+                (rec >> 16) & 0xFF,
+                scratch.dense_counts[(rec & 0xFFFF) as usize],
+            )
         } else {
             (
                 (rec >> 22) & 0xFF,
@@ -3644,10 +3647,7 @@ pub fn run_band_bipartite_v5(
 
     // Early thin-row gate: skip bsort/census on thick-run-dominated blocks (fixes guard_runs)
     // and guard against >24-bit row counts (impossible in bzip2, kept for safe rank_tbl32 packing).
-    if m <= 2
-        || m >= (1 << 24)
-        || (cfg.min_cut_frac > 0.0 && u64::from(m) * 32 < n as u64)
-    {
+    if m <= 2 || m >= (1 << 24) || (cfg.min_cut_frac > 0.0 && u64::from(m) * 32 < n as u64) {
         let tw0 = Instant::now();
         let (bits, _wide) = core.wire_forward_outq(m as usize, &heads, &cursors, out);
         tm.wire_ns = tw0.elapsed().as_nanos() as u64;
@@ -4341,9 +4341,7 @@ pub fn run_band_bipartite_v5(
         for &sp_fc in &scratch.elim_spans32 {
             let sp = (sp_fc >> 24) as usize;
             let fc = sp_fc & 0x00FF_FFFF;
-            scratch
-                .elim_code
-                .resize(scratch.elim_code.len() + sp, fc);
+            scratch.elim_code.resize(scratch.elim_code.len() + sp, fc);
         }
         debug_assert_eq!(scratch.elim_code.len(), elim_total as usize);
     }
@@ -4624,6 +4622,28 @@ fn record_elim_span_v6(
     }
 }
 
+// Bands partition [0, m) in destination order. Each directory entry is a
+// lower bound on the containing band; correction never skips the true band.
+fn fill_dst_directory<const SHIFT: u32>(bands: &[DstBand], directory: &mut [u32]) {
+    let mut di = 0usize;
+    for (bucket, slot) in directory.iter_mut().enumerate() {
+        let target = (bucket as u32) << SHIFT;
+        while di + 1 < bands.len() && bands[di].end_dst <= target {
+            di += 1;
+        }
+        *slot = di as u32;
+    }
+}
+
+#[inline(always)]
+fn find_dst_band<const SHIFT: u32>(bands: &[DstBand], directory: &[u32], row: u32) -> usize {
+    let mut di = directory[(row >> SHIFT) as usize] as usize;
+    while bands[di].end_dst <= row {
+        di += 1;
+    }
+    di
+}
+
 /// v6: Sampled `q_ranks` digram cut + single-pass non-`B`-skip direct elimination (zero `iv_rec4`)
 /// + L1d-resident `|A|×|B|` fused table + sparse-chunk `trailing_zeros` Role 2 wiring:
 /// 1. Early thin-row gate (`m / n < 1/32` when `min_cut_frac > 0`) before `bsort`/`qdec`/`census`;
@@ -4651,6 +4671,65 @@ pub fn run_band_bipartite_v6(
     collect_metrics: bool,
     out: &mut Vec<u8>,
 ) -> (BuildTimings, Option<BlockMetrics>) {
+    run_band_bipartite_directory::<5>(
+        core,
+        scratch,
+        records,
+        n,
+        p,
+        limit,
+        cfg,
+        min_mean_reuse,
+        sample_stride,
+        collect_metrics,
+        out,
+    )
+}
+
+/// v7 changes only the destination-directory granularity to 128 rows.
+#[allow(clippy::too_many_arguments)]
+pub fn run_band_bipartite_v7(
+    core: &mut OpenCore,
+    scratch: &mut BandBipScratch,
+    records: &[u16],
+    n: usize,
+    p: u32,
+    limit: u32,
+    cfg: BandBipConfig,
+    min_mean_reuse: u32,
+    sample_stride: u32,
+    collect_metrics: bool,
+    out: &mut Vec<u8>,
+) -> (BuildTimings, Option<BlockMetrics>) {
+    run_band_bipartite_directory::<7>(
+        core,
+        scratch,
+        records,
+        n,
+        p,
+        limit,
+        cfg,
+        min_mean_reuse,
+        sample_stride,
+        collect_metrics,
+        out,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_band_bipartite_directory<const DIR_SHIFT: u32>(
+    core: &mut OpenCore,
+    scratch: &mut BandBipScratch,
+    records: &[u16],
+    n: usize,
+    p: u32,
+    limit: u32,
+    cfg: BandBipConfig,
+    min_mean_reuse: u32,
+    sample_stride: u32,
+    collect_metrics: bool,
+    out: &mut Vec<u8>,
+) -> (BuildTimings, Option<BlockMetrics>) {
     let mut tm = BuildTimings::default();
     let (a6a_ns, a6b_ns, f, heads, cursors) =
         core.run_a6a_a6b_outq_thin(&mut scratch.thin_runs, records, n as u32, p, limit, out);
@@ -4662,10 +4741,7 @@ pub fn run_band_bipartite_v6(
     let orig_dict_len = core.lens.len();
 
     // Early thin-row gate (same as v5; fixes guard_runs before bsort/qdec/census).
-    if m <= 2
-        || m >= (1 << 24)
-        || (cfg.min_cut_frac > 0.0 && u64::from(m) * 32 < n as u64)
-    {
+    if m <= 2 || m >= (1 << 24) || (cfg.min_cut_frac > 0.0 && u64::from(m) * 32 < n as u64) {
         let tw0 = Instant::now();
         let (bits, _wide) = core.wire_forward_outq(m as usize, &heads, &cursors, out);
         tm.wire_ns = tw0.elapsed().as_nanos() as u64;
@@ -4732,26 +4808,15 @@ pub fn run_band_bipartite_v6(
     let stride_u16 = stride as u16;
     let full_short = cfg.mode == DigramMode::FullShort;
 
-    // Phase 1: Sort B bands by dst + build 32-row O(1) bucket directory
+    // Phase 1: Sort B bands by dst + build fixed-granularity bucket directory with exact forward correction
     let ts0 = Instant::now();
     sort_bands_by_dst_v5(core, scratch, m);
     let nb = core.bands.len();
-    let n_bkt = ((m as usize) >> 5) + 1;
+    let n_bkt = ((m as usize) >> DIR_SHIFT) + 1;
     if scratch.dst_dir.len() < n_bkt {
         scratch.dst_dir.resize(n_bkt, 0);
     }
-    {
-        let bands_by_dst = &scratch.bands_by_dst;
-        let dst_dir = &mut scratch.dst_dir[..n_bkt];
-        let mut di_fill = 0usize;
-        for (bkt, slot) in dst_dir.iter_mut().enumerate() {
-            let target = (bkt as u32) << 5;
-            while di_fill + 1 < nb && bands_by_dst[di_fill].end_dst <= target {
-                di_fill += 1;
-            }
-            *slot = di_fill as u32;
-        }
-    }
+    fill_dst_directory::<DIR_SHIFT>(&scratch.bands_by_dst, &mut scratch.dst_dir[..n_bkt]);
     tm.band_sort_ns = ts0.elapsed().as_nanos() as u64;
 
     // Phase 2: qdec + uniform strided core.bands × q_ranks sampled census + max-directed-cut
@@ -4795,10 +4860,7 @@ pub fn run_band_bipartite_v6(
                             let c2 = if j >= prev_dst && j < prev_end {
                                 prev_code
                             } else {
-                                let mut di = dst_dir[(j >> 5) as usize] as usize;
-                                while bands_by_dst[di].end_dst <= j {
-                                    di += 1;
-                                }
+                                let di = find_dst_band::<DIR_SHIFT>(bands_by_dst, dst_dir, j);
                                 let bp = bands_by_dst[di];
                                 prev_dst = bp.dst;
                                 prev_end = bp.end_dst;
@@ -4843,10 +4905,7 @@ pub fn run_band_bipartite_v6(
                             let c2 = if j >= prev_dst && j < prev_end {
                                 prev_code
                             } else {
-                                let mut di = dst_dir[(j >> 5) as usize] as usize;
-                                while bands_by_dst[di].end_dst <= j {
-                                    di += 1;
-                                }
+                                let di = find_dst_band::<DIR_SHIFT>(bands_by_dst, dst_dir, j);
                                 let bp = bands_by_dst[di];
                                 prev_dst = bp.dst;
                                 prev_end = bp.end_dst;
@@ -5038,7 +5097,11 @@ pub fn run_band_bipartite_v6(
     }
 
     let flat_ab = (num_a + 1).saturating_mul(num_b) <= 16_384;
-    let sentinel_row = if flat_ab { (num_a * num_b) as u16 } else { u16::MAX };
+    let sentinel_row = if flat_ab {
+        (num_a * num_b) as u16
+    } else {
+        u16::MAX
+    };
     if flat_ab {
         let ab_len = (num_a + 1) * num_b;
         scratch.ab_fused.resize(ab_len, 0);
@@ -5547,9 +5610,7 @@ pub fn run_band_bipartite_v6(
         for &sp_fc in &scratch.elim_spans32 {
             let sp = (sp_fc >> 24) as usize;
             let fc = sp_fc & 0x00FF_FFFF;
-            scratch
-                .elim_code
-                .resize(scratch.elim_code.len() + sp, fc);
+            scratch.elim_code.resize(scratch.elim_code.len() + sp, fc);
         }
         debug_assert_eq!(scratch.elim_code.len(), elim_total as usize);
     }
@@ -5939,4 +6000,54 @@ pub fn contract_generic_bijection(
         }
     }
     Ok((c_next, c_words, new_id[mark as usize]))
+}
+
+#[cfg(test)]
+mod directory_tests {
+    use super::*;
+
+    fn check<const SHIFT: u32>(bands: &[DstBand], m: u32) {
+        let mut directory = vec![0; (m as usize >> SHIFT) + 1];
+        fill_dst_directory::<SHIFT>(bands, &mut directory);
+        let mut expected = 0;
+        for row in 0..m {
+            while bands[expected].end_dst <= row {
+                expected += 1;
+            }
+            assert_eq!(find_dst_band::<SHIFT>(bands, &directory, row), expected);
+        }
+    }
+
+    #[test]
+    fn exhaustive_partitions_and_bucket_boundaries() {
+        for n in 1u32..=12 {
+            for cuts in 0u32..1 << (n - 1) {
+                for scale in [1, 7, 33] {
+                    let mut bands = Vec::new();
+                    let mut lo = 0;
+                    for end in 1..=n {
+                        if end == n || cuts & (1 << (end - 1)) != 0 {
+                            bands.push(DstBand {
+                                dst: lo * scale,
+                                end_dst: end * scale,
+                                ..DstBand::default()
+                            });
+                            lo = end;
+                        }
+                    }
+                    check::<5>(&bands, n * scale);
+                    check::<7>(&bands, n * scale);
+                }
+            }
+        }
+        let singletons: Vec<_> = (0..513)
+            .map(|row| DstBand {
+                dst: row,
+                end_dst: row + 1,
+                ..DstBand::default()
+            })
+            .collect();
+        check::<5>(&singletons, 513);
+        check::<7>(&singletons, 513);
+    }
 }

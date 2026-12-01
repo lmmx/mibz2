@@ -12,8 +12,8 @@ mod open_core;
 
 use band_bipartite::{
     contract_generic_bijection, run_band_bipartite, run_band_bipartite_v2, run_band_bipartite_v3,
-    run_band_bipartite_v4, run_band_bipartite_v5, run_band_bipartite_v6, BandBipConfig,
-    BandBipScratch, BlockMetrics, BuildTimings, DigramMode,
+    run_band_bipartite_v4, run_band_bipartite_v5, run_band_bipartite_v6, run_band_bipartite_v7,
+    BandBipConfig, BandBipScratch, BlockMetrics, BuildTimings, DigramMode,
 };
 use mibz2::bwt::{build, walk, TVector};
 use mibz2::stream::{Event, Scanner, SliceSource};
@@ -382,6 +382,7 @@ enum ArmKind {
     BandBipV4(BandBipConfig, u32),
     BandBipV5(BandBipConfig, u32),
     BandBipV6(BandBipConfig, u32, u32),
+    BandBipV7(BandBipConfig, u32, u32),
 }
 
 struct ArmSpec {
@@ -570,6 +571,19 @@ fn run_one_arm(
             collect_metrics,
             out,
         ),
+        ArmKind::BandBipV7(cfg, min_reuse, sample_stride) => run_band_bipartite_v7(
+            core,
+            scratch,
+            &blk.records,
+            blk.n,
+            blk.p,
+            PROD_LIMIT,
+            cfg,
+            min_reuse,
+            sample_stride,
+            collect_metrics,
+            out,
+        ),
     }
 }
 
@@ -590,7 +604,7 @@ fn median_min_max(xs: &[f64]) -> (f64, f64, f64) {
 }
 
 fn all_exact_arms() -> Vec<ArmSpec> {
-    vec![
+    let mut arms = vec![
         ArmSpec {
             name: "ctrl_fwd",
             kind: ArmKind::CtrlFwd,
@@ -883,7 +897,22 @@ fn all_exact_arms() -> Vec<ArmSpec> {
                 16,
             ),
         },
-    ]
+    ];
+    let candidates: Vec<_> = arms
+        .iter()
+        .filter_map(|arm| {
+            if let ArmKind::BandBipV6(cfg, reuse, stride) = arm.kind {
+                Some(ArmSpec {
+                    name: v7_name(arm.name),
+                    kind: ArmKind::BandBipV7(cfg, reuse, stride),
+                })
+            } else {
+                None
+            }
+        })
+        .collect();
+    arms.extend(candidates);
+    arms
 }
 
 fn verify_exact_blocks(
@@ -926,11 +955,24 @@ fn verify_exact_blocks(
 }
 
 fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: usize, cold: bool) {
+    bench_suite_with_state(label, blocks, arms, repeats, cold, false);
+}
+
+fn bench_suite_with_state(
+    label: &str,
+    blocks: &[&BlockData],
+    arms: &[ArmSpec],
+    repeats: usize,
+    cold: bool,
+    isolated: bool,
+) {
     let nb = blocks.len();
     let total_rows: usize = blocks.iter().map(|b| b.n).sum();
-    let mut core = OpenCore::default();
-    let mut scratch = BandBipScratch::default();
-    let mut out = Vec::new();
+    // Separate buffers avoid reporting v7 with v6's larger retained directory.
+    // Legacy suites retain their original shared-buffer regime.
+    let mut states: Vec<_> = (0..if isolated { arms.len() } else { 1 })
+        .map(|_| (OpenCore::default(), BandBipScratch::default(), Vec::new()))
+        .collect();
     let mut flush_buf = if cold {
         vec![0u8; FLUSH_BYTES]
     } else {
@@ -940,18 +982,20 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
     // Collect metrics once (outside timed repeats) + verify exactness
     let mut metrics: Vec<BlockMetrics> = vec![BlockMetrics::default(); arms.len()];
     for (ai, arm) in arms.iter().enumerate() {
+        let (core, scratch, out) = &mut states[if isolated { ai } else { 0 }];
         for blk in blocks {
-            let (_, met) = run_one_arm(arm, &mut core, &mut scratch, blk, true, &mut out);
-            assert_eq!(out, blk.walked, "bench exactness mismatch {}", arm.name);
+            let (_, met) = run_one_arm(arm, core, scratch, blk, true, out);
+            assert_eq!(*out, blk.walked, "bench exactness mismatch {}", arm.name);
             metrics[ai].add(met.unwrap());
         }
     }
 
     // Warmup pass for warm mode
     if !cold {
-        for arm in arms {
+        for (ai, arm) in arms.iter().enumerate() {
+            let (core, scratch, out) = &mut states[if isolated { ai } else { 0 }];
             for blk in blocks {
-                let _ = run_one_arm(arm, &mut core, &mut scratch, blk, false, &mut out);
+                let _ = run_one_arm(arm, core, scratch, blk, false, out);
                 black_box(out.as_ptr());
             }
         }
@@ -962,12 +1006,13 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
         // Interleaved rotation across arms per repeat
         for step in 0..arms.len() {
             let ai = (step + r) % arms.len();
+            let (core, scratch, out) = &mut states[if isolated { ai } else { 0 }];
             if cold {
                 flush_caches(&mut flush_buf);
             }
             let mut sum = BuildTimings::default();
             for blk in blocks {
-                let (tm, _) = run_one_arm(&arms[ai], &mut core, &mut scratch, blk, false, &mut out);
+                let (tm, _) = run_one_arm(&arms[ai], core, scratch, blk, false, out);
                 black_box(out.as_ptr());
                 sum.add(tm);
             }
@@ -975,7 +1020,13 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
         }
     }
 
-    let mode_tag = if cold { "COLD" } else { "WARM" };
+    let mode_tag = if cold && isolated {
+        "EVICT64"
+    } else if cold {
+        "COLD"
+    } else {
+        "WARM"
+    };
     println!(
         "\n=== {label} [{mode_tag}] ({nb} blocks, {total_rows} rows, {repeats} interleaved repeats) ==="
     );
@@ -1044,6 +1095,27 @@ fn bench_suite(label: &str, blocks: &[&BlockData], arms: &[ArmSpec], repeats: us
             m.one_use_fused_visits,
             pk_kib,
         );
+    }
+
+    if isolated {
+        println!("RAW_HEADER,label,mode,arm,repeat,a6a_ns,a6b_ns,band_sort_ns,census_cut_ns,dict_mat_ns,rank_build_ns,wire_ns,emit_ns,qdec_ns");
+        for (ai, arm) in arms.iter().enumerate() {
+            for (r, t) in rep_timings[ai].iter().enumerate() {
+                println!(
+                    "RAW,{label},{mode_tag},{},{r},{},{},{},{},{},{},{},{},{}",
+                    arm.name,
+                    t.a6a_ns,
+                    t.a6b_ns,
+                    t.band_sort_ns,
+                    t.census_cut_ns,
+                    t.dict_mat_ns,
+                    t.rank_build_ns,
+                    t.wire_ns,
+                    t.emit_ns,
+                    t.qdec_ns
+                );
+            }
+        }
     }
 
     println!("\n--- Phase breakdown (median ms across {repeats} repeats) ---");
@@ -1531,11 +1603,119 @@ fn cmd_bench(wiki_path: &str, repeats: usize, min_cut: f64) {
     bench_suite("GUARD random (8x100k forced)", &grand_refs, &arms, 5, false);
 }
 
+fn v7_name(name: &str) -> &'static str {
+    match name {
+        "v6_B1_uncompact" => "v7_B1_uncompact",
+        "v6_B2_compact" => "v7_B2_compact",
+        "v6_B3_compact_4l" => "v7_B3_compact_4l",
+        "v6_B4_lit_only" => "v7_B4_lit_only",
+        "v6_B4_lit_only_4l" => "v7_B4_lit_only_4l",
+        _ => unreachable!(),
+    }
+}
+
+fn verify_v7_parity(blocks: &[BlockData]) {
+    let mut left = (OpenCore::default(), BandBipScratch::default(), Vec::new());
+    let mut right = (OpenCore::default(), BandBipScratch::default(), Vec::new());
+    let arms = all_exact_arms();
+    let mut checks = 0;
+    for block in blocks {
+        for arm in &arms {
+            if let ArmKind::BandBipV6(mut cfg, _, stride) = arm.kind {
+                for (cut, reuse) in [(0.0, 0), (0.15, 8)] {
+                    cfg.min_cut_frac = cut;
+                    let a = ArmSpec {
+                        name: arm.name,
+                        kind: ArmKind::BandBipV6(cfg, reuse, stride),
+                    };
+                    let b = ArmSpec {
+                        name: v7_name(arm.name),
+                        kind: ArmKind::BandBipV7(cfg, reuse, stride),
+                    };
+                    let (_, ma) =
+                        run_one_arm(&a, &mut left.0, &mut left.1, block, true, &mut left.2);
+                    let (_, mb) =
+                        run_one_arm(&b, &mut right.0, &mut right.1, block, true, &mut right.2);
+                    assert_eq!(left.2, block.walked);
+                    assert_eq!(left.2, right.2);
+                    let (mut ma, mut mb) = (ma.unwrap(), mb.unwrap());
+                    // Scratch is the intended difference; every product metric must agree.
+                    ma.peak_scratch_bytes = 0;
+                    mb.peak_scratch_bytes = 0;
+                    assert_eq!(ma, mb, "product mismatch {}", arm.name);
+                    checks += 1;
+                }
+            }
+        }
+    }
+    println!("v6/v7 parity: {checks} exact output and complete product-metric comparisons");
+}
+
+fn cmd_directory_exact(path: &str) {
+    let blocks = load_bz2_blocks(path, true);
+    verify_v7_parity(&blocks);
+    let (runs, text, random) = make_guard_corpora();
+    verify_v7_parity(&runs);
+    verify_v7_parity(&text);
+    verify_v7_parity(&random);
+}
+
+fn cmd_directory_bench(path: &str, repeats: usize) {
+    let blocks = load_bz2_blocks(path, false);
+    let admitted: Vec<_> = blocks.iter().filter(|b| b.admitted).collect();
+    assert_eq!(admitted.len(), 233, "canonical admitted corpus count");
+    let mut arms = vec![
+        ArmSpec {
+            name: "ctrl_fwd",
+            kind: ArmKind::CtrlFwd,
+        },
+        ArmSpec {
+            name: "ctrl_fwd_4lane",
+            kind: ArmKind::CtrlFwd4Lane,
+        },
+    ];
+    for arm in all_exact_arms() {
+        if let ArmKind::BandBipV6(mut cfg, _, stride) = arm.kind {
+            if !cfg.compact {
+                continue;
+            }
+            cfg.min_cut_frac = 0.15;
+            arms.push(ArmSpec {
+                name: arm.name,
+                kind: ArmKind::BandBipV6(cfg, 8, stride),
+            });
+            arms.push(ArmSpec {
+                name: v7_name(arm.name),
+                kind: ArmKind::BandBipV7(cfg, 8, stride),
+            });
+        }
+    }
+    for cold in [false, true] {
+        bench_suite_with_state(
+            "DIRECTORY HELDOUT wikidata[117..233]",
+            &admitted[TRAIN_SPLIT_BLOCKS..],
+            &arms,
+            repeats,
+            cold,
+            true,
+        );
+    }
+    let (runs, text, random) = make_guard_corpora();
+    for (label, blocks) in [
+        ("GUARD runs", runs),
+        ("GUARD text", text),
+        ("GUARD random", random),
+    ] {
+        let refs: Vec<_> = blocks.iter().collect();
+        bench_suite_with_state(label, &refs, &arms, 5, false, true);
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
         eprintln!(
-            "Usage: {} exact|train|bench [WIKIDATA.bz2] [--repeats N] [--min-cut F]",
+            "Usage: {} exact|train|bench|directory-exact|directory-bench [WIKIDATA.bz2] [--repeats N] [--min-cut F]",
             args[0]
         );
         std::process::exit(1);
@@ -1560,6 +1740,10 @@ fn main() {
     }
     match args[1].as_str() {
         "exact" => cmd_exact(path),
+        "directory-exact" => cmd_directory_exact(path.expect("directory-exact requires corpus")),
+        "directory-bench" => {
+            cmd_directory_bench(path.expect("directory-bench requires corpus"), repeats)
+        }
         "train" => cmd_train(path.expect("train needs wikidata.bz2"), repeats.min(3)),
         "bench" => cmd_bench(path.expect("bench needs wikidata.bz2"), repeats, min_cut),
         other => {
