@@ -1,5 +1,5 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "bounds": {
@@ -20,11 +20,11 @@
     "window": 0
   },
   "mode": "flux",
-  "reason": "deferred: paused: integration congestion: 17 pending against 0 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; no recovery admission: no distinct takeable remedy beyond pending arrivals",
+  "reason": "checkpoint 20:17Z: window 1 deferred (integration congestion 17 pending vs 0 resolved; ~21 peers of concurrent own-clone swarms fe87cd/d92195/fca3c6/060758 arriving against 2 eligible remedies and 4 recurring claims; no recovery remedy beyond their arrivals). Independent of stopped pulse 81fbdd (2 terminal-custody exceptions, other custodian, not in this launcher's native inventory). native archives=0; verified terminal retirements=0; outstanding custody=0. Next check 20:22Z.",
   "requested": null,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-01T20:16:17Z",
   "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-01T20:17:18Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-01T20:17:50Z"
 }
