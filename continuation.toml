@@ -9,3 +9,6 @@ key = "none--merge-editorial-1542081346f7af135ee8fa22"
 next = "Verify the editorial reservation and source snapshot, exact-head merge PR 2067 on applicable checks, then finish the editorial reservation."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "ebb14b16ed5e"
+waiter_until = 1796157438
