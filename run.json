@@ -20,11 +20,11 @@
     "window": 3
   },
   "mode": "flux",
-  "reason": "charged attempt 1; paused: integration congestion: 15 pending against 1 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; recovery admission 1 of 1 this window against 3 sensed takeable remed(ies) (brief, Sensed first priority)",
+  "reason": "checkpoint 18:20Z: window 3 charged attempt 1 via recovery lane (congestion 15 pending vs 1 resolved; 3 sensed takeable remedies); sibling #1 started, told only take one. native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": null,
-  "started": 0,
+  "started": 1,
   "started_at": "2026-12-01T18:01:11Z",
   "state": "active",
-  "unarchived": 0,
-  "updated_at": "2026-12-01T18:19:42Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-01T18:20:20Z"
 }
