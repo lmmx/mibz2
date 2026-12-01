@@ -9,3 +9,6 @@ key = "pulse-reconnect-drain-recovery--admit-recovery"
 next = "Acquire the ordinary pulse-reconnect-drain-recovery work hold, replay the frozen stop tests, implement and integrate through independent review, then apply the eligible pinned closure."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "a35c8b345ff6"
+waiter_until = 1796118136
