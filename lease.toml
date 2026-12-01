@@ -7,4 +7,4 @@ expires = "2026-12-01T22:55:39+00:00"
 owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts", "tests/ideal_oracles.rs"]
 mechanisms = ["decoder-characterisation"]
 base = "e131368f808ba39f8bc4a61dfd872891308c526b"
-released = false
+released = true
