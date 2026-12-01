@@ -941,7 +941,7 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         self.assertEqual(self.swarm.recovery_admissions(0, 4, "long-context")[0], 1)
 
     def test_regulatory_scope_uses_same_admission_dependency_and_capability(self):
-        card = {**self.card, "premises": ["frontier/tools/swarm.py"]}
+        card = {**self.card, "status": "blocked", "premises": ["frontier/tools/swarm.py"]}
         for caps, expected in (({"long-context"}, ["consolidate:" + self.cid]), ({"shell"}, [])):
             result = self.swarm.regulation_frontier(p, [], claims=[card], all_holds={},
                 live=_live, prs=self.prs, can=caps)
