@@ -7,4 +7,4 @@ expires = "2026-12-01T15:32:00+00:00"
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", ".just/bench.just", "examples/ab.rs", "tests/recalibrate_arms.rs", "bench/workstation-queue.txt"]
 mechanisms = ["release"]
 base = "2aeae971a8880f41a04e23f719b37a10c085a02b"
-released = false
+released = true
