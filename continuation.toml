@@ -1,0 +1,11 @@
+action = "merge-v7-directory-recorded"
+by = "codex"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796148881
+dep = "pr:2005@de1ef5c3c5e3be09578ef4c75156fe077b4edc00"
+independent = false
+key = "permutation-atlas-valuation--merge-v7-directory-recorded"
+next = "Check applicable exact-head gates, merge PR 2005, release hold and depart; base-only mirror cancellation is preserved in incident d130ce."
+priority = 2
+state = "waiting"
