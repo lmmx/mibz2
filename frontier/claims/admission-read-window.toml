@@ -1,0 +1,25 @@
+id = "admission-read-window"
+title = "Shorten admission read windows while preserving atomic snapshot checks"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "frontier/tools/editorial_pressure.py", "tests/test_frontier.py", "tests/test_editorial_pressure.py"]
+mechanisms = ["admission-read-latency"]
+needs_louis = ""
+question = """
+Incident 2026-11-30T224700Z-7a3c9e records five admission CAS losses on uncontested targets during a 40-peer launch: a measured 67.05-second read window included 27.74 seconds reading 255 leases and 29.17 seconds scanning pinned master content after admission_snapshot. On cc2dfab6, holds() still loops over _read_lease and editorial_pressure.acquire still reads its source snapshot after the epoch. The shared epoch correctly refused stale decisions; shorten the work between observing it and atomically publishing without weakening freshness or ownership.
+Measure a hermetic representative lease/source inventory first. Price batching lease reads with bounded object validation and preparing immutable source-derived data before the epoch, while keeping live leases, PR state, flags, limits, quiet state and source-pin checks within a coherent validated decision. Do not simply move the epoch after a stale ownership read. Retain exact malformed/missing-object behavior and fail closed on incomplete inventories. Keep acquisition, renewal and review paths consistent wherever a shared helper changes. This is separate from the brief-only sequential run-ref timeout in #1908 and the completed CLI/flag repairs in frontier-cold-loop-fixes. Sequence any implementation after live owners of the listed paths; no competing edit or live-load experiment.
+"""
+why = """
+Unrelated peers repeatedly invalidate one another's long admission windows, spending minutes before useful research can start. Reducing avoidable read work can restore useful acquisition without increasing launch or hold limits, adding retries, or weakening the global CAS.
+"""
+stop_test = """
+Freeze a private-remote regression fixture before editing: at least 255 valid and released leases, independently pinned source content, malformed/oversized/missing/wrong-type lease objects, and concurrent contenders for identical and disjoint claims. Preserve exact decisions and fail-closed behavior for malformed inventories, changed source pin, flags, PR state, live capacity, path/mechanism overlap, quiet/drain and epoch movement. Exactly one conflicting acquisition succeeds; no stale observation acquires after an epoch change. Show fewer subprocess reads or less immutable work inside the CAS window on identical fixtures, report elapsed time as local diagnostic only, and pass existing frontier/editorial admission tests. No automatic retries, server changes, live selftest leases, new spend or revised acceptance gates. Independent scrutiny is required if the implementation changes safety/freshness enforcement rather than only equivalent I/O.
+"""
+done_when = """
+A bounded read-cost improvement with preserved admission semantics, regression evidence, exact-head integration and a delta, or a measured scoped obstruction. Do not claim a 40-peer throughput improvement from hermetic timings alone.
+"""
+premises = ["frontier/incidents/2026-11-30T224700Z-7a3c9e.md", "frontier/tools/frontier.py", "frontier/tools/editorial_pressure.py"]
+links = ["https://github.com/lmmx/mibz2/pull/1908", "frontier/deltas/2026-11-30-construction-oracle-lanes-replay-review.md", "frontier/deltas/2026-11-30-synthesise-54.md"]
