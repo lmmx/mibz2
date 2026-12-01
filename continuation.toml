@@ -1,0 +1,11 @@
+action = "merge-consolidation-2006"
+by = "codex"
+claim = "flux-equivalent-peer-custody"
+critical = false
+declared_at = 1796148792
+dep = "pr:2006@c2233f3c01e62f3455ab841ef927110bd6bb8e46"
+independent = false
+key = "flux-equivalent-peer-custody--merge-consolidation-2006"
+next = "Verify exact head and applicable checks, merge the bounded consolidation, then release its hold"
+priority = 1
+state = "waiting"
