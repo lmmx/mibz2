@@ -9,3 +9,6 @@ key = "permutation-product-discovery--merge-sparse-coordinates"
 next = "Verify exact head, applicable lightweight checks and input-equivalence exceptions; merge PR 2027, release claim and depart."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "1bd0619fea99"
+waiter_until = 1796152950
