@@ -1,11 +1,11 @@
 id = "fallback-walk-footprint"
 holder = "codex"
 instance = "9fc738cad67f615c"
-session = "b6b0a9754025"
-claimed_at = "2026-12-01T09:22:27+00:00"
-expires = "2026-12-01T17:22:27+00:00"
+session = "581ecd4d54e4"
+claimed_at = "2026-12-01T10:04:00+00:00"
+expires = "2026-12-01T18:04:00+00:00"
 owned_paths = []
 mechanisms = []
-base = "6746f2c6d4b7f736bc300801b6888630a91fe2e7"
-released = true
+base = "2d6e79f9de28b7be4080ab36d4b33d7c966622be"
+released = false
 purpose = "consolidation"
