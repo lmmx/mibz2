@@ -1,0 +1,146 @@
+{
+  "composition_by_n": {
+    "1": 4,
+    "2": 64,
+    "3": 2304,
+    "4": 147456
+  },
+  "failures": 0,
+  "invalid_rejections": 9,
+  "power_inputs_by_n": {
+    "1": 2,
+    "2": 8,
+    "3": 48,
+    "4": 384,
+    "5": 3840
+  },
+  "power_queries": 46078,
+  "rotation_examples_raw_canonical": {
+    "8": {
+      "0": {
+        "control": [
+          1,
+          1
+        ],
+        "labelled": [
+          1,
+          1
+        ]
+      },
+      "1": {
+        "control": [
+          2,
+          2
+        ],
+        "labelled": [
+          2,
+          2
+        ]
+      },
+      "4": {
+        "control": [
+          5,
+          2
+        ],
+        "labelled": [
+          5,
+          5
+        ]
+      },
+      "7": {
+        "control": [
+          8,
+          2
+        ],
+        "labelled": [
+          8,
+          8
+        ]
+      },
+      "8": {
+        "control": [
+          8,
+          1
+        ],
+        "labelled": [
+          8,
+          8
+        ]
+      },
+      "16": {
+        "control": [
+          8,
+          1
+        ],
+        "labelled": [
+          8,
+          8
+        ]
+      }
+    },
+    "64": {
+      "0": {
+        "control": [
+          1,
+          1
+        ],
+        "labelled": [
+          1,
+          1
+        ]
+      },
+      "1": {
+        "control": [
+          2,
+          2
+        ],
+        "labelled": [
+          2,
+          2
+        ]
+      },
+      "32": {
+        "control": [
+          33,
+          2
+        ],
+        "labelled": [
+          33,
+          33
+        ]
+      },
+      "63": {
+        "control": [
+          64,
+          2
+        ],
+        "labelled": [
+          64,
+          64
+        ]
+      },
+      "64": {
+        "control": [
+          64,
+          1
+        ],
+        "labelled": [
+          64,
+          64
+        ]
+      },
+      "128": {
+        "control": [
+          64,
+          1
+        ],
+        "labelled": [
+          64,
+          64
+        ]
+      }
+    }
+  },
+  "rotation_queries": 8442,
+  "seeded_cases": 1000
+}
