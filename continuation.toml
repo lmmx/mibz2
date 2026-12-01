@@ -1,0 +1,11 @@
+action = "merge-focus-2004-final"
+by = "codex"
+claim = "permutation-constructor-golf"
+critical = false
+declared_at = 1796148745
+dep = "pr:2004@f41640282aa3d33776146fd84a8e03056be313d2"
+independent = false
+key = "permutation-constructor-golf--merge-focus-2004-final"
+next = "Verify exact head, merge consolidation, and release hold; includes final incident record"
+priority = 2
+state = "waiting"
