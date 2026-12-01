@@ -1,0 +1,11 @@
+action = "merge-consolidation"
+by = "codex"
+claim = "bootstrap-recovery-admission"
+critical = false
+declared_at = 1796148858
+dep = "pr:2009@6afcc54945ca0c43e4f1697cbb73d2e8a219b432"
+independent = false
+key = "bootstrap-recovery-admission--merge-consolidation"
+next = "Verify the consolidation hold and exact head, merge claim-only PR 2009 on applicable checks, then release the consolidation hold."
+priority = 1
+state = "waiting"
