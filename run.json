@@ -1,6 +1,6 @@
 {
   "archived": 0,
-  "attempts": 0,
+  "attempts": 1,
   "blocked": null,
   "bounds": {
     "check_minutes": 5,
@@ -16,15 +16,15 @@
     "admitted": 0,
     "paused": true,
     "rate": 0,
-    "recovery": 0,
-    "window": 1
+    "recovery": 1,
+    "window": 3
   },
   "mode": "flux",
-  "reason": "checkpoint 18:10Z: window 2 deferred (integration congestion 9 pending vs 0 resolved; all ordinary claims held by three concurrent codex swarms e1c0aa/dfc67e/f6563e; no recovery remedy beyond their arrivals). native archives=0; verified terminal retirements=0; outstanding custody=0.",
+  "reason": "charged attempt 1; paused: integration congestion: 15 pending against 1 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; recovery admission 1 of 1 this window against 3 sensed takeable remed(ies) (brief, Sensed first priority)",
   "requested": null,
   "started": 0,
   "started_at": "2026-12-01T18:01:11Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-01T18:10:49Z"
+  "updated_at": "2026-12-01T18:19:42Z"
 }
