@@ -1354,6 +1354,8 @@ class RegulationTests(unittest.TestCase):
         self.assertEqual(len(out["blocked"]), 2)
 
     def test_shared_integration_counts_once_and_routes_through_take_review(self):
+        from unittest import mock
+
         claims = [self.card("reg-pr", status="review", pr=7)]
         prs = [{"number": 7, "head": {"sha": self.head}, "body": "Claim: reg-pr\n"}]
         red = self.pr.Signal(
@@ -1364,8 +1366,10 @@ class RegulationTests(unittest.TestCase):
         unrelated = self.pr.Signal(
             f"integration-check:8:{self.head}", f"integration:8:{self.head}", "red"
         )
-        out = self.frontier(claims, signals=[red, unrelated], prs=prs,
-                            holds={"reg-pr": (None, {"holder": "producer", "live": False})})
+        with mock.patch.dict(self.pr.OBSERVED_ANCESTRY, {(self.head, self.head): True}):
+            out = self.frontier(claims, signals=[red, unrelated], prs=prs,
+                                holds={"reg-pr": (None, {"holder": "producer", "live": False,
+                                                        "base": self.head})})
         self.assertEqual(list(out["eligible"]), [f"integration:7:{self.head}"])
         self.assertEqual(
             len(out["eligible"][f"integration:7:{self.head}"]), 2
