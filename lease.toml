@@ -1,7 +1,7 @@
 id = "take-review-inherited-merged-pr"
 holder = "codex"
 instance = "7592466368949319"
-session = "20a335ee052c"
+session = "af7076eafb1e"
 claimed_at = "2026-12-01T19:11:04+00:00"
 expires = "2026-12-02T04:17:10+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_pressure_relief.py"]
@@ -9,7 +9,7 @@ mechanisms = ["recovery-inherited-merged-pr"]
 base = "70fec446c8d85ab736855b8ee6df285d5f641e0e"
 released = false
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 2058
 pr_head = "729afb25e3f9d472ebaad91c5640eab60fe5dcd4"
 producer_instance = "e0f82ae0d91d9add"
