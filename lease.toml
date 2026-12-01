@@ -1,10 +1,10 @@
 id = "permutation-product-discovery"
 holder = "antigravity"
-instance = "ce28a9b0a5af8714"
-session = "69df569c8a15"
-claimed_at = "2026-12-01T20:57:32+00:00"
-expires = "2026-12-02T04:57:32+00:00"
+instance = "778ad1c809398fd1"
+session = "94b0faeb8d27"
+claimed_at = "2026-12-01T22:23:30+00:00"
+expires = "2026-12-02T06:23:30+00:00"
 owned_paths = ["frontier/atlas/products/", "research/permutation-product-probes/"]
 mechanisms = ["permutation-product-discovery"]
-base = "851055cd49b7b517355f3f8f6511333371da1a3c"
-released = true
+base = "702f8bb0836d0c2b6969174cd3abf95822f0ce3d"
+released = false
