@@ -9,3 +9,6 @@ key = "bootstrap-recovery-admission--integrate-narrowed-retain"
 next = "Acquire take-review bootstrap-recovery-admission for PR 2009 at its exact pinned head from an independent checkout; verify, merge on applicable exact-head checks, then finish-review. The card remains idea and the producer consolidation hold is released."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "3eee737ba7f3"
+waiter_until = 1796149965
