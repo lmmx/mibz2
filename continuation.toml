@@ -9,6 +9,3 @@ key = "autonomous-swarm-article-draft--record-owner-hold-verified"
 next = "Verify exact head and integrate operational metadata PR 2108; then park unchanged draft PR 2024 and verify external regulatory disposition"
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "5db0b8de15fd"
-waiter_until = 1796161081
