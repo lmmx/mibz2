@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "fd1588e1ac2caa70",
   "custody_deadline": "2026-12-01T20:05:08Z",
   "mode": "swarm",
-  "reason": "Fresh custody checkpoint: peers 1, 4 and 6 independently verified terminally retired with remote exact handoffs, released holds, clean preserved clones and no active processes. Native archives=0; verified terminal retirements=3; outstanding custody=3. Other three peers remain active. Finite bounded join, no refill. Prior generic telemetry push failure recorded in PR 2018.",
+  "reason": "Admission complete, no refill. Native archives=0; verified terminal retirements=4; outstanding custody=2. Peers 1,4,5,6 independently audited clean/preserved with remote handoffs and released holds. Peer 3 reports generic remote rejection of editorial lease release; current ownership remains a custody blocker. Peer 2 continues its selected repair. Finite bounded join remains active.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-01T18:05:08Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-01T18:18:42Z"
+  "updated_at": "2026-12-01T18:22:28Z"
 }
