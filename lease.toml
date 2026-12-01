@@ -1,11 +1,11 @@
 id = "scanner-adaptive-seam-composed"
 holder = "antigravity"
-instance = "adc0696f5bbcb969"
-session = "25c8ae3d7477"
-claimed_at = "2026-11-30T11:06:34+00:00"
-expires = "2026-11-30T19:06:34+00:00"
+instance = "a63e66eb200f66d0"
+session = "ff1bd15d1ccb"
+claimed_at = "2026-12-01T19:07:12+00:00"
+expires = "2026-12-02T03:07:12+00:00"
 owned_paths = []
 mechanisms = []
-base = "05675afcdc680770a02d4fed9480237badacf74d"
-released = true
+base = "0a1c87b306be0a1cca6c15955e19fedffe3ba539"
+released = false
 purpose = "consolidation"
