@@ -1,10 +1,11 @@
-id = "synthesise"
+id = "take-review-parked-consolidation"
 holder = "antigravity"
-instance = "ca7c4feaddb6b1e2"
-session = "fd4f7c9cd26d"
-claimed_at = "2026-12-01T22:24:11+00:00"
-expires = "2026-12-02T06:24:11+00:00"
+instance = "f616dd411a631379"
+session = "9dad95e59408"
+claimed_at = "2026-12-01T22:24:26+00:00"
+expires = "2026-12-02T06:24:26+00:00"
 owned_paths = []
 mechanisms = []
 base = "9f11086c6d823df5dcb42e0a0c2559d5b34ca021"
 released = false
+purpose = "consolidation"
