@@ -1,5 +1,5 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "bounds": {
@@ -20,11 +20,11 @@
     "window": 0
   },
   "mode": "flux",
-  "reason": "deferred: paused: integration congestion: 7 pending against 0 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; no recovery admission: no distinct takeable remedy beyond pending arrivals",
+  "reason": "checkpoint 18:03Z: window 1 deferred (integration congestion 7 pending vs 0 resolved; no recovery remedy beyond pending arrivals of concurrent swarm e1c0aa). native archives=0; verified terminal retirements=0; outstanding custody=0. Next check 18:09Z.",
   "requested": null,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-01T18:01:11Z",
   "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-01T18:02:16Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-01T18:04:02Z"
 }
