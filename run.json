@@ -5,11 +5,11 @@
   "custodian": "ce95e4981a8f22f0",
   "custody_deadline": "2026-12-01T20:01:29Z",
   "mode": "swarm",
-  "reason": "Requested 20; runtime cap six peers plus root. Native archives 0; verified terminal retirements 3; outstanding custody 3. PR 1940 d48cf7ab, PR 2003 15a981c4 and PR 2011 2ba9fa72 handoffs independently verified with preserved clones, terminal turns, no active clone processes and parked/transferred/released ownership. No refill.",
+  "reason": "Owner requested 20 independent peers; live harness permits seven total agents including custodian, six peers; no supported hosted limit setter exposed. Six started, zero creation refusals, no refill. Native archives 0; verified terminal retirements 6; outstanding custody 0. All native turns completed, own-clone departure audits passed with no clone processes, work preserved and ownership released/parked/transferred. PRs 1996 and 2004 merged; 1940, 2003, 2005 and 2011 durably handed off; incident-only PR 2020 preserved. Clones retained. No wakeup remains.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-01T18:01:29Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-01T18:21:07Z"
+  "updated_at": "2026-12-01T18:24:07Z"
 }
