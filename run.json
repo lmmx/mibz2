@@ -1,7 +1,7 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -20,11 +20,11 @@
     "window": 0
   },
   "mode": "flux",
-  "reason": "deferred: paused: integration congestion: 11 pending against 0 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; no recovery admission: no distinct takeable remedy beyond pending arrivals",
+  "reason": "window 1 deferred: integration congestion (11 pending vs 0 resolved), no distinct recovery remedy; independent of stopped pulse 81fbdd (separate custodian, native Claude inventory 0 children, headroom 40); next checkpoint armed 21:24Z (trig_015A2QpS5cnZtNACujTFVD4X)",
   "requested": null,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-01T21:16:12Z",
   "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-01T21:17:05Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-01T21:17:38Z"
 }
