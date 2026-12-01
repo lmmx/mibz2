@@ -499,6 +499,8 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
             if heads.get(int(n)) != h:
                 continue
             integration_key(int(n), h)
+        elif sig.action.startswith("claim:"):
+            claim_key(sig.action.split(":", 1)[1])
         elif sig.action.startswith("await-evidence:"):
             actions[sig.action] = Action(sig.action, "external",
                                          reason="the workstation owes this exact-pin bundle")
@@ -725,6 +727,49 @@ def main():
     return 0
 
 
+def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
+                    release_ids=(), queue_state=None, can=None):
+    """Authoritative observed recovery projection for selection and admission.
+
+    Resolve PR-linked research claims and blog cards from fetched trunk, never a
+    stale local card. Strict readers and changed snapshots raise; callers must
+    report unknown and grant no admission authority.
+    """
+    signals, issues, fresh = observe(queue_state=queue_state, f=f)
+    if fresh is not True:
+        raise ValueError("snapshot not fresh: " + "; ".join(issues or ["unknown"]))
+    current_prs, error = f.read_open_prs()
+    if current_prs is None:
+        raise ValueError(f"open PRs unknown: {error}")
+    # Never interpret a stale local checkout or a failed hold fetch as an
+    # absent registration/reservation. The structural pass reads all linked
+    # PR headers and their cards on the fetched master.
+    all_holds = f.holds(strict=True)
+    if claims is None:
+        claims = f.load("claims")
+    claims = dict(claims) if isinstance(claims, dict) else {c["id"]: c for c in claims}
+    linked = {claim_header(p.get("body")) for p in current_prs} - {None, "none"}
+    for cid in linked:
+        c = f._trunk_item(cid)
+        if c:
+            claims[cid] = c
+        else:
+            claims.pop(cid, None)
+    if prs is not None:
+        def stamps(rows):
+            return {p.get("number"): ((p.get("head") or {}).get("sha"),
+                    (p.get("base") or {}).get("sha"),
+                    claim_header(p.get("body")), p.get("draft")) for p in rows}
+        if stamps(prs) != stamps(current_prs):
+            raise ValueError("PR snapshot changed; refresh before projecting")
+    projected = sensed_frontier(
+        signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
+        pressure=pressure, release_ids=release_ids, can=can, fresh=True,
+        conflicts=getattr(f, "conflicts", None))
+    projected["issues"] = issues
+    return projected, claims, all_holds, current_prs, signals
+
+
 def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                 release_ids=(), queue_state=None, can=None):
     """The `brief` adapter: observe, classify by existing acquisition paths, project.
@@ -732,38 +777,10 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     Any failure is reported as unknown, never as an empty (healthy) frontier.
     """
     try:
-        signals, issues, fresh = observe(queue_state=queue_state, f=f)
-        if not fresh:
-            return [f"- unknown: {i}" for i in issues] + [
-                "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
-        current_prs, error = f.read_open_prs()
-        if current_prs is None:
-            return [f"- unknown: {error}; this is not an empty frontier"]
-        # Never interpret a stale local checkout or a failed hold fetch as an
-        # absent registration/reservation. The structural pass reads all linked
-        # PR headers and their cards on the fetched master.
-        all_holds = f.holds(strict=True)
-        if claims is None:
-            claims = f.load("claims")
-        claims = dict(claims) if isinstance(claims, dict) else {c["id"]: c for c in claims}
-        linked = {claim_header(p.get("body")) for p in current_prs} - {None, "none"}
-        for cid in linked:
-            c = f._trunk_item(cid)
-            if c:
-                claims[cid] = c
-            else:
-                claims.pop(cid, None)
-        if prs is not None:
-            def stamps(rows):
-                return {p.get("number"): ((p.get("head") or {}).get("sha"),
-                        claim_header(p.get("body")), p.get("draft")) for p in rows}
-            if stamps(prs) != stamps(current_prs):
-                issues.append("PR snapshot changed; exact-check signals need refresh")
-                signals = [sig for sig in signals if not sig.action.startswith("integration:")]
-        projected = sensed_frontier(
-            signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
-            pressure=pressure, release_ids=release_ids, can=can, fresh=True,
-            conflicts=getattr(f, "conflicts", None))
+        projected, claims, all_holds, current_prs, _ = live_projection(
+            f, claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
+            release_ids=release_ids, queue_state=queue_state, can=can)
+        issues = projected["issues"]
     except (Exception, SystemExit) as exc:  # the sensor must never break brief
         return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
                 "this is not an empty frontier"]

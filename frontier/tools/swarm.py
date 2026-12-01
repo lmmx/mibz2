@@ -952,21 +952,12 @@ def sense_recovery(can=SIBLING_CAN):
             pressure,
             can=caps,
         )
-        signals, issues, fresh = pr.observe(queue_state=queue_state, f=f)
-        if fresh is not True:
-            return None, None, None, "snapshot not fresh: " + "; ".join(issues or ["unknown"])
-        projected = pr.sensed_frontier(
-            signals,
-            claims=claims,
-            all_holds=all_holds,
-            live=f.live,
-            prs=prs,
-            pressure=pressure,
+        projected, _claims, _holds, prs, signals = pr.live_projection(
+            f, claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
             release_ids=r2r["release_state"].get("release_critical_ids") or (),
-            can=caps,
-            fresh=True,
+            queue_state=queue_state, can=caps,
         )
-        projected["issues"] = issues
+        projected["observation"] = {"claims": list(_claims.values()), "holds": _holds}
         return projected, f, prs, signals
     except SystemExit as exc:  # frontier's strict readers exit on unknown state
         return None, None, None, f"shared state unknown ({exc})"
@@ -1014,40 +1005,20 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
     ready_prs = [p for p in prs if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))]
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
     headers = {p.get("number"): pr.claim_header(p.get("body")) for p in ready_prs}
-    actions, roots = {}, []
-
-    def integration(n):
-        a = pr.integration_action(
-            n, heads[n], headers.get(n), claims=by_id, all_holds=all_holds, live=live
-        )
-        actions[a.key] = a
-        return a.key
-
-    for sig in signals:
-        if sig.action.startswith("integration:"):
-            n = int(sig.action.split(":")[1])
-            if headers.get(n) in reg and n in heads:
-                roots.append(pr.Signal(sig.key, integration(n), sig.reason))
+    roots = [sig for sig in signals if sig.action.startswith("integration:")
+             and headers.get(int(sig.action.split(":")[1])) in reg]
     for cid in sorted(reg):
         prn = [n for n, h in headers.items() if h == cid]
-        if prn:
-            for n in sorted(prn):
-                roots.append(
-                    pr.Signal(
-                        f"regulation:{cid}",
-                        integration(n),
-                        f"regulatory mechanism awaiting integration (#{n})",
-                    )
-                )
-            continue
-        a = pr.claim_action(cid, claims=by_id, all_holds=all_holds, live=live, can=can)
-        actions[a.key] = a
-        roots.append(
-            pr.Signal(f"regulation:{cid}", a.key, "regulatory mechanism not yet operational")
-        )
-    projected = pr.project(roots, actions, fresh=fresh)
-    projected["actions"], projected["roots"] = actions, {s.key: s.reason for s in roots}
-    return projected
+        for n in sorted(prn):
+            roots.append(pr.Signal(f"regulation:{cid}", f"integration:{n}:{heads[n]}",
+                                   f"regulatory mechanism awaiting integration (#{n})"))
+        if not prn:
+            roots.append(pr.Signal(f"regulation:{cid}", f"claim:{cid}",
+                                   "regulatory mechanism not yet operational"))
+    return pr.sensed_frontier(
+        roots, claims=by_id, all_holds=all_holds, live=live,
+        prs=[row for row in ready_prs if headers[row["number"]] in reg],
+        can=can, fresh=fresh)
 
 
 def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
@@ -1102,7 +1073,8 @@ def regulate(arrivals, headroom, can):
         return 1
     pr = _tool("pressure_relief")
     try:
-        claims, all_holds = f.load("claims"), f.holds(strict=True)
+        claims = projected["observation"]["claims"]
+        all_holds = projected["observation"]["holds"]
         limit = f.reservation_limit()
     except SystemExit as exc:
         print(f"unavailable; launch nobody: shared state unknown ({exc})")

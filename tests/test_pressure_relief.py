@@ -949,3 +949,13 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         result = self.swarm.regulation_frontier(p, [], claims=[self.card], all_holds={},
             live=_live, prs=self.prs, can={"long-context"})
         self.assertFalse(result["eligible"])
+
+    def test_moved_pr_and_failed_strict_reads_are_unknown(self):
+        from unittest.mock import Mock
+        self.f.read_open_prs = Mock(side_effect=[(self.prs, None), ([], None)])
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+        self.f.read_open_prs = lambda: (None, "offline")
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+        self.f.read_open_prs = lambda: (self.prs, None)
+        self.f.holds = Mock(side_effect=SystemExit("hold read failed"))
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
