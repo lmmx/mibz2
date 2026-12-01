@@ -1,0 +1,11 @@
+action = "merge-sparse-coordinates"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796152014
+dep = "pr:2027@204df9c87dd528780d775129e16d625105a17dd8"
+independent = false
+key = "permutation-product-discovery--merge-sparse-coordinates"
+next = "Verify exact head, applicable lightweight checks and input-equivalence exceptions; merge PR 2027, release claim and depart."
+priority = 2
+state = "waiting"
