@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390" role="img" aria-labelledby="fig2-title fig2-desc">
   <title id="fig2-title">Figure 2: Disposable Participant Lifecycle Across Marker-Based and Sematectonic Stigmergy</title>
-  <desc id="fig2-desc">Diagram showing one disposable participant moving through seven stages: Sense, Select, Atomic CAS Acquire (with CAS-lost retry loop back to Sense), Investigate under frozen stop test, Externalise delta, Integrate or Hand Off, and Clean Depart. Horizontal bands separate marker-based stigmergy (claims, priorities, flags, atomic holds) above from sematectonic stigmergy (commits, merged dependencies, evidence bundles) below.</desc>
+  <desc id="fig2-desc">Diagram showing one disposable participant moving through seven verbs: Sense, Select, Acquire (with a lost-lease retry loop back to Sense), Investigate, Externalise, Integrate, and Depart. Horizontal bands separate marker-based stigmergy (claims, priorities, flags, exclusive leases) above from sematectonic stigmergy (merged commits, satisfied dependencies, returned benchmark evidence, durable notes) below.</desc>
   <defs>
     <style>
       .frame { fill: #fafaf8; stroke: #e2e8f0; stroke-width: 1.2; }
@@ -16,7 +16,10 @@
       .arr-retry { fill: none; stroke: #d97706; stroke-width: 1.6; stroke-dasharray: 4 3; }
       .arr-touch { fill: none; stroke: #6366f1; stroke-width: 1.3; stroke-dasharray: 3 3; }
       .arr-sema { fill: none; stroke: #059669; stroke-width: 1.3; stroke-dasharray: 3 3; }
-      .pill { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 9.5px; font-weight: 600; }
+      .pill { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 9.5px; font-weight: 600; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim { display: none; }
+      }
     </style>
     <marker id="m2-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 9 5 L 0 9 z" fill="#334155"/>
@@ -39,60 +42,60 @@
   <!-- UPPER ENVIRONMENTAL BAND: Marker-Based Stigmergy -->
   <rect x="20" y="46" width="920" height="62" rx="9" class="band-mark"/>
   <text x="36" y="68" class="h2" style="fill:#3730a3;">Marker-Based Stigmergy (explicit environmental signals)</text>
-  <text x="36" y="88" class="sub" style="fill:#4338ca;">Claims (question + frozen stop test) · Priorities &amp; sensed pressures · Invariant flags · Atomic Git CAS holds (hold/* + shared epoch)</text>
+  <text x="36" y="88" class="sub" style="fill:#4338ca;">Claims &amp; frozen stop tests · Priorities &amp; sensed pressures · Invariant flags · Atomic exclusive leases</text>
 
   <!-- LOWER ENVIRONMENTAL BAND: Sematectonic Stigmergy -->
   <rect x="20" y="306" width="920" height="62" rx="9" class="band-sema"/>
   <text x="36" y="328" class="h2" style="fill:#065f46;">Sematectonic Stigmergy (changed shape of the work itself)</text>
-  <text x="36" y="348" class="sub" style="fill:#047857;">Merged commits · Exact-head PRs &amp; satisfied dependencies · Returned i9 evidence bundles · Surface &amp; ledger updates · Append-only deltas</text>
+  <text x="36" y="348" class="sub" style="fill:#047857;">Merged commits · Open pull requests &amp; satisfied dependencies · Returned benchmark evidence · Durable research notes</text>
 
-  <!-- CAS-lost retry loop (above steps 1-3) -->
-  <path class="arr-retry" d="M 332 162 C 332 128, 76 128, 76 162" marker-end="url(#m2-amber)"/>
-  <rect x="150" y="122" width="112" height="18" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
-  <text x="206" y="134.5" text-anchor="middle" class="pill" style="fill:#b45309;">CAS lost → refresh</text>
+  <!-- Lost-lease retry loop (above steps 1-3) -->
+  <path class="arr-retry" d="M 334 162 C 334 128, 76 128, 76 162" marker-end="url(#m2-amber)"/>
+  <rect x="144" y="121" width="124" height="19" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+  <text x="206" y="134" text-anchor="middle" class="pill" style="fill:#b45309;">Lease lost → refresh</text>
 
   <!-- Seven Lifecycle Steps -->
   <!-- 1. Sense -->
   <rect x="24" y="166" width="104" height="78" rx="8" class="step"/>
   <text x="76" y="187" text-anchor="middle" class="h2">1. Sense</text>
-  <text x="76" y="204" text-anchor="middle" class="sub">Run frontier brief</text>
-  <text x="76" y="219" text-anchor="middle" class="sub">Read flags &amp; press.</text>
+  <text x="76" y="205" text-anchor="middle" class="sub">Read fresh brief</text>
+  <text x="76" y="220" text-anchor="middle" class="sub">Check pressures</text>
 
   <!-- 2. Select -->
   <rect x="152" y="166" width="104" height="78" rx="8" class="step"/>
   <text x="204" y="187" text-anchor="middle" class="h2">2. Select</text>
-  <text x="204" y="204" text-anchor="middle" class="sub">Pick eligible claim,</text>
-  <text x="204" y="219" text-anchor="middle" class="sub">review or explore</text>
+  <text x="204" y="205" text-anchor="middle" class="sub">Choose claim,</text>
+  <text x="204" y="220" text-anchor="middle" class="sub">review or explore</text>
 
   <!-- 3. Acquire -->
   <rect x="280" y="166" width="108" height="78" rx="8" class="step-cas"/>
   <text x="334" y="187" text-anchor="middle" class="h2" style="fill:#3730a3;">3. Acquire</text>
-  <text x="334" y="204" text-anchor="middle" class="sub">Atomic Git CAS</text>
-  <text x="334" y="219" text-anchor="middle" class="sub">hold + epoch push</text>
+  <text x="334" y="205" text-anchor="middle" class="sub">Atomic lease</text>
+  <text x="334" y="220" text-anchor="middle" class="sub">on remote</text>
 
   <!-- 4. Investigate -->
   <rect x="412" y="166" width="114" height="78" rx="8" class="step-work"/>
   <text x="469" y="187" text-anchor="middle" class="h2" style="fill:#065f46;">4. Investigate</text>
-  <text x="469" y="204" text-anchor="middle" class="sub">Frozen stop test</text>
-  <text x="469" y="219" text-anchor="middle" class="sub">Primary evidence</text>
+  <text x="469" y="205" text-anchor="middle" class="sub">Test hypothesis</text>
+  <text x="469" y="220" text-anchor="middle" class="sub">Primary evidence</text>
 
   <!-- 5. Externalise -->
   <rect x="550" y="166" width="114" height="78" rx="8" class="step-work"/>
   <text x="607" y="187" text-anchor="middle" class="h2" style="fill:#065f46;">5. Externalise</text>
-  <text x="607" y="204" text-anchor="middle" class="sub">Append ≤40L delta</text>
-  <text x="607" y="219" text-anchor="middle" class="sub">Update surface</text>
+  <text x="607" y="205" text-anchor="middle" class="sub">Write short note</text>
+  <text x="607" y="220" text-anchor="middle" class="sub">Update frontier</text>
 
-  <!-- 6. Integrate / Handoff -->
+  <!-- 6. Integrate -->
   <rect x="688" y="166" width="116" height="78" rx="8" class="step-work"/>
   <text x="746" y="187" text-anchor="middle" class="h2" style="fill:#065f46;">6. Integrate</text>
-  <text x="746" y="204" text-anchor="middle" class="sub">Exact-head merge</text>
-  <text x="746" y="219" text-anchor="middle" class="sub">or review handoff</text>
+  <text x="746" y="205" text-anchor="middle" class="sub">Verify &amp; merge</text>
+  <text x="746" y="220" text-anchor="middle" class="sub">or hand off</text>
 
   <!-- 7. Depart -->
   <rect x="828" y="166" width="108" height="78" rx="8" class="step"/>
   <text x="882" y="187" text-anchor="middle" class="h2">7. Depart</text>
-  <text x="882" y="204" text-anchor="middle" class="sub">depart audit &amp;</text>
-  <text x="882" y="219" text-anchor="middle" class="sub">release hold</text>
+  <text x="882" y="205" text-anchor="middle" class="sub">Check pushed</text>
+  <text x="882" y="220" text-anchor="middle" class="sub">&amp; release lease</text>
 
   <!-- Connecting arrows between steps -->
   <line x1="128" y1="205" x2="148" y2="205" class="arr" marker-end="url(#m2-dark)"/>
@@ -106,16 +109,18 @@
   <line x1="76" y1="112" x2="76" y2="162" class="arr-touch" marker-end="url(#m2-ind)"/>
   <line x1="334" y1="162" x2="334" y2="112" class="arr-touch" marker-end="url(#m2-ind)"/>
   <line x1="882" y1="162" x2="882" y2="112" class="arr-touch" marker-end="url(#m2-ind)"/>
-  <text x="882" y="142" text-anchor="middle" class="pill" style="fill:#4338ca; font-size:9px;">release / park</text>
+  <rect x="836" y="128" width="92" height="18" rx="9" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="882" y="140.5" text-anchor="middle" class="pill" style="fill:#4338ca; font-size:9px;">release / park</text>
 
   <!-- Vertical interactions with Sematectonic band -->
   <line x1="76" y1="302" x2="76" y2="248" class="arr-sema" marker-end="url(#m2-grn)"/>
   <line x1="607" y1="248" x2="607" y2="302" class="arr-sema" marker-end="url(#m2-grn)"/>
   <line x1="746" y1="248" x2="746" y2="302" class="arr-sema" marker-end="url(#m2-grn)"/>
-  <text x="676" y="282" text-anchor="middle" class="pill" style="fill:#047857; font-size:9px;">durable marks in Git</text>
+  <rect x="622" y="268" width="108" height="18" rx="9" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="676" y="280.5" text-anchor="middle" class="pill" style="fill:#047857; font-size:9px;">durable marks in Git</text>
 
   <!-- Subtle SMIL travelling token along the main spine -->
-  <circle cx="469" cy="205" r="4.5" fill="#0d9488" opacity="0.85">
+  <circle cx="0" cy="0" r="4.5" fill="#0d9488" opacity="0.85" class="anim">
     <animateMotion dur="8s" repeatCount="indefinite" path="M 76 205 L 882 205"/>
   </circle>
 </svg>

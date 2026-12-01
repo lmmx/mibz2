@@ -254,7 +254,7 @@ These are options, not a choice of venue or authorisation to cross-post. Keep pu
 
 ## Relationship to source records
 
-- [Rhizome article source notes (PR #2001)](https://github.com/lmmx/mibz2/pull/2001) — includes the complete subsequent spoken account of the permutation atlas and the related, still-developing philosophical reading. Use the atlas portion in Part III; keep the second article distinct.
+- [Rhizome article source notes (PR #2001)](https://github.com/lmmx/mibz2/pull/2001) — includes the complete subsequent spoken account of the permutation atlas and the related philosophical reading. Per the owner's 1 December 19:03 UTC clarification, use the atlas portion in Part III and incorporate the rhizome, plateaus, and short-term Idea material as Part V of this same five-part series (not a separate article).
 
 - [Initial autonomous swarm reflection](2026-12-01-autonomous-swarm-reflection.md) — original articulation of task formation and the coordinator/custodian distinction.
 - [Bluesky reception record (PR #1993)](https://github.com/lmmx/mibz2/pull/1993) — separate documentary transcription and source provenance.

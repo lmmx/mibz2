@@ -14,7 +14,7 @@
       .lbl { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11px; fill: #475569; letter-spacing: 0.03em; }
       .lbl-obs { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 600; fill: #b91c1c; }
       @media (prefers-reduced-motion: reduce) {
-        .anim-dot { opacity: 0.9; }
+        .anim-dot { display: none; }
       }
     </style>
     <linearGradient id="wash" x1="0" y1="0" x2="1" y2="0">
@@ -64,14 +64,16 @@
   <circle cx="845" cy="84" r="5.5" class="node"/>
   <circle cx="845" cy="118" r="5.5" class="node-alt"/>
 
-  <!-- Animated participant particles (SMIL; static fallback positioned at start coordinates) -->
-  <circle cx="285" cy="88" r="4.5" fill="#0d9488" class="anim-dot">
+  <!-- Animated participant particles (SMIL; origin at 0,0 so animateMotion stays exact on curve) -->
+  <circle cx="0" cy="0" r="4.5" fill="#0d9488" class="anim-dot">
     <animateMotion dur="9s" repeatCount="indefinite" path="M 65 110 C 135 55, 215 55, 285 88 C 365 32, 485 24, 585 52 C 665 74, 745 50, 845 84"/>
   </circle>
-  <circle cx="595" cy="154" r="4.5" fill="#4f46e5" class="anim-dot">
+  <circle cx="0" cy="0" r="4.5" fill="#4f46e5" class="anim-dot" visibility="hidden">
+    <set attributeName="visibility" to="visible" begin="1.5s"/>
     <animateMotion dur="11s" begin="1.5s" repeatCount="indefinite" path="M 65 110 C 140 162, 215 158, 285 132 C 368 182, 495 184, 595 154 C 680 128, 755 148, 845 118"/>
   </circle>
-  <circle cx="665" cy="104" r="3.8" fill="#14b8a6" class="anim-dot">
+  <circle cx="0" cy="0" r="3.8" fill="#14b8a6" class="anim-dot" visibility="hidden">
+    <set attributeName="visibility" to="visible" begin="3.2s"/>
     <animateMotion dur="10s" begin="3.2s" repeatCount="indefinite" path="M 175 60 C 245 48, 345 162, 455 168 C 565 174, 620 75, 735 72 C 790 70, 820 96, 845 84"/>
   </circle>
 
