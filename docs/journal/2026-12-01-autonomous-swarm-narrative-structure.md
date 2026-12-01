@@ -8,7 +8,8 @@ Started 1 December 2026 at the maintainer's direction. One evolving narrative-st
 
 - Opening proposition: “where we're going, we won't need ship yapping”. The owner has now specified conversation as the next topic. See the opening movement below; the exact section title is not yet settled.
 - **Part two: Things fall apart.** The maintainer envisages the structure of a dramatic work and has proposed this part title. Its particular events, boundaries and function are not yet specified.
-- Later parts, ending and the full dramatic arc remain open. Do not invent a settled outline from these preliminary ideas.
+- **Possible Part III:** the extended Tube example (next-hop policy versus distance field), followed by arborescent problem-solving, decomposition and distributed work. This is the owner's provisional placement; no final title or boundary is settled.
+- The ending and remaining dramatic arc remain open. Do not invent a settled outline from these preliminary ideas.
 
 ### Opening movement — ship yapping, conversation and control
 
@@ -36,6 +37,21 @@ The next narrative movement changes gear:
 This movement introduces the material tension between autonomous teamwork and swarming, but its exact relationship to “Part two: Things fall apart” is not yet specified. Do not assign it to a final part, invent a crisis or resolve the arc in advance of the owner's account.
 
 The full source and thematic treatment are in the [editorial intent record](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-clarification-and-spoken-transition-to-the-swarmed-repository-1-december-2026).
+
+### Provisional Part III — Policies, distance fields and the shape of work
+
+The maintainer suggests deferring the extended Tube-network example to a possible Part III, distinct from the first part's explanation of why the coordinator was dropped. Keep the earlier brief journey-planner illustration where useful, but reserve the deeper mathematical example for the later argument. No title or final boundary for Part III has been settled.
+
+The following is the emerging sequence of ideas, not a finished outline:
+
+1. Introduce the author's graph attention model for transport routing through its two distinct outputs: a destination-conditioned next-hop policy and a direct travel-time distance field.
+2. Explain the next-hop policy in everyday terms (which train to take from here), and the distinction between composing local decisions and prescribing a whole route. A destination-conditioned policy can reflect the larger network rather than just locally greedy choices. Introduce closures and delays as a possible, not yet implemented, perturbation-conditioned extension.
+3. Explain the simulated all-pairs training data and the distinction between estimating an ETA directly and reconstructing a route hop by hop. The exact architecture and measurements require verification.
+4. Develop the spatial image: fast connections pinch points together in travel-time geometry, illustrated by West Ham–Limehouse on c2c and Stratford International–St Pancras. Use these as illustrations of the author's idea, with actual journey times to be checked before publication.
+5. Shift from transport to research: the author previously approached problems through arborescent branching, iterating and backtracking from failed solution avenues A, B or C. Establish why this is unsatisfying for the combinatorial permutation problem underlying decompression. Distinguish the critique of serial trial and error from a rejection of empirical investigation.
+6. Motivate decomposition of the problem and distributed task execution. Return to the architectural transition away from the coordinator. The detailed connection between policies, distance fields and this new approach to research is still to be developed by the author; do not claim that the repository implements either learned output.
+
+The full account, including the limits of the author's recollection about the neural network and the proposed future perturbation extension, is preserved in [Themes 7 and 8 and the source note](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-spoken-note-on-the-tube-network-policies-distance-fields-and-arborescent-problem-solving-1-december-2026).
 
 ## Narrative craft
 
