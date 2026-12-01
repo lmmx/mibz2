@@ -1,0 +1,11 @@
+action = "merge-band-compose-2012"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796148938
+dep = "pr:2012@bf77abfe285ca002bb37d8bdec24963d73e2cbbf"
+independent = false
+key = "permutation-product-discovery--merge-band-compose-2012"
+next = "Inspect applicable checks and legacy status, verify held claim and exact head, then merge the labelled composition receipt and release."
+priority = 2
+state = "waiting"
