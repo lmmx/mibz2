@@ -9,12 +9,15 @@ owned_paths = ["bench/release_preflight.py", "frontier/tools/frontier.py", "benc
 mechanisms = ["release-preflight-scope"]
 needs_louis = ""
 question = """
-On 30 November 2026 (#1865, b6fc2cfd), editing `.github/ci_scope.py` alone invalidated both passed physical i9 runs for v0.5.23 (17e59841 §5c recalibration and 0cabfed8 VALID PASS preflight at c0e9725a), even though zero bytes of src/, python/, Cargo.*, pyproject.toml, build.rs, examples/ab.rs, rust-toolchain.toml, CI.yml or deploy.yml changed and `.github/ci_scope.py` unconditionally returns full=True on `refs/tags/*`.
+Retain this between-release repair, narrowed by the 1 December source audit at 10a0022c. Release 0.5.23 is now complete; preserve all its recorded preflight and recalibration verdicts.
 
-Two mismatches caused this: (1) `bench/release_preflight.py:_check_recalibration_5c` tests `not is_non_performance_path(p)` rather than its own `is_worker_cost_path(p)` (plus toolchain/Cargo build-flag inputs), so non-Rust CI files invalidate §5c recalibration; (2) `frontier/tools/frontier.py:performance_input_fingerprint` hashes only `PERFORMANCE_INPUT_PATHS` (`perf-fp 68d94c6faf1d6dca` unchanged, so `brief` never flagged `#1865` to defer) while `release_preflight.py:NON_PERFORMANCE_EXACT` omits `.github/ci_scope.py`.
+The original 30 November report attributed the missed candidate warning to PERFORMANCE_INPUT_PATHS alone. The current candidate_invalidation_check also calls classify_release_paths, which dynamically reuses bench/release_preflight.py. Replaying c0e9725a -> df39b77b returns invalidated=true for .github/ci_scope.py despite identical 68d94c6faf1d6dca fingerprints. Do not rebuild that working normal-path mechanism or infer historical UI behaviour from the fingerprint alone.
 
-Audit and align the §3.5 non-performance set, §5c worker-cost staleness predicate, and `frontier.py`'s candidate-invalidation / deferral sensor so `brief` and `verify` agree on every path and fail closed on unknown paths, toolchain/Cargo files, and release/build workflows. Because this touches release-gate enforcement, take it between releases with independent review; never waive an active release's gate.
+Audit and align the remaining scope differences: (1) _check_recalibration_5c uses the broad not-is_non_performance_path predicate, so pyproject.toml is called stale worker cost although classify_paths says requires_recalibration=false; retain conservative treatment for compiler/build inputs. (2) The .github/ci_scope.py release-tag invariant still merits explicit non-performance classification review; currently both normal-path sensors classify it as performance-relevant. (3) When the dynamic classifier cannot load, frontier's fallback treats all .github/ and .just/ paths as metadata, including CI.yml, deploy.yml and ship.just, unlike preflight's fail-closed classification. Also account for examples/ab.rs: preflight calls it metadata while the fingerprint includes it.
+
+Use the existing frozen fixtures and independent exact-head review to converge normal, unavailable-classifier and fingerprint behaviour, rather than widening any allowlist wholesale. Because this touches release-gate enforcement, implement between releases; never waive an active release's gate. See docs/notebook/2026-12-01-preflight-scope-audit.md for the observed matrix and reproduction.
 """
+
 why = """
 Prevents routine CI-filter and check-only workflow edits from silently invalidating completed physical i9 release runs or disagreeing between `brief`'s deferral warning and `release_preflight.py verify`.
 """
@@ -32,4 +35,5 @@ links = [
   "frontier/deltas/2026-11-30-release-0523-repin-after-ci-scope.md",
   "frontier/deltas/2026-11-30-synthesise-56.md",
   "frontier/claims/release-0-5-23.toml",
+  "docs/notebook/2026-12-01-preflight-scope-audit.md",
 ]
