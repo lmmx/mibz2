@@ -173,6 +173,8 @@ The general lesson is about where a speed-up comes from. A change that removes i
 
 <aside class="il-gloss" markdown>**A borrowed speed-up**, a loan even, from the shared cache falls due when the crowd arrives: the eight lanes gained 13% alone and lost 5% with eight workers. An account of one candidate on one machine, not a law of kernels.</aside>
 
+**Update, 1 December 2026.** The same shared-cache rule later guided the four-lane forward walk that shipped as mibz2's default open-returns walk in release 0.5.23. Bounding each worker's scratch arena to 80 KiB erased 99.1% of the extra L3-miss stalls on the serial scanner on the same i9-10900K ([How shrinking one thread's scratch memory sped up a different thread](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md); [release history](../benchmarks/history.md)).
+
 ---
 
 **Research records:**

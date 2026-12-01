@@ -143,3 +143,5 @@ The release-on-release run that every mibz2 release gets, on the same i9, agrees
 </figure>
 
 **What comes next.** Open still builds and walks a table of every kept row's return, and that is now where its time goes. A research variant, scalar-cap, measured 2–5% faster than Open at 7–10 workers in the research harness on the same i9. It will need the same block-by-block checks before it can follow Open into a release.
+
+**Update, 1 December 2026.** Release 0.5.23 replaced Open's two-ended walk with a safe-Rust four-lane forward walk in an 80 KiB arena ([four lanes forward](2026-11-28-four-lanes-forward.md); [shrinking worker scratch](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md)). On the same workstation, Wikidata ran 12.0% faster at 8 threads and 10.5% faster at 10 threads ([release history](../benchmarks/history.md)).
