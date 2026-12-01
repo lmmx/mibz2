@@ -1,0 +1,16 @@
+ 23:16:05 up  3:21,  0 user,  load average: 0.78, 0.95, 1.31
+=== Loading pinned corpora from /tmp/pla-band-navigation-corpora (stage=q2) ===
+  [wikidata] blocks=116, total_n=104398845, total_r=7508693 (r/n=0.0719), open_admitted=116/116
+  [docs_md] blocks=13, total_n=11469536, total_r=4261900 (r/n=0.3716), open_admitted=0/13
+  [src_rs] blocks=10, total_n=8174142, total_r=2362226 (r/n=0.2890), open_admitted=0/10
+  [repo_json] blocks=11, total_n=9459265, total_r=2654426 (r/n=0.2806), open_admitted=0/11
+=== Running Q2 Random-Access Bijection Benchmark (repeats=7) ===
+  [Q2 wikidata] ctrl bsearch_std spread warm=1.2442 cold=1.1996 => VALID
+  [Q2 docs_md] ctrl bsearch_std spread warm=1.1011 cold=1.1031 => VALID
+  [Q2 src_rs] ctrl bsearch_std spread warm=1.0435 cold=1.0342 => VALID
+  [Q2 repo_json] ctrl bsearch_std spread warm=1.0280 cold=1.1361 => VALID
+  [Q2 uniform_b60] ctrl bsearch_std spread warm=1.0593 cold=1.0399 => VALID
+  [Q2 zipf_clustered_b60] ctrl bsearch_std spread warm=1.0405 cold=1.1511 => VALID
+  [Q2 piecewise_regime_b60] ctrl bsearch_std spread warm=1.0582 cold=1.0367 => VALID
+=== Stage q2 outputs written to data/native_*.tsv ===
+ 23:21:29 up  3:26,  0 user,  load average: 1.00, 1.00, 1.21
