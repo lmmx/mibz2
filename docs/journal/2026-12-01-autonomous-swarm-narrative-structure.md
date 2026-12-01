@@ -15,8 +15,8 @@ Started 1 December 2026 at the maintainer's direction. One evolving narrative-st
 The owner now explicitly intends to start from “where we're going, we won't need ship yapping”. The next topic is the conversational aspect of the agentic turn. The following progression is an editorial reconstruction of the latest note, not a fixed set of headings:
 
 1. Introduce ship yapping as a performative linguistic act, extending programming's operational relationship with language from description to delivery.
-2. Establish continued conversation as a rate limit: the human must repeatedly talk back for the work to advance.
-3. Introduce the tension between removing this bottleneck and preserving control and resultant quality.
+2. Establish continued conversation as a rate limit, then sharpen the objection: the human should not have to exercise control through conversational capacity. Distinguish substantive thought from “process talk”, which can devolve into “process theatre” when the LLM asks leading or misframed questions. The cost is not merely elapsed time but the diversion of scarce moments available for thought. Explicitly reject a reading of this as privileging the “shape rotator” over the “wordcel”, or as rejecting language itself.
+3. Introduce the tension between removing conversational dependency and preserving control and resultant quality.
 4. Use the historical progression from chatbot/copy-paste workflows through agentic IDEs to hands-free coding harnesses to make the tension concrete. Acknowledge principled resistance (including the author's own), the concerns around Cursor and autocomplete, and the perceived change in capability around Christmas 2025. The chronology is the owner's recollection and needs independent verification if asserted as history.
 5. The anonymised “boomer” anecdote illustrates both the grain of truth in the earlier critique (conversational rate limitation) and the limitations of derision. Do not identify the person or make the anecdote into a dispute. Its function is to invite readers into the reasoning behind the next transition.
 6. Leave the motivating question open for the next movement: how can the conversational dependency be removed without accepting degraded quality or surrendering the wrong kind of control?
@@ -40,3 +40,5 @@ The article should bring readers forward through explanation rather than pressur
 The subsequent spoken note about ship yapping, including the owner's instructions about classification and lossless preservation, is retained verbatim in the [thematic record](2026-12-01-autonomous-swarm-editorial-intent.md).
 
 The complete typed and dictated note on conversation, control and technological transitions, including the anecdote and the author's explanation of its purpose, is preserved in the [thematic record](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-typed-and-spoken-note-on-conversation-control-and-technological-transitions-1-december-2026).
+
+The owner's precise clarification of the distinction between thought and process talk is preserved verbatim in the [thematic record](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-clarification-on-conversational-control-and-process-theatre-1-december-2026).
