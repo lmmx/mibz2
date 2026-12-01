@@ -1,0 +1,11 @@
+action = "merge-2011-receipt"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796151820
+dep = "pr:2011@a4c6e07c02cd677f461baae2073e319bc3d6b550"
+independent = false
+key = "synthesise--merge-2011-receipt"
+next = "Verify applicable exact-head checks, merge the independently reviewed synthesis with unchanged-input CI exemptions, and release its reservation"
+priority = 1
+state = "waiting"
