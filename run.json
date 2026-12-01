@@ -5,11 +5,11 @@
   "custodian": "034709f7e392f398",
   "custody_deadline": "2026-12-01T20:55:14Z",
   "mode": "swarm",
-  "reason": "Peer 3 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, PR #2039 open at exact head ef30a8c6, hold/a6b-overlay-dict-route-scoped-rescue released) and physically retired via kill; native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=8",
+  "reason": "Peers 7 and 9 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs) and physically retired via kill: Peer 7 pushed PR #2024 rev1 at cdcd4130 and parked hold/autonomous-swarm-article-draft via yield-review; Peer 9 merged PR #2005 as d1ae01b8 on master and released hold/permutation-atlas-valuation (before subsequent independent claim); native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=6",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T18:55:14Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-01T19:14:37Z"
+  "updated_at": "2026-12-01T19:16:57Z"
 }
