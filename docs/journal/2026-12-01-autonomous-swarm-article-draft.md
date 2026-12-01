@@ -1,5 +1,7 @@
 # Autonomous Swarms Without a Coordinator — Draft Pointer
 
+> **Published, 1 December 2026.** By the owner's decision of 22:19 UTC (PR #2024, comment 7327641572), this draft is published as the five-part series *Letting go* on the mibz2 blog, starting at [Part I](../site/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian.md). The files here are the preserved sources and revision record; later corrections are made to the live posts.
+
 > **Editorial status — DRAFT FOR OWNER REVIEW ONLY (UNPUBLISHED).** Prepared outside `docs/site/` under the owner's 1 December 2026 drafting authorisation. Publication, scheduling, cross-posting, release, site navigation, and advancement to a blog card remain reserved for separate owner approval.
 
 Following the owner's 1 December 2026 editorial notes, publication-architecture clarification, 19:03 UTC five-part scope correction, and independent editorial review (comment `7326593179`) on PR #2024, this draft is organised as a five-part blog-series draft directory under [**`docs/journal/2026-12-01-autonomous-swarm-article-draft/`**](2026-12-01-autonomous-swarm-article-draft/README.md):
