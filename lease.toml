@@ -1,10 +1,10 @@
 id = "ideal-parts-model-renewal"
 holder = "antigravity"
-instance = "10ac3d8b44e78f5f"
-session = "10b2723f1fa0"
-claimed_at = "2026-12-01T20:55:39+00:00"
-expires = "2026-12-01T22:55:39+00:00"
+instance = "f616dd411a631379"
+session = "4c207a5cd0bc"
+claimed_at = "2026-12-01T22:26:33+00:00"
+expires = "2026-12-02T06:26:33+00:00"
 owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts", "tests/ideal_oracles.rs"]
 mechanisms = ["decoder-characterisation"]
-base = "e131368f808ba39f8bc4a61dfd872891308c526b"
-released = true
+base = "9f11086c6d823df5dcb42e0a0c2559d5b34ca021"
+released = false
