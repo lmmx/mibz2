@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "c287ebfe69925be4",
   "custody_deadline": "2026-12-01T18:27:13Z",
   "mode": "swarm",
-  "reason": "Configured target 40; verified runtime headroom 6 peers. First peer establishing own-clone preflight. Native archives=0; verified terminal retirements=0; outstanding custody=1. Finite bounded join; no refill.",
+  "reason": "Six creation attempts: five observable running peers; sixth failed to persist spawned agent relationship and is absent from native inventory, creation uncertain. No retry or refill. Native archives=0; verified terminal retirements=0; outstanding custody=5 observed plus one uncertain creation. Finite bounded join.",
   "requested": 40,
-  "started": 1,
+  "started": 5,
   "started_at": "2026-12-01T16:27:13Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T16:27:32Z"
+  "state": "draining",
+  "unarchived": 5,
+  "updated_at": "2026-12-01T16:31:20Z"
 }
