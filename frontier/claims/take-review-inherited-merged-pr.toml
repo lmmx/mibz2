@@ -1,0 +1,58 @@
+id = "take-review-inherited-merged-pr"
+title = "Allow take-review --recover when an open head card inherits a merged trunk PR number"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "review"
+pr = 2058
+owned_paths = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_pressure_relief.py"]
+mechanisms = ["recovery-inherited-merged-pr"]
+needs_louis = ""
+question = """
+Found 1 December 2026 on master `3e4ad10e` while inspecting `ideal-parts-model-renewal` PR #1903 (`df852fd7fd649616d0c2f5d884225e2cf40c2aa3`). PR #1903 is open, non-draft, mergeable, green on all 27 checks (including pre-commit.ci), its producer hold (`hold/ideal-parts-model-renewal`) is released, and its head descends from the released lease base (`3d383661bafc2540b1985b14fcbe18c1b99deba9`). Yet `ideal-parts-model-renewal` is completely deadlocked:
+- `frontier.py claim ideal-parts-model-renewal` refuses: `already has a pending PR; finish it before starting again (integrate it with take-review)`.
+- `frontier.py take-review ideal-parts-model-renewal --pr 1903 --head df852fd7...` refuses: `PR #1903 has not declared this claim ready for handoff`.
+- `frontier.py take-review ideal-parts-model-renewal --pr 1903 --head df852fd7... --recover` ALSO refuses: `PR #1903's exact-head ideal-parts-model-renewal card names a different PR (#1743); reconcile lineage`.
+- `pressure_relief.py` likewise projects PR #1903 as `blocked` (`names a different PR (#1743); reconcile lineage`) with zero takeable remedies.
+
+Root cause: earlier intermediate PR #1743 merged onto `master` on 30 November 2026 (`mergedAt: 2026-11-30T12:44:54Z`) leaving `status = "open"` and `pr = 1743` on `frontier/claims/ideal-parts-model-renewal.toml`. PR #1903 branched from `master` and left `status = "open"` and `pr = 1743` unchanged, then departed and released its hold. Both `_card_other_pr` in `frontier/tools/frontier.py` and `_other_pr` in `frontier/tools/pressure_relief.py` treat any positive `pr != number` on an undeclared head card as a lineage mismatch, without distinguishing an unchanged historical merged `pr` inherited from an `open` trunk card from an explicit or competing PR reference.
+
+Smallest safe fix: in `take-review --recover` (`frontier/tools/frontier.py`) and the matching `pressure_relief.py` recovery projection, allow an undeclared head card with `other_pr != number` to proceed through `--recover` ONLY when ALL of the following hold:
+1. the exact-head card has `status == "open"`;
+2. `origin/master`'s trunk card has `status == "open"` and `pr == other_pr` (the PR head inherited `trunk`'s exact `pr` unchanged); and
+3. `other_pr` is verified merged via `read_pr(other_pr)` (`number == other_pr`, `state == "closed"`, `merged is True`).
+
+Fail closed in every other case:
+- non-`open` head or trunk status (`review`, `dropped`, `done`, `idea`, `blocked`) with `other_pr != number` stays refused/blocked;
+- any `other_pr != trunk.get("pr")` (a PR explicitly naming another PR) stays refused/blocked;
+- an `other_pr` that is still open or closed-unmerged stays refused/blocked;
+- an unreadable/unknown `other_pr` state refuses acquisition in `frontier.py` and projects `unknown` (zero eligible supply) in `pressure_relief.py`;
+- ordinary `take-review` (without `--recover`), live producer holds, producer-base ancestry, different-instance checks, owned-paths conflict checks, and `unattested` provenance remain unchanged.
+"""
+why = """
+An impossible acquisition path on an open, green, mergeable PR is a CODE RED recovery root (frontier/README.md). Right now it strands `ideal-parts-model-renewal` PR #1903 (`model_refresh = true`), blocking renewal of the decoder hybrid model, and will recur whenever any multi-PR open claim merges an intermediate PR with a non-zero `pr` field and a subsequent PR's producer departs.
+"""
+stop_test = """
+Frozen before implementation, hermetic in `tests/test_frontier.py` and `tests/test_pressure_relief.py`:
+1. Inherited merged PR on open card: `trunk` has `status = "open", pr = 1743`, PR #1903 inherits `status = "open", pr = 1743` unchanged, producer hold is released with ancestor base, and PR #1743 is verified `state = "closed", merged = True`:
+   - ordinary `take-review` (without `--recover`) still refuses;
+   - `take-review --recover` by a different instance acquires an `unattested` integration lease on exact head;
+   - `pressure_relief.integration_action` / `sensed_frontier` projects `eligible` with `take-review ... --recover --by AGENT`.
+2. Non-merged inherited PR (open or closed-unmerged): `trunk` and head both have `status = "open", pr = 1743`, but PR #1743 is `state = "open"` OR `state = "closed", merged = False`:
+   - `take-review --recover` refuses (`names a different PR (#1743)`);
+   - `pressure_relief` projects `blocked` (zero eligible supply).
+3. Unknown/unreadable inherited PR state: `read_pr(1743)` fails or `merged_prs` omits `1743`:
+   - `take-review --recover` fails closed (refuses);
+   - `pressure_relief` projects `unknown` (zero eligible supply), never inheriting state across `observe()` calls.
+4. Explicit or non-open wrong-PR mismatch preserved:
+   - head card `status = "open", pr = 99` when `trunk` has `pr = 0` or `pr = 1743` (changed `pr`, not inherited) refuses even if #99 is merged;
+   - head card `status = "review", pr = 1743` or `status = "dropped", pr = 1743` refuses even if `trunk` had `pr = 1743` and #1743 is merged;
+   - `trunk` at `status = "review", pr = 1743` refuses.
+5. Existing `take-review --recover` invariants preserved: live producer hold still refuses, non-ancestor producer base still refuses, producer's own instance still refuses, live-hold path conflict still refuses, and full `tests/test_frontier.py`, `tests/test_pressure_relief.py`, `tests/test_swarm.py`, and `frontier.py check` pass.
+"""
+done_when = """
+Implementation, hermetic tests, and delta submitted as a PR with `status = "review"` and `pr = N` for independent exact-head review (acquisition-gate change under frontier/README.md), with all applicable checks green and hold cleanly released.
+"""
+premises = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "frontier/claims/ideal-parts-model-renewal.toml", "frontier/claims/orphaned-pr-handoff.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/1903", "https://github.com/lmmx/mibz2/pull/1743"]
