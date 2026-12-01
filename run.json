@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "recruitment deadline 21:46:12Z reached; no recruitment wakeups remain",
+  "reason": "final: 0 of 40 attempts charged, 0 started, 0 refused, 0 archived, 0 exceptions. Windows 1-4 (21:16-21:41Z) all deferred on integration congestion (11-12 pending vs 0-1 resolved; #2106 and #2109 merged meanwhile); charge's recovery lane found no distinct takeable remedy although brief listed consolidate:bounded-decoder-memory-and-cache (PR #2053 admission deadlock) as eligible from 21:32Z, a projection mismatch worth checking. Started independently of stopped terminal pulse 81fbdd (separate custodian bad296f0, native Claude inventory empty). Stop reason: recruitment deadline. native archives=0; verified terminal retirements=0; outstanding custody=0. No wakeup remains.",
   "requested": null,
   "started": 0,
   "started_at": "2026-12-01T21:16:12Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 0,
-  "updated_at": "2026-12-01T21:46:36Z"
+  "updated_at": "2026-12-01T21:46:38Z"
 }
