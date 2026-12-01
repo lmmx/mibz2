@@ -1,10 +1,10 @@
-id = "synthesise"
+id = "blog-card-admission-shaped"
 holder = "antigravity"
-instance = "8aaf7cd0e8cbefc4"
-session = "0577238794aa"
-claimed_at = "2026-12-01T20:57:43+00:00"
-expires = "2026-12-02T04:57:43+00:00"
-owned_paths = []
-mechanisms = []
+instance = "b65a1ecd09174f07"
+session = "0afcc6997036"
+claimed_at = "2026-12-01T20:57:52+00:00"
+expires = "2026-12-02T04:57:52+00:00"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["blog-card-admission"]
 base = "851055cd49b7b517355f3f8f6511333371da1a3c"
 released = false
