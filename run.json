@@ -20,11 +20,11 @@
     "window": 5
   },
   "mode": "flux",
-  "reason": "charged attempt 2; paused: integration congestion: 15 pending against 4 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; recovery admission 1 of 1 this window against 3 sensed takeable remed(ies) (brief, Sensed first priority)",
+  "reason": "checkpoint 18:29Z: window 4 charged attempt 2 via recovery lane (congestion 15 pending vs 4 resolved); sibling #2 started. Recruitment deadline 18:31Z reached with no further window: draining under custody. native archives=0; verified terminal retirements=0; outstanding custody=2.",
   "requested": null,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-01T18:01:11Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T18:28:20Z"
+  "state": "draining",
+  "unarchived": 2,
+  "updated_at": "2026-12-01T18:28:57Z"
 }
