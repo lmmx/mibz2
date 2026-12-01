@@ -12,7 +12,7 @@ Started 1 December 2026 at the maintainer's direction. One evolving narrative-st
 
 ### Opening movement — ship yapping, conversation and control
 
-The owner now explicitly intends to start from “where we're going, we won't need ship yapping”. The next topic is the conversational aspect of the agentic turn. The following progression is an editorial reconstruction of the latest note, not a fixed set of headings:
+The owner now explicitly intends to start from “where we're going, we won't need ship yapping”. The next topic is the conversational aspect of the agentic turn, now explicitly designated a brief flavour note or precursor rather than the substance of the article. The following progression collects the opening's supporting ideas; it is not a fixed set of headings or an instruction to expand each point:
 
 1. Introduce ship yapping as a performative linguistic act, extending programming's operational relationship with language from description to delivery.
 2. Establish continued conversation as a rate limit, then sharpen the objection: the human should not have to exercise control through conversational capacity. Distinguish substantive thought from “process talk”, which can devolve into “process theatre” when the LLM asks leading or misframed questions. The cost is not merely elapsed time but the diversion of scarce moments available for thought. Explicitly reject a reading of this as privileging the “shape rotator” over the “wordcel”, or as rejecting language itself.
@@ -21,7 +21,21 @@ The owner now explicitly intends to start from “where we're going, we won't ne
 5. The anonymised “boomer” anecdote illustrates both the grain of truth in the earlier critique (conversational rate limitation) and the limitations of derision. Do not identify the person or make the anecdote into a dispute. Its function is to invite readers into the reasoning behind the next transition.
 6. Leave the motivating question open for the next movement: how can the conversational dependency be removed without accepting degraded quality or surrendering the wrong kind of control?
 
-The relationship between this opening movement and “Part two: Things fall apart” has not yet been articulated by the owner. Do not invent the crisis, resolution or later parts.
+### Transition — design for absence, from autonomous team to swarm
+
+The maintainer explicitly calls the conversation discussion a flavour note: keep it brief, as motivation for the deliberately swarmed repository, not the article's substantive subject. The historical examples and the anecdote in the opening movement are supporting material, not obligatory extended sections.
+
+The next narrative movement changes gear:
+
+1. “The only way to win is not to play.” Rather than ask a conversational agent not to talk back, design on the premise that the human will be absent. The question is how the work progresses without a conversation to resolve ambiguities.
+2. Return to the ship-yapping image: speech and delivery were deliberately coupled; the autonomous approach must decouple them. Hand over execution and delivery without equating absence with loss of authority.
+3. Introduce message boards as the first answer to coordination in the human's absence. The recalled Hugging Face incident (tentatively May 2026), swarm hunters/chasers and colonised wikis provide possible historical context, pending identification and verification. Keep this concise and subordinate to the repository's own story.
+4. Distinguish the author's earlier autonomous team from a swarm. Its fixed subscriptions and agent-specific PR inboxes worked as communication channels, but the pre-established routes made it difficult to redistribute capacity according to need; work could wait for long periods. This is the concrete problem that carries the narrative forward.
+5. Bring in the author's reading of Deleuze and Guattari on pre-established routes and freer communication. Preserve the Tube journey-planner example: the ability to find a route between any origin and destination rather than consulting a list of predetermined journeys. The precise passage and terminology from *A Thousand Plateaus* remain to be supplied.
+
+This movement introduces the material tension between autonomous teamwork and swarming, but its exact relationship to “Part two: Things fall apart” is not yet specified. Do not assign it to a final part, invent a crisis or resolve the arc in advance of the owner's account.
+
+The full source and thematic treatment are in the [editorial intent record](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-clarification-and-spoken-transition-to-the-swarmed-repository-1-december-2026).
 
 ## Narrative craft
 
