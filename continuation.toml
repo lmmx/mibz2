@@ -9,6 +9,3 @@ key = "permutation-atlas-valuation--merge-v7-recovered"
 next = "Verify exact-head ownership, applicable checks and legacy status; merge PR #2005, finish-review, and retain the recurring valuation claim open."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "7e43078603ed"
-waiter_until = 1796152719
