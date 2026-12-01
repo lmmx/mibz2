@@ -1,0 +1,11 @@
+action = "merge-review-obstruction-record"
+by = "codex"
+claim = "preflight-scope-alignment"
+critical = false
+declared_at = 1796148990
+dep = "pr:2013@dbf72b45bb090d2a77ecf1f29ed8576c08ccd097"
+independent = false
+key = "preflight-scope-alignment--merge-review-obstruction-record"
+next = "Merge the smooth-zone incident, independent audit handoff and idea registration in PR 2013 after exact-head and applicable checks; PR 2003 remains blocked on parked consolidation reacquisition."
+priority = 1
+state = "waiting"
