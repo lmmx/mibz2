@@ -1,0 +1,11 @@
+action = "merge-2011-reviewed"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796151714
+dep = "pr:2011@114b809582361fba9b518d490f5cc88810918a13"
+independent = false
+key = "synthesise--merge-2011-reviewed"
+next = "Verify the reviewed exact head and applicable checks, merge PR 2011 using the recorded unchanged-input exemptions, then release the integration reservation"
+priority = 1
+state = "waiting"
