@@ -1,10 +1,11 @@
-id = "permutation-atlas-valuation"
+id = "blog-card-admission-shaped"
 holder = "claude"
 instance = "bcfeba7890790ba6"
-session = "5bfc69dc3504"
-claimed_at = "2026-12-01T20:47:08+00:00"
-expires = "2026-12-01T21:47:08+00:00"
-owned_paths = ["frontier/atlas/catalog.json", "frontier/atlas/valuations/", "research/permutation-valuation-probes/"]
-mechanisms = ["permutation-atlas-valuation"]
+session = "b8cf30a246e8"
+claimed_at = "2026-12-01T20:47:18+00:00"
+expires = "2026-12-01T22:47:18+00:00"
+owned_paths = []
+mechanisms = []
 base = "adb87fcab47f0808995e976f899b2d1b777028ca"
 released = false
+purpose = "consolidation"
