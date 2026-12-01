@@ -17,14 +17,14 @@
     "paused": true,
     "rate": 0,
     "recovery": 0,
-    "window": 0
+    "window": 1
   },
   "mode": "flux",
-  "reason": "window 1 deferred: integration congestion (11 pending vs 0 resolved), no distinct recovery remedy; independent of stopped pulse 81fbdd (separate custodian, native Claude inventory 0 children, headroom 40); next checkpoint armed 21:24Z (trig_015A2QpS5cnZtNACujTFVD4X)",
+  "reason": "deferred: paused: integration congestion: 12 pending against 1 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; no recovery admission: no distinct takeable remedy beyond pending arrivals",
   "requested": null,
   "started": 0,
   "started_at": "2026-12-01T21:16:12Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-01T21:17:38Z"
+  "updated_at": "2026-12-01T21:25:34Z"
 }
