@@ -1,0 +1,11 @@
+action = "merge-editorial-1542081346f7af135ee8fa22"
+by = "codex"
+claim = "none"
+critical = false
+declared_at = 1796156536
+dep = "pr:2067@a6a301577f986d728b41cfca857be94bf32cb1be"
+independent = false
+key = "none--merge-editorial-1542081346f7af135ee8fa22"
+next = "Verify the editorial reservation and source snapshot, exact-head merge PR 2067 on applicable checks, then finish the editorial reservation."
+priority = 3
+state = "waiting"
