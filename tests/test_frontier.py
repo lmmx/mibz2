@@ -6887,6 +6887,244 @@ class TestColdLoopFixes(unittest.TestCase):
         self.assertIn("flag provenance `author:` cannot be added retroactively", r_inject.stdout)
 
 
+class TestBlogCardAdmissionShaped(unittest.TestCase):
+    """Blog cards at idea/blocked follow the same fail-closed consolidation path as claims."""
+
+    CID = "blog-idea"
+    BLOCKED_CID = "blog-blocked"
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory()
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.clone("blog-seed")
+        (seed / "frontier" / "blog").mkdir(parents=True, exist_ok=True)
+        for cid, status in ((self.CID, "idea"), (self.BLOCKED_CID, "blocked")):
+            card = _claim_toml(cid, status=status).replace('kind = "probe"', 'kind = "blog"')
+            (seed / "frontier" / "blog" / f"{cid}.toml").write_text(
+                card + 'stage = "idea"\npost = ""\ndrafted_by = ""\nreviewed_by = ""\n'
+            )
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "seed idea and blocked blog cards")
+        _git(seed, "push", "origin", "HEAD:master")
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _pr(self, number: int, edit, cid: str | None = None):
+        """Push a PR head that applies `edit(repo)`; return (head, pr json)."""
+        author = self.sb.clone(f"author-{number}")
+        _git(author, "switch", "-c", f"pr-{number}")
+        edit(author)
+        _git(author, "add", "-A")
+        _git(author, "commit", "-m", f"PR {number}")
+        _git(author, "push", "origin", f"HEAD:refs/pull/{number}/head")
+        head = _git(author, "rev-parse", "HEAD")
+        return head, {
+            "number": number,
+            "body": f"Claim: {cid or self.CID}",
+            "head": {"sha": head},
+            "base": {"ref": "master"},
+            "state": "open",
+            "draft": False,
+            "merged": False,
+        }
+
+    def _mod(self, name: str, prs: list):
+        mod = _load_frontier_module(self.sb.clone(name))
+        for patch in (
+            mock.patch.object(mod, "github_repository", return_value="o/r"),
+            mock.patch.object(mod, "read_open_prs", return_value=(prs, None)),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return mod
+
+    @staticmethod
+    def _delta(repo: pathlib.Path, cid: str) -> None:
+        (repo / "frontier" / "deltas" / f"2026-12-01-admit-{cid}.md").write_text(f"claim: {cid}\n")
+
+    def _admit_blog(self, cid: str, from_status: str = "idea"):
+        def _edit(repo: pathlib.Path) -> None:
+            card = repo / "frontier" / "blog" / f"{cid}.toml"
+            card.write_text(card.read_text().replace(f'status = "{from_status}"', 'status = "open"', 1))
+            self._delta(repo, cid)
+
+        return _edit
+
+    def _implement_blog(self, repo: pathlib.Path) -> None:
+        post = repo / "docs" / "site" / "blog" / "2026-12-01-post.md"
+        post.parent.mkdir(parents=True, exist_ok=True)
+        post.write_text("# A post\n")
+
+    def _card_in_claims(self, repo: pathlib.Path) -> None:
+        """A spoofed card for the blog id in the claims directory."""
+        (repo / "frontier" / "claims" / f"{self.CID}.toml").write_text(
+            _claim_toml(self.CID, status="open")
+        )
+        self._delta(repo, self.CID)
+
+    def test_admission_shaped_accepts_blog_card_records_only(self) -> None:
+        mod = _load_frontier_module(REPO_ROOT)
+        cid = self.CID
+        blog, claim = f"frontier/blog/{cid}.toml", f"frontier/claims/{cid}.toml"
+        records = ["frontier/deltas/2026-12-01-x.md", "frontier/incidents/2026-12-01T0Z-x.md"]
+        self.assertTrue(mod.admission_shaped(cid, [blog]))
+        self.assertTrue(mod.admission_shaped(cid, [blog, *records]))
+        self.assertTrue(mod.admission_shaped(cid, [claim, *records]))  # unchanged for claims
+        self.assertFalse(mod.admission_shaped(cid, [blog, "docs/site/blog/2026-12-01-post.md"]))
+        self.assertFalse(mod.admission_shaped(cid, [blog, claim]))
+        self.assertFalse(mod.admission_shaped(cid, [blog, claim, *records]))
+        self.assertFalse(mod.admission_shaped(cid, records))
+        self.assertFalse(mod.admission_shaped(cid, None))
+        self.assertFalse(mod.admission_shaped(cid, []))
+        self.assertFalse(mod.admission_shaped(cid, ["frontier/blog/other.toml"]))
+        self.assertFalse(mod.admission_shaped("../escape", ["frontier/blog/../escape.toml"]))
+        # Explicit trunk card path restricts directory and fails closed on None.
+        self.assertTrue(mod.admission_shaped(cid, [blog, *records], card=blog))
+        self.assertFalse(mod.admission_shaped(cid, [claim, *records], card=blog))
+        self.assertFalse(mod.admission_shaped(cid, [blog, claim], card=blog))
+        self.assertFalse(mod.admission_shaped(cid, [blog], card=None))
+        self.assertFalse(mod.admission_shaped(cid, [claim], card=None))
+
+    def test_take_review_admits_idea_and_blocked_blog_card(self) -> None:
+        head_idea, pr_idea = self._pr(70, self._admit_blog(self.CID, "idea"), cid=self.CID)
+        head_blk, pr_blk = self._pr(
+            71, self._admit_blog(self.BLOCKED_CID, "blocked"), cid=self.BLOCKED_CID
+        )
+        mod = self._mod("integrator", [pr_idea, pr_blk])
+        with mock.patch.object(mod, "read_pr", return_value=pr_idea):
+            mod.take_review(self.CID, 70, head_idea, "integrator", 1)
+        lease_idea = mod.holds()[self.CID][1]
+        self.assertEqual(
+            (lease_idea["phase"], lease_idea["purpose"], lease_idea["pr"]),
+            ("integration", "consolidation", 70),
+        )
+        with mock.patch.object(mod, "read_pr", return_value=pr_blk):
+            mod.take_review(self.BLOCKED_CID, 71, head_blk, "integrator", 1)
+        lease_blk = mod.holds()[self.BLOCKED_CID][1]
+        self.assertEqual(
+            (lease_blk["phase"], lease_blk["purpose"], lease_blk["pr"]),
+            ("integration", "consolidation", 71),
+        )
+
+        # Mismatched id in frontier/blog/{cid}.toml is refused.
+        def _bad_id(repo: pathlib.Path) -> None:
+            card = repo / "frontier" / "blog" / f"{self.CID}.toml"
+            card.write_text(card.read_text().replace(f'id = "{self.CID}"', 'id = "other-card"', 1))
+            self._delta(repo, self.CID)
+
+        head_bad, pr_bad = self._pr(72, _bad_id, cid=self.CID)
+        mod2 = self._mod("integrator-bad", [pr_bad])
+        with mock.patch.object(mod2, "read_pr", return_value=pr_bad):
+            with self.assertRaises(SystemExit) as cm:
+                mod2.take_review(self.CID, 72, head_bad, "integrator-bad", 1)
+        self.assertIn("does not carry", str(cm.exception))
+
+    def test_take_review_refuses_blog_implementation_before_admission(self) -> None:
+        head, pr = self._pr(73, self._implement_blog)
+        mod = self._mod("integrator", [pr])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review(self.CID, 73, head, "integrator", 1)
+        self.assertIn("admit it first", str(cm.exception))
+        self.assertNotIn(self.CID, mod.holds())
+
+        # Mixed card + blog post implementation is also refused.
+        def _mixed(repo: pathlib.Path) -> None:
+            self._admit_blog(self.CID, "idea")(repo)
+            self._implement_blog(repo)
+
+        head_mix, pr_mix = self._pr(74, _mixed)
+        mod_mix = self._mod("integrator-mix", [pr_mix])
+        with mock.patch.object(mod_mix, "read_pr", return_value=pr_mix):
+            with self.assertRaises(SystemExit) as cm_mix:
+                mod_mix.take_review(self.CID, 74, head_mix, "integrator-mix", 1)
+        self.assertIn("admit it first", str(cm_mix.exception))
+        self.assertNotIn(self.CID, mod_mix.holds())
+
+    def test_take_review_refuses_card_in_wrong_directory(self) -> None:
+        # Trunk's card is in frontier/blog/: a PR carrying it under frontier/claims/ is refused.
+        head, pr = self._pr(75, self._card_in_claims)
+        mod = self._mod("integrator", [pr])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review(self.CID, 75, head, "integrator", 1)
+        self.assertIn("admit it first", str(cm.exception))
+        self.assertNotIn(self.CID, mod.holds())
+
+        # Touching both frontier/blog/{cid}.toml and frontier/claims/{cid}.toml is refused.
+        def _both_dirs(repo: pathlib.Path) -> None:
+            self._admit_blog(self.CID, "idea")(repo)
+            self._card_in_claims(repo)
+
+        head_both, pr_both = self._pr(76, _both_dirs)
+        mod_both = self._mod("integrator-both", [pr_both])
+        with mock.patch.object(mod_both, "read_pr", return_value=pr_both):
+            with self.assertRaises(SystemExit) as cm_both:
+                mod_both.take_review(self.CID, 76, head_both, "integrator-both", 1)
+        self.assertIn("admit it first", str(cm_both.exception))
+        self.assertNotIn(self.CID, mod_both.holds())
+
+        # And vice versa: trunk's idea-one is a claim; a PR carrying it under frontier/blog/ is refused.
+        def _blog_spoof(repo: pathlib.Path) -> None:
+            (repo / "frontier" / "blog").mkdir(parents=True, exist_ok=True)
+            (repo / "frontier" / "blog" / "idea-one.toml").write_text(
+                _claim_toml("idea-one", status="open")
+            )
+            self._delta(repo, "idea-one")
+
+        head_c, pr_c = self._pr(77, _blog_spoof, cid="idea-one")
+        mod_c = self._mod("integrator-2", [pr_c])
+        with mock.patch.object(mod_c, "read_pr", return_value=pr_c):
+            with self.assertRaises(SystemExit) as cm_c:
+                mod_c.take_review("idea-one", 77, head_c, "integrator-2", 1)
+        self.assertIn("admit it first", str(cm_c.exception))
+        self.assertNotIn("idea-one", mod_c.holds())
+
+    def test_verify_passes_blog_consolidation_integration_only(self) -> None:
+        head, pr = self._pr(78, self._admit_blog(self.CID, "idea"))
+        head_spoof, pr_spoof = self._pr(79, self._card_in_claims)
+        mod = self._mod("integrator", [pr, pr_spoof])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review(self.CID, 78, head, "integrator", 1)
+            lease = mod.holds()[self.CID][1]
+            self.assertEqual(
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]]), 0
+            )
+            # Non-integration producer consolidation hold on an idea blog card is refused.
+            sha = mod.holds()[self.CID][0]
+            bare = {k: v for k, v in lease.items() if k not in ("phase", "pr", "pr_head")}
+            self.assertTrue(mod.write_lease(self.CID, bare, sha, sha)[0])
+            with self.assertRaises(SystemExit) as cm:
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]])
+            self.assertIn("consolidation hold decides", str(cm.exception))
+            # Integration lease pointing at a wrong-directory card PR is also refused.
+            sha2 = mod.holds()[self.CID][0]
+            spoofed = {**lease, "pr": 79, "pr_head": head_spoof}
+            self.assertTrue(mod.write_lease(self.CID, spoofed, sha2, sha2)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr_spoof):
+            with self.assertRaises(SystemExit) as cm_spoof:
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]])
+            self.assertIn("consolidation hold decides", str(cm_spoof.exception))
+
+    def test_claim_consolidate_blog_card_pending_prs(self) -> None:
+        # Only an implementation PR pending: consolidation acquires (admission is its dependency).
+        _, impl = self._pr(80, self._implement_blog)
+        mod = self._mod("consolidator", [impl])
+        mod.claim(self.CID, "consolidator", 1, consolidate=True)
+        lease = mod.holds()[self.CID][1]
+        self.assertEqual((lease["purpose"], lease["owned_paths"]), ("consolidation", []))
+        session = lease["session"]
+        self.assertEqual(mod.main(["frontier", "release", self.CID, "--session", session]), 0)
+
+        # A pending consolidation PR for the blog card is not duplicated.
+        _, admit = self._pr(81, self._admit_blog(self.CID, "idea"))
+        rival = self._mod("rival", [impl, admit])
+        with self.assertRaises(SystemExit) as cm:
+            rival.claim(self.CID, "rival", 1, consolidate=True)
+        self.assertIn("pending consolidation PR #81", str(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
 
