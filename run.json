@@ -5,11 +5,11 @@
   "custodian": "14d2c721a4f1c65e",
   "custody_deadline": "2026-12-01T20:56:17Z",
   "mode": "swarm",
-  "reason": "custody checkpoint: Peer 8 physically retired after independent depart --repo exit 0, 0 active procs, durable handoff PR #2053 (800b03bc), merged incident PR #2061 (25bc9446) and released hold/bounded-decoder-memory-and-cache; native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master 5fad5245 (owner cap 10, swarm_size 40) after Peer 1 preflight, 0 refused, 0 blocked, no refill; native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0; all 10 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active clone processes, 0 live peer holds on origin) and individually retired via kill; clones retained; merged PRs #2028 #2034 #2044 #2055 #2056 #2061 (incident) #2062; durable exact-head handoffs #2031 #2049 #2051 #2053; bounded reactive join ended, no wakeup remains",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T18:56:17Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-01T19:41:03Z"
+  "updated_at": "2026-12-01T19:42:51Z"
 }
