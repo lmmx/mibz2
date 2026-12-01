@@ -1,0 +1,11 @@
+action = "merge-2011-final"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796149084
+dep = "pr:2011@642b2f014edf9c7a964b5d2cfb2cf75e769b3047"
+independent = false
+key = "synthesise--merge-2011-final"
+next = "Verify exact head and applicable checks; optional master-only mirror cancellation is recorded in the incident; squash merge PR 2011 and release hold"
+priority = 2
+state = "waiting"
