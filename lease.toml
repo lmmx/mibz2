@@ -1,10 +1,10 @@
-id = "permutation-product-discovery"
+id = "synthesise"
 holder = "antigravity"
-instance = "ce28a9b0a5af8714"
-session = "69df569c8a15"
-claimed_at = "2026-12-01T20:57:32+00:00"
-expires = "2026-12-02T04:57:32+00:00"
-owned_paths = ["frontier/atlas/products/", "research/permutation-product-probes/"]
-mechanisms = ["permutation-product-discovery"]
+instance = "8aaf7cd0e8cbefc4"
+session = "0577238794aa"
+claimed_at = "2026-12-01T20:57:43+00:00"
+expires = "2026-12-02T04:57:43+00:00"
+owned_paths = []
+mechanisms = []
 base = "851055cd49b7b517355f3f8f6511333371da1a3c"
 released = false
