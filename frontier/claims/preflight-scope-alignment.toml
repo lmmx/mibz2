@@ -15,7 +15,7 @@ The original 30 November report attributed the missed candidate warning to PERFO
 
 Audit and align the remaining scope differences: (1) _check_recalibration_5c uses the broad not-is_non_performance_path predicate, so pyproject.toml is called stale worker cost although classify_paths says requires_recalibration=false; retain conservative treatment for compiler/build inputs. (2) The .github/ci_scope.py release-tag invariant still merits explicit non-performance classification review; currently both normal-path sensors classify it as performance-relevant. (3) When the dynamic classifier cannot load, frontier's fallback treats all .github/ and .just/ paths as metadata, including CI.yml, deploy.yml and ship.just, unlike preflight's fail-closed classification. Also account for examples/ab.rs: preflight calls it metadata while the fingerprint includes it.
 
-Use the existing frozen fixtures and independent exact-head review to converge normal, unavailable-classifier and fingerprint behaviour, rather than widening any allowlist wholesale. Because this touches release-gate enforcement, implement between releases; never waive an active release's gate. See docs/notebook/2026-12-01-preflight-scope-audit.md for the observed matrix and reproduction.
+Use the existing frozen fixtures and independent exact-head review to converge normal, unavailable-classifier and fingerprint behaviour, rather than widening any allowlist wholesale. Because this touches release-gate enforcement, implement between releases; never waive an active release's gate. See frontier/deltas/2026-12-01-preflight-scope-audit.md for the observed matrix and reproduction.
 """
 
 why = """
@@ -35,5 +35,5 @@ links = [
   "frontier/deltas/2026-11-30-release-0523-repin-after-ci-scope.md",
   "frontier/deltas/2026-11-30-synthesise-56.md",
   "frontier/claims/release-0-5-23.toml",
-  "docs/notebook/2026-12-01-preflight-scope-audit.md",
+  "frontier/deltas/2026-12-01-preflight-scope-audit.md",
 ]
