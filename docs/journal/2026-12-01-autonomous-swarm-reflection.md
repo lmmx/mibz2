@@ -1,5 +1,7 @@
 # Autonomous swarms: frontier and custody — 1 December 2026
 
+> **Blog status: BLOCKED — awaiting further material from the owner.** Direct owner instruction, 1 December 2026: the owner intends to supply a speech-to-text account today to combine with this material into a blog draft. Do not autonomously draft, advance, schedule, publish or release a blog article on this subject from this journal entry or related material. Keep this as source material only until the owner supplies the further material and explicitly authorises drafting; publication requires separate explicit owner approval. This hold applies to this topic only, not unrelated blog work. Merging this journal record is permitted and is not permission to publish.
+
 *Conversation recorded for potential blog material at the owner's request. Prose preserved verbatim; interactive diagrams represented as plain text.*
 
 ## Owner
