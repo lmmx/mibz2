@@ -5,11 +5,11 @@
   "custodian": "f0a474a8cc42cba1",
   "custody_deadline": "2026-12-01T22:13:11Z",
   "mode": "swarm",
-  "reason": "10 of 10 started; 7/10 verified and physically retired via kill (Peer 6 #2051 958cfcb7; Peer 1 #2069 d9363530 / #2039 parked; Peer 2 #2013 086c456b; Peer 10 #2074 39cd84b8; Peer 9 #2076 a566f931; Peer 8 #2075 9544359f; Peer 3 #2082 7200b50e); native archives=0; physical retirements=7; verified terminal retirements=0; outstanding custody=3",
+  "reason": "10 of 10 started; 9/10 verified and physically retired via kill (Peer 6 #2051 958cfcb7; Peer 1 #2069 d9363530 / #2039 parked; Peer 2 #2013 086c456b; Peer 10 #2074 39cd84b8; Peer 9 #2076 a566f931; Peer 8 #2075 9544359f; Peer 3 #2082 7200b50e; Peer 4 #2083 f4b3cdbf; Peer 5 #2085 d256fd13); native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T20:13:11Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-01T20:35:04Z"
+  "updated_at": "2026-12-01T20:37:40Z"
 }
