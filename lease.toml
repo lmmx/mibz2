@@ -1,0 +1,11 @@
+id = "ideal-parts-model-renewal-run"
+holder = "antigravity"
+instance = "fa3834921f60f334"
+session = "f4420ed29b2d"
+claimed_at = "2026-12-01T22:22:24+00:00"
+expires = "2026-12-02T06:22:24+00:00"
+owned_paths = []
+mechanisms = []
+base = "702f8bb0836d0c2b6969174cd3abf95822f0ce3d"
+released = false
+purpose = "consolidation"
