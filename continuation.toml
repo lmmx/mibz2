@@ -9,3 +9,6 @@ key = "permutation-constructor-golf--merge-focus-2004-final"
 next = "Verify exact head, merge consolidation, and release hold; includes final incident record"
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "91284689be87"
+waiter_until = 1796149651
