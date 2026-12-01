@@ -1,0 +1,11 @@
+action = "integrate-consolidation-2003-final"
+by = "codex"
+claim = "preflight-scope-alignment"
+critical = false
+declared_at = 1796148679
+dep = "pr:2003@15a981c440c7169bfc5021e2e95e9948099206e8"
+independent = true
+key = "preflight-scope-alignment--integrate-consolidation-2003-final"
+next = "Supersedes the earlier head pin. Take independent integration of PR #2003 with take-review preflight-scope-alignment; verify exact head and applicable checks, merge the card-and-records consolidation, finish-review, and disposition this continuation. Preserve idea status and frozen stop test."
+priority = 2
+state = "waiting"
