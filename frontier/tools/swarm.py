@@ -992,7 +992,8 @@ def regulation_ids(claims):
     )
 
 
-def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True):
+def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True,
+                        conflicts=None):
     """The recovery subset restricted to regulation, through the same projection and actions.
 
     Roots are each unfinished regulatory claim (its open claim or its PR's integration) and the
@@ -1018,7 +1019,7 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
     return pr.sensed_frontier(
         roots, claims=by_id, all_holds=all_holds, live=live,
         prs=[row for row in ready_prs if headers[row["number"]] in reg],
-        can=can, fresh=fresh)
+        can=can, fresh=fresh, conflicts=conflicts)
 
 
 def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
@@ -1080,7 +1081,8 @@ def regulate(arrivals, headroom, can):
         print(f"unavailable; launch nobody: shared state unknown ({exc})")
         return 1
     reg = regulation_frontier(
-        pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps
+        pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
+        conflicts=getattr(f, "conflicts", None),
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))

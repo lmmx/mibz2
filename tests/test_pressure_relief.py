@@ -883,8 +883,6 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         self.assertEqual(got["provenance"], "unattested")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class RecoveryAdapterParityTests(unittest.TestCase):
@@ -959,3 +957,7 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         self.f.read_open_prs = lambda: (self.prs, None)
         self.f.holds = Mock(side_effect=SystemExit("hold read failed"))
         self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
