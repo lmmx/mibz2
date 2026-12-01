@@ -1,0 +1,26 @@
+id = "release-0-5-24"
+title = "Assess and complete the next release after 0.5.23"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", "bench/workstation-queue.txt"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Opened on 1 December 2026 because frontier.py check reported one software commit since v0.5.23 and no live release claim, following the mandatory first-observer rule in docs/RELEASING.md. At cc2dfab6bcea4dea8fcfea4856980b979f5ba907 the only such change is #1943: feature-gated construction-oracle replay fidelity and phase counters. It is recorded as experimental, with no measured production speed or memory gain. The previous v0.5.23 release is complete.
+
+First independently takeable action: inspect fresh master against v0.5.23 and apply docs/RELEASING.md section 1 to the actual software batch. Distinguish a useful research-oracle fix from a demonstrated production gain; do not invent release urgency, target-machine evidence or a hardware run solely from this broad software-path signal. If the batch warrants a release, follow the full runbook, pin the candidate and establish which performance/recalibration gates apply before publication. If it does not yet warrant one, record that scoped judgement and the precise new-software trigger for reassessment. This card is not a release acceptance verdict or a frozen candidate.
+"""
+why = """
+The release-due sensor requires a P1 claim for newly merged software. Explicitly recording the actual experimental scope prevents the broad path signal from being mistaken for evidence of an accepted default-path gain, while retaining an actionable route to the next worthwhile release.
+"""
+stop_test = """
+Before any release measurements, freeze the candidate and last-release SHAs, applicable runbook gates and any paired experiment's decision rule. Release only when the actual batch satisfies section 1, exact-head required checks and all applicable pre-publication performance, recalibration, correctness, memory and evidence gates. Verify published packages and complete required post-release reporting. Otherwise retain the exact blocker or scoped not-yet-worth-releasing judgement and its resumption trigger; do not relax a frozen verdict or manufacture a queue run.
+"""
+done_when = """
+A worthwhile 0.5.24 release is published and verified with applicable reporting complete, or an explicit scoped disposition records why the current batch does not warrant release and when this obligation resumes.
+"""
+premises = ["docs/RELEASING.md", "frontier/ledger.tsv", "frontier/deltas/2026-12-01-construction-oracle-lanes-replay-review.md"]
+links = ["https://github.com/lmmx/mibz2/pull/1943", "frontier/claims/release-0-5-23.toml"]
