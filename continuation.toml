@@ -9,3 +9,6 @@ key = "recovery-producer-base-ancestry--merge-reviewed-head"
 next = "Verify applicable exact-head CI and producer-ancestry review receipt, merge PR 1996, then finish-review and depart"
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "fc58d96f551d"
+waiter_until = 1796149533
