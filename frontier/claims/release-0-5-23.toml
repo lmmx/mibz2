@@ -16,7 +16,7 @@ Release mibz2 0.5.23 by `docs/RELEASING.md`, step by step. One default-path soft
 
 Path classification (`bench/release_preflight.py classify_paths(["src/open.rs", "Cargo.toml"])`, run 30 November 2026) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/open.rs` is worker-cost). The first candidate was `d025effb6ea7f07034d99a8152d927a91426ffae` (performance inputs byte-identical to master 4447cfa6). For the current candidate, run the §3.1/§3.2 CI checks, the §5c worker-count recalibration, the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.22`), publish `v0.5.23` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
 
-Current next action (30 November): `bench-recalibrate-0523-r3` is frozen and CI-green on `bench/recalibrate-0523-r3` at `7a3fdfb92d12fd01f8aa9f5e7ef9952581fad765` (Test run `46531073197`), `ready/bench-recalibrate-0523-r3` is verified on origin at `7a3fdfb92d12fd01f8aa9f5e7ef9952581fad765` (Run signal `46535001347`), and it is first in `bench/workstation-queue.txt` (#1971). Continuation `release-0-5-23--read-recalibrate-r3` waits on `evidence:bench-recalibrate-0523-r3@7a3fdfb92d12fd01f8aa9f5e7ef9952581fad765`. When that bundle returns, verify its SHA-256, record both §5c family verdicts, retire the queue line, and (if no retune adopts) set `ready/bench-release-preflight` at `58a0dd2d7feee721b19decff44f4606cdb152ecb` and queue the §3.5 preflight against `v0.5.22`.
+Current next action (1 December): read the physical §3.5 preflight for candidate `58a0dd2d7feee721b19decff44f4606cdb152ecb` against v0.5.22 (`88178376434fea67bcdb08db1eecc4f73f2ed1f6`) when its exact-pin bundle arrives. Both §5c families kept the shipped settings at this decoder pin. The readback delta below gives the recalibration receipt. Queue PR #1977 replaced the completed sweep with `bench-release-preflight`, whose branch and ready tag resolve to the candidate. Resume `release-0-5-23--read-r3-preflight`, verify the digest, pins and frozen verdict, record the preflight receipt, and retire the queue line. A verified PASS leads to the remaining publication gates in `docs/RELEASING.md`. A FAIL or INVALID requires disposition before publication.
 """
 why = """
 P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. Opened 30 November 2026 when `frontier.py brief` reported release due: 1 default-path software commit on master since v0.5.22, no live release claim.
@@ -43,5 +43,6 @@ links = [
   "frontier/deltas/2026-11-30-lane-walk-text-regression-repair-r2-preflight-pass.md",
   "frontier/deltas/2026-11-30-release-0-5-23-r2-preflight-pass.md",
   "frontier/deltas/2026-11-30-release-0523-recalibrate-r3-queued.md",
+  "frontier/deltas/2026-12-01-release-0523-recalibration-readback.md",
 ]
 depends_on = ["lane-walk-text-regression-repair"]
