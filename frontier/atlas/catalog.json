@@ -138,6 +138,14 @@
         "path": "frontier/atlas/products/2026-11-30-return-band-multi-interval.md"
       },
       "note": "SCOPED STRUCTURAL OBSTRUCTION (no timings or price): all 8 registered greedy complementary k-gram interval-union cells (K <= 32, d=2) fail the singleton-tail gate on both 233 primary and 116 held-out Wikidata blocks; 2 also fail total bytes. The 2 train-frozen vocabularies retain only 42.02-44.04% of matched held-out singleton-byte reduction vs 80%. One-gram additions are provably monotone in singleton/dictionary bytes; longer prefixes need not be. Independent finite output reproduced exactly (31,660 component and 34,282 monotonicity cases); archived 5,172-row audit and 862 control-row comparisons pass. These tested selection rules are not an impossibility theorem for every small interval union. No consumer witness or online cost; matched prebuilt band/direct-edge consumers remain the next falsifier. See valuations/2026-12-01-multi-interval-and-v6.md for append-only count/population corrections."
+    },
+    {
+      "id": "sampled-band-coarse-directory",
+      "source": {
+        "commit": "10a0022c9179be1fb8b0400874b05d2e4ce780ea",
+        "path": "frontier/atlas/constructors/2026-12-01-band-bipartite-v7-coarse-directory.md"
+      },
+      "note": "SCOPED STOP / NO ESTABLISHED BENEFIT for v7: changing the sampled BandBipartite destination directory from 32 to 128 rows preserves products but passes the frozen 5% sort+census reduction in only 1/8 primary cells and the 2% full-cost bound in 5/8. Tracked scratch falls about 1.1% in all eight. Independent audit verifies 580 raw timing rows and 100 displayed timing rows; directory partition test passes. Rust 1.90.0 Xeon 8573C WARM/EVICT64 diagnostic, not current decoder prices or a RePair F1a/F1b/F4a record. No unchanged rerun; distinct rank/materialisation work remains separate. See valuations/2026-12-01-v7-directory.md."
     }
   ]
 }
