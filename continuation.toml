@@ -1,0 +1,11 @@
+action = "read-r3-preflight"
+by = "codex"
+claim = "release-0-5-23"
+critical = true
+declared_at = 1796084886
+dep = "evidence:bench-release-preflight@58a0dd2d7feee721b19decff44f4606cdb152ecb"
+independent = false
+key = "release-0-5-23--read-r3-preflight"
+next = "Verify the new archive digest, both commit pins, and the frozen preflight judge against v0.5.22. Persist its receipt with the r3 recalibration evidence. On PASS verify the release gate and complete the release runbook. On FAIL or INVALID record the exact failed gate and follow its repair path. Retire the consumed queue line."
+priority = 1
+state = "waiting"
