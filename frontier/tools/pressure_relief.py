@@ -336,7 +336,8 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
         if lease.get("terminal") and lease.get("pr") != number:
             return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
         base = lease.get("base")
-        observed = (OBSERVED_ANCESTRY if ancestry is None else ancestry).get((base, head))
+        known = OBSERVED_ANCESTRY if ancestry is None else ancestry
+        observed = known.get((base, head)) if _pin(base) else None
         if observed is False:
             return Action(key, "blocked", reason=(
                 f"PR #{number} head {head} does not descend from the reserved work base "
