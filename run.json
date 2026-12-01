@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "8583dc53288e01c6",
   "custody_deadline": "2026-12-01T22:50:01Z",
   "mode": "swarm",
-  "reason": "Peers 6, 9, 10 retired after depart --repo exit 0, 0 active holds, PRs #2097 (851055cd), #2099 (3fcfa2b2), #2100 (4b5c5c04) merged; native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=7",
+  "reason": "Peers 5, 6, 9, 10 retired after depart --repo exit 0, 0 active holds, PRs #2097 #2099 #2100 #2101 merged; native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=6",
   "requested": 40,
   "started": 10,
   "started_at": "2026-12-01T20:50:01Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-12-01T21:08:05Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-01T21:09:13Z"
 }
