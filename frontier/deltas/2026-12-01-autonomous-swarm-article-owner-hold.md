@@ -9,5 +9,5 @@ evidence: PR #2024 at 733aff4221ee85292af6bb1d8a49e8aeb89c7dc2; comments 7322161
 **What's next:** Owner review of the existing five-part draft; integrate only after the reserved decision and applicable checks. Park the exact-head reservation via yield-review after the metadata record is durable. No successor or unrelated regulatory work is authorised by this departure.
 **Caveats:** No complete editorial or numerical source audit was performed. The legacy pre-commit status was success; two failed check runs remain unclassified because no merge is being attempted and the first log fetch was denied. Do not infer CI success or publication readiness.
 **Sensed:** A prose owner-review gate supplied apparent regulatory work until represented in needs_louis; the same record restores the existing external/eligible distinction.
-**Incidents:** persisted frontier/incidents/2026-12-01T212600Z-39320d.md
+**Incidents:** persisted frontier/incidents/2026-12-01T212141Z-39320d.md
 **Utility:** 2 | removes an owner-held draft from independently takeable regulatory supply without changing an admission or publication rule.
