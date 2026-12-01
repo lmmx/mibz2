@@ -633,6 +633,74 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         self.assertFalse(after["eligible"])
         self.assertFalse(after.get("alarms"))
 
+    def test_released_producer_divergence_matches_acquisition_refusal(self):
+        """Frozen stop test: two descendants, one released lease, exact-head supply."""
+        from unittest import mock
+        tf = self.tf
+        head, pr = self._pr("c2", 66, self._implement)
+        (self.sb.seed / "docs" / "advance.md").write_text("advance master\n")
+        tf._git(self.sb.seed, "add", "docs/advance.md")
+        tf._git(self.sb.seed, "commit", "-m", "advance producer base")
+        tf._git(self.sb.seed, "push", "origin", "master")
+        producer = self._mod("producer-base", [])
+        producer.claim("c2", "producer", 1)
+        lease = producer.holds()["c2"][1]
+        base = lease["base"]
+        producer.main(["frontier", "release", "c2", "--session", lease["session"]])
+        taker = self._mod("taker-base", [pr])
+        taker.git("fetch", "-q", "origin", "refs/pull/66/head")
+        claims = {"c2": taker._trunk_item("c2")}
+
+        def sensed(pin, row, ancestry):
+            return p.sensed_frontier(
+                [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[row],
+                head_cards={row["number"]: p.head_card(taker, pin, "c2")},
+                ancestry={(base, pin): ancestry})
+
+        self.assertIs(p.producer_ancestry(taker, base, head), False)
+        blocked = sensed(head, pr, False)
+        self.assertFalse(blocked["eligible"])
+        self.assertEqual(p.recovery_supply(blocked, ordinary=0, pending=0, remaining=8), 0)
+        text = "\n".join(p.frontier_lines(blocked))
+        self.assertIn(head, text)
+        self.assertIn(base, text)
+        self.assertIn("does not descend", text)
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaisesRegex(SystemExit, "does not descend"):
+                taker.take_review("c2", 66, head, "taker", 1, recover=True)
+
+        unknown = sensed(head, pr, None)
+        self.assertFalse(unknown["eligible"])
+        self.assertIn("ancestry unknown", "\n".join(p.frontier_lines(unknown)))
+
+        # The same released lease permits a head descending from its recorded base.
+        good_head, good_pr = self._pr("c2", 67, self._implement)
+        taker.git("fetch", "-q", "origin", "refs/pull/67/head")
+        self.assertIs(p.producer_ancestry(taker, base, good_head), True)
+        good = sensed(good_head, good_pr, True)
+        self.assertEqual(p.recovery_supply(good, ordinary=0, pending=0, remaining=8), 1)
+        with mock.patch.object(taker, "read_pr", return_value=good_pr):
+            taker.take_review("c2", 67, good_head, "taker", 1, recover=True)
+        self.assertEqual(taker.holds()["c2"][1]["pr_head"], good_head)
+
+    def test_producer_ancestry_requires_known_complete_negative_evidence(self):
+        from unittest import mock
+        f = mock.Mock()
+        base, head = "a" * 40, "b" * 40
+        f.git.return_value = (128, "unavailable object")
+        self.assertIsNone(p.producer_ancestry(f, base, head))
+        f.git.side_effect = [(1, ""), (0, "true")]
+        self.assertIsNone(p.producer_ancestry(f, base, head))
+        f.git.side_effect = [(1, ""), (128, "unknown history")]
+        self.assertIsNone(p.producer_ancestry(f, base, head))
+        f.git.side_effect = [(1, ""), (0, "false")]
+        self.assertIs(p.producer_ancestry(f, base, head), False)
+        f.git.side_effect = [(0, "")]
+        self.assertIs(p.producer_ancestry(f, base, head), True)
+        f.git.side_effect = AssertionError("invalid pin must not reach git")
+        self.assertIsNone(p.producer_ancestry(f, None, head))
+        self.assertIsNone(p.producer_ancestry(f, base, "missing"))
+
 
 if __name__ == "__main__":
     unittest.main()
