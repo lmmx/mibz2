@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 210" width="920" height="210" role="img" aria-labelledby="motif-rhizome-title motif-rhizome-desc">
+  <title id="motif-rhizome-title">Editorial motif: rhizomatic participant trajectories routing around an obstruction</title>
+  <desc id="motif-rhizome-desc">Abstract editorial illustration of an acentric web of peer trajectories with no central trunk. Where a fracture blocks one route, trajectories branch smoothly around it and rejoin the network along alternate lines, illustrating asignifying rupture.</desc>
+  <defs>
+    <style>
+      .bg { fill: #faf9f5; stroke: #e5e2d8; stroke-width: 1; }
+      .edge-soft { fill: none; stroke: #cbd5e1; stroke-width: 1.4; stroke-linecap: round; }
+      .edge-live { fill: none; stroke: #0f766e; stroke-width: 2; stroke-linecap: round; opacity: 0.72; }
+      .edge-alt { fill: none; stroke: #4f46e5; stroke-width: 1.8; stroke-linecap: round; opacity: 0.65; }
+      .edge-broken { fill: none; stroke: #b45309; stroke-width: 1.8; stroke-dasharray: 5 5; opacity: 0.55; }
+      .node { fill: #ffffff; stroke: #0f766e; stroke-width: 2; }
+      .node-alt { fill: #ffffff; stroke: #4f46e5; stroke-width: 2; }
+      .obs { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.6; stroke-dasharray: 4 3; }
+      .lbl { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11px; fill: #475569; letter-spacing: 0.03em; }
+      .lbl-obs { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 600; fill: #b91c1c; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim-dot { opacity: 0.9; }
+      }
+    </style>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#faf9f5" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#eef2ff" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="209" rx="10" class="bg"/>
+  <rect x="1" y="1" width="918" height="208" rx="10" fill="url(#wash)"/>
+
+  <!-- Background cross-links (non-tree cycles) -->
+  <path class="edge-soft" d="M 65 110 C 130 45, 220 45, 285 88"/>
+  <path class="edge-soft" d="M 65 110 C 135 165, 215 165, 285 132"/>
+  <path class="edge-soft" d="M 175 60 C 215 95, 245 125, 285 132"/>
+  <path class="edge-soft" d="M 285 88 C 340 42, 435 28, 535 46"/>
+  <path class="edge-soft" d="M 285 132 C 350 175, 455 182, 555 162"/>
+  <path class="edge-soft" d="M 535 46 C 625 56, 705 78, 795 62"/>
+  <path class="edge-soft" d="M 555 162 C 640 155, 725 138, 845 118"/>
+  <path class="edge-soft" d="M 665 104 C 715 70, 765 65, 795 62"/>
+  <path class="edge-soft" d="M 665 104 C 725 135, 785 142, 845 118"/>
+
+  <!-- Blocked direct corridor -->
+  <path class="edge-broken" d="M 285 110 L 405 110"/>
+  <path class="edge-broken" d="M 505 110 L 665 104"/>
+  <g transform="translate(455, 110)">
+    <rect x="-46" y="-22" width="92" height="44" rx="8" class="obs"/>
+    <text x="0" y="-3" text-anchor="middle" class="lbl-obs">Obstruction</text>
+    <text x="0" y="12" text-anchor="middle" class="lbl" style="font-size:10px; fill:#991b1b;">ruptured path</text>
+  </g>
+
+  <!-- Active rerouted trajectories (upper and lower bypasses) -->
+  <path id="traj-top" class="edge-live" d="M 65 110 C 135 55, 215 55, 285 88 C 365 32, 485 24, 585 52 C 665 74, 745 50, 845 84"/>
+  <path id="traj-bot" class="edge-alt" d="M 65 110 C 140 162, 215 158, 285 132 C 368 182, 495 184, 595 154 C 680 128, 755 148, 845 118"/>
+  <path id="traj-mid" class="edge-live" style="stroke-dasharray: 2 0; opacity: 0.45;" d="M 175 60 C 245 48, 345 162, 455 168 C 565 174, 620 75, 735 72 C 790 70, 820 96, 845 84"/>
+
+  <!-- Nodes (stateful frontier sites, no root) -->
+  <circle cx="65" cy="110" r="5.5" class="node"/>
+  <circle cx="175" cy="60" r="4.5" class="node-alt"/>
+  <circle cx="285" cy="88" r="5" class="node"/>
+  <circle cx="285" cy="132" r="5" class="node-alt"/>
+  <circle cx="535" cy="46" r="4.5" class="node"/>
+  <circle cx="595" cy="154" r="5" class="node-alt"/>
+  <circle cx="665" cy="104" r="4.5" class="node"/>
+  <circle cx="795" cy="62" r="4.5" class="node"/>
+  <circle cx="845" cy="84" r="5.5" class="node"/>
+  <circle cx="845" cy="118" r="5.5" class="node-alt"/>
+
+  <!-- Animated participant particles (SMIL; static fallback positioned at start coordinates) -->
+  <circle cx="285" cy="88" r="4.5" fill="#0d9488" class="anim-dot">
+    <animateMotion dur="9s" repeatCount="indefinite" path="M 65 110 C 135 55, 215 55, 285 88 C 365 32, 485 24, 585 52 C 665 74, 745 50, 845 84"/>
+  </circle>
+  <circle cx="595" cy="154" r="4.5" fill="#4f46e5" class="anim-dot">
+    <animateMotion dur="11s" begin="1.5s" repeatCount="indefinite" path="M 65 110 C 140 162, 215 158, 285 132 C 368 182, 495 184, 595 154 C 680 128, 755 148, 845 118"/>
+  </circle>
+  <circle cx="665" cy="104" r="3.8" fill="#14b8a6" class="anim-dot">
+    <animateMotion dur="10s" begin="3.2s" repeatCount="indefinite" path="M 175 60 C 245 48, 345 162, 455 168 C 565 174, 620 75, 735 72 C 790 70, 820 96, 845 84"/>
+  </circle>
+
+  <!-- Minimal editorial caption labels inside frame -->
+  <text x="24" y="26" class="lbl" style="font-weight:600; fill:#334155;">RHIZOMATIC CONTINUATION</text>
+  <text x="896" y="26" text-anchor="end" class="lbl">no central trunk · trajectories reroute around rupture</text>
+  <text x="24" y="196" class="lbl" style="font-size:10px;">interchangeable participants</text>
+  <text x="896" y="196" text-anchor="end" class="lbl" style="font-size:10px;">shared frontier state</text>
+</svg>
