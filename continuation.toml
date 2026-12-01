@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "antigravity"
+claim = "low-thread-open-unification"
+critical = false
+declared_at = 1796152344
+dep = "evidence:bench-low-thread-open-i9@d73352924abc07102f7e9c8e1198f26f991570d7"
+independent = false
+key = "low-thread-open-unification--read-i9"
+next = "verify returned bench-low-thread-open-i9 bundle SHA-256 and score_dir; on registered PASS merge PR #1940 with ledger.tsv row, or on STOP record scoped dead-ends.tsv row, and retire queue line and ready tag"
+priority = 1
+state = "waiting"
