@@ -1,0 +1,11 @@
+action = "integrate-dependency-consolidation"
+by = "codex"
+claim = "scanner-post-a3-direct-u8-avx2"
+critical = false
+declared_at = 1796149334
+dep = "pr:2019@facc718cc14a114bf16d38114f90a23983fb6af0"
+independent = true
+key = "scanner-post-a3-direct-u8-avx2--integrate-dependency-consolidation"
+next = "Read the claim and primary readback, then take-review scanner-post-a3-direct-u8-avx2 --pr 2019 --head facc718cc14a114bf16d38114f90a23983fb6af0 --by <agent>; integrate the card-plus-records consolidation on applicable exact-head checks. Retain idea status and the frozen stop test."
+priority = 2
+state = "waiting"
