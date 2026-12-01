@@ -1,0 +1,12 @@
+{
+  "topic": "01f0c1df49b0a1069e6efc94",
+  "evidence_fingerprint": "dc2d165a3fce968a773794d0e886c456f09410a6c8abec30aec4cb34e71a9dc0",
+  "blog_tree": "5e3a4d79ac48d522d05550012fb1c211c2342ea7",
+  "disposition": "not-news",
+  "posts": {
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "365c1313721e8cc1980a5837fedef3407767eb1f",
+    "docs/site/blog/2026-11-30-leaner-run-length-expander.md": "ad5747d0a23e02e6f1fee9ed9f6a22934dda9bdc",
+    "docs/site/blog/2026-11-02-memory-level-parallelism-notes.md": "83ab208bc5962e897ffb254c34b44743926ddd62"
+  },
+  "reason": "This work item is an editorial reassessment of the existing text-walk finding, not another research result or software advance. The source delta refreshed topic 13358d75f06acdef2082a871 after the expander article appeared; it introduced no new measurement. Cold readback of evidence commit 60b963b4, bundle SHA-256 1cea4cbeb35f524cd4e0e3ffaea38f3172809ad072ad6821f28fac95b5d63440, and fill_rate.py reproduces all four displayed cells, including six versus eight workers on ten cores: 54.55 versus 68.60 ms and derived whole-decode L2-fill proxies of 93.2 versus 72.4 GB/s. The scaling article section 2 covers the earlier worker-count curves; the expander article section 3 covers a different stage. The memory-level-parallelism notes now explain demand-only counter limitations in 'Prefetch and demand-only counts', but do not report this later generated-text experiment. Search of the dated blog corpus found no publication of these text-walk counter cells. The original finding's update obligation remains under 13358d75f06acdef2082a871, alongside the pinned-clock topic 184e04f5926435025b176ba6; do not open another article for this reassessment. A later update must keep process-wide rate estimates distinct from measured walk-only bandwidth, preserve the frozen IN-CORE verdict's event scope, and leave the benefit of a dedicated concurrency cap unclaimed until tested. This mark settles only the process delta, not the original finding's coverage."
+}
