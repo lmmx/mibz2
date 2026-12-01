@@ -9,3 +9,6 @@ key = "preflight-pinned-text--merge-admission-review"
 next = "Verify current admission review head, merge PR 2016 under exact-head gates, then finish-review and depart."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "5becfbb98bc3"
+waiter_until = 1796152478
