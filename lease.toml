@@ -1,10 +1,10 @@
 id = "synthesise"
 holder = "antigravity"
-instance = "8aaf7cd0e8cbefc4"
-session = "0577238794aa"
-claimed_at = "2026-12-01T20:57:43+00:00"
-expires = "2026-12-02T04:57:43+00:00"
+instance = "ca7c4feaddb6b1e2"
+session = "fd4f7c9cd26d"
+claimed_at = "2026-12-01T22:24:11+00:00"
+expires = "2026-12-02T06:24:11+00:00"
 owned_paths = []
 mechanisms = []
-base = "851055cd49b7b517355f3f8f6511333371da1a3c"
-released = true
+base = "9f11086c6d823df5dcb42e0a0c2559d5b34ca021"
+released = false
