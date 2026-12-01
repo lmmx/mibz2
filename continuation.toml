@@ -1,0 +1,11 @@
+action = "merge-consolidation-2031"
+by = "antigravity"
+claim = "admission-read-window"
+critical = false
+declared_at = 1796152300
+dep = "pr:2031@4315812652a6a3d3de70cc42f9903f0a469862fc"
+independent = false
+key = "admission-read-window--merge-consolidation-2031"
+next = "take-review admission-read-window --pr 2031 --head 4315812652a6a3d3de70cc42f9903f0a469862fc, verify, check exact-head green CI and max_open_claims, merge, finish-review"
+priority = 1
+state = "waiting"
