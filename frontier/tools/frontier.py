@@ -1221,15 +1221,45 @@ def _is_frontier_record(cid, path):
     )
 
 
-def admission_shaped(cid, paths):
+_ANY_CARD = object()
+
+
+def _card_paths(cid):
+    """The two places a card for `cid` can live: a claim, or a blog card."""
+    return (f"frontier/claims/{cid}.toml", f"frontier/blog/{cid}.toml")
+
+
+def trunk_card_path(cid):
+    """`cid`'s card path on origin/master (claims or blog), or None when it has none."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", cid or ""):
+        return None
+    for path in _card_paths(cid):
+        if git("cat-file", "-e", f"origin/master:{path}")[0] == 0:
+            return path
+    return None
+
+
+def admission_shaped(cid, paths, card=_ANY_CARD):
     """True iff a PR changes only `cid`'s own card plus delta/incident records.
 
     Such a PR is a consolidation (admission, narrowing, rest) of the claim, not an
-    implementation of it. Unknown paths (None) are never admission-shaped.
+    implementation of it. Unknown paths (None) are never admission-shaped. The card is
+    `frontier/claims/{cid}.toml` or `frontier/blog/{cid}.toml`, exactly one of them; when
+    ``card`` is passed explicitly (trunk's location, `trunk_card_path`), only that exact
+    card path is accepted and ``None`` fails closed.
     """
-    card = f"frontier/claims/{cid}.toml"
-    return bool(paths) and card in paths and all(
-        p == card or p.startswith(ADMISSION_RECORD_PREFIXES) for p in paths
+    if not paths or not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+        return False
+    valid = _card_paths(cid)
+    if card is _ANY_CARD:
+        allowed = valid
+    elif card in valid:
+        allowed = (card,)
+    else:
+        return False
+    touched = [p for p in valid if p in paths]
+    return len(touched) == 1 and touched[0] in allowed and all(
+        p == touched[0] or p.startswith(ADMISSION_RECORD_PREFIXES) for p in paths
     )
 
 
@@ -1258,10 +1288,11 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         paths = pr_paths(number, head)
         if paths is None:
             sys.exit(f"cannot read PR #{number}'s exact diff; refusing integration transition")
-        if not admission_shaped(cid, paths):
+        card_path = trunk_card_path(cid)
+        if not admission_shaped(cid, paths, card_path):
             sys.exit(f"{cid} is {trunk.get('status')}: PR #{number} implements an unadmitted claim; "
                      f"admit it first with `frontier.py claim {cid} --consolidate`")
-        rc, body = git("show", f"{head}:frontier/claims/{cid}.toml")
+        rc, body = git("show", f"{head}:{card_path}")
         try:
             c = tomllib.loads(body) if rc == 0 else {}
         except tomllib.TOMLDecodeError:
@@ -4795,11 +4826,14 @@ def claim(cid, by, hours, consolidate=False):
                 sys.exit(f"{cid} already has a pending PR; finish it before starting again{hint}")
             # Admission of an unadmitted claim is the dependency its pending implementation
             # PR waits on; it owns no paths. A pending consolidation PR is not duplicated.
+            card_path = trunk_card_path(cid)
             for pr in mine_prs:
                 paths = pr_paths(pr["number"], pr["head"]["sha"])
-                if paths is None or admission_shaped(cid, paths):
+                if paths is None or card_path is None or admission_shaped(cid, paths, card_path):
+                    detail = (" (exact diff unreadable)" if paths is None
+                              else " (trunk card location unreadable)" if card_path is None else "")
                     sys.exit(f"{cid} already has a pending consolidation PR #{pr['number']}"
-                             + ("" if paths is not None else " (exact diff unreadable)")
+                             + detail
                              + f"; integrate it with `take-review {cid} --pr {pr['number']} "
                              f"--head {pr['head']['sha']}`")
             print(f"note: pending PR(s) {', '.join('#' + str(pr['number']) for pr in mine_prs)} "
@@ -5605,7 +5639,8 @@ def main(argv):
         # integration of a card-plus-records PR (take-review's only admission path) is that
         # decision, whatever status it leaves; anything else under it is implementation.
         consolidating = (lease.get("phase") == "integration"
-                         and admission_shaped(cid, pr_paths(lease["pr"], lease["pr_head"])))
+                         and admission_shaped(cid, pr_paths(lease["pr"], lease["pr_head"]),
+                                              trunk_card_path(cid)))
         if (lease.get("purpose") == "consolidation" and c.get("status") != "open"
                 and not consolidating):
             sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "
