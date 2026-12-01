@@ -9,3 +9,6 @@ key = "permutation-atlas-valuation--integrate-multi-interval"
 next = "Verify the exact PR head and applicable checks; merge the atlas audit, record disposition and release the claim."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "e16579da0d37"
+waiter_until = 1796144149
