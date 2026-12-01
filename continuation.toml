@@ -9,3 +9,6 @@ key = "flux-equivalent-peer-custody--merge-consolidation-2006"
 next = "Verify exact head and applicable checks, merge the bounded consolidation, then release its hold"
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "9cc086d2597b"
+waiter_until = 1796149710
