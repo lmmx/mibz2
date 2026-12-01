@@ -43,6 +43,25 @@ These runs inform; they don't decide. Nothing merges or releases on a release-sc
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
 
+### 2026-12-01: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.23** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-01-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.23>)
+
+**`wikidata`**
+
+| threads | 0.5.23 wall (median) | lbzip2 2.5 wall (median) | 0.5.22 wall (median) | lbzip2 2.5 against 0.5.23 | 0.5.22 against 0.5.23 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.364 s | 2.512 s | 0.356 s | \+594.9% (+576.5, +613.8) **slower** | −0.3% (−3.4, +2.8) |
+| 2 | 0.212 s | 1.331 s | 0.215 s | \+531.3% (+521.8, +540.8) **slower** | \+1.5% (+0.4, +2.6) **slower** |
+| 4 | 0.134 s | 0.713 s | 0.135 s | \+434.3% (+425.0, +443.8) **slower** | \+0.5% (−1.9, +2.9) |
+| 8 | 0.058 s | 0.514 s | 0.065 s | \+788.7% (+784.5, +792.9) **slower** | \+12.6% (+11.4, +13.9) **slower** |
+| 10 | 0.052 s | 0.505 s | 0.058 s | \+877.3% (+867.2, +887.4) **slower** | \+12.1% (+11.5, +12.8) **slower** |
+| 12 | 0.055 s | 0.508 s | 0.059 s | \+815.3% (+791.3, +840.0) **slower** | \+9.5% (+3.8, +15.5) **slower** |
+| 16 | 0.055 s | 0.501 s | 0.059 s | \+798.2% (+753.6, +845.2) **slower** | \+8.2% (+2.7, +14.1) **slower** |
+| 20 | 0.057 s | 0.491 s | 0.058 s | \+747.0% (+701.9, +794.5) **slower** | \+2.4% (−3.6, +8.8) |
+
+Every arm's output was the same bytes as the reference's.
+
 ### 2026-11-30: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
 10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.22** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-11-30-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.22>)
@@ -706,7 +725,12 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 1 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0523---2026-12-01>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.22...v0.5.23>)
 
+Sanity check: since \#1783 the shipped plan at 7 and 9 threads is six and seven lazy workers, so 5 threads is the only count where `mibz2-workers-w` still runs the shipped plan.
+
 - Measured before release.
+- 2 threads: within-fast is 1.015 \[0.998, 1.032\], so this pooled step is not a demonstrated decoder change.
+- 12 and 16 threads: the same-mode ratios are 1.075 \[1.036, 1.115\] and 1.068 \[1.017, 1.122\].
+- 8 and 10 threads: the wall-only mode classifier put every 0.5.22 run in its slow mode and every 0.5.23 run in its fast mode, so it cannot separate mode from decoder there.
 
 **Changes:** support verified terminal retirement for an explicitly requested pulse ([\#1784](<https://github.com/lmmx/mibz2/pull/1784>)); admit independently bounded concurrent pulses; take-review --recover for orphaned undeclared PRs ([\#1758](<https://github.com/lmmx/mibz2/pull/1758>)); band-space disjoint-class online constructor baseline for f1a ([\#1782](<https://github.com/lmmx/mibz2/pull/1782>)); text walk L3 cell for the i9 (fallback-walk-footprint, question 1) ([\#1732](<https://github.com/lmmx/mibz2/pull/1732>)); fetch pinned atlas evidence in shallow clones; recover missing release tags on shallow clones ([\#1809](<https://github.com/lmmx/mibz2/pull/1809>)); verify accepts an exact-head consolidation integration that keeps an idea ([\#1789](<https://github.com/lmmx/mibz2/pull/1789>)); flag and delta headers can no longer lift a flag or pass check ([\#1741](<https://github.com/lmmx/mibz2/pull/1741>)); sensed recovery judges the exact-head card as take-review does ([\#1733](<https://github.com/lmmx/mibz2/pull/1733>)); check names mistyped config.toml settings and the omitted limits\_file ([\#1727](<https://github.com/lmmx/mibz2/pull/1727>)); trim pinned 7T and 9T to six and seven lazy workers on the i9 ([\#1783](<https://github.com/lmmx/mibz2/pull/1783>)); promote bounded-slab 4-lane forward walk to default OpenCells ([\#1775](<https://github.com/lmmx/mibz2/pull/1775>)).
 
