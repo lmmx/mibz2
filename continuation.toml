@@ -1,0 +1,11 @@
+action = "integrate-retain"
+by = "codex"
+claim = "bootstrap-recovery-admission"
+critical = false
+declared_at = 1796148996
+dep = "pr:2009@bf42b857c140b493af014ee29214cf5b6e063617"
+independent = true
+key = "bootstrap-recovery-admission--integrate-retain"
+next = "Acquire take-review bootstrap-recovery-admission for PR 2009 at bf42b857c140b493af014ee29214cf5b6e063617 from an independent checkout; verify, merge on applicable exact-head checks, then finish-review. The card remains idea and its producer consolidation hold is released."
+priority = 1
+state = "waiting"
