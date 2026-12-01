@@ -9,6 +9,6 @@ evidence: 10a0022c9179be1fb8b0400874b05d2e4ce780ea; frontier/deltas/2026-12-01-p
 **What's next:** integrate the card-and-records consolidation through independent take-review after the producer hold releases (the idea-state verify gate requires an integration lease), then implement the existing between-release claim with unavailable-classifier coverage and independent exact-head review; preserve conservative compiler/build-input handling. Release 0.5.23 is already complete.
 **Caveats:** this is not an implementation, runtime regression test or historical UI replay; current classification does not prove what a prior session displayed.
 **Sensed:** the advertised #1864 recovery refused producer-base ancestry before acquisition; existing recovery-producer-base-ancestry owns that known mismatch. Two consolidation acquisitions lost the shared admission CAS; the third printed acquired.
-**Incidents:** none
+**Incidents:** persisted frontier/incidents/2026-12-01T181000Z-c294a7.md; the first release push failed in remote object unpacking, and one fresh ordinary release succeeded.
 **Utility:** 2 | removes an incorrect implementation premise and identifies concrete remaining release-scope branches.
 **Retain obligations:** ce54b121f168 | normal-path invalidation already works for the cited edit, but the freshness and unavailable-classifier discrepancies remain; narrow the implementation rather than drop the obligation.
