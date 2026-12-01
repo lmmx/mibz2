@@ -9,7 +9,7 @@ evidence: 10a0022c9179be1fb8b0400874b05d2e4ce780ea; research/permutation-constru
 **What's next:** A prospective bounded diagnostic or implementation can separate/fuse those passes while preserving the sampled product and rollback. One concrete inspection point is elim_v.clear() followed by reserve(need_cap - capacity()): Vec::reserve is relative to length, so when capacity < need_cap <= 2*capacity this call need not reserve need_cap. Whether growth occurs and costs anything on the measured workload is unknown. Freeze a distinct comparator before timings; do not assume this explains the aggregate rank cost.
 **Caveats:** No new timing, exactness run, allocation census, record or decoder price. v7's Rust 1.90.0 Xeon cell is not a repeat or replacement of v6's Rust 1.99.1 Haswell cell. The original constructor stop test is byte-identical.
 **Sensed:** The advertised #1864 recovery refused reserved-base ancestry, already tracked by #1996; acquisition races and live holds led to this different available contribution.
-**Incidents:** persisted frontier/incidents/2026-12-01T180250Z-e41a07.md.
+**Incidents:** persisted frontier/incidents/2026-12-01T180250Z-e41a07.md and frontier/incidents/2026-12-01T181450Z-4ebc70.md (incorrect continuation pin, superseded before action).
 **Utility:** 2 | Carries frozen negative boundaries into the next takeable constructor question and identifies a source-level reservation hypothesis without inventing a gain.
 **Addresses:** 2026-12-01-atlas-multi-interval-and-v6.md
 **Retain obligations:** b5fc8f9336a1 | Distinct rank/materialisation work or first exact baselines remain credible; unchanged v6 and directory-width retries do not.
