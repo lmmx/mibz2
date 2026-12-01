@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" role="img" aria-labelledby="fig3-title fig3-desc">
   <title id="fig3-title">Figure 3: Narrowing the Pulse Barrier and Separating Three Distinct Capacities</title>
-  <desc id="fig3-desc">Three-band causal diagram. Top panel shows the original global boolean barrier where an unrelated active reswarm blocked Pulse A generation five even after all 32 pulse peers archived and workstation evidence returned. Middle panel shows the repaired barrier separating local custody from shared material constraints. Bottom strip distinguishes harness launch capacity, physical compute capacity, and frontier absorption capacity from the 40-peer shared-devbox experiment.</desc>
+  <desc id="fig3-desc">Three-band causal diagram. Top panel shows the original global boolean barrier where an unrelated reswarm (40 started, 5 retired, 35 unarchived) blocked Pulse A generation five even after all 32 pulse peers archived and workstation evidence returned. Middle panel shows a counterfactual paired replay of the repaired PR #1808 predicate separating local custody from shared material constraints (not a real resumed historical generation 5). Bottom strip distinguishes harness launch capacity, physical compute capacity, and frontier absorption capacity from the 40-peer shared-devbox experiment.</desc>
   <defs>
     <style>
       .frame { fill: #fafaf8; stroke: #e2e8f0; stroke-width: 1.2; }
@@ -44,7 +44,7 @@
 
   <rect x="36" y="116" width="240" height="48" rx="8" class="box" style="stroke:#d97706;"/>
   <text x="156" y="136" text-anchor="middle" class="h2" style="fill:#92400e;">Unrelated Reswarm B</text>
-  <text x="156" y="153" text-anchor="middle" class="sub">Different custodian · 40 started, 35 active</text>
+  <text x="156" y="153" text-anchor="middle" class="sub">40 started, 5 retired, 35 unarchived</text>
 
   <line x1="276" y1="80" x2="386" y2="102" class="arr-dark" marker-end="url(#m3-dark)"/>
   <line x1="276" y1="140" x2="386" y2="118" class="arr-red" marker-end="url(#m3-red)"/>
@@ -63,12 +63,12 @@
     <animate attributeName="opacity" values="1;0.25;1" dur="2.2s" repeatCount="indefinite"/>
   </circle>
 
-  <!-- MIDDLE PANEL: After -->
+  <!-- MIDDLE PANEL: Counterfactual / Replay -->
   <rect x="20" y="194" width="920" height="164" rx="10" class="p-grn"/>
-  <text x="36" y="216" class="h1" style="fill:#065f46;">After: Local Custody + Shared Material Constraints (Integrated Repair)</text>
+  <text x="36" y="216" class="h1" style="fill:#065f46;">Counterfactual / Replay of Repaired Predicate (PR #1808 — not a real reopened Gen 5)</text>
 
   <rect x="36" y="232" width="240" height="48" rx="8" class="box" style="stroke:#059669;"/>
-  <text x="156" y="252" text-anchor="middle" class="h2" style="fill:#065f46;">Pulse A (Gen 4 complete)</text>
+  <text x="156" y="252" text-anchor="middle" class="h2" style="fill:#065f46;">Pulse A (paired replay)</text>
   <text x="156" y="269" text-anchor="middle" class="sub">Own local custody = 0 unarchived</text>
 
   <rect x="36" y="292" width="240" height="48" rx="8" class="box"/>
@@ -89,8 +89,8 @@
   <text x="679" y="279" text-anchor="middle" class="sub" style="fill:#15803d; font-weight:700;">CLEAR</text>
 
   <rect x="724" y="255" width="198" height="64" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
-  <text x="823" y="281" text-anchor="middle" class="h2" style="fill:#065f46;">Admit Bounded Gen 5</text>
-  <text x="823" y="300" text-anchor="middle" class="sub">Decoupled lifecycles; shared caps hold</text>
+  <text x="823" y="281" text-anchor="middle" class="h2" style="fill:#065f46;">Predicate Clears (Replay)</text>
+  <text x="823" y="300" text-anchor="middle" class="sub">Admits bounded peer; shared caps hold</text>
   <circle cx="670" cy="287" r="3.8" fill="#16a34a">
     <animate attributeName="cx" values="644;714" dur="2.4s" repeatCount="indefinite"/>
   </circle>

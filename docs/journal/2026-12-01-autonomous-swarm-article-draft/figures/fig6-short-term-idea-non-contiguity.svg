@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="fig6-title fig6-desc">
+  <title id="fig6-title">Figure 6: Short-Term Contributions Acting Across Discontinuity via a Durable Medium</title>
+  <desc id="fig6-desc">Conceptual architectural diagram contrasting ephemeral short-lived participant sessions along the top band with durable shared regions of inquiry along the bottom band (Permutation Atlas ledgers, deltas, and structural records). Disposable Session A deposits an exact unpriced result and retires (forgetting conversational scaffolding). Across a temporal discontinuity and an intervening unrelated session, Session C working on a different inquiry retrieves that exact result when conditions shift. Explicitly labelled as a conceptual repository design for non-contiguous reuse, not biological memory or a proved cross-fertilisation.</desc>
+  <defs>
+    <style>
+      .frame { fill: #fafaf8; stroke: #e2e8f0; stroke-width: 1.2; }
+      .band-top { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; }
+      .band-bot { fill: #eef2ff; stroke: #c7d2fe; stroke-width: 1.2; }
+      .h1 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .h2 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 10px; fill: #475569; }
+      .sess { fill: #ffffff; stroke: #64748b; stroke-width: 1.5; }
+      .art { fill: #ffffff; stroke: #4f46e5; stroke-width: 1.8; }
+      .plat { fill: #e0e7ff; stroke: #6366f1; stroke-width: 1.2; }
+      .arr-dep { fill: none; stroke: #4f46e5; stroke-width: 1.8; }
+      .arr-ret { fill: none; stroke: #0d9488; stroke-width: 2; stroke-dasharray: 5 3; }
+      .rupt { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim { display: none; }
+      }
+    </style>
+    <marker id="m6-ind" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="m6-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="398" rx="12" class="frame"/>
+
+  <!-- Top band: Disposable Short-Term Sessions -->
+  <rect x="20" y="18" width="920" height="140" rx="10" class="band-top"/>
+  <text x="36" y="40" class="h1">Disposable Participant Sessions (Bounded Context · Forgetting Discards Chat Scaffolding)</text>
+
+  <!-- Session A -->
+  <rect x="44" y="56" width="210" height="76" rx="8" class="sess"/>
+  <text x="149" y="76" text-anchor="middle" class="h2">Session A · take one</text>
+  <text x="149" y="93" text-anchor="middle" class="sub">Bounded inquiry on Problem X</text>
+  <text x="149" y="109" text-anchor="middle" class="sub">Deposits exact receipt → retires</text>
+  <text x="149" y="123" text-anchor="middle" class="sub" style="fill:#64748b; font-style:italic;">context discarded</text>
+
+  <!-- Rupture / Discontinuity divider 1 -->
+  <line x1="298" y1="54" x2="298" y2="146" class="rupt"/>
+  <text x="298" y="150" text-anchor="middle" class="sub" style="font-size:9px;">rupture</text>
+
+  <!-- Session B (unrelated) -->
+  <rect x="342" y="56" width="210" height="76" rx="8" class="sess" style="stroke:#94a3b8;"/>
+  <text x="447" y="76" text-anchor="middle" class="h2" style="fill:#475569;">Session B · take one</text>
+  <text x="447" y="93" text-anchor="middle" class="sub">Unrelated work on another track</text>
+  <text x="447" y="109" text-anchor="middle" class="sub">No shared chat history with A</text>
+  <text x="447" y="123" text-anchor="middle" class="sub" style="fill:#64748b; font-style:italic;">departs cleanly</text>
+
+  <!-- Rupture / Discontinuity divider 2 -->
+  <line x1="598" y1="54" x2="598" y2="146" class="rupt"/>
+  <text x="598" y="150" text-anchor="middle" class="sub" style="font-size:9px;">distance / time</text>
+
+  <!-- Session C (later, different inquiry) -->
+  <rect x="642" y="56" width="274" height="76" rx="8" class="sess" style="stroke:#0d9488; stroke-width:1.8;"/>
+  <text x="779" y="76" text-anchor="middle" class="h2" style="fill:#0f766e;">Session C · later take one (Problem Y)</text>
+  <text x="779" y="93" text-anchor="middle" class="sub">Fresh context · new decoder price or lever</text>
+  <text x="779" y="109" text-anchor="middle" class="sub">Retrieves A's exact artefact across rupture</text>
+  <text x="779" y="123" text-anchor="middle" class="sub" style="fill:#0f766e; font-weight:600;">non-contiguous reuse (design goal)</text>
+
+  <!-- Bottom band: Durable Shared Medium -->
+  <rect x="20" y="188" width="920" height="168" rx="10" class="band-bot"/>
+  <text x="36" y="210" class="h1" style="fill:#312e81;">Durable Shared Medium (Enduring Regions of Inquiry · Append-Only Evidence)</text>
+
+  <!-- Plateau / Region 1 -->
+  <rect x="44" y="226" width="266" height="110" rx="10" class="plat"/>
+  <text x="177" y="246" text-anchor="middle" class="h2" style="fill:#312e81;">Region 1: Permutation Atlas</text>
+  <rect x="62" y="258" width="230" height="64" rx="6" class="art"/>
+  <text x="177" y="278" text-anchor="middle" class="h2" style="font-size:11px;">Exact Unpriced / Uneconomical Record</text>
+  <text x="177" y="294" text-anchor="middle" class="sub">Exact contract · verified bounds · cost ledger</text>
+  <text x="177" y="309" text-anchor="middle" class="sub" style="fill:#4338ca;">persists beyond Session A's lifetime</text>
+
+  <!-- Plateau / Region 2 -->
+  <rect x="346" y="226" width="236" height="110" rx="10" class="plat" style="fill:#ede9fe; stroke:#8b5cf6;"/>
+  <text x="464" y="246" text-anchor="middle" class="h2" style="fill:#4c1d95;">Region 2: Frontier Deltas &amp; Dead Ends</text>
+  <rect x="364" y="258" width="200" height="64" rx="6" class="art" style="stroke:#7c3aed;"/>
+  <text x="464" y="278" text-anchor="middle" class="h2" style="font-size:11px;">Scoped Obstructions &amp; Evidence</text>
+  <text x="464" y="294" text-anchor="middle" class="sub">Preserved verdicts · exact SHAs</text>
+  <text x="464" y="309" text-anchor="middle" class="sub" style="fill:#6d28d9;">forgetting scaffolding, keeping proof</text>
+
+  <!-- Plateau / Region 3 -->
+  <rect x="618" y="226" width="298" height="110" rx="10" class="plat" style="fill:#ccfbf1; stroke:#0d9488;"/>
+  <text x="767" y="246" text-anchor="middle" class="h2" style="fill:#115e59;">Region 3: Decoder Valuation &amp; Adoption</text>
+  <rect x="636" y="258" width="262" height="64" rx="6" class="art" style="stroke:#0d9488;"/>
+  <text x="767" y="278" text-anchor="middle" class="h2" style="font-size:11px;">Revaluation Under Changed Baseline</text>
+  <text x="767" y="294" text-anchor="middle" class="sub">Checks current decoder headroom &amp; gates</text>
+  <text x="767" y="309" text-anchor="middle" class="sub" style="fill:#0f766e;">cross-fertilisation = open hypothesis</text>
+
+  <!-- Arrow: Session A deposits into Atlas -->
+  <path d="M 149 132 L 149 254" class="arr-dep" marker-end="url(#m6-ind)"/>
+  <text x="158" y="176" class="sub" style="fill:#4338ca; font-weight:600;">durable deposit</text>
+
+  <!-- Curved non-contiguous arc: Atlas artefact -> Session C -->
+  <path id="noncontig-arc" d="M 292 288 C 430 344, 620 220, 725 136" class="arr-ret" marker-end="url(#m6-teal)"/>
+  <text x="530" y="176" text-anchor="middle" class="sub" style="fill:#0f766e; font-weight:700;">acts at a distance across discontinuity</text>
+
+  <!-- Subtle SMIL pulse along non-contiguous arc -->
+  <circle r="4" fill="#0d9488" class="anim">
+    <animateMotion dur="4.2s" repeatCount="indefinite" path="M 292 288 C 430 344, 620 220, 725 136"/>
+  </circle>
+
+  <!-- Footer boundary note -->
+  <text x="24" y="382" class="sub" style="font-size:9.5px;">Conceptual design only: LLM context is not biological short-term memory, a bounded task is not a Batesonian plateau, and unexpected cross-fertilisation remains a live hypothesis.</text>
+</svg>
