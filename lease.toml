@@ -1,10 +1,11 @@
-id = "synthesise"
+id = "aarch64-neon-pmull-kernels"
 holder = "antigravity"
-instance = "4dcbe4c199d39c47"
-session = "7e39d49e2ca2"
-claimed_at = "2026-12-01T19:11:17+00:00"
-expires = "2026-12-02T03:11:17+00:00"
+instance = "dc501839313a8d81"
+session = "8cdd73a77156"
+claimed_at = "2026-12-01T19:11:44+00:00"
+expires = "2026-12-02T03:11:44+00:00"
 owned_paths = []
 mechanisms = []
-base = "70fec446c8d85ab736855b8ee6df285d5f641e0e"
+base = "12587e49021bb4550e947aad71bf5a3a915f3125"
 released = false
+purpose = "consolidation"
