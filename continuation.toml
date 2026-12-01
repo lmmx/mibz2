@@ -1,0 +1,11 @@
+action = "review-trace-source-gate"
+by = "codex"
+claim = "low-thread-open-unification"
+critical = true
+declared_at = 1796149293
+dep = "manual:independent-review-of-1940-d73352924abc07102f7e9c8e1198f26f991570d7"
+independent = false
+key = "low-thread-open-unification--review-trace-source-gate"
+next = "Take-review low-thread-open-unification PR #1940 at exact head d73352924abc07102f7e9c8e1198f26f991570d7; independently review the test/trace-only fallback buffer and route repair plus the four-file source gate. Reuse unchanged C6 review, require green CI, acquire queue ownership, queue the frozen recipe, then read its hardware verdict before adoption."
+priority = 1
+state = "waiting"
