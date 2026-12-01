@@ -1,5 +1,5 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 1,
   "blocked": null,
   "bounds": {
@@ -20,11 +20,11 @@
     "window": 5
   },
   "mode": "flux",
-  "reason": "recruitment deadline 20:46Z passed: 1 of 40 attempts charged, 1 started; draining under custody. native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "final: 1 of 40 attempts charged, 1 started, 0 refused, 1 archived (unpushed_work false, READY TO ARCHIVE, no own live hold). Windows 1-3 deferred on integration congestion (17/13/13 pending) while four concurrent own-clone swarms (fe87cd/d92195/fca3c6/060758) worked the backlog; window 4 charged 1 of rate 1 after congestion cleared. Contribution: CODE RED #2053 path: #2096 merged (freed open slot, permutation-atlas-valuation to idea), #2097 merged (admit blog-card-admission-shaped); fix prepared on build/blog-card-admission-shaped f1297c37 (231 tests pass), handed to independent review (now held by antigravity). Recruitment closed at deadline 20:46Z. Independent of stopped pulse 81fbdd. native archives=1; verified terminal retirements=0; outstanding custody=0. No refill; no wakeup remains.",
   "requested": null,
   "started": 1,
   "started_at": "2026-12-01T20:16:17Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T20:48:41Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-01T21:01:20Z"
 }
