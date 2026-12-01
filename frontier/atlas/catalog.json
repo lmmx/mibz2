@@ -146,6 +146,22 @@
         "path": "frontier/atlas/constructors/2026-12-01-band-bipartite-v7-coarse-directory.md"
       },
       "note": "SCOPED STOP / NO ESTABLISHED BENEFIT for v7: changing the sampled BandBipartite destination directory from 32 to 128 rows preserves products but passes the frozen 5% sort+census reduction in only 1/8 primary cells and the 2% full-cost bound in 5/8. Tracked scratch falls about 1.1% in all eight. Independent audit verifies 580 raw timing rows and 100 displayed timing rows; directory partition test passes. Rust 1.90.0 Xeon 8573C WARM/EVICT64 diagnostic, not current decoder prices or a RePair F1a/F1b/F4a record. No unchanged rerun; distinct rank/materialisation work remains separate. See valuations/2026-12-01-v7-directory.md."
+    },
+    {
+      "id": "labelled-band-composition",
+      "source": {
+        "commit": "e65e4e380a4bf117c83b12cee10cd318974b5b4e",
+        "path": "frontier/atlas/products/2026-12-01-labelled-band-composition.md"
+      },
+      "note": "PROVED STRUCTURAL PROPOSAL & TIGHT POWER-FRAGMENTATION OBSTRUCTION (no timings or price): full-domain labelled band composition sweeps sorted image intervals against second-map source intervals with exact raw band count B_raw = B_p + B_q - 1 - c <= min(n, B_p + B_q - 1) and k-th power bound B_k <= min(n, 1 + k(B_1 - 1)), without enumerating rows. Tight obstruction: single-1 labelled rotation p(x)=(x+1) mod n forces minimal semantic B_k = min(n, k+1) against 1 or 2 unlabelled bands, and powering splits l-cycles into gcd(l,k) cycles. Independent immutable-blob audit reproduces finite.json byte-for-byte (149,828 pairs, 4,282 power inputs / 46,078 queries, 8,442 rotation queries, 1,000 seeded, 9 invalid, 0 failures), verifies pre-squash registration ancestry, exact cut equality on all 149,828 pairs, and binary-exponentiation parenthesisation. Not a consumer witness or online constructor record. See valuations/2026-12-01-labelled-composition-and-sparse.md."
+    },
+    {
+      "id": "sparse-labelled-coordinates",
+      "source": {
+        "commit": "12587e49021bb4550e947aad71bf5a3a915f3125",
+        "path": "frontier/atlas/products/2026-12-01-sparse-labelled-coordinates.md"
+      },
+      "note": "PROVED SPARSE STRUCTURAL PROPOSAL & TIGHT RANK-LIFT FRAGMENTATION BOUND (no timings or price): direct band-only composition on an a-component sparse domain A (m=|A|) gives exact B_raw = B_p + B_q - a - c <= min(m, B_p + B_q - a) without dense rank/select tables. Compressing original bands to compact ranks adds zero splits; lifting B rank bands back to original coordinates adds at most 2(a-1) cuts (B_lift <= min(m, B + 2(a-1))), attained semantically with uniform labels at A={0,1,2,4} (B=2 -> B_lift=4) and verified constructively for a=2..6 (B=2 -> B_lift=2a). Independent immutable-blob audit reproduces finite.json byte-for-byte (7,054 adapter cases, 159,656 pairs, 1,000 seeded, 15 invalid, 0 failures), verifies pre-squash registration ancestry, band-only AST checks, and 200 multibyte seeded cases. Not a consumer witness or online constructor record; next falsifier is a matched prebuilt original-sparse vs rank-band consumer comparison. See valuations/2026-12-01-labelled-composition-and-sparse.md."
     }
   ]
 }
