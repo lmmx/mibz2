@@ -7,4 +7,4 @@ expires = "2026-12-02T00:33:34+00:00"
 owned_paths = ["frontier/atlas/constructors/", "research/permutation-constructor-probes/"]
 mechanisms = ["permutation-constructor-golf"]
 base = "58a83dd64018ed762a4a40aac0e25a55d16a2457"
-released = false
+released = true
