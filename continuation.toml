@@ -1,0 +1,11 @@
+action = "record-integration-2068"
+by = "codex"
+claim = "queue-sensor-missing-ready-objects"
+critical = false
+declared_at = 1796156525
+dep = "pr:2068@92750e4db88858cdcf2a58f60e02f2abcb31b2d2"
+independent = false
+key = "queue-sensor-missing-ready-objects--record-integration-2068"
+next = "Merge the smooth-zone review delta and incident record after applicable exact-head checks; no implementation hold is needed."
+priority = 3
+state = "waiting"
