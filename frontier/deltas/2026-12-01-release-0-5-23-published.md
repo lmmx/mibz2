@@ -28,7 +28,7 @@ verdict: published
 
 **Post-tag (§5, §5a):** #1988 queues `bench-release-scaling` and `bench-crossover`. Run-signal runs `46624641720` and `46624645838` succeeded. `git ls-remote` shows `ready/bench-release-scaling` and `ready/bench-crossover` at `76f3a3ae`. Continuation `release-0-5-23--read-release-scaling` waits on `evidence:bench-release-scaling@76f3a3ae`.
 
-**CHANGELOG:** measured notes from the gate are added under 0.5.23's Performance section.
+**CHANGELOG:** measured notes from the gate are added under 0.5.23's Performance section. **Moonshot lockfile:** the version bump left `bench/moonshot/Cargo.lock` at mibz2 0.5.22, so the `moonshot` job failed under `--locked` (class A, from the release commit). It is bumped to 0.5.23 here, and `cargo metadata --locked` passes.
 
 **What's next:** when the bundles return, verify their digests. Record `recorded/` under `bench/release-scaling/` with the within-mode clock analysis, and check the live History page. Record the crossover verdict, put both in CHANGELOG, retire both queue lines and close `release-0-5-23` (stop_test 7 and 8).
 
