@@ -1,0 +1,11 @@
+id = "bootstrap-recovery-admission"
+holder = "codex"
+instance = "fb32ce4407c4d59f"
+session = "3d935ff2150c"
+claimed_at = "2026-12-01T18:11:53+00:00"
+expires = "2026-12-01T19:11:53+00:00"
+owned_paths = []
+mechanisms = []
+base = "cc2dfab6bcea4dea8fcfea4856980b979f5ba907"
+released = false
+purpose = "consolidation"
