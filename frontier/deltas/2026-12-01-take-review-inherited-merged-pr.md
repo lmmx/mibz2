@@ -1,7 +1,7 @@
 claim: take-review-inherited-merged-pr
 by: antigravity
 outcome: partial
-evidence: frontier/tools/frontier.py, frontier/tools/pressure_relief.py, tests/test_frontier.py, tests/test_pressure_relief.py, PR #1903, PR #1743
+evidence: frontier/tools/frontier.py, frontier/tools/pressure_relief.py, tests/test_frontier.py, tests/test_pressure_relief.py, PR #1903, PR #1743, PR #2058
 
 **What was asked:** Resolve the impossible acquisition path deadlocking `ideal-parts-model-renewal` PR #1903 (`df852fd7fd649616d0c2f5d884225e2cf40c2aa3`), where an undeclared open head card inherits a historical merged `pr = 1743` unchanged from `origin/master`'s open trunk card.
 **What I found:** Both `frontier.py take-review --recover` and `pressure_relief.py` rejected any `pr != number` on an undeclared head card as a lineage mismatch, stranding green, mergeable PR #1903 even though its producer hold is released, its head descends from the lease base (`3d383661`), and PR #1743 merged on 30 November 2026 (`mergedAt: 2026-11-30T12:44:54Z`).
