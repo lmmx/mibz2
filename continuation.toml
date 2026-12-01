@@ -1,0 +1,11 @@
+action = "repair-occupancy-after-oracle"
+by = "codex"
+claim = "low-thread-open-unification"
+critical = true
+declared_at = 1796148411
+dep = "merged:1943@860844053657d2dd8d2f91803e76a060f41d067a"
+independent = false
+key = "low-thread-open-unification--repair-occupancy-after-oracle"
+next = "Acquire the current PR #1940 integration head, then acquire src/open.rs only after the construction-oracle reservation releases. Repair OpenCellsOf fallback buffer reporting without weakening occupancy checks, reconcile BASE and both arms, require green CI, then queue and read the frozen reviewed i9 adoption recipe."
+priority = 1
+state = "waiting"
