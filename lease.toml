@@ -1,11 +1,11 @@
-id = "input-window-rss-trim-rescue"
+id = "segmented-fused-postwalk-powered"
 holder = "antigravity"
-instance = "eecc686f333c32a0"
-session = "af10dc265e19"
-claimed_at = "2026-12-01T19:10:09+00:00"
-expires = "2026-12-02T03:10:09+00:00"
+instance = "39fc2d80f83b331a"
+session = "cfa4539876a7"
+claimed_at = "2026-12-01T19:10:34+00:00"
+expires = "2026-12-02T03:10:34+00:00"
 owned_paths = []
 mechanisms = []
-base = "0a1c87b306be0a1cca6c15955e19fedffe3ba539"
+base = "70fec446c8d85ab736855b8ee6df285d5f641e0e"
 released = false
 purpose = "consolidation"
