@@ -1,0 +1,11 @@
+action = "merge-integration-receipt-2025"
+by = "codex"
+claim = "pulse-durable-terminal-receipts"
+critical = false
+declared_at = 1796151737
+dep = "pr:2025@5c08da74af04140fb5c60f2582d8221ea3de1f60"
+independent = false
+key = "pulse-durable-terminal-receipts--merge-integration-receipt-2025"
+next = "Check exact head and applicable checks, then merge the append-only integration delta and incident in PR 2025."
+priority = 3
+state = "waiting"
