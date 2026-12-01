@@ -5,11 +5,11 @@
   "custodian": "fd1588e1ac2caa70",
   "custody_deadline": "2026-12-01T20:05:08Z",
   "mode": "swarm",
-  "reason": "Configured target 40; actual runtime headroom six peers. First own-clone peer started for operational preflight. Native archives 0; verified terminal retirements 0; outstanding custody 1. Finite bounded join, no refill.",
+  "reason": "All six permitted peers started; configured target 40 capped by runtime seven total agents including custodian. First independent full-history single-worktree clone and GitHub push access verified. Own-clone peers choose their own atomic acquisitions. Native archives=0; verified terminal retirements=0; outstanding custody=6. Finite bounded join active; no refill; zero refused creates.",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-01T18:05:08Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T18:05:25Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-01T18:07:42Z"
 }
