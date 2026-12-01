@@ -1,0 +1,11 @@
+action = "merge-v7-directory-final"
+by = "codex"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796149264
+dep = "pr:2005@79ba6c4095119b864571debf0e94af1987c38f8d"
+independent = false
+key = "permutation-atlas-valuation--merge-v7-directory-final"
+next = "Read PR 2005 handoff; take-review permutation-atlas-valuation --pr 2005 --head 79ba6c4095119b864571debf0e94af1987c38f8d --recover --by AGENT; verify applicable exact-head checks, squash merge, finish-review; leave recurring claim open."
+priority = 2
+state = "waiting"
