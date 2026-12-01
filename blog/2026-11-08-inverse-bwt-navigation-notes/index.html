@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=95b773312e14">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=8b145427a3c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=95b773312e14">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=8b145427a3c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=95b773312e14">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=8b145427a3c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=95b773312e14">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=8b145427a3c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=95b773312e14">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=8b145427a3c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=95b773312e14">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=8b145427a3c9">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=95b773312e14">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=8b145427a3c9">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -3263,6 +3263,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#55-sparse-retained-domains-and-the-cost-of-rank-coordinates-1-december-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.5 Sparse retained domains and the cost of rank coordinates (1 December 2026)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4356,6 +4367,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#55-sparse-retained-domains-and-the-cost-of-rank-coordinates-1-december-2026" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.5 Sparse retained domains and the cost of rank coordinates (1 December 2026)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4886,6 +4908,84 @@ identification, segment boundaries and output ordering remain essential. A mathe
 <p>So the pair <span class="arithmatex">\((\Psi^k,W_k)\)</span> has at most <span class="arithmatex">\(1+k(r-1)\)</span> translated, constant-output intervals. This
 establishes a compact <em>theoretical</em> representation of multi-character decoding transitions
 when <span class="arithmatex">\(kr\ll n\)</span>, without guaranteeing CPU speedup.</p>
+<h3 id="55-sparse-retained-domains-and-the-cost-of-rank-coordinates-1-december-2026">5.5 Sparse retained domains and the cost of rank coordinates (1 December 2026)<a class="headerlink" href="#55-sparse-retained-domains-and-the-cost-of-rank-coordinates-1-december-2026" title="Permanent link">&para;</a></h3>
+<p>Sections 5.1 to 5.4 work over the full block <span class="arithmatex">\([0,n)\)</span>. Later decoder kernels retain only a
+subset of rows, so a multi-step map often lives on a disconnected domain. Extending interval
+composition to a sparse subset gives an exact band count and exposes a sharp representation
+cost when switching to compact rank coordinates.</p>
+<p>Let <span class="arithmatex">\(A\subseteq[0,n)\)</span> be a nonempty union of <span class="arithmatex">\(a\)</span> maximal disjoint integer intervals
+(components), with <span class="arithmatex">\(m=|A|\)</span> retained rows. Let <span class="arithmatex">\(p\)</span> and <span class="arithmatex">\(q\)</span> be permutations of <span class="arithmatex">\(A\)</span>, partitioned
+into <span class="arithmatex">\(B_p\)</span> and <span class="arithmatex">\(B_q\)</span> nonempty original-coordinate bands. Each band carries a constant integer
+displacement and a finite emitted byte word, denoted <span class="arithmatex">\(U(x)\)</span> on <span class="arithmatex">\(p\)</span> and <span class="arithmatex">\(V(x)\)</span> on <span class="arithmatex">\(q\)</span>. Empty
+words, fixed points and multiple cycles are all permitted. Their composition is the permutation
+<span class="arithmatex">\(x\mapsto q(p(x))\)</span> on <span class="arithmatex">\(A\)</span>, emitting <span class="arithmatex">\(U(x)\)</span> followed by <span class="arithmatex">\(V(p(x))\)</span> in source order. Emitted words
+live in one shared concatenation DAG so composition joins references without copying payload
+bytes.</p>
+<p><strong>Direct sparse composition.</strong> Translate each source band of <span class="arithmatex">\(p\)</span> into its image interval in
+<span class="arithmatex">\(A\)</span>. Sort those image intervals by original-coordinate start and sweep them against the source
+bands of <span class="arithmatex">\(q\)</span>. Both partitions cover the same sparse set <span class="arithmatex">\(A\)</span>, so the sweep steps over every gap
+in both lists together. It never enumerates individual rows or builds a dense rank/select
+table. Each nonempty intersection <span class="arithmatex">\([s,t)\)</span> pulls back to source interval <span class="arithmatex">\([s-d_p,t-d_p)\)</span> with
+displacement <span class="arithmatex">\(d_p+d_q\)</span> and the ordered concatenation of the two words. Within the <span class="arithmatex">\(a\)</span>
+components of <span class="arithmatex">\(A\)</span>, the image partition of <span class="arithmatex">\(p\)</span> has <span class="arithmatex">\(B_p-a\)</span> internal cuts and the source
+partition of <span class="arithmatex">\(q\)</span> has <span class="arithmatex">\(B_q-a\)</span> internal cuts. If <span class="arithmatex">\(c\)</span> internal cuts coincide, the common
+refinement has exact raw band count</p>
+<div class="arithmatex">\[
+\boxed{B_{\mathrm{raw}}=B_p+B_q-a-c\le\min\{m,\ B_p+B_q-a\}.}\tag{A20a}
+\]</div>
+<p>This counts bands before any semantic coalescing; structural DAG identifiers are not a general
+equality test for differently parenthesised equal strings. With validated image order already
+available, the sweep takes <span class="arithmatex">\(O(B_p+B_q)\)</span> record operations plus word-DAG interning. Sorting
+images and validating covers from scratch adds <span class="arithmatex">\(O(B_p\log B_p+B_q\log B_q)\)</span> comparison work
+with linear record scratch. Composition preserves bijectivity on <span class="arithmatex">\(A\)</span>, though it can change cycle
+structure. On the full domain (<span class="arithmatex">\(a=1\)</span>), taking a <span class="arithmatex">\(k\)</span>-th power splits an <span class="arithmatex">\(\ell\)</span>-cycle into
+<span class="arithmatex">\(\gcd(\ell,k)\)</span> cycles. Even a two-band rotation with one differing byte label forces
+<span class="arithmatex">\(B_k=\min\{n,k+1\}\)</span> minimal semantic bands while the unlabelled permutation needs at most two.</p>
+<p><strong>Rank adapters and their fragmentation bill.</strong> The order-preserving rank map
+<span class="arithmatex">\(\rho:A\to[0,m)\)</span> compresses <span class="arithmatex">\(A\)</span> to contiguous ranks. Conjugating <span class="arithmatex">\(p\)</span> to
+<span class="arithmatex">\(\rho\circ p\circ\rho^{-1}\)</span> keeps the same source words and cycle lengths. Because no
+original-coordinate band can cross a hole outside <span class="arithmatex">\(A\)</span>, each band stays inside one source
+component and maps inside one image component. On each component <span class="arithmatex">\(\rho\)</span> is a pure translation,
+so compression adds zero splits and keeps at most <span class="arithmatex">\(B\)</span> bands.</p>
+<p>Lifting back from <span class="arithmatex">\(B\)</span> rank bands on <span class="arithmatex">\([0,m)\)</span> to original coordinates on <span class="arithmatex">\(A\)</span> is not free. The
+rank ordering contains <span class="arithmatex">\(a-1\)</span> internal component boundaries. Splitting every rank band at source
+component boundaries adds at most <span class="arithmatex">\(a-1\)</span> cuts. Because the map is bijective, splitting at
+preimages of image component boundaries adds at most <span class="arithmatex">\(a-1\)</span> more. Between these cuts both
+component selections are translations, giving</p>
+<div class="arithmatex">\[
+\boxed{B_{\mathrm{lift}}\le\min\{m,\ B+2(a-1)\}.}\tag{A20b}
+\]</div>
+<p>The additive <span class="arithmatex">\(2(a-1)\)</span> bill is sharp even with uniform byte labels and two components. Take
+<span class="arithmatex">\(n=5\)</span> and <span class="arithmatex">\(A=\{0,1,2,4\}\)</span>, which has <span class="arithmatex">\(a=2\)</span> components <span class="arithmatex">\([0,3)\)</span> and <span class="arithmatex">\([4,5)\)</span> and <span class="arithmatex">\(m=4\)</span> rows. Give
+every row the same label and apply the rank permutation <span class="arithmatex">\([2,3,0,1]\)</span>. In rank coordinates this
+needs only <span class="arithmatex">\(B=2\)</span> bands of width two, with displacements <span class="arithmatex">\(+2\)</span> and <span class="arithmatex">\(-2\)</span>. In original coordinates
+the map sends <span class="arithmatex">\(0\mapsto 2\)</span>, <span class="arithmatex">\(1\mapsto 4\)</span>, <span class="arithmatex">\(2\mapsto 0\)</span> and <span class="arithmatex">\(4\mapsto 1\)</span>. Those four rows take
+distinct displacements <span class="arithmatex">\(+2\)</span>, <span class="arithmatex">\(+3\)</span>, <span class="arithmatex">\(-2\)</span> and <span class="arithmatex">\(-3\)</span>. All four singleton bands are semantically
+necessary, giving <span class="arithmatex">\(B_{\mathrm{lift}}=4=2+2(2-1)\)</span>. The extra splits fall at the source boundary
+(rank <span class="arithmatex">\(3\)</span>) and the preimage of the image boundary (rank <span class="arithmatex">\(1\)</span>). For general <span class="arithmatex">\(a\)</span>, take <span class="arithmatex">\(a\)</span>
+width-two components separated by unit gaps under a cyclic shift by one in rank order. That
+lifts <span class="arithmatex">\(B=2\)</span> rank bands to <span class="arithmatex">\(2a\)</span> necessary original bands. A small rank-band count therefore does
+not imply a small original-coordinate band count.</p>
+<p><strong>Directory, storage and lookup costs.</strong> Consider a bounded packed layout whose coordinates,
+DAG identifiers and payload offsets sit below <span class="arithmatex">\(2^{32}\)</span> and whose word lengths sit below
+<span class="arithmatex">\(2^{64}\)</span>. Each band charges 20 bytes: two 32-bit endpoints, a signed 64-bit displacement and a
+32-bit word identifier. A sparse domain directory charges 12 bytes per component (two endpoints
+and a starting rank), shared only when maps share the same domain. Each retained word-DAG node
+charges 17 bytes plus all literal payload bytes, including one-use words. An optional
+image-order array adds 4 bytes per band. Hash tables, allocator overhead, live intermediates,
+construction scratch and expansion stack remain extra. A query runs an <span class="arithmatex">\(O(\log B)\)</span> binary
+search over sorted source bands and then expands the emitted word to its full byte length.
+Using rank coordinates adds <span class="arithmatex">\(O(\log a)\)</span> rank and select over the component directory, which
+direct sparse composition avoids.</p>
+<p><strong>Scope and retained negative results.</strong> Exhaustive finite checks pass with zero failures
+across 7,054 adapter round trips (<span class="arithmatex">\(n\le 5\)</span>) and 159,656 sparse compositions (<span class="arithmatex">\(n\le 4\)</span>). Another
+1,000 seeded cases through <span class="arithmatex">\(n=128\)</span> pass and all 15 invalid fixtures are rejected. These are
+exact structural and coordinate-adapter contracts, not a measured consumer speed claim, an
+online constructor record or an adoption result in mibz2. They do not choose anchor sets or
+compute first returns. They also leave intact the earlier real-block composition obstruction in
+<a href="../2026-11-26-from-bottlenecks-to-better-algorithms/#4-contraction-enrichment-and-closure">From bottlenecks to better algorithms, §4</a>.
+There, composing retained rows on a real Wikidata block expanded address segments 21 to 24
+times and nearly tripled word storage.</p>
 <h2 id="6-cycle-structure-and-necklaces">6. Cycle structure and necklaces<a class="headerlink" href="#6-cycle-structure-and-necklaces" title="Permanent link">&para;</a></h2>
 <h3 id="61-cycle-count">6.1 Cycle count<a class="headerlink" href="#61-cycle-count" title="Permanent link">&para;</a></h3>
 <p>Let <span class="arithmatex">\(\operatorname{cycles}(\Psi_L)\)</span> be the number of permutation cycles, and <span class="arithmatex">\(m_1,\ldots,m_r\)</span>
@@ -5150,10 +5250,15 @@ and query guarantees. The representations the theory offers, with what each cost
 <td>At most <span class="arithmatex">\(1+k(r-1)\)</span> pieces for <span class="arithmatex">\(k\)</span>-step navigation</td>
 <td>Compact multi-character transitions</td>
 </tr>
+<tr>
+<td>Sparse composition and rank adapters</td>
+<td><span class="arithmatex">\(B_{\mathrm{raw}}=B_p+B_q-a-c\)</span>; compression splits <span class="arithmatex">\(0\)</span>; lifting adds at most <span class="arithmatex">\(2(a-1)\)</span> (sharp)</td>
+<td>Exact coordinate-adapter contract on disconnected retained sets</td>
+</tr>
 </tbody>
 </table>
 <hr />
-<p><strong>Sources:</strong> as listed in <a href="../2026-11-08-inverse-bwt-navigation/#7-the-argument-in-brief">the main post</a>.</p>
+<p><strong>Sources:</strong> as listed in <a href="../2026-11-08-inverse-bwt-navigation/#7-the-argument-in-brief">the main post</a>. Section 5.5 adds the 1 December 2026 <a href="https://github.com/lmmx/mibz2/blob/12587e49021bb4550e947aad71bf5a3a915f3125/frontier/atlas/products/2026-12-01-sparse-labelled-coordinates.md">sparse labelled composition and rank-adapter receipt</a> (with its <a href="https://github.com/lmmx/mibz2/blob/12587e49021bb4550e947aad71bf5a3a915f3125/research/permutation-product-probes/sparse-labelled-coordinates/check.py">finite checker</a>), the companion <a href="https://github.com/lmmx/mibz2/blob/e65e4e380a4bf117c83b12cee10cd318974b5b4e/frontier/atlas/products/2026-12-01-labelled-band-composition.md">full-domain labelled band composition receipt</a>, and their <a href="https://github.com/lmmx/mibz2/blob/e967440b37477b4315b72984259746adfb17ec59/frontier/atlas/valuations/2026-12-01-labelled-composition-and-sparse.md">independent reproduction and audit</a>.</p>
 
 
 
@@ -5314,21 +5419,21 @@ and query guarantees. The representations the theory offers, with what each cost
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=95b773312e14"></script>
+        <script src="../../assets/javascripts/bench.js?v=8b145427a3c9"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=95b773312e14"></script>
+        <script src="../../assets/javascripts/couriers.js?v=8b145427a3c9"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=95b773312e14"></script>
+        <script src="../../assets/javascripts/blog.js?v=8b145427a3c9"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=95b773312e14"></script>
+        <script src="../../assets/javascripts/announce.js?v=8b145427a3c9"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=95b773312e14"></script>
+        <script src="../../assets/javascripts/frontier.js?v=8b145427a3c9"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=95b773312e14"></script>
+        <script src="../../assets/javascripts/observatory.js?v=8b145427a3c9"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=95b773312e14"></script>
+        <script src="../../assets/javascripts/katex.js?v=8b145427a3c9"></script>
       
     
   </body>
