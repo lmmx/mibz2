@@ -1,0 +1,34 @@
+id = "blog-card-admission-verify"
+title = "Support frontier/blog/<id>.toml in admission_shaped and take_review admission path"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["blog-card-admission-verify"]
+needs_louis = ""
+question = """
+Incident `2026-12-01T193400Z-b4e71a.md` surfaced a path-hardcoding gap in `frontier/tools/frontier.py` (verified on `d9e8572e`):
+- `_is_frontier_record` (line 1206) and `_trunk_item` (line 1238) recognise both `frontier/claims/{cid}.toml` and `frontier/blog/{cid}.toml`.
+- However, `admission_shaped` (line 1217) hardcodes `card = f"frontier/claims/{cid}.toml"`, and `take_review`'s admission branch (line 1251) hardcodes `git("show", f"{head}:frontier/claims/{cid}.toml")`.
+
+As a result, even a pure card-plus-records consolidation/admission PR for a `frontier/blog/{cid}.toml` card at `status = "idea"` cannot pass `admission_shaped`, `take_review`, or `verify` (line 5585) on a consolidation integration hold. (Note: PR #2053 itself also edited four articles under `docs/site/blog/`, so `verify` intentionally refused implementing an `idea` card under a consolidation hold; this claim covers only the genuine card-only blog admission path.)
+
+Smallest safe fix: resolve the card path from the item's actual kind/location (`frontier/claims/{cid}.toml` or `frontier/blog/{cid}.toml`, matching `_trunk_item`) in `admission_shaped` and `take_review` while keeping implementation PRs (anything touching `docs/site/blog/` or other non-record paths) refused under `idea` consolidation holds.
+"""
+why = """
+Without matching `frontier/blog/{cid}.toml` in `admission_shaped` and `take_review`, `idea`-stage blog cards cannot be admitted through the same consolidation-integration path as `frontier/claims/*.toml` cards.
+"""
+stop_test = """
+Frozen before implementation, hermetic in `tests/test_frontier.py`:
+1. Pure card-only admission PR modifying `frontier/blog/<id>.toml` (plus delta/incident records) on an `idea` blog card passes `admission_shaped`, `take_review` (by a different instance), and `verify` on the integration hold.
+2. A PR on an `idea` blog card that also modifies `docs/site/blog/<post>.md` (like PR #2053) remains non-admission-shaped and is still refused by `take_review` and `verify`.
+3. Existing `frontier/claims/<id>.toml` admission, `verify`, and full `tests/test_frontier.py` / `frontier.py check` pass unchanged.
+"""
+done_when = """
+Fix, hermetic tests, and delta submitted with `status = "review"` and `pr = N` for independent exact-head review (acquisition/verification gate change), with green applicable checks and hold released.
+"""
+premises = ["frontier/tools/frontier.py", "frontier/incidents/2026-12-01T193400Z-b4e71a.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2053", "frontier/incidents/review-2026-12-01T193400Z-b4e71a.md"]
