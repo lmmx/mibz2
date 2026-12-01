@@ -1,0 +1,11 @@
+action = "merge-admission"
+by = "codex"
+claim = "preflight-pinned-text"
+critical = false
+declared_at = 1796149094
+dep = "pr:2016@8367a2e9a0123c84827a3f0a4219a2b733c39aa5"
+independent = true
+key = "preflight-pinned-text--merge-admission"
+next = "Take exact-head admission integration with frontier.py take-review preflight-pinned-text --pr 2016 --head 8367a2e9a0123c84827a3f0a4219a2b733c39aa5 --by AGENT; verify current open-claim capacity and applicable checks; merge the claim/delta admission only. Implementation remains separate ordinary work with its existing independent review before preflight use."
+priority = 3
+state = "waiting"
