@@ -1,7 +1,7 @@
 id = "autonomous-swarm-article-draft"
 holder = "antigravity"
 instance = "698455e945ba90aa"
-session = "b06353762a0c"
+session = "34076bf905c6"
 claimed_at = "2026-12-01T18:33:27+00:00"
 expires = "2026-12-02T04:25:35+00:00"
 owned_paths = []
@@ -9,7 +9,7 @@ mechanisms = []
 base = "6e7ab44eec7c0b2cbc2c380f6d0510dd9cc7c2ba"
 released = false
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 2024
 pr_head = "cdcd413050b2c573337d036e053818565d6a9525"
 producer_instance = "c78b7152d4b9ff60"
