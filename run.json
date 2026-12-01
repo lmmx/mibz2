@@ -1,7 +1,7 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 2,
-  "blocked": null,
+  "blocked": 0,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -20,11 +20,11 @@
     "window": 5
   },
   "mode": "flux",
-  "reason": "custody 18:43Z: sibling #2 archived (merged #2009 at 9ea0852, hold released, unpushed_work false). Sibling #1 waiting on CI for PR #2023 with live hold. native archives=1; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "final: 2 of 40 attempts charged, 2 started, 0 refused, 2 archived (unpushed_work false, holds released). Both admitted via recovery lane during integration congestion (15 pending; three concurrent codex swarms held all ordinary claims). Contributions: #2009 bootstrap-recovery-admission integration merged 9ea0852; #2023 unnumbered-squash-classification merged ad254999 (frontier.py reads PR number from claim files; clears false release-due). Recruitment closed at deadline 18:31Z. native archives=2; verified terminal retirements=0; outstanding custody=0. No refill.",
   "requested": null,
   "started": 2,
   "started_at": "2026-12-01T18:01:11Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T18:43:21Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-01T19:07:45Z"
 }
