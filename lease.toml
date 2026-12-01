@@ -1,0 +1,14 @@
+id = "editorial-1ef7c4d4df1ec80aeb77c7a8"
+purpose = "editorial-assessment"
+topic = "1ef7c4d4df1ec80aeb77c7a8"
+evidence_fingerprint = "3717ac73136a7e4c83fb6313bca90776e18c7e1c1a34fc68034b4177eddf399b"
+blog_tree = "5e3a4d79ac48d522d05550012fb1c211c2342ea7"
+holder = "antigravity"
+instance = "112a50ecd691eda8"
+session = "d93723906798"
+claimed_at = "2026-12-01T20:27:51+00:00"
+expires = "2026-12-01T20:57:51+00:00"
+owned_paths = ["frontier/editorial/1ef7c4d4df1ec80aeb77c7a8.json"]
+mechanisms = []
+base = "d3ec53b627483f7244ed7cd2534f4cedc6cf033b"
+released = false
