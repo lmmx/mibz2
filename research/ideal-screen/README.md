@@ -16,13 +16,19 @@ This directory holds the standalone four-factor (`S/M/R/D`) diagnostic harness f
   oracle-store and feature-flag perturbation (`none / real-default`).
 - **`runner.py`**: builds a frozen `plan.json` (enforcing `rounds >= 8`, placement masks, and
   refusing `0 < settle < 1.0` to prevent i9 HWP clock hysteresis), executes complete randomized
-  paired rounds with per-child `os.wait4` CPU/RSS accounting and optional whole-process `perf stat`
-  clock/cache counters, and emits `raw_runs.jsonl` plus `normalized_rows.jsonl` in
+  paired rounds with per-child `os.wait4` CPU/RSS accounting and optional timed-pass `perf stat`
+  clock/cache counters (`--perf --perf-scope timed`, using `--control=fifo:` so Record/Check and
+  `sha256sum` are excluded), and emits `raw_runs.jsonl` plus `normalized_rows.jsonl` in
   `frontier/tools/model_pressure.contrasts` format.
-- **`score.py`**: enforces all frozen VOID and control checks, computes paired contrasts via
-  `frontier/tools/model_pressure.contrasts`, and checks `receipt_eligible` (`--require-i9`).
+- **`score.py`**: enforces all frozen VOID and control checks (fail-closed on dirty/unverified
+  trees, missing `real-default`, `< 12` i9 rounds, missing/malformed lock-free fields, and perf
+  multiplexing/whole-process dilution), computes paired contrasts via
+  `frontier/tools/model_pressure.contrasts`, reports `oracle_checks`, `paired_controls`, and
+  `cache_controls`, and optionally emits a `model_pressure.snapshot`-verified receipt candidate
+  (`--emit-receipt`) when `receipt_eligible` is true.
 - **`smoke.py` & `test_screen.py`**: 11-arm single-process smoke test, hermetic VOID/control unit
-  tests, and an 8-round live end-to-end paired integration test.
+  tests, live FIFO `perf` control handshake verification on both binaries, and an 8-round live
+  end-to-end paired integration test.
 
 ## Build and test
 
@@ -48,7 +54,7 @@ python3 research/ideal-screen/runner.py plan \
 python3 research/ideal-screen/runner.py run \
     --plan target/ideal-screen/plan.json \
     --bin "$bin" --real-bin "$real_bin" \
-    --out target/ideal-screen/run --perf --timeout 180
+    --out target/ideal-screen/run --perf --perf-scope timed --timeout 180
 
 python3 research/ideal-screen/score.py --dir target/ideal-screen/run --require-i9
 ```

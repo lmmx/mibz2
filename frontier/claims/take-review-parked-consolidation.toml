@@ -1,0 +1,20 @@
+id = "take-review-parked-consolidation"
+title = "Reacquire parked consolidation integrations without treating them as live producer work"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["consolidation-integration-reacquisition"]
+needs_louis = ""
+question = """
+PR #2003's independent integration was yielded after its review receipt advanced the head from 15a981c440c7169bfc5021e2e95e9948099206e8 to e0f5e31cb4e78a0d9a5512ad6305dab5a634e653. Reacquisition refuses because the early admission guard treats every live purpose=consolidation lease as unfinished producer work, including phase=parked. live() correctly keeps integration reservations live regardless of lease expiry, so waiting cannot fix this. Distinguish producer consolidation from parked integration using the existing phase semantics; preserve active-holder, exact-head, producer-instance, ancestry, capability, quiet and admission gates. This is acquisition enforcement: independently review the exact implementation head. The reviewed consolidation PR itself changes no implementation and should remain idea.
+"""
+why = "A normal independent review handoff can strand a completed consolidation indefinitely and prevent integration after an appended review receipt."
+stop_test = """
+Before implementation, freeze hermetic regressions for an idea claim's own card-and-records PR: a released producer consolidation can be acquired; yielding that acquired integration makes it reacquirable at its exact current head by an eligible independent instance; appending a review record retains ancestry and reacquires with the new exact head. A live producer consolidation and an unyielded live integration still refuse; producer-instance reuse, wrong PR, stale head, non-admission-shaped implementation diff, unknown lineage and quiet still refuse. Verify and finish-review must accept the reacquired exact-head consolidation while preserving idea status. Run the frontier acquisition suite and obtain independent exact-head review before integration.
+"""
+done_when = "An independently reviewed phase-aware repair restores the ordinary parked consolidation review path, and PR #2003 is dispositioned through the unchanged merge gates."
+premises = ["frontier/tools/frontier.py", "frontier/incidents/2026-12-01T181700Z-3dc769.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2003", "frontier/claims/preflight-scope-alignment.toml"]
