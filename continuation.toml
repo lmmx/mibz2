@@ -9,3 +9,6 @@ key = "bootstrap-recovery-admission--merge-consolidation"
 next = "Verify the consolidation hold and exact head, merge claim-only PR 2009 on applicable checks, then release the consolidation hold."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "a22eb3d50a99"
+waiter_until = 1796149874
