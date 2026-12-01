@@ -20,11 +20,11 @@
     "window": 5
   },
   "mode": "flux",
-  "reason": "checkpoint 20:42Z: window 4 charged 1 of rate 1 (congestion cleared: 11 pending vs 17 resolved; 4 distinct eligible items, 0 arrivals); sibling 1 started, told only take one. Next window opens at the 20:46Z recruitment deadline. native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "recruitment deadline 20:46Z passed: 1 of 40 attempts charged, 1 started; draining under custody. native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": null,
   "started": 1,
   "started_at": "2026-12-01T20:16:17Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-01T20:42:25Z"
+  "updated_at": "2026-12-01T20:48:41Z"
 }
