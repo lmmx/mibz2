@@ -37,52 +37,52 @@ One correction to my earlier framing: **the trigram product has demonstrated red
 
 Let
 
-$
+$$
 q=\mathrm{LF},\qquad p=q^{-1}=\mathrm{FL}.
-$
+$$
 
 The LF arrow leaving row $x$ carries byte $L[x]$. For forward decoding, define
 
-$
+$$
 F[x]=L[p(x)].
-$
+$$
 
 For a trigram $w$, its occurrence interval is
 
-$
+$$
 I(w)=
 \left\{
 x:
 F[x]\,F[p(x)]\,F[p^2(x)]=w
 \right\}.
-$
+$$
 
 Choose
 
-$
+$$
 A=I(w)\cup\{o\},
-$
+$$
 
 where $o$ is `orig_ptr`. Let $m=|A|$.
 
 For every anchor $x\in A$, define its positive first-return time
 
-$
+$$
 \tau_A(x)=\min\{t\ge1:p^t(x)\in A\}.
-$
+$$
 
 The desired result is
 
-$
+$$
 R_A(x)=p^{\tau_A(x)}(x)
-$
+$$
 
 and the complete forward word
 
-$
+$$
 W_A(x)=
 F[x]F[p(x)]\cdots F[p^{\tau_A(x)-1}(x)].
-$
+$$
 
 A return band groups consecutive anchors for which both $W_A(x)$ and $R_A(x)-x$ are constant.
 
@@ -96,21 +96,21 @@ This is an important part of making the proposal concrete. The current diagnosti
 
 Define
 
-$
+$$
 C[c]=|\{j:L[j]<c\}|,
 \qquad
 \operatorname{rank}_c(t)=|\{j<t:L[j]=c\}|.
-$
+$$
 
 If the interval for word $v$ is $I(v)=[l,h)$, then
 
-$
+$$
 \boxed{
 I(cv)=
 [C[c]+\operatorname{rank}_c(l),
  C[c]+\operatorname{rank}_c(h))
 }
-$
+$$
 
 when that interval is nonempty.
 
@@ -122,9 +122,9 @@ The nonempty length-$k$ word intervals partition $[0,n)$. Suppose there are $p_k
 
 Merge their boundaries with the boundaries of the $r$ BWT runs. This produces at most
 
-$
+$$
 r+p_k-1
-$
+$$
 
 intersection fragments.
 
@@ -134,23 +134,23 @@ Group the outputs by prepended byte, preserving the previous interval order with
 
 Consequently,
 
-$
+$$
 p_{k+1}\le r+p_k-1.
-$
+$$
 
 Starting with the $\sigma$ nonempty byte buckets,
 
-$
+$$
 p_2\le \sigma+r-1,
 \qquad
 p_3\le \sigma+2(r-1).
-$
+$$
 
 The two extension passes inspect at most
 
-$
+$$
 \boxed{3r+2\sigma-3}
-$
+$$
 
 run/interval fragments.
 
@@ -166,17 +166,17 @@ The cleanest implementation uses LF internally, because that matches the existin
 
 Let
 
-$
+$$
 \rho:A\rightarrow[0,m)
-$
+$$
 
 be increasing rank within the anchors. Because $A$ has at most two contiguous components, rank and inverse-rank are piecewise translations with only a few boundaries.
 
 Construct an auxiliary permutation on
 
-$
+$$
 [0,m)\ \sqcup\ [m,m+n).
-$
+$$
 
 The prefix represents anchors. The suffix represents original rows. Define these three families of arrows:
 
@@ -206,9 +206,9 @@ Start at terminal $\rho(x)$.
 
 Therefore the first return to the terminal prefix is precisely
 
-$
+$$
 \rho\circ q_A\circ\rho^{-1},
-$
+$$
 
 including every byte of the original LF return.
 
@@ -218,28 +218,28 @@ The auxiliary map is bijective: the first two families fill all shifted-original
 
 An $L$-run $[s,s+\lambda)$ of byte $c$ is one LF translation:
 
-$
+$$
 [s,s+\lambda)
 \longmapsto
 [C[c]+\operatorname{rank}_c(s),
  C[c]+\operatorname{rank}_c(s)+\lambda).
-$
+$$
 
 Split these runs only where membership in $A$ changes.
 
 Let $a$ be the number of components of $A$, and $e$ its internal membership boundaries. Then
 
-$
+$$
 a\le2,\qquad e\le2a.
-$
+$$
 
 Splitting gives at most $r+e$ run pieces. Every piece becomes either an ordinary complementary arrow or a labelled entrance arrow. Add one empty exit arrow per component:
 
-$
+$$
 \boxed{
 K_0\le r+e+a\le r+3a\le r+6.
 }
-$
+$$
 
 There is one additional sentinel in the linked-list implementation.
 
@@ -256,9 +256,9 @@ Each record has the same width in both lists.
 
 Let $X$ be the last source interval and $Y$ the last image interval, with widths $u$ and $v$. Remove
 
-$
+$$
 t=\min(u,v)
-$
+$$
 
 coordinates from the right end.
 
@@ -266,15 +266,15 @@ When $X\ne Y$, the removed region is entered through the corresponding suffix of
 
 For ordinary LF words, the composition is
 
-$
+$$
 W_YW_X.
-$
+$$
 
 The existing engine stores words in reverse LF order, so the new stored word is
 
-$
+$$
 \operatorname{rev}(W_X)\operatorname{rev}(W_Y).
-$
+$$
 
 That is exactly the current operation:
 
@@ -314,9 +314,9 @@ Every ordinary step either:
 
 Hence
 
-$
+$$
 \boxed{K_{\mathrm{live}}\le K_0\le r+6}
-$
+$$
 
 throughout construction.
 
@@ -326,21 +326,21 @@ This is stronger than observing a small final band count. **For this particular 
 
 Suppose an LF return follows
 
-$
+$$
 x=x_0\to x_1\to\cdots\to x_\tau=y.
-$
+$$
 
 The engine stores
 
-$
+$$
 L[x_{\tau-1}]\,L[x_{\tau-2}]\cdots L[x_0].
-$
+$$
 
 That is exactly the forward FL word from $y$ back to $x$, since
 
-$
+$$
 F[y]=L[\mathrm{FL}(y)]=L[x_{\tau-1}].
-$
+$$
 
 Therefore, for each surviving auxiliary interval:
 
@@ -389,39 +389,39 @@ Let the current interval records have widths $b_i$ and word lengths $\ell_i$.
 
 Initially,
 
-$
+$$
 \sum_i b_i\ell_i=n,
-$
+$$
 
 because every original LF arrow contributes one byte, and the added exit arrows contribute zero.
 
 A distinct-tail splice preserves this quantity. Algebraically, the affected contribution becomes
 
-$
+$$
 (u-t)\ell_X
 +t(\ell_X+\ell_Y)
 +(v-t)\ell_Y
 =
 u\ell_X+v\ell_Y.
-$
+$$
 
 Deleting a closed component can only decrease it.
 
 Therefore, throughout construction,
 
-$
+$$
 \sum_i b_i\ell_i\le n.
-$
+$$
 
 Since every surviving width is an integer at least one,
 
-$
+$$
 \boxed{
 U_{\mathrm{raw}}
 :=\sum_i\ell_i
 \le n.
 }
-$
+$$
 
 **Expanding every final raw interval’s word once cannot require more than $n$ spelling bytes.**
 
@@ -447,9 +447,9 @@ The current small direct-mapped dictionary caches do not guarantee global dedupl
 
 The ordinary loop removes at least one suffix coordinate per step, so it has the straightforward bound
 
-$
+$$
 S_{\mathrm{plain}}\le n.
-$
+$$
 
 The live-record bound does not improve that automatically to $O(r)$. A small interval exchange can undergo many successive width subtractions.
 
@@ -457,10 +457,10 @@ The existing engine already contracts certain repeated patterns using a quotient
 
 A useful cost description for a direct-edge output is
 
-$
+$$
 C_A=
 O(R+r+S+G+U_{\mathrm{raw}}+m),
-$
+$$
 
 under ordinary expected hash-table costs, where:
 
@@ -495,10 +495,10 @@ There are three distinct sources of potential improvement.
 
 The new map has
 
-$
+$$
 \frac{13{,}525{,}480}{2{,}832{,}044}
 \approx4.78
-$
+$$
 
 times fewer anchor visits: a **79.1% reduction**.
 
@@ -526,16 +526,16 @@ Induction and the final storage format are separate decisions.
 
 For each surviving FL record in packed anchor coordinates,
 
-$
+$$
 [s,s+b)\longrightarrow[d,d+b)
-$
+$$
 
 with word code $c$, direct-edge output simply writes
 
-$
+$$
 \operatorname{edge}[s+t]=(d+t,c),
 \qquad 0\le t<b.
-$
+$$
 
 That is a sequential fill of $m$ entries.
 
@@ -571,15 +571,15 @@ This does not force us to abandon the target. It gives us a second exact constru
 
 Let $S_0$ be the current Open retained set and define
 
-$
+$$
 S=S_0\cup A.
-$
+$$
 
 First-return induction is transitive:
 
-$
+$$
 \boxed{(q_S)_A=q_A.}
-$
+$$
 
 An $A$-return is exactly a sequence of $S$-returns, ending at the first one that lands in $A$. Concatenating their words gives the same original excursion.
 
@@ -590,17 +590,17 @@ This permits the following construction:
 
 2. **Compose the result in interval space.**  
    The existing factorization is
-   $
+   $$
    q_S=P\circ \mathrm{LF}_{L|_S},
-   $
+   $$
    where $P$ is the open complementary map.
 
    The stable LF of the retained subcolumn has a run representation. Compose its image intervals with $P$’s source intervals by common refinement.
 
    If those partitions have $r_v$ and $B_P$ pieces, their common refinement has at most
-   $
+   $$
    r_v+B_P-1
-   $
+   $$
    pieces. This composition does not require a dense retained-row edge table.
 
 3. **Keep grammar handles between stages.**  
@@ -621,9 +621,9 @@ There is also a fully inductive continuation.
 
 Since $o\in A$,
 
-$
+$$
 \boxed{(p_A)_{\{o\}}=p_{\{o\}}.}
-$
+$$
 
 After inducing to the trigram anchors, we can induce the resulting labelled interval exchange again, down to the marked singleton. Its word is the complete marked period. Expanding that grammar and repeating the period when necessary reconstructs the block.
 
@@ -684,11 +684,11 @@ For a direct-edge consumer, `emit_return_range` fills the final sparse edge arra
 
 The performance condition is equally concrete:
 
-$
+$$
 \boxed{
 C_A-C_0<E_0-E_A,
 }
-$
+$$
 
 where $C$ is complete construction cost and $E$ is emission cost.
 
