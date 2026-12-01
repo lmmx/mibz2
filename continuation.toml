@@ -9,6 +9,3 @@ key = "preflight-scope-alignment--merge-review-obstruction-record"
 next = "Merge the smooth-zone incident, independent audit handoff and idea registration in PR 2013 after exact-head and applicable checks; PR 2003 remains blocked on parked consolidation reacquisition."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "f6ab6e23aa25"
-waiter_until = 1796149904
