@@ -9,3 +9,6 @@ key = "synthesise--merge-synthesis-57"
 next = "Integrate PR 1997 on applicable exact-head checks; preserve the registered failure and corrected proof"
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "b27d1578e072"
+waiter_until = 1796144248
