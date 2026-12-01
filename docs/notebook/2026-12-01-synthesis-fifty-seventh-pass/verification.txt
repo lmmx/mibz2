@@ -1,0 +1,9 @@
+Original unrotated hypothesis: FAIL at q=2; orig_ptr=0, U1=dict=6.
+Exact family: q=2..128, 127/127 pass; one new anchor, U1=0 -> n-2.
+v6 baseline COLD; extrema are observed, phase subtraction is conditional:
+  v6_B4_lit_only: min C - max control4 C+E = 52.66 ms; zero-rank added C = 81.59 ms; single-lane E saving = 20.40 ms; remaining added-C cut needed = 75.0%
+  v6_B2_compact: min C - max control4 C+E = 71.92 ms; zero-rank added C = 91.90 ms; single-lane E saving = 22.70 ms; remaining added-C cut needed = 75.3%
+Held-out multi-interval census; exact integer sums, no timings:
+  top_3gram: U1=17720928; visits=2832044; one-use visits=341114; bands=13898032; payload=22113558; dir4=1691184; total4=37702774 bytes
+  t3_mix_l32_k16: U1=16274169; visits=2862381; one-use visits=345151; bands=14101456; payload=20911040; dir4=1729256; total4=36741752 bytes
+  t3_mix_l16_k32: U1=14436790; visits=3073482; one-use visits=477906; bands=16694992; payload=19198212; dir4=2305896; total4=38199100 bytes
