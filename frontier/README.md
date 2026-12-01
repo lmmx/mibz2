@@ -229,13 +229,25 @@ world, written for a reader outside the project. Start from [the ledger](#the-le
 `default` and `experimental` changes merged since the newest published post and not yet named by
 any card, rather than re-deriving what shipped from narratives. Dense shorthand belongs in the
 [lab notebook](../docs/notebook/README.md), never on the blog.
-- **A post carries news of one of two kinds:** a theoretical *discovery*, or an *advance* in the
-  software itself. Positive findings far outweigh negative ones.
+- **A post carries news of three kinds:** a theoretical *discovery*, an *advance* in the
+  software itself, or a material *methodological* development in research (owner direction,
+  1 December 2026). Positive findings far outweigh negative ones. An adopted research approach
+  can be news before its hoped-for scientific or software outcome is established.
 - **Never a post:** process narration (how work was organised, reviewed, queued, run or merged), a
   digest of recent PRs or deltas, or a negative result on its own ("the hardware rejected X").
   These go in the notebook. A negative result reaches the blog only inside a positive finding it
-  explains.
-- **The title names the finding,** in plain words. Never an event ("when the hardware says no"),
+  explains, or within a substantive methodological refinement it evidences.
+- **Methodology, not process narration.** Introduce a materially different way of framing a
+  research problem, organising its intellectual search, establishing reusable intermediate
+  products or judging evidence when it has actually been put into practice. Explain what
+  changed from the previous approach, why it matters to an outside researcher, its concrete
+  use, and what remains unresolved. A mere plan, routine workflow change, isolated miss or
+  newly registered idea is not enough. Treat the introductory article as a durable shared
+  exposition for readers and later participants; update it when evidence materially changes
+  the method, its interpretation or its presentation. Do not publish one post per experiment.
+  Check existing coverage first and label unproven outcomes explicitly. No new publishing
+  authority or waiver of a topic-specific hold follows.
+- **The title names the finding or methodological development,** in plain words. Never an event ("when the hardware says no"),
   never a list of three things.
 - **Written for a stranger, from the evidence, not from deltas.** No claim ids, PR or issue
   numbers, evidence hashes, constants, flags or verdict labels in the body: say what each thing
@@ -245,10 +257,13 @@ any card, rather than re-deriving what shipped from narratives. Dense shorthand 
 **The board enforces it.** `frontier.py check` fails:
 - a blog card past `idea` without `news`, one plain sentence saying what an outside reader
   learns;
-- a card whose `news_kind` is not `discovery` or `advance`;
+- a card whose `news_kind` is not `discovery`, `advance` or `methodology`;
 - an `advance` card past `idea` without `changes = [<PR numbers>]`, or naming a PR without a row in
   `frontier/ledger.tsv` or without a merge commit on `origin/master`;
 - a `discovery` card past `idea` without `evidence = [paths]`, or naming a path that does not exist;
+- a `methodology` card past `idea` without nonempty `evidence = [paths]` and `use = [paths]`,
+  naming existing sources for the methodological change and concrete application. The semantic
+  reader check must distinguish actual adoption of the method from hoped-for results;
 - more than one card in progress (`outline` to `ready`): publish or drop one first.
 
 Cards from before 27 November carry `legacy = true` and are exempt. CI's `check_prose.py` adds a
