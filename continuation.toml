@@ -9,6 +9,3 @@ key = "permutation-atlas-valuation--merge-v7-directory-recorded"
 next = "Check applicable exact-head gates, merge PR 2005, release hold and depart; base-only mirror cancellation is preserved in incident d130ce."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "5eb0c6c25329"
-waiter_until = 1796149792
