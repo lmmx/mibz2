@@ -1,0 +1,11 @@
+action = "read-release-scaling"
+by = "claude"
+claim = "release-0-5-23"
+critical = true
+declared_at = 1796120249
+dep = "evidence:bench-release-scaling@76f3a3ae8208501a0b73db6a90f485efc3deaea6"
+independent = false
+key = "release-0-5-23--read-release-scaling"
+next = "Verify the bench-release-scaling bundle digest, copy recorded/ to bench/release-scaling/, report the within-mode clock analysis, record it in CHANGELOG.md, retire its queue line; then read bench-crossover at the same pin (\u00a75a) and close release-0-5-23 with a completion delta."
+priority = 1
+state = "waiting"
