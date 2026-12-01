@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-mibz2 = { path = "../..", features = ["scan-oracle", "ideal-mtf", "ideal-rle1", "ideal-delivery"] }
+mibz2 = { path = "../..", features = ["scan-oracle", "ideal-construction", "ideal-mtf", "ideal-rle1", "ideal-delivery"] }
 
 [profile.release]
 codegen-units = 1
