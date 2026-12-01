@@ -2,7 +2,7 @@
 
 - **Claim:** `frontier/claims/low-thread-open-unification.toml`
 - **Status:** Re-frozen 30 November 2026 post-`#1775` under C6 (requires one independent review by a different agent before queueing on the i9; supersedes the 28 November draft `stop_test` and initial registration §3 per `frontier/deltas/2026-11-30-low-thread-open-unification-narrow.md`).
-- **Base control commit (`BASE`):** `0f9335f722ebeac1836679a1e22a180ad4fe3e0f` (post-`#1775` `master`, where the bounded 80 KiB four-lane forward walk is the unconditional default `OpenCells` walk; built with default features — **no `--features`**; carries `v0.5.23` candidate performance fingerprint `68d94c6faf1d6dca`. Re-pin `BASE` before queueing only if `v0.5.23` changes `DECODER_PATHS`.)
+- **Base control commit (`BASE`):** `10a0022c9179be1fb8b0400874b05d2e4ce780ea` (post-release `master`, 1 December 2026; both arms now identify as `v0.5.23`. Relative to the previous control `0f9335f722ebeac1836679a1e22a180ad4fe3e0f`, only `Cargo.toml` and `Cargo.lock` change within `DECODER_PATHS`, both for the package version. Bounded four-lane emission remains the unconditional default; **no `--features`**. The exact candidate decoder diff remains the three routing files.)
 - **Recipe:** `just submit bench-low-thread-open-i9` (`bench/low_thread_open_i9.py`, `.just/low-thread-open-i9.just`)
 - **Host requirement:** physical `Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz`, 10 cores / 20 logical CPUs unrestricted, `cpu_quota = unlimited`, Rust `1.99.1`, baseline x86-64 codegen (`RUSTFLAGS` and `CARGO_PROFILE_RELEASE_*` unset).
 
@@ -51,4 +51,4 @@ Grounded in `docs/team/PERFORMANCE-POLICY.md` §2 and the per-binary code-layout
 ## 4. Decision and Sequencing
 
 - **Decision settled:** PASS authorizes merging `t = 1..3` `OpenCells` unification into `master` (making `src/cells*.rs` unreachable from all default paths) once `v0.5.23` publishes; STOP records a scoped dead-end row (unless a `(1.050, 1.100]` secondary guard triggers the single same-binary layout verification); VOID triggers mechanical repair before any re-run.
-- **Sequencing:** `v0.5.23` candidate validation (`c0e9725a`) is active; hold merging `src/` and queueing on the i9 until `v0.5.23` publishes.
+- **Sequencing (1 December 2026):** `v0.5.23` is published. Queueing still waits for the occupancy reporting repair and green candidate CI. `construction-oracle-lanes-replay` currently reserves `src/open.rs`; finish that dependency before acquiring its paths. If its integration changes decoder inputs, reconcile both arms and re-pin `BASE` before data, retaining the exact routing-only comparison. The reviewed C6 thresholds and evidence gates above remain unchanged.

@@ -44,7 +44,7 @@ from mtf_fold import paired_ratio_ci  # noqa: E402
 ROOT = BENCH_DIR.parent
 REGISTRATION = ROOT / "docs/journal/2026-11-28-low-thread-open-unification/registration.md"
 
-BASE = "0f9335f722ebeac1836679a1e22a180ad4fe3e0f"
+BASE = "10a0022c9179be1fb8b0400874b05d2e4ce780ea"
 DECODER_PATHS = ("src", "Cargo.toml", "Cargo.lock", "build.rs", "examples", "benches")
 CANDIDATE_FILES = (
     "src/lib.rs",
