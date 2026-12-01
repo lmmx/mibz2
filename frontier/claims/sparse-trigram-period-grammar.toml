@@ -1,0 +1,25 @@
+id = "sparse-trigram-period-grammar"
+title = "Test continued induction from trigram anchors to the marked-period grammar"
+kind = "build"
+zone = "striated"
+needs = ["shell","rust","math"]
+priority = 2
+status = "idea"
+owned_paths = ["research/permutation-constructor-probes/sparse-trigram-period-grammar/","frontier/atlas/constructors/2026-12-01-sparse-trigram-period-grammar.md"]
+mechanisms = ["sparse-trigram-period-grammar"]
+needs_louis = ""
+question = """
+Owner request, 1 December 2026: pursue the fully inductive continuation described in journal section 10 after the direct labelled interval/grammar contract is available. Admit only on a distinct credible comparison with a preserved direct baseline; do not repeat older full induction arms unchanged. Starting with the direct or staged constructor's raw labelled A-exchange and live grammar handles, induce further onto orig_ptr as a singleton, without flattening a dictionary between stages or materialising A edges. Expand the resulting marked-period grammar and repeat/clamp for periodic columns exactly as the default inverse BWT does. Compare to one-shot induction onto the mark, the sparse return consumer, and current default on the same input. Reuse existing grammar/endpoint code and its exactness obligations; do not implement a new general library or publish a transcript as a compressed representation.
+"""
+why = """
+First-return induction is transitive, so the A-exchange can be induced further onto the mark, removing residual random walk visits. Its economics depend on total induction work, grammar rule count/expansion and peak scratch, not the observed sparse-map visit reduction.
+"""
+stop_test = """
+Freeze distinct schedule, input/output contract, actual paid comparators, corpus split, exactness and finite budget before data. Check every original marked period, ordered words, periodic/multicycle and invalid/edge cases against the reference and default. Measure executed steps/rules, grammar depth and traversal, expansion/copy costs, intermediate lifetimes, persistent and peak scratch, complete paid C+E in matched builds/cache cells. Preserve independent exact algorithm or scoped obstruction; do not claim a visit-count speedup, hide output as a stored transcript, or claim production gains from an ideal prebuilt grammar. No root changes, queue or spending.
+"""
+done_when = """
+Reproducible paid marked-grammar comparison, exactness receipt and delta, or a scoped obstruction; keep the independent primitive/record for future constructor golf. No forced adoption.
+"""
+premises = ["docs/journal/2026-12-01-trigram-interval-induction.md","docs/journal/2026-11-18-open-return/proof.md","src/open/endpoint.rs","frontier/atlas/products/2026-11-30-return-band-sparse-limits.md"]
+links = ["frontier/claims/sparse-trigram-direct-induction.toml","frontier/claims/sparse-trigram-staged-induction.toml","frontier/claims/sparse-trigram-consumer.toml","frontier/claims/permutation-constructor-golf.toml"]
+depends_on = ["sparse-trigram-direct-induction"]
