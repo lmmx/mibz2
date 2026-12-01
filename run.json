@@ -5,11 +5,11 @@
   "custodian": "c8f99788d9572948",
   "custody_deadline": "2026-12-01T22:14:46Z",
   "mode": "swarm",
-  "reason": "Configured target 40; verified runtime ceiling six peers. First own-clone peer establishing operational preflight. Finite bounded join; native archives 0, verified terminal retirements 0, outstanding custody 1. Repository-local author identity configured before publication.",
+  "reason": "All six available native peer slots launched after first-peer own-clone, GitHub and atomic acquisition-path preflight; configured target 40, runtime bound 6, refused 0. No assignments or refill. Finite bounded native join; native archives 0, verified terminal retirements 0, outstanding custody 6. Ordinary launch adapter remains pending per current README.",
   "requested": 40,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-01T20:14:46Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T20:15:36Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-01T20:16:59Z"
 }
