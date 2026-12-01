@@ -1,0 +1,46 @@
+id = "blog-card-admission-shaped"
+title = "Support frontier/blog cards in admission_shaped and take-review admission"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+pr = 0
+expected_utility = 3
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["blog-card-admission"]
+needs_louis = ""
+question = """
+Incident `2026-12-01T193400Z-b4e71a.md` records a merge deadlock on `bounded-decoder-memory-and-cache` (`frontier/blog/bounded-decoder-memory-and-cache.toml`, `status = "idea"`, PR #2053 green at `800b03bc`). On `origin/master` (`d3ec53b6`), every card reader in `frontier/tools/frontier.py` except the unadmitted-card consolidation path already checks both `frontier/claims/` and `frontier/blog/`: `item()` (lines 915-928), `_fetch_head_card()` (lines 1144-1158), `_trunk_item()` (lines 1173-1184) and `_is_frontier_record()` (lines 1203-1208). Two sites still hardcode `frontier/claims/{cid}.toml`:
+1. `admission_shaped(cid, paths)` (`frontier/tools/frontier.py:1211-1220`) sets `card = f"frontier/claims/{cid}.toml"`, rejecting any card-plus-records consolidation PR for a `frontier/blog/{cid}.toml` card across all four callers: `take_review()` (`1248`), `claim --consolidate` (`4777`), `verify` (`5585`) and `pressure_relief.py` (`617`).
+2. `take_review()` (`frontier/tools/frontier.py:1251-1257`) runs `git show {head}:frontier/claims/{cid}.toml` directly when `admission` is true, so even after `admission_shaped` passes it would fail with "does not carry ... card at its exact head" for any blog card.
+
+Because `verify` (`5584-5589`) refuses a producer's consolidation hold on an `idea`/`blocked` card unless `phase == "integration"` and `admission_shaped(...)`, no `frontier/blog/*.toml` card at `idea` or `blocked` can be admitted or consolidated through either self-merge or `take-review`. Fix `admission_shaped` and `take_review`'s admission branch so `frontier/blog/{cid}.toml` cards follow the same fail-closed consolidation and admission semantics as `frontier/claims/{cid}.toml`, without widening `admission_shaped` to implementation files (such as `docs/site/blog/*.md`) or allowing a PR to spoof a card in the wrong directory when `trunk` already defines its location. Sequence implementation after any live hold on `frontier/tools/frontier.py` (currently `take-review-inherited-merged-pr`).
+"""
+why = """
+Unblocks CODE RED PR #2053 (`bounded-decoder-memory-and-cache`, green across build/look/preview/prose/frontier checks) and restores the admission/consolidation path for all blog cards at `idea` or `blocked` without waiving `verify` or `take-review` gates.
+"""
+stop_test = """
+Freeze hermetic tests in `tests/test_frontier.py` before editing `frontier/tools/frontier.py`, confirming the new tests fail before the fix and pass after:
+1. `admission_shaped(cid, paths)` returns True for `[f"frontier/blog/{cid}.toml"]` plus `frontier/deltas/*` and `frontier/incidents/*`, returns False for implementation diffs (e.g. `docs/site/blog/*.md`), returns False if both `frontier/claims/{cid}.toml` and `frontier/blog/{cid}.toml` are changed in one PR, and remains False on `None` or empty paths.
+2. `take_review` on an `idea` (and `blocked`) blog card accepts an exact-head admission-shaped PR carrying `frontier/blog/{cid}.toml` with matching `id`, refuses an implementation PR touching `docs/site/blog/*.md` with the existing admit-first message, and refuses a PR whose card sits in `frontier/claims/{cid}.toml` when trunk's card is in `frontier/blog/{cid}.toml` (and vice versa).
+3. `verify` passes for an integration lease on an admission-shaped consolidation PR of an `idea` blog card, while still refusing a non-integration producer consolidation hold on that `idea` blog card.
+4. `claim --consolidate` refuses duplicate consolidation PRs for an `idea` blog card while allowing consolidation acquisition when only a non-admission-shaped implementation PR is pending.
+5. Existing `tests/test_frontier.py` and `tests/test_pressure_relief.py` suites pass unchanged.
+Because this touches gate enforcement (`admission_shaped`, `take_review`, `verify`), independent review is required before merging the fix PR.
+"""
+done_when = """
+Fix and frozen tests independently reviewed and merged under exact-head checks, with a delta and a `resolved` follow-up or verification note enabling `bounded-decoder-memory-and-cache` admission and PR #2053 integration.
+"""
+premises = [
+  "frontier/incidents/2026-12-01T193400Z-b4e71a.md",
+  "frontier/tools/frontier.py",
+  "frontier/tools/pressure_relief.py",
+  "frontier/blog/bounded-decoder-memory-and-cache.toml",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2053",
+  "frontier/deltas/2026-11-30-verify-consolidation-integration.md",
+  "frontier/incidents/review-2026-12-01T193400Z-b4e71a.md",
+  "frontier/deltas/2026-12-01-blog-card-admission-shaped-triage.md",
+]
