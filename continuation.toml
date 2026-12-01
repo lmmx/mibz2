@@ -1,0 +1,11 @@
+action = "merge-admission-2026"
+by = "codex"
+claim = "mtf-fold-streaming-admission"
+critical = false
+declared_at = 1796151899
+dep = "pr:2026@964a3679781499e163d901e51f14e48b622ab082"
+independent = true
+key = "mtf-fold-streaming-admission--merge-admission-2026"
+next = "Take the exact PR into independent integration; check current open-claim capacity, verify the consolidation lease and exact head, merge on applicable checks, finish-review, and leave the claim open for ordinary acquisition once source paths are free."
+priority = 2
+state = "waiting"
