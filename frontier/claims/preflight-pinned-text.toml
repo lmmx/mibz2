@@ -4,8 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 3
-status = "idea"
-owned_paths = ["bench/release_preflight.py"]
+status = "open"
+owned_paths = ["bench/release_preflight.py", "bench/test_release_preflight.py"]
 mechanisms = ["bench-corpus-pin"]
 needs_louis = ""
 question = """
@@ -16,6 +16,12 @@ The 0.5.23 bundle's `console.log` shows the fallback: "pinned v0.5.22 unavailabl
 The two v0.5.23 preflights produced different compressed text digests (686796ce in r1, 37551cb2 in r2). Give the generator access to the parent repository's object database and check whether the exact BENCH_TEXT_COMMIT tree is readable there. The recipe already attempts to fetch release tags, so fetch the exact pin only if it is missing. Exercise this path from a depth-one checkout whose pin is absent, with the generator running against the exported build tree. Record the generator's actual text source in inputs.txt and expose any fallback in preflight.md.
 
 This changes a frozen gate's input corpus, so take it between releases, with one independent review, not mid-release.
+
+Narrowed and admitted 1 December 2026 (delta `2026-12-01-preflight-pinned-text-scope.md`). Release 0.5.23 is complete, so the between-release gate is now clear; the current master has room under the existing open-claim limit. The frozen stop test below is unchanged.
+- The missing objects are specifically in `materialize_sources`' isolated `src-candidate` shallow repository, not necessarily the parent checkout. `bench_corpora` uses the compiled-in `CARGO_MANIFEST_DIR` for every `git -C`; merely fetching the tag in the parent or changing the generator's working directory does not repair that lookup. Reproduced through the actual helper on master `10a0022c9179be1fb8b0400874b05d2e4ce780ea`: parent has the pinned tree, materialized candidate does not, and the generator's `git ls-tree` call exits 128. An exact-pin depth-one fetch into that candidate repository makes the same lookup succeed without changing candidate HEAD.
+- Prefer supplying the candidate generator's own pinned commit and tree to that isolated candidate repository before generation, reusing the existing exact-commit fetch helper where suitable. Resolve the pin from the materialized candidate's generator source, not the moving release baseline or the checkout's current source. An available parent object database can supply it without a network request; a shallow parent missing the pin needs the existing remote fallback. Fetch only the required pin, not all branch history. No production decoder change is needed.
+- Capture and retain the generator's actual `text source:` output from stderr (it already reports source, uncompressed bytes and SHA-256), keep its warning visible, and carry that provenance into `inputs.txt` and `preflight.md` alongside the existing compressed-input digest. A missing source report must remain unknown, never be inferred as pinned from a successful fetch. Preserve fallback visibility and existing frozen verdicts; this repair does not retrospectively invalidate paired runs.
+- Add focused coverage in `bench/test_release_preflight.py` for a materialized candidate missing the pin despite a full parent, a shallow parent missing it too, and failed retrieval / fallback provenance. Exercise the actual candidate lookup location and the report path. Existing `materialize_sources` tests establish candidate HEAD and isolation but do not establish pinned corpus readability. Retain the separate independent review before a future preflight uses the change.
 """
 why = """
 Release-to-release comparability of the i9 gate's primary text cells. The 0.5.23 gate failed on a text cell.
