@@ -5,11 +5,11 @@
   "custodian": "60bd228efbf9b057",
   "custody_deadline": "2026-12-01T20:07:01Z",
   "mode": "swarm",
-  "reason": "Six started; no refill. Native archives 0; verified terminal retirements 1; outstanding custody 5. Completed peer handoff verified at PR 2016 exact head, hold released on origin, independent departure audit passed, no active clone process. Resident completed conversation and clone retained. Finite bounded join.",
+  "reason": "Six started; no refill. Native archives 0; verified terminal retirements 3; outstanding custody 3. Exact-head handoffs, released or parked ownership, clean preserved clones and no active clone processes independently checked for completed peers. Prior generic telemetry rejection recorded in frontier/incidents/2026-12-01T182330Z-f6563e.md; separate incident branch publication succeeded. Finite bounded join.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-01T18:07:01Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-01T18:19:47Z"
+  "updated_at": "2026-12-01T18:24:21Z"
 }
