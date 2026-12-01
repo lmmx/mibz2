@@ -4,8 +4,28 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
-owned_paths = ["src/block.rs", "src/huff.rs", "src/runs.rs", "src/mtf.rs", "src/parallel.rs", "src/stream.rs", "src/read.rs", "src/lib.rs"]
+status = "open"
+owned_paths = [
+  "src/block.rs",
+  "src/huff.rs",
+  "src/runs.rs",
+  "src/mtf.rs",
+  "src/parallel.rs",
+  "src/stream.rs",
+  "src/read.rs",
+  "src/lib.rs",
+  "src/bwt.rs",
+  "src/open.rs",
+  "src/scan_oracle.rs",
+  "src/runs/fold.rs",
+  "src/runs/tests.rs",
+  "src/parallel/plateau_tests.rs",
+  "src/parallel/unwind_tests.rs",
+  "bench/u8_syms_i9.py",
+  "bench/test_u8_syms_i9.py",
+  ".just/u8-syms-i9.just",
+  "docs/journal/2026-11-28-u8-syms-handover/registration.md",
+]
 mechanisms = ["scanner-u8-handover", "runs-front-u8-avx2", "mtf-u8-pos256", "shared-l3-footprint"]
 needs_louis = ""
 question = """
@@ -34,6 +54,11 @@ Added value since writing: composed into `runs/fold.rs`'s `mtf-fold + F8` it cut
 **Consolidation, 30 November (retained at `idea`; stop test unchanged; delta `2026-11-30-u8-syms-handover-build-retain`).** The sensor's "premise changed" is two unrelated `frontier/DECODER.md` edits (a pointer to `MODEL.md`; a sentence on text's fallback walks). The claim's premise holds on `77878d82`: the handover is still `Vec<u16>` (`block::Symbols::syms`, `stream::Scanner::next`). Two things changed for the taker:
 - *The release gate reads generally:* not "`v0.5.20` published" but "no release candidate in validation". `v0.5.22` is in validation at `91b7d73f` (claim `release-0-5-22`), and a `src/` merge voids its preflight pin. The lanes gate is unchanged: `forward-emission-promote-decision` is still `blocked` on `needs_louis`.
 - *The pre-build no longer applies cleanly:* cherry-picking `ffac2b97` onto master conflicts in `src/block.rs` (3 hunks) and `Justfile` (1); merging the composed `02fe4c90` adds `src/huff.rs` (1). The other 13 `src/` files apply cleanly. The conflicts are representational. Merged `#1343` stages a `u8` chunk with a sparse `huff::Patches` list of symbol-`256` positions, and widens once in `Patches::flush` (`src/huff.rs`). The prototype's composition kept a `u16` chunk beside a `chunk_u8`. So master's scanner already holds the `SymBuf` shape per chunk. The re-port is smaller than the prototype: make `flush` append the chunk's bytes to `bytes` and its patch positions (plus the base offset) to `pos256`, rather than widen, and take the worker side (`runs.rs`, `mtf.rs`, `runs/fold.rs`, `open.rs`, `bwt.rs`) from `ffac2b97`, which still applies. That is a mechanical reading, not a build: nothing was compiled or measured.
+
+**Admitted, 1 December 2026 (consolidation, delta `2026-12-01-u8-syms-handover-build-admit.md`, checked on master `12587e49`; stop test unchanged).** All admission gates are now satisfied:
+- *Lanes default & release gates cleared:* `#1775` (`d025effb`) promoted the bounded-slab 4-lane forward walk to default `OpenCells` and `v0.5.23` published and completed (`2026-12-01-release-0-5-23-complete.md`); `frontier/DECODER.md` confirms default 8W Wikidata is now serial-scanner-bound at zero extra L3/RSS tax, no release candidate is in validation, and open claims stand at `10 / 12` (`max_open_claims = 12`). `scanner-post-a3-direct-u8-avx2` (`28ef7ac6`, #2019) names this claim as its representation prerequisite, and the workstation queue has no runnable candidate.
+- *Post-`v0.5.23` rebase & semantic check (`origin/build/u8-syms-handover` `ffac2b97` against `12587e49`):* 18/20 files still pass `git apply --check` cleanly; only `src/block.rs` (from `#1343` `c51dade9`) and `Justfile` (1-line import) conflict. Master's `Patches::flush` (`src/huff.rs:101-108`) still widens `chunk: &[u8]` + `Patches::pos` into `Vec<u16>` and is the direct scanner-side port point. **New semantic interaction (`#1398`, `b4135e21`):** although `ffac2b97`'s `src/read.rs` diff applies textually cleanly, `#1398` added `Seq::read_to_end` (`src/read.rs:467-495`) calling `self.scanner.next(...)` and `decode_block(...)` on `Vec<u16>`; port `Seq::read_to_end` to `next_compact` / `CompactEvent` / `decode_block_compact` as well so `src/read.rs` compiles and uses `SymBuf`. `#1594` (`48d1dc4b`, `src/stream.rs`) matches `ffac2b97`'s `next_compact` preserving `SymBuf` across `CompactItem::End`; verify capacity preservation on concatenated streams and check `tests/read_api.rs`, `tests/pinned_trim_dispatch.rs` and `tests/service_default.rs` alongside `#1783` (`c74d4915`).
+- *`owned_paths` & C6 recipe pin:* `owned_paths` is extended per the 29 November note to cover all 15 `src/` files and 4 bench/recipe/registration files from `ffac2b97` (leaving `Justfile` unowned). Re-pin `BASE` in `bench/u8_syms_i9.py` and `docs/journal/2026-11-28-u8-syms-handover/registration.md` from pre-promotion `60db3337` to post-`v0.5.23` master and obtain one independent C6 review before queueing. Note transient integration hold `low-thread-open-unification` (#1940) on `src/parallel.rs`, `src/lib.rs`, `src/read.rs`, `src/open.rs`; `claim` acquires once that integration releases.
 """
 why = """
 Compact `u8` handover is a rare cross-station lever that simultaneously shrinks serial scanner CPU (`S`), worker MTF/front CPU (`W`), and active 8W L3 handover traffic (`-95 MiB` on `wikidata-x4`, `-3.5..-4.4 MiB` resident `VmHWM`), while also unblocking `#1153` (`K = 3` A3) by eliminating its `u8 -> u16` widening cost on all corpora including `random`/`records`. Keeping `SymBuf` internal preserves 100% public Rust semver compatibility.
