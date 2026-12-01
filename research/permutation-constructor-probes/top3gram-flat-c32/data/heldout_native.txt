@@ -1,0 +1,24 @@
+
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=1.79 2.03 2.97 1/74 407748 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_1lane     146.60 [144.55..153.83]     124.39  270.01 [267.02..297.34]  0.1260  1.0324 |  63.91  64.30  17.87  0.00 |   61.53   484.4   0.00 13.525    0
+ctrl_open_fwd_4lane     146.12 [143.90..153.09]     115.42  261.54 [255.61..275.17]  0.1256  1.0000 |  63.59  64.88  17.52  0.00 |   61.53   484.4   0.00 13.525    0
+v0_fl_chase            1163.67 [1046.64..1308.43]      32.34 1196.01 [1075.08..1344.69]  1.0000  4.5729 | 107.50 119.11 935.23  0.02 |   36.83  4032.4  16.97  2.832    0
+v1_back_trie            804.88 [798.67..840.41]      28.52  833.08 [826.76..871.61]  0.6917  3.1853 | 106.15  39.53 659.77  0.01 |   36.83   652.6  16.97  2.832    0
+v2_back_trie_mlp4       758.42 [755.30..784.68]      28.57  786.83 [782.21..815.26]  0.6517  3.0084 | 106.61  39.66 612.78  0.01 |   36.83   653.0  16.97  2.832    0
+  meta v0_fl_chase       : struct_B=11328176 dict_B=25498728 total_B=36826904 distinct_V=422682 u1_vis=341114 u1_B=17720928 wide=0 sing_steps=0 multi_nodes=0
+  meta v1_back_trie      : struct_B=11328176 dict_B=25498769 total_B=36826945 distinct_V=422683 u1_vis=341116 u1_B=17720994 wide=0 sing_steps=12029872 multi_nodes=2915453
+  meta v2_back_trie_mlp4 : struct_B=11328176 dict_B=25498769 total_B=36826945 distinct_V=422683 u1_vis=341116 u1_B=17720994 wide=0 sing_steps=12029872 multi_nodes=2915453
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0765 -> VALID (gate <= 1.25)
+
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=1.57 1.96 2.92 2/74 408137 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_1lane     150.88 [144.19..201.19]     130.53  280.32 [261.56..374.29]  0.1296  1.0515 |  66.15  65.92  18.01  0.00 |   61.53   484.4   0.00 13.525    0
+ctrl_open_fwd_4lane     147.87 [145.00..158.54]     117.66  266.58 [258.51..280.07]  0.1270  1.0000 |  64.62  65.90  18.07  0.00 |   61.53   484.4   0.00 13.525    0
+v0_fl_chase            1164.11 [1073.61..1204.35]      31.95 1196.06 [1103.19..1238.03]  1.0000  4.4867 | 107.35 115.92 940.20  0.01 |   36.83  4032.4  16.97  2.832    0
+v1_back_trie            825.03 [805.04..849.02]      28.73  854.12 [832.52..880.86]  0.7087  3.2040 | 110.81  40.19 676.04  0.01 |   36.83   652.6  16.97  2.832    0
+v2_back_trie_mlp4       766.94 [759.53..794.72]      29.79  796.69 [786.47..826.17]  0.6588  2.9886 | 107.03  40.03 620.58  0.02 |   36.83   653.0  16.97  2.832    0
+  meta v0_fl_chase       : struct_B=11328176 dict_B=25498728 total_B=36826904 distinct_V=422682 u1_vis=341114 u1_B=17720928 wide=0 sing_steps=0 multi_nodes=0
+  meta v1_back_trie      : struct_B=11328176 dict_B=25498769 total_B=36826945 distinct_V=422683 u1_vis=341116 u1_B=17720994 wide=0 sing_steps=12029872 multi_nodes=2915453
+  meta v2_back_trie_mlp4 : struct_B=11328176 dict_B=25498769 total_B=36826945 distinct_V=422683 u1_vis=341116 u1_B=17720994 wide=0 sing_steps=12029872 multi_nodes=2915453
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0834 -> VALID (gate <= 1.25)
