@@ -1,7 +1,7 @@
 id = "preflight-pinned-text"
 holder = "codex"
 instance = "f4885a3f7212985a"
-session = "4b9d9e7f433d"
+session = "4bce4f2d1677"
 claimed_at = "2026-12-01T18:13:38+00:00"
 expires = "2026-12-02T02:57:45+00:00"
 owned_paths = []
@@ -10,7 +10,7 @@ base = "cc2dfab6bcea4dea8fcfea4856980b979f5ba907"
 released = false
 purpose = "consolidation"
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2016
 pr_head = "8367a2e9a0123c84827a3f0a4219a2b733c39aa5"
 producer_instance = "0e1883426a724c45"
