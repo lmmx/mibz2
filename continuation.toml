@@ -9,3 +9,6 @@ key = "permutation-atlas-valuation--integrate-consumer-witness"
 next = "Verify applicable checks and exact head, integrate PR #2072, release the atlas hold, and depart"
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "66778517869d"
+waiter_until = 1796157742
