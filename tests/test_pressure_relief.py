@@ -885,3 +885,67 @@ class RecoveryAcquisitionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RecoveryAdapterParityTests(unittest.TestCase):
+    """Frozen matched-state replay of stopped run 3e0dd1; never recruits."""
+    def setUp(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import swarm
+        self.swarm = swarm
+        self.cid = "bounded-decoder-memory-and-cache"
+        self.head = "800b03bcab51da8e46343bcff6181b517ebc734c"
+        self.card = {"id": self.cid, "status": "idea", "needs": ["long-context"]}
+        self.prs = [{"number": 2053, "head": {"sha": self.head},
+                     "base": {"sha": "b" * 40, "ref": "master"},
+                     "body": "Claim: " + self.cid, "draft": False}]
+        self.holds = {}
+        self.f = SimpleNamespace(
+            load=lambda name: [] if name == "claims" else [self.card],
+            holds=lambda **kw: self.holds, open_flags=lambda **kw: [],
+            read_open_prs=lambda: (self.prs, None),
+            review_projection=lambda *a: ([], []),
+            read_workstation_queue_state=lambda **kw: {},
+            workstation_pressure=lambda *a, **kw: {},
+            result_to_release=lambda *a, **kw: {"release_state": {}},
+            _trunk_item=lambda cid: self.card if cid == self.cid else {}, live=_live)
+        self.observe = patch.object(p, "observe", return_value=([], [], True)).start()
+        patch.object(swarm, "_tool", side_effect=lambda n: p if n == "pressure_relief" else self.f).start()
+        patch.dict(p.OBSERVED_SHAPES, {(2053, self.head): False}, clear=True).start()
+        self.addCleanup(patch.stopall)
+
+    def test_blog_and_research_use_identical_matched_projection(self):
+        for research in (False, True):
+            self.f.load = lambda name: [self.card] if (name == "claims") == research else []
+            projected, _, _, _ = self.swarm.sense_recovery("long-context")
+            self.assertEqual(list(projected["eligible"]), ["consolidate:" + self.cid])
+            lines = p.brief_lines(self.f, claims=self.f.load("claims"), prs=self.prs,
+                                  can={"long-context"})
+            self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+            self.assertEqual(self.swarm.recovery_admissions(0, 4, "long-context")[0], 1)
+            self.assertEqual(self.swarm.recovery_admissions(1, 4, "long-context")[0], 0)
+            self.assertEqual(self.swarm.recovery_admissions(0, 0, "long-context")[0], 0)
+
+    def test_held_missing_capability_and_unknown_never_supply(self):
+        self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)
+        self.holds[self.cid] = ("s", {"holder": "other", "live": True})
+        self.assertEqual(self.swarm.recovery_admissions(0, 4, "long-context")[0], 0)
+        self.holds.clear()
+        self.observe.return_value = ([], ["master moved"], False)
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+        self.assertTrue(any("unknown" in line for line in p.brief_lines(self.f)))
+
+    def test_linked_trunk_card_overrides_stale_local_research(self):
+        self.f.load = lambda name: [{**self.card, "status": "done"}] if name == "claims" else []
+        self.assertEqual(self.swarm.recovery_admissions(0, 4, "long-context")[0], 1)
+
+    def test_regulatory_scope_uses_same_admission_dependency_and_capability(self):
+        card = {**self.card, "premises": ["frontier/tools/swarm.py"]}
+        for caps, expected in (({"long-context"}, ["consolidate:" + self.cid]), ({"shell"}, [])):
+            result = self.swarm.regulation_frontier(p, [], claims=[card], all_holds={},
+                live=_live, prs=self.prs, can=caps)
+            self.assertEqual(list(result["eligible"]), expected)
+        result = self.swarm.regulation_frontier(p, [], claims=[self.card], all_holds={},
+            live=_live, prs=self.prs, can={"long-context"})
+        self.assertFalse(result["eligible"])
