@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Paired randomized runner for the four-factor (S/M/R/D) ideal-parts screen.
+r"""Paired randomized runner for the five-factor (S/C/M/R/D) ideal-parts screen.
 
 Produces raw per-invocation telemetry (raw_runs.jsonl) and normalized rows matching
 frontier/tools/model_pressure.contrasts (normalized_rows.jsonl) for one frozen cell.
@@ -28,12 +28,26 @@ import time
 from pathlib import Path
 from typing import Any
 
-FACTORS = ("S", "M", "R", "D")
-ARMS = tuple(
-    "".join(parts) or "none"
-    for size in (0, 1, 2)
-    for parts in itertools.combinations(FACTORS, size)
-)
+FACTORS_5 = ("S", "C", "M", "R", "D")
+FACTORS_4 = ("S", "M", "R", "D")
+FACTORS = FACTORS_5
+VALID_FACTOR_SETS: dict[tuple[str, ...], str] = {
+    FACTORS_5: "five-factor-scmrd-paired-screen",
+    FACTORS_4: "four-factor-smrd-paired-screen",
+}
+
+
+def arms_for_factors(factors: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """Return canonical all-real, single, and pair arm names for a supported factor tuple."""
+    ft = tuple(factors)
+    if ft not in VALID_FACTOR_SETS:
+        raise ValueError(f"unsupported factor set: {factors!r}")
+    return tuple(
+        "".join(parts) or "none" for size in (0, 1, 2) for parts in itertools.combinations(ft, size)
+    )
+
+
+ARMS = arms_for_factors(FACTORS)
 REAL_CONTROL_ARM = "real-default"
 PERF_EVENTS = "cycles,ref-cycles,instructions,LLC-load-misses"
 MIN_ROUNDS = 8
@@ -42,11 +56,11 @@ HYSTERESIS_SETTLE_SAFE = 1.0
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def arm_factors(arm: str) -> list[str]:
-    """Return sorted factor list for model_pressure.contrasts."""
+def arm_factors(arm: str, factors: tuple[str, ...] | list[str] = FACTORS) -> list[str]:
+    """Return factor list for model_pressure.contrasts."""
     if arm == "none":
         return []
-    return [f for f in FACTORS if f in arm]
+    return [f for f in factors if f in arm]
 
 
 def sha256_file(path: Path) -> str:
@@ -190,12 +204,16 @@ def build_plan(
     prespin_ms: int,
     seed: int,
     include_real_control: bool,
+    factors: tuple[str, ...] | list[str] = FACTORS,
     scanner_cpu: int | None = None,
     label: str | None = None,
     host_info: dict[str, Any] | None = None,
     git_info: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Construct a frozen cell plan dict."""
+    ft = tuple(factors)
+    if ft not in VALID_FACTOR_SETS:
+        raise ValueError(f"unsupported factors: {factors!r}")
     if rounds < MIN_ROUNDS:
         raise ValueError(f"rounds={rounds} < {MIN_ROUNDS} (MODEL.md minimum)")
     if threads <= 0:
@@ -206,15 +224,16 @@ def build_plan(
     host = detect_host_info() if host_info is None else host_info
     git_id = detect_git_identity() if git_info is None else git_info
     place = resolve_placement(placement, threads, host.get("topology") or [], scanner_cpu)
-    arms = list(ARMS) + ([REAL_CONTROL_ARM] if include_real_control else [])
+    screen_arms = list(arms_for_factors(ft))
+    arms = screen_arms + ([REAL_CONTROL_ARM] if include_real_control else [])
     corpus_sha = sha256_file(corpus)
     cell_label = label or f"{corpus.name} {threads}T {placement} ({host['cpu_model']})"
     return {
         "schema": 1,
-        "design": "four-factor-smrd-paired-screen",
+        "design": VALID_FACTOR_SETS[ft],
         "label": cell_label,
-        "factors": list(FACTORS),
-        "screen_arms": list(ARMS),
+        "factors": list(ft),
+        "screen_arms": screen_arms,
         "arms": arms,
         "include_real_control": include_real_control,
         "requested_threads": threads,
@@ -450,10 +469,12 @@ def run_plan(
                 raw_fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
                 raw_fh.flush()
 
-                if arm in ARMS:
+                plan_factors = tuple(plan.get("factors", FACTORS))
+                screen_arm_set = set(arms_for_factors(plan_factors))
+                if arm in screen_arm_set:
                     norm_row = {
                         "round": rnd,
-                        "ideal": arm_factors(arm),
+                        "ideal": arm_factors(arm, plan_factors),
                         "wall": rec.get("wall"),
                         "termination": rec.get("termination"),
                         "out": rec.get("out"),
@@ -477,12 +498,18 @@ def main(argv: list[str] | None = None) -> int:
     pp.add_argument("--threads", type=int, required=True)
     pp.add_argument("--rounds", type=int, default=12)
     pp.add_argument(
+        "--factors",
+        choices=("SCMRD", "SMRD"),
+        default="SCMRD",
+        help="Factor set to screen (default: SCMRD five-factor screen including C)",
+    )
+    pp.add_argument(
         "--placement", choices=("unpinned", "spread", "scanner-pinned"), default="unpinned"
     )
     pp.add_argument("--scanner-cpu", type=int, default=None)
     pp.add_argument("--settle", type=float, default=0.0)
     pp.add_argument("--prespin-ms", type=int, default=0)
-    pp.add_argument("--seed", type=int, default=20261130)
+    pp.add_argument("--seed", type=int, default=20261201)
     pp.add_argument("--no-real-control", action="store_true")
     pp.add_argument("--label", default=None)
     pp.add_argument("--out", type=Path, required=True)
@@ -514,14 +541,16 @@ def main(argv: list[str] | None = None) -> int:
             prespin_ms=args.prespin_ms,
             seed=args.seed,
             include_real_control=not args.no_real_control,
+            factors=tuple(args.factors),
             scanner_cpu=args.scanner_cpu,
             label=args.label,
         )
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
         print(
-            f"plan: {len(plan['arms'])} arms x {plan['rounds']} rounds, "
-            f"threads={plan['requested_threads']}, placement={plan['placement']['mode']}"
+            f"plan: {len(plan['arms'])} arms x {plan['rounds']} rounds "
+            f"({''.join(plan['factors'])}), threads={plan['requested_threads']}, "
+            f"placement={plan['placement']['mode']}"
         )
         return 0
 

@@ -1,15 +1,15 @@
 //! One diagnostic arm per process. See the adjacent README for the measurement boundary.
 #![forbid(unsafe_code)]
 
-use mibz2::ideal::{delivery, mtf, rle1, Mode};
+use mibz2::ideal::{construction, delivery, mtf, rle1, Mode};
 use mibz2::{scan_oracle as scan, BzReader};
 use std::fs::{File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
-const ARMS: [&str; 11] = [
-    "none", "S", "M", "R", "D", "SM", "SR", "SD", "MR", "MD", "RD",
+const ARMS: [&str; 16] = [
+    "none", "S", "C", "M", "R", "D", "SC", "SM", "SR", "SD", "CM", "CR", "CD", "MR", "MD", "RD",
 ];
 
 #[derive(Debug, PartialEq)]
@@ -71,6 +71,14 @@ fn take_counts() -> [(u64, u64); 3] {
         (mtf::take_executed(), mtf::take_replayed()),
         (rle1::take_executed(), rle1::take_replayed()),
     ]
+}
+
+fn take_c_counts() -> (u64, u64, u64) {
+    (
+        construction::take_constructed(),
+        construction::take_replayed(),
+        construction::take_refused_replayed(),
+    )
 }
 
 fn prespin(ms: u64) {
@@ -147,7 +155,8 @@ fn parse_cli() -> Result<Cli, Box<dyn std::error::Error>> {
     let expected_hash = args[3].clone();
     if threads == 0 || !ARMS.contains(&arm.as_str()) {
         return Err(
-            "expected positive requested threads and one of none S M R D SM SR SD MR MD RD".into(),
+            "expected positive requested threads and one of none S C M R D SC SM SR SD CM CR CD MR MD RD"
+                .into(),
         );
     }
     let mut scanner_cpu = None;
@@ -203,28 +212,66 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let arm = &cli.arm;
     let data: &'static [u8] = std::fs::read(&cli.file)?.leak();
 
-    // Every arm, including all-real, constructs exactly the same stores on its own plan.
+    // Every arm, including all-real, constructs exactly the same four stores on its own plan.
     scan::set_scanner_cpu(None);
     scan::set_mode(scan::Mode::Record);
+    construction::set_mode(Mode::Record);
     mtf::set_mode(Mode::Record);
     rle1::set_mode(Mode::Record);
+    construction::reset_phase_stats();
+    let _ = take_c_counts();
     let (plan, bytes, hash) = hashed(data, threads)?;
     assert_eq!(
         hash, cli.expected_hash,
         "record output differs from reference"
     );
-    let stores = [scan::store_size(), mtf::store_size(), rle1::store_size()];
-    let blocks = stores[0].0;
+    let smr_stores = [scan::store_size(), mtf::store_size(), rle1::store_size()];
+    let c_store = construction::store_size();
+    let blocks = smr_stores[0].0;
     assert!(blocks > 0 && bytes > 0, "empty diagnostic corpus");
-    for (indexed, _, _, conflicts, missing) in stores {
+    for (indexed, _, _, conflicts, missing) in smr_stores {
         assert_eq!(
             (indexed, conflicts, missing),
             (blocks, 0, 0),
             "incomplete store"
         );
     }
-    let store_distinct_smr = stores.map(|s| s.1);
-    let store_bytes_smr = stores.map(|s| s.2);
+    let (c_indexed, c_distinct, c_bytes, c_conflicts, c_missing) = c_store;
+    assert_eq!(c_conflicts, 0, "construction store conflicts");
+    assert!(
+        c_indexed <= blocks,
+        "construction store indexed exceeds total blocks"
+    );
+    let (c_rec_constructed, c_rec_replayed, c_rec_refused_replayed) = take_c_counts();
+    let c_rec_phase = construction::take_phase_stats();
+    assert_eq!(
+        (c_rec_replayed, c_rec_refused_replayed),
+        (0, 0),
+        "unexpected construction replay during record"
+    );
+    assert!(
+        c_rec_phase.construct_admitted > 0,
+        "zero Open-admitted blocks constructed during record (lazy={}); C arm would be vacuous",
+        plan.lazy
+    );
+    assert!(c_bytes > 0, "empty construction store");
+    assert_eq!(
+        c_rec_constructed,
+        c_rec_phase.construct_admitted + c_rec_phase.construct_refused,
+        "construction record counts disagree with phase stats"
+    );
+    assert_eq!(
+        c_rec_constructed,
+        c_indexed - c_missing,
+        "construction store entry count disagrees with constructed count"
+    );
+    assert_eq!(
+        c_rec_phase.construct_admitted,
+        c_rec_phase.walk_lanes + c_rec_phase.walk_fallback,
+        "construction record admitted count disagrees with walk total"
+    );
+    let store_distinct_scmr = [smr_stores[0].1, c_distinct, smr_stores[1].1, smr_stores[2].1];
+    let store_bytes_scmr = [smr_stores[0].2, c_bytes, smr_stores[1].2, smr_stores[2].2];
     assert_eq!(take_counts(), [(blocks, 0); 3], "record coverage");
     assert_eq!(delivery::take_stats().copied_bytes, bytes);
 
@@ -241,6 +288,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         scan::Mode::Scan
     });
+    construction::set_mode(replay('C'));
     mtf::set_mode(replay('M'));
     rle1::set_mode(replay('R'));
     let discard = arm.contains('D');
@@ -250,7 +298,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         delivery::Mode::Real
     });
     let _ = scan::take_lock_acquires();
+    let _ = construction::take_lock_acquires();
     let _ = mtf::take_lock_acquires();
+    construction::reset_phase_stats();
+    let _ = take_c_counts();
 
     let mut perf_ctrl = match cli.perf_fifos.as_ref() {
         Some((c, a)) => Some(PerfControl::open(c, a)?),
@@ -269,8 +320,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let (timed_plan, copied) = timed_res?;
     let scanner_pin_ok = scan::scanner_pin_ok();
-    let lock_acquires_sm = [scan::take_lock_acquires(), mtf::take_lock_acquires()];
-    let frozen_lock_free_sm = [scan::is_frozen_lock_free(), mtf::is_frozen_lock_free()];
+    let lock_acquires_scm = [
+        scan::take_lock_acquires(),
+        construction::take_lock_acquires(),
+        mtf::take_lock_acquires(),
+    ];
+    let frozen_lock_free_scm = [
+        scan::is_frozen_lock_free(),
+        construction::is_frozen_lock_free(),
+        mtf::is_frozen_lock_free(),
+    ];
     assert_eq!(timed_plan, plan, "plan changed between passes");
     let counts = take_counts();
     for (part, actual) in ['S', 'M', 'R'].into_iter().zip(counts) {
@@ -280,6 +339,72 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (blocks, 0)
         };
         assert_eq!(actual, expected, "timed work for {part}");
+    }
+    let (c_constructed, c_replayed, c_refused_replayed) = take_c_counts();
+    let c_phase = construction::take_phase_stats();
+    if arm.contains('C') {
+        assert_eq!(c_constructed, 0, "timed real construction during C replay");
+        assert_eq!(
+            (
+                c_phase.construct_admitted,
+                c_phase.construct_refused,
+                c_phase.construct_admitted_ns,
+                c_phase.construct_refused_ns,
+                c_phase.walk_lanes,
+                c_phase.walk_fallback,
+            ),
+            (0, 0, 0, 0, 0, 0),
+            "unexpected real construction/walk counters during C replay"
+        );
+        assert_eq!(
+            c_replayed, c_rec_phase.construct_admitted,
+            "C replayed admitted blocks mismatch"
+        );
+        assert_eq!(
+            c_refused_replayed, c_rec_phase.construct_refused,
+            "C replayed refused blocks mismatch"
+        );
+        assert_eq!(
+            (c_phase.replay_lanes, c_phase.replay_fallback),
+            (c_rec_phase.walk_lanes, c_rec_phase.walk_fallback),
+            "C replay walk routing differs from production record walk"
+        );
+    } else {
+        assert_eq!(
+            c_constructed, c_rec_constructed,
+            "C real constructed count mismatch"
+        );
+        assert_eq!(
+            (c_replayed, c_refused_replayed),
+            (0, 0),
+            "unexpected C replay in real-C arm"
+        );
+        assert_eq!(
+            (
+                c_phase.construct_admitted,
+                c_phase.construct_refused,
+                c_phase.walk_lanes,
+                c_phase.walk_fallback,
+            ),
+            (
+                c_rec_phase.construct_admitted,
+                c_rec_phase.construct_refused,
+                c_rec_phase.walk_lanes,
+                c_rec_phase.walk_fallback,
+            ),
+            "real-C phase counts differ from record pass"
+        );
+        assert_eq!(
+            (
+                c_phase.replay_lanes,
+                c_phase.replay_fallback,
+                c_phase.replay_edge_copy_ns,
+                c_phase.replay_edge_copy_bytes,
+                c_phase.replay_walk_ns,
+            ),
+            (0, 0, 0, 0, 0),
+            "unexpected replay counters in real-C arm"
+        );
     }
     let stats = delivery::take_stats();
     assert_eq!(stats.copied_bytes, copied);
@@ -312,6 +437,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     assert_eq!(take_counts(), counts, "check followed a different path");
+    assert_eq!(
+        take_c_counts(),
+        (c_constructed, c_replayed, c_refused_replayed),
+        "check followed a different C path"
+    );
+    let c_check_phase = construction::take_phase_stats();
+    assert_eq!(
+        (
+            c_check_phase.construct_admitted,
+            c_check_phase.construct_refused,
+            c_check_phase.walk_lanes,
+            c_check_phase.walk_fallback,
+            c_check_phase.replay_lanes,
+            c_check_phase.replay_fallback,
+        ),
+        (
+            c_phase.construct_admitted,
+            c_phase.construct_refused,
+            c_phase.walk_lanes,
+            c_phase.walk_fallback,
+            c_phase.replay_lanes,
+            c_phase.replay_fallback,
+        ),
+        "check C walk routing differed from timed pass"
+    );
     let scanner_cpu_json = cli
         .scanner_cpu
         .map_or_else(|| "null".to_owned(), |c| c.to_string());
@@ -319,8 +469,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         || "null".to_owned(),
         |ok| if ok { "true" } else { "false" }.to_owned(),
     );
+    let c_record_json = format!(
+        "{{\"admitted\":{},\"refused\":{},\"walk_lanes\":{},\"walk_fallback\":{}}}",
+        c_rec_phase.construct_admitted,
+        c_rec_phase.construct_refused,
+        c_rec_phase.walk_lanes,
+        c_rec_phase.walk_fallback,
+    );
+    let c_timed_json = format!(
+        "{{\"constructed\":{c_constructed},\"replayed\":{c_replayed},\"refused_replayed\":{c_refused_replayed},\"construct_admitted\":{},\"construct_refused\":{},\"construct_admitted_ns\":{},\"construct_refused_ns\":{},\"walk_lanes\":{},\"walk_fallback\":{},\"walk_ns\":{},\"walk_lanes_ns\":{},\"walk_fallback_ns\":{},\"replay_lanes\":{},\"replay_fallback\":{},\"replay_edge_copy_ns\":{},\"replay_edge_copy_bytes\":{},\"replay_walk_ns\":{}}}",
+        c_phase.construct_admitted,
+        c_phase.construct_refused,
+        c_phase.construct_admitted_ns,
+        c_phase.construct_refused_ns,
+        c_phase.walk_lanes,
+        c_phase.walk_fallback,
+        c_phase.walk_ns,
+        c_phase.walk_lanes_ns,
+        c_phase.walk_fallback_ns,
+        c_phase.replay_lanes,
+        c_phase.replay_fallback,
+        c_phase.replay_edge_copy_ns,
+        c_phase.replay_edge_copy_bytes,
+        c_phase.replay_walk_ns,
+    );
     println!(
-        "{{\"arm\":\"{arm}\",\"requested_threads\":{threads},\"threads\":{},\"window\":{},\"lazy\":{},\"service\":{},\"pipelined\":{},\"blocks\":{blocks},\"wall\":{wall},\"out\":{bytes},\"hash\":\"{hash}\",\"real_replay_smr\":{:?},\"copied_bytes\":{copied},\"discarded_bytes\":{},\"store_distinct_smr\":{store_distinct_smr:?},\"store_bytes_smr\":{store_bytes_smr:?},\"lock_acquires_sm\":{lock_acquires_sm:?},\"frozen_lock_free_sm\":{frozen_lock_free_sm:?},\"scanner_cpu\":{scanner_cpu_json},\"scanner_pin_ok\":{scanner_pin_json},\"termination\":\"success\"}}",
+        "{{\"arm\":\"{arm}\",\"requested_threads\":{threads},\"threads\":{},\"window\":{},\"lazy\":{},\"service\":{},\"pipelined\":{},\"blocks\":{blocks},\"wall\":{wall},\"out\":{bytes},\"hash\":\"{hash}\",\"real_replay_smr\":{:?},\"c_record\":{c_record_json},\"c_timed\":{c_timed_json},\"copied_bytes\":{copied},\"discarded_bytes\":{},\"store_distinct_scmr\":{store_distinct_scmr:?},\"store_bytes_scmr\":{store_bytes_scmr:?},\"lock_acquires_scm\":{lock_acquires_scm:?},\"frozen_lock_free_scm\":{frozen_lock_free_scm:?},\"scanner_cpu\":{scanner_cpu_json},\"scanner_pin_ok\":{scanner_pin_json},\"termination\":\"success\"}}",
         plan.threads, plan.window, plan.lazy, plan.service, plan.pipelined,
         counts.map(|(real, replay)| [real, replay]), stats.discarded_bytes
     );
