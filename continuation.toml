@@ -9,3 +9,6 @@ key = "pulse-durable-terminal-receipts--merge-consolidation-2010"
 next = "Verify applicable exact-head checks, merge the consolidation, release its hold and depart."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "da7e73340f80"
+waiter_until = 1796149795
