@@ -1,0 +1,11 @@
+action = "integration-ci-2058"
+by = "codex"
+claim = "take-review-inherited-merged-pr"
+critical = false
+declared_at = 1796156523
+dep = "manual:PR #2058 at 38d0cdf88ca0cc7583e638896ca95ca5d13ad30d passes frontier check, check-commit, no-ai-attribution and pre-commit.ci; unchanged code jobs reuse green 729afb25e3f9d472ebaad91c5640eab60fe5dcd4"
+independent = false
+key = "take-review-inherited-merged-pr--integration-ci-2058"
+next = "Verify the exact head and applicable checks, merge PR #2058, finish-review, then dispose this continuation."
+priority = 1
+state = "waiting"
