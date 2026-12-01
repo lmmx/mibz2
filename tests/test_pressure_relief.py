@@ -108,7 +108,8 @@ class LiveAdapterTests(unittest.TestCase):
         "i9": {"id": "i9", "status": "open", "needs": ["i9"]},
     }
     holds = {
-        "review-parked": ("s1", {"live": True, "phase": "parked", "holder": "a", "pr": 1}),
+        "review-parked": ("s1", {"live": True, "phase": "parked", "holder": "a", "pr": 1,
+                                   "base": "a" * 40}),
         "integrating": ("s2", {"live": True, "phase": "integration", "holder": "b"}),
         "producing": ("s3", {"live": True, "holder": "c"}),
     }
@@ -122,10 +123,12 @@ class LiveAdapterTests(unittest.TestCase):
                  "producing": "held", "owner": "external", "absent": "blocked"}
         for claim, want in cases.items():
             a = p.integration_action(1, self.H, claim, claims=self.claims,
-                                     all_holds=self.holds, live=_live)
+                                     all_holds=self.holds, live=_live,
+                                     ancestry={(self.H, self.H): True})
             self.assertEqual(a.state, want, claim)
         a = p.integration_action(1, self.H, "review-parked", claims=self.claims,
-                                 all_holds=self.holds, live=_live)
+                                 all_holds=self.holds, live=_live,
+                                 ancestry={(self.H, self.H): True})
         self.assertIn(f"take-review review-parked --pr 1 --head {self.H}", a.reason)
 
     def test_red_check_and_lineage_on_one_head_is_one_remedy(self):
@@ -135,8 +138,9 @@ class LiveAdapterTests(unittest.TestCase):
         sig += p.lineage_signals(7, self.H, "open-free",
                                  [{"id": "other", "status": "review", "pr": 7}], fresh=True)
         out = p.sensed_frontier(sig, claims=self.claims,
-                                all_holds={**self.holds, "open-free": ("s4", {"holder": "a", "live": False})},
-                                live=_live, prs=prs)
+                                all_holds={**self.holds, "open-free": ("s4", {
+                                    "holder": "a", "live": False, "base": self.H})},
+                                live=_live, prs=prs, ancestry={(self.H, self.H): True})
         self.assertEqual(list(out["eligible"]), [f"integration:7:{self.H}"])
         self.assertEqual(len(out["eligible"][f"integration:7:{self.H}"]), 2)
 
@@ -285,8 +289,10 @@ class LiveAdapterTests(unittest.TestCase):
         class NoMaster:
             def _fetch_master(self, strict=False):
                 return False, "x"
+        p.OBSERVED_ANCESTRY[(self.H, self.H)] = True
         lines = p.brief_lines(NoMaster(), claims=[], all_holds={}, prs=[])
         self.assertTrue(all(line.startswith("- unknown") for line in lines))
+        self.assertEqual(p.OBSERVED_ANCESTRY, {})
 
 
 class HeadCardProjectionTests(unittest.TestCase):
@@ -299,7 +305,7 @@ class HeadCardProjectionTests(unittest.TestCase):
 
     def act(self, claim, card, holds=None):
         return p.integration_action(7, self.H, claim, claims=self.claims, all_holds=holds or {},
-                                    live=_live, card=card)
+                                    live=_live, card=card, ancestry={("a" * 40, self.H): True})
 
     def test_closing_head_card_stays_take_review(self):  # #1681: acquirable, so not false
         for card in ({"id": "c", "status": "dropped", "pr": 0}, {"id": "c", "status": "done"},
@@ -317,8 +323,10 @@ class HeadCardProjectionTests(unittest.TestCase):
             self.assertIn(words, a.reason)
             self.assertNotIn("take-review c", a.reason)
         # Undeclared head cards without a live hold project take-review --recover.
-        released = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
-        expired = {"c": ("s", {"live": False, "holder": "prod", "released": False})}
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True,
+                                 "base": "a" * 40})}
+        expired = {"c": ("s", {"live": False, "holder": "prod", "released": False,
+                                "base": "a" * 40})}
         finished_cons = {"c": ("s", {"live": False, "holder": "cons", "purpose": "consolidation",
                                      "released": True, "pr": 99, "terminal": "a" * 40})}
         for holds in ({}, released, expired, finished_cons):
@@ -344,7 +352,7 @@ class HeadCardProjectionTests(unittest.TestCase):
         self.assertEqual(declared.state, "eligible")
 
     def test_live_producer_is_judged_by_the_head_card(self):
-        holds = {"r": ("s", {"live": True, "holder": "prod"})}
+        holds = {"r": ("s", {"live": True, "holder": "prod", "base": "a" * 40})}
         self.assertEqual(self.act("r", None, holds).state, "eligible")  # master says review
         self.assertEqual(self.act("r", {"id": "r", "status": "open", "pr": 7}, holds).state, "held")
         self.assertEqual(self.act("r", {"id": "r", "status": "review", "pr": 7}, holds).state,
@@ -353,10 +361,12 @@ class HeadCardProjectionTests(unittest.TestCase):
     def test_structural_and_sensed_paths_carry_head_cards(self):
         pr = {"number": 7, "head": {"sha": self.H}, "body": "Claim: c", "state": "open",
               "base": {"ref": "master"}}
-        released = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True,
+                                 "base": "a" * 40})}
         for holds in ({}, released):
             sensed = p.sensed_frontier([], claims=self.claims, all_holds=holds, live=_live,
-                                       prs=[pr], head_cards={7: {"id": "c", "status": "open"}})
+                                       prs=[pr], head_cards={7: {"id": "c", "status": "open"}},
+                                       ancestry={("a" * 40, self.H): True})
             key = f"integration:7:{self.H}"
             self.assertEqual(sensed["actions"][key].state, "eligible")
             self.assertIn(key, sensed["eligible"])
@@ -375,6 +385,31 @@ class HeadCardProjectionTests(unittest.TestCase):
                                   head_cards={7: {"id": "c", "status": "review", "pr": 8}})
         self.assertEqual(wrong["actions"][f"integration:7:{self.H}"].state, "blocked")
         self.assertFalse(wrong["eligible"])
+
+    def test_ancestry_memo_binds_both_pins_and_ignores_finished_consolidation(self):
+        base = "a" * 40
+        holds = {"c": ("s", {"live": False, "holder": "prod", "released": True, "base": base})}
+        card = {"id": "c", "status": "open"}
+        try:
+            p.OBSERVED_ANCESTRY[(base, self.H)] = True
+            def action(leases=holds):
+                return p.integration_action(7, self.H, "c", claims=self.claims,
+                                            all_holds=leases, live=_live, card=card)
+            self.assertEqual(action().state, "eligible")
+            p.OBSERVED_ANCESTRY.clear()
+            p.OBSERVED_ANCESTRY[(base, "c" * 40)] = True
+            p.OBSERVED_ANCESTRY[("d" * 40, self.H)] = True
+            self.assertEqual(action().state, "unknown")
+            missing_base = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
+            self.assertEqual(action(missing_base).state, "unknown")
+            self.assertEqual(action({}).state, "eligible")
+            for released in (False, True):
+                finished = {"c": ("s", {"live": False, "released": released,
+                    "purpose": "consolidation", "base": base, "pr": 99, "terminal": base})}
+                p.OBSERVED_ANCESTRY[(base, self.H)] = False
+                self.assertEqual(action(finished).state, "eligible")
+        finally:
+            p.OBSERVED_ANCESTRY.clear()
 
     def test_head_card_reads_claims_then_blog_by_id(self):
         class F:
@@ -609,7 +644,8 @@ class RecoveryAcquisitionTests(unittest.TestCase):
 
         # (d) brief lists the recovery as a takeable remedy.
         sensed = p.sensed_frontier([], claims=claims, all_holds=taker.holds(),
-                                   live=taker.live, prs=[pr], head_cards={65: card})
+                                   live=taker.live, prs=[pr], head_cards={65: card},
+                                   ancestry={(taker.holds()["c2"][1]["base"], head): True})
         key = f"integration:65:{head}"
         self.assertIn(key, sensed["eligible"])
         brief_text = "\n".join(p.frontier_lines(sensed))

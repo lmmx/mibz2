@@ -162,7 +162,22 @@ OBSERVED_SHAPES = {}
 # (number, head) -> the PR's linked claim card as its exact head has it ({} when the head
 # carries none or it is unreadable). Same memo discipline; read when `head_cards` is not given.
 OBSERVED_HEAD_CARDS = {}
+# (producer base, PR head) -> True/False/None. Reset each observation: unknown or
+# uninspected ancestry must never inherit permission from a previous snapshot.
+OBSERVED_ANCESTRY = {}
 CLOSING = ("done", "dropped")  # frontier.CLOSING: a head card that disposes of the claim
+
+
+def producer_ancestry(f, base, head):
+    """Read the existing take-review ancestry gate without inventing missing history."""
+    if not _pin(base) or not _pin(head):
+        return None
+    rc, _ = f.git("merge-base", "--is-ancestor", base, head)
+    if rc == 0:
+        return True
+    if rc == 1 and f.git("rev-parse", "--is-shallow-repository") == (0, "false"):
+        return False
+    return None
 
 
 def head_card(f, head, cid):
@@ -258,7 +273,7 @@ def _other_pr(card, number):
 
 
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
-                       shape=None, card=None):
+                       shape=None, card=None, ancestry=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
     `shape` is True when the exact diff is admission-shaped (the claim's own card plus
@@ -270,6 +285,8 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     via `take-review --recover`.
     An implementation of an unadmitted claim depends on `consolidate:<id>`; an admitted,
     unreserved PR and an unheld admission PR are recoverable with take-review.
+    A retained producer lease also requires observed ancestry from its exact base to
+    this head. Missing observations fail closed, as does an unreadable Git history.
     """
     key = _pr_action(number, head)
     c = claims.get(header)
@@ -318,6 +335,16 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
                           reason=f"reservation belongs to a different PR (#{lease.get('pr')}); reconcile lineage")
         if lease.get("terminal") and lease.get("pr") != number:
             return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
+        base = lease.get("base")
+        observed = (OBSERVED_ANCESTRY if ancestry is None else ancestry).get((base, head))
+        if observed is False:
+            return Action(key, "blocked", reason=(
+                f"PR #{number} head {head} does not descend from the reserved work base "
+                f"{base}; reconcile producer lineage"))
+        if observed is not True:
+            return Action(key, "unknown", reason=(
+                f"PR #{number} head {head}: producer-base ancestry unknown for "
+                f"{base or 'missing base'}; cannot advertise take-review"))
     if undeclared:
         declared = (f"{card.get('status')} with pr = {card.get('pr')}" if card
                     else "absent or unreadable")
@@ -336,7 +363,8 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     return Action(key, "eligible", reason=how)
 
 
-def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=None):
+def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=None,
+                       ancestry=None):
     """Cheap whole-open-PR coverage, including items outside the bounded check scan.
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
@@ -356,13 +384,13 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
             continue
         card = head_cards.get(n)
         a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
-                               shape=shapes.get(n), card=card)
+                               shape=shapes.get(n), card=card, ancestry=ancestry)
         c = claims.get(cid) or {}
         lease = _lease(cid, all_holds)
         undeclared = card is not None and not head_declares(card, n)
         stranded = (a.state == "eligible" and (
             lease is None or c.get("status") in ("idea", "blocked") or undeclared))
-        if a.state == "blocked" or stranded:
+        if a.state in ("blocked", "unknown") or stranded:
             signals.append(Signal(f"admission-deadlock:{n}:{head}", a.key, a.reason))
         if p.get("mergeable") is False:
             signals.append(Signal(f"merge-conflict:{n}:{head}", a.key, "verified merge conflict"))
@@ -371,7 +399,7 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
 
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
                     release_ids=(), can=None, fresh=True, shapes=None, head_cards=None,
-                    conflicts=None):
+                    conflicts=None, ancestry=None):
     """One deduplicated first-priority recovery frontier from fresh shared state.
 
     Adds supply and release obstructions (from frontier's existing derivations)
@@ -395,11 +423,13 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
                       if (n, h) in OBSERVED_HEAD_CARDS}
     head_cards = dict(head_cards)
     if fresh is True:
-        signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes, head_cards))
+        signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes, head_cards,
+                                          ancestry))
 
     def integration_key(n, h):
         a = integration_action(n, h, headers.get(n), claims=claims, all_holds=all_holds,
-                               live=live, can=can, shape=shapes.get(n), card=head_cards.get(n))
+                               live=live, can=can, shape=shapes.get(n), card=head_cards.get(n),
+                               ancestry=ancestry)
         for dep in a.dependencies:
             if dep.startswith("consolidate:"):
                 actions[dep] = consolidation_action(dep.split(":", 1)[1],
@@ -525,6 +555,7 @@ def observe(*, limit=12, queue_state=None, f=None):
 
     signals = []
     issues = []
+    OBSERVED_ANCESTRY.clear()
     ok, _ = f._fetch_master(strict=False)
     if not ok:
         return [], ["master unavailable"], False
@@ -532,6 +563,7 @@ def observe(*, limit=12, queue_state=None, f=None):
     prs, error = f.read_open_prs()
     if prs is None:
         return [], [error or "PR discovery unavailable"], False
+    all_holds = f.holds(strict=True)
     linked = sorted(
         (p for p in prs if not p.get("draft") and
          f.claim_header(p.get("body")) not in (None, "none")),
@@ -552,6 +584,10 @@ def observe(*, limit=12, queue_state=None, f=None):
         if rc or f.git("rev-parse", "FETCH_HEAD")[1] != head:
             issues.append(f"PR {number}: exact head unavailable")
             continue
+        lease = _lease(f.claim_header(pr.get("body")), all_holds)
+        if lease is not None and _pin(lease.get("base")):
+            work_base = lease["base"]
+            OBSERVED_ANCESTRY[(work_base, head)] = producer_ancestry(f, work_base, head)
         rc, paths = f.git("diff", "--name-only", "--diff-filter=ACMR", base, head, "--",
                           "frontier/claims", "frontier/blog")
         if rc:
