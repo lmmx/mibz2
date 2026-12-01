@@ -1,10 +1,13 @@
-//! Research only (`ideal-construction`): zero-copy lock-free factor C of the ideal-parts oracles.
+//! Research only (`ideal-construction`): lock-free factor C of the ideal-parts oracles.
 //!
 //! Records Open's built structures (`Kernel::construct_capped`: `edges[..m]`, `extra`,
 //! `spelling`, `inline16`, `lens` with the 256 literal slots pre-populated, `predecessor`, `m`,
 //! `mark`, `bits`) by block index during a `Record` pass, sharing repeated blocks across streams.
 //! Entering `Replay` freezes the store into a lock-free `OnceLock` snapshot; `with_built` borrows
-//! `&Built` directly for emission without copying any structure.
+//! `&Built` directly for emission (`spelling`, `inline16`, `lens`, `extra` zero-copy; when
+//! `lanes::fits`, `edges[..m]` is copied into the worker's own `Kernel::edges` scratch so
+//! `lanes::walk` can tag and clear its anchors in place, with the copy time reported in
+//! [`PhaseStats`]).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -16,10 +19,66 @@ use super::{Fnv1a, Mode};
 
 const INLINE: usize = 16;
 
+/// Per-phase execution counts and summed worker-thread nanoseconds under `ideal-construction`.
+///
+/// Each worker thread times its own `construct_capped`, `walk`, and (in `Mode::Replay` when
+/// `lanes::fits`) `edges` scratch-copy spans with `Instant::now()` and accumulates them here.
+/// Dividing a nanosecond total by its block count gives production `C0` or `E0` per block;
+/// `replay_edge_copy_ns` prices the scratch copy needed for `lanes::walk` so the ideal-parts
+/// VOID rule (removed-part busy time at most 5%) can judge it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PhaseStats {
+    /// Admitted blocks where `construct_capped` succeeded (returned `Some`).
+    pub construct_admitted: u64,
+    /// Blocks where `construct_capped` returned `None` (refused by cap).
+    pub construct_refused: u64,
+    /// Summed worker-thread nanoseconds spent in `construct_capped` on admitted blocks (`C0`).
+    pub construct_admitted_ns: u64,
+    /// Summed worker-thread nanoseconds spent in `construct_capped` on refused blocks.
+    pub construct_refused_ns: u64,
+    /// Blocks walked via `lanes::walk` in real/record mode (`Kernel::walk`).
+    pub walk_lanes: u64,
+    /// Blocks walked via `walk_slices` (fallback) in real/record mode (`Kernel::walk`).
+    pub walk_fallback: u64,
+    /// Summed worker-thread nanoseconds spent in `Kernel::walk` (`E0`, lanes + fallback).
+    pub walk_ns: u64,
+    /// Summed worker-thread nanoseconds spent in `lanes::walk` during real/record mode.
+    pub walk_lanes_ns: u64,
+    /// Summed worker-thread nanoseconds spent in `walk_slices` during real/record mode.
+    pub walk_fallback_ns: u64,
+    /// Blocks replayed via `lanes::walk` in `Mode::Replay` (when `lanes::fits`).
+    pub replay_lanes: u64,
+    /// Blocks replayed via `walk_slices` in `Mode::Replay` (when `!lanes::fits` or `predecessor.is_some()`).
+    pub replay_fallback: u64,
+    /// Summed worker-thread nanoseconds spent copying `Built::edges` into `Kernel::edges`
+    /// before `lanes::walk` in `Mode::Replay`.
+    pub replay_edge_copy_ns: u64,
+    /// Total bytes copied from `Built::edges` into `Kernel::edges` during `Mode::Replay`.
+    pub replay_edge_copy_bytes: u64,
+    /// Summed worker-thread nanoseconds spent in the walk itself during `Mode::Replay`
+    /// (excluding the edge copy).
+    pub replay_walk_ns: u64,
+}
+
 static MODE: AtomicU8 = AtomicU8::new(Mode::Real as u8);
 static CONSTRUCTED: AtomicU64 = AtomicU64::new(0);
 static REPLAYED: AtomicU64 = AtomicU64::new(0);
 static REFUSED_REPLAYED: AtomicU64 = AtomicU64::new(0);
+
+static CONSTRUCT_ADMITTED: AtomicU64 = AtomicU64::new(0);
+static CONSTRUCT_REFUSED: AtomicU64 = AtomicU64::new(0);
+static CONSTRUCT_ADMITTED_NS: AtomicU64 = AtomicU64::new(0);
+static CONSTRUCT_REFUSED_NS: AtomicU64 = AtomicU64::new(0);
+static WALK_LANES: AtomicU64 = AtomicU64::new(0);
+static WALK_FALLBACK: AtomicU64 = AtomicU64::new(0);
+static WALK_NS: AtomicU64 = AtomicU64::new(0);
+static WALK_LANES_NS: AtomicU64 = AtomicU64::new(0);
+static WALK_FALLBACK_NS: AtomicU64 = AtomicU64::new(0);
+static REPLAY_LANES: AtomicU64 = AtomicU64::new(0);
+static REPLAY_FALLBACK: AtomicU64 = AtomicU64::new(0);
+static REPLAY_EDGE_COPY_NS: AtomicU64 = AtomicU64::new(0);
+static REPLAY_EDGE_COPY_BYTES: AtomicU64 = AtomicU64::new(0);
+static REPLAY_WALK_NS: AtomicU64 = AtomicU64::new(0);
 
 /// Switch the construction oracle's mode for decodes started from now on.
 ///
@@ -213,6 +272,84 @@ pub fn is_frozen_lock_free() -> bool {
 
 pub(crate) fn count_constructed() {
     CONSTRUCTED.fetch_add(1, Ordering::Relaxed);
+}
+
+/// Snapshot of per-phase execution counts and summed worker-thread nanoseconds (without resetting).
+pub fn phase_stats() -> PhaseStats {
+    PhaseStats {
+        construct_admitted: CONSTRUCT_ADMITTED.load(Ordering::SeqCst),
+        construct_refused: CONSTRUCT_REFUSED.load(Ordering::SeqCst),
+        construct_admitted_ns: CONSTRUCT_ADMITTED_NS.load(Ordering::SeqCst),
+        construct_refused_ns: CONSTRUCT_REFUSED_NS.load(Ordering::SeqCst),
+        walk_lanes: WALK_LANES.load(Ordering::SeqCst),
+        walk_fallback: WALK_FALLBACK.load(Ordering::SeqCst),
+        walk_ns: WALK_NS.load(Ordering::SeqCst),
+        walk_lanes_ns: WALK_LANES_NS.load(Ordering::SeqCst),
+        walk_fallback_ns: WALK_FALLBACK_NS.load(Ordering::SeqCst),
+        replay_lanes: REPLAY_LANES.load(Ordering::SeqCst),
+        replay_fallback: REPLAY_FALLBACK.load(Ordering::SeqCst),
+        replay_edge_copy_ns: REPLAY_EDGE_COPY_NS.load(Ordering::SeqCst),
+        replay_edge_copy_bytes: REPLAY_EDGE_COPY_BYTES.load(Ordering::SeqCst),
+        replay_walk_ns: REPLAY_WALK_NS.load(Ordering::SeqCst),
+    }
+}
+
+/// Per-phase execution counts and summed worker-thread nanoseconds since the last call (and reset).
+pub fn take_phase_stats() -> PhaseStats {
+    PhaseStats {
+        construct_admitted: CONSTRUCT_ADMITTED.swap(0, Ordering::SeqCst),
+        construct_refused: CONSTRUCT_REFUSED.swap(0, Ordering::SeqCst),
+        construct_admitted_ns: CONSTRUCT_ADMITTED_NS.swap(0, Ordering::SeqCst),
+        construct_refused_ns: CONSTRUCT_REFUSED_NS.swap(0, Ordering::SeqCst),
+        walk_lanes: WALK_LANES.swap(0, Ordering::SeqCst),
+        walk_fallback: WALK_FALLBACK.swap(0, Ordering::SeqCst),
+        walk_ns: WALK_NS.swap(0, Ordering::SeqCst),
+        walk_lanes_ns: WALK_LANES_NS.swap(0, Ordering::SeqCst),
+        walk_fallback_ns: WALK_FALLBACK_NS.swap(0, Ordering::SeqCst),
+        replay_lanes: REPLAY_LANES.swap(0, Ordering::SeqCst),
+        replay_fallback: REPLAY_FALLBACK.swap(0, Ordering::SeqCst),
+        replay_edge_copy_ns: REPLAY_EDGE_COPY_NS.swap(0, Ordering::SeqCst),
+        replay_edge_copy_bytes: REPLAY_EDGE_COPY_BYTES.swap(0, Ordering::SeqCst),
+        replay_walk_ns: REPLAY_WALK_NS.swap(0, Ordering::SeqCst),
+    }
+}
+
+/// Reset all per-phase counts and nanosecond accumulators to zero.
+pub fn reset_phase_stats() {
+    let _ = take_phase_stats();
+}
+
+pub(crate) fn record_construct(admitted: bool, ns: u64) {
+    if admitted {
+        CONSTRUCT_ADMITTED.fetch_add(1, Ordering::Relaxed);
+        CONSTRUCT_ADMITTED_NS.fetch_add(ns, Ordering::Relaxed);
+    } else {
+        CONSTRUCT_REFUSED.fetch_add(1, Ordering::Relaxed);
+        CONSTRUCT_REFUSED_NS.fetch_add(ns, Ordering::Relaxed);
+    }
+}
+
+pub(crate) fn record_walk(lanes: bool, ns: u64) {
+    WALK_NS.fetch_add(ns, Ordering::Relaxed);
+    if lanes {
+        WALK_LANES.fetch_add(1, Ordering::Relaxed);
+        WALK_LANES_NS.fetch_add(ns, Ordering::Relaxed);
+    } else {
+        WALK_FALLBACK.fetch_add(1, Ordering::Relaxed);
+        WALK_FALLBACK_NS.fetch_add(ns, Ordering::Relaxed);
+    }
+}
+
+pub(crate) fn record_replay_lanes(copy_ns: u64, copy_bytes: u64, walk_ns: u64) {
+    REPLAY_LANES.fetch_add(1, Ordering::Relaxed);
+    REPLAY_EDGE_COPY_NS.fetch_add(copy_ns, Ordering::Relaxed);
+    REPLAY_EDGE_COPY_BYTES.fetch_add(copy_bytes, Ordering::Relaxed);
+    REPLAY_WALK_NS.fetch_add(walk_ns, Ordering::Relaxed);
+}
+
+pub(crate) fn record_replay_fallback(walk_ns: u64) {
+    REPLAY_FALLBACK.fetch_add(1, Ordering::Relaxed);
+    REPLAY_WALK_NS.fetch_add(walk_ns, Ordering::Relaxed);
 }
 
 #[allow(clippy::too_many_arguments)]

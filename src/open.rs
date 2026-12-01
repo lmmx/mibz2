@@ -686,21 +686,56 @@ impl Kernel {
                 std::hint::black_box(records);
                 if let Some(idx) = crate::ideal::current_block() {
                     match ic::with_built(idx, n as u32, |b| {
-                        walk_slices(
-                            b.predecessor,
-                            &b.edges,
-                            &b.extra,
-                            &b.spelling,
-                            &b.inline16,
-                            &b.lens,
-                            n,
-                            b.mark,
-                            b.bits,
-                            out,
-                        );
+                        let m = b.m as usize;
+                        debug_assert_eq!(b.edges.len(), m);
+                        if b.predecessor.is_none()
+                            && lanes::fits(!b.extra.is_empty(), b.lens.len(), b.m, b.bits)
+                        {
+                            let t_copy = std::time::Instant::now();
+                            if self.edges.len() < m {
+                                self.edges.reserve_exact(m - self.edges.len());
+                                self.edges.resize(m, 0);
+                            }
+                            self.edges[..m].copy_from_slice(&b.edges[..m]);
+                            let copy_ns = t_copy.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+                            let t_walk = std::time::Instant::now();
+                            lanes::walk(
+                                &mut self.edges[..m],
+                                &b.spelling,
+                                &b.inline16,
+                                &b.lens,
+                                n,
+                                b.mark,
+                                b.bits,
+                                &mut self.lanes,
+                                out,
+                            );
+                            let walk_ns = t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+                            ic::record_replay_lanes(
+                                copy_ns,
+                                (m * std::mem::size_of::<u32>()) as u64,
+                                walk_ns,
+                            );
+                        } else {
+                            let t_walk = std::time::Instant::now();
+                            walk_slices(
+                                b.predecessor,
+                                &b.edges,
+                                &b.extra,
+                                &b.spelling,
+                                &b.inline16,
+                                &b.lens,
+                                n,
+                                b.mark,
+                                b.bits,
+                                out,
+                            );
+                            let walk_ns = t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+                            ic::record_replay_fallback(walk_ns);
+                        }
                         Counts {
                             n,
-                            retained: b.m as usize,
+                            retained: m,
                             ..Counts::default()
                         }
                     }) {
@@ -717,9 +752,9 @@ impl Kernel {
         Some(stats)
     }
 
-    /// Runs `construct_capped` and, under `ideal-construction`, counts the real construction
-    /// and records Open's built structures (with the 256 literal slots pre-populated) in
-    /// `Mode::Record`.
+    /// Runs `construct_capped` and, under `ideal-construction`, counts and times the real
+    /// construction and records Open's built structures (with the 256 literal slots
+    /// pre-populated) in `Mode::Record`.
     #[inline(always)]
     fn construct_and_record<const INDUCE: bool, const QUEUE: bool>(
         &mut self,
@@ -732,7 +767,14 @@ impl Kernel {
     ) -> Option<(Counts, u32, u32)> {
         #[cfg(feature = "ideal-construction")]
         crate::ideal::construction::count_constructed();
+        #[cfg(feature = "ideal-construction")]
+        let t_construct = std::time::Instant::now();
         let res = self.construct_capped::<INDUCE, QUEUE>(records, n, p, limit, cap, out);
+        #[cfg(feature = "ideal-construction")]
+        crate::ideal::construction::record_construct(
+            res.is_some(),
+            t_construct.elapsed().as_nanos().min(u64::MAX as u128) as u64,
+        );
         #[cfg(feature = "ideal-construction")]
         if crate::ideal::construction::mode() == crate::ideal::Mode::Record {
             if let Some(idx) = crate::ideal::current_block() {
@@ -759,9 +801,11 @@ impl Kernel {
 
     /// The walk from the marked row using the constructed dictionary: the block's bytes into `out`
     fn walk(&mut self, n: usize, m: usize, mark: u32, bits: u32, out: &mut Vec<u8>) {
-        if self.predecessor.is_none()
-            && lanes::fits(!self.extra.is_empty(), self.lens.len(), m as u32, bits)
-        {
+        let use_lanes = self.predecessor.is_none()
+            && lanes::fits(!self.extra.is_empty(), self.lens.len(), m as u32, bits);
+        #[cfg(feature = "ideal-construction")]
+        let t_walk = std::time::Instant::now();
+        if use_lanes {
             lanes::walk(
                 &mut self.edges[..m],
                 &self.spelling,
@@ -773,19 +817,24 @@ impl Kernel {
                 &mut self.lanes,
                 out,
             );
-            return;
+        } else {
+            walk_slices(
+                self.predecessor,
+                &self.edges[..m],
+                &self.extra,
+                &self.spelling,
+                &self.inline16,
+                &self.lens,
+                n,
+                mark,
+                bits,
+                out,
+            );
         }
-        walk_slices(
-            self.predecessor,
-            &self.edges[..m],
-            &self.extra,
-            &self.spelling,
-            &self.inline16,
-            &self.lens,
-            n,
-            mark,
-            bits,
-            out,
+        #[cfg(feature = "ideal-construction")]
+        crate::ideal::construction::record_walk(
+            use_lanes,
+            t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64,
         );
     }
 }
