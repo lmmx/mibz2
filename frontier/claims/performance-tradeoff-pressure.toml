@@ -1,0 +1,66 @@
+id = "performance-tradeoff-pressure"
+title = "Sense valuable mechanisms stranded by disproportionate performance vetoes"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "frontier/tools/performance_tradeoff.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_performance_tradeoff.py", "tests/test_pressure_relief.py"]
+mechanisms = ["performance-tradeoff-pressure"]
+needs_louis = ""
+question = """
+Implement the general evidence-linked trade-off signal specified in PERFORMANCE-POLICY §2a.
+Inspect existing exact-pin benchmark evidence, structured gate outcomes, result-to-release and
+convergence projections. Use complete authenticated run/scorer results (not PR prose or count
+of passes), policy revision and candidate/base identities. Use existing supported evidence
+adapters; extend a generic structured receipt only where necessary, with provenance and an
+explicit distinction between measured facts, policy eligibility and semantic disposition.
+Initially cover valid adoption STOPs that establish a standing-policy-sized useful primary
+gain or another independently evidenced substantial relevant gain, have no correctness,
+safety, invalidity, primary-loss or memory gate failure, and are blocked by isolated secondary
+performance costs. This conservative initial detection envelope is not a permanent universal
+definition of value. Do not infer a gain from a PASS label or a fail count, invent workload
+frequencies, aggregate incompatible units or hard-code the example PR. Distinguish an unknown
+or unobserved result from a negative decision. A signal is advisory and cannot accept a loss.
+Project the shortest eligible trade-off assessment, distinct rescue or separately authorised
+production-admission action through existing claims and atomic holds; if a successor already
+exists, attract its legitimate dependency rather than create duplicate work. Where an owner
+decision remains necessary expose it once through needs_louis. Discharge only on a durable,
+evidence-and-policy-bound disposition (acceptance, distinct rescue or reasoned defer), re-open
+only on material changed evidence/policy/candidate. Preserve ordinary admission, review,
+quiet/drain, launch limits and independent scrutiny. No new scheduler or assignment role.
+Sequence implementation after conflicting live owners and pending policy/tool changes.
+First fixture: #1819 at 0e422376 vs a176654b, exact archive 485aec45, digest
+da0d4b7db561f5867412b02e8ab8d7e3c6fc2e73f410e396ee86cb8b200d74;
+#1872 preserves the STOP and actual full readback. Owner-directed separate rescue must
+become visible through this signal, but must not be required to wait for sensor implementation.
+"""
+why = """
+A 36/37-gate result with large primary RSS gains and multithread speedups was rejected by an
+isolated secondary regression. The experimental verdict is valid; loss of its valuable
+production opportunity is a separate failure of research regulation. Recover the value
+without weakening scientific evidence or making approval depend on passing-test counts.
+"""
+stop_test = """
+Freeze hermetic fixtures before implementation: one exact valid STOP with major primary
+memory gain, no primary loss and isolated secondary wall regression; a hard correctness/safety
+failure with many passing gates; primary harm, no material gain, widespread secondary harm,
+invalid/VOID, incomplete/unknown, stale/mismatched pins, and repeated duplicate evidence.
+Verify exact current evidence and policy identities, no signal for merely numerous passes,
+no acceptance or mutation of frozen verdicts, distinct takeable remedies deduplicated across
+related receipts, held/blocked/unknown outcomes fail closed, and disposition extinguishes
+pressure until relevant material change. Test prospective changed policy, owner-reserved loss
+and explicit scope-limited authorisation without transfer to another candidate. Reproduce the
+#1819 projection using authenticated archived data without rerunning the benchmark. Exercise
+brief/result-to-release/recovery integration and existing admission tests; no live lease fixtures,
+hardware run, new spend, changes to acceptance thresholds, or automatic launch.
+Independent review of gate/authority semantics before activation.
+"""
+done_when = """
+Reviewed deterministic projection integrated into ordinary shared-state checkpoints with
+reproducible tests and exact-source evidence, exposing the actual Segmented scratch remedy
+or its truthful blocker, without duplicate work or any adoption override. A scoped obstruction
+with exact evidence is valid if the necessary structured inputs cannot be obtained.
+"""
+premises = ["docs/team/PERFORMANCE-POLICY.md", "frontier/sensate-backpressure.md", "frontier/tools/pressure_relief.py", "frontier/claims/segmented-scratch-rss-trim-rescue.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/1819", "https://github.com/lmmx/mibz2/pull/1872"]
