@@ -7,7 +7,7 @@ priority = 3
 status = "blocked"
 pr = 0
 owned_paths = []
-needs_louis = "Add `api.github.com` (and GitHub Actions artifact/log storage redirect hosts) to the Codex cloud environment's outbound allowed hosts (it allows github.com only), so the frontier client can read open PRs, a Codex `swarm` passes preflight, and shell CLI log/artifact downloads work without falling back to the connector. Recommended: add them; the alternative is to accept that Codex launches stay solo `take one` and log/artifact reads use the connector. Evidence: incidents 2026-11-30T112406Z-cc0d0d, 2026-11-30T164731Z-44cc0d, 2026-11-30T215008Z-5f386a."
+needs_louis = "Add `api.github.com` and GitHub Actions artifact/log storage redirect hosts (including the Actions results-receiver log-storage host) to the Codex cloud environment's outbound allowed hosts (it allows github.com only, or blocks log-storage redirects even when api.github.com succeeds), so the frontier client can read open PRs, a Codex `swarm` passes preflight, and shell CLI log/artifact downloads work without falling back to the connector. Recommended: add them; the alternative is to accept that Codex launches stay solo `take one` and log/artifact reads use the connector. Evidence: incidents 2026-11-30T112406Z-cc0d0d, 2026-11-30T164731Z-44cc0d, 2026-11-30T215008Z-5f386a, 2026-12-01T212141Z-39320d."
 question = """
 On 30 November 2026 a Codex launcher fetched master but could not read open PRs: its shell got Forbidden from the GitHub API, and the cloud environment's enforced host list includes github.com but not api.github.com (incident `2026-11-30T112406Z-cc0d0d`, delta `2026-11-30-swarm-api-preflight.md`). Admission needs the open-PR list, so the launcher correctly started no peer. Should that environment's allowlist include api.github.com?
 """
@@ -21,4 +21,4 @@ done_when = """
 Louis's decision recorded in a delta; if he adds the host, the next Codex launch's preflight reads open PRs (or a new incident says why not).
 """
 premises = ["frontier/incidents/2026-11-30T112406Z-cc0d0d.md"]
-links = ["frontier/deltas/2026-11-30-swarm-api-preflight.md", "frontier/incidents/2026-11-30T164731Z-44cc0d.md", "frontier/incidents/2026-11-30T215008Z-5f386a.md"]
+links = ["frontier/deltas/2026-11-30-swarm-api-preflight.md", "frontier/incidents/2026-11-30T164731Z-44cc0d.md", "frontier/incidents/2026-11-30T215008Z-5f386a.md", "frontier/incidents/2026-12-01T212141Z-39320d.md"]
