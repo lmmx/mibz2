@@ -9,6 +9,3 @@ key = "synthesise--merge-synthesis-60-final"
 next = "Merge exact PR #2071 after applicable checks; close continuation and release synthesis hold"
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "5b2559b3fb7b"
-waiter_until = 1796158165
