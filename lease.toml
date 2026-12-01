@@ -1,9 +1,9 @@
-id = "pulse-durable-terminal-receipts"
+id = "flux-equivalent-peer-custody"
 holder = "codex"
-instance = "b6341e6ba5451ad7"
-session = "fe3ea2501b39"
-claimed_at = "2026-12-01T18:10:30+00:00"
-expires = "2026-12-02T02:10:30+00:00"
+instance = "157aea7c3b0436c5"
+session = "b0dec53fb904"
+claimed_at = "2026-12-01T18:10:55+00:00"
+expires = "2026-12-01T19:10:55+00:00"
 owned_paths = []
 mechanisms = []
 base = "10a0022c9179be1fb8b0400874b05d2e4ce780ea"
