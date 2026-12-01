@@ -1,5 +1,5 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 2,
   "blocked": null,
   "bounds": {
@@ -20,11 +20,11 @@
     "window": 5
   },
   "mode": "flux",
-  "reason": "checkpoint 18:29Z: window 4 charged attempt 2 via recovery lane (congestion 15 pending vs 4 resolved); sibling #2 started. Recruitment deadline 18:31Z reached with no further window: draining under custody. native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "custody 18:43Z: sibling #2 archived (merged #2009 at 9ea0852, hold released, unpushed_work false). Sibling #1 waiting on CI for PR #2023 with live hold. native archives=1; verified terminal retirements=0; outstanding custody=1.",
   "requested": null,
   "started": 2,
   "started_at": "2026-12-01T18:01:11Z",
   "state": "draining",
-  "unarchived": 2,
-  "updated_at": "2026-12-01T18:28:57Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-01T18:43:21Z"
 }
