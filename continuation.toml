@@ -9,3 +9,6 @@ key = "pulse-durable-terminal-receipts--merge-integration-receipt-2025"
 next = "Check exact head and applicable checks, then merge the append-only integration delta and incident in PR 2025."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "f87a56ca9e14"
+waiter_until = 1796152640
