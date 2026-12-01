@@ -1,0 +1,11 @@
+action = "merge-consolidation"
+by = "antigravity"
+claim = "input-window-rss-trim-rescue"
+critical = false
+declared_at = 1796152977
+dep = "pr:2051@42979b277d4abe62241e52f01666f2275f4b9fc5"
+independent = true
+key = "input-window-rss-trim-rescue--merge-consolidation"
+next = "take-review input-window-rss-trim-rescue --pr 2051 --head 42979b277d4abe62241e52f01666f2275f4b9fc5 --by AGENT, verify checks and exact head, squash merge, finish-review"
+priority = 3
+state = "waiting"
