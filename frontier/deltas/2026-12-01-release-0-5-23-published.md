@@ -6,12 +6,7 @@ verdict: published
 
 **What was asked:** a release-scoped swarm to publish 0.5.23, through package verification and the post-release benchmarks.
 
-**What I did:**
-1. Read the physical preflight (VALID PASS), and merged its receipt and #1978's readback as #1984.
-2. `bench/release_preflight.py verify` passed on master.
-3. Dispatched Deploy Release (`bump = patch`).
-4. Verified the publication.
-5. Queued the post-tag runs.
+**What I did:** read the physical preflight (VALID PASS) and merged its receipt with #1978's readback (#1984). `bench/release_preflight.py verify` passed on master. I dispatched Deploy Release (`bump = patch`), verified the publication and queued the post-tag runs.
 
 **Gates (RELEASING §3):**
 - §3.1: Test succeeded on master `e02d53c5`. Documentation site succeeded on `83507c52`. The only change between them is in `frontier/`.
@@ -35,12 +30,7 @@ verdict: published
 
 **CHANGELOG:** measured notes from the gate are added under 0.5.23's Performance section.
 
-**What's next:**
-- When the bundles return, verify their digests.
-- Record `recorded/` under `bench/release-scaling/`, with the within-mode clock analysis, then check the live History page.
-- Record the crossover verdict.
-- Record both in CHANGELOG and retire both queue lines.
-- Close `release-0-5-23` (stop_test 7 and 8).
+**What's next:** when the bundles return, verify their digests. Record `recorded/` under `bench/release-scaling/` with the within-mode clock analysis, and check the live History page. Record the crossover verdict, put both in CHANGELOG, retire both queue lines and close `release-0-5-23` (stop_test 7 and 8).
 
 **Incidents:** none (the class-B wheel failure and the Deploy race are recorded here; each failed closed and was retried once after its cause was checked)
 **Utility:** 4 | ships the four-lane forward walk: 7–12% faster on Wikidata at 8–20 threads on the i9.
