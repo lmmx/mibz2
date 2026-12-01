@@ -1,0 +1,11 @@
+action = "integrate-narrowed-retain"
+by = "codex"
+claim = "bootstrap-recovery-admission"
+critical = false
+declared_at = 1796149048
+dep = "pr:2009@2efe0a9ff792c4edcdd71670b65a019fa40889b9"
+independent = true
+key = "bootstrap-recovery-admission--integrate-narrowed-retain"
+next = "Acquire take-review bootstrap-recovery-admission for PR 2009 at its exact pinned head from an independent checkout; verify, merge on applicable exact-head checks, then finish-review. The card remains idea and the producer consolidation hold is released."
+priority = 1
+state = "waiting"
