@@ -5,11 +5,11 @@
   "custodian": "c287ebfe69925be4",
   "custody_deadline": "2026-12-01T18:27:13Z",
   "mode": "swarm",
-  "reason": "Native archives=0; verified terminal retirements=3; outstanding custody=2 observed active peers plus uncertain sixth creation. PR 1940 handoff parked; PR 1996 review handoff released; PR 1997 merge e3906228 and released hold verified, incident PR 2000 published. Three independent clone departure audits passed with no clone processes. Prior checkpoint failure preserved in PR 1999. Bounded join; no refill.",
+  "reason": "Native archives=0; verified terminal retirements=4; outstanding custody=1 observed active peer plus uncertain sixth creation. PRs 1997 and 1998 merged; PRs 1940 and 1996 durably handed off. Four own-clone preservation audits passed, ownership released or parked on origin, no processes remained in completed clones. Prior telemetry failure preserved in PR 1999; current checkpoint publication restored. No refill; bounded join.",
   "requested": 40,
   "started": 5,
   "started_at": "2026-12-01T16:27:13Z",
   "state": "draining",
   "unarchived": 5,
-  "updated_at": "2026-12-01T16:47:38Z"
+  "updated_at": "2026-12-01T16:48:10Z"
 }
