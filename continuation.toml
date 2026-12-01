@@ -1,0 +1,11 @@
+action = "merge-reviewed-final"
+by = "codex"
+claim = "recovery-producer-base-ancestry"
+critical = true
+declared_at = 1796148760
+dep = "pr:1996@6a3a3041a6f8f81cf14525a1acacb7cc47ccae9e"
+independent = false
+key = "recovery-producer-base-ancestry--merge-reviewed-final"
+next = "Verify applicable exact-head CI and independent review receipt, merge PR 1996, then finish-review and depart"
+priority = 1
+state = "waiting"
