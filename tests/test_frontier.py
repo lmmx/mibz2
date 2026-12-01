@@ -4477,6 +4477,54 @@ class TestResultToRelease(unittest.TestCase):
         self.assertNotIn("merged-default", sec)
         self.assertNotIn("merged-default", self._section(status_out, "## Result-to-release"))
 
+    def test_r2r_09b_unnumbered_squash_takes_its_claims_pr(self) -> None:
+        """A squash subject without (#N) is classified by the PR its touched claim names.
+
+        cc2dfab6 (PR #1943) merged with an explicit commit_title lacking (#1943): its
+        experimental ledger row could not match and a false release-due fired. A commit
+        touching no claim with a PR still counts as default-path.
+        """
+        self._publish_evidence({})
+        self._reset_state({}, ledger_rows=[])
+        seed = self.sb.seed
+        _git(seed, "tag", "v0.5.17")
+        _git(seed, "push", "origin", "v0.5.17")
+        (seed / "src").mkdir(exist_ok=True)
+        (seed / "src" / "oracle.rs").write_text("// research feature only\n", encoding="utf-8")
+        (seed / "frontier" / "ledger.tsv").write_text(
+            "pr\tmerged\teffect\tstate\tmeasured\tevidence\n"
+            "1943\t2026-12-01\tResearch oracle replay.\texperimental\tnot measured\tPR #1943\n",
+            encoding="utf-8",
+        )
+        (seed / "frontier" / "claims" / "oracle-replay.toml").write_text(
+            _claim_toml(
+                "oracle-replay",
+                kind="build",
+                zone="striated",
+                status="done",
+                priority=2,
+                pr=1943,
+                owned_paths=["src/oracle.rs"],
+            ),
+            encoding="utf-8",
+        )
+        _git(seed, "add", "src/oracle.rs", "frontier/ledger.tsv", "frontier/claims/oracle-replay.toml")
+        _git(seed, "commit", "-m", "research(oracle): match replay to the walk")
+        _git(seed, "push", "origin", "master")
+        r = self.sb.clone("r2r-09b")
+        brief_out, _ = self._run_brief_and_status(r, can={"shell", "repo-write"})
+        self.assertIn("- nothing", self._section(brief_out, "## Release due (P1)"))
+
+        (seed / "src" / "plain.rs").write_text("// default path\n", encoding="utf-8")
+        _git(seed, "add", "src/plain.rs")
+        _git(seed, "commit", "-m", "perf(open): a default change with no PR in its subject")
+        _git(seed, "push", "origin", "master")
+        r2 = self.sb.clone("r2r-09b-2")
+        brief_out2, _ = self._run_brief_and_status(r2, can={"shell", "repo-write"})
+        sec = self._section(brief_out2, "## Release due (P1)")
+        self.assertIn("release-due-unclaimed", sec)
+        self.assertIn("1 default-path software commit(s)", sec)
+
     # Fixture (10): missing/stale/ambiguous evidence, failed checks, owner-only, live hold, capability, cap, conflicting successors
     def test_r2r_10_fail_closed_unknown_blockers_caps_holds_capabilities_conflicts(self) -> None:
         """Fail closed on corrupt/missing data, failed checks, caps, holds, and conflicts."""

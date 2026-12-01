@@ -2636,6 +2636,33 @@ def _delta_disposes_bundle(claim_deltas, bundle):
     return None
 
 
+def _claim_prs_of_commit(sha):
+    """PR numbers named by the `pr` field of the claim files a commit touched, at that commit.
+
+    A squash merged with an explicit `commit_title` may omit `(#N)`; the claim the PR carried
+    still names it. No claim, or a claim without a positive `pr`, gives [] (the commit then
+    counts as default-path: fail toward releasing).
+    """
+    rc, names = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha, "--", "frontier/claims")
+    if rc != 0:
+        return []
+    prs = set()
+    for name in names.splitlines():
+        name = name.strip()
+        if not name.endswith(".toml"):
+            continue
+        rc_s, text = git("show", f"{sha}:{name}")
+        if rc_s != 0:
+            continue
+        try:
+            pr = tomllib.loads(text).get("pr")
+        except Exception:
+            continue
+        if isinstance(pr, int) and not isinstance(pr, bool) and pr > 0:
+            prs.add(pr)
+    return sorted(prs)
+
+
 def _commits_since_tag():
     """Return (tag, commits, default_commits, experimental_only, recalibration_needed) or None."""
     tag = _last_release_tag()
@@ -2651,6 +2678,8 @@ def _commits_since_tag():
     exp_commits = []
     for line in commits:
         prs_in_line = [int(m) for m in PR_SUBJECT_RE.findall(line)]
+        if not prs_in_line:
+            prs_in_line = _claim_prs_of_commit(line.split(" ", 1)[0])
         if prs_in_line and all(
             pr in by_pr and by_pr[pr] in NON_DEFAULT_LEDGER_STATES for pr in prs_in_line
         ):
