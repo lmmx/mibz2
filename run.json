@@ -5,11 +5,11 @@
   "custodian": "ce95e4981a8f22f0",
   "custody_deadline": "2026-12-01T20:01:29Z",
   "mode": "swarm",
-  "reason": "Requested 20; runtime cap six peers plus root. Native archives 0; verified terminal retirements 2; outstanding custody 4. Independent depart and no-process checks passed for PR 1940 handoff d48cf7ab and PR 2003 handoff 15a981c4; ownership parked or transferred on origin. Clones retained; no refill.",
+  "reason": "Requested 20; runtime cap six peers plus root. Native archives 0; verified terminal retirements 3; outstanding custody 3. PR 1940 d48cf7ab, PR 2003 15a981c4 and PR 2011 2ba9fa72 handoffs independently verified with preserved clones, terminal turns, no active clone processes and parked/transferred/released ownership. No refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-01T18:01:29Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-01T18:12:47Z"
+  "updated_at": "2026-12-01T18:21:07Z"
 }
