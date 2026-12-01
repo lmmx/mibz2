@@ -1,7 +1,7 @@
 id = "autonomous-swarm-article-draft"
 holder = "claude-code"
 instance = "774a63f19424b93d"
-session = "598069c0dd49"
+session = "ce894cdf9a99"
 claimed_at = "2026-12-01T18:33:27+00:00"
 expires = "2026-12-02T06:29:24+00:00"
 owned_paths = []
@@ -9,7 +9,7 @@ mechanisms = []
 base = "6e7ab44eec7c0b2cbc2c380f6d0510dd9cc7c2ba"
 released = false
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 2024
 pr_head = "0e82d0a396640f9495495ba2422be2f3cd2ebfe4"
 producer_instance = "c78b7152d4b9ff60"
