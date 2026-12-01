@@ -1,0 +1,11 @@
+action = "admit-recovery"
+by = "codex"
+claim = "pulse-reconnect-drain-recovery"
+critical = true
+declared_at = 1796117223
+dep = "merged:1982@7b23110ecb626c46f370b4c1ddd1004103d767ef"
+independent = false
+key = "pulse-reconnect-drain-recovery--admit-recovery"
+next = "Acquire the ordinary pulse-reconnect-drain-recovery work hold, replay the frozen stop tests, implement and integrate through independent review, then apply the eligible pinned closure."
+priority = 1
+state = "waiting"
