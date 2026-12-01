@@ -1,0 +1,11 @@
+action = "record-owner-hold"
+by = "codex"
+claim = "autonomous-swarm-article-draft"
+critical = false
+declared_at = 1796160076
+dep = "pr:2108@dccc271759cfdf1687a74760df86d1dd2a404407"
+independent = false
+key = "autonomous-swarm-article-draft--record-owner-hold"
+next = "Verify exact head and integrate metadata-only PR 2108; then park article PR 2024 and verify external regulatory disposition"
+priority = 1
+state = "waiting"
