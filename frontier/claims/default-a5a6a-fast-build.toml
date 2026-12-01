@@ -4,8 +4,17 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
-owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs", "src/runs.rs"]
+status = "open"
+owned_paths = [
+  "src/open.rs",
+  "src/open/checks.rs",
+  "src/open/outq.rs",
+  "src/runs.rs",
+  "Justfile",
+  ".just/default-a5a6a-i9.just",
+  "bench/default_a5a6a_i9.py",
+  "bench/test_default_a5a6a_i9.py",
+]
 mechanisms = ["default-a5a6a-slot8-lazy-thin"]
 needs_louis = ""
 question = """
@@ -27,6 +36,10 @@ Narrowed and retained at `idea`, 30 November 2026 (consolidation, delta `2026-11
   2. *Post-lanes 8W masking (`WIKIDATA_8W_HI_MAX = 1.000`):* once `forward-emission-promote-decision` promotes bounded `forward-anchor-lanes` to default, i9 8W Wikidata (`mibz2/8`) becomes serial-scanner-bound (`frontier/DECODER.md`, `1950f77f`), while `wikidata/1` (`mibz2-workers-lazy`) and shipped 8T `wikidata/6` (`mibz2/6`, 6 workers) remain worker-bound. Gate the primary i9 wall win on `wikidata/1` and `wikidata/6`, keeping `wikidata/8` and `wikidata/10` under the no-primary-loss guard (`CI_lo <= 1.000`) and reporting worker CPU diagnostically.
   3. *Bimodal `lazy/1` RSS jitter (`RSS_1W_GM_MAX = 1.005`, `+256 KiB`):* `docs/notebook/2026-11-28-rss-bound-calibration.md` §5's `k = 1` band came from eager single-threaded `mibz2/1`, not multi-threaded `mibz2-workers-lazy/1`; both `#1328` (`+510 KiB`) and `forward-anchor-lanes` (`+868 KiB`) hit `lazy/1`'s bimodal buffer-count mode (`frontier/deltas/2026-11-30-explore-lanes-rss-mode-timing.md`). Judge `lazy/1` RSS on its floor (minimum) or `<= 1.030` paired GM plus `k * delta_w` monotonicity across `k = 1, 6, 8, 10` (`<= 1.100` hard ceiling).
   4. *Secondary guard layout floor (`GUARD_CI_LO_MAX = 1.020`):* `docs/notebook/2026-11-30-synthesis-forty-third-pass/README.md` showed ~2% uncorrelated cross-binary layout offsets make null builds fail a 2% guard bar. Drop the redundant `GUARD_CI_LO_MAX = 1.020` on secondary guards and rely on `PERFORMANCE-POLICY.md` §2 rule 3 (`<= 1.050` point listed; same-binary switch if attributing `(1.050, 1.100]`), plus re-pin `BASE` from `a5b51da2` to post-lanes `origin/master`.
+
+Admitted to `open`, 1 December 2026 (consolidation, delta `2026-12-01-default-a5a6a-fast-build-admit.md`; checked on master `54c6444a`).
+- **Admission conditions satisfied:** bounded four-lane forward emission (`d025effb`, `#1775`) and `v0.5.23` (including §5c recalibration `9b1d9dc2` and post-release scaling/crossover `395151e9` / `716821be`) are complete, and `open` is `11/12` (`max_open_claims = 12`). `low-thread-open-unification` (PR `#1940`, in integration) currently holds `src/open.rs`; an ordinary claimant takes this once `src/open.rs` is free (if `#1940` lands first, re-check `ab`'s `k = 1` arm classification since `t = 1..3` then routes to `OpenCells`).
+- **Updated merge-tree & ownership audit (`54c6444a`):** `git merge-tree --write-tree 54c6444a f451359d` is conflict-free in `src/open/checks.rs`, `src/open/outq.rs`, and `src/runs.rs`, with one 1-line conflict in `src/open.rs` at `Kernel::construct_capped` (`cc2dfab6`'s `#[cfg(feature = "ideal-construction")] let t_construct = std::time::Instant::now();` adjacent to `f451359d`'s `injective` argument). `b1299350` adds one 1-line `Justfile` import conflict (`import ".just/default-a5a6a-i9.just"`), and all 11 `bench/forward_adopt.py` imports plus `bench/mtf_fold.py::paired_ratio_ci` remain intact on `origin/master`. Added `b1299350`'s four striated recipe files (`Justfile`, `.just/default-a5a6a-i9.just`, `bench/default_a5a6a_i9.py`, `bench/test_default_a5a6a_i9.py`) to `owned_paths`. Confirmed `v0.5.23`'s unpinned i9 worker counts (`src/parallel.rs:3603-3645`: 6 lazy workers at `k = 6`, 8 lazy workers at `k = 8, 10`), keeping pre-data C6 fix #2 intact.
 """
 why = """
 Delivers `-5.7%..-10.0%` 1W and `-7.3%..-8.4%` 8W whole-decoder Wikidata CPU directly on the shipped default `OpenCells` path (and `-7.6%..-8.6%` on `--features forward-anchor-lanes`) without waiting for `mtf-fold`, with `#![forbid(unsafe_code)]` in `src/open.rs` and `src/open/outq.rs`, `0` new `unsafe`, `0 B` extra heap/RSS, and zero guard regressions.
@@ -53,4 +66,6 @@ links = [
   "docs/notebook/2026-11-28-vm-i9-transfer-ledger.md",
   "docs/notebook/2026-11-30-synthesis-forty-third-pass/README.md",
   "frontier/deltas/2026-11-30-explore-lanes-rss-mode-timing.md",
+  "frontier/deltas/2026-11-30-default-a5a6a-fast-build.md",
+  "frontier/deltas/2026-12-01-release-0-5-23-complete.md",
 ]
