@@ -1,0 +1,11 @@
+action = "merge-2011-handoff"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796149161
+dep = "pr:2011@2ba9fa72b714535928fd4eca43043fbd921ab439"
+independent = false
+key = "synthesise--merge-2011-handoff"
+next = "Read PR 2011 at the exact pin, verify applicable Actions and legacy status, acquire synthesise or recover the linked integration, run coord.py head-sha before/after exact-head squash merge, then release. Prior-head optional master-only mirror cancellation is documented; never waive required checks."
+priority = 2
+state = "waiting"
