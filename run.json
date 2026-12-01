@@ -5,11 +5,11 @@
   "custodian": "c8f99788d9572948",
   "custody_deadline": "2026-12-01T22:14:46Z",
   "mode": "swarm",
-  "reason": "Six own-clone peers active under bounded native join; no refill or refusal. One reports completed integration and is persisting its departure evidence; no terminal completion yet. Native archives 0, verified terminal retirements 0, outstanding custody 6.",
+  "reason": "Finite bounded join. Native archives 0, verified terminal retirements 2 (merged PRs 2067 and 2070, released remote leases, no clone processes, independent depart audits exit 0), outstanding custody 4. Completed peer handles remain resident and will never be reactivated; clones preserved. No refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-01T20:14:46Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-01T20:22:23Z"
+  "updated_at": "2026-12-01T20:27:15Z"
 }
