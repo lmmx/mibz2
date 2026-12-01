@@ -713,6 +713,32 @@ class TestFrontierStress(unittest.TestCase):
         r = self.sb.run_frontier(a, "check")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_blog_methodology_requires_evidence_and_actual_use_paths(self) -> None:
+        a = self.sb.clone("agent-a")
+        blog = a / "frontier" / "blog"
+        blog.mkdir(parents=True, exist_ok=True)
+        base = (
+            _claim_toml("b-method").replace('kind = "probe"', 'kind = "blog"')
+            + 'stage = "draft"\npost = ""\ndrafted_by = "agent-a"\nreviewed_by = ""\n'
+            + 'news = "A new research approach separates construction from consumption."\n'
+            + 'news_kind = "methodology"\n'
+        )
+        card = blog / "b-method.toml"
+        card.write_text(base)
+        r = self.sb.run_frontier(a, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("non-empty evidence", r.stdout)
+        self.assertIn("non-empty use", r.stdout)
+        card.write_text(base + 'evidence = ["frontier/surface.tsv"]\nuse = ["missing.md"]\n')
+        r = self.sb.run_frontier(a, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("use path is not a file", r.stdout)
+        card.write_text(
+            base + 'evidence = ["frontier/surface.tsv"]\nuse = ["frontier/surface.tsv"]\n'
+        )
+        r = self.sb.run_frontier(a, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_frontier_news_lists_unposted_default_and_experimental_changes(self) -> None:
         """`frontier.py news` lists unposted default/experimental ledger rows since last post."""
         a = self.sb.clone("agent-a")
