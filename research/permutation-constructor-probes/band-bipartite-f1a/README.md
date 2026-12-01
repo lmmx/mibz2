@@ -34,3 +34,29 @@ taskset -c 0 research/permutation-constructor-probes/band-bipartite-f1a/target/n
    - Controls: `ctrl_fwd` `C = 144.11 ms`, `E = 119.99 ms`, `C+E = 263.91 ms`; `ctrl_fwd_4lane` `C = 145.60 ms`, `E = 111.94 ms`, `C+E = 257.67 ms`.
 3. **Scoped obstruction (answering the band-space open question):** Thin runs shatter `Open`'s `~7,100` bands/block into **`61,932` `(thin_run ∩ band ∩ dst_band)` intersection intervals/block** (`1.88` rows/interval on held-out; `1.78` on train), so `L`-order band intersection is `O(R_thin + B) ≈ 0.54 m`, NOT `O(B)`. Combined with the `<= 50%` single-round independent-set ceiling (`-25.5%` achieved, `edges = 339.5 KiB/b` still > 256 KiB L2), `ΔC = +346.5..+449.2 ms` fails both H1 (`< 30.6 ms` / `< 95.9 ms`) and H2 (paid `C+E`).
 4. **Guard failure preserved (`guard_random`):** `min_cut_frac = 0.15` alone did not trigger fallback on `8×100k` uniform random bytes (`7,866` Poisson-collision digrams with global count `>= 2` across multiple cycles -> `18,949` 1-use marked-cycle visits and `4.3×` `C+E` regression). Future guards must gate on mean reuse per minted code (`elim_total / #fused_codes >= 8..16`), not raw `elim_total / m`.
+
+## Coarse destination-directory diagnostic (v7)
+
+[protocol-v7.md](protocol-v7.md) freezes one 128-row directory against v6's 32-row
+directory. `directory-exact` compares complete product metrics and output for
+both forced and guarded routes. `directory-bench` compares only v6/v7 and forward
+controls, preserving separate reusable buffers for every arm so their retained
+directory sizes do not contaminate each other's scratch accounting. Original
+`bench`/`train` commands retain their shared-buffer behavior.
+
+```bash
+# With the standalone binary built in baseline and native modes:
+$BIN exact corpora/wikidata.bz2
+$BIN directory-exact corpora/wikidata.bz2
+# Run once per build only after exactness; all raw phase repeats are emitted.
+taskset -c 0 "$BIN" directory-bench corpora/wikidata.bz2 --repeats 7
+python3 research/permutation-constructor-probes/band-bipartite-f1a/data/summarize_v7.py LOG...
+```
+
+The new command labels the 64 MiB eviction regime `EVICT64`: it is not proof of
+cold LLC on a machine with a larger cache. Scratch is the existing v6 accounting
+of live vector lengths and hash allocations, not total process RSS or all retained
+allocator capacity. The immutable receipt records this limit and process peak RSS.
+If `lbzip2` is absent, `data/build_corpus_v7.py` reconstructs this specific canonical
+corpus from fetched `origin/bench-data`, verifies window hashes and libbzip2 CRCs,
+and refuses anything other than the manifest's exact final corpus hash.

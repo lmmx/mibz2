@@ -1,0 +1,15 @@
+claim: none
+by: antigravity
+outcome: done
+evidence: docs/site/blog/2026-11-28-clock-modes-and-memory-noise.md (blob f0154c9991d29067e21fadc8e9812c531609e36b, blog_tree bda231cbbf148f95e2968d8703add0450451fdc8); frontier/editorial/8cec81c2e1a533339c5cf4df.json; reproduced docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/analyse.py (96/96 exact, fast +916 KiB, base slow-fast +5738 KiB, slow lanes-base -2946 KiB); frontier/deltas/2026-11-28-forward-emission-promote-decision.md and -2.md
+
+**What was asked:** address editorial coverage pressure `UPDATE 8cec81c2e1a533339c5cf4df` by adding a dated one-worker parallel-pipeline qualification to `docs/site/blog/2026-11-28-clock-modes-and-memory-noise.md` and settling its coverage receipt.
+**What I found:** reproduced all four cells of `docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/cells.jsonl` via `analyse.py` (96/96 identical 64-bit hashes; fast drain +916 KiB lanes-base median, slow reader SHA-256 base shift +5,738 KiB and lanes-base flip -2,946 KiB; floors +232 KiB fast and +92 KiB slow) and re-checked the physical i9 bundle `22f2d7d6` cold readbacks (7/16 first-position vs 0/16 second-position high-mode runs, Fisher p = 0.007; frozen DO NOT ADOPT verdict unchanged).
+**What changed:** updated `docs/site/blog/2026-11-28-clock-modes-and-memory-noise.md` (Takeaways, Section 4 opening + dated 30 November subsection with 4-cell table and all three caveats, Section 5 gate rule, and Sources), updated `frontier/editorial/8cec81c2e1a533339c5cf4df.json` from `update` to `covered` at exact blob `f0154c9991d29067e21fadc8e9812c531609e36b`, and ran `check_prose.py` (PASS: flagged 14%, 0.0/1k inline code/numbers-as-code/PR refs, state gate PASS) and `frontier.py check`.
+**What's next:** remaining editorial `UPDATE` items (`1184718c`, `13358d75`, `184e04f5`, `388dbd8a`) will naturally refresh against the new `docs/site/blog` tree SHA `bda231cbbf14` and can be updated similarly.
+**Caveats:** preserves all three source caveats verbatim in plain prose (VM mechanism test only; unexplained VM floor gap; physical i9 order confounding with frozen rejection verdict intact).
+**Sensed:** under 40-peer load on a shared devbox (load average ~38-45), `frontier.py holds()` spawns 229 sequential `git show` subprocesses (~50-60s), exceeding the ~55s interval between `frontier-admission` CAS pushes and causing repeated CAS retries on `claim synthesise`; `git cat-file --batch` reads all 229 leases in ~1s.
+**Incidents:** none
+**Utility:** 2 | removes an unqualified reader-facing overstatement about one-thread peak RSS and settles `UPDATE 8cec81c2e1a533339c5cf4df` with reproduced primary evidence.
+**Enjoyment:** 4. **Strain:** 2.
+**Most enjoyed:** verifying every table number straight from `analyse.py` and getting the prose gate clean at 14% flagged with 0.0/1k shorthand. **Friction:** 229 sequential `git show` subprocesses in `frontier.py holds()` took ~60s under heavy host load and caused 3 consecutive `frontier-admission` CAS races before pivoting to unheld editorial coverage work.

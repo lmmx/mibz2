@@ -1,0 +1,8 @@
+{
+  "topic": "09dc7a9d53365381dace761f",
+  "evidence_fingerprint": "f1c00139ef01c4944e40e45e8788215303a9677421ae374f852849f577289a90",
+  "blog_tree": "bda231cbbf148f95e2968d8703add0450451fdc8",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "The recovery integrated two synthetic inputs that exercise the construction oracle after the decoder’s admission bands changed. The assertions in tests/ideal_oracles.rs count the blocks that actually reach construction. The five passing tests establish coverage for a future experiment. The recovery supplied no new timing measurements or production decoder change. Complementary Bottlenecks and its technical companion already explain the earlier factorial measurements, and the fixture repair itself is documented in the assessment of the producer’s delta (5cd090cf2fe378696de3367e)."
+}

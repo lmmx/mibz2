@@ -4,17 +4,19 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "blocked"   # §3.5 i9 gate VALID FAIL on d025effb (text 10T); publication blocked until lane-walk-text-regression-repair yields a passing candidate
-pr = 0
-candidate_pin = "c0e9725a41b21c9982ea11db3c4758e169eb370b"
-owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+status = "done"     # validate the replacement candidate before publication
+pr = 1991
+candidate_pin = "58a0dd2d7feee721b19decff44f4606cdb152ecb"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", ".just/bench.just", "examples/ab.rs", "tests/recalibrate_arms.rs", "bench/workstation-queue.txt"]
 mechanisms = ["release"]
 needs_louis = ""
 question = """
 Release mibz2 0.5.23 by `docs/RELEASING.md`, step by step. One default-path software commit has merged to `master` since `v0.5.22` (`88178376434fea67bcdb08db1eecc4f73f2ed1f6`):
 - `#1775` (`d025effb6e`): the <= 80 KiB/worker bounded-slab four-lane forward emission walk (`src/open/lanes.rs`, `#![forbid(unsafe_code)]`) is wired unconditionally as the default OpenCells emission walk in `src/open.rs`, falling back to the XOR walk when `lanes::fits` is false; `forward-anchor-lanes` kept in `Cargo.toml` as a no-op alias. Promoted under scoped owner Option 1 approval on physical i9 bundle origin/evidence 22f2d7d6 (10/11 C6 clauses; the frozen C2 wikidata/1 RSS clause failed, +868 KiB, order-associated caveat #1449).
 
-Path classification (`bench/release_preflight.py classify_paths(["src/open.rs", "Cargo.toml"])`, run 30 November 2026) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/open.rs` is worker-cost). Pin the stable candidate `d025effb6ea7f07034d99a8152d927a91426ffae` (performance inputs byte-identical to master 4447cfa6), run the §3.1/§3.2 CI checks, the §5c worker-count recalibration, the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.22`), publish `v0.5.23` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
+Path classification (`bench/release_preflight.py classify_paths(["src/open.rs", "Cargo.toml"])`, run 30 November 2026) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/open.rs` is worker-cost). The first candidate was `d025effb6ea7f07034d99a8152d927a91426ffae` (performance inputs byte-identical to master 4447cfa6). For the current candidate, run the §3.1/§3.2 CI checks, the §5c worker-count recalibration, the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.22`), publish `v0.5.23` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
+
+Current next action (1 December, 10:40 UTC): v0.5.23 is published at `76f3a3ae8208501a0b73db6a90f485efc3deaea6` and verified on crates.io, PyPI and docs.rs (`2026-12-01-release-0-5-23-published.md`). `ready/bench-release-scaling` and `ready/bench-crossover` are verified at that commit and queued (#1988). Continuation `release-0-5-23--read-release-scaling` waits on `evidence:bench-release-scaling@76f3a3ae8208501a0b73db6a90f485efc3deaea6`. When the bundles return, verify their digests, record the release scaling (§5.2, clock-mode analysis) and the crossover (§5a) in `CHANGELOG.md`, retire both queue lines and close this claim.
 """
 why = """
 P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. Opened 30 November 2026 when `frontier.py brief` reported release due: 1 default-path software commit on master since v0.5.22, no live release claim.
@@ -32,10 +34,17 @@ premises = [
   "bench/release_preflight.py",
 ]
 links = [
+  "frontier/deltas/2026-11-30-release-0523-repin-after-ci-scope.md",
   "https://github.com/lmmx/mibz2/pull/1775",
   "frontier/claims/forward-emission-promote-decision.toml",
   "frontier/claims/release-0-5-22.toml",
   "frontier/claims/lane-walk-text-regression-repair.toml",
   "frontier/deltas/2026-11-30-release-0-5-23-readback.md",
+  "frontier/deltas/2026-11-30-lane-walk-text-regression-repair-r2-preflight-pass.md",
+  "frontier/deltas/2026-11-30-release-0-5-23-r2-preflight-pass.md",
+  "frontier/deltas/2026-11-30-release-0523-recalibrate-r3-queued.md",
+  "frontier/deltas/2026-12-01-release-0523-recalibration-readback.md",
+  "frontier/deltas/2026-12-01-release-0523-r3-preflight-pass.md",
+  "frontier/deltas/2026-12-01-release-0-5-23-published.md",
 ]
 depends_on = ["lane-walk-text-regression-repair"]

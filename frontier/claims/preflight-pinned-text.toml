@@ -13,7 +13,7 @@ Seen 30 November 2026 (`docs/notebook/2026-11-30-text-never-reaches-the-lane-wal
 
 The 0.5.23 bundle's `console.log` shows the fallback: "pinned v0.5.22 unavailable: git ls-tree … failed". Its text sha256 is 686796ce…, not the pinned text. The paired comparison is still valid, but every release's preflight measures a different text, which defeats #1740. The warning reaches only `console.log`; `inputs.txt` records the digest but not the source.
 
-Smallest fix: run `gen` with the repository's object store visible, for example `GIT_DIR` set to the repository's common dir, if `commit_text_one` honours it. Record `text_source` in `inputs.txt`, and fail the recipe, or mark it in `preflight.md`, when the source is not `pinned`.
+The two v0.5.23 preflights produced different compressed text digests (686796ce in r1, 37551cb2 in r2). Give the generator access to the parent repository's object database and check whether the exact BENCH_TEXT_COMMIT tree is readable there. The recipe already attempts to fetch release tags, so fetch the exact pin only if it is missing. Exercise this path from a depth-one checkout whose pin is absent, with the generator running against the exported build tree. Record the generator's actual text source in inputs.txt and expose any fallback in preflight.md.
 
 This changes a frozen gate's input corpus, so take it between releases, with one independent review, not mid-release.
 """

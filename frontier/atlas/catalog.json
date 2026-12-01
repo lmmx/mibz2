@@ -97,7 +97,7 @@
         "commit": "943abeb5f6fbe854eb5cb69aa34fe45c826cfd2c",
         "path": "frontier/deltas/2026-11-27-bwt-contraction-constructor-rescue.md"
       },
-      "note": "STOP remains binding for tested post-A6c F-bucket constructor and related methods; not an impossibility theorem or a record for the exact four products. r1_clean1_2part native contraction 95.94 ms (old 111.44), paid C+E still loses. Tested bare prep+chase floor 30.6 ms exceeded ~24–25 ms VM budget. Distinct upstream/band-space, fused, or other non-row-chase levers require new evidence."
+      "note": "STOP remains binding for tested post-A6c F-bucket constructor and related methods; not an impossibility theorem or a record for the exact four products. r1_clean1_2part native contraction 95.94 ms (old 111.44), paid C+E still loses. Tested bare prep+chase floor 30.6 ms exceeded ~24\u201325 ms VM budget. Distinct upstream/band-space, fused, or other non-row-chase levers require new evidence."
     },
     {
       "id": "labelled-return-bands",
@@ -114,6 +114,30 @@
         "path": "frontier/atlas/products/2026-11-30-return-band-alignment.md"
       },
       "note": "STRUCTURAL SPACE WITNESS (no timings or price) from exact BWT identity B(A) = a + d_reach + e_reach (141,764/141,764 finite BWTs; 4,741/4,741 real cells). Avoiding thin L-runs cuts d_reach 7x on 233 primary Wikidata blocks: fbucket_top1 (B = 0.123 r = 0.059 m, 16B+dict = 54.18 MB, +8 B/word = 60.29 MB) and prefix_12pct (B = 0.137 r = 0.079 m, 55.71 / 63.12 MB) pass all three frozen criteria on 233/233 blocks vs A16 control (113.77 / 115.26 MB), leaving 2.84x / 2.57x band-growth headroom for d-balancing. Not a consumer witness: unbalanced ff/vis = 35.2-40.9 (max 4,240), 78.5-78.7% one-use dict bytes, and 26.2-31.6 M visits (3.5-5.6x F1a/F1b on held-out). Next falsifier: Nishimoto-Tabei d-balancing charging full directory bytes."
+    },
+    {
+      "id": "labelled-return-bands-balanced",
+      "source": {
+        "commit": "e08939aca23bf0dae06fe1f9903cf7c11949a13f",
+        "path": "frontier/atlas/products/2026-11-30-return-band-balancing.md"
+      },
+      "note": "BALANCED STRUCTURAL WITNESS (no timings or price) from exact d-balancing bound T <= max(0, floor(S_0/d) - 1), c_max <= 2d, dict invariant (266,926 finite + 4,800 seeded runs; 6,896/6,896 real cells). On 233 primary Wikidata blocks (and #992 117/116 split), 4/6 decision-bearing cells pass all 4 criteria: fbucket_top1 d=2/4 (233/233 blocks, tot4 66.82/61.91 MB, tot8 69.88/64.97 MB vs 113.77 MB ctrl, ff/vis 0.88/1.55, ff_max 4/8) and prefix_12pct d=2/4 (232/233 & 233/233 blocks, tot4 68.51/63.87 MB, tot8 72.21/67.58 MB, ff/vis 0.82/1.40, ff_max 4/8); d=8 fails navigation (ff/vis 2.26-2.35). Median tot4 (232-251 KiB/blk) fits 256 KiB L2, mean (260-287 KiB/blk) and p95 (452-507 KiB/blk) spill to L3 while hot reused dict (20-22 KiB/blk, 97.5-98.1% of visits) fits L1d. Not yet a consumer witness: 15.67/13.05 M held-out visits (2.9-5.6x F1a/F1b) require a matched prebuilt consumer benchmark."
+    },
+    {
+      "id": "labelled-return-bands-sparse",
+      "source": {
+        "commit": "95a9eed67132d14899ce3de80d3ca8ed3026228a",
+        "path": "frontier/atlas/products/2026-11-30-return-band-sparse-limits.md"
+      },
+      "note": "SPARSE STRUCTURAL WITNESS & F1a/F1b SEPARATION (no timings or price) from exact L-run monotonicity, e_reach <= 2a, k-gram contiguity, and return-word conservation proofs (216,580+141,764+18,559+134,321 finite checks, 0 failures; 11,637/11,637 real cells). Q1 PASS on 4/8 sparse d=2 cells across 233 primary blocks (and #992 117/116 split): top_2gram (4.75 M held-out vis, B/r 0.127, B/m 0.201, tot4/tot8 70.25/73.74 MB, U_1/n 14.19%, ff/vis 0.758, L1d reused core 25.9 KiB/blk), top_3gram (2.83 M held-out vis matching F1b, B/r 0.115, B/m 0.306, tot8 77.90 MB, direct 4B edge8 72.80 / 36.82 MB held-out < F1b 47.25 MB with zero fast-forward), prefix_4pct, prefix_2p5pct (202-219/233 per-block Q1 pass; 14-31 blocks fail U_1/n <= 25%; median tot4 265-282 KiB/blk spills L2; transcript wall at prefix_1p5pct U_1/n 34.45%). Q2 OBSTRUCTION universal per block (0/233 pass): RePair F1a/F1b shatter contiguity (B_bal/m 0.738/0.998, 16B = 2.95-3.99x 4m) and require 4 B/anchor row edges, not 16 B bands. Next falsifier: uncontended prebuilt consumer benchmark."
+    },
+    {
+      "id": "labelled-return-bands-multi-interval",
+      "source": {
+        "commit": "ac5d17e670a47a369873876588f346bc207898a9",
+        "path": "frontier/atlas/products/2026-11-30-return-band-multi-interval.md"
+      },
+      "note": "SCOPED STRUCTURAL OBSTRUCTION (no timings or price): all 8 registered greedy complementary k-gram interval-union cells (K <= 32, d=2) fail the singleton-tail gate on both 233 primary and 116 held-out Wikidata blocks; 2 also fail total bytes. The 2 train-frozen vocabularies retain only 42.02-44.04% of matched held-out singleton-byte reduction vs 80%. One-gram additions are provably monotone in singleton/dictionary bytes; longer prefixes need not be. Independent finite output reproduced exactly (31,660 component and 34,282 monotonicity cases); archived 5,172-row audit and 862 control-row comparisons pass. These tested selection rules are not an impossibility theorem for every small interval union. No consumer witness or online cost; matched prebuilt band/direct-edge consumers remain the next falsifier. See valuations/2026-12-01-multi-interval-and-v6.md for append-only count/population corrections."
     }
   ]
 }

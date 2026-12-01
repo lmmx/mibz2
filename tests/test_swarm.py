@@ -277,6 +277,20 @@ class SwarmTests(unittest.TestCase):
         ok, out = m.write_ref(ref, "run.json", {**data, "started_at": m.stamp(t)}, sha, "age")
         self.assertTrue(ok, out)
 
+    def test_incumbent_flux_cannot_charge_past_an_unregistered_recruiter(self):
+        a = Sandbox(self.tmp).clone("launcher")
+        tag = self._start(a, "--mode", "flux")
+        m = module(a)
+        before, data = m.read_ref(m.RUN_PREFIX + tag, "run.json")
+        orphan = "20261130T120000Z-abcdef"
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + orphan, "run.json",
+                                    {**data, "mode": "pulse"}, "", "unregistered start")[0])
+        args = ["swarm.py", "run", "charge", tag, "--live", "0", "--spare", "2", *OBS]
+        result = tool(a, *args)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("exclusive recruitment", result.stderr)
+        self.assertEqual(m.read_ref(m.RUN_PREFIX + tag, "run.json")[0], before)
+
     def test_charge_fails_closed_on_missing_or_unreliable_observations(self):
         a = Sandbox(self.tmp).clone("a")
         tag = self._start(a, "--mode", "flux")
@@ -1472,7 +1486,7 @@ class PulseTests(unittest.TestCase):
         return r.stdout.split()[1]
 
     def open(self, tag, gen, unarchived=0, unhanded=0, uncertain=0, spare=5, repo=None):
-        args = ["run", "open", tag, "--generation", str(gen)]
+        args = ["run", "open", tag, "--generation", str(gen), "--headroom", "5", "--arrivals", "0"]
         for k, v in (("unarchived", unarchived), ("unhanded", unhanded),
                      ("uncertain", uncertain), ("spare", spare)):
             if v is not None:
@@ -1480,7 +1494,10 @@ class PulseTests(unittest.TestCase):
         return tool(repo or self.a, "swarm.py", *args)
 
     def charge(self, tag, repo=None):
-        return tool(repo or self.a, "swarm.py", "run", "charge", tag)
+        _, data = self.record(tag)
+        return tool(repo or self.a, "swarm.py", "run", "charge", tag,
+                    "--generation", str(data["generation"]), "--attempt", str(data["attempts"] + 1),
+                    "--spare", "5", "--headroom", "5", "--arrivals", "0")
 
     def record(self, tag):
         return module(self.a).read_ref(f"refs/heads/swarm/run/{tag}", "run.json")
@@ -1495,6 +1512,291 @@ class PulseTests(unittest.TestCase):
         return _git(self.sb.seed, "rev-parse", "HEAD")
 
     # ------------------------------------------------------------ cases
+
+    def draining_terminal_run(self):
+        def run(*args):
+            result = tool(self.a, "swarm.py", "run", *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout
+
+        tag = run("start", "--mode", "pulse", "--custody", "terminal").split()[1]
+        shared = ["--headroom", "2", "--spare", "2", "--arrivals", "0"]
+        run("open", tag, "--generation", "1", "--unarchived", "0", "--outstanding", "0",
+            "--uncertain", "0", "--unhanded", "0", *shared)
+        workers = [self.sb.clone("worker-one"), self.sb.clone("worker-two")]
+        for n, worker in enumerate(workers, 1):
+            run("charge", tag, "--generation", "1", "--attempt", str(n),
+                "--peer", f"private-peer-{n}", "--repo", str(worker), *shared)
+        run("note", tag, "--state", "draining", "--started", "2", "--unarchived", "2",
+            "--archived", "0", "--blocked", "2", "--reason", "native inventory unavailable")
+        return tag, workers
+
+    def authorize_closure(self, tag, head):
+        self.sb.commit("frontier/claims/pulse-reconnect-drain-recovery.toml",
+                       f'expired_pulse_closure = "{tag}@{head}"\n', "authorise one expired pulse closure")
+
+    def test_reconnect_deadline_closure_and_custody_after_registry_pruning(self):
+        tag, workers = self.draining_terminal_run()
+        # Preserve an unrelated uncommitted file, an active hold, and both private charge bindings.
+        dirty = workers[0] / "research"
+        dirty.write_text("work in progress")
+        m = module(self.sb.clone("recovery"))
+        hold = "refs/heads/hold/important"
+        self.assertTrue(m.write_ref(hold, "ownership.json", {"keep": True}, "", "hold")[0])
+        old_hold = m.read_ref(hold, "ownership.json")
+        bindings = [(p / ".git/pulse-terminal-binding").read_bytes() for p in workers]
+        head, before = self.record(tag)
+        ptr = m.read_ref(m.FLUX_POINTER, "flux.json")
+        self.authorize_closure(tag, head)
+        result = tool(m.REPO, "swarm.py", "run", "recover", tag)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        snapshot = json.loads(result.stdout)
+        self.assertEqual(snapshot["local_binding"], "other checkout")
+        self.assertEqual(snapshot["outstanding"], 2)
+        self.assertIsNone(snapshot["native_headroom"])
+        self.assertNotIn("private-peer-", result.stdout)
+        self.assertFalse((m.REPO / ".git/frontier-instance").exists())
+        self.assertFalse((m.REPO / ".git/pulse-terminal-key").exists())
+        deadline = m._parse_time(before["custody_deadline"])
+        m.now = lambda: deadline - dt.timedelta(seconds=1)
+        with self.assertRaisesRegex(RuntimeError, "custody deadline"):
+            m.pulse_recover(tag, head)
+        self.assertEqual(self.record(tag), (head, before))
+        m.now = lambda: deadline
+        m.pulse_recover(tag, head)
+        stopped, after = self.record(tag)
+        self.assertEqual(_git(m.REPO, "rev-parse", stopped + "^"), head)
+        self.assertEqual(after["state"], "stopped")
+        for key in before.keys() - {"state", "reason", "updated_at"}:
+            self.assertEqual(after[key], before[key], key)
+        self.assertEqual(after["administrative_closure"]["source_head"], head)
+        self.assertEqual(after["administrative_closure"]["outstanding"], 2)
+        m.pulse_recover(tag, head)
+        self.assertEqual(self.record(tag)[0], stopped)
+        self.assertEqual(m.read_ref(m.FLUX_POINTER, "flux.json"), ptr)
+        self.assertEqual(m.read_ref(hold, "ownership.json"), old_hold)
+        self.assertEqual(dirty.read_text(), "work in progress")
+        self.assertEqual(bindings, [(p / ".git/pulse-terminal-binding").read_bytes() for p in workers])
+        self.assertNotEqual(self.open(tag, 2).returncode, 0)
+        self.assertNotEqual(self.charge(tag).returncode, 0)
+        # Even after the stopped pointer can be replaced, unknown or shared custody admits nobody.
+        independent = self.sb.clone("native-flux")
+        def flux(repo, *args):
+            return tool(repo, "swarm.py", "run", "start", "--mode", "flux", *args)
+        attestation = ["--independent-run", f"{tag}@{stopped}", "--headroom", "1", "--arrivals", "0"]
+        self.assertNotEqual(flux(independent).returncode, 0)
+        self.assertNotEqual(flux(independent, "--independent-run", f"{tag}@{head}").returncode, 0)
+        self.assertNotEqual(flux(independent, *attestation[:2]).returncode, 0)
+        self.assertNotEqual(flux(self.a, *attestation).returncode, 0)
+        started = flux(independent, *attestation)
+        self.assertEqual(started.returncode, 0, started.stderr)
+        new = started.stdout.split()[1]
+        charge = ["run", "charge", new, "--live", "0", "--spare", "1", *OBS]
+        self.assertNotEqual(tool(independent, "swarm.py", *charge).returncode, 0)
+        self.assertEqual(tool(independent, "swarm.py", *charge, *attestation).returncode, 0)
+        self.assertEqual(self.record(tag)[0], stopped)
+
+    def test_recovery_requires_matching_authority_lineage_and_wins_only_one_cas(self):
+        tag, _ = self.draining_terminal_run()
+        head, before = self.record(tag)
+        m = module(self.sb.clone("replacement"))
+        m.now = lambda: m._parse_time(before["custody_deadline"])
+        with self.assertRaisesRegex(RuntimeError, "authori"):
+            m.pulse_recover(tag, head)
+        self.authorize_closure(tag, head)
+        with self.assertRaisesRegex(RuntimeError, "head"):
+            m.pulse_recover(tag, "0" * 40)
+        real = m.write_ref
+        def race(ref, name, record, parent, message):
+            self.assertTrue(real(ref, name, {**before, "reason": "fresh checkpoint"},
+                                 parent, "concurrent checkpoint")[0])
+            return real(ref, name, record, parent, message)
+        m.write_ref = race
+        with self.assertRaises((RuntimeError, SystemExit)):
+            m.pulse_recover(tag, head)
+        self.assertEqual(self.record(tag)[1]["state"], "draining")
+        m.write_ref = real
+        with self.assertRaisesRegex(RuntimeError, "head"):
+            m.pulse_recover(tag, head)
+        revision, _ = self.record(tag)
+        self.authorize_closure(tag, revision)
+        m.write_ref = lambda *args: (False, "read-only remote")
+        with self.assertRaisesRegex(SystemExit, "push failure"):
+            m.pulse_recover(tag, revision)
+        self.assertEqual(self.record(tag)[0], revision)
+        m.write_ref = real
+        for changes in ({"custody_deadline": before["deadline"]}, {"started": True},
+                        {"attempts": 1}, {"custodian": "invalid"},
+                        {"terminal_peers": [{**before["terminal_peers"][0], "evidence": self.seed_sha()},
+                                            before["terminal_peers"][1]]}):
+            self.assertTrue(real(m.RUN_PREFIX + tag, "run.json", {**before, **changes},
+                                 revision, "malformed checkpoint")[0])
+            with self.assertRaises((RuntimeError, ValueError)):
+                m.pulse_recover(tag)
+            # Each corruption is independent, directly atop the same good hermetic checkpoint.
+            _git(self.sb.remote, "update-ref", m.RUN_PREFIX + tag, revision, self.record(tag)[0])
+        with self.assertRaises((RuntimeError, SystemExit)):
+            m.pulse_recover("20250101T000000Z-000000")
+
+    def test_recovery_intact_launcher_and_lost_private_key(self):
+        tag, workers = self.draining_terminal_run()
+        m = module(self.a)
+        self.assertEqual(m.pulse_recover(tag)["local_binding"], "original checkout and key")
+        bound = m.pulse_recover(tag, attempt=1, handle="private-peer-1", repo=workers[0])
+        self.assertEqual(bound["verified_clone_attempt"], 1)
+        self.assertEqual(bound["outstanding"], 2)
+        for wrong_handle, wrong_clone in (("private-peer-2", workers[0]), ("private-peer-1", workers[1])):
+            with self.assertRaises(RuntimeError):
+                m.pulse_recover(tag, attempt=1, handle=wrong_handle, repo=wrong_clone)
+        for n, worker in enumerate(workers, 1):
+            with self.assertRaisesRegex(RuntimeError, "outstanding terminal custody"):
+                m.run_note(tag, {}, "stopped", "early")
+            m.pulse_retire(tag, n, f"private-peer-{n}", str(worker), self.seed_sha(), True)
+            self.assertEqual(m.pulse_recover(tag)["outstanding"], 2 - n)
+        (self.a / ".git/pulse-terminal-key").unlink()
+        self.assertEqual(m.pulse_recover(tag)["local_binding"], "original checkout without matching key")
+        m.run_note(tag, {}, "stopped", "complete custody")
+        self.assertEqual(self.record(tag)[1]["state"], "stopped")
+
+    def test_recovery_unregistered_birth_preserves_other_live_membership(self):
+        # A launcher dies between record creation and registry CAS.
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        live = self.start()
+        m = module(self.sb.clone("crashed-launcher"))
+        real = m.write_ref
+        def crash(ref, *args):
+            if ref == m.FLUX_POINTER:
+                raise RuntimeError("simulated crash")
+            return real(ref, *args)
+        m.write_ref = crash
+        with self.assertRaisesRegex(RuntimeError, "simulated crash"):
+            m.run_start("pulse", None, "terminal")
+        tag, head, record = next(row for row in m.runs() if row[0] != live)
+        self.authorize_closure(tag, head)
+        other = module(self.sb.clone("new-checkout"))
+        registry = other.read_ref(other.FLUX_POINTER, "flux.json")
+        incumbent = self.record(live)
+        self.assertFalse(other.pulse_recover(tag)["registered"])
+        other.now = lambda: other._parse_time(record["custody_deadline"])
+        other.pulse_recover(tag, head)
+        self.assertEqual(other.read_ref(other.FLUX_POINTER, "flux.json"), registry)
+        self.assertEqual(self.record(live), incumbent)
+        self.assertIsNone(self.record(tag)[1]["started"])
+        self.assertEqual(other.pulse_recover(tag)["outstanding"], 0)
+
+    def test_independent_pulse_rechecks_stopped_exceptions_at_open_and_charge(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        tag, _ = self.draining_terminal_run()
+        independent = self.sb.clone("other-launcher")
+        other = self.start(independent)
+        head, original = self.record(tag)
+        self.authorize_closure(tag, head)
+        recovery = module(self.sb.clone("admin"))
+        recovery.now = lambda: recovery._parse_time(original["custody_deadline"])
+        recovery.pulse_recover(tag, head)
+        closed = self.record(tag)[0]
+        attest = ["--independent-run", f"{tag}@{closed}", "--headroom", "2", "--arrivals", "0"]
+        open_gen = ["run", "open", other, "--generation", "1", "--unarchived", "0",
+                    "--unhanded", "0", "--uncertain", "0", "--spare", "1"]
+        self.assertNotEqual(tool(independent, "swarm.py", *open_gen).returncode, 0)
+        self.assertEqual(tool(independent, "swarm.py", *open_gen, *attest).returncode, 0)
+        charge = ["run", "charge", other, "--generation", "1", "--attempt", "1", "--spare", "1"]
+        self.assertNotEqual(tool(independent, "swarm.py", *charge).returncode, 0)
+        self.assertEqual(self.record(other)[1]["attempts"], 0)
+        self.assertEqual(tool(independent, "swarm.py", *charge, *attest).returncode, 0)
+        self.assertEqual(self.record(tag)[0], closed)
+
+    def test_terminal_custody_requires_preservation_and_recovered_capacity(self):
+        repo = self.sb.clone("independent")
+        def run(*args):
+            return tool(self.a, "swarm.py", "run", *args)
+        started = run("start", "--mode", "pulse", "--custody", "terminal")
+        self.assertEqual(started.returncode, 0, started.stderr)
+        tag = started.stdout.split()[1]
+        shared = ["--headroom", "2", "--arrivals", "0", "--spare", "2"]
+        local = ["--unhanded", "0", "--uncertain", "0", "--outstanding", "0"]
+        first = ["open", tag, "--generation", "1", "--unarchived", "0", *local, *shared]
+        self.assertEqual(run(*first).returncode, 0)
+        charge = ["charge", tag, "--generation", "1", "--attempt", "1", *shared]
+        self.assertNotEqual(run(*charge).returncode, 0)
+        self.assertNotEqual(run(*charge, "--peer", "one", "--repo", str(self.a)).returncode, 0)
+        admitted = run(*charge, "--peer", "one", "--repo", str(repo))
+        self.assertEqual(admitted.returncode, 0, admitted.stderr)
+        self.assertEqual(run("seal", tag, "--reason", "bounded wave").returncode, 0)
+        note = ["note", tag, "--started", "1", "--archived", "0", "--unarchived", "1",
+                "--busy-headroom", "1", "--generation", "1"]
+        self.assertEqual(run(*note).returncode, 0)
+        self.assertNotEqual(run("note", tag, "--archived", "1").returncode, 0)
+        second = ["open", tag, "--generation", "2", "--unarchived", "1", *local]
+        self.assertNotEqual(run(*second, *shared).returncode, 0)
+        evidence = ["retire", tag, "--attempt", "1", "--peer", "one", "--repo", str(repo),
+                    "--evidence", self.seed_sha()]
+        self.assertNotEqual(run(*evidence).returncode, 0)
+        dirty = repo / "unpublished"
+        dirty.write_text("preserve this")
+        self.assertNotEqual(run(*evidence, "--verified-terminal").returncode, 0)
+        dirty.unlink()
+        m = module(self.a)
+        bad = "refs/heads/hold/unreadable"
+        self.assertTrue(m.write_ref(bad, "invalid.json", {"other": True}, "", "broken lease")[0])
+        refused = run(*evidence, "--verified-terminal")
+        self.assertIn("malformed hold", refused.stderr)
+        self.assertNotIn("evidence", self.record(tag)[1]["terminal_peers"][0])
+        _git(self.sb.seed, "push", "origin", ":" + bad)
+        done = run(*evidence, "--verified-terminal")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotEqual(run(*evidence, "--verified-terminal").returncode, 0)
+        self.assertNotEqual(run(*second, "--headroom", "1", "--spare", "2", "--arrivals", "0").returncode, 0)
+        self.assertNotEqual(run(*second[:-1], "1", *shared).returncode, 0)
+        opened = run(*second, *shared)
+        self.assertEqual(opened.returncode, 0, opened.stderr)
+        record = self.record(tag)[1]
+        self.assertEqual(record["archived"], 0)
+        self.assertEqual(record["unarchived"], 1)
+        self.assertEqual(record["generations"][-1]["planned"], 1)
+        receipt = record["terminal_peers"][0]
+        self.assertEqual(receipt["evidence"], self.seed_sha())
+        self.assertNotIn("handle", receipt)
+        self.assertRegex(receipt["handle_digest"], r"^[0-9a-f]{64}$")
+
+    def test_terminal_clone_binding_excludes_other_pulse_and_unreadable_holds(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        other = self.sb.clone("second-launcher")
+        worker = self.sb.clone("worker")
+        shared = ["--headroom", "2", "--arrivals", "0", "--spare", "2"]
+        for launcher, expected in ((self.a, True), (other, False)):
+            result = tool(launcher, "swarm.py", "run", "start", "--mode", "pulse", "--custody", "terminal")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            tag = result.stdout.split()[1]
+            result = tool(launcher, "swarm.py", "run", "open", tag, "--generation", "1",
+                          "--unarchived", "0", "--outstanding", "0", "--unhanded", "0",
+                          "--uncertain", "0", *shared)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            result = tool(launcher, "swarm.py", "run", "charge", tag, "--generation", "1",
+                          "--attempt", "1", "--peer", "private-worker-handle", "--repo", str(worker), *shared)
+            self.assertEqual(result.returncode == 0, expected, result.stderr)
+            data = self.record(tag)[1]
+            self.assertNotIn("private-worker-handle", str(data))
+            self.assertEqual(data["attempts"], int(expected))
+        frontier = module(self.a)._frontier()
+        frontier.git = lambda *args, **kwargs: (1, "unavailable")
+        with self.assertRaisesRegex(SystemExit, "cannot enumerate fetched holds"):
+            frontier.holds(fetch=False, strict=True)
+
+
+    def test_terminal_retirement_refuses_unattributed_live_legacy_ownership(self):
+        m = module(self.a)
+        frontier = m._frontier()
+        lease = {"expires": "2099-01-01T00:00:00Z", "released": False}
+        frontier.holds = lambda **kwargs: {"legacy": ("pin", lease)}
+        for owner in (None, "", "invalid", "0123456789abcdef"):
+            lease["instance"] = owner
+            with self.assertRaises(RuntimeError):
+                m._verify_terminal_ownership(frontier, "0123456789abcdef")
+        lease["instance"] = "fedcba9876543210"
+        m._verify_terminal_ownership(frontier, "0123456789abcdef")
+        lease.update(instance=None, released=True)
+        m._verify_terminal_ownership(frontier, "0123456789abcdef")
 
     def test_start_bounds_window_and_one_recruiting_run(self):
         tag = self.start()
@@ -1513,6 +1815,118 @@ class PulseTests(unittest.TestCase):
         self.assertIn(f"flux run {ftag}", r.stdout + r.stderr)
         # A pulse run cannot be charged through flux's gates, nor a flux run opened.
         self.assertIn("not a pulse run", self.open(ftag, 1).stdout + self.open(ftag, 1).stderr)
+
+    def test_concurrent_pulses_migrate_legacy_pointer_and_keep_independent_barriers(self):
+        first = self.start()  # legacy single-run pointer and existing bounds
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        b = self.sb.clone("b")
+        second = self.start(b)
+        self.assertNotEqual(first, second)
+        m = module(self.a)
+        _, ptr = m.read_ref(m.FLUX_POINTER, "flux.json")
+        self.assertEqual(ptr["run"], first)
+        self.assertIn(second, ptr["pulses"])
+        self.assertEqual(self.open(first, 1, spare=1).returncode, 0)
+        self.assertEqual(self.charge(first).returncode, 0)
+        # The other run's work is not this run's custody, but shared evidence still gates both.
+        self.queue("bench-a")
+        pin = self.seed_sha()
+        self.tag("ready", "bench-a", pin)
+        self.assertIn("outstanding exact pin(s)", self.open(second, 1, repo=b).stderr)
+        self.evidence({"a/run-1.tar.gz": pin})
+        self.assertEqual(self.open(second, 1, spare=1, repo=b).returncode, 0)
+        self.assertEqual(self.charge(second, b).returncode, 0)
+        self.assertIn("unarchived 1 is not 0", self.open(first, 2, unarchived=1).stderr)
+        self.assertEqual(self.open(first, 2, spare=1).returncode, 0)
+        self.assertEqual(self.charge(first).returncode, 0)
+        self.assertEqual(self.record(first)[1]["attempts"], 2)
+        self.assertEqual(self.record(second)[1]["attempts"], 1)
+        report = tool(b, "swarm.py", "run", "barrier", second, "--spare", "1", "--headroom", "1", "--arrivals", "0")
+        self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+        self.assertIn("concurrent pulse", report.stdout)
+        self.assertNotIn("prior custody unfinished", report.stdout)
+
+    def test_concurrent_pulse_cap_and_flux_exclusion(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        b = self.sb.clone("b")
+        first = self.start()
+        duplicate = tool(self.a, "swarm.py", "run", "start", "--mode", "pulse")
+        self.assertIn("already has pulse", duplicate.stderr)
+        second = self.start(b)
+        for mode in ("pulse", "flux"):
+            r = tool(self.a, "swarm.py", "run", "start", "--mode", mode)
+            self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        tool(self.a, "swarm.py", "run", "note", first, "--state", "draining")
+        self.assertNotEqual(
+            tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
+        )
+        tool(self.a, "swarm.py", "run", "note", first, "--state", "stopped")
+        third = self.start()
+        self.assertNotEqual(third, second)
+        self.assertEqual(self.open(second, 1, spare=1, repo=b).returncode, 0)
+        self.assertEqual(self.charge(second, b).returncode, 0)
+        self.assertEqual(self.open(third, 1, spare=1).returncode, 0)
+        self.assertEqual(self.charge(third).returncode, 0)
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 1\n")
+        self.assertNotEqual(
+            tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
+        )
+        # A lower concurrent-run cap prevents new runs, not existing custody or budgeted charges.
+        self.assertEqual(self.open(second, 2, spare=1, repo=b).returncode, 0)
+        self.assertEqual(self.charge(second, b).returncode, 0)
+
+    def test_concurrent_start_cas_loss_preserves_existing_pulse(self):
+        first = self.start()
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        m = module(self.sb.clone("racer"))
+        real = m.write_ref
+
+        def racing(ref, name, data, parent, message):
+            if ref == m.FLUX_POINTER:
+                _, current = m.read_ref(ref, name)
+                real(ref, name, current, parent, "concurrent registry update")
+            return real(ref, name, data, parent, message)
+
+        m.write_ref = racing
+        with self.assertRaises(SystemExit):
+            m.run_start("pulse", None)
+        m.write_ref = real
+        self.assertEqual(self.record(first)[1]["state"], "active")
+        self.assertEqual(
+            [d["state"] for tag, _, d in m.runs() if tag != first], ["stopped"]
+        )
+        self.assertEqual(self.open(first, 1, spare=1).returncode, 0)
+        self.assertEqual(self.charge(first).returncode, 0)
+
+    def test_uncertain_registry_acknowledgement_preserves_the_published_run(self):
+        m = module(self.a)
+        real = m.write_ref
+
+        def ambiguous(ref, *args):
+            result = real(ref, *args)
+            return (False, "connection lost after push") if ref == m.FLUX_POINTER else result
+
+        m.write_ref = ambiguous
+        with self.assertRaisesRegex(SystemExit, "acknowledgement uncertain"):
+            m.run_start("pulse", None)
+        _, ptr = m.read_ref(m.FLUX_POINTER, "flux.json")
+        _, record = self.record(ptr["run"])
+        self.assertEqual((record["state"], record["attempts"]), ("active", 0))
+
+    def test_orphan_pulse_is_not_an_authorised_concurrent_run(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        first = self.start()
+        m = module(self.a)
+        _, data = self.record(first)
+        orphan = "20261130T120000Z-abcdef"
+        self.assertTrue(m.write_ref(
+            m.RUN_PREFIX + orphan, "run.json", data, "", "unregistered run"
+        )[0])
+        self.assertNotEqual(
+            tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
+        )
+        self.assertNotEqual(self.open(orphan, 1).returncode, 0)
+        self.assertNotEqual(self.open(first, 1).returncode, 0)
 
     def test_start_refuses_without_pulse_settings(self):
         sb = Sandbox(self.tmp / "legacy") if (self.tmp / "legacy").mkdir() is None else None
@@ -1533,6 +1947,140 @@ class PulseTests(unittest.TestCase):
         r = self.open(tag, 1)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("generation 1 of 3 open", r.stdout)
+
+    def test_foreign_reswarm_does_not_clock_generation_five(self):
+        # #1904: after 32 verified departures, an independent 40-peer wave still has 35 peers.
+        b = self.sb.clone("other-custodian")
+        batch = tool(b, "swarm.py", "run", "start", "--mode", "reswarm").stdout.split()[1]
+        config = PULSE.replace("pulse_generations = 3", "pulse_generations = 12")
+        config = config.replace("pulse_max_launches = 5", "pulse_max_launches = 45")
+        self.sb.commit("frontier/swarm.toml", config)
+        self.sb.commit("frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 80"))
+        tag = self.start()
+        generations = [{"n": n, "planned": 8, "charged": 8, "sealed": "spent"} for n in range(1, 5)]
+        self.edit(tag, generation=4, attempts=32, started=32, archived=32, generations=generations)
+        args = ["--generation", "5", "--unarchived", "0", "--unhanded", "0",
+                "--uncertain", "0", "--spare", "4"]
+        for state in ("launching", "active", "draining"):
+            self.edit(batch, state=state, started=40, archived=5, unarchived=35)
+            result = tool(self.a, "swarm.py", "run", "barrier", tag)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("shared admission unknown", result.stdout)
+            self.assertIn("independent reswarm", result.stdout)
+            for capacity in ([], ["--headroom", "0", "--arrivals", "0"],
+                             ["--headroom", "3", "--arrivals", "4"]):
+                result = tool(self.a, "swarm.py", "run", "open", tag, *args, *capacity)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(self.record(tag)[1]["generation"], 4)
+        # Limit both by actual native headroom and by the remaining distinct supply.
+        before = self.record(tag)[1]
+        capacity = ["--headroom", "3", "--arrivals", "3"]
+        result = tool(self.a, "swarm.py", "run", "open", tag, *args, *capacity)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
+        self.edit(tag, **before)
+        self.edit(batch, state="stopped")
+        result = tool(self.a, "swarm.py", "run", "open", tag, *args, *capacity)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
+
+    def test_shared_reservations_and_transfers_bound_overlap(self):
+        self.sb.commit("frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 1"))
+        other = self.sb.clone("holder")
+        hold = tool(other, "frontier.py", "claim", "c1", "--by", "tester")
+        self.assertEqual(hold.returncode, 0, hold.stderr)
+        tag = self.start()
+        tool(other, "swarm.py", "run", "start", "--mode", "swarm")
+        obs = ["--headroom", "2", "--spare", "2", "--arrivals", "0"]
+        local = ["--generation", "1", "--unarchived", "0", "--unhanded", "0", "--uncertain", "0"]
+        for sub, args in (("barrier", []), ("open", local)):
+            result = tool(self.a, "swarm.py", "run", sub, tag, *args, *obs)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("shared reservation headroom exhausted", result.stdout + result.stderr)
+        # A verified exact-head review transfers an existing reservation even at the ceiling.
+        result = tool(self.a, "swarm.py", "run", "open", tag, *local, *obs, "--transfers", "1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
+
+    def test_pinned_charge_and_mutations_belong_to_run_custodian(self):
+        tag = self.start()
+        self.assertEqual(self.open(tag, 1).returncode, 0)
+        other = self.sb.clone("observer")
+        args = ["swarm.py", "run", "charge", tag, "--generation", "1", "--attempt", "1"]
+        before = self.record(tag)[0]
+        for cmd in (args, ["swarm.py", "run", "seal", tag],
+                    ["swarm.py", "run", "note", tag, "--state", "stopped"]):
+            self.assertNotEqual(tool(other, *cmd).returncode, 0)
+        self.assertEqual(self.record(tag)[0], before)
+        self.assertEqual(tool(self.a, *args).returncode, 0)
+        self.assertNotEqual(tool(self.a, *args).returncode, 0)
+        self.assertEqual(self.record(tag)[1]["attempts"], 1)
+        batch = tool(other, "swarm.py", "run", "start", "--mode", "swarm").stdout.split()[1]
+        args[-1] = "2"
+        self.assertNotEqual(tool(self.a, *args).returncode, 0)
+        caps = ["--spare", "1", "--headroom", "1", "--arrivals", "1"]
+        report = tool(self.a, "swarm.py", "run", "barrier", tag, *caps)
+        self.assertNotEqual(report.returncode, 0)
+        self.assertIn("pending arrivals", report.stdout)
+        self.assertIn("pending arrivals", tool(self.a, *args, *caps).stderr)
+        self.edit(batch, custodian="bad")
+        self.assertIn("invalid custodian", tool(self.a, *args, *caps).stderr)
+        self.assertEqual(self.record(tag)[1]["attempts"], 1)
+
+    def test_legacy_finite_attribution_requires_current_native_attestation(self):
+        tag = self.start()
+        b = self.sb.clone("legacy")
+        batch = tool(b, "swarm.py", "run", "start", "--mode", "swarm").stdout.split()[1]
+        m = module(self.a)
+        sha, old = self.record(batch)
+        old.pop("custodian", None)
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + batch, "run.json", old, sha, "legacy")[0])
+        pin = self.record(batch)[0]
+        report = ["swarm.py", "run", "barrier", tag, "--headroom", "1", "--spare", "1", "--arrivals", "0"]
+        self.assertNotEqual(tool(self.a, *report).returncode, 0)
+        args = ["--independent-run", f"{batch}@{pin}"]
+        self.assertEqual(tool(self.a, *report, *args).returncode, 0)
+        self.edit(batch, state="draining")
+        self.assertNotEqual(tool(self.a, *report, *args).returncode, 0)
+        self.edit(batch, custodian=self.record(tag)[1]["custodian"])
+        current = ["--independent-run", f"{batch}@{self.record(batch)[0]}"]
+        self.assertNotEqual(tool(self.a, *report, *current).returncode, 0)
+
+    def test_missing_or_inconsistent_ledger_never_recharges_an_ordinal(self):
+        tag = self.start()
+        self.assertEqual(self.open(tag, 1).returncode, 0)
+        self.assertEqual(self.charge(tag).returncode, 0)
+        m = module(self.a)
+        _, original = self.record(tag)
+        missing = dict(original)
+        del missing["attempts"]
+        for invalid in (missing, {**original, "attempts": 0}, {**original, "generation": 2},
+                        {**original, "generations": [{"n": 1, "planned": 1, "charged": -1}]}):
+            sha, _ = self.record(tag)
+            self.assertTrue(m.write_ref(m.RUN_PREFIX + tag, "run.json", invalid, sha, "damage")[0])
+            before = self.record(tag)[0]
+            replay = tool(self.a, "swarm.py", "run", "charge", tag,
+                          "--generation", "1", "--attempt", "1")
+            self.assertNotEqual(replay.returncode, 0)
+            self.assertNotEqual(tool(self.a, "swarm.py", "run", "barrier", tag).returncode, 0)
+            self.assertEqual(self.record(tag)[0], before)
+
+    def test_migrated_pulse_preserves_custody_of_newer_local_batch(self):
+        tag = self.start()
+        sha, old = self.record(tag)
+        old.pop("custodian")
+        m = module(self.a)
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + tag, "run.json", old, sha, "legacy pulse")[0])
+        batch = tool(self.a, "swarm.py", "run", "start", "--mode", "swarm").stdout.split()[1]
+        args = ["--independent-run", f"{batch}@{self.record(batch)[0]}", "--headroom", "2",
+                "--arrivals", "0", "--spare", "2"]
+        local = ["--generation", "1", "--unarchived", "0", "--unhanded", "0", "--uncertain", "0"]
+        before = self.record(tag)[0]
+        for sub, extra in (("barrier", []), ("open", local)):
+            result = tool(self.a, "swarm.py", "run", sub, tag, *extra, *args)
+            self.assertIn("prior custody unfinished", result.stdout + result.stderr)
+            self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.record(tag)[0], before)
 
     def test_departure_observations_block_and_unknown_admits_nobody(self):
         tag = self.start()
@@ -1706,7 +2254,7 @@ class PulseTests(unittest.TestCase):
 
         m.write_ref = racing
         with self.assertRaises(SystemExit):
-            m.run_charge(tag, None, None)
+            m.run_charge(tag, None, None, generation=1, attempt=1)
         m.write_ref = real
         self.assertEqual(self.record(tag)[1]["attempts"], 0)
         sha, _ = m.read_ref(m.FLUX_POINTER, "flux.json")

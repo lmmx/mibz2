@@ -4,15 +4,18 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 2
-status = "idea"
+status = "done"
+pr = 1807
 owned_paths = []
 needs_louis = ""
-stage = "idea"            # v1 is live (standing publish-first authority); the one in-progress slot is held by why-the-scaling-ceiling-moves, so it moves to review when that slot frees
+stage = "published"
 post = "docs/site/blog/2026-11-30-leaner-run-length-expander.md"
 drafted_by = "claude"
+reviewed_by = "antigravity"
 news_kind = "advance"
 news = "mibz2 0.5.22 expands bzip2's run-length step with half the vector loads and no library calls, cutting the stage by 45% and single-thread text decoding by about 7% on three processors."
 changes = [1703]
+editorial_topics = ["ff6c699ab375427f3e1c6cee"]
 question = """
 Editorial gap ff6c699ab375427f3e1c6cee: the default-path RLE1 kernel shipped in v0.5.22 had no post. Explain the neighbour-comparison run test on a worked example, the fixed-width stores, the measured stage and end-to-end effect on every machine, and the same-binary switch that separated the kernel from code placement.
 """

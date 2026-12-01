@@ -1,13 +1,13 @@
 {
   "topic": "388dbd8a7f3e19e9d5006ad3",
   "evidence_fingerprint": "477012f1dc9ac345ee69a513e0e9c818171b0b9676c44482a91ad21f459b8766",
-  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
-  "disposition": "update",
+  "blog_tree": "594ffce3df3da14e0710be31281cd567f7d81fc5",
+  "disposition": "covered",
   "posts": {
-    "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "dac0767547fbd2111357da0a8ea3697e76f52405",
-    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "9d118bfbcc1df07b956f25fe8833cd9b8656626b",
+    "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "3d4f2be015481c62ad4189979460af1d9cef3b58",
+    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "bdabc7af2a541d48d710f3bb8c96303d20dcbef3",
     "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md": "8fbfc1430fff809d83879fe05ee23323d51e3428",
     "docs/site/blog/2026-11-28-four-lanes-forward.md": "04962cfaef803c59d202e483ef36cb824f7bc888"
   },
-  "reason": "Section 5 of Complementary bottlenecks gives all four historical eight-worker measurements. The decode took 195 ms with both stages running, 189 ms with the scan supplied, 184 ms with construction supplied, and 125 ms with both supplied. Section 10 of its technical companion compares proposed algorithms against that baseline. The main article’s takeaways and section 8, and the companion’s introduction, still describe every candidate as unbuilt. Add a dated link from both articles to section 3 of Walking the Burrows–Wheeler cycle forward across four lanes, which measures one of those candidates, and to the subsequent bounded-scratch recheck, which removed 99.1% of excess scanner cycles. Label the original matrix as the 25 November decoder baseline. A current full matrix still awaits measurement."
+  "reason": "Complementary bottlenecks (Takeaways, §5, §7, §8, and Sources) and From bottlenecks to better algorithms (introduction, §10, and Sources) now label the original 195/189/184/125 ms eight-worker matrix as the 25 November decoder baseline, link with dated 30 November updates to section 3 of Walking the Burrows–Wheeler cycle forward across four lanes and section 4 of How shrinking one thread's scratch memory sped up a different thread (99.1% excess scanner cycle removal, 4.96 GB/s pinned-scanner throughput), and note that a current full ideal-parts matrix on the changed decoder still awaits measurement."
 }

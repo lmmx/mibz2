@@ -61,8 +61,9 @@ How the resulting algorithms would work is the subject of a technical companion.
   the system cannot yet use it.
 - The stand-in for emission still expanded every word into bytes, so the decoder's true floor is
   still to be measured.
-- New mathematics can do less work (contraction) or make existing work yield more (enrichment); four
-  candidate algorithms follow, none yet built.
+- New mathematics can do less work (contraction) or make existing work yield more (enrichment). Four
+  candidate algorithms followed, unbuilt on this 25 November decoder baseline; forward wiring with
+  lanes has since been built and measured ([§8](#8-from-characterisation-to-invention)).
 
 <div class="post-companion" data-role="has-companion" markdown>
 
@@ -249,7 +250,7 @@ one of them changes that conclusion entirely.
 ## 5. Complementary bottlenecks
 
 The interaction that dominates the experiment is between the scanner and construction. Its four
-configurations, as times rather than ratios:
+configurations on the 25 November decoder baseline, as times rather than ratios:
 
 | Workers | All real (ms) | Construction supplied (ms) | Scanner supplied (ms) | Both supplied (ms) |
 |---:|---:|---:|---:|---:|
@@ -449,9 +450,11 @@ by its real machine cost, in four currencies that keep a saving in one from bein
 
 ### Four candidates, and what they answer
 
-The measurements point to four concrete algorithms, each named by its mechanism. None has been built
-or measured; each comes with a forecast and with the smallest measurement that would reject it, and
-[the companion](2026-11-26-from-bottlenecks-to-better-algorithms.md) develops them in turn.
+The measurements from the 25 November decoder baseline pointed to four concrete algorithms, each
+named by its mechanism. None had been built or measured when this post was written (see the
+30 November update in [§8](#8-from-characterisation-to-invention) for the forward-lanes
+measurements); each comes with a forecast and with the smallest measurement that would reject it,
+and [the companion](2026-11-26-from-bottlenecks-to-better-algorithms.md) develops them in turn.
 
 | Proposed change | What it could achieve | The finding it answers |
 |---|---|---|
@@ -479,6 +482,19 @@ Measured on 26 November, that floor is now known
 ten workers. Once every other part is supplied, what binds at eight workers is the serial scan
 alone: 179.1 ms of 194.6 ms, or 92% of the wall
 ([the true-floor post](2026-11-26-true-floor-and-pooled-scan.md#2-what-remains-when-one-stage-at-a-time-is-real)).
+
+*Update (30 November 2026).* The matrix in §§4–5 records the 25 November decoder baseline, and one
+of its four candidates has since been built and measured. Behind an experimental feature on the
+ten-core Core i9-10900K, forward wiring with lanes cut single-worker Wikidata decode time by 17.2%
+(1.353 s to 1.113 s). At eight workers it flipped Wikidata from worker-bound to scanner-bound,
+reaching 184.4 ms with the real scanner and 168.3 ms with an ideal scanner
+([section 3 of Walking the Burrows–Wheeler cycle forward across four lanes](2026-11-28-four-lanes-forward.md#3-ten-core-measurements-and-the-bottleneck-flip)).
+In the subsequent [bounded-scratch recheck](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md#4-the-causal-test-on-physical-silicon),
+limiting each worker's slab arena to 80 KiB removed 99.1% of the experimental eight-worker scanner
+cycle excess, cutting excess scaling from 4.17% to 0.04%. Eight-worker peak memory fell below
+baseline (103.29 MiB against 104.61 MiB), and pinned-scanner throughput rose from 4.69 GB/s to
+4.96 GB/s (169.1 ms against 191.0 ms). Because the decoder itself has moved on since 25 November, a
+current full ideal-parts matrix still awaits measurement.
 
 Each measurement that remains has a single decision to make, and then it stops
 ([the plan](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/plan.md)).
@@ -511,3 +527,4 @@ at all.
 - The emission accounting: [the design analysis](https://github.com/lmmx/mibz2/blob/7fab624eb204c591b0a72c925cf90bbad401396a/research/neon-movement/IDEAL-PARTS-2.md); journal §90.
 - The independent review of the experiment, [recorded in full](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt.md), and its review of an earlier version of this post, [recorded in full](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt-on-the-post.md); journal §91.
 - [The plan](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/plan.md), and [the floor run](https://github.com/lmmx/mibz2/pull/917).
+- Follow-up measurements (30 November 2026 update): [Walking the Burrows–Wheeler cycle forward across four lanes](2026-11-28-four-lanes-forward.md#3-ten-core-measurements-and-the-bottleneck-flip), [How shrinking one thread's scratch memory sped up a different thread](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md#4-the-causal-test-on-physical-silicon), [the bounded-scratch recheck verdict](https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md), and [the decoder system baseline](https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/frontier/DECODER.md).
