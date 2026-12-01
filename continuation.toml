@@ -1,0 +1,11 @@
+action = "merge-synthesis-60"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796156775
+dep = "pr:2071@08fa63ed6f66f7399e126e0a0d0b88e318eff944"
+independent = false
+key = "synthesise--merge-synthesis-60"
+next = "Verify applicable checks and exact head, merge PR #2071, then release synthesis hold"
+priority = 2
+state = "waiting"
