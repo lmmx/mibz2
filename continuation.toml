@@ -9,6 +9,3 @@ key = "editorial-01f0c1df49b0a1069e6efc94--merge-assessment"
 next = "Verify the editorial reservation and exact PR head, merge #2008 on applicable checks, then finish the editorial reservation."
 priority = 3
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "26ed6f7836fa"
-waiter_until = 1796149975
