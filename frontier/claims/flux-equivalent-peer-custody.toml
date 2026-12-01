@@ -1,0 +1,26 @@
+id = "flux-equivalent-peer-custody"
+title = "Qualify bounded continuous recruitment on harnesses without native archive"
+kind = "probe"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/swarm.py","tests/test_swarm.py","frontier/SWARM.md"]
+mechanisms = ["flux-equivalent-peer-lifecycle"]
+needs_louis = ""
+question = """
+Owner request, 1 December 2026: establish a safe route for explicit flux (continuous recruitment within its existing bounded window) on equivalent independent-peer harnesses such as hosted Codex, where finite swarm and terminal pulse already have qualified alternatives to native archival but asynchronous flux still requires native create/list/archive and cancellable one-off wakeups. Inspect actual supported capabilities rather than assuming that a terminal conversation, a missing handle, a documented tool, or a configured limit proves a free slot. Use the results of pulse-durable-terminal-receipts and pulse-reconnect-drain-recovery; do not qualify refill before their lifecycle evidence is established. Distinguish a native bounded wait that retains the same custodian from an unsupported scheduler, and real reusable provider headroom from resident handles that still occupy slots.
+
+Produce a concrete capability contract and hermetic adapter/protocol proposal for maintaining run-local outstanding custody, independent checkout preservation, reliable terminal receipt or native archive, fresh measured available capacity, and bounded cancellable checkpoints across reconnect. Reuse the existing flux CAS recruitment registry, charged-before-create attempts and sensate-flow admission/backpressure, preserve the exclusive flux versus unfinished pulse rule, and keep existing configured duration, rate, live and cumulative launch limits, quiet/drain, safe departure, exact work ownership and integration. A new run needs an explicit owner command; no implicit reswarm refill, no automatic successor, no new infrastructure, no fixed per-peer assignment. If the required actual capabilities are absent, name the exact missing capability and keep flux refused. Native archive and flag remain binding whenever available. Registration authorises investigation and a reviewed proposal, not relaxation of a gate or a live recruitment test. Record any reserved RULES D decision in needs_louis and register a narrowly scoped build successor only when qualification and applicable owner authority exist.
+"""
+why = """
+The immediate pulse closure would remove the registry obstruction but not the native-archive preflight for continuous recruitment. Pulse synchronization and asynchronous refill have different lifecycle and capacity requirements; a safe solution must prove those differences instead of silently mapping flux to finite reswarm.
+"""
+stop_test = """
+Freeze matched hermetic traces for ordinary native archive flux and a candidate equivalent peer harness; equivalent path must demonstrate separate independent contexts/clones, exact preserved retirement, observable terminal state, no reactivation ambiguity, fresh demonstrably recovered capacity, bounded native wait/wakeup and cancellation, reconnect-safe custody, duplicate wakeup and CAS safety, charge-before-create, original rate/total/live/deadline bounds, no ordinary reswarm refill, pulse exclusivity, integration and recovery backpressure, quiet/drain and refusal/unknown behavior. Missing or inaccessible inventory, resident capacity not recovered, stale flags, uncertain work, unavailable wakeups/cancellation and unqualified capabilities must inhibit new admissions. Preserve all existing flux/pulse/finite regressions. Do not use internal harness databases or launch paid peers as evidence without separate explicit authorization; a capability gap may be the valid outcome.
+"""
+done_when = """
+A reproducible capability assessment, reviewed hermetic proposal and exact acceptance/refusal cases with a delta; either a scoped successor build claim with the required authority and qualification, or a precise documented unsupported-capability blocker. No policy activation or live recruitment by this registration.
+"""
+premises = ["frontier/SWARM.md","frontier/tools/swarm.py","tests/test_swarm.py"]
+links = ["frontier/claims/pulse-durable-terminal-receipts.toml","frontier/claims/pulse-reconnect-drain-recovery.toml","frontier/claims/pulsed-flux.toml","frontier/claims/custody-recovery.toml","frontier/claims/sensate-flow-regulation.toml"]
