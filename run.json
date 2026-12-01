@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "deferred: paused: integration congestion: 11 pending against 0 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; no recovery admission: no distinct takeable remedy beyond pending arrivals",
+  "reason": "window 4 deferred: integration congestion (11 pending vs 0 resolved), no recovery admission; final checkpoint armed before 21:46:12Z deadline",
   "requested": null,
   "started": 0,
   "started_at": "2026-12-01T21:16:12Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-01T21:40:36Z"
+  "updated_at": "2026-12-01T21:41:03Z"
 }
