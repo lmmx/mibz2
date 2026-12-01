@@ -16,7 +16,7 @@ Input words live in a shared exact concatenation DAG; word identifiers from a
 different arena are not interchangeable. Empty words, fixed points and multiple
 cycles are permitted. The output is a permutation in the same coordinates, but
 composition can change its cycles. For a labelled power, the query returns
-`p^k(x)` and exactly the `k` source symbols encountered starting at `x`; power zero
+`p^k(x)` and the concatenation of the `k` source words starting at `x`; power zero
 is identity with the empty word.
 
 This addresses the programme's proposed certified interval composition operation.
