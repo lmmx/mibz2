@@ -1,0 +1,11 @@
+action = "integrate-multi-interval"
+by = "codex"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796143246
+dep = "pr:1998@3eb9abb2216116d878af40be62b27a7e4e07e23a"
+independent = false
+key = "permutation-atlas-valuation--integrate-multi-interval"
+next = "Verify the exact PR head and applicable checks; merge the atlas audit, record disposition and release the claim."
+priority = 2
+state = "waiting"
