@@ -1,0 +1,11 @@
+action = "integrate-consumer-witness-final"
+by = "codex"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796156974
+dep = "pr:2072@fd447ee5d429b4eb24e47d80eddc3704c6d7cff5"
+independent = false
+key = "permutation-atlas-valuation--integrate-consumer-witness-final"
+next = "Verify applicable checks and exact head, integrate PR #2072, release atlas hold, and depart"
+priority = 2
+state = "waiting"
