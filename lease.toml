@@ -1,10 +1,11 @@
 id = "scanner-post-a3-direct-u8-avx2"
-holder = "claude"
-session = "2c3c8af21e8e"
-claimed_at = "2026-11-29T13:27:13+00:00"
-expires = "2026-11-29T15:27:13+00:00"
+holder = "codex"
+instance = "ce78171a294d4f14"
+session = "56e1dc9c3834"
+claimed_at = "2026-12-01T18:15:09+00:00"
+expires = "2026-12-01T19:15:09+00:00"
 owned_paths = []
 mechanisms = []
-base = "5bd8e3b9ede12ea97bfb60f4ef0db2f6c1b83090"
-released = true
+base = "cc2dfab6bcea4dea8fcfea4856980b979f5ba907"
+released = false
 purpose = "consolidation"
