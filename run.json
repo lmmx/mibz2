@@ -5,11 +5,11 @@
   "custodian": "c8f99788d9572948",
   "custody_deadline": "2026-12-01T22:14:46Z",
   "mode": "swarm",
-  "reason": "Finite bounded join. Native archives 0, verified terminal retirements 3 (merged contributions 2049/2068/2073, 2067, 2070; remote holds released; no clone processes; independent depart audits exit 0), outstanding custody 3. Resident completed handles never reactivated; clones preserved. No refill.",
+  "reason": "Finite bounded join. Native archives 0, verified terminal retirements 4 (merged 2049/2068/2073, 2058/2078, 2067, 2070; remote holds released; no clone processes; independent depart audits exit 0), outstanding custody 2. Remaining atlas and synthesis peers completing their own integration. No refill; resident retired handles and clones preserved.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-01T20:14:46Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-01T20:31:40Z"
+  "updated_at": "2026-12-01T20:35:58Z"
 }
