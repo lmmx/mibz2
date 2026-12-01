@@ -1618,15 +1618,23 @@ class PulseTests(unittest.TestCase):
         m.write_ref = real
         with self.assertRaisesRegex(RuntimeError, "head"):
             m.pulse_recover(tag, head)
+        revision, _ = self.record(tag)
+        self.authorize_closure(tag, revision)
+        m.write_ref = lambda *args: (False, "read-only remote")
+        with self.assertRaisesRegex(SystemExit, "push failure"):
+            m.pulse_recover(tag, revision)
+        self.assertEqual(self.record(tag)[0], revision)
+        m.write_ref = real
         for changes in ({"custody_deadline": before["deadline"]}, {"started": True},
                         {"attempts": 1}, {"custodian": "invalid"},
                         {"terminal_peers": [{**before["terminal_peers"][0], "evidence": self.seed_sha()},
                                             before["terminal_peers"][1]]}):
-            revision, _ = self.record(tag)
             self.assertTrue(real(m.RUN_PREFIX + tag, "run.json", {**before, **changes},
                                  revision, "malformed checkpoint")[0])
             with self.assertRaises((RuntimeError, ValueError)):
                 m.pulse_recover(tag)
+            # Each corruption is independent, directly atop the same good hermetic checkpoint.
+            _git(self.sb.remote, "update-ref", m.RUN_PREFIX + tag, revision, self.record(tag)[0])
         with self.assertRaises((RuntimeError, SystemExit)):
             m.pulse_recover("20250101T000000Z-000000")
 
@@ -1634,6 +1642,12 @@ class PulseTests(unittest.TestCase):
         tag, workers = self.draining_terminal_run()
         m = module(self.a)
         self.assertEqual(m.pulse_recover(tag)["local_binding"], "original checkout and key")
+        bound = m.pulse_recover(tag, attempt=1, handle="private-peer-1", repo=workers[0])
+        self.assertEqual(bound["verified_clone_attempt"], 1)
+        self.assertEqual(bound["outstanding"], 2)
+        for wrong_handle, wrong_clone in (("private-peer-2", workers[0]), ("private-peer-1", workers[1])):
+            with self.assertRaises(RuntimeError):
+                m.pulse_recover(tag, attempt=1, handle=wrong_handle, repo=wrong_clone)
         for n, worker in enumerate(workers, 1):
             with self.assertRaisesRegex(RuntimeError, "outstanding terminal custody"):
                 m.run_note(tag, {}, "stopped", "early")
@@ -1669,6 +1683,28 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(self.record(live), incumbent)
         self.assertIsNone(self.record(tag)[1]["started"])
         self.assertEqual(other.pulse_recover(tag)["outstanding"], 0)
+
+    def test_independent_pulse_rechecks_stopped_exceptions_at_open_and_charge(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        tag, _ = self.draining_terminal_run()
+        independent = self.sb.clone("other-launcher")
+        other = self.start(independent)
+        head, original = self.record(tag)
+        self.authorize_closure(tag, head)
+        recovery = module(self.sb.clone("admin"))
+        recovery.now = lambda: recovery._parse_time(original["custody_deadline"])
+        recovery.pulse_recover(tag, head)
+        closed = self.record(tag)[0]
+        attest = ["--independent-run", f"{tag}@{closed}", "--headroom", "2", "--arrivals", "0"]
+        open_gen = ["run", "open", other, "--generation", "1", "--unarchived", "0",
+                    "--unhanded", "0", "--uncertain", "0", "--spare", "1"]
+        self.assertNotEqual(tool(independent, "swarm.py", *open_gen).returncode, 0)
+        self.assertEqual(tool(independent, "swarm.py", *open_gen, *attest).returncode, 0)
+        charge = ["run", "charge", other, "--generation", "1", "--attempt", "1", "--spare", "1"]
+        self.assertNotEqual(tool(independent, "swarm.py", *charge).returncode, 0)
+        self.assertEqual(self.record(other)[1]["attempts"], 0)
+        self.assertEqual(tool(independent, "swarm.py", *charge, *attest).returncode, 0)
+        self.assertEqual(self.record(tag)[0], closed)
 
     def test_terminal_custody_requires_preservation_and_recovered_capacity(self):
         repo = self.sb.clone("independent")

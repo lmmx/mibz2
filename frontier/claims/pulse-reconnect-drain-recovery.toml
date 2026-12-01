@@ -8,6 +8,8 @@ status = "open"
 owned_paths = ["frontier/tools/swarm.py","tests/test_swarm.py","frontier/SWARM.md"]
 mechanisms = ["recruiting-run-recovery"]
 needs_louis = ""
+# Owner decision, 1 December 2026, admitted in #1982. Exact run record covered by the decision.
+expired_pulse_closure = "20261130T234200Z-81fbdd@709fa0f276149d52fc6be3cb91e9e2524f04eeb2"
 question = """
 Owner request, 1 December 2026: remove the reconnect-induced custody deadlock in the existing run/registry protocol. The motivating pulse 20261130T234200Z-81fbdd is draining; two charged starts, zero verified retirements and zero native archives; the original deadline is 2026-12-01T11:42:00Z. After reconnect the launcher cannot see either original handle. The repaired malformed fixture is not evidence of either retirement. Existing run_note refuses early stop with outstanding terminal custody and _mine binds the original checkout. Diagnose the failure paths separately: same custodian reconnect with intact private state, lost launcher checkout/key, unavailable native inventory, and crash before registration or during draining/receipt publication.
 
