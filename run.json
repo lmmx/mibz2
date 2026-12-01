@@ -5,11 +5,11 @@
   "custodian": "14d2c721a4f1c65e",
   "custody_deadline": "2026-12-01T20:56:17Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers launched on master 5fad5245 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10; bounded reactive join active",
+  "reason": "custody checkpoint: Peer 1 physically retired after independent depart --repo exit 0, 0 active procs, durable handoff PR #2031 at 43158126 and verified hold release/transfer; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=9",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T18:56:17Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-01T18:58:41Z"
+  "updated_at": "2026-12-01T19:13:51Z"
 }
