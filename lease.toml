@@ -1,10 +1,10 @@
-id = "synthesise"
+id = "permutation-constructor-golf"
 holder = "codex"
-instance = "2fb897d7f49d8c66"
-session = "509651eeca68"
-claimed_at = "2026-12-01T16:33:21+00:00"
-expires = "2026-12-02T00:33:21+00:00"
-owned_paths = []
-mechanisms = []
+instance = "180100275cac6331"
+session = "2c6a1ef51a57"
+claimed_at = "2026-12-01T16:33:34+00:00"
+expires = "2026-12-02T00:33:34+00:00"
+owned_paths = ["frontier/atlas/constructors/", "research/permutation-constructor-probes/"]
+mechanisms = ["permutation-constructor-golf"]
 base = "58a83dd64018ed762a4a40aac0e25a55d16a2457"
 released = false
