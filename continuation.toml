@@ -1,0 +1,11 @@
+action = "merge-admission-review"
+by = "codex"
+claim = "preflight-pinned-text"
+critical = false
+declared_at = 1796151576
+dep = "pr:2016@a6e156e033ff1c3daf032f11271e911bdc18ef17"
+independent = false
+key = "preflight-pinned-text--merge-admission-review"
+next = "Verify current admission review head, merge PR 2016 under exact-head gates, then finish-review and depart."
+priority = 1
+state = "waiting"
