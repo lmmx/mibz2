@@ -5,11 +5,11 @@
   "custodian": "c287ebfe69925be4",
   "custody_deadline": "2026-12-01T18:27:13Z",
   "mode": "swarm",
-  "reason": "Six creation attempts: five observable running peers; sixth failed to persist spawned agent relationship and is absent from native inventory, creation uncertain. No retry or refill. Native archives=0; verified terminal retirements=0; outstanding custody=5 observed plus one uncertain creation. Finite bounded join.",
+  "reason": "All five observable peers passed own-clone and atomic-acquisition preflight and remain running. Sixth creation failed; absent from inventory, no handle returned, no retry. Incident PR 1995. Native archives=0; verified terminal retirements=0; outstanding custody=5 plus uncertain failed creation. Finite bounded join.",
   "requested": 40,
   "started": 5,
   "started_at": "2026-12-01T16:27:13Z",
   "state": "draining",
   "unarchived": 5,
-  "updated_at": "2026-12-01T16:31:20Z"
+  "updated_at": "2026-12-01T16:35:23Z"
 }
