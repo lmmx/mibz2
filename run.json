@@ -5,11 +5,11 @@
   "custodian": "034709f7e392f398",
   "custody_deadline": "2026-12-01T20:55:14Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started on hosted devbox from master 5fad5245 (owner-limited to 10; configured target 40), 0 refused, no refill; Peer 1 preflight verified independent single-worktree clone and live GitHub access before concurrent admission of Peers 2-10; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10",
+  "reason": "Peer 1 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, PR #2019 merged as 28ef7ac6 on master, hold/scanner-post-a3-direct-u8-avx2 released) and physically retired via kill; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=9",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T18:55:14Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-01T18:58:02Z"
+  "updated_at": "2026-12-01T19:05:33Z"
 }
