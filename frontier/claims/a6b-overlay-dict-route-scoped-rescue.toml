@@ -4,9 +4,15 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
+status = "open"
 expected_utility = 3
-owned_paths = ["src/open/endpoint.rs", "src/open.rs"]
+owned_paths = [
+  "src/open/endpoint.rs",
+  "src/open.rs",
+  ".just/a6b-overlay-dict.just",
+  "bench/a6b_overlay_dict_i9.py",
+  "bench/test_a6b_overlay_dict_i9.py",
+]
 mechanisms = [
   "edges-overlay-aos-u64",
   "a6b-per-ch-disjoint-l1d-dict",
@@ -25,6 +31,8 @@ Build a distinct candidate and registration:
 3. **Classify the measured arm, then its blocks.** At #1795 (`2a9ba07b`) and master `05f2c6fc`, `ab` sends default `mibz2` at one thread to `BzReader::new`. Its sequential `Scratch<Cells>` has no Open endpoint, even on Wikidata. This resolves the historical `1.0090 [1.0010, 1.0170]` cell as zero-Open under the proposed rule. Forced `mibz2-workers-lazy/1` on the same bytes uses `OpenCells` and retains its speed bar. `examples/census` forces the latter route. Its counts alone cannot classify both arms.
 
 For the new pin, record the arm, requested threads and observed affinity alongside the corpus and count. Derive zero for a verified `Cells` route; use the matching corpus census for an `OpenCells` route. In #1795 all 24 default Wikidata/4 observations had `cpus=all`, so the unpinned four-worker lazy plan applied. The pinned four-thread i9 plan would use three eager workers. Preserve the scored plan and check the actual affinity before classifying a new cell. A positive Open count keeps the stated tight bar even when the endpoint's own strip-count or width check skips the overlay.
+
+Admission reassessment, 1 December 2026 (master `70fec446`; delta `2026-12-01-a6b-overlay-dict-route-scoped-rescue-admit.md`): prerequisites are now met. `lane-walk-text-regression-repair` and `release-0-5-23` are both `done`, no release candidate is in validation (post-0.5.23 `cc2dfab6` is research-only `ideal-construction`, verified by `ad254999`), 10 claims are open against `max_open_claims = 12`, and neither `src/open.rs` nor `src/open/endpoint.rs` overlaps any live work hold. Full-history `git merge-tree --write-tree 70fec446 2a9ba07bcb5a749719975983b3902b9df9e4f082` (temporary tree `ff5168779958d762055abad92be77aaedae83330`) and `git apply --check` on `2a36ec3b..2a9ba07b` confirm `src/open.rs`, `src/open/endpoint.rs` and `Justfile` compose cleanly with zero conflicts (the only merge-tree conflict is closed predecessor card `a6b-overlay-dict-rescue.toml`, which this rescue does not touch); textual cleanliness only, not a build, Miri or timing check. Master moved past #1795's base `2a36ec3b` via `c74d4915` (#1783, pinned 7T/9T trims in `src/parallel.rs`, shipping in v0.5.23) and `cc2dfab6` (feature-gated `ideal-construction` replay in `src/open.rs`). `examples/ab.rs` still dispatches `mibz2/1` to `BzReader::new` (`Scratch<Cells>`) and `src/parallel.rs` still splits i9 `k = 4` between pinned eager 3W (`trim_cell`) and unpinned lazy 4W (`unpinned_cell`), so observed affinity classification remains required. `owned_paths` now includes the unique striated recipe/harness files `.just/a6b-overlay-dict.just`, `bench/a6b_overlay_dict_i9.py` and `bench/test_a6b_overlay_dict_i9.py` (leaving the one-line `Justfile` import and separate queue-only `bench/workstation-queue.txt` entry unserialized). Admit to `open`; implementation still requires an ordinary claim after this admission merges, re-pinning `BASE` to current master, wiring the frozen route-scoped census into the registration and harness, Gate 1 + Miri, and an independent C6 review before queueing.
 """
 why = """
 A broad 2..4.6% wall and ~3% CPU Wikidata win on the default decoder (`A6b` is ~20% of post-lanes worker CPU on every Wikidata Open block), zero `unsafe`, zero extra heap, measured on the target machine and lost only to bars on code-unreachable cells. Optimise-and-rescue (CLAUDE.md, 27 November 2026) applies: the advantage is not ruled out.
