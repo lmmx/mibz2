@@ -9,3 +9,6 @@ key = "permutation-constructor-golf--merge-focus-2004"
 next = "Verify the exact head, merge the consolidation, and release the hold"
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "f6428a171a3d"
+waiter_until = 1796149471
