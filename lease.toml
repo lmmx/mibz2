@@ -7,4 +7,4 @@ expires = "2026-12-01T21:22:28+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/ledger.tsv"]
 mechanisms = ["release-due-classification"]
 base = "e2bff6a7437ee70b7b8cea2104474ca75d3b3df6"
-released = false
+released = true
