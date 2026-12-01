@@ -1,0 +1,11 @@
+action = "merge-2011"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796148933
+dep = "pr:2011@6c68f56bcc1e23828f848320e356257670bb5cb8"
+independent = false
+key = "synthesise--merge-2011"
+next = "Verify exact head and applicable checks, merge PR 2011, and release hold"
+priority = 2
+state = "waiting"
