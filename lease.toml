@@ -1,7 +1,7 @@
 id = "synthesise"
 holder = "codex"
 instance = "4c748673fdaf2bba"
-session = "1b437b7b1e57"
+session = "09d346a0cc8b"
 claimed_at = "2026-12-01T18:05:42+00:00"
 expires = "2026-12-02T02:59:14+00:00"
 owned_paths = ["docs/notebook/2026-12-01-synthesis-fifty-eighth-pass/README.md", "docs/notebook/2026-12-01-synthesis-fifty-eighth-pass/registration.md", "docs/notebook/2026-12-01-synthesis-fifty-eighth-pass/repeats.csv", "docs/notebook/2026-12-01-synthesis-fifty-eighth-pass/summary.csv", "docs/notebook/2026-12-01-synthesis-fifty-eighth-pass/verification.txt", "docs/notebook/2026-12-01-synthesis-fifty-eighth-pass/verify.py"]
@@ -9,7 +9,7 @@ mechanisms = []
 base = "10a0022c9179be1fb8b0400874b05d2e4ce780ea"
 released = false
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2011
 pr_head = "2ba9fa72b714535928fd4eca43043fbd921ab439"
 provenance = "unattested"
