@@ -1,0 +1,26 @@
+id = "unnumbered-squash-classification"
+title = "Classify a release-path commit by its claim's PR when the squash subject carries no PR number"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "review"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "frontier/ledger.tsv"]
+mechanisms = ["release-due-classification"]
+needs_louis = ""
+question = """
+Found 1 December 2026 (master `cc2dfab6`). `frontier.py brief` reports `release-due-unclaimed` (P1) for one commit since v0.5.23: `cc2dfab6 research(ideal-construction): match replay to the four-lane walk`, the squash of PR #1943 (claim `construction-oracle-lanes-replay`). That change is research-only: the oracle replay and counters sit under `feature = "ideal-construction"`, and the default `Kernel::walk` is restructured from an early `return` into `if/else` with identical behaviour. `_commits_since_tag` classifies a commit as experimental only when its subject names a PR, `(#N)`, whose `frontier/ledger.tsv` row is non-default. The squash was merged with an explicit `commit_title` lacking `(#1943)`, so no ledger row could ever match and the commit counts as default-path: a false P1 release, which RELEASING §1 says a research-only change is not.
+Smallest change: when a commit's subject names no PR, take the PR from the `pr` field of the claim files that commit touched (at that commit), and add #1943's ledger row as `experimental`. A commit with neither a subject PR nor a claim PR stays default (fail toward releasing).
+"""
+why = """
+A false release-due attracts every arriving agent to P1 release work (claim, i9 regression gate, recalibration check) for a change with no default-path effect. Squash titles without `(#N)` are common under CLAUDE.md's explicit `commit_title` rule, so the gap recurs.
+"""
+stop_test = """
+Done when `frontier.py brief` on master no longer reports release due for cc2dfab6 alone, a unit test covers the claim-PR fallback (experimental claim PR -> experimental; no PR anywhere -> default), and `frontier.py check` passes.
+"""
+done_when = """
+Merged with a delta.
+"""
+premises = ["frontier/tools/frontier.py", "frontier/ledger.tsv", "frontier/claims/construction-oracle-lanes-replay.toml", "docs/RELEASING.md"]
+links = ["https://github.com/lmmx/mibz2/pull/1943"]
