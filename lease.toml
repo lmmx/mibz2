@@ -1,7 +1,7 @@
 id = "low-thread-open-unification"
 holder = "codex"
 instance = "0065dd052f56b418"
-session = "ff7d2e284aa4"
+session = "654be7a32e9b"
 claimed_at = "2026-11-30T20:16:59+00:00"
 expires = "2026-12-02T02:11:09+00:00"
 owned_paths = ["src/parallel.rs", "src/lib.rs", "src/read.rs"]
@@ -9,7 +9,7 @@ mechanisms = ["low-thread-open-routing"]
 base = "4c3ee104e8db84aadcef48a6b9826e72e9f615c7"
 released = false
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 1940
 pr_head = "d48cf7ab7cedf5bcd75a3447919782a2c5a0b077"
 producer_instance = "7ab8bcbaa4eb65d4"
