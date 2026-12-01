@@ -9,3 +9,6 @@ key = "editorial-f8403927fe06b0c42f98aa1a--merge-2014"
 next = "Verify the editorial reservation and exact head; merge the assessment under applicable checks, then finish its reservation."
 priority = 4
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "4f4b8efc52dc"
+waiter_until = 1796149887
