@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "8583dc53288e01c6",
   "custody_deadline": "2026-12-01T22:50:01Z",
   "mode": "swarm",
-  "reason": "launched 10 of 10 own-clone peers (owner cap 10, swarm_size 40, 0 refused) after Peer 1 preflight on master c803f14a; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10",
+  "reason": "Peer 9 retired after depart --repo exit 0, 0 active holds, PR #2097 merged (851055cd); native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=9",
   "requested": 40,
   "started": 10,
   "started_at": "2026-12-01T20:50:01Z",
   "state": "active",
-  "unarchived": 10,
-  "updated_at": "2026-12-01T20:51:43Z"
+  "unarchived": 9,
+  "updated_at": "2026-12-01T21:00:29Z"
 }
