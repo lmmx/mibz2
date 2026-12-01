@@ -5,11 +5,11 @@
   "custodian": "1bbb521c4ae5da33",
   "custody_deadline": "2026-12-01T22:13:05Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master b7c881dc (owner cap 10, swarm_size 40); native archives=0; physical retirements=5; verified terminal retirements=0; outstanding custody=5; retired Peer 9 (#2047), Peer 1 (#2045/#2066), Peer 4 (#2080), Peer 8 (#2079), Peer 5 (PR #2024 rev2 handoff at 733aff42, yield-review parked); bounded reactive join active",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master b7c881dc (owner-limited to 10; swarm_size 40) after Peer 1 preflight, 0 refused, 0 blocked, 0 recovery requests, 0 incidents, no refill; native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0; all 10 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active clone processes, origin holds released or parked via yield-review) and individually retired via kill (0 active peers remain; clones retained); merged PRs #1903 (db5b56ca), #2047 (d9e8572e), #2066 (1ce99591; closed #2045), #2077 (7a2d1b80), #2079 (20dd8cbc), #2080 (67047775), #2089 (66c5b0e9), #2091 (c5f8f4e7), #2093 (5fc74f02), #2095 (adb87fca); durable exact-head handoff #2024 (733aff42, yield-review parked); bounded reactive join closed, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T20:13:05Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-01T20:40:00Z"
+  "updated_at": "2026-12-01T20:41:46Z"
 }
