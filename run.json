@@ -5,11 +5,11 @@
   "custodian": "60bd228efbf9b057",
   "custody_deadline": "2026-12-01T20:07:01Z",
   "mode": "swarm",
-  "reason": "Six started; no refill. Native archives 0; verified terminal retirements 3; outstanding custody 3. Exact-head handoffs, released or parked ownership, clean preserved clones and no active clone processes independently checked for completed peers. Prior generic telemetry rejection recorded in frontier/incidents/2026-12-01T182330Z-f6563e.md; separate incident branch publication succeeded. Finite bounded join.",
+  "reason": "Six started; no refill. Native archives 0; verified terminal retirements 5; outstanding custody 1. PR 2015 merged; exact-head handoffs for PRs 2019, 2014, 2016 and 2013 verified. Released or parked ownership, preserved clones and no active clone processes checked independently. Incidents preserved, including telemetry rejection in PR 2022. Finite bounded join.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-01T18:07:01Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-01T18:24:21Z"
+  "updated_at": "2026-12-01T18:25:41Z"
 }
