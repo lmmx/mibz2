@@ -9,5 +9,5 @@ evidence: registration 8b4b1a8ba5cc5498133d7835c059da424f53bdc4; checker/data ed
 **What's next:** Selective return-aware composition is a distinct question; constant-size unlabelled powers do not establish a compact labelled product. The recurring discovery claim remains open. Valuation owns any later catalogue disposition.
 **Caveats:** No corpus, packed allocation measurement, timing, paid constructor record or decoder price; no F1a/F1b/F4a construction or production edit. No existing STOP relaxed.
 **Sensed:** The advertised #1864 recovery still refuses on the known producer-base ancestry gate; its repair already has a live holder, so no duplicate recovery was attempted.
-**Incidents:** none; the observed ancestry refusal is already covered by recovery-producer-base-ancestry and its existing incident.
+**Incidents:** persisted frontier/incidents/2026-12-01T182300Z-7c9a51.md (fresh-clone identity configuration); the ancestry refusal is already covered by recovery-producer-base-ancestry.
 **Utility:** 2 | Supplies an exact band composition contract and a tight guard against a misleading compact-power assumption; application value remains unmeasured.
