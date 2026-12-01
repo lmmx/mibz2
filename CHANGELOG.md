@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - *(parallel)* trim pinned 7T and 9T to six and seven lazy workers on the i9 ([#1783](https://github.com/lmmx/mibz2/pull/1783))
 - *(open)* promote bounded-slab 4-lane forward walk to default OpenCells ([#1775](https://github.com/lmmx/mibz2/pull/1775))
 
+**Measured before release** (physical pre-release gate, Core i9-10900K, 12 paired rounds, candidate `58a0dd2d` against v0.5.22, byte-identical output in all 744 runs; evidence `3f8664f9`, sha256 `e3f5abab`). Wikidata wall time, candidate/0.5.22 with 95% interval: 8 threads 0.880 [0.870, 0.890], 10 threads 0.895 [0.889, 0.901], 12 threads 0.930 [0.912, 0.948], 16 threads 0.924 [0.888, 0.962], 20 threads 0.911 [0.867, 0.958]; 1 to 4 threads unchanged (every interval spans 1). Text is unchanged at every thread count from 1 to 20. The secondary corpora are within the performance policy's bars. Peak memory moved by between -2.7 MB and +1.6 MB. The worker-count recalibration at this decoder kept every shipped setting.
+
 ### <!-- 4 -->Documentation
 
 - *(frontier)* assess rle1-unrle-runtime-switch admission delta as not-news ([#1968](https://github.com/lmmx/mibz2/pull/1968))
