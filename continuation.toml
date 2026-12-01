@@ -1,0 +1,11 @@
+action = "merge-synthesis-57"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796143262
+dep = "pr:1997@180c56eb44c8aebc8575e48b374c6540ba12c93c"
+independent = false
+key = "synthesise--merge-synthesis-57"
+next = "Integrate PR 1997 on applicable exact-head checks; preserve the registered failure and corrected proof"
+priority = 2
+state = "waiting"
