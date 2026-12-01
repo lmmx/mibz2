@@ -7,4 +7,4 @@ expires = "2026-12-02T04:57:52+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["blog-card-admission"]
 base = "851055cd49b7b517355f3f8f6511333371da1a3c"
-released = false
+released = true
