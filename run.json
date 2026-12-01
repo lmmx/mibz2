@@ -1,4 +1,16 @@
 {
+  "administrative_closure": {
+    "authority_master": "256b7ecfb87139ed47ad8c0e87506f034faa216a",
+    "outstanding": 2,
+    "outstanding_attempts": [
+      1,
+      2
+    ],
+    "registry_head": "91a74693da8c8e27e0b790b9c7df4844d48d1e51",
+    "retired": 0,
+    "root": "a83c7628dbfe149df73d6c00140fb830a2c00efb",
+    "source_head": "709fa0f276149d52fc6be3cb91e9e2524f04eeb2"
+  },
   "archived": 0,
   "attempts": 2,
   "blocked": 2,
@@ -259,11 +271,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "Generation 1 sealed. Two charged starts, zero terminal receipts, zero archives. Attempt 1 terminal, merged #1969 at f731c009baaa4b5ff950aaf009866a01408bb75a; clean departure and released lease. Retirement refused: malformed hold/selftest-cas at 2b67b25e00836d1294f52cb1a897036fa207ba89 has no expiry. Attempt 2 merged queue PR #1977 and published readback PR #1978 at 3f2ab64ac0dc68b0089ee8aa4ef26fdaee5fa963. Native inventory after reconnect no longer shows the charged peers; final custody and recovered capacity unverified. Draining with both clones preserved and original deadlines.",
+  "reason": "expired pulse administratively closed: 2 charged, 2 recorded starts, 0 native archives, 0 verified terminal retirements, 2 outstanding custody; native headroom unknown",
   "requested": null,
   "started": 2,
   "started_at": "2026-11-30T23:42:00Z",
-  "state": "draining",
+  "state": "stopped",
   "terminal_peers": [
     {
       "handle_digest": "40709d11682198a7d9f1b1e85a11681fec97ef99b0a6dd8661ed2c13692bcb0d",
@@ -275,5 +287,5 @@
     }
   ],
   "unarchived": 2,
-  "updated_at": "2026-12-01T00:32:36Z"
+  "updated_at": "2026-12-01T11:42:15Z"
 }
