@@ -32,6 +32,7 @@
         "unhanded": 0,
         "workstation": "every one of 53 signalled queue entry(ies) has exact-pin evidence"
       },
+      "busy_headroom": 4,
       "charged": 2,
       "held": [],
       "master": "9551bcd92777e3b8b3fb687ba439eb8de982a8cc",
@@ -258,9 +259,9 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "charged attempt 2",
+  "reason": "Generation 1 spent its two planned attempts on two fresh independent Codex peers. Native inventory showed both running under the seven-active-agent limit including the launcher, four slots free. Native archives 0, verified terminal retirements 0, outstanding custody 2. No refill.",
   "requested": null,
-  "started": 0,
+  "started": 2,
   "started_at": "2026-11-30T23:42:00Z",
   "state": "active",
   "terminal_peers": [
@@ -273,6 +274,6 @@
       "instance": "9d1200e12a0f2d6d"
     }
   ],
-  "unarchived": 0,
-  "updated_at": "2026-12-01T00:23:09Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-01T00:23:25Z"
 }
