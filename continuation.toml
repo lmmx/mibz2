@@ -9,3 +9,6 @@ key = "autonomous-swarm-article-draft--record-owner-hold-final"
 next = "Read exact final PR head before merging metadata-only PR 2108; supersedes the earlier filename-only draft pin"
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "d07039c45f56"
+waiter_until = 1796161055
