@@ -1,0 +1,11 @@
+action = "merge-assessment"
+by = "codex"
+claim = "editorial-01f0c1df49b0a1069e6efc94"
+critical = false
+declared_at = 1796148880
+dep = "pr:2008@1f737619afaf8bc49b07e398263f523c1fd54dd0"
+independent = false
+key = "editorial-01f0c1df49b0a1069e6efc94--merge-assessment"
+next = "Verify the editorial reservation and exact PR head, merge #2008 on applicable checks, then finish the editorial reservation."
+priority = 3
+state = "waiting"
