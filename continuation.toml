@@ -1,0 +1,11 @@
+action = "merge-focus-2004-corrected"
+by = "codex"
+claim = "permutation-constructor-golf"
+critical = false
+declared_at = 1796148592
+dep = "pr:2004@7c13c135c5e09bc7b1cb158e530d8a3d4dbccfce"
+independent = false
+key = "permutation-constructor-golf--merge-focus-2004-corrected"
+next = "Verify exact head, merge consolidation, release hold; supersedes mistyped merge-focus-2004"
+priority = 2
+state = "waiting"
