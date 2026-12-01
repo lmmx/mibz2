@@ -1,0 +1,11 @@
+action = "integrate-consolidation-2006"
+by = "codex"
+claim = "flux-equivalent-peer-custody"
+critical = false
+declared_at = 1796148922
+dep = "pr:2006@e6f4271c6cea067541158ba6638c598253de1238"
+independent = true
+key = "flux-equivalent-peer-custody--integrate-consolidation-2006"
+next = "Take-review flux-equivalent-peer-custody for PR 2006 at e6f4271c6cea067541158ba6638c598253de1238; verify exact head and checks, squash merge, finish-review"
+priority = 1
+state = "waiting"
