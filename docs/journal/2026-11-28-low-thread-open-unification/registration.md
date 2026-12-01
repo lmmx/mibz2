@@ -2,16 +2,17 @@
 
 - **Claim:** `frontier/claims/low-thread-open-unification.toml`
 - **Status:** Re-frozen 30 November 2026 post-`#1775` under C6 (requires one independent review by a different agent before queueing on the i9; supersedes the 28 November draft `stop_test` and initial registration §3 per `frontier/deltas/2026-11-30-low-thread-open-unification-narrow.md`).
-- **Base control commit (`BASE`):** `10a0022c9179be1fb8b0400874b05d2e4ce780ea` (post-release `master`, 1 December 2026; both arms now identify as `v0.5.23`. Relative to the previous control `0f9335f722ebeac1836679a1e22a180ad4fe3e0f`, only `Cargo.toml` and `Cargo.lock` change within `DECODER_PATHS`, both for the package version. Bounded four-lane emission remains the unconditional default; **no `--features`**. The exact candidate decoder diff remains the three routing files.)
+- **Base control commit (`BASE`):** `cc2dfab6bcea4dea8fcfea4856980b979f5ba907` (post-release `master`, 1 December 2026; both arms identify as `v0.5.23`, including the merged construction-oracle replay correction). Bounded four-lane emission remains the unconditional default; **no `--features`**. The candidate changes the three routing files below plus test/trace-only allocation reporting in `src/open.rs`. No registered hardware data has been collected for this pin.
 - **Recipe:** `just submit bench-low-thread-open-i9` (`bench/low_thread_open_i9.py`, `.just/low-thread-open-i9.just`)
 - **Host requirement:** physical `Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz`, 10 cores / 20 logical CPUs unrestricted, `cpu_quota = unlimited`, Rust `1.99.1`, baseline x86-64 codegen (`RUSTFLAGS` and `CARGO_PROFILE_RELEASE_*` unset).
 
 ## 1. What changes between `base` and `cand`
 
-Only three decoder routing files change (`src/lib.rs`, `src/parallel.rs`, `src/read.rs`):
+The production routing changes are confined to three files (`src/lib.rs`, `src/parallel.rs`, `src/read.rs`):
 
 - `LAZY_FROM_THREADS: usize = 1` and `UNPINNED_LAZY_FROM: usize = 1` (preserving `SMT_CAP_MIN_CORES = 8` for `plan_with`), routing `t = 1, 2, 3` worker plans and the `4T` pinned trim onto `bwt::OpenCells` (alongside `#1783`'s existing lazy pinned `7T -> 6` and `9T -> 7` trims).
 - `Seq<R>` (`BzReader::new`, including `#1398`'s `read_to_end`/`read_to_string` path), `decode`, and `decode_blocks` use `Scratch<bwt::OpenCells>` instead of `Scratch<bwt::Cells>`.
+- `src/open.rs` additionally exposes the existing Segmented fallback buffers and records whether an open run used its own kernel, under `cfg(test/trace)` only. This prevents the occupancy ledger from charging open blocks for a fallback table. The registered default-feature builds do not contain the new state or reporting; the general inventory of OpenCells internal buffers is outside this repair.
 - Zero new `unsafe` code; public `bwt::Cells` / `bwt::LazyCells` APIs remain semver-compatible for `0.5.x`.
 
 ## 2. Protocol
@@ -22,7 +23,7 @@ Only three decoder routing files change (`src/lib.rs`, `src/parallel.rs`, `src/r
   - Primary: `wikidata` (`wikidata-x4`) × `1T, 2T, 3T` (`mibz2`); `text` × `1T, 2T, 3T` (`mibz2`).
   - Secondary guards: `random`, `records`, `runs`, `pattern`, `onebyte` × `1T, 2T, 3T` (`mibz2`).
 - **Pre-run gates (VOID on failure):**
-  - Clean source checkout with exact 3-file decoder diff (`src/lib.rs`, `src/parallel.rs`, `src/read.rs`) against `BASE`.
+  - Clean source checkout with exactly the four listed decoder files changed (`src/lib.rs`, `src/parallel.rs`, `src/read.rs`, and the test/trace-only reporting in `src/open.rs`) against `BASE`. The added reporting must remain absent from default-feature builds; the routing comparison and all decision thresholds stay unchanged.
   - Default features only (`features == ""`).
   - Source-built binaries only (`--base-ab`/`--cand-ab`/`--windows-exe` are diagnostic-only and VOID for registered runs, enforced in both `run` and `score`); distinct SHA-256 between isolated `base` and `cand` `ab` binaries.
   - Non-empty disassembly identity check (`nm -p` / `nm -pC` + `objdump -d`, `instructions > 0` on `<mibz2::open::lanes::Walk>::run::<4>` in both `base` and `cand`).
@@ -51,4 +52,4 @@ Grounded in `docs/team/PERFORMANCE-POLICY.md` §2 and the per-binary code-layout
 ## 4. Decision and Sequencing
 
 - **Decision settled:** PASS authorizes merging `t = 1..3` `OpenCells` unification into `master` (making `src/cells*.rs` unreachable from all default paths) once `v0.5.23` publishes; STOP records a scoped dead-end row (unless a `(1.050, 1.100]` secondary guard triggers the single same-binary layout verification); VOID triggers mechanical repair before any re-run.
-- **Sequencing (1 December 2026):** `v0.5.23` is published. Queueing still waits for the occupancy reporting repair and green candidate CI. `construction-oracle-lanes-replay` currently reserves `src/open.rs`; finish that dependency before acquiring its paths. If its integration changes decoder inputs, reconcile both arms and re-pin `BASE` before data, retaining the exact routing-only comparison. The reviewed C6 thresholds and evidence gates above remain unchanged.
+- **Sequencing (1 December 2026):** `v0.5.23` is published and `construction-oracle-lanes-replay` merged at the control pin above, with its reservation released. The repaired occupancy reporting and the expanded four-file source gate need exact-head review and green candidate CI before queueing. The earlier C6 threshold and parity/source-build/disassembly review remains applicable to the unchanged bytes. Queue the reviewed physical i9 recipe under standing authority, read the returned bundle, and require the registered PASS before adoption.

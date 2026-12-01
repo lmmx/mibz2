@@ -1,0 +1,37 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling pkg-config v0.3.34
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling libc v0.2.191
+   Compiling bytemuck v1.25.2
+   Compiling syn v3.0.9
+   Compiling fearless_simd v1.2.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling mibz2 v0.5.23 ($CHECKOUT)
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 51.13s
+     Running unittests examples/occupancy.rs (target/release/examples/occupancy-05735798fdff8fe6)
+
+running 1 test
+
+thread 'tests::actual_workers_export_route_history' (34412) panicked at examples/occupancy.rs:2524:13:
+{"alloc.worker0.errors": "sample_0:_missing_tt;sample_1:_missing_tt;sample_2:_missing_tt;sample_3:_missing_tt;sample_4:_missing_tt", "alloc.worker0.history": "Runs:false:true:600000:900000:ll:0:0,counts:1024:1024,rle:0:0,runs.runs:9452:14256,runs.lit:24:32,runs.one:24:32,owned.out:600000:637564|ColumnInPlace:false:true:70002:100000:ll:70002:100000,counts:1024:1024,rle:0:0,runs.runs:9452:14256,runs.lit:24:32,runs.one:24:32|Runs:false:true:800000:900000:ll:70002:100000,counts:1024:1024,rle:0:0,runs.runs:12600:14256,runs.lit:24:32,runs.one:24:32,owned.out:800000:850064|Runs:false:true:58825:900000:ll:58825:58825,counts:1024:1024,rle:0:0,runs.runs:930:14256,runs.lit:24:32,runs.one:24:32,rle_runs:94120:131072,owned.out:3000000:3200000,staged", "alloc.worker0.name": "mibz2-0", "t.blocks": "4.000000", "t.complete": "yes", "t.f.decoded_max": "3000000.000000", "t.f.decoded_sum": "4470000.000000", "t.f.out_cap_max_mb": "3.200000", "t.f.out_cap_over_len": "1.065340", "t.f.rows_max": "800000.000000", "t.f.syms_cap_max_mb": "1.800200", "t.f.w.cap_mb": "0.205241", "t.f.w.cap_mb_max": "0.205241", "t.f.w.counts.cap_mb": "0.001024", "t.f.w.ledger_violations": "5.000000", "t.f.w.ll.cap_mb": "0.058825", "t.f.w.recorded": "1.000000", "t.f.w.rle.cap_mb": "0.000000", "t.f.w.rle_runs.cap_mb": "0.131072", "t.f.w.runs.lit.cap_mb": "0.000032", "t.f.w.runs.one.cap_mb": "0.000032", "t.f.w.runs.runs.cap_mb": "0.014256", "t.f.window_cap_max_mb": "4.194304", "t.f.window_live_max_mb": "0.042038", "t.problem": "-", "t.q.decode_ms_mean": "6.974614", "t.q.hold_ms_max": "0.048264", "t.q.hold_ms_mean": "0.045502", "t.q.ready_after_taken": "0.000000", "t.q.ready_hw": "1.000000", "t.q.ready_mb_hw": "3.000000", "t.q.ready_mb_mean": "0.006480", "t.q.ready_mb_mean.handoff": "0.006480", "t.q.ready_mb_mean.head_of_line": "0.000000", "t.q.ready_mb_mean.reader_busy": "0.000000", "t.q.residual": "0.000000", "t.q.syms_dead_mb_mean": "0.008965", "t.q.syms_mb_mean": "0.069350", "t.q.tvec_hw": "1.000000", "t.q.tvec_mb_hw": "3.200000", "t.q.tvec_mb_mean": "1.694039", "t.q.tvec_mean": "0.671985", "t.q.window_hw": "4.000000", "t.q.window_mean": "2.489253", "t.r.consuming": "0.108094", "t.r.waiting": "0.885827", "t.r.waiting.next_ready": "0.005598", "t.s.input": "0.000047", "t.s.input_workers_busy": "0.000000", "t.s.reading": "0.010651", "t.s.slot_earliest_decoding": "0.378104", "t.s.slot_earliest_ready": "0.001440", "t.s.slot_earliest_ready.reader_waiting": "0.001440", "t.span_s": "0.032515", "t.w.all_decoding": "0.858021", "t.w.buffer": "0.000019", "t.w.decoding": "0.858021", "t.w.idle": "0.068579", "t.w.idle.input": "0.000047", "t.w.idle.jobs_queued": "0.000869", "t.w.idle.no_job": "0.067709", "t.w.idle.outside": "0.066888", "t.w.idle.reading": "0.001613", "t.w.idle.slot_earliest_decoding": "0.000014", "t.w.idle.slot_earliest_ready": "0.000017", "t.w.idle_during_slot_wait_s": "0.000001", "t.w.jobwait": "0.068565", "t.w.lock": "0.000013", "t.w.mean_decoding": "0.858021", "t.w.other": "0.002003", "t.w.outside": "0.071241", "t.w.publish": "0.000138"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::actual_workers_export_route_history ... FAILED
+
+failures:
+
+failures:
+    tests::actual_workers_export_route_history
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.37s
+
+error: test failed, to rerun pass `--example occupancy`

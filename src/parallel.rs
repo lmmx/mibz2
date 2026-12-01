@@ -2993,9 +2993,9 @@ pub const COOP_MIN_CORES: usize = 6;
 pub const WORKERS_BELOW_THREADS: usize = 11;
 
 /// From this many workers of a block each, a worker inverts with `bwt::OpenCells` (the
-/// unified open-kernel route, previously `LazyCells` from 8 workers). With forward four-lane
-/// emission, `OpenCells` wins at every worker count `1..=20` at roughly half the peak RSS of
-/// eager `Cells`.
+/// unified open-kernel route, previously `LazyCells` from 8 workers). The default forward
+/// four-lane emission walk serves every worker plan; explicit eager worker APIs remain
+/// available for comparisons.
 pub const LAZY_FROM_THREADS: usize = 1;
 
 /// Fewest physical cores where requesting `threads > phys` caps workers at `phys` (leaving

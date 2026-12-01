@@ -1,0 +1,9 @@
+   Compiling mibz2 v0.5.23 ($CHECKOUT)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 16s
+     Running unittests src/lib.rs (target/release/deps/mibz2-ab56664a663ef1b0)
+
+running 1 test
+test open::dense::dense_band_routes_and_decodes_exactly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 225 filtered out; finished in 1.01s
+

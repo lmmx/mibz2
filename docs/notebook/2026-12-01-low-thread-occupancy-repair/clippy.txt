@@ -1,0 +1,2 @@
+    Checking mibz2 v0.5.23 ($CHECKOUT)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.89s

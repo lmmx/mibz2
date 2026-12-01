@@ -1,0 +1,12 @@
+   Compiling mibz2 v0.5.23 ($CHECKOUT)
+    Finished `release` profile [optimized + debuginfo] target(s) in 42.04s
+     Running unittests examples/occupancy.rs (target/release/examples/occupancy-05735798fdff8fe6)
+
+running 1 test
+native trace transport Workers(1): 3 route samples, CRC/bytes and worker ledger pass
+native trace transport Workers(2): 3 route samples, CRC/bytes and worker ledger pass
+native trace transport Teams { teams: 1, k: 2 }: 3 route samples, CRC/bytes and worker ledger pass
+test tests::actual_workers_export_route_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.50s
+

@@ -1005,6 +1005,9 @@ pub type ForcedOpenCells = OpenCellsOf<true>;
 pub struct OpenCellsOf<const FORCED: bool> {
     open: Kernel,
     fallback: Segmented,
+    /// The last run-route block used the open kernel, not the fallback T-vector.
+    #[cfg(any(test, feature = "trace"))]
+    took: bool,
     /// (test only) blocks the open kernel inverted
     #[cfg(test)]
     pub(crate) opened: usize,
@@ -1332,6 +1335,16 @@ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
 }
 
 impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+    #[cfg(any(test, feature = "trace"))]
+    fn buffers(&self) -> Vec<crate::trace::Buffer> {
+        // The worker ledger validates the fallback T-vector and segmented scratch.
+        // Keep that retained allocation history visible even after an open block.
+        self.fallback.buffers()
+    }
+    #[cfg(any(test, feature = "trace"))]
+    fn took_cells(&self) -> bool {
+        self.took
+    }
     fn reads_runs(&self) -> bool {
         true
     }
@@ -1348,9 +1361,18 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         k: Kernels,
         admitted: &mut dyn FnMut(usize, Vec<u16>),
     ) -> crate::runs::fold::Outcome {
-        self.fold(b, scratch, buf, k, admitted)
+        let outcome = self.fold(b, scratch, buf, k, admitted);
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = matches!(&outcome, crate::runs::fold::Outcome::Done(_));
+        }
+        outcome
     }
     fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = false;
+        }
         let recs = r.records();
         if let Some(cap) = Self::cap(recs.len(), n, p) {
             // Skip the scalar `within_cap` pre-scan on `lazy_counts_admit` blocks
@@ -1375,6 +1397,10 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                 crate::census::record(r.records(), n, p, LIMIT, c);
             }
             if ran.is_some() {
+                #[cfg(any(test, feature = "trace"))]
+                {
+                    self.took = true;
+                }
                 #[cfg(test)]
                 {
                     self.opened += 1;
@@ -1683,3 +1709,51 @@ mod spirals;
 
 #[cfg(test)]
 mod mux;
+
+#[cfg(test)]
+mod allocation_tests {
+    use super::*;
+
+    #[test]
+    fn open_and_fallback_routes_preserve_the_table_history() {
+        let mut kernel = OpenCells::default();
+        let mut reference = Segmented::default();
+        let mut out = Vec::new();
+        let mut expected = Vec::new();
+        let mut retained = 0;
+        for width in [32, 1, 32, 1] {
+            let column: Vec<u8> = (0..4096).map(|i| ((i / width) % 7) as u8).collect();
+            let runs = Runs::of_column(&column);
+            let before = kernel.opened;
+            assert!(kernel.invert_runs(&runs, column.len(), 7, &mut out, Kernels::detect()));
+            assert!(reference.invert_runs(
+                &runs,
+                column.len(),
+                7,
+                &mut expected,
+                Kernels::detect()
+            ));
+            assert_eq!(out, expected);
+            assert_eq!(kernel.took_cells(), width == 32);
+            assert_eq!(kernel.took_cells(), kernel.opened > before);
+            let buffers = kernel.buffers();
+            let table = buffers.iter().find(|b| b.name == "tt").unwrap();
+            assert!(table.cap >= retained);
+            if width == 1 {
+                assert!(table.len >= 4 * column.len());
+            } else {
+                assert_eq!(
+                    table.cap, retained,
+                    "open blocks do not grow the fallback table"
+                );
+            }
+            retained = table.cap;
+            let inventory = |v: Vec<crate::trace::Buffer>| {
+                v.into_iter()
+                    .map(|b| (b.name, b.len, b.cap))
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(inventory(buffers), inventory(kernel.fallback.buffers()));
+        }
+    }
+}

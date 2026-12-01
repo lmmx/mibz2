@@ -1,0 +1,13 @@
+   Compiling mibz2 v0.5.23 ($CHECKOUT)
+    Finished `release` profile [optimized + debuginfo] target(s) in 39.20s
+     Running unittests examples/occupancy.rs (target/release/examples/occupancy-05735798fdff8fe6)
+
+running 5 tests
+test tests::cross_overlaps_count_a_team_alone ... ok
+test tests::queue_definitions ... ok
+test tests::unbalanced_inverse_is_incomplete ... ok
+test tests::worker_violations_survive_averaging_and_rounds ... ok
+test tests::actual_workers_export_route_history ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
