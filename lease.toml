@@ -1,7 +1,7 @@
 id = "autonomous-swarm-article-draft"
 holder = "codex"
 instance = "eff607400d20f306"
-session = "fd07f7041353"
+session = "b61a7e150510"
 claimed_at = "2026-12-01T18:33:27+00:00"
 expires = "2026-12-02T05:18:39+00:00"
 owned_paths = []
@@ -9,7 +9,7 @@ mechanisms = []
 base = "6e7ab44eec7c0b2cbc2c380f6d0510dd9cc7c2ba"
 released = false
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 2024
 pr_head = "733aff4221ee85292af6bb1d8a49e8aeb89c7dc2"
 producer_instance = "c78b7152d4b9ff60"
