@@ -33,6 +33,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **Measured before release** (physical pre-release gate, Core i9-10900K, 12 paired rounds, candidate `58a0dd2d` against v0.5.22, byte-identical output in all 744 runs; evidence `3f8664f9`, sha256 `e3f5abab`). Wikidata wall time, candidate/0.5.22 with 95% interval: 8 threads 0.880 [0.870, 0.890], 10 threads 0.895 [0.889, 0.901], 12 threads 0.930 [0.912, 0.948], 16 threads 0.924 [0.888, 0.962], 20 threads 0.911 [0.867, 0.958]; 1 to 4 threads unchanged (every interval spans 1). Text is unchanged at every thread count from 1 to 20. The secondary corpora are within the performance policy's bars. Peak memory moved by between -2.7 MB and +1.6 MB. The worker-count recalibration at this decoder kept every shipped setting.
 
+**Release scaling (RELEASING §5):** 0.5.23 against 0.5.22 on the i9-10900K
+(`release-scaling/run-20261201T101756Z`, evidence `395151e9`, sha256 `2205be53…d4509`, commit
+`76f3a3ae`; `bench/release-scaling/2026-12-01-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.23/`, 10
+rounds, Wikidata 210 MB, 240/240 byte-identical). The ratio is 0.5.22/0.5.23 wall, so a value
+above 1 means 0.5.23 is faster.
+- **8 and 10 threads:** 0.5.23 is faster, at 1.126 [1.114, 1.139] and 1.121 [1.115, 1.128],
+  with CPU 1.121 and 1.112.
+- **12 and 16 threads:** 0.5.23 is faster, at 1.095 [1.038, 1.155] and 1.082 [1.027, 1.141].
+- **1, 4 and 20 threads:** flat, at 0.997, 1.005 and 1.024, every interval spanning 1.
+- **2 threads:** pooled 1.015 [1.004, 1.026].
+
+Within-mode reading (§5.4):
+- **2 threads:** within-fast is 1.015 [0.998, 1.032], so this pooled step is not a demonstrated
+  decoder change.
+- **12 and 16 threads:** the same-mode ratios are 1.075 [1.036, 1.115] and 1.068 [1.017, 1.122].
+- **8 and 10 threads:** the wall-only mode classifier put every 0.5.22 run in its slow mode and
+  every 0.5.23 run in its fast mode, so it cannot separate mode from decoder there. CPU time
+  moves by the same amount, and the pre-release gate's independent pairing measured 0.880 and
+  0.895 (candidate/0.5.22).
+
+lbzip2 2.5 takes 6.95× mibz2's wall time at 1 thread, 8.89× at 8 and 9.77× at 10.
+
+**The team threshold (RELEASING §5a): unmoved.** `crossover/run-20261201T102859Z`, evidence
+`716821be` (sha256 `c83f3fe5…99d52`, commit `76f3a3ae`, 10 rounds on Wikidata, 400/400 same
+bytes). No team arm is faster than the shipped decoder at any count:
+- `mibz2-team2` takes 1.385 to 2.674 times the shipped decoder's wall time at 4 to 10 threads.
+- `mibz2-team3` takes 1.994 to 2.453 times.
+
+`mibz2-workers-w` at the trimmed counts:
+- 6 threads: 1.467 [1.434, 1.501];
+- 8 threads: 1.073 [1.040, 1.108];
+- 10 threads: 1.097 [1.058, 1.138].
+
+Sanity check: since #1783 the shipped plan at 7 and 9 threads is six and seven lazy workers,
+so 5 threads is the only count where `mibz2-workers-w` still runs the shipped plan. It reads
+0.978 [0.940, 1.017] there, spanning 1. At 7 and 9 threads, the shipped trims beat one block a
+thread by 1.525 and 1.064. At 4 threads `mibz2-workers-w` is 0.992 [0.970, 1.015] wall for 1.078
+CPU; unlike 0.5.22's 0.978 [0.957, 0.998], this interval spans 1, so the shipped lazy `4/16` stands.
+The SMT counts (12, 16 and 20) are reported only:
+`mibz2-workers-w` is 1.077 to 1.181 wall and 1.345 to 1.501 CPU there.
+
 ### <!-- 4 -->Documentation
 
 - *(frontier)* assess rle1-unrle-runtime-switch admission delta as not-news ([#1968](https://github.com/lmmx/mibz2/pull/1968))
