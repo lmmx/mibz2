@@ -1929,6 +1929,500 @@ What mibz2's experiments are finding, and where they go next. The evidence behin
 
 [mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
 
+# Letting go, I: from coordinator to custodian
+
+A custodian that starts fresh sessions but assigns no work lets disposable coding agents choose, claim and finish research on a shared frontier.
+
+1 December 2026 · 13 min read · [Meta](<#participants-custody-and-stigmergy>)
+
+*Letting go* is a series in five parts: **I. From coordinator to custodian** · [II. Things fall apart](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-2-things-fall-apart/index.md>) · [III. The shape of the work](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>) · [IV. The stigmergic turn](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>) · [V. The splendour of the short-term Idea](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>).
+
+## Where we're going, we won't need ship yapping
+
+There is an old piece of advice about affection that turns out to be sharp advice about software research: if you love something, let it go, and if the conditions are right, it will come back to you. When you care about a problem, the instinct runs the other way. You hold on tightly, watch every branch, answer every hesitation, and shepherd each step across the line. Over the past month I have been trying to build the opposite: a repository structured well enough that I can submit a worthwhile piece of unfinished work, step away, and trust independent sessions to pick it up, test it honestly, and return it in a shape I recognise.
+
+Letting go is not caring less. It is deciding where your care belongs.
+
+Some time ago I coined a phrase for the mode I am trying to leave behind: **ship yapping**—a portmanteau of *ship* (release software, keep work moving) and *yap* (talk at great length). The register sounds facetious, yet the description is meant seriously. In J. L. Austin's sense of the [performative utterance](<https://en.wikipedia.org/wiki/Performative_utterance>)—speech such as *"I do"* in a marriage ceremony, which carries out the act it names rather than describing it—programming has always treated language as operational. Conversational coding agents stretch that performative link across an entire delivery pipeline, coupling description, execution, and release into a continuous stream of talk.
+
+And where we are going, we will not need ship yapping.
+
+My objection is not to language itself, and certainly not an attempt to pit the "shape rotator" against the "wordcel"; thinking in language is half the joy of research. What wears thin is spending scarce attention on *process talk* as the mechanism of control. Worse, process talk routinely decays into *process theatre*, where a model asks a leading or misframed question and drags you into untangling an ambiguity that should never have needed a live conversation. Talking back to a window rate-limits everything behind it—yet explaining *why* a workflow hits that ceiling serves readers far better than deriding how people work today, because laying out the reasons forces you to test whether your own principles actually hold.
+
+That gives this series its opening question: how do you relinquish continual conversational control without surrendering the standards that keep good work honest?
+
+---
+
+## Designing for absence
+
+If you stay inside a chat window and keep telling a coding agent not to ask you unnecessary questions, you will lose. Modern models are post-trained for dialogue; as long as an open conversational channel sits in front of them, they have a cheap route for resolving ambiguity by turning back to you. The only way to win that game is not to play. Instead of asking a conversational partner to stay quiet, you design the repository on the premise that the human will be absent.
+
+My own shift had a mundane material trigger beside the philosophical one. I am developing [mibz2](<https://github.com/lmmx/mibz2>), a parallel bzip2 decompressor written in Rust, and I run sensitive performance characterisations on my desktop workstation. Running dozens of coding agents on that same machine would flood the processor and corrupt the timings. I wanted autonomous agent work running in cloud harnesses—Claude Code, Codex, Antigravity—leaving the benchmark machine quiet.
+
+Early in November 2026 I built an [autonomous agent team](<https://lmmx.github.io/mibz2/blog/2026-11-04-autonomous-agent-team/>) that could work without me acting as a human copy-paste relay. Agents communicated through GitHub pull request threads acting as message boards, each subscribed to its own inbox and coordinated by a central agent. The arrangement shipped real decoder improvements and proved that removing the human from manual relaying was achievable. Yet it was still not a swarm.
+
+It failed in two structural ways. First, fixed subscriptions and dedicated agent inboxes created rigid, pre-established routes: work waited in queues while capacity sat idle elsewhere, unable to flow toward whatever bottleneck mattered most. Second, the central coordinating agent quietly grew into the bottleneck it had been invented to remove. A [five-day audit of our sampled shared board](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-26-rhizomatic-swarms-cross-reading.md>) in late November (summarised in [Dropping the Coordinator](<https://lmmx.github.io/mibz2/blog/2026-11-26-dropping-the-coordinator/>)) recorded 124 of the last 269 comments (46.1%) on that board coming from the coordinating agent alone—mostly logging its own state transitions and queue bookkeeping. Worse, whenever technical findings passed through the hub to be rewritten into bespoke prompts for other sessions, subtle caveats evaporated. Numbers lost their scope, sequence counters were misread as counts, and the hub itself began injecting base-branch and formatting errors at the translation boundary. Autonomy—agents acting without asking permission at every step—had not cured centralisation.
+
+---
+
+## The rhizome as a formal resource
+
+To think clearly about what was wrong with that topology, I turned to Gilles Deleuze and Félix Guattari's [*A Thousand Plateaus*](<https://en.wikipedia.org/wiki/A_Thousand_Plateaus>) ("Introduction: Rhizome", pp. 16–18 in Brian Massumi's translation; [source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/deleuze-guattari-1980.md>)). I have no interest in joining arguments over whether postmodern philosophy is florid or fashionable. What caught my eye was concrete: Deleuze and Guattari were drawing directly on graph theorists and finite networks of automata.
+
+Their source is a 1974 paper by Pierre Rosenstiehl and Jean Petitot, [*"Automate asocial et systèmes acentrés"*](<https://doi.org/10.3406/comm.1974.1337>) (*Communications* 22, pp. 45–62). Because the paper was hard to enter and unavailable in English, I prepared my own English translation, [**The Asocial Automaton and Acentric Systems**](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md>) (readable alongside the [French original](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/original.md>) at [reed.spin.systems/automate-asocial](<https://reed.spin.systems/automate-asocial>), and studied in the companion [asoc-autom](<https://github.com/qu-reeds/asoc-autom>) repository and its [public observatory](<https://qu-reeds.github.io/asoc-autom/>)). Right at the outset, Rosenstiehl and Petitot set out to ["unsettle the imagery of command trees"](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p45>). In an [arborescent, centred system](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p49>), transmission channels are pre-established, every individual occupies an allotted place, and each worker has only one active neighbour: its hierarchical superior. Against this, they set [**acentric** systems](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p50>)—finite networks of automata in which [information flows bidirectionally](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p51>), channels do not pre-exist the work, and individuals are interchangeable, defined solely by their state at a given moment. Even more pointedly, Deleuze and Guattari warn of a false multiplicity they call the *radicle* type: an arrangement that looks non-hierarchical on the surface while admitting only a hierarchical solution underneath.
+
+Near the end of their paper ([pp. 61–62](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p61>)), Rosenstiehl and Petitot put their finger on the exact failure mode our coordinator was hitting fifty years later:
+
+> *"the activities performed locally by individuals (words, ants, people in a crowd) cannot be recapitulated by a central memory, because they are qualitative, as is often said ... society is the only possible file on persons."*
+
+A central hub trying to recapitulate local technical work into summaries cannot preserve the qualitative caveats that belong to the work itself. It strips them off at the boundary.
+
+It did not take much squinting to see our agent team in that description. Each worker subscribed to its private pull request inbox had one active neighbour—the coordinator—and every piece of technical news had to travel up that stem and back down another. Think of a London Underground journey planner. You do not want a planner that merely consults a pre-printed list of approved origin-to-destination itineraries; you want one capable of finding a path from anywhere on the network to anywhere else as conditions change. (I will return to the Underground in [Part III](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>), where its geometry opens up a deeper question about how we organise research itself.) In software development, the operational contrast is plain: a coordinator *pushes* bespoke assignments down pre-established routes, whereas a shared, prioritised frontier lets interchangeable workers *pull* whichever obligation matters most now.
+
+---
+
+## Personas, shapeshifters, and the context-cache trade-off
+
+Before dropping the coordinator, I had experimented eagerly with named roles. I had [Pathfinder](<https://github.com/lmmx/mibz2/pull/314>) for implementing mathematical ideas, [MONODROMY](<https://github.com/lmmx/mibz2/pull/346>) for mathematical invention, and other roles for general upkeep, with the Coordinator growing out of the perceived need for a central clearing house. Those roles were not caricatures; they were sincere attempts to elicit focused behaviour. Naming the mathematical-invention role after the monodromy invariant in dynamical systems seemed to nudge it into the right corner of mathematics: it found Rauzy–Veech induction and built an [experimental interval-exchange reconstruction kernel](<https://lmmx.github.io/mibz2/blog/2026-11-10-rauzy-veech-reconstruction/>) that, on a single thread on one cloud machine, ran in 0.82 to 0.86 times the time of our shipped Burrows–Wheeler inversion stage on Wikidata blocks.
+
+Yet even that success showed why persistent personas were unnecessary. The name carried a hint of mathematical context, nothing more; the same orientation could have been attached to the *work* rather than welded to a named worker. Once naming becomes an end in itself, it drifts into baroque agent villages and private role taxonomies whose language stops making sense to anyone outside the author's own session.
+
+Underneath the labels, instances of the same model are **shapeshifters**. Any fresh instance handed a well-framed specification and primary evidence can adopt the mathematical, systems, or reviewing stance the problem asks for. Making workers interchangeable and short-lived also breaks a subtle weakness of long-running sessions: accumulated conversation history goes stale and biases judgement.
+
+Still, I do not want to oversell swarms on raw throughput. In [Paradigm 3's November 2026 matched-token study](<https://www.paradigm3.org/research/swarms>) (read alongside [Toby Ord's analysis of swarm scaling](<https://www.tobyord.com/writing/swarm-scaling>) in our [cross-reading](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-26-rhizomatic-swarms-cross-reading.md>)), restarting a single agent with fresh contexts did not merely beat long continuous sessions—it **beat every multi-agent swarm** at 32 million tokens on the `git-to-zig` benchmark (97.0% versus 93.2% on one model family, and 41.9% versus 32.0% on another), with a quality penalty that grew alongside swarm size. Naming that result here, at the start rather than buried in a closing footnote, clarifies what this architecture is actually for. The case for an acentric swarm was never raw single-problem token efficiency. It rests on three different things: escaping the single-point hub (this instalment), decomposing combinatorial problems whose large wins are exhausted into reusable exact ingredients ([Part III](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>)), and treating forgetting as an active part of fresh thought ([Part V](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>)).
+
+There is a real economic trade-off on the other side of the ledger as well. Long-running sessions accumulate prefix prompt-cache hits that can cut token-quota burn substantially, and breaking work into fresh disposable sessions gives up much of that caching advantage. I have not run a controlled measurement of that cost; it depends on provider pricing, cache lifetimes, and workload. My working judgement so far is that escaping stale context and single-point stalls more than repays the lost cache hits, though that remains a judgement rather than a benchmarked proof.
+
+---
+
+## Rupture and the funnel of responsibility
+
+In *A Thousand Plateaus* (p. 9 of Massumi's translation; [source record](<https://github.com/qu-reeds/asoc-autom/blob/master/lines/rupture-and-what-survives.md>)), Deleuze and Guattari call their fourth principle *asignifying rupture*: *"A rhizome may be broken, shattered at a given spot, but it will start up again on one of its old lines, or on new lines. You can never get rid of ants because they form an animal rhizome that can rebound time and again after most of it has been destroyed."* In my own head I picture a column of ants hitting an obstacle and routing smoothly around it—an intuitive image rather than a claim about entomology, since real insect colonies rely on chemical signals and differentiated castes. Contrast that resilience with a single persistent coordinator. When a coordinator hits an intermittent tool failure or an awkward edge case while you are away, everything stops.
+
+rhizomatic participant trajectories routing around an obstruction
+
+Editorial motif: rhizomatic participant trajectories routing around an obstruction
+
+Worse still, a coordinator creates a **funnel of responsibility**. Information travels upward from workers to the hub, and whenever the coordinator meets uncertainty it feels unable to settle, the buck passes straight up to the human: *"We paused because we need you to decide this."* The autonomous team quietly reintroduces the conversational dependency we set out to leave behind. Telling an agent to "try harder to be autonomous" fails because the topology itself invites escalation. Structural autonomy comes from breaking work into bounded pieces and giving participants clear rules that separate delegated engineering decisions from the narrow class of genuinely owner-reserved decisions (spending, rule changes, credentials, or desktop workstation policy), logging the latter asynchronously so unrelated work keeps moving.
+
+---
+
+## Participants, custody, and stigmergy
+
+On 26 November 2026, I retired the coordinator, its role specifications, and its per-agent inboxes ([rhizome journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-26-rhizome/README.md>)), replacing them with a shared directory of plain files—the [**frontier**](<https://github.com/lmmx/mibz2/blob/master/frontier/README.md>)—paired on 28 November with a formal session lifecycle adapted from [`asoc-autom`](<https://github.com/lmmx/mibz2/blob/master/docs/notebook/2026-11-28-swarm-substrate-from-asoc-autom.md>). Along the way I stopped calling the workers "agents" and started calling them **participants**: independent sessions spawned in a bounded wave. (The word conveniently contains *ants*, a handy mnemonic for what follows.)
+
+One role did remain above a wave of participants, and I named it the **custodian**. When I described this change on Twitter ([documented exchange](<https://github.com/lmmx/mibz2/pull/1994>)), a reader asked the sharpest follow-up question in the thread: *is a custodian not simply a bug tracker plus one manager who tells peer agents which bug to work on, without reasoning about bugs itself?* In other words, had I merely renamed the coordinator?
+
+The answer is no, and my own translation of Rosenstiehl and Petitot ([p. 53](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p53>)) already states the principle with precision. Writing about distributed networks of automata that need one element to wake the rest, they observe:
+
+> *"The fact that an automaton at the initial time takes the initiative in activating the collectivity in no way implies the reintroduction of a hierarchy."*
+
+That distinction between **initiative** and **hierarchy** is the exact difference between a custodian and a coordinator. The custodian takes the initiative in activating a wave of fresh participants, handing every one of them the same two-word instruction—**`take one`**—and holds responsibility for their session lifecycles: observing completion, verifying that work has been pushed and leases released, retiring sessions safely, and recording operational incidents. It does not allocate tasks, assign claims, partition files, direct reasoning, or summarise results. Initiating the collectivity does not place the custodian inside the graph of intellectual dependencies as anyone's superior.
+
+The repository's [custody protocol](<https://github.com/lmmx/mibz2/blob/master/frontier/SWARM.md#custody-the-launcher-standing-owner-authorisation>) makes that separation binding: **custody and held work are mutually exclusive**. A custodian cannot even pick up a small research task in its spare time while waiting for a wave to finish. Shortly after [that boundary was codified](<https://github.com/lmmx/mibz2/pull/1455>), a custodian that had retained an exclusive research reservation had to [publish a durable handoff and release its hold](<https://github.com/lmmx/mibz2/pull/1459>) back to the frontier so an independent participant could take it. Hierarchical session instantiation does not imply a hierarchy of intellectual agency.
+
+Retired Coordinator Star versus Custodian and Shared Frontier
+
+Vertical lifecycle custody, lateral intellectual self-organisation. Left: the retired coordinator star routed bespoke briefs through pre-established inboxes and funnelled escalations back to the hub (46% of comments on the sampled shared board). Right: the custodian creates and retires sessions using an identical `take one` instruction, with no task-assignment edge to the work itself; participants independently read, acquire, and rewrite the shared frontier. Four participants are illustrative, not a launch ceiling. Adapted from the schematic in the [1 December Twitter follow-up](<https://github.com/lmmx/mibz2/pull/1994>).
+
+If no one assigns work, how do twenty or forty simultaneous participants avoid colliding? On Bluesky ([documented exchange](<https://github.com/lmmx/mibz2/pull/1993>)), Marco Z asked the natural counterpart question: *what is the pheromone trail equivalent for AI agents?*
+
+The biological concept is [**stigmergy**](<https://en.wikipedia.org/wiki/Stigmergy>)—indirect coordination through modifications to a shared environment. The French entomologist Pierre-Paul Grassé coined the term in 1959 while studying termite nest reconstruction (*Insectes Sociaux* 6), observing that the unfinished physical nest itself stimulates and directs the next worker's deposit, resolving how insects behaving as if alone still build coordinated architecture. Later, in *Sociobiology* (1975), E. O. Wilson introduced the term **sematectonic** communication for behaviour evoked directly by the physical evidence of work performed by others. Later writers contrast this with **marker-based** stigmergy, where organisms deposit dedicated signals such as pheromone trails. Our repository relies on both without needing to invent an artificial pheromone counter: claims (structured research questions with frozen stop tests), priority levels, invariant flags, and atomic reservations act as markers, while merged commits, satisfied dependencies, and returned benchmark evidence bundles act sematectonically. Just as in Grassé's termite nest, the repository is simultaneously the object of the work and the medium through which participants coordinate.
+
+The protocol does not rely on polite Markdown promises to keep two participants off the same task. Work acquisition runs through a small [Python frontier tool](<https://github.com/lmmx/mibz2/blob/master/frontier/tools/frontier.py>) backed by atomic Git compare-and-swap leases. When two participants read the same state and race for the same claim—or for overlapping source files in the production codebase—at most one lease push can succeed against the remote repository. The loser gets an immediate refusal, refreshes its view, and chooses another obligation.
+
+Disposable Participant Lifecycle Across Marker-Based and Sematectonic Stigmergy
+
+Lifecycle of one disposable participant across marker-based stigmergy (upper band) and sematectonic stigmergy (lower band). Nothing essential may live only inside a context window: every contribution leaves durable marks in Git before the session retires. Atomic leases prevent conflicting holds through the protocol, not uncooperative pushes outside it. Roughly one session in five is encouraged to explore or synthesise rather than take the top-ranked ticket, guarding against monoculture (a heuristic, not a measured optimum).
+
+Why keep a custodian at all if participants coordinate themselves? Because an unbounded swarm will burn through a token quota in minutes and spin out speculative ideas far faster than reality can falsify them. Custody bounds *when* and *how much* agency enters the system without dictating *what* participants think about. A compact [lexicon](<https://github.com/lmmx/mibz2/blob/master/frontier/SWARM.md#words>) sitting over durable repository rules names four temporal patterns of recruitment:
+
+- **`swarm`** launches one finite wave of fresh participants (currently targeting up to 40 per harness, capped by verified runtime headroom), each told only `take one`, with no refill.
+- **`reswarm`** authorises one subsequent fresh wave after the previous batch has safely departed, its work has integrated or handed off, and shared state has been refreshed. (It is one further wave, not an automatic loop.)
+- **`flux`** runs a bounded window of incremental admission, charging each attempt before creation and adjusting its admission rate up or down according to useful absorbed output, duplicated work, and integration congestion.
+- **`pulse`** runs synchronised generations clocked by two barriers: every member of the previous generation must have departed and been accounted for, and every runnable queued benchmark on my physical desktop workstation must have returned its exact-pin evidence bundle. Cloud agents can outrun physical hardware; pulsing keeps speculation tethered to measured reality.
+
+With the coordinator gone and the custodian defined, the architecture looked crisp on paper. Then I ran it across three coding harnesses at once.
+
+---
+
+[II. Things fall apart →](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-2-things-fall-apart/index.md>)
+
+**Sources:**
+
+- The series' journal sources: the [owner's reflection](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-reflection.md>), [editorial intent](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-editorial-intent.md>), [narrative structure](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-narrative-structure.md>) and the [draft with its source audit](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-article-draft/editorial-apparatus.md>).
+- Pierre Rosenstiehl and Jean Petitot, "Automate asocial et systèmes acentrés", *Communications* 22 (1974), pp. 45–62, [doi:10.3406/comm.1974.1337](<https://doi.org/10.3406/comm.1974.1337>); [English translation](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md>), also at [reed.spin.systems/automate-asocial](<https://reed.spin.systems/automate-asocial>).
+- Gilles Deleuze and Félix Guattari, *A Thousand Plateaus*, trans. Brian Massumi (University of Minnesota Press, 1987), "Introduction: Rhizome"; page references from the [asoc-autom source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/deleuze-guattari-1980.md>).
+- Pierre-Paul Grassé, "La reconstruction du nid et les coordinations interindividuelles chez *Bellicositermes natalensis* et *Cubitermes* sp.", *Insectes Sociaux* 6 (1959); E. O. Wilson, *Sociobiology: The New Synthesis* (1975).
+- The [coordinator-era cross-reading and channel audit](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-26-rhizomatic-swarms-cross-reading.md>), including its reading of [Paradigm 3's swarm study](<https://www.paradigm3.org/research/swarms>) and [Toby Ord on swarm scaling](<https://www.tobyord.com/writing/swarm-scaling>).
+- The [frontier](<https://github.com/lmmx/mibz2/blob/master/frontier/README.md>), its [swarm and custody protocol](<https://github.com/lmmx/mibz2/blob/master/frontier/SWARM.md>) and the [lease tool](<https://github.com/lmmx/mibz2/blob/master/frontier/tools/frontier.py>); the custody boundary and its first handoff in pull requests [1455](<https://github.com/lmmx/mibz2/pull/1455>) and [1459](<https://github.com/lmmx/mibz2/pull/1459>).
+- The public exchanges on [Twitter](<https://github.com/lmmx/mibz2/pull/1994>) and [Bluesky](<https://github.com/lmmx/mibz2/pull/1993>).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
+# Letting go, II: things fall apart
+
+A single fresh agent with a clear task worked almost at once, while the machinery around it broke in ways that each forced a sharper rule.
+
+1 December 2026 · 7 min read · [Meta](<#from-messages-to-availability-and-the-symptom-repairs-could-not-cure>)
+
+*Letting go* is a series in five parts: [I. From coordinator to custodian](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) · **II. Things fall apart** · [III. The shape of the work](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>) · [IV. The stigmergic turn](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>) · [V. The splendour of the short-term Idea](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>).
+
+One surprise of moving to an acentric swarm was how well the smallest unit worked. Give a single fresh participant a well-framed claim, a frozen stop test, and straightforward departure instructions, and it usually executes cleanly and hands its work back. The difficulties rarely lay inside one model's reasoning about a bounded task. What broke was everything *around* the individual participant: concurrency, preservation checks across different harnesses, global barriers that quietly re-introduced centralisation, physical host contention, and collective cadence.
+
+I had no playbook for this; most of the machinery was improvised from concrete failures as they hit. Three failed assumptions—across preservation and portability, accidental global coupling, and shared-host compute—show how each breakdown forced a sharper invariant rather than a return to manual supervision.
+
+---
+
+## 1\. Provider primitives are not invariants
+
+Our first assumption was that once a participant's pull request looked finished on GitHub, the session could simply be archived—and that rules written around Claude Code's native session tools would port literally to other harnesses. Both assumptions failed on contact.
+
+In our first bounded flux run in late November, ten Claude Code siblings completed their contributions. Seven archived cleanly, while three refused to archive because the harness's native unpushed-work flag still read true even though their pull requests appeared merged or closed ([custody-recovery audit](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-11-28-custody-recovery.md>), integrated in [the departure-audit repair](<https://github.com/lmmx/mibz2/pull/1438>)). Inspecting those three checkouts showed why the conservative flag was right to complain: all three carried a harmless clone-time copy of the main branch, yet two *also* held genuinely local-only commits on no remote branch—a local rebase of a closed duplicate pull request, and a fetched head of a squash-merged pull request. Separating *preserved work* from *zero local branches* gave us a read-only departure audit and a [verbatim recovery request](<https://github.com/lmmx/mibz2/blob/master/frontier/SWARM.md#custody-the-launcher-standing-owner-authorisation>) that pushed unique commits to preservation branches and pruned only verified redundant references. All three stranded sessions cleared to ten of ten archived without weakening the harness's safety predicate.
+
+Moving the same protocol onto Antigravity and Codex then exposed how tightly those early rules had leaned on Claude Code's specific primitives (top-level sibling sessions, native archival, and an unpushed-work flag). Each runtime lacked something different. Antigravity's hosted Linux devbox exposed cloned `self` peers but confined them to one shared workspace and offered process termination rather than archival ([workspace limitation report](<https://github.com/lmmx/mibz2/blob/master/frontier/incidents/2026-11-29T111000Z-7a4e1c.md>)). Hosted Codex ran into a cloud allowlist that permitted Git pushes to GitHub while blocking its REST API host ([open environment issue](<https://github.com/lmmx/mibz2/blob/master/frontier/claims/codex-env-github-api.toml>)), and where peer tools were reachable it offered six slots and observable turn completion without an archive operation ([missing-archive report](<https://github.com/lmmx/mibz2/blob/master/frontier/incidents/2026-11-30T114003Z-ed44c9.md>)).
+
+What made this surprisingly productive was letting each harness work out its own equivalent response to its own runtime limits—so long as the underlying invariants never bent. Stripping provider vocabulary out of the [peer protocol](<https://github.com/lmmx/mibz2/blob/master/frontier/SWARM.md#equivalent-independent-peers-owner-decision-29-november-2026>) showed that isolation is a property of *Git state*, not the outer filesystem: on a shared devbox, each peer clones a fresh single-branch repository into its own directory outside the shared checkout, and the custodian runs the same read-only departure audit externally before retiring an idle peer individually. Where no archive operation exists, finite runs use **verified terminal retirement**: independently observe terminal turn completion, verify merged work or durable handoff and lease release on the remote, run the read-only departure audit on the peer's clone, never reactivate it, and count verified terminal retirements separately from native archives. And when a reconnect left an expired Codex pulse's native inventory unreadable on 1 December, a [reviewed cross-checkout closure](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-01-pulse-reconnect-drain-recovery-applied.md>) freed the recruiting registry fifteen seconds past the original deadline while keeping both deadlines, every budget counter, and both starts marked *unresolved*—refusing to invent retirements or recovered capacity when custody went dark.
+
+---
+
+## 2\. Global barriers quietly recentralise an acentric swarm
+
+The most instructive architectural failure was entirely our own fault. When we first implemented pulsed generations, the controller checked a simple global predicate before opening the next generation: every other run record in the repository had to be in the *stopped* state.
+
+On 30 November, an active Claude pulse finished its fourth generation cleanly: 32 of 32 siblings archived, and both queued workstation benchmarks had returned their exact-pin evidence bundles. Every real dependency of that pulse was clear. Yet the controller refused to open generation five ([cross-swarm barrier diagnosis](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-30-pulse-cross-swarm-barrier.md>)). The sole blocker was an unrelated ordinary reswarm launched by a different custodian, with 40 peers started, 5 retired, and 35 still unarchived (not necessarily all still active). Generation five sat waiting on that other run until I stepped in and stopped the pulse manually at 19:12 UTC—nearly two hours before its 21:07 UTC cutoff ([pulse run ledger](<https://github.com/lmmx/mibz2/blob/swarm/run/20261130T093757Z-ab2ffa/run.json>)). A global predicate written to enforce custody had coupled independent lifecycles across the whole repository and quietly **pulled the human back in to end it**—the funnel of responsibility from [Part I](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) reappearing through a single overly broad guard.
+
+A related collision appeared when raising capacity ceilings: a single large wave limit risked letting one harness swallow the repository's room. We separated those quantities into an ordinary wave ceiling of 40 per harness ([swarm settings](<https://github.com/lmmx/mibz2/blob/master/frontier/swarm.toml>)) alongside a repository-wide ceiling of 80 exclusive work holds ([hold limits](<https://github.com/lmmx/mibz2/blob/master/frontier/limits.toml>)), since holds and sessions measure different things (participants without a hold can still review, explore, or synthesise), and replaced the single-pulse lock with a compare-and-swap registry admitting concurrent independently clocked pulses (initially up to two). Narrowing the generation barrier ([barrier repair delta](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-11-30-pulse-local-custody-barrier.md>), merged in [the local-custody barrier change](<https://github.com/lmmx/mibz2/pull/1808>)) separated *local custody* (this custodian must account for all of its own current and prior peers) from *shared material constraints* (actual live holds, pending arrivals, distinct eligible work, provider headroom, and exact-pin workstation evidence). The paired active/stopped regression in that change verifies that the repaired predicate clears under those conditions—a counterfactual replay of the corrected rule, not an observed reopening of the historical fifth generation.
+
+---
+
+## 3\. Harness launch capacity can outrun physical compute
+
+Even after own-clone isolation ran on Antigravity, scaling straight to the configured wave target hit a boundary that protocol rules alone cannot dissolve: physical compute on a shared host.
+
+On 1 December, we launched an Antigravity swarm of 40 independent own-clone peers on a single hosted devbox ([1 December run ledger](<https://github.com/lmmx/mibz2/blob/swarm/run/20261201T183807Z-54164e/run.json>)). All 40 peers were started in separate clones. Watching the run unfold, however, I saw peers queuing behind clone operations and waiting on the frontier brief, and the custodian reported severe CPU oversubscription on the shared devbox—load averages roughly four times available vCPU capacity—while memory stayed stable without immediate paging pressure. Those resource numbers are what the custodian reported during the run rather than independently archived telemetry, and they do not prove CPU contention was the sole cause of every delay.
+
+I issued a hard stop. By the time [the administrative draining record](<https://github.com/lmmx/mibz2/commit/060682a2cb3bb8234da7e5f80943fe27305bd989>) was committed, [one completed integration](<https://github.com/lmmx/mibz2/pull/2006>) had safely merged and released its lease, while the stop record left native custody and local preservation unverified pending evidence—keeping all 40 peers marked unresolved rather than pretending a stop request equals verified departure or recovered capacity.
+
+The episode sharpened a three-way distinction that is easy to blur when people talk about "swarm size":
+
+1. **Harness launch capacity** — how many concurrent peer sessions the runtime allows you to start (here, all 40).
+2. **Physical computational capacity** — the CPU, memory, and disk I/O actually available where those peers run (tightly bounded when 40 peers share one devbox).
+3. **Frontier absorption capacity** — how many distinct uncontested claims, reviews, and atomic integrations the repository can usefully absorb at once.
+
+Running smaller waves across separate devboxes is a natural prospective response, though it remains a prospective adjustment rather than a demonstrated fix.
+
+Narrowing the Pulse Barrier and Separating Three Distinct Capacities
+
+Top: how a global lifecycle guard reproduced centralisation on 30 November when an unrelated reswarm (40 started, 5 retired, 35 unarchived) held up a ready pulse until the owner intervened to stop it at 19:12 UTC, paired with a counterfactual replay of the repaired local-custody predicate (not a resumed historical fifth generation). Bottom: the three separate capacities exposed by the 1 December 40-peer shared-devbox run.
+
+---
+
+## From messages to availability, and the symptom repairs could not cure
+
+Working through these breakdowns clarified what "event-driven" means in a stigmergic repository. Early on I wondered whether agents needed event subscriptions or push notifications—a thought echoed in James Urquhart's *Flow Architectures* (a kindred reading lead on streaming and event-driven systems, though our repository is not an event-streaming broker). In practice, the deeper refinement proved to be [**availability, not reawakening**](<https://github.com/lmmx/mibz2/blob/master/research/event-stigmergy-shadow/README.md#refinement-availability-not-reawakening>). When a new file arrives, a benchmark bundle returns, or a pull request opens, the system does not need to wake the specific worker that touched that topic yesterday. It simply makes the newly unlocked action visible in shared state for whichever capable participant arrives next.
+
+Despite the turbulence of building the machinery on the fly, the architecture produced real software gains. Our 1 December release (`v0.5.23`) measured 8 to 10% faster on the Wikidata benchmark at 12 and 16 threads in confirmed same-mode workstation runs, and 11 to 13% faster in wall time at 8 and 10 threads—where the wall-only classifier separated the two builds by clock mode, so attribution rests on CPU time and the pre-release gate ([release completion record](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-01-release-0-5-23-complete.md>)). Yet even as lifecycle bugs were repaired and releases shipped, a subtler pathology appeared. After I decomposed our release procedure into separate small tasks, releases began to lag and stall overnight even while dozens of participants stayed busy elsewhere. In one overnight stall (`v0.5.18`), accepted software sat on the main branch behind an unreviewed preflight check while a blocked release card caused the status board to report *"Release due: nothing"* ([ship-completion record](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-11-28-ship-completion-pressure.md>)).
+
+No fix to session archival, host sizing, or Git locking could solve that problem, because nothing had crashed. The swarm was active, yet it had lost its shape. Before turning to how we taught the environment to sense and regulate that shape, it helps to look closely at the shape of the research problem itself—because changing how agents organise and changing how a combinatorial problem is decomposed turn out to be two halves of the same shift.
+
+---
+
+[← I. From coordinator to custodian](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) · [III. The shape of the work →](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>)
+
+**Sources:**
+
+- The series' journal sources: the [owner's reflection](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-reflection.md>), [editorial intent](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-editorial-intent.md>), [narrative structure](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-narrative-structure.md>) and the [draft with its source audit](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-article-draft/editorial-apparatus.md>).
+- The [custody-recovery delta](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-11-28-custody-recovery.md>); incidents for [Antigravity's shared workspace](<https://github.com/lmmx/mibz2/blob/master/frontier/incidents/2026-11-29T111000Z-7a4e1c.md>) and [Codex's missing archive](<https://github.com/lmmx/mibz2/blob/master/frontier/incidents/2026-11-30T114003Z-ed44c9.md>); the [reconnect recovery](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-01-pulse-reconnect-drain-recovery-applied.md>).
+- The [cross-swarm barrier diagnosis](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-30-pulse-cross-swarm-barrier.md>), the [local-custody barrier repair](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-11-30-pulse-local-custody-barrier.md>) and the [30 November pulse ledger](<https://github.com/lmmx/mibz2/blob/swarm/run/20261130T093757Z-ab2ffa/run.json>).
+- The [1 December 40-peer run ledger](<https://github.com/lmmx/mibz2/blob/swarm/run/20261201T183807Z-54164e/run.json>) and its [stop record](<https://github.com/lmmx/mibz2/commit/060682a2cb3bb8234da7e5f80943fe27305bd989>).
+- [Availability, not reawakening](<https://github.com/lmmx/mibz2/blob/master/research/event-stigmergy-shadow/README.md#refinement-availability-not-reawakening>); James Urquhart, *Flow Architectures* (O'Reilly, 2021).
+- The [0.5.23 release readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-01-release-0-5-23-complete.md>) and the [ship-completion record](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-11-28-ship-completion-pressure.md>).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
+# Letting go, III: the shape of the work
+
+Splitting a hard search into small exact pieces lets waves of agents make real progress even when no single candidate yet beats the decoder.
+
+1 December 2026 · 9 min read · [Meta](<#two-payoffs-of-decomposing-into-parts>)
+
+*Letting go* is a series in five parts: [I. From coordinator to custodian](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) · [II. Things fall apart](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-2-things-fall-apart/index.md>) · **III. The shape of the work** · [IV. The stigmergic turn](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>) · [V. The splendour of the short-term Idea](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>).
+
+## Policies, distance fields, and the effective geometry of a network
+
+Return now to the London Underground, equipped with the rhizome's insistence that a network need not be read as a tree.
+
+In an earlier project on simulated journeys across the London transport network, I worked with a graph attention neural network—as I recall it, using a shared model with separate heads or a similar setup, though the exact architecture and metrics remain to be verified against the original code. Simulating all-pairs journeys with realistic travel, interchange, and expected waiting times is computationally manageable on a modern computer; once you have those simulated timings, two outputs answer very different questions:
+
+1. **A next-hop policy** takes your current station and your destination and tells you the single action to take *right now*—for instance, board the Northern line southbound from King's Cross. Because the policy is conditioned on the destination across the full graph, it can avoid locally tempting but globally inferior moves without ever prescribing a complete itinerary upfront. Compose the next-hop decision at each station and a full route emerges step by step. (In a natural extension I have not yet implemented, you could condition the same policy on perturbations—partial closures, delays, downed lines—simply by simulating the disrupted network during training.)
+2. **A distance field** skips composing individual hops altogether and predicts the best achievable travel time directly between any pair of stations. It gives you an estimated arrival time, not a route.
+
+What makes the distance field evocative is the **effective geometry** it exposes. Geographic distance on a street map is uniform; travel time across a rail network is not. Take a fast regional rail link—West Ham to Limehouse on c2c, or the high-speed Javelin link from Stratford International to King's Cross St Pancras, roughly seven minutes compared with half an hour or more via ordinary Underground connections (illustrative recollections rather than timetable checks). A fast connection *pinches* two geographically distant points tightly together. The relevant distance between two places depends on the accessible velocity of the medium connecting them—walking, driving, Underground, high-speed rail—and need not even be symmetric once direction and waiting times enter.
+
+Why does a transport model belong in a series about autonomous coding swarms? Because for months I had been attacking algorithmic research in an **arborescent** way: start from the decoder as it stands, branch into candidate solution A, build it, time it, watch it fail, backtrack, try avenue B, iterate or backtrack again to avenue C. When an avenue works immediately, tree search feels brisk. When you are facing a hard combinatorial problem and the obvious large wins have already been harvested, serial branching turns into banging your head against a wall.
+
+---
+
+## The Macarena and the cost of compressed notation
+
+The core bottleneck of bzip2 decompression is inverting the Burrows–Wheeler transform (BWT). Mathematically, the navigation table inside a bzip2 block specifies a **permutation**—a bijective rearrangement of rows—whose orbit recovers the original bytes one position at a time. Walking that table row by row means chasing one dependent memory address per byte, exposing cache latency at every step.
+
+There are more compact ways to represent a permutation's structure. When we shifted from an explicit row walk to interval induction and labelled first-return maps, we replaced long stretches of single-byte steps with reusable symbols that emit whole words at a stroke (first explored in [From Bottlenecks to Better Algorithms](<https://lmmx.github.io/mibz2/blog/2026-11-26-from-bottlenecks-to-better-algorithms/>)).
+
+To feel why that helps—and where the trap lies—imagine you are being timed on how fast you can get a stranger who has never danced the **Macarena** to perform it from scratch. One method is to spell out every move linearly: *left hand forward, right hand forward, turn left hand over, turn right hand over…* A compressed notation introduces reusable abstractions: *put left hand forward, repeat for the other arm; turn hand over, repeat for the other arm; repeat the chorus.* Once the dancer knows your shorthand, performing the dance is compact and rapid.
+
+Now watch what happens to the stopwatch. You are not timed only on the performance; you are timed on *teaching the notation plus performing the dance*. If explaining your clever shorthand takes longer than simply calling out the steps one by one, you still lose.
+
+That is the exact wall we kept hitting in [mibz2](<https://github.com/lmmx/mibz2>). Offline counterfactual studies on 116 held-out Wikidata blocks ([catalogue](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/catalog.json>) and [programme record](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-30-permutation-research-programme.md>)) showed that compact labelled first-return structures hold huge consumer value: against an 80.21 ms prebuilt four-lane control on a baseline virtual machine, three exact reused-word representations cut consumer time to 40.10 ms, 27.95 ms, and 25.88 ms—up to a threefold consumer speedup. The catch sat in the construction column: building those representations offline took between 8.8 and 11.3 seconds. A separate online constructor study pushed a native contraction down to 95.94 ms, yet even its bare preprocessing-and-chase floor (30.6 ms) already exceeded the roughly 24 to 25 ms matched budget available to beat the decoder. Candidate after candidate worked beautifully on the consumer side and died on total cost (construction plus execution).
+
+---
+
+## The Permutation Atlas and Constructor Golf
+
+Throwing away every candidate that misses today's whole-decoder budget is arborescent thinking: pass or fail, keep or discard. The alternative—reorganising the research problem itself so it matches a rhizomatic swarm—is what we built as the [**Permutation Atlas**](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/README.md>).
+
+Instead of treating each algorithm as an all-or-nothing race to production, the atlas separates the mathematical territory into **four independently acquired obligations** (ordinary work claims, *not* permanent agent roles):
+
+1. **Product discovery** asks: *what exact mathematical object would be worth having if construction were cheap?* It produces contracts, structural censuses, obstructions, and prebuilt consumer witnesses.
+2. **Constructor golf** asks: *what is the cheapest exact online way to build that object?* Like code golf, it keeps comparable records even while the production threshold stays out of reach. Cutting an online constructor from 523 ms to 313 ms—bringing combined construction and execution from 627 ms down to 414 ms—is real mathematical-software progress even while the shipped decoder sits at 256 ms total.
+3. **Independent software incubation** extracts exact, generic permutation primitives into a standalone Rust crate—useful across distributions and workloads outside mibz2, without hiding application-specific transcripts inside the library.
+4. **Atlas valuation** prices those records against the *current* decoder baseline and budget, keeping historical witnesses, online records, and production adoption distinct.
+
+This is where the Underground distance field pays its rent. A new reusable primitive—a cheaper band-space composition, a faster cut sampler—*pinches* two representations closer together the way a high-speed rail link pinches Stratford International and St Pancras, collapsing the effort required to get from one form to another. Atlas valuation acts, in effect, as the travel-time metric across that terrain: it prices how many milliseconds still separate an intermediate representation from today's decoder budget. Of course the atlas is an organising structure for human and agent research rather than a learned neural policy or shortest-path solver, yet the shift in perspective is concrete: instead of walking one blind corridor from today's decoder to a hypothetical finished replacement, waves of participants map out reusable ingredients across several parts of the algorithm, and an improvement found while golfing one constructor can shorten the path to another representation altogether.
+
+Arborescent Trial-and-Error versus the Decoupled Permutation Atlas
+
+Escaping all-or-nothing branching. Instead of discarding every whole-system candidate whose constructor misses today's budget (top left), the Permutation Atlas (right) decouples product value, online construction cost, generic library incubation, and current decoder valuation into durable, independently takeable obligations. The travel-time geometry vignette (bottom left) shows the guiding analogy of fast links pinching distant points together, not a learned policy inside the repository.
+
+Constructor golf is already more than a thought experiment. Within a single day of opening the programme on 30 November, independent participants ran six measured online iterations on a single-round disjoint-class contraction within the short-word envelope (a distinct product and regime from the full multi-round offline RePair witness, verified byte-exact across thousands of synthetic and real Wikidata blocks; see the constructor receipts for iterations [two](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-11-30-band-bipartite-f1a.md>), [three](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v3-interval-replay.md>), [four](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v4-bipartite-wiring.md>), [five](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v5-packed-rank-wiring.md>), and [six](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v6-sampled-cut-direct-elim.md>)). On a quiet cold baseline virtual-machine cell over 116 held-out Wikidata blocks, online construction fell steadily from roughly 523 ms at the second iteration down to 313 ms at the sixth—a 40% reduction in comparable online construction cost—while total time (construction plus execution, 414 ms) still sat openly above the shipped decoder's 256 ms control. Just as important, the frozen gates held firm: an [independent valuation audit](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/valuations/2026-12-01-multi-interval-and-v6.md>) formally *refuted* the sixth iteration's registered rule because one native wiring threshold improved by 4.75% instead of the pre-registered 15%, and a [seventh coarse-directory attempt](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-12-01-band-bipartite-v7-coarse-directory.md>) was stopped when saving 3 ms in sorting cost more in census overhead. Progress stayed on the ledger without faking a production win.
+
+The Macarena Ledger — Constructor Golf Progression on 116 Held-Out Wikidata Blocks
+
+The Macarena ledger in chart and table form. Constructor golf tracks comparable exact online construction progress (iterations 2 through 6) without confusing an intermediate record for a production speedup or comparing the offline multi-round witness and single-round online contraction as like-for-like regimes.
+
+| Measured stage (116 held-out Wikidata blocks, single thread, VM) | Construction (ms) | Consumer (ms) | Total (ms) | Status |
+| --- | ---: | ---: | ---: | --- |
+| Offline RePair witness (multi-round short-word map, warm VM) | 8,772.0 | 40.1 | 8,812.1 | Offline witness, not comparable |
+| Online constructor, iteration 2 (cold baseline, literal-only arm) | 522.8 | 103.2 | 626.6 | First online record |
+| Online constructor, iteration 3 (interval replay) | 431.6 | 99.0 | 530.2 | 17% less construction |
+| Online constructor, iteration 4 (bipartite wiring) | 392.3 | 100.1 | 492.0 | Wiring 115.7 → 35.3 ms |
+| Online constructor, iteration 5 (packed rank wiring) | 378.7 | 97.8 | 476.4 | Comparable record |
+| Online constructor, iteration 6 (sampled cut, direct elimination) | 313.4 | 99.5 | 413.9 | 40% less construction; one bar refuted |
+| Shipped forward control (same cold baseline cell) | 136.6 | 119.9 | 255.6 | Shipped decoder |
+
+---
+
+## Two payoffs of decomposing into parts
+
+Decomposing the problem into small exact components yields two further advantages that whole-system branching misses.
+
+The first is **ideal-parts interaction analysis**. Before pouring weeks into optimising one stage of a parallel decoder, we built counterfactual zero-copy oracles that substitute an instantaneous ideal answer for each stage individually and in pairs (reported in [Complementary Bottlenecks](<https://lmmx.github.io/mibz2/blog/2026-11-26-complementary-bottlenecks/>) and [True Floor and Pooled Scan](<https://lmmx.github.io/mibz2/blog/2026-11-26-true-floor-and-pooled-scan/>)). On my desktop workstation at eight workers—the shipped configuration—making the serial scanner instantaneous saved only 3% (195 ms to 189 ms), and making table construction instantaneous saved only 6% (195 ms to 184 ms). Tested one at a time, both looked nearly dead. Idealising *both together* cut wall time by 36% (195 ms down to 125 ms), exposing a coupled bottleneck that hid behind each stage until they were measured jointly.
+
+The second is **signal-to-noise ratio**. A whole parallel decoder carries real run-to-run variance; a 1% improvement to one internal kernel vanishes inside whole-program confidence bounds, pushing you to gamble only on giant rewrites. Measure that component in isolation under controlled inputs, and small exact improvements—or memory reductions shown not to degrade speed—become readable. Whether uneven local wins across an atlas will eventually combine into an unexpected whole-decoder breakthrough remains a research hypothesis, not a theorem; small component gains never add linearly without checking interactions and adoption gates.
+
+Notice the shared cast of mind beneath both payoffs: a **systems-biological** approach to software—modelling the coupled system, decomposing it into interacting parts, and intervening where those interactions actually offer leverage rather than pushing harder on one isolated knob. In [Part IV](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>), that exact same instinct turns inward onto the swarm itself, asking how an acentric collective senses when its own cadence is drifting and upregulates the missing step. Then [Part V](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>) returns to the deeper question waiting behind the atlas: how partial, discontinuous contributions can outlive the session that wrote them.
+
+---
+
+[← II. Things fall apart](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-2-things-fall-apart/index.md>) · [IV. The stigmergic turn →](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>)
+
+**Sources:**
+
+- The series' journal sources: the [owner's reflection](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-reflection.md>), [editorial intent](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-editorial-intent.md>), [narrative structure](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-narrative-structure.md>) and the [draft with its source audit](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-article-draft/editorial-apparatus.md>).
+- The [permutation research programme](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-30-permutation-research-programme.md>), the [Permutation Atlas](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/README.md>) and its [catalogue](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/catalog.json>).
+- Constructor receipts for iterations [one and two](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-11-30-band-bipartite-f1a.md>) through [six](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v6-sampled-cut-direct-elim.md>), whose replay table gives every figure in the ledger above; the [independent valuation audit](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/valuations/2026-12-01-multi-interval-and-v6.md>) and the [seventh attempt](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/constructors/2026-12-01-band-bipartite-v7-coarse-directory.md>).
+- The ideal-parts matrix: [Complementary bottlenecks](<https://lmmx.github.io/mibz2/blog/2026-11-26-complementary-bottlenecks/index.md>) and [The decoder's true floor](<https://lmmx.github.io/mibz2/blog/2026-11-26-true-floor-and-pooled-scan/index.md>).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
+# Letting go, IV: the stigmergic turn
+
+Instead of answering every stall or writing ever longer instructions, we taught the repository to sense when the swarm loses its form and to surface the remedy.
+
+1 December 2026 · 7 min read · [Meta](<#sensate-backpressure-in-practice>)
+
+*Letting go* is a series in five parts: [I. From coordinator to custodian](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) · [II. Things fall apart](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-2-things-fall-apart/index.md>) · [III. The shape of the work](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>) · **IV. The stigmergic turn** · [V. The splendour of the short-term Idea](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>).
+
+## Three orders of intervention
+
+Recall the opening complaint in [Part I](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) about ship yapping. The deeper frustration was never about talking; it was about operating at the lowest possible level of abstraction—issuing reactive, one-off commands. Software teams often reach for a familiar analogy here: you do not answer a million user questions one by one when searchable documentation can carry the load indirectly. That is one way to frame it, though it is not really how I arrived at it myself. I found it clearer to think in terms of **three orders of intervention** when something goes wrong:
+
+- **First order — direct command:** you spot a defect and tell an agent to fix that instance. A drafted blog post reads clumsily, so you ask for a rewrite of paragraph three.
+- **Second order — the agentic turn:** you fix the instance *and* update the standing instruction that produced it—a skill file, a protocol document, or a repository instruction guide. In my own sessions, "fix this durably" means modifying the procedure so future sessions do not repeat the mistake. That is a real step forward, and you have to understand it before you can problematise it and go beyond it. Still, capitalising filenames does not solve the problem by itself; it shifts the weight onto the quality of the protocol, and it stays reactive. You still have to spot each new failure mode yourself, and no static runbook can predict every point where a multi-stage workflow will stall halfway through.
+- **Third order — the stigmergic turn:** instead of adding another standing rule demanding vigilance, you encode a **material condition the environment can sense** and pair it with an attractive, legitimate response.
+
+An everyday annoyance makes the boundary between the second and third orders clear: **waiting on irrelevant continuous-integration checks**. Our repository already has a [standing merge-gate rule](<https://github.com/lmmx/mibz2/blob/master/CLAUDE.md#the-merge-gates-every-agent-that-merges>) explaining when *not* to wait for unreachable CI jobs, alongside a [workflow-level diff classifier](<https://github.com/lmmx/mibz2/blob/master/.github/ci_scope.py>) that skips heavy decoder and packaging suites on completely classified prose and frontier-data diffs. Even with that rule written down in plain English, I still watch agents sit waiting for unrelated software builds on Markdown-only changes—polling every check on a pull request indiscriminately instead of asking which gates apply to the files they touched.
+
+That is a textbook limit of second-order prose instructions, and a natural prospective candidate for third-order sensing: deriving the exact applicable checks from the change scope and required merge rules, and surfacing only that narrowed set—so participants neither stall on unrelated builds nor bypass required verification. I have not built this check-scope sensor yet; it is a prospective example rather than something already deployed, and it would never skip a check that actually applies to the diff.
+
+The closest intuitive image for this third order is an **immune response**. Operational incident logs already let failures outlive disposable sessions so later participants can repair them. Sensed regulatory pressures go one step further: they detect when the collective itself is drifting out of form, even while every individual session looks busy and well-behaved.
+
+---
+
+## Thom's mosquito cloud and maintaining form without a king
+
+How does an acentric collective hold its shape without a commander at the centre?
+
+In my English translation of Rosenstiehl and Petitot's 1974 paper ([p. 50](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p50>), [note 10](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#fn-10>); also at [reed.spin.systems/automate-asocial](<https://reed.spin.systems/automate-asocial>)), they quote the mathematician René Thom (*Stabilité structurelle et morphogenèse*, p. 319; [source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/thom-stabilite-structurelle.md>)) on "fluid" societies, whose simplest conceptual image is a cloud of mosquitoes:
+
+> *"Each individual in the group moves randomly until it sees all its fellows in the same half-space; it then hastens to alter its movement so as to re-enter the group. Here, stability is ensured 'catastrophically' by a barrier that ensures a discontinuity in behaviour."*
+
+In Thom's mathematical sense, a *catastrophe* is not a disaster; it is a sharp, discontinuous turn in behaviour triggered by continuously changing conditions—crossing the edge where companions suddenly all lie on one side. The mosquito cloud is a conceptual toy model of that boundary discontinuity, not an empirical study of insect behaviour. No mosquito takes orders from a king at the centre or holds a global blueprint of the cloud. Its half-space switching rule is also distinct in mechanism from two neighbouring analogies: Craig Reynolds's [Boids](<https://en.wikipedia.org/wiki/Boids>) derives flock coherence from continuous local steering rules (separation, alignment, and cohesion), while gas molecules produce pressure by bouncing off an external physical wall. All three work as intuitive pictures of decentralised containment, not interchangeable physics.
+
+Applied to a coding swarm, Thom's boundary rule puts the third order in a single sentence: **you do not need a standing instruction telling agents to keep doing the release cycle; you only need to react when the system stops doing it.** Sense *departure* from form instead of endlessly prescribing the form.
+
+Rosenstiehl and Petitot themselves warn on the closing page of their article ([p. 62](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p62>)) against pushing the metaphor of acentrism too far, noting that any finite acentric network of automata could in principle be simulated by one monstrous centralising automaton. In our repository, losing form rarely means complete stillness; it means **dissolution of cadence**. Remember the overnight `v0.5.18` release stall from [Part II](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-2-things-fall-apart/index.md>): participants were busy taking research claims while the release cycle stretched and stopped moving. Telling every agent "remember to care about releases" was too vague, and manually dropping tasks into a human-curated fast lane would have dragged me straight back into reactive management. Picking up the systems-biological instinct from [Part III](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>), what the swarm needed was **upregulation**—a feedback loop whose attraction rises automatically when a release stops advancing and drops back to zero the moment the unmet dependency clears.
+
+---
+
+## Sensate backpressure in practice
+
+In the repository, this mechanism picked up a slightly grand-sounding name: [**sensate backpressure**](<https://github.com/lmmx/mibz2/blob/master/frontier/sensate-backpressure.md>). The label matters far less than what it does—and what it does *not* claim. "Sensation" here does not mean sentience; it means a deterministic, bounded projection computed by our frontier tool from real Git and GitHub state. "Backpressure" is an analogy to flow control and negative feedback, not a claim of mathematical equivalence to network backpressure theorems or proved control stability.
+
+The design keeps **three questions separate**:
+
+- **Pressure** asks *which work matters most right now?* (derived, reversible effective priority shown in the brief).
+- **Readiness** asks *when does a specific dependency allow progress?* (local continuation state, without any global watcher).
+- **Ownership** asks *who holds exclusive authority to act?* (atomic Git leases, capability checks, and frozen gates).
+
+Pressure is never permission. A sensed urgency never overrides an active lease, skips an independent safety review, waives a frozen test, or authorises new spending.
+
+Three Orders of Intervention, Thom's Mosquito Cloud, and Qualitative Self-Relieving Sensors
+
+From reactive commands to sensed form. Top: the three orders of intervention (marking CI-scope sensing as prospective and unbuilt). Bottom left: Thom's conceptual boundary-discontinuity model. Bottom right: the qualitative drift → attraction → relief cycle for each of the three deterministic sensors running in the repository's frontier brief. Each raises reversible priority on evidenced drift and clears automatically on verified relief, without assigning tasks or bypassing ownership and verification gates.
+
+Three concrete sensors already run in mibz2—each born from a real loss of cadence:
+
+1. **Workstation replenishment pressure** ([claim](<https://github.com/lmmx/mibz2/blob/master/frontier/claims/workstation-pressure.toml>)). Earlier, my desktop benchmark queue went dry for days while cloud agents chased unrelated probes, forcing me to step in and bump three prerequisites by hand. The sensor now inspects the queue, ready tags, and archived evidence bundles. Whenever every queued entry already has archived evidence, the brief derives top priority for the shortest eligible upstream path—reviewing a ready prototype, fixing a blocker, or preparing a frozen recipe—to supply useful validation work. Once replenished, the signal disappears. It fails closed on missing data, never confuses an empty repository queue with proof that the physical machine is idle across other projects, and forbids inventing busywork just to keep hardware warm.
+2. **Result-to-release and release-completion pressure** ([claim](<https://github.com/lmmx/mibz2/blob/master/frontier/claims/ship-completion-pressure.toml>)). Born directly from the overnight `v0.5.18` stall, this sensor refuses to treat a blocked release card as "nothing due." As long as accepted default-path software sits untagged—or a published release still lacks its required post-release scaling and crossover reports—the brief traces the unmet gate (review, recalibration, preflight queue pin, evidence readback, publication, or reporting) and holds top-priority attraction on that dependency until it clears, while deferring unrelated merges that would invalidate a candidate under test.
+3. **Editorial coverage pressure** ([design specification](<https://github.com/lmmx/mibz2/blob/master/frontier/EDITORIAL.md>) and [sensor implementation](<https://github.com/lmmx/mibz2/blob/master/frontier/tools/editorial_pressure.py>)). I wanted real discoveries to reach outside readers, yet watching autonomous agents write blog posts uncovered a familiar hazard: agents happily drafted posts about trivial tweaks or unverified ideas. The editorial sensor solves this without installing an editor-in-chief or a writing quota. At every fresh checkpoint, it checks new or revised session deltas against the *actual published blog corpus*. What it attracts is not an automatic post, but a bounded, atomically leased **coverage assessment**—asking a participant to read the primary evidence and existing articles and record a verdict: *already covered*, *gap*, *update needed*, or *not news*. Calling an unexciting change *"not news"* is an honourable outcome that clears the signal cleanly; only an evidenced gap attracts writing work under the blog's reader gates.
+
+There are surely limits to how far this kind of sensing can go, yet I was pleasantly surprised by how cleanly plain-English descriptions of systemic drift turned into deterministic projections in the brief. Equally revealing is what these sensors do *not* solve: every sensor has a finite horizon—unknown workstation state, unreachable APIs, or novel obstructions still show up plainly as *unknown* or *blocked* rather than being papered over, and adding a new sensor still begins with a human noticing a new way the system is losing form.
+
+Those self-relieving pressures—signals that rise on drift and vanish on verified relief instead of breeding endless work—point straight to the philosophical thread that began this whole inquiry. In [Part V](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>), we look at what those non-escalating patterns have to do with Gregory Bateson's idea of a *plateau*, and how intellectual continuity works when no single participant stays alive long enough to hold the whole story.
+
+---
+
+[← III. The shape of the work](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>) · [V. The splendour of the short-term Idea →](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/index.md>)
+
+**Sources:**
+
+- The series' journal sources: the [owner's reflection](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-reflection.md>), [editorial intent](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-editorial-intent.md>), [narrative structure](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-narrative-structure.md>) and the [draft with its source audit](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-article-draft/editorial-apparatus.md>).
+- Rosenstiehl and Petitot (1974), [p. 50 and note 10](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p50>), quoting René Thom, *Stabilité structurelle et morphogenèse*, p. 319 ([source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/thom-stabilite-structurelle.md>)).
+- [Sensate backpressure](<https://github.com/lmmx/mibz2/blob/master/frontier/sensate-backpressure.md>); the [workstation](<https://github.com/lmmx/mibz2/blob/master/frontier/claims/workstation-pressure.toml>) and [release-completion](<https://github.com/lmmx/mibz2/blob/master/frontier/claims/ship-completion-pressure.toml>) sensors; [editorial coverage](<https://github.com/lmmx/mibz2/blob/master/frontier/EDITORIAL.md>).
+- The [merge-gate rules](<https://github.com/lmmx/mibz2/blob/master/CLAUDE.md>) and the [CI scope classifier](<https://github.com/lmmx/mibz2/blob/master/.github/ci_scope.py>).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
+# Letting go, V: the splendour of the short-term Idea
+
+Short-lived sessions write with short-term ideas and the repository reads them back with long-term ones, so small pieces of work can join a long inquiry.
+
+1 December 2026 · 12 min read · [Meta](<#trusting-the-system-enough-to-let-go>)
+
+*Letting go* is a series in five parts: [I. From coordinator to custodian](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) · [II. Things fall apart](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-2-things-fall-apart/index.md>) · [III. The shape of the work](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-3-the-shape-of-the-work/index.md>) · [IV. The stigmergic turn](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>) · **V. The splendour of the short-term Idea**.
+
+## Plateaus, non-escalation, and waking up to the work
+
+Parts I through IV traced a practical arc: replacing a central coordinator with a custodian and shared frontier, learning which distributed-systems assumptions broke across harnesses and hosts, decomposing combinatorial search into reusable exact ingredients, and teaching the environment to sense its own drift. Underneath all four instalments sits the quieter question that first drew me to *A Thousand Plateaus*: if no single participant stays alive long enough to carry the whole investigation in its head, what holds the intellectual work together—and what keeps a lively swarm from escalating into noise?
+
+Near the end of the introduction to *A Thousand Plateaus* (pp. 21–22 in Brian Massumi's translation; [source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/deleuze-guattari-1980.md>), with direct French collation still to be done before publication), Deleuze and Guattari describe how they composed the book itself. Rather than chapters driving toward a single culmination, they worked on distinct *plateaus* in interrupted increments: *"Each morning we would wake up, and each of us would ask himself what plateau he was going to tackle, writing five lines here, ten there. We had hallucinatory experiences, we watched lines leave one plateau and proceed to another like columns of tiny ants."* Instead of forcing every thought into a predetermined narrative arc, they let the live problem in front of them take primacy and allowed connections between lines of work to cross on their own.
+
+It is hard not to hear an echo of a fresh swarm participant arriving at the frontier with `take one`—reading shared state, choosing whichever obligation matters most now, contributing a bounded piece, and departing cleanly. Yet taking that parallel seriously means refusing to cheapen the word *plateau* into a trendy synonym for "ticket."
+
+In our companion reading in `asoc-autom` ([*Finite tasks, enduring plateaus*](<https://github.com/qu-reeds/asoc-autom/blob/master/lines/tasks-and-plateaus.md>)), checking Gregory Bateson's original essay (*Steps to an Ecology of Mind*, "Bali: The Value System of a Steady State", 1949) turned up a sharper distinction than the one we had casually assumed. Bateson used *plateau* for a pattern of ongoing interaction that **does not escalate**—what replaces *schismogenesis*, the cumulative, runaway cycle where A's act provokes a stronger act from B (which Bateson compared to Richardson's equations for arms races). In his footnote on cybernetic circles (note 22), a loop runs away unless it contains at least one self-corrective link of the form *"increase in N causes decrease in M"*—and even then, whether it stays steady or runs away depends on load and timing.
+
+That cuts cleanly against two tempting shortcuts. A finite `take one` task is obviously not a Batesonian plateau. Less obviously, neither is a dormant directory of research merely because it remains fertile while nobody is working in it—that describes a **deposit** or an archive, not a self-vibrating pattern of interaction. (The often-quoted gloss of a plateau leaving an *"afterimage … that can be reactivated"* actually comes from Massumi's translator's foreword, not Deleuze and Guattari's own text.) In our repository, three timescales of work stay neatly distinct: a bounded contribution (one session's `take one`), an answerable question (a claim with a frozen stop test), and an enduring deposit of inquiry (a long-lived research programme such as the decoder's hybrid model or the permutation atlas).
+
+Where, then, does Bateson's plateau actually appear in this series? Right back in **[Part IV](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>)**. A plateau of intensity is a pattern of *regulation*, not of storage. Every self-relieving sensor in Part IV—workstation replenishment pressure that drops to zero the moment a validation run is queued, release pressure that vanishes as soon as the release and its reports ship, and editorial coverage pressure where declaring *"not news"* clears the signal instead of forcing a post—inserts a link of Bateson's self-corrective form: more unmet drift raises attraction toward the exact remedy, and verified relief pulls attraction back down. Completion must release pressure rather than breed a duty to manufacture more work. In `asoc-autom`, adding an obligation-sprawl brake turned open threads from a monotonic climb (0 to 522) into a drop (to 357) over roughly an hour—an encouraging lead rather than proof of steady-state stability here, since one hour in a smaller reading repository is no guarantee in `mibz2`, and Bateson's own warning holds: the very same self-corrective circuit can still tip back into escalation if wave size and lease timing outpace relief.
+
+On that same page (p. 22), Deleuze and Guattari add a warning against *techno-narcissism*: typographical cleverness, lexical agility, or scattered vocabulary never construct a multiplicity on their own; more often they disguise an intact unity behind a fragmented surface. To attain the multiple, you need a method that actually constructs it. Sprinkling philosophical terms over a repository—or splitting one prompt into forty chat tabs—constructs nothing unless the mechanics underneath (atomic leases, append-only evidence, self-relieving pressures, and honest departure checks) actually make independent work composable.
+
+---
+
+## Writing with short-term memory, reading with long-term memory
+
+Earlier in the same introduction (p. 15 of Massumi's translation; [source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/deleuze-guattari-1980.md>)), Deleuze and Guattari draw a contrast between two kinds of memory that cuts straight to the puzzle of disposable sessions. Long-term memory, in their terms, is arborescent and centralised—*"imprint, engram, tracing, or photograph."* Short-term memory is of the rhizome or diagram type. The difference is not simply duration; the two do not apprehend the same thing. Short-term memory is not bound by contiguity or immediacy to its object; *"it can act at a distance, come or return a long time after, but always under conditions of discontinuity, rupture, and multiplicity."*
+
+Then comes the sentence that unlocks the whole mechanism:
+
+> *"The splendor of the short-term Idea: one writes using short-term memory, and thus short-term ideas, even if one reads or rereads using long-term memory of long-term concepts. Short-term memory includes forgetting as a process … Long-term memory (family, race, society, or civilization) traces and translates, but what it translates continues to act in it, from a distance, offbeat, in an 'untimely' way, not instantaneously."*
+
+It is easy to get this mapping backwards—and tempting to claim that a short-term Idea survives *because* it gets saved as a durable file in Git. Look closer at the passage, and that gets the two sides swapped. The committed delta, the verified receipt, the JSON catalogue entry: in Deleuze and Guattari's vocabulary, those fixed records are the **tracing**—they belong on the side of long-term memory, imprint and engram. **The persistence of the artefact is not itself the persistence of the short-term Idea.** Left unopened on disk, or venerated as a settled verdict, a committed file is just a dead trace.
+
+Read the right way round, the division of labour becomes much sharper—matching how I actually experience the repository:
+
+- **Disposable participants write with short-term Ideas.** A fresh session arrives inside a bounded context without dragging yesterday's conversational history behind it, enters one concrete problem, and writes a sharp local result—an exact structural identity, a constructor iteration, a clean refutation.
+- **The frontier, synthesis passes, and the human owner read and reread with long-term concepts.** Stepping back across dozens of deltas, catalogue rows, and decoder measurements is long-term apprehension: tracing and translating local acts into a global picture.
+- **The Idea is what continues to act inside the tracing, from a distance, offbeat, untimely.** Continuity does not live in a single surviving context window, nor merely in bytes stored in Git. It can happen when an exact local discovery recorded by a vanished session unexpectedly reshapes a different inquiry later, without anyone having to inherit the session that first wrote it.
+
+That also gives *"Short-term memory includes forgetting as a process"* real teeth instead of reducing it to tidying away chat transcripts. Think back to [Paradigm 3's finding](<https://www.paradigm3.org/research/swarms>) from [Part I](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>): restarting a single agent with fresh contexts beat continuous long sessions—and even beat multi-agent swarms—at matched token budgets. Forgetting is not an unfortunate side effect of context limits; it is an active process that stops yesterday's accumulated priors from calcifying into a fixed root before the next pass begins. Of course a language model's context window is not biological memory, and I am reading a philosophical distinction to clarify how discontinuous work composes, not making a claim about neuroscience.
+
+---
+
+## Map, tracing, and the Permutation Atlas
+
+Calling a repository directory the [**Permutation Atlas**](<https://github.com/lmmx/mibz2/blob/master/frontier/atlas/README.md>) invites an obvious philosophical shortcut: *A Thousand Plateaus* contrasts the **map** with the **tracing** (pp. 12–14; [checked English reading in `asoc-autom`](<https://github.com/qu-reeds/asoc-autom/blob/master/lines/map-and-tracing.md>)), and an atlas is a book of maps, so surely the Permutation Atlas *is* a rhizomatic map.
+
+Resist that shortcut. Naming a directory an "atlas" does not earn a philosophical equivalence, and looking honestly at what sits inside it shows why. Much of the Permutation Atlas is unapologetically **tracing**: immutable receipts, pinned benchmark tables, canonical catalogue entries, strict schemas. The generated views of the frontier—`STATUS.md` and the prioritised brief—are deliberate tracings too, selecting and ranking a slice of the repository so readers can enter quickly. On p. 13, Deleuze and Guattari explain why a tracing is perilous: like a photograph or X-ray, it begins by selecting and isolating what it intends to reproduce, *"injects redundancies and propagates them,"* and reproduces of the rhizome *"only the impasses, blockages, incipient taproots, or points of structuration."*
+
+Yet they refuse a lazy good-versus-bad dualism between maps and tracings. On pp. 13–14 they state the method: *"the tracing should always be put back on the map."* One may even enter through a tracing—as our participants enter through the generated brief or a pinned catalogue—provided it is continually plugged back into live experimentation rather than allowed to freeze the territory.
+
+That, rather than its name, is what keeps the Permutation Atlas alive. In an arborescent workflow, a constructor slower than today's decoder is discarded as a dead end and its lemmas vanish into closed branches. In the atlas, the pinned receipt is a tracing—an exact, scoped snapshot of what held under one baseline—and **atlas valuation** puts that tracing back on the map by re-pricing old records whenever the decoder shifts, while product discovery and constructor golf can reopen an earlier result from a different entryway when a new primitive pinches two representations together.
+
+The analogy still has clean boundaries where it stops. In *A Thousand Plateaus*, a tracing is imposed by an external authority (a psychoanalyst, a bureaucracy) over something that cannot be read whole, whereas our repository files are finite, open to inspection, and governed by scripts any participant can change. And designing a medium that keeps old traces re-enterable is not the same as having already proved an unexpected cross-fertilisation: whether uneven constructor-golf increments and product discoveries will eventually combine across lines of inquiry to produce a breakthrough whole-decoder speedup remains a live hypothesis. What the medium already achieves is quieter and real: it prevents partial exact knowledge from being destroyed merely because its originating session ended before the whole-system payoff arrived.
+
+non-escalating plateaus, fixed traces, and short-term Ideas acting at a distance
+
+Non-escalating plateaus of intensity (upper bands), a quiet sediment of fixed traces deposited in Git (lower band), and disposable short-term trajectories that enter, leave an exact trace, and vanish across fissures. Putting a tracing back on the map lets an earlier short-term Idea act at a distance, offbeat and untimely, in a later, unrelated inquiry—illustrating the repository's conceptual design rather than biological memory or a demonstrated cross-fertilisation.
+
+---
+
+## Without a General: states, not fixed seats
+
+This brings the series full circle to the automata-theory paper that first caught Deleuze and Guattari's attention in Rosenstiehl and Petitot (1974; [my English translation](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md>); [reading site](<https://reed.spin.systems/automate-asocial>)).
+
+In the classic *Firing Squad* synchronisation problem formulated by E. F. Moore in 1964 ([p. 52](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p52>)), there *is* still a general sitting at one end of a line of identical soldiers: at time zero, the general awakens and initiates communication, while each soldier exchanges state only with its immediate neighbours until every soldier enters the "fire" state simultaneously. Rosenstiehl's 1966 generalisation dispensed with the dedicated end-of-line general—and even with the line itself—proving that in any connected network, *any* automaton can serve as initiator. That is the exact theorem behind the sentence we drew on in [Part I](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) ([p. 53](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p53>)): taking the initiative to activate the collectivity does not reintroduce a hierarchy.
+
+By p. 21 of *A Thousand Plateaus* ([source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/deleuze-guattari-1980.md>)), Deleuze and Guattari compress the whole lineage into a single clause: the rhizome is
+
+> *"an acentered, nonhierarchical, nonsignifying system without a General and without an organizing memory or central automaton, defined solely by a circulation of states."*
+
+Notice how **"without an organizing memory"** joins [Part I](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) (dropping the central coordinator) straight to Part V (dropping persistent session memory) in four words. A coding repository is not a synchronous cellular automaton executing a firing-squad algorithm, and I make no claim about Deleuze and Guattari's personal relationship with computing hardware. What stays strikingly current in that formulation is the operational stance: treat participants as interchangeable, state-bearing instances passing through a shared medium, keep synchronisation local to real dependencies, and let durable traces, continually put back on the map, carry continuity across time—not a central General or an organising session.
+
+---
+
+## Trusting the system enough to let go
+
+We return now to where [Part I](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>) began: *if you love something, let it go.*
+
+Across these five parts—dropping the coordinator for a custodian who initiates without ruling, learning from the failures of preservation, portability, global barriers, and physical host limits, reorganising combinatorial search into an atlas, introducing self-relieving sensors for systemic drift, and separating short-term writing from long-term reading—the lesson holds steady. Letting go has nothing to do with indifference or blind faith. You can only relinquish valuable unfinished work when the environment around it makes honest continuation more likely than silent drift.
+
+Nor does the human disappear. Designing for absence is not an abdication of ownership; it is a change in the *kind* of attention you spend. I still set the constitutional frame: the research north star, the spending ceilings, the frozen experimental invariants, and the narrow boundary of owner-reserved decisions. What changes is what fills the hours between those decisions. Instead of sitting at the hub of a star—translating findings into bespoke prompts, answering hesitations in real time, and spending scarce attention on process theatre—you step back to problem formation: noticing which assumptions broke, shaping new representations such as the Permutation Atlas, introducing a new sensor when the collective loses cadence, and reading verified results with fresh eyes. And because participants operate inside durable rules rather than private chat threads, they are starting to take part in problem formation too—proposing claims, falsifying dead ends, golfing constructors, and repairing the protocols that govern them.
+
+The open empirical limits stay plainly on the table beside those possibilities:
+
+- **Efficiency and cache economics remain unmeasured:** I have not run a matched-token comparison testing whether this acentric swarm beats a restarted solo agent or a coordinated team ([Paradigm 3](<https://www.paradigm3.org/research/swarms>)'s stepping-on-toes overhead remains an open question), nor measured the prompt-cache hits given up by fresh disposable sessions.
+- **Cross-harness parity and host scaling are unfinished:** Codex's blocked outbound GitHub API host and missing native archive, manual discipline after reconnect inventory loss, and the 40-peer shared-devbox CPU ceiling (with smaller separate devbox batches still prospective) remain real boundaries.
+- **Several pieces remain prospective or open:** CI-scope sensing has not yet been built, unexpected cross-fertilisation across the Permutation Atlas remains a hypothesis rather than a demonstrated production breakthrough, and multi-user collaboration across separate harnesses and subscriptions is a future possibility rather than an established workflow.
+
+Even with those limits in plain view, the centre of gravity has shifted. Once you see a repository hold its own invariants, route around broken assumptions, sense its own stalls, and let exact partial discoveries outlive the coming and going of disposable sessions, going back to ship yapping feels like returning to manual relaying. I am putting these mechanisms, failures, and open questions into the open in the hope that other practitioners will test them, break them, and improve on them—so that more of our scarce human attention goes back to thinking, and less to talking machines through the mechanics of their own work.
+
+---
+
+[← IV. The stigmergic turn](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-4-the-stigmergic-turn/index.md>)
+
+**Sources:**
+
+- The series' journal sources: the [owner's reflection](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-reflection.md>), [editorial intent](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-editorial-intent.md>), [narrative structure](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-narrative-structure.md>) and the [draft with its source audit](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-autonomous-swarm-article-draft/editorial-apparatus.md>).
+- The [owner's notes on plateaus and the short-term Idea](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-01-rhizome-article-notes.md>).
+- Deleuze and Guattari, *A Thousand Plateaus*, "Introduction: Rhizome", pp. 12–15, 21–22; quotations from Massumi's English, located by the [asoc-autom source record](<https://github.com/qu-reeds/asoc-autom/blob/master/sources/deleuze-guattari-1980.md>); the French remains to be collated.
+- asoc-autom's readings [*Finite tasks, enduring plateaus*](<https://github.com/qu-reeds/asoc-autom/blob/master/lines/tasks-and-plateaus.md>) (Gregory Bateson, *Steps to an Ecology of Mind*, "Bali: The Value System of a Steady State", 1949) and [*Map and tracing*](<https://github.com/qu-reeds/asoc-autom/blob/master/lines/map-and-tracing.md>).
+- Rosenstiehl and Petitot (1974), [pp. 52–53](<https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md#p52>) on the firing squad; E. F. Moore (1964) and P. Rosenstiehl (1966), as cited there.
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
 # A leaner expander for bzip2's first run-length step
 
 Spotting runs with half the vector loads and writing them without library calls nearly halves bzip2's run-length stage, decoding ordinary text about 7% faster.
