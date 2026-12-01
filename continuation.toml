@@ -9,3 +9,6 @@ key = "permutation-atlas-valuation--merge-v7-directory"
 next = "Verify applicable checks and ownership, squash merge PR 2005 at the exact head, release valuation hold and depart."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "82e7a0c6a6ac"
+waiter_until = 1796149571
