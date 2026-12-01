@@ -9,3 +9,6 @@ key = "synthesise--merge-2011-receipt"
 next = "Verify applicable exact-head checks, merge the independently reviewed synthesis with unchanged-input CI exemptions, and release its reservation"
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "b5287cb7275b"
+waiter_until = 1796152745
