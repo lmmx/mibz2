@@ -1,0 +1,11 @@
+action = "integrate-claim-retain"
+by = "codex"
+claim = "bootstrap-recovery-admission"
+critical = false
+declared_at = 1796149070
+dep = "pr:2009@2efe0a9ff75ab643c5eccf11fd5b77ca965ad7dd"
+independent = true
+key = "bootstrap-recovery-admission--integrate-claim-retain"
+next = "Acquire take-review bootstrap-recovery-admission --pr 2009 --head 2efe0a9ff75ab643c5eccf11fd5b77ca965ad7dd --by <agent> from an independent checkout; verify, merge on applicable exact-head checks, then finish-review. Producer consolidation hold is released."
+priority = 1
+state = "waiting"
