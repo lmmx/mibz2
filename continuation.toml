@@ -1,0 +1,11 @@
+action = "merge-consolidation-2010"
+by = "codex"
+claim = "pulse-durable-terminal-receipts"
+critical = false
+declared_at = 1796148882
+dep = "pr:2010@d0dadeeda1befdac770e828356e98a45c2b3b553"
+independent = false
+key = "pulse-durable-terminal-receipts--merge-consolidation-2010"
+next = "Verify applicable exact-head checks, merge the consolidation, release its hold and depart."
+priority = 1
+state = "waiting"
