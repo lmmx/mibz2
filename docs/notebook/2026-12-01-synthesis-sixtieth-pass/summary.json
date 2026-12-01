@@ -1,0 +1,349 @@
+{
+  "constructor_counterfactuals": [
+    {
+      "arm": "v8_B2_compact",
+      "build": "baseline",
+      "ce_ms": 409.266979,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 273.790305,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 20.259382,
+      "paired_gap_min_ms": -5.924951,
+      "paired_gap_ms": 9.168023,
+      "pairs": 7,
+      "positive_pairs": 6,
+      "zero_rank_wire_remainder_ms": 280.660268
+    },
+    {
+      "arm": "v8_B3_compact_4l",
+      "build": "baseline",
+      "ce_ms": 410.735619,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 256.368376,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 30.142921,
+      "paired_gap_min_ms": 16.853981,
+      "paired_gap_ms": 25.07884,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 281.11319
+    },
+    {
+      "arm": "v8_B4_lit_only",
+      "build": "baseline",
+      "ce_ms": 395.219712,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 273.790305,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 16.955185,
+      "paired_gap_min_ms": -34.969788,
+      "paired_gap_ms": 0.468373,
+      "pairs": 7,
+      "positive_pairs": 4,
+      "zero_rank_wire_remainder_ms": 274.434369
+    },
+    {
+      "arm": "v8_B4_lit_only_4l",
+      "build": "baseline",
+      "ce_ms": 389.919394,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 256.368376,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 21.673663,
+      "paired_gap_min_ms": 5.194094,
+      "paired_gap_ms": 13.805776,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 271.376186
+    },
+    {
+      "arm": "v8_B2_compact",
+      "build": "baseline",
+      "ce_ms": 416.044407,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 267.281667,
+      "mode": "WARM",
+      "paired_gap_max_ms": 41.497319,
+      "paired_gap_min_ms": 9.376825,
+      "paired_gap_ms": 17.072316,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 284.572815
+    },
+    {
+      "arm": "v8_B3_compact_4l",
+      "build": "baseline",
+      "ce_ms": 422.238273,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 266.985641,
+      "mode": "WARM",
+      "paired_gap_max_ms": 67.287404,
+      "paired_gap_min_ms": 5.99296,
+      "paired_gap_ms": 20.386902,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 287.221364
+    },
+    {
+      "arm": "v8_B4_lit_only",
+      "build": "baseline",
+      "ce_ms": 403.038175,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 267.281667,
+      "mode": "WARM",
+      "paired_gap_max_ms": 33.605942,
+      "paired_gap_min_ms": -6.977643,
+      "paired_gap_ms": 14.483422,
+      "pairs": 7,
+      "positive_pairs": 5,
+      "zero_rank_wire_remainder_ms": 281.765089
+    },
+    {
+      "arm": "v8_B4_lit_only_4l",
+      "build": "baseline",
+      "ce_ms": 392.712202,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 266.985641,
+      "mode": "WARM",
+      "paired_gap_max_ms": 14.15697,
+      "paired_gap_min_ms": -26.379452,
+      "paired_gap_ms": 7.458272,
+      "pairs": 7,
+      "positive_pairs": 5,
+      "zero_rank_wire_remainder_ms": 272.483351
+    },
+    {
+      "arm": "v8_B2_compact",
+      "build": "native",
+      "ce_ms": 386.030715,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 260.883508,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 20.965854,
+      "paired_gap_min_ms": 12.412542,
+      "paired_gap_ms": 16.790152,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 275.708174
+    },
+    {
+      "arm": "v8_B3_compact_4l",
+      "build": "native",
+      "ce_ms": 388.652642,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 252.484728,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 31.798444,
+      "paired_gap_min_ms": 10.057808,
+      "paired_gap_ms": 25.549019,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 278.033747
+    },
+    {
+      "arm": "v8_B4_lit_only",
+      "build": "native",
+      "ce_ms": 376.218703,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 260.883508,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 20.513196,
+      "paired_gap_min_ms": 10.333383,
+      "paired_gap_ms": 14.552973,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 272.952127
+    },
+    {
+      "arm": "v8_B4_lit_only_4l",
+      "build": "native",
+      "ce_ms": 372.20588,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 252.484728,
+      "mode": "EVICT64",
+      "paired_gap_max_ms": 38.430978,
+      "paired_gap_min_ms": 6.334726,
+      "paired_gap_ms": 18.01134,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 268.475865
+    },
+    {
+      "arm": "v8_B2_compact",
+      "build": "native",
+      "ce_ms": 389.876934,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 256.839627,
+      "mode": "WARM",
+      "paired_gap_max_ms": 27.458788,
+      "paired_gap_min_ms": 15.098042,
+      "paired_gap_ms": 21.493992,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 279.123798
+    },
+    {
+      "arm": "v8_B3_compact_4l",
+      "build": "native",
+      "ce_ms": 392.514238,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 253.315448,
+      "mode": "WARM",
+      "paired_gap_max_ms": 45.127973,
+      "paired_gap_min_ms": 22.867314,
+      "paired_gap_ms": 29.213611,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 280.379455
+    },
+    {
+      "arm": "v8_B4_lit_only",
+      "build": "native",
+      "ce_ms": 379.368337,
+      "control": "ctrl_fwd",
+      "control_ce_ms": 256.839627,
+      "mode": "WARM",
+      "paired_gap_max_ms": 39.644975,
+      "paired_gap_min_ms": 8.231057,
+      "paired_gap_ms": 17.667475,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 275.393186
+    },
+    {
+      "arm": "v8_B4_lit_only_4l",
+      "build": "native",
+      "ce_ms": 373.308392,
+      "control": "ctrl_fwd_4lane",
+      "control_ce_ms": 253.315448,
+      "mode": "WARM",
+      "paired_gap_max_ms": 28.67538,
+      "paired_gap_min_ms": 15.332806,
+      "paired_gap_ms": 18.001714,
+      "pairs": 7,
+      "positive_pairs": 7,
+      "zero_rank_wire_remainder_ms": 270.808637
+    }
+  ],
+  "constructor_raw_rows_checked": 580,
+  "consumer_summary_rows_checked": 30,
+  "consumer_tradeoffs": [
+    {
+      "band_constructor_saving_needed_ms": 41.45,
+      "band_minus_edge_bytes": -3631760,
+      "band_ms": 86.16,
+      "build": "baseline",
+      "edge_ms": 44.71,
+      "family": "top_2gram",
+      "mode": "warm",
+      "visits": 4749592
+    },
+    {
+      "band_constructor_saving_needed_ms": 24.97,
+      "band_minus_edge_bytes": -3631760,
+      "band_ms": 99.94,
+      "build": "baseline",
+      "edge_ms": 74.97,
+      "family": "top_2gram",
+      "mode": "cold",
+      "visits": 4749592
+    },
+    {
+      "band_constructor_saving_needed_ms": 25.01,
+      "band_minus_edge_bytes": 2570320,
+      "band_ms": 58.15,
+      "build": "baseline",
+      "edge_ms": 33.14,
+      "family": "top_3gram",
+      "mode": "warm",
+      "visits": 2832044
+    },
+    {
+      "band_constructor_saving_needed_ms": 20.44,
+      "band_minus_edge_bytes": 2570320,
+      "band_ms": 73.26,
+      "build": "baseline",
+      "edge_ms": 52.82,
+      "family": "top_3gram",
+      "mode": "cold",
+      "visits": 2832044
+    },
+    {
+      "band_constructor_saving_needed_ms": 40.14,
+      "band_minus_edge_bytes": -3631760,
+      "band_ms": 84.48,
+      "build": "native",
+      "edge_ms": 44.34,
+      "family": "top_2gram",
+      "mode": "warm",
+      "visits": 4749592
+    },
+    {
+      "band_constructor_saving_needed_ms": 25.04,
+      "band_minus_edge_bytes": -3631760,
+      "band_ms": 98.74,
+      "build": "native",
+      "edge_ms": 73.7,
+      "family": "top_2gram",
+      "mode": "cold",
+      "visits": 4749592
+    },
+    {
+      "band_constructor_saving_needed_ms": 26.49,
+      "band_minus_edge_bytes": 2570320,
+      "band_ms": 58.41,
+      "build": "native",
+      "edge_ms": 31.92,
+      "family": "top_3gram",
+      "mode": "warm",
+      "visits": 2832044
+    },
+    {
+      "band_constructor_saving_needed_ms": 19.8,
+      "band_minus_edge_bytes": 2570320,
+      "band_ms": 71.83,
+      "build": "native",
+      "edge_ms": 52.03,
+      "family": "top_3gram",
+      "mode": "cold",
+      "visits": 2832044
+    }
+  ],
+  "sources": {
+    "constructor_baseline": {
+      "commit": "b7c881dc938752213c6699e140144d0560b7620a",
+      "path": "research/permutation-constructor-probes/band-bipartite-f1a/data/v8/baseline.txt",
+      "sha256": "68789ba33cdca65af048ed446ba66bbc9846e8ace00cdc032f3d88d84b79c695"
+    },
+    "constructor_native": {
+      "commit": "b7c881dc938752213c6699e140144d0560b7620a",
+      "path": "research/permutation-constructor-probes/band-bipartite-f1a/data/v8/native.txt",
+      "sha256": "18cca3d949b5b74ef40a3fc0ba1a1b35c712f3d555e992ac45c05660d5f2eb53"
+    },
+    "constructor_phases": {
+      "commit": "b7c881dc938752213c6699e140144d0560b7620a",
+      "path": "research/permutation-constructor-probes/band-bipartite-f1a/src/band_bipartite.rs",
+      "sha256": "2cfe1584a472ae53fd9e58ddc3b6a2c21438a3517fb4ecdf5277737d72c8398f"
+    },
+    "constructor_runner": {
+      "commit": "b7c881dc938752213c6699e140144d0560b7620a",
+      "path": "research/permutation-constructor-probes/band-bipartite-f1a/src/main.rs",
+      "sha256": "a15e00697ec1fa1c8479b152bfdf5884823ca8e1a0fd9e9f90c0fc95d86c5065"
+    },
+    "product_baseline": {
+      "commit": "6c6cb151ab9874eb71934e934ed35100cfc4dc21",
+      "path": "research/permutation-product-probes/return-bands-consumer-bench/data/baseline.tsv",
+      "sha256": "ff0eefd66a830a87f5ee421603e512b15082ee9f8af15dba9298320a3b6728a7"
+    },
+    "product_native": {
+      "commit": "6c6cb151ab9874eb71934e934ed35100cfc4dc21",
+      "path": "research/permutation-product-probes/return-bands-consumer-bench/data/native.tsv",
+      "sha256": "2736000543604aac3e0c279cb5bfc0d4c6dfaee4a391d012962ace132cede599"
+    },
+    "product_runner": {
+      "commit": "6c6cb151ab9874eb71934e934ed35100cfc4dc21",
+      "path": "research/permutation-product-probes/return-bands-consumer-bench/src/main.rs",
+      "sha256": "339d114c047b044652541f1ac2641d4eed764a744d5ae50111977b716d12193e"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+id = "recovery-projection-parity"
+title = "Unify recovery projection observations for brief and recruitment"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = ["frontier/tools/pressure_relief.py", "frontier/tools/swarm.py", "tests/test_pressure_relief.py", "tests/test_swarm.py"]
+mechanisms = ["sensate-flow-regulation", "pressure-relief-enablement"]
+needs_louis = ""
+question = "Repair the stopped flux 20261201T211612Z-3e0dd1 recovery projection discrepancy through the existing pressure-relief adapter. Follow-on to completed sensate-flow-regulation and pressure-relief-enablement; no new scheduler."
+why = "Brief exposed blog admission remedy consolidate:bounded-decoder-memory-and-cache while flux saw no remedy on matched state."
+stop_test = "Freeze matched research/blog observations before implementation. Both adapters must return the same authoritative projection including linked trunk cards; stale PR or master observations and failed reads must fail closed. Test held remedies, unknown state, missing capabilities, pending arrivals, regulatory scope and capacity. Preserve all existing flow and stopped-run tests. No live recruitment."
+done_when = "Small shared-adapter repair with passing frozen regression and existing suites, exact-head independent review handoff, delta and released hold."
+premises = ["frontier/tools/swarm.py", "frontier/SWARM.md", "frontier/tools/pressure_relief.py", "frontier/claims/sensate-flow-regulation.toml", "frontier/claims/pressure-relief-enablement.toml"]
+links = []

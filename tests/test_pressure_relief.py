@@ -737,6 +737,151 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         self.assertIsNone(p.producer_ancestry(f, None, head))
         self.assertIsNone(p.producer_ancestry(f, base, "missing"))
 
+    def test_pr_merged_reader_and_inherited_open_pr_projection(self):
+        """Stop test (1)-(5): pressure_relief agrees with take-review on inherited merged PRs."""
+        from unittest import mock
+
+        # pr_merged helper classifies merged, open, unmerged and unreadable PRs strictly.
+        f = mock.Mock()
+        f.read_pr.return_value = {"number": 1743, "state": "closed", "merged": True}
+        self.assertIs(p.pr_merged(f, 1743), True)
+        f.read_pr.return_value = {"number": 1743, "state": "open", "merged": False}
+        self.assertIs(p.pr_merged(f, 1743), False)
+        f.read_pr.return_value = {"number": 1743, "state": "closed", "merged": False}
+        self.assertIs(p.pr_merged(f, 1743), False)
+        f.read_pr.return_value = {"number": 9999, "state": "closed", "merged": True}
+        self.assertIsNone(p.pr_merged(f, 1743))
+        f.read_pr.side_effect = SystemExit("api down")
+        self.assertIsNone(p.pr_merged(f, 1743))
+
+        H = "a" * 40
+        BASE = "b" * 40
+        live = lambda lease: bool(lease.get("live"))
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True, "base": BASE})}
+        trunk_open = {"c": {"id": "c", "status": "open", "pr": 1743}}
+        card_open = {"id": "c", "status": "open", "pr": 1743}
+        anc = {(BASE, H): True}
+
+        # (1) Inherited verified-merged PR -> eligible via --recover.
+        act_ok = p.integration_action(
+            1903, H, "c", claims=trunk_open, all_holds=released, live=live,
+            card=card_open, ancestry=anc, merged_prs={1743: True},
+        )
+        self.assertEqual(act_ok.state, "eligible")
+        self.assertIn(f"take-review c --pr 1903 --head {H} --recover --by AGENT", act_ok.reason)
+        self.assertIn("inherited pr = 1743 verified merged", act_ok.reason)
+
+        # (2) Inherited non-merged PR (False) -> blocked.
+        act_unmerged = p.integration_action(
+            1903, H, "c", claims=trunk_open, all_holds=released, live=live,
+            card=card_open, ancestry=anc, merged_prs={1743: False},
+        )
+        self.assertEqual(act_unmerged.state, "blocked")
+        self.assertIn("names a different PR (#1743)", act_unmerged.reason)
+
+        # (3) Inherited PR with unknown merge state -> unknown, zero eligible supply.
+        for merged_map in ({}, {1743: None}):
+            act_unk = p.integration_action(
+                1903, H, "c", claims=trunk_open, all_holds=released, live=live,
+                card=card_open, ancestry=anc, merged_prs=merged_map,
+            )
+            self.assertEqual(act_unk.state, "unknown")
+            self.assertIn("merge state is unknown", act_unk.reason)
+
+        # (4) Changed pr, non-open head card, or non-open trunk card -> blocked even when merged.
+        cases = [
+            ({"c": {"id": "c", "status": "open", "pr": 0}}, card_open),
+            ({"c": {"id": "c", "status": "open", "pr": 1743}}, {"id": "c", "status": "open", "pr": 99}),
+            (trunk_open, {"id": "c", "status": "review", "pr": 1743}),
+            (trunk_open, {"id": "c", "status": "dropped", "pr": 1743}),
+            ({"c": {"id": "c", "status": "review", "pr": 1743}}, card_open),
+        ]
+        for claims_case, card_case in cases:
+            act_bad = p.integration_action(
+                1903, H, "c", claims=claims_case, all_holds=released, live=live,
+                card=card_case, ancestry=anc, merged_prs={1743: True, 99: True},
+            )
+            self.assertEqual(act_bad.state, "blocked", (claims_case, card_case))
+            self.assertIn("reconcile lineage", act_bad.reason)
+
+        # (5) Live producer hold stays held even with inherited merged PR.
+        live_hold = {"c": ("s", {"live": True, "holder": "prod", "base": BASE})}
+        act_live = p.integration_action(
+            1903, H, "c", claims=trunk_open, all_holds=live_hold, live=live,
+            card=card_open, ancestry=anc, merged_prs={1743: True},
+        )
+        self.assertEqual(act_live.state, "held")
+
+    def test_inherited_merged_open_pr_end_to_end_and_observe_cache_reset(self):
+        """Bare-remote end-to-end check: projection, recovery_supply, take-review and cache reset."""
+        from unittest import mock
+        tf = self.tf
+
+        c2_path = self.sb.seed / "frontier" / "claims" / "c2.toml"
+        c2_path.write_text(c2_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1))
+        tf._git(self.sb.seed, "commit", "-am", "historical merged pr=1743 on open c2")
+        tf._git(self.sb.seed, "push", "origin", "master")
+
+        producer = self._mod("prod-1903", [])
+        producer.claim("c2", "producer", 1)
+        lease = producer.holds()["c2"][1]
+        base = lease["base"]
+        (producer.REPO / "docs" / "c2-inherited.md").write_text("work on c2\n")
+        tf._git(producer.REPO, "add", "docs/c2-inherited.md")
+        tf._git(producer.REPO, "commit", "-m", "work leaving inherited pr=1743")
+        tf._git(producer.REPO, "push", "origin", "HEAD:refs/pull/1903/head")
+        head = tf._git(producer.REPO, "rev-parse", "HEAD")
+        producer.main(["frontier", "release", "c2", "--session", lease["session"]])
+
+        pr = {
+            "number": 1903, "state": "open", "merged": False, "draft": False,
+            "body": "Claim: c2\n", "base": {"ref": "master", "sha": base}, "head": {"sha": head},
+        }
+        merged_1743 = {"number": 1743, "state": "closed", "merged": True}
+        taker = self._mod("taker-1903", [pr])
+        taker.git("fetch", "-q", "origin", "refs/pull/1903/head")
+        claims = {"c2": taker._trunk_item("c2")}
+        card = p.head_card(taker, head, "c2")
+
+        # Unknown merge state gives zero eligible supply; verified merged gives 1 eligible remedy.
+        unk = p.sensed_frontier(
+            [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[pr],
+            head_cards={1903: card}, ancestry={(base, head): True}, merged_prs={},
+        )
+        self.assertFalse(unk["eligible"])
+        self.assertEqual(p.recovery_supply(unk, ordinary=0, pending=0, remaining=8), 0)
+
+        blk = p.sensed_frontier(
+            [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[pr],
+            head_cards={1903: card}, ancestry={(base, head): True}, merged_prs={1743: False},
+        )
+        self.assertFalse(blk["eligible"])
+        self.assertEqual(p.recovery_supply(blk, ordinary=0, pending=0, remaining=8), 0)
+
+        ok = p.sensed_frontier(
+            [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[pr],
+            head_cards={1903: card}, ancestry={(base, head): True}, merged_prs={1743: True},
+        )
+        self.assertEqual(p.recovery_supply(ok, ordinary=0, pending=0, remaining=8), 1)
+        self.assertIn("--recover", "\n".join(p.frontier_lines(ok)))
+
+        # observe() resets OBSERVED_MERGED_PRS on every call so stale entries never leak.
+        p.OBSERVED_MERGED_PRS[1743] = True
+        with mock.patch.object(taker, "read_open_prs", return_value=([], None)), \
+             mock.patch.object(taker, "read_workstation_queue_state", return_value={"state": "starved", "runnable": []}):
+            _, _, fresh = p.observe(f=taker)
+        self.assertTrue(fresh)
+        self.assertNotIn(1743, p.OBSERVED_MERGED_PRS)
+
+        # Live acquisition agrees with the eligible projection.
+        def _lookup(num):
+            return pr if num == 1903 else merged_1743
+        with mock.patch.object(taker, "read_pr", side_effect=_lookup):
+            taker.take_review("c2", 1903, head, "taker", 1, recover=True)
+        got = taker.holds()["c2"][1]
+        self.assertEqual((got["phase"], got["pr"], got["pr_head"]), ("integration", 1903, head))
+        self.assertEqual(got["provenance"], "unattested")
+
 
 if __name__ == "__main__":
     unittest.main()
