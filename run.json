@@ -5,11 +5,11 @@
   "custodian": "4870ff6c79b918d3",
   "custody_deadline": "2026-12-01T20:55:56Z",
   "mode": "swarm",
-  "reason": "custody checkpoint: 9/10 verified idle own-clone peers retired via individual kill (Peers 1,2,3,4,5,6,8,9,10: depart --repo exit 0, holds released/parked, PRs #2029 #2030 #2035 #2037 #2040 #2041 #2052 #2059 merged, #2046 #2047 #2058 handed off); native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1 (Peer 7 running)",
+  "reason": "final: 10 of 10 own-clone peers started from master 5fad5245 (owner-limited to 10; swarm_size 40) after Peer 1 preflight, 0 refused, 0 blocked, 0 recovery requests, 0 incidents, no refill; native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0. All 10 independently verified idle, single-worktree depart --repo exit 0, 0 active clone processes, origin holds released or parked via yield-review, and individually retired via kill (clones retained intact). Merged PRs: #2029 (ee0bfd19, i9 queue), #2030 (21850743, admit scanner-adaptive-seam-composed), #2035 (4bcb6202, editorial 5ae04bcb), #2037 (62aa1f70, editorial 56b24b1f), #2040 (be53d553, editorial 6414321b), #2041 (6bf372ab, #1940 C6 PASS + i9 queue delta), #2052 (635be795, editorial 2766716f), #2059 (69145a7e, card registration), #2064 (b7c881dc, constructor-golf v8). Durable handoffs: #1940 (parked at d7335292, ready/bench-low-thread-open-i9 + continuation), #2046 (90cdfc91), #2047 (db655eb9), #2058 (729afb25). Bounded join closed; no wakeup armed.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T18:55:56Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-01T19:39:29Z"
+  "updated_at": "2026-12-01T19:52:12Z"
 }
