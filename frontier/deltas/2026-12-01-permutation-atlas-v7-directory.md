@@ -8,5 +8,5 @@ evidence: 10a0022c9179be1fb8b0400874b05d2e4ce780ea; frontier/atlas/valuations/20
 **What changed:** Added the sampled-band-coarse-directory catalogue scope, immutable-source audit and valuation. Verified unchanged preregistration/source pins and independently passed the exhaustive directory test; 13 atlas tests and frontier check pass.
 **What's next:** Existing construction-oracle-lanes-replay and ideal-parts-model-renewal dependencies still precede a current matched price. Distinct rank/materialisation constructor research remains separate. Recurring valuation stays open for new receipts or changed dependencies.
 **Caveats:** No new timings, real-corpus exactness reproduction, production speedup or historical-record replacement. Directory test used Rust 1.99.1; source timings used Rust 1.90.0.
-**Incidents:** persisted frontier/incidents/2026-12-01T180300Z-9ce402.md; frontier/incidents/2026-12-01T180900Z-6df284.md.
+**Incidents:** persisted frontier/incidents/2026-12-01T180300Z-9ce402.md; frontier/incidents/2026-12-01T180900Z-6df284.md; frontier/incidents/2026-12-01T181347Z-d130ce.md.
 **Utility:** 2 | Makes a verified scoped failure visible to future constructor research while retaining honest unknown prices.
