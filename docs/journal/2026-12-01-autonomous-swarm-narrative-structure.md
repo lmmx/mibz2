@@ -6,7 +6,7 @@ Started 1 December 2026 at the maintainer's direction. One evolving narrative-st
 
 ## Emerging dramatic arc
 
-- Opening proposition: “where we're going, we won't need ship yapping”. The owner has now specified conversation as the next topic. See the opening movement below; the exact section title is not yet settled.
+- **Part I:** why the coordinator was dropped for a custodian and what that distinction means. Opening proposition: “where we're going, we won't need ship yapping”; conversation is a brief precursor. The rhizome and acentric systems supply the conceptual basis before the more detailed account of custody.
 - **Part two: Things fall apart.** The maintainer envisages the structure of a dramatic work and has proposed this part title. Its particular events, boundaries and function are not yet specified.
 - **Possible Part III:** the extended Tube example (next-hop policy versus distance field), followed by arborescent problem-solving, decomposition and distributed work. This is the owner's provisional placement; no final title or boundary is settled.
 - The ending and remaining dramatic arc remain open. Do not invent a settled outline from these preliminary ideas.
@@ -32,15 +32,32 @@ The next narrative movement changes gear:
 2. Return to the ship-yapping image: speech and delivery were deliberately coupled; the autonomous approach must decouple them. Hand over execution and delivery without equating absence with loss of authority.
 3. Introduce message boards as the first answer to coordination in the human's absence. The recalled Hugging Face incident (tentatively May 2026), swarm hunters/chasers and colonised wikis provide possible historical context, pending identification and verification. Keep this concise and subordinate to the repository's own story.
 4. Distinguish the author's earlier autonomous team from a swarm. Its fixed subscriptions and agent-specific PR inboxes worked as communication channels, but the pre-established routes made it difficult to redistribute capacity according to need; work could wait for long periods. This is the concrete problem that carries the narrative forward.
-5. Bring in the author's reading of Deleuze and Guattari on pre-established routes and freer communication. Preserve the Tube journey-planner example: the ability to find a route between any origin and destination rather than consulting a list of predetermined journeys. The precise passage and terminology from *A Thousand Plateaus* remain to be supplied.
+5. Bring in the author's reading of Deleuze and Guattari on pre-established routes and freer communication. Preserve the Tube journey-planner example: the ability to find a route between any origin and destination rather than consulting a list of predetermined journeys. The owner has subsequently identified the centred/acentred passage and dictated it; see Part I below. Save the extended Tube model until after the rhizome has been introduced.
 
 This movement introduces the material tension between autonomous teamwork and swarming, but its exact relationship to “Part two: Things fall apart” is not yet specified. Do not assign it to a final part, invent a crisis or resolve the arc in advance of the owner's account.
 
 The full source and thematic treatment are in the [editorial intent record](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-clarification-and-spoken-transition-to-the-swarmed-repository-1-december-2026).
 
+### Part I — Why drop the coordinator for a custodian?
+
+The maintainer explicitly identifies this as the central purpose of Part I. The opening on ship yapping and conversation motivates it, rather than constituting its substance.
+
+The emerging progression within Part I:
+
+1. Establish the author's material circumstances: the cloud harnesses permit agent work away from the desktop used for sensitive decoder benchmarks. The recollection of Antigravity's separate teamwork/swarm commands and lack of the desired swarm facility in the cloud illustrates the practical setting. Keep the vendor history subordinate to the problem; verify harness-specific claims before publication.
+2. Distinguish autonomy (agents taking decisions without repeatedly seeking permission) from the organisation of an autonomous team. The earlier team could operate autonomously while still retaining assigned roles, a coordinator, and fixed PR inbox subscriptions.
+3. Introduce the rhizome through its precise mathematical reference, not through a general defence of postmodern philosophy. The author was drawn to the finite automata and graph-theoretic account. Introduce the centred/acentred distinction from *A Thousand Plateaus*, “Introduction: Rhizome”, around pp. 16–18 of Massumi's translation, and its source in Rosenstiehl and Petitot's 1974 paper. The author prefers the term acentric.
+4. Explain the pre-established channels, single active superior, and allotted place of the arborescent system against an acentred network whose participants are characterised by their states and whose local operations can produce coordinated results without a central agency. The radicle example warns that apparent non-hierarchy can conceal hierarchy. Do not make tentative glosses of signifiance and subjectification into necessary terminology.
+5. Make the correspondence concrete: the coordinator's individual inboxes and subscriptions create routes in advance of work, constrain the circulation of information and obstruct the redistribution of capacity. Contrast the push of work to designated agents with the pull of work from a shared prioritised issue-tracker or Kanban-like environment.
+6. Lead to the coordinator/custodian distinction itself: retain responsibility for launching and safely retiring sessions without granting intellectual authority over what their workers do. The initial reflection and protocol are source material; the maintainer is still articulating this part.
+
+The precise book passage is now identified in the maintainer's dictated source; the wording must be checked against the edition before using it as a direct quotation. The paper's French text and English translation have been located in the related asoc-autom repository. See [Theme 9 and full source](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-typed-and-spoken-note-on-part-i-acentric-systems-and-dropping-the-coordinator-1-december-2026).
+
+Defer the developed Tube model and its next-hop policy/distance-field explanation until after the reader has encountered the rhizome; Part III remains the provisional placement. A brief routing image may be useful earlier, but do not develop the model before its conceptual prerequisites.
+
 ### Provisional Part III — Policies, distance fields and the shape of work
 
-The maintainer suggests deferring the extended Tube-network example to a possible Part III, distinct from the first part's explanation of why the coordinator was dropped. Keep the earlier brief journey-planner illustration where useful, but reserve the deeper mathematical example for the later argument. No title or final boundary for Part III has been settled.
+The maintainer suggests deferring the extended Tube-network example to a possible Part III, distinct from the first part's explanation of why the coordinator was dropped. The owner now emphasises that the reader must first have been introduced to the rhizome. Keep an earlier brief journey-planner illustration only where useful, and reserve the deeper mathematical example for the later argument. No title or final boundary for Part III has been settled.
 
 The following is the emerging sequence of ideas, not a finished outline:
 
