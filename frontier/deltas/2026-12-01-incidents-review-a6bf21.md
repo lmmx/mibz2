@@ -4,7 +4,7 @@ outcome: done
 evidence: d9e8572e, PRs #1996/#2004/#2005/#2009/#2010/#2011/#2019/#2053, origin/swarm/run/20261201T180701Z-f6563e (84e2c19c), frontier/tools/frontier.py:1187-1258,5584-5590
 
 **What was asked:** Review all 23 unreviewed 2026-12-01 operational incident reports under the `incidents/review-2026-12-01T163819Z-a6bf21` mutex branch and leave verified review receipts.
-**What I found:** Cold verification against PRs, origin refs, and `frontier/tools/frontier.py` resolved all 23 reports into 5 tracked, 7 resolved, 9 duplicate, and 2 transient dispositions:
+**What I found:** Cold verification against PRs, origin refs, and `frontier/tools/frontier.py` resolved all 23 reports into 5 tracked, 8 resolved, 8 duplicate, and 2 transient dispositions:
 - 4 Codex Actions log-storage redirect `Forbidden` / cancelled `mirror` `BlobNotFound` reports (`a6bf21`, `d130ce`, `2d18c0`, `7c0e61`) -> `tracked` under blocked RULES D claim `codex-env-github-api` (all four PRs #1996/#2005/#2009/#2011 merged).
 - 6 `gh pr edit` GraphQL `repository.pullRequest.projectCards` deprecations (`f1e5c9` `resolved`; `c18aba`, `a4d317`, `0639c7`, `f7ac92`, `2e2019` `duplicate`): REST `PATCH` works and all six PRs merged.
 - 4 own-clone bootstrap / missing local git identity startup reports (`e41a07`, `7c9a51` `resolved`; `9ce402`, `7b5ec1` `duplicate`).
