@@ -253,3 +253,5 @@ Louis delegated these as a class (RULES C6, 9 November 2026):
 - **compact30** (`docs/journal/compact30-channel/`) stays frozen history.
 
 The reasons are in `docs/journal/2026-11-26-rhizome/` and the cross-readings beside it.
+
+**`release swarm`** is the owner-authorised finite release scope in [frontier/SWARM.md](frontier/SWARM.md#release-swarm). Read and follow that section, including its qualified projection requirement, single-action serial fallback and unchanged custody gates; do not use the ordinary fixed target for it.
