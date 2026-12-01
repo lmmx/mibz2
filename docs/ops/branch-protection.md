@@ -1,5 +1,7 @@
 # Branch protection for master
 
+**Historical proposal — declined by the owner on 1 December 2026.** The conditional approval of 26 November is superseded. Do not apply the ruleset or run the application commands below without fresh owner approval. Existing repository-level integration and evidence safeguards remain binding. See [decision delta](../../frontier/deltas/2026-12-01-branch-protection-declined.md).
+
 This is the exact GitHub ruleset for `master`, `master-ruleset.json` beside this file. It puts
 into GitHub's settings what Louis approved on 26 November 2026
 (`frontier/deltas/2026-11-26-owner-decisions.md`), and nothing beyond it. Applying it needs an
