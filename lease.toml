@@ -7,4 +7,4 @@ expires = "2026-12-02T03:11:04+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_pressure_relief.py"]
 mechanisms = ["recovery-inherited-merged-pr"]
 base = "70fec446c8d85ab736855b8ee6df285d5f641e0e"
-released = false
+released = true
