@@ -451,10 +451,180 @@ class ScreenUnitTests(unittest.TestCase):
         self.assertEqual(pin["real_control_cpus"], [0, 1, 2, 3])
 
     def test_parse_perf_csv(self) -> None:
-        csv_text = "1234567,,cycles,1000000,100.00,,\n900000,,ref-cycles,1000000,100.00,,\n"
+        csv_text = (
+            "1234567,,cycles,1000000,100.00,,\n"
+            "900000,,ref-cycles,1000000,100.00,,\n"
+            "42000,,cpu/event=0xd1,umask=0x20/,1000000,100.00,,\n"
+            "nan,,bad-val,1000000,inf,,\n"
+        )
         parsed = runner.parse_perf_csv(csv_text)
         self.assertAlmostEqual(parsed["cycles"]["value"], 1234567.0)
         self.assertAlmostEqual(parsed["ref-cycles"]["enabled_pct"], 100.0)
+        self.assertAlmostEqual(parsed["cpu/event=0xd1,umask=0x20/"]["value"], 42000.0)
+        self.assertAlmostEqual(parsed["cpu/event=0xd1,umask=0x20/"]["enabled_pct"], 100.0)
+        self.assertIsNone(parsed["bad-val"]["value"])
+        self.assertIsNone(parsed["bad-val"]["enabled_pct"])
+
+    def test_missing_or_invalid_expected_hash_voids_run(self) -> None:
+        rows = make_synthetic_rows(12)
+        for bad_hash in (None, "", "not-a-sha256"):
+            plan = {**SAMPLE_PLAN_5, "expected_output_sha256": bad_hash}
+            res = score.evaluate_run(plan, rows, require_i9=False)
+            self.assertEqual(res["verdict"], "VOID")
+            self.assertFalse(res["receipt_eligible"])
+            self.assertTrue(any("expected_output_sha256" in v for v in res["void_reasons"]))
+
+    def test_receipt_eligible_enforces_i9_rounds_and_lanes_without_require_i9(self) -> None:
+        plan8 = {**SAMPLE_PLAN_5, "rounds": 8}
+        rows8 = make_synthetic_rows(8)
+        res8 = score.evaluate_run(plan8, rows8, require_i9=False)
+        self.assertEqual(res8["verdict"], "VALID")
+        self.assertFalse(res8["receipt_eligible"])
+        with self.assertRaises(ValueError):
+            score.build_receipt_candidate(plan8, res8, rows_path="frontier/model/r8.jsonl")
+
+        rows_no_lanes = make_synthetic_rows(12, c_admitted=10, c_walk_lanes=0, c_walk_fallback=10)
+        res_nl = score.evaluate_run(SAMPLE_PLAN_5, rows_no_lanes, require_i9=False)
+        self.assertEqual(res_nl["verdict"], "VALID")
+        self.assertFalse(res_nl["receipt_eligible"])
+
+    def test_perf_incomplete_non_clock_mux_scope_and_event_normalization(self) -> None:
+        # 1. Partial perf coverage (only 1 row has perf) must NOT pass cache_controls.
+        rows_partial = make_synthetic_rows(12)
+        for r in rows_partial[1:]:
+            r["perf"] = None
+        res_partial = score.evaluate_run(SAMPLE_PLAN_5, rows_partial, require_i9=True)
+        self.assertEqual(res_partial["verdict"], "VALID")
+        self.assertEqual(res_partial["cache_controls"], "review-required")
+        self.assertFalse(res_partial["receipt_eligible"])
+        self.assertTrue(any("incomplete perf" in w for w in res_partial["warnings"]))
+
+        # 2. Non-clock event multiplexing (LLC-load-misses < 99.9%) must require review.
+        rows_llc = make_synthetic_rows(12)
+        rows_llc[0]["perf"]["events"]["LLC-load-misses"] = {
+            "value": 12345.0,
+            "enabled_pct": 50.0,
+        }
+        res_llc = score.evaluate_run(SAMPLE_PLAN_5, rows_llc, require_i9=True)
+        self.assertEqual(res_llc["cache_controls"], "review-required")
+        self.assertFalse(res_llc["receipt_eligible"])
+
+        # 3. Missing enabled_pct on a counted event must require review.
+        rows_nopct = make_synthetic_rows(12)
+        rows_nopct[0]["perf"]["events"]["cycles"]["enabled_pct"] = None
+        res_nopct = score.evaluate_run(SAMPLE_PLAN_5, rows_nopct, require_i9=True)
+        self.assertEqual(res_nopct["cache_controls"], "review-required")
+        self.assertFalse(res_nopct["receipt_eligible"])
+
+        # 4. Missing or unknown perf scope must require review.
+        rows_scope = make_synthetic_rows(12)
+        rows_scope[0]["perf"]["scope"] = ""
+        res_scope = score.evaluate_run(SAMPLE_PLAN_5, rows_scope, require_i9=True)
+        self.assertEqual(res_scope["cache_controls"], "review-required")
+        self.assertFalse(res_scope["receipt_eligible"])
+
+        # 5. Normalized :u / PMU-prefixed event names must pass cleanly when complete.
+        rows_norm = make_synthetic_rows(12)
+        for r in rows_norm:
+            r["perf"]["events"] = {
+                "cpu_core/cycles/u": {"value": 1.0e9, "enabled_pct": 100.0},
+                "ref-cycles:u": {"value": 7.5e8, "enabled_pct": 100.0},
+                "LLC-load-misses:u": {"value": 1.0e5, "enabled_pct": 100.0},
+            }
+        res_norm = score.evaluate_run(SAMPLE_PLAN_5, rows_norm, require_i9=True)
+        self.assertEqual(res_norm["verdict"], "VALID")
+        self.assertEqual(res_norm["cache_controls"], "pass")
+        self.assertTrue(res_norm["receipt_eligible"])
+
+    def test_c_walk_ns_missing_edge_copy_per_arm_warning_and_store_distinct(self) -> None:
+        # Non-zero walk_ns on C-ideal arm must VOID.
+        rows_w = make_synthetic_rows(12)
+        c_row = next(r for r in rows_w if r["arm"] == "C")
+        c_row["c_timed"]["walk_ns"] = 100
+        res_w = score.evaluate_run(SAMPLE_PLAN_5, rows_w)
+        self.assertEqual(res_w["verdict"], "VOID")
+        self.assertEqual(res_w["oracle_checks"], "fail")
+
+        # Zero replay_edge_copy_bytes with walk_lanes > 0 must VOID.
+        rows_b = make_synthetic_rows(12)
+        c_row = next(r for r in rows_b if r["arm"] == "C")
+        c_row["c_timed"]["replay_edge_copy_bytes"] = 0
+        res_b = score.evaluate_run(SAMPLE_PLAN_5, rows_b)
+        self.assertEqual(res_b["verdict"], "VOID")
+        self.assertTrue(any("missing edge-copy bytes" in v for v in res_b["void_reasons"]))
+
+        # SC exceeding 5% handover ratio while C stays at 2% must emit warning naming SC.
+        rows_sc = make_synthetic_rows(12)
+        for r in rows_sc:
+            if r["arm"] == "SC":
+                r["c_timed"]["replay_edge_copy_ns"] = 48_000_000
+        res_sc = score.evaluate_run(SAMPLE_PLAN_5, rows_sc, require_i9=True)
+        self.assertEqual(res_sc["verdict"], "VALID")
+        self.assertTrue(
+            any("edge-copy handover" in w and "SC=8.00%" in w for w in res_sc["warnings"])
+        )
+
+        # store_distinct_scmr drift must set cache_controls=review-required.
+        rows_sd = make_synthetic_rows(12)
+        rows_sd[0]["store_distinct_scmr"] = [16, 10, 16, 16]
+        res_sd = score.evaluate_run(SAMPLE_PLAN_5, rows_sd, require_i9=True)
+        self.assertEqual(res_sd["cache_controls"], "review-required")
+        self.assertFalse(res_sd["receipt_eligible"])
+        self.assertTrue(any("store_distinct_scmr" in w for w in res_sd["warnings"]))
+
+    def test_real_default_duplicate_invalid_wall_and_copied_bytes_void(self) -> None:
+        # Duplicate real-default round must VOID instead of silently overwriting.
+        rows_dup = make_synthetic_rows(12)
+        dup = dict(next(r for r in rows_dup if r["arm"] == runner.REAL_CONTROL_ARM))
+        rows_dup.append(dup)
+        res_dup = score.evaluate_run(SAMPLE_PLAN_5, rows_dup)
+        self.assertEqual(res_dup["verdict"], "VOID")
+        self.assertTrue(any("duplicate real-default" in v for v in res_dup["void_reasons"]))
+
+        # Non-positive wall on real-default must VOID cleanly without raising math domain error.
+        rows_zero = make_synthetic_rows(12)
+        ctrl = next(r for r in rows_zero if r["arm"] == runner.REAL_CONTROL_ARM)
+        ctrl["wall"] = 0.0
+        res_zero = score.evaluate_run(SAMPLE_PLAN_5, rows_zero)
+        self.assertEqual(res_zero["verdict"], "VOID")
+        self.assertTrue(any("invalid timing or round" in v for v in res_zero["void_reasons"]))
+
+        # copied_bytes mismatch on real-default must VOID.
+        rows_cp = make_synthetic_rows(12)
+        ctrl = next(r for r in rows_cp if r["arm"] == runner.REAL_CONTROL_ARM)
+        ctrl["copied_bytes"] = 0
+        res_cp = score.evaluate_run(SAMPLE_PLAN_5, rows_cp)
+        self.assertEqual(res_cp["verdict"], "VOID")
+        self.assertTrue(any("copied_bytes mismatch" in v for v in res_cp["void_reasons"]))
+
+    def test_run_child_wait4_timeout_kills_process_group(self) -> None:
+        import os
+        import time
+
+        with tempfile.TemporaryDirectory(prefix="ideal-pgkill-") as tmp_s:
+            pid_file = Path(tmp_s) / "grandchild.pid"
+            script = (
+                f"import os, subprocess, sys, time\n"
+                f"p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+                f"open({str(pid_file)!r}, 'w').write(str(p.pid))\n"
+                f"time.sleep(60)\n"
+            )
+            res = runner.run_child_wait4(
+                [sys.executable, "-c", script], env=dict(os.environ), timeout=0.4
+            )
+            self.assertTrue(res["timed_out"])
+            self.assertTrue(pid_file.exists())
+            gpid = int(pid_file.read_text(encoding="utf-8").strip())
+            # Allow brief kernel reap window; grandchild in the killed process group must be gone.
+            alive = True
+            for _ in range(20):
+                try:
+                    os.kill(gpid, 0)
+                    time.sleep(0.05)
+                except ProcessLookupError:
+                    alive = False
+                    break
+            self.assertFalse(alive, f"grandchild pid {gpid} survived process-group timeout kill")
 
     def test_cli_score_valid_void_and_emit_receipt(self) -> None:
         with tempfile.TemporaryDirectory(prefix="ideal-score-cli-") as tmp_s:

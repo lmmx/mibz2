@@ -17,9 +17,11 @@ import argparse
 import hashlib
 import itertools
 import json
+import math
 import os
 import platform
 import random
+import signal
 import subprocess
 import sys
 import tempfile
@@ -259,17 +261,23 @@ def parse_perf_csv(text: str) -> dict[str, Any]:
         if not line or line.startswith("#"):
             continue
         parts = line.split(",")
+        if len(parts) > 2 and "/" in parts[2] and not parts[2].rstrip().endswith("/"):
+            end = next((i for i in range(3, len(parts)) if parts[i].rstrip().endswith("/")), None)
+            if end is not None:
+                parts = parts[:2] + [",".join(parts[2 : end + 1])] + parts[end + 1 :]
         if len(parts) < 3:
             continue
         raw_val, _unit, name = parts[0].strip(), parts[1].strip(), parts[2].strip()
-        pct = None
+        pct: float | None = None
         if len(parts) >= 5 and parts[4].strip():
             try:
-                pct = float(parts[4].strip())
+                parsed_pct = float(parts[4].strip())
+                pct = parsed_pct if math.isfinite(parsed_pct) else None
             except ValueError:
                 pct = None
         try:
-            val: float | None = float(raw_val)
+            parsed_val = float(raw_val)
+            val: float | None = parsed_val if math.isfinite(parsed_val) else None
         except ValueError:
             val = None
         events[name] = {"value": val, "enabled_pct": pct}
@@ -284,16 +292,19 @@ def run_child_wait4(
         tempfile.TemporaryFile(mode="w+b") as out_f,
         tempfile.TemporaryFile(mode="w+b") as err_f,
     ):
-        proc = subprocess.Popen(cmd, stdout=out_f, stderr=err_f, env=env)
+        proc = subprocess.Popen(cmd, stdout=out_f, stderr=err_f, env=env, start_new_session=True)
         timed_out = False
 
         def kill_child() -> None:
             nonlocal timed_out
             timed_out = True
             try:
-                proc.kill()
+                os.killpg(proc.pid, signal.SIGKILL)
             except OSError:
-                pass
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
 
         timer = threading.Timer(timeout, kill_child) if timeout and timeout > 0 else None
         if timer:
@@ -304,6 +315,7 @@ def run_child_wait4(
             if timer:
                 timer.cancel()
         rc = os.waitstatus_to_exitcode(status)
+        proc.returncode = rc
         out_f.seek(0)
         err_f.seek(0)
         stdout = out_f.read().decode("utf-8", errors="replace")
