@@ -1,0 +1,11 @@
+action = "merge-v7-recovered"
+by = "codex"
+claim = "permutation-atlas-valuation"
+critical = false
+declared_at = 1796151778
+dep = "pr:2005@b5550ca65ee30302e96d3e17afa02a38d2094dea"
+independent = false
+key = "permutation-atlas-valuation--merge-v7-recovered"
+next = "Verify exact-head ownership, applicable checks and legacy status; merge PR #2005, finish-review, and retain the recurring valuation claim open."
+priority = 1
+state = "waiting"
