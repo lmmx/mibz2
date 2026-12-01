@@ -28,7 +28,7 @@ SAMPLE_PLAN = {
     "arms": list(runner.ARMS) + [runner.REAL_CONTROL_ARM],
     "include_real_control": True,
     "requested_threads": 10,
-    "rounds": 8,
+    "rounds": 12,
     "settle_s": 0.0,
     "prespin_ms": 0,
     "seed": 42,
@@ -40,13 +40,14 @@ SAMPLE_PLAN = {
 
 
 def make_synthetic_rows(
-    rounds: int = 8,
+    rounds: int = 12,
     *,
     wall_fn=None,
     blocks: int = 16,
     out_bytes: int = 100000,
     include_real: bool = True,
     scanner_cpu: int | None = None,
+    perf_scope: str = "timed-pass",
 ) -> list[dict]:
     """Generate clean synthetic raw_runs rows for unit testing score.evaluate_run."""
     rows: list[dict] = []
@@ -91,7 +92,7 @@ def make_synthetic_rows(
                 "maxrss_kib": 120000,
                 "termination": "success",
                 "perf": {
-                    "scope": "whole-process",
+                    "scope": perf_scope,
                     "events": {
                         "cycles": {"value": 1.0e9, "enabled_pct": 100.0},
                         "ref-cycles": {"value": 7.5e8, "enabled_pct": 100.0},
@@ -124,23 +125,59 @@ def make_synthetic_rows(
 
 class ScreenUnitTests(unittest.TestCase):
     def test_valid_run_scores_contrasts_and_receipt_eligibility(self) -> None:
-        rows = make_synthetic_rows(8)
+        rows = make_synthetic_rows(12)
         res = score.evaluate_run(SAMPLE_PLAN, rows, require_i9=True)
         self.assertEqual(res["verdict"], "VALID")
         self.assertTrue(res["receipt_eligible"])
         self.assertEqual(res["oracle_checks"], "pass")
         self.assertEqual(res["paired_controls"], "pass")
+        self.assertEqual(res["cache_controls"], "pass")
         self.assertIn("S", res["opportunities"]["direct"])
         self.assertIn("MxS", res["opportunities"]["complementary"])
         self.assertAlmostEqual(
             res["real_default_control"]["none_over_real_geomean"], 1.0, places=6
         )
 
+    def test_i9_requires_12_rounds(self) -> None:
+        plan8 = {**SAMPLE_PLAN, "rounds": 8}
+        rows8 = make_synthetic_rows(8)
+        res_vm = score.evaluate_run(plan8, rows8, require_i9=False)
+        self.assertEqual(res_vm["verdict"], "VALID")
+        res_i9 = score.evaluate_run(plan8, rows8, require_i9=True)
+        self.assertEqual(res_i9["verdict"], "VOID")
+        self.assertFalse(res_i9["receipt_eligible"])
+
     def test_non_i9_host_blocked_when_require_i9(self) -> None:
         plan = {**SAMPLE_PLAN, "host": {"cpu_model": "AMD EPYC 9V74"}}
-        rows = make_synthetic_rows(8)
+        rows = make_synthetic_rows(12)
         res_vm = score.evaluate_run(plan, rows, require_i9=False)
         self.assertEqual(res_vm["verdict"], "VALID")
+        self.assertFalse(res_vm["receipt_eligible"])
+        res_i9 = score.evaluate_run(plan, rows, require_i9=True)
+        self.assertEqual(res_i9["verdict"], "VOID")
+        self.assertFalse(res_i9["receipt_eligible"])
+
+    def test_dirty_or_unknown_git_state_voids_i9_and_blocks_receipt(self) -> None:
+        rows = make_synthetic_rows(12)
+        for dirty_val in (True, None):
+            plan = {**SAMPLE_PLAN, "git": {**SAMPLE_PLAN["git"], "dirty": dirty_val}}
+            res_non_i9 = score.evaluate_run(plan, rows, require_i9=False)
+            self.assertFalse(res_non_i9["receipt_eligible"])
+            res_i9 = score.evaluate_run(plan, rows, require_i9=True)
+            self.assertEqual(res_i9["verdict"], "VOID")
+            self.assertFalse(res_i9["receipt_eligible"])
+            self.assertTrue(any("dirty or unverified" in v for v in res_i9["void_reasons"]))
+
+    def test_missing_real_control_not_pass_and_voids_i9(self) -> None:
+        plan = {
+            **SAMPLE_PLAN,
+            "include_real_control": False,
+            "arms": list(runner.ARMS),
+        }
+        rows = make_synthetic_rows(12, include_real=False)
+        res_vm = score.evaluate_run(plan, rows, require_i9=False)
+        self.assertEqual(res_vm["verdict"], "VALID")
+        self.assertEqual(res_vm["paired_controls"], "absent")
         self.assertFalse(res_vm["receipt_eligible"])
         res_i9 = score.evaluate_run(plan, rows, require_i9=True)
         self.assertEqual(res_i9["verdict"], "VOID")
@@ -153,7 +190,7 @@ class ScreenUnitTests(unittest.TestCase):
         runner.validate_settle(2.0)
 
     def test_removed_work_violation_voids_run(self) -> None:
-        rows = make_synthetic_rows(8)
+        rows = make_synthetic_rows(12)
         s_row = next(r for r in rows if r["arm"] == "S")
         s_row["real_replay_smr"][0] = [1, 15]
         res = score.evaluate_run(SAMPLE_PLAN, rows)
@@ -161,16 +198,24 @@ class ScreenUnitTests(unittest.TestCase):
         self.assertEqual(res["oracle_checks"], "fail")
         self.assertTrue(any("removed-work violation" in v for v in res["void_reasons"]))
 
-    def test_non_lock_free_replay_voids_run(self) -> None:
-        rows = make_synthetic_rows(8)
+    def test_non_lock_free_replay_and_missing_fields_void_run(self) -> None:
+        rows = make_synthetic_rows(12)
         m_row = next(r for r in rows if r["arm"] == "M")
         m_row["lock_acquires_sm"] = [0, 2]
         res = score.evaluate_run(SAMPLE_PLAN, rows)
         self.assertEqual(res["verdict"], "VOID")
         self.assertTrue(any("non-lock-free replay" in v for v in res["void_reasons"]))
 
+        rows_missing = make_synthetic_rows(12)
+        s_row = next(r for r in rows_missing if r["arm"] == "S")
+        del s_row["lock_acquires_sm"]
+        res_missing = score.evaluate_run(SAMPLE_PLAN, rows_missing)
+        self.assertEqual(res_missing["verdict"], "VOID")
+        self.assertEqual(res_missing["oracle_checks"], "fail")
+        self.assertTrue(any("missing/invalid lock_acquires_sm" in v for v in res_missing["void_reasons"]))
+
     def test_plan_drift_between_arms_voids_run(self) -> None:
-        rows = make_synthetic_rows(8)
+        rows = make_synthetic_rows(12)
         ctrl = next(r for r in rows if r["arm"] == runner.REAL_CONTROL_ARM)
         ctrl["threads"] = 7
         res = score.evaluate_run(SAMPLE_PLAN, rows)
@@ -182,31 +227,70 @@ class ScreenUnitTests(unittest.TestCase):
             **SAMPLE_PLAN,
             "placement": {"mode": "scanner-pinned", "taskset_cpus": [1, 2, 3], "scanner_cpu": 0},
         }
-        rows = make_synthetic_rows(8, scanner_cpu=0)
-        # Break pin on 12 of 88 screen rows (>10%)
+        rows = make_synthetic_rows(12, scanner_cpu=0)
+        # Break pin on 15 of 132 screen rows (>10%)
         broken = 0
         for r in rows:
-            if r["arm"] != runner.REAL_CONTROL_ARM and broken < 12:
+            if r["arm"] != runner.REAL_CONTROL_ARM and broken < 15:
                 r["scanner_pin_ok"] = False
                 broken += 1
         res = score.evaluate_run(plan, rows)
         self.assertEqual(res["verdict"], "VOID")
         self.assertTrue(any("scanner pin broken" in v for v in res["void_reasons"]))
 
-    def test_real_control_drift_and_clock_spread_warn(self) -> None:
+    def test_real_control_drift_and_clock_spread_require_review(self) -> None:
         def drifted_wall(rnd: int, arm: str) -> float:
             if arm == runner.REAL_CONTROL_ARM:
                 return 0.180 * (1.0 + 0.005 * rnd)
             return 0.200 * (1.0 + 0.005 * rnd)
 
-        rows = make_synthetic_rows(8, wall_fn=drifted_wall)
+        rows = make_synthetic_rows(12, wall_fn=drifted_wall)
         for r in rows:
             if r["arm"] == "S":
                 r["perf"]["events"]["cycles"]["value"] = 0.8e9
         res = score.evaluate_run(SAMPLE_PLAN, rows)
         self.assertEqual(res["verdict"], "VALID")
+        self.assertEqual(res["paired_controls"], "review-required")
+        self.assertEqual(res["cache_controls"], "review-required")
+        self.assertFalse(res["receipt_eligible"])
         self.assertTrue(any("oracle-store control perturbation" in w for w in res["warnings"]))
         self.assertTrue(any("clock ratio" in w for w in res["warnings"]))
+
+    def test_whole_process_perf_and_multiplexing_require_review(self) -> None:
+        rows_whole = make_synthetic_rows(12, perf_scope="whole-process")
+        res_whole = score.evaluate_run(SAMPLE_PLAN, rows_whole, require_i9=True)
+        self.assertEqual(res_whole["verdict"], "VALID")
+        self.assertEqual(res_whole["cache_controls"], "review-required")
+        self.assertFalse(res_whole["receipt_eligible"])
+        self.assertTrue(any("whole-process scope" in w for w in res_whole["warnings"]))
+
+        rows_mux = make_synthetic_rows(12)
+        rows_mux[0]["perf"]["events"]["cycles"]["enabled_pct"] = 75.0
+        res_mux = score.evaluate_run(SAMPLE_PLAN, rows_mux, require_i9=True)
+        self.assertEqual(res_mux["verdict"], "VALID")
+        self.assertEqual(res_mux["cache_controls"], "review-required")
+        self.assertFalse(res_mux["receipt_eligible"])
+        self.assertTrue(any("multiplexed" in w for w in res_mux["warnings"]))
+
+    def test_emit_receipt_validates_against_model_pressure(self) -> None:
+        rows = make_synthetic_rows(12)
+        res = score.evaluate_run(SAMPLE_PLAN, rows, require_i9=True)
+        receipt = score.build_receipt_candidate(
+            SAMPLE_PLAN,
+            res,
+            rows_path="frontier/model/2026-12-01-s4-wikidata-10t.jsonl",
+            evidence=[{"commit": "d" * 40, "path": "ideal-screen/run.tar.gz"}],
+        )
+        self.assertEqual(receipt["schema"], 1)
+        self.assertEqual(receipt["state"], "validated")
+        self.assertEqual(receipt["cells"][0]["cache_controls"], "pass")
+        with self.assertRaises(ValueError):
+            score.build_receipt_candidate(SAMPLE_PLAN, res, rows_path="../escape.jsonl")
+        bad_res = {**res, "receipt_eligible": False}
+        with self.assertRaises(ValueError):
+            score.build_receipt_candidate(
+                SAMPLE_PLAN, bad_res, rows_path="frontier/model/ok.jsonl"
+            )
 
     def test_lscpu_and_placement_parsing(self) -> None:
         sample = (
@@ -223,6 +307,7 @@ class ScreenUnitTests(unittest.TestCase):
         pin = runner.resolve_placement("scanner-pinned", 2, topo, 0)
         self.assertEqual(pin["scanner_cpu"], 0)
         self.assertEqual(pin["taskset_cpus"], [1, 3])
+        self.assertEqual(pin["real_control_cpus"], [0, 1, 2, 3])
 
     def test_parse_perf_csv(self) -> None:
         csv_text = "1234567,,cycles,1000000,100.00,,\n900000,,ref-cycles,1000000,100.00,,\n"
@@ -230,20 +315,36 @@ class ScreenUnitTests(unittest.TestCase):
         self.assertAlmostEqual(parsed["cycles"]["value"], 1234567.0)
         self.assertAlmostEqual(parsed["ref-cycles"]["enabled_pct"], 100.0)
 
-    def test_cli_score_valid_and_void_exit_codes(self) -> None:
+    def test_cli_score_valid_void_and_emit_receipt(self) -> None:
         with tempfile.TemporaryDirectory(prefix="ideal-score-cli-") as tmp_s:
             d = Path(tmp_s)
             (d / "plan.json").write_text(json.dumps(SAMPLE_PLAN), encoding="utf-8")
-            rows = make_synthetic_rows(8)
+            rows = make_synthetic_rows(12)
             (d / "raw_runs.jsonl").write_text(
                 "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
             )
             out_json = d / "scored.json"
-            rc = score.main(["--dir", str(d), "--require-i9", "--json", "--out", str(out_json)])
+            receipt_json = d / "receipt.json"
+            rc = score.main(
+                [
+                    "--dir",
+                    str(d),
+                    "--require-i9",
+                    "--json",
+                    "--out",
+                    str(out_json),
+                    "--emit-receipt",
+                    str(receipt_json),
+                    "--rows-path",
+                    "frontier/model/test.jsonl",
+                ]
+            )
             self.assertEqual(rc, 0)
             scored = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertEqual(scored["verdict"], "VALID")
             self.assertTrue(scored["receipt_eligible"])
+            receipt = json.loads(receipt_json.read_text(encoding="utf-8"))
+            self.assertEqual(receipt["baseline"], "b" * 40)
             # Corrupt one hash -> VOID (rc == 1)
             rows[0]["hash"] = "0" * 64
             (d / "raw_runs.jsonl").write_text(
@@ -253,8 +354,56 @@ class ScreenUnitTests(unittest.TestCase):
             self.assertEqual(rc_bad, 1)
 
 
+def _verify_fifo_handshake(cmd: list[str], tmp: Path) -> None:
+    """Simulate Linux perf stat --control=fifo:ctl,ack with NUL-terminated ack\\n\\0 replies."""
+    import os
+    import subprocess
+    import threading
+
+    ctl = tmp / "ctl.fifo"
+    ack = tmp / "ack.fifo"
+    os.mkfifo(ctl)
+    os.mkfifo(ack)
+    seen: list[str] = []
+    err: list[BaseException] = []
+
+    def responder() -> None:
+        try:
+            with (
+                os.fdopen(os.open(ctl, os.O_RDWR), "rb", buffering=0) as ctl_f,
+                os.fdopen(os.open(ack, os.O_RDWR), "wb", buffering=0) as ack_f,
+            ):
+                for _ in range(2):
+                    buf = bytearray()
+                    while not buf.endswith(b"\n"):
+                        ch = ctl_f.read(1)
+                        if not ch:
+                            break
+                        buf.extend(ch)
+                    seen.append(buf.decode("utf-8").strip())
+                    # Linux perf writes EVLIST_CTL_CMD_ACK_TAG including trailing NUL byte
+                    ack_f.write(b"ack\n\x00")
+        except BaseException as exc:  # pragma: no cover
+            err.append(exc)
+
+    t = threading.Thread(target=responder, daemon=True)
+    t.start()
+    try:
+        full_cmd = cmd + ["--perf-ctl-fifo", str(ctl), "--perf-ack-fifo", str(ack)]
+        proc = subprocess.run(full_cmd, capture_output=True, text=True, timeout=60, check=False)
+        t.join(timeout=5)
+        assert not err, f"FIFO responder failed: {err[0]}"
+        assert proc.returncode == 0, f"binary failed under FIFO control: {proc.stderr}"
+        assert seen == ["enable", "disable"], f"unexpected FIFO commands: {seen}"
+        row = json.loads(proc.stdout.strip().splitlines()[-1])
+        assert row["termination"] == "success"
+    finally:
+        ctl.unlink(missing_ok=True)
+        ack.unlink(missing_ok=True)
+
+
 def run_live_e2e(screen_bin: Path, real_bin: Path) -> None:
-    """Run an 8-round paired screen end-to-end on real binaries and score via model_pressure."""
+    """Run an 8-round paired screen end-to-end plus FIFO perf-control handshake tests."""
     first = b'{"id":"Q23","label":"alpha","P31":3,"lang":"en"}\n' * 10000
     second = bytes(range(256)) * 600
     output = first + second
@@ -263,6 +412,10 @@ def run_live_e2e(screen_bin: Path, real_bin: Path) -> None:
         tmp = Path(tmp_s)
         corpus = tmp / "multi.bz2"
         corpus.write_bytes(bz2.compress(first, 1) + bz2.compress(second, 1))
+        # Verify timed-pass FIFO perf handshake on both binaries with NUL-terminated acks
+        _verify_fifo_handshake([str(screen_bin), str(corpus), "4", "none", digest], tmp)
+        _verify_fifo_handshake([str(real_bin), str(corpus), "4", digest], tmp)
+
         plan = runner.build_plan(
             corpus=corpus,
             expected_sha256=digest,
@@ -296,7 +449,8 @@ def run_live_e2e(screen_bin: Path, real_bin: Path) -> None:
         assert res["verdict"] == "VALID", f"live e2e VOID: {res['void_reasons']}"
         assert not res["receipt_eligible"], "non-i9 synthetic run must not be receipt_eligible"
         assert res["oracle_checks"] == "pass"
-        assert res["paired_controls"] == "pass"
+        assert res["paired_controls"] in ("pass", "review-required"), res["paired_controls"]
+        assert res["cache_controls"] == "unmeasured"
         # Also verify normalized_rows.jsonl feeds model_pressure.contrasts directly
         norm_rows = [
             json.loads(ln)
