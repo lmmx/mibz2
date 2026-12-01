@@ -2,12 +2,12 @@
 
 Started 1 December 2026 at the maintainer's direction. One evolving narrative-structure scope, distinct from the [thematic editorial notes](2026-12-01-autonomous-swarm-editorial-intent.md), for the same eventual article. No separate tasks for individual parts or narrative devices.
 
-**Blog status: BLOCKED.** This is an accumulating planning record, not a draft or publication authorisation. The hold in [PR #1989](https://github.com/lmmx/mibz2/pull/1989) remains binding.
+**Blog status: DRAFTING AUTHORISED — publication still reserved.** On 1 December 2026 the maintainer lifted the drafting restriction after supplying the accumulated material. Research, source verification and one coherent article draft outside the published site are authorised; publication, scheduling, cross-posting or release still require separate explicit owner approval. The topic-specific publication hold in [PR #1989](https://github.com/lmmx/mibz2/pull/1989) remains binding.
 
 ## Emerging dramatic arc
 
 - **Part I:** why the coordinator was dropped for a custodian and what that distinction means. Opening proposition: “where we're going, we won't need ship yapping”; conversation is a brief precursor. The rhizome and acentric systems supply the conceptual basis before the more detailed account of custody.
-- **Part two: Things fall apart.** The maintainer envisages the structure of a dramatic work and has proposed this part title. Its particular events, boundaries and function are not yet specified.
+- **Part II: Things fall apart.** The maintainer now specifies the difficult practical setup and the fixes as its subject; see the candidate source-backed episodes below.
 - **Possible Part III:** the extended Tube example (next-hop policy versus distance field), followed by arborescent problem-solving, decomposition and distributed work. This is the owner's provisional placement; no final title or boundary is settled.
 - **Later regulation (possibly Part III or IV):** population control, recruitment patterns, work granularity and empirical feedback; introduce these only briefly in Part I. The author has now supplied a distinct movement on the three orders of intervention and sensate backpressure; its exact position remains open.
 - The ending and remaining dramatic arc remain open. Do not invent a settled outline from these preliminary ideas.
@@ -35,7 +35,7 @@ The next narrative movement changes gear:
 4. Distinguish the author's earlier autonomous team from a swarm. Its fixed subscriptions and agent-specific PR inboxes worked as communication channels, but the pre-established routes made it difficult to redistribute capacity according to need; work could wait for long periods. This is the concrete problem that carries the narrative forward.
 5. Bring in the author's reading of Deleuze and Guattari on pre-established routes and freer communication. Preserve the Tube journey-planner example: the ability to find a route between any origin and destination rather than consulting a list of predetermined journeys. The owner has subsequently identified the centred/acentred passage and dictated it; see Part I below. Save the extended Tube model until after the rhizome has been introduced.
 
-This movement introduces the material tension between autonomous teamwork and swarming, but its exact relationship to “Part two: Things fall apart” is not yet specified. Do not assign it to a final part, invent a crisis or resolve the arc in advance of the owner's account.
+This movement introduces the material tension between autonomous teamwork and swarming. It belongs to the motivation for Part I; the author has since identified Part II as the practical difficulties of implementing and repairing the swarm itself.
 
 The full source and thematic treatment are in the [editorial intent record](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-clarification-and-spoken-transition-to-the-swarmed-repository-1-december-2026).
 
@@ -58,7 +58,7 @@ The emerging progression within Part I:
 
 The cultural remarks about elaborate agent naming, Gas Town and the “hall monitor” label are optional supporting material, not necessary to the argument. The spoken account contains unverified personal speculation about mental health; do not present it as fact or as a diagnosis. The recalled Hugging Face coordinating instance is also uncertain and the author explicitly does not wish to dwell on it. Prioritise the author's documented history over those external anecdotes.
 
-The [complete persona and failure account](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-typed-and-spoken-note-on-agent-personas-interchangeability-and-failure-1-december-2026) and Themes 10–11 supply the underlying material. The narrative sequence above is provisional: the author has not yet specified the exact relationship of these failure experiences to Part II, “Things fall apart”.
+The [complete persona and failure account](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-typed-and-spoken-note-on-agent-personas-interchangeability-and-failure-1-december-2026) and Themes 10–11 supply the underlying material. The narrative sequence above is provisional. Part II is now specified as the difficult practical setup and repair of the swarm; keep the original team/coordinator failure in Part I as motivation, and focus Part II on the difficulties of realising the new architecture.
 
 The precise book passage is now identified in the maintainer's dictated source; the wording must be checked against the edition before using it as a direct quotation. The paper's French text and English translation have been located in the related asoc-autom repository. See [Theme 9 and full source](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-typed-and-spoken-note-on-part-i-acentric-systems-and-dropping-the-coordinator-1-december-2026).
 
@@ -79,6 +79,19 @@ The author's Twitter reader asked for a careful explanation of the distinction b
 The maintainer now considers the coordinator/custodian explanation complete: do not belabour it or add further material to it unless needed for factual accuracy. Keep population regulation, detailed queue feedback, granularity trade-offs and pulse's grounding in physical measurements at a high level here. The maintainer has explicitly proposed discussing regulatory aspects more fully in Part III or IV. Do not settle their placement or invent the rest of the arc yet.
 
 The complete source and operational qualifications are in [Themes 12–14](2026-12-01-autonomous-swarm-editorial-intent.md#theme-12--participants-and-custody-a-distinction-with-a-difference) and the [verbatim note](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-typed-and-spoken-note-on-participants-custody-stigmergy-and-recruitment-modes-1-december-2026). The existing [swarm protocol](https://github.com/lmmx/mibz2/blob/58a83dd64018ed762a4a40aac0e25a55d16a2457/frontier/SWARM.md) is the source for the actual rules, not the narrative simplification.
+
+### Part II — Things fall apart
+
+The maintainer has now identified this as the practical account of how tricky the swarm was to set up and how the difficulties were addressed, including recent difficulties operating Codex. This is no longer an empty placeholder. It should serve as the dramatic complication: the alternative to the coordinator is not automatically a working system.
+
+Suggested source-backed episodes, to select and substantiate rather than exhaustively enumerate:
+
+1. Start from the promise of independently appearing and disappearing participants, then show a completed worker that could not safely be archived. Distinguish apparent completion from durable preservation, and explain the ensuing recovery mechanism. The reader should understand why this is difficult, rather than simply read a sequence of tool errors.
+2. Show that the same independence must survive different harnesses: hosted Codex's missing archive and API access constraints, and the distinction between actual independent peers and provider-specific terminology. Present the workarounds and verified limits, not a claim that all providers are now interchangeable in capability.
+3. Illustrate a deeper architectural failure: an unrelated swarm's active run blocked a pulse even when its own participants had departed and the relevant workstation evidence had returned. An overly global barrier can reproduce the centralisation that the redesign set out to remove. Contrast genuine shared resource constraints with incidental coupling.
+4. If useful, complete the arc with the documented reconnect-induced custody failure and audited expiry closure. A stale recruitment record can be closed without pretending lost peer observations are known. Report what remained unresolved. It is a meaningful repair because the preservation and capacity invariants were retained, not because all restrictions were relaxed.
+
+These are candidate episodes, not a mandatory four-part incident catalogue. See [Theme 18](2026-12-01-autonomous-swarm-editorial-intent.md#theme-18--things-fall-apart-the-implementation-and-repair-of-the-swarm) for exact source leads and qualifications. Distinguish the observed incidents, the fixes proposed, the fixes actually integrated, and their observed outcomes. The author's report that a new Codex swarm has been launched is not proof of success. The next movement can shift from repairing particular faults to recognising the general regulatory conditions under which the swarm retains its form.
 
 ### Next movement — The stigmergic turn: three orders of intervention
 
@@ -135,3 +148,16 @@ The owner's precise clarification of the distinction between thought and process
 > I included that diagram you just gave me, this is very useful. This definitely will make a great blog.
 
 The accompanying four-post reply chain and complete diagram are transcribed in [PR #1994](https://github.com/lmmx/mibz2/pull/1994).
+
+## Editorial synthesis proposed after the author's drafting authorisation (1 December 2026)
+
+This is an editorial proposal, not a final owner-approved table of contents. Preserve the author's substantive ordering and provisional part labels, while permitting the drafter to refine the architecture into one coherent article:
+
+- **Part I — Dropping the coordinator:** the opening ship-yapping motif, conversational dependence as a brief precursor, autonomous teams, the rhizome, participants and the distinction between coordination and custody. The owner considers the custody exposition complete; do not belabour it.
+- **Part II — Things fall apart:** real difficulties making the new arrangement work; evidence, repairs and limits. Use the events to show why the design needed refinement, not simply to narrate internal process.
+- **Part III — The shape of the work:** the Tube model's policy/distance-field distinction, arborescent search and distributed decomposition of difficult research work. This is the owner's provisional placement for the analogy; do not force a claim of equivalence between the model and the frontier.
+- **Part IV — The stigmergic turn:** three orders of intervention, the mosquito cloud and sensate backpressure as the conceptual account of regulating a swarm. Concrete release, workstation, completion and editorial pressure examples substantiate it. This part number is a proposed synthesis, not an owner decision.
+
+Suggested closing return: “if you love something, let it go” is not an endorsement of abandonment or blind trust, but of constructing conditions under which releasing work is justified. Connect the human's retained authority and research objective to the independently preserved work. Include a candid account of what has not yet been demonstrated. Possible cross-post venue remains undecided. Do not treat the parts as permission to split into multiple work tasks or published articles.
+
+The owner's verbatim authorisation and clarification are preserved in the [thematic record](2026-12-01-autonomous-swarm-editorial-intent.md#source-maintainers-drafting-authorisation-and-return-to-things-fall-apart-1-december-2026-1628-utc).
