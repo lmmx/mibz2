@@ -5,11 +5,11 @@
   "custodian": "051d254639b8c399",
   "custody_deadline": "2026-12-02T00:15:18Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started; 9/10 independently verified (idle, depart --repo exit 0, 0 active procs, merged PRs #2107 #2112 #2116 #2119 #2121 #2125 #2127 #2128 #2129, origin holds released) and physically retired via kill (Peers 1, 2, 3, 4, 6, 7, 8, 9, 10 confirmed absent from inventory); native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1; 1 peer active (Peer 5).",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master 1331a75f after Peer 1 preflight (owner-limited to 10; configured target 40), 0 refused, no refill; 10/10 independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 active procs, 0 unreleased origin holds across all 10 instance ids) and individually physically retired via kill (0 active peers remain); native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0; merged PRs #2107 #2112 #2116 #2119 #2121 #2125 #2127 #2128 #2129 #2132; 0 incidents, 0 recovery requests; clones retained on disk, no wakeup armed.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T22:15:18Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-01T22:49:20Z"
+  "updated_at": "2026-12-01T22:59:33Z"
 }
