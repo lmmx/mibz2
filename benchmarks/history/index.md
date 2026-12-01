@@ -702,6 +702,12 @@ With no releases named, it compares the newest release tag with the one before i
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
 
+### 0.5.23
+
+1 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0523---2026-12-01>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.22...v0.5.23>)
+
+**Changes:** support verified terminal retirement for an explicitly requested pulse ([\#1784](<https://github.com/lmmx/mibz2/pull/1784>)); admit independently bounded concurrent pulses; take-review --recover for orphaned undeclared PRs ([\#1758](<https://github.com/lmmx/mibz2/pull/1758>)); band-space disjoint-class online constructor baseline for f1a ([\#1782](<https://github.com/lmmx/mibz2/pull/1782>)); text walk L3 cell for the i9 (fallback-walk-footprint, question 1) ([\#1732](<https://github.com/lmmx/mibz2/pull/1732>)); fetch pinned atlas evidence in shallow clones; recover missing release tags on shallow clones ([\#1809](<https://github.com/lmmx/mibz2/pull/1809>)); verify accepts an exact-head consolidation integration that keeps an idea ([\#1789](<https://github.com/lmmx/mibz2/pull/1789>)); flag and delta headers can no longer lift a flag or pass check ([\#1741](<https://github.com/lmmx/mibz2/pull/1741>)); sensed recovery judges the exact-head card as take-review does ([\#1733](<https://github.com/lmmx/mibz2/pull/1733>)); check names mistyped config.toml settings and the omitted limits\_file ([\#1727](<https://github.com/lmmx/mibz2/pull/1727>)); trim pinned 7T and 9T to six and seven lazy workers on the i9 ([\#1783](<https://github.com/lmmx/mibz2/pull/1783>)); promote bounded-slab 4-lane forward walk to default OpenCells ([\#1775](<https://github.com/lmmx/mibz2/pull/1775>)).
+
 ### 0.5.22
 
 30 November 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0522---2026-11-30>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.21...v0.5.22>)
