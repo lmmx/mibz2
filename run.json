@@ -17,14 +17,14 @@
     "paused": true,
     "rate": 0,
     "recovery": 0,
-    "window": 1
+    "window": 3
   },
   "mode": "flux",
-  "reason": "window 2 deferred: integration congestion (12 pending vs 1 resolved), no distinct recovery remedy; next checkpoint armed ~21:30Z",
+  "reason": "deferred: paused: integration congestion: 11 pending against 1 resolved; exact-head review, evidence readback or integration of the pending work; resumes at 1 in a later clear window; no recovery admission: no distinct takeable remedy beyond pending arrivals",
   "requested": null,
   "started": 0,
   "started_at": "2026-12-01T21:16:12Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-01T21:26:03Z"
+  "updated_at": "2026-12-01T21:33:14Z"
 }
