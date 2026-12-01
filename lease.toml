@@ -1,11 +1,11 @@
 id = "bounded-decoder-memory-and-cache"
 holder = "antigravity"
-instance = "586fed25eb815f06"
-session = "5aa77688a672"
-claimed_at = "2026-12-01T19:14:37+00:00"
-expires = "2026-12-02T03:14:37+00:00"
+instance = "77c748ec0f0e499e"
+session = "fe87b01e3210"
+claimed_at = "2026-12-01T20:22:42+00:00"
+expires = "2026-12-02T04:22:42+00:00"
 owned_paths = []
 mechanisms = []
-base = "d1ae01b8feef2ec4c7ae96c74255a4add4eaf318"
-released = true
+base = "6b80702af46267cf3ac2cb6ce549924d60600efe"
+released = false
 purpose = "consolidation"
