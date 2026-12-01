@@ -1,15 +1,15 @@
 {
-  "archived": 9,
+  "archived": 10,
   "attempts": 0,
   "blocked": 0,
   "custodian": "8583dc53288e01c6",
   "custody_deadline": "2026-12-01T22:50:01Z",
   "mode": "swarm",
-  "reason": "Peers 2-10 retired after depart --repo exit 0, 0 active holds (PRs #2097 #2099 #2100 #2101 #2103 #2104 #2105 #2106 merged; #2107 exact-head handoff d8f440ce); Peer 1 active; native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1",
+  "reason": "final: 10 of 10 own-clone peers started (owner cap 10, swarm_size 40, 0 refused, no refill) after Peer 1 preflight on master c803f14a; 10/10 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, 0 active holds on origin) and individually retired via kill; native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0; merged PRs #2097 (851055cd) #2099 (3fcfa2b2) #2100 (4b5c5c04) #2101 (bb7a31c0) #2103 (80aac92a) #2104 (ad652700) #2105 (51cbee7f) #2106 (a74ecf52) #2109 (da562928); durable exact-head handoff PR #2107 (d8f440ce); 0 incidents, 0 recovery requests, 0 wakeups remaining",
   "requested": 40,
   "started": 10,
   "started_at": "2026-12-01T20:50:01Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T21:18:10Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-01T21:28:27Z"
 }
