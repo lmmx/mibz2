@@ -5,11 +5,11 @@
   "custodian": "14d2c721a4f1c65e",
   "custody_deadline": "2026-12-01T20:56:17Z",
   "mode": "swarm",
-  "reason": "custody checkpoint: Peer 3 physically retired after independent depart --repo exit 0, 0 active procs, merged PR #2044 (8fb82945) and released hold/u8-syms-handover-build; native archives=0; physical retirements=7; verified terminal retirements=0; outstanding custody=3",
+  "reason": "custody checkpoint: Peer 4 physically retired after independent depart --repo exit 0, 0 active procs, merged PR #2055 (43ef5556) and released hold/synthesise; native archives=0; physical retirements=8; verified terminal retirements=0; outstanding custody=2",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T18:56:17Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-01T19:35:28Z"
+  "updated_at": "2026-12-01T19:36:16Z"
 }
