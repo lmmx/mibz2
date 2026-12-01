@@ -9,6 +9,3 @@ key = "recovery-producer-base-ancestry--merge-reviewed-final"
 next = "Verify applicable exact-head CI and independent review receipt, merge PR 1996, then finish-review and depart"
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "e58e5784a0e1"
-waiter_until = 1796149669
