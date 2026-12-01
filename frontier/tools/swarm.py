@@ -17,6 +17,7 @@
                           pulse only: pass the barrier and open generation G (no refill within it)
     swarm.py run start --mode pulse --custody terminal    use independently audited peer clones
     swarm.py run retire TAG --attempt N --peer HANDLE --repo DIR --evidence FULL_SHA --verified-terminal
+    swarm.py run recover TAG [--close-expired FULL_RUN_SHA]   diagnose terminal pulse custody; close only a pinned grant
     swarm.py run seal TAG --reason R          pulse only: end the open generation's admission early
     swarm.py run barrier TAG                  pulse only: read-only barrier report for a wakeup
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
@@ -32,6 +33,7 @@ an expenditure ledger, never an authority: only the owner's own command starts a
 here creates, archives or messages a session. Standard library only (Python 3.11+).
 """
 
+import argparse
 import datetime as dt
 import hashlib
 import json
@@ -410,7 +412,29 @@ def _registered_recruiting(ptr):
     return found
 
 
-def _pulse_other_runs(tag, data, independent_runs):
+def _stopped_custody(tag, revision, record, owner, independent_runs, headroom, arrivals):
+    """A stopped recruitment window can still have charged peers in custody."""
+    if record.get("mode") != "pulse" or record.get("custody_mode") != "terminal":
+        if "administrative_closure" in record or "terminal_peers" in record:
+            raise RuntimeError(f"{tag}: stopped custody ledger is malformed; admit nobody")
+        return None
+    _validate_pulse_ledger(tag, record)
+    outstanding = sum("evidence" not in peer for peer in record["terminal_peers"])
+    if not outstanding:
+        return None
+    pin = f"{tag}@{revision}"
+    if owner is None:  # flux does not store a custodian id on its record
+        frontier = _frontier()
+        owner = frontier.checkout_instance() if frontier else None
+    if (not valid_custodian(owner) or owner == record["custodian"] or pin not in independent_runs
+            or type(headroom) is not int or headroom <= 0 or type(arrivals) is not int or arrivals < 0):
+        raise RuntimeError(f"{pin}: {outstanding} unresolved custody exception(s); only an "
+                           "independently observed separate custodian with fresh positive native "
+                           "headroom, known arrivals and exact --independent-run may recruit")
+    return f"independent stopped pulse {pin} with {outstanding} custody exception(s)"
+
+
+def _pulse_other_runs(tag, data, independent_runs, headroom=None, arrivals=None):
     """Classify unfinished records at this checkpoint. Exact native attestations cover legacy runs."""
     _, ptr = read_ref(FLUX_POINTER, "flux.json")
     registered = _registered_recruiting(ptr)
@@ -427,7 +451,13 @@ def _pulse_other_runs(tag, data, independent_runs):
             raise RuntimeError("cannot corroborate legacy custody from the launcher checkout")
     blocking, concurrent = [], []
     for other, revision, record in runs():
-        if other == tag or record["state"] == "stopped":
+        if other == tag:
+            continue
+        if record["state"] == "stopped":
+            exception = _stopped_custody(other, revision, record, native_owner, independent_runs,
+                                         headroom, arrivals)
+            if exception:
+                concurrent.append(exception)
             continue
         mode = record["mode"]
         row = f"{mode} run {other} is {record['state']}"
@@ -451,7 +481,7 @@ def valid_custodian(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{16}", value) is not None
 
 
-def run_start(mode, requested, custody=None):
+def run_start(mode, requested, custody=None, *, independent_runs=(), headroom=None, arrivals=None):
     unknown = fetch_master()
     if unknown:
         sys.exit(f"not started: {unknown}")
@@ -514,11 +544,10 @@ def run_start(mode, requested, custody=None):
         # changing its tag, attempts, deadline or custody.
         ptr_sha, ptr = read_ref(FLUX_POINTER, "flux.json")
         registered = _registered_recruiting(ptr)
-        live_runs = [
-            r for r in runs() if r[2].get("mode") in RECRUITING and r[2].get("state") != "stopped"
-        ]
-        for other, _, current in live_runs:
-            if other not in registered:
+        for other, revision, current in runs():
+            if current["state"] == "stopped":
+                _stopped_custody(other, revision, current, custodian, independent_runs, headroom, arrivals)
+            elif current["mode"] in RECRUITING and other not in registered:
                 sys.exit(
                     f"not started: unresolved unregistered {current.get('mode')} run {other}; "
                     "account for its custody before another start"
@@ -783,7 +812,10 @@ def run_charge(tag, live_count, spare, obs=None, *, generation=None, attempt=Non
         sys.exit(
             f"not charged; admit nobody: the flux pointer names {(ptr or {}).get('run')}, not {tag} exclusively"
         )
-    for other, _, record in runs():
+    for other, revision, record in runs():
+        if record["state"] == "stopped":
+            _stopped_custody(other, revision, record, None, independent_runs,
+                             obs.get("headroom"), obs.get("arrivals"))
         if other != tag and record["mode"] in RECRUITING and record["state"] != "stopped":
             sys.exit(f"not charged; admit nobody: unresolved {record['mode']} run {other}; "
                      "asynchronous flux requires exclusive recruitment")
@@ -1266,7 +1298,8 @@ def _terminal_peers(data):
     peers = data.get("terminal_peers")
     if data.get("custody_mode") != "terminal" or not isinstance(peers, list):
         raise RuntimeError("invalid terminal custody ledger")
-    if len(peers) != data["attempts"] or data.get("archived") != 0:
+    if (not valid_custodian(data.get("custodian")) or len(peers) != data["attempts"]
+            or type(data.get("archived")) is not int or data["archived"] != 0):
         raise RuntimeError("terminal custody ledger disagrees with attempts or native archives")
     handles, instances = set(), set()
     for peer in peers:
@@ -1276,8 +1309,11 @@ def _terminal_peers(data):
         if (not isinstance(handle, str) or not re.fullmatch(r"[0-9a-f]{64}", handle) or not valid_custodian(instance)
                 or handle in handles or instance in instances or instance == data["custodian"]):
             raise RuntimeError("invalid or reused terminal peer binding")
-        if "evidence" in peer and not re.fullmatch(r"[0-9a-f]{40}", str(peer["evidence"])):
-            raise RuntimeError("invalid terminal retirement evidence pin")
+        if "retired_at" in peer or "evidence" in peer:
+            if (not isinstance(peer.get("evidence"), str)
+                    or not re.fullmatch(r"[0-9a-f]{40}", peer["evidence"])
+                    or _parse_time(peer.get("retired_at")) is None):
+                raise RuntimeError("incomplete or invalid terminal retirement receipt")
         handles.add(handle)
         instances.add(instance)
     return peers
@@ -1333,7 +1369,16 @@ def _bind_clone(path, tag, attempt, digest, create=False):
         raise RuntimeError("peer clone binding is unavailable or already taken") from exc
 
 
-def _peer_checkout(repo):
+def _existing_instance(repo):
+    try:
+        return _private_path(repo, "frontier-instance").read_text(encoding="ascii").strip()
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeError) as exc:
+        raise RuntimeError("private checkout identity is unreadable") from exc
+
+
+def _peer_checkout(repo, *, readonly=False):
     """Identify a separate own-clone checkout on the same remote using the trusted controller."""
     if not repo:
         raise RuntimeError("supply the independent peer's --repo")
@@ -1350,9 +1395,12 @@ def _peer_checkout(repo):
     rc, trees = git("-C", str(path), "worktree", "list", "--porcelain")
     if rc or sum(line.startswith("worktree ") for line in trees.splitlines()) != 1:
         raise RuntimeError("peer checkout has additional or unreadable worktrees")
-    f = _frontier()
-    f.REPO = path
-    instance = f.checkout_instance()
+    if readonly:
+        instance = _existing_instance(path)
+    else:
+        f = _frontier()
+        f.REPO = path
+        instance = f.checkout_instance()
     if not valid_custodian(instance):
         raise RuntimeError("cannot identify the peer checkout")
     return path, instance
@@ -1423,6 +1471,164 @@ def _terminal_barrier(data, unarchived, outstanding, headroom):
     return blocked, recovered
 
 
+def _validate_pulse_birth(tag, root, record):
+    # A shallow boundary can look like a root to rev-list. Inspect the actual object.
+    rc, commit = git("cat-file", "-p", root)
+    headers, _, message = commit.partition("\n\n")
+    start = _parse_time(record.get("started_at"))
+    if (rc or any(h.startswith("parent ") for h in headers.splitlines())
+            or message != f"run {tag}: pulse started" or not start
+            or tag.split("-")[0] != start.strftime("%Y%m%dT%H%M%SZ")
+            or record.get("state") != "active" or record["generation"] or record["attempts"]):
+        raise RuntimeError("original tagged pulse creation could not be established")
+    bounds = record.get("bounds")
+    required = ("minutes", "reserve_minutes", "check_minutes", "max_launches",
+                "generations", "wave_size", "claude_ceiling")
+    if (not isinstance(bounds, dict) or any(type(bounds.get(k)) is not int or bounds[k] <= 0 for k in required)
+            or bounds["reserve_minutes"] >= bounds["minutes"]
+            or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("custody_key", "")))):
+        raise RuntimeError("invalid original pulse bounds or key binding")
+    end = _parse_time(record.get("custody_deadline"))
+    cutoff = _parse_time(record.get("deadline"))
+    if (not end or not cutoff or (end - start).total_seconds() != 60 * bounds["minutes"]
+            or (end - cutoff).total_seconds() != 60 * bounds["reserve_minutes"]):
+        raise RuntimeError("original custody deadline disagrees with the launch window")
+
+
+def _recovery_lineage(tag, head):
+    """Walk the fetched record chain back to the controller's original, tagged creation."""
+    rc, history = git("rev-list", "--reverse", "--parents", head)
+    if rc or not history:
+        raise RuntimeError("cannot read pulse lineage")
+    fixed = ("mode", "custody_mode", "custody_key", "custodian", "bounds",
+             "started_at", "deadline", "custody_deadline")
+    previous = None
+    parent = None
+    root = None
+    for line in history.splitlines():
+        revision, *parents = line.split()
+        if parents != ([parent] if parent else []):
+            raise RuntimeError("pulse lineage is not a single record chain")
+        rc, body = git("show", f"{revision}:run.json")
+        record = json.loads(body) if not rc else None
+        if (not isinstance(record, dict) or record.get("mode") != "pulse"
+                or record.get("custody_mode") != "terminal"):
+            raise RuntimeError("recovery requires the original terminal pulse ledger")
+        _validate_pulse_ledger(tag, record)
+        if previous is None:
+            root = revision
+            _validate_pulse_birth(tag, root, record)
+        else:
+            if (any(record.get(k) != previous.get(k) for k in fixed)
+                    or previous.get("state") == "stopped" or record["attempts"] < previous["attempts"]):
+                raise RuntimeError("pulse authority, deadline, final state or charge lineage changed")
+            for old, new in zip(previous["terminal_peers"], record["terminal_peers"]):
+                if any(new.get(k) != old[k] for k in old.keys() & {"instance", "handle_digest", "evidence", "retired_at"}):
+                    raise RuntimeError("a charged peer binding or completed receipt changed")
+        if "administrative_closure" in record:
+            audit = record["administrative_closure"]
+            remaining = [n for n, p in enumerate(record["terminal_peers"], 1) if "evidence" not in p]
+            if (record.get("state") != "stopped" or not isinstance(audit, dict) or not parent
+                    or audit.get("source_head") != parent or audit.get("root") != root
+                    or audit.get("outstanding_attempts") != remaining or audit.get("outstanding") != len(remaining)
+                    or audit.get("retired") != record["attempts"] - len(remaining)):
+                raise RuntimeError("administrative closure disagrees with its parent or custody ledger")
+        previous, parent = record, revision
+    return root, previous
+
+
+def _recovery_binding(record):
+    """Inspect, never mint, private launcher identity and key. Never publish either."""
+    if _existing_instance(REPO) != record["custodian"]:
+        return "other checkout"
+    try:
+        if hashlib.sha256(_terminal_key()).hexdigest() == record["custody_key"]:
+            return "original checkout and key"
+    except RuntimeError:
+        pass
+    return "original checkout without matching key"
+
+
+def pulse_recover(tag, close_head=None, *, attempt=None, handle=None, repo=None):
+    """Diagnose without taking custody. Only the owner-granted run revision may be closed."""
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}", tag):
+        raise ValueError("supply the exact pulse tag")
+    head, _ = read_ref(RUN_PREFIX + tag, "run.json")
+    if not head:
+        raise RuntimeError(f"no run record for {tag}")
+    root, record = _recovery_lineage(tag, head)
+    state = record.get("state")
+    total, started, raw, blocked = (record.get(k) for k in ("attempts", "started", "unarchived", "blocked"))
+    if (state not in ("active", "draining", "stopped") or any(k not in record for k in COUNTS)
+            or raw != started or any(v is not None and (type(v) is not int or not 0 <= v <= total)
+                                     for v in (started, raw, blocked))
+            or (blocked is not None and started is not None and blocked > started)):
+        raise RuntimeError("malformed pulse state or custody counts")
+    registry, pointer = read_ref(FLUX_POINTER, "flux.json")
+    members = _registered_recruiting(pointer)
+    registered = tag in members
+    if registered and members[tag] != record:
+        raise RuntimeError("run changed during registry read; repeat diagnosis")
+    outstanding = [n for n, peer in enumerate(record["terminal_peers"], 1) if "evidence" not in peer]
+    receipts = total - len(outstanding)
+    current_time = now()
+    expired = current_time >= _parse_time(record["custody_deadline"])
+    report = {
+        "tag": tag, "head": head, "root": root, "state": state, "registered": registered,
+        "unfinished_member": registered and state != "stopped", "registry_head": registry,
+        "custody_deadline": record["custody_deadline"], "deadline": record["deadline"], "expired": expired,
+        "local_binding": _recovery_binding(record), "attempts": total, "started": started,
+        "archived": record["archived"], "unarchived": raw, "blocked": blocked, "retired": receipts,
+        "outstanding": len(outstanding), "outstanding_attempts": outstanding, "native_headroom": None,
+        "charges": [{"attempt": n, "instance": peer["instance"], "handle_digest": peer["handle_digest"],
+                     "receipt": peer.get("evidence"), "retired_at": peer.get("retired_at")}
+                    for n, peer in enumerate(record["terminal_peers"], 1)],
+    }
+    if any(value is not None for value in (attempt, handle, repo)):
+        if (close_head is not None or report["local_binding"] != "original checkout and key"
+                or not handle or not repo or attempt is None or not 1 <= attempt <= total):
+            raise RuntimeError("checking a clone requires its original launcher, key, attempt, handle and checkout")
+        path, instance = _peer_checkout(repo, readonly=True)
+        digest = _handle_digest(tag, record, handle)
+        _bind_clone(path, tag, attempt, digest)
+        peer = record["terminal_peers"][attempt - 1]
+        if instance != peer["instance"] or digest != peer["handle_digest"]:
+            raise RuntimeError("private checkout or handle does not match the charged attempt")
+        report["verified_clone_attempt"] = attempt
+    if close_head is None:
+        return report
+    if state == "stopped" and record.get("administrative_closure", {}).get("source_head") == close_head:
+        return report  # acknowledged late or delivered twice
+    if close_head != head or state == "stopped":
+        raise RuntimeError("stale run head or already final; repeat diagnosis")
+    if not expired:
+        raise RuntimeError(f"original custody deadline {record['custody_deadline']} has not elapsed")
+    orphan = not registered and head == root and total == 0
+    if not orphan and not (registered and state == "draining" and record["phase"] == "barrier"):
+        raise RuntimeError("requires a sealed registered draining pulse or its exact unregistered birth")
+    if receipts and started is not None and receipts > started:
+        raise RuntimeError("receipt count exceeds recorded starts; custody counts need reconciliation")
+    unknown = fetch_master()
+    if unknown:
+        raise RuntimeError(unknown)
+    rc, master = git("rev-parse", "refs/remotes/origin/master")
+    if rc:
+        raise RuntimeError("cannot pin the owner authorisation")
+    rc, card = git("show", f"{master}:frontier/claims/pulse-reconnect-drain-recovery.toml")
+    if rc or tomllib.loads(card).get("expired_pulse_closure") != f"{tag}@{head}":
+        raise RuntimeError("no matching owner authorisation on current master for this tag and head")
+    starts = "unknown" if started is None else str(started)
+    summary = (f"expired pulse administratively closed: {total} charged, {starts} recorded starts, "
+               f"0 native archives, {receipts} verified terminal retirements, {len(outstanding)} "
+               "outstanding custody; native headroom unknown")
+    record.update(state="stopped", updated_at=stamp(current_time), reason=summary,
+                  administrative_closure={"source_head": head, "authority_master": master, "root": root,
+                                          "registry_head": registry, "retired": receipts,
+                                          "outstanding": len(outstanding), "outstanding_attempts": outstanding})
+    _pulse_write(tag, head, record, summary)
+    return pulse_recover(tag)  # read the durable result, including its exact new head
+
+
 def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare, *,
                headroom=None, arrivals=None, transfers=0, independent_runs=(), outstanding=None):
     """Pass the barrier and open the next generation, by compare-and-swap. No other path opens one.
@@ -1463,7 +1669,7 @@ def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare, *,
         for k, v in seen.items()
         if k != "spare" and not (terminal and k == "unarchived") and isinstance(v, int) and v != 0
     ]
-    others, concurrent = _pulse_other_runs(tag, data, independent_runs)
+    others, concurrent = _pulse_other_runs(tag, data, independent_runs, headroom, arrivals)
     blocked += [f"prior custody unfinished: {o}" for o in others]
     spare, limits = _pulse_capacity(concurrent, spare, headroom, arrivals, transfers)
     blocked.extend(limits)
@@ -1539,7 +1745,7 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
     if (generation, attempt) != (data.get("generation"), data.get("attempts", 0) + 1):
         refused.append("stale or missing --generation and --attempt; no retry")
     if not refused:
-        blocking, concurrent = _pulse_other_runs(tag, data, independent_runs)
+        blocking, concurrent = _pulse_other_runs(tag, data, independent_runs, obs.get("headroom"), obs.get("arrivals"))
         refused.extend(blocking)
         available, why = _pulse_capacity(
             concurrent, spare, obs.get("headroom"), obs.get("arrivals"), obs.get("transfers", 0)
@@ -1579,7 +1785,7 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
 def pulse_seal(tag, reason):
     """End the open generation's admission early (a harness refusal, doubt): no refill after."""
     sha, data = _mine(tag)
-    if data.get("mode") != "pulse" or data.get("phase") != "admitting":
+    if data.get("mode") != "pulse" or data.get("state") == "stopped" or data.get("phase") != "admitting":
         sys.exit(f"nothing to seal: run {tag} is not a pulse run with an admitting generation")
     gen = data["generations"][-1]
     gen["sealed"] = reason
@@ -1618,7 +1824,7 @@ def pulse_barrier(tag, independent_runs=(), spare=None, headroom=None, arrivals=
     if tag not in _recruiting_tags(ptr):
         print("- run is not registered for recruitment")
         return 1
-    others, concurrent = _pulse_other_runs(tag, data, independent_runs)
+    others, concurrent = _pulse_other_runs(tag, data, independent_runs, headroom, arrivals)
     for other in others:
         print(f"- prior custody unfinished: {other}")
     for other in concurrent:
@@ -2321,7 +2527,18 @@ def _main(argv):
         if sub == "start":
             if opt("--mode") not in MODES:
                 sys.exit(f"--mode must be one of {MODES}")
-            run_start(opt("--mode"), num("--requested"), opt("--custody"))
+            run_start(opt("--mode"), num("--requested"), opt("--custody"),
+                      independent_runs=independent_runs, headroom=num("--headroom"), arrivals=num("--arrivals"))
+        elif sub == "recover":
+            parser = argparse.ArgumentParser(prog="swarm.py run recover", allow_abbrev=False)
+            parser.add_argument("tag")
+            parser.add_argument("--close-expired", metavar="FULL_RUN_SHA")
+            parser.add_argument("--attempt", type=int)
+            parser.add_argument("--peer")
+            parser.add_argument("--repo")
+            args = parser.parse_args(argv[3:])
+            print(json.dumps(pulse_recover(args.tag, args.close_expired, attempt=args.attempt,
+                                           handle=args.peer, repo=args.repo), indent=2))
         elif sub == "note":
             run_note(
                 argv[3],

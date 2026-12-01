@@ -1513,6 +1513,199 @@ class PulseTests(unittest.TestCase):
 
     # ------------------------------------------------------------ cases
 
+    def draining_terminal_run(self):
+        def run(*args):
+            result = tool(self.a, "swarm.py", "run", *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout
+
+        tag = run("start", "--mode", "pulse", "--custody", "terminal").split()[1]
+        shared = ["--headroom", "2", "--spare", "2", "--arrivals", "0"]
+        run("open", tag, "--generation", "1", "--unarchived", "0", "--outstanding", "0",
+            "--uncertain", "0", "--unhanded", "0", *shared)
+        workers = [self.sb.clone("worker-one"), self.sb.clone("worker-two")]
+        for n, worker in enumerate(workers, 1):
+            run("charge", tag, "--generation", "1", "--attempt", str(n),
+                "--peer", f"private-peer-{n}", "--repo", str(worker), *shared)
+        run("note", tag, "--state", "draining", "--started", "2", "--unarchived", "2",
+            "--archived", "0", "--blocked", "2", "--reason", "native inventory unavailable")
+        return tag, workers
+
+    def authorize_closure(self, tag, head):
+        self.sb.commit("frontier/claims/pulse-reconnect-drain-recovery.toml",
+                       f'expired_pulse_closure = "{tag}@{head}"\n', "authorise one expired pulse closure")
+
+    def test_reconnect_deadline_closure_and_custody_after_registry_pruning(self):
+        tag, workers = self.draining_terminal_run()
+        # Preserve an unrelated uncommitted file, an active hold, and both private charge bindings.
+        dirty = workers[0] / "research"
+        dirty.write_text("work in progress")
+        m = module(self.sb.clone("recovery"))
+        hold = "refs/heads/hold/important"
+        self.assertTrue(m.write_ref(hold, "ownership.json", {"keep": True}, "", "hold")[0])
+        old_hold = m.read_ref(hold, "ownership.json")
+        bindings = [(p / ".git/pulse-terminal-binding").read_bytes() for p in workers]
+        head, before = self.record(tag)
+        ptr = m.read_ref(m.FLUX_POINTER, "flux.json")
+        self.authorize_closure(tag, head)
+        result = tool(m.REPO, "swarm.py", "run", "recover", tag)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        snapshot = json.loads(result.stdout)
+        self.assertEqual(snapshot["local_binding"], "other checkout")
+        self.assertEqual(snapshot["outstanding"], 2)
+        self.assertIsNone(snapshot["native_headroom"])
+        self.assertNotIn("private-peer-", result.stdout)
+        self.assertFalse((m.REPO / ".git/frontier-instance").exists())
+        self.assertFalse((m.REPO / ".git/pulse-terminal-key").exists())
+        deadline = m._parse_time(before["custody_deadline"])
+        m.now = lambda: deadline - dt.timedelta(seconds=1)
+        with self.assertRaisesRegex(RuntimeError, "custody deadline"):
+            m.pulse_recover(tag, head)
+        self.assertEqual(self.record(tag), (head, before))
+        m.now = lambda: deadline
+        m.pulse_recover(tag, head)
+        stopped, after = self.record(tag)
+        self.assertEqual(_git(m.REPO, "rev-parse", stopped + "^"), head)
+        self.assertEqual(after["state"], "stopped")
+        for key in before.keys() - {"state", "reason", "updated_at"}:
+            self.assertEqual(after[key], before[key], key)
+        self.assertEqual(after["administrative_closure"]["source_head"], head)
+        self.assertEqual(after["administrative_closure"]["outstanding"], 2)
+        m.pulse_recover(tag, head)
+        self.assertEqual(self.record(tag)[0], stopped)
+        self.assertEqual(m.read_ref(m.FLUX_POINTER, "flux.json"), ptr)
+        self.assertEqual(m.read_ref(hold, "ownership.json"), old_hold)
+        self.assertEqual(dirty.read_text(), "work in progress")
+        self.assertEqual(bindings, [(p / ".git/pulse-terminal-binding").read_bytes() for p in workers])
+        self.assertNotEqual(self.open(tag, 2).returncode, 0)
+        self.assertNotEqual(self.charge(tag).returncode, 0)
+        # Even after the stopped pointer can be replaced, unknown or shared custody admits nobody.
+        independent = self.sb.clone("native-flux")
+        def flux(repo, *args):
+            return tool(repo, "swarm.py", "run", "start", "--mode", "flux", *args)
+        attestation = ["--independent-run", f"{tag}@{stopped}", "--headroom", "1", "--arrivals", "0"]
+        self.assertNotEqual(flux(independent).returncode, 0)
+        self.assertNotEqual(flux(independent, "--independent-run", f"{tag}@{head}").returncode, 0)
+        self.assertNotEqual(flux(independent, *attestation[:2]).returncode, 0)
+        self.assertNotEqual(flux(self.a, *attestation).returncode, 0)
+        started = flux(independent, *attestation)
+        self.assertEqual(started.returncode, 0, started.stderr)
+        new = started.stdout.split()[1]
+        charge = ["run", "charge", new, "--live", "0", "--spare", "1", *OBS]
+        self.assertNotEqual(tool(independent, "swarm.py", *charge).returncode, 0)
+        self.assertEqual(tool(independent, "swarm.py", *charge, *attestation).returncode, 0)
+        self.assertEqual(self.record(tag)[0], stopped)
+
+    def test_recovery_requires_matching_authority_lineage_and_wins_only_one_cas(self):
+        tag, _ = self.draining_terminal_run()
+        head, before = self.record(tag)
+        m = module(self.sb.clone("replacement"))
+        m.now = lambda: m._parse_time(before["custody_deadline"])
+        with self.assertRaisesRegex(RuntimeError, "authori"):
+            m.pulse_recover(tag, head)
+        self.authorize_closure(tag, head)
+        with self.assertRaisesRegex(RuntimeError, "head"):
+            m.pulse_recover(tag, "0" * 40)
+        real = m.write_ref
+        def race(ref, name, record, parent, message):
+            self.assertTrue(real(ref, name, {**before, "reason": "fresh checkpoint"},
+                                 parent, "concurrent checkpoint")[0])
+            return real(ref, name, record, parent, message)
+        m.write_ref = race
+        with self.assertRaises((RuntimeError, SystemExit)):
+            m.pulse_recover(tag, head)
+        self.assertEqual(self.record(tag)[1]["state"], "draining")
+        m.write_ref = real
+        with self.assertRaisesRegex(RuntimeError, "head"):
+            m.pulse_recover(tag, head)
+        revision, _ = self.record(tag)
+        self.authorize_closure(tag, revision)
+        m.write_ref = lambda *args: (False, "read-only remote")
+        with self.assertRaisesRegex(SystemExit, "push failure"):
+            m.pulse_recover(tag, revision)
+        self.assertEqual(self.record(tag)[0], revision)
+        m.write_ref = real
+        for changes in ({"custody_deadline": before["deadline"]}, {"started": True},
+                        {"attempts": 1}, {"custodian": "invalid"},
+                        {"terminal_peers": [{**before["terminal_peers"][0], "evidence": self.seed_sha()},
+                                            before["terminal_peers"][1]]}):
+            self.assertTrue(real(m.RUN_PREFIX + tag, "run.json", {**before, **changes},
+                                 revision, "malformed checkpoint")[0])
+            with self.assertRaises((RuntimeError, ValueError)):
+                m.pulse_recover(tag)
+            # Each corruption is independent, directly atop the same good hermetic checkpoint.
+            _git(self.sb.remote, "update-ref", m.RUN_PREFIX + tag, revision, self.record(tag)[0])
+        with self.assertRaises((RuntimeError, SystemExit)):
+            m.pulse_recover("20250101T000000Z-000000")
+
+    def test_recovery_intact_launcher_and_lost_private_key(self):
+        tag, workers = self.draining_terminal_run()
+        m = module(self.a)
+        self.assertEqual(m.pulse_recover(tag)["local_binding"], "original checkout and key")
+        bound = m.pulse_recover(tag, attempt=1, handle="private-peer-1", repo=workers[0])
+        self.assertEqual(bound["verified_clone_attempt"], 1)
+        self.assertEqual(bound["outstanding"], 2)
+        for wrong_handle, wrong_clone in (("private-peer-2", workers[0]), ("private-peer-1", workers[1])):
+            with self.assertRaises(RuntimeError):
+                m.pulse_recover(tag, attempt=1, handle=wrong_handle, repo=wrong_clone)
+        for n, worker in enumerate(workers, 1):
+            with self.assertRaisesRegex(RuntimeError, "outstanding terminal custody"):
+                m.run_note(tag, {}, "stopped", "early")
+            m.pulse_retire(tag, n, f"private-peer-{n}", str(worker), self.seed_sha(), True)
+            self.assertEqual(m.pulse_recover(tag)["outstanding"], 2 - n)
+        (self.a / ".git/pulse-terminal-key").unlink()
+        self.assertEqual(m.pulse_recover(tag)["local_binding"], "original checkout without matching key")
+        m.run_note(tag, {}, "stopped", "complete custody")
+        self.assertEqual(self.record(tag)[1]["state"], "stopped")
+
+    def test_recovery_unregistered_birth_preserves_other_live_membership(self):
+        # A launcher dies between record creation and registry CAS.
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        live = self.start()
+        m = module(self.sb.clone("crashed-launcher"))
+        real = m.write_ref
+        def crash(ref, *args):
+            if ref == m.FLUX_POINTER:
+                raise RuntimeError("simulated crash")
+            return real(ref, *args)
+        m.write_ref = crash
+        with self.assertRaisesRegex(RuntimeError, "simulated crash"):
+            m.run_start("pulse", None, "terminal")
+        tag, head, record = next(row for row in m.runs() if row[0] != live)
+        self.authorize_closure(tag, head)
+        other = module(self.sb.clone("new-checkout"))
+        registry = other.read_ref(other.FLUX_POINTER, "flux.json")
+        incumbent = self.record(live)
+        self.assertFalse(other.pulse_recover(tag)["registered"])
+        other.now = lambda: other._parse_time(record["custody_deadline"])
+        other.pulse_recover(tag, head)
+        self.assertEqual(other.read_ref(other.FLUX_POINTER, "flux.json"), registry)
+        self.assertEqual(self.record(live), incumbent)
+        self.assertIsNone(self.record(tag)[1]["started"])
+        self.assertEqual(other.pulse_recover(tag)["outstanding"], 0)
+
+    def test_independent_pulse_rechecks_stopped_exceptions_at_open_and_charge(self):
+        self.sb.commit("frontier/swarm.toml", PULSE + "\npulse_max_concurrent = 2\n")
+        tag, _ = self.draining_terminal_run()
+        independent = self.sb.clone("other-launcher")
+        other = self.start(independent)
+        head, original = self.record(tag)
+        self.authorize_closure(tag, head)
+        recovery = module(self.sb.clone("admin"))
+        recovery.now = lambda: recovery._parse_time(original["custody_deadline"])
+        recovery.pulse_recover(tag, head)
+        closed = self.record(tag)[0]
+        attest = ["--independent-run", f"{tag}@{closed}", "--headroom", "2", "--arrivals", "0"]
+        open_gen = ["run", "open", other, "--generation", "1", "--unarchived", "0",
+                    "--unhanded", "0", "--uncertain", "0", "--spare", "1"]
+        self.assertNotEqual(tool(independent, "swarm.py", *open_gen).returncode, 0)
+        self.assertEqual(tool(independent, "swarm.py", *open_gen, *attest).returncode, 0)
+        charge = ["run", "charge", other, "--generation", "1", "--attempt", "1", "--spare", "1"]
+        self.assertNotEqual(tool(independent, "swarm.py", *charge).returncode, 0)
+        self.assertEqual(self.record(other)[1]["attempts"], 0)
+        self.assertEqual(tool(independent, "swarm.py", *charge, *attest).returncode, 0)
+        self.assertEqual(self.record(tag)[0], closed)
+
     def test_terminal_custody_requires_preservation_and_recovered_capacity(self):
         repo = self.sb.clone("independent")
         def run(*args):
