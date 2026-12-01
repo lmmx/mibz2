@@ -1,10 +1,10 @@
-id = "permutation-atlas-valuation"
+id = "synthesise"
 holder = "codex"
-instance = "dec75fbf9864155c"
-session = "82c075185574"
-claimed_at = "2026-12-01T16:33:06+00:00"
-expires = "2026-12-02T00:33:06+00:00"
-owned_paths = ["frontier/atlas/catalog.json", "frontier/atlas/valuations/", "research/permutation-valuation-probes/"]
-mechanisms = ["permutation-atlas-valuation"]
+instance = "2fb897d7f49d8c66"
+session = "509651eeca68"
+claimed_at = "2026-12-01T16:33:21+00:00"
+expires = "2026-12-02T00:33:21+00:00"
+owned_paths = []
+mechanisms = []
 base = "58a83dd64018ed762a4a40aac0e25a55d16a2457"
 released = false
