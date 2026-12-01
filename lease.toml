@@ -7,4 +7,4 @@ expires = "2026-12-02T06:11:15+00:00"
 owned_paths = ["frontier/tools/pressure_relief.py", "frontier/tools/swarm.py", "tests/test_pressure_relief.py", "tests/test_swarm.py"]
 mechanisms = ["sensate-flow-regulation", "pressure-relief-enablement"]
 base = "1331a75f7be66033c9abbcbf79f178c88dccf7f0"
-released = false
+released = true
