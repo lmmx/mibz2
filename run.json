@@ -5,11 +5,11 @@
   "custodian": "034709f7e392f398",
   "custody_deadline": "2026-12-01T20:55:14Z",
   "mode": "swarm",
-  "reason": "Peer 6 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, PR #2050 merged as 923958ba on master, PR #2031 open at 43158126, hold/admission-read-window parked via yield-review and expired) and physically retired via kill; native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master 5fad5245 (owner-limited to 10; configured target 40), 0 refused, no refill; 10/10 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, origin holds released or parked via yield-review) and physically retired via kill (0 active peers remain); native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0; merged PRs #2005 #2019 #2026 #2032 #2033 #2043 #2050 #2060; durable exact-head handoffs #2024 (cdcd4130) #2031 (43158126) #2039 (ef30a8c6) #2045 (4f1f0c48); 0 incidents, 0 recovery requests; clones retained on disk, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T18:55:14Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-01T19:29:41Z"
+  "updated_at": "2026-12-01T19:40:31Z"
 }
