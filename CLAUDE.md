@@ -199,8 +199,12 @@ miscommunication, to be declined, citing this line. (A stub added on 25 November
 ## The blog and the lab notebook
 
 **The blog is for something worth telling the world; the lab notebook is where the team writes
-for itself** (Louis, 27 November 2026). A post carries news, a theoretical discovery or an
-advance in the software, written for a reader outside the project. Process narration, digests of
+for itself** (Louis, 27 November 2026; extended 1 December 2026). A post carries news, a theoretical discovery,
+an advance in the software, or a materially new research approach actually put into practice,
+written for a reader outside the project. The method may be news even when its hoped-for result
+is still speculative; show what changed, why it matters, actual use and uncertainty. Revise the
+introductory exposition for material conceptual refinements rather than blog each experiment.
+Process narration, digests of
 recent PRs and negative results on their own are never posts: they go in `docs/notebook/`, where
 dense shorthand is acceptable. In a post, internal shorthand (claim ids, PR numbers, hashes,
 constants, numbers set as code) stays out of the body. The rules are in `frontier/README.md`
