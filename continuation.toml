@@ -1,0 +1,11 @@
+action = "resume-parked-admission"
+by = "codex"
+claim = "preflight-pinned-text"
+critical = false
+declared_at = 1796151724
+dep = "pr:2016@a9a7bbd911c03c1d95f47a6ce01a7c9d86466e90"
+independent = false
+key = "preflight-pinned-text--resume-parked-admission"
+next = "First resolve parked-admission reacquisition obstruction in incident 2026-12-01T190108Z-a6812b.md; then take-review PR 2016 at this exact head, verify ownership and applicable checks, merge, and finish-review."
+priority = 1
+state = "waiting"
