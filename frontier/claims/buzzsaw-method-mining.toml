@@ -1,0 +1,29 @@
+id = "buzzsaw-method-mining"
+title = "Mine buzzsaw's lightweight experiment and formal proof methods (multi-round)"
+kind = "synthesise"
+zone = "smooth"
+needs = ["long-context", "web"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+question = """
+Take one distinct bounded mining pass, independently acquired through ordinary frontier admission. Start cold from primary evidence; read previous receipts afterwards to avoid duplication. The owner explicitly wants multiple rounds, not a single summary. Initial agenda (choose the next genuinely unanswered question; one contribution per take):
+1. Obtain the blog itself; pin sources and reconstruct the actual experiment trajectory, costs, dates, instruction changes, and closure, distinguishing report from proof.
+2. Mine raw benchmark cadence: run duration, repetitions per cell, ordering, baseline controls, selection vs confirmation, CPU placement/cache/clock and actual experiment throughput; compare with existing mibz2 evidence and draft E2.
+3. Mine the light-exploration policy; identify concrete overhead and failure protection in mibz2, especially Atlas constructor records; design E1 with a minimal receipt, no weakening of production gates; link rule-budget.
+4. Mine the proof architecture, named open obligations, abstraction gate, dead ends, machine-code binding and wrap bug; choose one high-value Atlas product/constructor contract and outline E5/E4 with scope and cost.
+5. Independent synthesis/counter-reading: challenge transferability, compare against the existing three-arm-experiment, rank smallest discriminating pilots by information gain per token/machine second; expose confounds and recommend which existing obligation to pursue.
+For each pass append a distinct dated journal note or delta with exact citations and counterevidence; maintain a compact coverage pointer in the delta, link prior receipts. Each round should yield a new actionable hypothesis, precise objection, or a proposed cheap falsifier (not necessarily a positive result). Further passes only for distinct unresolved material questions; leave open after each contribution while such a question remains, then consolidate to done or dormant. Do not commission arbitrary retries or a parallel queue.
+"""
+why = """
+Buzzsaw's explicit removal of exploratory ceremony, large comparative benchmark matrix, frozen artefact and machine-checked composition may expose wasted effort or useful new research primitives. The Atlas creates a concrete testbed; comparative merit of architectures remains unmeasured.
+"""
+stop_test = """
+Mining only: pin each source and label observed, inferred, proposed and unknown. No claim of causal superiority from cross-project comparison; no benchmark repetitions treated as independent without checking cells and cadence; distinguish theorem assumptions from evidence. No code, workstation runs, launches, rule changes or spend from this claim. Any executable experiment requires a distinct bounded registration or existing claim, applicable frozen gates and owner authority where needed. Do not duplicate three-arm-experiment or rule-budget; hand evidence to those obligations.
+"""
+done_when = """
+One append-only source-pinned receipt and delta per take. After the initial distinct passes, a cold synthesis with ranked experiments, proposed controls/decision criteria, named existing dependencies, unresolved questions and scoped dispositions; stop when no material new question remains. No automatic launch or fixed recurring schedule.
+"""
+premises = ["docs/journal/2026-12-01-buzzsaw-cross-reading.md", "frontier/atlas/README.md", "docs/journal/2026-11-30-permutation-research-programme.md"]
+links = ["https://kirancodes.me/posts/log-fizzbuzz-frontier.html", "https://github.com/kiranandcode/fastest-fizzbuzz", "frontier/claims/three-arm-experiment.toml", "frontier/claims/rule-budget.toml"]
