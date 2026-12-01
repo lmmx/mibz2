@@ -1,0 +1,11 @@
+action = "merge-band-compose-2012-v3"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796149341
+dep = "pr:2012@d13ba3d2651d2476cab8eebe450e2b5aeb4f641a"
+independent = false
+key = "permutation-product-discovery--merge-band-compose-2012-v3"
+next = "Inspect applicable checks and legacy status, verify held claim and exact head, then merge and release; this final pin also preserves the resolved fresh-clone configuration observation."
+priority = 2
+state = "waiting"
