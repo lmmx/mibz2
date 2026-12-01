@@ -9,3 +9,6 @@ key = "synthesise--merge-2011"
 next = "Verify exact head and applicable checks, merge PR 2011, and release hold"
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "719af67a6078"
+waiter_until = 1796149847
