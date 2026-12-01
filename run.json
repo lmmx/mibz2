@@ -5,11 +5,11 @@
   "custodian": "051d254639b8c399",
   "custody_deadline": "2026-12-02T00:15:18Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started; 3/10 independently verified (idle, depart --repo exit 0, 0 active procs, merged PRs #2116 #2119 #2121, origin holds released) and physically retired via kill (Peers 3, 6, 10 confirmed absent from inventory); native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=7; 7 peers active.",
+  "reason": "10 of 10 own-clone peers started; 5/10 independently verified (idle, depart --repo exit 0, 0 active procs, merged PRs #2116 #2119 #2121 #2125 #2127, origin holds released) and physically retired via kill (Peers 3, 6, 7, 9, 10 confirmed absent from inventory); native archives=0; physical retirements=5; verified terminal retirements=0; outstanding custody=5; 5 peers active.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-01T22:15:18Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-01T22:38:34Z"
+  "updated_at": "2026-12-01T22:41:02Z"
 }
