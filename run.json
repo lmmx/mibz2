@@ -1,7 +1,7 @@
 {
   "archived": 0,
   "attempts": 2,
-  "blocked": 0,
+  "blocked": 2,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -259,11 +259,11 @@
   ],
   "mode": "pulse",
   "phase": "barrier",
-  "reason": "Generation 1 spent its two planned attempts on two fresh independent Codex peers. Native inventory showed both running under the seven-active-agent limit including the launcher, four slots free. Native archives 0, verified terminal retirements 0, outstanding custody 2. No refill.",
+  "reason": "Generation 1 sealed after two charged starts. Retirement audit refused the malformed origin hold/selftest-cas at 2b67b25e00836d1294f52cb1a897036fa207ba89 (missing expiry); no verified receipts. Attempt 1 terminal, integration f731c009baaa4b5ff950aaf009866a01408bb75a published and hold released. Attempt 2 last observed running with a release preflight queued; current native inventory incomplete. Preserve both clones and outstanding custody; no further admissions.",
   "requested": null,
   "started": 2,
   "started_at": "2026-11-30T23:42:00Z",
-  "state": "active",
+  "state": "draining",
   "terminal_peers": [
     {
       "handle_digest": "40709d11682198a7d9f1b1e85a11681fec97ef99b0a6dd8661ed2c13692bcb0d",
@@ -275,5 +275,5 @@
     }
   ],
   "unarchived": 2,
-  "updated_at": "2026-12-01T00:23:25Z"
+  "updated_at": "2026-12-01T00:31:28Z"
 }
