@@ -5,11 +5,11 @@
   "custodian": "ce95e4981a8f22f0",
   "custody_deadline": "2026-12-01T20:01:29Z",
   "mode": "swarm",
-  "reason": "Configured target 40; verified runtime headroom six peers. First peer establishing own-clone preflight. Native archive unavailable; finite-batch verified terminal retirement with bounded native waits.",
+  "reason": "Owner requested 20 peers; live native runtime declares seven total agents including custodian, six peer slots. All six started; no refused creates. First independent clone and atomic integration acquisition verified. No exposed hosted concurrency setter; local CLI configuration is distinct. Native archives 0; verified terminal retirements 0; outstanding custody 6. No refill.",
   "requested": 40,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-01T18:01:29Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-01T18:01:52Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-01T18:04:09Z"
 }
