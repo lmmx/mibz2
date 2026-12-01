@@ -9,3 +9,6 @@ key = "permutation-product-discovery--merge-band-compose-2012-v2"
 next = "Inspect applicable checks and legacy status, verify held claim and exact head, then merge the labelled composition receipt and release; supersedes the wording-only prior pin."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "3e9bd32df813"
+waiter_until = 1796149922
