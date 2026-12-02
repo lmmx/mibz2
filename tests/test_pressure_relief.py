@@ -1040,7 +1040,8 @@ class InvestigationIntegrationTests(unittest.TestCase):
             can=None, conflicts=None):
         holds = {self.ID: ("tip", self.lease())} if holds is None else holds
         return p.integration_action(9, self.H, header or self.ID, claims=claims or self.claims,
-                                    all_holds=holds, live=lambda v: not v.get("released"),
+                                    all_holds=holds,
+                                    live=lambda v: not (v.get("released") or v.get("expired")),
                                     can=can, ancestry={(self.B, self.H): ancestry},
                                     conflicts=conflicts, dead_ends=dead)
 
@@ -1108,7 +1109,11 @@ class InvestigationIntegrationTests(unittest.TestCase):
         self.assertEqual(self.act(can=["shell"]).state, "eligible")
 
     def test_damaged_or_absent_lease_and_live_conflict(self):
-        self.assertEqual(self.act(holds={}).state, "blocked")
+        absent = self.act(holds={})
+        self.assertEqual(absent.state, "eligible", absent.reason)
+        self.assertIn("claim prog --investigation slug --mechanism MECHANISM", absent.reason)
+        expired = self.act(holds={self.ID: ("tip", self.lease(released=False, expired=True))})
+        self.assertEqual(expired.state, "eligible")
         self.assertEqual(self.act(holds={self.ID: ("tip", {"_malformed": "x"})}).state, "blocked")
         self.assertEqual(self.act(holds={self.ID: ("tip", self.lease(mechanisms=[]))}).state,
                          "blocked")
