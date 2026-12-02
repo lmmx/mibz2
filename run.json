@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "03a8a7893335d616",
   "custody_deadline": "2026-12-02T21:29:55Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 4 (PRs 2363, 2365, 2366, 2367 plus release-card 2368: exact handoffs, passed independent departure audits, released origin leases, no active peer processes). Alternate peer clone and incomplete download remnants preserved. Two peers remain in custody; bounded join active; no refill.",
+  "reason": "Native archives=0; verified terminal retirements=5; outstanding custody=1. All six native turns terminal, own-clone departure audits passed, no active processes. Five research PRs (2363,2365,2366,2367,2369) and release-card PR 2368 durably handed off at exact heads; holds released. PR 2336 merged at 21061bd4b28ee0f57b494cbb06c6e9b7b68a8cfd; its hold release rejected, remote lease still unreleased at 8f33925d0042c35504f2fff4fe9876e2818d6a1a, expiry 2026-12-02T20:34:50Z. Incident 2026-12-02T195409Z-6f217a.md published. That preserved terminal peer remains unretired pending legitimate ownership disposition. No refill, reactivation or wakeup armed. Corrects earlier legacy unarchived counts: all six resident peers are natively unarchived; reason counts describe actual retirement and custody.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T19:29:55Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-02T19:52:18Z"
+  "state": "draining",
+  "unarchived": 6,
+  "updated_at": "2026-12-02T19:56:52Z"
 }
