@@ -7,4 +7,4 @@ expires = "2026-12-03T00:55:39+00:00"
 owned_paths = ["src/bwt.rs", "src/runs.rs", "src/coop.rs", "src/trace.rs", "src/parallel.rs"]
 mechanisms = ["segmented-scratch-arena"]
 base = "b7f148af86884ce94cba995cdf672066dedbcd0f"
-released = false
+released = true
