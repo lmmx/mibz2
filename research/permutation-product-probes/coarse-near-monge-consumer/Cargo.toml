@@ -1,0 +1,13 @@
+[package]
+name = "coarse-near-monge-consumer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../.." }
+near-monge-partitions = { path = "../near-monge-partitions" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1

@@ -4,10 +4,10 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "open"
+status = "blocked"
 owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs"]
 mechanisms = ["default-a5a6a-slot8-lazy-thin"]
-needs_louis = ""
+needs_louis = "Adopt the A6a fast first pass (V2, origin/build/default-a5a6a-fast-v2 6908d990: guarded OutQ16 1008/1024, Slot8 lazy thin[a], batch-hoisted first pass guarded by records_injective; zero unsafe, src/runs.rs untouched) under the ordinary PERFORMANCE-POLICY.md §2 CI paired-bench route, although its frozen VM clause 3 (CI upper <= 0.960 on both builds) STOPped on JCC-32B? Evidence: every Wikidata workers-lazy CPU interval is below 1.0 on both builds (-6..-9%, default 1W 0.9161 [0.8869, 0.9440], JCC-32B 1W 0.9388 [0.8997, 0.9934]); RSS <= 1.010x; guards within bars; 42/42 libbzip2 parity (docs/notebook/2026-12-02-default-a5a6a-vm-gate/). Recommended: yes. Open V2 as a PR, judge it on CI bench under §2, and let the next release preflight carry the i9 check. The alternative keeps the STOP, and the claim stays blocked until a different mechanism."
 question = """
 Dissection of the shipped default (non-`mtf-fold`) `OpenCells` `A5 + A6a` path on `07ab2e7e` (`docs/notebook/2026-11-28-default-a5a6a-dissection.md`, 3,286/3,286 exact field-by-field parity checks across all 233 Wikidata Open blocks + 6 synthetic edge cases, 7/7 whole-decoder SHA-256 parity PASS) shows that after `#1274` (`runs::front_avx2` Pass 1), `#1294` (`A6c` wire), and `#1312` (`forward-anchor-lanes`), default `A5 + A6a` is `26.0%` (`base` bidi) / `28.8%` (`forward-anchor-lanes` `jcc`) of worker CPU — with `A6a` alone at `16.4%` (`131.09 ms`) / `18.2%` (`110.06 ms`), while `runs::front_avx2` Pass 2 is already near its microarchitectural floor (`R1` single-`u16` store is `+4.54%` slower under JCC-32B).
 
@@ -35,6 +35,8 @@ Re-verified and retained at `idea`, 1 December 2026 (consolidation, delta `2026-
 - **Why still retained at `idea`:** `origin/master` (`80c8ad65`) is at `12/12` open claims (`max_open_claims = 12`) and parked hold `hold/low-thread-open-unification` (`pr = 1940`, awaiting i9 bundle) still lists `src/open.rs` in its lease `owned_paths`. Admit immediately once an open slot frees below 12 and `src/open.rs` is unheld.
 
 Admitted 2 December 2026 (consolidation, delta `2026-12-02-default-a5a6a-fast-build-admit.md`, checked on master `25f3915e`). Both retain conditions have cleared: 9 of 12 non-programme claims are open (`max_open_claims = 12`), and no live hold lists `src/open.rs`, `src/open/checks.rs`, `src/open/outq.rs` or `src/runs.rs` (`hold/low-thread-open-unification` was released after #1940 closed unmerged). `f451359d` cherry-picks onto master with the one known `construct_and_record` conflict (the `ideal-construction` timer kept, `injective` passed through); `cargo test --release --lib open::` passes 51/51 on the rebased tree. The frozen `stop_test` and `done_when` are unchanged. The taker rebases, runs the frozen checks (VM paired A/B `base` + `JCC-32B`, `objdump` hygiene, Miri, CI `bench`) and integrates through ordinary CI; the optional C6 i9 recipe `b1299350` keeps the 30 November pre-data fixes.
+
+STOP under the frozen `stop_test` clause 3, 2 December 2026 (delta `2026-12-02-default-a5a6a-fast-build-vm-gate.md`, evidence `docs/notebook/2026-12-02-default-a5a6a-vm-gate/`). The pooled registered VM runs pass on the default build (Wikidata `workers-lazy` CPU 0.9161 [0.8869, 0.9440] at 1W, 0.9177 [0.8965, 0.9398] at 4W). They miss the CI-upper bar on JCC-32B (0.9388 [0.8997, 0.9934] at 1W, 0.9415 [0.9058, 0.9840] at 4W). RSS, guards, libbzip2 parity (42/42) and hygiene pass. A guard variant on `origin/build/default-a5a6a-fast-v2` (`6908d990`, `records_injective` in `src/open.rs`) leaves `src/runs.rs` and `front_avx2` untouched and performs the same. The frozen verdict stands. Adoption under the ordinary §2 route waits on `needs_louis`.
 """
 why = """
 Delivers `-5.7%..-10.0%` 1W and `-7.3%..-8.4%` 8W whole-decoder Wikidata CPU directly on the shipped default `OpenCells` path (and `-7.6%..-8.6%` on `--features forward-anchor-lanes`) without waiting for `mtf-fold`, with `#![forbid(unsafe_code)]` in `src/open.rs` and `src/open/outq.rs`, `0` new `unsafe`, `0 B` extra heap/RSS, and zero guard regressions.
