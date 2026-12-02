@@ -1,0 +1,24 @@
+id = "labelled-interval-capability"
+title = "Make existing labelled interval operations usable by a concrete constructor"
+kind = "build"
+zone = "striated"
+needs = ["shell", "math", "long-context"]
+priority = 2
+status = "done"
+owned_paths = ["research/labelled-interval-contracts/"]
+mechanisms = ["labelled-interval-contract-reference"]
+needs_louis = ""
+question = """
+Start from the existing labelled-band composition proof/probe and labelled first-return-band contract named in premises: do not rediscover them. Develop one missing usable connection, preferably the sparse-anchor coordinate adapter or selective return-aware composition that the composition receipt explicitly leaves unimplemented. Extract or extend the existing reference into a reusable conformance interface and demonstrate a named consuming constructor, such as the top3gram first-return baseline. The participant independently chooses the smallest consequential missing operation after reading the current source. Specify coordinates, half-open endpoints, orientation, label order, cycle/marked-row semantics and failure conditions before implementing. A contracted labelled orbit is not silently an original-coordinate bijection. Reuse existing atlas/library code and witnesses as source, without copying a second generic library. Reuse the existing independent explicit-array reference where it fits; deliver the missing adapter, compact implementation or certificate checker, and apply the same executable contract to reference and candidate. Investigate distinct variants and counterexamples in one append-only record. A narrow checked theorem is desirable if it enables the implementation; a whole-decoder proof or compulsory new toolchain is outside scope. Follow frontier/CAPABILITIES.md and independently select the exact operation from the source.
+"""
+why = """
+Exact semantics that survive a change of representation can let constructors, consumers and optimised implementations evolve independently. The useful result is a reusable operation and demonstrated conformance, not a theorem count or an asserted decoder speedup. It should enable a concrete product or construction experiment already visible in the atlas.
+"""
+stop_test = """
+Before data, name one operation, its exact contract, reference, named consumer and smallest falsifier in the investigation log. Bound this first investigation to six active work hours cumulatively across holders and compactions and existing local resources, or any shorter session/lifecycle limit; record consumed and remaining effort in the existing investigation log/checkpoint; no new spending, peer launch, external publication or workstation run. Check exhaustive small legal maps and deterministic boundary, multicycle, empty/invalid and label-order cases against the independent explicit reference. State proof assumptions and whether machine checked; no unproved assertion presented as a theorem, no claim of Rust/compiler/ELF refinement from a mathematical proof. Record algorithmic and actual persistent/peak costs and construction/consumer costs when measured. Preserve failed variants and every pre-data rule. Continue distinct justified variants inside the bound; stop earlier on a decisive obstruction or no credible next lever. Do not modify root code, existing shared library/catalogue or another holder's paths. Any later adoption uses its own applicable existing gates.
+"""
+done_when = """
+One exact operation is usable by a named atlas experiment, with reproducible reference/candidate conformance, explicit proof scope, source pins and paid-cost limits; or an independently reproducible counterexample/obstruction states what must change. Carry all eligible repairs and demonstration steps through before finishing. Leave one substantive delta and the precise next consuming operation/adoption dependency; a formal proof alone or an unexplained failed variant is insufficient. At the finite boundary preserve any incomplete implementation and exact next action without declaring success or resetting the budget.
+"""
+premises = ["frontier/CAPABILITIES.md", "frontier/atlas/README.md", "research/permutation-compression/README.md", "frontier/atlas/products/2026-12-01-labelled-band-composition.md", "frontier/atlas/products/2026-11-30-labelled-return-bands.md", "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md", "frontier/atlas/products/2026-12-01-pla-band-navigation.md"]
+links = ["frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-constructor-golf.toml", "frontier/claims/decoder-composition-capability.toml"]

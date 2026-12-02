@@ -2545,6 +2545,145 @@ class TestFrontierStress(unittest.TestCase):
                 reviewer.take_review("c4", 76, head_conf, "reviewer", 1, recover=True)
             self.assertIn("overlaps another live reservation", str(cm.exception))
 
+    def test_take_review_recover_inherited_merged_open_pr(self) -> None:
+        """Stop test (1)-(5): open head card inheriting a verified-merged open trunk PR."""
+        seed = self.sb.clone("seed-inherited")
+        c1_path = seed / "frontier" / "claims" / "c1.toml"
+        c1_path.write_text(c1_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1))
+        _git(seed, "commit", "-am", "record historical merged intermediate PR 1743 on open c1")
+        _git(seed, "push", "origin", "master")
+
+        # Producer claims c1, edits a non-card file leaving status = "open", pr = 1743 unchanged,
+        # pushes PR #1903, and releases its hold.
+        author = self.sb.clone("author-1903")
+        res = self.sb.run_frontier(author, "claim", "c1", "--by", "producer")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        session = _extract_session(res.stdout)
+        (author / "docs" / "c1-work.md").write_text("intermediate work on c1\n")
+        _git(author, "add", "docs/c1-work.md")
+        _git(author, "commit", "-m", "work on c1 leaving inherited pr=1743")
+        _git(author, "push", "origin", "HEAD:refs/pull/1903/head")
+        head = _git(author, "rev-parse", "HEAD")
+        pr_1903 = {
+            "number": 1903, "state": "open", "merged": False, "draft": False,
+            "body": "Claim: c1\n\nOrphaned PR inheriting historical pr = 1743.\n",
+            "base": {"ref": "master"}, "head": {"sha": head},
+        }
+        rel = self.sb.run_frontier(author, "release", "c1", "--session", session)
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+        reviewer = _load_frontier_module(self.sb.clone("reviewer-1903"))
+        author_mod = _load_frontier_module(author)
+
+        def _pr_lookup(pr_map):
+            def _inner(num):
+                if num not in pr_map:
+                    raise SystemExit(f"cannot read current PR #{num}; refusing integration transition")
+                return pr_map[num]
+            return _inner
+
+        merged_1743 = {"number": 1743, "state": "closed", "merged": True}
+        open_1743 = {"number": 1743, "state": "open", "merged": False}
+        unmerged_1743 = {"number": 1743, "state": "closed", "merged": False}
+
+        # (1a) Ordinary take-review (without --recover) still refuses.
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c1", 1903, head, "reviewer", 1)
+            self.assertIn("not declared this claim ready for handoff", str(cm.exception))
+
+        # (2a) Inherited PR #1743 still open -> refused.
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: open_1743})):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
+            self.assertIn("names a different PR (#1743)", str(cm.exception))
+
+        # (2b) Inherited PR #1743 closed-unmerged -> refused.
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: unmerged_1743})):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
+            self.assertIn("names a different PR (#1743)", str(cm.exception))
+
+        # (3) Unreadable PR #1743 -> fails closed.
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903})):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
+            self.assertIn("cannot read current PR #1743", str(cm.exception))
+
+        # (5a) Producer's own checkout still refuses --recover even when #1743 is merged.
+        with mock.patch.object(author_mod, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
+            with self.assertRaises(SystemExit) as cm:
+                author_mod.take_review("c1", 1903, head, "other-name", 1, recover=True)
+            self.assertIn("different from the producer", str(cm.exception))
+
+        # (4a) Head card explicitly changing pr to #99 refuses even when #99 is merged.
+        author_changed = self.sb.clone("author-changed-pr")
+        changed_card = author_changed / "frontier" / "claims" / "c1.toml"
+        changed_card.write_text(changed_card.read_text().replace("pr = 1743", "pr = 99", 1))
+        _git(author_changed, "commit", "-am", "explicitly change pr to 99")
+        _git(author_changed, "push", "origin", "HEAD:refs/pull/1904/head")
+        head_changed = _git(author_changed, "rev-parse", "HEAD")
+        pr_1904 = {**pr_1903, "number": 1904, "head": {"sha": head_changed}}
+        merged_99 = {"number": 99, "state": "closed", "merged": True}
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1904: pr_1904, 99: merged_99})):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c1", 1904, head_changed, "reviewer", 1, recover=True)
+            self.assertIn("names a different PR (#99)", str(cm.exception))
+
+        # (4b) Non-open head card (review or dropped) with pr = 1743 refuses even when #1743 is merged.
+        for bad_status, pr_num in (("review", 1905), ("dropped", 1906)):
+            bad_clone = self.sb.clone(f"author-{bad_status}-1743")
+            card = bad_clone / "frontier" / "claims" / "c1.toml"
+            card.write_text(card.read_text().replace('status = "open"', f'status = "{bad_status}"', 1))
+            _git(bad_clone, "commit", "-am", f"set {bad_status} with stale pr=1743")
+            _git(bad_clone, "push", "origin", f"HEAD:refs/pull/{pr_num}/head")
+            bad_head = _git(bad_clone, "rev-parse", "HEAD")
+            bad_pr = {**pr_1903, "number": pr_num, "head": {"sha": bad_head}}
+            with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({pr_num: bad_pr, 1743: merged_1743})):
+                with self.assertRaises(SystemExit) as cm:
+                    reviewer.take_review("c1", pr_num, bad_head, "reviewer", 1, recover=True)
+                self.assertIn("names a different PR (#1743)", str(cm.exception))
+
+        # (1b) Verified merged PR #1743 -> different instance acquires unattested integration lease.
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
+            reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
+        lease = reviewer.holds()["c1"][1]
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"]), ("integration", 1903, head))
+        self.assertEqual(lease["provenance"], "unattested")
+
+        # Release the integration lease, then test (5b) live producer hold and (4c) non-open trunk.
+        with mock.patch.object(reviewer, "read_pr", return_value={**pr_1903, "state": "closed", "merged": False}):
+            reviewer.finish_review("c1", 1903, head, cancelled=True)
+
+        # (5b) Live producer hold still refuses --recover even with inherited merged pr=1743.
+        live_prod = self.sb.clone("live-prod-1903")
+        c2_path = seed / "frontier" / "claims" / "c2.toml"
+        c2_path.write_text(c2_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1))
+        _git(seed, "commit", "-am", "record historical merged pr 1743 on open c2")
+        _git(seed, "push", "origin", "master")
+        _git(live_prod, "pull", "--ff-only", "origin", "master")
+        res2 = self.sb.run_frontier(live_prod, "claim", "c2", "--by", "producer")
+        self.assertEqual(res2.returncode, 0, res2.stdout + res2.stderr)
+        (live_prod / "docs" / "c2-live.md").write_text("live work\n")
+        _git(live_prod, "add", "docs/c2-live.md")
+        _git(live_prod, "commit", "-m", "live work on c2")
+        _git(live_prod, "push", "origin", "HEAD:refs/pull/1907/head")
+        head_live = _git(live_prod, "rev-parse", "HEAD")
+        pr_1907 = {**pr_1903, "number": 1907, "body": "Claim: c2\n", "head": {"sha": head_live}}
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1907: pr_1907, 1743: merged_1743})):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c2", 1907, head_live, "reviewer", 1, recover=True)
+            self.assertIn("still held live", str(cm.exception))
+
+        # (4c) Non-open trunk card (review with pr = 1743) refuses even when #1743 is merged.
+        c1_path.write_text(c1_path.read_text().replace('status = "open"', 'status = "review"', 1))
+        _git(seed, "commit", "-am", "set trunk c1 to review with pr=1743")
+        _git(seed, "push", "origin", "master")
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
+            with self.assertRaises(SystemExit) as cm:
+                reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
+            self.assertIn("names a different PR (#1743)", str(cm.exception))
+
     def test_resume_released_pr_claim_respects_reservation_limit_and_cas_race(self) -> None:
         """Resuming a released PR consumes a slot, refuses at capacity, and serializes via CAS."""
         _, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
@@ -6746,6 +6885,244 @@ class TestColdLoopFixes(unittest.TestCase):
         r_inject = self.sb.run_frontier(a, "check")
         self.assertEqual(r_inject.returncode, 1, r_inject.stdout)
         self.assertIn("flag provenance `author:` cannot be added retroactively", r_inject.stdout)
+
+
+class TestBlogCardAdmissionShaped(unittest.TestCase):
+    """Blog cards at idea/blocked follow the same fail-closed consolidation path as claims."""
+
+    CID = "blog-idea"
+    BLOCKED_CID = "blog-blocked"
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory()
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.clone("blog-seed")
+        (seed / "frontier" / "blog").mkdir(parents=True, exist_ok=True)
+        for cid, status in ((self.CID, "idea"), (self.BLOCKED_CID, "blocked")):
+            card = _claim_toml(cid, status=status).replace('kind = "probe"', 'kind = "blog"')
+            (seed / "frontier" / "blog" / f"{cid}.toml").write_text(
+                card + 'stage = "idea"\npost = ""\ndrafted_by = ""\nreviewed_by = ""\n'
+            )
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "seed idea and blocked blog cards")
+        _git(seed, "push", "origin", "HEAD:master")
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _pr(self, number: int, edit, cid: str | None = None):
+        """Push a PR head that applies `edit(repo)`; return (head, pr json)."""
+        author = self.sb.clone(f"author-{number}")
+        _git(author, "switch", "-c", f"pr-{number}")
+        edit(author)
+        _git(author, "add", "-A")
+        _git(author, "commit", "-m", f"PR {number}")
+        _git(author, "push", "origin", f"HEAD:refs/pull/{number}/head")
+        head = _git(author, "rev-parse", "HEAD")
+        return head, {
+            "number": number,
+            "body": f"Claim: {cid or self.CID}",
+            "head": {"sha": head},
+            "base": {"ref": "master"},
+            "state": "open",
+            "draft": False,
+            "merged": False,
+        }
+
+    def _mod(self, name: str, prs: list):
+        mod = _load_frontier_module(self.sb.clone(name))
+        for patch in (
+            mock.patch.object(mod, "github_repository", return_value="o/r"),
+            mock.patch.object(mod, "read_open_prs", return_value=(prs, None)),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return mod
+
+    @staticmethod
+    def _delta(repo: pathlib.Path, cid: str) -> None:
+        (repo / "frontier" / "deltas" / f"2026-12-01-admit-{cid}.md").write_text(f"claim: {cid}\n")
+
+    def _admit_blog(self, cid: str, from_status: str = "idea"):
+        def _edit(repo: pathlib.Path) -> None:
+            card = repo / "frontier" / "blog" / f"{cid}.toml"
+            card.write_text(card.read_text().replace(f'status = "{from_status}"', 'status = "open"', 1))
+            self._delta(repo, cid)
+
+        return _edit
+
+    def _implement_blog(self, repo: pathlib.Path) -> None:
+        post = repo / "docs" / "site" / "blog" / "2026-12-01-post.md"
+        post.parent.mkdir(parents=True, exist_ok=True)
+        post.write_text("# A post\n")
+
+    def _card_in_claims(self, repo: pathlib.Path) -> None:
+        """A spoofed card for the blog id in the claims directory."""
+        (repo / "frontier" / "claims" / f"{self.CID}.toml").write_text(
+            _claim_toml(self.CID, status="open")
+        )
+        self._delta(repo, self.CID)
+
+    def test_admission_shaped_accepts_blog_card_records_only(self) -> None:
+        mod = _load_frontier_module(REPO_ROOT)
+        cid = self.CID
+        blog, claim = f"frontier/blog/{cid}.toml", f"frontier/claims/{cid}.toml"
+        records = ["frontier/deltas/2026-12-01-x.md", "frontier/incidents/2026-12-01T0Z-x.md"]
+        self.assertTrue(mod.admission_shaped(cid, [blog]))
+        self.assertTrue(mod.admission_shaped(cid, [blog, *records]))
+        self.assertTrue(mod.admission_shaped(cid, [claim, *records]))  # unchanged for claims
+        self.assertFalse(mod.admission_shaped(cid, [blog, "docs/site/blog/2026-12-01-post.md"]))
+        self.assertFalse(mod.admission_shaped(cid, [blog, claim]))
+        self.assertFalse(mod.admission_shaped(cid, [blog, claim, *records]))
+        self.assertFalse(mod.admission_shaped(cid, records))
+        self.assertFalse(mod.admission_shaped(cid, None))
+        self.assertFalse(mod.admission_shaped(cid, []))
+        self.assertFalse(mod.admission_shaped(cid, ["frontier/blog/other.toml"]))
+        self.assertFalse(mod.admission_shaped("../escape", ["frontier/blog/../escape.toml"]))
+        # Explicit trunk card path restricts directory and fails closed on None.
+        self.assertTrue(mod.admission_shaped(cid, [blog, *records], card=blog))
+        self.assertFalse(mod.admission_shaped(cid, [claim, *records], card=blog))
+        self.assertFalse(mod.admission_shaped(cid, [blog, claim], card=blog))
+        self.assertFalse(mod.admission_shaped(cid, [blog], card=None))
+        self.assertFalse(mod.admission_shaped(cid, [claim], card=None))
+
+    def test_take_review_admits_idea_and_blocked_blog_card(self) -> None:
+        head_idea, pr_idea = self._pr(70, self._admit_blog(self.CID, "idea"), cid=self.CID)
+        head_blk, pr_blk = self._pr(
+            71, self._admit_blog(self.BLOCKED_CID, "blocked"), cid=self.BLOCKED_CID
+        )
+        mod = self._mod("integrator", [pr_idea, pr_blk])
+        with mock.patch.object(mod, "read_pr", return_value=pr_idea):
+            mod.take_review(self.CID, 70, head_idea, "integrator", 1)
+        lease_idea = mod.holds()[self.CID][1]
+        self.assertEqual(
+            (lease_idea["phase"], lease_idea["purpose"], lease_idea["pr"]),
+            ("integration", "consolidation", 70),
+        )
+        with mock.patch.object(mod, "read_pr", return_value=pr_blk):
+            mod.take_review(self.BLOCKED_CID, 71, head_blk, "integrator", 1)
+        lease_blk = mod.holds()[self.BLOCKED_CID][1]
+        self.assertEqual(
+            (lease_blk["phase"], lease_blk["purpose"], lease_blk["pr"]),
+            ("integration", "consolidation", 71),
+        )
+
+        # Mismatched id in frontier/blog/{cid}.toml is refused.
+        def _bad_id(repo: pathlib.Path) -> None:
+            card = repo / "frontier" / "blog" / f"{self.CID}.toml"
+            card.write_text(card.read_text().replace(f'id = "{self.CID}"', 'id = "other-card"', 1))
+            self._delta(repo, self.CID)
+
+        head_bad, pr_bad = self._pr(72, _bad_id, cid=self.CID)
+        mod2 = self._mod("integrator-bad", [pr_bad])
+        with mock.patch.object(mod2, "read_pr", return_value=pr_bad):
+            with self.assertRaises(SystemExit) as cm:
+                mod2.take_review(self.CID, 72, head_bad, "integrator-bad", 1)
+        self.assertIn("does not carry", str(cm.exception))
+
+    def test_take_review_refuses_blog_implementation_before_admission(self) -> None:
+        head, pr = self._pr(73, self._implement_blog)
+        mod = self._mod("integrator", [pr])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review(self.CID, 73, head, "integrator", 1)
+        self.assertIn("admit it first", str(cm.exception))
+        self.assertNotIn(self.CID, mod.holds())
+
+        # Mixed card + blog post implementation is also refused.
+        def _mixed(repo: pathlib.Path) -> None:
+            self._admit_blog(self.CID, "idea")(repo)
+            self._implement_blog(repo)
+
+        head_mix, pr_mix = self._pr(74, _mixed)
+        mod_mix = self._mod("integrator-mix", [pr_mix])
+        with mock.patch.object(mod_mix, "read_pr", return_value=pr_mix):
+            with self.assertRaises(SystemExit) as cm_mix:
+                mod_mix.take_review(self.CID, 74, head_mix, "integrator-mix", 1)
+        self.assertIn("admit it first", str(cm_mix.exception))
+        self.assertNotIn(self.CID, mod_mix.holds())
+
+    def test_take_review_refuses_card_in_wrong_directory(self) -> None:
+        # Trunk's card is in frontier/blog/: a PR carrying it under frontier/claims/ is refused.
+        head, pr = self._pr(75, self._card_in_claims)
+        mod = self._mod("integrator", [pr])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review(self.CID, 75, head, "integrator", 1)
+        self.assertIn("admit it first", str(cm.exception))
+        self.assertNotIn(self.CID, mod.holds())
+
+        # Touching both frontier/blog/{cid}.toml and frontier/claims/{cid}.toml is refused.
+        def _both_dirs(repo: pathlib.Path) -> None:
+            self._admit_blog(self.CID, "idea")(repo)
+            self._card_in_claims(repo)
+
+        head_both, pr_both = self._pr(76, _both_dirs)
+        mod_both = self._mod("integrator-both", [pr_both])
+        with mock.patch.object(mod_both, "read_pr", return_value=pr_both):
+            with self.assertRaises(SystemExit) as cm_both:
+                mod_both.take_review(self.CID, 76, head_both, "integrator-both", 1)
+        self.assertIn("admit it first", str(cm_both.exception))
+        self.assertNotIn(self.CID, mod_both.holds())
+
+        # And vice versa: trunk's idea-one is a claim; a PR carrying it under frontier/blog/ is refused.
+        def _blog_spoof(repo: pathlib.Path) -> None:
+            (repo / "frontier" / "blog").mkdir(parents=True, exist_ok=True)
+            (repo / "frontier" / "blog" / "idea-one.toml").write_text(
+                _claim_toml("idea-one", status="open")
+            )
+            self._delta(repo, "idea-one")
+
+        head_c, pr_c = self._pr(77, _blog_spoof, cid="idea-one")
+        mod_c = self._mod("integrator-2", [pr_c])
+        with mock.patch.object(mod_c, "read_pr", return_value=pr_c):
+            with self.assertRaises(SystemExit) as cm_c:
+                mod_c.take_review("idea-one", 77, head_c, "integrator-2", 1)
+        self.assertIn("admit it first", str(cm_c.exception))
+        self.assertNotIn("idea-one", mod_c.holds())
+
+    def test_verify_passes_blog_consolidation_integration_only(self) -> None:
+        head, pr = self._pr(78, self._admit_blog(self.CID, "idea"))
+        head_spoof, pr_spoof = self._pr(79, self._card_in_claims)
+        mod = self._mod("integrator", [pr, pr_spoof])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review(self.CID, 78, head, "integrator", 1)
+            lease = mod.holds()[self.CID][1]
+            self.assertEqual(
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]]), 0
+            )
+            # Non-integration producer consolidation hold on an idea blog card is refused.
+            sha = mod.holds()[self.CID][0]
+            bare = {k: v for k, v in lease.items() if k not in ("phase", "pr", "pr_head")}
+            self.assertTrue(mod.write_lease(self.CID, bare, sha, sha)[0])
+            with self.assertRaises(SystemExit) as cm:
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]])
+            self.assertIn("consolidation hold decides", str(cm.exception))
+            # Integration lease pointing at a wrong-directory card PR is also refused.
+            sha2 = mod.holds()[self.CID][0]
+            spoofed = {**lease, "pr": 79, "pr_head": head_spoof}
+            self.assertTrue(mod.write_lease(self.CID, spoofed, sha2, sha2)[0])
+        with mock.patch.object(mod, "read_pr", return_value=pr_spoof):
+            with self.assertRaises(SystemExit) as cm_spoof:
+                mod.main(["frontier", "verify", self.CID, "--session", lease["session"]])
+            self.assertIn("consolidation hold decides", str(cm_spoof.exception))
+
+    def test_claim_consolidate_blog_card_pending_prs(self) -> None:
+        # Only an implementation PR pending: consolidation acquires (admission is its dependency).
+        _, impl = self._pr(80, self._implement_blog)
+        mod = self._mod("consolidator", [impl])
+        mod.claim(self.CID, "consolidator", 1, consolidate=True)
+        lease = mod.holds()[self.CID][1]
+        self.assertEqual((lease["purpose"], lease["owned_paths"]), ("consolidation", []))
+        session = lease["session"]
+        self.assertEqual(mod.main(["frontier", "release", self.CID, "--session", session]), 0)
+
+        # A pending consolidation PR for the blog card is not duplicated.
+        _, admit = self._pr(81, self._admit_blog(self.CID, "idea"))
+        rival = self._mod("rival", [impl, admit])
+        with self.assertRaises(SystemExit) as cm:
+            rival.claim(self.CID, "rival", 1, consolidate=True)
+        self.assertIn("pending consolidation PR #81", str(cm.exception))
 
 
 if __name__ == "__main__":

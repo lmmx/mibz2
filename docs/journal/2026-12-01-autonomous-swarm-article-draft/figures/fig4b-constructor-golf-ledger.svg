@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="fig4b-title fig4b-desc">
+  <title id="fig4b-title">Figure 4b: The Macarena Ledger — Constructor Golf Progression on 116 Held-Out Wikidata Blocks</title>
+  <desc id="fig4b-desc">Horizontal stacked bar chart comparing online construction plus consumer time across Constructor Golf iterations 2 through 6 (522.8 ms down to 313.4 ms construction; 626.6 ms down to 413.9 ms total) against the shipped forward control (136.6 ms construction, 119.9 ms consumer, 255.6 ms total) on 116 held-out Wikidata blocks, single-threaded VM. A separate top band shows the distinct offline RePair witness (8,772 ms broken-axis build, 40.1 ms consumer) so different products are never conflated.</desc>
+  <defs>
+    <style>
+      .frame { fill: #fafaf8; stroke: #e2e8f0; stroke-width: 1.2; }
+      .h1 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .h2 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 700; fill: #1e293b; }
+      .lbl { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11px; fill: #1e293b; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 10px; fill: #475569; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 10px; fill: #0f172a; font-weight: 600; }
+      .grid { stroke: #e2e8f0; stroke-width: 1; }
+      .bar-c { fill: #4f46e5; }
+      .bar-e { fill: #14b8a6; }
+      .bar-ctrl-c { fill: #334155; }
+      .bar-ctrl-e { fill: #64748b; }
+      .bar-off-c { fill: #d97706; }
+      .bar-off-e { fill: #10b981; }
+      .ref-line { stroke: #0f172a; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.7; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="12" class="frame"/>
+
+  <text x="24" y="30" class="h1">The Macarena Ledger: Online Construction vs Consumer Cost</text>
+  <text x="24" y="47" class="sub">116 held-out Wikidata blocks · single thread · matched cold VM cell (iterations 2–6 vs shipped forward control)</text>
+
+  <!-- Legend -->
+  <rect x="615" y="18" width="12" height="12" rx="2" class="bar-c"/>
+  <text x="632" y="28" class="sub">Online construction (C)</text>
+  <rect x="762" y="18" width="12" height="12" rx="2" class="bar-e"/>
+  <text x="779" y="28" class="sub">Consumer execution (E)</text>
+
+  <!-- SEPARATE TOP BAND: Offline RePair Witness (distinct product, broken axis) -->
+  <rect x="20" y="62" width="920" height="62" rx="8" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2"/>
+  <text x="34" y="82" class="h2" style="fill:#92400e;">Offline RePair witness (multi-round product, warm VM — broken scale)</text>
+  <text x="34" y="100" class="sub">Prebuilt consumer cuts 80.2 ms control to 40.1 ms, while offline build takes 8,772.0 ms</text>
+  <!-- Visual broken bar -->
+  <rect x="540" y="74" width="184" height="22" rx="3" class="bar-off-c"/>
+  <path d="M 664 72 L 656 98 M 672 72 L 664 98" stroke="#fffbeb" stroke-width="3.5"/>
+  <rect x="726" y="74" width="28" height="22" rx="3" class="bar-off-e"/>
+  <text x="548" y="89" class="mono" style="fill:#ffffff; font-size:9.5px;">8,772 ms offline build</text>
+  <text x="762" y="89" class="mono" style="fill:#065f46; font-size:9.5px;">+ 40.1 ms E = 8,812 ms</text>
+
+  <!-- MAIN CHART AREA: x = 250 corresponds to 0 ms; scale = 0.85 px/ms (700 ms = 595 px -> x = 845) -->
+  <g>
+    <line x1="250" y1="142" x2="250" y2="416" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="335" y1="142" x2="335" y2="416" class="grid"/>
+    <line x1="420" y1="142" x2="420" y2="416" class="grid"/>
+    <line x1="505" y1="142" x2="505" y2="416" class="grid"/>
+    <line x1="590" y1="142" x2="590" y2="416" class="grid"/>
+    <line x1="675" y1="142" x2="675" y2="416" class="grid"/>
+    <line x1="760" y1="142" x2="760" y2="416" class="grid"/>
+    <line x1="845" y1="142" x2="845" y2="416" class="grid"/>
+
+    <text x="250" y="432" text-anchor="middle" class="sub">0 ms</text>
+    <text x="335" y="432" text-anchor="middle" class="sub">100</text>
+    <text x="420" y="432" text-anchor="middle" class="sub">200</text>
+    <text x="505" y="432" text-anchor="middle" class="sub">300</text>
+    <text x="590" y="432" text-anchor="middle" class="sub">400</text>
+    <text x="675" y="432" text-anchor="middle" class="sub">500</text>
+    <text x="760" y="432" text-anchor="middle" class="sub">600</text>
+    <text x="845" y="432" text-anchor="middle" class="sub">700 ms</text>
+  </g>
+
+  <!-- Vertical reference line at shipped forward control total: 255.6 ms -> x = 250 + 255.6*0.85 = 467.3 -->
+  <line x1="467.3" y1="140" x2="467.3" y2="416" class="ref-line"/>
+  <text x="467.3" y="136" text-anchor="middle" class="mono" style="font-size:9.5px; fill:#334155;">shipped total: 255.6 ms</text>
+
+  <!-- Row 1: Iteration 2 (C=522.8 -> 444.4px, E=103.2 -> 87.7px, total=626.6) -->
+  <text x="240" y="168" text-anchor="end" class="lbl" style="font-weight:600;">Iter 2 · literal-only</text>
+  <text x="240" y="182" text-anchor="end" class="sub">early online baseline</text>
+  <rect x="250" y="155" width="444.4" height="26" rx="3" class="bar-c"/>
+  <rect x="694.4" y="155" width="87.7" height="26" rx="3" class="bar-e"/>
+  <text x="260" y="172" class="mono" style="fill:#ffffff;">522.8</text>
+  <text x="789" y="172" class="mono">626.6 ms</text>
+
+  <!-- Row 2: Iteration 3 (C=431.6 -> 366.9px, E=99.0 -> 84.2px, total=530.2) -->
+  <text x="240" y="208" text-anchor="end" class="lbl" style="font-weight:600;">Iter 3 · interval replay</text>
+  <text x="240" y="222" text-anchor="end" class="sub">−17% construction</text>
+  <rect x="250" y="195" width="366.9" height="26" rx="3" class="bar-c"/>
+  <rect x="616.9" y="195" width="84.2" height="26" rx="3" class="bar-e"/>
+  <text x="260" y="212" class="mono" style="fill:#ffffff;">431.6</text>
+  <text x="708" y="212" class="mono">530.2 ms</text>
+
+  <!-- Row 3: Iteration 4 (C=392.3 -> 333.5px, E=100.1 -> 85.1px, total=492.0) -->
+  <text x="240" y="248" text-anchor="end" class="lbl" style="font-weight:600;">Iter 4 · bipartite wiring</text>
+  <text x="240" y="262" text-anchor="end" class="sub">wiring 115.7 → 35.3 ms</text>
+  <rect x="250" y="235" width="333.5" height="26" rx="3" class="bar-c"/>
+  <rect x="583.5" y="235" width="85.1" height="26" rx="3" class="bar-e"/>
+  <text x="260" y="252" class="mono" style="fill:#ffffff;">392.3</text>
+  <text x="676" y="252" class="mono">492.0 ms</text>
+
+  <!-- Row 4: Iteration 5 (C=378.7 -> 321.9px, E=97.8 -> 83.1px, total=476.4) -->
+  <text x="240" y="288" text-anchor="end" class="lbl" style="font-weight:600;">Iter 5 · packed rank</text>
+  <text x="240" y="302" text-anchor="end" class="sub">comparable record</text>
+  <rect x="250" y="275" width="321.9" height="26" rx="3" class="bar-c"/>
+  <rect x="571.9" y="275" width="83.1" height="26" rx="3" class="bar-e"/>
+  <text x="260" y="292" class="mono" style="fill:#ffffff;">378.7</text>
+  <text x="662" y="292" class="mono">476.4 ms</text>
+
+  <!-- Row 5: Iteration 6 (C=313.4 -> 266.4px, E=99.5 -> 84.6px, total=413.9) -->
+  <text x="240" y="328" text-anchor="end" class="lbl" style="font-weight:700; fill:#312e81;">Iter 6 · sampled cut</text>
+  <text x="240" y="342" text-anchor="end" class="sub" style="fill:#b91c1c;">Rule 1 refuted (4.75% &lt; 15%)</text>
+  <rect x="250" y="315" width="266.4" height="26" rx="3" class="bar-c"/>
+  <rect x="516.4" y="315" width="84.6" height="26" rx="3" class="bar-e"/>
+  <text x="260" y="332" class="mono" style="fill:#ffffff;">313.4 (−40% C)</text>
+  <text x="608" y="332" class="mono">413.9 ms</text>
+
+  <!-- Clean open corridor for remaining online gap bracket (zero overlap!) -->
+  <line x1="467.3" y1="364" x2="601.0" y2="364" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <line x1="467.3" y1="358" x2="467.3" y2="370" stroke="#b91c1c" stroke-width="1.5"/>
+  <line x1="601.0" y1="358" x2="601.0" y2="370" stroke="#b91c1c" stroke-width="1.5"/>
+  <rect x="471" y="352" width="127" height="19" rx="9" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="534.5" y="364.5" text-anchor="middle" style="font-family:system-ui,sans-serif; font-size:9px; font-weight:700; fill:#b91c1c;">+158 ms remaining gap</text>
+
+  <!-- Row 6: Shipped forward control (C=136.6 -> 116.1px, E=119.9 -> 101.9px, total=255.6) -->
+  <text x="240" y="394" text-anchor="end" class="lbl" style="font-weight:700;">Shipped fwd control</text>
+  <text x="240" y="408" text-anchor="end" class="sub">same cold VM cell</text>
+  <rect x="250" y="381" width="116.1" height="26" rx="3" class="bar-ctrl-c"/>
+  <rect x="366.1" y="381" width="101.9" height="26" rx="3" class="bar-ctrl-e"/>
+  <text x="258" y="398" class="mono" style="fill:#ffffff; font-size:9.5px;">136.6</text>
+  <text x="374" y="398" class="mono" style="fill:#ffffff; font-size:9.5px;">119.9</text>
+  <text x="476" y="398" class="mono">255.6 ms (gap explicit)</text>
+
+  <!-- Two-line footer note (zero right-edge clipping!) -->
+  <text x="24" y="452" class="sub" style="font-size:9.5px;">Note: Total medians are measured directly per arm, so C + E medians differ by ≤ 1 ms from the direct total median.</text>
+  <text x="24" y="466" class="sub" style="font-size:9.5px;">Iter 6 cut construction time 40% vs Iter 2 while its registered Rule 1 native wiring bar failed independent audit.</text>
+</svg>

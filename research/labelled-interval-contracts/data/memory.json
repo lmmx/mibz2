@@ -1,0 +1,63 @@
+{
+  "memory_source_sha256": "254b2923ddf9b7eb01e90fa224e03e42180721caca2c4a60f4a9d61129dde734",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "rows": [
+    {
+      "column_sha256": "2edc986847e209b4016e141a6dc8716d3207350f416969382d431539bf292e4a",
+      "intersections": 1,
+      "literal_payload_bytes": 1,
+      "mark": 0,
+      "n": 1024,
+      "name": "constant_1024",
+      "output_sha256": "2edc986847e209b4016e141a6dc8716d3207350f416969382d431539bf292e4a",
+      "python_construct_peak_allocated_bytes": 87380,
+      "python_replay_peak_allocated_bytes": 1275,
+      "python_representation_reachable_bytes": 2361,
+      "retained_dag_nodes": 2,
+      "return_bands": 1,
+      "top_interval": [
+        0,
+        1024
+      ],
+      "weighted_steps": 1024
+    },
+    {
+      "column_sha256": "11eb9427bfb87a3f29e667fd98277bf568b14cdddd14ea761e319c25c558c31c",
+      "intersections": 581,
+      "literal_payload_bytes": 2,
+      "mark": 137,
+      "n": 1024,
+      "name": "binary_periodic_1024",
+      "output_sha256": "c2ec29c6ba6b8d59c3f31a544dab53cbf24acb1807385e547ec99391b3f62291",
+      "python_construct_peak_allocated_bytes": 342252,
+      "python_replay_peak_allocated_bytes": 3439,
+      "python_representation_reachable_bytes": 34595,
+      "retained_dag_nodes": 79,
+      "return_bands": 129,
+      "top_interval": [
+        0,
+        128
+      ],
+      "weighted_steps": 581
+    },
+    {
+      "column_sha256": "ef4e5de1c4f8f82eb126cabbc073d7cbc4509e0dd8d4248311a03a3e4b631417",
+      "intersections": 875,
+      "literal_payload_bytes": 17,
+      "mark": 391,
+      "n": 1024,
+      "name": "synthetic_json_column_1024",
+      "output_sha256": "97a0e04e7cfe4b285a81c401ab2816a536f2069df18afd3328138e4f17df6825",
+      "python_construct_peak_allocated_bytes": 312356,
+      "python_replay_peak_allocated_bytes": 2518,
+      "python_representation_reachable_bytes": 120705,
+      "retained_dag_nodes": 865,
+      "return_bands": 11,
+      "top_interval": [
+        46,
+        56
+      ],
+      "weighted_steps": 875
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "1",
+    "research/permutation-constructor-probes/band-bipartite-f1a/target/release/band-bipartite-f1a",
+    "v9-bench",
+    "/tmp/wikidata-20261201-peer2.bz2",
+    "--repeats",
+    "7"
+  ],
+  "started_utc": "2026-12-01T20:57:17.759571+00:00",
+  "returncode": 0,
+  "wall_s": 75.7551464850003,
+  "user_s": 75.23269,
+  "system_s": 0.493859,
+  "maxrss_kib": 367284,
+  "minor_faults": 150505,
+  "major_faults": 0,
+  "voluntary_context_switches": 238,
+  "involuntary_context_switches": 114,
+  "loadavg_before": [
+    1.16845703125,
+    1.32763671875,
+    1.85107421875
+  ],
+  "loadavg_after": [
+    1.0458984375,
+    1.25146484375,
+    1.78173828125
+  ]
+}

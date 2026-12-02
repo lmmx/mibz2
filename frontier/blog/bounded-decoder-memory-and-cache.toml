@@ -4,7 +4,7 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 2
-status = "idea"
+status = "done"
 owned_paths = []
 needs_louis = ""
 stage = "idea"
@@ -17,6 +17,8 @@ evidence = [
 ]
 question = """
 Use the maintainer-requested reader exposition in docs/journal/2026-11-29-release-reader-exposition.md and the release-reader review in docs/RELEASING.md §6a to develop concise public coverage of the bounded forward-lane storage and compressed-input memory investigation. Check the existing four-lanes-forward article and related posts first. Explain pointer-chase latency, sampled anchors, bounded storage, shared-cache coupling and the byte-level input-buffer census where relevant. Review and improve existing explanations and diagrams, and link forward at measured fruition; link back from any new article. Use the journal's figure descriptions as editorial source material, not new evidence. Publish a distinct positive finding as an article only if the existing coverage cannot adequately carry it; otherwise update the existing posts and record the disposition. A release milestone article is appropriate only on verified meaningful evidence, with experimental versus default status explicit. The 4.961 GB/s pinned-scanner result is experimental; do not round it into a claimed shipped 5 GB/s crossing, or report the 61% local prototype as shipped. Re-read live evidence and ledger before choosing the final scope.
+
+Disposition, 1 December 2026 (delta `2026-12-01-bounded-decoder-memory-and-cache.md`): no separate new article is justified. Existing posts (`docs/site/blog/2026-11-28-four-lanes-forward.md` and `docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md`) already cover pointer-chase latency, sampled anchors, bounded 80 KiB slabs and shared-L3 contention with figures, while the compressed-input chunk trim (`#1660`) recorded a frozen i9 STOP (`origin/evidence 17dbd42c`, `pattern/8` `1.0912x`) and remains unshipped under `input-window-rss-trim-rescue`. Updated the four existing posts (`2026-11-28-four-lanes-forward.md`, `2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md`, `2026-11-19-open-returns.md`, `2026-11-21-fast-alone-slow-in-a-crowd.md`) with single-worker interleaved-lane clarification, bidirectional links, dated 1 December 2026 fruition updates for `v0.5.23` (`76f3a3ae`, `3f8664f9`, `395151e9`, `22f2d7d6`), and an accurate unshipped note on the byte-level memory census and stopped input-window prototype.
 """
 why = """
 The maintainer's actual questions expose a reader-facing explanation gap between results, terminology and existing research posts. The journal preserves a worked example, so any eligible participant can turn it into an evidence-grounded article or improvements without receiving a private brief.
@@ -31,6 +33,7 @@ links = [
   "docs/journal/2026-11-29-release-reader-exposition.md",
   "docs/RELEASING.md",
   "docs/site/blog/2026-11-28-four-lanes-forward.md",
+  "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md",
   "docs/site/blog/2026-11-19-open-returns.md",
   "docs/site/blog/2026-11-21-fast-alone-slow-in-a-crowd.md",
 ]

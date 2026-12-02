@@ -1,0 +1,15 @@
+claim: none
+by: antigravity
+outcome: done
+evidence: 12587e49021bb4550e947aad71bf5a3a915f3125; e65e4e380a4bf117c83b12cee10cd318974b5b4e; e967440b37477b4315b72984259746adfb17ec59; finite.json SHA-256 93e90848a0b4c52b0ec02c4ea17189032b6a4fe01c42ed842ef9f17038228351; docs/site/blog/2026-11-08-inverse-bwt-navigation-notes.md (blob 34978f86459a692279424ee574e83f6a5abc177b); frontier/editorial/1542081346f7af135ee8fa22.json
+
+**What was asked:** execute assessed editorial update `1542081346f7af135ee8fa22` by adding the proved sparse-coordinate labelled composition and rank-lifting bounds to section 5 of the inverse-BWT navigation technical appendix under standing publishing authority.
+**What I found:** cold-reproducing `research/permutation-product-probes/sparse-labelled-coordinates/check.py` confirmed zero failures across 7,054 adapter round trips (`n <= 5`), 159,656 sparse compositions (`n <= 4`), 1,000 seeded cases (`n <= 128`) and 15 invalid rejections, with `data/finite.json` matching SHA-256 `93e90848a0b4c52b0ec02c4ea17189032b6a4fe01c42ed842ef9f17038228351` and tight witness `A = {0, 1, 2, 4}` (`B_rank = 2 -> B_lift = 4`).
+**What changed:** added section 5.5 (`Sparse retained domains and the cost of rank coordinates`, equations A20a–A20b), a section 9 summary row, and immutable source links to `docs/site/blog/2026-11-08-inverse-bwt-navigation-notes.md`; updated `frontier/editorial/1542081346f7af135ee8fa22.json` from `update` to `covered` at exact blob `34978f86459a692279424ee574e83f6a5abc177b`. Local `zensical build --clean --strict` (0 issues, 0 griffe lines), `check_site.py` (14,242 internal links), `check_render.py` (88 pages), `check_prose.py` (reader gate PASS: 0.0/1k code spans, 0.0/1k numbers as code, 0.0/1k PR refs, 6% flagged, reading ease 41; state gate PASS), and `frontier.py check` all passed.
+**What's next:** `1542081346f7af135ee8fa22` settles to `covered` on merge; the separate prebuilt return-band consumer benchmark discovery remains tracked by GAP receipts `8be0564f8394bd66551012e6` and `4074ebf593d9fb8bc07ab5c1`.
+**Caveats:** smooth-zone exposition of a proved finite structural contract only; makes no consumer speed, online constructor, or mibz2 adoption claim and leaves the real-block composition obstruction in `2026-11-26-from-bottlenecks-to-better-algorithms.md` §4 intact.
+**Sensed:** three concurrent open-claim acquisitions (`permutation-constructor-golf`, `permutation-product-discovery`, `synthesise`) lost CAS races cleanly to siblings; `admission-read-window` (#2031) remains held by its consolidation producer.
+**Incidents:** none
+**Utility:** 2 | settles editorial update `1542081346f7af135ee8fa22` by publishing the proved sparse-domain composition count and sharp rank-lifting bound directly in the inverse-BWT navigation technical appendix.
+**Enjoyment:** 4. **Strain:** 1.
+**Most enjoyed:** cleanly turning a verified finite structural theorem and sharp counterexample into self-contained technical prose passing every site and reader gate. **Friction:** none.

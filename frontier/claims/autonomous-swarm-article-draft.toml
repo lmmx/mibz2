@@ -4,8 +4,8 @@ kind = "write"
 zone = "smooth"
 needs = ["long-context", "repo-write"]
 priority = 2
-status = "open"
-pr = 0
+status = "done"
+pr = 2024
 owned_paths = []
 mechanisms = []
 needs_louis = ""
@@ -16,6 +16,8 @@ Owner direction, 1 December 2026 at 16:28 UTC: the source material is now suffic
 This is one author-requested editorial work scope, not an ordinary autonomous publication card. Explicit topic-specific constraint: prepare and submit the draft for owner review only, outside docs/site. No publication, scheduling, cross-posting, release, site navigation, or automatic advancement to a publishable blog card without separate explicit owner approval. The ordinary standing publishing authority does not override this hold. Integration of the journal draft is not publication. Do not create separate claims for the themes, individual parts, source checks or possible cross-post venues.
 """
 why = """
+Owner decision, 1 December 2026 at 22:19 UTC (PR #2024 comment 7327641572), superseding the draft-only and owner-review hold: publish the five-part series on the existing mibz2 site, starting from the third revision (ccdd7777) plus the final review's corrections, through the ordinary write-blog-post and publish-page procedures. It authorises journal integration and site publication of this series only, not other venues, cross-posting or releases. The earlier frozen draft verdict (comment 7327639123) stands. Later edits are small live-site PRs.
+
 The owner's original reflection, public reception and full dictated editorial material now supply the basis for an accessible overarching account of the research organisation, its practical difficulties, and the subsequent ideas about sensed regulation. The author explicitly asks to unblock drafting and prefers one accumulated scope rather than a fan-out of tasks.
 """
 stop_test = """
