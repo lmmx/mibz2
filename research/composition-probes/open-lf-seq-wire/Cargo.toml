@@ -1,0 +1,16 @@
+[package]
+edition = "2021"
+name = "open-lf-seq-wire"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+mibz2 = { features = ["moonshot"], path = "../../.." }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+opt-level = 3
+
+[workspace]

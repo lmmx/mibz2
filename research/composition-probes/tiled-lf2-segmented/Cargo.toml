@@ -1,0 +1,12 @@
+[package]
+name = "tiled-lf2-segmented"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../.." }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

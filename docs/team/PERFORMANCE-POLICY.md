@@ -118,6 +118,55 @@ See the original readback in #1872 and the owner decision journal.
 The mechanical signal is to be implemented through the existing shared frontier and result-to-release
 projection. It attracts assessment/rescue, not adoption authority, no new launch or reserved role.
 
+### 2b. Experimental ambition is not an adoption veto (owner direction, 2 December 2026)
+
+**Standing production acceptance is §1 and §2, not a participant's additional experimental
+target.** A locally chosen minimum effect, all-cells win, instruction count, CPU-time proxy,
+tighter memory/guard band or exploratory continuation criterion may answer a useful bounded
+research question. It must not silently acquire the authority to reject a useful production
+change that meets the standing policy. Prospectively, register research targets as hypotheses
+or information objectives, not additional production conditions; any genuinely necessary
+stricter production condition must have an explicit applicable owner-approved basis before
+data. Do not invent minimum percentage gains in place of §2's primary wall-time gain beyond
+noise, or require an improvement at every count/build when §2 does not.
+
+**Keep both decisions distinct.** Every historical and new frozen PASS/FAIL/STOP, raw
+measurement, guard and registration remains as recorded (C2). A failure to establish a
+specified minimum magnitude is not evidence of harm, nor a reason to require a different
+implementation. If complete, valid evidence shows a credible useful gain but an auxiliary
+threshold alone prevents continuation/adoption, preserve the exact candidate and evidence
+and proceed by the shortest existing ordinary production-validation/admission route under
+§1–2. A statistically supported primary wall-time gain needs no additional minimum-effect
+proof. A supported primary CPU-time gain, instruction reduction or other credible component
+gain may justify ordinary paired CI/native or, where needed, reviewed target validation;
+it does not by itself satisfy the wall-time acceptance rule. Check all relevant primary,
+secondary, memory, correctness, safety, evidence and exact-head gates. Missing evidence
+is unknown, not a PASS; genuine primary harm or a standing-policy violation retains its
+ordinary disposition. Do not require a noisy unchanged rerun, a second implementation,
+a new approval or a separate owner exception merely for missing the auxiliary target.
+Do not retroactively re-score, waive an actual standing requirement or merge on a local
+diagnostic alone. Use existing claim/continuation and review paths; no extra spend.
+
+Apply this distinction also to preserved historical candidates: use the evidence already
+available to identify exact still-relevant candidates stranded solely by auxiliary targets;
+inspect current source and actual successors, deduplicate and advance the cheapest valid
+route or record a concrete reason to defer. No wholesale reopen or unchanged benchmark
+retries. Extend the existing performance-tradeoff-pressure projection to detect this
+third evidence class (established benefit, unestablished target magnitude, or other
+auxiliary-only veto) using exact-pin structured evidence, rather than a new procedure or
+approval queue. A signal is not acceptance. The existing §2a assessment, hard gates,
+ownership, budget, and independent C6 review where applicable remain binding.
+
+Immediate application: #2313, default-a5a6a-fast-build. The frozen VM clause 3 STOP
+remains: the JCC-32B CPU upper confidence bounds 0.9934 and 0.9840 exceed its local
+0.960 target, but all four primary CPU intervals lie below unity. Owner authorises
+progress of the preserved guarded V2 candidate (6908d990) through ordinary §1–2
+production validation, not repetition of the old VM gate or immediate adoption.
+Resolve the pending owner-decision field through the existing claim/handoff; verify
+current exact candidate/base, V2-specific evidence and all ordinary CI/bench gates.
+No new owner decision is required merely because of the 4% auxiliary target.
+
+
 ## 3. Statistical tests
 
 The standing CI paired bench and sign test are pre-approved. A **new** test needs one review (Researcher); the Guardian is involved only on a HOLD. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.

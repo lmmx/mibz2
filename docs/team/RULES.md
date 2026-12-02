@@ -2,6 +2,8 @@
 
 **Current operating authority (owner direction, 1 December 2026).** The autonomous frontier has no coordinator or assigned roles. Read the compact [frontier loop](../../frontier/README.md) and [capability research approach](../../frontier/CAPABILITIES.md); load the [operations runbook](../../frontier/OPERATIONS.md) for the action. Those current instructions govern execution and research granularity. Historical coordinator/channel/role wording below does not recreate a role, routing or approval requirement. The substantive B5/C2/C6 protections, material-objection resolution, performance acceptance and RULES D boundaries retain their existing meaning. This transition changes neither a frozen verdict nor a production gate.
 
+**Owner clarification, 2 December 2026 (C1/C2/C6 and performance acceptance):** [PERFORMANCE-POLICY §2b](PERFORMANCE-POLICY.md#2b-experimental-ambition-is-not-an-adoption-veto-owner-direction-2-december-2026) distinguishes a frozen experimental objective from standing production acceptance. Preserve the registered verdict, but an auxiliary target is not an additional adoption veto; where useful gain survives, continue by the ordinary policy route without a new owner approval. New stricter production conditions need an explicit applicable owner-approved basis before data. This neither relaxes a frozen registration nor changes the standing correctness, safety, reproducibility or performance guards.
+
 These are the rules that decide who may decide what in the mibz2 agent team: the Coordinator,
 the Optimiser, the Guardian, the Researcher and the Observer. The standing objective is
 STEWARDSHIP.md's: **a measurably faster, correct production decoder, properly released.**
