@@ -525,6 +525,24 @@ class FirstPassAndOverrun(MultiRepo):
         kept = list((self.state / "alpha" / "workstation" / "incidents").iterdir())
         self.assertEqual(len(kept), 1)
 
+    def test_an_overrun_without_a_declared_repo_still_reports(self):
+        # the incident's identity falls back to the checkout's repository name: a queue with no
+        # "# repo:" line must not abort the watcher under set -u (the global $name was shadowed)
+        self.with_incident_tool(self.a)
+        (self.a.dev / "bench" / "workstation-queue.txt").write_text(
+            "# channel: 11\na1  master  expect=1s  x\n"
+        )
+        self.a.head = self.a.commit("queue")
+        self.a.ready("a1")
+        # the workstation's checkout carries the same queue (its clone predates this commit)
+        git(self.a.ws, "pull", "-q", "--ff-only", env=self.env)
+        r = self.run_queue("--repo", str(self.a.ws), **self.overrun_env(FAKE_JUST_SLEEP="5"))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        text = next((self.state / "alpha" / "workstation" / "logs").glob("await-submit-a1-*")).read_text()
+        self.assertNotIn("unbound variable", text)
+        self.assertIn("OVERDUE incident inscribed", text)
+        self.assertEqual(len(self.incidents(self.a)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
