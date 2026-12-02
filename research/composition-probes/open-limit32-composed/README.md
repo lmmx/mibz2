@@ -45,3 +45,20 @@ and the ordinary C6 gates.
   fails narrowly with an identified cost; no unchanged rerun to pass.
 
 ## Log
+
+### 1. Candidate tests (17:15Z)
+
+`cargo test --release --lib` on the candidate: 219 passed, 4 failed, 2 ignored. Every failing
+test's exactness assertion (`out == plain(...)`) passes before it fails; the failures are
+fixture calibrations to LIMIT 16, not wrong output:
+- `open::dense::dense_band_gate_edges`: pins `Cap::dense` (expects m 243,000 at the test's n;
+  the patch gives 270,000), the intended change.
+- `open::b5::wide_links_on_full_blocks`: "0 thick strips": its mean-40 synthetic column has
+  no strip wider than 32, so the wide-link path it exists to cover is not reached.
+- `open::mux::regions_live_before_their_last_read`: poisoning `OrderBeforeNodes` goes
+  undetected on the n = 900,000 column for the same reason (no thick strips use the order).
+- `open::b5::queues_fit_in_out_on_full_blocks`: 888 overflow chunks (expects 0) on a
+  synthetic mean-60, 12-byte-alphabet full block: at LIMIT 32 most of its rows are retained,
+  so the thin queues outgrow `out` and spill to `Spill::ovf` (extra heap on such blocks). Real
+  Wikidata's max m (probe: 258,542 of ~900k) fits; a production version must re-fixture these
+  four tests and price the spill on run-heavy inputs.
