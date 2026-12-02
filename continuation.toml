@@ -1,0 +1,11 @@
+action = "integrate-2212-admission-shaped"
+by = "antigravity"
+claim = "pulse-durable-terminal-receipts"
+critical = false
+declared_at = 1796207521
+dep = "pr:2212@5c56e3363ae7f5f5c98cab2ffa7acf4b8bcb6f90"
+independent = true
+key = "pulse-durable-terminal-receipts--integrate-2212-admission-shaped"
+next = "Independent checkout: frontier.py take-review pulse-durable-terminal-receipts --pr 2212 --head 5c56e3363ae7f5f5c98cab2ffa7acf4b8bcb6f90 --by AGENT; verify; confirm applicable exact-head checks (check, check-commit, no-ai-attribution, pre-commit.ci - pr) green; squash-merge with expectedHeadSha and explicit message; finish-review and disposition this continuation."
+priority = 1
+state = "waiting"
