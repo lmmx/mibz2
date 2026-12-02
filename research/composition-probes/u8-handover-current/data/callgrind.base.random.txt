@@ -1,0 +1,60 @@
+--------------------------------------------------------------------------------
+Profile data file 'cg.base.random.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 104437343
+Trigger: Program termination
+Profiled target:  tgtbase/release/examples/bzcat 1 (PID 15766, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+858,447,053 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+166,080,299 (19.35%)  wtbase/src/mtf.rs:mibz2::mtf::mtf_avx2 [tgtbase/release/examples/bzcat]
+ 88,892,007 (10.35%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs:mibz2::mtf::mtf_avx2
+ 82,582,173 ( 9.62%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/macros.rs:mibz2::mtf::mtf_avx2
+ 72,438,265 ( 8.44%)  wtbase/src/huff.rs:mibz2::block::decode_runs_bmi2
+ 67,902,100 ( 7.91%)  wtbase/src/bwt.rs:mibz2::bwt::room_segments::<32, 1, true> [tgtbase/release/examples/bzcat]
+ 66,583,119 ( 7.76%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/avx.rs:mibz2::mtf::mtf_avx2
+ 56,893,413 ( 6.63%)  wtbase/src/bits.rs:mibz2::block::decode_runs_bmi2
+ 55,008,764 ( 6.41%)  wtbase/src/bwt.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_in_place [tgtbase/release/examples/bzcat]
+ 31,751,852 ( 3.70%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::mtf::mtf_avx2
+ 23,875,599 ( 2.78%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:mibz2::mtf::mtf_avx2
+ 20,342,100 ( 2.37%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::block::decode_runs_bmi2
+ 18,034,107 ( 2.10%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/simd.rs:mibz2::mtf::mtf_avx2
+ 16,060,780 ( 1.87%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::mtf::mtf_avx2
+ 15,999,076 ( 1.86%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:mibz2::mtf::mtf_avx2
+  8,000,003 ( 0.93%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse.rs:mibz2::bwt::room_segments::<32, 1, true>
+  8,000,003 ( 0.93%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_in_place
+  7,937,963 ( 0.92%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::mtf::mtf_avx2
+  5,618,048 ( 0.65%)  wtbase/src/block.rs:mibz2::block::read_item_with_scratch [tgtbase/release/examples/bzcat]
+  3,853,188 ( 0.45%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse41.rs:mibz2::mtf::mtf_avx2
+  3,853,188 ( 0.45%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::mtf::mtf_avx2
+  3,096,915 ( 0.36%)  wtbase/src/rle.rs:mibz2::rle::unrle_avx2_2load [tgtbase/release/examples/bzcat]
+  2,825,172 ( 0.33%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:<mibz2::huff::Patches>::flush
+  2,352,793 ( 0.27%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::bwt::room_segments::<32, 1, true>
+  2,250,000 ( 0.26%)  wtbase/src/block.rs:mibz2::block::decode_runs_bmi2 [tgtbase/release/examples/bzcat]
+  1,999,990 ( 0.23%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/intrinsics/mod.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_in_place
+  1,926,594 ( 0.22%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::mtf::mtf_avx2
+  1,696,116 ( 0.20%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:mibz2::block::decode_runs_bmi2
+  1,628,681 ( 0.19%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::block::decode_runs_bmi2
+  1,499,868 ( 0.17%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mibz2::crc::clmul_update
+  1,371,601 ( 0.16%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  1,019,582 ( 0.12%)  wtbase/src/bits.rs:mibz2::block::read_item_with_scratch
+  1,018,872 ( 0.12%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::huff::Patches>::flush
+  1,010,795 ( 0.12%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:<mibz2::huff::Patches>::flush
+    999,995 ( 0.12%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_in_place
+    999,921 ( 0.12%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::crc::clmul_update
