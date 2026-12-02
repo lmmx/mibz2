@@ -1,0 +1,11 @@
+action = "rle1-five-case-summary-merge-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796245839
+dep = "pr:2376@dcdcc567ae2e792c9ed26bf537a40cbf777ab613"
+independent = false
+key = "permutation-product-discovery--rle1-five-case-summary-merge-ci"
+next = "Reacquire investigation rle1-five-case-summary under permutation-product-discovery with mechanism rle1-five-case-weighted-action and receipt path frontier/atlas/products/2026-12-02-rle1-five-case-summary.md; verify ownership, inspect exact-head checks and legacy statuses, then pre/post head-sha gates and squash merge PR 2376 with expected head dcdcc567ae2e792c9ed26bf537a40cbf777ab613; record disposition and release."
+priority = 3
+state = "waiting"
