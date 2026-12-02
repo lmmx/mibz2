@@ -151,16 +151,6 @@ fn verify() {
     println!("# exactness_checks={checks}; known_crc=fc891918; rle1_split_counterexample=AAA|A,2=>AAAAAA");
 }
 
-fn cpu_ns() -> u64 {
-    std::fs::read_to_string("/proc/thread-self/schedstat")
-        .expect("Linux thread CPU accounting")
-        .split_whitespace()
-        .next()
-        .unwrap()
-        .parse()
-        .unwrap()
-}
-
 fn main() {
     verify();
     if std::env::args().any(|a| a == "--verify-only") {
@@ -197,7 +187,7 @@ fn main() {
         for round in 0..9 {
             let order = if round % 2 == 0 { [0, 1, 2] } else { [2, 1, 0] };
             for arm in order {
-                let before_cpu = cpu_ns();
+                let before_cpu = cpu_time::ThreadTime::now();
                 let start = Instant::now();
                 let mut checksum = 0;
                 for _ in 0..8 {
@@ -214,7 +204,7 @@ fn main() {
                     black_box(result);
                 }
                 let wall = start.elapsed().as_nanos();
-                let cpu = cpu_ns() - before_cpu;
+                let cpu = before_cpu.elapsed().as_nanos();
                 assert_eq!(checksum, expected.1);
                 let name = ["control", "paid_tables", "cached_tables"][arm];
                 println!("{case}\t{round}\t{name}\t{size}\t{}\t{dict_bytes}\t{}\t{}\t{cpu}\t{wall}\t{checksum:08x}", ids.len(), cached.len() * std::mem::size_of::<Table>(), words.len() * std::mem::size_of::<(usize, u32)>());

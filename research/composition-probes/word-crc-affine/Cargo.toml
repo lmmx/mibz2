@@ -6,3 +6,4 @@ publish = false
 
 [dependencies]
 mibz2 = { path = "../../.." }
+cpu-time = "=1.0.0"

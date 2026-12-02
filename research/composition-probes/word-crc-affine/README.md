@@ -48,3 +48,14 @@ Run portable and JCC-32B aligned native profiles to detect code-layout dependenc
 A short-word failure leaves longer-word methods and other CRC representations
 open. A longer-word win is an operation to compose under separate decoder scope,
 not permission to adopt. Output emission, RLE1 handling and validation remain paid.
+
+## Instrument repair, before corrected measurements
+
+The first portable and native-JCC outputs (`results/portable.tsv` and
+`results/native-jcc.tsv`, source `44ae99b1`) are **VOID for timing**: the hosted
+kernel reports `/proc/thread-self/schedstat` in roughly 4 ms increments; some
+short cells contain zero CPU durations. Both complete raw files are preserved.
+Exactness checks still pass. Replace the instrument with the safe `cpu-time`
+1.0.0 wrapper around the OS thread CPU clock. No candidate, corpus, gate, number
+of rounds or resource budget changes. This corrects an invalid measurement;
+it is not a retry of an unchanged noisy valid cell. No authored unsafe is added.
