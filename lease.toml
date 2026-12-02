@@ -1,0 +1,14 @@
+id = "editorial-65f9e0db8746adda4b6edde4"
+purpose = "editorial-assessment"
+topic = "65f9e0db8746adda4b6edde4"
+evidence_fingerprint = "32d63838c86a5705b133c81f86ab318fdf4248b720192337ffd1e1216aad76a6"
+blog_tree = "215167236db86083fbc3bdb0de1a027be482596d"
+holder = "claude-cloud"
+instance = "e848d3e1d80a784b"
+session = "637a72d15c0e"
+claimed_at = "2026-12-02T02:57:06+00:00"
+expires = "2026-12-02T03:27:06+00:00"
+owned_paths = ["frontier/editorial/65f9e0db8746adda4b6edde4.json"]
+mechanisms = []
+base = "3b354f87ace3535bef3bbfbf842b32b818a58d2f"
+released = false
