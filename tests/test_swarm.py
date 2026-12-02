@@ -2566,3 +2566,332 @@ def secrets_token():
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class BootstrapRecoveryTests(unittest.TestCase):
+    """Bootstrap recovery (SWARM.md): one bounded exception, frozen against the #1982 deadlock.
+
+    The motivating case: the stranded pulse's recovery admission (#1982, an idea card's
+    consolidation PR) needed an independent reviewer, the producer checkout could not integrate
+    it, and the recruiting record that could have attracted one was draining. Each paired case
+    below changes one fact of that snapshot and must not charge. The projection is the merged
+    regulatory contract (`regulation_frontier`, `recovery_supply`), never a re-derivation.
+    """
+
+    H, H2, BASE, EVIDENCE = "e" * 40, "f" * 40, "d" * 40, "9" * 40
+    CID, TAG, ROOT = "pulse-reconnect-drain-recovery", "20261130T234200Z-81fbdd", \
+        "regulation:pulse-reconnect-drain-recovery"
+    ME, OTHER = "1" * 16, "2" * 16
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+        cls.pr = cls.m._tool("pressure_relief")
+        cls.t = dt.datetime(2026, 12, 2, 12, 0, tzinfo=dt.timezone.utc)
+
+    def reg(self, *, held=False, head=None, extra_claims=(), extra_prs=(), demand=True, can=None):
+        from unittest import mock
+
+        head = head or self.H
+        card = {"id": self.CID, "status": "idea", "premises": ["frontier/SWARM.md"],
+                "needs": ["shell", "repo-write"], "needs_louis": "", "owned_paths": [],
+                "mechanisms": [], "regulates": ["recovery", "custody"]}
+        lease = {"holder": "producer", "live": held, "purpose": "consolidation",
+                 "base": self.BASE, "instance": "a" * 16}
+        claims = ([card] if demand else []) + list(extra_claims)
+        prs = ([{"number": 1982, "head": {"sha": head},
+                 "body": f"Claim: {self.CID}\n"}] if demand else []) + list(extra_prs)
+        with mock.patch.multiple(self.pr, OBSERVED_ANCESTRY={(self.BASE, head): True},
+                                 OBSERVED_SHAPES={(1982, head): True},
+                                 OBSERVED_HEAD_CARDS={(1982, head): {"id": self.CID,
+                                                                     "status": "open"}}):
+            return self.m.regulation_frontier(
+                self.pr, [], claims=claims, all_holds={self.CID: (None, lease)} if demand else {},
+                live=lambda lease: lease.get("live", True), prs=prs,
+                can=set(can or ("shell", "repo-write")), max_open=12, open_count=10)
+
+    def record(self, state="draining", mode="pulse", minutes=60):
+        return {"mode": mode, "state": state, "custodian": self.OTHER,
+                "custody_deadline": self.m.stamp(self.t + dt.timedelta(minutes=minutes))}
+
+    def verdict(self, reg=None, **kw):
+        args = dict(tag=self.TAG, record=self.record(), registry={}, root=self.ROOT,
+                    participants=0, headroom=1, arrivals=0, lifecycle="native", free_holds=1,
+                    ledger=None, custodian=self.ME, t=self.t, pr=self.pr)
+        args.update(kw)
+        return self.m.bootstrap_verdict(self.reg() if reg is None else reg, **args)
+
+    def charged(self, verdict, ledger=None, t=None, tag=None):
+        return self.m.bootstrap_apply(ledger, verdict, tag=tag or self.TAG, custodian=self.ME,
+                                      t=t or self.t, nonce="n")
+
+    # --- the motivating deadlock admits exactly one peer -----------------------------------
+
+    def test_motivating_1982_deadlock_admits_one_independent_take_review(self):
+        v = self.verdict()
+        self.assertTrue(v["admit"], v["reason"])
+        self.assertEqual(v["remedy"], f"integration:1982:{self.H}")
+        self.assertEqual(v["dependency"], "integration:1982")
+        self.assertEqual(v["attempt"], 1)
+        self.assertIn("draining", v["predicate"])
+        # The motivating case's head-bearing root names the same obligation.
+        self.assertTrue(self.verdict(root=f"admission-deadlock:1982:{self.H}")["admit"])
+
+    def test_diagnostic_and_enforcement_are_one_function(self):
+        # `bootstrap` without --charge prints, with --charge writes, the same verdict object.
+        import inspect
+
+        src = inspect.getsource(self.m.bootstrap)
+        self.assertEqual(src.count("bootstrap_verdict("), 1)
+        self.assertLess(src.index("bootstrap_verdict("), src.index("if not charge"))
+
+    # --- paired snapshots that must not charge ---------------------------------------------
+
+    def assertRefused(self, v, words):
+        self.assertFalse(v["admit"], v)
+        self.assertIn(words, v["reason"])
+
+    def test_existing_eligible_peer_takes_it(self):
+        self.assertRefused(self.verdict(participants=1), "existing eligible participant")
+        self.assertRefused(self.verdict(participants=None), "absent presence is not an empty")
+
+    def test_normal_recruitment_working_is_no_obstruction(self):
+        self.assertRefused(self.verdict(record=self.record(state="active")), "not verified blocked")
+        self.assertRefused(self.verdict(record=self.record(state="active", mode="swarm")),
+                           "not verified blocked")
+        held = {"other": {"mode": "pulse", "state": "active"}}
+        v = self.verdict(record=self.record(state="active"), registry=held)
+        self.assertTrue(v["admit"], v["reason"])
+        self.assertIn("registry held by other", v["predicate"])
+        self.assertRefused(self.verdict(record=self.record(state="active"),
+                                        registry={self.TAG: {}, **held}), "not verified blocked")
+
+    def test_unrelated_ordinary_p1_or_regulatory_work_charges_nothing(self):
+        other = {"id": "pressure-convergence-refinement", "status": "open",
+                 "premises": ["frontier/SWARM.md"], "needs": ["shell"], "needs_louis": "",
+                 "owned_paths": [], "mechanisms": [], "regulates": ["pressure-sensing"]}
+        reg = self.reg(held=True, extra_claims=[other])
+        self.assertIn("claim:pressure-convergence-refinement", reg["eligible"])
+        self.assertRefused(self.verdict(reg), "no eligible remedy")
+        self.assertRefused(self.verdict(reg, root="regulation:pressure-convergence-refinement"),
+                           "takeable by ordinary acquisition")
+
+    def test_held_external_unknown_and_no_demand_charge_nothing(self):
+        self.assertRefused(self.verdict(self.reg(held=True)), "held")
+        self.assertRefused(self.verdict(self.reg(can=("shell",))), "no eligible remedy")
+        self.assertRefused(self.verdict(None or {"blocked": (("snapshot", "stale"),)}),
+                           "unknown or stale")
+        self.assertRefused(self.m.bootstrap_verdict(None, **{
+            k: v for k, v in dict(tag=self.TAG, record=self.record(), registry={},
+                                  root=self.ROOT, participants=0, headroom=1, arrivals=0,
+                                  lifecycle="native", free_holds=1, ledger=None,
+                                  custodian=self.ME, t=self.t, pr=self.pr).items()}),
+            "unknown or stale")
+        self.assertRefused(self.verdict(self.reg(demand=False)), "no regulatory demand")
+
+    def test_no_native_lifecycle_zero_headroom_arrivals_and_hold_cap(self):
+        self.assertRefused(self.verdict(lifecycle=None), "no qualified native lifecycle")
+        self.assertRefused(self.verdict(headroom=0), "headroom zero or unknown")
+        self.assertRefused(self.verdict(headroom=None), "headroom zero or unknown")
+        self.assertRefused(self.verdict(arrivals=None), "pending arrivals unknown")
+        self.assertRefused(self.verdict(arrivals=1), "pending arrivals already cover")
+        self.assertRefused(self.verdict(free_holds=0), "hold capacity")
+        self.assertRefused(self.verdict(custodian=None), "cannot identify")
+
+    def test_original_run_expired_or_missing_is_not_revived(self):
+        self.assertRefused(self.verdict(record=self.record(minutes=-1)), "past its custody deadline")
+        self.assertRefused(self.verdict(record=self.record(state="stopped")), "stopped")
+        self.assertRefused(self.verdict(record=None), "no run record")
+
+    def test_exact_review_transfer_in_flight_is_held(self):
+        from unittest import mock
+
+        lease = {"holder": "reviewer", "live": True, "phase": "integration", "pr": 1982,
+                 "base": self.BASE, "producer": "producer",
+                 "expires": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat()}
+        card = {"id": self.CID, "status": "idea", "premises": ["frontier/SWARM.md"],
+                "needs": ["shell"], "needs_louis": "", "owned_paths": [], "mechanisms": [],
+                "regulates": ["recovery"]}
+        with mock.patch.multiple(self.pr, OBSERVED_ANCESTRY={(self.BASE, self.H): True},
+                                 OBSERVED_SHAPES={(1982, self.H): True},
+                                 OBSERVED_HEAD_CARDS={(1982, self.H): {"id": self.CID}}):
+            reg = self.m.regulation_frontier(
+                self.pr, [], claims=[card], all_holds={self.CID: (None, lease)},
+                live=lambda l: l.get("live", True),
+                prs=[{"number": 1982, "head": {"sha": self.H}, "body": f"Claim: {self.CID}\n"}],
+                can={"shell"}, max_open=12, open_count=10)
+        self.assertRefused(self.verdict(reg), "active integration holder")
+
+    # --- one episode per operation: no clone by head, launcher, harness or wording ----------
+
+    def test_same_root_new_head_and_reworded_root_find_the_same_episode(self):
+        led = self.charged(self.verdict())
+        moved = self.reg(head=self.H2)
+        self.assertRefused(self.verdict(moved, ledger=led), "not verified retired")
+        # A reworded root for the same operation is still that episode's, never a second one.
+        self.assertRefused(self.verdict(moved, ledger=led, root=f"admission-deadlock:1982:{self.H2}"),
+                           "is bound to regulation:pulse-reconnect-drain-recovery")
+        self.assertEqual(len(led["episodes"]), 1)
+
+    def test_launcher_or_harness_change_cannot_open_another_episode(self):
+        led = self.charged(self.verdict())
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             evidence=self.EVIDENCE, custodian=self.ME)
+        self.assertRefused(self.verdict(ledger=led, custodian=self.OTHER), "another custodian")
+        # A different run tag is a different operation; it waits for this one's discharge.
+        self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"),
+                           "another episode is still open")
+
+    def test_one_outstanding_peer_repository_wide(self):
+        led = self.charged(self.verdict())
+        led["episodes"][0]["state"] = "closed"  # even a (malformed-early) close keeps custody
+        self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"),
+                           "outstanding for")
+
+    def test_at_most_two_charges_and_second_only_after_retirement_and_new_dependency(self):
+        led = self.charged(self.verdict())
+        self.assertRefused(self.verdict(ledger=led), "not verified retired")
+        with self.assertRaises(RuntimeError):  # retirement is verified, never asserted alone
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                           evidence=self.EVIDENCE, custodian=self.OTHER)
+        with self.assertRaises(ValueError):
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                           evidence="short", custodian=self.ME)
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             evidence=self.EVIDENCE, custodian=self.ME)
+        # The same obligation at a new head is a retry, not a new dependency.
+        self.assertRefused(self.verdict(self.reg(head=self.H2), ledger=led), "not a retry")
+        # A distinct, newly necessary dependency under the same root may take the second charge.
+        dep = {"number": 1990, "head": {"sha": self.H2}, "body": f"Claim: {self.CID}\n"}
+        from unittest import mock
+
+        with mock.patch.multiple(self.pr, OBSERVED_ANCESTRY={(self.BASE, self.H): True,
+                                                             (self.BASE, self.H2): True},
+                                 OBSERVED_SHAPES={(1990, self.H2): True},
+                                 OBSERVED_HEAD_CARDS={(1990, self.H2): {"id": self.CID}}):
+            card = {"id": self.CID, "status": "idea", "premises": ["frontier/SWARM.md"],
+                    "needs": ["shell"], "needs_louis": "", "owned_paths": [], "mechanisms": [],
+                    "regulates": ["recovery"]}
+            reg = self.m.regulation_frontier(
+                self.pr, [], claims=[card],
+                all_holds={self.CID: (None, {"holder": "p", "live": False, "base": self.BASE,
+                                             "purpose": "consolidation", "instance": "a" * 16})},
+                live=lambda l: l.get("live", True), prs=[dep], can={"shell"},
+                max_open=12, open_count=10)
+        v = self.verdict(reg, ledger=led)
+        self.assertTrue(v["admit"], v["reason"])
+        self.assertEqual((v["attempt"], v["dependency"]), (2, "integration:1990"))
+        led = self.charged(v, ledger=led)
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=2, outcome="retired",
+                                             evidence=self.EVIDENCE, custodian=self.ME)
+        self.assertRefused(self.verdict(reg, ledger=led), "both charged attempts")
+
+    def test_refusal_or_uncertain_creation_consumes_and_stops_admission(self):
+        for outcome in ("refused", "uncertain"):
+            led = self.charged(self.verdict())
+            led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome=outcome,
+                                                 evidence=None, custodian=self.ME)
+            self.assertEqual(len(led["episodes"][0]["charges"]), 1)  # never refunded
+            v = self.verdict(ledger=led)
+            self.assertFalse(v["admit"])
+        # An uncertain peer stays outstanding custody until verified retired.
+        self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"), "outstanding")
+        with self.assertRaises(RuntimeError):  # no un-refusal, no refund
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="refused",
+                                           evidence=None, custodian=self.ME)
+
+    def test_crash_after_charge_keeps_the_attempt_outstanding(self):
+        led = self.charged(self.verdict())  # charged, never settled: the launcher died
+        self.assertEqual(led["episodes"][0]["charges"][0]["state"], "charged")
+        self.assertRefused(self.verdict(ledger=led), "not verified retired")
+        with self.assertRaises(RuntimeError):
+            self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="x", relieved=True,
+                                          custodian=self.ME, t=self.t + dt.timedelta(hours=3))
+
+    def test_fixed_window_and_final_reserve_never_rearm(self):
+        led = self.charged(self.verdict())
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             evidence=self.EVIDENCE, custodian=self.ME)
+        ep = led["episodes"][0]
+        self.assertEqual(ep["custody_deadline"], self.m.stamp(self.t + dt.timedelta(minutes=120)))
+        late = self.t + dt.timedelta(minutes=91)
+        self.assertRefused(self.verdict(ledger=led, t=late, record=self.record(minutes=300)),
+                           "final reserve")
+        with self.assertRaises(RuntimeError):  # not relieved and not yet at the deadline
+            self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="x", relieved=False,
+                                          custodian=self.ME, t=late)
+        closed = self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="deadline",
+                                               relieved=False, custodian=self.ME,
+                                               t=self.t + dt.timedelta(minutes=121))
+        self.assertRefused(self.verdict(ledger=closed, record=self.record(minutes=300)),
+                           "never rearms")
+
+    def test_relief_needs_a_fresh_checkpoint_not_a_merge(self):
+        self.assertFalse(self.m.bootstrap_relieved(self.reg(), self.ROOT))
+        self.assertFalse(self.m.bootstrap_relieved(self.reg(held=True), self.ROOT))  # still sensed
+        self.assertFalse(self.m.bootstrap_relieved({"blocked": (("snapshot", "x"),)}, self.ROOT))
+        self.assertFalse(self.m.bootstrap_relieved(None, self.ROOT))
+        self.assertTrue(self.m.bootstrap_relieved(self.reg(demand=False), self.ROOT))
+
+    def test_malformed_or_inconsistent_ledger_admits_nobody(self):
+        for led in ({"episodes": "x"}, {"episodes": [{"operation": self.TAG}]}, [],
+                    {"episodes": [{**self.charged(self.verdict())["episodes"][0],
+                                   "charges": [{"attempt": 2, "state": "charged",
+                                                "dependency": "x"}]}]}):
+            self.assertRefused(self.verdict(ledger=led), "malformed")
+
+    # --- the CAS charge on a real bare origin -----------------------------------------------
+
+    def test_competing_cas_and_uncertain_acknowledgement_never_duplicate_or_refund(self):
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            box = Sandbox(pathlib.Path(tmp))
+            a, b = module(box.clone("a")), module(box.clone("b"))
+            v = self.verdict()
+            sha, led = a.read_ref(a.BOOTSTRAP_REF, "bootstrap.json")
+            self.assertEqual((sha, led), ("", None))
+            # b charges first from the same snapshot; a's CAS on the stale parent loses cleanly.
+            rc, words = b.bootstrap_charge(self.TAG, v, sha, led, self.ME, self.t)
+            self.assertEqual(rc, 0, words)
+            rc, words = a.bootstrap_charge(self.TAG, v, sha, led, self.ME, self.t)
+            self.assertEqual(rc, 1)
+            self.assertIn("another writer moved the ledger first", words)
+            sha, led = a.read_ref(a.BOOTSTRAP_REF, "bootstrap.json")
+            self.assertEqual(len(led["episodes"][0]["charges"]), 1)
+            # A push whose acknowledgement is lost but which landed is consumed, not retried.
+            real = a.write_ref
+
+            def lost_ack(*args):
+                real(*args)
+                return False, "connection reset"
+
+            led = a.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                            evidence=self.EVIDENCE, custodian=self.ME)
+            ok, _ = a.write_ref(a.BOOTSTRAP_REF, "bootstrap.json", led, sha, "settle")
+            self.assertTrue(ok)
+            sha, led = a.read_ref(a.BOOTSTRAP_REF, "bootstrap.json")
+            v2 = dict(v, attempt=2, dependency="integration:1990", remedy="integration:1990:" + self.H2)
+            with mock.patch.object(a, "write_ref", lost_ack):
+                rc, words = a.bootstrap_charge(self.TAG, v2, sha, led, self.ME, self.t)
+            self.assertEqual(rc, 1)
+            self.assertIn("uncertain", words)
+            _, led = a.read_ref(a.BOOTSTRAP_REF, "bootstrap.json")
+            self.assertEqual([c["state"] for c in led["episodes"][0]["charges"]],
+                             ["retired", "charged"])
+            # An unreadable ledger after a failed push is uncertain too, never "lost".
+            with mock.patch.object(a, "write_ref", lambda *x: (False, "reset")), \
+                    mock.patch.object(a, "read_ref", side_effect=RuntimeError("unreachable")):
+                rc, words = a.bootstrap_charge(self.TAG, v2, sha, led, self.ME, self.t)
+            self.assertIn("uncertain", words)
+
+    def test_cli_refuses_without_the_live_adapter_and_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a = Sandbox(pathlib.Path(tmp)).clone("a")
+            r = tool(a, "swarm.py", "bootstrap", self.TAG, "--root", self.ROOT, "--participants",
+                     "0", "--headroom", "1", "--arrivals", "0", "--lifecycle", "native", "--charge")
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("refused; admit nobody", r.stdout)
+            self.assertEqual(_git(a, "ls-remote", "origin", "refs/heads/swarm/bootstrap"), "")
+            r = tool(a, "swarm.py", "bootstrap", "status")
+            self.assertIn("no bootstrap recovery episodes", r.stdout)
