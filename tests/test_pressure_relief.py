@@ -1011,3 +1011,107 @@ class ParkedConsolidationProjectionTests(unittest.TestCase):
                         all_holds={"c": ("tip", {**base, **change})}, live=_live,
                         shape=True, card={"id": "c", "status": status}, ancestry={(h, h): ancestry})
                     self.assertEqual(action.state, expected)
+
+
+class InvestigationIntegrationTests(unittest.TestCase):
+    """A `Claim: PROGRAMME--SLUG` PR is projected by its lease and its reacquisition route."""
+
+    H = "c" * 40
+    B = "b" * 40
+    ID = "prog--slug"
+    claims = {
+        "prog": {"id": "prog", "status": "open", "programme": True, "needs": ["shell"],
+                 "investigation_roots": ["research/probes/"],
+                 "shared_paths": ["frontier/atlas/products/"]},
+        "other": {"id": "other", "status": "open", "programme": True,
+                  "investigation_roots": ["research/other/"]},
+        "plain": {"id": "plain", "status": "open"},
+    }
+
+    def lease(self, **change):
+        base = {"id": self.ID, "holder": "codex", "released": True, "base": self.B,
+                "owned_paths": ["research/probes/slug/", "frontier/atlas/products/x.md"],
+                "mechanisms": ["m-one", "m-two"], "programmes": ["prog"],
+                "question": "Does  it\nwork's?", "checkpoint": "research/slug"}
+        base.update(change)
+        return base
+
+    def act(self, holds=None, header=None, claims=None, dead=frozenset(), ancestry=True,
+            can=None, conflicts=None):
+        holds = {self.ID: ("tip", self.lease())} if holds is None else holds
+        return p.integration_action(9, self.H, header or self.ID, claims=claims or self.claims,
+                                    all_holds=holds, live=lambda v: not v.get("released"),
+                                    can=can, ancestry={(self.B, self.H): ancestry},
+                                    conflicts=conflicts, dead_ends=dead)
+
+    def test_released_investigation_is_eligible_with_exact_reacquisition(self):
+        a = self.act()
+        self.assertEqual(a.state, "eligible", a.reason)
+        self.assertIn("frontier.py claim prog --investigation slug --mechanism m-one "
+                      "--mechanism m-two --path frontier/atlas/products/x.md", a.reason)
+        self.assertIn("--question 'Does it work'\"'\"'s?' --checkpoint research/slug --by AGENT",
+                      a.reason)
+        self.assertNotIn("--path research/probes/slug/", a.reason)
+        self.assertIn(f"PR #9 at {self.H}", a.reason)
+        a = self.act(holds={self.ID: ("tip", self.lease(programmes=["prog", "other"]))})
+        self.assertIn("--across other", a.reason)
+
+    def test_released_investigation_pr_stays_a_stranded_root(self):
+        pr = {"number": 9, "head": {"sha": self.H}, "body": f"Claim: {self.ID}\n"}
+        holds = {self.ID: ("tip", self.lease())}
+        live = lambda v: not v.get("released")  # noqa: E731
+        sig = p.structural_signals([pr], self.claims, holds, live,
+                                   ancestry={(self.B, self.H): True}, dead_ends=frozenset())
+        self.assertEqual([s.key for s in sig], [f"admission-deadlock:9:{self.H}"])
+        out = p.sensed_frontier([], claims=self.claims, all_holds=holds, live=live, prs=[pr],
+                                ancestry={(self.B, self.H): True}, dead_ends=frozenset())
+        self.assertIn(f"integration:9:{self.H}", out["eligible"])
+        held = {self.ID: ("tip", self.lease(released=False))}
+        self.assertEqual(p.structural_signals([pr], self.claims, held, live,
+                                              ancestry={(self.B, self.H): True},
+                                              dead_ends=frozenset()), [])
+
+    def test_live_lease_is_held(self):
+        a = self.act(holds={self.ID: ("tip", self.lease(released=False))})
+        self.assertEqual((a.state, a.reason), ("held", f"investigation {self.ID} held by codex"))
+
+    def test_terminal_verdicts_block(self):
+        self.assertEqual(self.act(dead={self.ID}).state, "blocked")
+        tomb = {self.ID: ("tip", self.lease()),
+                "prog--older": ("t2", {"mechanisms": ["m-two"], "released": True})}
+        a = self.act(holds=tomb, dead={"prog--older"})
+        self.assertEqual(a.state, "blocked")
+        self.assertIn("m-two", a.reason)
+
+    def test_unobserved_state_is_unknown_never_eligible(self):
+        saved = p.OBSERVED_DEAD_ENDS
+        try:
+            p.OBSERVED_DEAD_ENDS = None
+            self.assertEqual(self.act(dead=None).state, "unknown")
+        finally:
+            p.OBSERVED_DEAD_ENDS = saved
+        # Reacquisition applies no producer-base ancestry test (a re-acquired lease's base is
+        # master at re-acquisition), so neither unobserved nor failed ancestry changes the action.
+        self.assertEqual(self.act(ancestry=None).state, "eligible")
+        self.assertEqual(self.act(ancestry=False).state, "eligible")
+
+    def test_non_programme_or_closed_programme_still_blocks(self):
+        for header in ("plain--slug", "absent--slug", "prog--"):
+            a = self.act(header=header)
+            self.assertEqual(a.state, "blocked", header)
+            self.assertIn("not on master", a.reason)
+        closed = {**self.claims, "prog": {**self.claims["prog"], "status": "blocked"}}
+        self.assertEqual(self.act(claims=closed).state, "blocked")
+        owner = {**self.claims, "prog": {**self.claims["prog"], "needs_louis": "x"}}
+        self.assertEqual(self.act(claims=owner).state, "external")
+        self.assertEqual(self.act(can=["rust"]).state, "external")
+        self.assertEqual(self.act(can=["shell"]).state, "eligible")
+
+    def test_damaged_or_absent_lease_and_live_conflict(self):
+        self.assertEqual(self.act(holds={}).state, "blocked")
+        self.assertEqual(self.act(holds={self.ID: ("tip", {"_malformed": "x"})}).state, "blocked")
+        self.assertEqual(self.act(holds={self.ID: ("tip", self.lease(mechanisms=[]))}).state,
+                         "blocked")
+        hit = self.act(conflicts=lambda cid, paths, mechs, holds: [("prog--z", "gemini", ["m-one"])])
+        self.assertEqual(hit.state, "held")
+        self.assertIn("prog--z", hit.reason)
