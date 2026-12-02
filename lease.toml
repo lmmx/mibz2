@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can selective partial contraction (pruning width < tau intervals during labelled endpoint induction) composed with an OpenCells run-skipping fallback and real RLE1+CRC emission overcome the 1-byte fallback obstruction on Open blocks and achieve paid end-to-end speedup over shipped 4-lane OpenCells on held-out Wikidata?"
 checkpoint = "research/selective-open-contraction"
 base = "f72bed0c250588ec0d82320d581c8a59e5b4f05b"
-released = false
+released = true
