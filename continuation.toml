@@ -1,0 +1,11 @@
+action = "admit-2258"
+by = "codex"
+claim = "preflight-pinned-text"
+critical = true
+declared_at = 1796212475
+dep = "pr:2258@b51270905d757abc01b99e36743c43a271f73b19"
+independent = true
+key = "preflight-pinned-text--admit-2258"
+next = "After the producer hold is released, take-review preflight-pinned-text --pr 2258 --head b51270905d757abc01b99e36743c43a271f73b19 --by AGENT; verify, recheck the open-claim cap, merge under ordinary exact-head gates and finish-review. Then disposition records-only PR 2223 before ordinary implementation acquisition; preserve the required independent implementation review."
+priority = 1
+state = "waiting"
