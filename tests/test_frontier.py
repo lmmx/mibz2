@@ -7817,7 +7817,7 @@ class TestResearchInvestigations(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         brief = self.sb.run_frontier(a, "brief")
         self.assertEqual(brief.returncode, 0, brief.stderr)
-        section = brief.stdout.split("## Research programmes", 1)[1]
+        section = brief.stdout.split("## Research conditions", 1)[1]
         self.assertIn(f"{SPC}--spc-online-construction", section)
         self.assertIn("selective-contraction:online", section)
         takeable = brief.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
