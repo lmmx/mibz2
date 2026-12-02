@@ -5,11 +5,11 @@
   "custodian": "f2186c97a44282f9",
   "custody_deadline": "2026-12-02T04:53:16Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started on hosted devbox from master bf473dda after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10; bounded reactive join active, no wakeup armed",
+  "reason": "10 of 10 own-clone peers started from master bf473dda (owner cap 10, swarm_size 40), 0 refused, no refill; Peer 1 verified (idle, depart --repo exit 0, 0 procs, durable handoff PR #2172 at ff6cbeb8, hold released/taken for review) and retired via kill; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=9; bounded reactive join active, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T02:53:16Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T02:56:30Z"
+  "updated_at": "2026-12-02T03:06:34Z"
 }
