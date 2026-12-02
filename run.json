@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "40faf4cad785f619",
   "custody_deadline": "2026-12-02T12:26:23Z",
   "mode": "swarm",
-  "reason": "regulatory swarm: 1 sibling started (bound 1 = one eligible regulatory action, integration of #2215; native headroom 1); no refill; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "regulatory swarm complete: 1 sibling, completed idle with unpushed_work=false and no holds (took nothing: #2215 integration was already acquired by an independent antigravity peer via ordinary take-review); natively archived; no refill; native archives=1; verified terminal retirements=0; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-02T10:26:23Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T10:26:35Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-02T10:33:17Z"
 }
