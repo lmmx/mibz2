@@ -100,6 +100,13 @@ Multiple distinct variants, counterexamples, and repairs are appended inside thi
 ### Variant `v4d_endpoint_direct7` (frozen before implementation or timing)
 - **Hypothesis & distinct mechanism:** Keep `v4b`'s winning 7-byte inline `u64` handles (`4.45M` rules) and `CERTIFIED_WIDTH` loop, remove the `f_prev`/`f_next` staging buffers and second `nodes` pass (linking Side 0 directly into pre-resized `nodes` in one pass — only 256 active cache lines = 16 KiB L1d — and Side 1 sequentially with $\le 5$ range splices), replace `cut_bucket[ci]` with per-bucket `next_t_cut[ci]` so the split slow path runs $\le 8$ times/block instead of millions, and split `short_rules` (`8..=15 B`, zero `memo`) from `long_rules` (`>= 16 B`, compact `~84 KiB` `memo`).
 - **Selection rule for Stage 3:** Verify Rule 0 exactness (100% parity + 431 Wikidata blocks), screen `v4b` vs `v4d` on `wikidata[0..117]` (WARM/EVICT64, 3 repeats), and take the faster variant into frozen Stage 3 confirmation (`wikidata[117..233]`, 7 repeats WARM/EVICT64, baseline + native, plus 5-repeat guards in both builds).
+- **Stage 2 dev screen (`data/v4/dev_v4d_base.txt`, `VALID` spreads `1.0170` WARM / `1.0449` EVICT64, loadavg `3.12`):**
+  - Rule 0 exactness: **100% PASS** (`3/3` invalid rejected, `5,039/5,039` exhaustive, `642/642` binary, `14/14` synthetic, `24/24` guards, `431/431` Wikidata blocks).
+  - WARM (`wikidata[0..117]`): `v4d` `C = 1031.72 [1014.79..1062.00]` vs `v4b` `1134.40 [1080.24..1170.46]` vs `v2` `1497.45 [1467.11..1578.61]` (`v4d` is **`0.6890× v2` (`-31.1%`)** and **`0.9095× v4b` (`-9.1%`)**, zero repeat overlap against both; `tbl` cut **`-41.8%`** from `369.33 -> 214.98 ms`; `CE/ctrl4 = 2.2223` vs `v4b` `2.4557` vs `v2` `3.2169`).
+  - EVICT64 (`wikidata[0..117]`): `v4d` `C = 1008.24 [1004.76..1024.49]` vs `v4b` `1155.34 [1095.04..1163.23]` vs `v2` `1504.32 [1488.03..1517.76]` (`v4d` is **`0.6702× v2` (`-33.0%`)** and **`0.8727× v4b` (`-12.7%`)**, zero repeat overlap against both; `tbl` cut **`-38.6%`** from `303.30 -> 186.35 ms`; `CE/ctrl4 = 2.2380` vs `v4b` `2.5251` vs `v2` `3.2677`).
+  - Length-based peak scratch: `2,423.6 KiB/blk` (`-19.3%` vs `v4b`'s `3,004.1 KiB/blk`).
+- **Stage 3 Confirmation Freeze:** Selected **`v4d_endpoint_direct7`** as the primary candidate, confirmed alongside `v4b_endpoint_compact`, `v2_back_trie_mlp4`, and `ctrl_open_fwd_4lane` (`bench4d` / `guards4d`, plus `ctrl_dense_bwt` in guards) on held-out `wikidata[117..233]` (`7` repeats WARM + EVICT64) and guard suites (`5` repeats) in both baseline x86-64 and `-C target-cpu=native` builds from the frozen commit below. No further code edits before Stage 3 confirmation completes.
+
 
 
 
