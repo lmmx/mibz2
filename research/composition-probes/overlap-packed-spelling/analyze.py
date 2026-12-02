@@ -84,11 +84,11 @@ def summarize_census(path: Path) -> None:
         print(
             f"{reg}\t{nb}\t{tot_m:.3f}\t{avg_words:.1f}\t{avg_long:.1f}\t{avg_lvis:.2f}\t"
             f"{avg_t64:.2f}\t{avg_t256:.2f}\t{desc_b/nb/1024:.2f}\t{c0_b/nb/1024:.2f}\t"
-            f"{dag_b/nb/1024:.2f}\t{dag_b/c0_b:.4f}\t{dag_wr/max(1,c0_wr):.4f}\t"
-            f"{sub_b/nb/1024:.2f}\t{sub_b/c0_b:.4f}\t{p2_b/nb/1024:.2f}\t{p2_b/c0_b:.4f}\t"
+            f"{dag_b/nb/1024:.2f}\t{dag_b/max(1,c0_b):.4f}\t{dag_wr/max(1,c0_wr):.4f}\t"
+            f"{sub_b/nb/1024:.2f}\t{sub_b/max(1,c0_b):.4f}\t{p2_b/nb/1024:.2f}\t{p2_b/max(1,c0_b):.4f}\t"
             f"{p2_med_tot:.1f} (c0={c0_med_tot:.1f}; <256K: {p2_lt256}/{nb} vs {c0_lt256}/{nb})\t"
             f"{p3_b/nb/1024:.2f}\t{p3_hp/nb/1024:.2f}\t{p4_d/nb/1024:.2f}\t{p4_s/nb/1024:.2f}\t"
-            f"{(p4_d+p4_s)/(desc_b+c0_b):.4f}"
+            f"{(p4_d+p4_s)/max(1,desc_b+c0_b):.4f}"
         )
 
 
@@ -96,6 +96,8 @@ def summarize_oracle(path: Path, ctrl_arm: str) -> None:
     by_arm: dict[str, list[dict]] = defaultdict(list)
     with path.open() as f:
         for row in csv.DictReader(f, delimiter="\t"):
+            if not row.get("arm") or not row.get("cpu_ms"):
+                continue
             by_arm[row["arm"]].append(row)
 
     print(f"=== ORACLE SUMMARY: {path.name} (ctrl={ctrl_arm}) ===")

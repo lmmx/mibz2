@@ -55,7 +55,11 @@ fn load_split_blocks(path: &Path, split: &str, open_only: bool) -> Vec<BlockInpu
             let k: usize = s["first:".len()..].parse().unwrap();
             filtered.into_iter().take(k).collect()
         }
-        other => panic!("unknown split '{other}' (use all|train|heldout|first:K)"),
+        s if s.starts_with("heldout:") => {
+            let k: usize = s["heldout:".len()..].parse().unwrap();
+            filtered.into_iter().skip(117).take(k).collect()
+        }
+        other => panic!("unknown split '{other}' (use all|train|heldout|first:K|heldout:K)"),
     }
 }
 
@@ -763,11 +767,239 @@ fn cmd_callgrind_paid(args: &[String]) {
     );
 }
 
+/// Measure exact native CPU cost of each packing pass on Open1(16) and Open2(16,4)
+/// to price constructor cost against Stage 2 oracle consumer savings.
+fn cmd_pack_cost(args: &[String]) {
+    let bz2_path = Path::new(&args[0]);
+    let split = &args[1];
+    let rounds: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(5);
+    let blocks = load_split_blocks(bz2_path, split, true);
+    let mut s1 = Open1Scratch::new();
+    let mut s2 = Open2Scratch::default();
+    let mut o1_perms: Vec<OpenPerm> = Vec::with_capacity(blocks.len());
+    let mut o2_perms: Vec<OpenPerm> = Vec::with_capacity(blocks.len());
+    for blk in &blocks {
+        let p1 = s1.build_c0(&blk.records, blk.n, blk.orig_ptr, OPEN_LIMIT, false);
+        let p2 = s2.build_c0(&p1, 4);
+        o1_perms.push(p1);
+        o2_perms.push(p2);
+    }
+
+    println!("round\tregime\tpacker\tcpu_ms\twall_ms\tspell_B");
+    for r in 0..rounds {
+        for (regime, perms) in [("open1_16", &o1_perms), ("open2_16_4", &o2_perms)] {
+            for packer in [
+                "a1_freq",
+                "substr_only",
+                "p2_super",
+                "p3_hottier",
+                "p4_unified",
+            ] {
+                let (c0, _) = thread_schedstat_ns();
+                let t0 = Instant::now();
+                let mut sp = 0usize;
+                for p in perms {
+                    match packer {
+                        "a1_freq" => sp += pack_a1_freq(p).spelling.len(),
+                        "substr_only" => sp += pack_superstring_long(p, false).spelling.len(),
+                        "p2_super" => sp += pack_superstring_long(p, true).spelling.len(),
+                        "p3_hottier" => sp += pack_hottier(p, 0.85).spelling.len(),
+                        "p4_unified" => sp += pack_unified_all(p, 0.85).raw_spelling_bytes,
+                        _ => unreachable!(),
+                    }
+                }
+                let wall_ns = t0.elapsed().as_nanos() as u64;
+                let (c1, _) = thread_schedstat_ns();
+                std::hint::black_box(sp);
+                println!(
+                    "{}\t{}\t{}\t{:.4}\t{:.4}\t{}",
+                    r,
+                    regime,
+                    packer,
+                    c1.saturating_sub(c0) as f64 / 1e6,
+                    wall_ns as f64 / 1e6,
+                    sp
+                );
+            }
+        }
+    }
+}
+
+fn write_u32(out: &mut Vec<u8>, v: u32) {
+    out.extend_from_slice(&v.to_le_bytes());
+}
+
+fn read_u32(inp: &[u8], pos: &mut usize) -> u32 {
+    let v = u32::from_le_bytes(inp[*pos..*pos + 4].try_into().unwrap());
+    *pos += 4;
+    v
+}
+
+fn write_u64(out: &mut Vec<u8>, v: u64) {
+    out.extend_from_slice(&v.to_le_bytes());
+}
+
+fn read_u64(inp: &[u8], pos: &mut usize) -> u64 {
+    let v = u64::from_le_bytes(inp[*pos..*pos + 8].try_into().unwrap());
+    *pos += 8;
+    v
+}
+
+fn cmd_cg_dump(args: &[String]) {
+    // Usage: cg-dump <bz2> <split> <regime> <arm> <out_bin>
+    let bz2_path = Path::new(&args[0]);
+    let split = &args[1];
+    let regime = &args[2];
+    let arm = &args[3];
+    let out_path = Path::new(&args[4]);
+    let blocks = load_split_blocks(bz2_path, split, true);
+    let (pblocks, sp, ds) = build_oracle_arm_blocks(&blocks, regime, arm);
+    let mut buf = Vec::new();
+    write_u32(&mut buf, pblocks.len() as u32);
+    write_u64(&mut buf, sp as u64);
+    write_u64(&mut buf, ds as u64);
+    for pb in &pblocks {
+        write_u32(&mut buf, pb.n as u32);
+        write_u32(&mut buf, pb.mark);
+        write_u32(&mut buf, pb.bits);
+        buf.push(u8::from(pb.wide));
+        write_u32(&mut buf, pb.edges.len() as u32);
+        for &e in &pb.edges {
+            write_u32(&mut buf, e);
+        }
+        write_u32(&mut buf, pb.extra.len() as u32);
+        for &x in &pb.extra {
+            write_u32(&mut buf, x);
+        }
+        if let Some(ref a) = pb.inline_arm {
+            buf.push(0);
+            write_u32(&mut buf, a.spelling.len() as u32);
+            buf.extend_from_slice(&a.spelling);
+            write_u32(&mut buf, a.inline16.len() as u32);
+            for slot in &a.inline16 {
+                buf.extend_from_slice(slot);
+            }
+            write_u32(&mut buf, a.lens.len() as u32);
+            buf.extend_from_slice(&a.lens);
+        } else if let Some(ref u) = pb.unified_arm {
+            buf.push(1);
+            write_u32(&mut buf, u.spelling.len() as u32);
+            buf.extend_from_slice(&u.spelling);
+            write_u32(&mut buf, u.desc.len() as u32);
+            for &d in &u.desc {
+                write_u64(&mut buf, d);
+            }
+            write_u64(&mut buf, u.raw_spelling_bytes as u64);
+        }
+    }
+    fs::write(out_path, &buf).expect("write cg fixture");
+    println!(
+        "cg-dump {regime}:{arm} blocks={} spell_B={sp} desc_B={ds}",
+        pblocks.len()
+    );
+}
+
+fn cmd_cg_run(args: &[String]) {
+    // Usage: cg-run <in_bin>
+    let inp = fs::read(&args[0]).expect("read cg fixture");
+    let mut pos = 0usize;
+    let count = read_u32(&inp, &mut pos) as usize;
+    let sp = read_u64(&inp, &mut pos) as usize;
+    let ds = read_u64(&inp, &mut pos) as usize;
+    let mut pblocks = Vec::with_capacity(count);
+    for _ in 0..count {
+        let n = read_u32(&inp, &mut pos) as usize;
+        let mark = read_u32(&inp, &mut pos);
+        let bits = read_u32(&inp, &mut pos);
+        let wide = inp[pos] != 0;
+        pos += 1;
+        let elen = read_u32(&inp, &mut pos) as usize;
+        let mut edges = Vec::with_capacity(elen);
+        for _ in 0..elen {
+            edges.push(read_u32(&inp, &mut pos));
+        }
+        let xlen = read_u32(&inp, &mut pos) as usize;
+        let mut extra = Vec::with_capacity(xlen);
+        for _ in 0..xlen {
+            extra.push(read_u32(&inp, &mut pos));
+        }
+        let kind = inp[pos];
+        pos += 1;
+        let (inline_arm, unified_arm) = if kind == 0 {
+            let slen = read_u32(&inp, &mut pos) as usize;
+            let spelling = inp[pos..pos + slen].to_vec();
+            pos += slen;
+            let ilen = read_u32(&inp, &mut pos) as usize;
+            let mut inline16 = Vec::with_capacity(ilen);
+            for _ in 0..ilen {
+                let mut slot = [0u8; INLINE];
+                slot.copy_from_slice(&inp[pos..pos + INLINE]);
+                pos += INLINE;
+                inline16.push(slot);
+            }
+            let llen = read_u32(&inp, &mut pos) as usize;
+            let lens = inp[pos..pos + llen].to_vec();
+            pos += llen;
+            (
+                Some(PackedInlineArena {
+                    inline16,
+                    lens,
+                    spelling,
+                    distinct_long_words: 0,
+                    contained_long_words: 0,
+                    overlap_merges: 0,
+                    overlap_saved_bytes: 0,
+                    hot_prefix_bytes: 0,
+                    hot_words_count: 0,
+                }),
+                None,
+            )
+        } else {
+            let slen = read_u32(&inp, &mut pos) as usize;
+            let spelling = inp[pos..pos + slen].to_vec();
+            pos += slen;
+            let dlen = read_u32(&inp, &mut pos) as usize;
+            let mut desc = Vec::with_capacity(dlen);
+            for _ in 0..dlen {
+                desc.push(read_u64(&inp, &mut pos));
+            }
+            let raw_spelling_bytes = read_u64(&inp, &mut pos) as usize;
+            (
+                None,
+                Some(PackedUnifiedArena {
+                    desc,
+                    spelling,
+                    raw_spelling_bytes,
+                    contained_all_words: 0,
+                    overlap_saved_bytes: 0,
+                }),
+            )
+        };
+        pblocks.push(PrebuiltBlock {
+            n,
+            mark,
+            bits,
+            wide,
+            edges,
+            extra,
+            inline_arm,
+            unified_arm,
+        });
+    }
+    let mut arena = WalkArena::default();
+    let mut out = Vec::with_capacity(900_000);
+    let (_, _, _, chk) = run_oracle_pass(&mut pblocks, &mut arena, &mut out, None);
+    println!(
+        "cg-run blocks={} spell_B={sp} desc_B={ds} chk={chk}",
+        pblocks.len()
+    );
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {
         eprintln!(
-            "Usage: overlap-packed-spelling <verify|census|oracle|paid|cg-oracle|cg-paid> ..."
+            "Usage: overlap-packed-spelling <verify|census|oracle|paid|pack-cost|cg-oracle|cg-paid|cg-dump|cg-run> ..."
         );
         std::process::exit(1);
     }
@@ -776,8 +1008,11 @@ fn main() {
         "census" => cmd_census(&args[1..]),
         "oracle" => cmd_oracle(&args[1..]),
         "paid" => cmd_paid(&args[1..]),
+        "pack-cost" => cmd_pack_cost(&args[1..]),
         "cg-oracle" => cmd_callgrind_oracle(&args[1..]),
         "cg-paid" => cmd_callgrind_paid(&args[1..]),
+        "cg-dump" => cmd_cg_dump(&args[1..]),
+        "cg-run" => cmd_cg_run(&args[1..]),
         other => {
             eprintln!("Unknown subcommand: {other}");
             std::process::exit(1);
