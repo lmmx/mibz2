@@ -5,11 +5,11 @@
   "custodian": "8d212248604281c8",
   "custody_deadline": "2026-12-02T18:52:43Z",
   "mode": "swarm",
-  "reason": "Transient authentication recovered. Four native completed peers have passed independent depart checks; ownership verification pending. Two peers remain active in their original take-one turns, no reactivation or refill. Native archives=0; verified terminal retirements=0; outstanding custody=6.",
+  "reason": "Four completed peers independently verified: clean preserved clones, no matching holds on freshly fetched origin, no active processes. Two original peers remain active. Shared authentication incident persisted. Native archives=0; verified terminal retirements=4; outstanding custody=2. No refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T16:52:43Z",
   "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-02T17:01:15Z"
+  "updated_at": "2026-12-02T17:01:44Z"
 }
