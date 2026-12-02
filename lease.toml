@@ -1,0 +1,10 @@
+id = "regulatory-demand-projection"
+holder = "claude-code"
+instance = "40faf4cad785f619"
+session = "7776d26eaf54"
+claimed_at = "2026-12-02T10:16:14+00:00"
+expires = "2026-12-02T14:16:14+00:00"
+owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/SWARM.md", "frontier/README.md"]
+mechanisms = ["regulatory-classification"]
+base = "e52cb3e7c93cfda82cc1a5128851c2836b593014"
+released = false
