@@ -471,10 +471,8 @@ impl DirectMtfScratch {
         self.mtf.carry_syms = 0;
         self.mtf.carry_bits = 0;
 
-        if self.ll.capacity() < max_len + 16 {
-            let cap = self.ll.capacity();
-            self.ll.reserve(max_len + 16 - cap);
-        }
+        // The unchecked `ll` writes below are bounded by `max_len`; they need this absolute floor.
+        fused_scan_mtf::ensure_capacity(&mut self.ll, max_len + 16);
 
         let ll_vec = &mut self.ll;
         let counts = &mut self.counts;
