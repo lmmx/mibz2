@@ -62,3 +62,33 @@ fixture calibrations to LIMIT 16, not wrong output:
   so the thin queues outgrow `out` and spill to `Spill::ovf` (extra heap on such blocks). Real
   Wikidata's max m (probe: 258,542 of ~900k) fits; a production version must re-fixture these
   four tests and price the spill on run-heavy inputs.
+
+### 2. Comparison 1 (frozen above): NO WHOLE-DECODER GAIN, with zero exposure (17:45Z)
+
+A first launch named the candidate arm `cand@EXE`; ab ran no decode for it ("unknown arm
+cand"), so that file is void and not kept. The corrected run (`results/run2-default-arm*`,
+arms `mibz2` and `mibz2@ab-cand`, 12 rounds, all 7 files) has identical output bytes on every
+file and thread count. Wikidata 1T wall 1.030 [0.955, 1.111], 4T 0.997 [0.924, 1.076]; RSS
+27/27 MB and 83/84 MB; other corpora 0.917..1.073 point, every CI spanning 1. Clause (a)
+fails: **NO WHOLE-DECODER GAIN** by the frozen rule.
+
+**But the comparison never exercised the patch.** `Plan::lazy` puts the open kernel only on
+plans of `LAZY_FROM_THREADS = 8` workers or more (`src/parallel.rs:3001`, plus the i9's
+trimmed plans), so the `mibz2` arm at 1 and 4 threads inverts with `Cells`. Callgrind of
+`examples/bzcat 1` on wikidata confirms it: total Ir 4,203,510,645 base vs 4,206,239,296
+cand (+0.065%), with every hot function (`cells::Kernel::induce_cells` 683.6M, `slots`
+621.4M, `write_owned` 232.7M, `runs::front_avx2`, `decode_runs_bmi2`) byte-for-byte equal in
+cost, and no `open::` symbol in the top 30 (`results/cg-bzcat1-*`). The verdict stands as
+recorded, and it answers nothing about LIMIT 32: it is a measurement of an untouched path.
+
+## Comparison 2, frozen before data (17:50Z): the forced lazy route
+
+- **Arm:** `mibz2-workers-lazy` (`StreamDecoder::workers(t, .., lazy = true)`: OpenCells at
+  any thread count) in both builds: `--arms mibz2-workers-lazy,mibz2-workers-lazy@ab-cand
+  --threads 1,4 --rounds 12`, same files, same VM, same builds as comparison 1.
+- **Diagnostic (deterministic, recorded, not judged):** Callgrind total and per-function Ir of
+  `ab child mibz2-workers-lazy 1 wikidata.bz2` in both builds.
+- **Decision:** clauses (a)-(d) of comparison 1, read on this arm. PROMISING only if all hold;
+  else NO GAIN on the lazy route on this VM.
+- **Budget:** inside the original 2 hours; this is the last wall comparison before writing up,
+  unless (a) fails narrowly with an identified cost from the Ir diagnostic.
