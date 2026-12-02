@@ -1,7 +1,7 @@
 claim: performance-tradeoff-pressure
 by: claude-code
 outcome: partial
-evidence: frontier/tools/performance_tradeoff.py; tests/test_performance_tradeoff.py (34 tests); tests/fixtures/performance_tradeoff/manifest.json; origin/evidence 485aec45 (sha256 da0d4b7d...8b200d74); #2274 head 1e23cf87 (source 6ec25f36, base 4506ffb5)
+evidence: frontier/tools/performance_tradeoff.py; tests/test_performance_tradeoff.py (44 tests); tests/fixtures/performance_tradeoff/manifest.json; origin/evidence 485aec45 (sha256 da0d4b7d...8b200d74); #2274 head 1e23cf87 (source 6ec25f36, base 4506ffb5)
 
 Implemented the pure advisory classifier for both evidence classes, inert until activation.
 `tradeoff` replays #1819 from the archived bundle (36/36 parity against libbzip2 references,
@@ -26,3 +26,13 @@ base pin is only in README prose, so the observer needs it emitted structurally 
 here (code_diff equals git diff 4506ffb5..6ec25f36); (2) frontier.yml/ci_scope.py entries so CI
 runs this suite (it ran locally only); (3) independent review of authority and gate semantics
 before activation. The journal named in #2284 was never added; no further exposition written.
+
+A second read of the code (same session, so not the required independent scrutiny) found
+fail-open paths, now closed and tested: a recorded disposition is honoured only after
+validity and currency checks, and tampering changes identity (computed digests); unobserved
+current pins, queue, target verdicts or empty parity are unknown; unknown safety is a risk,
+not a pass; a FAIL without a measured secondary timing veto is unknown; local parity needs
+real hashes; gate kinds match explicit patterns (a failed gain gate is not a hard failure,
+an unrecognised one is unknown); an owner-reserved loss keeps its single needs_louis exposure;
+#2274's base is checked against the pinned base blob of src/parallel.rs (a57beb53) in the
+recorded code_diff, and is unknown without it.

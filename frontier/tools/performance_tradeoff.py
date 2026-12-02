@@ -22,6 +22,7 @@ Policy numbers are read from §2 as they stand; none is new.
 
 from __future__ import annotations
 
+import dataclasses
 import gzip
 import hashlib
 import json
@@ -86,7 +87,7 @@ class Evidence:
     digests: tuple = ()  # ((name, sha256), ...)
     parity: tuple | None = None  # (matching, total)
     errors_ok: bool | None = None
-    safety_ok: bool | None = True
+    safety_ok: bool | None = None  # None: not evidenced here (B5 stays its own gate)
     cells: tuple = ()
     failed: tuple = ()  # Gate, ...
     controls_declared: bool = False
@@ -99,6 +100,8 @@ class Evidence:
             "candidate": self.candidate, "base": self.base, "verdict": self.verdict,
             "instrument": self.instrument, "digests": sorted(map(list, self.digests)),
             "policy": self.policy,
+            "cells": [list(map(str, dataclasses.astuple(c))) for c in self.cells],
+            "failed": [list(map(str, dataclasses.astuple(g))) for g in self.failed],
         }
         return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -112,8 +115,8 @@ class Context:
 
     current: dict | None = None  # {"candidate": sha, "base": sha} the candidate's live pins
     successors: list = field(default_factory=list)  # [{claim, status, holder, owner_directed}]
-    queue: dict | None = field(default_factory=dict)  # candidate sha -> prepared|queued|running|returned
-    target_verdicts: dict = field(default_factory=dict)  # candidate sha -> verdict
+    queue: dict | None = None  # candidate sha -> prepared|queued|running|returned
+    target_verdicts: dict | None = None  # candidate sha -> verdict
     dispositions: dict = field(default_factory=dict)  # evidence identity -> disposition
     authorisations: list = field(default_factory=list)  # [{candidate, max_ratio, cells}]
     conflicts: dict = field(default_factory=dict)  # successor claim -> blocking holder
@@ -148,16 +151,13 @@ def evidence_class(ev):
 
 def _screen(ev, cls, ctx):
     """Common fail-closed screening; returns a Disposition to stop at, or None."""
-    if ev.identity in ctx.dispositions:
-        return _d(ev, cls, "relieved", [f"recorded disposition: {ctx.dispositions[ev.identity]}"
-                                        "; re-opens only on material change"])
     if ev.verdict in ("VOID", "INVALID"):
         return _d(ev, cls, "none", ["invalid/VOID evidence answers nothing"])
     missing = [n for n, ok in (
         ("candidate pin", bool(ev.candidate and _SHA.fullmatch(ev.candidate))),
         ("base pin", bool(ev.base and _SHA.fullmatch(ev.base))),
         ("identity verification", ev.verified is not None),
-        ("parity", ev.parity is not None),
+        ("parity", ev.parity is not None and ev.parity[1] > 0),
         ("error behaviour", ev.errors_ok is not None),
         ("paired cells", bool(ev.cells)),
     ) if not ok]
@@ -166,11 +166,16 @@ def _screen(ev, cls, ctx):
     if ev.verified is False:
         return _d(ev, cls, "unknown", ["identities/digests do not match their pins (stale or mismatched)"])
     cur = ctx.current
-    if cur is not None and (cur.get("candidate") != ev.candidate or cur.get("base") != ev.base):
+    if cur is None:
+        return _d(ev, cls, "unknown", ["current candidate/base unobserved; cannot exclude staleness"])
+    if cur.get("candidate") != ev.candidate or cur.get("base") != ev.base:
         return _d(ev, cls, "unknown", ["stale: the measured candidate/base is not the current source"])
+    if ev.identity in ctx.dispositions:
+        return _d(ev, cls, "relieved", [f"recorded disposition: {ctx.dispositions[ev.identity]}"
+                                        "; re-opens only on material change"])
     good, total = ev.parity
     hard = []
-    if good != total or total == 0:
+    if good != total:
         hard.append(f"parity {good}/{total}")
     if ev.errors_ok is False:
         hard.append("malformed-input/error behaviour differs")
@@ -195,7 +200,7 @@ def _value(ev, *, beyond_noise):
     for c in ev.cells:
         if c.corpus not in PRIMARY or c.control:
             continue
-        if c.metric == "rss" and (c.hi if beyond_noise else c.point) <= PRIMARY_MEMORY:
+        if c.metric == "rss" and (c.hi < PRIMARY_MEMORY if beyond_noise else c.point <= PRIMARY_MEMORY):
             out.append(f"primary memory {c.label}")
         elif c.metric == "wall" and beyond_noise and c.hi < 1.0 and c.point <= 0.95:
             out.append(f"primary wall {c.label}")
@@ -224,16 +229,16 @@ def classify(ev, ctx=None):
 def _tradeoff(ev, ctx):
     if ev.verdict != "STOP":
         return "none", [f"target verdict {ev.verdict}: no veto to weigh"], [], None
-    other = [g for g in ev.failed if g.kind != "secondary-timing"]
+    other = [g for g in ev.failed if g.kind not in ("secondary-timing", "gain")]
     if other:
         return "unknown", ["unclassified failed gate(s): " + ", ".join(
             f"{g.corpus}/{g.threads} {g.kind}" for g in other)], [], None
-    if not ev.failed:
-        return "unknown", ["STOP without a structured failing gate"], [], None
+    if not [g for g in ev.failed if g.kind == "secondary-timing"]:
+        return "unknown", ["STOP without a structured failing secondary gate"], [], None
     value = _value(ev, beyond_noise=True)
     if not value:
         return "none", ["no material primary gain"], [], None
-    corpora = {g.corpus for g in ev.failed}
+    corpora = {g.corpus for g in ev.failed if g.kind == "secondary-timing"}
     if len(corpora) > 1:
         return "none", ["widespread secondary harm: " + ", ".join(sorted(corpora))], [], None
     vetoed = [c for c in ev.cells if c.metric in TIMING and (c.corpus, c.threads) in
@@ -255,11 +260,15 @@ def _tradeoff(ev, ctx):
 def _escalation(ev, ctx):
     if ev.verdict != "FAIL":
         return "none", [f"local verdict {ev.verdict}: nothing to escalate"], [], None
+    if ctx.target_verdicts is None:
+        return "unknown", ["exact-pin target verdicts unobserved"], [], None
     if ev.candidate in ctx.target_verdicts:
         return "none", [f"exact target verdict {ctx.target_verdicts[ev.candidate]} already stands"], [], None
     other = [g for g in ev.failed if g.kind != "secondary-timing"]
     if other:
         return "none", ["local veto is not timing alone"], [], None
+    if not ev.failed or not _secondary_timing(ev):
+        return "unknown", ["FAIL without a structured, measured secondary timing veto"], [], None
     value = _value(ev, beyond_noise=False)
     if not value:
         return "none", ["no material primary value"], [], None
@@ -290,6 +299,14 @@ def _route(ev, cls, ctx, status, reasons, risks, route):
             f"exact pin already {ctx.queue[ev.candidate]}: not another preparation demand"],
             risks=tuple(risks), route=route)
     notes = ["draft PR: assessable, not merge- or dispatch-ready"] if ctx.draft else []
+    if ev.safety_ok is None:
+        risks = list(risks) + ["safety not evidenced by this run; B5 and merge gates still apply"]
+    if route == "needs_louis":
+        alts = [s.get("claim") for s in ctx.successors if s.get("claim")]
+        return _d(ev, cls, "signal", reasons + notes + ([f"successor(s) after the decision: {', '.join(alts)}"]
+                                                        if alts else []),
+                  risks=tuple(risks), route=route,
+                  action="expose once in the candidate claim's needs_louis, with this trade-off and a recommendation")
     for s in ctx.successors:
         cid = s.get("claim")
         if s.get("pr"):
@@ -351,15 +368,20 @@ def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
+_GATE_KINDS = (
+    (re.compile(r"^no primary (wall|cpu) loss$"), "primary-timing"),
+    (re.compile(r"^secondary (wall|cpu) <= [0-9.]+$"), "secondary-timing"),
+    (re.compile(r"^rss <= [0-9.]+$"), "memory"),
+    (re.compile(r"\brss interval below [0-9.]+$"), "gain"),
+    (re.compile(r"\b(parity|error)\b"), "correctness"),
+)
+
+
 def _gate_kind(name):
-    if "no primary wall loss" in name or "primary" in name and ("wall" in name or "cpu" in name):
-        return "primary-timing"
-    if "secondary" in name and ("wall" in name or "cpu" in name):
-        return "secondary-timing"
-    if "rss" in name or "memory" in name:
-        return "memory"
-    if "parity" in name or "error" in name:
-        return "correctness"
+    """Explicit gate patterns only; an unrecognised gate is ``other`` (fails closed)."""
+    for pat, kind in _GATE_KINDS:
+        if pat.search(name):
+            return kind
     return "other"
 
 
@@ -414,7 +436,8 @@ def from_paired_summary(summary, parity_rows, *, source, arm, candidate, base, c
     by = {}
     for row in parity_rows:
         by.setdefault(row["corpus"], []).append(row)
-    good = sum(len(rs) for rs in by.values() if len({x.get("sha256") for x in rs}) == 1
+    good = sum(len(rs) for rs in by.values()
+               if all(x.get("sha256") for x in rs) and len({x["sha256"] for x in rs}) == 1
                and all(x.get("err_kind") is None for x in rs))
     failed = [Gate(r["corpus"], int(r["threads"]), "primary-timing")
               for r in summary.get("primary_losses", []) if r.get("arm") == arm]
@@ -449,43 +472,69 @@ def load_manifest(root):
     manifest = json.loads((root / "manifest.json").read_text())
     out = []
     for it in manifest["items"]:
-        files, ok, digests = {}, True, []
-        for name, (rel, want) in it["files"].items():
-            path = root / rel
-            got = sha256_bytes(path.read_bytes()) if path.exists() else None
-            ok &= got == want
-            digests.append((rel, want))
-            files[name] = path
-        if not ok:
-            ev = Evidence(source=it["source"], instrument="target" if it["adapter"] == "gate-summary"
-                          else "local", verdict="INCOMPLETE", candidate=it.get("candidate"),
-                          base=it.get("base"), verified=False, digests=tuple(digests))
-        elif it["adapter"] == "gate-summary":
-            versions = load_json(files["versions"])
-            ok &= versions.get("head") == it["candidate"] and versions.get("base") == it["base"]
-            summary = load_json(files["summary"])
-            ok &= files["outcome"].read_text().strip() == summary.get("verdict")
-            rows = [json.loads(line) for line in files["parity"].read_text().splitlines() if line]
-            ev = from_gate_summary(summary, source=it["source"], candidate=it["candidate"],
-                                   base=it["base"], parity=parity_against(rows, load_json(files["references"])),
-                                   errors_ok=all(r[3].get("err_kind") is None for r in rows),
-                                   verified=ok, digests=digests, policy=manifest.get("policy"))
-        else:
-            ok &= load_json(files["inputs"]).get("head") == it["candidate"]
-            threads = set(it["controls"]["threads"]) if it.get("controls") else None
-            ev = from_paired_summary(load_json(files["summary"]), load_json(files["parity"]),
-                                     source=it["source"], arm=it["arm"], candidate=it["candidate"],
-                                     base=it["base"], verified=ok, digests=digests,
-                                     policy=manifest.get("policy"),
-                                     controls=(lambda c, t, s=threads: t in s) if threads else None)
+        try:
+            ev = _manifest_evidence(root, it, manifest.get("policy"))
+        except (KeyError, TypeError, ValueError, OSError) as exc:  # malformed: fail closed
+            ev = Evidence(source=str(it.get("source", "?")), instrument="target" if it.get("adapter")
+                          == "gate-summary" else "local", verdict="INCOMPLETE",
+                          candidate=it.get("candidate"), base=it.get("base"), verified=None,
+                          digests=((type(exc).__name__, str(exc)[:80]),))
         c = it.get("context", {})
-        ctx = Context(current={"candidate": it["candidate"], "base": it["base"]},
-                      successors=c.get("successors", []), queue=c.get("queue", {}),
-                      target_verdicts=c.get("target_verdicts", {}),
+        ctx = Context(current=c.get("current"),  # an observed snapshot, never the item's own pins
+                      successors=c.get("successors", []), queue=c.get("queue"),
+                      target_verdicts=c.get("target_verdicts"),
                       authorisations=c.get("authorisations", []), conflicts=c.get("conflicts", {}),
-                      draft=bool(c.get("draft")))
+                      flags=frozenset(c.get("flags", ())), draft=bool(c.get("draft")))
         out.append((ev, ctx))
     return out
+
+
+_INDEX = re.compile(r"^diff --git a/(\S+) b/\S+\nindex ([0-9a-f]+)\.\.", re.M)
+
+
+def _base_blobs_match(code_diff, base_blobs):
+    """True iff every file in the recorded diff has a pinned base blob its pre-image abbreviates."""
+    seen = dict(_INDEX.findall(code_diff or ""))
+    return bool(seen) and set(seen) == set(base_blobs) and all(
+        base_blobs[path].startswith(pre) for path, pre in seen.items())
+
+
+def _manifest_evidence(root, it, policy):
+    files, ok, digests = {}, True, []
+    for name, (rel, want) in it["files"].items():
+        path = root / rel
+        got = sha256_bytes(path.read_bytes()) if path.exists() else None
+        ok &= got == want
+        digests.append((rel, got))  # the computed digest: tampering changes identity
+        files[name] = path
+    instrument = "target" if it["adapter"] == "gate-summary" else "local"
+    if not ok:
+        return Evidence(source=it["source"], instrument=instrument, verdict="INCOMPLETE",
+                        candidate=it.get("candidate"), base=it.get("base"), verified=False,
+                        digests=tuple(digests))
+    if it["adapter"] == "gate-summary":
+        versions = load_json(files["versions"])
+        ok &= versions.get("head") == it["candidate"] and versions.get("base") == it["base"]
+        summary = load_json(files["summary"])
+        ok &= files["outcome"].read_text().strip() == summary.get("verdict")
+        rows = [json.loads(line) for line in files["parity"].read_text().splitlines() if line]
+        return from_gate_summary(summary, source=it["source"], candidate=it["candidate"],
+                                 base=it["base"], parity=parity_against(rows, load_json(files["references"])),
+                                 errors_ok=all(r[3].get("err_kind") is None for r in rows),
+                                 verified=ok, digests=digests, policy=policy)
+    if it["adapter"] != "paired-summary":
+        raise ValueError(f"unknown adapter {it['adapter']!r}")
+    inputs = load_json(files["inputs"])
+    ok &= inputs.get("head") == it["candidate"]
+    # The base commit is not in the structured output; the base blob of every changed
+    # file is. Without pinned base blobs the base is unverified (unknown), not assumed.
+    verified = ok and _base_blobs_match(inputs.get("code_diff"), it["base_blobs"]) \
+        if "base_blobs" in it else (None if ok else False)
+    threads = set(it["controls"]["threads"]) if it.get("controls") else None
+    return from_paired_summary(load_json(files["summary"]), load_json(files["parity"]),
+                               source=it["source"], arm=it["arm"], candidate=it["candidate"],
+                               base=it["base"], verified=verified, digests=digests, policy=policy,
+                               controls=(lambda c, t, s=threads: t in s) if threads else None)
 
 
 def main(argv=None):

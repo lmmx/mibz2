@@ -7,25 +7,65 @@
       "adapter": "gate-summary",
       "candidate": "0e422376d2abf3317c20c05d1ec106402bc8cdf5",
       "base": "a176654b8c45a3b6c811d9f7d4dea962987cd507",
-      "archive": {"ref": "origin/evidence 485aec45ba6d388533975f85dcb82989d57ce646",
-                  "path": "segmented-scratch/run-20261130T180042Z.tar.gz",
-                  "sha256": "da0d4b7dbdb561f5867412b02e8ab8d7e3c6fc2e73f410e396ee86cb8b200d74",
-                  "members": "run-20261130T180042Z/{summary.json,parity.jsonl,references.json,versions.json,outcome.txt}"},
+      "archive": {
+        "ref": "origin/evidence 485aec45ba6d388533975f85dcb82989d57ce646",
+        "path": "segmented-scratch/run-20261130T180042Z.tar.gz",
+        "sha256": "da0d4b7dbdb561f5867412b02e8ab8d7e3c6fc2e73f410e396ee86cb8b200d74",
+        "members": "run-20261130T180042Z/{summary.json,parity.jsonl,references.json,versions.json,outcome.txt}"
+      },
       "files": {
-        "summary": ["1819/summary.json", "92a77f1e7a84d28efa6aa000394186ce382d16198bfbbd310c3bc76bcc3b1bf2"],
-        "parity": ["1819/parity.jsonl", "9e3e221d0c3d315ddcc66770dbf25b298c12cb1b1deb9430f37f904464f5e34c"],
-        "references": ["1819/references.json", "b015b8780d33938da45abd12322dc2d71a7a0d71c1e57cc9e047fe3911d77740"],
-        "versions": ["1819/versions.json", "aa93e2c7effcccf01ae80f77246bb576e3d6686fd176a423c615716d219b1ebe"],
-        "outcome": ["1819/outcome.txt", "2af183be253fd571e13dd3d310357f3a1ccc7b18502a83ed918e0b88a1e5355f"]
+        "summary": [
+          "1819/summary.json",
+          "92a77f1e7a84d28efa6aa000394186ce382d16198bfbbd310c3bc76bcc3b1bf2"
+        ],
+        "parity": [
+          "1819/parity.jsonl",
+          "9e3e221d0c3d315ddcc66770dbf25b298c12cb1b1deb9430f37f904464f5e34c"
+        ],
+        "references": [
+          "1819/references.json",
+          "b015b8780d33938da45abd12322dc2d71a7a0d71c1e57cc9e047fe3911d77740"
+        ],
+        "versions": [
+          "1819/versions.json",
+          "aa93e2c7effcccf01ae80f77246bb576e3d6686fd176a423c615716d219b1ebe"
+        ],
+        "outcome": [
+          "1819/outcome.txt",
+          "2af183be253fd571e13dd3d310357f3a1ccc7b18502a83ed918e0b88a1e5355f"
+        ]
       },
       "context": {
         "successors": [
-          {"claim": "segmented-scratch-rss-trim-rescue", "status": "open", "holder": null},
-          {"claim": "segmented-scratch-decoupled-flush-rescue", "status": "open", "holder": "claude-code (alternative route)"}
+          {
+            "claim": "segmented-scratch-rss-trim-rescue",
+            "status": "open",
+            "holder": null
+          },
+          {
+            "claim": "segmented-scratch-decoupled-flush-rescue",
+            "status": "open",
+            "holder": "claude-code (alternative route)"
+          }
         ],
-        "conflicts": {"segmented-scratch-rss-trim-rescue": "segmented-scratch-decoupled-flush-rescue (src/*.rs)"},
-        "authorisations": [{"candidate": "0e422376d2abf3317c20c05d1ec106402bc8cdf5", "max_ratio": 1.1225,
-                            "cells": ["pattern/1"], "ref": "PERFORMANCE-POLICY §2a initial application"}]
+        "conflicts": {
+          "segmented-scratch-rss-trim-rescue": "segmented-scratch-decoupled-flush-rescue (src/*.rs)"
+        },
+        "authorisations": [
+          {
+            "candidate": "0e422376d2abf3317c20c05d1ec106402bc8cdf5",
+            "max_ratio": 1.1225,
+            "cells": [
+              "pattern/1"
+            ],
+            "ref": "PERFORMANCE-POLICY §2a initial application"
+          }
+        ],
+        "current": {
+          "candidate": "0e422376d2abf3317c20c05d1ec106402bc8cdf5",
+          "base": "a176654b8c45a3b6c811d9f7d4dea962987cd507",
+          "observed": "authorised exact candidate (PERFORMANCE-POLICY §2a); PR #1819 closed, branch kept"
+        }
       }
     },
     {
@@ -35,21 +75,54 @@
       "candidate": "6ec25f3602074614a29b32860a769dfc2c769333",
       "base": "4506ffb56623d8329729e1c764a0b01cf3031473",
       "handoff": "1e23cf87c49b2fbbca7cfd689a3504a6dc16e78b",
-      "controls": {"threads": [1], "declared_by": "research/low-thread-worker-rescue/protocol.md: sequential and one-worker plans unchanged"},
-      "base_check": "inputs.json code_diff equals git diff 4506ffb5..6ec25f36 -- src Cargo.* build.rs (blob a57beb535a -> f5b31e30b6); base pin otherwise only in README prose",
+      "controls": {
+        "threads": [
+          1
+        ],
+        "declared_by": "research/low-thread-worker-rescue/protocol.md: sequential and one-worker plans unchanged"
+      },
+      "base_check": "git rev-parse 4506ffb5:src/parallel.rs = a57beb535aed36c96be4084682ba4049e7940eaf; inputs.json code_diff pre-image a57beb53",
       "source_check": "git diff 6ec25f36..1e23cf87 touches no src/, Cargo.* or build.rs",
       "files": {
-        "summary": ["2274/summary.json", "54575d86c588c74dbd3c57d31875f91f8aae548dbce0b7637bac0456ed16d738"],
-        "parity": ["2274/parity.json.gz", "f2f4555c527513c0a859e4fde1ba60156cb925d33c4cdc5b8cc58a2e2ce953aa"],
-        "inputs": ["2274/inputs.json.gz", "27fd6785ac17f633c2ea5f48f9f3c9bbf22c5c7a883e38e9b91e696c6182c970"]
+        "summary": [
+          "2274/summary.json",
+          "54575d86c588c74dbd3c57d31875f91f8aae548dbce0b7637bac0456ed16d738"
+        ],
+        "parity": [
+          "2274/parity.json.gz",
+          "f2f4555c527513c0a859e4fde1ba60156cb925d33c4cdc5b8cc58a2e2ce953aa"
+        ],
+        "inputs": [
+          "2274/inputs.json.gz",
+          "27fd6785ac17f633c2ea5f48f9f3c9bbf22c5c7a883e38e9b91e696c6182c970"
+        ]
       },
       "context": {
         "draft": true,
         "queue": {},
-        "target_verdicts": {"d73352924abc07102f7e9c8e1198f26f991570d7": "STOP (full-route candidate; distinct)"},
-        "successors": [{"claim": "low-thread-open-unification", "status": "open", "holder": null,
-                        "pr": 2274, "owner_directed": true}],
-        "conflicts": {"low-thread-open-unification": "segmented-scratch-decoupled-flush-rescue (src/parallel.rs)"}
+        "target_verdicts": {
+          "d73352924abc07102f7e9c8e1198f26f991570d7": "STOP (full-route candidate; distinct)"
+        },
+        "successors": [
+          {
+            "claim": "low-thread-open-unification",
+            "status": "open",
+            "holder": null,
+            "pr": 2274,
+            "owner_directed": true
+          }
+        ],
+        "conflicts": {
+          "low-thread-open-unification": "segmented-scratch-decoupled-flush-rescue (src/parallel.rs)"
+        },
+        "current": {
+          "candidate": "6ec25f3602074614a29b32860a769dfc2c769333",
+          "base": "4506ffb56623d8329729e1c764a0b01cf3031473",
+          "observed": "PR #2274 head 1e23cf87 changes no source after 6ec25f36; base per README, blob-checked"
+        }
+      },
+      "base_blobs": {
+        "src/parallel.rs": "a57beb535aed36c96be4084682ba4049e7940eaf"
       }
     }
   ]
