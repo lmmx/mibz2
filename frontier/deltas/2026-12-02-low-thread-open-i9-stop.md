@@ -1,6 +1,7 @@
 claim: low-thread-open-unification
 by: codex
 outcome: done
+verdict: stop
 evidence: PR #1940 d73352924abc07102f7e9c8e1198f26f991570d7; control cc2dfab6bcea4dea8fcfea4856980b979f5ba907; origin/evidence f8b82d0c; archive SHA-256 8a46da21a8c025643ac1ec1123e02f995a6285a9c5b43a30c6e1cbf421eca8cf; docs/notebook/2026-12-02-low-thread-open-i9-stop/
 
 **What was asked:** Independently take one; acquired returned-unread low-thread OpenCells integration and judged the frozen physical i9 run.
