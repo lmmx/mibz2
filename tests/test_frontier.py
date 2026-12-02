@@ -7507,10 +7507,17 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         with mock.patch.object(rev2, "read_pr", return_value=self._pr(72, orphan_head)):
             with self.assertRaises(SystemExit) as cm:
                 rev2.take_review("idea-one", 72, orphan_head, "reviewer-2", 1)
-        self.assertIn("does not descend", str(cm.exception))
+        self.assertIn("cannot read PR #72's exact diff", str(cm.exception))
         # Restore PR #72 head to head1, then erase base on lease to verify unknown lineage refuses.
         _git(prod_repo, "push", "origin", f"{head1}:refs/pull/72/head", "--force")
         sha, parked = rev2.holds()["idea-one"]
+        diverged = {**parked, "base": orphan_head}
+        self.assertTrue(rev2.write_lease("idea-one", diverged, sha, sha)[0])
+        with mock.patch.object(rev2, "read_pr", return_value=pr1):
+            with self.assertRaises(SystemExit) as cm:
+                rev2.take_review("idea-one", 72, head1, "reviewer-2", 1)
+        self.assertIn("does not descend", str(cm.exception))
+        sha, _ = rev2.holds()["idea-one"]
         no_base = {k: v for k, v in parked.items() if k != "base"}
         self.assertTrue(rev2.write_lease("idea-one", no_base, sha, sha)[0])
         with mock.patch.object(rev2, "read_pr", return_value=pr1):
