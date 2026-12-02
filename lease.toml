@@ -11,4 +11,4 @@ question = "Can decoupling OpenCells pointer chasing from word spelling (branchl
 draws_on = ["docs/notebook/2026-12-02-explore-machine-capacity/README.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-11-28-default-a5a6a-dissection.md@2f59b48b0020f68502809790d4c103fb0528069e", "src/open/lanes.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
 checkpoint = "research/decoupled-open-pipeline"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
-released = false
+released = true
