@@ -171,9 +171,104 @@ mod tests {
         assert!(checks > 24_000);
     }
 
+    fn check_certified_bijection(perm: &[usize], labels: &[u8]) -> (usize, usize) {
+        let n = perm.len();
+        let mut iv_end = Vec::new();
+        let mut iv_delta = Vec::new();
+        let mut iv_byte = Vec::new();
+        let mut i = 0;
+        while i < n {
+            let s = i;
+            let d = (perm[s] as u32).wrapping_sub(s as u32);
+            let c = labels[s];
+            i += 1;
+            while i < n && labels[i] == c && (perm[i] as u32).wrapping_sub(i as u32) == d {
+                i += 1;
+            }
+            iv_end.push(i as u32);
+            iv_delta.push(d);
+            iv_byte.push(c);
+        }
+        let mut cache_hits = 0usize;
+        let mut certificates = 0usize;
+        for p0 in 0..n {
+            // Ground truth
+            let mut exp = Vec::with_capacity(n);
+            let mut cur = p0;
+            for _ in 0..n {
+                exp.push(labels[cur]);
+                cur = perm[cur];
+            }
+            // Verify two-sided slack certification at every tau in {2, 3}
+            for tau in [2u32, 3u32] {
+                let mut got = Vec::with_capacity(n);
+                let mut y = p0 as u32;
+                let mut rem = n;
+                let mut cached: Option<(u32, u32, u32, Vec<u8>)> = None;
+                while rem > 0 {
+                    if let Some((a, b, d, ref w)) = cached {
+                        if y >= a && y < b {
+                            cache_hits += 1;
+                            let take = w.len().min(rem);
+                            got.extend_from_slice(&w[..take]);
+                            y = y.wrapping_add(d);
+                            rem -= take;
+                            continue;
+                        }
+                    }
+                    let y0 = y;
+                    let mut lslack = u32::MAX;
+                    let mut rslack = u32::MAX;
+                    let mut w = Vec::new();
+                    let max_k = 4.min(rem);
+                    while w.len() < max_k {
+                        let idx = iv_end.iter().position(|&e| y < e).unwrap();
+                        let s = if idx == 0 { 0 } else { iv_end[idx - 1] };
+                        let e = iv_end[idx];
+                        let nl = lslack.min(y - s);
+                        let nr = rslack.min(e - y);
+                        if nl + nr < tau && w.len() >= 2 {
+                            break;
+                        }
+                        lslack = nl;
+                        rslack = nr;
+                        w.push(iv_byte[idx]);
+                        y = y.wrapping_add(iv_delta[idx]);
+                        if lslack + rslack < tau {
+                            break;
+                        }
+                    }
+                    got.extend_from_slice(&w);
+                    rem -= w.len();
+                    if w.len() >= 2 && lslack + rslack >= tau {
+                        let a = y0 - lslack;
+                        let b = y0 + rslack;
+                        let delta = y.wrapping_sub(y0);
+                        // Check every certified row against the independent dense map.
+                        // A witness row alone cannot establish an interval shortcut.
+                        for x in a..b {
+                            let mut cur = x as usize;
+                            let mut word = Vec::new();
+                            for _ in 0..w.len() {
+                                word.push(labels[cur]);
+                                cur = perm[cur];
+                            }
+                            assert_eq!(word, w);
+                            assert_eq!(cur as u32, x.wrapping_add(delta));
+                        }
+                        certificates += 1;
+                        cached = Some((a, b, delta, w));
+                    }
+                }
+                assert_eq!(got, exp, "bijection mismatch n={} p0={} tau={}", n, p0, tau);
+            }
+        }
+        (certificates, cache_hits)
+    }
+
     /// Exhaustive verification of the Two-Sided Demand Certification Lemma over ALL
     /// 5,913 finite bijections for n = 1..=7 (every permutation of 0..n, multi-cycle &
-    /// periodic, every orig_ptr, TAU in {2, 3, 4}, proving Theorem 1 contract soundness).
+    /// periodic, every orig_ptr, TAU in {2, 3}, checking the finite contract including nontrivial cached intervals).
     #[test]
     fn exhaustive_all_5913_finite_bijections_two_sided_certification() {
         fn next_perm(a: &mut [usize]) -> bool {
@@ -197,83 +292,20 @@ mod tests {
         }
 
         let mut bijections = 0usize;
+        let mut total_certificates = 0usize;
+        let mut total_hits = 0usize;
         for n in 1..=7usize {
             let mut perm: Vec<usize> = (0..n).collect();
             loop {
                 bijections += 1;
-                // Partition perm into maximal affine pieces (where perm[i+1] == perm[i] + 1
-                // and label[i+1] == label[i]) using label[i] = (i % 3) as u8.
-                let labels: Vec<u8> = (0..n).map(|i| (i % 3) as u8).collect();
-                let mut iv_end = Vec::new();
-                let mut iv_delta = Vec::new();
-                let mut iv_byte = Vec::new();
-                let mut i = 0;
-                while i < n {
-                    let s = i;
-                    let d = (perm[s] as u32).wrapping_sub(s as u32);
-                    let c = labels[s];
-                    i += 1;
-                    while i < n && labels[i] == c && (perm[i] as u32).wrapping_sub(i as u32) == d {
-                        i += 1;
-                    }
-                    iv_end.push(i as u32);
-                    iv_delta.push(d);
-                    iv_byte.push(c);
-                }
-                for p0 in 0..n {
-                    // Ground truth
-                    let mut exp = Vec::with_capacity(n);
-                    let mut cur = p0;
-                    for _ in 0..n {
-                        exp.push(labels[cur]);
-                        cur = perm[cur];
-                    }
-                    // Verify two-sided slack certification at every tau in {2, 3}
-                    for tau in [2u32, 3u32] {
-                        let mut got = Vec::with_capacity(n);
-                        let mut y = p0 as u32;
-                        let mut rem = n;
-                        let mut cached: Option<(u32, u32, u32, Vec<u8>)> = None;
-                        while rem > 0 {
-                            if let Some((a, b, d, ref w)) = cached {
-                                if y >= a && y < b {
-                                    let take = w.len().min(rem);
-                                    got.extend_from_slice(&w[..take]);
-                                    y = y.wrapping_add(d);
-                                    rem -= take;
-                                    continue;
-                                }
-                            }
-                            let y0 = y;
-                            let mut lslack = u32::MAX;
-                            let mut rslack = u32::MAX;
-                            let mut w = Vec::new();
-                            let max_k = 4.min(rem);
-                            while w.len() < max_k {
-                                let idx = iv_end.iter().position(|&e| y < e).unwrap();
-                                let s = if idx == 0 { 0 } else { iv_end[idx - 1] };
-                                let e = iv_end[idx];
-                                let nl = lslack.min(y - s);
-                                let nr = rslack.min(e - y);
-                                if nl + nr < tau && w.len() >= 2 {
-                                    break;
-                                }
-                                lslack = nl;
-                                rslack = nr;
-                                w.push(iv_byte[idx]);
-                                y = y.wrapping_add(iv_delta[idx]);
-                                if lslack + rslack < tau {
-                                    break;
-                                }
-                            }
-                            got.extend_from_slice(&w);
-                            rem -= w.len();
-                            if w.len() >= 2 && lslack + rslack >= tau {
-                                cached = Some((y0 - lslack, y0 + rslack, y.wrapping_sub(y0), w));
-                            }
-                        }
-                        assert_eq!(got, exp, "bijection mismatch n={} p0={} tau={}", n, p0, tau);
-                    }
+                for labels in [
+                    (0..n).map(|i| (i % 3) as u8).collect::<Vec<_>>(),
+                    vec![0; n],
+                    (0..n).map(|i| (i / 2) as u8).collect::<Vec<_>>(),
+                ] {
+                    let (certificates, hits) = check_certified_bijection(&perm, &labels);
+                    total_certificates += certificates;
+                    total_hits += hits;
                 }
                 if !next_perm(&mut perm) {
                     break;
@@ -281,6 +313,29 @@ mod tests {
             }
         }
         assert_eq!(bijections, 5913);
+        assert!(total_certificates > 0);
+        assert!(total_hits > 0);
+    }
+
+    /// The frozen contract also calls for 1,000 larger random finite bijections.
+    #[test]
+    fn seeded_1000_finite_bijections_certification() {
+        let mut rng = 0xc037_1f1c_a7e5_0001u64;
+        let mut next = || {
+            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1);
+            rng
+        };
+        for case in 0..1000 {
+            let n = 8 + (next() as usize % 249);
+            let mut perm: Vec<usize> = (0..n).collect();
+            for i in (1..n).rev() {
+                perm.swap(i, next() as usize % (i + 1));
+            }
+            let labels: Vec<u8> = (0..n)
+                .map(|i| if case % 2 == 0 { 0 } else { (i / 4 % 3) as u8 })
+                .collect();
+            check_certified_bijection(&perm, &labels);
+        }
     }
 
     /// Seeded stress test on larger multi-cycle, periodic, and run-heavy BWT columns
