@@ -1,0 +1,46 @@
+id = "fused-scan-mtf-capability"
+title = "Eliminate the symbol buffer and serial scan ceiling via L1d-chunk Huffman-to-MTF fusion and parallel block-magic scanning"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "open"
+owned_paths = ["research/fused-scan-mtf/"]
+mechanisms = ["fused-huffman-mtf-streaming"]
+needs_louis = ""
+question = """
+Shipped v0.5.23 decodes Wikidata x4 (839 MB) in 174.9 ms (4.80 GB/s) on 10T/8W with serial Huffman scan S = 140.0 ms and parallel workers W/8 = 146.9 ms. Reaching the 10 GB/s destination (83.9 ms) is structurally blocked by two coupled costs at the scan-to-MTF boundary: (1) Huff::decode_run already stages decoded bytes in a 1 KiB L1d-hot chunk ([u8; 1042] + Patches for symbol 256), but flushes by widening u8 -> u16 into Symbols::syms (~500 MB written and read twice by runs::front_avx2 / mtf::mtf across threads); and (2) single-thread scanning caps wall at >= S regardless of worker gains.
+
+Build a standalone paid executable challenger in research/fused-scan-mtf/ (zero root src/ edits, depending on mibz2 for the pinned control) that investigates three progressively deeper variants in one append-only record:
+1. V1 (L1d-chunk fused Huffman -> u8-bitmap AVX2 MTF -> Runs / Column ll): consume each 1 KiB chunk in place in L1d without materialising Vec<u16>, handling cross-chunk RUNA/RUNB carry, symbol 256 patches, adaptive run-vs-column routing, and exact libbzip2 error semantics.
+2. V2 (L1d-chunk fused Huffman -> MTF -> maximal packed u32 runs + injective flag): skip the CAP=127 split-and-remerge and counts overhead between MTF and OpenCells construction, measuring both isolated S+M and composed S+M+C+E+R end-to-end.
+3. V3 (AVX2 bit-unaligned 48-bit block-magic finder + parallel fused scan-MTF-invert pool): find BLOCK_MAGIC / END_MAGIC across all 8 bit alignments on zero-copy compressed input with exact bit-end chain verification and false-magic rejection, then dispatch blocks directly to fused scan+MTF+invert workers to measure true paid single- and multi-thread throughput and RSS vs shipped BzReader::parallel.
+
+Does L1d-chunk Huffman-to-MTF fusion cut paid S+M time and peak RSS on real blocks (OpenCells-regime structured keyed blocks plus all six ab gen corpora) without regressing high-entropy Column blocks, and does pairing it with a bit-unaligned 48-bit magic finder produce a verified, exact parallel-scan challenger that scales past the serial scan ceiling?
+"""
+why = """
+Neither isolated single-thread Huffman tuning (~120 ms floor) nor worker-only reductions can reach 83.9 ms (10 GB/s) while serial scanning stays at 140 ms and writes/reads ~500 MB of u16 symbols across cores. Previous pooled-scan work (c71c4a56) left Huffman and MTF unfused with a full Vec<u16> buffer and chain copy, yet still won -6.4% at 10 workers and captured 52% of scan's room behind cheap construction. Fusing Scan -> MTF in the existing 1 KiB L1d chunk removes the Vec<u16> intermediate altogether, cuts per-block CPU and L3/RSS pressure, and makes parallel magic-indexed scanning directly usable by workers as construction/emission costs drop.
+"""
+stop_test = """
+Before any timing, freeze the exact input/output contract, corpora SHA-256 pins, build controls (default and JCC-32B), cache regimes (warm and L3-cold), finite local effort budget (six active work hours cumulative across holders/compactions, no new spending or workstation runs), and pass/fail/inconclusive rules in research/fused-scan-mtf/INVESTIGATION.md.
+1. Exactness & malformed-input parity: 100% SHA-256 byte-exact output and Runs/counts/ll parity against pinned shipped mibz2 across all test corpora (multi-block OpenCells-regime keyed fixtures at r/n ~ 0.08 and 0.13 plus all six ab gen corpora: text, runs, records, random, pattern, onebyte), deterministic edge cases (alpha = 258 / symbol 256, cross-chunk RUNA/RUNB runs, 1-byte and empty blocks, multistream concatenation, crafted false BLOCK_MAGIC/END_MAGIC inside payload bits), and malformed/truncated inputs (Truncated, BadSelector, SelectorOverrun, RunTooLong, BlockTooLong, BadBlockCrc, BadStreamCrc). Any new unsafe (AVX2 intrinsics) must carry explicit SAFETY invariants, pass Miri on scalar/portable paths, and pass exactness checks across all fixtures.
+2. Paid total-cost comparison: charge header parsing, table building, Huffman decoding, MTF/run emission, adaptive routing/fallback, magic finding + chain verification, inversion, RLE1+CRC, and peak RSS. No omitted stage or free transcript. Measure interleaved alternating repeats (n >= 11) in both default and JCC-32B builds, warm and L3-cold, clearly labelled as diagnostic VM timings (not target i9 claims).
+3. Decision rule: V1/V2 passes diagnostic S+M value if paid S+M time drops >= 5% (95% CI upper <= 0.95) on OpenCells-regime and text corpora with zero > 3% regression on high-entropy random/records and lower peak buffer allocation; V3 passes parallel-scan feasibility if the finder runs >= 5 GB/s with 0 false-magic leaks and parallel fused pool beats shipped BzReader::parallel at matched thread count on scanner-bound regimes while matching exact bytes and errors. Preserve every variant, failure and raw timing row in the append-only log.
+"""
+done_when = """
+A reproducible standalone crate in research/fused-scan-mtf/ with frozen INVESTIGATION.md, exactness/malformed/false-magic test suite, raw paired timing tables (default + JCC-32B, warm + cold), and one concise delta reporting concrete paid gains or scoped obstructions plus the smallest next eligible integration/i9 validation dependency. Root src/ remains untouched in this investigation.
+"""
+premises = [
+  "frontier/CAPABILITIES.md",
+  "frontier/DECODER.md",
+  "docs/journal/2026-11-24-algorithm-level/pooled-scan/results/README.md",
+  "src/block.rs",
+  "src/huff.rs",
+  "src/runs.rs",
+]
+links = [
+  "frontier/claims/decoder-composition-capability.toml",
+  "frontier/claims/u8-syms-handover-build.toml",
+  "frontier/claims/pooled-scan-hybrid.toml",
+  "frontier/claims/mtf-fold-streaming-admission.toml",
+]

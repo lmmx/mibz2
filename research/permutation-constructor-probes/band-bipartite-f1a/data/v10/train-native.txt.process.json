@@ -1,0 +1,32 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "2",
+    "target/v10-native/release/band-bipartite-f1a",
+    "v10-train",
+    "corpora/wikidata.bz2",
+    "--repeats",
+    "3"
+  ],
+  "started_utc": "2026-12-02T01:43:36.039957+00:00",
+  "returncode": 0,
+  "wall_s": 19.244354555000086,
+  "user_s": 60.237749,
+  "system_s": 1.666836,
+  "maxrss_kib": 300456,
+  "minor_faults": 232888,
+  "major_faults": 0,
+  "voluntary_context_switches": 10,
+  "involuntary_context_switches": 495,
+  "loadavg_before": [
+    1.1171875,
+    0.98046875,
+    0.5869140625
+  ],
+  "loadavg_after": [
+    1.1513671875,
+    0.9990234375,
+    0.60205078125
+  ]
+}

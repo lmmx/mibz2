@@ -1,0 +1,93 @@
+{
+  "master": "1331a75f7be66033c9abbcbf79f178c88dccf7f0",
+  "capabilities": [
+    "cloud-session",
+    "long-context",
+    "repo-write",
+    "shell"
+  ],
+  "linked_card": {
+    "id": "bounded-decoder-memory-and-cache",
+    "title": "How smaller decoding buffers relieve cache contention",
+    "kind": "blog",
+    "zone": "smooth",
+    "needs": [
+      "long-context"
+    ],
+    "priority": 2,
+    "status": "idea",
+    "owned_paths": [],
+    "needs_louis": "",
+    "stage": "idea",
+    "news_kind": "discovery",
+    "news": "Bounding temporary output storage removes almost all of the extra scanner-cycle cost caused by parallel forward traversal on the physical i9.",
+    "evidence": [
+      "docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md",
+      "docs/notebook/2026-11-28-opencells-rss-heap-census.md",
+      "docs/notebook/2026-11-28-input-window-rss-trim-preview.md"
+    ],
+    "question": "Use the maintainer-requested reader exposition in docs/journal/2026-11-29-release-reader-exposition.md and the release-reader review in docs/RELEASING.md \u00a76a to develop concise public coverage of the bounded forward-lane storage and compressed-input memory investigation. Check the existing four-lanes-forward article and related posts first. Explain pointer-chase latency, sampled anchors, bounded storage, shared-cache coupling and the byte-level input-buffer census where relevant. Review and improve existing explanations and diagrams, and link forward at measured fruition; link back from any new article. Use the journal's figure descriptions as editorial source material, not new evidence. Publish a distinct positive finding as an article only if the existing coverage cannot adequately carry it; otherwise update the existing posts and record the disposition. A release milestone article is appropriate only on verified meaningful evidence, with experimental versus default status explicit. The 4.961 GB/s pinned-scanner result is experimental; do not round it into a claimed shipped 5 GB/s crossing, or report the 61% local prototype as shipped. Re-read live evidence and ledger before choosing the final scope.\n",
+    "why": "The maintainer's actual questions expose a reader-facing explanation gap between results, terminology and existing research posts. The journal preserves a worked example, so any eligible participant can turn it into an evidence-grounded article or improvements without receiving a private brief.\n",
+    "stop_test": "Use the existing blog board, strict site build, rendering and prose gates. Check every figure against primary evidence, label experimental/prototype/default results accurately, retain original historical findings, and do not duplicate existing posts or waive any adoption/release rule.\n",
+    "done_when": "Existing coverage is reviewed; warranted clarifications and bidirectional links are published, and any distinct positive finding that needs a new post has been dispositioned through the blog board. Record the outcome even if no separate article is justified.\n",
+    "links": [
+      "docs/journal/2026-11-29-release-reader-exposition.md",
+      "docs/RELEASING.md",
+      "docs/site/blog/2026-11-28-four-lanes-forward.md",
+      "docs/site/blog/2026-11-19-open-returns.md",
+      "docs/site/blog/2026-11-21-fast-alone-slow-in-a-crowd.md"
+    ]
+  },
+  "prs": [
+    {
+      "number": 2053,
+      "head": {
+        "sha": "800b03bcab51da8e46343bcff6181b517ebc734c",
+        "ref": "blog/bounded-decoder-memory-and-cache"
+      },
+      "base": {
+        "sha": "ff537d45d5e7ab1219c373bbe81683a630d5c6fd",
+        "ref": "master"
+      },
+      "body": "Claim: bounded-decoder-memory-and-cache",
+      "draft": false
+    }
+  ],
+  "hold_present": true,
+  "old_eligible": [],
+  "shared_eligible": [
+    "consolidate:bounded-decoder-memory-and-cache"
+  ],
+  "old_blocked": [
+    [
+      "admission-deadlock:1864:eea72cb758e79a10670ce5df0b13ad2ba39b610c",
+      "integration:1864:eea72cb758e79a10670ce5df0b13ad2ba39b610c: blocked; PR #1864 head eea72cb758e79a10670ce5df0b13ad2ba39b610c does not descend from the reserved work base 2413f8754ac7e1d0f74a61ff26b0d1b0f4f0f4bc; reconcile producer lineage"
+    ],
+    [
+      "admission-deadlock:1872:18a6dd4729673fa47088973b581e94720fbf41b9",
+      "integration:1872:18a6dd4729673fa47088973b581e94720fbf41b9: external; needs rust"
+    ],
+    [
+      "admission-deadlock:2053:800b03bcab51da8e46343bcff6181b517ebc734c",
+      "integration:2053:800b03bcab51da8e46343bcff6181b517ebc734c: blocked; claim 'bounded-decoder-memory-and-cache' not on master; reconcile registration and PR lineage"
+    ],
+    [
+      "workstation:bench-low-thread-open-i9:d73352924abc07102f7e9c8e1198f26f991570d7",
+      "await-evidence:bench-low-thread-open-i9:d73352924abc07102f7e9c8e1198f26f991570d7: external; the workstation owes this exact-pin bundle"
+    ]
+  ],
+  "shared_blocked": [
+    [
+      "admission-deadlock:1864:eea72cb758e79a10670ce5df0b13ad2ba39b610c",
+      "integration:1864:eea72cb758e79a10670ce5df0b13ad2ba39b610c: blocked; PR #1864 head eea72cb758e79a10670ce5df0b13ad2ba39b610c does not descend from the reserved work base 2413f8754ac7e1d0f74a61ff26b0d1b0f4f0f4bc; reconcile producer lineage"
+    ],
+    [
+      "admission-deadlock:1872:18a6dd4729673fa47088973b581e94720fbf41b9",
+      "integration:1872:18a6dd4729673fa47088973b581e94720fbf41b9: external; needs rust"
+    ],
+    [
+      "workstation:bench-low-thread-open-i9:d73352924abc07102f7e9c8e1198f26f991570d7",
+      "await-evidence:bench-low-thread-open-i9:d73352924abc07102f7e9c8e1198f26f991570d7: external; the workstation owes this exact-pin bundle"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+
+=== DEV-SPLIT RANK PROFILE: v6_B2_compact (wikidata[0..117], 3 warm reps) ===
+rank_sub (ms): kept_init=0.30  elim_walk=86.68  rank_tbl=2.71  elim_pack=17.48  (sum=107.17)
+wire_sub (ms): r0=10.52  r1=28.51  r2=16.09  (sum=55.12)
+counts: m=13042101  thin_runs=7257390 (skip=54.5%)  inner_iters=3311278  band_adv=375649  elim_spans=1629173  elim_total=2814510 (21.6%)
+bands/rows: r0=142469/1661838  r1=130007/5655914  r2=126012/5724349  flat_ab=117 hybrid_ab=0 reallocs=0
+
+=== DEV-SPLIT RANK PROFILE: v6_B4_lit_only (wikidata[0..117], 3 warm reps) ===
+rank_sub (ms): kept_init=0.28  elim_walk=80.78  rank_tbl=2.74  elim_pack=15.56  (sum=99.36)
+wire_sub (ms): r0=14.39  r1=24.69  r2=14.73  (sum=53.81)
+counts: m=13042101  thin_runs=7257390 (skip=56.7%)  inner_iters=3150659  band_adv=366157  elim_spans=1518351  elim_total=2439878 (18.7%)
+bands/rows: r0=188140/2520832  r1=106279/5225112  r2=104069/5296157  flat_ab=117 hybrid_ab=0 reallocs=0

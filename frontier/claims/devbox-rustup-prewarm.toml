@@ -1,0 +1,35 @@
+id = "devbox-rustup-prewarm"
+title = "Prevent concurrent rustup toolchain sync corruption in shared-filesystem own-clone swarms"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+expected_utility = 2
+owned_paths = ["frontier/SWARM.md"]
+mechanisms = ["own-clone-rustup-prewarm"]
+needs_louis = ""
+question = """
+Two independent hosted-devbox own-clone swarm launches have hit a concurrent `rustup` toolchain installation race into shared `/opt/rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu` when fresh peers invoke `rustc` or `cargo` inside clones containing `rust-toolchain.toml` (`channel = "1.99.1"`):
+1. `frontier/incidents/2026-11-30T191000Z-4a145d.md` (40-peer launch `20261130T181812Z-4a145d`; its review receipt `review-2026-11-30T191000Z-4a145d.md` noted that a recurrence under capped devbox launches would warrant a dedicated claim).
+2. `swarm/incidents:2026-12-02T013506Z-9e4a2c.md` (capped 10-peer launches `20261202T013006Z-d08b1b` and `20261202T013040Z-74f495`, 2026-12-02T01:34-01:36Z): concurrent `rustup` sync failed with `failed to install component: 'clippy-preview-x86_64-unknown-linux-gnu', detected conflict: 'bin/cargo-clippy'` and recovery failed with `Directory not empty (os error 39)`, leaving `cargo` unusable for `1.99.1` across the shared host.
+
+`frontier/SWARM.md` ("Shared-filesystem runtimes: own clones") currently notes that shared `~/.cargo` and `uv` caches are safe while a shared `CARGO_TARGET_DIR` is not, but says nothing about shared `RUSTUP_HOME` (`/opt/rustup`) concurrent toolchain installation. Should own-clone preflight require the launcher (or Peer 1 sequentially before concurrent fan-out) to pre-warm and verify the pinned `rust-toolchain.toml` toolchain (`rustup show active-toolchain` / `cargo --version` / `rustc --version`) once when shared `RUSTUP_HOME` is writable, or isolate `RUSTUP_HOME` per peer if unshared, so concurrent peers never race on component extraction?
+"""
+why = """
+A corrupted shared `/opt/rustup` installation breaks pinned `1.99.1` `cargo` for every Rust peer on the devbox at once, forcing peers off core decoder work onto non-Rust tasks. Sequential pre-warming during the existing Peer 1 preflight step costs a few seconds once per devbox and prevents a deterministic concurrent-unpack race without changing `rust-toolchain.toml` or permissions.
+"""
+stop_test = """
+Verify on a clean or isolated `RUSTUP_HOME` test fixture that: (1) sequential pre-warming of the pinned `rust-toolchain.toml` toolchain before fan-out installs `rustc`, `cargo`, `clippy`, and `rustfmt` cleanly and leaves subsequent concurrent peer `rustc --version` / `cargo --version` invocations read-only and conflict-free; (2) `frontier/SWARM.md` documents the exact preflight check and fallback without widening launcher permissions or altering `rust-toolchain.toml`; (3) `python3 frontier/tools/frontier.py check` and `pytest -v tests/test_swarm.py` pass with 0 errors.
+"""
+done_when = """
+Admitted and merged PR updating `frontier/SWARM.md`'s own-clone preflight procedure (and any minimal helper/test if needed) with verification evidence and a delta, keeping `rust-toolchain.toml` and existing custody/permission boundaries unchanged.
+"""
+premises = [
+  "rust-toolchain.toml",
+  "frontier/SWARM.md",
+]
+links = [
+  "frontier/incidents/README.md",
+  "frontier/incidents/2026-11-30T191000Z-4a145d.md",
+]

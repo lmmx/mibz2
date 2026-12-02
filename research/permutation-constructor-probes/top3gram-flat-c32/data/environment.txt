@@ -1,0 +1,12 @@
+Tue Dec  1 10:46:18 PM UTC 2026
+Linux devbox 6.18.65 #1-NixOS SMP PREEMPT_DYNAMIC @1795419406 x86_64 x86_64 x86_64 GNU/Linux
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Model name:                              Intel(R) Xeon(R) CPU @ 2.30GHz
+L1d cache:                               32 KiB (1 instance)
+L2 cache:                                256 KiB (1 instance)
+L3 cache:                                45 MiB (1 instance)
+NUMA node0 CPU(s):                       0,1
+1.86 2.20 3.16 3/76 391788
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  ../../../target/corpora/wikidata.bz2
