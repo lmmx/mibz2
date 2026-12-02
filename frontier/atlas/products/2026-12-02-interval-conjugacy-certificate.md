@@ -154,6 +154,8 @@ retain the exact source hashes and seed. Run
   magnitude 10^30 remain exact, and a 500-billion-step empty-labelled chain is
   skipped before emitting three bytes. A same-sized +2 rotation predicts n
   required chains and is refused under cap three without enumerating them.
+  An additional empty-labelled 10^30-step fixture and a redundant-input-band
+  fixture pass without sequence-repeat overflow or artificial rank cuts.
 
 All checks pass. Execution resource records accompany the raw results; these
 measure validation cost, not consumer throughput. No novelty claim is made for
