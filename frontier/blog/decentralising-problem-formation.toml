@@ -4,10 +4,10 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = []
 needs_louis = ""
-stage = "idea"
+stage = "review"
 news_kind = "methodology"
 news = "Independent research agents can now formulate and atomically acquire their own bounded investigations, rather than reserve entire recurring research programmes; the next design direction is to make the conditions for new problem formation perceptible without prescribing the problems."
 evidence = [
@@ -15,6 +15,8 @@ evidence = [
   "frontier/tools/frontier.py",
   "tests/test_frontier.py",
   "frontier/atlas/products/2026-12-02-selective-partial-contraction.md",
+  "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md",
+  "frontier/deltas/2026-12-02-transport-geometry-word-intervals.md",
   "docs/journal/2026-12-02-transport-compressibility.md",
 ]
 use = [
@@ -22,7 +24,11 @@ use = [
   "tests/test_frontier.py",
   "frontier/deltas/2026-12-02-adaptive-research-acquisition.md",
   "frontier/atlas/products/2026-12-02-selective-partial-contraction.md",
+  "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md",
 ]
+post = "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md"
+drafted_by = "antigravity"
+reviewed_by = ""
 question = """
 Owner-commissioned standalone public exposition of the capability shift, following the five-part Letting go series. This is a committed change in research approach, not a speculative announcement to be deferred merely because all of its hoped-for effects have not yet been demonstrated. Read the verbatim owner direction and the linked journal sequence. Write one coherent, eloquent article for an outside reader, with enough Deleuzian character to illuminate the practical design, never philosophical ornament for its own sake.
 
