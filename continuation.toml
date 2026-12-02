@@ -9,3 +9,6 @@ key = "decoder-composition--merge-open-runskip-selective-hybrid"
 next = "Verify green Actions checks and pre-commit.ci on PR #2311 at c13bae2c789a6d55ce51be8f3d7f2d521b75733a (investigation decoder-composition--open-runskip-selective-hybrid), run coord.py head-sha before and after squash-merge with explicit commit_title/commit_message and expectedHeadSha, and mark done."
 priority = 2
 state = "waiting"
+waiter_holder = "antigravity"
+waiter_session = "d1db8f79295e"
+waiter_until = 1796230631
