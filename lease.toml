@@ -1,0 +1,14 @@
+id = "editorial-f7c2d41330a5702408aea565"
+purpose = "editorial-assessment"
+topic = "f7c2d41330a5702408aea565"
+evidence_fingerprint = "cb0ba8559e9149f23324ad310338545ebea6e8f37699b27f536e2ac17344b814"
+blog_tree = "9fb4b54582419b84e0dae062796a2f627b144081"
+holder = "codex"
+instance = "a47a724006eaa0d4"
+session = "18923ab2ce36"
+claimed_at = "2026-12-02T10:46:38+00:00"
+expires = "2026-12-02T11:16:38+00:00"
+owned_paths = ["frontier/editorial/f7c2d41330a5702408aea565.json"]
+mechanisms = []
+base = "8f813c76f66ce12dde300e81f0603983775c403d"
+released = false
