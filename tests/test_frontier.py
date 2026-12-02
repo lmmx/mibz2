@@ -822,6 +822,28 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIn("release due: 4 software commit(s) on master since v0.0.1", out)
         self.assertNotIn("cannot determine last release tag", out)
 
+    def test_release_due_ignores_a_change_and_its_exact_revert(self) -> None:
+        """A default-path change reverted to the tag's bytes leaves no release due (0.5.24)."""
+        a = self.sb.clone("agent-a")
+        (a / "src").mkdir(exist_ok=True)
+        (a / "src" / "lib.rs").write_text("pub fn f() {}\n")
+        _git(a, "add", "src/lib.rs")
+        _git(a, "commit", "-m", "seed")
+        _git(a, "tag", "v0.0.1")
+        _git(a, "push", "origin", "master", "v0.0.1")
+        (a / "src" / "lib.rs").write_text("pub fn f() -> u8 { 1 }\n")
+        _git(a, "commit", "-am", "perf: a default-path change")
+        _git(a, "push", "origin", "master")
+        _git(a, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(a, "check")
+        self.assertIn("release due: 1 software commit(s)", r.stdout + r.stderr)
+        (a / "src" / "lib.rs").write_text("pub fn f() {}\n")
+        _git(a, "commit", "-am", "Revert the default-path change")
+        _git(a, "push", "origin", "master")
+        _git(a, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(a, "check")
+        self.assertNotIn("release due", r.stdout + r.stderr)
+
     def test_release_due_is_recognised_and_release_claims_are_p1(self) -> None:
         """Software merged since the last tag with no live release claim is a due release (P1)."""
         a = self.sb.clone("agent-a")
