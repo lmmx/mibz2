@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Complete exact-head validation and integration of the preserved uniform LF quotient in PR 2335."
 checkpoint = "research/run-gcd-quotient"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
