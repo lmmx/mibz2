@@ -165,7 +165,8 @@ class RankedLabels:
             take = min(remaining, rec.hi - y)
             if len(result) + take * len(rec.word) > max_bytes:
                 raise ValueError("output allocation cap exceeded")
-            result.extend(rec.word * take)
+            if rec.word:
+                result.extend(rec.word * take)
             remaining -= take
             y = (y + take) % self.ranker.n
         return self.ranker.unrank(y), bytes(result)
