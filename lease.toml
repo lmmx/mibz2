@@ -11,4 +11,4 @@ question = "Can exact labelled composition of interval permutations with both tr
 draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@7c32a375bcde1c42ee4473f7c26124de9abc6935"]
 checkpoint = "peer5-work"
 base = "7c32a375bcde1c42ee4473f7c26124de9abc6935"
-released = false
+released = true
