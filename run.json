@@ -5,11 +5,11 @@
   "custodian": "6bef55c50789698d",
   "custody_deadline": "2026-12-02T19:25:15Z",
   "mode": "swarm",
-  "reason": "All six own clones independently verified; peers selecting/acquiring through live frontier, no replacement launches. Native archives 0; verified terminal retirements 0; outstanding custody 6; bounded native join active.",
+  "reason": "Native archives 0; verified terminal retirements 1 (preserved own clone, exact-head CI handoff, released hold); outstanding custody 5. Six launches total, no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T17:25:15Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T17:30:44Z"
+  "updated_at": "2026-12-02T17:34:38Z"
 }
