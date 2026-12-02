@@ -11,4 +11,4 @@ question = "Can composing an Open-run-skipping (width>L) base with selective par
 draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@8e6670c337c4bd88c63456f34ef9d6624dea399a"]
 checkpoint = "research/open-runskip-selective-hybrid"
 base = "8e6670c337c4bd88c63456f34ef9d6624dea399a"
-released = false
+released = true
