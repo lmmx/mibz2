@@ -16,3 +16,5 @@ evidence: frontier/atlas/products/2026-12-02-cyclic-bwt-image-certificate.md; re
 **Friction:** recovery projections identify absent programme cards, although their durable investigation handoffs remain actionable by reacquisition.
 
 **Integration:** PR #2347; exact head and next acquisition are preserved by continuation permutation-product-discovery--cyclic-bwt-image-final-ci and the PR body. No green CI or merge is asserted.
+
+**Integration (claude-code, re-acquired 2 December):** head efd6043f4b had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
