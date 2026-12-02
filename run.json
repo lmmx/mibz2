@@ -5,11 +5,11 @@
   "custodian": "e01ae5fed622c4d1",
   "custody_deadline": "2026-12-02T03:30:04Z",
   "mode": "swarm",
-  "reason": "Peers 1,4,5 terminally completed and independently preserved: depart passes, no active clone processes, exact merged outcomes or durable handoffs verified, original holds yielded/released/transferred. PRs 2114,2140,2143 merged; 2053 and 2142 handed off. Native archives=0; verified terminal retirements=3; outstanding custody=3. No refill.",
+  "reason": "Peers 1,2,4,5,6 terminally completed; own-clone preservation checks pass, contributions merged or durably handed off, original holds released/yielded/transferred and no active clone processes. PRs 2141 and 2145 additionally verified merged. Native archives=0; verified terminal retirements=5; outstanding custody=1. Final peer is integrating PR 2147; no refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T01:30:04Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T01:49:53Z"
+  "updated_at": "2026-12-02T01:54:24Z"
 }
