@@ -447,6 +447,13 @@
     "section": " · Research blog",
     "title": "Letting go, V: the splendour of the short-term Idea"
   },
+  "assets/social/blog-2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.png": {
+    "description": "Jumping between occurrences of a block's commonest three-byte string spells repetitive data as fast as a grammar-built shortcut table, with no grammar to build.",
+    "foot": "lmmx.github.io/mibz2 · 2 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Cutting repetitive text at its commonest three bytes"
+  },
   "assets/social/blog-2026-12-02-cutting-the-bwt-into-cache-sized-slabs.png": {
     "description": "Each run of a block's next-row map lands in fewer than two runs on average, which lets an exact optimiser find cache-sized slabs of rows in near-linear time.",
     "foot": "lmmx.github.io/mibz2 · 2 December 2026",
