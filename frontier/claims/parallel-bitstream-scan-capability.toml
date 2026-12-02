@@ -1,0 +1,47 @@
+id = "parallel-bitstream-scan-capability"
+title = "Exact multi-scanner parallel cross-block bitstream scanning with stride-4 bitset magic finding"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "done"
+owned_paths = ["research/parallel-bitstream-scan/"]
+mechanisms = ["parallel-bitstream-scan-capability"]
+needs_louis = ""
+question = """
+The 10 GB/s destination on 839 MB Wikidata x4 corresponds to about 83.9 ms wall on the i9-10900K (frontier/DECODER.md). On shipped v0.5.23, the single serial Huffman scanner takes ~140 ms (hard ceiling 5.99 GB/s even with infinite workers). Prior attempts left a concrete gap: pooled scan (#942, KILL) loaded scan CPU onto saturated workers; within-block self-sync (dead-ends L48, STOP) incurred ~30x redundant decode and noted cross-block magic scanning knows each block's start state exactly; two-lane single-thread interleave (dead-ends L81, STOP) overflowed one core's 32 KiB L1d; and whole-stream splitting (dead-ends L89, STOP) ran independent full decodes with a serial append bottleneck and explicitly left several scanners feeding a bounded worker pool untested.
+
+Develop a reusable, `#![forbid(unsafe_code)]` exact parallel cross-block bitstream scanning capability in `research/parallel-bitstream-scan/`:
+1. Prove and implement a portable arbitrary-bit-offset 48-bit magic candidate finder (`BLOCK_MAGIC` and `END_MAGIC`) using the maximum full-containment stride-4 aligned `u16` bitset (`<= 64/65536` hit rate, 0.25 loads/byte) and compare distinct finder variants (bit-level reference F0, stride-4 `u16` F1, stride-4 `u64`-batched F2, and compact 2-stage L1-minimal prefilter F3) on throughput and false-positive rate.
+2. Build an exact multi-scanner speculative cross-block scanner + O(blocks) bit-chain verifier on top of `mibz2::block::read_item_with_scratch` (zero input copies, private per-scanner `ScanScratch` and `Vec<u16>`, supporting single-stream and mixed-level concatenated multi-stream `.bz2`, seam-straddling magics, false-positive magic payloads, and exact malformed/truncated/corrupt error parity).
+3. Compare static stripe vs work-stealing fine-chunk parallel scan variants and a real multi-scanner end-to-end decode path against matched serial scan and `mibz2::decode_parallel`, charging 100% of finder, speculative scan, wasted false-positive/seam work, bit-chain verification, decode and peak RSS costs.
+"""
+why = """
+No single-threaded 140 ms Huffman scanner can cross 6 GB/s, let alone 10 GB/s. A portable, safe, zero-copy multi-scanner capability with verified bit-chain reconciliation and measured paid overhead is a foundational building block that can compose with worker reductions and bounded worker pools without modifying root production code prematurely.
+"""
+stop_test = """
+Frozen before data (frontier/CAPABILITIES.md):
+1. Scope and budget: isolated standalone crate under `research/parallel-bitstream-scan/` (`#![forbid(unsafe_code)]`, zero root `src/` edits, no workstation run or new spend); bounded to one coherent investigation (at most 4 active hours cumulatively across compactions/holders).
+2. Exactness and adversarial conformance (must pass 100%, 0 failures):
+   - Exhaustive finder completeness test across both magics (`BLOCK_MAGIC`, `END_MAGIC`), all 8 bit offsets, all 4 byte alignments, distinct boundary byte fills, overlapping adjacent hits, and buffer lengths 0..64: every candidate finder variant matches the bit-by-bit reference F0 identically.
+   - Block-for-block, symbol-for-symbol, CRC-for-CRC, and end-to-end SHA-256 byte-exact parity against `mibz2` (`read_item_with_scratch` / `StreamDecoder` / `decode_parallel`) across levels 1..9, single-stream and mixed-level multi-stream `.bz2`, empty/zero-block streams, seam-straddling magics at every byte offset across stripe boundaries, adversarial injected false-positive `BLOCK_MAGIC`/`END_MAGIC` bit patterns inside payloads, and malformed/truncated/corrupt/bad-CRC/trailing-garbage error parity.
+3. Paid performance comparison (paired alternating rounds, `n >= 9`, warm and L3-cold, default and JCC-32B builds, full cost charged):
+   - Finder throughput (GB/s) and false-positive rate across F0/F1/F2/F3 on real/deterministic multi-block corpora (`wikidata`, `text`, `random`, `runs`, `multistream`).
+   - Paid total-CPU tax of `parallel_scan(S=1)` vs matched `serial_scan`: establish whether finder + reconciliation overhead is `<= 5%` of serial scan CPU (diagnostic pass criterion for viability) and measure actual `S=2` parallel scan wall speedup and end-to-end decode parity/cost on the 2-core VM.
+   - Preserve all variants, raw measurements, peak RSS, and honest limits; if finder/coordination tax exceeds 5% or parallel scan fails to scale cleanly on real corpora, record the scoped obstruction rather than relaxing the rule.
+"""
+done_when = """
+Reusable `#![forbid(unsafe_code)]` crate in `research/parallel-bitstream-scan/` with exhaustive finder proof tests, adversarial bit-chain conformance suite, matched paid benchmark results across variants and corpora, append-only investigation log with code/input/build pins, and one concise delta naming the smallest next eligible composition or adoption step (or scoped obstruction).
+"""
+premises = [
+  "frontier/CAPABILITIES.md",
+  "frontier/DECODER.md",
+  "docs/journal/2026-11-27-explore/slack-hybrid-scan-feasibility.md",
+  "docs/journal/2026-11-24-algorithm-level/pooled-scan/results/README.md",
+]
+links = [
+  "frontier/claims/pooled-scan-hybrid.toml",
+  "frontier/claims/multistream-head-split.toml",
+  "frontier/claims/scanner-two-lane-interleave.toml",
+  "frontier/claims/decoder-composition-capability.toml",
+]

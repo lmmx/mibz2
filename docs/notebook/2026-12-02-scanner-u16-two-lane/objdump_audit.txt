@@ -1,0 +1,17 @@
+=== BASE BUILD objdump audit ===
+decode_runs_u32_bmi2: lines=6186 vzeroupper=0
+drive_pair_u32_bmi2: lines=4028 vzeroupper=0
+drive_pair_u1_bmi2: lines=2152 vzeroupper=0
+drive_pair_u2_bmi2: lines=4468 vzeroupper=0
+drive_pair_k4_bmi2: lines=2309 vzeroupper=0
+drive_pair_u3_bmi2: lines=4344 vzeroupper=0
+drive_pair_hybrid_bmi2: lines=5006 vzeroupper=0
+
+=== JCC32 BUILD objdump audit ===
+decode_runs_u32_bmi2: lines=6425 vzeroupper=0
+drive_pair_u32_bmi2: lines=4140 vzeroupper=0
+drive_pair_u1_bmi2: lines=2182 vzeroupper=0
+drive_pair_u2_bmi2: lines=4614 vzeroupper=0
+drive_pair_k4_bmi2: lines=2339 vzeroupper=0
+drive_pair_u3_bmi2: lines=4478 vzeroupper=0
+drive_pair_hybrid_bmi2: lines=5150 vzeroupper=0

@@ -1,0 +1,44 @@
+{
+  "snapshot": "98be9c4809c1a2c5aa85bd4bf70f366837c6141f",
+  "unit": "delta file, selected by YYYY-MM-DD filename; not a session/hour/token",
+  "n": 836,
+  "by_date": {
+    "2026-11-26": 73,
+    "2026-11-27": 198,
+    "2026-11-28": 140,
+    "2026-11-29": 152,
+    "2026-11-30": 182,
+    "2026-12-01": 91
+  },
+  "utility": {
+    "null": 402,
+    "2": 266,
+    "1": 84,
+    "3": 83,
+    "0": 1
+  },
+  "surface_labels_multilabel": {
+    "regulation_tooling": 125,
+    "decoder_source": 162,
+    "interface_delivery": 2,
+    "measurement_validation": 108,
+    "release": 45,
+    "mathematical_research": 39
+  },
+  "without_selected_surface_label": 392,
+  "unique_claim_headers": 216,
+  "outcomes": {
+    "done": 553,
+    "partial": 198,
+    "dropped": 36,
+    "STOP (strict C2; scoped dead-end recorded)": 1,
+    "pass": 1,
+    "blocked": 23,
+    "review": 7,
+    "complete": 2,
+    "progress": 10,
+    "success": 4,
+    "rested (idea, P3; drop into consolidation-lease-base-relief once #1653 merges)": 1
+  },
+  "creation_outside_label_window": []
+}

@@ -1,0 +1,10 @@
+{
+  "topic": "b3df3f7364293049e67309f2",
+  "evidence_fingerprint": "903bed0d4e3f5bd00918626feedf1b2ed6d3475760600e1c7d90122d0e97ffd6",
+  "blog_tree": "bbc7efc1aba8e9f7b250bfcc6a23f8ecc1cd5ad6",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "861e23d1beb51198b3b2b415882a30841e6b3ad8"
+  },
+  "reason": "Covered in the dated 2 December 2026 update at the end of Section 2 ('where the extra processor time goes', PR #2173) and its closing Sources list of docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md: replaces the original shared-L3-capacity and queue-lock guess using docs/journal/2026-11-30-text-walk-l3/verdict.md (origin/evidence 93df8c47, SHA-256 9bdebca0…), reporting eight workers slowing from 60.0 ms on eight cores to 66.7 ms on ten (1.34× processor time) against a flat six-worker control (~55.5 ms), flat instructions, L1 and L3 miss counts with L3-miss stalls explaining only 11% of added time, kernel time (+5%) and voluntary context switches within noise ruling out lock contention, and L2-to-L3 service stalls explaining roughly two-thirds of the extra time, while keeping corpus scope (one generated ~56 MB text corpus; Rust source and JSON not repeated) and the unbuilt walk-concurrency cap explicit."
+}

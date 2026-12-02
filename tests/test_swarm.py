@@ -224,6 +224,39 @@ class SwarmTests(unittest.TestCase):
         lines = module(b).incident_lines(b / "frontier")
         self.assertTrue(any("1 unreviewed (bad-name.md)" in line for line in lines), lines)
 
+    def test_off_master_incident_and_receipt_are_visible_without_pr(self):
+        sb = Sandbox(self.tmp)
+        a = sb.clone("a")
+        b = sb.clone("b")
+        name = "2026-11-28T190300Z-5be0a3.md"
+        report = self.tmp / name
+        report.write_text(
+            "---\nkind: push-refused\nby: test\noperation: claim\n---\nObserved refusal\n"
+        )
+        result = tool(a, "swarm.py", "incidents", "record", str(report))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = tool(b, "swarm.py", "incidents", "show", name)
+        self.assertEqual(result.stdout, report.read_text())
+        result = tool(b, "swarm.py", "incidents")
+        self.assertIn("1 unreviewed", result.stdout)
+        self.assertFalse((b / "frontier" / "incidents" / name).exists())
+        receipt = self.tmp / ("review-" + name)
+        receipt.write_text(
+            f"---\nreport: {name}\ndisposition: transient\n---\nVerified transient\n"
+        )
+        result = tool(b, "swarm.py", "incidents", "record", str(receipt))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = tool(a, "swarm.py", "incidents")
+        self.assertIn("no unreviewed incidents", result.stdout)
+        result = tool(a, "swarm.py", "incidents", "record", str(report))
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("already published", result.stdout)
+        report.write_text(report.read_text() + "different\n")
+        result = tool(a, "swarm.py", "incidents", "record", str(report))
+        self.assertNotEqual(result.returncode, 0)
+        result = tool(b, "swarm.py", "incidents", "show", name)
+        self.assertNotIn("different", result.stdout)
+
     def test_incident_receipt_edges(self):
         sb = Sandbox(self.tmp)
         bad = "no front matter at all\n"

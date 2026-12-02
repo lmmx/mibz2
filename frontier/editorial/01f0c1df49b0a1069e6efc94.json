@@ -1,0 +1,10 @@
+{
+  "topic": "01f0c1df49b0a1069e6efc94",
+  "evidence_fingerprint": "dadb4695493203dfe0528a5fa758e9b22a2d253be3491906dd849f7c0da841b7",
+  "blog_tree": "bbc7efc1aba8e9f7b250bfcc6a23f8ecc1cd5ad6",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "861e23d1beb51198b3b2b415882a30841e6b3ad8"
+  },
+  "reason": "The dated 2 December update at the end of Section 2 ('where the extra processor time goes', published in #2173) conveys the fill-rate finding to a reader: six workers about 93 GB/s, eight sharing eight cores 84 GB/s, eight at once on ten cores 72 GB/s, with flat instructions and miss counts and level cross-core snoop hits, read as queueing rather than a bandwidth ceiling. It keeps the scope limits: the latency counter saw ordinary loads only (about 6% of misses, because of per-step software prefetch), so the responsible queue is unresolved, and a walk-concurrency cap is priced from timings only, not built or measured. The same paragraph also carries the NOT-L3 attribution and constant-clock breakdown that receipts b3df3f73 and 184e04f5 asked for, and the fill-rate result of 13358d75. Figures re-checked against docs/journal/2026-11-30-text-walk-l3/verdict.md and docs/journal/2026-11-30-text-walk-snoop/verdict.md."
+}

@@ -1,0 +1,4 @@
+Exhaustive small permutations (n=1..=6, 873 perms): 5039/5039 EXACT + 5/5 invalid rejected
+Synthetic BWT + non-BWT multicycle (13 cases x 43 arms): 559/559 EXACT
+Guard corpora: runs=344, text=344, random=344 ALL EXACT
+Wikidata: admitted=233 (10019/10019 EXACT, 0 one-use violations), forced_non_admitted=198 (8514/8514 EXACT)

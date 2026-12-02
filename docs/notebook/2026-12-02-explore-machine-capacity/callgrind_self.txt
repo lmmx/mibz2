@@ -1,0 +1,1022 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/claude-0/-home-user-mibz2/08f60033-fa53-5491-9975-721dcb44af5c/scratchpad/cg.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 738049703
+Trigger: Program termination
+Profiled target:  ./target/release/examples/zz_blocksizes corpora/wikidata.bz2 1 (PID 24614, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       100
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+3,885,530,578 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+571,267,354 (14.70%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+551,834,371 (14.20%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+539,763,229 (13.89%)  src/open.rs:zz_blocksizes::main
+283,582,733 ( 7.30%)  src/open/outq.rs:zz_blocksizes::main
+240,239,990 ( 6.18%)  src/runs.rs:mibz2::runs::front_avx2 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+185,240,692 ( 4.77%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+125,525,668 ( 3.23%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:zz_blocksizes::main
+112,158,807 ( 2.89%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+111,509,438 ( 2.87%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 92,699,465 ( 2.39%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+ 81,613,128 ( 2.10%)  src/rle.rs:mibz2::rle::unrle_avx2_2load [/home/user/mibz2/target/release/examples/zz_blocksizes]
+ 59,669,692 ( 1.54%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+ 46,470,699 ( 1.20%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<3> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+ 46,272,978 ( 1.19%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<4>
+ 45,596,135 ( 1.17%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:zz_blocksizes::main
+ 44,146,032 ( 1.14%)  src/open/outq.rs:mibz2::open::wire_fwd_edges::<512, 512>
+ 43,460,770 ( 1.12%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<1> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+ 42,678,864 ( 1.10%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<2> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+ 39,313,536 ( 1.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mibz2::crc::clmul_update
+ 36,397,922 ( 0.94%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::block::decode_runs_bmi2
+ 33,397,667 ( 0.86%)  src/open/outq.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow [/home/user/mibz2/target/release/examples/zz_blocksizes]
+ 30,065,044 ( 0.77%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::front_avx2
+ 28,381,944 ( 0.73%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:zz_blocksizes::main
+ 26,411,830 ( 0.68%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+ 26,209,762 ( 0.67%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::crc::clmul_update
+ 24,661,296 ( 0.63%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+ 19,937,720 ( 0.51%)  src/open/outq.rs:mibz2::open::outq::wire_fwd_slow::<512, 512> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+ 18,057,577 ( 0.46%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::front_avx2
+ 18,035,836 ( 0.46%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+ 16,716,211 ( 0.43%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/macros.rs:mibz2::runs::front_avx2
+ 16,326,954 ( 0.42%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::runs::front_avx2
+ 16,094,146 ( 0.41%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::runs::front_avx2
+ 15,459,894 ( 0.40%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+ 15,148,004 ( 0.39%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86_64/bmi2.rs:mibz2::runs::front_avx2
+ 14,343,028 ( 0.37%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::block::decode_runs_bmi2
+ 13,581,185 ( 0.35%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::rle::unrle_avx2_2load
+ 13,270,097 ( 0.34%)  src/block.rs:zz_blocksizes::main
+ 13,107,464 ( 0.34%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::crc::clmul_update
+ 13,105,496 ( 0.34%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::crc::clmul_update
+ 11,857,715 ( 0.31%)  src/open.rs:mibz2::open::wire_fwd_edges::<512, 512> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+ 10,094,374 ( 0.26%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs:mibz2::runs::front_avx2
+  9,960,713 ( 0.26%)  src/huff.rs:zz_blocksizes::main
+  9,334,945 ( 0.24%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::lanes::Walk>::run::<4>
+  8,680,551 ( 0.22%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:<mibz2::huff::Patches>::flush
+  8,287,355 ( 0.21%)  src/huff.rs:<mibz2::huff::Huff>::fill_lut [/home/user/mibz2/target/release/examples/zz_blocksizes]
+  8,181,630 ( 0.21%)  src/huff.rs:<mibz2::huff::Huff>::decode_entry_slow [/home/user/mibz2/target/release/examples/zz_blocksizes]
+  6,552,256 ( 0.17%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::crc::clmul_update
+  5,592,365 ( 0.14%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::spill_word [/home/user/mibz2/target/release/examples/zz_blocksizes]
+  5,078,933 ( 0.13%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+  4,983,906 ( 0.13%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<1>
+  4,757,371 ( 0.12%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::runs::front_avx2
+  4,550,206 ( 0.12%)  src/block.rs:mibz2::block::decode_runs_bmi2 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+  4,164,525 ( 0.11%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<3>
+  4,088,026 ( 0.11%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<2>
+  4,028,222 ( 0.10%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+  3,775,105 ( 0.10%)  src/open.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+  3,754,536 ( 0.10%)  src/bits.rs:<mibz2::huff::Huff>::decode_entry_slow
+  3,492,226 ( 0.09%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::open::wire_fwd_edges::<512, 512>
+  3,432,893 ( 0.09%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+  3,402,424 ( 0.09%)  src/open/lanes.rs:zz_blocksizes::main
+  3,278,342 ( 0.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::crc::clmul_update
+  3,277,356 ( 0.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+  3,181,252 ( 0.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::huff::Patches>::flush
+  3,143,128 ( 0.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:<mibz2::huff::Patches>::flush
+  3,073,507 ( 0.08%)  src/open/outq.rs:mibz2::open::outq::cursor_refill::<512, 512> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+  3,007,685 ( 0.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:mibz2::block::decode_runs_bmi2
+  2,954,205 ( 0.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:zz_blocksizes::main
+  2,895,444 ( 0.07%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:zz_blocksizes::main
+  2,863,396 ( 0.07%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/avx.rs:mibz2::runs::front_avx2
+  2,802,068 ( 0.07%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::block::decode_runs_bmi2
+  2,797,916 ( 0.07%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:zz_blocksizes::main
+  2,040,445 ( 0.05%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+  1,977,473 ( 0.05%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:<mibz2::huff::Huff>::fill_lut
+  1,921,579 ( 0.05%)  src/bits.rs:zz_blocksizes::main
+  1,655,716 ( 0.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:mibz2::open::wire_fwd_edges::<512, 512>
+  1,567,374 ( 0.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::runs::front_avx2
+  1,510,042 ( 0.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+  1,424,382 ( 0.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+  1,367,339 ( 0.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::huff::Huff>::fill_lut
+  1,354,876 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::lanes::Walk>::run::<4>
+  1,266,888 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::block::decode_runs_bmi2
+  1,263,710 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:zz_blocksizes::main
+  1,253,526 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/range.rs:<mibz2::huff::Huff>::fill_lut
+  1,135,395 ( 0.03%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::flush_full_chunk [/home/user/mibz2/target/release/examples/zz_blocksizes]
+  1,103,634 ( 0.03%)  ./string/../sysdeps/x86_64/multiarch/memcmp-avx2-movbe.S:__memcmp_avx2_movbe [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  1,069,187 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::lanes::Walk>::spill_word
+  1,031,931 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/adapters/zip.rs:<mibz2::huff::Huff>::fill_lut
+  1,025,316 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::huff::Huff>::decode_entry_slow
+  1,005,871 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:zz_blocksizes::main
+    983,043 ( 0.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:zz_blocksizes::main
+    868,085 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+    838,187 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+    827,858 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:mibz2::open::wire_fwd_edges::<512, 512>
+    797,611 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::huff::Huff>::fill_lut
+    792,531 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/adapters/zip.rs:zz_blocksizes::main
+    774,871 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+    771,701 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::open::wire_fwd_edges::<512, 512>
+    755,381 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+    725,394 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/simd.rs:mibz2::runs::front_avx2
+    664,268 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::lanes::Walk>::run::<3>
+    630,086 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::lanes::Walk>::run::<2>
+    628,534 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::lanes::Walk>::run::<1>
+    598,558 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/specialize.rs:<mibz2::huff::Huff>::fill_lut
+    578,667 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:<mibz2::huff::Huff>::fill_lut
+    515,346 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::spill_word
+    444,309 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<mibz2::open::lanes::Walk>::flush_full_chunk
+    428,384 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/int_macros.rs:<mibz2::huff::Huff>::fill_lut
+    402,855 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::huff::Huff>::fill_lut
+    399,309 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:mibz2::open::outq::wire_fwd_slow::<512, 512>
+    383,792 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::lanes::Walk>::spill_word
+    377,912 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::open::wire_fwd_edges::<512, 512>
+    377,803 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:mibz2::block::decode_runs_bmi2
+    371,824 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/array/equality.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+    368,867 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+    352,296 ( 0.01%)  src/huff.rs:<mibz2::huff::Patches>::flush [/home/user/mibz2/target/release/examples/zz_blocksizes]
+    348,636 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/bool.rs:<mibz2::huff::Huff>::fill_lut
+    343,564 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::lanes::Walk>::spill_word
+    343,507 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/cmp.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+    315,908 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/intrinsics/mod.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+    309,835 ( 0.01%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::start [/home/user/mibz2/target/release/examples/zz_blocksizes]
+    245,817 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:<mibz2::huff::Huff>::fill_lut
+    232,891 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/specialize.rs:zz_blocksizes::main
+    228,768 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::open::outq::wire_fwd_slow::<512, 512>
+    227,449 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:zz_blocksizes::main
+    223,680 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/mem/maybe_uninit.rs:zz_blocksizes::main
+    220,264 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::open::wire_fwd_edges::<512, 512>
+    218,896 ( 0.01%)  src/rle.rs:mibz2::rle::unrle_scalar [/home/user/mibz2/target/release/examples/zz_blocksizes]
+    199,149 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::block::decode_runs_bmi2
+    198,108 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::open::outq::cursor_refill::<512, 512>
+    197,460 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<mibz2::open::lanes::Walk>::flush_full_chunk
+    195,732 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:zz_blocksizes::main
+    193,858 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:mibz2::block::decode_runs_bmi2
+    180,575 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::open::wire_fwd_edges::<512, 512>
+    177,702 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::open::outq::cursor_refill::<512, 512>
+    176,102 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:<mibz2::open::lanes::Walk>::spill_word
+    170,886 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<mibz2::huff::Huff>::decode_entry_slow
+    170,331 ( 0.00%)  src/lib.rs:<mibz2::huff::Huff>::decode_entry_slow
+    164,574 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:<mibz2::huff::Huff>::fill_lut
+    160,223 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:mibz2::open::wire_fwd_edges::<512, 512>
+    157,650 ( 0.00%)  src/runs.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs
+    153,720 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:mibz2::open::outq::cursor_refill::<512, 512>
+    150,984 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<mibz2::huff::Patches>::flush
+    148,095 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::flush_full_chunk
+    145,710 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:<mibz2::huff::Huff>::fill_lut
+    139,744 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::open::wire_fwd_edges::<512, 512>
+    132,072 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::open::outq::cursor_refill::<512, 512>
+    129,913 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/strategy/grisu.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+    122,417 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:<mibz2::open::lanes::Walk>::spill_word
+    116,889 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/range.rs:zz_blocksizes::main
+    115,885 ( 0.00%)  ./elf/./elf/dl-tunables.c:__GI___tunables_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+    115,047 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:zz_blocksizes::main
+    114,384 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::open::outq::wire_fwd_slow::<512, 512>
+    113,967 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+    112,712 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+    109,152 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::lanes::Walk>::run::<3>
+    108,306 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/bignum.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+    107,202 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+    105,728 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+    104,715 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::rle::unrle_scalar
+    102,730 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::lanes::Walk>::run::<2>
+    101,846 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::lanes::Walk>::run::<1>
+     93,984 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/mod.rs:core::fmt::write [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     93,133 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     92,444 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/bignum.rs:<core::num::imp::bignum::Big32x40>::mul_pow2 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     88,452 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::huff::Patches>::flush
+     88,307 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/array/mod.rs:zz_blocksizes::main
+     87,947 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/io/stdio.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     87,941 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/io/write.rs:<core::io::write::default_write_fmt::Adapter<std::io::stdio::StdoutLock> as core::fmt::Write>::write_str [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     86,200 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/mod.rs:<core::fmt::Formatter>::pad_integral [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     78,402 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/num.rs:<u64 as core::fmt::Display>::fmt [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     76,111 ( 0.00%)  src/bwt.rs:mibz2::bwt::walk_back [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     74,464 ( 0.00%)  src/runs.rs:mibz2::runs::fill_avx2_trusted [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     73,317 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/memchr.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     63,288 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/set_len_on_drop.rs:<mibz2::huff::Patches>::flush
+     53,781 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/int_macros.rs:zz_blocksizes::main
+     52,531 ( 0.00%)  src/lib.rs:zz_blocksizes::main
+     51,648 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     50,328 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:<mibz2::huff::Patches>::flush
+     49,365 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::lanes::Walk>::flush_full_chunk
+     49,365 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:<mibz2::open::lanes::Walk>::flush_full_chunk
+     49,047 ( 0.00%)  src/bwt.rs:zz_blocksizes::main
+     48,388 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/adapters/zip.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     48,191 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/traits/accum.rs:zz_blocksizes::main
+     45,583 ( 0.00%)  ./elf/./elf/dl-lookup.c:do_lookup_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+     45,009 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::open::outq::cursor_refill::<512, 512>
+     45,009 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::open::outq::cursor_refill::<512, 512>
+     44,719 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/strategy/dragon.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     44,378 ( 0.00%)  ./stdio-common/./stdio-common/vfscanf-internal.c:__vfscanf_internal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+     42,677 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     40,896 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/mod.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     38,914 ( 0.00%)  src/crc.rs:mibz2::crc::update [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     37,884 ( 0.00%)  src/crc.rs:mibz2::crc::clmul_update [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     36,724 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     36,637 ( 0.00%)  src/stream.rs:zz_blocksizes::main
+     36,204 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/mod.rs:<core::fmt::Formatter>::pad_integral::write_prefix [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     35,256 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     34,841 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:zz_blocksizes::main
+     33,623 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/io/buffered/bufwriter.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     33,618 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/mod.rs:<core::fmt::Formatter>::write_formatted_parts [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     31,468 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     27,576 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:mibz2::runs::front_avx2
+     27,000 ( 0.00%)  src/runs.rs:zz_blocksizes::main
+     26,685 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::bwt::walk_back
+     26,336 ( 0.00%)  examples/zz_blocksizes.rs:zz_blocksizes::main [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     25,890 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/time.rs:<std::sys::pal::unix::time::Timespec>::sub_timespec [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     25,164 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<mibz2::huff::Patches>::flush
+     23,030 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::rle::unrle_scalar
+     22,980 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/traits/accum.rs:mibz2::runs::front_avx2
+     21,838 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::runs::front_avx2
+     21,416 ( 0.00%)  ./stdlib/../stdlib/strtol_l.c:____strtoul_l_internal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+     20,872 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::rle::unrle_scalar
+     20,692 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cell.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     20,688 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/mod.rs:core::num::imp::flt2dec::digits_to_dec_str [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     19,910 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     19,826 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/mod.rs:<core::fmt::Formatter>::pad_formatted_parts [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     19,458 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     19,200 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs
+     19,200 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs
+     19,200 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/strategy/grisu.rs:core::num::imp::flt2dec::strategy::grisu::format_exact_opt::possibly_round [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     19,200 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs
+     18,986 ( 0.00%)  ./time/../sysdeps/unix/sysv/linux/clock_gettime.c:clock_gettime@@GLIBC_2.17 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+     18,920 ( 0.00%)  ./elf/./elf/dl-reloc.c:_dl_relocate_object [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+     18,652 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/arith.rs:zz_blocksizes::main
+     18,539 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     17,936 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/control_flow.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     17,240 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:core::fmt::write
+     16,828 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/time.rs:zz_blocksizes::main
+     16,816 ( 0.00%)  ./malloc/./malloc/malloc.c:_int_free [/usr/lib/x86_64-linux-gnu/libc.so.6]
+     16,397 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/io/buffered/bufwriter.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     16,378 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/float.rs:core::fmt::float::float_to_decimal_common_exact::<f64> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     16,378 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/decoder.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     15,452 ( 0.00%)  ./elf/./elf/dl-lookup.c:_dl_lookup_symbol_x [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+     15,280 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:<core::num::imp::bignum::Big32x40>::mul_pow2
+     14,833 ( 0.00%)  ./malloc/./malloc/malloc.c:_int_malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+     14,640 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/traits/double_ended.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     14,004 ( 0.00%)  ./elf/../sysdeps/generic/dl-new-hash.h:_dl_lookup_symbol_x
+     13,792 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:core::fmt::write
+     13,370 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/io/buffered/linewritershim.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     13,319 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/../multiarch/strcmp-sse2.S:strcmp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+     12,940 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:mibz2::runs::fill_avx2_trusted
+     12,930 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/f64.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     12,887 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::rle::unrle_avx2_2load
+     12,224 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/profiling.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+     12,190 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:mibz2::runs::fill_avx2_trusted
+     12,164 ( 0.00%)  ./malloc/./malloc/malloc.c:malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+     12,082 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:__floattidf
+     12,080 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs:mibz2::runs::fill_avx2_trusted
+     12,040 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/simd.rs:mibz2::runs::fill_avx2_trusted
+     12,025 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/simd.rs:mibz2::rle::unrle_avx2_2load
+     11,637 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:core::fmt::write
+     10,775 ( 0.00%)  src/block.rs:mibz2::block::decode_runs [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     10,660 ( 0.00%)  ./elf/./elf/do-rel.h:_dl_relocate_object
+     10,531 ( 0.00%)  ./elf/../sysdeps/x86_64/dl-machine.h:_dl_relocate_object
+     10,368 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/io/stdio.rs:std::io::stdio::_print [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     10,346 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     10,346 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/mem/mod.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     10,344 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+     10,100 ( 0.00%)  src/mtf.rs:mibz2::mtf::mtf_avx2 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+     10,078 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::bwt::walk_back
+      9,419 ( 0.00%)  ./elf/./elf/dl-lookup.c:check_match [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      9,093 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::bwt::walk_back
+      9,081 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::lanes::Walk>::run::<4>
+      8,895 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::bwt::walk_back
+      8,630 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/compiler-builtins/compiler-builtins/src/float/conv.rs:__floattidf
+      8,622 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/clone.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      8,622 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/traits/iterator.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      8,404 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<core::num::imp::bignum::Big32x40>::mul_pow2
+      8,199 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/time.rs:zz_blocksizes::main
+      7,775 ( 0.00%)  ./elf/./elf/dl-tunables.h:__GI___tunables_init
+      7,760 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+      7,758 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/rt.rs:core::fmt::write
+      7,734 ( 0.00%)  ./malloc/./malloc/malloc.c:free [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      7,640 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:core::num::imp::flt2dec::strategy::dragon::mul_pow10
+      7,141 ( 0.00%)  ./elf/./elf/dl-version.c:_dl_check_map_versions [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      6,904 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/int_macros.rs:__floattidf
+      6,904 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/bit.rs:__floattidf [/home/user/mibz2/target/release/examples/zz_blocksizes]
+      6,896 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/traits.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      6,896 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<u64 as core::fmt::Display>::fmt
+      6,896 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:<core::fmt::Formatter>::write_formatted_parts
+      6,634 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::start
+      6,112 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/strategy/dragon.rs:core::num::imp::flt2dec::strategy::dragon::mul_pow10 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+      6,060 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::runs::fill_avx2_trusted
+      6,034 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/diy_float.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      5,729 ( 0.00%)  ./malloc/./malloc/malloc.c:realloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      5,686 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/mem/maybe_uninit.rs:<u64 as core::fmt::Display>::fmt
+      5,604 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+      4,966 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      4,893 ( 0.00%)  src/open/endpoint.rs:zz_blocksizes::main
+      4,752 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/io/write.rs:std::io::stdio::_print
+      4,494 ( 0.00%)  ./malloc/./malloc/malloc.c:_int_realloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      4,310 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/float.rs:<f64 as core::fmt::Display>::fmt [/home/user/mibz2/target/release/examples/zz_blocksizes]
+      4,310 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/fmt/mod.rs:<f64 as core::fmt::Display>::fmt
+      4,310 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<core::fmt::Formatter>::write_formatted_parts
+      3,900 ( 0.00%)  src/bwt.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs
+      3,888 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:std::io::stdio::_print
+      3,879 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+      3,820 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/bignum.rs:core::num::imp::flt2dec::strategy::dragon::mul_pow10
+      3,820 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<core::num::imp::bignum::Big32x40>::mul_pow2
+      3,769 ( 0.00%)  ./malloc/./malloc/malloc.c:_int_free_merge_chunk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      3,728 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:<mibz2::open::lanes::Walk>::start
+      3,608 ( 0.00%)  ./libio/./libio/genops.c:_IO_sputbackc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      3,497 ( 0.00%)  src/open.rs:mibz2::open::begin_inline [/home/user/mibz2/target/release/examples/zz_blocksizes]
+      3,456 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/write.c:write [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      3,454 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/mod.rs:zz_blocksizes::main
+      3,452 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<std::sys::pal::unix::time::Timespec>::sub_timespec
+      3,452 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/time/unix.rs:zz_blocksizes::main
+      3,448 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<core::fmt::Formatter>::pad_integral
+      3,448 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std_detect/src/detect/cache.rs:mibz2::block::decode_runs
+      3,447 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std_detect/src/detect/cache.rs:zz_blocksizes::main
+      3,438 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:core::num::imp::flt2dec::strategy::dragon::mul_pow10
+      3,354 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:mibz2::crc::update
+      3,262 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      3,123 ( 0.00%)  ./libio/./libio/iogetdelim.c:getdelim [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      3,096 ( 0.00%)  ./elf/../sysdeps/x86/dl-cacheinfo.h:intel_check_word.constprop.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      3,089 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:mibz2::crc::update
+      3,064 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::runs::front_avx2
+      2,821 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::runs::front_avx2
+      2,674 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/estimator.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      2,647 ( 0.00%)  src/crc.rs:zz_blocksizes::main
+      2,592 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/reentrant_lock.rs:std::io::stdio::_print
+      2,589 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/arith.rs:__floattidf
+      2,586 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/hint.rs:zz_blocksizes::main
+      2,586 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:<core::fmt::Formatter>::write_formatted_parts
+      2,586 ( 0.00%)  src/rle.rs:zz_blocksizes::main
+      2,365 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::bwt::walk_back
+      2,339 ( 0.00%)  ./elf/./elf/dl-load.c:_dl_map_object_from_fd [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      2,298 ( 0.00%)  src/cells_lazy.rs:zz_blocksizes::main
+      2,289 ( 0.00%)  src/lib.rs:mibz2::runs::front_avx2
+      2,268 ( 0.00%)  ./elf/../bits/stdlib-bsearch.h:intel_check_word.constprop.0
+      2,161 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:mibz2::mtf::mtf_avx2
+      2,057 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/specialize.rs:core::num::imp::flt2dec::strategy::grisu::format_exact_opt::possibly_round
+      1,914 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner>::finish_grow [/home/user/mibz2/target/release/examples/zz_blocksizes]
+      1,874 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/set_len_on_drop.rs:zz_blocksizes::main
+      1,869 ( 0.00%)  ./malloc/./malloc/malloc.c:unlink_chunk.isra.0 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,864 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+      1,856 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::mtf::mtf_avx2
+      1,795 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::mtf::mtf_avx2
+      1,771 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:mibz2::crc::update
+      1,726 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/time.rs:<std::sys::pal::unix::time::Timespec>::sub_timespec
+      1,724 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/bit.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+      1,724 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter.rs:mibz2::crc::update
+      1,640 ( 0.00%)  ./libio/./libio/strops.c:_IO_str_init_static_internal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,635 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::open::begin_inline
+      1,597 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memchr-avx2.S:__memchr_avx2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,592 ( 0.00%)  ./elf/./elf/dl-cache.c:_dl_cache_libcmp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      1,558 ( 0.00%)  ./stdio-common/./stdio-common/isoc23_sscanf.c:__isoc23_sscanf [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,500 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs [/home/user/mibz2/target/release/examples/zz_blocksizes]
+      1,448 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::open::begin_inline
+      1,426 ( 0.00%)  ./elf/./elf/dl-deps.c:_dl_map_object_deps [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      1,416 ( 0.00%)  ./malloc/./malloc/malloc.c:_int_free_maybe_consolidate [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,398 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/index_range.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+      1,380 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+      1,319 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::rle::unrle_avx2_2load
+      1,296 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/sync/mutex/futex.rs:std::io::stdio::_print
+      1,294 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+      1,293 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::rle::unrle_scalar
+      1,293 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+      1,293 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+      1,293 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/fd/unix.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+      1,280 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strlen-avx2.S:__strlen_avx2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,252 ( 0.00%)  ./libio/./libio/genops.c:_IO_setb [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,247 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:core::num::imp::flt2dec::strategy::grisu::format_exact_opt::possibly_round
+      1,224 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/alloc/unix.rs:zz_blocksizes::main
+      1,193 ( 0.00%)  ./elf/./elf/rtld.c:dl_main [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      1,154 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:zz_blocksizes::main
+      1,151 ( 0.00%)  ./nptl/./nptl/pthread_getattr_np.c:pthread_getattr_np@@GLIBC_2.32 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,134 ( 0.00%)  ./elf/./elf/dl-environ.c:_dl_next_ld_env_entry [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      1,093 ( 0.00%)  ./elf/./elf/dl-misc.c:_dl_name_match_p [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+      1,026 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:mibz2::mtf::mtf_avx2
+      1,015 ( 0.00%)  ./libio/./libio/genops.c:_IO_no_init [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      1,000 ( 0.00%)  ./elf/./elf/get-dynamic-info.h:_dl_map_object_from_fd
+        984 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::crc::clmul_update
+        977 ( 0.00%)  ./elf/./elf/dl-load.c:_dl_map_object [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        968 ( 0.00%)  ./libio/./libio/genops.c:_IO_old_init [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        962 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:zz_blocksizes::main
+        955 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:mibz2::open::begin_inline
+        953 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/intrinsics/mod.rs:zz_blocksizes::main
+        936 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::open::begin_inline
+        932 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/array/mod.rs:<mibz2::open::lanes::Walk>::run::<2>
+        932 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/specialize.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+        930 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/macros.rs:mibz2::mtf::mtf_avx2
+        928 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse41.rs:mibz2::mtf::mtf_avx2
+        928 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::mtf::mtf_avx2
+        924 ( 0.00%)  ./elf/./elf/dl-minimal-malloc.c:__minimal_malloc [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        902 ( 0.00%)  ./stdio-common/../include/scratch_buffer.h:__vfscanf_internal
+        886 ( 0.00%)  ./elf/./elf/dl-tunables.c:__tunable_get_val [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        864 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:std::io::stdio::_print
+        863 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/compiler-builtins/compiler-builtins/src/macros.rs:__floattidf
+        863 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/f64.rs:__floattidf
+        862 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::block::decode_runs_bmi2
+        862 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::rle::unrle_avx2_2load
+        862 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/str/mod.rs:<core::fmt::Formatter>::write_formatted_parts
+        862 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/mod.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+        807 ( 0.00%)  ./malloc/./malloc/arena.c:free
+        804 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::bwt::walk_back
+        782 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::crc::update
+        780 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        771 ( 0.00%)  ./malloc/./malloc/malloc.c:ptmalloc_init.part.0
+        767 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/imp/flt2dec/mod.rs:core::num::imp::flt2dec::strategy::grisu::format_exact_opt::possibly_round
+        752 ( 0.00%)  ./elf/./elf/dl-object.c:_dl_new_object [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        750 ( 0.00%)  ./elf/../sysdeps/generic/ldsodefs.h:do_lookup_x
+        699 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::lanes::Walk>::run::<2>
+        699 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::lanes::Walk>::run::<3>
+        688 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+        667 ( 0.00%)  ./elf/./elf/dl-cache.c:_dl_load_cache_lookup [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        646 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_parse_arguments [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        615 ( 0.00%)  ./stdio-common/../libio/strfile.h:__isoc23_sscanf
+        600 ( 0.00%)  ./elf/../sysdeps/generic/dl-protected.h:do_lookup_x
+        595 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::bwt::walk_back
+        594 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/set_len_on_drop.rs:mibz2::bwt::walk_back
+        585 ( 0.00%)  ./nptl/./nptl/libc-cleanup.c:__libc_cleanup_push_defer [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        561 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:core::num::imp::flt2dec::strategy::grisu::format_exact_opt::possibly_round
+        554 ( 0.00%)  ./misc/../sysdeps/unix/sysv/linux/mmap64.c:mmap [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        552 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+        544 ( 0.00%)  ./elf/./elf/dl-hwcaps_split.c:_dl_hwcaps_split_masked [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        532 ( 0.00%)  ./elf/../sysdeps/generic/ldsodefs.h:_dl_relocate_object
+        528 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/../multiarch/strchr-sse2.S:index [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        516 ( 0.00%)  ./elf/../sysdeps/x86/dl-cacheinfo.h:handle_intel.constprop.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        516 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/set_len_on_drop.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+        516 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow
+        508 ( 0.00%)  src/open.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        502 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/../multiarch/strlen-sse2.S:strlen [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        498 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::runs::fill_avx2_trusted
+        492 ( 0.00%)  ./stdio-common/./stdio-common/printf-parse.h:__vfscanf_internal
+        492 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::crc::clmul_update
+        479 ( 0.00%)  src/lib.rs:mibz2::block::decode_runs_bmi2
+        471 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/into_iter.rs:zz_blocksizes::main
+        466 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/array/mod.rs:<mibz2::open::lanes::Walk>::run::<1>
+        466 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::lanes::Walk>::run::<1>
+        465 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/../multiarch/memset-vec-unaligned-erms.S:memset [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        464 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::mtf::mtf_avx2
+        464 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:mibz2::mtf::mtf_avx2
+        435 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::rle::unrle_scalar
+        433 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/once_lock.rs:std::io::stdio::_print
+        432 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cell.rs:std::io::stdio::_print
+        432 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/io/error.rs:std::io::stdio::_print
+        432 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:std::io::stdio::_print
+        432 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/sync/once/futex.rs:std::io::stdio::_print
+        432 ( 0.00%)  src/mtf.rs:zz_blocksizes::main
+        431 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/adapters/enumerate.rs:zz_blocksizes::main
+        431 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+        431 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:mibz2::block::decode_runs
+        424 ( 0.00%)  ./elf/./elf/dl-load.c:open_path [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        415 ( 0.00%)  ./elf/./dl-map-segments.h:_dl_map_object_from_fd
+        412 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:core::num::imp::flt2dec::strategy::grisu::format_exact_opt::possibly_round
+        411 ( 0.00%)  ./malloc/./malloc/arena.c:realloc
+        410 ( 0.00%)  ./stdlib/../stdlib/strtol.c:__strtoul_internal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        405 ( 0.00%)  ./nptl/./nptl/libc-cleanup.c:__libc_cleanup_pop_restore [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        398 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::crc::update
+        396 ( 0.00%)  ./elf/./elf/dl-load.c:open_verify.constprop.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        396 ( 0.00%)  ./malloc/./malloc/malloc.c:calloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        395 ( 0.00%)  ./elf/./elf/dl-sort-maps.c:dfs_traversal.part.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        382 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:core::num::imp::flt2dec::strategy::dragon::mul_pow10
+        379 ( 0.00%)  ./elf/./get-dynamic-info.h:dl_main
+        378 ( 0.00%)  ./malloc/./malloc/malloc.c:sysmalloc_mmap.isra.0 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        364 ( 0.00%)  ???:__cpu_indicator_init [/usr/lib/x86_64-linux-gnu/libgcc_s.so.1]
+        344 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/intrinsics/mod.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+        342 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:zz_blocksizes::main
+        341 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/alloc/unix.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+        340 ( 0.00%)  ./elf/../elf/dl-tls.c:_dl_allocate_tls_storage [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        318 ( 0.00%)  ./elf/./elf/dl-load.c:_dl_init_paths [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        315 ( 0.00%)  ./elf/./dl-find_object.h:_dl_find_object_from_map [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        314 ( 0.00%)  ./elf/./elf/dl-sort-maps.c:_dl_sort_maps [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        300 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::runs::fill_avx2_trusted
+        298 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:memcpy [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        280 ( 0.00%)  ./elf/./elf/dl-tunables.c:__GI___tunable_set_val [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        274 ( 0.00%)  ./elf/./elf/dl-lookup-direct.c:_dl_lookup_direct [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        268 ( 0.00%)  ./elf/./get-dynamic-info.h:_dl_start
+        263 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:mempcpy [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        255 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:mibz2::open::begin_inline
+        254 ( 0.00%)  ./string/../string/strcspn.c:strcspn [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        252 ( 0.00%)  ./elf/./elf/dl-catch.c:_dl_catch_exception [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        248 ( 0.00%)  ./elf/./elf/dl-minimal.c:strsep [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        247 ( 0.00%)  ./elf/./elf/rtld.c:_dl_start [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        246 ( 0.00%)  ./elf/./elf/dl-init.c:call_init.part.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        243 ( 0.00%)  ./elf/./elf/dl-fini.c:_dl_fini [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        240 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/array/equality.rs:zz_blocksizes::main
+        234 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<alloc::boxed::Box<[u8; 4096]>>>::grow_one [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        231 ( 0.00%)  ./elf/../sysdeps/x86/dl-cacheinfo.h:init_cpu_features.constprop.0
+        223 ( 0.00%)  ./elf/../sysdeps/x86/dl-cacheinfo.h:get_common_cache_info.constprop.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        222 ( 0.00%)  ./elf/./elf/dl-hwcaps.c:_dl_important_hwcaps [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        211 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_underflow@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        210 ( 0.00%)  ./elf/./elf/dl-find_object.c:_dlfo_process_initial [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        210 ( 0.00%)  ./misc/../sysdeps/unix/sysv/linux/mremap.c:mremap [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        210 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std_detect/src/detect/os/x86.rs:std_detect::detect::cache::detect_and_initialize
+        209 ( 0.00%)  ./elf/../elf/dl-tls.c:_dl_allocate_tls_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        206 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:core::num::imp::flt2dec::strategy::grisu::format_exact_opt::possibly_round
+        204 ( 0.00%)  ./malloc/./malloc/malloc.c:alloc_perturb [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        203 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/dl-parse_auxv.h:_dl_sysdep_parse_arguments
+        202 ( 0.00%)  ???:main [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        199 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/open64_nocancel.c:__open_nocancel [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        198 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::bwt::walk_back
+        192 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:mibz2::mtf::mtf_avx2
+        186 ( 0.00%)  ./signal/../sysdeps/unix/sysv/linux/libc_sigaction.c:__libc_sigaction [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        183 ( 0.00%)  ./elf/./elf/dl-object.c:_dl_add_to_namespace_list [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        180 ( 0.00%)  ./malloc/./malloc/malloc.c:munmap_chunk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        179 ( 0.00%)  ./misc/./misc/sbrk.c:sbrk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        176 ( 0.00%)  ./elf/../sysdeps/x86/cpu-features.c:update_active.constprop.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        176 ( 0.00%)  ./libio/../string/bits/string_fortified.h:getdelim
+        175 ( 0.00%)  ./elf/../sysdeps/x86/cpu-features.c:init_cpu_features.constprop.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        174 ( 0.00%)  ./stdlib/./stdlib/cxa_finalize.c:__cxa_finalize [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        170 ( 0.00%)  ./misc/../sysdeps/unix/sysv/linux/setvmaname.c:__set_vma_name [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        168 ( 0.00%)  ./elf/./elf/dl-call_fini.c:_dl_call_fini [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        166 ( 0.00%)  ./setjmp/../sysdeps/x86_64/setjmp.S:__sigsetjmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        164 ( 0.00%)  ./libio/./libio/libioP.h:getdelim
+        164 ( 0.00%)  ./stdio-common/./stdio-common/getline.c:getline [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        160 ( 0.00%)  ???:0x00000000048a26b0 [???]
+        159 ( 0.00%)  ./libio/./libio/genops.c:_IO_flush_all [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        156 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+        156 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/intrinsics/mod.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+        152 ( 0.00%)  ./elf/./elf/dl-minimal.c:lookup_malloc_symbol [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        151 ( 0.00%)  ./libio/./libio/genops.c:_IO_cleanup [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        150 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs
+        150 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::fill_avx2_trusted
+        148 ( 0.00%)  ./elf/./elf/dl-load.c:_dl_process_pt_gnu_property [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        147 ( 0.00%)  ./elf/../elf/dl-tls.c:_dl_determine_tlsoffset [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        147 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/str/validations.rs:core::str::converts::from_utf8
+        146 ( 0.00%)  ./misc/./misc/getauxval.c:getauxval [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        144 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<(usize, usize, usize, f64, f64, u64)>>::grow_one [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        144 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:mibz2::mtf::mtf_avx2
+        144 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:mibz2::mtf::mtf_avx2
+        138 ( 0.00%)  ./elf/./elf/dl-load.c:fillin_rpath.isra.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        135 ( 0.00%)  ./elf/./elf/dl-setup_hash.c:_dl_setup_hash [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        128 ( 0.00%)  ./elf/./elf/dl-find_object.c:_dlfo_sort_mappings [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        127 ( 0.00%)  ./libio/./libio/genops.c:__underflow [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        126 ( 0.00%)  ./elf/./elf/dl-init.c:_dl_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        126 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/alloc.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+        122 ( 0.00%)  src/open/outq.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+        117 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+        115 ( 0.00%)  ./elf/./elf/dl-load.c:_dl_dst_count [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        114 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<u8>>::grow_one [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        110 ( 0.00%)  ./elf/./elf/dl-deps.c:openaux [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+        110 ( 0.00%)  src/bits.rs:<mibz2::bits::Reg>::refill_slow [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        105 ( 0.00%)  src/open.rs:<mibz2::open::Pass<512, 512>>::grow_edges [/home/user/mibz2/target/release/examples/zz_blocksizes]
+        104 ( 0.00%)  ./libio/./libio/genops.c:_IO_switch_to_get_mode [/usr/lib/x86_64-linux-gnu/libc.so.6]
+        100 ( 0.00%)  ./elf/./elf/dl-minimal-malloc.c:__minimal_calloc [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         97 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_fopen@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         96 ( 0.00%)  ./signal/../string/bits/string_fortified.h:__libc_sigaction
+         93 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::open::begin_inline
+         88 ( 0.00%)  ./elf/../sysdeps/x86/dl-prop.h:dl_main
+         88 ( 0.00%)  ./libio/./libio/genops.c:_IO_link_in [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         88 ( 0.00%)  ./malloc/../string/bits/string_fortified.h:tcache_init.part.0
+         88 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         88 ( 0.00%)  ???:0x00000000048a2480 [???]
+         85 ( 0.00%)  ./elf/./elf/dl-version.c:_dl_check_all_versions [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         84 ( 0.00%)  ./elf/../elf/dl-tls.c:_dl_add_to_slotinfo [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         82 ( 0.00%)  ???:0x00000000048a2500 [???]
+         81 ( 0.00%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         79 ( 0.00%)  ./elf/./elf/rtld.c:init_tls [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         79 ( 0.00%)  ./stdlib/./stdlib/exit.c:__run_exit_handlers [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         75 ( 0.00%)  ./malloc/./malloc/scratch_buffer_set_array_size.c:__libc_scratch_buffer_set_array_size [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         75 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         73 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/sync/once/futex.rs:<std::sys::sync::once::futex::Once>::call [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         72 ( 0.00%)  ./malloc/./malloc/arena.c:ptmalloc_init.part.0 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         72 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:core::fmt::float::float_to_decimal_common_exact::<f64>
+         71 ( 0.00%)  ./elf/./elf/rtld.c:handle_preload_list [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         70 ( 0.00%)  ./elf/../sysdeps/x86/dl-prop.h:_dl_process_pt_gnu_property
+         70 ( 0.00%)  ./malloc/../string/bits/string_fortified.h:_int_realloc
+         70 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         68 ( 0.00%)  ./string/./string/strdup.c:strdup [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         65 ( 0.00%)  ./elf/../sysdeps/generic/dl-hash.h:__rtld_malloc_init_real
+         64 ( 0.00%)  ./libio/./libio/genops.c:__GI__IO_un_link.part.0 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         64 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         63 ( 0.00%)  ./elf/../sysdeps/x86/cpu-features.c:get_common_indices.constprop.0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         63 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:zz_blocksizes::main
+         60 ( 0.00%)  ./malloc/./malloc/morecore.c:__glibc_morecore [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         60 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:core::ptr::drop_glue::<mibz2::Scratch<mibz2::open::OpenCellsOf<false>>>
+         60 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/fs/unix.rs:<std::sys::fs::unix::File>::open_c [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         59 ( 0.00%)  ./elf/../sysdeps/x86_64/dl-machine.h:_dl_start
+         58 ( 0.00%)  ./elf/./dl-load.h:_dl_map_object_from_fd
+         57 ( 0.00%)  ./posix/./posix/register-atfork.c:__unregister_atfork [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         56 ( 0.00%)  ./elf/./elf/do-rel.h:_dl_start
+         55 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:core::ptr::drop_glue::<mibz2::Scratch<mibz2::open::OpenCellsOf<false>>> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         54 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<u32>>::grow_one [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         54 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/memchr.rs:zz_blocksizes::main
+         53 ( 0.00%)  ./malloc/./malloc/arena.c:malloc
+         51 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_close_it@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         48 ( 0.00%)  ./elf/../sysdeps/posix/dl-fileid.h:_dl_map_object_from_fd
+         48 ( 0.00%)  ./elf/./elf/dl-load.c:expand_dynamic_string_token [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         47 ( 0.00%)  ./elf/../sysdeps/nptl/dl-mutex.c:__rtld_mutex_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         47 ( 0.00%)  ./libio/./libio/filedoalloc.c:_IO_file_doallocate [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         46 ( 0.00%)  ./elf/./elf/dl-minimal.c:__rtld_malloc_init_real [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         46 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-memset.h:memset
+         45 ( 0.00%)  ./elf/./elf/dl-misc.c:_dl_sysdep_read_whole_file [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         45 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         44 ( 0.00%)  ./elf/../sysdeps/x86/get-isa-level.h:update_active.constprop.0
+         44 ( 0.00%)  ./nptl/./nptl/pthread_mutex_lock.c:pthread_mutex_lock@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         44 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:strlen
+         44 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:strnlen
+         44 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-avx2.h:wcschr
+         44 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/io/read.rs:zz_blocksizes::main
+         43 ( 0.00%)  ./libio/./libio/iofopen.c:fopen@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         42 ( 0.00%)  ./elf/../sysdeps/x86/get-isa-level.h:_dl_hwcaps_subdirs_active
+         42 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/read_nocancel.c:__read_nocancel [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         42 ( 0.00%)  ./misc/../sysdeps/unix/syscall-template.S:munmap [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         42 ( 0.00%)  ./misc/../sysdeps/unix/sysv/linux/brk.c:brk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         42 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-memcmp.h:bcmp
+         42 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-memmove.h:memcpy@@GLIBC_2.14
+         42 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-memmove.h:memmove
+         42 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-evex.h:wmemchr
+         42 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/cpuid.rs:std_detect::detect::cache::detect_and_initialize
+         42 ( 0.00%)  ???:0x00000000048a2720 [???]
+         41 ( 0.00%)  ./stdio-common/../string/bits/string_fortified.h:__vfscanf_internal
+         41 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow.rs:std::sys::pal::unix::stack_overflow::imp::make_handler [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         40 ( 0.00%)  ./elf/../elf/dl-tls.c:_dl_tls_static_surplus_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         40 ( 0.00%)  ./elf/./dl-hwcaps.h:_dl_important_hwcaps
+         40 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         39 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_open [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         39 ( 0.00%)  ./nptl/../sysdeps/unix/sysv/linux/x86/elision-conf.c:__lll_elision_init [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         39 ( 0.00%)  ./stdlib/./stdlib/cxa_atexit.c:__cxa_atexit [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         39 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<alloc::raw_vec::RawVec<alloc::boxed::Box<[u8; 4096]>>>::grow_one
+         39 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+         39 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<alloc::raw_vec::RawVec<alloc::boxed::Box<[u8; 4096]>>>::grow_one
+         39 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/str/converts.rs:core::str::converts::from_utf8 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         38 ( 0.00%)  ./elf/./elf/dl-find_object.c:_dl_find_object_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         38 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/fs/unix.rs:std::sys::fs::unix::try_statx [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         36 ( 0.00%)  ./elf/../sysdeps/nptl/dl-tls_init_tp.c:__tls_init_tp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         36 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_start [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         36 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/open64.c:open [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         36 ( 0.00%)  ./libio/./libio/iofclose.c:fclose@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         36 ( 0.00%)  ./misc/../sysdeps/unix/syscall-template.S:mprotect [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         36 ( 0.00%)  ./nptl/./nptl/pthread_attr_setaffinity.c:pthread_attr_setaffinity_np@@GLIBC_2.32 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         36 ( 0.00%)  ./string/../string/strstr.c:__GI_strstr [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         35 ( 0.00%)  ./signal/./signal/sigaction.c:sigaction [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         34 ( 0.00%)  ./elf/./elf/dl-debug.c:_dl_debug_initialize [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         34 ( 0.00%)  ./nptl/./nptl/pthread_mutex_unlock.c:pthread_mutex_unlock@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         34 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/mod.rs:zz_blocksizes::main
+         33 ( 0.00%)  ./elf/../sysdeps/x86_64/dl-cet.c:_dl_cet_check [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         33 ( 0.00%)  ./elf/./elf/dl-audit.c:_dl_audit_activity_nsid [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         33 ( 0.00%)  ./stdlib/./stdlib/cxa_atexit.c:__new_exitfn [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         32 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/../multiarch/strcmp-sse2.S:strncmp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         32 ( 0.00%)  ???:0x00000000000048f0 [/usr/lib/x86_64-linux-gnu/libgcc_s.so.1]
+         31 ( 0.00%)  ./signal/../sysdeps/posix/signal.c:signal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         30 ( 0.00%)  ./elf/../sysdeps/nptl/dl-tls_init_tp.c:rtld_mutex_dummy [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         30 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/fstat64.c:fstat [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         30 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         29 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strrchr-avx2.S:__strrchr_avx2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         28 ( 0.00%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         28 ( 0.00%)  ./elf/./elf/dl-debug.c:_dl_debug_update [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         28 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/fstatat64.c:fstatat [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         28 ( 0.00%)  ./libio/./libio/libioP.h:fclose@@GLIBC_2.2.5
+         27 ( 0.00%)  ./nptl/./nptl/pthread_mutex_conf.c:__pthread_tunables_init [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         27 ( 0.00%)  ./string/../sysdeps/x86/cacheinfo.h:__x86_cacheinfo
+         26 ( 0.00%)  ./elf/./elf/dl-catch.c:_dl_catch_error [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         26 ( 0.00%)  ./malloc/./malloc/malloc.c:tcache_init.part.0 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         26 ( 0.00%)  ./misc/./misc/init-misc.c:__init_misc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         26 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/io/read.rs:alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         26 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std_detect/src/detect/cache.rs:std_detect::detect::cache::detect_and_initialize [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         25 ( 0.00%)  ./elf/../sysdeps/nptl/pthread_early_init.h:__libc_early_init
+         25 ( 0.00%)  ./elf/./elf/dl-audit.c:_dl_audit_objclose [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         25 ( 0.00%)  ./elf/./elf/dl-call-libc-early-init.c:_dl_call_libc_early_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         25 ( 0.00%)  ./elf/./elf/dl-tunables.h:__GI___tunable_set_val
+         25 ( 0.00%)  ./posix/../sysdeps/unix/sysv/linux/x86/sysconf.c:sysconf [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         24 ( 0.00%)  ./elf/../elf/dl-tls.c:_dl_assign_tls_modid [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         24 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/close_nocancel.c:__GI___close_nocancel [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         24 ( 0.00%)  ./libio/./libio/genops.c:_IO_doallocbuf [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         24 ( 0.00%)  ./libio/./libio/libioP.h:_IO_file_underflow@@GLIBC_2.2.5
+         24 ( 0.00%)  /rust/deps/libc-0.2.189/src/unix/linux_like/linux_l4re_shared.rs:std::sys::fs::unix::try_statx
+         24 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<alloc::raw_vec::RawVec<(usize, usize, usize, f64, f64, u64)>>::grow_one
+         24 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<alloc::raw_vec::RawVec<(usize, usize, usize, f64, f64, u64)>>::grow_one
+         23 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/ifunc-memset.h:__memset_chk
+         23 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/io/write.rs:<std::sys::stdio::unix::Stdout as core::io::write::Write>::write_all [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         23 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/alloc/unix.rs:core::ptr::drop_glue::<mibz2::Scratch<mibz2::open::OpenCellsOf<false>>>
+         23 ( 0.00%)  ???:0x000000000001f530 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         22 ( 0.00%)  ./csu/./csu/init-first.c:_init_first [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         22 ( 0.00%)  ./elf/./elf/dl-catch.c:_dl_receive_error [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         22 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:memrchr
+         22 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:rindex
+         22 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-avx2.h:strchrnul
+         22 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-avx2.h:wcscmp
+         22 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/stack_overflow/thread_info.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         21 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/ifunc-memmove.h:__memcpy_chk
+         21 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/ifunc-memmove.h:__memmove_chk
+         21 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/ifunc-memmove.h:__mempcpy_chk
+         21 ( 0.00%)  ./elf/../include/rtld-malloc.h:_dl_new_object
+         21 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-evex.h:memchr
+         21 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-memmove.h:mempcpy
+         21 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strchr-avx2.S:__strchr_avx2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         21 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strncmp.c:strncmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         21 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-memcmp.h:wmemcmp
+         21 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/spec_from_iter_nested.rs:zz_blocksizes::main
+         21 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:<std::sys::sync::once::futex::Once>::call
+         21 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/args/unix.rs:zz_blocksizes::main
+         20 ( 0.00%)  ./elf/./dl-sym-post.h:lookup_malloc_symbol
+         20 ( 0.00%)  ./elf/./elf/libc_early_init.c:__libc_early_init [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         20 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_read [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         20 ( 0.00%)  ./libio/./libio/genops.c:_IO_default_finish [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         20 ( 0.00%)  ./libio/./libio/libioP.h:__underflow
+         20 ( 0.00%)  ./nptl/./nptl/pthread_getaffinity.c:pthread_getaffinity_np@@GLIBC_2.32 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         20 ( 0.00%)  ./resource/../sysdeps/unix/sysv/linux/getrlimit64.c:getrlimit [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         20 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/string.rs:zz_blocksizes::main
+         20 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         20 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:std::sys::fs::unix::try_statx
+         20 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         20 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::bits::Reg>::refill_slow
+         19 ( 0.00%)  ./elf/./elf/rtld.c:map_doit [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         19 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/../multiarch/memcmp-sse2.S:bcmp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         19 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strchr.c:index [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         19 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strcmp.c:strcmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         18 ( 0.00%)  ./elf/../include/scratch_buffer.h:_dl_map_object_deps
+         18 ( 0.00%)  ./elf/../sysdeps/x86/dl-procinfo.h:_dl_load_cache_lookup
+         18 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/stat64.c:stat [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         18 ( 0.00%)  ./malloc/../string/bits/string_fortified.h:calloc
+         18 ( 0.00%)  ./nptl/./nptl/pthread_attr_extension.c:__pthread_attr_extension [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         18 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strcasecmp
+         18 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strcasecmp_l
+         18 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strncasecmp
+         18 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strcasecmp.h:strncasecmp_l
+         18 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<alloc::raw_vec::RawVec<[u32; 256]>>::grow_one [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         18 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/alloc/layout.rs:<alloc::raw_vec::RawVecInner>::finish_grow
+         18 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<alloc::raw_vec::RawVec<u8>>::grow_one
+         18 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/profiling.rs:std::sys::fs::unix::try_statx
+         18 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<alloc::raw_vec::RawVec<u8>>::grow_one
+         18 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std_detect/src/detect/cache.rs:<mibz2::Kernels>::detect
+         17 ( 0.00%)  ./ctype/./ctype/ctype-info.c:__ctype_init [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         17 ( 0.00%)  ./elf/../sysdeps/nptl/dl-tls_init_tp.c:__tls_pre_init_tp [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         17 ( 0.00%)  ./elf/./elf/dl-audit.c:_dl_audit_activity_map [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         17 ( 0.00%)  ./nptl/./nptl/pthread_attr_destroy.c:pthread_attr_destroy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         17 ( 0.00%)  ./posix/../sysdeps/posix/sysconf.c:sysconf
+         17 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strncpy.h:stpncpy
+         17 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strncpy.h:strncpy
+         17 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wcslen.h:wcslen
+         17 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wcslen.h:wcsnlen
+         16 ( 0.00%)  ./elf/../misc/sbrk.c:sbrk [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         16 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/read.c:read [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         16 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wcs.h:wcpncpy
+         16 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wcs.h:wcscat
+         16 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wcs.h:wcsncpy
+         16 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/ifunc-wmemset.h:wmemset
+         16 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcscpy.c:wcscpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         16 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/once.rs:<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>
+         15 ( 0.00%)  ./elf/../sysdeps/generic/_itoa.h:_dl_check_map_versions
+         15 ( 0.00%)  ./elf/./elf/dl-audit.c:_dl_audit_objopen [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         15 ( 0.00%)  ./elf/./elf/rtld.c:version_check_doit [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         15 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strcpy.h:stpcpy
+         15 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strcpy.h:strcat
+         15 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-strcpy.h:strcpy
+         15 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/intrinsics/mod.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         15 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+         15 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/fs.rs:zz_blocksizes::main
+         14 ( 0.00%)  ./elf/./elf/dl-sort-maps.c:_dl_sort_maps_init [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         14 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/pread64_nocancel.c:__pread64_nocancel [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         14 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_finish@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         14 ( 0.00%)  ./libio/./libio/genops.c:_IO_unsave_markers [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         14 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         14 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ffi/c_str.rs:zz_blocksizes::main
+         14 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/range.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         14 ( 0.00%)  ???:0x000000000001a580 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         14 ( 0.00%)  ???:0x00000000048a2740 [???]
+         13 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/rseq-internal.h:__tls_init_tp
+         13 ( 0.00%)  ./elf/./elf/dl-cache.c:_dl_unload_cache [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         13 ( 0.00%)  ./elf/./elf/dl-hwcaps_split.c:_dl_hwcaps_split [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         13 ( 0.00%)  ./libio/./libio/fileops.c:_IO_new_file_init_internal [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         13 ( 0.00%)  ./nptl/./nptl/pthread_attr_init.c:pthread_attr_init@@GLIBC_2.2.5 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         13 ( 0.00%)  ./setjmp/./setjmp/sigjmp.c:__sigjmp_save [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         13 ( 0.00%)  ./stdlib/./stdlib/cxa_thread_atexit_impl.c:__call_tls_dtors [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         13 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         13 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         13 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         13 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/fs/unix.rs:zz_blocksizes::main
+         13 ( 0.00%)  ???:0x00000000000010d0 [/usr/libexec/valgrind/vgpreload_core-amd64-linux.so]
+         13 ( 0.00%)  ???:0x0000000000005ad0 [/usr/lib/x86_64-linux-gnu/libgcc_s.so.1]
+         12 ( 0.00%)  ./elf/../include/rtld-malloc.h:_dl_check_map_versions
+         12 ( 0.00%)  ./elf/../sysdeps/x86/dl-isa-level.h:_dl_load_cache_lookup
+         12 ( 0.00%)  ./elf/../sysdeps/x86/dl-prop.h:_dl_map_object_from_fd
+         12 ( 0.00%)  ./libio/./libio/vtables.c:check_stdfiles_vtables [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         12 ( 0.00%)  ./malloc/./malloc/arena.c:calloc
+         12 ( 0.00%)  ./misc/../sysdeps/unix/sysv/linux/brk_call.h:brk
+         12 ( 0.00%)  ./misc/../sysdeps/unix/sysv/linux/getpagesize.c:getpagesize [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         12 ( 0.00%)  ./signal/../sysdeps/unix/syscall-template.S:sigaltstack [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         12 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:<mibz2::bits::Reg>::refill_slow
+         12 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<mibz2::open::Pass<512, 512>>::take_marked::<true>
+         12 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std_detect/src/detect/bit.rs:std_detect::detect::cache::detect_and_initialize
+         12 ( 0.00%)  ???:(below main) [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         12 ( 0.00%)  ???:0x0000000000001110 [/usr/libexec/valgrind/vgpreload_core-amd64-linux.so]
+         12 ( 0.00%)  ???:0x0000000000005b10 [/usr/lib/x86_64-linux-gnu/libgcc_s.so.1]
+         12 ( 0.00%)  ???:0x000000000001a5c0 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+         12 ( 0.00%)  ???:0x00000000048a23e0 [???]
+         11 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/x86/dl-minsigstacksize.h:get_common_indices.constprop.0
+         11 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/statx.c:statx [/usr/lib/x86_64-linux-gnu/libc.so.6]
+         11 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+         10 ( 0.00%)  ./elf/../include/rtld-malloc.h:__minimal_calloc
+         10 ( 0.00%)  ./elf/./elf/dl-minimal.c:__rtld_malloc_init_stubs [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+         10 ( 0.00%)  ./posix/../sysdeps/unix/sysv/linux/x86/../sysconf.c:sysconf
+         10 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/set_len_on_drop.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         10 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:<mibz2::open::Pass<512, 512>>::grow_edges
+         10 ( 0.00%)  ???:0x0000000000004940 [/usr/lib/x86_64-linux-gnu/libgcc_s.so.1]
+          9 ( 0.00%)  ./elf/../sysdeps/generic/dl-call_tls_init_tp.h:init_tls
+          9 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/dl-vdso.h:dl_main
+          9 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/access.c:access [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          9 ( 0.00%)  ./nptl/./nptl/pthread_attr_getstack.c:pthread_attr_getstack@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          9 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<alloc::raw_vec::RawVec<u32>>::grow_one
+          9 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/mem/maybe_uninit.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          9 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:core::str::converts::from_utf8
+          9 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<alloc::raw_vec::RawVec<u32>>::grow_one
+          9 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          9 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0} [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          9 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/once.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0} [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          8 ( 0.00%)  ./csu/./csu/errno-loc.c:__errno_location [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          8 ( 0.00%)  ./elf/../include/rtld-malloc.h:_dl_map_object_deps
+          8 ( 0.00%)  ./elf/../nptl/nptl-stack.h:__libc_early_init
+          8 ( 0.00%)  ./elf/../sysdeps/generic/dl-cache.h:_dl_load_cache_lookup
+          8 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/close.c:close [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          8 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/poll.c:poll [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          8 ( 0.00%)  ./libio/./libio/genops.c:_IO_un_link [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          8 ( 0.00%)  ./string/../include/rtld-malloc.h:strdup
+          8 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:mibz2::rle::unrle_scalar
+          8 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/weak/syscall.rs:std::sys::fs::unix::try_statx
+          7 ( 0.00%)  ./elf/../sysdeps/x86_64/dl-hwcaps-subdirs.c:_dl_hwcaps_subdirs_active [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          7 ( 0.00%)  ./stdlib/./stdlib/exit.c:exit [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          7 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File>
+          7 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/mem/maybe_uninit.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+          7 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/io/stdio.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          7 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          7 ( 0.00%)  ???:0x0000000000189678 [???]
+          7 ( 0.00%)  ???:0x000000000483d000 [???]
+          7 ( 0.00%)  ???:0x0000000004850000 [???]
+          6 ( 0.00%)  ./elf/../elf/dl-tls.c:_dl_count_modids [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          6 ( 0.00%)  ./elf/../include/list.h:__tls_init_tp
+          6 ( 0.00%)  ./elf/../sysdeps/generic/ldsodefs.h:_dl_start
+          6 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/brk.c:brk [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          6 ( 0.00%)  ./elf/../sysdeps/x86/dl-get-cpu-features.c:__x86_cpu_features [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          6 ( 0.00%)  ./io/../sysdeps/unix/sysv/linux/close_nocancel.c:__close_nocancel [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          6 ( 0.00%)  ./malloc/../sysdeps/unix/sysv/linux/not-cancel.h:ptmalloc_init.part.0
+          6 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memcmp.c:bcmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          6 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strlen.c:strlen [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          6 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strnlen.c:strnlen [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          6 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:mibz2::open::begin_inline
+          6 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:<std::sys::stdio::unix::Stdout as core::io::write::Write>::write_all
+          6 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/reentrant_lock.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          6 ( 0.00%)  ???:0x00000000048a23f0 [???]
+          6 ( 0.00%)  ???:0x00000000048a2410 [???]
+          6 ( 0.00%)  src/lib.rs:<mibz2::Kernels>::detect [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          5 ( 0.00%)  ./elf/../include/rtld-malloc.h:_dl_init_paths
+          5 ( 0.00%)  ./elf/../include/rtld-malloc.h:fillin_rpath.isra.0
+          5 ( 0.00%)  ./elf/../sysdeps/generic/dl-debug.h:dl_main
+          5 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/dl-vdso-setup.h:dl_main
+          5 ( 0.00%)  ./elf/../sysdeps/x86/dl-get-cpu-features.c:_dl_x86_init_cpu_features [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          5 ( 0.00%)  ./elf/./dl-main.h:dl_main
+          5 ( 0.00%)  ./elf/./dl-tunable-types.h:__GI___tunable_set_val
+          5 ( 0.00%)  ./elf/./elf/dl-audit.c:_dl_audit_preinit [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          5 ( 0.00%)  ./elf/./elf/dl-minimal-malloc.c:__minimal_free [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          5 ( 0.00%)  ./libio/./libio/libioP.h:_IO_doallocbuf
+          5 ( 0.00%)  ./libio/./libio/libioP.h:_IO_file_close_it@@GLIBC_2.2.5
+          5 ( 0.00%)  ./libio/./libio/libioP.h:_IO_file_doallocate
+          5 ( 0.00%)  ./nptl/../string/bits/string_fortified.h:pthread_attr_init@@GLIBC_2.2.5
+          5 ( 0.00%)  ./signal/../sysdeps/unix/sysv/linux/internal-signals.h:sigaction
+          5 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-sse4_2.h:strcspn
+          5 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-sse4_2.h:strpbrk
+          5 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/ifunc-sse4_2.h:strspn
+          5 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/set_len_on_drop.rs:mibz2::open::begin_inline
+          5 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/xsave.rs:core::core_arch::x86::xsave::_xgetbv [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          5 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/array/equality.rs:std_detect::detect::cache::detect_and_initialize
+          5 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:<mibz2::Kernels>::detect
+          5 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/alloc/unix.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          5 ( 0.00%)  ???:0x0000000000001060 [/usr/libexec/valgrind/vgpreload_core-amd64-linux.so]
+          5 ( 0.00%)  ???:0x0000000000005a60 [/usr/lib/x86_64-linux-gnu/libgcc_s.so.1]
+          5 ( 0.00%)  ???:0x000000000001a510 [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          5 ( 0.00%)  ???:__rustc::__rust_alloc [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          4 ( 0.00%)  ./elf/../include/rtld-malloc.h:_dl_important_hwcaps
+          4 ( 0.00%)  ./elf/../sysdeps/x86_64/dl-cet.c:_dl_cet_setup_features [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          4 ( 0.00%)  ./elf/./elf/dl-debug.c:_dl_debug_state [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          4 ( 0.00%)  ./misc/../sysdeps/unix/syscall-template.S:gettid [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          4 ( 0.00%)  ./nptl/../string/bits/string_fortified.h:pthread_attr_setaffinity_np@@GLIBC_2.32
+          4 ( 0.00%)  ./posix/../sysdeps/unix/sysv/linux/_exit.c:_Exit [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          4 ( 0.00%)  ./signal/../sysdeps/unix/sysv/linux/sigsetops.h:signal
+          4 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcschr.c:wcschr
+          4 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wmemchr.c:wmemchr [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          4 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wmemset.c:wmemset [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/io/buffered/bufwriter.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/io/buffered/linewriter.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/mem/mod.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:std::sys::pal::unix::stack_overflow::imp::make_handler
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/env.rs:zz_blocksizes::main
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/once_lock.rs:<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/fd/unix.rs:<std::sys::stdio::unix::Stdout as core::io::write::Write>::write_all
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/fd/unix.rs:alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File>
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/fd/unix.rs:zz_blocksizes::main
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/helpers/small_c_string.rs:zz_blocksizes::main
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/mod.rs:<std::sys::stdio::unix::Stdout as core::io::write::Write>::write_all
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/weak/syscall.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          4 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/thread/current.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          4 ( 0.00%)  ???:0x0000000000189694 [???]
+          4 ( 0.00%)  ???:0x000000000483d294 [???]
+          4 ( 0.00%)  ???:0x0000000004873748 [???]
+          3 ( 0.00%)  ./elf/../include/rtld-malloc.h:_dl_allocate_tls_storage
+          3 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/dl-osinfo.h:dl_main
+          3 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_close [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./libio/./libio/fileops.c:_IO_file_stat [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./nptl/./nptl/pthread_self.c:pthread_self [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./posix/../malloc/dynarray-skeleton.c:__unregister_atfork
+          3 ( 0.00%)  ./setjmp/../sysdeps/x86_64/bsd-_setjmp.S:_setjmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memrchr.c:memrchr [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strcasecmp.c:strcasecmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strcasecmp_l.c:strcasecmp_l [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strchrnul.c:strchrnul [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strncase.c:strncasecmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strncase_l.c:strncasecmp_l [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strrchr.c:rindex [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcscmp.c:wcscmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wmemcmp.c:wmemcmp [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/alloc.rs:zz_blocksizes::main
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/collections/btree/map.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File>
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/slice.rs:zz_blocksizes::main
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cell.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<alloc::raw_vec::RawVec<[u32; 256]>>::grow_one
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:std::sys::pal::unix::stack_overflow::imp::make_handler
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File>
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<alloc::raw_vec::RawVec<[u32; 256]>>::grow_one
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:std::sys::pal::unix::stack_overflow::imp::make_handler
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/os/fd/owned.rs:zz_blocksizes::main
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/poison.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          3 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          2 ( 0.00%)  ./elf/../include/rtld-malloc.h:_dl_find_object_init
+          2 ( 0.00%)  ./elf/../include/rtld-malloc.h:init_tls
+          2 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/brk_call.h:brk
+          2 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/dl-sysdep.c:_dl_sysdep_start_cleanup [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+          2 ( 0.00%)  ./elf/../sysdeps/unix/sysv/linux/x86/dl-hwcap2.h:update_active.constprop.0
+          2 ( 0.00%)  ./elf/./setup-vdso.h:dl_main
+          2 ( 0.00%)  ./libio/./libio/libioP.h:_IO_flush_all
+          2 ( 0.00%)  ./nptl/../string/bits/string_fortified.h:pthread_getaffinity_np@@GLIBC_2.32
+          2 ( 0.00%)  ./nptl/../string/bits/string_fortified.h:pthread_getattr_np@@GLIBC_2.32
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memchr.c:memchr [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memcmpeq.c:memcpy@@GLIBC_2.14 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memmove.c:memmove [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/memset.c:memset [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/stpcpy.c:stpcpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/stpncpy.c:stpncpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strcat.c:strcat [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strcpy.c:strcpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strcspn.c:strcspn [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strncpy.c:strncpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strpbrk.c:strpbrk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/strspn.c:strspn [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcscat.c:wcscat [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcscat.c:wcschr [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcslen.c:wcslen [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcsncpy.c:wcsncpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcsnlen.c:wcsnlen [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/collections/btree/map/entry.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cell.rs:<std::sys::sync::once::futex::Once>::call
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/mod.rs:zz_blocksizes::main
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/mem/mod.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/option.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:<std::sys::stdio::unix::Stdout as core::io::write::Write>::write_all
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File>
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:std::sys::args::unix::imp::ARGV_INIT_ARRAY::init_wrapper
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:std::sys::fs::unix::try_statx
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/alloc/unix.rs:<std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/args/unix.rs:std::sys::args::unix::imp::ARGV_INIT_ARRAY::init_wrapper [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/mod.rs:<std::sys::fs::unix::File>::open_c
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/mod.rs:alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File>
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/pal/unix/mod.rs:std::sys::fs::unix::try_statx
+          2 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/sync/mutex/futex.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          2 ( 0.00%)  ???:0x000000000483d030 [???]
+          2 ( 0.00%)  ???:0x00000000048503c0 [???]
+          2 ( 0.00%)  ???:0x00000000048a2450 [???]
+          2 ( 0.00%)  ???:0x00000000048a2660 [???]
+          2 ( 0.00%)  ???:0x00000000048a2680 [???]
+          2 ( 0.00%)  ???:0x00000000048a27b0 [???]
+          1 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/memcpy_chk.c:__memcpy_chk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          1 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/memmove_chk.c:__memmove_chk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          1 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/mempcpy_chk.c:__mempcpy_chk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          1 ( 0.00%)  ./debug/../sysdeps/x86_64/multiarch/memset_chk.c:__memset_chk [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          1 ( 0.00%)  ./elf/../sysdeps/x86_64/dl-machine.h:_dl_sysdep_start
+          1 ( 0.00%)  ./libio/./libio/libioP.h:_IO_cleanup
+          1 ( 0.00%)  ./signal/../sysdeps/unix/sysv/linux/internal-signals.h:signal
+          1 ( 0.00%)  ./string/../sysdeps/x86/cacheinfo.c:__x86_cacheinfo [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          1 ( 0.00%)  ./string/../sysdeps/x86_64/multiarch/mempcpy.c:mempcpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          1 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcpcpy.c:wcpncpy [/usr/lib/x86_64-linux-gnu/libc.so.6]
+          1 ( 0.00%)  ./wcsmbs/../sysdeps/x86_64/multiarch/wcpncpy.c:wcpncpy
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/collections/btree/node.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/char/methods.rs:zz_blocksizes::main
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:mibz2::open::begin_inline
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:std::sys::pal::unix::stack_overflow::imp::make_handler
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:<std::sys::fs::unix::File>::open_c
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:<alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !> [/home/user/mibz2/target/release/examples/zz_blocksizes]
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:<std::sys::fs::unix::File>::open_c
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:<std::sys::stdio::unix::Stdout as core::io::write::Write>::write_all
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/sync/atomic.rs:std_detect::detect::cache::detect_and_initialize
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sync/once_lock.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/alloc/unix.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/sync/mutex/futex.rs:std::sys::pal::unix::stack_overflow::thread_info::set_current_info
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/sync/once/futex.rs:<std::sync::once::Once>::call_once::<std::rt::cleanup::{closure#0}>::{closure#0}
+          1 ( 0.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/sync/once/futex.rs:<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::initialize::<<std::sync::once_lock::OnceLock<std::sync::reentrant_lock::ReentrantLock<core::cell::RefCell<alloc::io::buffered::linewriter::LineWriter<std::io::stdio::StdoutRaw>>>>>::get_or_init<std::io::stdio::stdout::{closure#0}>::{closure#0}, !>
+
+--------------------------------------------------------------------------------

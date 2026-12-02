@@ -1,0 +1,26 @@
+id = "pooled-division-equal-cores-i9"
+title = "Equal-core pooled division on the i9: every core scans and decodes its own blocks, against the shipped 10T plan"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = []
+mechanisms = ["pooled-division-equal-cores"]
+needs_louis = ""
+question = """
+Does a pool of whole-block workers, each Huffman-decoding the blocks an AVX2 48-bit magic finder hands it and an exact serial chain verifier orders (no serial scanner thread, no cross-thread `syms` handover), beat the shipped v0.5.23 10-thread plan (8 OpenCells workers + scanner + reader) on the i9-10900K at the same 10-core budget, on wikidata x4 wall, with the text/random/records guards and peak RSS intact?
+
+Source: `decoder-composition-capability` V5 (research/decoder-composition/LOG.md, 2 December 2026, local 4-vCPU VM, exploratory). At equal cores and the same OpenCells kernel the unfused pool took 0.72x (3 cores) and 0.87x (4 cores) of production's wikidata wall, with 0.93-0.94x the whole-process CPU; it won every guard at equal cores; text peak RSS rose about 10%. This is the equal-*core* question that pooled-scan #942 (KILL, equal *worker* counts, 26 Nov construction costs) did not ask. The work bound ties at w = k*, so the i9 gain at the knee depends on measured total-work and coupling reductions, which only target-machine evidence can price. Derived (not measured): about 0.87-0.90x of the shipped 174.9 ms (153-158 ms) at the same 9 busy cores, after V6 showed the at-knee equal-core gain shrinks to 4-6% on this VM; towards ~141 ms if the reader core also decodes.
+"""
+why = """
+The serial scanner is a station the shipped plan pays a core for; DECODER.md's 10 GB/s gap needs both stations cut about 40%. Removing the station changes the division of work instead of tuning it, and the VM evidence says the unfused pool also removes handover/pipeline CPU.
+"""
+stop_test = """
+Freeze before data, with C6 independent review because the comparison is cross-binary: arms (shipped v0.5.23 `decode_parallel` at its 10T pinned plan; the pool at 10 threads with production's unfused kernels, finder serial and, if built, overlapped), corpora (wikidata x4 primary; text, random, records, runs guards), 2 s settle, interleaved rounds (n >= 12), wall + whole-process CPU + VmHWM, exact bytes and CRC on every decode, the RSS calibration in docs/notebook/2026-11-28-rss-bound-calibration.md, and a decision rule naming PASS / RESCUE / STOP bars before the bundle returns. Adversarial false-magic streams must stay exact with bounded wasted work. New unsafe (the AVX2 finder) carries B5 before any production path.
+"""
+done_when = """
+An exact-pin i9 bundle read back against the frozen rule, with a delta; on PASS, the smallest production-adoption claim (streaming/seam-aware pool behind a feature); on STOP, a scoped dead-ends row.
+"""
+premises = ["research/decoder-composition/LOG.md", "docs/journal/2026-11-24-algorithm-level/pooled-scan/results/README.md", "frontier/claims/pooled-scan-hybrid.toml", "frontier/DECODER.md"]
+links = ["frontier/claims/decoder-composition-capability.toml", "frontier/claims/pooled-scan-hybrid.toml"]

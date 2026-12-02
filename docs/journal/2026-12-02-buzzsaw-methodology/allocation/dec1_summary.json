@@ -1,0 +1,54 @@
+{
+  "new_algorithm_math_or_prototype": {
+    "records": 11,
+    "share_of_records": 0.1209,
+    "utility": {
+      "2": 5,
+      "3": 6
+    }
+  },
+  "measurement_validation_or_scientific_synthesis": {
+    "records": 12,
+    "share_of_records": 0.1319,
+    "utility": {
+      "2": 6,
+      "3": 6
+    }
+  },
+  "software_integration_queue_or_release": {
+    "records": 7,
+    "share_of_records": 0.0769,
+    "utility": {
+      "3": 4,
+      "2": 2,
+      "null": 1
+    }
+  },
+  "regulation_recovery_engineering_or_incidents": {
+    "records": 19,
+    "share_of_records": 0.2088,
+    "utility": {
+      "3": 6,
+      "2": 9,
+      "null": 4
+    }
+  },
+  "claim_admission_consolidation_or_dependency_review": {
+    "records": 28,
+    "share_of_records": 0.3077,
+    "utility": {
+      "2": 21,
+      "null": 5,
+      "1": 2
+    }
+  },
+  "editorial_writing_publication_or_coverage": {
+    "records": 14,
+    "share_of_records": 0.1538,
+    "utility": {
+      "2": 7,
+      "3": 4,
+      "1": 3
+    }
+  }
+}
