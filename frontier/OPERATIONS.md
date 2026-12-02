@@ -4,8 +4,9 @@ The common execution contract is [README.md](README.md). This runbook retains th
 
 ## The merge gates (every agent that merges)
 
-- **Before any merge:** `coord.py head-sha --pr <n> --sha <sha>` must pass, and its SHA is the
+- **Before any merge:** `python3 .github/coordination/coord.py head-sha --pr <n> --sha <sha>` (from the repository root) must pass, and its SHA is the
   merge's expected head. It passes only for the PR's exact 40-character head, never a prefix.
+- **A failed gate stops the merge.** Check the command's exit status directly; never hide failure behind a successful `tail`, `tee` or other pipe stage. If piping output, enable shell `pipefail` first and verify the complete gate succeeds. This applies to both head checks (incident `2026-12-02T033000Z-e41953.md`).
 - **Green means both kinds of check:** the Actions check runs *and* the legacy commit
   statuses (`gh api repos/lmmx/mibz2/commits/<sha>/status`: pre-commit.ci posts one). A status
   in `error` or `pending` on the head is not green, whatever the check runs say. (#351 was
@@ -58,8 +59,14 @@ The common execution contract is [README.md](README.md). This runbook retains th
     CI-INCIDENTS.md) is a real failure and holds the merge as usual.
 - **The merge itself:** pass that SHA as `expectedHeadSha`, the merge tool's parameter. The tool
   silently drops a name it doesn't have, such as `sha`, and then nothing checks the head.
-- **After the merge:** `coord.py head-sha --pr <n> --sha <sha> --merged` must pass: the PR is
+- **After the merge:** `python3 .github/coordination/coord.py head-sha --pr <n> --sha <sha> --merged` (from the repository root) must pass: the PR is
   merged, at exactly that head. A merge call that returned success is not a checked merge.
+
+## Contribution terminality and recurring claims
+
+A particular contribution can have a verified terminal disposition while its research claim stays open for future contributions. Keep four facts distinct: the claim's status, the exact contribution's merged/rejected/durable handoff disposition, release or transfer of exclusive reservation authority, and verified native custody. Do not close a recurring claim merely to release a reservation. Conversely, a successful merge alone is not proof that all work is preserved or that a session can be archived.
+
+Use the ordinary exact-head finish/cancel/yield-review paths as applicable. If they refuse a verified moved-head merge of a recurring claim, record the exact PR/head/merge/hold tip and obstruction, and use the existing recovery work (`finish-review-recurring-moved-head` and #1816). The 2 December owner-directed release in [the recovery decision](../docs/journal/2026-12-02-contribution-terminality-recovery.md) is a one-off exact-tip exception, not prospective authority to rewrite holds. Independent recovery must remain evidence-bound and fail closed on uncertain preservation, in-flight actions, ownership or a changed tip. A session must still pass its actual native preservation, completion and custody checks before archival.
 
 ## No AI attribution, ever (Louis, 26 November 2026)
 
