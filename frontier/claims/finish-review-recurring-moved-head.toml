@@ -8,6 +8,7 @@ status = "idea"
 pr = 2207
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["integration-release-moved-head"]
+regulates = ["contribution-terminality", "integration", "reservation-liveness"]
 needs_louis = ""
 question = """
 Consolidation checkpoint, 2 December 2026 (master e52cb3e7): retain this P1 idea for the permanent holder-attested completion repair. The motivating #2164 reservation is already released at f4de54aba69fff3fa1e52b779720f834896405ee with terminal merge 493dd4fbb28776181759fa0fafb204dbf5dbd999 and both moved heads recorded; its historical release obligation is satisfied. A new ordinary permutation-product-discovery lease is separate work, not the stranded integration. Current finish_review still refuses the open-claim moved-head case, as its retained-while-live regression confirms. Sequence implementation after the live regulatory-demand-projection owner of frontier.py and tests/test_frontier.py; do not repeat the historical release or infer native custody from it. PR #2201 records the complementary recovery/authority reconciliation and must be considered before implementation. The original motivating observation below is historical; frozen tests and done_when remain unchanged.
