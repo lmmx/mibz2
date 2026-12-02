@@ -7,4 +7,4 @@ expires = "2026-12-02T19:36:20+00:00"
 owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs"]
 mechanisms = ["default-a5a6a-slot8-lazy-thin"]
 base = "8c207fe0df225b32476732a4f8689c60d65fa74e"
-released = false
+released = true
