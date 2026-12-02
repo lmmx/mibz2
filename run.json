@@ -5,11 +5,11 @@
   "custodian": "8d212248604281c8",
   "custody_deadline": "2026-12-02T18:52:43Z",
   "mode": "swarm",
-  "reason": "Five completed peers independently verified preserved, terminal, and without active holds; PR 2333 exact handoff and released lease verified on origin. Sixth peer completing CI handoff and departure. Native archives=0; verified terminal retirements=5; outstanding custody=1. No refill.",
+  "reason": "Finite owner-limited batch completed, no refill. Native archives=0; verified terminal retirements=6; outstanding custody=0. All six completed turns, clones independently pass depart; no active processes; four acquired no work during transient authentication failure; two completed research with exact durable handoffs PR 2333@c1308348e4e0ba24d1d8c2ce660fbad8b854d3fd and PR 2337@41066293a31bbf743d1b94f0d77acb3eac6c6817, awaiting CI, both leases verified released on origin. Shared incident 2026-12-02T165900Z-d137f101.md persisted. Resident conversations are terminally retired, not native archives; all clones retained.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T16:52:43Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T17:16:48Z"
+  "updated_at": "2026-12-02T17:17:23Z"
 }
