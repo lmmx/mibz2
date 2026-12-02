@@ -1,0 +1,243 @@
+# parallel-bitstream-scan benchmark | build=default rounds=11 cold_mb=64 chunk_kib=256
+
+=== CORPUS wikidata | compressed=11854933 B (11.31 MiB) ===
+EXACT PASS | blocks=431 decoded=209700196 B (199.99 MiB) hash=0x7e03818a3b10adaa | magics(blk=431,end=12) | prefilter_8k=3463/2963732 (0.1168%) prefilter_1k=23382/2963732 (0.7889%)
+FINDER F0_ref_bitscan (256KiB pfx): 9.250 ms (0.0283 GB/s)
+FINDER [warm  ] F1_stride4_u16_8k : median=8.390 ms (1.41 GB/s)
+FINDER [warm  ] F2_stride4_u64_8k : median=5.008 ms (2.37 GB/s)
+FINDER [warm  ] F3_stride4_u64_1k : median=4.779 ms (2.48 GB/s)
+FINDER [warm  ] F4_chunks32_8k    : median=3.536 ms (3.35 GB/s)
+FINDER [warm  ] F5_chunks32_1k    : median=4.772 ms (2.48 GB/s)
+FINDER [cold64] F1_stride4_u16_8k : median=8.431 ms (1.41 GB/s)
+FINDER [cold64] F2_stride4_u64_8k : median=5.149 ms (2.30 GB/s)
+FINDER [cold64] F3_stride4_u64_1k : median=4.945 ms (2.40 GB/s)
+FINDER [cold64] F4_chunks32_8k    : median=3.694 ms (3.21 GB/s)
+FINDER [cold64] F5_chunks32_1k    : median=5.003 ms (2.37 GB/s)
+SCAN   [warm  ] S0_serial        : median=105.64 ms (1.000x)
+SCAN   [warm  ] S1_static_1T    : median=108.90 ms | ratio/S0=1.0321x [1.0194, 1.1345]
+SCAN   [warm  ] S2_steal_1T     : median=108.64 ms | ratio/S0=1.0284x [0.9815, 1.0384]
+SCAN   [warm  ] S1_static_2T    : median=85.57 ms | ratio/S0=0.8010x [0.7667, 0.8655]
+SCAN   [warm  ] S2_steal_2T     : median=109.58 ms | ratio/S0=1.0342x [0.9364, 1.0742]
+  S2(1T) phases: finder=3.71 ms spec_scan=104.36 ms reconcile=0.035 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=11.01 ms spec_scan=201.12 ms reconcile=0.070 ms fp_disc=0 fallback=0
+SCAN   [cold64] S0_serial        : median=105.61 ms (1.000x)
+SCAN   [cold64] S1_static_1T    : median=110.88 ms | ratio/S0=1.0417x [1.0247, 1.0619]
+SCAN   [cold64] S2_steal_1T     : median=109.06 ms | ratio/S0=1.0330x [1.0267, 1.0395]
+SCAN   [cold64] S1_static_2T    : median=84.78 ms | ratio/S0=0.8061x [0.7933, 0.8511]
+SCAN   [cold64] S2_steal_2T     : median=109.00 ms | ratio/S0=1.0269x [0.9467, 1.0433]
+  S2(1T) phases: finder=3.82 ms spec_scan=104.82 ms reconcile=0.036 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=7.75 ms spec_scan=205.20 ms reconcile=0.063 ms fp_disc=0 fallback=0
+DECODE [warm  ] D0_shipped_1T     : median=874.24 ms (239.9 MB/s)
+DECODE [warm  ] D0_shipped_2T     : median=681.78 ms (307.6 MB/s)
+DECODE [warm  ] D1_serial_open_1T : median=803.70 ms (260.9 MB/s)
+DECODE [warm  ] D3_win_fused_1T   : median=1027.50 ms (204.1 MB/s)
+DECODE [warm  ] D3_win_fused_2T   : median=857.98 ms (244.4 MB/s)
+DECODE [warm  ] D3_sink_fused_2T  : median=699.11 ms (300.0 MB/s)
+  ratios: D3(1T)/D1(1T)=1.2764x [1.2680, 1.2997] | D3(2T)/D0(2T)=1.2462x [1.1381, 1.2792] | D3_sink(2T)/D0(2T)=1.0334x [0.9878, 1.0550] | D3(2T)/D3(1T)=0.8115x [0.7700, 0.8603]
+  D3_win(1T) phases: finder=4.41 ms scan=71.46 ms decode=766.37 ms reconcile=209.894 ms assemble=193.11 ms
+  D3_win(2T) sum_phases: finder=4.25 ms scan=92.19 ms decode=939.59 ms reconcile=214.450 ms assemble=208.12 ms
+  D3_sink(2T) sum_phases: finder=8.25 ms scan=122.86 ms decode=1178.92 ms reconcile=5.818 ms sink=0.011 ms
+DECODE [cold64] D0_shipped_1T     : median=653.62 ms (320.8 MB/s)
+DECODE [cold64] D0_shipped_2T     : median=604.32 ms (347.0 MB/s)
+DECODE [cold64] D1_serial_open_1T : median=803.20 ms (261.1 MB/s)
+DECODE [cold64] D3_win_fused_1T   : median=1022.00 ms (205.2 MB/s)
+DECODE [cold64] D3_win_fused_2T   : median=804.20 ms (260.8 MB/s)
+DECODE [cold64] D3_sink_fused_2T  : median=453.32 ms (462.6 MB/s)
+  ratios: D3(1T)/D1(1T)=1.2605x [1.2467, 1.2867] | D3(2T)/D0(2T)=1.2475x [1.2031, 1.2775] | D3_sink(2T)/D0(2T)=0.8287x [0.7623, 0.9024] | D3(2T)/D3(1T)=0.7687x [0.6229, 0.8056]
+  D3_win(1T) phases: finder=4.15 ms scan=68.77 ms decode=719.32 ms reconcile=199.085 ms assemble=182.79 ms
+  D3_win(2T) sum_phases: finder=4.29 ms scan=71.71 ms decode=693.50 ms reconcile=190.792 ms assemble=186.01 ms
+  D3_sink(2T) sum_phases: finder=3.89 ms scan=70.34 ms decode=623.39 ms reconcile=5.478 ms sink=0.012 ms
+
+=== CORPUS text | compressed=3570613 B (3.41 MiB) ===
+EXACT PASS | blocks=21 decoded=18874368 B (18.00 MiB) hash=0x923cefebc162b8b7 | magics(blk=21,end=1) | prefilter_8k=963/892652 (0.1079%) prefilter_1k=6929/892652 (0.7762%)
+FINDER F0_ref_bitscan (256KiB pfx): 7.924 ms (0.0331 GB/s)
+FINDER [warm  ] F1_stride4_u16_8k : median=2.542 ms (1.40 GB/s)
+FINDER [warm  ] F2_stride4_u64_8k : median=1.506 ms (2.37 GB/s)
+FINDER [warm  ] F3_stride4_u64_1k : median=1.437 ms (2.49 GB/s)
+FINDER [warm  ] F4_chunks32_8k    : median=1.021 ms (3.50 GB/s)
+FINDER [warm  ] F5_chunks32_1k    : median=1.420 ms (2.51 GB/s)
+FINDER [cold64] F1_stride4_u16_8k : median=2.600 ms (1.37 GB/s)
+FINDER [cold64] F2_stride4_u64_8k : median=1.684 ms (2.12 GB/s)
+FINDER [cold64] F3_stride4_u64_1k : median=1.656 ms (2.16 GB/s)
+FINDER [cold64] F4_chunks32_8k    : median=1.131 ms (3.16 GB/s)
+FINDER [cold64] F5_chunks32_1k    : median=1.537 ms (2.32 GB/s)
+SCAN   [warm  ] S0_serial        : median=33.82 ms (1.000x)
+SCAN   [warm  ] S1_static_1T    : median=34.63 ms | ratio/S0=1.0285x [0.9920, 1.0676]
+SCAN   [warm  ] S2_steal_1T     : median=34.20 ms | ratio/S0=1.0112x [0.9774, 1.0250]
+SCAN   [warm  ] S1_static_2T    : median=23.77 ms | ratio/S0=0.7241x [0.5678, 0.7761]
+SCAN   [warm  ] S2_steal_2T     : median=21.64 ms | ratio/S0=0.6360x [0.5467, 0.8777]
+  S2(1T) phases: finder=1.09 ms spec_scan=32.72 ms reconcile=0.032 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=5.31 ms spec_scan=52.74 ms reconcile=0.043 ms fp_disc=0 fallback=0
+SCAN   [cold64] S0_serial        : median=33.05 ms (1.000x)
+SCAN   [cold64] S1_static_1T    : median=33.97 ms | ratio/S0=1.0244x [1.0154, 1.0515]
+SCAN   [cold64] S2_steal_1T     : median=33.91 ms | ratio/S0=1.0284x [1.0254, 1.0410]
+SCAN   [cold64] S1_static_2T    : median=23.26 ms | ratio/S0=0.7019x [0.5780, 0.7532]
+SCAN   [cold64] S2_steal_2T     : median=22.79 ms | ratio/S0=0.6353x [0.5586, 0.7040]
+  S2(1T) phases: finder=1.17 ms spec_scan=32.64 ms reconcile=0.032 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=1.21 ms spec_scan=33.26 ms reconcile=0.058 ms fp_disc=0 fallback=0
+DECODE [warm  ] D0_shipped_1T     : median=99.13 ms (190.4 MB/s)
+DECODE [warm  ] D0_shipped_2T     : median=69.30 ms (272.4 MB/s)
+DECODE [warm  ] D1_serial_open_1T : median=117.78 ms (160.2 MB/s)
+DECODE [warm  ] D3_win_fused_1T   : median=125.97 ms (149.8 MB/s)
+DECODE [warm  ] D3_win_fused_2T   : median=81.29 ms (232.2 MB/s)
+DECODE [warm  ] D3_sink_fused_2T  : median=69.02 ms (273.5 MB/s)
+  ratios: D3(1T)/D1(1T)=1.0642x [1.0441, 1.0770] | D3(2T)/D0(2T)=1.1624x [1.1202, 1.2340] | D3_sink(2T)/D0(2T)=0.9703x [0.9637, 1.0484] | D3(2T)/D3(1T)=0.6403x [0.6247, 0.6787]
+  D3_win(1T) phases: finder=1.18 ms scan=20.58 ms decode=94.44 ms reconcile=7.641 ms assemble=7.60 ms
+  D3_win(2T) sum_phases: finder=1.16 ms scan=25.10 ms decode=110.69 ms reconcile=7.423 ms assemble=7.40 ms
+  D3_sink(2T) sum_phases: finder=1.27 ms scan=24.88 ms decode=109.00 ms reconcile=0.006 ms sink=0.001 ms
+DECODE [cold64] D0_shipped_1T     : median=99.19 ms (190.3 MB/s)
+DECODE [cold64] D0_shipped_2T     : median=70.61 ms (267.3 MB/s)
+DECODE [cold64] D1_serial_open_1T : median=117.40 ms (160.8 MB/s)
+DECODE [cold64] D3_win_fused_1T   : median=125.05 ms (150.9 MB/s)
+DECODE [cold64] D3_win_fused_2T   : median=80.49 ms (234.5 MB/s)
+DECODE [cold64] D3_sink_fused_2T  : median=71.83 ms (262.8 MB/s)
+  ratios: D3(1T)/D1(1T)=1.0738x [1.0542, 1.0828] | D3(2T)/D0(2T)=1.1416x [1.0729, 1.2225] | D3_sink(2T)/D0(2T)=1.0003x [0.9347, 1.1574] | D3(2T)/D3(1T)=0.6389x [0.6047, 0.6786]
+  D3_win(1T) phases: finder=1.23 ms scan=20.82 ms decode=96.01 ms reconcile=7.536 ms assemble=7.52 ms
+  D3_win(2T) sum_phases: finder=1.30 ms scan=21.08 ms decode=98.78 ms reconcile=7.235 ms assemble=7.22 ms
+  D3_sink(2T) sum_phases: finder=1.27 ms scan=20.99 ms decode=119.37 ms reconcile=0.010 ms sink=0.001 ms
+
+=== CORPUS random | compressed=8425852 B (8.04 MiB) ===
+EXACT PASS | blocks=10 decoded=8388608 B (8.00 MiB) hash=0xe17b8d9248e7f0d1 | magics(blk=10,end=1) | prefilter_8k=1976/2106462 (0.0938%) prefilter_1k=16599/2106462 (0.7880%)
+FINDER F0_ref_bitscan (256KiB pfx): 7.462 ms (0.0351 GB/s)
+FINDER [warm  ] F1_stride4_u16_8k : median=6.040 ms (1.40 GB/s)
+FINDER [warm  ] F2_stride4_u64_8k : median=3.563 ms (2.36 GB/s)
+FINDER [warm  ] F3_stride4_u64_1k : median=3.370 ms (2.50 GB/s)
+FINDER [warm  ] F4_chunks32_8k    : median=2.461 ms (3.42 GB/s)
+FINDER [warm  ] F5_chunks32_1k    : median=3.387 ms (2.49 GB/s)
+FINDER [cold64] F1_stride4_u16_8k : median=5.976 ms (1.41 GB/s)
+FINDER [cold64] F2_stride4_u64_8k : median=3.597 ms (2.34 GB/s)
+FINDER [cold64] F3_stride4_u64_1k : median=3.462 ms (2.43 GB/s)
+FINDER [cold64] F4_chunks32_8k    : median=2.552 ms (3.30 GB/s)
+FINDER [cold64] F5_chunks32_1k    : median=3.467 ms (2.43 GB/s)
+SCAN   [warm  ] S0_serial        : median=48.70 ms (1.000x)
+SCAN   [warm  ] S1_static_1T    : median=51.07 ms | ratio/S0=1.0474x [1.0408, 1.0546]
+SCAN   [warm  ] S2_steal_1T     : median=51.16 ms | ratio/S0=1.0473x [1.0436, 1.0549]
+SCAN   [warm  ] S1_static_2T    : median=32.32 ms | ratio/S0=0.6604x [0.6506, 0.6677]
+SCAN   [warm  ] S2_steal_2T     : median=31.98 ms | ratio/S0=0.6571x [0.5724, 0.7492]
+  S2(1T) phases: finder=2.75 ms spec_scan=48.60 ms reconcile=0.029 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=2.56 ms spec_scan=61.44 ms reconcile=0.042 ms fp_disc=0 fallback=0
+SCAN   [cold64] S0_serial        : median=48.74 ms (1.000x)
+SCAN   [cold64] S1_static_1T    : median=51.16 ms | ratio/S0=1.0522x [1.0407, 1.0608]
+SCAN   [cold64] S2_steal_1T     : median=51.05 ms | ratio/S0=1.0489x [1.0455, 1.0529]
+SCAN   [cold64] S1_static_2T    : median=32.36 ms | ratio/S0=0.6681x [0.5950, 0.7438]
+SCAN   [cold64] S2_steal_2T     : median=35.64 ms | ratio/S0=0.7265x [0.6893, 0.8551]
+  S2(1T) phases: finder=2.59 ms spec_scan=48.35 ms reconcile=0.028 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=2.59 ms spec_scan=48.95 ms reconcile=0.042 ms fp_disc=0 fallback=0
+DECODE [warm  ] D0_shipped_1T     : median=146.43 ms (57.3 MB/s)
+DECODE [warm  ] D0_shipped_2T     : median=100.50 ms (83.5 MB/s)
+DECODE [warm  ] D1_serial_open_1T : median=176.56 ms (47.5 MB/s)
+DECODE [warm  ] D3_win_fused_1T   : median=182.21 ms (46.0 MB/s)
+DECODE [warm  ] D3_win_fused_2T   : median=123.16 ms (68.1 MB/s)
+DECODE [warm  ] D3_sink_fused_2T  : median=104.97 ms (79.9 MB/s)
+  ratios: D3(1T)/D1(1T)=1.0328x [1.0175, 1.0555] | D3(2T)/D0(2T)=1.1991x [1.1099, 1.3360] | D3_sink(2T)/D0(2T)=1.0640x [1.0289, 1.0957] | D3(2T)/D3(1T)=0.6808x [0.6206, 0.7095]
+  D3_win(1T) phases: finder=2.73 ms scan=36.59 ms decode=141.83 ms reconcile=1.726 ms assemble=1.72 ms
+  D3_win(2T) sum_phases: finder=2.69 ms scan=36.44 ms decode=141.39 ms reconcile=1.756 ms assemble=1.75 ms
+  D3_sink(2T) sum_phases: finder=2.74 ms scan=35.73 ms decode=142.67 ms reconcile=0.010 ms sink=0.000 ms
+DECODE [cold64] D0_shipped_1T     : median=191.03 ms (43.9 MB/s)
+DECODE [cold64] D0_shipped_2T     : median=175.15 ms (47.9 MB/s)
+DECODE [cold64] D1_serial_open_1T : median=188.94 ms (44.4 MB/s)
+DECODE [cold64] D3_win_fused_1T   : median=206.50 ms (40.6 MB/s)
+DECODE [cold64] D3_win_fused_2T   : median=180.82 ms (46.4 MB/s)
+DECODE [cold64] D3_sink_fused_2T  : median=191.85 ms (43.7 MB/s)
+  ratios: D3(1T)/D1(1T)=1.0312x [1.0196, 1.1534] | D3(2T)/D0(2T)=1.0648x [0.9989, 1.2720] | D3_sink(2T)/D0(2T)=1.2008x [1.1396, 1.3467] | D3(2T)/D3(1T)=0.7323x [0.6083, 0.9084]
+  D3_win(1T) phases: finder=2.76 ms scan=35.61 ms decode=141.08 ms reconcile=1.660 ms assemble=1.65 ms
+  D3_win(2T) sum_phases: finder=2.81 ms scan=58.38 ms decode=225.68 ms reconcile=1.617 ms assemble=1.60 ms
+  D3_sink(2T) sum_phases: finder=5.61 ms scan=64.99 ms decode=244.12 ms reconcile=0.010 ms sink=0.000 ms
+
+=== CORPUS runs | compressed=2113122 B (2.02 MiB) ===
+EXACT PASS | blocks=10 decoded=26214400 B (25.00 MiB) hash=0x4c9c3b8788003ddc | magics(blk=10,end=1) | prefilter_8k=466/528280 (0.0882%) prefilter_1k=4169/528280 (0.7892%)
+FINDER F0_ref_bitscan (256KiB pfx): 7.422 ms (0.0353 GB/s)
+FINDER [warm  ] F1_stride4_u16_8k : median=1.473 ms (1.43 GB/s)
+FINDER [warm  ] F2_stride4_u64_8k : median=0.864 ms (2.45 GB/s)
+FINDER [warm  ] F3_stride4_u64_1k : median=0.819 ms (2.58 GB/s)
+FINDER [warm  ] F4_chunks32_8k    : median=0.603 ms (3.50 GB/s)
+FINDER [warm  ] F5_chunks32_1k    : median=0.825 ms (2.56 GB/s)
+FINDER [cold64] F1_stride4_u16_8k : median=1.534 ms (1.38 GB/s)
+FINDER [cold64] F2_stride4_u64_8k : median=0.914 ms (2.31 GB/s)
+FINDER [cold64] F3_stride4_u64_1k : median=0.915 ms (2.31 GB/s)
+FINDER [cold64] F4_chunks32_8k    : median=0.659 ms (3.21 GB/s)
+FINDER [cold64] F5_chunks32_1k    : median=0.935 ms (2.26 GB/s)
+SCAN   [warm  ] S0_serial        : median=16.07 ms (1.000x)
+SCAN   [warm  ] S1_static_1T    : median=16.75 ms | ratio/S0=1.0423x [0.9891, 1.0825]
+SCAN   [warm  ] S2_steal_1T     : median=15.07 ms | ratio/S0=1.0339x [0.9330, 1.0708]
+SCAN   [warm  ] S1_static_2T    : median=17.34 ms | ratio/S0=1.0411x [0.8626, 1.0833]
+SCAN   [warm  ] S2_steal_2T     : median=15.40 ms | ratio/S0=0.7801x [0.6190, 1.0896]
+  S2(1T) phases: finder=0.59 ms spec_scan=13.91 ms reconcile=0.028 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=0.61 ms spec_scan=14.20 ms reconcile=0.035 ms fp_disc=0 fallback=0
+SCAN   [cold64] S0_serial        : median=14.27 ms (1.000x)
+SCAN   [cold64] S1_static_1T    : median=14.93 ms | ratio/S0=1.0433x [1.0128, 1.0770]
+SCAN   [cold64] S2_steal_1T     : median=15.01 ms | ratio/S0=1.0452x [1.0136, 1.0673]
+SCAN   [cold64] S1_static_2T    : median=9.79 ms | ratio/S0=0.6613x [0.5894, 0.8841]
+SCAN   [cold64] S2_steal_2T     : median=11.54 ms | ratio/S0=0.7860x [0.6379, 1.0523]
+  S2(1T) phases: finder=0.65 ms spec_scan=14.33 ms reconcile=0.028 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=0.68 ms spec_scan=24.79 ms reconcile=0.038 ms fp_disc=0 fallback=0
+DECODE [warm  ] D0_shipped_1T     : median=76.56 ms (342.4 MB/s)
+DECODE [warm  ] D0_shipped_2T     : median=54.37 ms (482.1 MB/s)
+DECODE [warm  ] D1_serial_open_1T : median=70.67 ms (370.9 MB/s)
+DECODE [warm  ] D3_win_fused_1T   : median=101.40 ms (258.5 MB/s)
+DECODE [warm  ] D3_win_fused_2T   : median=53.59 ms (489.1 MB/s)
+DECODE [warm  ] D3_sink_fused_2T  : median=44.24 ms (592.5 MB/s)
+  ratios: D3(1T)/D1(1T)=1.4236x [1.3421, 1.4478] | D3(2T)/D0(2T)=1.0029x [0.9036, 1.0474] | D3_sink(2T)/D0(2T)=0.8066x [0.7650, 0.9241] | D3(2T)/D3(1T)=0.5463x [0.5010, 0.5627]
+  D3_win(1T) phases: finder=0.71 ms scan=9.65 ms decode=70.53 ms reconcile=28.904 ms assemble=28.89 ms
+  D3_win(2T) sum_phases: finder=0.70 ms scan=10.44 ms decode=64.67 ms reconcile=7.511 ms assemble=7.50 ms
+  D3_sink(2T) sum_phases: finder=0.73 ms scan=9.34 ms decode=62.68 ms reconcile=0.005 ms sink=0.000 ms
+DECODE [cold64] D0_shipped_1T     : median=82.11 ms (319.3 MB/s)
+DECODE [cold64] D0_shipped_2T     : median=54.22 ms (483.5 MB/s)
+DECODE [cold64] D1_serial_open_1T : median=72.43 ms (361.9 MB/s)
+DECODE [cold64] D3_win_fused_1T   : median=105.17 ms (249.2 MB/s)
+DECODE [cold64] D3_win_fused_2T   : median=55.18 ms (475.1 MB/s)
+DECODE [cold64] D3_sink_fused_2T  : median=46.92 ms (558.7 MB/s)
+  ratios: D3(1T)/D1(1T)=1.4401x [1.4314, 1.4678] | D3(2T)/D0(2T)=0.9988x [0.8572, 1.0455] | D3_sink(2T)/D0(2T)=0.8155x [0.7880, 0.9062] | D3(2T)/D3(1T)=0.5184x [0.4921, 0.5504]
+  D3_win(1T) phases: finder=0.73 ms scan=9.90 ms decode=64.07 ms reconcile=29.089 ms assemble=29.08 ms
+  D3_win(2T) sum_phases: finder=1.00 ms scan=9.47 ms decode=73.55 ms reconcile=7.677 ms assemble=7.66 ms
+  D3_sink(2T) sum_phases: finder=0.72 ms scan=9.30 ms decode=65.26 ms reconcile=0.005 ms sink=0.000 ms
+
+=== CORPUS multistream | compressed=3066833 B (2.92 MiB) ===
+EXACT PASS | blocks=24 decoded=16000000 B (15.26 MiB) hash=0xc554bc95a0565bd6 | magics(blk=24,end=8) | prefilter_8k=846/766707 (0.1103%) prefilter_1k=5918/766707 (0.7719%)
+FINDER F0_ref_bitscan (256KiB pfx): 8.016 ms (0.0327 GB/s)
+FINDER [warm  ] F1_stride4_u16_8k : median=2.160 ms (1.42 GB/s)
+FINDER [warm  ] F2_stride4_u64_8k : median=1.267 ms (2.42 GB/s)
+FINDER [warm  ] F3_stride4_u64_1k : median=1.193 ms (2.57 GB/s)
+FINDER [warm  ] F4_chunks32_8k    : median=0.881 ms (3.48 GB/s)
+FINDER [warm  ] F5_chunks32_1k    : median=1.198 ms (2.56 GB/s)
+FINDER [cold64] F1_stride4_u16_8k : median=2.215 ms (1.38 GB/s)
+FINDER [cold64] F2_stride4_u64_8k : median=1.343 ms (2.28 GB/s)
+FINDER [cold64] F3_stride4_u64_1k : median=1.297 ms (2.36 GB/s)
+FINDER [cold64] F4_chunks32_8k    : median=1.009 ms (3.04 GB/s)
+FINDER [cold64] F5_chunks32_1k    : median=1.340 ms (2.29 GB/s)
+SCAN   [warm  ] S0_serial        : median=30.39 ms (1.000x)
+SCAN   [warm  ] S1_static_1T    : median=31.87 ms | ratio/S0=1.0077x [0.9833, 1.0977]
+SCAN   [warm  ] S2_steal_1T     : median=30.89 ms | ratio/S0=1.0265x [0.9547, 1.0830]
+SCAN   [warm  ] S1_static_2T    : median=18.88 ms | ratio/S0=0.6563x [0.5210, 0.7014]
+SCAN   [warm  ] S2_steal_2T     : median=18.29 ms | ratio/S0=0.6013x [0.5455, 0.6827]
+  S2(1T) phases: finder=3.11 ms spec_scan=49.46 ms reconcile=0.034 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=1.56 ms spec_scan=34.11 ms reconcile=0.042 ms fp_disc=0 fallback=0
+SCAN   [cold64] S0_serial        : median=29.48 ms (1.000x)
+SCAN   [cold64] S1_static_1T    : median=31.55 ms | ratio/S0=1.0165x [0.9707, 1.0530]
+SCAN   [cold64] S2_steal_1T     : median=29.99 ms | ratio/S0=1.0175x [0.9688, 1.0389]
+SCAN   [cold64] S1_static_2T    : median=22.45 ms | ratio/S0=0.7356x [0.6275, 0.8003]
+SCAN   [cold64] S2_steal_2T     : median=23.18 ms | ratio/S0=0.6853x [0.5912, 0.9164]
+  S2(1T) phases: finder=0.91 ms spec_scan=28.47 ms reconcile=0.039 ms fp_disc=0 fallback=0
+  S2(2T) sum_thread_phases: finder=0.96 ms spec_scan=39.90 ms reconcile=0.050 ms fp_disc=0 fallback=0
+DECODE [warm  ] D0_shipped_1T     : median=109.74 ms (145.8 MB/s)
+DECODE [warm  ] D0_shipped_2T     : median=114.03 ms (140.3 MB/s)
+DECODE [warm  ] D1_serial_open_1T : median=99.98 ms (160.0 MB/s)
+DECODE [warm  ] D3_win_fused_1T   : median=105.58 ms (151.5 MB/s)
+DECODE [warm  ] D3_win_fused_2T   : median=96.63 ms (165.6 MB/s)
+DECODE [warm  ] D3_sink_fused_2T  : median=110.87 ms (144.3 MB/s)
+  ratios: D3(1T)/D1(1T)=1.0418x [1.0003, 1.0565] | D3(2T)/D0(2T)=0.8622x [0.8335, 0.9507] | D3_sink(2T)/D0(2T)=0.9762x [0.9387, 1.0959] | D3(2T)/D3(1T)=0.9143x [0.8809, 0.9333]
+  D3_win(1T) phases: finder=0.98 ms scan=18.12 ms decode=79.89 ms reconcile=6.299 ms assemble=6.28 ms
+  D3_win(2T) sum_phases: finder=0.98 ms scan=35.02 ms decode=119.19 ms reconcile=6.207 ms assemble=6.19 ms
+  D3_sink(2T) sum_phases: finder=1.04 ms scan=38.59 ms decode=157.50 ms reconcile=0.012 ms sink=0.001 ms
+DECODE [cold64] D0_shipped_1T     : median=88.67 ms (180.4 MB/s)
+DECODE [cold64] D0_shipped_2T     : median=62.51 ms (255.9 MB/s)
+DECODE [cold64] D1_serial_open_1T : median=101.49 ms (157.7 MB/s)
+DECODE [cold64] D3_win_fused_1T   : median=109.22 ms (146.5 MB/s)
+DECODE [cold64] D3_win_fused_2T   : median=73.16 ms (218.7 MB/s)
+DECODE [cold64] D3_sink_fused_2T  : median=61.68 ms (259.4 MB/s)
+  ratios: D3(1T)/D1(1T)=1.0598x [0.9528, 1.0906] | D3(2T)/D0(2T)=1.1703x [0.9743, 1.2528] | D3_sink(2T)/D0(2T)=0.9977x [0.9554, 1.0676] | D3(2T)/D3(1T)=0.7042x [0.6559, 0.8012]
+  D3_win(1T) phases: finder=1.03 ms scan=18.48 ms decode=81.38 ms reconcile=6.423 ms assemble=6.40 ms
+  D3_win(2T) sum_phases: finder=1.13 ms scan=19.41 ms decode=97.62 ms reconcile=6.498 ms assemble=6.47 ms
+  D3_sink(2T) sum_phases: finder=1.88 ms scan=26.96 ms decode=131.88 ms reconcile=0.015 ms sink=0.001 ms
+
+VmHWM: 446792 KiB (436.32 MiB)
