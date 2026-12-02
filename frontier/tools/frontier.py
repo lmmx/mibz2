@@ -1940,6 +1940,8 @@ def finish_review(cid, number, head, *, cancelled=False, session=None):
                 if lease.get("phase") != "integration" or lease.get("session") != session:
                     sys.exit(f"moved-head merge of an open claim: {cid} is not in integration "
                              f"under session {session}")
+                if not re.fullmatch(r"[0-9a-f]{16}", lease.get("instance", "")):
+                    sys.exit("moved-head merge of an open claim needs a valid recorded checkout instance")
                 _same_instance_or_exit(lease, f"{cid} session {session}")
             if not _merged_pr_head_descends(number, lease.get("pr_head"), head, merge):
                 sys.exit("merged PR head does not descend from recorded integration head")

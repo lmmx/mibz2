@@ -1958,6 +1958,24 @@ class TestFrontierStress(unittest.TestCase):
                 reviewer.finish_review("c1", 42, moved, cancelled=True, session=session)
         self.assertFalse(reviewer.holds()["c1"][1].get("released"))
 
+    def test_moved_head_open_claim_refuses_unproven_instance(self):
+        """A public session cannot attest ownership without a valid recorded instance."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
+        other = _load_frontier_module(self.sb.clone("other"))
+        original = reviewer.holds()["c1"][1]
+        for instance in (None, "", "not-an-instance"):
+            with self.subTest(instance=instance):
+                sha = reviewer.holds()["c1"][0]
+                legacy = {k: v for k, v in original.items() if k != "instance"}
+                if instance is not None:
+                    legacy["instance"] = instance
+                self.assertTrue(reviewer.write_lease("c1", legacy, sha, sha)[0])
+                for mod in (reviewer, other):
+                    with mock.patch.object(mod, "read_pr", return_value=merged):
+                        with self.assertRaisesRegex(SystemExit, "recorded checkout instance"):
+                            mod.finish_review("c1", 42, moved, session=session)
+                self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
     def test_moved_head_open_claim_refuses_parked_lease(self):
         """A yielded (parked) integration no longer belongs to its former session."""
         reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
