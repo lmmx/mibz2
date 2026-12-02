@@ -185,6 +185,192 @@ class EditorialTests(unittest.TestCase):
                 e.acquire(f, key, "test")
 
 
+
+class RelevantEvidenceTests(unittest.TestCase):
+    """#2220 replay: shared-file churn must not re-attract; material change must."""
+
+    def setUp(self):
+        import hashlib, json
+        self.h = lambda s: hashlib.sha1(s.encode()).hexdigest()
+        self.delta = "frontier/deltas/2026-11-30-atlas-sparse-limits.md"
+        self.prod = "frontier/atlas/products/2026-11-30-sparse-limits.md"
+        self.cat = "frontier/atlas/catalog.json"
+        self.dec = "docs/journal/decisions.md"
+        self.dead = "frontier/dead-ends.tsv"
+        self.tool = "frontier/tools/frontier.py"
+        self.catalog = {"schema": 1, "targets": [], "families": [
+            {"id": "own", "source": {"path": self.prod}, "note": "obstruction"},
+            {"id": "other", "source": {"path": "frontier/atlas/products/other.md"}}]}
+        self.files = {
+            self.delta: "claim: atlas\n", self.prod: "result\n",
+            self.cat: json.dumps(self.catalog),
+            self.dec: "# Decisions\n\n## 1 Dec: atlas\nsee 2026-11-30-atlas-sparse-limits\n",
+            self.dead: "claim\tverdict\nfused\tSTOP\natlas\tSTOP scoped\n",
+            self.tool: "code\n",
+        }
+        self.dumps = json.dumps
+
+    def fp(self, sources, kind="mining", users=("atlas",), files=None):
+        files = files or self.files
+        c = {"key": "a" * 24, "sources": sorted(sources), "kind": kind, "users": list(users)}
+        blobs = {p: self.h(v) for p, v in files.items()}
+        e.refine_fingerprints({"k": c}, blobs, files.__getitem__)
+        return c
+
+    def changed(self, **edits):
+        return {**self.files, **edits}
+
+    def test_unrelated_catalog_entry_does_not_invalidate_but_own_entry_does(self):
+        src = [self.delta, self.prod, self.cat]
+        base = self.fp(src)["evidence_fingerprint"]
+        grown = {**self.catalog, "families": self.catalog["families"] + [{"id": "new", "source": {"path": "x"}}]}
+        self.assertEqual(self.fp(src, files=self.changed(**{self.cat: self.dumps(grown)}))["evidence_fingerprint"], base)
+        own = {**self.catalog, "families": [{**self.catalog["families"][0], "note": "revised"},
+                                            self.catalog["families"][1]]}
+        self.assertNotEqual(self.fp(src, files=self.changed(**{self.cat: self.dumps(own)}))["evidence_fingerprint"], base)
+        self.assertNotEqual(self.fp(src, files=self.changed(**{self.cat: "{not json"}))["evidence_fingerprint"], base)
+
+    def test_unmatched_shared_file_fails_closed_to_whole_blob(self):
+        src = [self.delta, self.cat]  # no catalog entry names this work
+        base = self.fp(src, users=())
+        grown = {**self.catalog, "families": self.catalog["families"] + [{"id": "new"}]}
+        after = self.fp(src, users=(), files=self.changed(**{self.cat: self.dumps(grown)}))
+        self.assertNotEqual(after["evidence_fingerprint"], base["evidence_fingerprint"])
+
+    def test_append_only_ledgers_scope_to_naming_rows_and_sections(self):
+        src = [self.delta, self.dec, self.dead]
+        base = self.fp(src)["evidence_fingerprint"]
+        files = self.changed(**{self.dec: self.files[self.dec] + "\n## 2 Dec: unrelated\nother\n",
+                                self.dead: self.files[self.dead] + "other\tKILL\n"})
+        self.assertEqual(self.fp(src, files=files)["evidence_fingerprint"], base)
+        named = self.changed(**{self.dec: self.files[self.dec] + "\n## 2 Dec\n2026-11-30-atlas-sparse-limits revisited\n"})
+        self.assertNotEqual(self.fp(src, files=named)["evidence_fingerprint"], base)
+        row = self.changed(**{self.dead: self.files[self.dead] + "atlas\tREFUTED\n"})
+        self.assertNotEqual(self.fp(src, files=row)["evidence_fingerprint"], base)
+
+    def test_shared_tool_code_is_context_for_mining_not_for_positive_results(self):
+        src = [self.delta, self.tool]
+        files = self.changed(**{self.tool: "changed by later work\n"})
+        self.assertEqual(self.fp(src)["evidence_fingerprint"], self.fp(src, files=files)["evidence_fingerprint"])
+        self.assertNotEqual(self.fp(src, "review")["evidence_fingerprint"],
+                            self.fp(src, "review", files=files)["evidence_fingerprint"])
+
+    def test_dedicated_evidence_and_delta_changes_still_invalidate(self):
+        src = [self.delta, self.prod, self.cat, self.tool]
+        base = self.fp(src)["evidence_fingerprint"]
+        self.assertNotEqual(self.fp(src, files=self.changed(**{self.prod: "renewed registration\n"}))["evidence_fingerprint"], base)
+        self.assertNotEqual(self.fp(src, files=self.changed(**{self.delta: "amended\n"}))["evidence_fingerprint"], base)
+
+    def test_without_shared_sources_the_identity_is_the_legacy_one(self):
+        c = self.fp([self.delta, self.prod])
+        self.assertEqual(c["evidence_fingerprint"], c["legacy_fingerprint"])
+
+    def _f(self, then_files, *, log_rc=0):
+        from types import SimpleNamespace
+        commit = "c" * 40
+        def git(*args):
+            if args[0] == "log":
+                return log_rc, commit
+            if args[0] == "ls-tree":
+                ref = args[3]
+                if ref != commit:
+                    return 1, ""
+                paths = args[5:]
+                return 0, "\n".join(f"100644 blob {self.h(then_files[p])}\t{p}" for p in paths if p in then_files)
+            if args[0] == "show":
+                ref, path = args[1].split(":", 1)
+                return (0, then_files[path]) if path in then_files else (1, "")
+            return 1, ""
+        return SimpleNamespace(git=git)
+
+    def test_migration_accepts_only_proven_equal_relevant_evidence(self):
+        src = [self.delta, self.prod, self.cat]
+        old = self.files
+        grown = {**self.catalog, "families": self.catalog["families"] + [{"id": "new"}]}
+        now = self.changed(**{self.cat: self.dumps(grown)})
+        cand = self.fp(src, files=now)
+        legacy_old = e.digest({p: self.h(old[p]) for p in src})
+        receipt = {"topic": cand["key"], "evidence_fingerprint": legacy_old,
+                   "disposition": "not-news", "reason": "scoped null"}
+        self.assertFalse(e.valid_receipt(cand, receipt))
+        migrated = e.migrate_receipt(self._f(old), "p" * 40, cand, receipt)
+        self.assertTrue(e.valid_receipt(cand, migrated))
+        self.assertEqual(migrated["migrated_from"], legacy_old)
+        # Own entry changed since the receipt: remains invalid (material).
+        own = {**self.catalog, "families": [{**self.catalog["families"][0], "note": "revised"}]}
+        cand2 = self.fp(src, files=self.changed(**{self.cat: self.dumps(own)}))
+        self.assertFalse(e.valid_receipt(cand2, e.migrate_receipt(self._f(old), "p" * 40, cand2, receipt)))
+        # Unreconstructable history or unreadable git: never falsely settled.
+        wrong = {**receipt, "evidence_fingerprint": "0" * 64}
+        self.assertFalse(e.valid_receipt(cand, e.migrate_receipt(self._f(old), "p" * 40, cand, wrong)))
+        self.assertFalse(e.valid_receipt(cand, e.migrate_receipt(self._f(old, log_rc=1), "p" * 40, cand, receipt)))
+        # A receipt naming the current legacy identity is unchanged evidence.
+        same = {**receipt, "evidence_fingerprint": cand["legacy_fingerprint"]}
+        self.assertTrue(e.valid_receipt(cand, e.migrate_receipt(self._f({}), "p" * 40, cand, same)))
+
+
+class AdministrativeDemandTests(unittest.TestCase):
+    def test_editorial_records_do_not_attract_their_own_mining(self):
+        blobs = {"frontier/deltas/a.md": "1", "frontier/deltas/b.md": "2", "frontier/deltas/c.md": "3",
+                 "frontier/editorial/" + "a" * 24 + ".json": "4", "docs/site/blog/2026-11-01-p.md": "5",
+                 "docs/notebook/r.md": "6"}
+        deltas = {"frontier/deltas/a.md": {"claim": "none", "evidence": "frontier/editorial/" + "a" * 24 + ".json"},
+                  "frontier/deltas/b.md": {"claim": "card", "evidence": "docs/site/blog/2026-11-01-p.md"},
+                  "frontier/deltas/c.md": {"claim": "research", "evidence": "docs/site/blog/2026-11-01-p.md docs/notebook/r.md"}}
+        got = e.mine_work({}, sorted(deltas), deltas, blobs, [{"id": "card"}])
+        self.assertEqual([c["finding"] for c in got.values()], ["Unmined research contribution: c.md"])
+
+    def test_duplicate_integration_receipts_collapse_2187_2188(self):
+        head, squash, other = "38e3101149a4525b9fc246a9b4d957c6789c5db1", "9d40883dab19fc530d3272198ad440ebd21844a1", "dba0e839998a53f6d8481d4ad0a11faf219d133b"
+        a = {"claim": "none", "outcome": "done", "evidence":
+             f"PR #2139 (exact head {head}, squash {squash}); PR #2134 (audited at {other}, not merged)"}
+        b = {"claim": "none", "outcome": "done", "evidence":
+             f"PR #2139 (head {head}, squash {squash}); PR #2134 (head {other}, review comment #7333799200)"}
+        self.assertEqual(e.receipt_identity(a), e.receipt_identity(b))
+        paths = ["frontier/deltas/2026-12-02-buzzsaw-journal-review-integration.md",
+                 "frontier/deltas/2026-12-02-buzzsaw-transcript-integration.md"]
+        blobs = {p: str(i) for i, p in enumerate(paths)}
+        got = e.mine_work({}, paths, dict(zip(paths, (b, a))), blobs)
+        self.assertEqual(len(got), 1)
+        only = next(iter(got.values()))
+        self.assertEqual(only["sources"], sorted(paths))
+        self.assertEqual(only["duplicates"], [paths[1]])
+        # A different exact head, outcome or any non-PR evidence keeps distinct records.
+        self.assertNotEqual(e.receipt_identity({**a, "evidence": a["evidence"].replace(head, "f" * 40)}),
+                            e.receipt_identity(b))
+        self.assertNotEqual(e.receipt_identity({**a, "outcome": "partial"}), e.receipt_identity(b))
+        self.assertIsNone(e.receipt_identity({**a, "evidence": a["evidence"] + "; docs/notebook/r.md"}))
+        self.assertIsNone(e.receipt_identity({"evidence": "docs/notebook/r.md"}))
+
+    def test_batch_is_bounded_and_skips_without_redoing(self):
+        from unittest import mock
+        import datetime as dt
+        from types import SimpleNamespace
+        t0 = dt.datetime(2026, 12, 2, 12, tzinfo=dt.timezone.utc)
+        f = SimpleNamespace(now=lambda: t0)
+        keys = [f"{i:024x}" for i in range(9)]
+        with self.assertRaises(ValueError):
+            e.acquire_batch(f, keys, "a")
+        calls = []
+        def fake(f, key, by, *, session, deadline, blog_tree):
+            calls.append((key, session, deadline, blog_tree))
+            if key == keys[1]:
+                raise ValueError("acquisition lost or refused; refresh and choose other work: lost")
+            if key == keys[2]:
+                raise ValueError("settled: already assessed")
+            if key == keys[4]:
+                raise ValueError("live hold capacity reached")
+            return {"topic": key, "expires": (t0 + dt.timedelta(minutes=30)).isoformat(),
+                    "blog_tree": "tree", "session": session}
+        with mock.patch.object(e, "acquire", side_effect=fake):
+            leases, skipped = e.acquire_batch(f, keys[:6], "a")
+        self.assertEqual([l["topic"] for l in leases], [keys[0], keys[3]])
+        self.assertEqual([k for k, _ in skipped], [keys[1], keys[2], keys[4]])  # global stop at 4
+        self.assertEqual(len({c[1] for c in calls}), 1)
+        self.assertEqual({c[2] for c in calls}, {t0 + dt.timedelta(minutes=e.LEASE_MINUTES)})
+        self.assertEqual([c[3] for c in calls], [None, "tree", "tree", "tree", "tree"])
+
+
 class ReservationTests(unittest.TestCase):
     """The real shared hold and admission CAS, two independent clones, no GitHub."""
 
@@ -234,6 +420,32 @@ class ReservationTests(unittest.TestCase):
                 self.assertNotEqual(recovered["instance"], lease["instance"])
                 with self.assertRaises(SystemExit):
                     winner.mine(cid, lease["session"])
+
+    def test_batch_cas_per_target_loser_skips_holder_keeps(self):
+        import tempfile
+        from unittest import mock
+        import test_frontier as tf
+        with tempfile.TemporaryDirectory() as temp:
+            sb = tf.FrontierSandbox(pathlib.Path(temp))
+            a, b = [tf._load_frontier_module(sb.clone(n)) for n in ("batch-a", "batch-b")]
+            keys = [e.work_key(f"frontier/deltas/{n}.md") for n in ("x", "y", "z")]
+            cands = {k: {"key": k, "evidence_fingerprint": "f" * 64, "sources": ["docs/premise.md"]}
+                     for k in keys}
+            def snap(f, *_args):
+                return {"pin": f.git("rev-parse", "origin/master")[1], "blog_tree": "t",
+                        "candidates": cands, "receipts": {}, "posts": {}, "cards": []}
+            with (mock.patch.object(e, "read_snapshot", side_effect=snap),
+                  mock.patch.object(a, "read_open_prs", return_value=([], None)),
+                  mock.patch.object(b, "read_open_prs", return_value=([], None))):
+                other = e.acquire(b, keys[1], "batch-b")
+                leases, skipped = e.acquire_batch(a, keys, "batch-a")
+            self.assertEqual([l["topic"] for l in leases], [keys[0], keys[2]])
+            self.assertEqual([k for k, _ in skipped], [keys[1]])
+            self.assertEqual(len({l["session"] for l in leases}), 1)
+            self.assertEqual(len({l["expires"] for l in leases}), 1)
+            for l in leases:
+                a.mine(e.lease_id(l["topic"]), l["session"])
+            b.mine(e.lease_id(keys[1]), other["session"])
 
 
 if __name__ == "__main__":
