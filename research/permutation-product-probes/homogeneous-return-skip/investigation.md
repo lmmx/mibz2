@@ -43,3 +43,22 @@ RSS, and one bounded implementation/proof contribution. No corpus download,
 workstation run, production change, catalogue import or adoption registration.
 The useful deliverable is the exact operation, proof and cost limitation, with
 raw results and one receipt. Earlier frozen negative results remain unchanged.
+
+## Initial result and bounded extension
+
+Implementation cd68b16c passed 83,588 exhaustive and 4,000 seeded queries,
+17 malformed fixtures and both huge certificates in run2 (2.634 CPU seconds,
+12,544 KiB RSS). The alternating rotations required n-1 excursions, retaining
+the negative finding. Run1 did not execute: /usr/bin/time was unavailable; its
+stderr is retained and run2 used Python's standard-library resource accounting.
+
+Before further execution, extend the same operation to a sparse original-row
+domain D described by its source bands, because nested-return-induction retains
+original sparse coordinates. Images must partition exactly D; no rank mapping
+is hidden. A coordinate interval anchor set denotes its intersection with D.
+Default horizon becomes |D|, not the coordinate universe bound. Freeze 500
+seeded sparse relabellings x -> 3*x+7 against the dense oracle, gap-start rejection,
+and a two-component huge cyclic walk whose 2*m transitions use four excursions.
+No new timing claim, criterion relaxation or budget reset. Remove optional
+word coalescing so query metadata work does not hide arbitrary byte comparisons;
+one nonempty repetition record per excursion is an adequate exact contract.
