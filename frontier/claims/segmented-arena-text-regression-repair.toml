@@ -1,0 +1,45 @@
+id = "segmented-arena-text-regression-repair"
+title = "Repair or revert the Segmented scratch arena's (#2341) text wall regression at 4, 8 and 12 threads, which fails the 0.5.24 i9 release gate"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1      # on release-0-5-24's shortest completion path (RELEASING §2a, §3.5): inherits P1
+status = "open"
+pr = 0
+owned_paths = ["src/bwt.rs", "src/coop.rs"]
+mechanisms = ["release", "segmented-walk", "regression-gate"]
+needs_louis = ""
+question = """
+The §3.5 physical i9 pre-release gate for v0.5.24 (`release-preflight/20261202T220240Z`, origin/evidence 4550a447, sha256 43dbdf76…817c) is a VALID FAIL: candidate 4806dd53 (#2341, the Segmented scratch arena with decoupled flush) against v0.5.23 76f3a3ae gives text wall 4T 1.0235 [1.0044, 1.0430], 8T 1.0635 [1.0458, 1.0814], 12T 1.0437 [1.0136, 1.0747]. Wikidata is clean at every count (4T 0.968 faster). Text CPU falls at every count (0.948-0.993) and text peak RSS falls 8-16%, so wall rises while work falls: a longer critical path, not more work. `bench/clock_modes.py`: text 8T has every run of both arms in the fast mode, and the same-mode paired ratio (base over candidate) is 0.9403 [0.9248, 0.9562]. 4T is 0.977 (fast mode) and 12T same-mode 0.9694, so this is a decoder change, not mode occupancy.
+
+Unlike 0.5.23's text failure, text executes the changed code: every text block falls back to the Segmented walk (2026-11-30 notebook), and #2341 rewrote it (src/bwt.rs) and the team room walk (src/coop.rs).
+
+Candidate mechanisms, from the diff, not yet measured:
+(1) `SegScratch::prepare_arena` zero-fills the arena (`Vec::resize(bytes, 0)`) and link table serially on the caller before the walk. The old `reserve(cap)` touched no memory.
+(2) In the team walk `coop::traverse`, every 512-byte chunk claim is a `fetch_add` on one shared `used_chunks` counter. Adjacent `ChunkLink`s written by different threads share cache lines. Both are shared-line traffic on the team's critical path.
+(3) The single-core room walk's full 256-step tiles with a split flush change per-block latency. CI's 1T text is −4.3%, though, so the 1T walk is unlikely to be the cause.
+
+**VM readback (22:45Z, same session, recorded after the claim was drafted):** the bundle's own `ab-base` and `ab-candidate`, run on the reproduced pinned text (2,378,190 compressed bytes, same v0.5.22 source) on a 4-vCPU Xeon 8573C VM with 30 interleaved rounds, give candidate/base wall: `mibz2` 1T 0.955 [0.899, 1.015], 2T 0.999 [0.960, 1.038], 3T 0.930 [0.897, 0.965], 4T 0.951 [0.913, 0.990]; `mibz2-occ-3-12` 4T 0.910 [0.874, 0.948]; `mibz2-workers-lazy` 4T 0.972 [0.931, 1.016]. The regression does **not** reproduce on the VM in any plan, so a VM cannot discriminate it. Leading hypothesis (unmeasured): the regression depends on cache size. Lanes claim 512-byte chunks from one sequential counter, so a segment's chunks are strided among other lanes' chunks, and `SegScratch::assemble` / `for_each_chunk` copies with a jump every 512 bytes. On the VM's 260 MB LLC that costs nothing. On the i9's 20 MB L3, six or more workers' working sets spill, and the broken streaming reaches DRAM at the DRAM-bound middle counts. Smallest repair to price: lane-local contiguous chunk batches, so each segment's bytes are contiguous in runs of several KB (exact-bound slack of L·batch per scratch), or software prefetch of the next chunk in `for_each_chunk`. Only the i9 can judge it: a registered paired diagnostic recipe, candidate variant(s) against v0.5.23 on text at 4, 8 and 12T, then the full gate.
+
+Discriminate with the bundle's own binaries (ab-base and ab-candidate, sha256 in inputs.txt) on the pinned text at the thread counts a VM can run. Then try the smallest repair that keeps the memory gain: an uninitialised or calloc'd arena, or lane-local chunk batches with padded links. Revert #2341 only if repair fails. Any change to worker cost re-runs §5c, then a fresh §3.5 preflight against v0.5.23 on the new pin.
+"""
+why = """
+P1 by dependency: release-0-5-24 is blocked on this regression (RELEASING §3.5: block publication, repair or revert through the normal frontier, then validate the new candidate). #2341's 8-17% peak-memory reduction is worth keeping, so repair comes before revert when it is credible.
+"""
+stop_test = """
+Frozen before data: done when a new release candidate on master containing this claim's change (repair or revert) has (1) passed CI, including Miri on changed unsafe and byte parity against libbzip2, plus B5 review for new or changed unsafe; (2) a recorded §5c recalibration verdict at its exact pin; (3) a `bench-release-preflight` bundle against v0.5.23 (76f3a3ae), read with `release_preflight.py judge` under the unchanged rule, that is VALID PASS, with text 4T, 8T and 12T no longer wholly above 1. Stop and revert #2341 instead if, after the smallest discriminating repair and one distinct follow-up mechanism, a registered i9 paired run on text still shows the repaired candidate wholly slower than v0.5.23 at 4T, 8T or 12T. A VM run cannot discharge or trigger this, because the regression does not reproduce there. No repeat of the 4806dd53 preflight to chase a pass.
+"""
+done_when = """
+A passing preflight receipt for the new candidate is recorded in a delta and release-0-5-24 is resumed to publish.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "frontier/deltas/2026-12-02-release-0-5-24-preflight-fail.md",
+  "src/bwt.rs",
+  "src/coop.rs",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2341",
+  "frontier/claims/release-0-5-24.toml",
+  "frontier/claims/segmented-scratch-rss-trim-rescue.toml",
+]
