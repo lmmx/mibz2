@@ -1355,7 +1355,8 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); it fails closed "
                  "until a well-formed lease replaces it (frontier/README.md)")
     is_live = live(lease)
-    if is_live and admission and lease.get("purpose") == "consolidation":
+    if (is_live and admission and lease.get("purpose") == "consolidation"
+            and lease.get("phase") is None):
         sys.exit(f"{cid}'s consolidation is still held by {lease.get('holder')}; "
                  "its holder integrates it, or wait for release or expiry")
     if orphan_recovery and is_live and lease.get("phase") is None:

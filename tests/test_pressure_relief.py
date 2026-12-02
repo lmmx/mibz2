@@ -202,8 +202,8 @@ class LiveAdapterTests(unittest.TestCase):
         claims = {"two": {"id": "two", "status": "idea"}}
         prs = [self.pr(45, "two")]
         out = p.sensed_frontier([], claims=claims, all_holds={
-            "two": ("s", {"holder": "a", "purpose": "consolidation", "live": False})
-        }, live=_live, prs=prs, shapes={45: True})
+            "two": ("s", {"holder": "a", "purpose": "consolidation", "base": self.H, "live": False})
+        }, live=_live, prs=prs, shapes={45: True}, ancestry={(self.H, self.H): True})
         self.assertEqual(list(out["eligible"]), [f"integration:45:{self.H}"])
         self.assertIn("integrates this admission PR", "\n".join(p.frontier_lines(out)))
         unknown = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs,
@@ -961,3 +961,29 @@ class RecoveryAdapterParityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ParkedConsolidationProjectionTests(unittest.TestCase):
+    def test_phase_and_lineage_guards(self):
+        h = "a" * 40
+        base = {"purpose": "consolidation", "phase": "parked", "pr": 7,
+                "base": h, "holder": "producer", "live": True}
+        cases = [
+            ({}, True, "eligible"),
+            ({"phase": None}, True, "held"),
+            ({"phase": "integration", "expires": "2999-01-01T00:00:00+00:00"}, True, "held"),
+            ({"phase": "integration", "expires": "2000-01-01T00:00:00+00:00"}, True, "eligible"),
+            ({"phase": "integration", "expires": "bad"}, True, "unknown"),
+            ({"_malformed": "bad"}, True, "blocked"),
+            ({"pr": 8}, True, "blocked"),
+            ({"phase": None, "live": False, "terminal": h, "pr": 8}, True, "blocked"),
+            ({}, False, "blocked"),
+            ({}, None, "unknown"),
+        ]
+        for status in ("idea", "blocked"):
+            for change, ancestry, expected in cases:
+                with self.subTest(status=status, change=change, ancestry=ancestry):
+                    action = p.integration_action(7, h, "c", claims={"c": {"id": "c", "status": status}},
+                        all_holds={"c": ("tip", {**base, **change})}, live=_live,
+                        shape=True, card={"id": "c", "status": status}, ancestry={(h, h): ancestry})
+                    self.assertEqual(action.state, expected)
