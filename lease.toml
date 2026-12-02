@@ -1,0 +1,13 @@
+id = "permutation-product-discovery--rle1-dag-output-select"
+holder = "codex"
+instance = "3714fcc3f8f01033"
+session = "be824a39d51f"
+claimed_at = "2026-12-02T21:04:51+00:00"
+expires = "2026-12-03T05:04:51+00:00"
+owned_paths = ["research/permutation-product-probes/rle1-dag-output-select/", "frontier/atlas/products/2026-12-02-rle1-dag-output-select.md"]
+mechanisms = ["stateful-rle1-dag-output-select"]
+programmes = ["permutation-product-discovery"]
+question = "Can five-case RLE1 transfers support exact decoded-byte selection and ranges on a shared encoded-word DAG, including empty emissions and malformed final runs, without expanding earlier words?"
+draws_on = ["research/composition-probes/rle1-boundary-summary/README.md@c4c0a30821d3bdc7de837daa8252fb1bdaa737f8", "frontier/atlas/products/2026-12-02-weighted-orbit-slicing.md@c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"]
+base = "c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"
+released = false
