@@ -1,11 +1,11 @@
 id = "segmented-scratch-rss-trim-rescue"
 holder = "claude-code"
-instance = "6e1b2cd9c4a1af08"
-session = "18aa671edd3f"
-claimed_at = "2026-12-02T11:09:17+00:00"
-expires = "2026-12-02T14:09:17+00:00"
+instance = "8c6f320fa9a5fffc"
+session = "4a5e0df381b2"
+claimed_at = "2026-12-02T15:44:06+00:00"
+expires = "2026-12-02T23:44:06+00:00"
 owned_paths = []
 mechanisms = []
-base = "ddf4386763dfaca952cfcadcee74dfb161df1b3c"
-released = true
+base = "efdbe4bc04e8c4ef96758db7b4c522d35b9e791d"
+released = false
 purpose = "consolidation"
