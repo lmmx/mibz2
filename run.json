@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 6,
+  "blocked": 0,
   "custodian": "8d212248604281c8",
   "custody_deadline": "2026-12-02T18:52:43Z",
   "mode": "swarm",
-  "reason": "Shared runtime GitHub authentication failed after launch (HTTP 401; git fetch cannot authenticate). No acquired holds reported. Native archives=0; verified terminal retirements=0; outstanding custody=6. No refill. Remote departure checks unavailable; clones retained.",
+  "reason": "Transient authentication recovered. Four native completed peers have passed independent depart checks; ownership verification pending. Two peers remain active in their original take-one turns, no reactivation or refill. Native archives=0; verified terminal retirements=0; outstanding custody=6.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T16:52:43Z",
   "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-02T16:59:45Z"
+  "updated_at": "2026-12-02T17:01:15Z"
 }
