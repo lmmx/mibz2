@@ -1,0 +1,11 @@
+action = "merge-aggregate-budget"
+by = "codex"
+claim = "input-window-rss-trim-rescue"
+critical = false
+declared_at = 1796208521
+dep = "pr:2232@3b75e419ac40f29ce067d6630416be6339ebd6f6"
+independent = true
+key = "input-window-rss-trim-rescue--merge-aggregate-budget"
+next = "Independently take-review input-window-rss-trim-rescue PR 2232 at 3b75e419ac40f29ce067d6630416be6339ebd6f6, verify the conditional allocation ledger and exact-head checks, merge the retained-idea consolidation, then finish-review."
+priority = 2
+state = "waiting"
