@@ -1,0 +1,11 @@
+action = "merge-iterated-open-contraction-pr2319"
+by = "antigravity"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796231762
+dep = "pr:2319@32540418cede599dc6e800681290cb4345f640aa"
+independent = false
+key = "decoder-composition--merge-iterated-open-contraction-pr2319"
+next = "Verify green check-commit, no-ai-attribution, check, and pre-commit.ci - pr on PR #2319 at 32540418cede599dc6e800681290cb4345f640aa (research/composition-probes + frontier/deltas + frontier/dead-ends.tsv diff cannot reach decoder/wheel/site jobs vs merge base f9113c95), run coord.py head-sha before and after exact-head squash merge with explicit message and zero AI attribution."
+priority = 2
+state = "waiting"
