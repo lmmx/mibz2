@@ -31,6 +31,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [Cutting repetitive text at its commonest three bytes](<https://lmmx.github.io/mibz2/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes/index.md>): Jumping between occurrences of a block's commonest three-byte string spells repetitive data as fast as a grammar-built shortcut table, with no grammar to build.
 - [From choosing tasks to inventing research problems](<https://lmmx.github.io/mibz2/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems/index.md>): Opening broad research lines to parallel work lets fresh agents frame their own bounded questions, moving our method from picking tasks to forming new problems.
 - [Cutting the BWT into cache-sized slabs](<https://lmmx.github.io/mibz2/blog/2026-12-02-cutting-the-bwt-into-cache-sized-slabs/index.md>): Each run of a block's next-row map lands in fewer than two runs on average, which lets an exact optimiser find cache-sized slabs of rows in near-linear time.
 - [I. From coordinator to custodian](<https://lmmx.github.io/mibz2/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/index.md>): A custodian that starts fresh sessions but assigns no work lets disposable coding agents choose, claim and finish research on a shared frontier.
