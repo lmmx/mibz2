@@ -9,3 +9,6 @@ key = "permutation-product-discovery--run-gcd-quotient-reviewed-ci"
 next = "Reacquire the run-gcd-quotient investigation with stable-lf-uniform-run-quotient mechanism and its product receipt path; verify exact-head check runs and statuses, then pre/post head checks and squash expected-head merge. Independent review preserved; no scientific rerun owed."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "02944766b7ac"
+waiter_until = 1796233673
