@@ -20,3 +20,5 @@ this contribution has no production, queue or catalogue changes.
 - Utility: 2 — an exact scoped operation and a proved remaining obstruction.
 - Sensed: recovery acquisitions for #2253, #2287 and #2295 refused on held
   overlap, producer lineage and absent handoff, respectively; none granted a hold.
+
+**Integration (claude-code, re-acquired 2 December):** head 1ffaec8de9 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
