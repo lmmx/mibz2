@@ -30,7 +30,7 @@ All decoder library modules outside `src/direct_mtf.rs` (`src/open_core/{mod,out
    - `q = wi_prev * 64 + tz < len <= 4160`, so `from = q + 1 <= 4160`, `from >> 3 <= 520`.
    - `one: [u64; 68]` has `544` initialized bytes (`68 * 8 = 544 >= 520 + 8 = 528`), including two trailing zero `u64` words at `n_words` and `n_words + 1`. Unaligned `u64` read is strictly in bounds and cannot read uninitialized memory.
 
-5. **Direct Slot4 32-byte AVX2 iota store (`flush_chunk_direct_avx2`):**
+5. **Direct Slot4 32-byte XMM iota stores (`flush_chunk_direct_avx2`):**
    - `out_buf` and `slots` are obtained via safe `StreamPass::slot4_raw_buffers()` on `QueuesOf<FOLD_CHUNK=1008, FOLD_STRIDE=1024>`.
    - `QueuesOf::new` sets `in_out = (out.len() / 2048) as u32`, so `in_out * 2048 <= out.len()`.
    - Every slot `slots[a]` is initialized to `OVF_BIT` (`1 << 31`) and only cleared of `OVF_BIT` inside `QueuesOf::take_chunk` when `id < in_out`, setting `slots[a] = id * 2048` (`tail = id < in_out`, offset `rem = 0`).
@@ -40,13 +40,16 @@ All decoder library modules outside `src/direct_mtf.rs` (`src/open_core/{mod,out
    - Because `OVF_BIT = 1 << 31 > FOLD_C_BYTES`, passing the guard proves BOTH `s & OVF_BIT == 0` (so `tail = s >> 11 < in_out`) AND `rem = s & 2047 <= 2016 - w2 <= 2014`.
    - Therefore `at = (tail as usize) * 2048 + (rem as usize)` satisfies:
      `at + 32 <= (in_out - 1) * 2048 + 2014 + 32 = in_out * 2048 - 2 < out_buf.len()`.
-   - Thus `_mm256_storeu_si256(out_buf.as_mut_ptr().add(at) as *mut __m256i, v)` writes strictly within `out_buf[0..out_buf.len()]`, verified also by `debug_assert!(at + 32 <= out_buf.len())`.
+   - Thus the two 128-bit `_mm_storeu_si128` stores to `dst` and `dst.add(16)` (`dst = out_buf.as_mut_ptr().add(at)`) write 32 unaligned bytes strictly within `out_buf[0..out_buf.len()]` with zero dirty YMM state in the hot loop, verified also by `debug_assert!(at + 32 <= out_buf.len())`.
 
 6. **ColumnDirect `ll` writes (`flush_chunk_column_avx2`):**
    - Before entering the loop, `self.st.ll.reserve(max_len - self.st.ll.capacity())` guarantees `ll.capacity() >= max_len`.
    - Single-byte write checks `ll_len >= max_len` (returning `Err(BlockTooLong)` after `ll.set_len(ll_len)`), so `*ll_base.add(ll_len) = c` writes strictly within `0..max_len <= ll.capacity()`.
    - Multi-byte run checks `total > max_len as u64 || ll_len + t_us > max_len`, so `write_bytes(ll_base.add(ll_len), c, t_us)` writes strictly within `0..max_len <= ll.capacity()`.
    - `ll.set_len(ll_len)` is called on every exit path with `ll[..ll_len]` fully initialized.
+
+7. **Chunk-0 / `KeepMaxRuns` AVX2 MTF (`flush_chunk_maximal_avx2`):**
+   - Uses the exact same proven `prescan_u8_avx2`, `STEPS[32]`, `mtf_second_avx2`, and cross-word `one` bitmap reads as items 2–4; all run emissions use safe `Vec::push` into `self.st.maximal`.
 
 ## 3. Verification & Independent Review Obligation
 

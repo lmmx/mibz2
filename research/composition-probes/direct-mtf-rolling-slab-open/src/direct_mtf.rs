@@ -2,10 +2,12 @@
 //! Direct AVX2 `STEPS[32]` MTF -> `Slot4 OutQ16` fusion (`DirectOpenSink`) with:
 //! - Zero `maximal: Vec<u32>` intermediate buffer on Open-streamed blocks (`M3`);
 //! - Combined `fast_rem` countdown (`min(epoch_rem, mark_rem)`) folding thin/epoch/mark/CAP
-//!   checks into one fast-path guard plus a single 32-byte AVX2 iota store directly into `out`;
-//! - Tightened `OPEN_BAND` (`21%`) chunk-0 gate + zero-replay `ColumnDirect` `text` bailout;
-//! - 100% safe portable scalar twin (`flush_chunk_direct_scalar` / `flush_chunk_column_scalar`)
-//!   for B5 differential verification against AVX2.
+//!   checks into one fast-path guard plus two 128-bit XMM iota stores directly into `out`
+//!   (zero dirty YMM registers in the hot loop);
+//! - AVX2 Chunk-0 probe + zero-replay `ColumnDirect` `text`/`runs` bailout (`28%` Chunk-0 gate,
+//!   `32%` header `n_sel` gate);
+//! - 100% safe portable scalar twin (`flush_chunk_direct_scalar` / `flush_chunk_column_scalar` /
+//!   `flush_chunk_maximal_scalar`) for B5 differential verification against AVX2.
 
 use crate::open_core::outq::{FOLD_C_BYTES, FOLD_OFFSET_MASK, OVF_BIT};
 use crate::open_core::{OpenConfig, StreamParts, StreamPass, StreamPassDone};
@@ -93,15 +95,15 @@ pub fn detect_avx2_bmi2() -> bool {
 /// Caller guarantees AVX2, `tail` is 64-byte aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
-#[inline]
-unsafe fn mtf_second_avx2(
-    tail: *mut u8,
-    t: usize,
-    f1: std::arch::x86_64::__m128i,
-    idx: std::arch::x86_64::__m256i,
-) -> u8 {
+#[cold]
+#[inline(never)]
+unsafe fn mtf_second_avx2(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m128i) -> u8 {
     use std::arch::x86_64::*;
     debug_assert!(t < 224);
+    let idx = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
     // SAFETY: Caller guarantees `tail` points to 224 aligned initialized bytes and `t < 224`.
     unsafe {
         let v = *tail.add(t);
@@ -136,7 +138,7 @@ unsafe fn mtf_second_avx2(
 /// Caller guarantees AVX2 and `len <= CHUNK_LEN - 64` (so `ceil(len/64)*64 <= CHUNK_LEN`).
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
-#[inline]
+#[inline(never)]
 unsafe fn prescan_u8_avx2(
     chunk: &[u8; CHUNK_LEN],
     len: usize,
@@ -772,10 +774,6 @@ impl<'a> DirectOpenSink<'a> {
         let mut f0 = unsafe { _mm_load_si128(mtf.front.as_ptr() as *const __m128i) };
         let mut f1 = unsafe { _mm_load_si128(mtf.front.as_ptr().add(16) as *const __m128i) };
         let tail_ptr = mtf.tail.as_mut_ptr();
-        let idx = _mm256_setr_epi8(
-            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-            24, 25, 26, 27, 28, 29, 30, 31,
-        );
         let steps = STEPS.as_ptr();
         let sp = chunk.as_ptr();
         let litp = lit.as_ptr();
@@ -840,7 +838,7 @@ impl<'a> DirectOpenSink<'a> {
             } else {
                 // SAFETY: `32 <= nn <= 255`, so `nn - 32 < 224` and `tail_ptr` is 64B-aligned 224B.
                 unsafe {
-                    let v = mtf_second_avx2(tail_ptr, nn - 32, f1, idx);
+                    let v = mtf_second_avx2(tail_ptr, nn - 32, f1);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
                     f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
                 }
@@ -1035,11 +1033,8 @@ impl<'a> DirectOpenSink<'a> {
         let mut f0 = unsafe { _mm_load_si128(mtf.front.as_ptr() as *const __m128i) };
         let mut f1 = unsafe { _mm_load_si128(mtf.front.as_ptr().add(16) as *const __m128i) };
         let tail_ptr = mtf.tail.as_mut_ptr();
-        let idx = _mm256_setr_epi8(
-            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-            24, 25, 26, 27, 28, 29, 30, 31,
-        );
-        let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+        let iota_lo = _mm_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7);
+        let iota_hi = _mm_setr_epi16(8, 9, 10, 11, 12, 13, 14, 15);
         let steps = STEPS.as_ptr();
         let sp = chunk.as_ptr();
         let litp = lit.as_ptr();
@@ -1121,10 +1116,16 @@ impl<'a> DirectOpenSink<'a> {
                         //    `tail * 2048 + 2048 <= out_buf.len()`.
                         // 2. `(s & 0x7FF) + (wt << 1) <= 2016` with `wt >= 1` guarantees
                         //    `(s & 0x7FF) <= 2014`, hence `at + 32 <= tail * 2048 + 2046 <= out_buf.len()`.
-                        // 3. `_mm256_storeu_si256` writes 32 unaligned bytes inside `out_buf`.
+                        // 3. Two 128-bit `_mm_storeu_si128` stores write 32 unaligned bytes inside
+                        //    `out_buf` with zero dirty YMM state in the hot loop.
                         unsafe {
-                            let v = _mm256_add_epi16(_mm256_set1_epi16(m as i16), iota16);
-                            _mm256_storeu_si256(out_buf.as_mut_ptr().add(at) as *mut __m256i, v);
+                            let base = _mm_set1_epi16(m as i16);
+                            let dst = out_buf.as_mut_ptr().add(at);
+                            _mm_storeu_si128(dst as *mut __m128i, _mm_add_epi16(base, iota_lo));
+                            _mm_storeu_si128(
+                                dst.add(16) as *mut __m128i,
+                                _mm_add_epi16(base, iota_hi),
+                            );
                         }
                         slots[a] = s + w2;
                         m += wt;
@@ -1188,7 +1189,7 @@ impl<'a> DirectOpenSink<'a> {
             } else {
                 // SAFETY: `32 <= nn <= 255`, `nn - 32 < 224`, `tail_ptr` is 64B-aligned 224B.
                 unsafe {
-                    let v = mtf_second_avx2(tail_ptr, nn - 32, f1, idx);
+                    let v = mtf_second_avx2(tail_ptr, nn - 32, f1);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
                     f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
                 }
@@ -1273,6 +1274,235 @@ impl<'a> DirectOpenSink<'a> {
         }
         Ok(())
     }
+
+    /// AVX2 `STEPS[32]` MTF -> packed `maximal: Vec<u32>` chunk kernel for `ProbeChunk0` and
+    /// `KeepMaxRuns` (eliminates scalar MTF overhead on Chunk 0 and small/runt blocks).
+    ///
+    /// # Safety
+    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    unsafe fn flush_chunk_maximal_avx2(
+        &mut self,
+        chunk: &[u8; CHUNK_LEN],
+        len: usize,
+        patches: &[u16],
+        is_final: bool,
+    ) -> Result<(), ErrorKind> {
+        use std::arch::x86_64::*;
+
+        self.st.total_syms += len;
+        if self.st.total_syms >= (1 << 24) {
+            return Err(ErrorKind::BlockTooLong);
+        }
+        let mut lit = [0u64; BM_WORDS];
+        let mut one = [0u64; BM_WORDS];
+        // SAFETY: Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+        let n_words = unsafe { prescan_u8_avx2(chunk, len, patches, &mut lit, &mut one) };
+
+        let mut wi = 0usize;
+        let mut w = if n_words > 0 { lit[0] } else { 0 };
+        let first_lit: Option<usize> = loop {
+            if w != 0 {
+                let tz = w.trailing_zeros() as usize;
+                w &= w - 1;
+                break Some(wi * 64 + tz);
+            }
+            if wi + 1 >= n_words {
+                break None;
+            }
+            wi += 1;
+            w = lit[wi];
+        };
+
+        let q_lead = first_lit.unwrap_or(len);
+        let total_lead_syms = self.st.mtf.carry_syms + q_lead;
+        if total_lead_syms > MAX_RUN_SYMS {
+            return Err(ErrorKind::RunTooLong);
+        }
+        let lead_bits =
+            self.st.mtf.carry_bits | (extract_bits_u64(&one, 0, q_lead) << self.st.mtf.carry_syms);
+
+        let Some(first_pos) = first_lit else {
+            self.st.mtf.carry_syms = total_lead_syms;
+            self.st.mtf.carry_bits = lead_bits;
+            if is_final {
+                let run_add = self.st.mtf.carry_bits + (1u64 << self.st.mtf.carry_syms) - 1;
+                let open_total = if self.st.mtf.has_open {
+                    1 + run_add
+                } else {
+                    run_add
+                };
+                let ob = self.st.mtf.open_byte;
+                self.st.emit_maximal_one(ob, open_total)?;
+                self.st.finalize_rows_check()?;
+                self.st.mtf.carry_syms = 0;
+                self.st.mtf.carry_bits = 0;
+            }
+            return Ok(());
+        };
+
+        let run_add = lead_bits + (1u64 << total_lead_syms) - 1;
+        let prev_total = if self.st.mtf.has_open {
+            1 + run_add
+        } else {
+            run_add
+        };
+        if prev_total > 0 {
+            let ob = self.st.mtf.open_byte;
+            self.st.emit_maximal_one(ob, prev_total)?;
+        }
+        self.st.mtf.carry_syms = 0;
+        self.st.mtf.carry_bits = 0;
+
+        let max_len = self.st.max_len as u64;
+        let maximal = &mut self.st.maximal;
+        maximal.reserve(len);
+        let counts = &mut self.st.counts;
+        let mtf = &mut self.st.mtf;
+        let mut big_rows = mtf.big_rows;
+        let mut emitted_runs = 0usize;
+        let mut extra_cap127 = 0usize;
+
+        // SAFETY: `mtf.front` is 64B aligned and 32 bytes long.
+        let mut f0 = unsafe { _mm_load_si128(mtf.front.as_ptr() as *const __m128i) };
+        let mut f1 = unsafe { _mm_load_si128(mtf.front.as_ptr().add(16) as *const __m128i) };
+        let tail_ptr = mtf.tail.as_mut_ptr();
+        let steps = STEPS.as_ptr();
+        let sp = chunk.as_ptr();
+        let litp = lit.as_ptr();
+        let onep = one.as_ptr();
+
+        let last_word = n_words - 1;
+        let mut tz = first_pos & 63;
+        let mut after = one[wi] >> 1;
+        // SAFETY: `wi < n_words` and `wi * 64 < CHUNK_LEN`.
+        let mut spw = unsafe { sp.add(wi * 64) };
+
+        let last_byte: u8;
+        let last_pos: usize;
+
+        macro_rules! emit_max_inline {
+            ($c:expr, $total:expr, $span:expr) => {{
+                let (c, total): (u8, u64) = ($c, $total);
+                emitted_runs += 1;
+                if total > CAP as u64 {
+                    if $span > MAX_RUN_SYMS + 1 {
+                        return Err(ErrorKind::RunTooLong);
+                    }
+                    big_rows += total;
+                    if big_rows > max_len {
+                        return Err(ErrorKind::BlockTooLong);
+                    }
+                    extra_cap127 += ((total as usize) - 1) / (CAP as usize);
+                }
+                maximal.push(((c as u32) << 24) | (total as u32));
+                counts[usize::from(c)] += total as u32;
+            }};
+        }
+
+        loop {
+            // SAFETY: `wi * 64 + tz < len <= CHUNK_LEN`.
+            let nn = unsafe { (*spw.add(tz)).wrapping_sub(1) as usize };
+            if nn < 32 {
+                // SAFETY: `nn < 32` is in bounds of `STEPS: [Step; 32]`, 64B aligned.
+                unsafe {
+                    let t = steps.add(nn);
+                    let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+                    let b = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+                    let c = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
+                    let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+                    let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, b));
+                    f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c), _mm_shuffle_epi8(f0, d));
+                    f0 = nf0;
+                }
+            } else {
+                // SAFETY: `32 <= nn <= 255`, `nn - 32 < 224`, `tail_ptr` is 64B-aligned 224B.
+                unsafe {
+                    let v = mtf_second_avx2(tail_ptr, nn - 32, f1);
+                    f1 = _mm_alignr_epi8::<15>(f1, f0);
+                    f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+                }
+            }
+            let c = _mm_cvtsi128_si32(f0) as u8;
+
+            if w != 0 {
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                let total = _bzhi_u64(after, t2 as u32) >> tz;
+                emit_max_inline!(c, total, t2 - tz);
+                tz = t2;
+            } else {
+                let q = wi * 64 + tz;
+                let next = loop {
+                    if wi == last_word {
+                        break None;
+                    }
+                    wi += 1;
+                    // SAFETY: `wi <= last_word < BM_WORDS`.
+                    let lw = unsafe { *litp.add(wi) };
+                    if lw != 0 {
+                        let t = lw.trailing_zeros() as usize;
+                        w = lw & (lw - 1);
+                        break Some(t);
+                    }
+                };
+                match next {
+                    Some(t) => {
+                        let q2 = wi * 64 + t;
+                        let span = q2 - q;
+                        if span > MAX_RUN_SYMS + 1 {
+                            return Err(ErrorKind::RunTooLong);
+                        }
+                        let from = q + 1;
+                        // SAFETY: `one` has 2 trailing zero words (`n_words + 1 < BM_WORDS`).
+                        let bits = unsafe {
+                            ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned()
+                                >> (from & 7)
+                        };
+                        let total = _bzhi_u64(bits, span as u32);
+                        emit_max_inline!(c, total, span);
+                        tz = t;
+                        after = unsafe { *onep.add(wi) >> 1 };
+                        spw = unsafe { sp.add(wi * 64) };
+                    }
+                    None => {
+                        last_byte = c;
+                        last_pos = q;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // SAFETY: `mtf.front` is 64B-aligned 32 bytes.
+        unsafe {
+            _mm_store_si128(mtf.front.as_mut_ptr() as *mut __m128i, f0);
+            _mm_store_si128(mtf.front.as_mut_ptr().add(16) as *mut __m128i, f1);
+        }
+        mtf.big_rows = big_rows;
+        self.st.cap_127_recs += emitted_runs + extra_cap127;
+
+        let tail_syms = len - 1 - last_pos;
+        if tail_syms > MAX_RUN_SYMS {
+            return Err(ErrorKind::RunTooLong);
+        }
+        let tail_bits = extract_bits_u64(&one, last_pos + 1, tail_syms);
+        self.st.mtf.open_byte = last_byte;
+        self.st.mtf.has_open = true;
+        if is_final {
+            let run_add = tail_bits + (1u64 << tail_syms) - 1;
+            let ob = last_byte;
+            self.st.emit_maximal_one(ob, 1 + run_add)?;
+            self.st.finalize_rows_check()?;
+            self.st.mtf.carry_syms = 0;
+            self.st.mtf.carry_bits = 0;
+        } else {
+            self.st.mtf.carry_syms = tail_syms;
+            self.st.mtf.carry_bits = tail_bits;
+        }
+        Ok(())
+    }
 }
 
 impl ChunkSink for DirectOpenSink<'_> {
@@ -1325,11 +1555,26 @@ impl ChunkSink for DirectOpenSink<'_> {
                 self.flush_chunk_direct_scalar(chunk, len, patches, is_final)
             }
             DirectMode::KeepMaxRuns => {
+                #[cfg(target_arch = "x86_64")]
+                if self.st.use_avx2 && len <= CHUNK_LEN - 64 {
+                    // SAFETY: `self.st.use_avx2` checked AVX2+BMI1+BMI2+LZCNT+POPCNT.
+                    return unsafe { self.flush_chunk_maximal_avx2(chunk, len, patches, is_final) };
+                }
                 self.flush_chunk_maximal_scalar(chunk, len, patches, is_final)
             }
             DirectMode::ProbeChunk0 => {
                 let prev_len = self.st.maximal.len();
-                self.flush_chunk_maximal_scalar(chunk, len, patches, is_final)?;
+                #[cfg(target_arch = "x86_64")]
+                if self.st.use_avx2 && len <= CHUNK_LEN - 64 {
+                    // SAFETY: `self.st.use_avx2` checked AVX2+BMI1+BMI2+LZCNT+POPCNT.
+                    unsafe { self.flush_chunk_maximal_avx2(chunk, len, patches, is_final)? };
+                } else {
+                    self.flush_chunk_maximal_scalar(chunk, len, patches, is_final)?;
+                }
+                #[cfg(not(target_arch = "x86_64"))]
+                {
+                    self.flush_chunk_maximal_scalar(chunk, len, patches, is_final)?;
+                }
                 for &packed in &self.st.maximal[prev_len..] {
                     self.prefix_rows += (packed & 0x00FF_FFFF) as usize;
                 }

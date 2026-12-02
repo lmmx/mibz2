@@ -454,9 +454,10 @@ fn cmd_track_b(extra_dir: Option<&str>, rounds: usize, cold_mb: usize, only_guar
         &[
             "P1_v2b_w4",
             "C1_co16_k8",
+            "V2_cod32_k8",
+            "V2_cod32_k12",
             "T3_dmtf_co16_k8",
             "V2_full_cod32_k12",
-            "V2_full_cod64_k8",
             "V2_full_cod64_k12",
             "V2_full_rdd64_k8",
         ]
@@ -483,11 +484,11 @@ fn cmd_track_b(extra_dir: Option<&str>, rounds: usize, cold_mb: usize, only_guar
         ]
     };
 
-    // Include P0_ship (BzReader 1T) and M4_pipe_1t (chunked SafeF4 1T overhead check on V2_full_cod64_k12)
+    // Include P0_ship (BzReader 1T) and M4_pipe_1t (chunked SafeF4 1T overhead check on V2_cod32_k12)
     let mut arm_names: Vec<&str> = vec!["P0_ship"];
     arm_names.extend_from_slice(selected);
     if !only_guards {
-        arm_names.push("M4_pipe1t_cod64");
+        arm_names.push("M4_pipe1t_cod32");
     }
     let n_arms = arm_names.len();
 
@@ -505,8 +506,8 @@ fn cmd_track_b(extra_dir: Option<&str>, rounds: usize, cold_mb: usize, only_guar
             if aname == "P0_ship" {
                 let got = decode_bzreader_sink(&c.bz2, 1, &mut ship_scratch);
                 assert_eq!(got, c.raw_len);
-            } else if aname == "M4_pipe1t_cod64" {
-                let cfg = find_arm("V2_full_cod64_k12").unwrap();
+            } else if aname == "M4_pipe1t_cod32" {
+                let cfg = find_arm("V2_cod32_k12").unwrap();
                 let mut got = 0usize;
                 let _ = decode_pipelined_chunked_sink(
                     &c.bz2,
@@ -546,8 +547,8 @@ fn cmd_track_b(extra_dir: Option<&str>, rounds: usize, cold_mb: usize, only_guar
                 if aname == "P0_ship" {
                     let got = decode_bzreader_sink(&c.bz2, 1, &mut ship_scratch);
                     assert_eq!(got, c.raw_len);
-                } else if aname == "M4_pipe1t_cod64" {
-                    let cfg = find_arm("V2_full_cod64_k12").unwrap();
+                } else if aname == "M4_pipe1t_cod32" {
+                    let cfg = find_arm("V2_cod32_k12").unwrap();
                     let mut got = 0usize;
                     let _ = decode_pipelined_chunked_sink(
                         &c.bz2,
@@ -601,9 +602,10 @@ fn cmd_par2(extra_dir: Option<&str>, rounds: usize) {
     let arms = [
         "P0_ship_2t",
         "C1_co16_upfront_2t",
-        "V2_cod64_k12_upfront_2t",
-        "V2_cod64_k12_pipe_2t",
-        "V2_rdd64_k8_upfront_2t",
+        "V2_cod32_k12_upfront_2t",
+        "V2_cod32_k12_pipe_2t",
+        "V2_full_cod32_k12_upfront_2t",
+        "V2_full_cod32_k12_pipe_2t",
         "V2_rdd64_k8_pipe_2t",
     ];
     let n_arms = arms.len();
@@ -644,8 +646,8 @@ fn cmd_par2(extra_dir: Option<&str>, rounds: usize) {
                         .unwrap();
                         assert_eq!(got, c.raw_len);
                     }
-                    "V2_cod64_k12_upfront_2t" => {
-                        let cfg = find_arm("V2_full_cod64_k12").unwrap();
+                    "V2_cod32_k12_upfront_2t" => {
+                        let cfg = find_arm("V2_cod32_k12").unwrap();
                         let mut got = 0usize;
                         let _ = decode_parallel_sink(
                             &c.bz2,
@@ -660,8 +662,8 @@ fn cmd_par2(extra_dir: Option<&str>, rounds: usize) {
                         .unwrap();
                         assert_eq!(got, c.raw_len);
                     }
-                    "V2_cod64_k12_pipe_2t" => {
-                        let cfg = find_arm("V2_full_cod64_k12").unwrap();
+                    "V2_cod32_k12_pipe_2t" => {
+                        let cfg = find_arm("V2_cod32_k12").unwrap();
                         let mut got = 0usize;
                         let _ = decode_pipelined_chunked_sink(
                             &c.bz2,
@@ -678,14 +680,32 @@ fn cmd_par2(extra_dir: Option<&str>, rounds: usize) {
                         .unwrap();
                         assert_eq!(got, c.raw_len);
                     }
-                    "V2_rdd64_k8_upfront_2t" => {
-                        let cfg = find_arm("V2_full_rdd64_k8").unwrap();
+                    "V2_full_cod32_k12_upfront_2t" => {
+                        let cfg = find_arm("V2_full_cod32_k12").unwrap();
                         let mut got = 0usize;
                         let _ = decode_parallel_sink(
                             &c.bz2,
                             2,
                             BlockEngine::FusedStream(cfg),
                             MagicFinder::SafeF4,
+                            |ch| {
+                                got += ch.len();
+                                black_box(ch);
+                            },
+                        )
+                        .unwrap();
+                        assert_eq!(got, c.raw_len);
+                    }
+                    "V2_full_cod32_k12_pipe_2t" => {
+                        let cfg = find_arm("V2_full_cod32_k12").unwrap();
+                        let mut got = 0usize;
+                        let _ = decode_pipelined_chunked_sink(
+                            &c.bz2,
+                            2,
+                            BlockEngine::FusedStream(cfg),
+                            MagicFinder::SafeF4,
+                            DEFAULT_CHUNK0_BYTES,
+                            DEFAULT_CHUNK_BYTES,
                             |ch| {
                                 got += ch.len();
                                 black_box(ch);

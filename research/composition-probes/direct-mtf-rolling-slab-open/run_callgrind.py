@@ -18,10 +18,12 @@ ARMS = [
     "C1_co16_k8",
     "T1_zcp_s64_k8",
     "T2_rd_s64_k8",
+    "V2_cod32_k8",
+    "V2_cod32_k12",
     "V2_cod64_k8",
     "V2_rdd64_k8",
     "T3_dmtf_co16_k8",
-    "V2_full_cod64_k8",
+    "V2_full_cod32_k12",
     "V2_full_cod64_k12",
     "V2_full_rdd64_k8",
 ]
