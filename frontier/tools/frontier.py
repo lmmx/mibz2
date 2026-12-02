@@ -4608,7 +4608,21 @@ def check(pr_event=None):
             f"release due: {len(due[1])} software commit(s) on master since {due[0]} and no live "
             "release claim; open release-<version> at priority 1 (docs/RELEASING.md section 1)"
         )
-    busy = [c["id"] for c in cards if not c.get("legacy") and c.get("stage") in IN_PROGRESS]
+    busy = [
+        c["id"]
+        for c in cards
+        if not c.get("legacy")
+        and c.get("stage") in IN_PROGRESS
+        and not (
+            c.get("status") == "dropped"
+            or (
+                c.get("status") == "done"
+                and isinstance(c.get("post"), str)
+                and bool(c["post"].strip())
+                and (REPO / c["post"]).is_file()
+            )
+        )
+    ]
     if len(busy) > 1:
         errs.append(
             f"blog: {len(busy)} posts in progress ({', '.join(busy)}); one at a time between "

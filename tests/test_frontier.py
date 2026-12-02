@@ -738,6 +738,24 @@ class TestFrontierStress(unittest.TestCase):
         )
         r = self.sb.run_frontier(a, "check")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # An already-published card awaiting optional post-publication review (status = "done"
+        # with an existing post file) must not block a second in-progress card.
+        published_card = (
+            _claim_toml("b-published", status="done").replace('kind = "probe"', 'kind = "blog"')
+            + 'stage = "review"\npost = "docs/site/blog/2026-12-02-live.md"\n'
+            + 'drafted_by = "agent-b"\nreviewed_by = ""\n'
+            + 'news = "An already published discovery."\nnews_kind = "discovery"\n'
+            + 'evidence = ["frontier/surface.tsv"]\n'
+        )
+        (blog / "b-published.toml").write_text(published_card)
+        r = self.sb.run_frontier(a, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("2 posts in progress", r.stdout)
+        live_post = a / "docs" / "site" / "blog" / "2026-12-02-live.md"
+        live_post.parent.mkdir(parents=True, exist_ok=True)
+        live_post.write_text("# Live\n")
+        r = self.sb.run_frontier(a, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_frontier_news_lists_unposted_default_and_experimental_changes(self) -> None:
         """`frontier.py news` lists unposted default/experimental ledger rows since last post."""
