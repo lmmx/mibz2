@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "For a permutation and fixed anchors, can swapping two successors repair the labelled first-return map by changing at most two source-anchor records, and what exact coverage and path-split information is required?"
 checkpoint = "research/return-edge-swap"
 base = "9a4df7bc2a169fa81d2b1e7863b30d07917d135e"
-released = false
+released = true
