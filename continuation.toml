@@ -1,0 +1,11 @@
+action = "read-ideal-screen"
+by = "antigravity"
+claim = "ideal-parts-model-renewal"
+critical = false
+declared_at = 1796207040
+dep = "evidence:bench-ideal-screen@3d91c2f561554327ed6d91ea8c7c99699dc6f228"
+independent = false
+key = "ideal-parts-model-renewal--read-ideal-screen"
+next = "Reopen ideal-parts-model-renewal (when an open slot is free), verify ideal-screen bundle SHA-256 on origin/evidence, run research/ideal-screen/score.py --require-i9, perform independent raw-control review (C edge-copy handover, cold-store delta-walk/k, none/real-default, clocks), publish frontier/model/receipt.json if receipt_eligible=true, dequeue bench-ideal-screen, and return the recurring card to idea."
+priority = 2
+state = "waiting"
