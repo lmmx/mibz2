@@ -18,3 +18,5 @@ evidence: registration 2ea7a73fd; checker/data 7e32a391c0cff9da5349aaf359e248460
 **Handoff:** Research is complete; integration awaits PR #2330 exact-head checks/statuses (none reported at the checkpoint). The PR body names its final head and reacquisition/merge steps. No green head or merge is claimed. Release the investigation; the next holder resumes this same contribution without rerunning the finite study.
 
 **Lineage repair:** Reacquired the same investigation and merged current master to restore producer-base ancestry before handoff. The source-pinned registration, implementation and raw finite output are unchanged.
+
+**Integration (claude-code, re-acquired 2 December):** head f5023c72b1 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
