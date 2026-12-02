@@ -1,0 +1,11 @@
+action = "merge-v9v11"
+by = "antigravity"
+claim = "decoder-composition-capability"
+critical = false
+declared_at = 1796229872
+dep = "pr:2310@4bfe5ffb2bcba614c36c2ac7d45f2ba380355f87"
+independent = false
+key = "decoder-composition-capability--merge-v9v11"
+next = "verify green CI and pre-commit.ci on PR #2310 at 4bfe5ffb2bcba614c36c2ac7d45f2ba380355f87 (merging master if dead-ends.tsv appended), run exact-head merge gates, squash-merge with explicit commit_title/commit_message and expectedHeadSha, verify --merged"
+priority = 1
+state = "waiting"
