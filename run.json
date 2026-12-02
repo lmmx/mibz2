@@ -5,11 +5,11 @@
   "custodian": "6c25fcb84b65263e",
   "custody_deadline": "2026-12-02T16:49:56Z",
   "mode": "swarm",
-  "reason": "Six-peer finite batch; no refill. Native archives 0; verified terminal retirements 2 (separate clones, remote exact-head handoffs, released/transferred holds, depart exit 0, native completion and no active clone processes); outstanding custody 4. Resident peer conversations and clones retained; bounded join continues.",
+  "reason": "Six-peer finite batch; no refill. Native archives 0; verified terminal retirements 4 after independent exact-head handoff, remote release/transfer, clone preservation and native completion/process checks. Outstanding custody 2. Resident conversations and clones retained; bounded join continues.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T14:49:56Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T15:02:51Z"
+  "updated_at": "2026-12-02T15:04:42Z"
 }
