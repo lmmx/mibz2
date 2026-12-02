@@ -1,0 +1,11 @@
+action = "admit-physical-v2"
+by = "codex"
+claim = "default-a5a6a-fast-build"
+critical = true
+declared_at = 1796255239
+dep = "pr:2405@5ae54be437b0a0657c7f6dec35dcf81d8e569302"
+independent = true
+key = "default-a5a6a-fast-build--admit-physical-v2"
+next = "Independently take-review #2405 at its exact head, verify admission capacity and merge under exact-head checks; then ordinary holder prepares V2 early physical wall screen under sections 2b-2c."
+priority = 1
+state = "waiting"
