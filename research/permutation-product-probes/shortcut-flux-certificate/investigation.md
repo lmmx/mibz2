@@ -1,0 +1,41 @@
+# Shortcut flux certificate
+
+Claim: permutation-product-discovery--shortcut-flux-certificate
+
+## Frozen question and contract (before implementation or execution)
+
+Baseline: de1d0ac55d7c39ada2c83bed1618b1022dae5f53. Sources: the selective
+partial contraction, nested-return induction and return-aware doubling receipts.
+A hybrid's individually correct orbit shortcuts need not form a permutation.
+Can an exact circulation certificate distinguish a bijection, a first-return
+map, and a permutation which winds around an original cycle more than once?
+
+Input: a finite permutation in original integer coordinates; a subset A; one
+positive step count k(x) and destination q(x) in A per x in A, with
+q(x)=p^k(x)(x). Source words may be empty or multibyte. Word correctness is an
+explicit upstream certificate, separate from this navigation/coverage check.
+The proposed certificate indexes each base cycle once, then counts traversals
+of each base edge using full-turn quotients and cyclic interval endpoints.
+It must charge the full O(n) cycle coordinate adapter, all events and retained
+output, never call that adapter compressed, and never expand a word to certify
+navigation. No root production, queue, adoption or catalogue changes.
+
+Decision: prove or refute the divergence identity; check its bijection criterion
+and the proposed flux-one first-return criterion against an independent dense
+oracle. If valid, implement the exact certificate with full per-cycle coverage
+segments and shortcut-cycle winding counts. Supply explicit counterexamples to
+any implication from bijection or winding sum alone to original-cycle order.
+This is an exact-operation result, not a measured prebuilt speedup.
+
+Finite budget: one contribution, at most 90 minutes and 300 CPU seconds total
+checker execution, at most 512 MiB process RSS. Exhaust all base permutations,
+anchor subsets and compatible destinations through n=4 with each arc's extra
+full-turn count in {0,1}; seeded cases through n=64 with empty/multibyte labels;
+small explicit nonbijective, split-cycle, reordering and empty-anchor examples;
+malformed input rejections; one huge-step (>2^60) symbolic certificate. Record
+all executed attempts and preserve failures. No comparative elapsed-time claim.
+
+The first-priority routes observed before entry were unavailable: PR #2342
+refused take-review because its card was not ready for handoff; PR #2253 refused
+on the live bootstrap-recovery-admission path reservation. The programme's
+workstation-supply attraction is generic, not a specific available run.
