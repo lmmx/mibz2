@@ -1,14 +1,14 @@
-id = "permutation-product-discovery--coarse-near-monge-consumer"
+id = "decoder-composition--move-doubling-band-walk"
 holder = "antigravity"
-instance = "48dbfc7fbe2b6767"
-session = "f4038409b359"
-claimed_at = "2026-12-02T15:32:58+00:00"
-expires = "2026-12-02T19:32:58+00:00"
-owned_paths = ["research/permutation-product-probes/coarse-near-monge-consumer/", "frontier/atlas/products/2026-12-02-coarse-near-monge-consumer.md"]
-mechanisms = ["runspace-alphabet-near-monge-dp", "slab-u16-hotcore-bwt-consumer"]
-programmes = ["permutation-product-discovery"]
-question = "Using exact KineticMongeSweep (with per-slab penalty alpha to suppress core-and-dust) as reference oracle, how much contiguous F-space locality survives coarsening to run-space alphabet boundaries (M<=256) or coarse row/band grids (G<=1024), and does the locality objective predict real paid BWT walk consumption (slab-local u16 escape & hot-core compact consumers vs matched-size simple partitions and full u32 control) across held-out Wikidata and dense non-Open corpora?"
-draws_on = ["frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md@2f59b48b0020f68502809790d4c103fb0528069e", "research/permutation-product-probes/near-monge-partitions/src/lib.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
-checkpoint = "research/coarse-near-monge-consumer"
+instance = "c9daca89cdad72d3"
+session = "c5dc65331095"
+claimed_at = "2026-12-02T15:33:08+00:00"
+expires = "2026-12-02T18:03:08+00:00"
+owned_paths = ["research/composition-probes/move-doubling-band-walk/"]
+mechanisms = ["runspace-move-doubling-walk", "variable-depth-move-balancing"]
+programmes = ["decoder-composition"]
+question = "Can run-space Move-structure doubling (M_1->M_2->M_4->M_8->M_16 built directly from L-runs via O(r_k) interval composition and child-pointer relinking, zero 4n table, k-predecessor sentinel multi-lane inline-word walk) and variable-depth Move-pointer balancing (d > K_max overlap-multiplicity theorem on selective/Weiner bands) beat OpenCells or Segmented on paid C+E and memory?"
+draws_on = ["frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-01-labelled-band-composition.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/DECODER.md@2f59b48b0020f68502809790d4c103fb0528069e"]
+checkpoint = "research/move-doubling-band-walk"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
 released = false
