@@ -1,0 +1,11 @@
+action = "merge-anytime-2357"
+by = "antigravity"
+claim = "permutation-constructor-golf"
+critical = false
+declared_at = 1796237313
+dep = "pr:2357@dc05c56cdc39cec89733e05dde50ab09f8b0c7e1"
+independent = false
+key = "permutation-constructor-golf--merge-anytime-2357"
+next = "Verify applicable exact-head checks on PR #2357 at dc05c56cdc39cec89733e05dde50ab09f8b0c7e1 (pre-commit.ci already green; await check-commit, no-ai-attribution, frontier check, scope; root src/Cargo/site unchanged vs merge base f9113c95), run coord.py head-sha before and after exact-head squash merge with explicit author-written metadata (no AI attribution), leave programme permutation-constructor-golf open, and mark continuation done."
+priority = 2
+state = "waiting"
