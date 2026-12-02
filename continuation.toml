@@ -1,0 +1,11 @@
+action = "merge-decoupled-open-pipeline-pr-2343"
+by = "antigravity"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796233480
+dep = "pr:2343@21f0b99cfaa37941d018b7c6d2b21c9e6e545726"
+independent = false
+key = "decoder-composition--merge-decoupled-open-pipeline-pr-2343"
+next = "once check-commit, no-ai-attribution, frontier/check and pre-commit.ci - pr are green on 21f0b99cfaa37941d018b7c6d2b21c9e6e545726 (PR #2343, investigation decoder-composition--decoupled-open-pipeline), verify coord.py head-sha, squash-merge PR #2343 with explicit commit_title/commit_message and expectedHeadSha, and verify coord.py head-sha --merged"
+priority = 2
+state = "waiting"
