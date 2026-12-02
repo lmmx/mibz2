@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "For overlapping certified shortcuts plus unit fallback, does longest-first minimise dependent visits for a finite labelled orbit segment, and what exact oracle and selector counterexamples quantify its gap?"
 checkpoint = "research/shortcut-dispatch-oracle"
 base = "ff7a43d2d0d2274a6e41eca021ddb20a7dc7654f"
-released = false
+released = true
