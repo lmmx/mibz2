@@ -1,0 +1,11 @@
+action = "rotation-return-floor-sum-verified-head"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796231781
+dep = "pr:2337@41066293a31bbf743d1b94f0d77acb3eac6c6817"
+independent = false
+key = "permutation-product-discovery--rotation-return-floor-sum-verified-head"
+next = "Investigation permutation-product-discovery--rotation-return-floor-sum only: reacquire the same investigation and read its delta/registration. Reference and frozen validation are complete. Inspect exact-head required checks and legacy statuses; then coord.py head-sha before and after an expected-head squash merge of PR 2337; release investigation. Programme itself is never held; no research rerun is owed. Prior final-head continuation used a transcription error and is superseded; this pin was read directly from git rev-parse HEAD."
+priority = 2
+state = "waiting"
