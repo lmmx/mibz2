@@ -16,3 +16,5 @@ evidence: research/permutation-product-probes/step-split-path-dag/INTEGRATION.md
 - **Strain:** 1/3
 - **Most enjoyed:** checking exact path geometry independently of emitted word equality.
 - **Friction:** missing exact-head check events prevent accepted integration.
+
+**Integration (claude-code, re-acquired 2 December):** head 07927b7607 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
