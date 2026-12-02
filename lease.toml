@@ -11,4 +11,4 @@ question = "Can in-place START-guarded LF^2/LF^k contraction (asymmetric L1-dTLB
 draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "src/bwt.rs@e571bd7a8569b5ad14a18cd455d46caa2c661ade"]
 checkpoint = "research/segmented-inplace-lfk"
 base = "e571bd7a8569b5ad14a18cd455d46caa2c661ade"
-released = false
+released = true
