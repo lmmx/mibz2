@@ -1,8 +1,8 @@
 """Run one frozen v10 development or held-out invocation and retain its process resource receipt."""
+
 import datetime
 import json
 import os
-import resource
 import subprocess
 import sys
 import time
@@ -12,15 +12,25 @@ binary, corpus, phase, output = sys.argv[1:]
 assert phase in {"train", "bench"}
 if Path(output).exists():
     raise SystemExit("refusing to overwrite an existing invocation")
-command = ["taskset", "-c", "2", binary, "v10-" + phase, corpus, "--repeats", "3" if phase == "train" else "7"]
+command = [
+    "taskset",
+    "-c",
+    "2",
+    binary,
+    "v10-" + phase,
+    corpus,
+    "--repeats",
+    "3" if phase == "train" else "7",
+]
 started = datetime.datetime.now(datetime.timezone.utc).isoformat()
 load_before = os.getloadavg()
 wall = time.monotonic()
 with Path(output).open("w") as out, Path(output + ".stderr").open("w") as err:
-    result = subprocess.run(command, stdout=out, stderr=err, check=False)
+    with subprocess.Popen(command, stdout=out, stderr=err) as result:
+        _, status, r = os.wait4(result.pid, 0)
+        result.returncode = os.waitstatus_to_exitcode(status)
 wall_s = time.monotonic() - wall
 load_after = os.getloadavg()
-r = resource.getrusage(resource.RUSAGE_CHILDREN)
 receipt = {
     "command": command,
     "started_utc": started,
