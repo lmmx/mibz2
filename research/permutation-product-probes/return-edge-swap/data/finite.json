@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "anchor_records": 2593224,
+    "covering_inputs": 50362,
+    "different_segment": 538447,
+    "huge_steps": 1152921504606846976,
+    "malformed": 15,
+    "promotions": 199609,
+    "random_inputs": 500,
+    "same_segment": 199609,
+    "skew_steps": 1500,
+    "swaps": 738056
+  },
+  "failures": 0,
+  "missing_coverage_counterexample": [
+    "abdc",
+    "abc"
+  ],
+  "missing_location_counterexample_steps": [
+    2,
+    1
+  ]
+}
