@@ -1,0 +1,11 @@
+action = "resume-build"
+by = "claude-code"
+claim = "segmented-fused-postwalk-powered"
+critical = false
+declared_at = 1796233842
+dep = "hold-free:segmented-scratch-rss-trim-rescue"
+independent = false
+key = "segmented-fused-postwalk-powered--resume-build"
+next = "claim segmented-fused-postwalk-powered; rebase origin/build/segmented-fused-postwalk-powered 36539bf2 onto master after segmented-scratch-rss-trim-rescue's src/bwt.rs changes; freeze the registration (docs/notebook/2026-12-02-segmented-fused-postwalk-reprice proposes a 200-round three-arm text 1T run with an A/A control); Miri, fuzz-smoke, 21-cell parity; open the PR and hand it to an independent B5 reviewer"
+priority = 2
+state = "waiting"
