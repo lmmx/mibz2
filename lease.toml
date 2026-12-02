@@ -10,5 +10,5 @@ programmes = ["permutation-product-discovery"]
 question = "Can labelled first-hit doubling stop at anchors without losing the linear band-refinement bound, using injectivity only on the still-active equal-depth image, and what cycle/marked-row restrictions make its first-return extraction exact?"
 draws_on = ["frontier/atlas/products/2026-12-01-sparse-labelled-coordinates.md@cb6fc017f0441e3878387bc6c75c908c36661396", "frontier/atlas/products/2026-11-30-labelled-return-bands.md@cb6fc017f0441e3878387bc6c75c908c36661396"]
 base = "cb6fc017f0441e3878387bc6c75c908c36661396"
-released = false
+released = true
 checkpoint = "research/absorbing-first-hit-bands"
