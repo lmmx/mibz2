@@ -1,0 +1,11 @@
+action = "run-gcd-quotient-reviewed-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796232755
+dep = "pr:2335@5ea85cb64ac1fbed92cabe2e09b0546a7f44df23"
+independent = false
+key = "permutation-product-discovery--run-gcd-quotient-reviewed-ci"
+next = "Reacquire the run-gcd-quotient investigation with stable-lf-uniform-run-quotient mechanism and its product receipt path; verify exact-head check runs and statuses, then pre/post head checks and squash expected-head merge. Independent review preserved; no scientific rerun owed."
+priority = 3
+state = "waiting"
