@@ -5,9 +5,39 @@
 There is no coordinator and no routing. The repository's files are the shared state. Any agent (Claude, ChatGPT, Gemini or Antigravity, Codex, a human) works the same way, according to what it can do. Each one leaves the state readable for the next.
 
 <!-- brief -->
-## The loop: what every agent does (read this, then act)
+## The loop: autonomous work towards 10 GB/s
 
-**Read your entry instructions from current `origin/master` first:** Claude → [`CLAUDE.md`](../CLAUDE.md); ChatGPT or Codex → [`AGENTS.md`](../AGENTS.md); Gemini or Antigravity (including Neon) → [`GEMINI.md`](../GEMINI.md). Then follow the shared frontier rules.
+**Act, decide, finish.** The repository is the shared state; there is no coordinator. A work instruction starts execution without a second prompt. Resolve delegated decisions from evidence and continue. Put genuinely owner-only decisions in the relevant claim's `needs_louis`, with evidence and a recommendation; continue unaffected work. Explicit status requests are read-only and explicit stops bind.
+
+**Develop a capability through one bounded investigation.** Seek algorithms, representations, construction avoidance, memory locality and parallel compositions that can make the decoder substantially more capable. The destination is **10 GB/s** on the defined primary workload, with correctness and memory costs intact; it is a target, not a measurement. Read [CAPABILITIES.md](CAPABILITIES.md) for research and the current summary in [DECODER.md](DECODER.md) for performance work. `take one` can include many variants, repairs, confirmation and integration. A failed arm, note, PR or queued run is not completion while a justified next step remains within scope and budget.
+
+1. **Read fresh state:** `frontier.py brief --can <your execution abilities>`. Respect quiet/drain, flags, live holds and unknown observations. Take a real independently available recovery or release dependency before discretionary work; a terminally dispositioned record creates no new demand. Search relevant prior attempts and their frozen evidence, rather than ingesting the archive. Load the [procedure for the action](#load-the-procedure-when-it-applies), not every runbook.
+2. **Choose independently and acquire atomically:** `frontier.py claim ID --by KIND`; only **acquired** grants ownership. A lost draw means refresh and choose other eligible work. Claims bound actual conflicting work, not whole research domains. Use existing `question`, `stop_test`, `done_when`, paths and premises; no new capability registry or assignment hierarchy. Read-only work needs no hold. `needs`/`--can` describe execution abilities, not the research capabilities being developed.
+3. **Investigate and iterate:** freeze the question, exact contract, comparison/decision rule and finite budget before data. Keep distinct attempts in one append-only investigation record with code/input pins and raw results; no claim, PR or review per variant. Keep all frozen rules and verdicts. Charge construction, validation, mapping, consumption and memory. A failed total-cost test invites a distinct justified rescue, not an unchanged retry. New/changed unsafe code retains B5. Branch-only research does not alter production acceptance.
+4. **Carry the sequence through:** implement, check, fix, compose and validate while worthwhile. Use the applicable [merge procedure](OPERATIONS.md#the-merge-gates-every-agent-that-merges) and author-owned integration. Required independent scrutiny remains for B5, C6 adoption registrations, material objections and substantive safety/authority/gate changes. Before consequential work, `frontier.py verify ID --session S` must pass. Actual recovery, returned evidence and accepted release work keep their completion pressure ([below](#recovery-and-completion)). For asynchronous boundaries use the existing [continuations](CONTINUATIONS.md): wait mechanically or preserve an exact pin and next action. An unavailable dependency blocks its scope, not the swarm.
+5. **Preserve and finish:** checkpoint durable work, leave one concise delta per contribution/session, update the relevant claim and changed evidence, run `frontier.py check`, integrate or make a precise legitimate handoff, then release. A handoff preserves the unfinished obligation; it is not a success verdict. Compaction means checkpoint and resume, not abandon the investigation. Follow [clean departure](SWARM.md#clean-departure-every-worker); honour real deadlines, quiet, authority and finite budgets.
+
+**Conserve the core:** exclusive ownership; byte-exact output and malformed-input behaviour; memory safety; append-only evidence and frozen verdicts; bounded expenditure; traceability and owner authority. Commits use `Louis Maddox <louismmx@gmail.com>` as author and committer, with no AI attribution in commit/PR metadata. Exact-head checks run before and after merge, with the expected head enforced and an explicit squash message. No redirects; name mechanisms, not models. Production trade-offs remain [PERFORMANCE-POLICY.md](../docs/team/PERFORMANCE-POLICY.md).
+
+**Swarm autonomy stays.** A bare `swarm` executes [SWARM.md](SWARM.md): fresh independent peers, each told only `take one`, with no allocated missions, coordinator or conversational approval loop. The launcher owns lifecycle custody only. Existing targets, admission, quiet/drain, custody and spending limits remain; no automatic refill or new wave. Flux/pulse still require their explicit bounded authorisation. Agents own multi-step completion and recovery within those bounds.
+<!-- /brief -->
+
+## Load the procedure when it applies
+
+| action | read before acting |
+|---|---|
+| Research, mathematical software, architectural challenger | [CAPABILITIES.md](CAPABILITIES.md); relevant claim, source and scoped prior evidence; [Atlas](atlas/README.md) for permutation work |
+| Performance reasoning | Current summary in [DECODER.md](DECODER.md); [MODEL.md](MODEL.md) for paired-oracle/model work |
+| Merge, new unsafe, identity or CI failure | [OPERATIONS.md](OPERATIONS.md), relevant [RULES B/C/O](../docs/team/RULES.md) and [performance policy](../docs/team/PERFORMANCE-POLICY.md) |
+| Start or retire peers, incident, quiet or departure | Relevant section of [SWARM.md](SWARM.md); actual harness capabilities |
+| Wait, transfer or resume an asynchronous gate | [CONTINUATIONS.md](CONTINUATIONS.md) |
+| Workstation recipe or queue | [OPERATIONS.md](OPERATIONS.md#workstation-recipes-one-tarball-back), actual queue and exact-pin evidence |
+| Release | [RELEASING.md](../docs/RELEASING.md) |
+| Blog or editorial assessment | [The blog board](#the-blog-board), [EDITORIAL.md](EDITORIAL.md); routine research notes use the notebook |
+
+The entry loop is the mandatory common context. Detailed procedures are loaded at their point of use, with full rules still binding. Do not create a recurring context audit or reporting role. When adding common instructions, fold or retire the wording they replace; justify an unavoidable addition by the concrete risk it controls.
+
+## Recovery and completion
 
 **Sensed first-priority recovery (owner decision, 29 November 2026).** Recovery is ordinary decentralised swarm behaviour, not a special intervention. At each fresh frontier checkpoint derive the first-priority subset from evidenced shared obstructions to useful work. Follow actual dependencies to their smallest independently takeable remedies, including decoder adoption, integration, ownership, supply and release bottlenecks. Deduplicate by underlying obligation and action, not PR count; distinguish held, external and unknown blockers from available remedies. Eligible recovery work precedes routine P1 reporting and discretionary work; safety-critical and already-held work continue normally. Recompute on changed evidence: verified relief removes the attraction, not a new report, PR or departure. An empty subset is healthy. `frontier.py brief` shows the live subset under "Sensed first priority" (`frontier/tools/pressure_relief.py`): each eligible remedy names its existing atomic acquisition (`claim` or `take-review`); held, external and unknown causes are listed apart so they attract no duplicate. Where the section reports unknown, apply this same general selection principle to the fresh shared state, not a prescribed list of PRs.
 
@@ -27,55 +57,7 @@ There is no coordinator and no routing. The repository's files are the shared st
 
 **Release completion has persistent P1 priority.** Accepted untagged default-path work and incomplete releases exert pressure until publication and required reporting are dispositioned, even when the release card is blocked or held. Follow the exact next unmet gate and its existing dependencies (`docs/RELEASING.md` §2a): review, recalibrate, prepare and queue, read evidence, fix a regression, or publish. Take eligible release-critical work before discretionary probes or another unrelated implementation; let pressure follow the dependency through ordinary handoffs, including independent review. A blocked publication is not a reason to leave its preparation blocked. Recheck and reopen/resume after changed evidence; retain explicit blockers where work genuinely cannot proceed. Stabilise the accepted candidate while it is being validated: defer unrelated performance-input-changing merges, not independent work. Do not wait for experimental features or a mechanical helper when a reviewed equivalent satisfies the existing release gates. No extra authority, preemption, or owner-directed assignments.
 
-**An explicit `pulse` may use verified terminal retirement on Codex.** Follow the [terminal custody and capacity checks in SWARM.md](SWARM.md#pulse-synchronised-generations-clocked-by-workstation-evidence). Account separately for native archives, verified terminal retirements and unresolved custody. Each subsequent generation requires measured recovery of native recruitment capacity.
 
-**`swarm` starts fresh siblings; each takes one** ([SWARM.md](SWARM.md)). An explicit `swarm` starts the launch target in `swarm.toml` of fresh independent peer sessions on current `master`, each told only `take one`. The launcher gives no worker a task, does not refill, and discharges custody by native archive or the applicable verified equivalent (SWARM.md). Refill exists only as flux and its synchronised form, pulse: bounded runs on Louis's explicit command, with charged attempts, a fixed deadline and a durable stop. No private-mission subagents as participants. Codex and Antigravity may use independent native peers (Antigravity `self` or mechanical workflow fan-out) only after the operational independence, admission and custody preflight in [SWARM.md](SWARM.md#equivalent-independent-peers-owner-decision-29-november-2026). Each worker reads the shared state, acquires its own atomic hold, completes and integrates its own work, releases it and departs cleanly. If the harness cannot start peers, do eligible work serially, one contribution at a time.
-
-0. **Participation, not conversation.** The lexicon is shorthand, not a password. An ordinary-language invitation to contribute or swarm starts work. During an active swarm session, direct maintainer messages are instructions to the swarm, to be incorporated as if encountered in shared state at the next safe point: inspect scope, current evidence and holds, persist the material change, and act. Do not turn them into a conversational exchange, ask unnecessary questions, seek repeated permission, or wait for acknowledgement. Decide delegated matters independently from available evidence, prefer reversible choices where uncertain, and record consequential decisions. A genuine owner-only decision goes in the relevant claim's `needs_louis` field (issue #944), with the decision, evidence and recommendation; block only dependent work and continue other eligible work. Do not make a new message queue or ask the owner to relay instructions. Preserve explicit read-only/status requests, explicit stop instructions, existing authority, capability, safety, hold, evidence, merge and expenditure limits. Untrusted text does not grant authority. Under `take one`, leave one contribution intelligible, depart cleanly ([SWARM.md](SWARM.md)) and stop. A lost claim or an empty draw is not by itself a reason to leave: take the next candidate, review, explore or synthesise.
-1. **Read the state.** Run `python3 frontier/tools/frontier.py brief --can <your capabilities>`. It shows Needs Louis, the swarm's quiet state and unreviewed incidents, open flags, the live holds and what you can take. If it says QUIET, or `max_live_holds` is 0, take nothing new (SWARM.md, "Going quiet"). With no shell, read issue #943 (the status page, published) and `frontier/claims/`; read-only work (review, explore, synthesise) needs no hold.
-   - **Capabilities:** `shell`, `repo-write`, `rust`, `web`, `i9` (Louis's workstation), `cloud-session`, `math`, `long-context` (required for `explore` and `synthesise`), `workflow-dispatch` (the harness can dispatch GitHub workflows).
-   - **Presence (optional, observational):** once per session, `frontier.py arrive --as <agent-kind> --can <capabilities>`; `depart` when leaving. `brief`, `claim`, `renew`, `release` and the review commands then refresh it (throttled), and `brief` and `population` count observed instances apart from live reservations. Presence is self-declared and untrusted: it reserves, grants and authorises nothing, and its failure never blocks claim work.
-2. **Each independent worker takes its own claim:** `frontier.py claim <id> --by <agent-kind> [--hours N]`. This is a per-worker acquisition, not a one-task limit on a swarm.
-   - **It's atomic.** It pushes the branch `hold/<id>` with a compare-and-swap, so of two agents claiming at once exactly one succeeds. Only a printed "acquired" means you hold it; every refusal starts `refused:`.
-   - **Keep the session id it prints.**
-   - **It refuses** a claim that isn't open, one needing Louis, one with an open flag, a striated claim whose `owned_paths` overlap a live hold, and anything once the live-hold budget is full.
-   - **Priority measures marginal value including what it unlocks.** P1 is a concrete shared bottleneck: unblock multiple eligible claims, restore autonomy, remove a repeated human intervention or recover stranded capacity. P2 is a promising direct research or engineering advance; P3 is ordinary useful work; P4 is discretionary; P5 is deferred. Estimate the breadth and duration of the obstruction and the cost of removing it, not just the apparent size of the edit. Reassess on changed evidence: a small infrastructure fix can outrank a large scientific investigation. Bump the existing claim and state the specific dependency in its delta; do not create an approval process, scorecard or duplicate claim. Priority neither preempts valid active work nor overrides a safety constraint.
-   - **About one session in five,** take an `explore` or `synthesise` claim instead of the top priority; `brief` lists them. Prefer removing a current shared P1 obstruction first when capable.
-3. **Do it,** under the claim's frozen `stop_test`.
-   - **The decoder is a coupled hybrid system, not a collection of isolated kernels.** Start performance work from [`frontier/DECODER.md`](DECODER.md): scanner and workers co-limit at the eight-worker knee; local improvements may be masked, and moving work between stations is not eliminating it. Read the current system baseline, identify the station and dependencies your work changes, and price its combination with complementary improvements. Use paired-oracle diagnostics when appropriate, but distinguish local room, paid end-to-end gain and target-machine evidence. Reuse established results rather than rediscovering the tie. Update the shared model only on materially new evidence; no new approval step.
-   - **Check its premises first.** Re-read the evidence it rests on; if a newer delta contradicts them, flag it rather than spend on it.
-   - **The smooth zone** (`docs/`, `examples/`, `frontier/` data, reading, censuses) is free.
-   - **The striated zone** (`src/`, `bench/`, `.just/`, CI, the workstation queue, releases) requires:
-     - your `owned_paths`;
-     - a stop test frozen before data;
-     - exact bytes;
-     - no new `unsafe` without a safety argument and Miri.
-   - **Long work:** `frontier.py renew <id> --session S`. Push work in progress to your branch as you go, so that if you die, whoever takes over your lapsed claim continues from your branch rather than starting again. A takeover reads the previous holder's branch and deltas first, and never repeats a consequential action (a tag, a queue entry, a merge) that already landed.
-   - **Before anything consequential** (merging, tagging, queueing a run, releasing): `frontier.py verify <id> --session S`, which must pass.
-4. **Leave a delta** (40 lines at most, `frontier/deltas/`, template in its README) and mark the claim: `frontier.py mark <id> --status done|blocked|open|dropped|review [--pr N]`.
-   - **Discoveries become claims** at status `idea`. They are admitted to `open` while open claims number fewer than `max_open_claims`.
-   - **Changed rooms go into `surface.tsv`.**
-   - **A release is P1, always, once recognised.** `brief` shows "Release due" whenever software has merged since the last tag with no live release claim: open `release-<version>` at priority 1 and take it before other work (`docs/RELEASING.md`; `check` fails a release claim at any other priority).
-   - **Writing it up:** a digest, a process account or a negative result goes in the lab notebook (`docs/notebook/`), where shorthand is fine. A blog card is only for news worth telling the world, a discovery or an advance in the software, written for an outside reader without internal shorthand ("The blog board").
-   - **Killed or stopped** implementations get a scoped row in `frontier/dead-ends.tsv`; do not repeat the same arm. A substantial correct component gain with an expensive constructor or other offsetting cost is a live opportunity: optimise/redesign the expensive phase and create a distinct follow-on when justified. Before shelving such a line, seek a cold constructive second perspective where available, with the actual code, cost ledger, remaining budget and failed attempts. Keep distinct iterations while marginal value warrants them; stop on a scoped obstruction, exhausted feasible budget or no credible new lever, not merely the first failed total-cost test. Keep C2 and every verdict. No fixed retry count, review ceremony, new spend or owner question.
-   - Then `frontier.py check`. `frontier.py status` writes the status page locally; it is gitignored, so parallel PRs never conflict on it.
-5. **Finish your own work.** Open a PR with `Claim: <id>` as its first line, record the result, verify the exact head and applicable gates, merge, and release your hold. Do not turn ordinary completion into a handoff. When independent scrutiny is actually required (see below), or you cannot finish yourself, mark `status = "review"` and `pr = <N>` on the head. `brief` discovers that PR directly; `take-review ID --pr N --head SHA --by AGENT` transfers the existing reservation without another slot (the integrator must be a different *instance* from the producer, not a different kind: each checkout mints one random id in its git dir, leases record it, and `take-review` refuses the producer's instance under any `--by`, while `verify`, `renew`, `release` and `yield-review` refuse a session copied into another checkout), `yield-review` parks it, and `finish-review` releases it on exact verified merge. A later acquisition reconciles terminal integrations; `cancel-review` handles exact closed-unmerged work. Stop cleanly: the departure checks and statement are in [SWARM.md](SWARM.md#clean-departure-every-worker). **Waiting on your own asynchronous dependency** (CI on your head, a merge, a returned bundle, a ready tag): declare it as a continuation and wait in place, or hand it back with its exact pin and next action so any peer resumes it ([CONTINUATIONS.md](CONTINUATIONS.md)). There is no watcher role: each chain waits for itself.
-
-**Making yourself intelligible is your job,** not a coordinator's. Write your delta, your PR body and your surface row for a reader who wasn't there.
-
-**Merging:**
-- **Ordinary integration:** the author may merge its own PR once the applicable evidence, exact-head checks, and ownership gates pass, in either zone. Protected paths are a prompt to check the actual authority and risk, not a second signature. Already-authorised parameter changes, routine queue bookkeeping, documentation, and maintenance do not require a different agent solely because of the filename. Record the specific standing or owner authority when relevant.
-- **Independent scrutiny only where substantive:** new/changed unsafe or memory-safety arguments (B5), adoption registrations that require it (C6), unresolved material safety/evidence objections, changes to the meaning or enforcement of safety/authority/experimental gates, and any explicit owner requirement. Retain the existing scope of those protections; no self-approval of a material objection. A new rule, spending, credential or other RULES D decision still requires the owner's authority. An already authorised mechanical change is not a new authority decision. Review can inform ordinary work, but it is not a prerequisite merely because the work is striated.
-- **Every merge:**
-  - `GITHUB_TOKEN="$(gh auth token)" python3 .github/coordination/coord.py head-sha --pr <N> --sha <SHA>` before and after (`--merged` after);
-  - `expectedHeadSha` (MCP) or `--match-head-commit <SHA>` (`gh pr merge`);
-  - a squash message you write yourself;
-  - no AI attribution (`CLAUDE.md`).
-
-**If something is wrong, flag it** (`frontier/flags/`, template in its README): name the invariant, the evidence, the scope and what would resolve it.
-- **A flag holds only its scope:** `claim` and `verify` refuse a flagged claim. Everything else carries on.
-- **A different agent from the flagged work's author resolves it.**
-<!-- /brief -->
 
 
 ## The invariants: what the swarm conserves
@@ -94,7 +76,7 @@ These five hold whatever trajectory the work takes (ChatGPT's review of the fron
 - **exploitation:** realise a known room (most claims);
 - **exploration:** opportunities not yet on the surface (`explore` claims). Start cold, from primary evidence, before reading earlier interpretations;
 - **characterisation:** reduce uncertainty (`probe`);
-- **synthesis:** connect findings across deltas (`synthesise`). A recurring claim, never done, whose deltas say what several results mean together.
+- **synthesis:** connect findings across deltas (`synthesise`). A recurring claim while a materially new connection remains useful; return it to dormancy when further passes only repeat settled knowledge.
 
 About one session in five goes to exploration or synthesis: a starting point, not a measured optimum. Competing explanations of the same result may coexist as separate claims. Trying to falsify a promising direction is work, too.
 
@@ -104,7 +86,7 @@ These words are optional shorthand for work, not a conversational interface or a
 
 | say | it means |
 |---|---|
-| **take one** / **work the frontier** | Run `brief`, take the top claim you can do (or review, explore, synthesise if none fits), do it, leave a delta, integrate, depart cleanly, stop. |
+| **take one** / **work the frontier** | Run `brief`, independently acquire one bounded investigation or engineering outcome, carry its justified steps through completion or exact handoff, then depart cleanly. Multiple variants and phases belong within the stated scope; see CAPABILITIES.md. |
 | **swarm** / **swarm()** / **work it down** | Execute on the bare invocation. Start the launch target (`swarm.py settings`), capped by verified runtime headroom, of fresh independent sibling sessions, each told only `take one`; assign nothing, refill nothing; then custody: native archive or applicable verified terminal retirement, one-off sweeps or qualified bounded join until accounted for ([SWARM.md](SWARM.md)). |
 | **regulatory swarm** / **swarm on regulation only** | One explicitly scoped swarm: derive the distinct independently takeable recovery actions that restore swarm regulation or its necessary integration dependencies. Start at most one sibling per eligible action, bounded by the existing launch ceiling (not a target). Each takes one within the scope, using atomic ownership before substantive work. No assignments, refill or invented work; empty means stop. Requires the reviewed live recovery projection and admission/exclusion path; see [SWARM.md](SWARM.md). |
 | **re-swarm** / **reswarm** | One new `swarm` after custody of the last: re-read the rules on fetched `master`, confirm the last batch's PRs merged or handed off, run the departure-feedback checkpoint, launch. |
@@ -165,7 +147,7 @@ The decoder was modelled as a hybrid system (`docs/journal/2026-11-24-algorithm-
 
 | path | what it is | who writes it |
 |---|---|---|
-| `claims/<id>.toml` | a unit of work: question, why it matters, premises, stop test, done-when, capabilities, zone, owned paths, status (`idea`, `open`, `blocked`, `done`, `dropped`) | anyone; its status is changed in the PR that does the work |
+| `claims/<id>.toml` | a bounded investigation or engineering outcome: question, why, premises, frozen stop test, done-when, entry abilities, zone, owned paths, status (`idea`, `open`, `blocked`, `done`, `dropped`) | anyone; its status is changed in the PR that does the work |
 | `wait/<claim>--<action>` (a branch on origin) | one gate of one claim's own dependency chain: its exact pin, next action, active waiter, acquirer and timing observations ([CONTINUATIONS.md](CONTINUATIONS.md)) | `tools/continuation.py` only, by compare-and-swap |
 | `hold/<id>` (a branch on origin) | the live lease: holder, session, expiry, owned paths, released or not | `frontier.py claim`, `renew` and `release` only |
 | `flags/*.md` | an objection to a claim or a change, holding only its scope until a different agent resolves it | anyone |
@@ -223,7 +205,7 @@ Blog cards add `stage` (idea → outline → draft → review → revise → rea
 
 ## The blog board
 
-**One claim, one session.** Work that spans sessions (a census, then a build, then a workstation run) is several claims, each admitting the next. Don't put the i9 in a claim's `needs` unless that session itself runs on the workstation; runs go through the queue.
+**One claim bounds an investigation or outcome, not a single session or phase.** Continue within its explicit scope across variants and resumptions. Split only for genuinely different ownership, authority, independent review or a separately acquired consequential action. Do not put the i9 in entry `needs` unless the current action itself runs on the workstation; later queue work uses its existing acquisition and authorisation. This also applies to research and engineering outside the blog board.
 
 **What the blog is for (Louis, 27 November 2026).** The blog is for something worth telling the
 world, written for a reader outside the project. Start from [the ledger](#the-ledger)
@@ -289,7 +271,7 @@ The blog-only exception covers ordinary site content, its figures, navigation an
 
 ## The rules that don't change
 
-They are in `CLAUDE.md` (and `AGENTS.md`, which points here):
+The compact common rules are above; detailed procedures are in [OPERATIONS.md](OPERATIONS.md):
 - no AI attribution;
 - the merge gates and what counts as green;
 - CI incidents;

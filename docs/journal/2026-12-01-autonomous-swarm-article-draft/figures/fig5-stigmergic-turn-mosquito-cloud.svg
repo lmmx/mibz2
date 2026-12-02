@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="fig5-title fig5-desc">
+  <title id="fig5-title">Figure 5: Three Orders of Intervention, Thom's Mosquito Cloud, and Qualitative Self-Relieving Sensors</title>
+  <desc id="fig5-desc">Two-tier diagram. Top tier traces three orders of intervention: Order 1 direct command, Order 2 standing instruction (the agentic turn), and Order 3 environmental sensing and attractive response (the stigmergic turn), marking CI-scope sensing as prospective and not yet implemented. Bottom left illustrates René Thom's conceptual mosquito cloud model where an interior particle moves freely while a boundary particle seeing all companions in one shaded half-space turns sharply back inward. Bottom right displays the qualitative drift, attraction, and relief cycle for each of the three deterministic repository sensors (workstation replenishment, release completion, and editorial coverage), without unsupported quantitative gauge fills.</desc>
+  <defs>
+    <style>
+      .frame { fill: #fafaf8; stroke: #e2e8f0; stroke-width: 1.2; }
+      .p-top { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; }
+      .p-cloud { fill: #eef2ff; stroke: #c7d2fe; stroke-width: 1.2; }
+      .p-sens { fill: #f0fdf4; stroke: #bbf7d0; stroke-width: 1.2; }
+      .h1 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .h2 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 10px; fill: #475569; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 9.2px; font-weight: 600; }
+      .ord { fill: #ffffff; stroke: #475569; stroke-width: 1.5; }
+      .ord3 { fill: #ffffff; stroke: #059669; stroke-width: 2; }
+      .arr { fill: none; stroke: #334155; stroke-width: 1.8; }
+      .arr-sm { fill: none; stroke: #64748b; stroke-width: 1.4; }
+      .arr-turn { fill: none; stroke: #dc2626; stroke-width: 2.2; }
+      .pill-drift { fill: #fff7ed; stroke: #fb923c; stroke-width: 1.1; }
+      .pill-attr { fill: #eef2ff; stroke: #818cf8; stroke-width: 1.1; }
+      .pill-clear { fill: #ecfdf5; stroke: #34d399; stroke-width: 1.1; }
+      .ptxt { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 9.2px; font-weight: 600; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim { display: none; }
+      }
+    </style>
+    <marker id="m5-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="m5-sm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="m5-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="518" rx="12" class="frame"/>
+
+  <!-- TOP TIER: Three Orders of Intervention -->
+  <rect x="20" y="18" width="920" height="148" rx="10" class="p-top"/>
+  <text x="36" y="40" class="h1">Three Orders of Intervention</text>
+  <text x="924" y="40" text-anchor="end" class="sub">From reactive commands to condition-dependent sensing</text>
+
+  <!-- Order 1 -->
+  <rect x="36" y="54" width="256" height="94" rx="8" class="ord"/>
+  <text x="50" y="75" class="h2">Order 1 · Direct Command</text>
+  <text x="50" y="93" class="sub">Human spots defect → fixes instance.</text>
+  <text x="50" y="110" class="sub">Example: rewrite paragraph three.</text>
+  <text x="50" y="132" class="mono" style="fill:#b45309;">Reactive · does not scale</text>
+
+  <line x1="292" y1="101" x2="328" y2="101" class="arr" marker-end="url(#m5-dark)"/>
+
+  <!-- Order 2 -->
+  <rect x="334" y="54" width="276" height="94" rx="8" class="ord" style="stroke:#4f46e5;"/>
+  <text x="348" y="75" class="h2" style="fill:#3730a3;">Order 2 · The Agentic Turn</text>
+  <text x="348" y="93" class="sub">Fix instance + update standing rules.</text>
+  <text x="348" y="110" class="sub">Limit: agents still wait on unrelated CI.</text>
+  <text x="348" y="132" class="mono" style="fill:#4338ca;">Durable prose · still needs human detection</text>
+
+  <line x1="610" y1="101" x2="646" y2="101" class="arr" marker-end="url(#m5-dark)"/>
+
+  <!-- Order 3 -->
+  <rect x="652" y="54" width="272" height="94" rx="8" class="ord3"/>
+  <text x="666" y="75" class="h2" style="fill:#065f46;">Order 3 · The Stigmergic Turn</text>
+  <text x="666" y="93" class="sub">Environment senses drift → raises remedy;</text>
+  <text x="666" y="108" class="sub">clears on relief. (Prospective: CI scope.)</text>
+  <text x="666" y="132" class="mono" style="fill:#047857;">Pressure ≠ permission · gates stay intact</text>
+
+  <!-- BOTTOM LEFT: Thom's Mosquito Cloud Boundary Motif -->
+  <rect x="20" y="182" width="445" height="318" rx="10" class="p-cloud"/>
+  <text x="36" y="205" class="h1" style="fill:#312e81;">Analogy: Thom's Mosquito Cloud (p. 50)</text>
+  <text x="36" y="222" class="sub">No king at centre · local half-space discontinuity restores form</text>
+
+  <!-- Cloud boundary ellipse -->
+  <ellipse cx="218" cy="346" rx="146" ry="96" fill="#ffffff" fill-opacity="0.72" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="6 4"/>
+
+  <!-- Shaded half-space seen by boundary particle at (358, 342) -->
+  <clipPath id="cloud-clip">
+    <ellipse cx="218" cy="346" rx="146" ry="96"/>
+  </clipPath>
+  <rect x="72" y="250" width="286" height="192" fill="#c7d2fe" fill-opacity="0.32" clip-path="url(#cloud-clip)"/>
+  <line x1="358" y1="242" x2="358" y2="448" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="364" y="258" class="sub" style="fill:#b91c1c; font-weight:600; font-size:9.5px;">empty half-space</text>
+  <text x="350" y="258" text-anchor="end" class="sub" style="fill:#3730a3; font-weight:600; font-size:9.5px;">all fellows on one side</text>
+
+  <!-- Interior drifting particles (subtle SMIL drift) -->
+  <circle cx="152" cy="316" r="4" fill="#4f46e5">
+    <animate attributeName="cx" values="152;162;148;152" dur="5.2s" repeatCount="indefinite" class="anim"/>
+    <animate attributeName="cy" values="316;308;322;316" dur="5.2s" repeatCount="indefinite" class="anim"/>
+  </circle>
+  <circle cx="196" cy="364" r="4" fill="#4f46e5">
+    <animate attributeName="cx" values="196;188;204;196" dur="6.1s" repeatCount="indefinite" class="anim"/>
+  </circle>
+  <circle cx="242" cy="304" r="4" fill="#4f46e5">
+    <animate attributeName="cy" values="304;316;298;304" dur="4.9s" repeatCount="indefinite" class="anim"/>
+  </circle>
+  <circle cx="272" cy="378" r="4" fill="#4f46e5">
+    <animate attributeName="cx" values="272;260;278;272" dur="5.8s" repeatCount="indefinite" class="anim"/>
+  </circle>
+  <circle cx="128" cy="368" r="3.6" fill="#6366f1"/>
+  <circle cx="182" cy="296" r="3.6" fill="#6366f1"/>
+  <circle cx="232" cy="396" r="3.6" fill="#6366f1"/>
+  <circle cx="288" cy="322" r="3.6" fill="#6366f1"/>
+  <circle cx="164" cy="394" r="3.6" fill="#6366f1"/>
+  <circle cx="214" cy="336" r="5" fill="#0d9488"/>
+  <text x="214" y="355" text-anchor="middle" class="sub" style="fill:#0f766e; font-weight:600; font-size:9.5px;">interior: wanders freely</text>
+
+  <!-- Boundary particle + sharp inward turn -->
+  <circle cx="358" cy="342" r="6" fill="#dc2626"/>
+  <path class="arr-turn" d="M 352 342 C 334 342, 326 346, 306 346" marker-end="url(#m5-red)"/>
+  <text x="366" y="346" class="sub" style="fill:#991b1b; font-weight:700; font-size:9.5px;">boundary</text>
+  <text x="366" y="359" class="sub" style="fill:#991b1b; font-size:9px;">turns inward</text>
+
+  <text x="36" y="484" class="sub" style="font-size:9.5px;">Conceptual toy model (Rosenstiehl &amp; Petitot, p. 62 caution): not literal sentience.</text>
+
+  <!-- BOTTOM RIGHT: Qualitative Self-Relieving Sensor Cycles (no unsupported gauges!) -->
+  <rect x="480" y="182" width="460" height="318" rx="10" class="p-sens"/>
+  <text x="496" y="205" class="h1" style="fill:#065f46;">Sensate Backpressure: Qualitative Drift → Relief Cycles</text>
+  <text x="496" y="222" class="sub">Each sensor surfaces one reversible state signal and clears automatically on relief</text>
+
+  <!-- Column headers -->
+  <text x="572" y="241" text-anchor="middle" class="sub" style="font-size:9px; font-weight:700; fill:#9a3412;">EVIDENCED DRIFT</text>
+  <text x="710" y="241" text-anchor="middle" class="sub" style="font-size:9px; font-weight:700; fill:#3730a3;">SENSED ATTRACTION</text>
+  <text x="848" y="241" text-anchor="middle" class="sub" style="font-size:9px; font-weight:700; fill:#065f46;">VERIFIED RELIEF</text>
+
+  <!-- Sensor 1: Workstation -->
+  <rect x="494" y="248" width="432" height="72" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+  <text x="508" y="266" class="h2" style="fill:#065f46;">1. Workstation Replenishment</text>
+  <rect x="506" y="276" width="132" height="34" rx="6" class="pill-drift"/>
+  <text x="572" y="291" text-anchor="middle" class="ptxt" style="fill:#9a3412;">Benchmark queue</text>
+  <text x="572" y="303" text-anchor="middle" class="sub" style="font-size:8.8px;">has no new runnable pin</text>
+  <line x1="638" y1="293" x2="651" y2="293" class="arr-sm" marker-end="url(#m5-sm)"/>
+  <rect x="655" y="276" width="114" height="34" rx="6" class="pill-attr"/>
+  <text x="712" y="291" text-anchor="middle" class="ptxt" style="fill:#3730a3;">Top priority:</text>
+  <text x="712" y="303" text-anchor="middle" class="sub" style="font-size:8.8px;">shortest supply path</text>
+  <line x1="769" y1="293" x2="782" y2="293" class="arr-sm" marker-end="url(#m5-sm)"/>
+  <rect x="786" y="276" width="128" height="34" rx="6" class="pill-clear"/>
+  <text x="850" y="291" text-anchor="middle" class="ptxt" style="fill:#065f46;">Signal clears</text>
+  <text x="850" y="303" text-anchor="middle" class="sub" style="font-size:8.8px;">once valid pin queued</text>
+
+  <!-- Sensor 2: Release -->
+  <rect x="494" y="328" width="432" height="72" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+  <text x="508" y="346" class="h2" style="fill:#065f46;">2. Release Completion</text>
+  <rect x="506" y="356" width="132" height="34" rx="6" class="pill-drift"/>
+  <text x="572" y="371" text-anchor="middle" class="ptxt" style="fill:#9a3412;">Untagged code or</text>
+  <text x="572" y="383" text-anchor="middle" class="sub" style="font-size:8.8px;">missing post-release data</text>
+  <line x1="638" y1="373" x2="651" y2="373" class="arr-sm" marker-end="url(#m5-sm)"/>
+  <rect x="655" y="356" width="114" height="34" rx="6" class="pill-attr"/>
+  <text x="712" y="371" text-anchor="middle" class="ptxt" style="fill:#3730a3;">Top priority:</text>
+  <text x="712" y="383" text-anchor="middle" class="sub" style="font-size:8.8px;">exact unmet gate</text>
+  <line x1="769" y1="373" x2="782" y2="373" class="arr-sm" marker-end="url(#m5-sm)"/>
+  <rect x="786" y="356" width="128" height="34" rx="6" class="pill-clear"/>
+  <text x="850" y="371" text-anchor="middle" class="ptxt" style="fill:#065f46;">Signal clears</text>
+  <text x="850" y="383" text-anchor="middle" class="sub" style="font-size:8.8px;">on ship + scaling report</text>
+
+  <!-- Sensor 3: Editorial -->
+  <rect x="494" y="408" width="432" height="72" rx="8" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.4"/>
+  <text x="508" y="426" class="h2" style="fill:#065f46;">3. Editorial Coverage</text>
+  <rect x="506" y="436" width="132" height="34" rx="6" class="pill-drift"/>
+  <text x="572" y="451" text-anchor="middle" class="ptxt" style="fill:#9a3412;">New finding delta</text>
+  <text x="572" y="463" text-anchor="middle" class="sub" style="font-size:8.8px;">unassessed vs blog</text>
+  <line x1="638" y1="453" x2="651" y2="453" class="arr-sm" marker-end="url(#m5-sm)"/>
+  <rect x="655" y="436" width="114" height="34" rx="6" class="pill-attr"/>
+  <text x="712" y="451" text-anchor="middle" class="ptxt" style="fill:#3730a3;">Bounded check:</text>
+  <text x="712" y="463" text-anchor="middle" class="sub" style="font-size:8.8px;">assess gap or cover</text>
+  <line x1="769" y1="453" x2="782" y2="453" class="arr-sm" marker-end="url(#m5-sm)"/>
+  <rect x="786" y="436" width="128" height="34" rx="6" class="pill-clear"/>
+  <text x="850" y="451" text-anchor="middle" class="ptxt" style="fill:#065f46;">Signal clears</text>
+  <text x="850" y="463" text-anchor="middle" class="sub" style="font-size:8.8px;">on verdict ("not news" ok)</text>
+
+  <text x="496" y="494" class="sub" style="font-size:9.3px;">Prospective (unbuilt): CI-scope sensing to derive applicable checks from diff scope.</text>
+</svg>

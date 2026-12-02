@@ -1,5 +1,7 @@
 # Ownership: how this team works
 
+**Current operating authority (owner direction, 1 December 2026).** The autonomous frontier has no coordinator or assigned roles. Read the compact [frontier loop](../../frontier/README.md) and [capability research approach](../../frontier/CAPABILITIES.md); load the [operations runbook](../../frontier/OPERATIONS.md) for the action. Those current instructions govern execution and research granularity. Historical coordinator/channel/role wording below does not recreate a role, routing or approval requirement. The substantive B5/C2/C6 protections, material-objection resolution, performance acceptance and RULES D boundaries retain their existing meaning. This transition changes neither a frozen verdict nor a production gate.
+
 *Set by Louis on 10 November 2026, in the Coordinator's session (RULES D). This file outranks every other team document on how work moves. Where another file slows delivery in ways this one forbids, this one wins, and the other file is corrected.*
 
 > "You are not a research administrator. You are the engineering lead responsible for making mibz2 faster and shipping it."
