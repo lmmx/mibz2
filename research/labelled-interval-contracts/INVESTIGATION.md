@@ -52,3 +52,27 @@ Source/code/fixtures, DAG nodes and payload, band/anchor metadata, live temporar
 records and output materialisation will be accounted explicitly. The smallest
 next consuming operation is a matched packed implementation against the existing
 backward-trie constructor, only if its independently frozen cost test warrants it.
+
+## Result — same frozen operation and comparison
+
+The implementation passed all 125,162 exhaustive generic cases, 1,000 seeded
+sparse cases and 1,538 named consumer cases; 26 invalid cases were rejected.
+No failed algorithm variant or weakened gate occurred. A preliminary resource
+wrapper could not start because `/usr/bin/time` is absent; its exact stderr is
+retained in `data/budget.txt`. The checker then ran once through Python's standard
+`resource`/`subprocess` wrapper, with raw output in `data/finite.json`, empty stderr
+in `data/run.stderr` and resource observations in `data/budget-python.txt`.
+No code or data ran in the failed wrapper attempt. This is a tool availability
+limitation, not a negative or rerun performance result.
+
+Structural counters establish the limit as well as the operation: one anchor on
+a 1,024-cycle still costs 1,024 advances and retains 1,025 DAG nodes. The reference
+is usable as an oracle; no online or consumer speed improvement is asserted.
+The adapter's actual Python retention and allocation peaks are separately in
+`data/memory.json`, with synthetic input/output and runner hashes. Code, proof
+scope, resource accounting and exact consuming dependency are in README.md.
+
+Effort checkpoint: approximately 0.6 active hours consumed of the six-hour bound;
+5.4 remain if later integration repair is required. The coherent reference and
+adapter contribution is complete; no further variation is justified just to add
+measurements. Integration remains the current holder's next action.
