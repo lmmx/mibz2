@@ -13,3 +13,5 @@ evidence: base 2f59b48b; registration da5b9a04 (sha256 db785b67); frozen probe 8
 **Next lever:** Do not pursue global multi-pass move-table squaring against `OpenCells`; any successor composition must stay L1/L2 cell-localized (`<= 256 KiB`) or eliminate `Pass1`/`induced`/`memcpy` work inside `OpenCells` itself.
 **Incidents:** none (orphaned timed-out core-0 run reaped cleanly; `native+JCC COLD` spreads `3.003`/`1.331` retained honestly as `VOID`).
 **Utility:** 3 | Closes `transport-geometry` Question #2 with a 2.6x–2.7x move-pointer emission gain and establishes the quantitative `Ir`/`DLmr` structural obstruction ruling out global band squaring vs `OpenCells`.
+
+**Integration (claude-code, re-acquired 2 December):** head b1f2d9a74e had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
