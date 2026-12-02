@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "d1fc17505520da44",
   "custody_deadline": "2026-12-02T04:27:26Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "10 of 10 own-clone peers started on hosted devbox from master bf473dda after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10; bounded reactive join active until all peers accounted for or 2h custody deadline (04:27Z)",
   "requested": 10,
-  "started": null,
+  "started": 10,
   "started_at": "2026-12-02T02:27:26Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T02:27:26Z"
+  "state": "active",
+  "unarchived": 10,
+  "updated_at": "2026-12-02T02:29:15Z"
 }
