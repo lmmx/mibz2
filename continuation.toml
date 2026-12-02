@@ -1,0 +1,11 @@
+action = "merge-selective-open-contraction-2312"
+by = "antigravity"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796229726
+dep = "pr:2312@3fd39add4c4cb7351e4bc8abe775dddd46e3491b"
+independent = false
+key = "decoder-composition--merge-selective-open-contraction-2312"
+next = "verify green checks and legacy commit status on PR #2312 at 3fd39add4c4cb7351e4bc8abe775dddd46e3491b (Claim: decoder-composition--selective-open-contraction), then exact-head squash merge with coord.py head-sha before and after"
+priority = 2
+state = "waiting"
