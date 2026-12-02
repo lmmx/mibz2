@@ -11,4 +11,4 @@ question = "Can the common divisor of BWT run lengths certify an exact original-
 draws_on = ["src/bwt.rs@e6a3fa8ecc1f4eae008ea86dd7a2a754d03d9cef"]
 checkpoint = "research/run-gcd-quotient"
 base = "e6a3fa8ecc1f4eae008ea86dd7a2a754d03d9cef"
-released = false
+released = true
