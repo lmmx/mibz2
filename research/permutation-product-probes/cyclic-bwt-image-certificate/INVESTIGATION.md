@@ -53,3 +53,18 @@ Add a trillion-row two-run periodic case, evaluated without dense expansion,
 and invalid/malformed run cases. Keep the original cumulative 120 CPU second,
 256 MiB and 30-minute budgets. Treat a caller's reduced-row allocation cap as
 resource refusal, never a scientific nonimage verdict. No timing comparison.
+
+## Final result
+
+Run 2 at `64b9de18` has zero mismatches in 18,030 columns and 18,564
+marked-row comparisons; 18,030 run-space verdicts match both the necklace
+certificate and complete independent cyclic-BWT image enumeration. 2,175
+columns are images and 15,855 are not. The trillion-row two-run positive and
+negative cases need two reduced rows each. Eight malformed dense inputs,
+eight malformed run lists and one explicit resource refusal pass.
+
+Actual combined CPU is 4.724 seconds; maximum observed RSS 9,728 KiB. The
+receipt gives proofs, scope and full cost accounting. No corpus or decoder
+performance was measured. This is a usable source-provenance oracle for
+permutation fixtures, and a run-space reduction of that oracle. Its validity
+predicate is deliberately distinct from decoder malformed-input behavior.
