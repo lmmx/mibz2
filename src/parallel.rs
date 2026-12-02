@@ -558,7 +558,9 @@ impl StreamDecoder {
     ///   eager one (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, at 4 from 0.5.8, at 5 and 7 from
     ///   §76).
     ///
-    /// A forced plan is never replaced by them either.
+    /// Default requests for two or three workers use `OpenCells`, without changing
+    /// one-worker plans or the higher-thread trims above.
+    /// A forced plan is never replaced by these defaults either.
     pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
         let threads = threads.max(1);
         let forced = FORCED.with(|c| c.get()).is_some();
@@ -588,6 +590,8 @@ impl StreamDecoder {
             };
             if let Some((n, lazy)) = cell {
                 Self::workers(n, window(Plan::Workers(n), threads, slots, true), k, lazy)
+            } else if !forced && (2..=3).contains(&threads) && plan == Plan::Workers(threads) {
+                Self::workers(threads, window(plan, threads, slots, false), k, true)
             } else {
                 Self::defaulted(plan, window(plan, threads, slots, false), k)
             }
@@ -5237,7 +5241,7 @@ mod plan_tests {
             clmul: true,
         };
         let i9 = Machine::service_target();
-        let counts = [1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
+        let counts = [1, 4, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
         let same = |what: &str, m: &Machine, t: usize, k: Kernels| {
             for slots in [4 * t, 40] {
                 let got = with_machine(m.clone(), || StreamDecoder::new(t, slots, k));
@@ -5252,7 +5256,9 @@ mod plan_tests {
         // `pinned_or_unpinned_on_the_i9`; at 4 to 7, the plan's own workers take the lazy
         // kernel, `UNPINNED_LAZY_FROM`: 6 from 0.5.7, 4 from 0.5.8, 5 and 7 from journal §76,
         // so 4 to 7 are not master's plan there)
-        for t in (1..=9).filter(|t| !(UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(t)) {
+        for t in (1..=9).filter(|t| {
+            !(2..=3).contains(t) && !(UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(t)
+        }) {
             same("the i9", &i9, t, both);
         }
         // the plan's workers there, by name: workers as asked, lazy from 4 (journal §76: before
@@ -5266,8 +5272,8 @@ mod plan_tests {
             (6, true),
             (5, true),
             (4, true),
-            (3, false),
-            (2, false),
+            (3, true),
+            (2, true),
             (1, false),
         ] {
             let dec = with_machine(i9.clone(), || StreamDecoder::new(t, 4 * t, both));
@@ -6011,6 +6017,34 @@ mod plan_tests {
         assert!(!whole_machine(&Machine::default()));
         assert!(!unpinned_trims(6) && !unpinned_trims(8) && !unpinned_trims(9));
         assert!(unpinned_trims(10) && unpinned_trims(64));
+    }
+
+    /// The rescue changes default 2/3-worker requests only: explicit plans and
+    /// one-worker requests retain Cells, including unknown or quota-limited hosts.
+    #[test]
+    fn default_two_three_workers_keep_explicit_and_one_worker_routes() {
+        let k = Kernels::detect();
+        let cells = std::any::type_name::<crate::bwt::Cells>();
+        let open = std::any::type_name::<crate::bwt::OpenCells>();
+        let i9 = Machine::service_target();
+        let mut machines = vec![("i9", i9.clone())];
+        machines.extend(near_misses());
+        for (what, m) in machines {
+            for t in [1, 2, 3] {
+                let dec = with_machine(m.clone(), || StreamDecoder::new(t, 4 * t, k));
+                assert_eq!(dec.kernel, if t == 1 { cells } else { open }, "{what}/{t}");
+                assert_eq!((dec.threads(), dec.window()), (t, 4 * t as u64));
+                dec.close();
+                let explicit = StreamDecoder::planned(Plan::Workers(t), 4 * t, k);
+                assert_eq!(explicit.kernel, cells);
+                explicit.close();
+                let forced = with_machine(m.clone(), || {
+                    with_plan(Plan::Workers(t), || StreamDecoder::new(t, 4 * t, k))
+                });
+                assert_eq!(forced.kernel, cells, "forced {what}/{t}");
+                forced.close();
+            }
+        }
     }
 
     /// Workers invert with lazy letters exactly from `LAZY_FROM_THREADS` of them: by the
