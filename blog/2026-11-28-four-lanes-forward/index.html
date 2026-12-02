@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=4bfc532e8a0a">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4084,11 +4084,13 @@ that forbids unsafe code.</p>
 two-way links. It samples sixteen anchor positions spread across the retained table and marks
 each one with a stop bit in the high bits of its entry. Those anchors slice the single cycle into
 up to sixteen independent forward segments, with no search required.</p>
-<p>Second, a worker walks up to four active segments in lockstep. On every iteration, all four lanes
-issue their next table lookup together, exposing four independent misses to the processor at
-once. Whenever one lane reaches another lane's anchor, it retires and pulls the next waiting
-anchor from the remaining pool. Each active lane count compiles out of line so the compiler keeps
-every lane cursor in a register as lanes drain.</p>
+<p>Second, one worker thread walks up to four active segments in lockstep. These are four interleaved
+lookup chains inside a single worker, not four extra threads. On every iteration, all four lanes
+issue their next table lookup together, exposing four independent misses to the processor at once.
+Because random anchors leave uneven segment lengths, pulling from sixteen sampled anchors keeps
+about 3.15 lanes busy on average. Whenever one lane reaches another lane's anchor, it retires and
+takes the next waiting anchor from the pool. Each active lane count compiles out of line so the
+compiler keeps every lane cursor in a register as lanes drain.</p>
 <p>Third, each lane writes its decoded bytes into its own private, recycled 32 KiB slab rather than
 competing over one shared output buffer. Because the four slices are completely disjoint, safe
 Rust proves they never alias and keeps every write cursor in a register. Long words copy directly
@@ -4220,15 +4222,28 @@ workstation validation clears every guard corpus and thread count.</p>
 <p>Once the four-lane walk becomes the default, eight-worker Wikidata throughput will sit right on
 the serial scanner's heels. Reaching the next tier will take faster serial scanning and lighter
 worker setup together. Neither station alone can outrun the other by much anymore.</p>
+<p><strong>Update, 1 December 2026 — bounded to 80 KiB and shipped as the default in 0.5.23.</strong> Hardware
+counters later overturned the cold-slab assumption above. At eight workers, the recycled 32 KiB
+slabs pushed active working sets past the shared 20 MiB L3 cache. Going from four to eight
+workers added more than twice as many L3-miss stall cycles to the scanner as in the baseline. Replacing that growable pool with a strictly bounded 80 KiB
+per-worker arena erased 99.1% of the scanner's excess cycles and cut eight-worker peak memory
+below baseline (<a href="../2026-11-28-shrinking-worker-scratch-speeds-the-scanner/">How shrinking one thread's scratch memory sped up a different thread</a>).
+That bounded four-lane walk then shipped as mibz2's default open-returns walk in release 0.5.23.
+In the pre-release gate against 0.5.22 on the same Intel Core i9-10900K, Wikidata used 12.0% less wall time
+at 8 threads and 10.5% less at 10 threads. Twelve to twenty threads used 7% to 9% less, and
+post-release scaling measured 11% to 13% faster at 8 and 10 threads
+(<a href="../../benchmarks/history/">release history</a>).</p>
 <hr />
 <p><strong>Sources:</strong></p>
 <ul>
 <li>Experimental four-lane forward walk and disjoint slabs: <a href="https://github.com/lmmx/mibz2/pull/1110">#1110</a>, <a href="https://github.com/lmmx/mibz2/pull/1217">#1217</a>, <a href="https://github.com/lmmx/mibz2/blob/ab47049b/docs/notebook/2026-11-27-forward-emission-i9-verdict.md">i9-10900K verdict</a>, <a href="https://github.com/lmmx/mibz2/blob/ab47049b/docs/notebook/2026-11-27-synthesis-nineteenth-pass.md">traced station-flip analysis</a>, and archived bundle <code>origin/evidence</code> <code>e98948b6</code> (<code>forward-lanes/run-20261127T223754Z.tar.gz</code>).</li>
+<li>Effective lane parallelism (~3.15 active lanes for 16 anchors across 4 lanes): <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/docs/journal/2026-11-27-explore/w4-v3-mlp-layout-probe.md">MLP layout probe</a>.</li>
 <li>Earlier endpoint redesign comparison on the same workstation: <a href="https://github.com/lmmx/mibz2/pull/1053">#1053</a>, <code>origin/evidence</code> <code>a6e427b1</code>.</li>
 <li>Direct-copy Python chunk delivery: <a href="https://github.com/lmmx/mibz2/pull/1033">#1033</a> and <a href="https://github.com/lmmx/mibz2/blob/ab47049b/frontier/deltas/2026-11-26-python-read-single-copy.md">delta</a>.</li>
 <li>Recalibrated open-kernel admission bands: <a href="https://github.com/lmmx/mibz2/pull/1222">#1222</a> and <a href="https://github.com/lmmx/mibz2/blob/ab47049b/frontier/deltas/2026-11-27-post-1080-open-admission.md">delta</a>.</li>
 <li>Fused dense-band cap checking: <a href="https://github.com/lmmx/mibz2/pull/1246">#1246</a> and <a href="https://github.com/lmmx/mibz2/blob/ab47049b/frontier/deltas/2026-11-27-open-cap-prescan-cost.md">delta</a>.</li>
 <li>Companion posts covering bounded memory (<a href="https://github.com/lmmx/mibz2/pull/1129">#1129</a>) and ordinary-text fallback speedups (<a href="https://github.com/lmmx/mibz2/pull/1040">#1040</a>, <a href="https://github.com/lmmx/mibz2/pull/1080">#1080</a>): <a href="../2026-11-27-bounded-memory-on-highly-compressible-input/">Half the memory on bzip2's most compressible files</a> and <a href="../2026-11-27-faster-decoding-for-ordinary-text/">Faster decoding for ordinary text</a>.</li>
+<li>Bounded 80 KiB arena, default promotion and 0.5.23 workstation verification (1 December 2026 update): <a href="https://github.com/lmmx/mibz2/pull/1312">#1312</a>, <a href="https://github.com/lmmx/mibz2/pull/1775">#1775</a>, tag <code>v0.5.23</code> (<code>76f3a3ae</code>), <code>origin/evidence</code> <code>1950f77f</code>, <code>22f2d7d6</code>, <code>3f8664f9</code>, <code>395151e9</code>, and <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/CHANGELOG.md">CHANGELOG 0.5.23</a>.</li>
 </ul>
 
 
@@ -4390,21 +4405,21 @@ worker setup together. Neither station alone can outrun the other by much anymor
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/bench.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/couriers.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/blog.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/announce.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/frontier.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/observatory.js?v=4bfc532e8a0a"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/katex.js?v=4bfc532e8a0a"></script>
       
     
   </body>

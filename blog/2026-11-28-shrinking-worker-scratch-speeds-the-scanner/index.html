@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=4bfc532e8a0a">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=e39395c0e94a">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=4bfc532e8a0a">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4249,6 +4249,24 @@ chunks in place broke that coupling completely.</p>
 <p>The bounded four-lane walk remains behind an experimental feature flag today. Its next step is a
 full unpinned multi-corpus adoption run across Wikidata and six guard corpora. Only after that check
 passes will we promote it into mibz2's default path.</p>
+<p><strong>Update, 1 December 2026 — shipped as the default in 0.5.23.</strong> The bounded 80 KiB four-lane walk
+is now mibz2's default open-returns walk, shipping in release 0.5.23. In the unpinned multi-corpus
+workstation check, it sped up Wikidata across 1 to 12 threads, cut eight-worker peak memory by
+722 KiB and left all twelve guard cells clean. One single-worker lazy-worker memory check showed an
+order-associated bimodal step (+868 KiB against a +512 KiB limit); that original frozen verdict
+stands alongside the maintainer's decision to promote the bounded walk. The pre-release gate against 0.5.22 ran 744 byte-exact decodes on the same Intel Core i9-10900K.
+Wikidata used 12.0% less wall time at 8 threads and 10.5% less at 10 threads. Twelve to twenty
+threads used 7% to 9% less, while one to four threads and ordinary text stayed flat. Peak memory moved
+by between −2.7 MB and +1.6 MB. Post-release scaling measured 11% to 13% speedups at 8 and 10
+threads, plus 8% to 10% at 12 and 16 threads (<a href="../../benchmarks/history/">release history</a>). The
+earlier 4.96 GB/s figure above remains the pinned-scanner hardware-counter measurement, not a
+shipped default milestone.</p>
+<p>With worker scratch bounded, a follow-up byte-level census mapped the rest of the decoder's heap.
+Open-returns scratch now takes about 1.51 MiB per worker on Wikidata, while compressed-input
+buffering accounts for most single-worker resident memory. A prototype that trimmed input chunks
+from 4 MiB to 512 KiB halved single-worker Wikidata memory on the workstation, but stopped on a
+secondary pattern-corpus slowdown triggered by allocator threshold shifts. That input-window change
+has not shipped and remains under follow-up rescue investigation.</p>
 <hr />
 <p><strong>Sources:</strong></p>
 <ul>
@@ -4256,6 +4274,9 @@ passes will we promote it into mibz2's default path.</p>
 <li>Pre-bound core-zero PMU contention probe (CONFIRMED): <a href="https://github.com/lmmx/mibz2/pull/1304">#1304</a>, <a href="https://github.com/lmmx/mibz2/blob/540fb142/docs/notebook/2026-11-28-scanner-contention-residual-verdict.md">verdict notebook</a>, and archived bundle <code>origin/evidence</code> <code>a7ac01d8</code> (<code>scanner-contention/run-20261128T052216Z.tar.gz</code>).</li>
 <li>Post-bound causal recheck on Intel Core i9-10900K (EXPLAINED): <a href="https://github.com/lmmx/mibz2/pull/1326">#1326</a>, <a href="https://github.com/lmmx/mibz2/blob/540fb142/docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md">verdict notebook</a>, and archived bundle <code>origin/evidence</code> <code>1950f77f</code> (<code>scanner-contention/run-20261128T065932Z.tar.gz</code>, SHA-256 <code>3857bbc196c499e28c8103736d4eda22a2ad27e55f779c78c1bc14efe2c29c82</code>).</li>
 <li>Synthesis derivation of the working-set contention slope (~4.9M cycles/MiB): <a href="https://github.com/lmmx/mibz2/blob/540fb142/docs/notebook/2026-11-28-synthesis-twenty-fifth-pass.md">twenty-fifth synthesis pass</a>.</li>
+<li>Promotion to default open-returns walk (1 December 2026 update): <a href="https://github.com/lmmx/mibz2/pull/1775">#1775</a>, multi-corpus i9 bundle <code>origin/evidence</code> <code>22f2d7d6</code> (<code>forward-adopt-rescue/run-20261128T164925Z.tar.gz</code>), <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/docs/notebook/2026-11-28-forward-adopt-rescue-i9-verdict.md">adoption readback</a>, and <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/docs/journal/decisions.md">owner decision record</a>.</li>
+<li>Release 0.5.23 workstation verification (1 December 2026 update): tag <code>v0.5.23</code> (<code>76f3a3ae</code>), pre-release gate <code>origin/evidence</code> <code>3f8664f9</code> (<code>release-preflight/20261201T002940Z.tar.gz</code>), post-release scaling <code>origin/evidence</code> <code>395151e9</code> (<code>release-scaling/run-20261201T101756Z.tar.gz</code>), and <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/CHANGELOG.md">CHANGELOG 0.5.23</a>.</li>
+<li>Companion memory census and unshipped input-window prototype STOP (1 December 2026 update): <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/docs/notebook/2026-11-28-opencells-rss-heap-census.md">byte-level heap census</a> and <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/docs/notebook/2026-11-29-input-window-rss-trim-i9-readback.md">input-window i9 readback</a> (<code>origin/evidence</code> <code>17dbd42c</code>).</li>
 </ul>
 
 
@@ -4417,21 +4438,21 @@ passes will we promote it into mibz2's default path.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/bench.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/couriers.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/blog.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/announce.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/frontier.js?v=4bfc532e8a0a"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/observatory.js?v=4bfc532e8a0a"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=e39395c0e94a"></script>
+        <script src="../../assets/javascripts/katex.js?v=4bfc532e8a0a"></script>
       
     
   </body>
