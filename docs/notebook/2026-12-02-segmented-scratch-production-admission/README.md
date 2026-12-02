@@ -101,3 +101,29 @@ Reviewed by the integrating session, which wrote none of the code. The arena is 
 - Mutation: bound − 1 is killed by 3 failing coop tests. Dropping the link write is killed by 4. `room = SEG_CHUNK` survives but is equivalent, since its bound is still in range.
 - Differential: `difftest.py 60` compared candidate against master at 1T/4T on 474 random, structured, bit-flipped and truncated inputs, with 0 mismatches in SHA-256, error kind, error block and length.
 - No fuzz harness exists in the repository.
+
+## CI's paired bench at the exact head `c9271d29` (run 46938755037): passes the frozen rule
+
+The full report is copied verbatim as `ci-bench-c9271d2.md`. Base `b7f148a` is the merge base; the run was 10 paired rounds on AMD EPYC 7763 with 4 CPUs, and every cell gave the same bytes.
+
+| cell | wall change | peak RSS change |
+|---|---|---|
+| text/1 | **−4.3% (−5.4%, −3.3%) faster** | **−16.8%** less |
+| text/2 | −3.1% (−7.4%, +1.5%) | −9.7% less |
+| text/4 | +0.6% (−3.2%, +4.4%) | −10.3% less |
+| wikidata/1 | +1.3% (−2.1%, +4.8%) | −11.7% less |
+| wikidata/2 | −1.0% (−2.3%, +0.3%) | −3.9% |
+| wikidata/4 | +1.5% (−4.6%, +7.9%) | −8.3% less |
+| pattern/1, /2, /4 | −0.6%, −7.7%, −11.9% faster | −12.3%, −12.7%, −13.0% |
+| random/1, /2, /4 | −0.1%, −2.1% faster, −3.5% faster | −11.5%, −7.6%, −9.3% |
+| records/1, /2, /4 | +1.1%, −2.4% faster, −7.4% faster | −11.9%, −9.0%, −10.0% |
+| runs, onebyte | all ≤ +0.3%; several faster | ≈ −1% |
+
+Reading against the frozen rule:
+1. **Primary memory gain: met.** text/1 peak RSS falls 16.8% on CI; the local paired interval was [0.840, 0.844], wholly below 0.90.
+2. **No primary loss: met.** No text or wikidata cell is slower beyond noise, and text/1 is faster beyond noise, which is also a primary speed gain under §2's speed rule.
+3. **Secondary: met.** The largest secondary point is records/1 at +1.1%. random/1 is −0.1%, which resolves the local run's 1.054 exceedance as this record specified ("merging waits on CI's paired bench"). pattern/1 is −0.6%, so §2a's pattern/1 exception is not needed at all.
+
+Not gated, but recorded: in the one-thread stage breakdown, the T-vector build is +8.7% (+8.1%, +9.3%) slower on Wikidata and the walk is −2.7% faster. The stage total is −0.5% (−1.5%, +0.5%) and the wall is neutral. `reserve_tt` (`reserve_exact` to an absolute cap, instead of amortised `reserve`) is a plausible cause and would be a small, separate follow-up.
+
+**Verdict: admitted under PERFORMANCE-POLICY §2 "A memory gain is a gain"** (and §2a's route for this mechanism), with B5 review on the PR and Gate 1 above.
