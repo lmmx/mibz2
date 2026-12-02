@@ -5,11 +5,11 @@
   "custodian": "98cc2c9c86d77b38",
   "custody_deadline": "2026-12-03T01:24:58Z",
   "mode": "swarm",
-  "reason": "pref swarm (owner bound 2): shared preference for early physical i9 validation of decoder compositions (#2391, #2392) to exact-pin workstation queue entries under PERFORMANCE-POLICY 2c/#2397; 2 started, 0 refused; custody armed",
+  "reason": "checkpoint 23:31Z: 2 running, 0 archived; next check armed",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-02T23:24:58Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-02T23:25:16Z"
+  "updated_at": "2026-12-02T23:31:42Z"
 }
