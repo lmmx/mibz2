@@ -11,4 +11,4 @@ question = "Can a second first-return map on a subset of retained anchors be con
 draws_on = ["frontier/atlas/products/2026-12-01-sparse-labelled-coordinates.md@cb6fc017f0441e3878387bc6c75c908c36661396", "frontier/atlas/products/2026-11-30-labelled-return-bands.md@cb6fc017f0441e3878387bc6c75c908c36661396"]
 checkpoint = "research/nested-return-induction"
 base = "cb6fc017f0441e3878387bc6c75c908c36661396"
-released = false
+released = true
