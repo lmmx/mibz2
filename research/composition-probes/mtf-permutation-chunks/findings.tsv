@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	MTF/RUNA/RUNB chunks admit an exact incoming-alphabet relabelling and associative permutation-prefix law, with ordered error validation.	README.md; mtf_chunks.py; verification-v3.json	Scanner-valid symbols; cuts after non-run symbols; successful output and error variant, not partial scratch after error.
+obstruction	Compact label events exceed expanded-label storage on both 32 KiB source-text fixtures; state-only replay trades that storage for a second MTF pass.	logical-costs.json	Prospective native layout estimates, not Python allocation or measured RSS.
+obstruction	Both safe native paid adapters lose all 256 paired Wikidata-subset/source-text rows in default/JCC local screens.	native-summary.json; data/	MTF stage only; small partial corpus; shared five-vCPU VM restricted to four CPUs; not full decoder or i9 acceptance.

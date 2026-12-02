@@ -1,0 +1,68 @@
+=== Date (UTC) ===
+2026-12-02T17:53:31Z
+=== Git Base / Branch ===
+9a4df7bc2a169fa81d2b1e7863b30d07917d135e
+b8c7dbb4d1f8a53a045c0b7c9fd9f6cde7140915
+research/coarse-near-monge-consumer
+=== Rust Toolchain ===
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+=== CPU / Kernel ===
+Linux devbox 6.18.65 #1-NixOS SMP PREEMPT_DYNAMIC @1795419406 x86_64 x86_64 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) CPU @ 2.30GHz
+CPU family:                              6
+Model:                                   63
+Thread(s) per core:                      1
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                0
+BogoMIPS:                                4599.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm cpuid_fault pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid xsaveopt arat umip md_clear arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               32 KiB (1 instance)
+L1i cache:                               32 KiB (1 instance)
+L2 cache:                                256 KiB (1 instance)
+L3 cache:                                45 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0,1
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+=== Pinned Corpora SHA-256 ===
+ae6b9f59478b92f306e394eb1a8b36c45a20cd15dfbdf24fcd5ee0eebc5b2c8a  /tmp/coarse-nm-corpora-dd16d2-9/docs_md-base.bz2
+857095a4bd46e580c876ae20c95192176ba6a9ec7e32c3a5c68bbed5d8ee188d  /tmp/coarse-nm-corpora-dd16d2-9/docs_md.bz2
+d87064ec66834ff4733fe0f62644111a5259c3e64f07b1a459957804e357f657  /tmp/coarse-nm-corpora-dd16d2-9/repo_json-base.bz2
+83fd2eb4c81fbb6f5cda058c51a8a5f954f3eeaf39d23e5e6b6855e4bfa7b523  /tmp/coarse-nm-corpora-dd16d2-9/repo_json.bz2
+dd3329e28b2e2a1c4abfbac743a574ae039bfe9f13988312e13ecd761dcbc05b  /tmp/coarse-nm-corpora-dd16d2-9/src_rs-base.bz2
+6e7e6bb4ede8d1662976cbf364524db691d311ff1885c3634b520cc96d558ea1  /tmp/coarse-nm-corpora-dd16d2-9/src_rs.bz2
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  /tmp/coarse-nm-corpora-dd16d2-9/wikidata.bz2
+=== Probe Source & Registration SHA-256 ===
+93dd564f765fd399bcf47bcad476637968f6adb923220dc78555422f5e44e003  research/permutation-product-probes/coarse-near-monge-consumer/registration.md
+274b35b419a55370c5ec6c0ef59e8ddb4c13f3b0e490629931a7d605563523c9  research/permutation-product-probes/coarse-near-monge-consumer/Cargo.toml
+1bc62fe5fe67e230ea5d25adc9b3cb89decdce926cc34389d0385483b1c1cb97  research/permutation-product-probes/coarse-near-monge-consumer/src/lib.rs
+19f58ecf2c4e67110e45deb05e504dced4cda5ff8fbf4cac2b8810919c2800e8  research/permutation-product-probes/coarse-near-monge-consumer/src/consumers.rs
+0cf03ff8a5ea033a7aab9a3fe12a8184d0da399983223b34afff516d73de04e5  research/permutation-product-probes/coarse-near-monge-consumer/src/main.rs

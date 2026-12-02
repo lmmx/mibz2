@@ -1,0 +1,4 @@
+guard	blks	admitted_open	prod_cpu_ms	v2_cpu_ms	v3_cpu_ms	prod_wall_ms	v2_wall_ms	v3_wall_ms	exact_checks
+guard_runs	8	0	2.36	0.00	0.00	4.77	0.70	0.66	24
+guard_random	16	0	3.99	4.00	4.00	16.00	16.05	15.84	48
+guard_text	8	0	1.58	2.40	1.60	6.78	9.28	6.79	24
