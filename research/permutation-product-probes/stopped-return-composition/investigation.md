@@ -1,0 +1,41 @@
+# Stopped first-return composition: frozen question and budget
+
+Baseline: cb6fc017f0441e3878387bc6c75c908c36661396. Sources: the labelled-band
+composition and sparse-labelled-coordinate receipts. Their additive refinement
+bounds require injective first-map images. This investigation asks whether
+absorbing first-return doubling retains that precondition, and supplies an exact
+alternative if it does not. It does not repeat ordinary permutation composition
+or implement another decoder constructor.
+
+## Contract frozen before execution
+
+A total interval translation map partitions [0,n) into bands with in-domain
+images and constant emitted byte words; images may overlap. Compose f then g,
+emitting U(x) followed by V(f(x)). Test the proposed exact raw fragment formula
+B_out = B_f + sum over internal g boundaries c of #{f bands with image lo<c<hi}.
+This implies B_out <= min(n, B_f B_g), with an overlap-sensitive refinement.
+Compare to the existing injective additive bound and seek a strict counterexample
+within absorbing powers of permutations (not merely arbitrary functions).
+
+For permutation p and anchors A, define absorbing g(x)=x, word empty on A;
+g(x)=p(x), word label(x) elsewhere. Start an anchor return with one p edge,
+then apply g^(2^j), stopping emission on entering A. Require exact destinations,
+ordered labels, and return times against a dense one-edge oracle, including
+fixed points, multiple cycles, cycles disjoint from A and marked starts outside A.
+The latter must be classified unreachable rather than silently accepted.
+
+## Finite falsifier and disposition
+
+Before running: exhaustive permutations/nonempty anchor subsets through n=6
+with deterministic row-distinct and repeated labels; exhaustive general maps
+and binary labels through n=3 for composition; 1,000 seeded arbitrary cases
+through n=64. Search absorbing powers through n=7 for a strict violation of the
+old additive bound; a bounded search with no witness is only a scoped negative.
+Reject malformed source covers, out-of-domain images and missing anchors.
+Any failed exactness assertion blocks a positive result until repaired and
+recorded. Preserve failed runs and amendments. No runtime-speed claim.
+
+Budget: 45 minutes implementation/analysis; 300 CPU seconds and 512 MiB per
+checker invocation, at most three invocations after implementation. Report
+representation and scratch costs, including DAG/word bytes. No production,
+workstation, catalogue, unsafe-code or permission change.
