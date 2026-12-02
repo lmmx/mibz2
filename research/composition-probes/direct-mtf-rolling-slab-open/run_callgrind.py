@@ -10,7 +10,7 @@ CORPORA = [
     ("keyed_r13", 12582912),
     ("open_low_rn", 14400420),
     ("open_mid_rn", 14400821),
-    ("text", 6291456),
+    ("text", 8388608),
 ]
 
 ARMS = [
