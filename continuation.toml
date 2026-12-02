@@ -1,0 +1,11 @@
+action = "merge-investigation-handoff-delta-2327"
+by = "claude-code"
+claim = "none"
+critical = false
+declared_at = 1796232645
+dep = "pr:2327@94873948353040acd4c0420d1a653ff7cef9f392"
+independent = false
+key = "none--merge-investigation-handoff-delta-2327"
+next = "Delta-only PR #2327 (Claim: none, no hold required). When check-commit, scope, frontier check, no-ai-attribution and pre-commit.ci are green at 94873948353040acd4c0420d1a653ff7cef9f392, run coord.py head-sha, squash-merge with expectedHeadSha and an explicit message (no AI attribution), confirm --merged. If master moved, frontier.py check still applies. CI absent at 17:35Z: incident 2026-12-02T173500Z-a71c3e."
+priority = 3
+state = "waiting"
