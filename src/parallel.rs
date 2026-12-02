@@ -726,7 +726,9 @@ impl StreamDecoder {
         match plan {
             // (the service core and the pipelined teams are never a plan of workers, so
             // `new` would take `planned` here: `workers(n, slots, k, true)`)
-            Plan::Workers(n) if plan.lazy() => {
+            Plan::Workers(n)
+                if plan.lazy() || (!forced && n == threads && (2..=3).contains(&threads)) =>
+            {
                 let w = window(plan, threads, slots, false);
                 let mut dec = Self::workers_with::<I>(n, w, k);
                 dec.threads = plan.threads();

@@ -7,8 +7,8 @@ base=4506ffb56623d8329729e1c764a0b01cf3031473
 full=d73352924abc07102f7e9c8e1198f26f991570d7
 git archive "$base" | tar -x -C target/worker-rescue/base
 git archive "$full" | tar -x -C target/worker-rescue/full
-export CARGO_TARGET_DIR="$root/target/worker-rescue/build"
 for arm in base full candidate; do
+  export CARGO_TARGET_DIR="$root/target/worker-rescue/build-$arm"
   src="$root/target/worker-rescue/$arm"
   if [[ $arm == candidate ]]; then src=$root; fi
   cargo build --manifest-path "$src/Cargo.toml" --locked --release -j 1 --example ab --example windows
