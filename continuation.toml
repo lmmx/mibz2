@@ -1,0 +1,11 @@
+action = "move-doubling-band-walk-merge-ci"
+by = "antigravity"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796234801
+dep = "pr:2352@3b2d74cb6773ac0eff2f846c141cb9685e264a28"
+independent = false
+key = "decoder-composition--move-doubling-band-walk-merge-ci"
+next = "Verify PR #2352 exact head 3b2d74cb6773ac0eff2f846c141cb9685e264a28 with coord.py head-sha; confirm applicable Actions checks (frontier check, no-ai-attribution, check-commit, scope) and pre-commit.ci legacy status green (root src/Cargo/packaging/site jobs unreachable on research/composition-probes/move-doubling-band-walk/** + frontier/deltas/2026-12-02-move-doubling-band-walk.md diff vs merge base 2f59b48b); squash-merge PR #2352 with expectedHeadSha=3b2d74cb6773ac0eff2f846c141cb9685e264a28 and explicit commit_title/commit_message (no AI attribution), confirm coord.py head-sha --merged, and mark continuation done."
+priority = 2
+state = "waiting"
