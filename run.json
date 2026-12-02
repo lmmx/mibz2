@@ -5,11 +5,11 @@
   "custodian": "399e3058636cbfe7",
   "custody_deadline": "2026-12-02T18:53:32Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master b7f148af after Peer 1 preflight (owner cap 10, swarm_size 80), 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10 (10 running); bounded reactive join active until 18:53Z",
+  "reason": "10 of 10 own-clone peers started from master b7f148af after Peer 1 preflight (owner cap 10, swarm_size 80), 0 refused, no refill; Peer 5 independently verified (idle, depart --repo exit 0, 0 clone procs, hold/flux-equivalent-peer-custody parked via yield-review at PR #2292 exact head a41b0fbb + wait ref) and physically retired via kill (clone retained); 9 peers active; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=9 (9 running); bounded reactive join active until 18:53Z",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T16:53:32Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T16:55:15Z"
+  "updated_at": "2026-12-02T17:39:23Z"
 }
