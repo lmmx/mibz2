@@ -1,0 +1,14 @@
+id = "decoder-composition--absorbing-multi-anchor-walk"
+holder = "antigravity"
+instance = "61538ae14d47aac3"
+session = "8d2f9ba918cd"
+claimed_at = "2026-12-02T19:51:32+00:00"
+expires = "2026-12-03T03:51:32+00:00"
+owned_paths = ["research/composition-probes/absorbing-multi-anchor-walk/"]
+mechanisms = ["absorbing-multi-anchor-l1-walk", "bucket-order-l1-lean-slab-walk"]
+programmes = ["decoder-composition"]
+question = "Can L1-lean slab sizing (SLAB 512B..2KiB), high-density absorbing multi-anchor scheduling (A=64..256 tags with per-segment step budgets and <=16..64 emitted segments), and O(A+f) bucket chunk assembly eliminate OpenCells 4-lane walk K<4 straggler collapse (~19% steps / ~36% latency) and 50% L1d slab pressure at <=80 KiB bounded arena and zero unsafe, and compose cleanly with StreamOpenSink + OverlaidAos6 + Slot4?"
+draws_on = ["docs/notebook/2026-12-02-explore-machine-capacity/README.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "docs/notebook/2026-11-28-lanes-postwalk-fusion-dissection.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "src/open/lanes.rs@6a73ae9697d801135c444e661de3f4f6cc1530ec"]
+checkpoint = "research/absorbing-multi-anchor-walk"
+base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
+released = false
