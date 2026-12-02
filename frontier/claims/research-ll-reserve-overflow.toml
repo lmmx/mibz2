@@ -1,0 +1,44 @@
+id = "research-ll-reserve-overflow"
+title = "Repair the capacity-relative ll reserve that lets unchecked column writes overflow the heap in research MTF paths"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/src/l2_fused.rs",
+  "research/fused-scan-mtf/src/lib.rs",
+  "research/fused-scan-mtf/tests/ll_reserve.rs",
+  "research/composition-probes/direct-mtf-openlf-reverse-simd/src/direct_mtf.rs",
+]
+mechanisms = ["ll-reserve-capacity-invariant"]
+needs_louis = ""
+question = """
+flush_chunk_column_avx2 (research/fused-scan-mtf/src/fused_mtf.rs, twice, one inside V2MaximalSink),
+flush_l2_column_avx2 (l2_fused.rs) and the #2392 probe's DirectMtfScratch::flush_chunk_column_avx2
+(direct_mtf.rs) all establish their unchecked-write bound with
+`let cap = self.ll.capacity(); self.ll.reserve(max_len + 16 - cap)`. Vec::reserve is relative to len,
+so with 0 < len and cap < max_len + 16 the capacity can stay below max_len while the loop writes up to
+max_len. On wikidata x4 the #2392 V1/V4 arms corrupt the heap (debug: Vec::set_len precondition abort
+at direct_mtf.rs:621); the #2391 arms carry the same latent UB. Repair the invariant at every
+unsafe-dependent site and prove it with a regression test.
+"""
+why = """
+Memory safety is non-negotiable, and the PERFORMANCE-POLICY §2c / #2397 physical screen of #2391 and
+#2392 (composition-i9-transfer-screen) cannot run the #2392 compositions on the primary workload, nor
+claim UB-free #2391 measurements, until these paths are repaired.
+"""
+stop_test = """
+Each site reserves relative to len (or asserts capacity >= max_len + 16 before its unchecked loop); a
+test with len > 0 and a small existing capacity fails on the old form and passes on the new; the
+#2392 V1/V4 arms decode wikidata x4 byte-exact; clippy and existing probe tests pass; B5 adversarial
+review by an agent other than the implementer is requested with the written safety argument.
+"""
+done_when = """
+The repair is integrated (or handed off at an exact head awaiting the B5 review) and the screen holder
+is told the repaired pin.
+"""
+premises = ["docs/team/RULES.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2391", "https://github.com/lmmx/mibz2/pull/2392"]
