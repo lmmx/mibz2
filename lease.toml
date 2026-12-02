@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Integrate the completed exact modular-rotation first-return construction at PR 2337 under the existing mathematical scope and frozen evidence."
 checkpoint = "research/rotation-return-floor-sum"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
