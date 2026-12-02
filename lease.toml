@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can rank-labelled MTF chunks be decoded independently and remapped by compact prefix permutations, preserving RUNA/RUNB errors and exact bytes, with paid chunk construction and remapping fast enough to remove serial MTF dependence?"
 checkpoint = "research/mtf-permutation-chunks"
 base = "1b9785669123b8780b2d2e334fce6ee4916bc6b2"
-released = false
+released = true
