@@ -4,13 +4,15 @@ kind = "probe"
 zone = "smooth"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "blocked"
+status = "open"
 pr = 0
 owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts", "tests/ideal_oracles.rs"]
 mechanisms = ["decoder-characterisation"]
 model_refresh = true
 needs_louis = ""
 question = """
+Reopened 2 December 2026 after the exact awaited bundle returned: `origin/evidence` `1a52aaaa`, `ideal-screen/run-20261202T112413Z.tar.gz`, SHA-256 `1324112293d9a7ba2bdec3d8b53c739d63d60328f012c6496cc07b548f3412ef`. Read-only verification reproduced the archived scorer verdict VALID / receipt_eligible=true for the frozen 3d91c2f561554327ed6d91ea8c7c99699dc6f228 pin and unchanged a3608a9babf26a8b performance fingerprint. The external execution blocker is gone. Next acquire an ordinary hold, independently audit raw controls and handover/cold-store diagnostics, publish the reviewed normalized rows and receipt if the frozen publication gate holds, and return this recurring card to idea. This admission does not itself validate a current model or waive the independent raw-control review; no new run is needed.
+
 Owner direction 29 November: make the hybrid model a recurrent sensed basis for choosing decoder research. The old ideal-parts matrix is historical, not a current payoff map. Recover the existing oracle branch/recipes, rebase on the exact current default input identity, check actual routes and the warm/zero-copy controls, and register the smallest informative paired singles and interactions across the primary workload's relevant actual plans. Include text or other materially different binding regimes where justified. Use normal consolidation, ownership and reviewed recipe/queue path; split striated work into its existing legitimate acquisition if needed. No new spend or repeat of superseded arms.
 
 Narrowed 30 November 2026 (consolidation, delta `2026-11-30-ideal-parts-model-renewal-narrow.md`), checked on master `77878d82`:
