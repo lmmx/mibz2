@@ -1,0 +1,14 @@
+id = "decoder-composition--packed-word-direct-slab-open"
+holder = "antigravity"
+instance = "d89f9f746334f85b"
+session = "b273cfe44f6c"
+claimed_at = "2026-12-02T22:06:54+00:00"
+expires = "2026-12-03T02:06:54+00:00"
+owned_paths = ["research/composition-probes/packed-word-direct-slab-open/"]
+mechanisms = ["packed-word16-zero-lens-batch4-spell", "direct-out-zerocopy-quadfree-slab-rle-crc"]
+programmes = ["decoder-composition"]
+question = "Can a #![forbid(unsafe_code)] zero-lens PackedWord16 (15B+len) + 4-wide batched cycle-ordered spelling + direct-in-out zero-copy quad-free slab RLE1/CRC32 + dense-anchor (S=32..64) CO-L1RC architecture (with OverlaidAos6, Slot4, ColumnDirect text bailout, and SafeF4 parallel scanning) cut Phase-B spelling Ir/misses and slab-copy RLE1/CRC overhead to beat both V2b_L16_S8_E2a_W4 and S=16 CO-L1RC end-to-end across default and JCC-32B?"
+draws_on = ["research/composition-probes/cycle-ordered-slab-simd-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/wide-overlaid-pipelined-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/openlf-decoupled-overlaid@72af68ae94417d182cde4923c724e90744208127", "research/fused-scan-mtf@72af68ae94417d182cde4923c724e90744208127"]
+checkpoint = "research/packed-word-direct-slab-open"
+base = "72af68ae94417d182cde4923c724e90744208127"
+released = false
