@@ -1,14 +1,14 @@
-id = "decoder-composition--iterated-open-contraction"
+id = "decoder-composition--decoupled-open-pipeline"
 holder = "antigravity"
-instance = "c17016abdce7d998"
-session = "99d3382a57f6"
-claimed_at = "2026-12-02T15:35:15+00:00"
-expires = "2026-12-02T17:35:15+00:00"
-owned_paths = ["research/composition-probes/iterated-open-contraction/"]
-mechanisms = ["iterated-open-strip-contraction"]
+instance = "65b70a1dd2f67c84"
+session = "a775f0a9d126"
+claimed_at = "2026-12-02T15:35:44+00:00"
+expires = "2026-12-02T17:35:44+00:00"
+owned_paths = ["research/composition-probes/decoupled-open-pipeline/"]
+mechanisms = ["decoupled-chase-spell-open-walk", "fused-open-rle1-crc-composition"]
 programmes = ["decoder-composition"]
-question = "Can two-level / iterated exact translation-strip contraction Open^2(L1, L2) on OpenCells's already-contracted m-row retained permutation pi_R (exploiting newly coalesced strips across eliminated Level-1 thick strips and direct OutQ16 x Band strip extraction) beat shipped single-level OpenCells(LIMIT=16) on paid C+E and end-to-end block decode across real Wikidata and guard corpora?"
-draws_on = ["src/open.rs@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-01-labelled-band-composition.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@2f59b48b0020f68502809790d4c103fb0528069e"]
-checkpoint = "research/iterated-open-contraction"
+question = "Can decoupling OpenCells pointer chasing from word spelling (branchless K=8..16-lane chase into L1-hot code buffers + zero-spill single-lane spelling) break the 4-lane safe-Rust walk optimum (30.01 Ir/step), shift the joint LIMIT*MLP optimum to cut endpoint induction, and compose with fused MTF-to-Slot8/lazy-thin construction, unpacked SoA induction, and fused slab-stitch RLE1+CRC to cut total paid OpenCells worker work (Ir/B, warm/cold CPU+wall, <=1.01x RSS) towards the 10 GB/s budget?"
+draws_on = ["docs/notebook/2026-12-02-explore-machine-capacity/README.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@2f59b48b0020f68502809790d4c103fb0528069e", "docs/notebook/2026-11-28-default-a5a6a-dissection.md@2f59b48b0020f68502809790d4c103fb0528069e", "src/open/lanes.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
+checkpoint = "research/decoupled-open-pipeline"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
 released = false
