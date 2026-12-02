@@ -9,5 +9,5 @@ mechanisms = ["rle1-state-parametric-crc-composition"]
 programmes = ["decoder-composition"]
 question = "Integrate PR #2318 exact head a8f783dbb1ec per its durable handoff; no research rerun"
 base = "8fc4b9c16831d03f52786df4d691751d9da65320"
-released = false
+released = true
 checkpoint = "research/rle1-crc-transfer-summary"
