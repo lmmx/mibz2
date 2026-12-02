@@ -5,11 +5,11 @@
   "custodian": "cfb60ac4d6efae2a",
   "custody_deadline": "2026-12-02T18:52:44Z",
   "mode": "swarm",
-  "reason": "Peers 1,3,4,6 completed: independent clone audits clean, no active processes, released origin holds, exact merged PR 2329 or durable PR handoffs 2331/2335/2336 verified. Peers 2,5 active; no refill. native archives=0; verified terminal retirements=4; outstanding custody=2",
+  "reason": "Batch complete: six independent take-one peers, no refusal or refill. All native turns completed; all six own-clone depart audits passed; no clone processes; all six origin holds released. PR 2329 merged; exact durable integration handoffs verified for PRs 2330,2331,2335,2336,2340 pending CI. Clones retained. native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T16:52:44Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T17:15:19Z"
+  "updated_at": "2026-12-02T17:17:53Z"
 }
