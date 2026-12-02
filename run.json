@@ -5,11 +5,11 @@
   "custodian": "2cc5615dc87ee16d",
   "custody_deadline": "2026-12-03T01:41:54Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 2; outstanding custody 2 (one active, one terminal blocked). PR #2404 merged at f6922c9379fd072654de87416ab2e99fdfb79f4a; released origin lease and independent preservation/process checks passed. PR #2386 review preserved at 2758f2ca89b4b5ff9cf27ab8fee5ab75f9923cf3, terminal and preservation audit passed, but release rejected: origin lease 044fcbb2 remains unreleased, expiry 2026-12-03T07:52:11Z; incident 2026-12-02T235330Z-f8a1bf.md. One peer active on #2406. Bounded join, no refill.",
+  "reason": "Four peers completed; all four independent departure audits passed and no peer processes remain. Native archives 0; verified terminal retirements 3; outstanding custody 1. PR #2404 merged f6922c9379fd072654de87416ab2e99fdfb79f4a; PR #2406 merged 00059795ee89b63639d5fd49383445a3a6be69cb; PR #2405 exact-head continuation preserved, their leases released. PR #2386 review preserved at 2758f2ca89b4b5ff9cf27ab8fee5ab75f9923cf3 but origin lease 044fcbb2 remains unreleased after rejected release, expiry 2026-12-03T07:52:11Z; incident 2026-12-02T235330Z-f8a1bf.md. No native archive, refill, successor, reactivation or wakeup. Existing physical screen not duplicated; no new queue entry claimed. Custody exception remains explicit, not retired.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-02T23:41:54Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 4,
-  "updated_at": "2026-12-02T23:54:00Z"
+  "updated_at": "2026-12-02T23:57:34Z"
 }
