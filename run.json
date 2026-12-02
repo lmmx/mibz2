@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "eb8609c3f475e712",
   "custody_deadline": "2026-12-02T21:30:28Z",
   "mode": "swarm",
-  "reason": "pref swarm (production engineering, validation/integration, regulatory). 19:53Z sweep: 2 running, 3 idle awaiting own CI with holds; none archivable. native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "pref swarm (production engineering, validation/integration, regulatory). 19:59Z sweep: 1 archived (completed, durable review handoff on #2291, unpushed_work false); 1 running, 3 idle awaiting own CI with holds. native archives=1; verified terminal retirements=0; outstanding custody=4",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-02T19:30:28Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-02T19:52:56Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-02T19:59:29Z"
 }
