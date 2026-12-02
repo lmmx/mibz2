@@ -602,5 +602,35 @@
     "demand_equal_calls": 1641,
     "demand_cache_records": 820,
     "output_materialized": false
-  }
+  },
+  "binary_alignment": [
+    {
+      "alphabet_size": 2,
+      "n": 4,
+      "block_width": 2,
+      "new_reachable_nodes_at_width": 2,
+      "shift_new_nodes": 4
+    },
+    {
+      "alphabet_size": 2,
+      "n": 16,
+      "block_width": 4,
+      "new_reachable_nodes_at_width": 4,
+      "shift_new_nodes": 14
+    },
+    {
+      "alphabet_size": 2,
+      "n": 256,
+      "block_width": 8,
+      "new_reachable_nodes_at_width": 32,
+      "shift_new_nodes": 129
+    },
+    {
+      "alphabet_size": 2,
+      "n": 65536,
+      "block_width": 16,
+      "new_reachable_nodes_at_width": 4096,
+      "shift_new_nodes": 15583
+    }
+  ]
 }
