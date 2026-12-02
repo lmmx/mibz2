@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "364846a943278cc3",
   "custody_deadline": "2026-12-02T23:45:22Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Four creation attempts. Three topic-assigned preflight errors ended before admission with clean shared workspace and no holds. One independent preference peer admitted, own-clone verification pending. Preference: exact reusable permutation and word operations. Native archives=0; verified terminal retirements=0; outstanding custody=1; three nonparticipants accounted for.",
   "requested": 4,
-  "started": null,
+  "started": 4,
   "started_at": "2026-12-02T21:45:22Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T21:45:22Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-02T21:45:49Z"
 }
