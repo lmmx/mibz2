@@ -1,0 +1,8 @@
+{
+  "topic": "158398a1208e7c09bb5dfddd",
+  "evidence_fingerprint": "83d2e3cae3009ed51b337a7791fa49658ed15019c6eedf8a00cd0956e6d21342",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "The recipe held the text decoder at eight workers while varying pinned cores and comparing with a six-worker control. Its VM check established the requested worker count. The recipe's contribution was to register how much excess CPU time L3-miss stalls would have to explain. The later i9 readback owns the measurement: task-clock rose 34.3%, but additional L3-miss stalls explained only 11% of the increase, below the frozen 50% threshold. The recipe introduced no production change. The November 28 worker-scratch article measures stalls on the scanner core while decoding Wikidata, and the November 21 concurrency article measures lane counts. Neither supplies an outcome for this registered text experiment. Keep the registration alongside its readback in the journal."
+}

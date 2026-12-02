@@ -1,0 +1,100 @@
+# Independent reproduction of 95a9eed6:frontier/atlas/products/2026-11-30-return-band-sparse-limits.md
+# Plus independent exactness & raw-log audit of 7b2c210f:frontier/atlas/constructors/2026-11-30-band-bipartite-f1a-v5-packed-rank-wiring.md
+
+# Environment
+CPU(s):        2
+Model name:    Intel(R) Xeon(R) CPU @ 2.30GHz (KVM)
+L1d cache:     32 KiB (1 instance)
+L2 cache:      256 KiB (1 instance)
+L3 cache:      45 MiB (1 instance)
+Toolchain:     rustc 1.99.1 (58cf8f9c3 2026-10-13) / cargo 1.99.1 (5f94df478 2026-08-27)
+Baseline:      origin/master 0caf48d62687a536c4c7de1656b32bc92123962e
+Fingerprint:   68d94c6faf1d6dcad1b4741a99aeb4e7db5d09b5dc4756251fef1b314a8a0add
+Product crate: research/permutation-product-probes/return-bands-sparse-limits (unchanged since 95a9eed6)
+Constr. crate: research/permutation-constructor-probes/band-bipartite-f1a (unchanged since 7b2c210f)
+
+# Provenance check (PR #1944 — return-band-sparse-limits)
+commit e8a0e55692458c959efc7ebb048de4a2fdfc1b10 (authored 2026-11-30T20:26:21Z):
+  added only research/permutation-product-probes/return-bands-sparse-limits/registration.md (+88/-0)
+  blob sha: 1352d0425022da3b0f9499c2ca19c58b037f7e8d
+commit e41a1b875872f34f1e55a16a74c9eed0708936e3 (authored 2026-11-30T21:10:57Z):
+  added finite checker, standalone Rust probe, archived data, product receipt and delta
+merged 95a9eed67132d14899ce3de80d3ca8ed3026228a (2026-11-30T21:19:57Z):
+  git rev-parse 95a9eed6:research/permutation-product-probes/return-bands-sparse-limits/registration.md
+  -> 1352d0425022da3b0f9499c2ca19c58b037f7e8d (identical)
+
+# Provenance check (PR #1946 — band-bipartite-f1a v5)
+origin/research/constructor-golf-v5-pins:
+  parent 01eba6d7045c6e31256e0a953fa7f339a3045f12 (authored 2026-11-30T21:20:05Z):
+    added only research/permutation-constructor-probes/band-bipartite-f1a/protocol-v5.md (+61/-0)
+    blob sha: 900964f43cd71bf6af7e7913a1560ea7034e3d07
+  tip 3f2b47922894ce55c067516dc1d8a3ed964b69fd (authored 2026-11-30T21:20:05Z):
+    modified src/band_bipartite.rs (+1151) and src/main.rs (+179/-15)
+merged 7b2c210f7d27f637af8b177067fe27ff0bab5309 (2026-11-30T21:51:14Z):
+  git rev-parse 7b2c210f:research/permutation-constructor-probes/band-bipartite-f1a/protocol-v5.md
+  -> 900964f43cd71bf6af7e7913a1560ea7034e3d07 (identical)
+  git diff 3f2b4792:research/permutation-constructor-probes/band-bipartite-f1a/src 7b2c210f:research/permutation-constructor-probes/band-bipartite-f1a/src
+  -> empty (byte-identical)
+  Note: protocol-v5.md L46 lists rustc 1.100.0 (carried from protocol-v4.md); actual exact_v5.txt and heldout_v5_{baseline,native}.txt ran uniformly on rustc 1.99.1 (58cf8f9c3 2026-10-13) with all comparators interleaved in one binary.
+
+# Finite exhaustive verification (return-bands-sparse-limits/check_finite.py)
+352229b2fd979a14f466a0cd52de9ffc3b213110bf616af6064f0754b1f5ff0c  /tmp/finite_check_repro.txt
+diff -u research/permutation-product-probes/return-bands-sparse-limits/data/finite_check.txt /tmp/finite_check_repro.txt -> exit 0 (0 bytes)
+Claim 1a: 216,580/216,580 PASS (0 failures); Claim 1b: 144 strict increases over 199,716 contiguous pairs (min n=6, 001001, 2-cycle periodic BWT)
+Claim 1c: 141,764/141,764 PASS (max e_reach/a = 2.0000); Claim 2a: 18,559/18,559 PASS; Claim 2b: 134,321/134,321 PASS
+
+# Corpus rebuild from origin/bench-data (a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a)
+431 blocks, 209700196 bytes, 0 windows failed (identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks)
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  /tmp/peer27-repro/wikidata.bz2 (11854933 bytes)
+
+# Exact byte-for-byte reproduction of return-bands-sparse-limits probe output
+b790817c7480c4d03df20bd05e3462a56ca952f04d880595858d74230b80c9ff  /tmp/peer27-repro/census.tsv
+f51a9719d81a09a182d0a30a3e8397cf3163f32be526ea422c1834d7ccf212ed  /tmp/peer27-repro/summary.txt
+diff -u research/permutation-product-probes/return-bands-sparse-limits/data/census.tsv /tmp/peer27-repro/census.tsv -> exit 0 (0 bytes)
+diff -u research/permutation-product-probes/return-bands-sparse-limits/data/summary.txt /tmp/peer27-repro/summary.txt -> exit 0 (0 bytes)
+
+# Independent TSV invariant, balancing-parity, #992 split, footprint, and per-block audit (11,637 rows)
+Total rows: 11,637 (431 blocks x 27 cells); invariant errors: 0; cross-d dict errors: 0
+Continuity vs return-bands-balanced/data/census.tsv: 2,155/2,155 exact matches (0 errors)
+
+# Split stability, cache footprint (tot4 med/mean/p95 KiB/b), field maxima, and per-block gates (d=2, 233 primary = 117 train + 116 held-out)
+prefix_4pct       prim vis/n=0.0400 B/r=0.1383 B/m=0.2497 U1/n=13.69% tot4=73.82 tot8=77.72 e8=77.76 | tr/ho U1/n=13.70/13.68% tot8=38.62/39.10 | t4(m/M/p95)=276.8/309.4/545.1K core=32.3K 1use_v=8.34% | maxB=17095 maxW=9186 maxD=352232 | indivQ1=219/233 (u1:14) indivQ2=169/233
+prefix_2p5pct     prim vis/n=0.0250 B/r=0.1124 B/m=0.3246 U1/n=17.88% tot4=76.51 tot8=80.08 e8=73.82 | tr/ho U1/n=18.23/17.54% tot8=40.11/39.96 | t4(m/M/p95)=281.8/320.7/550.4K core=34.4K 1use_v=12.55% | maxB=13402 maxW=8625 maxD=428628 | indivQ1=205/233 (u1:28) indivQ2=11/233
+top_2gram         prim vis/n=0.0457 B/r=0.1272 B/m=0.2010 U1/n=14.19% tot4=70.25 tot8=73.74 e8=81.26 | tr/ho U1/n=14.10/14.27% tot8=36.59/37.15 | t4(m/M/p95)=264.6/294.4/507.5K core=25.9K 1use_v=7.42% | maxB=17034 maxW=8565 maxD=312800 | indivQ1=217/233 (u1:16) indivQ2=199/233
+top_3gram         prim vis/n=0.0272 B/r=0.1152 B/m=0.3060 U1/n=16.79% tot4=74.53 tot8=77.90 e8=72.80 | tr/ho U1/n=16.61/16.97% tot8=38.51/39.39 | t4(m/M/p95)=279.4/312.4/545.5K core=33.7K 1use_v=12.14% | maxB=14527 maxW=8539 maxD=386742 | indivQ1=202/233 (u1:31) indivQ2=22/233
+prefix_6pct       prim vis/n=0.0625 B/r=0.1534 B/m=0.1772 U1/n=9.96%  tot4=68.04 tot8=72.02 e8=87.29 | indivQ1=0/233 (vis:233)
+prefix_1p5pct     prim vis/n=0.0156 B/r=0.0908 B/m=0.4197 U1/n=34.45% tot4=107.06 tot8=110.24 e8=101.34 | indivQ1=0/233 (u1:233, space:72)
+top2_2gram        prim vis/n=0.0789 B/r=0.1454 B/m=0.1330 U1/n=10.93% tot4=66.83 tot8=70.18 e8=101.16 | indivQ1=0/233 (vis:233, u1:1)
+top_2gram_cap16   prim vis/n=0.0848 B/r=0.2296 B/m=0.1954 U1/n=9.17%  tot4=87.14 tot8=93.75 e8=109.30 | indivQ1=0/233 (vis:233, space:20, u1:1)
+f1a_repair_inl16  prim vis/n=0.0432 B/r=0.4416 B/m=0.7376 U1/n=0.61%  tot4=125.59 tot8=130.48 e8=59.76 | indivQ2=0/233
+f1b_repair_unb    prim vis/n=0.0271 B/r=0.3744 B/m=0.9975 U1/n=5.23%  tot4=156.26 tot8=160.63 e8=92.67 | indivQ2=0/233
+
+# Non-primary boundary (198 tiny blocks, n=8895, d=2)
+top_2gram:     m=708  B_bal=684  B/m=0.9661 t8=24509
+top_3gram:     m=585  B_bal=573  B/m=0.9795 t8=21999
+prefix_4pct:   m=456  B_bal=446  B/m=0.9781 t8=19194
+prefix_2p5pct: m=337  B_bal=333  B/m=0.9881 t8=16547
+
+# Cold exactness reproduction of band-bipartite-f1a v5 (baseline POP7-LUT & native HW-POPCNT)
+Baseline release cargo test --locked: 3/3 passed (9.21s)
+Baseline exact wikidata.bz2: 5039/5039 + 5/5 invalid, 299/299 synthetic/multicycle, 184x3 guards, 5359/5359 admitted (0 one-use), 4554/4554 forced
+Native (-C target-cpu=native) release cargo test --locked: 3/3 passed (6.06s)
+Native exact wikidata.bz2: 5039/5039 + 5/5 invalid, 299/299 synthetic/multicycle, 184x3 guards, 5359/5359 admitted (0 one-use), 4554/4554 forced
+
+# Raw-log audit of heldout_v5_{baseline,native}.txt vs frozen protocol-v5.md
+Baseline COLD:
+  v5_B4_lit_only: C=377.60 [370.27..394.13] vs v4 400.47 [396.73..424.09] (gap +2.60 ms; v3 +42.60; v2 +119.59)
+    rank 78.48 vs 107.83 (-27.2%), bsort 6.99 vs 11.77 (-40.6%), wire 56.21 vs 37.60 (+18.61 ms), pk_KiB 2374.4 vs 2533.0 (-158.6) / v3 3016.4 (-642.0)
+  v5_B2_compact:  C=455.13 [444.75..460.90] vs v4 491.31 [476.81..534.30] (gap +15.91 ms; v3 +40.50; v2 +114.56)
+    rank 105.87 vs 128.81 (-17.8%), bsort 7.31 vs 11.82 (-38.2%), wire 58.84 vs 40.19 (+18.65 ms), pk_KiB 2755.3 vs 2940.0 (-184.7) / v3 3340.8 (-585.5)
+  Extrema gap: min(v5_B4 C) 370.27 - max(ctrl_fwd_4lane C+E) 275.54 = +94.73 ms
+  guard_runs: v5_B4 8.60 (+0.47%), v5_B2 8.62 (+0.70%) vs ctrl_fwd 8.56, fb=8/8, 1use=0, pk=1.2 KiB
+  guard_random: v5_B4 38.51 (v4 40.75), v5_B2 39.36 (v4 43.68), fb=8/8, 1use=0
+Native COLD:
+  v5_B4_lit_only: C=348.18 [342.83..353.20] vs v4 386.18 [383.13..430.60] (gap +29.93 ms; v3 +57.85; v2 +125.75)
+    rank 73.70 vs 106.83 (-31.0%), bsort 6.49 vs 10.91 (-40.5%), wire 49.92 vs 38.87 (+11.05 ms), pk_KiB 2324.5 vs 2533.0 (-208.5) / v3 3016.4 (-691.9)
+  v5_B2_compact:  C=444.57 [438.96..453.49] vs v4 485.90 [469.01..504.49] (gap +15.52 ms; v3 +21.29; v2 +88.11)
+    rank 101.70 vs 128.95 (-21.1%), bsort 6.65 vs 11.37 (-41.5%), wire 53.52 vs 41.98 (+11.54 ms), pk_KiB 2706.7 vs 2940.0 (-233.3) / v3 3340.8 (-634.1)
+  Extrema gap: min(v5_B4 C) 342.83 - max(ctrl_fwd_4lane C+E) 265.97 = +76.86 ms
+  guard_runs: v5_B4 8.46 (-0.59%), v5_B2 8.48 (-0.35%) vs ctrl_fwd 8.51, fb=8/8, 1use=0, pk=1.2 KiB
+  guard_random: v5_B4 37.79 (v4 40.32), v5_B2 40.90 (v4 43.91), fb=8/8, 1use=0

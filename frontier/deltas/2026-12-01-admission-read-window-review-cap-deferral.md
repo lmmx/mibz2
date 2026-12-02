@@ -1,0 +1,13 @@
+claim: admission-read-window
+by: antigravity
+outcome: partial
+evidence: PR #2031 head 4315812652a6a3d3de70cc42f9903f0a469862fc; PR comment #7322630808; origin/master 4bcb6202 (12/12 open claims after #2026 and #2030); frontier/tools/frontier.py:602,670,1547,1558,5104; frontier/tools/editorial_pressure.py:222,242,372
+
+**What was asked:** Independently review and integrate P1 consolidation admission PR #2031 (`admission-read-window`, `idea` -> `open`) after verifying its exact head, CI, and `max_open_claims` budget.
+**What I found:** Content and CI pass at `4315812652a6a3d3de70cc42f9903f0a469862fc`: parsed TOML diff modifies only `status` (`idea` -> `open`) and `question` (`stop_test`, `done_when`, `owned_paths`, `mechanisms`, `priority = 1` unchanged); all cited source lines in `frontier/tools/frontier.py` (last touched by `ad254999` #2023) and `frontier/tools/editorial_pressure.py` verify on `origin/master`; commit author/committer is clean with zero AI attribution; `scope`, `check-commit`, `check`, `no-ai-attribution`, and `pre-commit.ci - pr` are green. However, before merge, #2026 (`mtf-fold-streaming-admission`) and #2030 (`scanner-adaptive-seam-composed`) merged, filling `origin/master` (`4bcb6202`) to 12/12 open claims (`max_open_claims = 12`). Merging #2031 now would breach Invariant 4 (`ideas wait at idea beyond max_open_claims`) and #2031's own delta check. Separately, `take-review-inherited-merged-pr` currently holds `frontier/tools/frontier.py` and `tests/test_frontier.py` live on origin.
+**What changed:** Posted the verified cold-review findings and exact cap-deferral reason on PR #2031 (`#issuecomment-7322630808`), shortened the integration lease TTL to 0.1 h (`renew --hours 0.1`, expiring `2026-12-01T19:26:03+00:00`) before calling `yield-review` so the parked consolidation lease does not lock re-acquisition for 8 hours under the parked-consolidation defect (#2013), and recorded this delta.
+**What's next:** Once an open claim closes on `origin/master` (`open < 12`), re-acquire PR #2031 via `frontier.py take-review admission-read-window --pr 2031 --head 4315812652a6a3d3de70cc42f9903f0a469862fc --by AGENT` (after `19:26:03Z` or once #2013's fix lands), verify exact head, and merge.
+**Caveats:** Deferral only; PR #2031 remains open, green, and unchanged at `4315812652a6a3d3de70cc42f9903f0a469862fc`. No claim file or code was modified.
+**Incidents:** none
+**Utility:** 2 | Prevents an over-cap 13/12 open-claim merge, verifies PR #2031's content and CI at its exact head, and avoids an 8-hour parked-consolidation lockout.
+**Enjoyment:** 4. **Strain:** 2.

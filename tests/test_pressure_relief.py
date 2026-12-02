@@ -108,7 +108,8 @@ class LiveAdapterTests(unittest.TestCase):
         "i9": {"id": "i9", "status": "open", "needs": ["i9"]},
     }
     holds = {
-        "review-parked": ("s1", {"live": True, "phase": "parked", "holder": "a", "pr": 1}),
+        "review-parked": ("s1", {"live": True, "phase": "parked", "holder": "a", "pr": 1,
+                                   "base": "a" * 40}),
         "integrating": ("s2", {"live": True, "phase": "integration", "holder": "b"}),
         "producing": ("s3", {"live": True, "holder": "c"}),
     }
@@ -122,10 +123,12 @@ class LiveAdapterTests(unittest.TestCase):
                  "producing": "held", "owner": "external", "absent": "blocked"}
         for claim, want in cases.items():
             a = p.integration_action(1, self.H, claim, claims=self.claims,
-                                     all_holds=self.holds, live=_live)
+                                     all_holds=self.holds, live=_live,
+                                     ancestry={(self.H, self.H): True})
             self.assertEqual(a.state, want, claim)
         a = p.integration_action(1, self.H, "review-parked", claims=self.claims,
-                                 all_holds=self.holds, live=_live)
+                                 all_holds=self.holds, live=_live,
+                                 ancestry={(self.H, self.H): True})
         self.assertIn(f"take-review review-parked --pr 1 --head {self.H}", a.reason)
 
     def test_red_check_and_lineage_on_one_head_is_one_remedy(self):
@@ -135,8 +138,9 @@ class LiveAdapterTests(unittest.TestCase):
         sig += p.lineage_signals(7, self.H, "open-free",
                                  [{"id": "other", "status": "review", "pr": 7}], fresh=True)
         out = p.sensed_frontier(sig, claims=self.claims,
-                                all_holds={**self.holds, "open-free": ("s4", {"holder": "a", "live": False})},
-                                live=_live, prs=prs)
+                                all_holds={**self.holds, "open-free": ("s4", {
+                                    "holder": "a", "live": False, "base": self.H})},
+                                live=_live, prs=prs, ancestry={(self.H, self.H): True})
         self.assertEqual(list(out["eligible"]), [f"integration:7:{self.H}"])
         self.assertEqual(len(out["eligible"][f"integration:7:{self.H}"]), 2)
 
@@ -285,8 +289,10 @@ class LiveAdapterTests(unittest.TestCase):
         class NoMaster:
             def _fetch_master(self, strict=False):
                 return False, "x"
+        p.OBSERVED_ANCESTRY[(self.H, self.H)] = True
         lines = p.brief_lines(NoMaster(), claims=[], all_holds={}, prs=[])
         self.assertTrue(all(line.startswith("- unknown") for line in lines))
+        self.assertEqual(p.OBSERVED_ANCESTRY, {})
 
 
 class HeadCardProjectionTests(unittest.TestCase):
@@ -299,7 +305,7 @@ class HeadCardProjectionTests(unittest.TestCase):
 
     def act(self, claim, card, holds=None):
         return p.integration_action(7, self.H, claim, claims=self.claims, all_holds=holds or {},
-                                    live=_live, card=card)
+                                    live=_live, card=card, ancestry={("a" * 40, self.H): True})
 
     def test_closing_head_card_stays_take_review(self):  # #1681: acquirable, so not false
         for card in ({"id": "c", "status": "dropped", "pr": 0}, {"id": "c", "status": "done"},
@@ -317,8 +323,10 @@ class HeadCardProjectionTests(unittest.TestCase):
             self.assertIn(words, a.reason)
             self.assertNotIn("take-review c", a.reason)
         # Undeclared head cards without a live hold project take-review --recover.
-        released = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
-        expired = {"c": ("s", {"live": False, "holder": "prod", "released": False})}
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True,
+                                 "base": "a" * 40})}
+        expired = {"c": ("s", {"live": False, "holder": "prod", "released": False,
+                                "base": "a" * 40})}
         finished_cons = {"c": ("s", {"live": False, "holder": "cons", "purpose": "consolidation",
                                      "released": True, "pr": 99, "terminal": "a" * 40})}
         for holds in ({}, released, expired, finished_cons):
@@ -344,7 +352,7 @@ class HeadCardProjectionTests(unittest.TestCase):
         self.assertEqual(declared.state, "eligible")
 
     def test_live_producer_is_judged_by_the_head_card(self):
-        holds = {"r": ("s", {"live": True, "holder": "prod"})}
+        holds = {"r": ("s", {"live": True, "holder": "prod", "base": "a" * 40})}
         self.assertEqual(self.act("r", None, holds).state, "eligible")  # master says review
         self.assertEqual(self.act("r", {"id": "r", "status": "open", "pr": 7}, holds).state, "held")
         self.assertEqual(self.act("r", {"id": "r", "status": "review", "pr": 7}, holds).state,
@@ -353,10 +361,12 @@ class HeadCardProjectionTests(unittest.TestCase):
     def test_structural_and_sensed_paths_carry_head_cards(self):
         pr = {"number": 7, "head": {"sha": self.H}, "body": "Claim: c", "state": "open",
               "base": {"ref": "master"}}
-        released = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True,
+                                 "base": "a" * 40})}
         for holds in ({}, released):
             sensed = p.sensed_frontier([], claims=self.claims, all_holds=holds, live=_live,
-                                       prs=[pr], head_cards={7: {"id": "c", "status": "open"}})
+                                       prs=[pr], head_cards={7: {"id": "c", "status": "open"}},
+                                       ancestry={("a" * 40, self.H): True})
             key = f"integration:7:{self.H}"
             self.assertEqual(sensed["actions"][key].state, "eligible")
             self.assertIn(key, sensed["eligible"])
@@ -375,6 +385,31 @@ class HeadCardProjectionTests(unittest.TestCase):
                                   head_cards={7: {"id": "c", "status": "review", "pr": 8}})
         self.assertEqual(wrong["actions"][f"integration:7:{self.H}"].state, "blocked")
         self.assertFalse(wrong["eligible"])
+
+    def test_ancestry_memo_binds_both_pins_and_ignores_finished_consolidation(self):
+        base = "a" * 40
+        holds = {"c": ("s", {"live": False, "holder": "prod", "released": True, "base": base})}
+        card = {"id": "c", "status": "open"}
+        try:
+            p.OBSERVED_ANCESTRY[(base, self.H)] = True
+            def action(leases=holds):
+                return p.integration_action(7, self.H, "c", claims=self.claims,
+                                            all_holds=leases, live=_live, card=card)
+            self.assertEqual(action().state, "eligible")
+            p.OBSERVED_ANCESTRY.clear()
+            p.OBSERVED_ANCESTRY[(base, "c" * 40)] = True
+            p.OBSERVED_ANCESTRY[("d" * 40, self.H)] = True
+            self.assertEqual(action().state, "unknown")
+            missing_base = {"c": ("s", {"live": False, "holder": "prod", "released": True})}
+            self.assertEqual(action(missing_base).state, "unknown")
+            self.assertEqual(action({}).state, "eligible")
+            for released in (False, True):
+                finished = {"c": ("s", {"live": False, "released": released,
+                    "purpose": "consolidation", "base": base, "pr": 99, "terminal": base})}
+                p.OBSERVED_ANCESTRY[(base, self.H)] = False
+                self.assertEqual(action(finished).state, "eligible")
+        finally:
+            p.OBSERVED_ANCESTRY.clear()
 
     def test_head_card_reads_claims_then_blog_by_id(self):
         class F:
@@ -609,7 +644,8 @@ class RecoveryAcquisitionTests(unittest.TestCase):
 
         # (d) brief lists the recovery as a takeable remedy.
         sensed = p.sensed_frontier([], claims=claims, all_holds=taker.holds(),
-                                   live=taker.live, prs=[pr], head_cards={65: card})
+                                   live=taker.live, prs=[pr], head_cards={65: card},
+                                   ancestry={(taker.holds()["c2"][1]["base"], head): True})
         key = f"integration:65:{head}"
         self.assertIn(key, sensed["eligible"])
         brief_text = "\n".join(p.frontier_lines(sensed))
@@ -632,6 +668,295 @@ class RecoveryAcquisitionTests(unittest.TestCase):
                                   live=taker.live, prs=[pr], head_cards={65: card})
         self.assertFalse(after["eligible"])
         self.assertFalse(after.get("alarms"))
+
+    def test_released_producer_divergence_matches_acquisition_refusal(self):
+        """Frozen stop test: two descendants, one released lease, exact-head supply."""
+        from unittest import mock
+        tf = self.tf
+        head, pr = self._pr("c2", 66, self._implement)
+        (self.sb.seed / "docs" / "advance.md").write_text("advance master\n")
+        tf._git(self.sb.seed, "add", "docs/advance.md")
+        tf._git(self.sb.seed, "commit", "-m", "advance producer base")
+        tf._git(self.sb.seed, "push", "origin", "master")
+        producer = self._mod("producer-base", [])
+        producer.claim("c2", "producer", 1)
+        lease = producer.holds()["c2"][1]
+        base = lease["base"]
+        producer.main(["frontier", "release", "c2", "--session", lease["session"]])
+        taker = self._mod("taker-base", [pr])
+        taker.git("fetch", "-q", "origin", "refs/pull/66/head")
+        claims = {"c2": taker._trunk_item("c2")}
+
+        def sensed(pin, row, ancestry):
+            return p.sensed_frontier(
+                [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[row],
+                head_cards={row["number"]: p.head_card(taker, pin, "c2")},
+                ancestry={(base, pin): ancestry})
+
+        self.assertIs(p.producer_ancestry(taker, base, head), False)
+        blocked = sensed(head, pr, False)
+        self.assertFalse(blocked["eligible"])
+        self.assertEqual(p.recovery_supply(blocked, ordinary=0, pending=0, remaining=8), 0)
+        text = "\n".join(p.frontier_lines(blocked))
+        self.assertIn(head, text)
+        self.assertIn(base, text)
+        self.assertIn("does not descend", text)
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaisesRegex(SystemExit, "does not descend"):
+                taker.take_review("c2", 66, head, "taker", 1, recover=True)
+
+        unknown = sensed(head, pr, None)
+        self.assertFalse(unknown["eligible"])
+        self.assertIn("ancestry unknown", "\n".join(p.frontier_lines(unknown)))
+
+        # The same released lease permits a head descending from its recorded base.
+        good_head, good_pr = self._pr("c2", 67, self._implement)
+        taker.git("fetch", "-q", "origin", "refs/pull/67/head")
+        self.assertIs(p.producer_ancestry(taker, base, good_head), True)
+        good = sensed(good_head, good_pr, True)
+        self.assertEqual(p.recovery_supply(good, ordinary=0, pending=0, remaining=8), 1)
+        with mock.patch.object(taker, "read_pr", return_value=good_pr):
+            taker.take_review("c2", 67, good_head, "taker", 1, recover=True)
+        self.assertEqual(taker.holds()["c2"][1]["pr_head"], good_head)
+
+    def test_producer_ancestry_requires_known_complete_negative_evidence(self):
+        from unittest import mock
+        f = mock.Mock()
+        base, head = "a" * 40, "b" * 40
+        f.git.return_value = (128, "unavailable object")
+        self.assertIsNone(p.producer_ancestry(f, base, head))
+        f.git.side_effect = [(1, ""), (0, "true")]
+        self.assertIsNone(p.producer_ancestry(f, base, head))
+        f.git.side_effect = [(1, ""), (128, "unknown history")]
+        self.assertIsNone(p.producer_ancestry(f, base, head))
+        f.git.side_effect = [(1, ""), (0, "false")]
+        self.assertIs(p.producer_ancestry(f, base, head), False)
+        f.git.side_effect = [(0, "")]
+        self.assertIs(p.producer_ancestry(f, base, head), True)
+        f.git.side_effect = AssertionError("invalid pin must not reach git")
+        self.assertIsNone(p.producer_ancestry(f, None, head))
+        self.assertIsNone(p.producer_ancestry(f, base, "missing"))
+
+    def test_pr_merged_reader_and_inherited_open_pr_projection(self):
+        """Stop test (1)-(5): pressure_relief agrees with take-review on inherited merged PRs."""
+        from unittest import mock
+
+        # pr_merged helper classifies merged, open, unmerged and unreadable PRs strictly.
+        f = mock.Mock()
+        f.read_pr.return_value = {"number": 1743, "state": "closed", "merged": True}
+        self.assertIs(p.pr_merged(f, 1743), True)
+        f.read_pr.return_value = {"number": 1743, "state": "open", "merged": False}
+        self.assertIs(p.pr_merged(f, 1743), False)
+        f.read_pr.return_value = {"number": 1743, "state": "closed", "merged": False}
+        self.assertIs(p.pr_merged(f, 1743), False)
+        f.read_pr.return_value = {"number": 9999, "state": "closed", "merged": True}
+        self.assertIsNone(p.pr_merged(f, 1743))
+        f.read_pr.side_effect = SystemExit("api down")
+        self.assertIsNone(p.pr_merged(f, 1743))
+
+        H = "a" * 40
+        BASE = "b" * 40
+        live = lambda lease: bool(lease.get("live"))
+        released = {"c": ("s", {"live": False, "holder": "prod", "released": True, "base": BASE})}
+        trunk_open = {"c": {"id": "c", "status": "open", "pr": 1743}}
+        card_open = {"id": "c", "status": "open", "pr": 1743}
+        anc = {(BASE, H): True}
+
+        # (1) Inherited verified-merged PR -> eligible via --recover.
+        act_ok = p.integration_action(
+            1903, H, "c", claims=trunk_open, all_holds=released, live=live,
+            card=card_open, ancestry=anc, merged_prs={1743: True},
+        )
+        self.assertEqual(act_ok.state, "eligible")
+        self.assertIn(f"take-review c --pr 1903 --head {H} --recover --by AGENT", act_ok.reason)
+        self.assertIn("inherited pr = 1743 verified merged", act_ok.reason)
+
+        # (2) Inherited non-merged PR (False) -> blocked.
+        act_unmerged = p.integration_action(
+            1903, H, "c", claims=trunk_open, all_holds=released, live=live,
+            card=card_open, ancestry=anc, merged_prs={1743: False},
+        )
+        self.assertEqual(act_unmerged.state, "blocked")
+        self.assertIn("names a different PR (#1743)", act_unmerged.reason)
+
+        # (3) Inherited PR with unknown merge state -> unknown, zero eligible supply.
+        for merged_map in ({}, {1743: None}):
+            act_unk = p.integration_action(
+                1903, H, "c", claims=trunk_open, all_holds=released, live=live,
+                card=card_open, ancestry=anc, merged_prs=merged_map,
+            )
+            self.assertEqual(act_unk.state, "unknown")
+            self.assertIn("merge state is unknown", act_unk.reason)
+
+        # (4) Changed pr, non-open head card, or non-open trunk card -> blocked even when merged.
+        cases = [
+            ({"c": {"id": "c", "status": "open", "pr": 0}}, card_open),
+            ({"c": {"id": "c", "status": "open", "pr": 1743}}, {"id": "c", "status": "open", "pr": 99}),
+            (trunk_open, {"id": "c", "status": "review", "pr": 1743}),
+            (trunk_open, {"id": "c", "status": "dropped", "pr": 1743}),
+            ({"c": {"id": "c", "status": "review", "pr": 1743}}, card_open),
+        ]
+        for claims_case, card_case in cases:
+            act_bad = p.integration_action(
+                1903, H, "c", claims=claims_case, all_holds=released, live=live,
+                card=card_case, ancestry=anc, merged_prs={1743: True, 99: True},
+            )
+            self.assertEqual(act_bad.state, "blocked", (claims_case, card_case))
+            self.assertIn("reconcile lineage", act_bad.reason)
+
+        # (5) Live producer hold stays held even with inherited merged PR.
+        live_hold = {"c": ("s", {"live": True, "holder": "prod", "base": BASE})}
+        act_live = p.integration_action(
+            1903, H, "c", claims=trunk_open, all_holds=live_hold, live=live,
+            card=card_open, ancestry=anc, merged_prs={1743: True},
+        )
+        self.assertEqual(act_live.state, "held")
+
+    def test_inherited_merged_open_pr_end_to_end_and_observe_cache_reset(self):
+        """Bare-remote end-to-end check: projection, recovery_supply, take-review and cache reset."""
+        from unittest import mock
+        tf = self.tf
+
+        c2_path = self.sb.seed / "frontier" / "claims" / "c2.toml"
+        c2_path.write_text(c2_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1))
+        tf._git(self.sb.seed, "commit", "-am", "historical merged pr=1743 on open c2")
+        tf._git(self.sb.seed, "push", "origin", "master")
+
+        producer = self._mod("prod-1903", [])
+        producer.claim("c2", "producer", 1)
+        lease = producer.holds()["c2"][1]
+        base = lease["base"]
+        (producer.REPO / "docs" / "c2-inherited.md").write_text("work on c2\n")
+        tf._git(producer.REPO, "add", "docs/c2-inherited.md")
+        tf._git(producer.REPO, "commit", "-m", "work leaving inherited pr=1743")
+        tf._git(producer.REPO, "push", "origin", "HEAD:refs/pull/1903/head")
+        head = tf._git(producer.REPO, "rev-parse", "HEAD")
+        producer.main(["frontier", "release", "c2", "--session", lease["session"]])
+
+        pr = {
+            "number": 1903, "state": "open", "merged": False, "draft": False,
+            "body": "Claim: c2\n", "base": {"ref": "master", "sha": base}, "head": {"sha": head},
+        }
+        merged_1743 = {"number": 1743, "state": "closed", "merged": True}
+        taker = self._mod("taker-1903", [pr])
+        taker.git("fetch", "-q", "origin", "refs/pull/1903/head")
+        claims = {"c2": taker._trunk_item("c2")}
+        card = p.head_card(taker, head, "c2")
+
+        # Unknown merge state gives zero eligible supply; verified merged gives 1 eligible remedy.
+        unk = p.sensed_frontier(
+            [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[pr],
+            head_cards={1903: card}, ancestry={(base, head): True}, merged_prs={},
+        )
+        self.assertFalse(unk["eligible"])
+        self.assertEqual(p.recovery_supply(unk, ordinary=0, pending=0, remaining=8), 0)
+
+        blk = p.sensed_frontier(
+            [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[pr],
+            head_cards={1903: card}, ancestry={(base, head): True}, merged_prs={1743: False},
+        )
+        self.assertFalse(blk["eligible"])
+        self.assertEqual(p.recovery_supply(blk, ordinary=0, pending=0, remaining=8), 0)
+
+        ok = p.sensed_frontier(
+            [], claims=claims, all_holds=taker.holds(), live=taker.live, prs=[pr],
+            head_cards={1903: card}, ancestry={(base, head): True}, merged_prs={1743: True},
+        )
+        self.assertEqual(p.recovery_supply(ok, ordinary=0, pending=0, remaining=8), 1)
+        self.assertIn("--recover", "\n".join(p.frontier_lines(ok)))
+
+        # observe() resets OBSERVED_MERGED_PRS on every call so stale entries never leak.
+        p.OBSERVED_MERGED_PRS[1743] = True
+        with mock.patch.object(taker, "read_open_prs", return_value=([], None)), \
+             mock.patch.object(taker, "read_workstation_queue_state", return_value={"state": "starved", "runnable": []}):
+            _, _, fresh = p.observe(f=taker)
+        self.assertTrue(fresh)
+        self.assertNotIn(1743, p.OBSERVED_MERGED_PRS)
+
+        # Live acquisition agrees with the eligible projection.
+        def _lookup(num):
+            return pr if num == 1903 else merged_1743
+        with mock.patch.object(taker, "read_pr", side_effect=_lookup):
+            taker.take_review("c2", 1903, head, "taker", 1, recover=True)
+        got = taker.holds()["c2"][1]
+        self.assertEqual((got["phase"], got["pr"], got["pr_head"]), ("integration", 1903, head))
+        self.assertEqual(got["provenance"], "unattested")
+
+
+
+
+class RecoveryAdapterParityTests(unittest.TestCase):
+    """Frozen matched-state replay of stopped run 3e0dd1; never recruits."""
+    def setUp(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import swarm
+        self.swarm = swarm
+        self.cid = "bounded-decoder-memory-and-cache"
+        self.head = "800b03bcab51da8e46343bcff6181b517ebc734c"
+        self.card = {"id": self.cid, "status": "idea", "needs": ["long-context"]}
+        self.prs = [{"number": 2053, "head": {"sha": self.head},
+                     "base": {"sha": "b" * 40, "ref": "master"},
+                     "body": "Claim: " + self.cid, "draft": False}]
+        self.holds = {}
+        self.f = SimpleNamespace(
+            load=lambda name: [] if name == "claims" else [self.card],
+            holds=lambda **kw: self.holds, open_flags=lambda **kw: [],
+            read_open_prs=lambda: (self.prs, None),
+            review_projection=lambda *a: ([], []),
+            read_workstation_queue_state=lambda **kw: {},
+            workstation_pressure=lambda *a, **kw: {},
+            result_to_release=lambda *a, **kw: {"release_state": {}},
+            _trunk_item=lambda cid: self.card if cid == self.cid else {}, live=_live)
+        self.observe = patch.object(p, "observe", return_value=([], [], True)).start()
+        patch.object(swarm, "_tool", side_effect=lambda n: p if n == "pressure_relief" else self.f).start()
+        patch.dict(p.OBSERVED_SHAPES, {(2053, self.head): False}, clear=True).start()
+        self.addCleanup(patch.stopall)
+
+    def test_blog_and_research_use_identical_matched_projection(self):
+        for research in (False, True):
+            self.f.load = lambda name: [self.card] if (name == "claims") == research else []
+            projected, _, _, _ = self.swarm.sense_recovery("long-context")
+            self.assertEqual(list(projected["eligible"]), ["consolidate:" + self.cid])
+            lines = p.brief_lines(self.f, claims=self.f.load("claims"), prs=self.prs,
+                                  can={"long-context"})
+            self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+            self.assertEqual(self.swarm.recovery_admissions(0, 4, "long-context")[0], 1)
+            self.assertEqual(self.swarm.recovery_admissions(1, 4, "long-context")[0], 0)
+            self.assertEqual(self.swarm.recovery_admissions(0, 0, "long-context")[0], 0)
+
+    def test_held_missing_capability_and_unknown_never_supply(self):
+        self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)
+        self.holds[self.cid] = ("s", {"holder": "other", "live": True})
+        self.assertEqual(self.swarm.recovery_admissions(0, 4, "long-context")[0], 0)
+        self.holds.clear()
+        self.observe.return_value = ([], ["master moved"], False)
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+        self.assertTrue(any("unknown" in line for line in p.brief_lines(self.f)))
+
+    def test_linked_trunk_card_overrides_stale_local_research(self):
+        self.f.load = lambda name: [{**self.card, "status": "done"}] if name == "claims" else []
+        self.assertEqual(self.swarm.recovery_admissions(0, 4, "long-context")[0], 1)
+
+    def test_regulatory_scope_uses_same_admission_dependency_and_capability(self):
+        card = {**self.card, "status": "blocked", "premises": ["frontier/tools/swarm.py"]}
+        for caps, expected in (({"long-context"}, ["consolidate:" + self.cid]), ({"shell"}, [])):
+            result = self.swarm.regulation_frontier(p, [], claims=[card], all_holds={},
+                live=_live, prs=self.prs, can=caps)
+            self.assertEqual(list(result["eligible"]), expected)
+        result = self.swarm.regulation_frontier(p, [], claims=[self.card], all_holds={},
+            live=_live, prs=self.prs, can={"long-context"})
+        self.assertFalse(result["eligible"])
+
+    def test_moved_pr_and_failed_strict_reads_are_unknown(self):
+        from unittest.mock import Mock
+        self.f.read_open_prs = Mock(side_effect=[(self.prs, None), ([], None)])
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+        self.f.read_open_prs = lambda: (None, "offline")
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+        self.f.read_open_prs = lambda: (self.prs, None)
+        self.f.holds = Mock(side_effect=SystemExit("hold read failed"))
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
 
 
 if __name__ == "__main__":

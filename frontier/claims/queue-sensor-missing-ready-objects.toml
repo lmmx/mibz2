@@ -1,0 +1,41 @@
+id = "queue-sensor-missing-ready-objects"
+title = "Workstation replenishment sensor handles pre-watermark ready tags absent from master-only clones"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 3
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["workstation-replenishment"]
+needs_louis = ""
+question = """
+In `frontier/tools/frontier.py`, `_ready_since_release` determines whether a pre-watermark queue entry outside `RECENT_QUEUE_TAIL = 3` was tagged since the last release by running `git log --no-walk=unsorted --ignore-missing --format=%H %ct <shas>` against the local object store. In a master-only single-branch checkout (the standard Antigravity own-clone shape in `frontier/SWARM.md` and Codex cloud checkouts), an unmerged recipe branch's `ready/<recipe>` commit is not present locally, so `--ignore-missing` silently drops it. On 30 November 2026 (`2026-11-30T175145Z-aedfd9.md`, delta `2026-11-30-lane-walk-r2-queue-observation.md`), `bench-recalibrate-0523-r2` was prepended at line 14 of `bench/workstation-queue.txt` at pin `a1e58ca2`, so `frontier.py workstation` listed `bench-recalibrate-0523-r2@a1e58ca2` as outstanding in the whole-queue exact-pin ledger while the replenishment sensor simultaneously reported a starved queue (0 runnable) until `bench/recalibrate-0523-r2` was manually fetched. Make `read_workstation_queue_state` agree with the exact-pin ledger in master-only clones without re-introducing false positives from legacy pre-evidence queue entries and without fetching all repository branches (which timed out in `2026-11-30T110900Z-e4b91d.md`). Candidate mechanisms to compare: (a) check `origin/master`'s own commit history for `bench/workstation-queue.txt` since the last release tag (available in every full-master single-branch clone with zero extra network fetches), or (b) fetch commit metadata only for pre-watermark ready entries that lack archived evidence.
+
+**Consolidated 30 November 2026 (absorbing `queue-sensor-single-branch`, Flag in `2026-11-30-queue-sensor-single-branch-consolidate.md`):**
+- Under candidate (a), explicitly compare `origin/master:bench/workstation-queue.txt` against `<last_release_tag>:bench/workstation-queue.txt` (both locally readable in a single-branch full-master clone once `_last_release_tag()` succeeds; verified on `v0.5.22..0f9335f7`, where `bench-release-preflight` was also prepended at line 14) and treat any ready entry whose queue line was added or modified since the last release tag as post-release, **unioned** with `_ready_since_release` for unchanged pre-existing lines whose ready tag moved to a locally present commit dated at or after the release tag. Note the residual boundary when comparing (a) and (b): if an unchanged pre-existing line has its `ready/<recipe>` tag moved to a non-master commit absent locally, (a) alone misses it while (b) catches it.
+- Preserve as an explicit fixture under `stop_test` item (3) the third case from `queue-sensor-single-branch`: a pre-existing queue line present at `<last_release_tag>` whose ready commit is locally present and dated `>=` the last release tag remains counted runnable.
+
+**Consolidated 1 December 2026 (retained and narrowed at `idea`, P3; checked on master `d1ae01b8`; delta `2026-12-01-queue-sensor-missing-ready-objects-consolidate.md`):**
+- **Defect confirmed live on `d1ae01b8`:** `_ready_since_release` (`frontier/tools/frontier.py:1777-1803`) still runs `git log --no-walk=unsorted --ignore-missing --format=%H %ct *shas`. In a fresh `--branch master --single-branch` clone, four recent unmerged recipe-branch `ready/*` commits (`bench-recalibrate-0523-r2@a1e58ca2`, `bench-recalibrate-0523-r3@7a3fdfb9`, `bench-segmented-scratch@0e422376`, `bench-a6b-overlay-dict@2a9ba07b`) are absent locally (`git cat-file -t` fails); `bench-low-thread-open-i9@d7335292` (#2029) only appears runnable because it was appended at line 68 after `watermark = 51` (and PR #1940's head was fetched separately).
+- **Updated design evidence:** `#1809` (`ea0e0916`) now makes `_last_release_tag()` (`frontier/tools/frontier.py:1760-1774`) resolve `v0.5.23` and `v0.5.23:bench/workstation-queue.txt` (67 lines vs 68 on `origin/master`) reliably even in shallow and single-branch clones with zero extra fetches. On `d1ae01b8`, 0 of 51 strictly pre-watermark ready entries (`ready_list[:51]`, `watermark = 51`) lack exact-pin archived evidence (`has_evidence` is already true for all 51, plus watermark index 51), so filtering `not has_evidence(recipe, sha)` before querying commit timestamps or missing objects shrinks the pre-watermark candidate set to 0 in steady state (and ~1 when a priority run is prepended). Note the release-boundary distinction when choosing between (a) and (b): an entry already in `<last_release_tag>:bench/workstation-queue.txt` whose bundle had not arrived before the tag and which later sits ahead of `watermark` and outside `RECENT_QUEUE_TAIL = 3` is missed by candidate (a) alone if its ready commit is absent locally, whereas candidate (a) needs zero network fetches for every post-release insertion or edit.
+- **Admission conditions (why retained at `idea`, not admitted now):** open claims stand at 11/12 (`max_open_claims = 12`) with four higher-priority admission PRs open (`#2031` P1 `admission-read-window`, plus P2 decoder claims `#2030`, `#2039`, `#2044`), and both `owned_paths` (`frontier/tools/frontier.py`, `tests/test_frontier.py`) are currently held live by `take-review-inherited-merged-pr`. Admit once open-claim room exists without displacing higher-priority work and `frontier/tools/frontier.py` is unheld.
+"""
+why = """
+Prepended P1 release recalibrations and preflights land ahead of the watermark and outside the last-three tail. Dropping them in master-only clones makes `brief` falsely declare the workstation starved and attract duplicate queueing or release confusion while the workstation already has an active pin.
+"""
+stop_test = """
+Freeze hermetic tests in `tests/test_frontier.py` before the fix: (1) a master-only clone lacking the commit object of a pre-watermark, pre-tail `ready/<recipe>` entry added to `bench/workstation-queue.txt` after the last release tag counts that entry as runnable (`state == "replenished"`) and agrees with the exact-pin ledger; (2) a pre-release legacy ready entry without evidence whose object is either present or absent is still not counted; (3) entries after the watermark, missing release tags, and unreadable evidence bundles preserve existing behaviour; (4) no bulk ref fetch is introduced. Existing `test_frontier.py` queue-sensor tests pass unchanged.
+"""
+done_when = """
+Fix and frozen tests merged under exact-head checks, verified in a single-branch master-only fixture clone, with delta recording the chosen mechanism and `brief` runtime impact.
+"""
+premises = ["frontier/incidents/2026-11-30T175145Z-aedfd9.md", "frontier/deltas/2026-11-30-lane-walk-r2-queue-observation.md", "frontier/deltas/2026-11-29-queue-sensor-tail-window.md", "frontier/tools/frontier.py"]
+links = [
+  "frontier/claims/queue-sensor-tail-window.toml",
+  "frontier/claims/queue-sensor-single-branch.toml",
+  "frontier/claims/release-tag-shallow-clone.toml",
+  "frontier/incidents/review-2026-11-30T175145Z-aedfd9.md",
+  "docs/notebook/2026-11-30-synthesis-fifty-second-pass/README.md",
+  "frontier/SWARM.md",
+]

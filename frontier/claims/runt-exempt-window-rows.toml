@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 3
-status = "idea"
+status = "dropped"
 owned_paths = ["src/parallel.rs"]
 mechanisms = ["runt-exempt-rows-admission"]
 needs_louis = ""
@@ -23,6 +23,8 @@ Queued strictly behind `#1282` (`plan-schedule-fix`) on `src/parallel.rs`: does 
 
 Observed 30 November 2026 (explore, delta 2026-11-30-explore-7zip-encoder; 4-vCPU VM, descriptive, 7 rounds, medians): on a 48 MiB binary tar re-encoded by lbzip2 `-9` (44 of 100 blocks are ~600 B tail runts, alternating with full blocks), `bzcat` wall against bzip2 `-9` is 1.158x at t = 4, s = 16 (production) and 1.005x at s = 32; at t = 1 it is 1.286x at s = 2 but 0.975x at s = 4 (production). 7-Zip `-mx=9` on the same bytes writes 265 split pieces of ~14 KB in consecutive runs and is 0.987x at t = 4, s = 16: grouped mid-size pieces need no exemption, consistent with `RUNT_ROWS = 1_200` leaving them unexempt. Runt shape (alternation), not count alone, sets the dilution.
 Dated note, 30 November 2026 (synthesis pass 48, `docs/notebook/2026-11-30-synthesis-forty-eighth-pass/`): on a 4-vCPU cloud VM, a fresh 48 MiB binary tar re-encoded by lbzip2 2.5 (44 alternating runts of 620-4,161 B) decodes at 0.996 [0.929, 1.061] of the reference-bzip2 cut at t = 4, s = 16, so the explore's +16% does not reproduce on this corpus. More to the point, the identical cell (same files, binary, machine; 600 B runts alternating vs none) gave 1.008 [0.950, 1.065] in one 10-round run and 1.115 [1.047, 1.191] in the next 12-round run; per-cell CV is 6-12%. The VM magnitudes for runt dilution (1.06-1.09, -3..-12% in the preview above, +16%) are each single runs of about that size. Stop test (2)'s VM arm can therefore be passed or failed by noise on an unverified runner: a taker should register two agreeing VM runs, or treat the i9 k = 8 arm (>= 0.5%, CI excluding 1) as the informative one. The frozen stop test is unchanged (C2).
+
+Dropped 30 November 2026 (consolidation, master `b8d1122b`, delta `2026-11-30-runt-exempt-window-rows.md`): four cumulative premise shifts rule out spending `src/parallel.rs` ownership and an i9 run on this claim as registered. (1) `#1282` (`plan-schedule-and-lazy-threshold`) STOPped and was dropped on 29 November; its narrowed rescue (`#1783`, `c74d4915`) changed only pinned 7T/9T trims, leaving `LAZY_FROM_THREADS = 8`, `SLOTS_PER_THREAD = 4`, and `window()` unchanged. (2) After `#1775` (`d025effb`) promoted bounded-slab four-lane forward emission to default `OpenCells`, i9 8W Wikidata moved off the `W/8 = S` tie into the serial-scanner-bound regime, shrinking the `eight-worker-coupling.md` i9 counterfactual ceiling below its `-0.77%` (`-1.21 ms` at a 150 ms tie) resonance peak (~0.4-0.8% off-tie; `eight-worker-coupling.md` itself advised against opening a standalone claim). (3) Synthesis pass 48 failed to reproduce the VM `t = 4, s = 16` dilution (`LBZ16/BASE16 = 0.996`, `LBZ32/LBZ16 = 1.006`, 6-12% VM CV), and the dissection's own `wikidata-x4` `t = 4, s = 16` cell was `-0.53%` while `t = 2` regressed `+3.46..+4.50%`. (4) The frozen stop test (untouched, C2) gates on `>= 0.5%` at i9 `k = 8` with no `> 0.5%` regression across `k = 6, 8, 10`, which is narrower than the `~1-2%` cross-binary layout floor established on the i9 (synthesis pass 43, `#1282`, `#1795`). Meanwhile `src/parallel.rs` is contested by higher-value core levers (`segmented-scratch-rss-trim-rescue`, `fallback-walk-footprint`, `input-window-rss-trim-rescue`, `u8-syms-handover-build`). All evidence and the verified prototype `origin/explore/runt-window` (`0d2cf189`, still merging cleanly onto `b8d1122b`) remain preserved; re-open under a new same-binary registration only if a future memory/L3 lever lowers `SLOTS_PER_THREAD` below 4 where runt dilution becomes first-order.
 """
 why = """
 Real Wikimedia dumps (`lbzip2`/`pbzip2`) contain ~46% tiny runts that halve the effective full-block window at `SLOTS_PER_THREAD = 4` (and more acutely at `2 x threads` or oversubscribed `4 x phys`). Rows-based exemption with scanner-side `spare_syms` detachment eliminates the premise defect of `runt-exempt-window` with a mathematical `< 64 KiB` per-place bound, zero `unsafe`, zero overhead on runt-free streams, and `1.000x` RSS on 977 MB all-zero blocks.
@@ -49,4 +51,7 @@ links = [
   "frontier/claims/runt-exempt-window.toml",
   "frontier/deltas/2026-11-27-explore-encoder-dependence.md",
   "docs/notebook/2026-11-28-preserved-prototype-branches.md",
+  "docs/notebook/2026-11-30-synthesis-forty-eighth-pass/README.md",
+  "docs/notebook/2026-11-30-synthesis-forty-third-pass/README.md",
+  "frontier/deltas/2026-11-30-runt-exempt-window-rows.md",
 ]

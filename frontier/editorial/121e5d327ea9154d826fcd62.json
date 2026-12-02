@@ -1,0 +1,8 @@
+{
+  "topic": "121e5d327ea9154d826fcd62",
+  "evidence_fingerprint": "f8ebbc0f289c00eed2f458698c1bc5553893cef0b74baafd3d6ec8c8773c1701",
+  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "The release report establishes a maintenance issue with a reproducible test. The v0.5.22 tag was 61 commits back, beyond the checkout’s depth of 50. Fetching full history let the frontier report identify the pending release. The depth-two regression test exercises the proposed fix to tag lookup. These observations concern how maintainers discover work on Git history. They establish no new finding about decompression or performance. The four-lane walk appears only as the unreleased change that became visible. The existing blog article on dropping the coordinator discusses the use of Git history for coordination, and this diagnostic requires no update to its account."
+}

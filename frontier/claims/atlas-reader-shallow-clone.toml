@@ -4,12 +4,16 @@ kind = "build"
 zone = "smooth"
 needs = ["shell"]
 priority = 3
-status = "idea"
+status = "done"
 owned_paths = ["frontier/tools/permutation_atlas.py"]
 mechanisms = ["atlas-reader-evidence-fetch"]
 needs_louis = ""
 question = """
 Seen 30 November 2026 (valuation receipt `frontier/atlas/valuations/2026-11-30-first-disposition.md`). Cloud sessions clone master at depth 50. `permutation_atlas.evidence()` runs `git cat-file -e <pin>:<path>`; the catalogue's pin `943abeb5` is older than the shallow window, so `brief` prints `Permutation atlas: UNKNOWN: unverified evidence 943abeb5:...` for every cloud participant. After `git fetch --unshallow origin master` the same reader prints the four historical rows. Smallest fix: when the object is missing and the repository is shallow, fetch the single pinned commit (`git fetch --depth 1 origin <sha>`, which GitHub serves for reachable SHAs) before failing closed, or check `git merge-base --is-ancestor` only after a bounded deepen; keep fail-closed for a pin that is still absent. Add a test with a shallow fixture.
+
+Admitted and narrowed 30 November 2026 (consolidation on master `0977608b`, 9/12 open claims -> 10/12):
+- **Reproduced and verified live:** in a fresh `git clone --depth 50 --branch master --single-branch`, `permutation_atlas.py` fails with `UNKNOWN: unverified evidence 943abeb5:...`. Running `git fetch --depth 1 --no-tags --no-write-fetch-head origin 943abeb5f6fbe854eb5cb69aa34fe45c826cfd2c` succeeds against GitHub without altering refs/tags, and `permutation_atlas.py` then renders all 4 targets (`f1a`, `f1b`, `f4a`, `f3c`) and both families (`labelled-contraction`, `labelled-return-bands`, whose pin `05f2c6fc` will also age past depth 50). Fetching an absent SHA (`0000...`) fails (`upload-pack: not our ref`), preserving fail-closed behaviour.
+- **Exact implementation details from `format_atlas()` (`frontier/tools/permutation_atlas.py:187-208`):** (1) share one `ensure_commit(ref)` helper across **both** `read_source(ref, path)` and `fingerprint(ref)` (`performance_input_fingerprint` runs `rev-parse`/`ls-tree` on `prices[*].baseline`), so future priced baselines older than depth 50 also resolve; (2) invoke `git fetch --depth 1 --no-tags --no-write-fetch-head origin <sha>` strictly when `git rev-parse --is-shallow-repository == true` (never pass `--depth 1` in a full clone) and memoise attempted SHAs per `format_atlas()` call (`943abeb5` is queried 5 times across targets and families); (3) in `tests/test_permutation_atlas.py`, configure the local bare test remote with `uploadpack.allowReachableSHA1InWant = true` to test both a reachable pre-window commit (renders rows + baseline fingerprint) and a missing commit (stays `UNKNOWN`).
 """
 why = """
 The atlas is invisible in the brief for every cloud participant, which is most of the swarm; its research attraction and scoped STOPs never reach them.

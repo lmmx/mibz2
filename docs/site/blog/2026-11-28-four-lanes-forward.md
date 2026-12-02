@@ -91,11 +91,13 @@ two-way links. It samples sixteen anchor positions spread across the retained ta
 each one with a stop bit in the high bits of its entry. Those anchors slice the single cycle into
 up to sixteen independent forward segments, with no search required.
 
-Second, a worker walks up to four active segments in lockstep. On every iteration, all four lanes
-issue their next table lookup together, exposing four independent misses to the processor at
-once. Whenever one lane reaches another lane's anchor, it retires and pulls the next waiting
-anchor from the remaining pool. Each active lane count compiles out of line so the compiler keeps
-every lane cursor in a register as lanes drain.
+Second, one worker thread walks up to four active segments in lockstep. These are four interleaved
+lookup chains inside a single worker, not four extra threads. On every iteration, all four lanes
+issue their next table lookup together, exposing four independent misses to the processor at once.
+Because random anchors leave uneven segment lengths, pulling from sixteen sampled anchors keeps
+about 3.15 lanes busy on average. Whenever one lane reaches another lane's anchor, it retires and
+takes the next waiting anchor from the pool. Each active lane count compiles out of line so the
+compiler keeps every lane cursor in a register as lanes drain.
 
 Third, each lane writes its decoded bytes into its own private, recycled 32 KiB slab rather than
 competing over one shared output buffer. Because the four slices are completely disjoint, safe
@@ -211,13 +213,27 @@ Once the four-lane walk becomes the default, eight-worker Wikidata throughput wi
 the serial scanner's heels. Reaching the next tier will take faster serial scanning and lighter
 worker setup together. Neither station alone can outrun the other by much anymore.
 
+**Update, 1 December 2026 — bounded to 80 KiB and shipped as the default in 0.5.23.** Hardware
+counters later overturned the cold-slab assumption above. At eight workers, the recycled 32 KiB
+slabs pushed active working sets past the shared 20 MiB L3 cache. Going from four to eight
+workers added more than twice as many L3-miss stall cycles to the scanner as in the baseline. Replacing that growable pool with a strictly bounded 80 KiB
+per-worker arena erased 99.1% of the scanner's excess cycles and cut eight-worker peak memory
+below baseline ([How shrinking one thread's scratch memory sped up a different thread](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md)).
+That bounded four-lane walk then shipped as mibz2's default open-returns walk in release 0.5.23.
+In the pre-release gate against 0.5.22 on the same Intel Core i9-10900K, Wikidata used 12.0% less wall time
+at 8 threads and 10.5% less at 10 threads. Twelve to twenty threads used 7% to 9% less, and
+post-release scaling measured 11% to 13% faster at 8 and 10 threads
+([release history](../benchmarks/history.md)).
+
 ---
 
 **Sources:**
 
 - Experimental four-lane forward walk and disjoint slabs: [#1110](https://github.com/lmmx/mibz2/pull/1110), [#1217](https://github.com/lmmx/mibz2/pull/1217), [i9-10900K verdict](https://github.com/lmmx/mibz2/blob/ab47049b/docs/notebook/2026-11-27-forward-emission-i9-verdict.md), [traced station-flip analysis](https://github.com/lmmx/mibz2/blob/ab47049b/docs/notebook/2026-11-27-synthesis-nineteenth-pass.md), and archived bundle `origin/evidence` `e98948b6` (`forward-lanes/run-20261127T223754Z.tar.gz`).
+- Effective lane parallelism (~3.15 active lanes for 16 anchors across 4 lanes): [MLP layout probe](https://github.com/lmmx/mibz2/blob/62aa1f70/docs/journal/2026-11-27-explore/w4-v3-mlp-layout-probe.md).
 - Earlier endpoint redesign comparison on the same workstation: [#1053](https://github.com/lmmx/mibz2/pull/1053), `origin/evidence` `a6e427b1`.
 - Direct-copy Python chunk delivery: [#1033](https://github.com/lmmx/mibz2/pull/1033) and [delta](https://github.com/lmmx/mibz2/blob/ab47049b/frontier/deltas/2026-11-26-python-read-single-copy.md).
 - Recalibrated open-kernel admission bands: [#1222](https://github.com/lmmx/mibz2/pull/1222) and [delta](https://github.com/lmmx/mibz2/blob/ab47049b/frontier/deltas/2026-11-27-post-1080-open-admission.md).
 - Fused dense-band cap checking: [#1246](https://github.com/lmmx/mibz2/pull/1246) and [delta](https://github.com/lmmx/mibz2/blob/ab47049b/frontier/deltas/2026-11-27-open-cap-prescan-cost.md).
 - Companion posts covering bounded memory ([#1129](https://github.com/lmmx/mibz2/pull/1129)) and ordinary-text fallback speedups ([#1040](https://github.com/lmmx/mibz2/pull/1040), [#1080](https://github.com/lmmx/mibz2/pull/1080)): [Half the memory on bzip2's most compressible files](2026-11-27-bounded-memory-on-highly-compressible-input.md) and [Faster decoding for ordinary text](2026-11-27-faster-decoding-for-ordinary-text.md).
+- Bounded 80 KiB arena, default promotion and 0.5.23 workstation verification (1 December 2026 update): [#1312](https://github.com/lmmx/mibz2/pull/1312), [#1775](https://github.com/lmmx/mibz2/pull/1775), tag `v0.5.23` (`76f3a3ae`), `origin/evidence` `1950f77f`, `22f2d7d6`, `3f8664f9`, `395151e9`, and [CHANGELOG 0.5.23](https://github.com/lmmx/mibz2/blob/62aa1f70/CHANGELOG.md).

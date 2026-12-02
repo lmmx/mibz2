@@ -1,0 +1,61 @@
+{
+  "consumer": {
+    "cases": 1538,
+    "mark_outside_top_interval": 926,
+    "multicycle_cases": 1306
+  },
+  "examples": {
+    "empty_words": {
+      "intersections": 4,
+      "partition_pieces": 4,
+      "peak_live_records": 4,
+      "retained_word_nodes": 1,
+      "return_records": 2,
+      "rounds": 2,
+      "weighted_steps": 4
+    },
+    "missed_cycle": {
+      "intersections": 4,
+      "partition_pieces": 4,
+      "peak_live_records": 4,
+      "retained_word_nodes": 4,
+      "return_records": 2,
+      "rounds": 2,
+      "weighted_steps": 4
+    },
+    "rotation_full_anchor": {
+      "intersections": 2,
+      "partition_pieces": 2,
+      "peak_live_records": 3,
+      "retained_word_nodes": 2,
+      "return_records": 2,
+      "rounds": 1,
+      "weighted_steps": 1024
+    },
+    "rotation_one_anchor": {
+      "intersections": 1024,
+      "partition_pieces": 1024,
+      "peak_live_records": 2,
+      "retained_word_nodes": 1025,
+      "return_records": 1,
+      "rounds": 1024,
+      "weighted_steps": 1024
+    }
+  },
+  "failures": 0,
+  "finite": {
+    "1": 2,
+    "2": 24,
+    "3": 336,
+    "4": 5760,
+    "5": 119040
+  },
+  "invalid_rejected": 26,
+  "seeded": 1000,
+  "source_sha256": {
+    "check.py": "1ed97a5de1366003cb966d5a4cb185324c92b4da6816c29f0c6eaae17ed653e9",
+    "first_return.py": "fac5a3168055762718a1250f2a078ed11a2fe17ce96acab3437bb92217cf69dd",
+    "research/permutation-product-probes/sparse-labelled-coordinates/check.py": "3ffdc03833f102fc47991688dfdd8ff125a3b634fb9667671bfd3d8f6af5ac40",
+    "top3gram.py": "e8e992da865d9c05c64293539527262f85e40c40934c59105e9c994daf1936a3"
+  }
+}
