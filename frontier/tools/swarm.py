@@ -16,9 +16,13 @@
                                               regulatory swarm: distinct takeable recovery actions
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
     swarm.py bootstrap TAG --root ROOT --participants N --headroom N --arrivals N
-                       --lifecycle native|terminal [--can a,b] [--charge]
-                                              bootstrap recovery: verdict, or charge before creation
-    swarm.py bootstrap settle TAG --attempt N --outcome refused|uncertain|retired [--evidence SHA]
+                       --lifecycle native|terminal [--can a,b] [--independent-run TAG@REV]...
+                       [--checkpoint | --charge]
+                                              bootstrap recovery: verdict, freeze the first
+                                              qualifying checkpoint, or charge before creation
+    swarm.py bootstrap settle TAG --attempt N --outcome refused|uncertain
+    swarm.py bootstrap retire TAG --attempt N --evidence FULL_SHA (--repo DIR | --instance ID --archived)
+                                              verified retirement of a charged recovery peer
     swarm.py bootstrap close TAG [--relieved] --reason R      swarm.py bootstrap status
     swarm.py run open TAG --generation G --unarchived N --unhanded N --uncertain N --spare N
                           pulse only: pass the barrier and open generation G (no refill within it)
@@ -1251,7 +1255,8 @@ def regulate(arrivals, headroom, can):
 # head, launcher, harness or reworded root finds the same episode and can never open another.
 
 BOOTSTRAP_REF = "refs/heads/swarm/bootstrap"
-BOOTSTRAP_MINUTES = 120           # one fixed custody window from the first recorded charge
+BOOTSTRAP_MINUTES = 120           # at most two hours from the first qualifying recorded checkpoint,
+                                  # never beyond the original operation's custody deadline
 BOOTSTRAP_RESERVE_MINUTES = 30    # no charge in the final reserve
 BOOTSTRAP_CHARGES = 2             # at most two charged creation attempts per episode
 BOOTSTRAP_OUTCOMES = ("refused", "uncertain", "retired")
@@ -1288,6 +1293,17 @@ def recruitment_block(tag, record, registry):
     return None
 
 
+def _bootstrap_receipt_ok(ch, custodian):
+    """A retired charge carries a complete verified receipt bound to a separate peer checkout."""
+    return (re.fullmatch(r"[0-9a-f]{40}", str(ch.get("evidence", ""))) is not None
+            and valid_custodian(ch.get("instance")) and ch["instance"] != custodian
+            and ch.get("lifecycle") in BOOTSTRAP_LIFECYCLES
+            and _parse_time(ch.get("retired_at", "")) is not None
+            and _parse_time(ch.get("evidence_at", "")) is not None
+            and _parse_time(ch.get("charged_at", "")) is not None
+            and _parse_time(ch["evidence_at"]) >= _parse_time(ch["charged_at"]))
+
+
 def _bootstrap_episodes(ledger):
     """Validated episodes; anything malformed is unknown state and admits nobody."""
     if ledger is None:
@@ -1295,20 +1311,27 @@ def _bootstrap_episodes(ledger):
     eps = ledger.get("episodes") if isinstance(ledger, dict) else None
     if not isinstance(eps, list):
         raise RuntimeError("malformed bootstrap ledger; admit nobody")
-    seen = set()
+    seen, peers = set(), set()
     for ep in eps:
         ok = (isinstance(ep, dict) and isinstance(ep.get("operation"), str)
               and ep["operation"] not in seen and ep.get("state") in ("open", "closed")
               and isinstance(ep.get("charges"), list) and len(ep["charges"]) <= BOOTSTRAP_CHARGES
               and _parse_time(ep.get("opened_at", "")) is not None
               and _parse_time(ep.get("custody_deadline", "")) is not None
-              and isinstance(ep.get("root"), str) and valid_custodian(ep.get("custodian")))
+              and _parse_time(ep.get("original_deadline", "")) is not None
+              and _parse_time(ep["custody_deadline"]) <= _parse_time(ep["original_deadline"])
+              and _parse_time(ep["custody_deadline"]) - _parse_time(ep["opened_at"])
+              <= dt.timedelta(minutes=BOOTSTRAP_MINUTES)
+              and isinstance(ep.get("root"), str) and valid_custodian(ep.get("custodian"))
+              and (ep["state"] == "open" or type(ep.get("relieved")) is bool))
         for n, ch in enumerate(ep.get("charges") or [] if ok else [], 1):
             ok = ok and (isinstance(ch, dict) and ch.get("attempt") == n
                          and ch.get("state") in ("charged", *BOOTSTRAP_OUTCOMES)
                          and isinstance(ch.get("dependency"), str)
-                         and (ch["state"] != "retired"
-                              or re.fullmatch(r"[0-9a-f]{40}", str(ch.get("evidence", "")))))
+                         and (ch["state"] != "retired" or _bootstrap_receipt_ok(ch, ep["custodian"])))
+            if ok and ch["state"] == "retired":
+                ok = ch["instance"] not in peers  # one checkout retires one attempt, repo-wide
+                peers.add(ch["instance"])
         if not ok:
             raise RuntimeError("malformed bootstrap episode; admit nobody")
         seen.add(ep["operation"])
@@ -1320,12 +1343,57 @@ def _outstanding(ep):
     return [ch for ch in ep["charges"] if ch["state"] in ("charged", "uncertain")]
 
 
+def bootstrap_custody(tag, record, history, custodian, independent_runs=()):
+    """Unresolved or unknown run custody barring this custodian; [] when none. Pure; fails closed.
+
+    The original operation and every recorded run, stopped historical ones included, pass the
+    existing terminal-custody ledger validation; unreadable custody is unknown. A run with
+    outstanding peers bars its own custodian (uncertainty is never headroom) and any other
+    custodian without the exact `--independent-run TAG@REVISION` attestation of separate custody,
+    as `_stopped_custody` requires of an ordinary start.
+    """
+    if history is None:
+        return ["run history unknown: custody cannot be established"]
+    rows = list(history)
+    if not any(t == tag for t, _, _ in rows):
+        rows.append((tag, None, record))
+    blocks = []
+    for other, revision, r in rows:
+        pin = f"{other}@{revision}"
+        if not isinstance(r, dict):
+            blocks.append(f"{pin}: unreadable run record; unknown custody refuses")
+            continue
+        owner = r.get("custodian")
+        if "custodian" in r and not valid_custodian(owner):
+            blocks.append(f"{pin}: invalid custodian; unknown custody refuses")
+            continue
+        if "custody_mode" not in r and "terminal_peers" not in r:
+            continue
+        try:
+            outstanding = sum("evidence" not in peer for peer in _terminal_peers(r))
+        except (RuntimeError, KeyError, TypeError, ValueError):
+            blocks.append(f"{pin}: terminal custody ledger unreadable; unknown custody refuses")
+            continue
+        if not outstanding:
+            continue
+        if owner == custodian:
+            blocks.append(f"{pin}: {outstanding} unresolved custody exception(s) of this custodian; "
+                          "uncertainty is not headroom")
+        elif revision is None or pin not in independent_runs:
+            blocks.append(f"{pin}: {outstanding} unresolved custody exception(s); another custodian "
+                          "needs the exact --independent-run attestation of separate custody")
+    return blocks
+
+
 def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroom, arrivals,
-                      lifecycle, free_holds, ledger, custodian, t, pr=None):
+                      lifecycle, free_holds, ledger, custodian, t, pr=None, history=None,
+                      independent_runs=()):
     """{"admit", "reason", ...}: may one recovery peer be charged now? Pure; fails closed.
 
-    Order: unknown state, the original operation, the episode ledger (one outstanding peer
-    repo-wide, two charges, fixed window, no rearm), the exact recruitment obstruction, then
+    Order: unknown state, the original operation and its bounds, existing run custody, the
+    episode ledger (one outstanding peer repo-wide, two charges, a window frozen at the first
+    qualifying checkpoint inside the original deadline, no rearm, no restart of an unrelieved
+    root or its spent dependency under another tag), the exact recruitment obstruction, then
     the projection (nonzero demand, an eligible remedy for this root whose gate needs an
     independent participant), then actual capacity (no existing eligible participant, a
     qualified lifecycle, positive headroom less pending arrivals, a free hold).
@@ -1342,6 +1410,9 @@ def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroo
     end = _parse_time(record.get("custody_deadline", ""))
     if record.get("state") == "stopped" or end is None or t >= end:
         return no(f"operation {tag} is stopped or past its custody deadline; nothing is revived")
+    custody = bootstrap_custody(tag, record, history, custodian, independent_runs)
+    if custody:
+        return no(custody[0])
     try:
         eps = _bootstrap_episodes(ledger)
     except RuntimeError as exc:
@@ -1353,6 +1424,12 @@ def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroo
         return no(f"a recovery peer is outstanding for {elsewhere[0]['operation']}: one repository-wide")
     if mine is None and any(ep["state"] == "open" for ep in eps):
         return no("another episode is still open; a distinct episode needs its relief and discharge")
+    unrelieved = [ep for ep in eps if ep is not mine and ep["state"] == "closed" and not ep["relieved"]]
+    spent = next((ep for ep in unrelieved if ep["root"] == rid), None)
+    if spent is not None:
+        return no(f"{rid} closed unrelieved under {spent['operation']}; a new operation tag never "
+                  "resets its spent budget")
+    spent_deps = {ch["dependency"] for ep in unrelieved for ch in ep["charges"]}
     first = None
     if mine is not None:
         if mine["state"] == "closed":
@@ -1361,7 +1438,8 @@ def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroo
             return no(f"episode for {tag} is bound to {mine['root']}, not {rid}")
         if custodian != mine["custodian"]:
             return no("episode belongs to another custodian; a launcher change opens nothing")
-        if t >= _parse_time(mine["custody_deadline"]) - dt.timedelta(minutes=BOOTSTRAP_RESERVE_MINUTES):
+        deadline = _parse_time(mine["custody_deadline"])
+        if t >= deadline - dt.timedelta(minutes=BOOTSTRAP_RESERVE_MINUTES):
             return no(f"episode for {tag} is inside its final reserve or past its deadline")
         if any(ch["state"] in ("refused", "uncertain") for ch in mine["charges"]):
             return no("a refused or uncertain creation consumed its attempt and stopped admission")
@@ -1371,6 +1449,13 @@ def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroo
             return no("the first recovery peer is not verified retired")
         if mine["charges"]:
             first = mine["charges"][0]
+        window = None
+    else:
+        if t >= end - dt.timedelta(minutes=BOOTSTRAP_RESERVE_MINUTES):
+            return no(f"operation {tag} is inside its final reserve; the allowance never extends "
+                      "its deadline")
+        window = {"opened_at": stamp(t), "original_deadline": stamp(end),
+                  "custody_deadline": stamp(min(t + dt.timedelta(minutes=BOOTSTRAP_MINUTES), end))}
     block = recruitment_block(tag, record, registry)
     if block is None:
         return no(f"ordinary recruitment for {tag} is not verified blocked by a regulatory predicate")
@@ -1386,6 +1471,10 @@ def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroo
     if not independent:
         return no(f"{remedies[0]} is takeable by ordinary acquisition: an existing participant "
                   "takes it", predicate=block)
+    independent = [k for k in independent if bootstrap_identity(k) not in spent_deps]
+    if not independent:
+        return no("its dependency was spent by an unrelieved closed episode; a new operation tag "
+                  "or reworded root never resets it", predicate=block)
     if first is not None:
         independent = [k for k in independent
                        if bootstrap_identity(k) != bootstrap_identity(first["dependency"])]
@@ -1411,31 +1500,47 @@ def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroo
         remaining=headroom)
     if supply < 1:
         return no("pending arrivals already cover the remedy", predicate=block)
+    dep = bootstrap_identity(independent[0])
     return {"admit": True, "reason": f"{block}; independent remedy {independent[0]}",
-            "predicate": block, "remedy": independent[0],
-            "dependency": bootstrap_identity(independent[0]), "root": rid,
+            "predicate": block, "remedy": independent[0], "dependency": dep, "root": rid,
+            "lifecycle": lifecycle, "window": window,
+            "scope": f"recovery root {rid}; necessary dependency {dep} (remedy {independent[0]})",
             "attempt": (len(mine["charges"]) if mine else 0) + 1}
 
 
-def bootstrap_apply(ledger, verdict, *, tag, custodian, t, nonce):
-    """The ledger after charging `verdict`: append-only, opening the episode at its first charge."""
+def bootstrap_apply(ledger, verdict, *, tag, custodian, t, nonce, checkpoint=False):
+    """The ledger after recording `verdict`: append-only.
+
+    The first qualifying recorded checkpoint opens the episode and freezes its window: a
+    `--checkpoint` records it without a charge; otherwise the first charge does. A later charge
+    never moves the window.
+    """
     data = json.loads(json.dumps(ledger)) if ledger else {"episodes": []}
     eps = _bootstrap_episodes(data)
     ep = next((e for e in eps if e["operation"] == tag), None)
-    charges: list = ep["charges"] if ep is not None else []
     if ep is None:
-        data["episodes"].append({
-            "operation": tag, "root": verdict["root"], "custodian": custodian,
-            "opened_at": stamp(t), "custody_deadline": stamp(t + dt.timedelta(minutes=BOOTSTRAP_MINUTES)),
-            "predicate": verdict["predicate"], "state": "open", "charges": charges})
-    charges.append({"attempt": verdict["attempt"], "dependency": verdict["dependency"],
-                          "remedy": verdict["remedy"], "charged_at": stamp(t),
-                          "state": "charged", "nonce": nonce})
+        window = verdict.get("window")
+        if not isinstance(window, dict):
+            raise RuntimeError("verdict carries no frozen window for a new episode")
+        ep: dict = {"operation": tag, "root": verdict["root"], "custodian": custodian, **window,
+                    "predicate": verdict["predicate"], "state": "open", "charges": []}
+        data["episodes"].append(ep)
+    elif checkpoint:
+        raise RuntimeError(f"episode for {tag} already recorded its first checkpoint at {ep['opened_at']}")
+    if not checkpoint:
+        ep["charges"].append({"attempt": verdict["attempt"], "dependency": verdict["dependency"],
+                              "remedy": verdict["remedy"], "scope": verdict["scope"],
+                              "lifecycle": verdict["lifecycle"], "charged_at": stamp(t),
+                              "state": "charged", "nonce": nonce})
     return data
 
 
-def bootstrap_settle_ledger(ledger, *, tag, attempt, outcome, evidence, custodian):
-    """Record a charged attempt's outcome. Nothing is refunded; only an outstanding peer moves."""
+def bootstrap_settle_ledger(ledger, *, tag, attempt, outcome, custodian, evidence=None, receipt=None):
+    """Record a charged attempt's outcome. Nothing is refunded; only an outstanding peer moves.
+
+    `retired` needs the receipt `bootstrap_verify_retirement` returns, bound to the attempt's
+    lifecycle, charge time and a checkout other than the custodian's; a digest alone is refused.
+    """
     data = json.loads(json.dumps(ledger)) if ledger else None
     ep = next((e for e in _bootstrap_episodes(data) if e["operation"] == tag), None)
     if ep is None or not 0 < (attempt or 0) <= len(ep["charges"]):
@@ -1449,15 +1554,28 @@ def bootstrap_settle_ledger(ledger, *, tag, attempt, outcome, evidence, custodia
     if outcome not in allowed:
         raise RuntimeError(f"attempt {attempt} is {ch['state']}; it cannot become {outcome}")
     if outcome == "retired":
-        if not re.fullmatch(r"[0-9a-f]{40}", evidence or ""):
-            raise ValueError("retirement needs the full SHA of the verified disposition evidence")
-        ch["evidence"] = evidence
+        if not isinstance(receipt, dict):
+            raise ValueError("retirement needs a verified receipt (`swarm.py bootstrap retire`); "
+                             "an evidence digest alone is never accepted")
+        if receipt.get("lifecycle") != ch.get("lifecycle"):
+            raise RuntimeError(f"attempt {attempt} was charged for {ch.get('lifecycle')} custody, "
+                               f"not {receipt.get('lifecycle')}")
+        candidate = {**ch, **{k: receipt.get(k) for k in
+                              ("evidence", "evidence_at", "instance", "retired_at", "lifecycle")}}
+        if not _bootstrap_receipt_ok(candidate, ep["custodian"]):
+            raise RuntimeError("retirement receipt is incomplete, predates the charge or names the "
+                               "custodian's own checkout")
+        ch.update(candidate)
     ch["state"] = outcome
+    _bootstrap_episodes(data)  # a reused peer checkout across attempts is refused here
     return data
 
 
 def bootstrap_close_ledger(ledger, *, tag, reason, relieved, custodian, t):
-    """Close an episode: only with no outstanding peer, on verified relief or its deadline."""
+    """Close an episode: only with no outstanding peer, on verified relief or its deadline.
+
+    The relief fact is recorded: an unrelieved root stays spent for every later operation tag.
+    """
     data = json.loads(json.dumps(ledger)) if ledger else None
     ep = next((e for e in _bootstrap_episodes(data) if e["operation"] == tag), None)
     if ep is None or ep["state"] == "closed":
@@ -1468,7 +1586,7 @@ def bootstrap_close_ledger(ledger, *, tag, reason, relieved, custodian, t):
         raise RuntimeError("an outstanding recovery peer remains; custody stays open")
     if not relieved and t < _parse_time(ep["custody_deadline"]):
         raise RuntimeError("neither relief at a fresh checkpoint nor the deadline: still open")
-    ep.update(state="closed", closed_at=stamp(t), reason=reason)
+    ep.update(state="closed", closed_at=stamp(t), reason=reason, relieved=bool(relieved))
     return data
 
 
@@ -1480,6 +1598,73 @@ def bootstrap_relieved(reg, root):
     sensed = {bootstrap_identity(o) for origins in (reg.get("eligible") or {}).values() for o in origins}
     sensed |= {bootstrap_identity(r) for r, _ in reg.get("blocked") or ()}
     return rid not in sensed
+
+
+def _evidence_on_live_origin(path, evidence):
+    """The commit time of `evidence` if it is reachable from a live origin head in `path`, else None."""
+    rc, refs = git("-C", str(path), "for-each-ref", "--contains", evidence,
+                   "--format=%(objectname) %(refname:strip=3)", "refs/remotes/origin")
+    rc_live, live = git("-C", str(path), "ls-remote", "--heads", "origin")
+    live_tips = {tuple(row.split()) for row in live.splitlines()}
+    if rc or rc_live or not any(
+        (sha, f"refs/heads/{name}") in live_tips for sha, name in (row.split() for row in refs.splitlines())
+    ):
+        return None
+    rc, when = git("-C", str(path), "show", "-s", "--format=%ct", evidence)
+    try:
+        return None if rc else dt.datetime.fromtimestamp(int(when.strip()), dt.timezone.utc)
+    except ValueError:
+        return None
+
+
+def _verify_peer_disposition(path, instance, evidence):
+    """The finite-run checks pulse retirement uses: preserved clone, reachable evidence, no live work.
+
+    Returns the evidence commit time; raises when anything is unknown or incomplete.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", evidence or ""):
+        raise RuntimeError("retirement needs the full verified integration or handoff commit")
+    checked = subprocess.run([sys.executable, __file__, "depart", "--repo", str(path)], check=False)
+    if checked.returncode:
+        raise RuntimeError("peer checkout preservation unknown or incomplete")
+    when = _evidence_on_live_origin(path, evidence)
+    if when is None:
+        raise RuntimeError("retirement evidence is not reachable from the peer's fetched origin")
+    _verify_terminal_ownership(_frontier(), instance)
+    return when
+
+
+def bootstrap_verify_retirement(*, lifecycle, evidence, repo=None, instance=None, archived=False):
+    """Independently verify one recovery peer's retirement and return its receipt; raise otherwise.
+
+    terminal: the peer's own separate clone passes the finite-run checks (`depart --repo`,
+    evidence reachable from its fetched live origin, no live hold of its checkout). native: the
+    custodian attests the native archive (`--archived`) of the named peer checkout; the evidence
+    must be reachable from a live origin head after a fresh fetch here, and that checkout must
+    hold no live work. Either way the evidence commit is dated, so it can be bound after the charge.
+    """
+    if lifecycle == "terminal":
+        if repo is None:
+            raise RuntimeError("terminal custody retires through the peer's own clone (--repo)")
+        path, instance = _peer_checkout(repo, readonly=True)
+        when = _verify_peer_disposition(path, instance, evidence)
+    elif lifecycle == "native":
+        if not archived or not valid_custodian(instance):
+            raise RuntimeError("native retirement needs the peer checkout --instance and the "
+                               "custodian's verified --archived observation")
+        if not re.fullmatch(r"[0-9a-f]{40}", evidence or ""):
+            raise RuntimeError("retirement needs the full verified integration or handoff commit")
+        unknown = fetch_master()
+        if unknown or git("fetch", "-q", "--no-tags", "--prune", "origin")[0]:
+            raise RuntimeError(f"origin could not be fetched: {unknown or 'fetch failed'}")
+        when = _evidence_on_live_origin(REPO, evidence)
+        if when is None:
+            raise RuntimeError("retirement evidence is not reachable from a live origin head")
+        _verify_terminal_ownership(_frontier(), instance)
+    else:
+        raise RuntimeError(f"unknown lifecycle {lifecycle!r}; nothing retires")
+    return {"evidence": evidence, "evidence_at": stamp(when), "instance": instance,
+            "retired_at": stamp(now()), "lifecycle": lifecycle}
 
 
 def _bootstrap_registry():
@@ -1514,25 +1699,46 @@ def _bootstrap_inputs(tag, root, can):
         pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
         conflicts=getattr(f, "conflicts", None), max_open=max_open,
         open_count=sum(1 for c in claims if c.get("status") == "open"))
-    _, record = read_ref(RUN_PREFIX + tag, "run.json")
+    try:
+        history = runs()
+        registry = _bootstrap_registry()
+    except (RuntimeError, ValueError) as exc:
+        return f"run custody unknown ({exc})"
+    record = next((r for t, _, r in history if t == tag), None)
     free = limit - sum(1 for _, v in all_holds.values() if f.budgeted(v))
-    return {"reg": reg, "record": record, "registry": _bootstrap_registry(), "free_holds": free,
-            "custodian": f.checkout_instance(), "pr": pr}
+    return {"reg": reg, "record": record, "registry": registry, "free_holds": free,
+            "history": history, "custodian": f.checkout_instance(), "pr": pr}
 
 
-def bootstrap_charge(tag, verdict, sha, ledger, custodian, t):
-    """(0, words) once the charge is on origin; (1, words) when lost or uncertain. Never refunds.
+def bootstrap_prompt(tag, verdict):
+    """The exact text for the one recovery peer: `take one`, bounded to the evidenced scope."""
+    return (f"take one\n\nBootstrap recovery scope ({tag}, attempt {verdict['attempt']}): "
+            f"{verdict['scope']}. Choose and acquire independently within this root and its "
+            "necessary dependencies, or depart; no unrelated work. A recovery peer never launches "
+            "a recovery peer.")
+
+
+def bootstrap_charge(tag, verdict, sha, ledger, custodian, t, *, checkpoint=False):
+    """(0, words) once recorded on origin; (1, words) when lost or uncertain. Never refunds.
 
     Charge before creation. A lost CAS race wrote nothing; an unacknowledged push whose charge
     is (or might be) on origin is consumed, and admits nobody at this checkpoint.
     """
     nonce = secrets.token_hex(8)
-    data = bootstrap_apply(ledger, verdict, tag=tag, custodian=custodian, t=t, nonce=nonce)
-    ok, out = write_ref(BOOTSTRAP_REF, "bootstrap.json", data, sha,
-                        f"bootstrap {tag}: attempt {verdict['attempt']} charged")
+    data = bootstrap_apply(ledger, verdict, tag=tag, custodian=custodian, t=t, nonce=nonce,
+                           checkpoint=checkpoint)
+    what = "first qualifying checkpoint" if checkpoint else f"attempt {verdict['attempt']} charged"
+    ok, out = write_ref(BOOTSTRAP_REF, "bootstrap.json", data, sha, f"bootstrap {tag}: {what}")
+    if ok and checkpoint:
+        window = verdict["window"]
+        return 0, (f"recorded the first qualifying checkpoint for {tag}: window {window['opened_at']} "
+                   f"to {window['custody_deadline']}; nobody was charged or created")
     if ok:
-        return 0, (f"charged attempt {verdict['attempt']} for {tag} ({verdict['remedy']}); create "
-                   "one peer told only `take one`, then settle it with `swarm.py bootstrap settle`")
+        return 0, (f"charged attempt {verdict['attempt']} for {tag} ({verdict['remedy']}). Create "
+                   "exactly one peer with this prompt, then settle or retire it:\n"
+                   + bootstrap_prompt(tag, verdict))
+    if checkpoint:
+        return 1, f"checkpoint not recorded ({out.strip()}); refresh and re-run the diagnostic"
     try:
         _, latest = read_ref(BOOTSTRAP_REF, "bootstrap.json")
         landed = any(ch.get("nonce") == nonce for ep in _bootstrap_episodes(latest)
@@ -1545,8 +1751,10 @@ def bootstrap_charge(tag, verdict, sha, ledger, custodian, t):
                "nobody now, inspect `swarm.py bootstrap status` at a fresh checkpoint")
 
 
-def bootstrap(tag, root, *, participants, headroom, arrivals, lifecycle, can=None, charge=False):
-    """Print the verdict (read-only), or with charge=True write it before any creation. 0 = admit."""
+def bootstrap(tag, root, *, participants, headroom, arrivals, lifecycle, can=None, charge=False,
+              checkpoint=False, independent_runs=()):
+    """Print the verdict (read-only), or record it: `checkpoint` freezes the first qualifying
+    checkpoint without a charge; `charge` writes the charge before any creation. 0 = admit."""
     got = _bootstrap_inputs(tag, root, can)
     if isinstance(got, str):
         print(f"refused; admit nobody: {got}")
@@ -1556,21 +1764,24 @@ def bootstrap(tag, root, *, participants, headroom, arrivals, lifecycle, can=Non
     verdict = bootstrap_verdict(
         got["reg"], tag=tag, record=got["record"], registry=got["registry"], root=root,
         participants=participants, headroom=headroom, arrivals=arrivals, lifecycle=lifecycle,
-        free_holds=got["free_holds"], ledger=ledger, custodian=got["custodian"], t=t, pr=got["pr"])
+        free_holds=got["free_holds"], ledger=ledger, custodian=got["custodian"], t=t, pr=got["pr"],
+        history=got["history"], independent_runs=independent_runs)
     if not verdict["admit"]:
         print(f"refused; admit nobody: {verdict['reason']}")
         return 1
-    if not charge:
-        print(f"would admit attempt {verdict['attempt']} for {tag}: {verdict['reason']} "
-              "(read-only; `--charge` records it before creation)")
+    if not charge and not checkpoint:
+        print(f"would admit attempt {verdict['attempt']} for {tag}: {verdict['reason']}; scope: "
+              f"{verdict['scope']} (read-only; `--checkpoint` freezes the window, `--charge` "
+              "records the charge before creation)")
         return 0
-    rc, words = bootstrap_charge(tag, verdict, sha, ledger, got["custodian"], t)
+    rc, words = bootstrap_charge(tag, verdict, sha, ledger, got["custodian"], t,
+                                 checkpoint=checkpoint and not charge)
     print(words)
     return rc
 
 
 def bootstrap_write(tag, change, message):
-    """Apply a settle/close transition to the ledger by CAS; a lost race changes nothing."""
+    """Apply a settle/retire/close transition to the ledger by CAS; a lost race changes nothing."""
     unknown = fetch_master()
     if unknown:
         raise RuntimeError(unknown)
@@ -1585,16 +1796,32 @@ def bootstrap_write(tag, change, message):
     return 0
 
 
+def bootstrap_retire(tag, attempt, *, evidence, repo=None, instance=None, archived=False):
+    """Verify, then record, one charged attempt's retirement against its charged lifecycle."""
+    _, ledger = read_ref(BOOTSTRAP_REF, "bootstrap.json")
+    ep = next((e for e in _bootstrap_episodes(ledger) if e["operation"] == tag), None)
+    if ep is None or not 0 < (attempt or 0) <= len(ep["charges"]):
+        raise ValueError(f"no charged attempt {attempt} for {tag}")
+    receipt = bootstrap_verify_retirement(lifecycle=ep["charges"][attempt - 1].get("lifecycle"),
+                                          evidence=evidence, repo=repo, instance=instance,
+                                          archived=archived)
+    return bootstrap_write(tag, lambda led, me: bootstrap_settle_ledger(
+        led, tag=tag, attempt=attempt, outcome="retired", custodian=me, receipt=receipt),
+        f"attempt {attempt} verified retired ({receipt['lifecycle']}, {evidence[:12]})")
+
+
 def bootstrap_status():
-    """Print every episode: state, root, deadline, outstanding peers and each charge."""
+    """Print every episode: state, root, window, relief, outstanding peers and each charge."""
     _, ledger = read_ref(BOOTSTRAP_REF, "bootstrap.json")
     eps = _bootstrap_episodes(ledger)
     if not eps:
         print("no bootstrap recovery episodes")
     for ep in eps:
         states = ", ".join(f"#{c['attempt']} {c['state']} ({c['dependency']})" for c in ep["charges"])
-        print(f"{ep['operation']}: {ep['state']}, root {ep['root']}, deadline {ep['custody_deadline']}, "
-              f"outstanding {len(_outstanding(ep))}; {states or 'no charges'}")
+        relief = "" if ep["state"] == "open" else (", relieved" if ep["relieved"] else ", unrelieved")
+        print(f"{ep['operation']}: {ep['state']}{relief}, root {ep['root']}, window {ep['opened_at']} "
+              f"to {ep['custody_deadline']} (original {ep['original_deadline']}), outstanding "
+              f"{len(_outstanding(ep))}; {states or 'no charges'}")
     return 0
 
 
@@ -1896,20 +2123,7 @@ def pulse_retire(tag, attempt, handle, repo, evidence, verified):
     _bind_clone(path, tag, attempt, digest)
     if digest != peer["handle_digest"] or instance != peer["instance"] or "evidence" in peer:
         raise RuntimeError("retirement does not match an outstanding native handle and checkout")
-    if not re.fullmatch(r"[0-9a-f]{40}", evidence or ""):
-        raise RuntimeError("retirement needs the full verified integration or handoff commit")
-    checked = subprocess.run([sys.executable, __file__, "depart", "--repo", str(path)], check=False)
-    if checked.returncode:
-        raise RuntimeError("peer checkout preservation unknown or incomplete")
-    rc, refs = git("-C", str(path), "for-each-ref", "--contains", evidence,
-                   "--format=%(objectname) %(refname:strip=3)", "refs/remotes/origin")
-    rc_live, live = git("-C", str(path), "ls-remote", "--heads", "origin")
-    live_tips = {tuple(row.split()) for row in live.splitlines()}
-    if rc or rc_live or not any(
-        (sha, f"refs/heads/{name}") in live_tips for sha, name in (row.split() for row in refs.splitlines())
-    ):
-        raise RuntimeError("retirement evidence is not reachable from the peer's fetched origin")
-    _verify_terminal_ownership(_frontier(), instance)
+    _verify_peer_disposition(path, instance, evidence)
     peer.update(evidence=evidence, retired_at=stamp(now()))
     data["updated_at"] = stamp(now())
     _pulse_write(tag, sha, data, f"verified terminal retirement for attempt {attempt}")
@@ -3176,11 +3390,17 @@ def _main(argv):
         t = now()
         if sub == "status":
             return bootstrap_status()
+        if sub == "retire":
+            return bootstrap_retire(argv[3], num("--attempt"), evidence=opt("--evidence"),
+                                    repo=opt("--repo"), instance=opt("--instance"),
+                                    archived="--archived" in argv)
         if sub == "settle":
             tag = argv[3]
+            if opt("--outcome") == "retired":
+                raise RuntimeError("retirement is verified, never asserted: use `swarm.py bootstrap retire`")
             return bootstrap_write(tag, lambda led, me: bootstrap_settle_ledger(
                 led, tag=tag, attempt=num("--attempt"), outcome=opt("--outcome"),
-                evidence=opt("--evidence"), custodian=me), f"attempt {num('--attempt')} {opt('--outcome')}")
+                custodian=me), f"attempt {num('--attempt')} {opt('--outcome')}")
         if sub == "close":
             tag, relieved = argv[3], False
             if "--relieved" in argv:  # verified at this fresh checkpoint, never asserted
@@ -3198,7 +3418,10 @@ def _main(argv):
             raise ValueError("--root is required")
         return bootstrap(sub, opt("--root"), participants=num("--participants"),
                          headroom=num("--headroom"), arrivals=num("--arrivals"),
-                         lifecycle=opt("--lifecycle"), can=opt("--can"), charge="--charge" in argv)
+                         lifecycle=opt("--lifecycle"), can=opt("--can"), charge="--charge" in argv,
+                         checkpoint="--checkpoint" in argv,
+                         independent_runs=[argv[n + 1] for n, w in enumerate(argv[:-1])
+                                           if w == "--independent-run"])
     if cmd == "consolidation":
         claims = [
             {**tomllib.loads(p.read_text(encoding="utf-8")), "id": p.stem}

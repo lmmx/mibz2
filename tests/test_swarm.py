@@ -2564,8 +2564,6 @@ def secrets_token():
     return secrets.token_hex(4)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
 
 
 class BootstrapRecoveryTests(unittest.TestCase):
@@ -2617,9 +2615,15 @@ class BootstrapRecoveryTests(unittest.TestCase):
     def verdict(self, reg=None, **kw):
         args = dict(tag=self.TAG, record=self.record(), registry={}, root=self.ROOT,
                     participants=0, headroom=1, arrivals=0, lifecycle="native", free_holds=1,
-                    ledger=None, custodian=self.ME, t=self.t, pr=self.pr)
+                    ledger=None, custodian=self.ME, t=self.t, pr=self.pr, history=[])
         args.update(kw)
         return self.m.bootstrap_verdict(self.reg() if reg is None else reg, **args)
+
+    def receipt(self, attempt, lifecycle="native", at=None):
+        """What `bootstrap_verify_retirement` returns after its checks: bound, dated, separate."""
+        at = self.m.stamp(at or self.t)
+        return {"evidence": self.EVIDENCE, "evidence_at": at, "instance": str(2 + attempt) * 16,
+                "retired_at": at, "lifecycle": lifecycle}
 
     def charged(self, verdict, ledger=None, t=None, tag=None):
         return self.m.bootstrap_apply(ledger, verdict, tag=tag or self.TAG, custodian=self.ME,
@@ -2736,7 +2740,7 @@ class BootstrapRecoveryTests(unittest.TestCase):
     def test_launcher_or_harness_change_cannot_open_another_episode(self):
         led = self.charged(self.verdict())
         led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
-                                             evidence=self.EVIDENCE, custodian=self.ME)
+                                             receipt=self.receipt(1), custodian=self.ME)
         self.assertRefused(self.verdict(ledger=led, custodian=self.OTHER), "another custodian")
         # A different run tag is a different operation; it waits for this one's discharge.
         self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"),
@@ -2744,7 +2748,7 @@ class BootstrapRecoveryTests(unittest.TestCase):
 
     def test_one_outstanding_peer_repository_wide(self):
         led = self.charged(self.verdict())
-        led["episodes"][0]["state"] = "closed"  # even a (malformed-early) close keeps custody
+        led["episodes"][0].update(state="closed", relieved=False)  # even a (malformed-early) close keeps custody
         self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"),
                            "outstanding for")
 
@@ -2753,12 +2757,12 @@ class BootstrapRecoveryTests(unittest.TestCase):
         self.assertRefused(self.verdict(ledger=led), "not verified retired")
         with self.assertRaises(RuntimeError):  # retirement is verified, never asserted alone
             self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
-                                           evidence=self.EVIDENCE, custodian=self.OTHER)
+                                           receipt=self.receipt(1), custodian=self.OTHER)
         with self.assertRaises(ValueError):
             self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
                                            evidence="short", custodian=self.ME)
         led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
-                                             evidence=self.EVIDENCE, custodian=self.ME)
+                                             receipt=self.receipt(1), custodian=self.ME)
         # The same obligation at a new head is a retry, not a new dependency.
         self.assertRefused(self.verdict(self.reg(head=self.H2), ledger=led), "not a retry")
         # A distinct, newly necessary dependency under the same root may take the second charge.
@@ -2783,7 +2787,7 @@ class BootstrapRecoveryTests(unittest.TestCase):
         self.assertEqual((v["attempt"], v["dependency"]), (2, "integration:1990"))
         led = self.charged(v, ledger=led)
         led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=2, outcome="retired",
-                                             evidence=self.EVIDENCE, custodian=self.ME)
+                                             receipt=self.receipt(2), custodian=self.ME)
         self.assertRefused(self.verdict(reg, ledger=led), "both charged attempts")
 
     def test_refusal_or_uncertain_creation_consumes_and_stops_admission(self):
@@ -2809,9 +2813,9 @@ class BootstrapRecoveryTests(unittest.TestCase):
                                           custodian=self.ME, t=self.t + dt.timedelta(hours=3))
 
     def test_fixed_window_and_final_reserve_never_rearm(self):
-        led = self.charged(self.verdict())
+        led = self.charged(self.verdict(record=self.record(minutes=300)))
         led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
-                                             evidence=self.EVIDENCE, custodian=self.ME)
+                                             receipt=self.receipt(1), custodian=self.ME)
         ep = led["episodes"][0]
         self.assertEqual(ep["custody_deadline"], self.m.stamp(self.t + dt.timedelta(minutes=120)))
         late = self.t + dt.timedelta(minutes=91)
@@ -2854,6 +2858,7 @@ class BootstrapRecoveryTests(unittest.TestCase):
             # b charges first from the same snapshot; a's CAS on the stale parent loses cleanly.
             rc, words = b.bootstrap_charge(self.TAG, v, sha, led, self.ME, self.t)
             self.assertEqual(rc, 0, words)
+            self.assertIn(b.bootstrap_prompt(self.TAG, v), words)
             rc, words = a.bootstrap_charge(self.TAG, v, sha, led, self.ME, self.t)
             self.assertEqual(rc, 1)
             self.assertIn("another writer moved the ledger first", words)
@@ -2867,7 +2872,7 @@ class BootstrapRecoveryTests(unittest.TestCase):
                 return False, "connection reset"
 
             led = a.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
-                                            evidence=self.EVIDENCE, custodian=self.ME)
+                                            receipt=self.receipt(1), custodian=self.ME)
             ok, _ = a.write_ref(a.BOOTSTRAP_REF, "bootstrap.json", led, sha, "settle")
             self.assertTrue(ok)
             sha, led = a.read_ref(a.BOOTSTRAP_REF, "bootstrap.json")
@@ -2895,3 +2900,155 @@ class BootstrapRecoveryTests(unittest.TestCase):
             self.assertEqual(_git(a, "ls-remote", "origin", "refs/heads/swarm/bootstrap"), "")
             r = tool(a, "swarm.py", "bootstrap", "status")
             self.assertIn("no bootstrap recovery episodes", r.stdout)
+
+    # --- independent review of 61920d921b24 (frontier/flags/2026-12-02-bootstrap-recovery-
+    # boundaries.md): each reproduced acceptance is now a refusal -----------------------------
+
+    def test_review_r1_retirement_is_verified_never_asserted(self):
+        led = self.charged(self.verdict())
+        with self.assertRaises(ValueError):  # the reproducer's all-zero digest, and any digest alone
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                           evidence="0" * 40, custodian=self.ME)
+        bad = [dict(self.receipt(1), instance=self.ME),                         # custodian's own
+               self.receipt(1, at=self.t - dt.timedelta(seconds=1)),            # predates charge
+               self.receipt(1, lifecycle="terminal"),                           # other lifecycle
+               dict(self.receipt(1), evidence="0" * 39)]                        # incomplete
+        for receipt in bad:
+            with self.assertRaises(RuntimeError, msg=receipt):
+                self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                               receipt=receipt, custodian=self.ME)
+        # One peer checkout cannot retire two attempts.
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             receipt=self.receipt(1), custodian=self.ME)
+        led["episodes"][0]["charges"].append({**led["episodes"][0]["charges"][0], "attempt": 2,
+                                              "dependency": "integration:1990", "state": "charged"})
+        with self.assertRaises(RuntimeError):
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=2, outcome="retired",
+                                           receipt=self.receipt(1), custodian=self.ME)
+
+    def test_review_r1_cli_settle_cannot_retire_and_verification_reads_origin(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            box = Sandbox(pathlib.Path(tmp))
+            a = box.clone("a")
+            r = tool(a, "swarm.py", "bootstrap", "settle", self.TAG, "--attempt", "1",
+                     "--outcome", "retired", "--evidence", "0" * 40)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("bootstrap retire", r.stdout + r.stderr)
+            m = module(a)
+            pushed = _git(a, "rev-parse", "HEAD")
+            got = m.bootstrap_verify_retirement(lifecycle="native", evidence=pushed,
+                                                instance="6" * 16, archived=True)
+            self.assertEqual((got["evidence"], got["instance"], got["lifecycle"]),
+                             (pushed, "6" * 16, "native"))
+            self.assertIsNotNone(m._parse_time(got["evidence_at"]))
+            (a / "local.txt").write_text("x")
+            _git(a, "add", "local.txt")
+            _git(a, "commit", "-m", "never pushed")
+            unpushed = _git(a, "rev-parse", "HEAD")
+            for kw in (dict(evidence="0" * 40, instance="6" * 16, archived=True),
+                       dict(evidence=unpushed, instance="6" * 16, archived=True),
+                       dict(evidence=pushed, instance="6" * 16, archived=False),
+                       dict(evidence=pushed, instance=None, archived=True)):
+                with self.assertRaises(RuntimeError, msg=kw):
+                    m.bootstrap_verify_retirement(lifecycle="native", **kw)
+            with self.assertRaises(RuntimeError):  # terminal custody needs the peer's own clone
+                m.bootstrap_verify_retirement(lifecycle="terminal", evidence=pushed)
+
+    def terminal(self, custodian, retired=False):
+        peer = {"handle_digest": "a" * 64, "instance": "5" * 16}
+        if retired:
+            peer.update(evidence=self.EVIDENCE, retired_at=self.m.stamp(self.t))
+        return {**self.record(), "custodian": custodian, "custody_mode": "terminal",
+                "attempts": 1, "archived": 0, "terminal_peers": [peer]}
+
+    def test_review_r2_unresolved_or_unknown_custody_refuses(self):
+        # The reproducer's record: this custodian, an unreadable terminal peer.
+        record = dict(self.record(), custodian=self.ME, custody_mode="terminal", started=1,
+                      archived=0, unarchived=1, terminal_peers=[{"attempt": 1}])
+        self.assertRefused(self.verdict(record=record), "unknown custody")
+        self.assertRefused(self.verdict(record=self.terminal(self.ME)), "uncertainty is not headroom")
+        self.assertRefused(self.verdict(record=self.terminal(self.OTHER)), "--independent-run")
+        self.assertTrue(self.verdict(record=self.terminal(self.ME, retired=True))["admit"])
+        # A stopped historical run, absent from the registry, still carries its custody.
+        old = ("20261130T000000Z-000000", "c" * 40, dict(self.terminal(self.ME), state="stopped"))
+        self.assertRefused(self.verdict(history=[old]), "uncertainty is not headroom")
+        other = (old[0], old[1], dict(self.terminal(self.OTHER), state="stopped"))
+        self.assertRefused(self.verdict(history=[other]), "--independent-run")
+        v = self.verdict(history=[other], independent_runs=[f"{old[0]}@{old[1]}"])
+        self.assertTrue(v["admit"], v["reason"])
+        self.assertRefused(self.verdict(history=None), "run history unknown")
+        self.assertRefused(self.verdict(history=[(old[0], old[1], "x")]), "unknown custody")
+
+    def test_review_r3_unrelieved_root_never_restarts_under_a_new_tag(self):
+        led = self.charged(self.verdict())
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="refused",
+                                             custodian=self.ME)
+        later = self.t + dt.timedelta(hours=3)
+        closed = self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="deadline", relieved=False,
+                                               custodian=self.ME, t=later)
+        self.assertIs(closed["episodes"][0]["relieved"], False)
+        record = dict(self.record(), custody_deadline=self.m.stamp(later + dt.timedelta(hours=1)))
+        new = "20261202T150000Z-abcdef"
+        self.assertRefused(self.verdict(ledger=closed, tag=new, record=record, t=later),
+                           "closed unrelieved")
+        self.assertRefused(self.verdict(ledger=closed, tag=new, record=record, t=later,
+                                        root=f"admission-deadlock:1982:{self.H}"),
+                           "spent by an unrelieved closed episode")
+        # Verified relief, then a separately authorised operation, may open a distinct episode.
+        relieved = self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="relief", relieved=True,
+                                                 custodian=self.ME, t=self.t)
+        v = self.verdict(ledger=relieved, tag=new, record=record, t=later)
+        self.assertTrue(v["admit"], v["reason"])
+        self.assertEqual(v["attempt"], 1)
+        malformed = json.loads(json.dumps(closed))
+        del malformed["episodes"][0]["relieved"]
+        self.assertRefused(self.verdict(ledger=malformed), "malformed")
+
+    def test_review_r4_window_frozen_at_first_checkpoint_inside_the_original_bounds(self):
+        self.assertRefused(self.verdict(record=self.record(minutes=1 / 60)),
+                           "never extends its deadline")
+        self.assertRefused(self.verdict(record=self.record(minutes=30)), "final reserve")
+        v = self.verdict(record=self.record(minutes=45))
+        ep = self.charged(v)["episodes"][0]
+        self.assertEqual(ep["custody_deadline"], self.m.stamp(self.t + dt.timedelta(minutes=45)))
+        self.assertEqual(ep["original_deadline"], ep["custody_deadline"])
+        self.assertRefused(self.verdict(ledger=self.charged(v), record=self.record(minutes=45),
+                                        t=self.t + dt.timedelta(minutes=16)), "final reserve")
+        # A checkpoint freezes the window without charging; a later charge never moves it.
+        long = self.record(minutes=300)
+        cp = self.m.bootstrap_apply(None, self.verdict(record=long), tag=self.TAG, custodian=self.ME,
+                                    t=self.t, nonce="n", checkpoint=True)
+        self.assertEqual(cp["episodes"][0]["charges"], [])
+        with self.assertRaises(RuntimeError):
+            self.m.bootstrap_apply(cp, self.verdict(record=long, ledger=cp), tag=self.TAG,
+                                   custodian=self.ME, t=self.t, nonce="n", checkpoint=True)
+        at = self.t + dt.timedelta(minutes=60)
+        v = self.verdict(record=long, ledger=cp, t=at)
+        self.assertTrue(v["admit"], v["reason"])
+        ep = self.charged(v, ledger=cp, t=at)["episodes"][0]
+        self.assertEqual((ep["opened_at"], ep["custody_deadline"]),
+                         (self.m.stamp(self.t), self.m.stamp(self.t + dt.timedelta(minutes=120))))
+        self.assertRefused(self.verdict(record=long, ledger=cp, t=self.t + dt.timedelta(minutes=91)),
+                           "final reserve")
+        stretched = json.loads(json.dumps(cp))
+        stretched["episodes"][0]["custody_deadline"] = self.m.stamp(self.t + dt.timedelta(hours=3))
+        self.assertRefused(self.verdict(record=long, ledger=stretched), "malformed")
+
+    def test_review_r5_direct_invocation_collects_every_bootstrap_test(self):
+        source = pathlib.Path(__file__).read_text()
+        self.assertGreater(source.index('if __name__ == "__main__":'),
+                           source.index("class BootstrapRecoveryTests"))
+
+    def test_review_r6_charge_hands_the_peer_its_recovery_scope(self):
+        v = self.verdict()
+        self.assertIn(self.ROOT, v["scope"])
+        self.assertIn("integration:1982", v["scope"])
+        prompt = self.m.bootstrap_prompt(self.TAG, v)
+        self.assertTrue(prompt.startswith("take one\n"))
+        self.assertIn(v["scope"], prompt)
+        self.assertIn("never launches a recovery peer", prompt)
+        self.assertEqual(self.charged(v)["episodes"][0]["charges"][0]["scope"], v["scope"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
