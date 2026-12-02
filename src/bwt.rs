@@ -864,7 +864,7 @@ pub const MIN_SEGMENTED: usize = 1 << 16;
 /// `ns + (n - ns) / SEG_CHUNK` chunks (`(2,268 * 512) = 1,161,216 B = 1.11 MiB` for
 /// `n = 900_000, ns = 512`), eliminating both the 512 independent heap allocations and
 /// the ~80–82% exponential-high-water-mark capacity waste of `Vec<Vec<u8>>`.
-pub(crate) const SEG_CHUNK: usize = 512;
+pub(crate) const SEG_CHUNK: usize = 1024;
 
 /// End-of-chain sentinel in `SegScratch`'s chunk linked lists.
 pub(crate) const NO_CHUNK: u32 = u32::MAX;
