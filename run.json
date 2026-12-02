@@ -5,11 +5,11 @@
   "custodian": "eb5502adce6e9f3f",
   "custody_deadline": "2026-12-02T18:41:29Z",
   "mode": "swarm",
-  "reason": "All 6 owner-authorized independent peers started; runtime ceiling 6 verified. First peer own-clone, full history, authenticated GitHub push access and local atomic ownership client verified. No refill. Native archives 0; terminal retirements 0; outstanding custody 6. Bounded join active; clone paths retained.",
+  "reason": "Six independent own clones ready from current master; peers selecting through live frontier. No refill. Native archives 0, verified terminal retirements 0, outstanding custody 6. Bounded join active. Clone bootstrap retries use fresh paths after confirmed process exits.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T16:41:29Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T16:43:19Z"
+  "updated_at": "2026-12-02T16:45:13Z"
 }
