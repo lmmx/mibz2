@@ -4,11 +4,10 @@ claim = "segmented-scratch-rss-trim-rescue"
 critical = false
 declared_at = 1796235293
 dep = "pr:2341@c9271d29f716b2571d9cb352de7730cf14b44e8e"
+ended_observed = 1796237421
 independent = false
 key = "segmented-scratch-rss-trim-rescue--merge"
+last_detail = "#2341 head moved to 10f0d86f"
 next = "read CI paired bench on #2341 under the frozen rule in docs/notebook/2026-12-02-segmented-scratch-production-admission/README.md (random/1 local 1.054 resolved iff CI random/1 <= 1.05); then coord.py head-sha merge with explicit squash message and mark claim done, else one needs_louis with the trade-off"
 priority = 2
-state = "waiting"
-waiter_holder = "claude-code"
-waiter_session = "5b1e5047ba2d"
-waiter_until = 1796238018
+state = "superseded"
