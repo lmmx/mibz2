@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 5,
   "custodian": "247f769e5591470b",
   "custody_deadline": "2026-12-02T03:30:40Z",
   "mode": "swarm",
-  "reason": "sweep: 5 of 10 own-clone peers independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, 0 live holds on origin) and individually retired via kill (clones retained); native archives=0; physical retirements=5; verified terminal retirements=0; outstanding custody=5; merged PRs #1871 #1878 #1879 #1887 #1892 #1896 #2014 #2053 #2144 #2154; closed stale #1876 #1941 #2008; durable handoff #2150; bounded reactive join active",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master 916e47c5 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; mid-run devbox environment restart at ~02:01Z interrupted remaining peers (incident swarm/incidents:2026-12-02T020500Z-74f495.md); native archives=0; physical retirements=5; verified terminal retirements=0; outstanding custody=5; 5 peers (2,3,5,6,7) independently verified idle, depart --repo exit 0, 0 procs, 0 live holds and individually retired via kill; 5 peers (1,4,8,9,10) left unretired/blocked in unspecified native state (none killed, all 10 clones retained): Peers 1/4/10 merged #2159/#2157/#2160 with released holds and depart exit 0 but no departure report; Peer 8 unpreserved untracked research/huffman-rle2-fusion/ (0 holds); Peer 9 unpreserved edits on fix/take-review-parked-consolidation and unreleased hold/take-review-parked-consolidation (expires 2026-12-02T09:56:58Z, not revoked); merged PRs #1871 #1878 #1879 #1887 #1892 #1896 #2014 #2053 #2144 #2154 #2157 #2159 #2160; closed stale #1876 #1941 #2008; durable handoff #2150; 0 active peer processes remain; bounded reactive join ended, no wakeup armed",
   "requested": 40,
   "started": 10,
   "started_at": "2026-12-02T01:30:40Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T02:00:45Z"
+  "updated_at": "2026-12-02T02:05:43Z"
 }
