@@ -1,0 +1,23 @@
+id = "investigation-integration-projection"
+title = "Recovery projection classifies programme-investigation PRs by the investigation lease and advertises its documented reacquisition route"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # CODE RED: 12 programme-investigation PRs projected as "claim not on master", no takeable remedy
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+mechanisms = ["investigation-integration-projection"]
+needs_louis = ""
+question = """
+A programme investigation publishes one PR with `Claim: PROGRAMME--SLUG` (frontier/CAPABILITIES.md). It has no card on master by design: its lease `hold/PROGRAMME--SLUG` is its only record, and "a handoff is a delta plus release; the next participant re-acquires the same investigation id and carries its PR". `pressure_relief.integration_action` looks the header up in `claims`, finds nothing and returns `blocked: claim 'PROGRAMME--SLUG' not on master; reconcile registration and PR lineage`. Observed 2 December 2026 ~16:55 UTC in `brief`: 12 of 17 CODE RED rows (#2296, #2298, #2300, #2301, #2303, #2304, #2305, #2311, #2312, #2315, #2316, #2318/#2319) carry this reason, released handoffs (e.g. #2300, hold released, durable handoff naming the reacquire command) included, so the brief says "no independently takeable remedy" while the documented remedy exists, and live investigation holders are misreported as lineage faults. Fix: when the header splits as an investigation of an open programme on master, classify by the investigation lease, mirroring `claim_investigation`'s refusals: malformed fails closed; a live lease is held; a dead-ends terminal verdict on the id (or its mechanism under another terminal investigation) is blocked; a live conflicting hold is held; unobserved terminal-verdict state or producer-base ancestry is unknown; otherwise eligible with the exact reacquisition command (programme, slug, the lease's mechanisms, extra paths, across programmes, question and checkpoint), and a released/expired investigation PR stays a stranded root until taken.
+"""
+why = """
+The brief sends nobody to a dozen finished research contributions whose integration is the documented next step, and reports CODE RED pressure as untakeable; pressure that cannot attract its remedy never relieves.
+"""
+stop_test = """
+Frozen before the fix, hermetic in tests/test_pressure_relief.py: (1) a PR whose header is an investigation of an open programme with a released lease is eligible, its reason naming `claim PROGRAMME --investigation SLUG` with every lease mechanism, extra path and the question, and structural_signals keeps it as a stranded root; (2) a live investigation lease is held; (3) the investigation id in dead-ends is blocked; (4) unobserved dead-ends state is unknown, never eligible; (5) a non-programme `X--Y` header and a programme not open still block; (6) producer-base ancestry observed False blocks; (7) an ordinary claim header behaves exactly as before (existing tests pass); (8) the full tests/test_pressure_relief.py and tests/test_frontier.py pass.
+"""
+done_when = "Merged with exact-head checks; a fresh `brief` projects released investigation PRs (e.g. #2300) as eligible reacquisitions and live ones as held."
+premises = ["frontier/tools/pressure_relief.py", "frontier/tools/frontier.py", "frontier/CAPABILITIES.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2300", "https://github.com/lmmx/mibz2/pull/2296"]
