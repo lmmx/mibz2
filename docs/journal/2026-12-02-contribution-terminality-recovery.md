@@ -1,0 +1,30 @@
+# Contribution terminality and the near-Monge custody recovery
+
+2 December 2026 — owner decision and exact-tip recovery.
+
+## Immediate disposition
+
+Source: direct owner instruction in this conversation, “go on then solve it all”, approving the preceding proposal for the specific audited release, recovery of the obstructing work and reconciliation of #2192 with #1816. It is not authority for general raw-Git revocation, new spending, recruitment or retrospective fencing.
+
+Run [20261202T025218Z-c0900b](https://github.com/lmmx/mibz2/blob/swarm/run/20261202T025218Z-c0900b/run.json) stopped at its custody deadline with 10 started, 9 natively archived and one completed session left in custody because `finish-review` could not release its integration hold. Incidents `2026-12-02T032223Z-bb83de.md` and `2026-12-02T032945Z-fa6096.md` on `swarm/incidents` record the failed commands and the corrected expiry diagnosis. The contribution's durable work is on master, including the independent integration delta.
+
+Independent repository checks before release:
+- [PR #2164](https://github.com/lmmx/mibz2/pull/2164) is merged into master with recorded producer head `2d55823bde03ffdd0d6de5e0768fec5dbc2bfa82`, actual head `57760773e9af5efe145c88a9802ac803fddc5db6` and merge `493dd4fbb28776181759fa0fafb204dbf5dbd999`. GitHub compare confirms the producer head is an ancestor of the actual head (two appended integration commits); the merge is an ancestor of master `43340e7dc4e7718883bdcc1b1ea9cba9b7ddefb2`.
+- [Integration delta](../../frontier/deltas/2026-12-02-near-monge-integration.md) records independent rechecking of manifests, frozen registration, exactness, the indexing convention and scoped caveats. At the actual head the legacy pre-commit status is success and successful frontier, CI, Test and no-attribution runs are recorded. Two additional frontier runs are cancelled; no claim is made that those cancelled runs passed. The launcher reported completed contribution and the specific unreleased integration as the exception. These observations verify the durable contribution, not native process or archive state.
+- The exact live lease tip was `7e59eae54caf6d790cf40293368f4b2cc25ed0fe`, integration phase for #2164, unreleased, nominal expiry 03:28:21Z. Waiting does not clear an integration hold.
+
+Using the #1806 precedent and specific owner authority, committed the release as a child of that exact hold tip and conditionally advanced only `refs/heads/hold/permutation-product-discovery` with an expected-tip CAS. Verified fresh ref and byte-exact lease readback at [`f4de54aba69fff3fa1e52b779720f834896405ee`](https://github.com/lmmx/mibz2/commit/f4de54aba69fff3fa1e52b779720f834896405ee). The record sets `released = true`, `terminal = 493dd4fb...` and `moved_head = [2d55823b..., 57760773...]`; all original reservation identity, scope and provenance fields are retained. The recurring claim remains open; no PR, work branch, evidence, other lease or run record was modified by this recovery.
+
+The connector cannot inspect the original native inventory or local filesystem. The completed session's actual native preservation flag and archival remain to be checked by the original custodian. Do not change the stopped run's archive count on the strength of this receipt. When that custodian can freshly confirm completion, preserved work, released/transferred holds and native archival, account for the actual observation under the applicable custody procedure. No restart, refill or deadline extension.
+
+## Permanent repair, without a second recovery mechanism
+
+Contribution terminality is not claim terminality: the particular work may finish even if the claim recurs. Reservation release is not native custody terminality. Keep all four facts distinct, with exact identities and durable evidence.
+
+The existing [finish-review-recurring-moved-head](../../frontier/claims/finish-review-recurring-moved-head.toml) (#2192) owns the normal holder-attested moved-head completion defect and its frozen tests. The prior [stranded-lease-recovery proposal](https://github.com/lmmx/mibz2/pull/1816) owns independent-instance recovery, liveness, fencing, CAS, preservation and the shared recovery projection. A lost original session must not be an indispensable authority for verified terminal contribution recovery. Do not remove the existing refusal for an unauthorised caller of ordinary finish-review; use the separately reviewed independent recovery mechanism, which must bind exact evidence and refuse uncertainty.
+
+The remaining [take-review-parked-consolidation](../../frontier/claims/take-review-parked-consolidation.toml) reservation was still unreleased at `628e2cfef081d60f1b9fa06fb0f53083aa30b85f`, nominal expiry 09:56:58Z. Incident `2026-12-02T020500Z-74f495.md` records uncommitted test edits in its clone; no remote fix branch or matching preservation branch was found in the inspected refs. The clone is retained and the edits must be recovered by someone who can inspect it; ordinary expiry does not prove preservation. Do not manually revoke this different hold, overwrite its local work or infer native retirement. Preserve its exact changes and pursue its already-admitted repair under ordinary acquisition, then the narrow recurring completion fix and the general recovery work, sequencing any overlapping paths. If native preservation is not observable, report that blocker rather than invent a recovered branch. The open-claim cap and existing review gates remain binding.
+
+The separate head-check path ambiguity in incident `2026-12-02T033000Z-e41953.md` is addressed by the full root-relative command and fail-closed pipeline guidance in OPERATIONS.md. This is clarification of the existing gate, not a waiver or retrospective certification of prior merges.
+
+No implementation or tests of #2192 or #1816 have run in this connector-only recovery. The manually resolved #2164 hold is not proof of the permanent implementation. No worker, workstation or spending change has been made.
