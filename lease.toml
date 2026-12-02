@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can symbolic MTF chunk decoding factor state dependence into a 256-entry permutation prefix and one output mapping pass, with exact RLE2 run handling and malformed rank behavior, and what extra paid work and storage does that introduce?"
 checkpoint = "research/mtf-symbolic-chunks"
 base = "029421376b61edc70c7d288b2835ad4aa8977de7"
-released = false
+released = true
