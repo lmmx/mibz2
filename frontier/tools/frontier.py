@@ -3231,6 +3231,22 @@ def _commits_since_tag():
             exp_commits.append(line)
         else:
             default_commits.append(line)
+    # A default commit whose release paths are all byte-identical between the tag and master
+    # has been undone (an exact revert, or a change and its revert): it leaves nothing to
+    # release, so it neither makes a release due nor counts as releasable software.
+    netted = []
+    if default_commits:
+        kept = []
+        for line in default_commits:
+            rc_f, files = git(
+                "show", "--format=", "--name-only", line.split(" ", 1)[0], "--", *RELEASE_PATHS
+            )
+            touched = [f for f in files.splitlines() if f.strip()] if rc_f == 0 else []
+            if touched and git("diff", "--quiet", tag, "origin/master", "--", *touched)[0] == 0:
+                netted.append(line)
+            else:
+                kept.append(line)
+        default_commits = kept
     experimental_only = bool(commits) and not default_commits
     recal = False
     if default_commits:
@@ -3246,6 +3262,7 @@ def _commits_since_tag():
         "commits": commits,
         "default_commits": default_commits,
         "exp_commits": exp_commits,
+        "netted_commits": netted,
         "experimental_only": experimental_only,
         "recalibration": recal,
     }
@@ -3637,8 +3654,14 @@ def release_completion_state(
                     "completion_stage": "no-releasable-work",
                     "derived_p1": False,
                     "action": (
-                        f"{len(info['exp_commits'])} experimental-only software commit(s) since {tag}; "
-                        "does not by itself imply a production performance release"
+                        f"{len(info['exp_commits'])} experimental-only software commit(s) since {tag}"
+                        + (
+                            f" and {len(info.get('netted_commits', []))} default-path commit(s) "
+                            "undone to the tag's bytes"
+                            if info.get("netted_commits")
+                            else ""
+                        )
+                        + "; does not by itself imply a production performance release"
                     ),
                     "blockers": [],
                     "evidence": tag,

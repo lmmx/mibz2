@@ -1,0 +1,35 @@
+id = "revert-segmented-scratch-arena"
+title = "Revert the Segmented scratch arena (#2341) after its v0.5.24 i9 gate failure, and close the 0.5.24 path"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # carries release-0-5-24's obligation by owner direction
+status = "review"
+pr = 0
+owned_paths = ["src/bwt.rs", "src/coop.rs", "src/parallel.rs", "src/runs.rs", "src/trace.rs"]
+mechanisms = ["segmented-walk", "regression-gate"]
+needs_louis = ""
+question = """
+Owner direction (Louis, 2 December 2026, after the v0.5.24 §3.5 VALID FAIL, frontier/deltas/2026-12-02-release-0-5-24-preflight-fail.md): do not repair #2341; revert it and return to the state before the 0.5.24 path. Restore `src/bwt.rs`, `src/coop.rs`, `src/parallel.rs`, `src/runs.rs` and `src/trace.rs` byte-for-byte to v0.5.23 (76f3a3ae8208501a0b73db6a90f485efc3deaea6). #2341 is the only commit to touch them since that tag, and those sources passed the 0.5.23 physical gate. `cc2dfab6` stays: its default-path edit in `src/open.rs` is a behaviour-neutral refactor, and the rest is behind the `ideal-construction` feature. After the revert nothing default-path is releasable, so `release-0-5-24` and `segmented-arena-text-regression-repair` are dropped into this claim.
+"""
+why = """
+#2341 regressed physical text wall time by 2-6% at 4, 8 and 12 threads on the i9 (RELEASING §3.5: a primary loss is fixed or reverted before publication). The owner chose revert. The early physical screen is now PERFORMANCE-POLICY §2c (#2390).
+"""
+stop_test = """
+Frozen before data: done when the revert PR is merged with the five files byte-identical to v0.5.23 (`git diff --quiet 76f3a3ae <merge> -- src/bwt.rs src/coop.rs src/parallel.rs src/runs.rs src/trace.rs`), its CI is green (Test full suite, Miri and pre-commit), and the ledger records the revert.
+"""
+done_when = """
+The revert is merged and verified byte-identical to v0.5.23 on the five files, and no 0.5.24 release obligation remains.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "frontier/deltas/2026-12-02-release-0-5-24-preflight-fail.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2341",
+  "https://github.com/lmmx/mibz2/pull/2389",
+  "https://github.com/lmmx/mibz2/pull/2390",
+  "frontier/claims/release-0-5-24.toml",
+  "frontier/claims/segmented-arena-text-regression-repair.toml",
+]
