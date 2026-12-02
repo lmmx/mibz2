@@ -259,6 +259,15 @@
           },
           "state": "untried",
           "note": "discover (106-108 ms) + table (40-50 ms) run four passes; fuse maximal+Pass1b, branch-and-bound prune buckets with counts[c1] <= best_len (also addressing guard_runs +6.5..+8.9% FAIL), and fuse runs+bucket_run packing"
+        },
+        {
+          "id": "level-bwt-bfs-trie",
+          "source": {
+            "commit": "63b6c2bd14ab87340253ceb1e17da8ba9bf16e77",
+            "path": "frontier/atlas/constructors/2026-12-02-top3gram-v3-level-bwt.md"
+          },
+          "state": "attempted",
+          "note": "v3_level_bwt (level-synchronous affine-piece frontier replacing v2's DFS trie) is exact but 1.23-1.30x slower C than v2 on a 2.10 GHz 4-vCPU Xeon dev screen (instruction-bound: 1.304x callgrind instructions); scoped development STOP, not a smaller-L2 exclusion"
         }
       ]
     },
@@ -437,6 +446,22 @@
         "path": "frontier/atlas/constructors/2026-12-02-band-bipartite-direct-literal-census.md"
       },
       "note": "SCOPED DEVELOPMENT STOP for v10 paid u16 destination-label map (sampled BandBipartite LitOnly): census slows 17-18% (23.09->27.32 ms base, 23.43->27.47 ms native), single-lane C+E slows 3.9-4.7%, and tracked scratch rises +702.1 KiB/b; no held-out run invoked. Independent manifest audit, raw-phase recomputation, Rust release tests (6/6), and disclosed native RUSAGE_CHILDREN logger limitation verified. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+    },
+    {
+      "id": "top3gram-v3-level-bwt-stop",
+      "source": {
+        "commit": "63b6c2bd14ab87340253ceb1e17da8ba9bf16e77",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v3-level-bwt.md"
+      },
+      "note": "SCOPED DEVELOPMENT STOP for breadth-first level-BWT top-3-gram trie v3 (same product as v2: 35,980,334 B, 421,433 words): exact (5,039/5,039 exhaustive, 642/642 binary, 431/431 Wikidata), but median C v3/v2 = 1.2309-1.2973 in all four dev cells (continue rule <= 0.90 in one build fails), with retained scratch ~4.34 MiB/blk; informational paid bound on that cell needs C <~ 114 ms against shared Phase 1+2 ~88 ms, so per-row singleton chasing cannot reach break-even. Independent MANIFEST (15/15), per-repeat recomputation (ctrl spreads 1.0173-1.2446 VALID) and release tests (3/3 baseline and native) verified. See valuations/2026-12-02-opencells-price-interleaved.md."
+    },
+    {
+      "id": "near-monge-permutation-partitions",
+      "source": {
+        "commit": "493dd4fbb28776181759fa0fafb204dbf5dbd999",
+        "path": "frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md"
+      },
+      "note": "PROVED NEAR-MONGE DICHOTOMY, EXACT KINETIC SOLVER WITNESS & SCOPED F-SPACE LOCALITY WITNESS (no decoder price): lin_dir/sq_span/var_const exact Monge; band_locality sparse O(B) (Thm 4, s <= r <= 2B-1) and bsearch_ceil Theta(N log N); bsearch_log (27-69% on real fl_runs) and pla_l2 (29-45%) densely non-Monge; distinct_dest/img_components exact anti-Monge. KineticMongeSweep exact (17,739 + 500 seeded, 0 mismatches) and 18.9-37.1x faster than O(N^2) DP at N=4096 in control-VALID cells (native 4/4; baseline docs_md/src_rs run 2, wikidata/docs_md run 1), full 900 KiB blocks 0.16-1.19 s at 229-236 B/band on a 2-vCPU Haswell VM. Q3 literal PASS on 3/4 corpora (opt_in 0.51-0.74 at max slab 403-468 KiB) but core-and-dust: ties matched-core K=2 halves on wikidata (0.718 vs 0.721); sharpest real lift 3.6-5.4x over random mixing at 85-147 KiB slabs. Independent digest/registration-identity check, Q2 control-spread and Q3 gate recomputation, and --stage verify (3/3 PASS) reproduced. See valuations/2026-12-02-opencells-price-interleaved.md."
     }
   ]
 }

@@ -1,4 +1,4 @@
-# Interleaved-binary correction cell for the production `OpenCells` price: VOID on hypervisor steal; full memory boundary measured
+# Interleaved-binary correction cell for the production `OpenCells` price: VOID on hypervisor steal; full memory boundary measured; two receipts audited
 
 - **Claim:** `permutation-atlas-valuation`.
 - **Corrects:** `eeb0fa4e:frontier/atlas/valuations/2026-12-02-batch-audit-and-opencells-price.md`, as its [review](2026-12-02-opencells-price-review.md) asked: alternating instrumented and uninstrumented binaries with a persisted order, libbzip2 exactness and a full memory boundary. The source receipt, its data and its pending disposition are unchanged.
@@ -32,3 +32,14 @@ So the exact online constructor's paid footprint is **3.77x production `OpenCell
 `frontier/atlas/catalog.json` is unchanged: `top-3gram-flat-c32-1lane` keeps `prices = []` and `records = []`. The source receipt stays *pending control correction*, and this cell adds no price to it. The structural conclusion of both cells is unchanged: `v2` is 3.8–5x away from break-even, with its `guard_runs` failure binding, so no constructor is near a crossing that a price would unlock.
 
 The smallest next price acquisition still needs a host without measurable steal on the timing core. Freeze this same protocol and driver, unchanged (`run.py --cpu N`), on a dedicated physical machine (the workstation queue, under its own recipe and reservation rules) or on a guest verified steal-free first. Changing the spread gate after seeing these outliers is not an option. The constructor levers (`narrow-node-inline-dfs`, `fused-bnb-discover-and-pack`) belong to `permutation-constructor-golf`, and a price matters only once one of them moves `C` by several fold.
+
+## Audit and import of two new receipts
+
+Both receipts are audited independently from their immutable commits. They are imported as families with no prices and no records.
+
+| Receipt (`commit:path`) | Checks | Disposition |
+|---|---|---|
+| `63b6c2bd14ab87340253ceb1e17da8ba9bf16e77:frontier/atlas/constructors/2026-12-02-top3gram-v3-level-bwt.md` (#2175) | `data/v3/MANIFEST.sha256` 15/15 exact. Per-repeat recomputation from `dev-{baseline,native}-repeats.tsv` reproduces median `C` v3/v2 = 1.2973 / 1.2940 / 1.2309 / 1.2583 (baseline WARM/EVICT64, native WARM/EVICT64) against the frozen continue rule of ≤ 0.90 in one build, so the STOP holds. All `ctrl_open_fwd_4lane` spreads (1.0173–1.2446) are VALID. Release tests pass 3/3 on baseline and native here; the exactness logs show 5,039/5,039, 642/642 and 431/431. | Imported family `top3gram-v3-level-bwt-stop`, plus lever `level-bwt-bfs-trie` (state `attempted`) on `top-3gram-flat-c32-1lane` |
+| `493dd4fbb28776181759fa0fafb204dbf5dbd999:frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md` (#2164) | SHA-256 of `registration.md`, `src/lib.rs`, `src/main.rs` and the four cited TSVs match the receipt. The registration is byte-identical to frozen `becf6122`, which is an ancestor of the implementation `31eab669`. The Q2 `dp_naive` control spread recomputes the receipt's VALID/VOID labels exactly: native 4/4 VALID (1.074–1.137); baseline run 2 VALID on `docs_md` and `src_rs`; run 1 VALID on `wikidata` and `docs_md`. Every VALID cell has zero repeat overlap, and the speedups recompute as 18.85–37.06×. The Q3 literal gate recomputes to 6 passing (corpus, scale) rows on `wikidata`, `src_rs` and `repo_json`. `--stage verify` reproduces 3/3 PASS here (5,913 bijections, 500/500 seeded). | Imported family `near-monge-permutation-partitions`; its core-and-dust caveat is carried in the note |
+
+Neither receipt carries a matched price. The near-Monge solver is a structural and partitioning tool, not a decoder constructor, so neither adds a current cell.
