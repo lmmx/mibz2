@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "What is the exact deterministic point-query cost of certifying that anchors meet every cycle of a promised arbitrary permutation, and which compressed or upstream certificates escape that bound?"
 checkpoint = "research/anchor-coverage-query-bound"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
