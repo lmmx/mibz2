@@ -1,0 +1,11 @@
+action = "integrate-consolidation"
+by = "codex"
+claim = "performance-tradeoff-pressure"
+critical = false
+declared_at = 1796206713
+dep = "pr:2206@72bb85ac0789843172221a827a75ad7542631efb"
+independent = true
+key = "performance-tradeoff-pressure--integrate-consolidation"
+next = "Independently take-review performance-tradeoff-pressure --pr 2206 --head 72bb85ac0789843172221a827a75ad7542631efb; verify; review the card-only narrowing; clear applicable CI and merge with exact-head gates; finish-review. Producer hold is released. Preserve idea status and frozen fields."
+priority = 1
+state = "waiting"
