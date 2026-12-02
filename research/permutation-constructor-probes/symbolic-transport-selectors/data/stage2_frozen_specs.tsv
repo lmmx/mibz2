@@ -1,0 +1,7 @@
+name	rep	c1	c2	score	max_k	tau	dict_budget	bail_r_milli
+s1_occ_ratio_k6	FlPrescoreWeiner	OccPerNRatio:1:4096	Always	GainOnly	6	4	1792	850
+s2_bongard_kappa4_k6	FlPrescoreWeiner	KappaGte:4:1	OccPerNRatio:1:4096	GainOnly	6	4	1792	850
+s3_island_gain4_k4	FlPrescoreWeiner	GainMinusSegGte:4:0	OccPerNRatio:1:4096	GainOnly	4	64	1792	850
+s4_ablation_no_hc	FlPrescoreWeiner	RcKappaGte:4:1	OccPerNRatio:1:4096	GainOnly	6	4	1792	850
+s5_adaptive_rep	AdaptiveDispatch:160	GainMinusSegGte:4:0	OccPerNRatio:1:4096	GainOnly	4	64	1792	850
+s6_island_gain6_k3	FlPrescoreWeiner	GainMinusSegGte:6:0	OccPerNRatio:1:4096	GainOnly	3	64	1792	850
