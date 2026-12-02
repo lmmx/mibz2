@@ -1657,6 +1657,24 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertEqual(sorted(out["demand"]), ["held", "owner", "rust"])
         self.assertEqual(self.m.regulatory_bound(out["eligible"], 0, 40, 10)[0], 0)
 
+    def test_admit_and_consolidate_actions_require_free_holds(self):
+        # claim --consolidate consumes a budgeted live hold, so admit:/consolidate: cannot
+        # supply launches when max_live_holds is full; integration take-review still can.
+        b = self.m.regulatory_bound
+        self.assertEqual(b({"admit:x": ["r"]}, 0, 40, 0, 10)[0], 0)
+        self.assertEqual(b({"consolidate:x": ["r"]}, 0, 40, 0, 10)[0], 0)
+        self.assertEqual(b({"admit:x": ["r"]}, 0, 40, 1, 10)[0], 1)
+        self.assertEqual(b({"admit:x": ["r"], f"integration:2202:{self.H2202}": ["r"]},
+                           0, 40, 0, 10)[0], 1)
+
+    def test_zero_max_open_reports_exact_cap_instead_of_unknown(self):
+        c = self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality"])
+        out = self.frontier([c], max_open=0, open_count=0)
+        lines = "\n".join(self.m.regulation_report(out, 0))
+        self.assertIn("open claims 0/0", lines)
+        self.assertNotIn("open-claim count unknown", lines)
+
 
 PULSE = SETTINGS + """\
 pulse_enabled = 1

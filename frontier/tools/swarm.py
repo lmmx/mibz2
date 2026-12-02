@@ -1118,7 +1118,8 @@ def regulation_report(reg, arrivals, bound=None):
     """
     demand = reg.get("demand") or []
     open_count, max_open = reg.get("admission") or (None, None)
-    cap = (f"open claims {open_count}/{max_open}" if open_count is not None and max_open
+    cap = (f"open claims {open_count}/{max_open}"
+           if type(open_count) is int and type(max_open) is int
            else "open-claim count unknown")
     lines = [f"Regulatory demand: {len(demand)} unterminated regulatory claim(s); {cap}"]
     for cid in demand:
@@ -1151,10 +1152,11 @@ def regulation_report(reg, arrivals, bound=None):
 def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
     """(n, bounds): at most one launch per distinct eligible action, less pending arrivals.
 
-    A `claim:` action needs a new live hold; an integration's `take-review` transfers an existing
-    reservation, so it needs none. Every bound is a ceiling, never a target; the floor is zero.
+    `claim:`, `admit:` and `consolidate:` actions each need a new budgeted live hold; an
+    integration's `take-review` transfers an existing reservation, so it needs none. Every bound
+    is a ceiling, never a target; the floor is zero.
     """
-    need_hold = sum(1 for k in eligible if k.startswith("claim:"))
+    need_hold = sum(1 for k in eligible if k.startswith(("claim:", "admit:", "consolidate:")))
     bounds = {
         "eligible less arrivals": max(0, len(eligible) - max(0, arrivals)),
         "launch target": max(0, target),
