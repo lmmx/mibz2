@@ -1,0 +1,11 @@
+action = "rotation-union-return-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796240786
+dep = "pr:2366@f84f10641326439d578b009b7c0ff068013c14a6"
+independent = false
+key = "permutation-product-discovery--rotation-union-return-ci"
+next = "Research complete. Reacquire permutation-product-discovery --investigation rotation-union-return --mechanism modular-union-hit-count-return --path frontier/atlas/products/2026-12-02-rotation-union-return.md --checkpoint research/rotation-union-return; verify the new session; inspect exact-head Actions and legacy statuses; run coord.py pre-merge head-sha; squash PR 2366 with expectedHeadSha and explicit title/body; run post-merge head-sha; release. Do not rerun the completed research."
+priority = 2
+state = "waiting"
