@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 1,
   "custodian": "9a4122f2acfb91dc",
   "custody_deadline": "2026-12-02T18:51:23Z",
   "mode": "swarm",
-  "reason": "checkpoint 17:13Z: 3 archived (#2300, #2301, #2311 merged; one no-work departure); 1 blocked: completed peer kept a live hold on pushed unmerged branch research/open-buffer-zero-fill after PR creation was permission-denied (incident 2026-12-02T170758Z-ce4b1c); others working or awaiting CI; native archives=3; verified terminal retirements=0; outstanding custody=17",
+  "reason": "checkpoint 17:19Z: 4 archived; 1 blocked (completed, live hold on pushed unmerged research/open-buffer-zero-fill, PR creation permission-denied, incident 2026-12-02T170758Z-ce4b1c); 15 working or awaiting CI; native archives=4; verified terminal retirements=0; outstanding custody=16",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T16:51:23Z",
   "state": "active",
-  "unarchived": 17,
-  "updated_at": "2026-12-02T17:13:05Z"
+  "unarchived": 16,
+  "updated_at": "2026-12-02T17:19:32Z"
 }
