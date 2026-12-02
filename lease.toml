@@ -7,4 +7,4 @@ expires = "2026-12-02T22:54:33+00:00"
 owned_paths = ["bench/release_preflight.py", "bench/test_release_preflight.py"]
 mechanisms = ["bench-corpus-pin"]
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
-released = false
+released = true
