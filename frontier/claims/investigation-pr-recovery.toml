@@ -1,0 +1,17 @@
+id = "investigation-pr-recovery"
+title = "Classify programme-investigation PRs by their investigation lease in the recovery projection"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+mechanisms = ["pressure-relief-investigation-integration"]
+needs_louis = ""
+question = "pressure_relief.integration_action reports every open PR whose Claim header is a programme investigation (`PROGRAMME--SLUG`) as CODE RED 'claim not on master; reconcile registration and PR lineage', although investigations by design have no card (CAPABILITIES.md: the lease is the record; a handoff is a delta plus release and the next participant re-acquires the same investigation id and carries its PR). Classify such PRs by the investigation lease: live -> held; malformed -> blocked; released, expired or absent under an open programme -> eligible via `claim PROGRAMME --investigation SLUG`; capability, needs_louis and non-programme cases as today."
+why = "Brief at master b7f148a: 12 of 16 CODE RED obstructions were investigation PRs (#2296 #2298 #2300 #2301 #2303 #2304 #2305 #2311 #2312 #2315 #2316 #2318), all shown as 'blocked; not on master'. Ten had released leases, so real recovery supply was hidden, and two live-held ones were not shown as held. Five were then integrated by re-acquiring their investigations (#2296 #2298 #2300 #2301 #2303), confirming the remedy. frontier.py check_pr_lineage and review_projection already accept investigation headers; pressure_relief alone does not. Implementation waits on the parked bootstrap-recovery-admission lease (PR #2291), which owns pressure_relief.py and tests/test_pressure_relief.py; do not preempt it."
+stop_test = "Frozen unit fixtures: investigation PR with live lease -> held; released and expired -> eligible naming the investigation re-acquisition; absent lease -> eligible; malformed -> blocked; programme not open, needs_louis or missing capability -> not eligible; a `--` header whose prefix is not a programme stays 'not on master'. Existing pressure-relief, frontier and swarm suites pass unchanged. No live recruitment."
+done_when = "Small adapter repair with passing fixtures and suites, brief re-run showing the investigation PRs classified, delta, PR integrated under ordinary gates and hold released."
+premises = ["frontier/CAPABILITIES.md", "frontier/tools/pressure_relief.py", "frontier/tools/frontier.py"]
+links = []
