@@ -9,4 +9,4 @@ mechanisms = ["open-runskip-selective-hybrid"]
 programmes = ["decoder-composition"]
 question = "Can composing an Open-run-skipping (width>L) base with selective partial contraction (Open fallback for skipped top-3gram singletons, single-pass width-gated conjugated induction, and two-stage post-Open contraction) beat shipped OpenCells in prebuilt walk and paid end-to-end block decoding (C+E+RLE1+CRC32 and peak memory) on Wikidata Open blocks and guards?"
 base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
-released = false
+released = true
