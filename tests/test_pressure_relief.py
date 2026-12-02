@@ -202,8 +202,8 @@ class LiveAdapterTests(unittest.TestCase):
         claims = {"two": {"id": "two", "status": "idea"}}
         prs = [self.pr(45, "two")]
         out = p.sensed_frontier([], claims=claims, all_holds={
-            "two": ("s", {"holder": "a", "purpose": "consolidation", "live": False})
-        }, live=_live, prs=prs, shapes={45: True})
+            "two": ("s", {"holder": "a", "purpose": "consolidation", "base": self.H, "live": False})
+        }, live=_live, prs=prs, shapes={45: True}, ancestry={(self.H, self.H): True})
         self.assertEqual(list(out["eligible"]), [f"integration:45:{self.H}"])
         self.assertIn("integrates this admission PR", "\n".join(p.frontier_lines(out)))
         unknown = p.sensed_frontier([], claims=claims, all_holds={}, live=_live, prs=prs,

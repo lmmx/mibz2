@@ -7305,3 +7305,239 @@ class TestFlagHeaderBypasses(unittest.TestCase):
         self.assertEqual(mod.head_duplicates(lines, mod.FLAG_HEAD), ["status"])
         self.assertEqual(mod.head_duplicates(["claim: a", "by: b", "outcome: done", "evidence: e",
                                               "", "note: x", "note: y"], mod.DELTA_HEAD), [])
+
+
+class TestParkedConsolidationReacquisition(unittest.TestCase):
+    """Frozen stop_test regressions for claim take-review-parked-consolidation."""
+
+    def setUp(self) -> None:
+        self.sb = FrontierSandbox()
+        self.addCleanup(self.sb.cleanup)
+
+    def _pr(self, number: int, head: str, cid: str = "idea-one", **extra) -> dict:
+        pr = {
+            "number": number,
+            "body": f"Claim: {cid}\n\nConsolidation of {cid}.",
+            "head": {"sha": head},
+            "base": {"ref": "master"},
+            "state": "open",
+            "draft": False,
+            "merged": False,
+        }
+        pr.update(extra)
+        return pr
+
+    def _seed_consolidation_pr(self, producer_repo: pathlib.Path, number: int = 70) -> str:
+        _git(producer_repo, "switch", "-c", f"consolidate-{number}")
+        card = producer_repo / "frontier" / "claims" / "idea-one.toml"
+        card.write_text(card.read_text().replace('status = "idea"', 'status = "idea"\n# narrowed', 1))
+        delta = producer_repo / "frontier" / "deltas" / f"2026-12-02-idea-one-narrow-{number}.md"
+        delta.parent.mkdir(parents=True, exist_ok=True)
+        delta.write_text("claim: idea-one\nby: producer\noutcome: done\nevidence: audit\n")
+        _git(producer_repo, "add", str(card), str(delta))
+        _git(producer_repo, "commit", "-m", f"narrow idea-one (#{number})")
+        _git(producer_repo, "push", "origin", f"HEAD:refs/pull/{number}/head")
+        return _git(producer_repo, "rev-parse", "HEAD")
+
+    def test_parked_consolidation_reacquisition_review_append_verify_and_finish(self) -> None:
+        """Stop test: full lifecycle from producer consolidation through parked reacquisition and finish-review."""
+        prod_repo = self.sb.clone("prod")
+        prod = _load_frontier_module(prod_repo)
+        prod.claim("idea-one", "producer", 1, consolidate=True)
+        prod_lease = prod.holds()["idea-one"][1]
+        prod_session = prod_lease["session"]
+        prod_instance = prod_lease["instance"]
+        prod_base = prod_lease["base"]
+        head1 = self._seed_consolidation_pr(prod_repo, number=70)
+        pr1 = self._pr(70, head1)
+
+        rev1 = _load_frontier_module(self.sb.clone("rev1"))
+        rev2 = _load_frontier_module(self.sb.clone("rev2"))
+        rev3 = _load_frontier_module(self.sb.clone("rev3"))
+
+        # (1) Live producer consolidation still refuses independent take-review.
+        with mock.patch.object(rev1, "read_pr", return_value=pr1):
+            with self.assertRaises(SystemExit) as cm:
+                rev1.take_review("idea-one", 70, head1, "reviewer-1", 1)
+        self.assertIn("consolidation is still held", str(cm.exception))
+
+        # Producer releases consolidation hold.
+        self.assertEqual(prod.main(["frontier", "release", "idea-one", "--session", prod_session]), 0)
+
+        # (2) Producer-instance reuse refuses even with a different --by name.
+        with mock.patch.object(prod, "read_pr", return_value=pr1):
+            with self.assertRaises(SystemExit) as cm:
+                prod.take_review("idea-one", 70, head1, "different-kind", 1)
+        self.assertIn("producer's instance", str(cm.exception))
+
+        # (3) Released producer consolidation can be acquired by an independent instance.
+        with mock.patch.object(rev1, "read_pr", return_value=pr1):
+            rev1.take_review("idea-one", 70, head1, "reviewer-1", 1)
+        lease1 = rev1.holds()["idea-one"][1]
+        self.assertEqual((lease1["phase"], lease1["purpose"], lease1["pr"], lease1["pr_head"]),
+                         ("integration", "consolidation", 70, head1))
+        self.assertEqual(lease1["producer_instance"], prod_instance)
+
+        # (4) Unyielded live integration still refuses another reviewer.
+        with mock.patch.object(rev2, "read_pr", return_value=pr1):
+            with self.assertRaises(SystemExit) as cm:
+                rev2.take_review("idea-one", 70, head1, "reviewer-2", 1)
+        self.assertIn("already has an integration holder", str(cm.exception))
+
+        # (5) Yielding parks the consolidation integration; producer instance still refuses.
+        rev1.yield_review("idea-one", lease1["session"])
+        parked1 = rev1.holds()["idea-one"][1]
+        self.assertEqual((parked1["phase"], parked1["purpose"], parked1["pr"], parked1["pr_head"]),
+                         ("parked", "consolidation", 70, head1))
+        with mock.patch.object(prod, "read_pr", return_value=pr1):
+            with self.assertRaises(SystemExit) as cm:
+                prod.take_review("idea-one", 70, head1, "different-kind", 1)
+        self.assertIn("producer's instance", str(cm.exception))
+
+        # (6) Parked consolidation is reacquirable at exact current head by independent instance.
+        with mock.patch.object(rev2, "read_pr", return_value=pr1):
+            rev2.take_review("idea-one", 70, head1, "reviewer-2", 1)
+        lease2 = rev2.holds()["idea-one"][1]
+        self.assertEqual((lease2["phase"], lease2["purpose"], lease2["holder"], lease2["pr_head"]),
+                         ("integration", "consolidation", "reviewer-2", head1))
+        self.assertEqual(lease2["producer_instance"], prod_instance)
+
+        # (7) Appending a review record retains ancestry; yielding and reacquiring at new exact head works.
+        rev2_repo = rev2.REPO
+        _git(rev2_repo, "fetch", "origin", "refs/pull/70/head")
+        _git(rev2_repo, "switch", "-c", "review-70", "FETCH_HEAD")
+        review_delta = rev2_repo / "frontier" / "deltas" / "2026-12-02-idea-one-review.md"
+        review_delta.write_text("claim: idea-one\nby: reviewer-2\noutcome: done\nevidence: PR #70\n")
+        _git(rev2_repo, "add", str(review_delta))
+        _git(rev2_repo, "commit", "-m", "record independent review receipt")
+        _git(rev2_repo, "push", "origin", "HEAD:refs/pull/70/head")
+        head2 = _git(rev2_repo, "rev-parse", "HEAD")
+        pr2 = self._pr(70, head2)
+        rev2.yield_review("idea-one", lease2["session"])
+
+        # Stale head (head1 when PR is at head2) still refuses.
+        with mock.patch.object(rev3, "read_pr", return_value=pr2):
+            with self.assertRaises(SystemExit) as cm:
+                rev3.take_review("idea-one", 70, head1, "reviewer-3", 1)
+        self.assertIn("not the expected open claim/head", str(cm.exception))
+
+        # Reacquiring at the appended exact head succeeds and preserves base + producer_instance.
+        with mock.patch.object(rev3, "read_pr", return_value=pr2):
+            rev3.take_review("idea-one", 70, head2, "reviewer-3", 1)
+        lease3 = rev3.holds()["idea-one"][1]
+        self.assertEqual((lease3["phase"], lease3["purpose"], lease3["pr"], lease3["pr_head"]),
+                         ("integration", "consolidation", 70, head2))
+        self.assertEqual((lease3["base"], lease3["producer_instance"]), (prod_base, prod_instance))
+
+        # (8) Verify accepts the reacquired exact-head consolidation while preserving idea status.
+        with mock.patch.object(rev3, "read_pr", return_value=pr2):
+            self.assertEqual(
+                rev3.main(["frontier", "verify", "idea-one", "--session", lease3["session"]]), 0
+            )
+        self.assertEqual(rev3._trunk_item("idea-one")["status"], "idea")
+
+        # (9) Merging PR #70 preserving idea status and running finish-review releases cleanly.
+        _git(self.sb.seed, "fetch", "origin", "refs/pull/70/head")
+        _git(self.sb.seed, "merge", "--no-ff", "-m", "merge PR #70", "FETCH_HEAD")
+        _git(self.sb.seed, "push", "origin", "master")
+        merge_sha = _git(self.sb.seed, "rev-parse", "HEAD")
+        merged_pr2 = {**pr2, "state": "closed", "merged": True, "merge_commit_sha": merge_sha}
+        with mock.patch.object(rev3, "read_pr", return_value=merged_pr2):
+            rev3.finish_review("idea-one", 70, head2)
+        final_lease = rev3.holds()["idea-one"][1]
+        self.assertTrue(final_lease["released"])
+        self.assertEqual(final_lease["terminal"], merge_sha)
+        self.assertEqual(rev3._trunk_item("idea-one")["status"], "idea")
+
+    def test_parked_consolidation_refusal_guards_and_expired_integration(self) -> None:
+        """Stop test: wrong PR, non-admission diff, unknown/diverged lineage, quiet refuse; expired integration reacquires."""
+        prod_repo = self.sb.clone("prod-g")
+        prod = _load_frontier_module(prod_repo)
+        prod.claim("idea-one", "producer", 1, consolidate=True)
+        prod_lease = prod.holds()["idea-one"][1]
+        head1 = self._seed_consolidation_pr(prod_repo, number=72)
+        pr1 = self._pr(72, head1)
+        self.assertEqual(prod.main(["frontier", "release", "idea-one", "--session", prod_lease["session"]]), 0)
+
+        rev1 = _load_frontier_module(self.sb.clone("rev-g1"))
+        rev2 = _load_frontier_module(self.sb.clone("rev-g2"))
+        with mock.patch.object(rev1, "read_pr", return_value=pr1):
+            rev1.take_review("idea-one", 72, head1, "reviewer-1", 1)
+        lease1 = rev1.holds()["idea-one"][1]
+        rev1.yield_review("idea-one", lease1["session"])
+
+        # (a) Wrong PR refuses against parked consolidation.
+        other_repo = self.sb.clone("other-pr")
+        other_head = self._seed_consolidation_pr(other_repo, number=73)
+        pr_wrong = self._pr(73, other_head)
+        with mock.patch.object(rev2, "read_pr", return_value=pr_wrong):
+            with self.assertRaises(SystemExit) as cm:
+                rev2.take_review("idea-one", 73, other_head, "reviewer-2", 1)
+        self.assertIn("reserved for a different PR", str(cm.exception))
+
+        # (b) Non-admission-shaped implementation diff refuses even when parked.
+        impl_repo = self.sb.clone("impl-72")
+        _git(impl_repo, "fetch", "origin", "refs/pull/72/head")
+        _git(impl_repo, "switch", "-c", "impl-72", "FETCH_HEAD")
+        code = impl_repo / "src" / "extra.rs"
+        code.parent.mkdir(parents=True, exist_ok=True)
+        code.write_text("// implementation edit\n")
+        _git(impl_repo, "add", str(code))
+        _git(impl_repo, "commit", "-m", "touch implementation file")
+        _git(impl_repo, "push", "origin", "HEAD:refs/pull/74/head")
+        impl_head = _git(impl_repo, "rev-parse", "HEAD")
+        pr_impl = self._pr(74, impl_head)
+        with mock.patch.object(rev2, "read_pr", return_value=pr_impl):
+            with self.assertRaises(SystemExit) as cm:
+                rev2.take_review("idea-one", 74, impl_head, "reviewer-2", 1)
+        self.assertIn("implements an unadmitted claim", str(cm.exception))
+
+        # (c) Diverged/non-descending head and missing base (unknown lineage) both refuse.
+        orphan_repo = self.sb.clone("orphan-72")
+        _git(orphan_repo, "checkout", "--orphan", "unrelated-72")
+        _git(orphan_repo, "rm", "-rf", ".")
+        card = orphan_repo / "frontier" / "claims" / "idea-one.toml"
+        card.parent.mkdir(parents=True, exist_ok=True)
+        card.write_text((self.sb.seed / "frontier" / "claims" / "idea-one.toml").read_text())
+        _git(orphan_repo, "add", str(card))
+        _git(orphan_repo, "commit", "-m", "unrelated history")
+        _git(orphan_repo, "push", "origin", "HEAD:refs/pull/72/head", "--force")
+        orphan_head = _git(orphan_repo, "rev-parse", "HEAD")
+        with mock.patch.object(rev2, "read_pr", return_value=self._pr(72, orphan_head)):
+            with self.assertRaises(SystemExit) as cm:
+                rev2.take_review("idea-one", 72, orphan_head, "reviewer-2", 1)
+        self.assertIn("does not descend", str(cm.exception))
+        # Restore PR #72 head to head1, then erase base on lease to verify unknown lineage refuses.
+        _git(prod_repo, "push", "origin", f"{head1}:refs/pull/72/head", "--force")
+        sha, parked = rev2.holds()["idea-one"]
+        no_base = {k: v for k, v in parked.items() if k != "base"}
+        self.assertTrue(rev2.write_lease("idea-one", no_base, sha, sha)[0])
+        with mock.patch.object(rev2, "read_pr", return_value=pr1):
+            with self.assertRaises(SystemExit) as cm:
+                rev2.take_review("idea-one", 72, head1, "reviewer-2", 1)
+        self.assertIn("does not descend", str(cm.exception))
+        # Restore parked lease with valid base.
+        sha2, _ = rev2.holds()["idea-one"]
+        self.assertTrue(rev2.write_lease("idea-one", parked, sha2, sha2)[0])
+
+        # (d) Quiet refuses reacquisition of parked consolidation.
+        with mock.patch.object(rev2, "rest_state", return_value=("quiet", None, "swarm is quiet")), \
+             mock.patch.object(rev2, "read_pr", return_value=pr1):
+            with self.assertRaises(SystemExit) as cm:
+                rev2.take_review("idea-one", 72, head1, "reviewer-2", 1)
+        self.assertIn("not transferred", str(cm.exception))
+
+        # (e) Expired active integration lease of consolidation (phase="integration", expires <= now) reacquires.
+        sha3, cur = rev2.holds()["idea-one"]
+        expired_int = {
+            **cur,
+            "phase": "integration",
+            "expires": (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=5)).isoformat(),
+        }
+        self.assertTrue(rev2.write_lease("idea-one", expired_int, sha3, sha3)[0])
+        with mock.patch.object(rev2, "read_pr", return_value=pr1):
+            rev2.take_review("idea-one", 72, head1, "reviewer-2", 1)
+        after = rev2.holds()["idea-one"][1]
+        self.assertEqual((after["phase"], after["purpose"], after["holder"], after["pr_head"]),
+                         ("integration", "consolidation", "reviewer-2", head1))
+
