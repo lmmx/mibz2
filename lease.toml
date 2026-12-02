@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Complete exact-head integration of the step-counted path DAG operation and its preserved finite evidence."
 checkpoint = "research/step-split-path-dag"
 base = "bedd226927d226f72a11e72ee682587fc01ef352"
-released = false
+released = true
