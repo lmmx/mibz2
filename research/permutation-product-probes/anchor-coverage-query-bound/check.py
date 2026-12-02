@@ -22,7 +22,7 @@ def cycle_oracle(p, anchors):
 
 def point_coverage(n, anchors, query):
     """Promised bijection; queries each non-anchor once and returns distances."""
-    outside = set(range(n)) - anchors
+    outside = {x for x in range(n) if x not in anchors}
     edges = {x: query(x) for x in outside}
     distances = {}
     for root in outside:

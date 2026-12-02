@@ -68,3 +68,9 @@ confirmed 275e1a6be8b2da52b273764da2f279d4adb5e44a. No API denial or permission
 change occurred. The initial source snapshot named above is f9113c954; the
 checkout parent of registration was 7c32a375b. This clarifies provenance without
 changing the pre-data question, decision rule or budget.
+
+Post-result source audit: point_coverage initially formed set(range(n)) before
+subtracting A, transiently storing n rather than n-|A| entries. Replaced this
+with a filtered comprehension to match the stated auxiliary-entry bound. This
+does not change queries, decisions or certificates. Run 3 repeats the exact
+finite checker; Run 2 and its implementation pin remain preserved.
