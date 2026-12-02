@@ -658,10 +658,12 @@ def _lease_defect(data):
         return f"released must be a bool, not {type(data['released']).__name__}"
     if data.get("released") is not True and _parse_aware(data.get("expires")) is None:
         return f"missing or invalid timezone-aware expires ({data.get('expires')!r})"
-    for key in ("owned_paths", "mechanisms"):
+    for key in ("owned_paths", "mechanisms", "programmes"):
         v = data.get(key, [])
         if not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
             return f"{key} must be a list of strings"
+    if "question" in data and not isinstance(data["question"], str):
+        return "question must be a string"
     for key in ("holder", "session", "instance"):
         if key in data and not isinstance(data[key], str):
             return f"{key} must be a string"
@@ -725,12 +727,53 @@ def conflicts(cid, owned_paths, mechanisms, all_holds):
             continue
         held_paths, held_mechs = v.get("owned_paths", []), v.get("mechanisms", [])
         if v.get("_malformed"):
-            held_paths, held_mechs = _trunk_scope(k)
+            held_paths, held_mechs = _damaged_scope(k, v)
         same = sorted(mechs & set(held_mechs))
         clash = [a for a in paths for b in held_paths if overlaps(a, b)]
         if same or clash:
             found.append((k, v.get("holder"), same + clash))
     return found
+
+
+def _damaged_scope(cid, lease):
+    """The scope a malformed lease must still be taken to reserve (fail closed).
+
+    An ordinary claim's card states its scope. An investigation's lease is the only record of
+    its mechanisms, extra paths and further programmes, so: keep every well-typed value the
+    damaged lease still carries, and when its mechanisms or programmes are unknown, reserve
+    every root and shared path of each programme it may belong to, which conflicts with every
+    investigation there until a well-formed lease replaces it.
+    """
+    paths, mechs = _trunk_scope(cid)
+    inv = split_investigation(cid.rsplit("/", 1)[-1])
+    if not inv:
+        return paths, mechs
+    def typed(key):
+        v = lease.get(key)
+        return v if isinstance(v, list) and all(isinstance(x, str) for x in v) else None
+    owned, held, progs = typed("owned_paths"), typed("mechanisms"), typed("programmes")
+    pids = list(dict.fromkeys([inv[0], *(progs or [])]))
+    whole = owned is None or not held or progs is None
+    for pid in pids:
+        p = _programme_card(pid)
+        roots, shared = _str_list(p, "investigation_roots"), _str_list(p, "shared_paths")
+        paths += roots if whole else [f"{r.rstrip('/')}/{inv[1]}/" for r in roots]
+        paths += shared
+    paths += owned or []
+    mechs += held or []
+    return list(dict.fromkeys(paths)), list(dict.fromkeys(mechs))
+
+
+def _programme_card(pid):
+    """A programme card as origin/master has it, or {}."""
+    if not _CLAIM_ID_RE.fullmatch(pid or ""):
+        return {}
+    rc, body = git("show", f"origin/master:frontier/claims/{pid}.toml")
+    try:
+        p = tomllib.loads(body) if rc == 0 else {}
+    except tomllib.TOMLDecodeError:
+        return {}
+    return p if is_programme(p) else {}
 
 
 def _trunk_scope(cid):
@@ -751,18 +794,6 @@ def _trunk_scope(cid):
             return [], []
         paths = strs(c.get("owned_paths")) if c.get("zone") == "striated" else []
         return paths, strs(c.get("mechanisms"))
-    inv = split_investigation(name)
-    if inv:
-        # A damaged investigation lease no longer states its declared extras: keep its
-        # deterministic per-investigation directories and the programme's canonical surfaces.
-        rc, body = git("show", f"origin/master:frontier/claims/{inv[0]}.toml")
-        try:
-            p = tomllib.loads(body) if rc == 0 else {}
-        except tomllib.TOMLDecodeError:
-            p = {}
-        if is_programme(p):
-            own = [f"{r.rstrip('/')}/{inv[1]}/" for r in strs(p.get("investigation_roots"))]
-            return own + strs(p.get("shared_paths")), []
     return [], []
 
 
@@ -811,6 +842,41 @@ def _strictly_inside(path, root):
     return pr in pp.parents
 
 
+_PROGRAMME_ROOT_PREFIXES = ("research/",)
+_PROGRAMME_SHARED_PREFIXES = ("research/", "frontier/atlas/")
+
+
+def _plain_path_error(path):
+    """Why `path` is not a plain relative repository path, or None."""
+    parts = pathlib.PurePosixPath(path).parts if isinstance(path, str) else ()
+    if (not isinstance(path, str) or not path.strip() or path.startswith("/") or not parts
+            or any(x in (".", "..") for x in path.split("/") if x)):
+        return f"{path!r} is not a plain relative repository path"
+    return None
+
+
+def programme_field_errors(c):
+    """Admissibility of a programme's roots and shared paths (check and acquisition)."""
+    errs = []
+    roots = c.get("investigation_roots")
+    if not (isinstance(roots, list) and roots):
+        return ["a research programme needs investigation_roots: directories ending '/'"]
+    for r in roots:
+        why = _plain_path_error(r)
+        if why or not r.endswith("/") or not r.startswith(_PROGRAMME_ROOT_PREFIXES) \
+                or len(pathlib.PurePosixPath(r).parts) < 2:
+            errs.append(f"investigation root {r!r} must be a plain directory ending '/' strictly "
+                        f"inside {' or '.join(_PROGRAMME_ROOT_PREFIXES)}")
+    shared = c.get("shared_paths", [])
+    for sp in shared if isinstance(shared, list) else []:
+        why = _plain_path_error(sp)
+        if why or not sp.startswith(_PROGRAMME_SHARED_PREFIXES) \
+                or len(pathlib.PurePosixPath(sp).parts) < 3:
+            errs.append(f"shared path {sp!r} must be a plain path inside "
+                        f"{' or '.join(_PROGRAMME_SHARED_PREFIXES)}, not a top-level tree")
+    return errs
+
+
 def investigation_scope(progs, slug, declared):
     """(owned_paths, None) for an investigation, or (None, reason) for a refused declaration.
 
@@ -819,10 +885,12 @@ def investigation_scope(progs, slug, declared):
     within a canonical shared path; a whole root, its ancestors and any production path stay
     outside a programme investigation and need their ordinary acquisition.
     """
+    for p in progs:
+        errs = programme_field_errors(p)
+        if errs:
+            return None, f"programme {p.get('id')} is not admissible: {errs[0]}"
     roots = [r for p in progs for r in _str_list(p, "investigation_roots")]
     shared = [s for p in progs for s in _str_list(p, "shared_paths")]
-    if not roots:
-        return None, "the programme names no investigation_roots"
     own = [f"{r.rstrip('/')}/{slug}/" for r in roots]
     extra = []
     for d in declared:
@@ -831,7 +899,8 @@ def investigation_scope(progs, slug, declared):
         if not norm or ".." in parts or "." in parts:
             return None, f"path {d!r} is not a plain repository path"
         if not (any(_strictly_inside(norm, r) for r in roots)
-                or any(overlaps(norm, s) and not _strictly_inside(s, norm) for s in shared)):
+                or any(_strictly_inside(norm, s) if s.endswith("/") else overlaps(norm, s)
+                       and not _strictly_inside(s, norm) for s in shared)):
             return None, (f"path {d!r} is outside the programme's investigation roots "
                           f"({', '.join(roots)}) and canonical shared paths "
                           f"({', '.join(shared) or 'none'}); a whole root or a production path "
@@ -1835,13 +1904,19 @@ def check_pr_lineage(event_path, items):
     return None
 
 
-def _dead_end_ids():
-    """Claim IDs with a terminal verdict in frontier/dead-ends.tsv."""
+def _dead_end_ids(ref=None):
+    """Claim IDs with a terminal verdict in frontier/dead-ends.tsv (at `ref` when given)."""
     dead = set()
-    path = ROOT / "dead-ends.tsv"
-    if not path.exists():
-        return dead
-    for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+    if ref:
+        rc, text = git("show", f"{ref}:frontier/dead-ends.tsv")
+        if rc:
+            sys.exit(f"cannot read frontier/dead-ends.tsv at {ref}")
+    else:
+        path = ROOT / "dead-ends.tsv"
+        if not path.exists():
+            return dead
+        text = path.read_text(encoding="utf-8")
+    for line in text.splitlines()[1:]:
         parts = line.split("\t")
         if len(parts) >= 2 and parts[1].strip().upper() in (
             "KILL",
@@ -4395,10 +4470,7 @@ def _claim_field_errors(c):
         if c.get("owned_paths") or c.get("mechanisms"):
             errs.append("a research programme reserves no owned_paths or mechanisms; its "
                         "investigations do (canonical surfaces go in shared_paths)")
-        roots = c.get("investigation_roots")
-        if not (isinstance(roots, list) and roots and all(
-                isinstance(r, str) and r.endswith("/") for r in roots)):
-            errs.append("a research programme needs investigation_roots: directories ending '/'")
+        errs += programme_field_errors(c)
     pr = c.get("pr")
     if "pr" in c and (type(pr) is not int or pr < 0):
         errs.append(f"pr {pr!r} must be a non-negative integer (0 for none)")
@@ -5103,7 +5175,8 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
     owned, why = investigation_scope(progs, slug, paths)
     if owned is None:
         sys.exit(f"refused: {why}")
-    if cid in _dead_end_ids():
+    dead = _dead_end_ids("origin/master")
+    if cid in dead:
         sys.exit(f"refused: {cid} has a terminal verdict in dead-ends.tsv; a distinct rescue is a "
                  "new investigation with a changed substantive mechanism")
     if open_flags(cid, claim_data={"owned_paths": owned}, fetch=False, strict=True):
@@ -5137,6 +5210,14 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
             k, holder, shared = hit[0]
             sys.exit(f"refused: {cid} would share {shared} with live hold {k}, held by {holder}; "
                      "choose a materially different mechanism or path")
+        # A terminal investigation's released lease still names its mechanisms: renaming the
+        # slug does not reopen the same mechanism (a rescue changes it).
+        for k, (_, v) in all_holds.items():
+            held = v.get("mechanisms") if isinstance(v.get("mechanisms"), list) else []
+            same = set(mechanisms) & set(held) if k in dead else set()
+            if same and split_investigation(k):
+                sys.exit(f"refused: mechanism {', '.join(sorted(same))} ended with a terminal "
+                         f"verdict as {k}; a rescue names a changed substantive mechanism")
         t = now()
         new = {
             "id": cid,
