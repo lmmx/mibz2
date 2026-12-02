@@ -11,4 +11,4 @@ question = "Can weighted first-return maps on overlapping anchor sets be merged 
 draws_on = ["frontier/atlas/products/2026-12-02-nested-return-induction.md@458294d5dd2712301973ccf472074c7c0b28c544"]
 checkpoint = "research/overlapping-return-union"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
