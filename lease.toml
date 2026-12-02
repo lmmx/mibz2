@@ -1,11 +1,10 @@
-id = "ideal-parts-model-renewal-run"
+id = "synthesise"
 holder = "codex"
-instance = "4a068d57843ddd4a"
-session = "bf7a8ba0fa17"
-claimed_at = "2026-12-02T01:38:54+00:00"
-expires = "2026-12-02T09:38:54+00:00"
+instance = "c95079f72a97b29c"
+session = "2dd6eba62c52"
+claimed_at = "2026-12-02T01:39:03+00:00"
+expires = "2026-12-02T09:39:03+00:00"
 owned_paths = []
 mechanisms = []
 base = "6dadb1630b66595778abf9dfc12c797a7e37ee1a"
 released = false
-purpose = "consolidation"
