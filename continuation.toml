@@ -1,0 +1,11 @@
+action = "shortcut-flux-certificate-review-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796241290
+dep = "manual:PR2369@08106b20d2f72ba634e0bd7f8c45162ac5e11d44-check-statuses-and-master-only-mirror"
+independent = false
+key = "permutation-product-discovery--shortcut-flux-certificate-review-ci"
+next = "Research complete. Verify PR #2369 head is 08106b20d2f72ba634e0bd7f8c45162ac5e11d44. Reacquire permutation-product-discovery investigation shortcut-flux-certificate with mechanism orbit-shortcut-flux-certificate and receipt path frontier/atlas/products/2026-12-02-shortcut-flux-certificate.md. Read preserved receipt/evidence; do not rerun scientific tests. Inspect applicable Actions and legacy statuses; optional mirror reads trusted master only. Verify hold, run coord.py pre/post exact-head gates, squash with expected head and explicit metadata, release. No root or workstation authority."
+priority = 2
+state = "waiting"
