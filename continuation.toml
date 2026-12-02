@@ -9,3 +9,6 @@ key = "input-window-rss-trim-rescue--policy-separation-integration"
 next = "Fetch refs/pull/2344/head and confirm the exact head, take-review input-window-rss-trim-rescue for PR 2344, verify, merge the consolidation under exact-head checks, then finish-review; preserve the idea status and frozen tests."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "3d1cc2d2158e"
+waiter_until = 1796233619
