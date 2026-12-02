@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Integrate completed signed-band composition at PR 2330, preserving frozen research scope and exact-head gates."
 checkpoint = "peer5-work"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
