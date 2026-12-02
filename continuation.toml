@@ -1,0 +1,11 @@
+action = "return-edge-swap-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796233231
+dep = "pr:2349@a1ec5129d08e2be4520f8d919a8409a01305a832"
+independent = false
+key = "permutation-product-discovery--return-edge-swap-ci"
+next = "Reacquire permutation-product-discovery --investigation return-edge-swap --mechanism two-edge-swap-return-repair --path frontier/atlas/products/2026-12-02-return-edge-swap.md; verify the hold and exact PR 2349 head a1ec5129d08e2be4520f8d919a8409a01305a832; read checks and legacy statuses; apply exact-head merge gates with explicit squash metadata; keep the recurring programme open and release the investigation."
+priority = 2
+state = "waiting"
