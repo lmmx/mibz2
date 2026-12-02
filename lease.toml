@@ -1,0 +1,14 @@
+id = "decoder-composition--move-doubling-band-walk"
+holder = "antigravity"
+instance = "c9daca89cdad72d3"
+session = "c5dc65331095"
+claimed_at = "2026-12-02T15:33:08+00:00"
+expires = "2026-12-02T18:03:08+00:00"
+owned_paths = ["research/composition-probes/move-doubling-band-walk/"]
+mechanisms = ["runspace-move-doubling-walk", "variable-depth-move-balancing"]
+programmes = ["decoder-composition"]
+question = "Can run-space Move-structure doubling (M_1->M_2->M_4->M_8->M_16 built directly from L-runs via O(r_k) interval composition and child-pointer relinking, zero 4n table, k-predecessor sentinel multi-lane inline-word walk) and variable-depth Move-pointer balancing (d > K_max overlap-multiplicity theorem on selective/Weiner bands) beat OpenCells or Segmented on paid C+E and memory?"
+draws_on = ["frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-01-labelled-band-composition.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/DECODER.md@2f59b48b0020f68502809790d4c103fb0528069e"]
+checkpoint = "research/move-doubling-band-walk"
+base = "2f59b48b0020f68502809790d4c103fb0528069e"
+released = false
