@@ -1,0 +1,22 @@
+=== PATTERN: drive_pair_chunk_u32_bmi2 (2 symbols) ===
+  fused_adaptive_open_stack::huff_2l::drive_pair_chunk_u32_bmi2::<fused_adaptive_open_stack::direct_mtf::DirectMtfOpenSink, fused_adaptive_open_stack::direct_mtf::DirectMtfOpenSink>: insns=1550 vzeroupper=0 rsp_refs=419
+  fused_adaptive_open_stack::huff_2l::drive_pair_chunk_u32_bmi2::<fused_adaptive_open_stack::stream_open::StreamOpenSink, fused_adaptive_open_stack::stream_open::StreamOpenSink>: insns=1550 vzeroupper=0 rsp_refs=419
+=== PATTERN: decode_lane_solo_bmi2 (2 symbols) ===
+  fused_adaptive_open_stack::huff_2l::decode_lane_solo_bmi2::<fused_adaptive_open_stack::direct_mtf::DirectMtfOpenSink>: insns=740 vzeroupper=0 rsp_refs=106
+  fused_adaptive_open_stack::huff_2l::decode_lane_solo_bmi2::<fused_adaptive_open_stack::stream_open::StreamOpenSink>: insns=740 vzeroupper=0 rsp_refs=106
+=== PATTERN: flush_chunk_direct_avx2 (2 symbols) ===
+  <fused_adaptive_open_stack::direct_mtf::DirectMtfOpenSink>::flush_chunk_direct_avx2::<992, 1024, true>: insns=1053 vzeroupper=17 rsp_refs=149
+  <fused_adaptive_open_stack::direct_mtf::DirectMtfOpenSink>::flush_chunk_direct_avx2::<1008, 1024, false>: insns=1051 vzeroupper=17 rsp_refs=151
+=== PATTERN: emit_direct_slow (2 symbols) ===
+  <fused_adaptive_open_stack::direct_mtf::DirectMtfOpenSink>::emit_direct_slow::<992, 1024>: insns=108 vzeroupper=0 rsp_refs=7
+  <fused_adaptive_open_stack::direct_mtf::DirectMtfOpenSink>::emit_direct_slow::<1008, 1024>: insns=108 vzeroupper=0 rsp_refs=7
+=== PATTERN: run_u32 (4 symbols) ===
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u32::<8, 64>: insns=713 vzeroupper=0 rsp_refs=106
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u32::<8, 128>: insns=719 vzeroupper=0 rsp_refs=107
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u32::<12, 64>: insns=945 vzeroupper=0 rsp_refs=169
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u32::<12, 128>: insns=946 vzeroupper=0 rsp_refs=170
+=== PATTERN: run_u16 (4 symbols) ===
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u16::<8, 64>: insns=758 vzeroupper=0 rsp_refs=147
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u16::<8, 128>: insns=754 vzeroupper=0 rsp_refs=147
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u16::<12, 64>: insns=1126 vzeroupper=0 rsp_refs=276
+  <fused_adaptive_open_stack::open_core::decoupled_lanes::DWalk<2048, 24>>::run_u16::<12, 128>: insns=1127 vzeroupper=0 rsp_refs=276
