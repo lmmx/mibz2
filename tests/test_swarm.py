@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -709,6 +710,109 @@ class ConsolidationTests(unittest.TestCase):
         over = "\n".join(self.m.consolidation(claims, ds)[0])
         self.assertIn("3 -> 1/3", over)
         self.assertIn("mean shift -1.0", over)
+
+
+class RetainRebindTests(unittest.TestCase):
+    """A retain receipt binds to the obligation its own change landed (#2223's re-attraction)."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = pathlib.Path(self._tmp.name)
+        self.sb = Sandbox(self.tmp)
+        self.repo = self.sb.seed
+        self.m = module(self.repo)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def claims(self):
+        return [
+            {**tomllib.loads(p.read_text()), "id": p.stem}
+            for p in sorted((self.repo / "frontier" / "claims").glob("*.toml"))
+        ]
+
+    def fp(self):
+        cs = self.claims()
+        return self.m.fingerprint(cs[0], cs)
+
+    def quiet(self, rebound):
+        cs, ds = self.claims(), self.m.load_deltas(self.repo / "frontier")
+        cands = self.m.consolidation(cs, ds, drifted={"c1"}, rebound=rebound)[1]
+        return "c1" not in {x["id"] for x in cands}
+
+    def test_receipt_binds_to_its_own_landed_obligation_and_later_change_reattracts(self):
+        before = self.fp()
+        narrowed = CLAIM.replace('question = "q"', 'question = "q, narrowed"')
+        receipt = _d("x", "c1", **{"Retain obligations": f"{before} | narrowed and kept"})
+        (self.repo / "frontier" / "deltas" / "2026-12-02-r.md").write_text(receipt)
+        self.sb.commit("frontier/claims/c1.toml", narrowed, "retain c1, narrowed")
+        landed = self.fp()
+        self.assertNotEqual(before, landed)
+        cs, ds = self.claims(), self.m.load_deltas(self.repo / "frontier")
+        self.assertFalse(self.quiet(()))  # as written, the receipt names the replaced text
+        rebound = self.m.retain_rebinds(cs, ds, ref="HEAD")
+        self.assertEqual(rebound, {("c1", landed)})
+        self.assertTrue(self.quiet(rebound))
+        # a later change to the obligation is not covered by the old receipt
+        self.sb.commit("frontier/claims/c1.toml", narrowed.replace("narrowed", "changed"))
+        cs, ds = self.claims(), self.m.load_deltas(self.repo / "frontier")
+        rebound = self.m.retain_rebinds(cs, ds, ref="HEAD")
+        self.assertEqual(rebound, {("c1", landed)})
+        self.assertFalse(self.quiet(rebound))
+
+    def test_receipt_whose_change_leaves_the_card_keeps_its_name(self):
+        self.sb.commit(
+            "frontier/deltas/2026-12-02-r.md",
+            _d("x", "c1", **{"Retain obligations": "000000000000 | mistyped"}),
+        )
+        cs, ds = self.claims(), self.m.load_deltas(self.repo / "frontier")
+        self.assertEqual(self.m.retain_rebinds(cs, ds, ref="HEAD"), set())
+        self.assertFalse(self.quiet(()))
+
+    def test_successor_added_since_the_receipt_reattracts(self):
+        before = self.fp()
+        receipt = _d("x", "c1", **{"Retain obligations": f"{before} | kept"})
+        (self.repo / "frontier" / "deltas" / "2026-12-02-r.md").write_text(receipt)
+        self.sb.commit("frontier/claims/c1.toml", CLAIM.replace('"q"', '"q2"'), "retain")
+        kid = CLAIM.replace('id = "c1"', 'id = "k1"').replace(
+            "links = []", 'links = ["frontier/claims/c1.toml"]'
+        )
+        self.sb.commit("frontier/claims/k1.toml", kid, "follow-on")
+        cs, ds = self.claims(), self.m.load_deltas(self.repo / "frontier")
+        rebound = self.m.retain_rebinds(cs, ds, ref="HEAD")
+        self.assertEqual(len(rebound), 1)
+        self.assertNotIn(("c1", self.m.fingerprint(cs[0], cs)), rebound)
+
+    def test_shallow_history_rebinds_nothing(self):
+        clone = self.tmp / "shallow"
+        _git(self.tmp, "clone", "--depth", "1", f"file://{self.sb.remote}", str(clone))
+        m = module(clone)
+        cs = [
+            {**tomllib.loads(p.read_text()), "id": p.stem}
+            for p in sorted((clone / "frontier" / "claims").glob("*.toml"))
+        ]
+        ds = [m.parse_delta("r.md", _d("x", "c1", **{"Retain obligations": "000000000000 | x"}))]
+        self.assertEqual(m.retain_rebinds(cs, ds, ref="HEAD"), set())
+
+    def test_check_refuses_a_new_receipt_naming_another_obligation(self):
+        clone = self.sb.clone("work")
+        fr = clone / "frontier"
+        narrowed = CLAIM.replace('question = "q"', 'question = "q, narrowed"')
+        before = module(clone).fingerprint(
+            {**tomllib.loads(CLAIM), "id": "c1"}, [{**tomllib.loads(CLAIM), "id": "c1"}]
+        )
+        (fr / "claims" / "c1.toml").write_text(narrowed)
+        delta = fr / "deltas" / "2026-12-02-r.md"
+        delta.parent.mkdir(exist_ok=True)
+        delta.write_text(_d("x", "c1", **{"Retain obligations": f"{before} | kept"}))
+        out = tool(clone, "frontier.py", "check")
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("Retain obligations names", out.stdout + out.stderr)
+        cs = [{**tomllib.loads(narrowed), "id": "c1"}]
+        after = module(clone).fingerprint(cs[0], cs)
+        delta.write_text(_d("x", "c1", **{"Retain obligations": f"{after} | kept"}))
+        out = tool(clone, "frontier.py", "check")
+        self.assertNotIn("Retain obligations names", out.stdout + out.stderr)
 
 
 class ConsolidationWorkTests(unittest.TestCase):
