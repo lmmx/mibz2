@@ -5,11 +5,11 @@
   "custodian": "026068eeffc21139",
   "custody_deadline": "2026-12-01T20:38:07Z",
   "mode": "swarm",
-  "reason": "Owner-directed hard stop after reported severe shared-devbox CPU oversubscription. No further recruitment or substantive work for this run is authorised. PR #2006 merged and its lease released. Native inventory and local preservation are unavailable to the recording operator; last verified checkpoint: native archives=0; physical retirements=0; verified terminal retirements=0; 40 peers not yet accounted for. Current native state and outstanding custody unknown; all 40 remain unresolved in this record pending evidence. Original custody deadline unchanged; this is an administrative stop request, not verified departure, recovered capacity or final closure.",
+  "reason": "Owner-directed administrative closure on 2 December 2026 after the original custody deadline (1 December 20:38:07Z) expired. Prior hard stop and prohibition on further recruitment/work for this run remain binding. Last recorded counts retained: 40 started, native archives=0, physical retirements=0, verified terminal retirements=0, 40 unresolved custody exceptions; current native state and outstanding custody unknown. Native inventory and local preservation unavailable to recording operator. No peer is asserted active, departed, archived or safely preserved by this closure; no capacity recovered, no holds released, no clones removed. PR #2006 merged and its lease released as recorded at prior checkpoint. Historical record 060682a2cb3bb8234da7e5f80943fe27305bd989 preserved. Closure of expired finite run only, not clearance of its custodian's unresolved exceptions or authority to recruit.",
   "requested": 40,
   "started": 40,
   "started_at": "2026-12-01T18:38:07Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 40,
-  "updated_at": "2026-12-01T18:52:15Z"
+  "updated_at": "2026-12-02T15:56:50Z"
 }
