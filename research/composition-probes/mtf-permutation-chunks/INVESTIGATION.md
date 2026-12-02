@@ -63,3 +63,40 @@ This trades a second local MTF pass for removal of event/expanded-label scratch,
 and makes malformed expansion bounded before output allocation. The Python
 reference collects output pieces; a native disjoint-output implementation is
 still unimplemented and unpriced.
+
+## Native capability recovered; frozen local screen (16:23 UTC)
+
+The public Rust 1.99.1 manifest is available, and a clone-local minimal toolchain
+has now installed successfully. This supersedes the earlier environment blocker;
+retain the earlier observations and append the resolved incident receipt.
+The remaining original 60-minute budget is unchanged.
+
+Build a `#![forbid(unsafe_code)]` native harness against this checkout's mibz2.
+Compare current detected-kernel MTF with two fully paid adapters: identity-label
+native decode plus reverse-output permutation extraction/remapping; and scalar
+state-only summaries plus native direct replay. A cheap symbol-only length/error
+pass precedes the identity adapter so malformed input is rejected and output
+allocation bounded before expanding all chunks. Count discovery, copying symbol
+slices needed by the public API, summary, prefix, allocation, mapping, histogram
+and thread creation. All native algorithms return the same successful bytes and
+histogram, or the same ErrorKind as the existing scalar and detected kernels.
+
+Use the first 16 nonempty blocks of the pinned Wikidata corpus (constructed from
+origin/bench-data's checked windows), plus source text generated deterministically
+from sorted src/*.rs files, and constant/random small guards. Native correctness
+also covers the existing small exhaustive and adversarial cases. Targets 4096
+and 16384 encoded symbols, workers 1 and 4, eight alternating paired rounds;
+default x86-64 and JCC-32B builds, warm in-memory scanner output. Scanner time,
+BWT and the rest of decompression are excluded and explicitly unpriced. This is
+a local MTF-stage feasibility screen on the available five-vCPU VM, not an i9
+result or whole-decoder gain. Keep all rows; no unchanged retry to pass. A
+candidate needs a consistent stage win against the native control before any
+whole-decoder implementation is justified; otherwise record the scoped loss and
+its remaining lever. No workstation queueing under this investigation.
+
+Before native timing, include a four-worker block-parallel MTF control as well.
+This distinguishes adding four cores to one block from a win over the existing
+independent-block division of work under the same four-core allowance. The
+block-parallel control retains the returned block vectors until the batch ends;
+the intra-block candidate drops one block result before the next. Report that
+memory/lifecycle distinction rather than claiming whole-decoder equivalence.
