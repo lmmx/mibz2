@@ -1,0 +1,20 @@
+[package]
+name = "open-limit-landscape"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../../..", features = ["moonshot"] }
+
+[features]
+a6b-endpoint-redesign = []
+mtf-fold = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"
+
+[workspace]
