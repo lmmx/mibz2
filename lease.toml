@@ -1,14 +1,14 @@
-id = "decoder-composition--direct-mtf-openlf-reverse-simd"
+id = "decoder-composition--denser-anchor-quadspell-cycle-pool"
 holder = "antigravity"
-instance = "6c38f34c71bb16b8"
-session = "218a50b2c7fd"
-claimed_at = "2026-12-02T22:01:58+00:00"
-expires = "2026-12-03T00:01:58+00:00"
-owned_paths = ["research/composition-probes/direct-mtf-openlf-reverse-simd/"]
-mechanisms = ["direct-avx2-mtf-openlf-thin-runs", "reverse-tape-dense-anchor-openlf-simd"]
+instance = "338463fc3a10d5d6"
+session = "17df13020239"
+claimed_at = "2026-12-02T22:06:16+00:00"
+expires = "2026-12-03T00:06:16+00:00"
+owned_paths = ["research/composition-probes/denser-anchor-quadspell-cycle-pool/"]
+mechanisms = ["denser-decoupled-cycle-anchors", "quad-inline-deferred-flush-cycle-spell", "zero-handover-overlapping-scanner-pool"]
 programmes = ["decoder-composition"]
-question = "Can a zero-OutQ16, zero-bwt_out backward-LF Open architecture (direct AVX2 MTF->thin-only OpenLF Pass 1, OverlaidAos6 endpoints, thin-only sequential wire_lf, dense-anchor S=16..64 K=8..12 reverse-read cycle-ordered code tape reusing thin_runs u16 buffer, single-slab L1d-hot stateless-cut AVX2 RLE1+PCLMULQDQ CRC32, and SafeF4 parallel scanner-worker coupling) invert OpenLF's 1T CPU gap and beat both shipped mibz2 and matched Forward Slot4+CO-L1RC end-to-end on Ir, L2/L3 misses, heap, and CPU while preserving exact bytes and neutral guards?"
-draws_on = ["research/composition-probes/openlf-decoupled-overlaid@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/cycle-ordered-slab-simd-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/wide-overlaid-pipelined-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/parallel-fused-open-pipeline@72af68ae94417d182cde4923c724e90744208127", "research/fused-scan-mtf@72af68ae94417d182cde4923c724e90744208127"]
-checkpoint = "research/direct-mtf-openlf-reverse-simd"
+question = "Does composing denser decoupled cycle anchors (A=32..128, K=8..16, flat run_pool, O(1) anchor index), quad-inline deferred-flush cycle-ordered slab-SIMD spelling, and an overlapping zero-handover magic-indexed scanner-worker pool over OverlaidAos6+Slot4 beat matched C1_v2b, C2_co16 (A=16 CO-L1RC), and shipped BzReader end-to-end while keeping zero extra heap and zero guard regressions?"
+draws_on = ["research/composition-probes/cycle-ordered-slab-simd-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/wide-overlaid-pipelined-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/parallel-fused-open-pipeline@72af68ae94417d182cde4923c724e90744208127"]
+checkpoint = "research/denser-anchor-quadspell-cycle-pool"
 base = "72af68ae94417d182cde4923c724e90744208127"
 released = false
