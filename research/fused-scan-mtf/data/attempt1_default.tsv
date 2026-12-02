@@ -1,0 +1,250 @@
+=== EXACTNESS & ADVERSARIAL VERIFICATION ===
+PASS verify keyed_r08        raw= 12582912 B bz2=  140068 B blocks= 14 streams=1 false_magics_rej=0 sha=96fcbbdd464f
+PASS verify keyed_r13        raw= 12582912 B bz2=  473634 B blocks= 15 streams=1 false_magics_rej=0 sha=0fa7c46bd374
+PASS verify text             raw=  8388608 B bz2= 1006572 B blocks= 10 streams=1 false_magics_rej=0 sha=60c369983854
+PASS verify runs             raw=  8388608 B bz2=  169702 B blocks=  1 streams=1 false_magics_rej=0 sha=1c7283340ec5
+PASS verify records          raw=  6291456 B bz2= 6113906 B blocks=  7 streams=1 false_magics_rej=0 sha=1c65948146b0
+PASS verify random           raw=  6291456 B bz2= 6319138 B blocks=  7 streams=1 false_magics_rej=0 sha=d005fbf54868
+PASS verify pattern          raw=  8388608 B bz2=    8202 B blocks= 10 streams=1 false_magics_rej=0 sha=dcc447e0f47f
+PASS verify onebyte          raw=  8388608 B bz2=      48 B blocks=  1 streams=1 false_magics_rej=0 sha=b16bd32b1011
+PASS verify alpha258_patch   raw=   232088 B bz2=    3850 B blocks=  1 streams=1 false_magics_rej=0 sha=ddc02a38ec41
+PASS verify cross_chunk_run  raw=  1215000 B bz2=     893 B blocks=  1 streams=1 false_magics_rej=0 sha=064ccf095739
+PASS verify multistream_4x   raw=   530001 B bz2=   29363 B blocks=  4 streams=4 false_magics_rej=0 sha=aa16de33f0bd
+PASS verify false_magic_8x   raw=      144 B bz2=     276 B blocks=  1 streams=1 false_magics_rej=8 sha=3a78518c7e5a
+PASS false_magic_8x: finder saw 9 BLOCK + 9 END hits; chain verifier rejected 8 false block magics, 0 leaks!
+PASS malformed empty_input              shipped=Empty v3_t2=Empty
+PASS malformed truncated_header         shipped=NotBz2 v3_t2=NotBz2
+PASS malformed bad_stream_magic         shipped=NotBz2 v3_t2=NotBz2
+PASS malformed bad_level_0              shipped=NotBz2 v3_t2=NotBz2
+PASS malformed truncated_mid_block      shipped=Truncated v3_t2=Truncated
+PASS malformed truncated_before_end_crc shipped=Truncated v3_t2=Truncated
+PASS malformed bad_block_magic          shipped=BadBlockMagic v3_t2=BadBlockMagic
+PASS malformed bad_block_crc            shipped=BlockCrc { stored: 34503364, computed: 51280580 } v3_t2=BlockCrc { stored: 34503364, computed: 51280580 }
+PASS malformed bad_stream_crc           shipped=StreamCrc { stored: 51280576, computed: 51280580 } v3_t2=StreamCrc { stored: 51280576, computed: 51280580 }
+PASS malformed randomised_block         shipped=Randomised v3_t2=Randomised
+PASS malformed trailing_garbage         shipped=TrailingData v3_t2=TrailingData
+PASS malformed bad_orig_ptr             shipped=BadOrigPtr v3_t2=BadOrigPtr
+PASS malformed no_symbols               shipped=NoSymbols v3_t2=NoSymbols
+ALL VERIFICATION GATES PASSED (0 failures).
+
+# BENCH_LABEL=default REPEATS=11
+# CORPORA_PINS
+CORPUS	keyed_r08	raw_bytes=12582912	bz2_bytes=140068	raw_sha256=96fcbbdd464fe09a780475eea431f7e4fe4effca67945f001543aef287936d59	bz2_sha256=455be57a2f50e2966ef3fa7ecfe2f1284389536eee161eb9a6a8410dcc8b6283
+CORPUS	keyed_r13	raw_bytes=12582912	bz2_bytes=473634	raw_sha256=0fa7c46bd3746613b606dcd043b4b2f2131e889ec4ca626ee14469fc709b6071	bz2_sha256=34c32ec7e638e075fc78103781fae108794962c0eb16fea40ee657bc02aea2e1
+CORPUS	text	raw_bytes=8388608	bz2_bytes=1006572	raw_sha256=60c36998385490291b6a8c6494a9c444d5bd3807f8bd841c062733ae2bce0da6	bz2_sha256=15cd6b40aadd888fdc0205ee069e7232128e9352abe24d9f063decd97b2d8af2
+CORPUS	runs	raw_bytes=8388608	bz2_bytes=169702	raw_sha256=1c7283340ec50234b295c6fc330ebfb08656a2f0788f88912ff0feed3673b115	bz2_sha256=283c8cf3d4b629c9f3c6dd68aed5e02a432a1f0765276456941edf4d0102be1a
+CORPUS	records	raw_bytes=6291456	bz2_bytes=6113906	raw_sha256=1c65948146b07150a10436fd6bab350a33fddbe18251f814c2aa45cf6963df93	bz2_sha256=54e934f8866b031cac555053321216765e41ce94608b9b65041634dbcdf5ed8f
+CORPUS	random	raw_bytes=6291456	bz2_bytes=6319138	raw_sha256=d005fbf5486897c529845e3f2394142e529098809f349f2bc448394b4df95bfc	bz2_sha256=ad01fc3e2e6e5c4148ef9fdec9f9a23d12eaa8eec19987b05c3322240ea474b4
+CORPUS	pattern	raw_bytes=8388608	bz2_bytes=8202	raw_sha256=dcc447e0f47f417aa979c498414b962c7b6287742c69c84183b093be091b3fdf	bz2_sha256=f5f524ca1c40bd3fbeab883ec03f608152ae7563f25262695884013c08522b0a
+CORPUS	onebyte	raw_bytes=8388608	bz2_bytes=48	raw_sha256=b16bd32b101132fd0102461bc75ea65442c37293ac881ae953486c8ac26a7388	bz2_sha256=609b41ed8cd0095a4bd6528946f8cd44e99d079376ff00303490625612c3f4c0
+
+# PART1_SM_SUMMARY (paired alternating n=11)
+build	regime	corpus	c0_med_ms	v1_med_ms	v1_ratio_gm	v1_ci_lo	v1_ci_hi	v2_med_ms	v2_ratio_gm	v2_ci_lo	v2_ci_hi	c0_peak_kb	v1_peak_kb	v2_peak_kb
+default	warm	keyed_r08	2.219	2.768	1.2651	1.1954	1.3388	2.696	1.2177	1.1722	1.2651	1811.7	60.1	122.8
+default	warm	keyed_r13	7.300	10.611	1.4230	1.3747	1.4730	12.720	1.7118	1.6351	1.7920	1965.2	1405.0	1405.0
+default	warm	text	11.544	15.129	1.3332	1.2827	1.3857	15.993	1.3911	1.3639	1.4189	2222.5	924.0	924.0
+default	warm	runs	2.714	3.013	1.1126	1.0727	1.1541	3.107	1.1407	1.0974	1.1858	2080.7	454.0	908.0
+default	warm	records	90.408	98.430	1.0816	1.0567	1.1071	103.333	1.1459	1.1073	1.1858	2636.9	1908.0	3816.0
+default	warm	random	95.204	93.698	0.9820	0.9434	1.0222	106.413	1.1071	1.0664	1.1493	2636.9	1021.0	1021.0
+default	warm	pattern	0.395	0.376	0.9860	0.8508	1.1427	0.306	0.7386	0.6334	0.8614	1772.9	16.9	4.2
+default	warm	onebyte	0.024	0.025	1.1312	0.9411	1.3597	0.022	0.9965	0.7379	1.3456	1760.5	5.0	0.0
+default	cold32	keyed_r08	2.288	2.976	1.3108	1.2630	1.3605	2.694	1.2049	1.1573	1.2544	1811.7	60.1	122.8
+default	cold32	keyed_r13	7.549	10.400	1.4081	1.3741	1.4429	12.610	1.6909	1.6185	1.7665	1965.2	1405.0	1405.0
+default	cold32	text	11.483	15.032	1.3216	1.2894	1.3545	16.024	1.3891	1.3635	1.4151	2222.5	924.0	924.0
+default	cold32	runs	2.837	3.217	1.1276	1.0807	1.1764	3.368	1.1876	1.1367	1.2407	2080.7	454.0	908.0
+default	cold32	records	94.611	105.417	1.1391	1.0639	1.2195	109.499	1.1555	1.1144	1.1981	2636.9	1908.0	3816.0
+default	cold32	random	92.436	91.310	1.0018	0.9782	1.0260	104.962	1.1485	1.0993	1.1999	2636.9	1021.0	1021.0
+default	cold32	pattern	0.384	0.393	1.0540	0.9406	1.1810	0.280	0.7524	0.6942	0.8155	1772.9	16.9	4.2
+default	cold32	onebyte	0.038	0.037	1.1237	0.9656	1.3077	0.033	0.9178	0.8541	0.9864	1760.5	5.0	0.0
+
+# PART2_MAGIC_FINDER (1 core, n=11)
+FINDER	default	bytes=28462540	mb=28.46	hits=146	avx2_med_gbps=5.287	scalar_med_gbps=0.370	speedup=14.28x
+
+# PART3_E2E_PARALLEL_T2 (paired alternating n=11, warm)
+build	corpus	ship_t2_ms	ctrl_seg_t2_ms	v3_t2_ms	v3_vs_ship_gm	v3_vs_ship_lo	v3_vs_ship_hi	v3_vs_seg_gm	v3_vs_seg_lo	v3_vs_seg_hi	finder_ms	decode_ms	join_ms
+default	keyed_r08	19.300	23.579	88.263	4.1344	3.5719	4.7856	3.6771	3.5739	3.7833	0.032	85.124	3.241
+default	keyed_r13	31.470	29.143	40.166	1.2567	1.1401	1.3852	1.3738	1.3367	1.4119	0.094	36.774	3.136
+default	text	29.697	31.146	79.473	2.4452	1.9658	3.0415	2.6227	2.2572	3.0473	0.194	76.941	2.339
+default	runs	9.226	8.031	12.129	1.3112	1.2432	1.3829	1.4400	1.3215	1.5692	0.036	10.465	1.630
+default	records	79.499	94.185	112.975	1.4244	1.2336	1.6447	1.2298	1.0669	1.4176	1.251	109.741	1.983
+default	random	70.254	80.452	70.506	0.9835	0.9369	1.0325	0.8770	0.8607	0.8936	1.182	67.133	1.833
+default	pattern	17.948	17.085	60.555	3.2161	2.9746	3.4773	3.4604	3.3816	3.5410	0.005	58.192	2.281
+default	onebyte	5.031	3.162	4.297	0.8932	0.8000	0.9972	1.4048	1.2883	1.5319	0.001	3.453	0.996
+
+# RAW_SM_ROWS
+RAW_SM	default	warm	keyed_r08	0	2.3534	2.9412	2.7749
+RAW_SM	default	warm	keyed_r08	1	2.2597	2.7121	2.5769
+RAW_SM	default	warm	keyed_r08	2	2.1158	2.9723	2.6965
+RAW_SM	default	warm	keyed_r08	3	2.1457	2.6732	2.8016
+RAW_SM	default	warm	keyed_r08	4	2.2193	3.3312	2.5974
+RAW_SM	default	warm	keyed_r08	5	2.0704	2.6919	2.7481
+RAW_SM	default	warm	keyed_r08	6	2.0809	2.7678	2.5934
+RAW_SM	default	warm	keyed_r08	7	2.3224	2.8919	2.6722
+RAW_SM	default	warm	keyed_r08	8	2.1603	2.5949	2.6627
+RAW_SM	default	warm	keyed_r08	9	2.3394	2.7082	2.9477
+RAW_SM	default	warm	keyed_r08	10	2.6133	2.9412	2.9474
+RAW_SM	default	warm	keyed_r13	0	7.7272	10.9518	11.9136
+RAW_SM	default	warm	keyed_r13	1	7.2449	10.6045	13.5233
+RAW_SM	default	warm	keyed_r13	2	7.3003	10.4877	12.9131
+RAW_SM	default	warm	keyed_r13	3	7.2309	10.9737	12.7803
+RAW_SM	default	warm	keyed_r13	4	7.4199	10.4483	12.3995
+RAW_SM	default	warm	keyed_r13	5	7.2407	10.4708	12.5325
+RAW_SM	default	warm	keyed_r13	6	7.2366	11.0681	13.7793
+RAW_SM	default	warm	keyed_r13	7	7.2885	10.6108	12.6936
+RAW_SM	default	warm	keyed_r13	8	8.2816	10.6517	12.7200
+RAW_SM	default	warm	keyed_r13	9	7.6035	10.1813	12.9273
+RAW_SM	default	warm	keyed_r13	10	7.7412	10.6151	12.7004
+RAW_SM	default	warm	text	0	10.9077	14.7268	15.9262
+RAW_SM	default	warm	text	1	12.0561	18.5399	17.1726
+RAW_SM	default	warm	text	2	12.1793	15.1253	16.0772
+RAW_SM	default	warm	text	3	11.2776	15.7289	15.9495
+RAW_SM	default	warm	text	4	11.2363	14.9859	15.2422
+RAW_SM	default	warm	text	5	12.1576	15.5135	17.1761
+RAW_SM	default	warm	text	6	11.7959	15.4071	16.4786
+RAW_SM	default	warm	text	7	11.5445	15.7339	16.0547
+RAW_SM	default	warm	text	8	11.7134	15.1292	15.8656
+RAW_SM	default	warm	text	9	11.2486	14.6074	15.9933
+RAW_SM	default	warm	text	10	11.4912	14.8738	15.5824
+RAW_SM	default	warm	runs	0	2.7124	2.9069	2.9503
+RAW_SM	default	warm	runs	1	2.4514	2.9985	3.1249
+RAW_SM	default	warm	runs	2	2.7589	3.0129	3.1068
+RAW_SM	default	warm	runs	3	2.8228	3.0303	3.3028
+RAW_SM	default	warm	runs	4	2.7237	2.9275	2.9888
+RAW_SM	default	warm	runs	5	2.6456	2.9574	3.0562
+RAW_SM	default	warm	runs	6	2.5774	2.9374	2.9040
+RAW_SM	default	warm	runs	7	2.7145	3.0604	3.0597
+RAW_SM	default	warm	runs	8	2.7543	3.1362	3.1666
+RAW_SM	default	warm	runs	9	3.0510	3.0652	3.1364
+RAW_SM	default	warm	runs	10	2.7095	3.2289	3.3181
+RAW_SM	default	warm	records	0	92.5388	102.2723	100.6317
+RAW_SM	default	warm	records	1	88.0264	95.0720	100.3981
+RAW_SM	default	warm	records	2	90.4075	102.1023	100.7103
+RAW_SM	default	warm	records	3	95.0589	95.4582	99.8815
+RAW_SM	default	warm	records	4	88.7180	97.6783	103.3334
+RAW_SM	default	warm	records	5	91.4526	98.5742	101.9496
+RAW_SM	default	warm	records	6	89.0962	98.9356	111.5340
+RAW_SM	default	warm	records	7	95.9397	102.6583	106.8643
+RAW_SM	default	warm	records	8	93.6193	96.4099	111.9701
+RAW_SM	default	warm	records	9	88.3719	96.1671	106.6167
+RAW_SM	default	warm	records	10	88.8275	98.4301	104.7477
+RAW_SM	default	warm	random	0	92.3333	91.3347	106.4134
+RAW_SM	default	warm	random	1	89.5878	90.4009	105.8973
+RAW_SM	default	warm	random	2	99.7956	93.6976	102.1487
+RAW_SM	default	warm	random	3	92.7895	92.6117	104.0430
+RAW_SM	default	warm	random	4	95.2035	92.3634	104.2237
+RAW_SM	default	warm	random	5	92.5182	102.4019	103.8131
+RAW_SM	default	warm	random	6	91.6124	93.7756	106.4513
+RAW_SM	default	warm	random	7	95.6369	94.9688	108.4170
+RAW_SM	default	warm	random	8	96.2596	94.8379	110.5005
+RAW_SM	default	warm	random	9	107.9528	94.4782	106.6925
+RAW_SM	default	warm	random	10	100.4970	93.4701	107.1972
+RAW_SM	default	warm	pattern	0	0.3564	0.3636	0.3064
+RAW_SM	default	warm	pattern	1	0.4160	0.3712	0.2556
+RAW_SM	default	warm	pattern	2	0.4394	0.3756	0.3316
+RAW_SM	default	warm	pattern	3	0.5964	0.4096	0.2545
+RAW_SM	default	warm	pattern	4	0.4054	0.6715	0.2646
+RAW_SM	default	warm	pattern	5	0.3604	0.4055	0.3513
+RAW_SM	default	warm	pattern	6	0.4643	0.3907	0.3864
+RAW_SM	default	warm	pattern	7	0.3654	0.3683	0.2955
+RAW_SM	default	warm	pattern	8	0.3950	0.3728	0.3063
+RAW_SM	default	warm	pattern	9	0.3764	0.3976	0.2612
+RAW_SM	default	warm	pattern	10	0.3627	0.3686	0.3304
+RAW_SM	default	warm	onebyte	0	0.0245	0.0393	0.0217
+RAW_SM	default	warm	onebyte	1	0.0240	0.0358	0.0215
+RAW_SM	default	warm	onebyte	2	0.0254	0.0265	0.0921
+RAW_SM	default	warm	onebyte	3	0.0242	0.0436	0.0223
+RAW_SM	default	warm	onebyte	4	0.0242	0.0252	0.0221
+RAW_SM	default	warm	onebyte	5	0.0239	0.0254	0.0220
+RAW_SM	default	warm	onebyte	6	0.0238	0.0249	0.0219
+RAW_SM	default	warm	onebyte	7	0.0239	0.0249	0.0219
+RAW_SM	default	warm	onebyte	8	0.0366	0.0241	0.0218
+RAW_SM	default	warm	onebyte	9	0.0229	0.0241	0.0212
+RAW_SM	default	warm	onebyte	10	0.0230	0.0239	0.0213
+RAW_SM	default	cold32	keyed_r08	0	2.2852	2.8960	2.9462
+RAW_SM	default	cold32	keyed_r08	1	2.1360	2.7337	2.5597
+RAW_SM	default	cold32	keyed_r08	2	2.2706	2.9763	2.6935
+RAW_SM	default	cold32	keyed_r08	3	2.2905	2.9489	2.5662
+RAW_SM	default	cold32	keyed_r08	4	2.0901	2.8270	2.6789
+RAW_SM	default	cold32	keyed_r08	5	2.0413	3.0220	2.6187
+RAW_SM	default	cold32	keyed_r08	6	2.2877	3.0209	2.8551
+RAW_SM	default	cold32	keyed_r08	7	2.5708	3.2919	2.8833
+RAW_SM	default	cold32	keyed_r08	8	2.4603	2.9335	2.6755
+RAW_SM	default	cold32	keyed_r08	9	2.3584	3.2604	2.9386
+RAW_SM	default	cold32	keyed_r08	10	2.3595	3.0332	2.8624
+RAW_SM	default	cold32	keyed_r13	0	7.5886	11.0429	14.9891
+RAW_SM	default	cold32	keyed_r13	1	8.1948	11.4377	12.7966
+RAW_SM	default	cold32	keyed_r13	2	7.5493	10.6639	12.3611
+RAW_SM	default	cold32	keyed_r13	3	7.3197	10.3888	12.6099
+RAW_SM	default	cold32	keyed_r13	4	7.5605	10.9420	12.4937
+RAW_SM	default	cold32	keyed_r13	5	7.6168	10.3812	13.0021
+RAW_SM	default	cold32	keyed_r13	6	7.0621	10.7368	12.6343
+RAW_SM	default	cold32	keyed_r13	7	7.1814	10.1434	11.8707
+RAW_SM	default	cold32	keyed_r13	8	7.3653	10.1272	12.0138
+RAW_SM	default	cold32	keyed_r13	9	7.4559	10.0255	12.8713
+RAW_SM	default	cold32	keyed_r13	10	7.6853	10.3999	12.1485
+RAW_SM	default	cold32	text	0	11.6736	15.0324	16.3636
+RAW_SM	default	cold32	text	1	11.9562	14.9514	16.4754
+RAW_SM	default	cold32	text	2	11.3256	14.9958	16.4288
+RAW_SM	default	cold32	text	3	11.1844	15.8734	15.5635
+RAW_SM	default	cold32	text	4	11.5034	15.0544	16.0238
+RAW_SM	default	cold32	text	5	11.4936	14.8982	15.6045
+RAW_SM	default	cold32	text	6	11.1457	15.0053	15.0026
+RAW_SM	default	cold32	text	7	11.5397	14.6032	15.3128
+RAW_SM	default	cold32	text	8	11.3604	15.6422	15.6196
+RAW_SM	default	cold32	text	9	11.4764	15.2726	16.4764
+RAW_SM	default	cold32	text	10	11.4829	15.3922	16.4098
+RAW_SM	default	cold32	runs	0	2.5755	3.0544	3.3049
+RAW_SM	default	cold32	runs	1	3.1646	3.0540	3.2072
+RAW_SM	default	cold32	runs	2	2.6645	3.1137	3.3060
+RAW_SM	default	cold32	runs	3	2.7837	3.0977	3.4273
+RAW_SM	default	cold32	runs	4	2.8373	3.1776	3.6108
+RAW_SM	default	cold32	runs	5	2.9706	3.2453	3.3822
+RAW_SM	default	cold32	runs	6	2.8750	3.2500	3.3898
+RAW_SM	default	cold32	runs	7	2.9098	3.2314	3.3395
+RAW_SM	default	cold32	runs	8	2.8804	3.2644	3.4010
+RAW_SM	default	cold32	runs	9	2.8165	3.4989	3.3682
+RAW_SM	default	cold32	runs	10	2.7644	3.2173	3.3312
+RAW_SM	default	cold32	records	0	90.8187	131.1019	106.9350
+RAW_SM	default	cold32	records	1	96.5636	105.4175	107.0204
+RAW_SM	default	cold32	records	2	98.1865	107.1744	114.5423
+RAW_SM	default	cold32	records	3	94.0488	125.2073	110.6784
+RAW_SM	default	cold32	records	4	94.6113	100.6058	109.4992
+RAW_SM	default	cold32	records	5	97.5841	111.1156	123.4858
+RAW_SM	default	cold32	records	6	98.7403	103.7782	103.3153
+RAW_SM	default	cold32	records	7	94.3959	106.5903	116.1762
+RAW_SM	default	cold32	records	8	94.6147	102.8636	102.5920
+RAW_SM	default	cold32	records	9	93.6354	99.8973	106.7451
+RAW_SM	default	cold32	records	10	94.3643	103.5309	110.7312
+RAW_SM	default	cold32	random	0	94.1978	92.4364	130.8942
+RAW_SM	default	cold32	random	1	96.3650	103.6057	107.6768
+RAW_SM	default	cold32	random	2	92.9776	90.5441	105.7795
+RAW_SM	default	cold32	random	3	92.4360	97.8134	105.7576
+RAW_SM	default	cold32	random	4	92.9023	95.7007	103.8168
+RAW_SM	default	cold32	random	5	90.5134	91.3095	102.0850
+RAW_SM	default	cold32	random	6	90.0833	88.4747	103.3258
+RAW_SM	default	cold32	random	7	97.8783	96.3074	111.3810
+RAW_SM	default	cold32	random	8	91.7204	89.1653	104.9622
+RAW_SM	default	cold32	random	9	91.9397	90.3339	100.4054
+RAW_SM	default	cold32	random	10	91.7612	89.7322	101.2899
+RAW_SM	default	cold32	pattern	0	0.3919	0.3458	0.2906
+RAW_SM	default	cold32	pattern	1	0.3760	0.3856	0.2874
+RAW_SM	default	cold32	pattern	2	0.3892	0.3537	0.2756
+RAW_SM	default	cold32	pattern	3	0.3886	0.4476	0.2494
+RAW_SM	default	cold32	pattern	4	0.3628	0.3428	0.3581
+RAW_SM	default	cold32	pattern	5	0.3787	0.4399	0.2614
+RAW_SM	default	cold32	pattern	6	0.4030	0.4019	0.3580
+RAW_SM	default	cold32	pattern	7	0.3836	0.3896	0.2802
+RAW_SM	default	cold32	pattern	8	0.3823	0.4654	0.2710
+RAW_SM	default	cold32	pattern	9	0.3640	0.5661	0.2695
+RAW_SM	default	cold32	pattern	10	0.4395	0.3931	0.3218
+RAW_SM	default	cold32	onebyte	0	0.0372	0.0530	0.0339
+RAW_SM	default	cold32	onebyte	1	0.0338	0.0330	0.0312
+RAW_SM	default	cold32	onebyte	2	0.0367	0.0353	0.0302
+RAW_SM	default	cold32	onebyte	3	0.0335	0.0367	0.0316
+RAW_SM	default	cold32	onebyte	4	0.0380	0.0358	0.0331
+RAW_SM	default	cold32	onebyte	5	0.0340	0.0343	0.0320
+RAW_SM	default	cold32	onebyte	6	0.0390	0.0734	0.0436
+RAW_SM	default	cold32	onebyte	7	0.0387	0.0541	0.0334
+RAW_SM	default	cold32	onebyte	8	0.0426	0.0420	0.0470
+RAW_SM	default	cold32	onebyte	9	0.0392	0.0417	0.0321
+RAW_SM	default	cold32	onebyte	10	0.0397	0.0372	0.0332
