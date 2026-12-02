@@ -447,6 +447,13 @@
     "section": " · Research blog",
     "title": "Letting go, V: the splendour of the short-term Idea"
   },
+  "assets/social/blog-2026-12-02-optimal-slices-of-the-inverse-bwt.png": {
+    "description": "The slice cost that keeps the walk inside each slice provably suits a fast exact solver, whose best slices find a block's digits and whitespace unprompted.",
+    "foot": "lmmx.github.io/mibz2 · 2 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Optimal slices of the inverse BWT, found fast and exactly"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",

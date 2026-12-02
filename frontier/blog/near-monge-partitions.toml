@@ -1,5 +1,5 @@
 id = "near-monge-partitions"
-title = "Which ways of cutting a BWT admit a fast exact optimiser"
+title = "Optimal slices of the inverse BWT, found fast and exactly"
 kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
@@ -8,9 +8,16 @@ status = "idea"
 pr = 0
 owned_paths = []
 needs_louis = ""
-stage = "idea"
+stage = "idea"            # v1 is live (standing publish-first authority); the one in-progress slot is held by why-the-scaling-ceiling-moves, so it moves to review when that slot frees
+post = "docs/site/blog/2026-12-02-optimal-slices-of-the-inverse-bwt.md"
+drafted_by = "claude-code"
 news_kind = "discovery"
-news = "Of ten natural costs for cutting a bzip2 block's inverse permutation into contiguous pieces, one has a proved sparse structure that lets an exact optimiser solve a whole block in about a second, and its optimum finds digit, whitespace and lowercase clusters in the data with no alphabet supplied."
+news = "Of ten natural costs for slicing a bzip2 block's next-row map into contiguous pieces, the one that rewards keeping the walk inside a slice provably has fewer than 2B Monge violations, so an exact solver handles a whole block in about a second, and its optimum finds digit, whitespace and lowercase clusters with no alphabet supplied."
+evidence = [
+  "frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md",
+  "research/permutation-product-probes/near-monge-partitions/registration.md",
+  "research/permutation-product-probes/near-monge-partitions/data/baseline_q3_anatomy.tsv",
+]
 editorial_topics = ["9f997990743ac898b009bcaa"]
 question = """
 Editorial gap 9f997990743ac898b009bcaa: the near-Monge permutation-partition receipt has no post. Explain the Monge condition and why it buys a fast exact partition solver, the dichotomy across the ten objectives (exact, sparse, dense, anti-Monge), the band-overlap certificate (fewer than 2B edges), the exact solver on full blocks, and what its optimum shows on real blocks, with the core-and-dust caveat and the offline, VM-only scope.
