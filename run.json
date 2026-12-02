@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 9,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fe0dacf6c71f0f5d",
   "custody_deadline": "2026-12-02T12:40:52Z",
   "mode": "swarm",
-  "reason": "10:49Z sweep: 1 archived (#7, completed, unpushed_work false, no holds); 19 working (one idle awaiting CI on its PR); native archives=1; verified terminal retirements=0; outstanding custody=19",
+  "reason": "10:55Z sweep: 9 archived total (8 this sweep), each completed with unpushed_work false and holds released; 11 working (#9 idle awaiting CI on #2236); several workers report the brief recovery sensor failing on master/PR snapshot drift (incidents b93a1a, 0a0c7e, dcdf4f, bba59e; fix in #2236) and claims stranded behind the #1940 parked-hold scope; native archives=9; verified terminal retirements=0; outstanding custody=11",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T10:40:52Z",
   "state": "active",
-  "unarchived": 19,
-  "updated_at": "2026-12-02T10:48:56Z"
+  "unarchived": 11,
+  "updated_at": "2026-12-02T10:55:02Z"
 }
