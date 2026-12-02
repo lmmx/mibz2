@@ -1,7 +1,7 @@
 id = "pooled-division-equal-cores-i9"
 holder = "codex"
 instance = "5aa628d03dada325"
-session = "53fa006c433b"
+session = "f294423b8793"
 claimed_at = "2026-12-02T10:47:17+00:00"
 expires = "2026-12-02T19:55:15+00:00"
 owned_paths = []
@@ -10,7 +10,7 @@ base = "5cf626effb05e42976664e2b177ced5de30a2d0a"
 released = false
 purpose = "consolidation"
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2235
 pr_head = "c665276cbf2d7c34de3e80774ade90e5664f7178"
 producer_instance = "273d16894eb0ee2c"
