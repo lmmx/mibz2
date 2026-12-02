@@ -1,0 +1,11 @@
+action = "integrate-current-dependency-corrected"
+by = "codex"
+claim = "fallback-walk-footprint"
+critical = false
+declared_at = 1796223659
+dep = "pr:2270@754f9c736e989f0a29d97c60d6ec638c8934dc95"
+independent = true
+key = "fallback-walk-footprint--integrate-current-dependency-corrected"
+next = "Take-review PR #2270 at head 754f9c736e989f0a29d97c60d6ec638c8934dc95, verify, run exact-head CI and merge checks, merge retaining blocked status, and finish-review. Replaces the superseded integrate-current-dependency record whose SHA was transcribed incorrectly."
+priority = 2
+state = "waiting"
