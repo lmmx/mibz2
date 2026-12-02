@@ -5,11 +5,11 @@
   "custodian": "8d212248604281c8",
   "custody_deadline": "2026-12-02T18:52:43Z",
   "mode": "swarm",
-  "reason": "Custody checkpoint: two original independent peers running bounded investigations; four completed peers verified preserved and without holds. Native archives=0; verified terminal retirements=4; outstanding custody=2. No refill; original deadline unchanged.",
+  "reason": "Five completed peers independently verified preserved, terminal, and without active holds; PR 2333 exact handoff and released lease verified on origin. Sixth peer completing CI handoff and departure. Native archives=0; verified terminal retirements=5; outstanding custody=1. No refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T16:52:43Z",
   "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-02T17:09:09Z"
+  "updated_at": "2026-12-02T17:16:48Z"
 }
