@@ -73,3 +73,11 @@ The follow-on mathematical opportunity is detecting/constructing affine distance
 fibres directly from a real run-space map while preserving ordered labels. Its
 discovery, common-word certification, fallback and conversion costs are unknown;
 no new claim, hardware run or implementation authority is implied.
+
+## Implementation alignment after run 2
+
+Source review found that the first implementation binary-searched every output
+piece, whereas the stated O(Bf log(Bg+1)+Braw) record bound assumes one search
+per f band followed by a forward g cursor. Replace the repeated search with
+that cursor and repeat the same exactness suite. This changes no contract,
+frozen decision rule or prior verdict; run 2 remains evidence for `ff894ba2`.

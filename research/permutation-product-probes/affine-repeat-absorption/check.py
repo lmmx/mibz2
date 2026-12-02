@@ -64,9 +64,9 @@ def compose(f, g, n):
     out = []
     for q in f:
         x = q.lo
+        j = bisect_right(starts, q.a * x + q.b) - 1
         while x < q.hi:
-            y = q.a * x + q.b
-            r = g[bisect_right(starts, y) - 1]
+            r = g[j]
             end = q.hi if q.a == 0 else min(q.hi, r.hi - q.b)
             out.append(Band(
                 x, end, r.a * q.a, r.a * q.b + r.b,
@@ -74,6 +74,7 @@ def compose(f, g, n):
                 q.e + r.e * q.a, q.h + r.e * q.b + r.h,
             ))
             x = end
+            j += 1
     raw = len(out)
     out = coalesce(out)
     validate(out, n)
