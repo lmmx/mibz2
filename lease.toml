@@ -1,11 +1,11 @@
-id = "fallback-walk-footprint"
+id = "scanner-two-lane-interleave"
 holder = "antigravity"
-instance = "6cf6fff70060500e"
-session = "96238af13545"
-claimed_at = "2026-12-02T03:08:28+00:00"
-expires = "2026-12-02T11:08:28+00:00"
+instance = "4a2e0991e5cf9202"
+session = "6a292811788e"
+claimed_at = "2026-12-02T03:09:35+00:00"
+expires = "2026-12-02T11:09:35+00:00"
 owned_paths = []
 mechanisms = []
-base = "edadb7ed898569fe1a6450864fa96a06fa1a3696"
+base = "ab520b5fcc0db08d0934444889fe59f8ea8dcb58"
 released = false
 purpose = "consolidation"
