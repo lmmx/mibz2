@@ -13,8 +13,8 @@ mod open_core;
 
 use constructors::{
     construct_v0_fl_chase, construct_v1_back_trie, construct_v2_back_trie_mlp4,
-    consume_flat_c32_1lane, reference_top_3gram_from_column, ConstructScratch, FlatSpanMap,
-    PhaseTimings,
+    construct_v3_level_bwt, consume_flat_c32_1lane, reference_top_3gram_from_column,
+    ConstructScratch, FlatSpanMap, PhaseTimings,
 };
 use mibz2::bwt::{build, walk, TVector};
 use mibz2::stream::{Event, Scanner, SliceSource};
@@ -306,6 +306,7 @@ enum Arm {
     V0FlChase,
     V1BackTrie,
     V2BackTrieMlp4,
+    V3LevelBwt,
     CtrlDenseBwt,
 }
 
@@ -317,6 +318,7 @@ impl Arm {
             Arm::V0FlChase => "v0_fl_chase",
             Arm::V1BackTrie => "v1_back_trie",
             Arm::V2BackTrieMlp4 => "v2_back_trie_mlp4",
+            Arm::V3LevelBwt => "v3_level_bwt",
             Arm::CtrlDenseBwt => "ctrl_dense_bwt",
         }
     }
@@ -336,6 +338,8 @@ struct PassResult {
     wide_blks: usize,
     singleton_steps: u64,
     multi_nodes: u64,
+    pieces: u64,
+    levels: u64,
 }
 
 fn open_core_rep_bytes(core: &OpenCore, m: usize, wide: bool) -> (usize, usize) {
@@ -535,6 +539,9 @@ fn run_top3gram_arm(
             Arm::V2BackTrieMlp4 => {
                 construct_v2_back_trie_mlp4(&b.records, b.n, b.p, enforce_guard, scratch, map)
             }
+            Arm::V3LevelBwt => {
+                construct_v3_level_bwt(&b.records, b.n, b.p, enforce_guard, scratch, map)
+            }
             _ => unreachable!(),
         }
         .expect("construct top3gram");
@@ -542,6 +549,8 @@ fn run_top3gram_arm(
         pr.timings.add(cs.timings);
         pr.singleton_steps += cs.singleton_steps;
         pr.multi_nodes += cs.multi_nodes;
+        pr.pieces += cs.pieces;
+        pr.levels += cs.levels;
 
         if cs.declined {
             pr.declined_blks += 1;
@@ -646,6 +655,25 @@ fn verify_block_exact(
     construct_v0_fl_chase(&b.records, b.n, b.p, false, scratch, &mut m0).expect("v0");
     construct_v1_back_trie(&b.records, b.n, b.p, false, scratch, &mut m1).expect("v1");
     construct_v2_back_trie_mlp4(&b.records, b.n, b.p, false, scratch, &mut m2).expect("v2");
+    let mut m3 = FlatSpanMap::default();
+    construct_v3_level_bwt(&b.records, b.n, b.p, false, scratch, &mut m3).expect("v3");
+    assert_eq!(
+        (m3.l3 as usize, m3.r3 as usize),
+        ref_iv,
+        "{label}: v3 interval mismatch"
+    );
+    assert_eq!(m3.edges.len(), m0.edges.len(), "{label}: v3 m mismatch");
+    assert_eq!(m3.mark, m0.mark, "{label}: v3 mark mismatch");
+    assert_eq!(
+        m3.spans.len(),
+        m2.spans.len(),
+        "{label}: v3 word count mismatch"
+    );
+    assert_eq!(
+        m3.spelling.len(),
+        m2.spelling.len(),
+        "{label}: v3 spelling bytes mismatch"
+    );
 
     assert_eq!(
         (m0.l3 as usize, m0.r3 as usize),
@@ -672,9 +700,10 @@ fn verify_block_exact(
         let e0 = m0.edge_at(u);
         assert_eq!(m1.edge_at(u), e0, "{label}: v1 edge mismatch at u={u}");
         assert_eq!(m2.edge_at(u), e0, "{label}: v2 edge mismatch at u={u}");
+        assert_eq!(m3.edge_at(u), e0, "{label}: v3 edge mismatch at u={u}");
     }
 
-    for (name, m) in [("v0", &m0), ("v1", &m1), ("v2", &m2)] {
+    for (name, m) in [("v0", &m0), ("v1", &m1), ("v2", &m2), ("v3", &m3)] {
         out.clear();
         consume_flat_c32_1lane(m, &mut out);
         assert_eq!(out, b.walked, "{label}: {name} decoded bytes mismatch");
@@ -724,7 +753,26 @@ fn cmd_exact(wikidata_path: Option<&str>) {
         &mut map
     )
     .is_err());
-    println!("invalid_inputs: 3/3 rejected PASS");
+    assert!(construct_v3_level_bwt(&[], 0, 0, false, &mut scratch, &mut map).is_err());
+    assert!(construct_v3_level_bwt(
+        &[(u16::from(b'a') << 8) | 1],
+        1,
+        1,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v3_level_bwt(
+        &[(u16::from(b'a') << 8) | 2],
+        1,
+        0,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    println!("invalid_inputs: 3/3 rejected PASS (v0/v1/v2), 3/3 rejected PASS (v3)");
 
     fn next_perm(a: &mut [u8]) -> bool {
         let n = a.len();
@@ -1140,6 +1188,23 @@ fn run_suite(
                     m.multi_nodes
                 );
             }
+            if matches!(arm, Arm::V3LevelBwt) {
+                println!(
+                    "  meta {:<18}: struct_B={} dict_B={} total_B={} distinct_V={} u1_vis={} u1_B={} wide={} width1_pieces={} nodes={} pieces={} levels={}",
+                    arm.name(),
+                    m.struct_bytes,
+                    m.dict_bytes,
+                    m.struct_bytes + m.dict_bytes,
+                    m.distinct_words,
+                    m.u1_visits,
+                    m.u1_bytes,
+                    m.wide_blks,
+                    m.singleton_steps,
+                    m.multi_nodes,
+                    m.pieces,
+                    m.levels
+                );
+            }
         }
         if ctrl4_spread > 0.0 {
             let valid = if ctrl4_spread <= 1.25 {
@@ -1167,7 +1232,8 @@ fn main() {
             let path = args.get(2).map(|s| s.as_str());
             cmd_exact(path);
         }
-        "bench" => {
+        "bench" | "bench3" => {
+            let v3_cmd = args[1] == "bench3";
             let path = args.get(2).expect("missing WIKIDATA.bz2 path");
             let mut repeats = 7usize;
             let mut split = "heldout".to_string();
@@ -1206,13 +1272,17 @@ fn main() {
                 .unwrap();
                 f
             });
-            let arms = [
-                Arm::CtrlOpen1L,
-                Arm::CtrlOpen4L,
-                Arm::V0FlChase,
-                Arm::V1BackTrie,
-                Arm::V2BackTrieMlp4,
-            ];
+            let arms: Vec<Arm> = if v3_cmd {
+                vec![Arm::CtrlOpen4L, Arm::V2BackTrieMlp4, Arm::V3LevelBwt]
+            } else {
+                vec![
+                    Arm::CtrlOpen1L,
+                    Arm::CtrlOpen4L,
+                    Arm::V0FlChase,
+                    Arm::V1BackTrie,
+                    Arm::V2BackTrieMlp4,
+                ]
+            };
             run_suite(
                 &format!("wikidata_{split}"),
                 slice,
@@ -1225,7 +1295,8 @@ fn main() {
                 raw_file.as_mut(),
             );
         }
-        "guards" => {
+        "guards" | "guards3" => {
+            let v3_cmd = args[1] == "guards3";
             let mut repeats = 5usize;
             let mut raw_tsv: Option<String> = None;
             let mut i = 2;
@@ -1256,13 +1327,22 @@ fn main() {
             let text_ref: Vec<&BlockData> = g_text.iter().collect();
             let rand_ref: Vec<&BlockData> = g_rand.iter().collect();
 
-            let arms = [
-                Arm::CtrlDenseBwt,
-                Arm::CtrlOpen4L,
-                Arm::V0FlChase,
-                Arm::V1BackTrie,
-                Arm::V2BackTrieMlp4,
-            ];
+            let arms: Vec<Arm> = if v3_cmd {
+                vec![
+                    Arm::CtrlDenseBwt,
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V3LevelBwt,
+                ]
+            } else {
+                vec![
+                    Arm::CtrlDenseBwt,
+                    Arm::CtrlOpen4L,
+                    Arm::V0FlChase,
+                    Arm::V1BackTrie,
+                    Arm::V2BackTrieMlp4,
+                ]
+            };
             run_suite(
                 "guard_runs",
                 &runs_ref,
@@ -1296,6 +1376,37 @@ fn main() {
                 true,
                 raw_file.as_mut(),
             );
+        }
+        "profile" => {
+            // Untimed diagnostic for instruction-count profilers: construct only.
+            let path = args.get(2).expect("missing WIKIDATA.bz2 path");
+            let arm = args.get(3).expect("missing arm").as_str();
+            let k: usize = args.get(4).map_or(117, |v| v.parse().expect("block count"));
+            let blocks = load_bz2_blocks(path, false, false);
+            let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+            let mut scratch = ConstructScratch::default();
+            let mut map = FlatSpanMap::default();
+            let mut words = 0usize;
+            for b in &admitted[..k.min(TRAIN_SPLIT_BLOCKS)] {
+                let cs = match arm {
+                    "v2" => construct_v2_back_trie_mlp4(
+                        &b.records,
+                        b.n,
+                        b.p,
+                        true,
+                        &mut scratch,
+                        &mut map,
+                    ),
+                    "v3" => {
+                        construct_v3_level_bwt(&b.records, b.n, b.p, true, &mut scratch, &mut map)
+                    }
+                    other => panic!("unknown arm {other}"),
+                }
+                .expect("construct");
+                black_box(&cs);
+                words += map.spans.len();
+            }
+            println!("profile arm={arm} blocks={k} words={words}");
         }
         other => panic!("unknown subcommand: {other}"),
     }

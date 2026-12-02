@@ -4,6 +4,7 @@
 //!   - `v0_fl_chase`: direct packed-FL online baseline with flat open-addressing WordTable
 //!   - `v1_back_trie`: zero-FL, zero-HashMap packed-u64 L-run backward-LF affine-segment trie
 //!   - `v2_back_trie_mlp4`: `v1_back_trie` + 4-way software-pipelined singleton MLP chase
+//!   - `v3_level_bwt`: level-synchronous backward trie in BWT order (protocol-v3.md)
 //!
 //! Standalone probe: `#![forbid(unsafe_code)]`, zero edits to `src/`.
 
@@ -232,6 +233,8 @@ pub struct ConstructStats {
     pub declined: bool,
     pub singleton_steps: u64,
     pub multi_nodes: u64,
+    pub pieces: u64,
+    pub levels: u64,
 }
 
 #[derive(Clone, Copy)]
@@ -300,6 +303,8 @@ pub struct ConstructScratch {
     pending_singletons: Vec<PendingSingleton>,
     suffix_arena: Vec<u8>,
     mlp_lanes: [MlpLane; 4],
+    // v3 level-synchronous scratch
+    lvl: LevelScratch,
 }
 
 impl Default for ConstructScratch {
@@ -331,6 +336,7 @@ impl Default for ConstructScratch {
                 MlpLane::default(),
                 MlpLane::default(),
             ],
+            lvl: LevelScratch::default(),
         }
     }
 }
@@ -1563,6 +1569,376 @@ pub fn construct_v2_back_trie_mlp4(
     out_map: &mut FlatSpanMap,
 ) -> Result<ConstructStats, &'static str> {
     construct_back_trie_impl::<true>(records, n, orig_ptr, enforce_guard, scratch, out_map)
+}
+
+// ---------------------------------------------------------------------------
+// Arm v3_level_bwt: level-synchronous backward-LF trie in increasing BWT order
+// (protocol-v3.md). Frontier pieces are kept sorted by `lo` via byte-radix
+// per-byte lists (LF_c is order preserving), so the `runs` cursor is monotone
+// within a level; node identity comes from adjacency; spellings come from
+// parent pointers. No DFS stack, linked lists, word stack or suffix arena.
+// ---------------------------------------------------------------------------
+
+const NO_NODE: u32 = u32::MAX;
+
+#[derive(Clone, Copy)]
+struct Piece {
+    lo: u32,
+    hi: u32,
+    dst: u32,
+    node: u32,
+}
+
+pub struct LevelScratch {
+    cur: Vec<Vec<Piece>>,
+    next: Vec<Vec<Piece>>,
+    node_parent: Vec<u32>,
+    node_byte: Vec<u8>,
+    last_parent: [u32; 256],
+    last_child: [u32; 256],
+    last_leaf: [bool; 256],
+}
+
+impl Default for LevelScratch {
+    fn default() -> Self {
+        Self {
+            cur: vec![Vec::new(); 256],
+            next: vec![Vec::new(); 256],
+            node_parent: Vec::new(),
+            node_byte: Vec::new(),
+            last_parent: [NO_NODE; 256],
+            last_child: [0; 256],
+            last_leaf: [false; 256],
+        }
+    }
+}
+
+impl LevelScratch {
+    /// Retained capacities (monotone, so this is also the peak); conservative.
+    fn retained_bytes(&self) -> usize {
+        let lists: usize = self
+            .cur
+            .iter()
+            .chain(self.next.iter())
+            .map(|v| v.capacity() * std::mem::size_of::<Piece>())
+            .sum();
+        lists + self.node_parent.capacity() * 4 + self.node_byte.capacity() + 256 * 9
+    }
+}
+
+/// Mints the word `c · bytes(parent) · bytes(grandparent) …` (forward order).
+#[inline(always)]
+fn mint_word_chain(
+    c: u8,
+    parent: u32,
+    node_parent: &[u32],
+    node_byte: &[u8],
+    spans: &mut Vec<u64>,
+    spelling: &mut Vec<u8>,
+) -> u32 {
+    let code = spans.len() as u32;
+    let start = spelling.len() as u32;
+    spelling.push(c);
+    let mut q = parent;
+    loop {
+        let pp = node_parent[q as usize];
+        if pp == NO_NODE {
+            break;
+        }
+        spelling.push(node_byte[q as usize]);
+        q = pp;
+    }
+    let len = spelling.len() as u32 - start;
+    spans.push((u64::from(len) << 32) | u64::from(start));
+    code
+}
+
+#[allow(clippy::too_many_arguments)]
+#[inline(always)]
+fn write_leaf_piece(
+    code: u32,
+    lo: u32,
+    hi: u32,
+    dst: u32,
+    geom: &AnchorGeom,
+    wide: &mut bool,
+    out_map: &mut FlatSpanMap,
+    filled_mask: &mut [bool],
+) {
+    debug_assert!(lo >= geom.l3 && hi <= geom.r3);
+    if !*wide && (code as usize) >= geom.code_cap {
+        ensure_wide_if_needed(code, geom, wide, out_map, filled_mask);
+    }
+    let u_start = ((lo - geom.l3) + geom.anc_off) as usize;
+    let w = (hi - lo) as usize;
+    let mut d = dst;
+    if !*wide {
+        let code_shifted = code << geom.bits;
+        for slot in &mut out_map.edges[u_start..u_start + w] {
+            *slot = code_shifted | d;
+            d += 1;
+        }
+    } else {
+        for k in 0..w {
+            out_map.edges[u_start + k] = d;
+            out_map.extra[u_start + k] = code;
+            d += 1;
+        }
+    }
+    if !filled_mask.is_empty() {
+        filled_mask[u_start..u_start + w].fill(true);
+    }
+}
+
+pub fn construct_v3_level_bwt(
+    records: &[u16],
+    n: usize,
+    orig_ptr: u32,
+    enforce_guard: bool,
+    scratch: &mut ConstructScratch,
+    out_map: &mut FlatSpanMap,
+) -> Result<ConstructStats, &'static str> {
+    let mut stats = ConstructStats::default();
+    let t0 = Instant::now();
+    let disc = discover_top_3gram_from_runs(records, n, orig_ptr, scratch)?;
+    let t1 = Instant::now();
+    stats.timings.discover_ns = t1.duration_since(t0).as_nanos() as u64;
+
+    if !passes_density_guard(disc.l3, disc.r3, n, enforce_guard) {
+        stats.declined = true;
+        stats.peak_scratch_bytes = scratch.phase1_bytes();
+        return Ok(stats);
+    }
+
+    build_packed_runs(n, &disc, scratch);
+    let t2 = Instant::now();
+    stats.timings.table_ns = t2.duration_since(t1).as_nanos() as u64;
+
+    let geom = AnchorGeom::new(disc.l3, disc.r3, orig_ptr);
+    out_map.n = n;
+    out_map.mark = geom.mark;
+    out_map.bits = geom.bits;
+    out_map.l3 = disc.l3;
+    out_map.r3 = disc.r3;
+    out_map.edges.clear();
+    out_map.edges.resize(geom.m, 0);
+    out_map.extra.clear();
+    out_map.spans.clear();
+    out_map.spelling.clear();
+
+    let mut filled_mask: Vec<bool> = if geom.code_cap <= geom.m {
+        vec![false; geom.m]
+    } else {
+        Vec::new()
+    };
+    let mut wide = false;
+
+    let runs = &scratch.runs;
+    let bucket_run = &scratch.bucket_run;
+    let lv = &mut scratch.lvl;
+    lv.node_parent.clear();
+    lv.node_byte.clear();
+    lv.last_parent = [NO_NODE; 256];
+    for v in lv.cur.iter_mut().chain(lv.next.iter_mut()) {
+        v.clear();
+    }
+
+    // Roots: node 0 = [l3, r3), node 1 = {orig_ptr} when outside.
+    lv.node_parent.push(NO_NODE);
+    lv.node_byte.push(0);
+    lv.node_parent.push(NO_NODE);
+    lv.node_byte.push(0);
+    let mut cur_mask = [0u64; 4];
+    {
+        let root_list = &mut lv.cur[0];
+        let len3 = disc.r3 - disc.l3;
+        let root1 = Piece {
+            lo: disc.l3,
+            hi: disc.r3,
+            dst: geom.anc_off,
+            node: 0,
+        };
+        let root2 = Piece {
+            lo: orig_ptr,
+            hi: orig_ptr + 1,
+            dst: geom.mark,
+            node: 1,
+        };
+        if geom.orig_outside && orig_ptr < disc.l3 {
+            root_list.push(root2);
+        }
+        if len3 >= 1 {
+            root_list.push(root1);
+        }
+        if geom.orig_outside && orig_ptr >= disc.r3 {
+            root_list.push(root2);
+        }
+        if !root_list.is_empty() {
+            cur_mask[0] |= 1;
+        }
+    }
+
+    let l3 = geom.l3;
+    let r3 = geom.r3;
+    let orig_outside = geom.orig_outside;
+
+    while cur_mask != [0u64; 4] {
+        stats.levels += 1;
+        let mut next_mask = [0u64; 4];
+        let mut j = 0usize;
+        for (wi, &word) in cur_mask.iter().enumerate() {
+            let mut bitsw = word;
+            while bitsw != 0 {
+                let c_list = (wi << 6) | bitsw.trailing_zeros() as usize;
+                bitsw &= bitsw - 1;
+                let list = std::mem::take(&mut lv.cur[c_list]);
+                for p in list.iter() {
+                    stats.pieces += 1;
+                    if p.hi - p.lo == 1 {
+                        stats.singleton_steps += 1;
+                    }
+                    let mut a = p.lo;
+                    let bj = bucket_run[(a >> BUCKET_SHIFT) as usize] as usize;
+                    if bj > j {
+                        j = bj;
+                    }
+                    while (runs[j] & ROW_MASK as u64) as u32 <= a {
+                        j += 1;
+                    }
+                    loop {
+                        let run = runs[j];
+                        let r_end = (run & ROW_MASK as u64) as u32;
+                        let b = p.hi.min(r_end);
+                        let delta = ((run >> 20) & ROW_MASK as u64) as u32;
+                        let c = (run >> 40) as u8;
+                        let ci = usize::from(c);
+                        let x0 = a.wrapping_add(delta) & ROW_MASK;
+                        let x1 = x0 + (b - a);
+                        let nd = p.dst + (a - p.lo);
+
+                        // Emit child segment(s) [x0, x1) for (p.node, c).
+                        let mut segs: [(u32, u32, u32); 2] = [(x0, x1, nd), (0, 0, 0)];
+                        let mut nseg = 1usize;
+                        if orig_outside && x0 <= orig_ptr && orig_ptr < x1 {
+                            let code = mint_word_chain(
+                                c,
+                                p.node,
+                                &lv.node_parent,
+                                &lv.node_byte,
+                                &mut out_map.spans,
+                                &mut out_map.spelling,
+                            );
+                            let orig_dst = nd + (orig_ptr - x0);
+                            write_single_edge(
+                                geom.mark as usize,
+                                orig_dst,
+                                code,
+                                &geom,
+                                &mut wide,
+                                out_map,
+                                &mut filled_mask,
+                            );
+                            nseg = 0;
+                            if x0 < orig_ptr {
+                                segs[nseg] = (x0, orig_ptr, nd);
+                                nseg += 1;
+                            }
+                            if orig_ptr + 1 < x1 {
+                                segs[nseg] = (orig_ptr + 1, x1, orig_dst + 1);
+                                nseg += 1;
+                            }
+                        }
+                        for &(lo, hi, dst) in &segs[..nseg] {
+                            if lv.last_parent[ci] == p.node {
+                                if lv.last_leaf[ci] {
+                                    write_leaf_piece(
+                                        lv.last_child[ci],
+                                        lo,
+                                        hi,
+                                        dst,
+                                        &geom,
+                                        &mut wide,
+                                        out_map,
+                                        &mut filled_mask,
+                                    );
+                                } else {
+                                    lv.next[ci].push(Piece {
+                                        lo,
+                                        hi,
+                                        dst,
+                                        node: lv.last_child[ci],
+                                    });
+                                }
+                            } else {
+                                lv.last_parent[ci] = p.node;
+                                if lo >= l3 && lo < r3 {
+                                    // Dichotomy: the whole child is a leaf word.
+                                    let code = mint_word_chain(
+                                        c,
+                                        p.node,
+                                        &lv.node_parent,
+                                        &lv.node_byte,
+                                        &mut out_map.spans,
+                                        &mut out_map.spelling,
+                                    );
+                                    lv.last_leaf[ci] = true;
+                                    lv.last_child[ci] = code;
+                                    write_leaf_piece(
+                                        code,
+                                        lo,
+                                        hi,
+                                        dst,
+                                        &geom,
+                                        &mut wide,
+                                        out_map,
+                                        &mut filled_mask,
+                                    );
+                                } else {
+                                    let id = lv.node_parent.len() as u32;
+                                    lv.node_parent.push(p.node);
+                                    lv.node_byte.push(c);
+                                    stats.multi_nodes += 1;
+                                    lv.last_leaf[ci] = false;
+                                    lv.last_child[ci] = id;
+                                    lv.next[ci].push(Piece {
+                                        lo,
+                                        hi,
+                                        dst,
+                                        node: id,
+                                    });
+                                    next_mask[ci >> 6] |= 1u64 << (ci & 63);
+                                }
+                            }
+                        }
+
+                        if b == p.hi {
+                            break;
+                        }
+                        a = b;
+                        j += 1;
+                    }
+                }
+                let mut list = list;
+                list.clear();
+                lv.cur[c_list] = list;
+            }
+        }
+        std::mem::swap(&mut lv.cur, &mut lv.next);
+        cur_mask = next_mask;
+    }
+
+    let t3 = Instant::now();
+    stats.timings.prop_ns = t3.duration_since(t2).as_nanos() as u64;
+
+    out_map
+        .spelling
+        .resize(out_map.spelling.len() + INLINE32, 0);
+    let t4 = Instant::now();
+    stats.timings.pad_ns = t4.duration_since(t3).as_nanos() as u64;
+
+    stats.peak_scratch_bytes =
+        scratch.runs.len() * 8 + scratch.bucket_run.len() * 4 + scratch.lvl.retained_bytes();
+    Ok(stats)
 }
 
 #[cfg(test)]

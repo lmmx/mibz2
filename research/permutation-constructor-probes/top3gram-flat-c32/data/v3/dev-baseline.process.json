@@ -1,0 +1,28 @@
+{
+ "argv": [
+  "taskset",
+  "-c",
+  "2",
+  "target/release/top3gram-flat-c32",
+  "bench3",
+  "/home/user/mibz2/target/corpora/wikidata.bz2",
+  "--split",
+  "train",
+  "--repeats",
+  "3",
+  "--raw-tsv",
+  "data/v3/dev-baseline-repeats.tsv"
+ ],
+ "binary_sha256": "f72d550098261cdcb661ed0f7907bb30863a357d5f7c435a6f63063fbdf54035",
+ "returncode": 0,
+ "wall_s": 12.405,
+ "user_s": 12.16099,
+ "system_s": 0.170345,
+ "maxrss_kib": 316548,
+ "minflt": 99512,
+ "majflt": 2,
+ "nvcsw": 5,
+ "nivcsw": 23,
+ "loadavg_before": "0.56 0.40 0.24 1/113 9009",
+ "loadavg_after": "0.63 0.42 0.25 1/116 9014"
+}

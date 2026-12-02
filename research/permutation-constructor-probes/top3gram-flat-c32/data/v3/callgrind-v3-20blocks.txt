@@ -1,0 +1,723 @@
+--------------------------------------------------------------------------------
+Profile data file 'cg.v3.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 1785729916
+Trigger: Program termination
+Profiled target:  /home/user/mibz2/target/top3-prof/release/top3gram-flat-c32 profile /home/user/mibz2/target/corpora/wikidata.bz2 v3 20 (PID 9215, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+848,538,294 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+373,341,649 (44.00%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt [/home/user/mibz2/target/top3-prof/release/top3gram-flat-c32]
+101,069,397 (11.91%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+ 69,495,826 ( 8.19%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+ 56,917,792 ( 6.71%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+ 43,732,807 ( 5.15%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs [/home/user/mibz2/target/top3-prof/release/top3gram-flat-c32]
+ 28,712,860 ( 3.38%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+ 28,637,223 ( 3.37%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+ 24,713,986 ( 2.91%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::build_packed_runs [/home/user/mibz2/target/top3-prof/release/top3gram-flat-c32]
+ 16,926,290 ( 1.99%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/open_core.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+ 15,281,586 ( 1.80%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+ 12,379,253 ( 1.46%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+ 10,692,224 ( 1.26%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+  8,789,240 ( 1.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  8,547,649 ( 1.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  8,347,823 ( 0.98%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+  7,418,866 ( 0.87%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:top3gram_flat_c32::constructors::build_packed_runs
+  6,989,814 ( 0.82%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:top3gram_flat_c32::constructors::build_packed_runs
+  6,869,569 ( 0.81%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  3,708,969 ( 0.44%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:top3gram_flat_c32::constructors::construct_v3_level_bwt
+  2,443,428 ( 0.29%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  2,119,838 ( 0.25%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:top3gram_flat_c32::constructors::build_packed_runs
+  2,119,774 ( 0.25%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:top3gram_flat_c32::constructors::build_packed_runs
+  2,061,222 ( 0.24%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/open_core.rs
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 157 ----------------------------------------
+        .                   start
+        .               })
+        .           }
+        .           
+        .           #[inline(always)]
+        .           pub fn maximal(records: &[u16], mut visit: impl FnMut(u8, u32, u32)) {
+        .               let mut pos = 0;
+        .               let mut i = 0;
+2,119,664 ( 0.25%)      while i < records.len() {
+        .                   let rec = records[i];
+2,119,624 ( 0.25%)          let c = (rec >> 8) as u8;
+1,059,812 ( 0.12%)          let mut width = u32::from(rec & 255);
+        .                   i += 1;
+8,138,947 ( 0.96%)          while i < records.len() && (records[i] >> 8) as u8 == c {
+  205,818 ( 0.02%)              width += u32::from(records[i] & 255);
+        .                       i += 1;
+        .                   }
+        .                   visit(c, pos, width);
+        .                   pos += width;
+        .               }
+        .           }
+        .           
+        .           #[inline(always)]
+-- line 179 ----------------------------------------
+
+3,282,425 ( 0.39%)  <counts for unidentified lines in /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/open_core.rs>
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs
+--------------------------------------------------------------------------------
+Ir                   
+
+-- line 380 ----------------------------------------
+          .           
+          .           pub struct Discovery {
+          .               pub r: usize,
+          .               pub starts: [u32; 256],
+          .               pub l3: u32,
+          .               pub r3: u32,
+          .           }
+          .           
+        180 ( 0.00%)  pub fn discover_top_3gram_from_runs(
+          .               records: &[u16],
+          .               n: usize,
+          .               orig_ptr: u32,
+          .               scratch: &mut ConstructScratch,
+          .           ) -> Result<Discovery, &'static str> {
+         60 ( 0.00%)      if n == 0 || n > MAX_BLOCK_N {
+          .                   return Err("invalid block length n");
+          .               }
+         60 ( 0.00%)      if orig_ptr as usize >= n {
+          .                   return Err("orig_ptr out of range");
+          .               }
+          .           
+          .               // Pass 1a: merge maximal L-runs and count bytes
+          .               scratch.run_pos.clear();
+          .               scratch.run_byte.clear();
+         60 ( 0.00%)      let mut counts = [0u32; 256];
+      1,560 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms (20x)
+          .               let mut total_pos = 0u32;
+          .               maximal(records, |c, pos, width| {
+          .                   scratch.run_pos.push(pos);
+          .                   scratch.run_byte.push(c);
+  1,059,812 ( 0.12%)          counts[usize::from(c)] += width;
+  1,059,812 ( 0.12%)          total_pos = pos + width;
+          .               });
+         60 ( 0.00%)      if total_pos as usize != n {
+          .                   return Err("records total width != n");
+          .               }
+          .               scratch.run_pos.push(total_pos);
+          .               let r = scratch.run_byte.len();
+          .           
+         80 ( 0.00%)      let mut starts = [0u32; 256];
+      1,560 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms (20x)
+          .               let mut acc = 0u32;
+          .               for c in 0..256 {
+      5,120 ( 0.00%)          starts[c] = acc;
+      5,120 ( 0.00%)          acc += counts[c];
+          .               }
+          .           
+          .               // Pass 1b: collect non-empty 2-gram interval lengths in exact lexicographic (c1, c2) order
+         60 ( 0.00%)      for v in &mut scratch.two_grams {
+          .                   v.clear();
+          .               }
+         80 ( 0.00%)      let mut in_bkt = [0u32; 256];
+      1,560 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms (20x)
+          .               scratch.touched.clear();
+          .               let mut j = 0usize;
+          .               let mut y = 0u32;
+          .               for c2 in 0..256 {
+     10,240 ( 0.00%)          let c2_end = starts[c2] + counts[c2];
+  1,070,216 ( 0.13%)          while y < c2_end {
+  2,119,952 ( 0.25%)              let r_end = scratch.run_pos[j + 1];
+          .                       let step_end = r_end.min(c2_end);
+          .                       let ov = step_end - y;
+  1,059,976 ( 0.12%)              let c1 = scratch.run_byte[j] as usize;
+  3,179,928 ( 0.37%)              if in_bkt[c1] == 0 {
+          .                           scratch.touched.push(c1 as u8);
+          .                       }
+  2,119,952 ( 0.25%)              in_bkt[c1] += ov;
+          .                       y = step_end;
+  2,119,952 ( 0.25%)              if y == r_end {
+          .                           j += 1;
+          .                       }
+          .                   }
+     34,061 ( 0.00%)          for &c1b in &scratch.touched {
+          .                       let c1 = usize::from(c1b);
+     34,061 ( 0.00%)              scratch.two_grams[c1].push(in_bkt[c1]);
+     34,061 ( 0.00%)              in_bkt[c1] = 0;
+          .                   }
+          .                   scratch.touched.clear();
+          .               }
+          .           
+          .               // Pass 1c: sweep L-runs across 2-gram intervals to find exact top 3-gram interval (l3, r3)
+        100 ( 0.00%)      let mut cur_dst = starts;
+      2,500 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (20x)
+          .               let mut best_len = 0u32;
+          .               let mut best_lo = 0u32;
+          .               j = 0;
+          .               y = 0;
+          .               for c1 in 0..256 {
+          .                   let tg_len = scratch.two_grams[c1].len();
+          .                   for ti in 0..tg_len {
+     34,061 ( 0.00%)              let len2 = scratch.two_grams[c1][ti];
+     34,061 ( 0.00%)              let end2 = y + len2;
+  1,133,494 ( 0.13%)              while y < end2 {
+  2,130,744 ( 0.25%)                  let r_end = scratch.run_pos[j + 1];
+          .                           let step_end = r_end.min(end2);
+          .                           let ov = step_end - y;
+  1,065,372 ( 0.13%)                  let c0 = scratch.run_byte[j] as usize;
+  3,196,116 ( 0.38%)                  if in_bkt[c0] == 0 {
+          .                               scratch.touched.push(c0 as u8);
+          .                           }
+  3,196,116 ( 0.38%)                  in_bkt[c0] += ov;
+  1,065,372 ( 0.13%)                  cur_dst[c0] += ov;
+          .                           y = step_end;
+  2,130,744 ( 0.25%)                  if y == r_end {
+          .                               j += 1;
+          .                           }
+          .                       }
+    255,662 ( 0.03%)              for &c0b in &scratch.touched {
+          .                           let c0 = usize::from(c0b);
+    511,324 ( 0.06%)                  let len3 = in_bkt[c0];
+    255,662 ( 0.03%)                  let hi3 = cur_dst[c0];
+    255,662 ( 0.03%)                  let lo3 = hi3 - len3;
+  1,071,649 ( 0.13%)                  if len3 > best_len || (len3 == best_len && lo3 < best_lo) {
+          .                               best_len = len3;
+          .                               best_lo = lo3;
+          .                           }
+    276,486 ( 0.03%)                  in_bkt[c0] = 0;
+          .                       }
+          .                       scratch.touched.clear();
+          .                   }
+          .               }
+          .           
+        160 ( 0.00%)      Ok(Discovery {
+      2,500 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (20x)
+          .                   r,
+          .                   starts,
+          .                   l3: best_lo,
+         40 ( 0.00%)          r3: best_lo + best_len,
+          .               })
+        180 ( 0.00%)  }
+          .           
+          .           /// Brute-force reference top-3-gram finder on explicit `fl` and `f_byte` (for exactness tests).
+          .           pub fn reference_top_3gram_from_column(l: &[u8]) -> (usize, usize) {
+          .               let n = l.len();
+          .               if n == 0 {
+          .                   return (0, 0);
+          .               }
+          .               let mut counts = [0usize; 256];
+-- line 512 ----------------------------------------
+-- line 571 ----------------------------------------
+          .               mark: u32,
+          .               m: usize,
+          .               bits: u32,
+          .               code_cap: usize,
+          .           }
+          .           
+          .           impl AnchorGeom {
+          .               fn new(l3: u32, r3: u32, orig_ptr: u32) -> Self {
+        119 ( 0.00%)          let orig_outside = orig_ptr < l3 || orig_ptr >= r3;
+         38 ( 0.00%)          let len3 = r3 - l3;
+         20 ( 0.00%)          let (anc_off, mark, m) = if !orig_outside {
+          .                       (0, orig_ptr - l3, len3 as usize)
+          1 ( 0.00%)          } else if orig_ptr < l3 {
+          5 ( 0.00%)              (1, 0, (len3 + 1) as usize)
+          .                   } else {
+         72 ( 0.00%)              (0, len3, (len3 + 1) as usize)
+          .                   };
+        140 ( 0.00%)          let bits = if m <= 1 {
+          .                       1
+          .                   } else {
+          .                       ((m - 1).ilog2() + 1).max(1)
+          .                   };
+        160 ( 0.00%)          let code_cap = 1usize << (32 - bits);
+          .                   Self {
+          .                       l3,
+          .                       r3,
+          .                       orig_ptr,
+          .                       orig_outside,
+          .                       anc_off,
+          .                       mark,
+          .                       m,
+-- line 601 ----------------------------------------
+-- line 636 ----------------------------------------
+          .                       self.orig_ptr
+          .                   }
+          .               }
+          .           }
+          .           
+          .           /// Checks the post-discovery density guard (`m * 200 >= n`).
+          .           #[inline(always)]
+          .           fn passes_density_guard(l3: u32, r3: u32, n: usize, enforce_guard: bool) -> bool {
+         40 ( 0.00%)      if !enforce_guard {
+          .                   return true;
+          .               }
+         40 ( 0.00%)      let m3 = (r3 - l3) as usize;
+         40 ( 0.00%)      m3 * 200 >= n
+          .           }
+          .           
+          .           // ---------------------------------------------------------------------------
+          .           // Arm v0_fl_chase: Direct Packed-FL Online Baseline + Flat Open-Addressing WordTable
+          .           // ---------------------------------------------------------------------------
+          .           
+          .           #[inline(always)]
+          .           fn hash_bytes(bytes: &[u8]) -> u64 {
+-- line 656 ----------------------------------------
+-- line 827 ----------------------------------------
+          .               stats.peak_scratch_bytes = scratch.v0_scratch_bytes();
+          .               Ok(stats)
+          .           }
+          .           
+          .           // ---------------------------------------------------------------------------
+          .           // Shared helper for v1 & v2: build packed u64 L-runs and L2-hot bucket_run[x >> 5]
+          .           // ---------------------------------------------------------------------------
+          .           
+        160 ( 0.00%)  fn build_packed_runs(n: usize, disc: &Discovery, scratch: &mut ConstructScratch) {
+         20 ( 0.00%)      let r = disc.r;
+          .               scratch.runs.clear();
+          .               scratch.runs.reserve(r);
+         60 ( 0.00%)      let num_buckets = (n >> BUCKET_SHIFT) + 2;
+          .               scratch.bucket_run.resize(num_buckets, 0);
+          .           
+         60 ( 0.00%)      let mut cur_dst = disc.starts;
+      2,500 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (20x)
+          .               let mut next_b = 0usize;
+          .               for j in 0..r {
+          .                   let pos = scratch.run_pos[j];
+  1,059,812 ( 0.12%)          let end = scratch.run_pos[j + 1];
+  1,059,812 ( 0.12%)          let c = scratch.run_byte[j];
+  1,059,812 ( 0.12%)          let dst = cur_dst[usize::from(c)];
+  4,239,248 ( 0.50%)          cur_dst[usize::from(c)] = dst + (end - pos);
+          .                   let delta = dst.wrapping_sub(pos) & ROW_MASK;
+          .                   let packed = u64::from(end) | (u64::from(delta) << 20) | (u64::from(c) << 40);
+          .                   scratch.runs.push(packed);
+  7,069,693 ( 0.83%)          while (next_b << BUCKET_SHIFT) < end as usize {
+    332,370 ( 0.04%)              scratch.bucket_run[next_b] = j as u32;
+    194,298 ( 0.02%)              next_b += 1;
+          .                   }
+          .               }
+        348 ( 0.00%)      while next_b < num_buckets {
+         34 ( 0.00%)          scratch.bucket_run[next_b] = (r.saturating_sub(1)) as u32;
+         34 ( 0.00%)          next_b += 1;
+          .               }
+        160 ( 0.00%)  }
+          .           
+          .           /// Ensures `wide` mode if `code >= code_cap`, unpacking previously written `edges` once.
+          .           #[inline(always)]
+          .           fn ensure_wide_if_needed(
+          .               code: u32,
+          .               geom: &AnchorGeom,
+          .               wide: &mut bool,
+          .               out_map: &mut FlatSpanMap,
+-- line 870 ----------------------------------------
+-- line 889 ----------------------------------------
+          .               u: usize,
+          .               next_u: u32,
+          .               code: u32,
+          .               geom: &AnchorGeom,
+          .               wide: &mut bool,
+          .               out_map: &mut FlatSpanMap,
+          .               filled_mask: &mut [bool],
+          .           ) {
+         76 ( 0.00%)      if !*wide && (code as usize) >= geom.code_cap {
+          .                   ensure_wide_if_needed(code, geom, wide, out_map, filled_mask);
+          .               }
+         76 ( 0.00%)      if !*wide {
+        114 ( 0.00%)          out_map.edges[u] = (code << geom.bits) | next_u;
+          .               } else {
+          .                   out_map.edges[u] = next_u;
+          .                   out_map.extra[u] = code;
+          .               }
+         19 ( 0.00%)      if !filled_mask.is_empty() {
+          .                   filled_mask[u] = true;
+          .               }
+          .           }
+          .           
+          .           #[inline(always)]
+          .           fn mint_word_rev(
+          .               first_byte: Option<u8>,
+          .               rev_tail: &[u8],
+-- line 914 ----------------------------------------
+-- line 1617 ----------------------------------------
+          .               /// Retained capacities (monotone, so this is also the peak); conservative.
+          .               fn retained_bytes(&self) -> usize {
+          .                   let lists: usize = self
+          .                       .cur
+          .                       .iter()
+          .                       .chain(self.next.iter())
+          .                       .map(|v| v.capacity() * std::mem::size_of::<Piece>())
+          .                       .sum();
+         60 ( 0.00%)          lists + self.node_parent.capacity() * 4 + self.node_byte.capacity() + 256 * 9
+         20 ( 0.00%)      }
+          .           }
+          .           
+          .           /// Mints the word `c · bytes(parent) · bytes(grandparent) …` (forward order).
+          .           #[inline(always)]
+          .           fn mint_word_chain(
+          .               c: u8,
+          .               parent: u32,
+          .               node_parent: &[u32],
+-- line 1634 ----------------------------------------
+-- line 1636 ----------------------------------------
+          .               spans: &mut Vec<u64>,
+          .               spelling: &mut Vec<u8>,
+          .           ) -> u32 {
+          .               let code = spans.len() as u32;
+          .               let start = spelling.len() as u32;
+          .               spelling.push(c);
+          .               let mut q = parent;
+          .               loop {
+ 26,047,251 ( 3.07%)          let pp = node_parent[q as usize];
+  3,530,267 ( 0.42%)          if pp == NO_NODE {
+          .                       break;
+          .                   }
+  9,650,136 ( 1.14%)          spelling.push(node_byte[q as usize]);
+          .                   q = pp;
+          .               }
+          .               let len = spelling.len() as u32 - start;
+          .               spans.push((u64::from(len) << 32) | u64::from(start));
+          .               code
+          .           }
+          .           
+          .           #[allow(clippy::too_many_arguments)]
+-- line 1656 ----------------------------------------
+-- line 1661 ----------------------------------------
+          .               hi: u32,
+          .               dst: u32,
+          .               geom: &AnchorGeom,
+          .               wide: &mut bool,
+          .               out_map: &mut FlatSpanMap,
+          .               filled_mask: &mut [bool],
+          .           ) {
+          .               debug_assert!(lo >= geom.l3 && hi <= geom.r3);
+    430,044 ( 0.05%)      if !*wide && (code as usize) >= geom.code_cap {
+          .                   ensure_wide_if_needed(code, geom, wide, out_map, filled_mask);
+          .               }
+    107,511 ( 0.01%)      let u_start = ((lo - geom.l3) + geom.anc_off) as usize;
+    215,022 ( 0.03%)      let w = (hi - lo) as usize;
+          .               let mut d = dst;
+    277,714 ( 0.03%)      if !*wide {
+    107,511 ( 0.01%)          let code_shifted = code << geom.bits;
+    537,555 ( 0.06%)          for slot in &mut out_map.edges[u_start..u_start + w] {
+    757,394 ( 0.09%)              *slot = code_shifted | d;
+    156,525 ( 0.02%)              d += 1;
+          .                   }
+          .               } else {
+          .                   for k in 0..w {
+          .                       out_map.edges[u_start + k] = d;
+          .                       out_map.extra[u_start + k] = code;
+          .                       d += 1;
+          .                   }
+          .               }
+    215,022 ( 0.03%)      if !filled_mask.is_empty() {
+          .                   filled_mask[u_start..u_start + w].fill(true);
+          .               }
+          .           }
+          .           
+        280 ( 0.00%)  pub fn construct_v3_level_bwt(
+          .               records: &[u16],
+          .               n: usize,
+          .               orig_ptr: u32,
+          .               enforce_guard: bool,
+          .               scratch: &mut ConstructScratch,
+          .               out_map: &mut FlatSpanMap,
+          .           ) -> Result<ConstructStats, &'static str> {
+          .               let mut stats = ConstructStats::default();
+          .               let t0 = Instant::now();
+        240 ( 0.00%)      let disc = discover_top_3gram_from_runs(records, n, orig_ptr, scratch)?;
+103,503,110 (12.20%)  => /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs (20x)
+        180 ( 0.00%)      let t1 = Instant::now();
+          .               stats.timings.discover_ns = t1.duration_since(t0).as_nanos() as u64;
+          .           
+         20 ( 0.00%)      if !passes_density_guard(disc.l3, disc.r3, n, enforce_guard) {
+          .                   stats.declined = true;
+          .                   stats.peak_scratch_bytes = scratch.phase1_bytes();
+          .                   return Ok(stats);
+          .               }
+          .           
+         40 ( 0.00%)      build_packed_runs(n, &disc, scratch);
+ 46,127,006 ( 5.44%)  => /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::build_packed_runs (20x)
+        160 ( 0.00%)      let t2 = Instant::now();
+          .               stats.timings.table_ns = t2.duration_since(t1).as_nanos() as u64;
+          .           
+          .               let geom = AnchorGeom::new(disc.l3, disc.r3, orig_ptr);
+         20 ( 0.00%)      out_map.n = n;
+         40 ( 0.00%)      out_map.mark = geom.mark;
+         20 ( 0.00%)      out_map.bits = geom.bits;
+         20 ( 0.00%)      out_map.l3 = disc.l3;
+         20 ( 0.00%)      out_map.r3 = disc.r3;
+          .               out_map.edges.clear();
+          .               out_map.edges.resize(geom.m, 0);
+          .               out_map.extra.clear();
+          .               out_map.spans.clear();
+          .               out_map.spelling.clear();
+          .           
+         40 ( 0.00%)      let mut filled_mask: Vec<bool> = if geom.code_cap <= geom.m {
+          .                   vec![false; geom.m]
+          .               } else {
+          .                   Vec::new()
+          .               };
+          .               let mut wide = false;
+          .           
+          .               let runs = &scratch.runs;
+          .               let bucket_run = &scratch.bucket_run;
+          .               let lv = &mut scratch.lvl;
+          .               lv.node_parent.clear();
+          .               lv.node_byte.clear();
+        100 ( 0.00%)      lv.last_parent = [NO_NODE; 256];
+      1,560 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms (20x)
+          .               for v in lv.cur.iter_mut().chain(lv.next.iter_mut()) {
+          .                   v.clear();
+          .               }
+          .           
+          .               // Roots: node 0 = [l3, r3), node 1 = {orig_ptr} when outside.
+          .               lv.node_parent.push(NO_NODE);
+          .               lv.node_byte.push(0);
+          .               lv.node_parent.push(NO_NODE);
+          .               lv.node_byte.push(0);
+         60 ( 0.00%)      let mut cur_mask = [0u64; 4];
+          .               {
+          .                   let root_list = &mut lv.cur[0];
+          .                   let len3 = disc.r3 - disc.l3;
+          .                   let root1 = Piece {
+          .                       lo: disc.l3,
+          .                       hi: disc.r3,
+          .                       dst: geom.anc_off,
+          .                       node: 0,
+          .                   };
+          .                   let root2 = Piece {
+          .                       lo: orig_ptr,
+         20 ( 0.00%)              hi: orig_ptr + 1,
+          .                       dst: geom.mark,
+          .                       node: 1,
+          .                   };
+         40 ( 0.00%)          if geom.orig_outside && orig_ptr < disc.l3 {
+          .                       root_list.push(root2);
+          .                   }
+         40 ( 0.00%)          if len3 >= 1 {
+          .                       root_list.push(root1);
+          .                   }
+         40 ( 0.00%)          if geom.orig_outside && orig_ptr >= disc.r3 {
+          .                       root_list.push(root2);
+          .                   }
+         20 ( 0.00%)          if !root_list.is_empty() {
+         20 ( 0.00%)              cur_mask[0] |= 1;
+          .                   }
+          .               }
+          .           
+          .               let l3 = geom.l3;
+          .               let r3 = geom.r3;
+          .               let orig_outside = geom.orig_outside;
+          .           
+      6,773 ( 0.00%)      while cur_mask != [0u64; 4] {
+      6,733 ( 0.00%)          stats.levels += 1;
+     13,466 ( 0.00%)          let mut next_mask = [0u64; 4];
+          .                   let mut j = 0usize;
+     26,932 ( 0.00%)          for (wi, &word) in cur_mask.iter().enumerate() {
+          .                       let mut bitsw = word;
+    225,697 ( 0.03%)              while bitsw != 0 {
+    144,901 ( 0.02%)                  let c_list = (wi << 6) | bitsw.trailing_zeros() as usize;
+          .                           bitsw &= bitsw - 1;
+          .                           let list = std::mem::take(&mut lv.cur[c_list]);
+          .                           for p in list.iter() {
+          .                               stats.pieces += 1;
+ 24,196,242 ( 2.85%)                      if p.hi - p.lo == 1 {
+          .                                   stats.singleton_steps += 1;
+          .                               }
+          .                               let mut a = p.lo;
+ 10,369,818 ( 1.22%)                      let bj = bucket_run[(a >> BUCKET_SHIFT) as usize] as usize;
+  6,913,212 ( 0.81%)                      if bj > j {
+          .                                   j = bj;
+          .                               }
+ 37,293,300 ( 4.40%)                      while (runs[j] & ROW_MASK as u64) as u32 <= a {
+  5,866,719 ( 0.69%)                          j += 1;
+          .                               }
+          .                               loop {
+  3,564,068 ( 0.42%)                          let run = runs[j];
+  7,128,136 ( 0.84%)                          let r_end = (run & ROW_MASK as u64) as u32;
+          .                                   let b = p.hi.min(r_end);
+  7,128,136 ( 0.84%)                          let delta = ((run >> 20) & ROW_MASK as u64) as u32;
+  3,564,068 ( 0.42%)                          let c = (run >> 40) as u8;
+          .                                   let ci = usize::from(c);
+  3,564,068 ( 0.42%)                          let x0 = a.wrapping_add(delta) & ROW_MASK;
+ 10,692,204 ( 1.26%)                          let x1 = x0 + (b - a);
+  7,128,136 ( 0.84%)                          let nd = p.dst + (a - p.lo);
+          .           
+          .                                   // Emit child segment(s) [x0, x1) for (p.node, c).
+ 17,820,340 ( 2.10%)                          let mut segs: [(u32, u32, u32); 2] = [(x0, x1, nd), (0, 0, 0)];
+          .                                   let mut nseg = 1usize;
+ 17,820,340 ( 2.10%)                          if orig_outside && x0 <= orig_ptr && orig_ptr < x1 {
+          .                                       let code = mint_word_chain(
+          .                                           c,
+         19 ( 0.00%)                                  p.node,
+          .                                           &lv.node_parent,
+          .                                           &lv.node_byte,
+          .                                           &mut out_map.spans,
+          .                                           &mut out_map.spelling,
+          .                                       );
+         19 ( 0.00%)                              let orig_dst = nd + (orig_ptr - x0);
+          .                                       write_single_edge(
+          .                                           geom.mark as usize,
+          .                                           orig_dst,
+          .                                           code,
+          .                                           &geom,
+          .                                           &mut wide,
+          .                                           out_map,
+          .                                           &mut filled_mask,
+          .                                       );
+          .                                       nseg = 0;
+         38 ( 0.00%)                              if x0 < orig_ptr {
+         56 ( 0.00%)                                  segs[nseg] = (x0, orig_ptr, nd);
+          .                                           nseg += 1;
+          .                                       }
+         38 ( 0.00%)                              if orig_ptr + 1 < x1 {
+         60 ( 0.00%)                                  segs[nseg] = (orig_ptr + 1, x1, orig_dst + 1);
+          .                                           nseg += 1;
+          .                                       }
+          .                                   }
+ 17,820,390 ( 2.10%)                          for &(lo, hi, dst) in &segs[..nseg] {
+ 17,820,390 ( 2.10%)                              if lv.last_parent[ci] == p.node {
+  2,501,324 ( 0.29%)                                  if lv.last_leaf[ci] {
+          .                                               write_leaf_piece(
+     44,819 ( 0.01%)                                          lv.last_child[ci],
+          .                                                   lo,
+          .                                                   hi,
+          .                                                   dst,
+          .                                                   &geom,
+          .                                                   &mut wide,
+          .                                                   out_map,
+          .                                                   &mut filled_mask,
+          .                                               );
+          .                                           } else {
+          .                                               lv.next[ci].push(Piece {
+          .                                                   lo,
+          .                                                   hi,
+          .                                                   dst,
+  1,205,843 ( 0.14%)                                          node: lv.last_child[ci],
+          .                                               });
+          .                                           }
+          .                                       } else {
+  2,313,416 ( 0.27%)                                  lv.last_parent[ci] = p.node;
+ 13,880,496 ( 1.64%)                                  if lo >= l3 && lo < r3 {
+          .                                               // Dichotomy: the whole child is a leaf word.
+          .                                               let code = mint_word_chain(
+          .                                                   c,
+          .                                                   p.node,
+          .                                                   &lv.node_parent,
+          .                                                   &lv.node_byte,
+          .                                                   &mut out_map.spans,
+          .                                                   &mut out_map.spelling,
+          .                                               );
+    125,384 ( 0.01%)                                      lv.last_leaf[ci] = true;
+     62,692 ( 0.01%)                                      lv.last_child[ci] = code;
+          .                                               write_leaf_piece(
+          .                                                   code,
+          .                                                   lo,
+          .                                                   hi,
+          .                                                   dst,
+          .                                                   &geom,
+          .                                                   &mut wide,
+          .                                                   out_map,
+          .                                                   &mut filled_mask,
+          .                                               );
+          .                                           } else {
+          .                                               let id = lv.node_parent.len() as u32;
+          .                                               lv.node_parent.push(p.node);
+          .                                               lv.node_byte.push(c);
+          .                                               stats.multi_nodes += 1;
+  2,250,724 ( 0.27%)                                      lv.last_leaf[ci] = false;
+  2,250,724 ( 0.27%)                                      lv.last_child[ci] = id;
+          .                                               lv.next[ci].push(Piece {
+          .                                                   lo,
+          .                                                   hi,
+          .                                                   dst,
+          .                                                   node: id,
+          .                                               });
+  2,250,724 ( 0.27%)                                      next_mask[ci >> 6] |= 1u64 << (ci & 63);
+          .                                           }
+          .                                       }
+          .                                   }
+          .           
+  7,128,136 ( 0.84%)                          if b == p.hi {
+          .                                       break;
+          .                                   }
+          .                                   a = b;
+    107,462 ( 0.01%)                          j += 1;
+          .                               }
+          .                           }
+          .                           let mut list = list;
+          .                           list.clear();
+    579,604 ( 0.07%)                  lv.cur[c_list] = list;
+          .                       }
+          .                   }
+          .                   std::mem::swap(&mut lv.cur, &mut lv.next);
+     26,932 ( 0.00%)          cur_mask = next_mask;
+          .               }
+          .           
+        140 ( 0.00%)      let t3 = Instant::now();
+         20 ( 0.00%)      stats.timings.prop_ns = t3.duration_since(t2).as_nanos() as u64;
+      1,080 ( 0.00%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/time.rs:<std::time::Instant>::duration_since (20x)
+          .           
+          .               out_map
+          .                   .spelling
+         60 ( 0.00%)          .resize(out_map.spelling.len() + INLINE32, 0);
+        960 ( 0.00%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<alloc::vec::Vec<u8>>::resize (20x)
+         60 ( 0.00%)      let t4 = Instant::now();
+         60 ( 0.00%)      stats.timings.pad_ns = t4.duration_since(t3).as_nanos() as u64;
+      1,080 ( 0.00%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/time.rs:<std::time::Instant>::duration_since (20x)
+          .           
+         20 ( 0.00%)      stats.peak_scratch_bytes =
+         60 ( 0.00%)          scratch.runs.len() * 8 + scratch.bucket_run.len() * 4 + scratch.lvl.retained_bytes();
+     26,300 ( 0.00%)  => /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:<top3gram_flat_c32::constructors::LevelScratch>::retained_bytes (20x)
+        320 ( 0.00%)      Ok(stats)
+        160 ( 0.00%)  }
+          .           
+          .           #[cfg(test)]
+          .           mod tests {
+          .               use super::*;
+          .               use mibz2::bwt::{build, walk, TVector};
+          .           
+          .               fn recs_of(l: &[u8]) -> Vec<u16> {
+          .                   let mut recs: Vec<u16> = Vec::new();
+-- line 1950 ----------------------------------------
+
+120,368,842 (14.19%)  <counts for unidentified lines in /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs>
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+335,063,585 (39.49%)  events annotated
+
