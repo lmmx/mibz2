@@ -15,6 +15,7 @@ ENDPOINT = ROOT / "research/permutation-constructor-probes/top3gram-flat-c32/dat
 
 
 def verify_manifest(directory):
+    """Verify every archived blob named by a data manifest."""
     count = 0
     for line in (directory / "MANIFEST.sha256").read_text().splitlines():
         digest, filename = line.split(maxsplit=1)
@@ -25,6 +26,7 @@ def verify_manifest(directory):
 
 
 def rows(path):
+    """Read archived tab-separated observations."""
     with path.open() as stream:
         return list(csv.DictReader(stream, delimiter="\t"))
 
@@ -49,6 +51,7 @@ def compare(candidate, control, field, total):
 
 
 def audit():
+    """Recompute conditional phase comparisons from original observations."""
     result = {
         "manifest_files": {
             "transport": verify_manifest(TRANSPORT),
@@ -98,6 +101,7 @@ def audit():
 
 
 def main():
+    """Generate or compare the deterministic audit summary."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
