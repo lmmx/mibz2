@@ -7941,3 +7941,265 @@ class TestResearchInvestigations(unittest.TestCase):
         self.assertNotEqual(dup.returncode, 0, dup.stdout)
         whole = self._investigate(a, "spc-lazy", "sc:lazy", "--path", "frontier/atlas/products/")
         self.assertNotEqual(whole.returncode, 0, whole.stdout)
+
+
+CONDITIONS_SRC = REPO_ROOT / "frontier" / "tools" / "research_conditions.py"
+EXPLORE = "explore"
+FLAT_CATALOG = {
+    "schema": 1,
+    "targets": [{
+        "id": "flat-c32", "title": "flat span return map", "contract": "fixture",
+        "related_family": "kgram", "scope_note": "", "prices": [], "records": [],
+        "historical": {"consumer_ms": 21.1, "control_consumer_ms": 94.5, "offline_build_ms": 1968.9,
+                       "representation_kib_per_block": 310.0, "context": "fixture cell",
+                       "source": {"commit": "a" * 40, "path": "frontier/atlas/products/2026-12-01-flat.md"}},
+        "levers": [{"id": "inline-dfs", "state": "untried", "note": "trie nodes dominate construction",
+                    "source": {"commit": "b" * 40, "path": "frontier/atlas/constructors/2026-12-01-c.md"}}],
+    }],
+    "families": [
+        {"id": "old-contraction", "note": "STOP for the tested row-chase constructor; non-row-chase levers need new evidence",
+         "source": {"commit": "c" * 40, "path": "frontier/deltas/2026-11-27-contraction.md"}},
+        {"id": "band-composition", "note": "PROVED EXACT labelled band composition operation",
+         "source": {"commit": "d" * 40, "path": "frontier/atlas/products/2026-12-01-composition.md"}},
+    ],
+}
+
+
+class TestProblemFormation(unittest.TestCase):
+    """Decentralised problem formation (owner direction, 2 December 2026).
+
+    Novel investigations form and are acquired outside existing categories; composing with
+    other material records provenance without write ownership or admission; productive
+    discrepancies and provisional findings are visible without generating any work; existing
+    material safeguards still bind.
+    """
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-formation-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.seed
+        claims = seed / "frontier" / "claims"
+        shutil.copy2(CONDITIONS_SRC, seed / "frontier" / "tools" / "research_conditions.py")
+        (claims / f"{SPC}.toml").write_text(_programme_toml(
+            SPC, ["research/permutation-product-probes/"], ["frontier/atlas/products/README.md"]))
+        (claims / f"{EXPLORE}.toml").write_text(_programme_toml(
+            EXPLORE, ["research/explorations/"], []).replace('kind = "build"', 'kind = "explore"'))
+        (claims / "dormant-programme.toml").write_text(_programme_toml(
+            "dormant-programme", ["research/dormant/"], [], status="idea"))
+        (seed / "research" / "dormant" / "old-proof").mkdir(parents=True)
+        (seed / "research" / "dormant" / "old-proof" / "proof.md").write_text("an exact identity\n")
+        (seed / "frontier" / "atlas").mkdir(parents=True)
+        (seed / "frontier" / "atlas" / "catalog.json").write_text(json.dumps(FLAT_CATALOG))
+        TestResearchInvestigations._set_cap(seed, 8)
+        _git(seed, "add", ".")
+        _git(seed, "commit", "-m", "formation fixtures")
+        _git(seed, "push", "origin", "master")
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _investigate(self, repo, slug, mechanism, *extra, programme=SPC):
+        args = ["claim", programme, "--by", repo.name, "--investigation", slug,
+                "--question", f"Is {slug} economical to infer and to consume?", "--mechanism", mechanism]
+        return self.sb.run_frontier(repo, *args, *extra)
+
+    def _live(self, repo):
+        mod = _load_frontier_module(repo)
+        return {k: v for k, (_, v) in mod.holds().items() if mod.live(v)}
+
+    def _refs(self):
+        return _git(self.sb.seed, "ls-remote", str(self.sb.remote))
+
+    def test_novel_questions_form_outside_every_category_and_coexist(self) -> None:
+        """No task, parent or programme is needed: explorations are acquired concurrently."""
+        a, b = self.sb.clone("wanderer"), self.sb.clone("nomad")
+        one = self._investigate(a, "transport-intervals", "fm-boundary:interval-transport",
+                                programme=EXPLORE)
+        self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+        two = self._investigate(b, "cache-resident-words", "word-selection:cache-resident",
+                                programme=EXPLORE)
+        self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
+        live = self._live(a)
+        self.assertEqual(set(live), {f"{EXPLORE}--transport-intervals", f"{EXPLORE}--cache-resident-words"})
+        self.assertEqual(live[f"{EXPLORE}--transport-intervals"]["owned_paths"],
+                         ["research/explorations/transport-intervals/"])
+        # The entry point itself is never held and stays open to further, different questions.
+        bare = self.sb.run_frontier(a, "claim", EXPLORE, "--by", "wanderer")
+        self.assertIn("non-exclusive entry point", bare.stderr)
+        # Reformulation inside one investigation needs no new registration; history stays on the ref.
+        session = _extract_session(one.stdout)
+        re_q = self.sb.run_frontier(a, "renew", f"{EXPLORE}--transport-intervals", "--session", session,
+                                    "--question", "Which words have certified affine transport?")
+        self.assertEqual(re_q.returncode, 0, re_q.stdout + re_q.stderr)
+        lease = self._live(a)[f"{EXPLORE}--transport-intervals"]
+        self.assertEqual(lease["question"], "Which words have certified affine transport?")
+        self.assertEqual(lease["mechanisms"], ["fm-boundary:interval-transport"])
+        history = _git(a, "log", "--format=%s", f"origin/hold/{EXPLORE}--transport-intervals")
+        self.assertGreaterEqual(len(history.splitlines()), 2)
+        plain = self.sb.run_frontier(a, "claim", "c1", "--by", "wanderer")
+        sess_c1 = _extract_session(plain.stdout)
+        refused = self.sb.run_frontier(a, "renew", "c1", "--session", sess_c1, "--question", "x")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("investigation's lease only", refused.stderr)
+
+    def test_connections_record_provenance_without_write_ownership_or_admission(self) -> None:
+        a, b, c = self.sb.clone("source"), self.sb.clone("composer"), self.sb.clone("second")
+        _git(a, "checkout", "-q", "-b", "work/spc-transport")
+        src = self._investigate(a, "spc-transport", "spc:transport-certificate")
+        self.assertEqual(src.returncode, 0, src.stdout + src.stderr)
+        self.assertIn("checkpoint: origin/work/spc-transport", src.stdout)
+        probe = a / "research/permutation-product-probes/spc-transport"
+        probe.mkdir(parents=True)
+        (probe / "oracle.py").write_text("def transport(w): return w\n")
+        _git(a, "add", "research")
+        _git(a, "commit", "-m", "checkpoint")
+        _git(a, "push", "-q", "origin", "work/spc-transport")
+        tip = _git(a, "rev-parse", "HEAD").strip()
+        draws = ["--draws-on", f"{SPC}--spc-transport", "--draws-on", "dormant-programme",
+                 "--draws-on", "research/dormant/old-proof/proof.md",
+                 "--draws-on", f"{tip}:research/permutation-product-probes/spc-transport/oracle.py"]
+        comp = self._investigate(b, "memory-layout", "layout:transported-words", *draws,
+                                 programme=EXPLORE)
+        self.assertEqual(comp.returncode, 0, comp.stdout + comp.stderr)
+        lease = self._live(b)[f"{EXPLORE}--memory-layout"]
+        # Composition owns only its own directory: no source paths, no dormant programme roots.
+        self.assertEqual(lease["owned_paths"], ["research/explorations/memory-layout/"])
+        self.assertEqual(lease["programmes"], [EXPLORE])
+        self.assertIn(f"{SPC}--spc-transport@{tip}", lease["draws_on"])
+        self.assertIn("dormant-programme", lease["draws_on"])
+        self.assertTrue(any(d.startswith("research/dormant/old-proof/proof.md@") for d in lease["draws_on"]))
+        # Another participant may draw on the same material at once; nothing is reserved by it.
+        again = self._investigate(c, "fused-consumer", "consumer:fused-transport",
+                                  "--draws-on", f"{SPC}--spc-transport", "--draws-on", "dormant-programme")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        # Writing into another programme's surface still needs admission; renaming does not evade it.
+        across = self._investigate(c, "dormant-write", "dormant:write", "--across", "dormant-programme")
+        self.assertNotEqual(across.returncode, 0)
+        self.assertIn("not open", across.stderr)
+        unknown = self._investigate(c, "fiction", "fiction:m", "--draws-on", "no/such/file.md")
+        self.assertNotEqual(unknown.returncode, 0)
+        self.assertIn("names nothing on origin", unknown.stderr)
+        same = self._investigate(c, "copycat", "spc:transport-certificate",
+                                 "--draws-on", f"{SPC}--spc-transport", programme=EXPLORE)
+        self.assertNotEqual(same.returncode, 0)
+        self.assertIn("refused", same.stderr)
+        bad_cp = self._investigate(c, "cp", "cp:m", "--checkpoint", "master")
+        self.assertNotEqual(bad_cp.returncode, 0)
+        self.assertIn("checkpoint", bad_cp.stderr)
+
+    def test_discrepancies_and_provisional_findings_are_visible_without_generating_work(self) -> None:
+        a, reader = self.sb.clone("finder"), self.sb.clone("reader")
+        quiet_brief = self.sb.run_frontier(reader, "brief")
+        self.assertEqual(quiet_brief.returncode, 0, quiet_brief.stderr)
+        take_before = quiet_brief.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
+        _git(a, "checkout", "-q", "-b", "work/transport")
+        got = self._investigate(a, "transport", "fm-boundary:transport", programme=EXPLORE)
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+        d = a / "research/explorations/transport"
+        d.mkdir(parents=True)
+        (d / "findings.tsv").write_text(
+            "kind\tstatement\tevidence\tassumptions\n"
+            "observation\tT_w(b)-T_w(a)=b-a certifies a whole interval translation\tcheck.py\tbinary L, n<=8\n"
+            "conjecture\ttransport complexity predicts constructor cost\t\t\n"
+            "observation\tunevidenced hunch about cache residency\t\t\n")
+        _git(a, "add", "research")
+        _git(a, "commit", "-m", "checkpoint")
+        _git(a, "push", "-q", "origin", "work/transport")
+        refs_before = self._refs()
+        r = self.sb.run_frontier(reader, "brief")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        section = r.stdout.split("## Research conditions", 1)[1]
+        self.assertIn("Conditions, not tasks", section)
+        # Before the investigation ends, its findings already circulate (a bounded rotation of them).
+        self.assertIn("[in circulation; ", section)
+        self.assertIn(f"from {EXPLORE}--transport", section)
+        self.assertIn("work/transport@", section)
+        full = self.sb.run_frontier(reader, "conditions", "--all")
+        self.assertEqual(full.returncode, 0, full.stderr)
+        self.assertIn("[in circulation; provisional (investigation live)] observation from "
+                      f"{EXPLORE}--transport: T_w(b)-T_w(a)=b-a certifies a whole interval "
+                      "translation; assumes binary L, n<=8", full.stdout)
+        self.assertIn("[in circulation; conjecture] conjecture from", full.stdout)
+        self.assertIn("[construction against consumption; observed (historical cell, not current pricing)] "
+                      "flat-c32: prebuilt consumer 94.5 -> 21.1 ms saves 73.4 ms", full.stdout)
+        self.assertIn("(27x the saving)", full.stdout)
+        self.assertIn("conjecture (unevidenced)] observation from", full.stdout)
+        self.assertIn("[evidenced opening; observed opening (untried)] flat-c32 / inline-dfs", full.stdout)
+        self.assertIn("[since then 1 exact operation(s) recorded, newest band-composition", full.stdout)
+        # Visibility generated nothing: no ref moved, no claim card, no change to what is takeable.
+        self.assertEqual(self._refs(), refs_before)
+        changed = [ln for ln in _git(reader, "status", "--porcelain").splitlines()
+                   if "__pycache__" not in ln]
+        self.assertEqual(changed, [])
+        take_after = r.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
+        self.assertEqual(take_before, take_after)
+        # Occupancy is shown so equivalent work is not attracted twice.
+        _git(reader, "checkout", "-q", "-b", "work/reader")
+        occ = self.sb.run_frontier(reader, "claim", EXPLORE, "--by", "reader", "--investigation",
+                                   "flat-gap", "--mechanism", "flat:online-build", "--question",
+                                   "Can flat-c32 be built online within its consumer saving?",
+                                   "--draws-on", "frontier/atlas/catalog.json")
+        self.assertEqual(occ.returncode, 0, occ.stdout + occ.stderr)
+        again = self.sb.run_frontier(reader, "conditions", "--all")
+        self.assertIn("already drawn on by live", again.stdout)
+
+    def test_rotation_is_bounded_and_varies_by_participant_without_assignment(self) -> None:
+        mod = _load_conditions_module()
+        enc = [mod._encounter(mod.OBSTRUCTION, f"dead:{i}", f"stop {i}", "observed", "", "")
+               for i in range(12)]
+        picks = {tuple(e["key"] for e in mod.select(enc, seed, 2)) for seed in ("a", "b", "c", "d", "e")}
+        self.assertTrue(all(len(p) == 2 for p in picks))
+        self.assertGreater(len(picks), 1)
+        self.assertEqual(mod.select(enc, "a", 2), mod.select(enc, "a", 2))
+
+    def test_missing_measurements_are_unknown_and_findings_are_typed(self) -> None:
+        mod = _load_conditions_module()
+        cat = json.loads(json.dumps(FLAT_CATALOG))
+        del cat["targets"][0]["historical"]["offline_build_ms"]
+        (enc,) = mod.construction_consumption(cat)
+        self.assertEqual(enc["standing"], "unknown")
+        self.assertIn("offline_build_ms unmeasured", enc["text"])
+        self.assertNotIn("0x the saving", enc["text"])
+        rows, errs = mod.parse_findings("kind\tstatement\tevidence\tassumptions\n"
+                                        "idea\tnot a kind\t\t\nunknown\twhy is v3 slower?\t\t\n")
+        self.assertEqual([r["kind"] for r in rows], ["unknown"])
+        self.assertEqual(len(errs), 1)
+        (u,) = mod.circulating([("explore--x", "master:research/explorations/x/findings.tsv", False, rows)])
+        self.assertEqual(u["standing"], "unknown (open question)")
+
+    def test_material_safeguards_still_bind_formation(self) -> None:
+        a = self.sb.clone("bound")
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        with (seed / "frontier/dead-ends.tsv").open("a") as f:
+            f.write(f"{EXPLORE}--row-chase\tSTOP\tslower\tdelta-x\n")
+        _git(seed, "commit", "-am", "scoped failure")
+        _git(seed, "push", "origin", "master")
+        dead = self._investigate(a, "row-chase", "chase:rows", programme=EXPLORE)
+        self.assertIn("terminal verdict", dead.stderr)
+        named = self._investigate(a, "rename", EXPLORE, programme=EXPLORE)
+        self.assertIn("names a whole claim or programme", named.stderr)
+        prod = self._investigate(a, "prod", "p:m", "--path", "src/bwt.rs", programme=EXPLORE)
+        self.assertNotEqual(prod.returncode, 0)
+        _git(seed, "pull", "-q", "origin", "master")
+        TestResearchInvestigations._set_cap(seed, 0)
+        _git(seed, "commit", "-am", "drain")
+        _git(seed, "push", "origin", "master")
+        drained = self._investigate(a, "late", "late:m", "--draws-on", "dormant-programme",
+                                    programme=EXPLORE)
+        self.assertIn("DRAIN", drained.stderr)
+        self.assertEqual(self._live(a), {})
+        # A damaged draws_on fails closed rather than crashing or freeing its scope.
+        mod = _load_frontier_module(a)
+        self.assertIn("draws_on", mod._lease_defect({"expires": "2099-01-01T00:00:00+00:00",
+                                                     "draws_on": "dormant-programme"}))
+        self.assertIn("checkpoint", mod._lease_defect({"expires": "2099-01-01T00:00:00+00:00",
+                                                       "checkpoint": 3}))
+
+
+def _load_conditions_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("research_conditions_under_test", CONDITIONS_SRC)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod

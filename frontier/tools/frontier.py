@@ -14,6 +14,7 @@
     frontier.py finish-review ID --pr N --head SHA   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
     frontier.py holds                               list the holds on origin
+    frontier.py conditions [--all] [--seed S]       research conditions surface (advisory; assigns nothing)
     frontier.py mark ID --status open|idea|review|done|dropped|blocked [--pr N]   edit a claim's state (and pr) (goes in your PR)
     frontier.py arrive --as FAMILY [--can a,b] [--state S]   opt in to observational presence
     frontier.py touch [--state S] [--claim ID] [--can a,b] [--force]   refresh it (throttled)
@@ -658,12 +659,13 @@ def _lease_defect(data):
         return f"released must be a bool, not {type(data['released']).__name__}"
     if data.get("released") is not True and _parse_aware(data.get("expires")) is None:
         return f"missing or invalid timezone-aware expires ({data.get('expires')!r})"
-    for key in ("owned_paths", "mechanisms", "programmes"):
+    for key in ("owned_paths", "mechanisms", "programmes", "draws_on"):
         v = data.get(key, [])
         if not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
             return f"{key} must be a list of strings"
-    if "question" in data and not isinstance(data["question"], str):
-        return "question must be a string"
+    for key in ("question", "checkpoint"):
+        if key in data and not isinstance(data[key], str):
+            return f"{key} must be a string"
     for key in ("holder", "session", "instance"):
         if key in data and not isinstance(data[key], str):
             return f"{key} must be a string"
@@ -917,6 +919,179 @@ def _programme_history(pid):
     failures = [r for r in rows[1:] if r and ours(r[0].strip())]
     deltas = [(p, h) for p, _, h in heads("deltas", DELTA_HEAD) if ours(str(h.get("claim", "")))]
     return failures, deltas
+
+
+# ---------------------------------------------------------------------------------------------
+# Transversal problem formation (owner direction, 2 December 2026; the 2 December journal
+# entries on rhizome, horizon, effervescence and molecular swarms).
+#
+# Reading another programme's knowledge is not entering it. `--draws-on REF` records, with an
+# exact pin, the material an investigation composes with: any claim or programme (dormant or
+# not), another investigation (pinned to its current checkpoint commit, provisional while it is
+# live), a path on origin/master or an exact `SHA:path`. It owns nothing, needs no admission
+# and conflicts with nothing; only `--across` and `--path` request write surfaces. A lease's
+# `checkpoint` names the durable branch where its record lives, so its optional findings.tsv
+# can circulate before the investigation ends. None of this creates a claim, a priority or an
+# obligation for anyone.
+# ---------------------------------------------------------------------------------------------
+
+_SHA_PATH_RE = re.compile(r"([0-9a-f]{40}):(.+)")
+
+
+def conditions_module():
+    """frontier/tools/research_conditions.py (the advisory conditions surface), or None."""
+    import importlib.util
+
+    path = ROOT / "tools" / "research_conditions.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("frontier_research_conditions", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _checkpoint_error(branch):
+    """Why `branch` cannot name an investigation's durable checkpoint branch, or None."""
+    if not isinstance(branch, str) or not branch or branch in ("master", "main", "HEAD") \
+            or branch.startswith(("hold/", "presence/", "ready/", "frontier-")):
+        return f"checkpoint {branch!r} must be your own work branch, not master or a frontier ref"
+    rc, _ = git("check-ref-format", "--branch", branch)
+    return f"checkpoint {branch!r} is not a valid branch name" if rc else None
+
+
+def current_branch():
+    """This checkout's branch when it can name a checkpoint, else None."""
+    rc, out = git("symbolic-ref", "--short", "-q", "HEAD")
+    return out if rc == 0 and out and _checkpoint_error(out) is None else None
+
+
+def remote_branch_sha(branch):
+    """The exact commit of `origin/<branch>` (fetched), or None when absent or unreadable."""
+    if _checkpoint_error(branch):
+        return None
+    rc, out = git("ls-remote", "origin", f"refs/heads/{branch}")
+    fields = out.split() if rc == 0 else []
+    if len(fields) != 2 or not re.fullmatch(r"[0-9a-f]{40}", fields[0]):
+        return None
+    rc, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", fields[0])
+    return fields[0] if rc == 0 else None
+
+
+def resolve_draw(ref, claim_ids, all_holds):
+    """The exact provenance recorded for drawing on `ref`, or None when it names nothing real."""
+    ref = (ref or "").strip()
+    m = _SHA_PATH_RE.fullmatch(ref)
+    if m:
+        if _plain_path_error(m.group(2).rstrip("/")):
+            return None
+        if git("cat-file", "-e", f"{m.group(1)}:{m.group(2).rstrip('/')}")[0]:
+            git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", m.group(1))
+        return ref if git("cat-file", "-e", f"{m.group(1)}:{m.group(2).rstrip('/')}")[0] == 0 \
+            else None
+    if split_investigation(ref) and ref in all_holds:
+        lease = all_holds[ref][1]
+        cp = lease.get("checkpoint") if not lease.get("_malformed") else None
+        sha = remote_branch_sha(cp) if isinstance(cp, str) else None
+        return f"{ref}@{sha}" if sha else ref
+    if ref in claim_ids:
+        return ref
+    if _plain_path_error(ref.rstrip("/")) is None:
+        rc, master = git("rev-parse", "origin/master")
+        if rc == 0 and git("cat-file", "-e", f"origin/master:{ref.rstrip('/')}")[0] == 0:
+            return f"{ref}@{master}"
+    return None
+
+
+def _findings_at(sha, paths):
+    """findings.tsv rows under any investigation directory in `paths` at commit `sha`."""
+    mod, rows = conditions_module(), []
+    for d in paths:
+        if not d.endswith("/"):
+            continue
+        rc, body = git("show", f"{sha}:{d}{mod.FINDINGS_FILE}")
+        if rc == 0:
+            rows += mod.parse_findings(body)[0]
+    return rows
+
+
+def circulating_findings(live_inv):
+    """[(investigation id, exact pin, live?, rows)] from live checkpoints and from master."""
+    mod, found, seen = conditions_module(), [], set()
+    for k, v in sorted(live_inv.items()):
+        cp = v.get("checkpoint")
+        sha = remote_branch_sha(cp) if isinstance(cp, str) else None
+        if sha:
+            rows = _findings_at(sha, v.get("owned_paths") or [])
+            if rows:
+                found.append((k, f"{cp}@{sha[:12]}", True, rows))
+                seen.add(k.split(INVESTIGATION_SEP, 1)[-1])
+    rc, listing = git("ls-tree", "-r", "--name-only", "origin/master", "--", "research")
+    if rc == 0:
+        for path in listing.splitlines():
+            parts = path.split("/")
+            if parts[-1] != mod.FINDINGS_FILE or len(parts) < 4 or parts[-2] in seen:
+                continue
+            rc2, body = git("show", f"origin/master:{path}")
+            rows = mod.parse_findings(body)[0] if rc2 == 0 else []
+            if rows:
+                found.append((parts[-2], f"master:{path}", False, rows))
+    return found
+
+
+def research_conditions_lines(claims, all_holds, can, flags, *, full=False, seed=None):
+    """The perceptual surface for problem formation: occupancy plus materially grounded encounters.
+
+    Advisory and self-limiting: it lists live investigations (saturation), scoped refutations
+    and the conditions from which a participant may form its own question. It assigns nothing
+    and feeds no priority, recovery, admission or launch decision.
+    """
+    out = ["Conditions, not tasks: material differences in existing evidence, with what is "
+           "observed, provisional, conjectured or unknown. Nothing here is owed; form your own "
+           "question, inside or outside any programme, or leave it alone."]
+    out += programme_lines(claims, all_holds, can, flags)
+    mod = conditions_module()
+    if mod is None:
+        return out + ["- encounters unavailable: research_conditions.py missing"]
+    live_inv = {k: v for k, (_, v) in all_holds.items()
+                if live(v) and not v.get("_malformed") and split_investigation(k)}
+    try:
+        catalog = json.loads((ROOT / "atlas" / "catalog.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        catalog = {}
+    try:
+        import csv
+        with open(ROOT / "surface.tsv", encoding="utf-8", newline="") as fh:
+            surface = list(csv.DictReader(fh, delimiter="\t"))
+    except (OSError, ValueError):
+        surface = []
+    try:
+        model_state = str(json.loads((ROOT / "model" / "receipt.json").read_text(
+            encoding="utf-8")).get("state", "state unknown"))
+    except (OSError, ValueError, AttributeError):
+        model_state = "state unknown"
+    dead_rows = read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0][1:]
+    obs, ops = mod.obstructions_and_operations(
+        dead_rows, catalog.get("families", []) if isinstance(catalog, dict) else [])
+    try:
+        found = circulating_findings(live_inv)
+    except Exception as exc:  # the surface must never break brief
+        found, ops = [], ops + [mod._encounter(mod.CIRCULATING, "unknown", "findings in "
+                                               f"circulation unreadable ({type(exc).__name__})",
+                                               "unknown")]
+    encounters = (mod.circulating(found) + mod.construction_consumption(catalog)
+                  + mod.regime_contrasts(surface, model_state) + ops
+                  + mod.juxtapose(obs, ops) + mod.openings(catalog))
+    mod.mark_occupancy(encounters, [(k, v.get("question", ""), v.get("draws_on") or [])
+                                    for k, v in live_inv.items()])
+    totals = {}
+    for e in encounters:
+        totals[e["kind"]] = totals.get(e["kind"], 0) + 1
+    shown = encounters if full else mod.select(encounters, seed or checkout_instance() or "", 2)
+    out += ["Encounters" + ("" if full else " (newest of each kind, then a rotation for this "
+                            "checkout)") + ":"]
+    out += mod.format_lines(shown, None if full else totals) or ["- none recorded"]
+    return out
 
 
 ADMISSION_REF = "refs/heads/frontier-admission"
@@ -4977,8 +5152,8 @@ def brief(can, rules=False):
         )
     if c_lines and not elevated:
         print(c_title + "\n" + "\n".join(c_lines))
-    print("\n## Research programmes: non-exclusive entry points (acquire a distinct investigation)\n"
-          + "\n".join(programme_lines(claims, all_holds, can, flags)))
+    print("\n## Research conditions: material for forming an investigation (advisory; assigns nothing)\n"
+          + "\n".join(research_conditions_lines(claims, all_holds, can, flags)))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
     if other:
         print(
@@ -5020,14 +5195,21 @@ def programme_lines(claims, all_holds, can, flags):
             out.append(f"  - {k}: {v.get('holder')} until {v.get('expires')}; "
                        f"mechanisms {', '.join(v.get('mechanisms') or [])}"
                        + (f"; {q[:140]}{'...' if len(q) > 140 else ''}" if q else ""))
+            if v.get("checkpoint"):
+                out.append(f"    checkpoint origin/{v['checkpoint']}: provisional record, readable now")
+            if v.get("draws_on"):
+                out.append(f"    draws on {', '.join(v['draws_on'][:4])}")
         for path, h in deltas[:2]:
             out.append(f"  - recent: {path.name} ({h.get('claim')}, {h.get('outcome')})")
     if not progs:
-        return ["- none"]
+        return ["- programmes: none"]
     out.append("Enter with `claim PROGRAMME --investigation SLUG --mechanism NARROW-ID "
-               "--question '...'` [--path P] [--across OTHER]. Choose a materially different "
-               "hypothesis or connection; a held mechanism or path is refused, a scoped failure "
-               "invites only a changed mechanism. The live-hold budget, not a quota, bounds concurrency.")
+               "--question '...'` [--draws-on REF] [--path P] [--across OTHER]; `explore` takes "
+               "a question outside every category. Composing with other material is `--draws-on` "
+               "(a claim, investigation, path or SHA:path; owns nothing, admits nothing); only "
+               "`--path`/`--across` take write surfaces. A held mechanism or path is refused and a "
+               "scoped failure invites only a changed mechanism; the live-hold budget, not a "
+               "quota, bounds concurrency.")
     return out
 
 
@@ -5132,11 +5314,14 @@ def claim(cid, by, hours, consolidate=False):
         print(f"premises to re-read first: {', '.join(c['premises'])}")
 
 
-def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), across=(), question=""):
+def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), across=(), question="",
+                        draws_on=(), checkpoint=None):
     """Atomically acquire one bounded investigation `<prog_id>--<slug>` (see is_programme).
 
     Distinct investigations share no lock but the admission epoch, so losing an epoch race to
     a different investigation is retried from fresh state; a real conflict is never retried.
+    `draws_on` records pinned provenance only (resolve_draw); `checkpoint` names the durable
+    branch holding the investigation's record (default: this checkout's work branch).
     """
     hours = lifetime(hours)
     if not _SLUG_RE.fullmatch(slug or ""):
@@ -5175,6 +5360,18 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
     owned, why = investigation_scope(progs, slug, paths)
     if owned is None:
         sys.exit(f"refused: {why}")
+    if checkpoint is not None and _checkpoint_error(checkpoint):
+        sys.exit(f"refused: {_checkpoint_error(checkpoint)}")
+    checkpoint = checkpoint or current_branch()
+    draws = []
+    if draws_on:
+        known = holds()
+        for ref in dict.fromkeys(r.strip() for r in draws_on if r.strip()):
+            got = resolve_draw(ref, claimed, known)
+            if got is None:
+                sys.exit(f"refused: --draws-on {ref!r} names nothing on origin: give a claim or "
+                         "programme id, an investigation id, a path on origin/master or SHA:path")
+            draws.append(got)
     dead = _dead_end_ids("origin/master")
     if cid in dead:
         sys.exit(f"refused: {cid} has a terminal verdict in dead-ends.tsv; a distinct rescue is a "
@@ -5230,6 +5427,8 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
             "mechanisms": mechanisms,
             "programmes": pids,
             "question": question,
+            **({"draws_on": draws} if draws else {}),
+            **({"checkpoint": checkpoint} if checkpoint else {}),
             "base": git("rev-parse", "origin/master")[1],
             "released": False,
         }
@@ -5249,6 +5448,10 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
         print(words)
     print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
     print(f"owns paths: {', '.join(owned)}; mechanisms: {', '.join(mechanisms)}")
+    if draws:
+        print(f"draws on (provenance only; owns and admits nothing): {', '.join(draws)}")
+    print(f"checkpoint: origin/{checkpoint} (push your record there; others may read it now)"
+          if checkpoint else "checkpoint: none recorded (`renew --checkpoint BRANCH` names one)")
     if carried:
         print(f"note: open PR(s) {', '.join('#' + str(n) for n in carried)} declare this "
               "investigation; you now carry them")
@@ -5888,6 +6091,15 @@ def _build_parser():
     p_claim.add_argument("--across", action="append", default=[],
                          help="another programme this investigation also enters (repeatable)")
     p_claim.add_argument("--question", default="", help="the investigation's bounded question")
+    p_claim.add_argument("--draws-on", dest="draws_on", action="append", default=[],
+                         help="material composed with, recorded with an exact pin; owns nothing (repeatable)")
+    p_claim.add_argument("--checkpoint", default=None,
+                         help="durable branch holding the investigation's record (default: current branch)")
+
+    p_cond = add_cmd("conditions", "the research conditions surface (advisory; assigns nothing)")
+    p_cond.add_argument("--all", action="store_true", help="every encounter, not a rotated selection")
+    p_cond.add_argument("--seed", default=None, help="rotation seed (default: this checkout's instance)")
+    p_cond.add_argument("--can", default="", help="comma-separated capabilities")
 
     p_tr = add_cmd("take-review", "transfer a submitted reservation into integration")
     p_tr.add_argument("id", help="claim or blog card id")
@@ -5932,6 +6144,9 @@ def _build_parser():
     p_renew.add_argument("id", help="claim or blog card id")
     p_renew.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
     p_renew.add_argument("--hours", default="8", help="new lease duration in hours (0.1..24)")
+    p_renew.add_argument("--question", default=None,
+                         help="an investigation's reformulated question (history stays on the hold ref)")
+    p_renew.add_argument("--checkpoint", default=None, help="an investigation's checkpoint branch")
 
     p_release = add_cmd("release", "end your hold (after your PR has merged)")
     p_release.add_argument("id", help="claim or blog card id")
@@ -5955,6 +6170,11 @@ def main(argv):
     if cmd == "brief":
         presence_checkpoint(caps=can or None)
         brief(set(can), rules=args.rules)
+    elif cmd == "conditions":
+        _fetch_master(strict=False)
+        print("\n".join(research_conditions_lines(
+            load("claims"), holds(strict=False), set(can), open_flags(fetch=False, strict=False),
+            full=args.all, seed=args.seed)))
     elif cmd == "status":
         (ROOT / "STATUS.md").write_text(render())
         print("wrote frontier/STATUS.md")
@@ -5977,11 +6197,14 @@ def main(argv):
                 sys.exit("usage: --consolidate decides a claim card, not an investigation")
             claim_investigation(args.id, args.investigation, args.by, args.hours,
                                 mechanisms=args.mechanism, paths=args.path,
-                                across=args.across, question=args.question)
+                                across=args.across, question=args.question,
+                                draws_on=args.draws_on, checkpoint=args.checkpoint)
             presence_checkpoint("active", f"{args.id}{INVESTIGATION_SEP}{args.investigation}")
             return 0
-        if args.mechanism or args.path or args.across or args.question:
-            sys.exit("usage: --mechanism, --path, --across and --question need --investigation")
+        if (args.mechanism or args.path or args.across or args.question or args.draws_on
+                or args.checkpoint):
+            sys.exit("usage: --mechanism, --path, --across, --question, --draws-on and "
+                     "--checkpoint need --investigation")
         claim(args.id, args.by, args.hours, consolidate=args.consolidate)
         presence_checkpoint("active", args.id)
     elif cmd == "take-review":
@@ -6059,6 +6282,18 @@ def main(argv):
         admission = admission_snapshot()
         sha, lease = mine(args.id, args.session)
         updated = {**lease, "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat()}
+        if args.question is not None or args.checkpoint is not None:
+            if not split_investigation(args.id) or "programmes" not in lease:
+                sys.exit("usage: --question and --checkpoint reformulate an investigation's lease only")
+            if args.question is not None:
+                q = " ".join(args.question.split())
+                if not q:
+                    sys.exit("usage: --question needs the reformulated question")
+                updated["question"] = q
+            if args.checkpoint is not None:
+                if _checkpoint_error(args.checkpoint):
+                    sys.exit(f"not renewed: {_checkpoint_error(args.checkpoint)}")
+                updated["checkpoint"] = args.checkpoint
         ok, out = write_lease(args.id, updated, sha, sha, admission)
         if not ok:
             print(f"not renewed:\n{out}", file=sys.stderr)

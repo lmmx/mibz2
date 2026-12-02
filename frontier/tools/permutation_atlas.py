@@ -173,12 +173,14 @@ def lines(rows, families):
             out.append(f"  New evidenced lever {l['id']}: {l['note']}; inspect existing ownership/admission.")
         if not r["novel_levers"] and not r["cells"]:
             out.append("  No current priced cell or registered untried lever; retain witness and scoped failures. Independent discovery/first-baseline research may still be takeable.")
-    for f in families:
-        out.append(f"- {f['id']} prior scope: {f['note']}")
-    out.append("- Research programme: docs/journal/2026-11-30-permutation-research-programme.md; "
-               "ordinary claims permutation-product-discovery, permutation-constructor-golf, "
-               "permutation-compression-incubation, permutation-atlas-valuation. "
-               "Inspect fresh claim/hold state; no extra admission or launch authority.")
+    if families:
+        out.append(f"- {len(families)} family prior scopes (scoped verdicts and available exact "
+                   "operations) are met under Research conditions; `frontier.py conditions --all` "
+                   "lists each with its source pin.")
+    out.append("- Research programmes (non-exclusive entry points; frontier/CAPABILITIES.md): "
+               "permutation-product-discovery, permutation-constructor-golf, "
+               "permutation-atlas-valuation. Inspect fresh claim/hold state; no extra admission "
+               "or launch authority.")
     out.append("- Unpriced receipts: frontier/atlas/products/ and frontier/atlas/constructors/; "
                "valuation owns catalogue import. No inferred record or price from an empty ledger.")
     return out
