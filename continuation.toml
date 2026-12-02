@@ -1,0 +1,11 @@
+action = "mtf-permutation-chunks-merge"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796228382
+dep = "pr:2305@dcd4e0355bf90f6793cbdd3eb316738c8021ec1e"
+independent = false
+key = "decoder-composition--mtf-permutation-chunks-merge"
+next = "Reacquire decoder-composition investigation mtf-permutation-chunks if released, verify exact PR head, inspect checks and legacy statuses, and merge the completed reference under ordinary gates; native validation remains unmeasured."
+priority = 2
+state = "waiting"
