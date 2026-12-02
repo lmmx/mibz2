@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1      # on release-0-5-24's shortest completion path (RELEASING §2a, §3.5): inherits P1
-status = "open"
+status = "dropped"
+merged_into = "revert-segmented-scratch-arena"
 pr = 0
 owned_paths = ["src/bwt.rs", "src/coop.rs"]
 mechanisms = ["release", "segmented-walk", "regression-gate"]
@@ -22,6 +23,8 @@ Candidate mechanisms, from the diff, not yet measured:
 **VM readback (22:45Z, same session, recorded after the claim was drafted):** the bundle's own `ab-base` and `ab-candidate`, run on the reproduced pinned text (2,378,190 compressed bytes, same v0.5.22 source) on a 4-vCPU Xeon 8573C VM with 30 interleaved rounds, give candidate/base wall: `mibz2` 1T 0.955 [0.899, 1.015], 2T 0.999 [0.960, 1.038], 3T 0.930 [0.897, 0.965], 4T 0.951 [0.913, 0.990]; `mibz2-occ-3-12` 4T 0.910 [0.874, 0.948]; `mibz2-workers-lazy` 4T 0.972 [0.931, 1.016]. The regression does **not** reproduce on the VM in any plan, so a VM cannot discriminate it. Leading hypothesis (unmeasured): the regression depends on cache size. Lanes claim 512-byte chunks from one sequential counter, so a segment's chunks are strided among other lanes' chunks, and `SegScratch::assemble` / `for_each_chunk` copies with a jump every 512 bytes. On the VM's 260 MB LLC that costs nothing. On the i9's 20 MB L3, six or more workers' working sets spill, and the broken streaming reaches DRAM at the DRAM-bound middle counts. Smallest repair to price: lane-local contiguous chunk batches, so each segment's bytes are contiguous in runs of several KB (exact-bound slack of L·batch per scratch), or software prefetch of the next chunk in `for_each_chunk`. Only the i9 can judge it: a registered paired diagnostic recipe, candidate variant(s) against v0.5.23 on text at 4, 8 and 12T, then the full gate.
 
 Discriminate with the bundle's own binaries (ab-base and ab-candidate, sha256 in inputs.txt) on the pinned text at the thread counts a VM can run. Then try the smallest repair that keeps the memory gain: an uninitialised or calloc'd arena, or lane-local chunk batches with padded links. Revert #2341 only if repair fails. Any change to worker cost re-runs §5c, then a fresh §3.5 preflight against v0.5.23 on the new pin.
+
+**Dropped by owner direction (Louis, 2 December 2026):** no repair. #2341 is reverted, restoring `src/bwt.rs`, `src/coop.rs`, `src/parallel.rs`, `src/runs.rs` and `src/trace.rs` byte-for-byte to v0.5.23 (76f3a3ae), which passed the i9 gate as part of 0.5.23. The cache-size hypothesis above remains unmeasured. Any future arena attempt needs the §2c early physical screen before production merge.
 """
 why = """
 P1 by dependency: release-0-5-24 is blocked on this regression (RELEASING §3.5: block publication, repair or revert through the normal frontier, then validate the new candidate). #2341's 8-17% peak-memory reduction is worth keeping, so repair comes before revert when it is credible.
