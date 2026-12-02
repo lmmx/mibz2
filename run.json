@@ -5,11 +5,11 @@
   "custodian": "03a8a7893335d616",
   "custody_deadline": "2026-12-02T21:29:55Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 3 (PRs 2363, 2365, 2366: exact-head durable integration handoffs, independently passed departure checks, origin leases released, no active peer processes). Three peers remain in custody; finite bounded join active; no refill.",
+  "reason": "Native archives 0; verified terminal retirements 4 (PRs 2363, 2365, 2366, 2367 plus release-card 2368: exact handoffs, passed independent departure audits, released origin leases, no active peer processes). Alternate peer clone and incomplete download remnants preserved. Two peers remain in custody; bounded join active; no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T19:29:55Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-02T19:49:15Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-02T19:52:18Z"
 }
