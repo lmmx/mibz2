@@ -5,11 +5,11 @@
   "custodian": "00fe26e25b80d100",
   "custody_deadline": "2026-12-02T12:39:47Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 4; outstanding custody 2. Independent remote merge/handoff, lease release and clean preservation audits complete for PRs 2220, 2223, 2230, 2231. Two peers remain pending terminal audit; finite bounded join, no refill.",
+  "reason": "Finite batch complete: configured target 40 capped at six actual peer slots; six started, no refusal or refill. Native archives 0; verified terminal retirements 6; outstanding custody 0. All native turns completed, all own-clone depart audits exit 0, no active clone processes, remote releases verified. PRs 2220, 2224, 2230 merged; PRs 2223, 2231, 2234 exact-head durable handoffs. Resident handles and clones preserved. Incidents persisted on swarm/incidents; no wakeup armed.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T10:39:47Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:51:16Z"
+  "updated_at": "2026-12-02T10:53:03Z"
 }
