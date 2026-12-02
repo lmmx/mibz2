@@ -20,10 +20,14 @@ def med(xs):
 def load(data):
     rows = []
     for p in sorted((data / "raw").glob("r*_*.tsv")):
-        rnd = int(p.name.split("_")[0][1:])
+        tag = p.stem.split("_")  # r{round}_{build}_{inst}
+        rnd, build, inst = int(tag[0][1:]), tag[1], tag[2]
         with open(p) as f:
             for row in csv.DictReader(f, delimiter="\t"):
-                row["round"] = rnd
+                assert row["build"] == build
+                assert row["instrumentation"] == {"inst": "ideal-construction",
+                                                  "uninst": "default-uninstrumented"}[inst]
+                row["round"], row["instrumentation"] = rnd, inst
                 for k in ("wall_ms", "C_ms", "E_ms"):
                     row[k] = float(row[k])
                 for k in ("admitted", "refused", "walk_lanes", "walk_fallback"):
