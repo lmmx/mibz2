@@ -297,3 +297,51 @@ Against production's **own** plan for 4 threads (`mibz2::decode_parallel(data, 4
 
 
 
+---
+
+## Takeover checkpoint — session `3a3fbcdf8f5c` (antigravity), 2026-12-02T14:57Z
+
+- Prior holders consumed **2.5 h** of the 6.0 h cumulative budget (3.5 h remaining). This session caps itself at **1.5 active hours** (finishing before the 16:52Z swarm custody deadline, leaving >=2.0 h).
+- Base: `origin/master` `4506ffb5` (`mibz2 0.5.23`, zero root `src/` or `Cargo.toml` edits).
+- Hardware (local diagnostic only, NOT the i9-10900K): 2-vCPU `Intel(R) Xeon(R) CPU @ 2.30GHz` (x86_64, AVX2, BMI1, BMI2, POPCNT, LZCNT, PCLMULQDQ), `rustc 1.99.1 (58cf8f9c3 2026-10-13)`. Because concurrent swarm peers share this devbox, 1T comparisons use `CLOCK_THREAD_CPUTIME_ID` (`cpu_ms`) on pinned CPU 0 alongside monotonic wall time, and report both default and JCC-32B aligned builds and both warm and 64 MiB L3-cold cache regimes.
+
+### Frozen Pre-Data Contract for V9–V11: Demand-Driven Selective Construction and Consumption (2 December owner direction)
+
+#### 1. Exact Mathematical Contract & Reuse of Prior Atlas Receipts
+
+- **Reused contracts (no re-invention):**
+  - Certified Hybrid Labelled Permutation Product $\mathcal{H} = (\mathcal{R}_{\text{base}}, S, \kappa, \tau_{\text{next}}, \omega)$ (`frontier/atlas/products/2026-12-02-selective-partial-contraction.md` Theorem 1) and unified 20-bit tagged `FL` (`base[x] = (word_id << 20) | next_x`, Theorem 3, `n < 2^20`).
+  - Affine interval-exchange first-return contract (`frontier/atlas/products/2026-11-30-labelled-return-bands.md` and `src/open.rs`).
+- **Exact forward $FL$ semantics, marked-row/cycle and periodic-output invariants:**
+  - For any BWT column $L[0..n)$ with counts $C$ and primary index $p < n$, $FL: [0, n) \to [0, n)$ is the exact bijection mapping each maximal $L$-run $(c_j, \text{pos}_j, w_j)$ from its contiguous $F$-interval $[f_j, f_j + w_j)$ affinely via $FL(y) = y + (\text{pos}_j - f_j)$ with label $F[y] = c_j$.
+  - The exact inverse-BWT output of length $n$ (for single-cycle, multi-cycle, periodic $P \mid n$, or corrupted/non-BWT columns) is $y_0 = p$, $\text{out}[t] = F[y_t]$, $y_{t+1} = FL(y_t)$ for $t = 0, \dots, n - 1$.
+  - **Two-Sided Demand Certification Lemma (V9):** Tracing $k$ steps forward $y_0 \to \dots \to y_k$ through affine $F$-intervals $[s_t, e_t)$ yields exact slacks $\text{lslack} = \min_{0 \le t < k}(y_t - s_t)$ and $\text{rslack} = \min_{0 \le t < k}(e_t - y_t)$. Every row $x \in [a, b) = [y_0 - \text{lslack}, y_0 + \text{rslack})$ shares the exact $k$-byte word $W = c_0 \dots c_{k-1}$ and exact affine target $FL^k(x) = x + (y_k - y_0)$. Because $y_0$ is consumed immediately, $w = b - a = 1$ guarantees zero future hits on any single-cycle BWT and is never retained ($U_1 = 0\%$ by construction); retaining only $w \ge \tau \ge 2$ guarantees evidenced reuse. Boundary truncation ($k > \text{rem}$) emits $W[0..\text{rem}]$ and stops at exact length $n$, preserving periodic and multi-cycle semantics identically.
+  - **Anchor-Exclusion Multi-Lane Invariant (V9b / V11):** Splitting any interval containing one of the $A$ segment anchors (and never crossing an anchor while certifying a shortcut) guarantees no multi-byte shortcut jumps over an anchor. Segments partition the marked cycle in exact order; periodic cycles ($P < n$) stop at $p$ after $P$ bytes and repeat to $n$; corrupt columns exceeding $n$ bytes fall back to the exact bounded base walk so `mibz2`'s CRC verifier rejects them identically.
+  - **Tandem-Endpoint Monotonicity Lemma (V11):** Because $F$ is sorted and $FL$ is strictly increasing inside each byte bucket, checking two unpatched entries `T[x]` and `T[x + d]` for `F[x] == F[x + d] == c` and `FL(x + d) == FL(x) + d` certifies in $O(1)$ (2 loads, zero auxiliary run table) that every row $x + j$ ($0 \le j \le d$) lies in the same $L$-run even if interior entries were already patched. Stepping $(a_t, b_t) = (FL^t(x), FL^t(x+d))$ in tandem for $k$ steps certifies $[x, x+d]$ for word $W[0..k]$ while consuming $x$ immediately, then patches only future unpatched non-anchor rows in $[x+1, x+d]$ into a bounded $\le 64\text{ KiB}$ unified-tag16 dictionary.
+- **Error, CRC, RLE1, and bounded live memory invariants:**
+  - All challengers are `#![forbid(unsafe_code)]` implementations of `mibz2::bwt::InverseBwt` plugged into `mibz2::decode_with::<K>(data, Kernels::detect())` (exact same Huffman scanner, MTF/Runs front, `rle::unrle`, `crc::crc32`, combined stream CRC, trailing-garbage check, and `ErrorKind`), PLUS a matched block-level harness (`runs::front`/`mtf` -> `invBWT` -> `rle::unrle` + `crc32`, plus direct streamed `RleCrcStream` consumer on forward-emitting V9).
+  - Every challenger cache/scratch buffer is statically bounded per worker: V9 shortcut cache `<= 256 KiB`; V10 lazy-singleton `Open` bounded to `<= OpenCells` scratch; V11 unified-tag16 dictionary `<= 64 KiB` (`<= 3840` shortcuts of `<= 16 B`).
+
+#### 2. Planned Variants (appended before timing)
+
+- **Controls (matched real consumer, no timing sums):**
+  - `ctrl_open_1t`: shipped `mibz2::bwt::OpenCells` (eager `Open` on Open-admitted blocks, eager `Segmented` on dense/other blocks).
+  - `ctrl_seg_1t`: shipped `mibz2::bwt::Segmented` (eager `4n` `LF` table + 12/32-lane walk on all blocks).
+- **V9 (`DemandFlTile`, Open regime):**
+  - `v9a_demand_fl_1l`: pure demand-driven 1-lane forward $FL$ interval exchange (`r` runs + page directory, zero `OutQ16`/`endpoint`/`wire`/`T`) with bounded L2 reuse-gated shortcut cache ($\tau \in \{2, 4\}$), immediate consumption, and `Segmented` fallback for dense blocks (`r/n >= 0.25`).
+  - `v9a_demand_fl_stream`: V9a feeding 4 KiB L1d slabs directly into `RleCrcStream` (zero `900 KiB` pre-RLE1 block buffer materialization).
+  - `v9b_demand_fl_4l`: 4-lane anchor-split MLP demand-driven forward $FL$ interval exchange with anchor-excluded thick intervals and shared bounded L2 shortcut cache.
+- **V10 (`SelectiveOpenLazy`, Open regime):**
+  - `v10_selective_open_lazy`: keeps `Open`'s thin-row retention + 4-lane MLP walk, but prunes width-1 singletons ($w < \tau$) during thick-strip band construction (zero singleton spelling/dict materialization) and traces lazy sentinel rows on demand through compact `tiles` during the walk.
+- **V11 (`DemandTandemDense`, Dense regime `text`/`records`/`random` + `wikidata`):**
+  - `v11a_tandem_dense_1l` / `v11b_tandem_dense_4l`: forward `FL` `T[0..n]` + bounded `64 KiB` unified-tag16 dictionary populated purely on demand via the 2-endpoint tandem monotonicity witness (`d in {3, 7}`), consuming `x` immediately and patching only future rows `[x+1..=x+d]`, falling back to base `T[x]` when unpatched or full.
+
+#### 3. Frozen Smallest Falsifier (Pass / Rescue / Stop)
+
+1. **Exactness & contract gate (hard):**
+   - 0 failures across exhaustive finite-bijection checks ($n = 1..=7$, all `5,913` bijections, multi-cycle/periodic/truncation/multi-lane), `1,000` seeded random multi-cycle bijections ($n \in [8, 256]$), `7/7` real corpora (`wikidata`, `text`, `random`, `records`, `runs`, `pattern`, `onebyte`), and `30/30` adversarial/corrupt `.bz2` streams (exact bytes + identical `ErrorKind`).
+2. **Block-level & whole-stream paid total-cost falsifier (pinned CPU 0, `CLOCK_THREAD_CPUTIME_ID`, JCC-32B aligned + default builds, warm + 64 MiB L3-cold, `n >= 9` interleaved rounds, `gen4` corpora):**
+   - **PASS (Open regime, V9/V10 vs `ctrl_open_1t` on `wikidata`):** combined block-level (`invBWT + RLE1 + CRC32`) JCC-32B CPU ratio `<= 0.95` (95% CI upper `< 0.98`) with no secondary guard regression (`> 1.03`) and tracked worker scratch + process `VmHWM <= 1.00x` `ctrl_open_1t`.
+   - **PASS (Dense regime, V11 vs `ctrl_seg_1t` on `text`):** combined block-level (`invBWT + RLE1 + CRC32`) JCC-32B CPU ratio `<= 0.92` (95% CI upper `< 0.96`) on `text`, `random`/`records` `<= 1.03`, and `VmHWM <= 1.02x` `ctrl_seg_1t`.
+   - **RESCUE:** if a variant beats its control in one regime or on memory while lazy dispatch/cache misses/recomputation erase the gain elsewhere, diagnose the exact cost driver from census counters and test one distinct bounded refinement within the 1.5 h session cap.
+   - **SCOPED OBSTRUCTION / STOP:** if lazy dispatch, directory lookup, cache misses, recomputation, or tandem-check overhead exceeds eliminated materialization/traversal across all tested V9–V11 mechanisms (JCC-32B combined block-level ratio `>= 0.98` on both Open `wikidata` vs `ctrl_open_1t` and dense `text` vs `ctrl_seg_1t`), record the exact paid cost breakdown, cache/memory ledger, and conditional complementary scanner/worker implication under `frontier/DECODER.md` without claiming a win.
