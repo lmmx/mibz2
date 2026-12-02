@@ -1,0 +1,14 @@
+id = "decoder-composition--open-limit32-composed"
+holder = "claude-code"
+instance = "1c34e41b2dd2aadc"
+session = "2448082559df"
+claimed_at = "2026-12-02T17:04:05+00:00"
+expires = "2026-12-02T21:04:05+00:00"
+owned_paths = ["research/composition-probes/open-limit32-composed/"]
+mechanisms = ["open-thin-limit-32"]
+programmes = ["decoder-composition"]
+question = "Does raising OpenCells' thin-strip LIMIT 16->32, with a w<=32 OutQ16::push fast path and Cap::dense recalibrated so no Wikidata Open block falls to Segmented, give an exact whole-decoder paid gain on real wikidata.bz2 (1T and 4T BzReader), at <=1.01x peak RSS and no text/secondary regression? Branch-only patch kept in the investigation dir; the explore probe measured only Open-phase Ir/1T."
+draws_on = ["docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
+checkpoint = "research/open-limit32-composed"
+base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
+released = false
