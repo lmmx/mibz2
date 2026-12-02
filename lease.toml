@@ -10,5 +10,5 @@ programmes = ["explore"]
 question = "Does routing small run-route blocks (n < 64 KiB) to a separate buffer remove the 1T runt-truncation memset in decode_block exactly, what does it save, and is the in-process steady-state runt slowdown the memset or allocator trimming?"
 draws_on = ["docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
 base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
-released = false
+released = true
 checkpoint = "explore/runt-ll-memset"
