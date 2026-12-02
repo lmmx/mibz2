@@ -50,7 +50,10 @@ def verify(p, labels, words, queries):
     positions = [q.start if ok else 0 for q, ok in zip(queries, accepted)]
     scheduled = [i for i, ok in enumerate(accepted) if ok]
     stats = dict(rows=n, dictionary_bytes=sum(map(len, words)), queries=len(queries),
-                 levels=levels, base_pairs=0, dictionary_pairs=0,
+                 levels=levels, base_pairs=0, base_jump_compositions=0,
+                 dictionary_pairs=0, dictionary_partition_bit_tests=0,
+                 setup_scalar_items=4 * n + sum(map(len, words)) + 3 * len(queries),
+                 query_bit_tests=0,
                  query_comparisons=0, target_comparisons=0, max_intern_entries=0,
                  max_live_chunk_ranks=0)
 
@@ -59,6 +62,7 @@ def verify(p, labels, words, queries):
     for word_id, word in enumerate(words):
         offset = 0
         for level in range(len(word).bit_length()):
+            stats['dictionary_partition_bit_tests'] += 1
             length = 1 << level
             if len(word) & length:
                 chunks.append((word_id, level, list(word[offset:offset + length])))
@@ -73,6 +77,7 @@ def verify(p, labels, words, queries):
         bit = 1 << level
         for i in scheduled:
             query = queries[i]
+            stats['query_bit_tests'] += 1
             if query.steps & bit:
                 row = positions[i]
                 accepted[i] &= ranks[row] == ready[query.word_id]
@@ -93,6 +98,7 @@ def verify(p, labels, words, queries):
         next_ranks = [pair(ranks[row], ranks[jumps[row]]) for row in range(n)]
         next_jumps = [jumps[jumps[row]] for row in range(n)]
         stats['base_pairs'] += n
+        stats['base_jump_compositions'] += n
         next_chunks = []
         for word_id, height, ids in chunks:
             if height > level:
@@ -109,6 +115,9 @@ def verify(p, labels, words, queries):
         stats['target_comparisons'] += 1
     stats['counted_pair_and_query_operations'] = sum(stats[key] for key in (
         'base_pairs', 'dictionary_pairs', 'query_comparisons', 'target_comparisons'))
+    stats['charged_work_units'] = stats['counted_pair_and_query_operations'] + sum(
+        stats[key] for key in ('base_jump_compositions', 'query_bit_tests',
+                              'setup_scalar_items', 'dictionary_partition_bit_tests'))
     return accepted, stats
 
 
@@ -202,6 +211,7 @@ def main():
         stats.update(name=name, direct_labelled_steps=length * count,
                      all_exact=True, length=length)
         stats['step_to_operation_ratio'] = stats['direct_labelled_steps'] / stats['counted_pair_and_query_operations']
+        stats['step_to_charged_work_ratio'] = stats['direct_labelled_steps'] / stats['charged_work_units']
         report['work_cells'].append(stats)
     assert report['work_cells'][2]['step_to_operation_ratio'] >= 4
     assert report['work_cells'][3]['step_to_operation_ratio'] < 1
