@@ -7,6 +7,7 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/research_intent.py", "frontier/tools/editorial_pressure.py", "frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_research_intent.py", "tests/test_editorial_pressure.py", "tests/test_frontier.py", "tests/test_pressure_relief.py"]
 mechanisms = ["research-intent-pressure"]
+regulates = ["pressure-sensing"]
 needs_louis = ""
 question = """
 Implement the bidirectional methodology/exposition feedback in the owner decision
