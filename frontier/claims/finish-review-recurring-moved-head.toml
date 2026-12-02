@@ -7,6 +7,7 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["integration-release-moved-head"]
+regulates = ["contribution-terminality", "integration", "reservation-liveness"]
 needs_louis = ""
 question = """
 `finish_review` releases a merged integration at a head that moved after `take-review` only when the claim is terminal on origin/master (#1303). A recurring claim (for example permutation-product-discovery, permutation-constructor-golf, synthesise) stays `open` after every merged contribution, and `live()` keeps integration-phase leases live regardless of expiry, so any integrator commit after take-review (an integration note, a delta, a master merge) strands the reservation and its paths indefinitely; `release` refuses integration phase and `renew` cannot lapse it. Observed on PR #2164: recorded head 2d55823b, merged head 57760773, merge 493dd4fb; hold/permutation-product-discovery (session adf86da1b713) remains live (incidents 2026-12-02T032223Z-bb83de, 2026-12-02T032945Z-fa6096).

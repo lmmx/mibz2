@@ -7,6 +7,7 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/swarm.py","tests/test_swarm.py","frontier/SWARM.md"]
 mechanisms = ["flux-equivalent-peer-lifecycle"]
+regulates = ["custody", "recruitment"]
 needs_louis = ""
 question = """
 Owner request, 1 December 2026: establish a safe route for explicit flux (continuous recruitment within its existing bounded window) on equivalent independent-peer harnesses such as hosted Codex, where finite swarm and terminal pulse already have qualified alternatives to native archival but asynchronous flux still requires native create/list/archive and cancellable one-off wakeups. Inspect actual supported capabilities rather than assuming that a terminal conversation, a missing handle, a documented tool, or a configured limit proves a free slot. Use the results of pulse-durable-terminal-receipts and pulse-reconnect-drain-recovery; do not qualify refill before their lifecycle evidence is established. Distinguish a native bounded wait that retains the same custodian from an unsupported scheduler, and real reusable provider headroom from resident handles that still occupy slots.

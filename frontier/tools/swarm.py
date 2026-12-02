@@ -79,7 +79,26 @@ FLOW_OBSERVATIONS = ("useful", "pending", "duplicates", "capability_blocked")
 # admitted against distinct remedies sensed by the shared recovery projection (pressure_relief.py),
 # never against a custodian's count. Each is told only `take one`.
 RECOVERY_PER_WINDOW = 1
-# A claim is part of the swarm's regulation when its premises name one of these (`regulate`).
+# What a regulatory mechanism does, not where it lives: a claim declares the functions it
+# repairs or builds with `regulates = [...]` from this closed vocabulary (`frontier.py check`
+# validates it). Regulatory demand is an evidenced defect in the swarm's ability to organise,
+# regulate, integrate, recover and discharge its own work (owner direction, 2 December 2026).
+REGULATORY_FUNCTIONS = (
+    "ownership",                 # exclusive acquisition, leases, independence of review
+    "admission",                 # claim admission, open-claim cap, consolidation
+    "integration",               # take-review, exact-head merge, review handoff
+    "reservation-liveness",      # expiry, parking, stranded or fenced reservations
+    "contribution-terminality",  # a contribution's terminal disposition apart from its claim
+    "preservation",              # durable preservation of interrupted or unpushed work
+    "custody",                   # launcher custody, retirement and archive evidence
+    "recruitment",               # launch, flux/pulse admission and native capacity
+    "pressure-sensing",          # recovery, backpressure and supply projections
+    "recovery",                  # independent recovery of obstructed obligations
+)
+REGULATORY_STATUSES = ("idea", "open", "review", "blocked")  # not yet terminal
+ADMITTED_STATUSES = ("open", "review", "blocked")
+# Legacy inference only, for undeclared cards: a premise on the swarm's own control files.
+# Location is evidence of a regulatory function, never the definition; declare `regulates`.
 REGULATION_PREMISES = (
     "frontier/sensate-backpressure.md",
     "frontier/SWARM.md",
@@ -985,44 +1004,148 @@ def recovery_admissions(arrivals, remaining, can=None):
     return supply, "" if supply else "no distinct takeable remedy beyond pending arrivals"
 
 
+def regulatory_class(claim):
+    """{"functions", "source", "error"}: whether, and why, a claim is regulatory.
+
+    `source` is "declared" (its `regulates` names functions from REGULATORY_FUNCTIONS),
+    "inferred" (undeclared, but premised on the swarm's control files: legacy evidence), or
+    None. An explicit empty `regulates = []` opts out. An unknown or malformed declaration is
+    reported as `error` and treated as regulatory, so a typo fails visible, not silent.
+    """
+    declared = claim.get("regulates")
+    if declared is not None:
+        if not (isinstance(declared, list) and all(isinstance(x, str) for x in declared)):
+            return {"functions": (), "source": "declared",
+                    "error": f"regulates must be a list of strings, not {declared!r}"}
+        unknown = sorted(set(declared) - set(REGULATORY_FUNCTIONS))
+        if unknown:
+            return {"functions": tuple(sorted(set(declared))), "source": "declared",
+                    "error": f"unknown regulatory function(s): {', '.join(unknown)} "
+                             f"(known: {', '.join(REGULATORY_FUNCTIONS)})"}
+        if not declared:
+            return {"functions": (), "source": None, "error": None}
+        return {"functions": tuple(sorted(set(declared))), "source": "declared", "error": None}
+    if set(claim.get("premises") or ()) & set(REGULATION_PREMISES):
+        return {"functions": (), "source": "inferred", "error": None}
+    return {"functions": (), "source": None, "error": None}
+
+
+def _is_regulatory(claim):
+    cls = regulatory_class(claim)
+    return cls["source"] is not None or cls["error"] is not None
+
+
 def regulation_ids(claims):
-    """Claims that make up the swarm's regulation: live cards premised on its mechanism files."""
-    return sorted(
-        c["id"]
-        for c in claims
-        if c.get("status") in ("open", "review", "blocked")
-        and set(c.get("premises") or ()) & set(REGULATION_PREMISES)
-    )
+    """Admitted regulatory claims (open, review or blocked): the scope peers may take."""
+    return sorted(c["id"] for c in claims
+                  if c.get("status") in ADMITTED_STATUSES and _is_regulatory(c))
+
+
+def regulatory_demand(claims):
+    """Every unterminated regulatory claim, admitted or not: demand, not eligibility."""
+    return sorted(c["id"] for c in claims
+                  if c.get("status") in REGULATORY_STATUSES and _is_regulatory(c))
+
+
+_PR_LINK = re.compile(r"github\.com/[^/\s]+/[^/\s]+/pull/(\d+)/?$")
 
 
 def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True,
-                        conflicts=None):
+                        conflicts=None, max_open=None, open_count=None):
     """The recovery subset restricted to regulation, through the same projection and actions.
 
-    Roots are each unfinished regulatory claim (its open claim or its PR's integration) and the
-    observed red-check or lineage obstructions on PRs carrying a regulatory claim. Leaves are
-    classified only by the existing atomic acquisition paths (claim_action, integration_action),
-    so held, external and unknown actions supply nothing; shared dependencies count once.
+    Demand is every unterminated regulatory claim (`regulatory_demand`). Its roots follow
+    dependencies through registration, admission, implementation, review, integration and
+    operational verification: an unadmitted claim without a PR waits on `admit:` (its
+    consolidation, within max_open_claims); a claim's PR on its integration; and an open PR its
+    card links (done_when's verification, such as a parked integration the repair must free)
+    on that PR's integration. Leaves are classified only by the existing atomic acquisition
+    paths, so held, external and unknown actions supply nothing; shared dependencies count
+    once. Zero eligible actions with nonzero demand is a set of exact blockers, not health.
     """
     by_id = {c["id"]: c for c in claims}
-    reg = set(regulation_ids(claims))
+    demand = regulatory_demand(claims)
     ready_prs = [p for p in prs if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))]
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
     headers = {p.get("number"): pr.claim_header(p.get("body")) for p in ready_prs}
+    reg = set(demand)
     roots = [sig for sig in signals if sig.action.startswith("integration:")
              and headers.get(int(sig.action.split(":")[1])) in reg]
-    for cid in sorted(reg):
-        prn = [n for n, h in headers.items() if h == cid]
-        for n in sorted(prn):
+    used = set()
+    for cid in demand:
+        c = by_id[cid]
+        prn = sorted(n for n, h in headers.items() if h == cid)
+        for n in prn:
             roots.append(pr.Signal(f"regulation:{cid}", f"integration:{n}:{heads[n]}",
                                    f"regulatory mechanism awaiting integration (#{n})"))
-        if not prn:
+        used.update(prn)
+        linked = []
+        for link in c.get("links") or ():
+            m = _PR_LINK.search(str(link))
+            n = int(m.group(1)) if m else None
+            if n in heads and n not in prn:
+                linked.append(n)
+        for n in sorted(set(linked)):
+            roots.append(pr.Signal(f"regulation:{cid}", f"integration:{n}:{heads[n]}",
+                                   f"operational verification dependency (#{n})"))
+        used.update(linked)
+        if prn:
+            continue
+        if c.get("status") in ("idea", "blocked") and not c.get("needs_louis"):
+            roots.append(pr.Signal(f"regulation:{cid}", f"admit:{cid}",
+                                   "regulatory mechanism not yet admitted"))
+        else:
             roots.append(pr.Signal(f"regulation:{cid}", f"claim:{cid}",
                                    "regulatory mechanism not yet operational"))
-    return pr.sensed_frontier(
+    out = pr.sensed_frontier(
         roots, claims=by_id, all_holds=all_holds, live=live,
-        prs=[row for row in ready_prs if headers[row["number"]] in reg],
-        can=can, fresh=fresh, conflicts=conflicts)
+        prs=[row for row in ready_prs if headers[row["number"]] in reg or row["number"] in used],
+        can=can, fresh=fresh, conflicts=conflicts, open_count=open_count, max_open=max_open)
+    out["demand"] = demand
+    out["classes"] = {cid: regulatory_class(by_id[cid]) for cid in demand}
+    out["status"] = {cid: by_id[cid].get("status") for cid in demand}
+    out["admission"] = (open_count, max_open)
+    return out
+
+
+def regulation_report(reg, arrivals, bound=None):
+    """Lines distinguishing regulatory demand, eligible actions and supply.
+
+    Demand: every unterminated regulatory claim, its functions and how it was recognised.
+    Eligibility: the distinct takeable actions, each with its atomic acquisition. Blockers:
+    each obstructed root with its exact reason and legitimate remedy. Supply: the launch bound.
+    Zero eligible actions with nonzero demand is reported as unmet demand, never as health.
+    """
+    demand = reg.get("demand") or []
+    open_count, max_open = reg.get("admission") or (None, None)
+    cap = (f"open claims {open_count}/{max_open}" if open_count is not None and max_open
+           else "open-claim count unknown")
+    lines = [f"Regulatory demand: {len(demand)} unterminated regulatory claim(s); {cap}"]
+    for cid in demand:
+        cls = reg["classes"][cid]
+        what = ", ".join(cls["functions"]) or "undeclared function"
+        how = cls["source"] or "malformed"
+        err = f"; MALFORMED: {cls['error']}" if cls["error"] else ""
+        lines.append(f"- {cid} [{reg['status'][cid]}; {what}; {how}{err}]")
+    eligible = reg.get("eligible") or {}
+    lines.append(f"Eligible regulatory actions: {len(eligible)}")
+    for key, origins in eligible.items():
+        lines.append(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
+    blocked = reg.get("blocked") or ()
+    if blocked:
+        lines.append(f"Obstructed (visible, not takeable; do not duplicate): {len(blocked)}")
+        for root, why in blocked:
+            lines.append(f"- {root}: {why}")
+    if bound is not None:
+        n, bounds = bound
+        lines.append("Supply bound: " + ", ".join(f"{k} {v}" for k, v in bounds.items()))
+    if not demand:
+        lines.append("no regulatory demand: launch nobody")
+    elif not eligible:
+        lines.append(f"launch nobody: {len(demand)} regulatory obligation(s) unmet and no "
+                     "eligible action; the blockers above are the work (not a healthy "
+                     "regulatory system)")
+    return lines
 
 
 def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
@@ -1083,25 +1206,27 @@ def regulate(arrivals, headroom, can):
     except SystemExit as exc:
         print(f"unavailable; launch nobody: shared state unknown ({exc})")
         return 1
+    try:
+        max_open = f.max_open_claims(f.config())
+    except (OSError, ValueError, AttributeError):
+        max_open = None  # unknown: admissions are reported unknown, never eligible
+    open_count = sum(1 for c in claims if c.get("status") == "open")
     reg = regulation_frontier(
         pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
-        conflicts=getattr(f, "conflicts", None),
+        conflicts=getattr(f, "conflicts", None), max_open=max_open, open_count=open_count,
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))
     n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
-    print(f"Regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
-    for key, origins in eligible.items():
-        print(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
-    for root, why in reg["blocked"]:
-        print(f"- not takeable: {root}: {why}")
-    print(
-        "bound: "
-        + ", ".join(f"{k} {v}" for k, v in bounds.items())
-        + ("" if headroom is not None else " (native headroom not given: also bounded by it)")
-    )
+    print(f"Admitted regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
+    for line in regulation_report(reg, arrivals, (n, bounds)):
+        print(line)
+    if headroom is None:
+        print("(native headroom not given: launches are also bounded by it)")
     if n == 0:
-        print("launch nobody: no distinct takeable regulatory action (empty means stop)")
+        if eligible:
+            print("launch nobody: eligible actions are consumed by pending arrivals, the launch "
+                  "target, free holds or native headroom")
     else:
         print(
             f"launch at most {n} fresh sibling(s), each told only: take one, within regulation "
