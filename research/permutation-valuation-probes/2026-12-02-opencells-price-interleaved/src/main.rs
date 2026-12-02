@@ -685,7 +685,11 @@ fn proc_status_kib(field: &str) -> u64 {
     for line in s.lines() {
         if let Some(rest) = line.strip_prefix(field) {
             let v = rest.trim_start_matches(':').trim();
-            return v.trim_end_matches("kB").trim().parse().expect("status value");
+            return v
+                .trim_end_matches("kB")
+                .trim()
+                .parse()
+                .expect("status value");
         }
     }
     panic!("{field} missing from /proc/self/status");
@@ -703,7 +707,10 @@ fn run_export(wikidata_path: &str, out_dir: &str) {
     let k = Kernels::detect();
     let (heldout, heldout_bz2, expected_stream_out) = load_heldout_wikidata(wikidata_path);
     let stream_out = decode_with::<OpenCells>(&heldout_bz2, k).expect("OpenCells stream decode");
-    assert_eq!(stream_out, expected_stream_out, "OpenCells vs Segmented stream mismatch");
+    assert_eq!(
+        stream_out, expected_stream_out,
+        "OpenCells vs Segmented stream mismatch"
+    );
     let mut open_inv = OpenCells::default();
     let mut out_buf = vec![0xA5u8; 900_000];
     for (i, blk) in heldout.iter().enumerate() {
@@ -758,8 +765,15 @@ fn run_mem(wikidata_path: &str, arm: &str) {
             let mut maps: Vec<FlatSpanMap> = Vec::with_capacity(heldout.len());
             for blk in &heldout {
                 let mut map = FlatSpanMap::default();
-                construct_v2_back_trie_mlp4(&blk.records, blk.n, blk.p, true, &mut scratch, &mut map)
-                    .expect("construct");
+                construct_v2_back_trie_mlp4(
+                    &blk.records,
+                    blk.n,
+                    blk.p,
+                    true,
+                    &mut scratch,
+                    &mut map,
+                )
+                .expect("construct");
                 logical_persistent += map.total_bytes();
                 maps.push(map);
             }
