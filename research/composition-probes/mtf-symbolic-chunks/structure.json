@@ -1,0 +1,30 @@
+{
+  "reachable_permutation_witnesses": 873,
+  "rank_histogram_counterexample": {
+    "ranks_a": [
+      1,
+      2
+    ],
+    "ranks_b": [
+      2,
+      1
+    ],
+    "permutation_a": [
+      2,
+      1,
+      0
+    ],
+    "permutation_b": [
+      0,
+      2,
+      1
+    ]
+  },
+  "run_split_counterexample": {
+    "whole_length": 3,
+    "split_length": 2
+  },
+  "full_256_state_minimum_bits": 1684,
+  "full_256_state_minimum_whole_bytes": 211,
+  "failures": 0
+}
