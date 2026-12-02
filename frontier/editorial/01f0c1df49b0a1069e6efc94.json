@@ -1,0 +1,10 @@
+{
+  "topic": "01f0c1df49b0a1069e6efc94",
+  "evidence_fingerprint": "7613f2e57775a9fe4ed25e3806e4bb0c36d3c7ae178cca85cc84a9ea64a84134",
+  "blog_tree": "215167236db86083fbc3bdb0de1a027be482596d",
+  "disposition": "update",
+  "posts": {
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "365c1313721e8cc1980a5837fedef3407767eb1f"
+  },
+  "reason": "Same reader finding as receipt 13358d75f06acdef2082a871 (update), which this delta refreshed; one article update should carry both keys. Re-checked against blog tree 215167236db8: the scaling article is unchanged at blob 365c1313 and Section 2 (line 150) still attributes text's slowdown beyond six workers to threads contending 'for shared L3 cache and queue locks', with no counter evidence. docs/journal/2026-11-30-text-walk-snoop/verdict.md (bundle origin/evidence 60b963b4, sha256 1cea4cbe…) shows, on ten physical i9 cores, six workers at 54.55 ms (93.2 GB/s derived aggregate L2-fill rate) against eight at 68.60 ms (72.4 GB/s) with flat instructions (0.996) and L2 misses per byte (0.975), snoop hits flat over control (0.978) and visible demand-read latency 332 -> 378 cycles in 12/12 repeats: throughput falls as concurrent fallback walks rise, not a bandwidth ceiling and not cross-core sharing. Scope to keep in the update: demand-only offcore events saw about 5.7% of L2 misses because the walk's prefetcht0 misses count under ALL_DATA_RD, so shared-L3/ring queueing versus per-core fill-buffer pressure is unresolved, and a walk-concurrency cap is unmeasured. No post published since (69 posts; the newest additions are the 0.5.23 pinned-trim update and the Letting go series) covers it, and no frontier/blog card carries either key."
+}
