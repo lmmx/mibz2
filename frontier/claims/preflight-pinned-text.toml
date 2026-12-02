@@ -26,6 +26,8 @@ Narrowed and admitted 1 December 2026 (delta `2026-12-01-preflight-pinned-text-s
 Retained at `idea` 2 December 2026 during integration of PR #2016 (delta `2026-12-02-preflight-pinned-text-retain-cap.md`): independent source check on master `e52cb3e7` re-confirmed `materialize_sources` shallow isolation, `bench_corpora`'s `CARGO_MANIFEST_DIR` lookup, and `ab gen`'s stderr `text source:` reporting, while `#2203` filled `max_open_claims` (12/12). Ready for immediate admission once an open slot frees below 12/12 (between releases); frozen `stop_test` and required independent review of the future implementation are unchanged.
 
 Admitted 2 December 2026 after the cap obstruction cleared: master `6c57d1b7ba73f4ed1278003c17de86f0833e4b34` has 7 open claims against `max_open_claims = 12`. Source inspection again confirms candidate-local shallow isolation, the compiled-in lookup location, and uncaptured stderr provenance. The bounded implementation and independent review above remain required; this admission changes no recipe input or frozen verdict. Delta `2026-12-02-preflight-pinned-text-admission.md` records the exact handoff and the separate records-only retention PR #2223.
+Implemented 2 December 2026: candidate-local exact-pin object supply and generator-reported provenance are implemented with isolated full/shallow-parent and fallback tests. The real corpus-only dry run reports pinned v0.5.22. Independent review is still required before this change is integrated or used by a future release preflight; see delta 2026-12-02-preflight-pinned-text-implementation.md. No historical verdict is changed.
+
 """
 why = """
 Release-to-release comparability of the i9 gate's primary text cells. The 0.5.23 gate failed on a text cell.
