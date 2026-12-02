@@ -1,0 +1,39 @@
+# Canonical word identifiers: frozen investigation
+
+Baseline: 19feff7eb3922a18e655d4e14b1837cd06a3a41e. Source: the exact labelled-band
+composition receipt, which explicitly distinguishes DAG identity from semantic
+word equality. Investigation: permutation-product-discovery--canonical-word-concat.
+
+Question: can exact, parenthesization-independent word identifiers coalesce bands
+without expanding emitted words, and does dyadic canonicalization actually offer
+cheap concatenation under a one-byte alignment shift?
+
+Contract: finite byte words in one arena; empty words allowed; canonical shape
+splits length n>1 at its largest power of two strictly below n. Exact interning
+uses child identities (Python dictionaries compare complete keys, no probabilistic
+fingerprint equality). Equal canonical root IDs must be equivalent to equal words.
+Band coalescing additionally requires adjacency and equal displacement; coordinates,
+source labels, first-return stopping, cycles and coverage are otherwise unchanged.
+No decoded transcript is a compressed representation; all DAG nodes count.
+
+Before measurements: implement canonical concatenation/slicing and retain a raw
+structural-DAG comparator. Exhaust binary words through length 8 over all binary
+parenthesizations; seeded arbitrary byte strings through 256 with random splits;
+empty and unequal words; prove shape induction. Differential-check adjacent-band
+coalescing against expanded bytes. Compare counted visits/new nodes, not timing,
+on powers of two through 65536: homogeneous, period-2 and a deterministic
+order-2 byte de Bruijn prefix with distinct adjacent pairs. Control is aligned
+concatenation; treatment is one-byte prepend/shift. Huge shared periodic words
+(up to 2^40 bytes) must be handled without materializing their output.
+
+Decision: exactness failure blocks the operation. A claim of universally
+logarithmic canonical concatenation is rejected by a linear counted family;
+finite byte witnesses are reported as finite witnesses, not an asymptotic theorem.
+If full canonicalization is costly, test demand-only exact comparison by paired
+DAG traversal that skips equal node IDs and memoizes interval comparisons; charge
+all visited pairs and cache records. No hash-only acceptance or relaxed equality.
+
+Budget: 60 minutes active work; at most 120 seconds execution per probe and 512 MiB
+RSS. No root production edits, workstation runs, new dependency or paid compute.
+One source-pinned operation/obstruction receipt, reproducible raw counts and delta.
+No decoder speed, i9 transfer, universal compressed-string bound or adoption claim.
