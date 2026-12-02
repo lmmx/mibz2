@@ -1,0 +1,14 @@
+id = "decoder-composition--selective-open-fallback"
+holder = "antigravity"
+instance = "ccddadcd15c5a29d"
+session = "18a2b434a6d8"
+claimed_at = "2026-12-02T15:05:06+00:00"
+expires = "2026-12-02T17:05:06+00:00"
+owned_paths = ["research/composition-probes/selective-open-fallback/"]
+mechanisms = ["selective-open-fallback-contraction"]
+programmes = ["decoder-composition"]
+question = "Can selective partial contraction paired with an Open-run-skipping (OpenCells) fallback escape #2257 Q1 single-byte fallback obstruction and beat shipped OpenCells on paid block-to-output (C+E+RLE1+CRC) time and bounded memory?"
+draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@8e6670c337c4bd88c63456f34ef9d6624dea399a"]
+checkpoint = "research/selective-open-fallback"
+base = "8e6670c337c4bd88c63456f34ef9d6624dea399a"
+released = false
