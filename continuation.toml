@@ -9,6 +9,3 @@ key = "decoder-composition--mtf-permutation-chunks-merge"
 next = "Reacquire decoder-composition investigation mtf-permutation-chunks if released, verify exact PR head, inspect checks and legacy statuses, and merge the completed reference under ordinary gates; native validation remains unmeasured."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "7690ce5f5e17"
-waiter_until = 1796229300
