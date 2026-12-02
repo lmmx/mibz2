@@ -1,8 +1,8 @@
 schema = 1
 participant = "antigravity"
 instance = "a8cd8072ba168534"
-state = "idle"
-claim = ""
+state = "active"
+claim = "decoder-composition--direct-mtf-rolling-slab-open"
 capabilities = ["github", "long-context", "rust", "shell"]
 started = "2026-12-02T21:51:35+00:00"
-last_seen = "2026-12-02T21:51:35+00:00"
+last_seen = "2026-12-02T21:57:32+00:00"
