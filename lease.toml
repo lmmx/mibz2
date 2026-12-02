@@ -11,4 +11,4 @@ question = "Can the five-case RLE1 boundary transfer be augmented with exact non
 draws_on = ["research/composition-probes/rle1-boundary-summary@19feff7eb3922a18e655d4e14b1837cd06a3a41e"]
 checkpoint = "research/rle1-crc-transfer-summary"
 base = "19feff7eb3922a18e655d4e14b1837cd06a3a41e"
-released = false
+released = true
