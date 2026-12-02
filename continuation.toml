@@ -1,0 +1,11 @@
+action = "temporal-locality-integration"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796240674
+dep = "pr:2365@30ac4f66e6b3455dab7d0eef82f76e7b9d18b667"
+independent = false
+key = "permutation-product-discovery--temporal-locality-integration"
+next = "Resume investigation permutation-product-discovery--temporal-locality-counterexample from branch research/temporal-locality-counterexample using mechanism equal-transition-euler-cache-gap and its receipt path; verify the new hold, resolve exact-head CI/status gates on PR 2365, run head-sha checks before and after squash merge, and release. Research is complete; do not rerun unchanged measurements."
+priority = 2
+state = "waiting"
