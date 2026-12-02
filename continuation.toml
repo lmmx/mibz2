@@ -1,0 +1,11 @@
+action = "merge-handoff"
+by = "claude-code"
+claim = "segmented-fused-postwalk-powered"
+critical = false
+declared_at = 1796233839
+dep = "pr:2342@3de2d33f285fe422d50b84b70934fe050d4357a9"
+independent = false
+key = "segmented-fused-postwalk-powered--merge-handoff"
+next = "merge #2342 (card handoff note, notebook, delta) under the coord.py head-sha gates once its pre-commit and check-commit are green; PR-event CI was not running repo-wide from about 16:50Z (incident 2026-12-02T170414Z-645052)"
+priority = 2
+state = "waiting"
