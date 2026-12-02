@@ -5,11 +5,11 @@
   "custodian": "9a4122f2acfb91dc",
   "custody_deadline": "2026-12-02T18:51:23Z",
   "mode": "swarm",
-  "reason": "checkpoint 17:46Z: 7 archived; 2 blocked by PR-creation permission denial; PR-triggered CI still absent since ~16:49Z (incidents 2026-12-02T170414Z-645052, 2026-12-02T173500Z-a71c3e), peers parking integrations as handoffs; native archives=7; verified terminal retirements=0; outstanding custody=13",
+  "reason": "checkpoint 17:53Z: no new departures; 7 archived; 2 blocked by PR-creation permission denial; most of the rest idle waiting on PR CI that is not starting; native archives=7; verified terminal retirements=0; outstanding custody=13",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T16:51:23Z",
   "state": "active",
   "unarchived": 13,
-  "updated_at": "2026-12-02T17:46:36Z"
+  "updated_at": "2026-12-02T17:53:10Z"
 }
