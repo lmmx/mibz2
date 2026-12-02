@@ -1,0 +1,33 @@
+# Cyclic BWT image certificate
+
+Frozen before execution, 2 December 2026. Source snapshot:
+`ed9ce09139c2015fc86a993a9ee80ada61a710e8`.
+
+Question: can stable-LF cycle necklaces certify that a nonempty last column is
+in the image of the cyclic BWT, including periodic strings, in linear work?
+This is a reference operation for distinguishing genuinely BWT-derived fixtures
+from arbitrary permutations. It must not become a decoder rejection condition:
+marked n-step emission remains separately defined for other last columns.
+
+Contract: input is a nonempty byte column L. LF maps the i-th occurrence of a
+byte in L to its i-th occurrence in sorted F; FL is its inverse. Read each FL
+cycle using the F byte at its source. Accept iff all cycle words are primitive
+and have the same lexicographically least rotation. Return that primitive word,
+its length and cycle multiplicity. Reject empty/non-byte input explicitly.
+Claimed bound: O(n+256) work and O(n+256) auxiliary words, using counting, a
+visited bitmap, prefix-function primitive checks and Booth rotation selection.
+No compact-space or decoder speed claim.
+
+Falsifier: enumerate every binary column through n=12 and every ternary column
+through n=8. For each length independently build the complete image set by
+sorting all rotations of every source word, then compare every column's verdict.
+For every accepted column verify reconstructed word repetition has exactly L as
+its BWT; compare FL marked n-byte output to the appropriate sorted source row.
+Compare linear least rotation against naive rotations for all these words.
+Include malformed inputs and counterexamples to one-cycle necessity, equal
+cycle lengths sufficiency and checking only the marked cycle.
+
+Finite budget: at most 30 minutes of investigation, 120 CPU seconds and 256 MiB
+RSS for the exhaustive run; stop on a semantic mismatch, preserve it and repair
+within the same bound only if the theorem remains justified. No corpus timing,
+production edit, root build change, hardware run or new spending.
