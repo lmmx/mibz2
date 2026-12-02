@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 10,
   "custodian": "d1fc17505520da44",
   "custody_deadline": "2026-12-02T04:27:26Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started on hosted devbox from master bf473dda after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10; bounded reactive join active until all peers accounted for or 2h custody deadline (04:27Z)",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master bf473dda after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; hosted devbox agent environment restarted around 02:33Z (~5 min after launch), terminating all 10 peers before reporting back (incident swarm/incidents:2026-12-02T023730Z-65f2ba.md); native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10 (0 running, 10 blocked in unspecified native state; none killed; all 10 clones retained intact on disk; 0 active clone processes); all 10 clones independently audited at bf473dda with swarm.py depart --repo exit 0 (single clean worktree, 0 untracked/changed, 0 stashes); Peer 1 acquired take-review on hold/flux-equivalent-peer-custody at 02:32:08Z (PR #2150 head a7955726, expires 2026-12-02T10:32:08Z, no review posted, hold left unrevoked); Peers 2-10 acquired 0 holds and opened 0 PRs; bounded reactive join ended, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T02:27:26Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T02:29:15Z"
+  "updated_at": "2026-12-02T02:37:41Z"
 }
