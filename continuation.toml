@@ -1,0 +1,11 @@
+action = "integrate-current-dependency"
+by = "codex"
+claim = "fallback-walk-footprint"
+critical = false
+declared_at = 1796223631
+dep = "pr:2270@754f9c73961f84c0a8bd4e6df039c68edba524f2"
+independent = true
+key = "fallback-walk-footprint--integrate-current-dependency"
+next = "Take-review PR #2270 at its exact head, verify, run exact-head CI and merge checks, merge the card-plus-records reconciliation retaining blocked status, and finish-review."
+priority = 2
+state = "waiting"
