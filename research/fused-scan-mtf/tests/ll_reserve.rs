@@ -51,3 +51,31 @@ fn ensure_capacity_from_empty() {
     ensure_capacity(&mut v, MAX_LEN + 16);
     assert!(v.capacity() >= MAX_LEN + 16);
 }
+
+#[test]
+fn capacity_floor_preserves_carried_data_across_generated_states() {
+    // A bounded, reproducible fuzz sweep of the changed allocation contract. The requested
+    // floor may be below len, inside spare capacity, or beyond it; contents must never change.
+    let mut seed = 0x756e_6368_6563_6b65u64;
+    for _ in 0..256 {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        let initial = (seed as usize) & 255;
+        let len = ((seed >> 16) as usize) % (initial + 1);
+        let floor = ((seed >> 32) as usize) & 1023;
+        let mut v = Vec::with_capacity(initial);
+        v.extend((0..len).map(|i| (i as u8).wrapping_mul(17)));
+        let before = v.clone();
+        ensure_capacity(&mut v, floor);
+        assert!(v.capacity() >= floor);
+        assert_eq!(v, before);
+        // A safe append exercises the promised spare capacity without another allocation.
+        if floor > len {
+            let ptr = v.as_ptr();
+            v.resize(floor, 0xa5);
+            assert_eq!(v.as_ptr(), ptr);
+            assert_eq!(&v[..len], before);
+        }
+    }
+}
