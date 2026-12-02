@@ -9,6 +9,3 @@ key = "decoder-composition--word-crc-affine-merge-result"
 next = "Reacquire investigation decoder-composition--word-crc-affine with its existing slug/mechanism; verify PR 2300 exact head, check runs and legacy statuses; merge with explicit squash metadata and expected head, record disposition and release."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "a09c010b2946"
-waiter_until = 1796228932
