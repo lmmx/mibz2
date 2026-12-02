@@ -1,0 +1,24 @@
+
+=== guard_runs [WARM] blocks=8 rows=1600000 repeats=5 loadavg=9.03 8.75 8.30 ===
+validity: ctrl4_cpu_spread=1.5199 (VOID) | ctrl4_wall_spread=1.8498
+arm                        C_cpu        [min..max]   E_cpu    CE_cpu    C/v4d  zo_v4    CE/c4  zo_c4    disc   tbl/A  prop/B   totMB   pkKiB  capKiB decl
+ctrl_open_fwd_4lane         7.97 [   7.91..  12.03]    0.00      7.97   0.6645  false   1.0000  false     0.3    44.7     0.2    1.64    23.7     0.0    0
+v4d_endpoint_direct7       12.00 [  11.85..  14.06]    0.00     12.00   1.0000  false   1.5048  false     0.6    56.8     0.2    1.64    23.7     0.0    8
+v5a_soa_l2_direct7         11.57 [   7.97..  12.00]    0.00     11.57   0.9646  false   1.4516  false     0.6    56.7     0.2    1.64    23.7     0.0    8
+v5c_open_pre_l24            7.72 [   4.00..  12.98]    0.00      7.72   0.6439  false   0.9690  false     0.6    40.9     0.2    1.64    23.7     0.0    8
+
+=== guard_random [WARM] blocks=8 rows=800000 repeats=5 loadavg=9.02 8.75 8.31 ===
+validity: ctrl4_cpu_spread=1.0067 (VALID) | ctrl4_wall_spread=1.1769
+arm                        C_cpu        [min..max]   E_cpu    CE_cpu    C/v4d  zo_v4    CE/c4  zo_c4    disc   tbl/A  prop/B   totMB   pkKiB  capKiB decl
+ctrl_open_fwd_4lane        11.99 [  11.89..  15.99]    7.97     19.96   0.7495  false   1.0000  false    66.1     0.1     0.5    3.23   392.6     0.0    0
+v4d_endpoint_direct7       15.99 [  15.97..  19.99]    7.99     23.98   1.0000  false   1.2014  false    85.2     0.1     0.5    3.23   486.3     0.0    8
+v5a_soa_l2_direct7         15.99 [  15.94..  16.00]    8.00     23.99   1.0000  false   1.2018  false    73.2     0.1     0.5    3.23   486.3     0.0    8
+v5c_open_pre_l24           15.99 [  14.79..  19.92]    7.98     23.96   0.9999  false   1.2004  false    81.0     0.1     0.5    3.23   486.3     0.0    8
+
+=== guard_text [WARM] blocks=8 rows=320000 repeats=5 loadavg=9.02 8.75 8.31 ===
+validity: ctrl4_cpu_spread=3998992000.0000 (VOID) | ctrl4_wall_spread=17.5587
+arm                        C_cpu        [min..max]   E_cpu    CE_cpu    C/v4d  zo_v4    CE/c4  zo_c4    disc   tbl/A  prop/B   totMB   pkKiB  capKiB decl
+ctrl_open_fwd_4lane         0.00 [   0.00..   4.00]    0.00      0.00   0.0000  false   0.0000  false     0.4     0.1     0.1    0.30    32.3     0.0    0
+v4d_endpoint_direct7        4.01 [   3.41..   7.99]    0.00      4.01   1.0000  false   0.0000  false     0.6     0.7    15.3    0.44   324.0   583.2    0
+v5a_soa_l2_direct7          4.00 [   3.97..   8.28]    0.00      4.00   0.9979  false   0.0000  false     0.5     0.8    15.4    0.44   345.8   578.4    0
+v5c_open_pre_l24            1.44 [   0.00..   4.00]    0.00      1.44   0.3589  false   0.0000  false     0.6     0.8     1.2    0.44   121.3   168.0    0

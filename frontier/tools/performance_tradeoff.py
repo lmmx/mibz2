@@ -191,6 +191,11 @@ def _screen(ev, cls, ctx):
     harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"]
     if harm:
         return _d(ev, cls, "none", ["genuine primary loss: " + "; ".join(harm)])
+    biased = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric in TIMING
+              and c.control and c.harm]
+    if biased:  # instrument bias or genuine primary harm: the declaration cannot decide which
+        return _d(ev, cls, "unknown", ["declared primary control shows established harm: "
+                                       + "; ".join(biased)])
     return None
 
 
@@ -241,8 +246,9 @@ def _tradeoff(ev, ctx):
     corpora = {g.corpus for g in ev.failed if g.kind == "secondary-timing"}
     if len(corpora) > 1:
         return "none", ["widespread secondary harm: " + ", ".join(sorted(corpora))], [], None
-    vetoed = [c for c in ev.cells if c.metric in TIMING and (c.corpus, c.threads) in
-              {(g.corpus, g.threads) for g in ev.failed} and c.point > SECONDARY_GUARD]
+    vetoed = [c for c in ev.cells if c.metric in TIMING and c.corpus in SECONDARY and
+              (c.corpus, c.threads) in {(g.corpus, g.threads) for g in ev.failed
+                                        if g.kind == "secondary-timing"} and c.point > SECONDARY_GUARD]
     worst = max((c.point for c in vetoed), default=None)
     if worst is None:
         return "unknown", ["failed secondary gate has no matching measured cell"], [], None
@@ -265,6 +271,9 @@ def _escalation(ev, ctx):
     if ev.candidate in ctx.target_verdicts:
         return "none", [f"exact target verdict {ctx.target_verdicts[ev.candidate]} already stands"], [], None
     other = [g for g in ev.failed if g.kind != "secondary-timing"]
+    if any(g.kind == "other" for g in other):
+        return "unknown", ["unclassified failed gate(s): " + ", ".join(
+            f"{g.corpus}/{g.threads}" for g in other if g.kind == "other")], [], None
     if other:
         return "none", ["local veto is not timing alone"], [], None
     if not ev.failed or not _secondary_timing(ev):
@@ -377,10 +386,17 @@ _GATE_KINDS = (
 )
 
 
-def _gate_kind(name):
-    """Explicit gate patterns only; an unrecognised gate is ``other`` (fails closed)."""
+def _gate_kind(name, corpus=None):
+    """Explicit gate patterns only; an unrecognised gate is ``other`` (fails closed).
+
+    A timing gate whose class disagrees with its corpus (a "secondary" gate on a primary
+    corpus, or the reverse) is ``other``: never read a primary cell as a secondary veto.
+    """
     for pat, kind in _GATE_KINDS:
         if pat.search(name):
+            if corpus is not None and (kind == "secondary-timing" and corpus not in SECONDARY
+                                       or kind == "primary-timing" and corpus not in PRIMARY):
+                return "other"
             return kind
     return "other"
 
@@ -410,7 +426,7 @@ def from_gate_summary(summary, *, source, candidate, base, parity, verified, dig
         if ok:
             continue
         m = _GATE.match(name)
-        failed.append(Gate(m["corpus"], int(m["threads"]), _gate_kind(m["name"])) if m
+        failed.append(Gate(m["corpus"], int(m["threads"]), _gate_kind(m["name"], m["corpus"])) if m
                       else Gate("?", 0, "other"))
     return Evidence(source=source, instrument="target", verdict=summary.get("verdict", "INCOMPLETE"),
                     candidate=candidate, base=base, verified=verified, digests=tuple(digests),
@@ -443,7 +459,8 @@ def from_paired_summary(summary, parity_rows, *, source, arm, candidate, base, c
               for r in summary.get("primary_losses", []) if r.get("arm") == arm]
     failed += [Gate(r["corpus"], int(r["threads"]), "memory")
                for r in summary.get("memory_losses", []) if r.get("arm") == arm]
-    failed += [Gate(r["corpus"], int(r["threads"]), "secondary-timing")
+    failed += [Gate(r["corpus"], int(r["threads"]),
+                    "secondary-timing" if r["corpus"] in SECONDARY else "other")
                for r in summary.get("secondary_losses", []) if r.get("arm") == arm]
     met = summary.get("local_criteria_met")
     verdict = "INCOMPLETE" if met is None else ("PASS" if met else "FAIL")

@@ -316,6 +316,50 @@ class GateParsing(unittest.TestCase):
         ev = target(failed=(pt.Gate("text", 1, "gain"), pt.Gate("pattern", 1, "secondary-timing")))
         self.assertEqual(cl(ev, authorisations=AUTH).status, "signal")
 
+    def test_secondary_kind_on_primary_corpus_fails_closed(self):
+        # A "secondary" timing gate on a primary corpus is not a secondary veto.
+        summary = {"verdict": "STOP", "gates": {"text/1 secondary wall <= 1.050": False},
+                   "cells": {"text/1": {"wall_ratio_ci": [1.06, 0.99, 1.13], "rss_ratio_ci": [0.8, 0.79, 0.81]}}}
+        ev = pt.from_gate_summary(summary, source="s", candidate=C1819, base="b" * 40,
+                                  parity=(1, 1), verified=True)
+        self.assertEqual([g.kind for g in ev.failed], ["other"])
+        self.assertEqual(cl(ev).status, "unknown")
+
+
+class ReviewFindings(unittest.TestCase):
+    """Independent review of gate semantics (2 December): each case was fail-open before."""
+
+    def test_failed_gain_gate_cells_never_become_the_secondary_veto(self):
+        # text/1 wall 1.09 spans parity (not primary harm); its failed gain gate must not make
+        # it part of the "isolated secondary veto" or raise the worst ratio past 1.10.
+        cells = target().cells[:1] + (cell("text", 1, "wall", 1.09, 0.98, 1.20),
+                                      cell("text", 8, "rss", 0.85, 0.84, 0.86),
+                                      cell("pattern", 1, "wall", 1.08, 1.03, 1.13))
+        ev = target(cells=cells, failed=(pt.Gate("text", 1, "gain"), pt.Gate("pattern", 1, "secondary-timing")))
+        d = cl(ev)
+        self.assertEqual((d.status, d.route), ("signal", "tradeoff-assessment"))
+        veto = [r for r in d.reasons if r.startswith("isolated secondary veto")]
+        self.assertEqual(veto, ["isolated secondary veto: pattern/1 wall 1.0800 [1.0300, 1.1300]"])
+
+    def test_primary_control_with_established_harm_is_not_excluded(self):
+        # Declaring a primary cell an unchanged-route control does not make its established
+        # slowdown noise: it is either instrument bias or genuine primary harm.
+        cells = local().cells + (cell("text", 1, "wall", 1.12, 1.04, 1.21, True),)
+        d = cl(local(cells=cells))
+        self.assertEqual(d.status, "unknown")
+        self.assertTrue(any("text/1 wall" in r for r in d.reasons))
+        # A spanning primary control remains the non-discriminating instrument evidence.
+        self.assertEqual(cl(local()).status, "signal")
+
+    def test_local_secondary_loss_on_primary_corpus_is_unknown(self):
+        ev = local(failed=(pt.Gate("random", 2, "secondary-timing"), pt.Gate("text", 2, "other")))
+        self.assertEqual(cl(ev).status, "unknown")
+        summary = {"local_criteria_met": False, "results": [],
+                   "secondary_losses": [{"arm": "c", "corpus": "text", "threads": 2}]}
+        ev = pt.from_paired_summary(summary, [], source="s", arm="c", candidate="a" * 40,
+                                    base="b" * 40, controls=None, verified=True)
+        self.assertEqual([g.kind for g in ev.failed], ["other"])
+
 
 class Tradeoff1819(unittest.TestCase):
     def setUp(self):
