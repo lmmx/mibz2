@@ -41,6 +41,24 @@
 # and "# channel: N" lines (the checkout's copy, else origin's default branch's). A notice is
 # best effort: one that can't be posted (gh signed out, no network, no channel declared) is
 # logged and the run goes on. AWAIT_SUBMIT_NOTICES=0 turns them off.
+# Markers: ran/<recipe>-<sha>/started holds the run's start, and ran/<recipe>-<sha>/exit its
+# exit status and end once `just submit` returns, so an attempt that never ended (a crash, a
+# stall, a lost machine) is distinguishable from a finished one; neither is evidence.
+#
+# Duration sensing (observational only). A queue entry may declare its upper expected
+# duration in an expect=<N><s|m|min|h> column (as `bench-x  bench/x  expect=25m  what...`,
+# before or after an args= column; units are required, a malformed value is unknown). While
+# the run is going, a small watcher started beside it (holding neither the machine lock nor
+# the console pipe) checks the elapsed time; once the run passes WORKSTATION_OVERRUN_FACTOR
+# (default 2) times the estimate without ending, it logs a local OVERDUE line and inscribes one
+# factual operational incident through the repository's guarded incident record
+# (frontier/tools/swarm.py incidents record, read from origin's default branch), named
+# deterministically from the repository, recipe, pin, start and threshold, so a retry can
+# never mint a second report. It says whether the run had already written its outcome
+# (measurements complete, finalisation or publication pending) or not (a suspected stall or a
+# slow run). Where that record is unavailable it falls back to a channel LOG and keeps the
+# report under state/incidents/. It never kills, restarts, retags, releases or marks anything
+# failed, and it exits when the run ends. With no estimate there is no watcher.
 # Nothing here names a repository: the file is the same in every repository that uses it.
 set -uo pipefail
 
@@ -88,9 +106,28 @@ queue_meta() {
   { cat bench/workstation-queue.txt 2>/dev/null; git show "$def:bench/workstation-queue.txt" 2>/dev/null; } \
     | sed -n "s/^#[[:space:]]*$1:[[:space:]]*\([^[:space:]]*\)[[:space:]]*\$/\1/p" | head -1
 }
+# This recipe's declared upper duration as seconds (an expect= column on its queue line, read
+# from origin's default branch first, then the checkout's copy); nothing when unset, and
+# "malformed" when it cannot be read as a number with an explicit unit.
+queue_expect() {
+  local def v
+  def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
+  v=$({ git show "$def:bench/workstation-queue.txt" 2>/dev/null; cat bench/workstation-queue.txt 2>/dev/null; } \
+    | awk -v r="$recipe" '!/^[[:space:]]*#/ && $1 == r {
+        for (k = 3; k <= 5 && k <= NF; k++) if ($k ~ /^expect=/) {print substr($k, 8); exit}
+        print ""; exit }')
+  [[ -n $v ]] || return 0
+  awk -v v="$v" 'BEGIN {
+    if (match(v, /^[0-9]+(\.[0-9]+)?/)) { n = substr(v, 1, RLENGTH); u = substr(v, RLENGTH + 1) }
+    else { print "malformed"; exit }
+    m = (u == "s") ? 1 : (u == "m" || u == "min") ? 60 : (u == "h") ? 3600 : 0
+    if (!m || n <= 0) { print "malformed"; exit }
+    printf "%d\n", n * m + 0.5 }'
+}
 # Read now, before the ready commit is checked out (an older commit may not declare them)
 repo=${EVIDENCE_REPO:-$(queue_meta repo)}
 channel=${EVIDENCE_CHANNEL:-$(queue_meta channel)}
+expect_secs=$(queue_expect)
 
 # Post a LOG on the channel (best effort, at most 60 s: a notice never stops or fails the run)
 notice() {
@@ -188,13 +225,108 @@ if ! mkdir "$mark" 2>/dev/null; then
   finish "REFUSED: $recipe at $ready already ran on this machine ($mark); nothing was run" 5
 fi
 
+# ---- duration sensing: an observer beside the run, never a timeout ----
+# The incident's text: identical for the same run and threshold, so publishing it twice is a
+# no-op on the guarded record ("already published"), never a second report.
+overrun_text() {  # <limit seconds> <stage>
+  local mins=$(( expect_secs / 60 )) lim=$(( $1 / 60 ))
+  ((mins)) || mins="<1"
+  printf -- '---\nkind: workstation-overrun\nby: workstation\noperation: just submit %s\n---\n' "$recipe"
+  printf '**Observed:** `%s` at `%s` (%s, branch `%s`) started %s and had not ended %s min later, %s x its declared upper estimate of %s min (expect= on its queue line). Run identity: %s at %s, started %s. Stage at the threshold: %s.\n' \
+    "$recipe" "$ready" "${repo:-this repository}" "$branch" "$started" "$lim" "$factor" "$mins" "$recipe" "$ready" "$started" "$2"
+  printf '**Expected:** the run ends and `just submit` archives its bundle on the evidence branch within the estimate.\n'
+  printf '**Impact:** the workstation machine lock stays held, so every later queue entry of every repository served waits; downstream readback of this exact pin waits too. Nothing was killed, restarted, released, retagged or marked failed: this is an observation, not a scientific verdict.\n'
+  printf '**Next safe diagnostic:** owner-only, on the workstation: read the waiter log for this run and the process tree under the runner; if the outcome is written and only finalisation is stuck, end only the stuck logger or helper and let the recipe archive (never rerun the pin to repair its wrapper); then confirm the bundle on the evidence branch. Repository side: wait for or read back the exact-pin evidence; do not dispatch, retag or rerun.\n'
+  printf '**Uncertain:** whether the run is stalled or only slow; the estimate is a declaration, not a measurement. Clears on exact-pin evidence for %s at %s or a recorded disposition.\n' "$recipe" "$ready"
+}
+overrun_report() {  # <limit seconds>
+  local out stage first incident hex crossing body tools rc attempt
+  out=$(find target -mindepth 2 -maxdepth 4 -name outcome.txt -newer "$mark/started" 2>/dev/null | head -1)
+  if [[ -n $out ]] && first=$(head -1 "$out" | tr -cd '[:alnum:][:space:][:punct:]' | cut -c1-160) \
+     && [[ -n $first && $first != INCOMPLETE* ]]; then
+    stage="measurements complete, outcome written in run directory $(basename "$(dirname "$out")") (outcome: $first); finalisation or publication pending"
+  else
+    stage="no outcome written yet: a suspected execution stall, or a slow run"
+  fi
+  say "OVERDUE: $recipe at $ready has run $(( $1 / 60 )) min, $factor x its upper estimate; $stage. Observation only: nothing is stopped."
+  crossing=$(date -u -d "@$(( start_epoch + $1 ))" +%Y-%m-%dT%H%M%SZ)
+  hex=$(printf 'workstation-overrun|%s|%s|%s|%s|%s' "${repo:-$name}" "$recipe" "$ready" "$started" "$factor" \
+    | sha256sum | cut -c1-12)
+  incident=$crossing-$hex.md
+  mkdir -p "$state/incidents" && overrun_text "$1" "$stage" > "$state/incidents/$incident" \
+    || { say "OVERDUE report could not be written locally"; return 0; }
+  # the guarded incident record, from origin's default branch (never the checked-out pin's copy)
+  tools=$(mktemp -d)
+  local def; def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
+  if mkdir -p "$tools/frontier/tools" \
+     && git show "$def:frontier/tools/swarm.py" > "$tools/frontier/tools/swarm.py" 2>/dev/null; then
+    for attempt in 1 2 3; do
+      GIT_DIR=$(git rev-parse --absolute-git-dir) timeout 120 python3 -I \
+        "$tools/frontier/tools/swarm.py" incidents record "$state/incidents/$incident" 2>&1 | sed 's/^/  /'
+      rc=${PIPESTATUS[0]}
+      ((rc == 0)) && { say "OVERDUE incident inscribed: swarm/incidents $incident"; rm -rf "$tools"; return 0; }
+      sleep $(( attempt * ${AWAIT_SUBMIT_RETRY_SECS:-20} ))
+    done
+    say "OVERDUE incident NOT inscribed (kept at $state/incidents/$incident); falling back to the channel"
+  else
+    say "OVERDUE: no frontier/tools/swarm.py on $def, so no incident record; falling back to the channel"
+  fi
+  rm -rf "$tools"
+  body=$(awk 'n >= 2 {print} /^---$/ {n++}' "$state/incidents/$incident" 2>/dev/null)
+  notice "**Overdue (incident record unavailable):** $body"
+}
+overrun_watch() {  # <limit seconds>: sleep to the threshold, report once if the run is still on
+  local until=$(( start_epoch + $1 )) poll=${AWAIT_SUBMIT_WATCH_POLL:-30} now
+  while :; do
+    [[ -e $mark/exit ]] && return 0
+    kill -0 "$waiter_pid" 2>/dev/null || return 0
+    now=$(date +%s)
+    (( now >= until )) && break
+    sleep $(( until - now < poll ? until - now : poll ))
+  done
+  overrun_report "$1"
+}
+watcher=""
+stop_watcher() {  # the watcher and its sleep, so nothing outlives the run
+  [[ -n $watcher ]] || return 0
+  pkill -P "$watcher" 2>/dev/null; kill "$watcher" 2>/dev/null; wait "$watcher" 2>/dev/null
+  watcher=""
+}
+trap stop_watcher EXIT
+
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1). Its bundle is posted here when it ends; a failure is posted too."
+start_epoch=$(date -u -d "$started" +%s)
+printf '%s\n' "$started" > "$mark/started"
+factor=${WORKSTATION_OVERRUN_FACTOR:-2}
+[[ $factor =~ ^[1-9][0-9]*$ ]] || { say "WORKSTATION_OVERRUN_FACTOR=$factor is not a whole number; using 2"; factor=2; }
+waiter_pid=$$
+if [[ $expect_secs =~ ^[0-9]+$ ]]; then
+  say "expected at most $(( expect_secs / 60 )) min ($expect_secs s); overdue after $(( factor * expect_secs / 60 )) min (observation only)"
+  # the watcher holds neither the machine lock nor the console pipe: its output goes straight
+  # to this waiter's log file, and the lock's descriptor is closed in it
+  ( [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && eval "exec ${WORKSTATION_LOCK_FD}>&-"
+    exec 9>&-
+    overrun_watch $(( factor * expect_secs )) ) </dev/null >>"$log" 2>&1 &
+  watcher=$!
+elif [[ $expect_secs == malformed ]]; then
+  say "the queue line's expect= is malformed (units s, m, min or h are required): duration unknown, no watcher"
+else
+  say "no expect= on the queue line: duration unknown, no watcher"
+fi
+expect_note=""
+[[ $expect_secs =~ ^[0-9]+$ ]] && expect_note=", expected at most $(( (expect_secs + 59) / 60 )) min (expect=${expect_secs}s)"
+notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)$expect_note. Its bundle is posted here when it ends; a failure is posted too."
 if just submit "$recipe" "${args[@]}"; then
-  finish "RUN DONE: just submit $recipe exited 0" 0
+  rc=0
 else
   rc=$?
+fi
+printf 'exit %s\nended %s\n' "$rc" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$mark/exit"
+stop_watcher
+if ((rc == 0)); then
+  finish "RUN DONE: just submit $recipe exited 0" 0
+else
   notice "**Failed:** \`just submit $recipe\` at \`$ready\` exited $rc, started $started, ended $(date -u +%Y-%m-%dT%H:%M:%SZ). The waiter's log on the workstation: \`$log\`. A bundle, if the recipe made one, is posted separately."
   finish "RUN FAILED: just submit $recipe exited $rc" 1
 fi

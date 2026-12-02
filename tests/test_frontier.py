@@ -6436,7 +6436,8 @@ class TestPrototypeSupply(unittest.TestCase):
             hold=["bench-held"],
             evidence={"done": [FAKE_PIN], "old": [FAKE_PIN]},
         )
-        led = self.mod.workstation_ledger(qs)
+        with mock.patch.object(self.mod, "cited_runs", return_value={"done/run-0", "old/run-1"}):
+            led = self.mod.workstation_ledger(qs)  # both runs read back (cited on master)
         self.assertEqual(led["state"], "outstanding")
         self.assertEqual(led["outstanding"], [("bench-run", OTHER_PIN)])
         self.assertEqual(led["evidenced"], [("bench-done", FAKE_PIN)])
@@ -6456,15 +6457,233 @@ class TestPrototypeSupply(unittest.TestCase):
         qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
         self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
 
-    def test_retirement_is_report_only(self) -> None:
-        """No guarded retire signal exists on master's run-signal.yml: nothing is dispatched."""
+    def test_retirement_routes_through_the_guarded_retire_signal(self) -> None:
+        """A read-back bare tag is retired only by run-signal.yml's compare-and-swap delete."""
         qs = _qs(entries=[], ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
-        plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
+        with mock.patch.object(self.mod, "cited_runs", return_value={"old/run-0"}):
+            plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
         self.assertEqual([a for a, *_ in plan], ["retire"])
-        self.assertIn("reported only", plan[0][3])
-        self.assertNotIn("signal=retire", plan[0][3])
+        self.assertIn("guarded `retire`", plan[0][3])
         wf = (REPO_ROOT / ".github/workflows/run-signal.yml").read_text()
-        self.assertNotIn("retire", wf)  # if a retire signal lands, give the plan its route
+        self.assertIn('--force-with-lease="refs/tags/ready/$recipe:$sha"', wf)
+        self.assertIn("still queued on the default branch; not retired", wf)
+        self.assertIn("on hold; not retired", wf)
+
+
+def _notice(body, login="lmmx", at="2026-12-01T19:14:41Z"):
+    return {"at": at, "body": body, "login": login}
+
+
+def _started(recipe, pin, started, expect=None):
+    note = f", expected at most {expect // 60} min (expect={expect}s)" if expect else ""
+    return (f"FROM: louis via workstation\nTO: coordinator\nRE: {recipe} at {pin}\nTYPE: LOG\n\n"
+            f"**Started:** `just submit {recipe}` at `{pin}` (build/x), {started}, on cpu{note}. "
+            "Its bundle is posted here when it ends; a failure is posted too.")
+
+
+def _failed(recipe, pin, started):
+    return (f"**Failed:** `just submit {recipe}` at `{pin}` exited 1, started {started}, ended "
+            "2026-12-02T11:15:00Z. The waiter's log on the workstation: `x`.")
+
+
+class TestWorkstationDuration(unittest.TestCase):
+    """workstation-duration-pressure's frozen fixtures (its stop_test), on the pure functions.
+
+    Replay of the 1 December incident: bench-low-thread-open-i9 at d7335292 started 19:14:40,
+    expected 20-25 min (upper 25), so 2 x 25 = 50 min puts the threshold at 20:04:40."""
+
+    START = "2026-12-01T19:14:40Z"
+    LOW = "bench-low-thread-open-i9"
+    PIN = "d73352924abc07102f7e9c8e1198f26f991570d7"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def at(self, hhmmss, day=1):
+        h, m, sec = map(int, hhmmss.split(":"))
+        return dt.datetime(2026, 12, day, h, m, sec, tzinfo=dt.timezone.utc)
+
+    def qs(self, evidence=None, expect_col="expect=25m"):
+        qs = _qs(entries=[self.LOW], ready={self.LOW: self.PIN}, evidence=evidence or {})
+        qs["entries"] = [(self.LOW, "build/x", f"{self.LOW} build/x {expect_col} C6 run ~20-25 min")]
+        qs["meta"] = {"repo": "lmmx/mibz2", "channel": "145"}
+        return qs
+
+    def runs(self, qs, notices, now, records=None):
+        return self.mod.workstation_runs(qs, notices=notices, now=now, records=records or {})
+
+    def test_parse_expect_requires_units(self) -> None:
+        self.assertEqual(self.mod.parse_expect("25m"), 1500)
+        self.assertEqual(self.mod.parse_expect("1.5h"), 5400)
+        self.assertEqual(self.mod.parse_expect("40min"), 2400)
+        for bad in ("25", "m", "-1m", "0m", "25 m", "2d", ""):
+            self.assertEqual(self.mod.parse_expect(bad), "malformed", bad)
+
+    def test_exact_threshold_crossing_replays_the_incident(self) -> None:
+        n = [_notice(_started(self.LOW, self.PIN, self.START))]
+        before = self.runs(self.qs(), n, self.at("20:04:39"))["runs"][0]
+        self.assertEqual(before["state"], "running")
+        (run,) = self.runs(self.qs(), n, self.at("20:04:40"))["runs"]
+        self.assertEqual(run["state"], "overdue")
+        self.assertEqual((run["expect"], run["elapsed"], run["ratio"]), (1500, 3000, 2.0))
+        self.assertEqual(run["incidents"], [])
+        self.assertTrue(run["incident_name"].startswith("2026-12-01T200440Z-"))
+        # the name is a pure function of run and threshold: re-observing mints nothing new
+        again = self.runs(self.qs(), n + n, self.at("23:00:00", day=1))["runs"][0]
+        self.assertEqual(again["incident_name"], run["incident_name"])
+        self.assertRegex(run["incident_name"], r"\d{4}-\d{2}-\d{2}T\d{6}Z-[0-9a-f]{12}\.md")
+
+    def test_the_notice_estimate_wins_over_the_queue_and_none_is_unestimated(self) -> None:
+        n = [_notice(_started(self.LOW, self.PIN, self.START, expect=600))]
+        (run,) = self.runs(self.qs(), n, self.at("19:40:00"))["runs"]
+        self.assertEqual((run["expect"], run["state"]), (600, "overdue"))
+        for col in ("", "expect=25"):  # undeclared, malformed: unknown, never overdue
+            (run,) = self.runs(self.qs(expect_col=col), [_notice(_started(self.LOW, self.PIN, self.START))],
+                               self.at("23:59:00"))["runs"]
+            self.assertEqual(run["state"], "unestimated")
+
+    def test_terminal_evidence_clears_even_after_a_failed_wrapper(self) -> None:
+        # the incident's own shape: wrapper exit 1, STOP bundle archived at the exact pin
+        n = [_notice(_started(self.LOW, self.PIN, self.START)), _notice(_failed(self.LOW, self.PIN, self.START))]
+        qs = self.qs(evidence={"low-thread-open-i9": [self.PIN]})
+        (run,) = self.runs(qs, n, self.at("12:00:00", day=2))["runs"]
+        self.assertEqual(run["state"], "evidenced")
+
+    def test_an_ended_attempt_without_evidence_is_missing_publication(self) -> None:
+        n = [_notice(_started(self.LOW, self.PIN, self.START)), _notice(_failed(self.LOW, self.PIN, self.START))]
+        (run,) = self.runs(self.qs(), n, self.at("23:00:00"))["runs"]
+        self.assertEqual(run["state"], "ended-no-evidence")
+        # a later start in this repository also proves the earlier run ended (one lock)
+        n = [_notice(_started(self.LOW, self.PIN, self.START)),
+             _notice(_started("bench-other", OTHER_PIN, "2026-12-01T20:00:00Z"))]
+        runs = {r["recipe"]: r for r in self.runs(self.qs(), n, self.at("20:10:00"))["runs"]}
+        self.assertEqual(runs[self.LOW]["state"], "ended-no-evidence")
+        self.assertEqual(runs["bench-other"]["state"], "unestimated")  # unrelated recipe/pin
+
+    def test_a_published_bundle_recording_another_commit_is_not_missing_or_stalled(self) -> None:
+        pub = ("<!-- evidence: release-scaling/run-20261201T101756Z sha256:" + "0" * 64 + " -->\n"
+               "A workstation run submitted with `just submit`.")
+        n = [_notice(_started("bench-release-scaling", self.PIN, self.START)),
+             _notice(pub, at="2026-12-01T19:30:00Z")]
+        (run,) = self.runs(self.qs(), n, self.at("23:00:00"))["runs"]
+        self.assertEqual(run["state"], "published")
+        # a superseded pin that ended without evidence is history, not an obstruction
+        n = [_notice(_started(self.LOW, OTHER_PIN, "2026-11-30T10:00:00Z")),
+             _notice(_started(self.LOW, self.PIN, self.START))]
+        runs = {r["pin"]: r for r in self.runs(self.qs(), n, self.at("19:20:00"))["runs"]}
+        self.assertEqual(runs[OTHER_PIN]["state"], "ended-no-evidence")
+        self.assertFalse(runs[OTHER_PIN]["current"])
+        qs = self.qs()
+        qs["_runs"] = {"state": "known", "reason": "", "runs": list(runs.values())}
+        self.assertFalse(any("evidence missing" in line for line in self.mod.workstation_run_lines(qs)))
+
+    def test_a_later_run_of_the_same_recipe_at_a_new_pin_is_its_own_run(self) -> None:
+        n = [_notice(_started(self.LOW, self.PIN, self.START)),
+             _notice(_started(self.LOW, OTHER_PIN, "2026-12-02T09:00:00Z", expect=1500))]
+        qs = self.qs(evidence={"low-thread-open-i9": [self.PIN]})
+        runs = {r["pin"]: r for r in self.runs(qs, n, self.at("09:10:00", day=2))["runs"]}
+        self.assertEqual((runs[self.PIN]["state"], runs[OTHER_PIN]["state"]), ("evidenced", "running"))
+
+    def test_queued_but_not_started_has_no_run(self) -> None:
+        self.assertEqual(self.runs(self.qs(), [], self.at("23:00:00"))["runs"], [])
+
+    def test_unreadable_telemetry_is_unknown_not_quiet(self) -> None:
+        with mock.patch.object(self.mod, "read_run_notices", return_value=(None, "channel comments unreadable")):
+            out = self.mod.workstation_runs(self.qs())
+        self.assertEqual(out["state"], "unknown")
+        lines = self.mod.workstation_run_lines(self.qs() | {"_runs": out})
+        self.assertIn("unknown", lines[0])
+        self.assertIn("not healthy, not overdue", lines[0])
+        qs = self.qs(evidence={"low-thread-open-i9": ["c" * 40]})
+        qs["bundles_by_dir"] = {"low-thread-open-i9": ["low-thread-open-i9/broken.tar.gz"]}
+        qs["bundle_cache"] = {}
+        (run,) = self.runs(qs, [_notice(_started(self.LOW, self.PIN, self.START))], self.at("23:00:00"))["runs"]
+        self.assertEqual(run["state"], "unknown")  # unreadable evidence is never "overdue" or "clear"
+
+    def test_reported_overrun_is_owner_only_and_a_duplicate_notice_changes_nothing(self) -> None:
+        body = f"---\nkind: workstation-overrun\n---\n**Observed:** `{self.LOW}` at `{self.PIN}` ..."
+        n = [_notice(_started(self.LOW, self.PIN, self.START))] * 2
+        (run,) = self.runs(self.qs(), n, self.at("23:00:00"), records={"2026-12-01T200440Z-abc123.md": body})["runs"]
+        self.assertEqual(run["incidents"], ["2026-12-01T200440Z-abc123.md"])
+        qs = self.qs()
+        qs["_runs"] = {"state": "known", "reason": "", "runs": [run]}
+        lines = self.mod.workstation_run_lines(qs, claims=[_pc("low-thread-open-i9", status="open", kind="run")])
+        self.assertIn("owner-only workstation inspection; no agent action", lines[0])
+        self.assertIn("dependent work waits (low-thread-open-i9)", lines[0])
+        self.assertIn("independent research is unaffected", lines[0])
+
+    def test_untrusted_notices_are_ignored(self) -> None:
+        payload = json.dumps([[
+            {"created_at": "2026-12-01T19:14:41Z", "user": {"login": "someone"},
+             "body": _started(self.LOW, self.PIN, self.START)},
+            {"created_at": "2026-12-01T19:14:42Z", "user": {"login": "lmmx"}, "body": "hello"},
+        ]])
+        done = subprocess.CompletedProcess([], 0, stdout=payload, stderr="")
+        with mock.patch.object(self.mod.shutil, "which", return_value="/usr/bin/gh"), \
+             mock.patch.object(self.mod.subprocess, "run", return_value=done):
+            notices, err = self.mod.read_run_notices(self.qs(), now=self.at("23:00:00"))
+        self.assertIsNone(err)
+        self.assertEqual([c["body"] for c in notices], ["hello"])
+
+    def test_repository_report_is_deterministic_and_factual(self) -> None:
+        (run,) = self.runs(self.qs(), [_notice(_started(self.LOW, self.PIN, self.START))], self.at("23:00:00"))["runs"]
+        text = self.mod.overrun_incident_text(run, "lmmx/mibz2")
+        self.assertEqual(text, self.mod.overrun_incident_text(dict(run, elapsed=99999), "lmmx/mibz2"))
+        self.assertIn("kind: workstation-overrun", text)
+        self.assertIn(f"`{self.LOW}` at `{self.PIN}`", text)
+        self.assertIn("25 min later (50 min)", text)
+        self.assertIn("owner-only", text)
+        self.assertNotIn("/home", text)
+        # the workstation and the repository name their reports apart: never the same file
+        ws = self.mod.overrun_incident_name("lmmx/mibz2", self.LOW, self.PIN, self.START, 2, 1500, "workstation")
+        self.assertNotEqual(ws, run["incident_name"])
+
+
+class TestQueueReconciliation(unittest.TestCase):
+    """Returned evidence is retired only when read back; unread is a readback obligation."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def plan(self, qs, cited):
+        with mock.patch.object(self.mod, "cited_runs", return_value=cited):
+            led = self.mod.workstation_ledger(qs)
+        return led, {r: (a, why) for a, r, _, why in self.mod.retirement_plan(led)}
+
+    def test_read_evidence_is_dequeued_unread_is_read_back_first(self) -> None:
+        qs = _qs(entries=["bench-read", "bench-unread", "bench-new"],
+                 ready={"bench-read": FAKE_PIN, "bench-unread": OTHER_PIN, "bench-new": "c" * 40,
+                        "bench-bare-read": FAKE_PIN, "bench-bare-unread": OTHER_PIN, "bench-prep": "d" * 40},
+                 evidence={"read": [FAKE_PIN], "unread": [OTHER_PIN], "bare-read": [FAKE_PIN],
+                           "bare-unread": [OTHER_PIN]})
+        cited = {"read/run-0", "bare-read/run-2"}
+        led, plan = self.plan(qs, cited)
+        self.assertEqual(led["outstanding"], [("bench-new", "c" * 40)])  # newer pin: real work
+        self.assertEqual(plan["bench-read"][0], "dequeue")
+        self.assertIn("batched", plan["bench-read"][1])
+        self.assertEqual(plan["bench-unread"][0], "readback")
+        self.assertIn("not retired unread", plan["bench-unread"][1])
+        self.assertEqual(plan["bench-bare-read"][0], "retire")
+        self.assertIn("compare-and-swap", plan["bench-bare-read"][1])
+        self.assertEqual(plan["bench-bare-unread"][0], "readback")
+        self.assertEqual(plan["bench-prep"][0], "report")  # no evidence: maybe in preparation
+        self.assertNotIn("bench-new", plan)
+        self.assertEqual(self.mod.queued_unread(qs, led), [("bench-unread", OTHER_PIN, ["unread/run-1"])])
+
+    def test_unreadable_master_plans_nothing_destructive(self) -> None:
+        qs = _qs(entries=["bench-read"], ready={"bench-read": FAKE_PIN}, evidence={"read": [FAKE_PIN]})
+        _, plan = self.plan(qs, None)
+        self.assertEqual(plan["bench-read"][0], "report")
+
+    def test_cited_runs_reads_master(self) -> None:
+        # a real run identity cited on master (the 1 December recalibration) and an invented one
+        out = self.mod.cited_runs(["recalibrate-0523-r3/run-20261130T232347Z",
+                                   "nothing/run-19990101T000000Z"])
+        if out is None:
+            self.skipTest("origin/master unavailable in this checkout")
+        self.assertEqual(out, {"recalibrate-0523-r3/run-20261130T232347Z"})
 
 
 class TestPrototypeSupplyIntegration(unittest.TestCase):
@@ -6522,7 +6741,10 @@ class TestPrototypeSupplyIntegration(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("- clear: every one of 4 signalled queue entry(ies)", out)
         self.assertIn("- report: bench-legacy", out)
-        self.assertIn("- dequeue: bench-r1", out)
+        # returned but cited nowhere on master: a readback first, never retired unread
+        self.assertIn("- readback: bench-r1", out)
+        self.assertIn("not retired unread", out)
+        self.assertNotIn("- dequeue:", out)
 
 
 def _push_raw_hold(repo: pathlib.Path, ref_name: str, files: dict[str, bytes]) -> None:

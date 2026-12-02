@@ -159,7 +159,9 @@ class Queue(unittest.TestCase):
         r = self.run_queue()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(len(self.calls("just")), 1)
-        self.assertIn("bench-a: refused: not run", r.stdout)
+        # (skipped mechanically, without starting a waiter that would refuse it)
+        self.assertIn("already ran here at their ready pins, skipped: 1", r.stdout)
+        self.assertNotIn("refused", r.stdout)
         # the tag moved to a new commit: that commit runs, once
         sha2 = self.commit("a rerun's registration")
         self.tag("ready", "bench-a", sha2)

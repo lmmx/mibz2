@@ -60,6 +60,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import tomllib
 import urllib.error
@@ -2451,8 +2452,14 @@ def read_workstation_queue_state(fetch=True):
         for recipe, branch in entries
         if recipe in ready_tags and recipe not in hold_tags
     ]
+    meta = {}
+    for raw in queue_body.splitlines():
+        m = re.match(r"#\s*(repo|channel):\s*(\S+)\s*$", raw.strip())
+        if m:
+            meta.setdefault(m[1], m[2])
     extra = {
         "entries": entry_lines,
+        "meta": meta,
         "ready_tags": ready_tags,
         "hold_tags": hold_tags,
         "ev_sha": ev_sha,
@@ -2661,20 +2668,56 @@ def _workstation_pressure(
     return result
 
 
+def pin_runs(queue_state, recipe, sha):
+    """Run identities ("<dir>/<stamp>") of origin/evidence bundles recording exactly `sha`.
+
+    Raises on an unreadable bundle (missing or invalid evidence is not absence of evidence).
+    """
+    cache = queue_state["bundle_cache"]
+    found = []
+    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        for rel in queue_state["bundles_by_dir"].get(d, []):
+            if rel not in cache:
+                cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
+            if sha in cache[rel]["commits"]:
+                found.append(rel.removesuffix(".tar.gz"))
+    return found
+
+
 def pin_has_evidence(queue_state, recipe, sha):
     """Whether origin/evidence holds a bundle for `recipe` recording exactly `sha` as its run.
 
     Presence only: the bundle's result is never read or scored here. Raises on an unreadable
     bundle (missing or invalid evidence is not absence of evidence).
     """
-    cache = queue_state["bundle_cache"]
-    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
-        for rel in queue_state["bundles_by_dir"].get(d, []):
-            if rel not in cache:
-                cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
-            if sha in cache[rel]["commits"]:
-                return True
-    return False
+    return bool(pin_runs(queue_state, recipe, sha))
+
+
+READBACK_PATHS = ("frontier", "docs", "research", "bench", "CHANGELOG.md")
+
+
+def cited_runs(run_ids, ref="origin/master"):
+    """The subset of run identities ("<dir>/<stamp>") whose stamp is cited on `ref`, or None.
+
+    A cited run has been read back somewhere durable (a delta, journal, notebook, claim or
+    changelog names its run directory). Uncited is not proof of an unread verdict (early runs
+    were read on the channel), and None (unreadable) is unknown, never "read". One git grep.
+    """
+    # a timestamped run directory is unique on its own (journals often cite only it); any other
+    # stamp counts only with its recipe directory
+    stamps = {r: (r.split("/", 1)[-1] if re.search(r"\d{8}T\d{6}Z", r) else r) for r in run_ids}
+    if not stamps:
+        return set()
+    args = ["grep", "-h", "-o", "-F"]
+    for st in sorted(set(stamps.values())):
+        args += ["-e", st]
+    rc, out = git(*args, ref, "--", *READBACK_PATHS)
+    if rc not in (0, 1):
+        return None
+    if rc == 1:
+        return set()
+    hit = set(out.split())
+    return {r for r, st in stamps.items() if st in hit}
 
 
 def workstation_ledger(queue_state):
@@ -2723,6 +2766,19 @@ def workstation_ledger(queue_state):
                 out["orphans"].append((r, sha, pin_has_evidence(queue_state, r, sha)))
     except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
         return {**empty, "reason": f"cannot inspect evidence bundle: {exc}"}
+    # readback: evidenced pins whose run is cited on master were read; the rest owe a readback
+    runs = {}
+    try:
+        for r, sha in out["evidenced"]:
+            runs[(r, sha)] = pin_runs(queue_state, r, sha)
+        for r, sha, ev in out["orphans"]:
+            if ev:
+                runs[(r, sha)] = pin_runs(queue_state, r, sha)
+    except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+        return {**empty, "reason": f"cannot inspect evidence bundle: {exc}"}
+    cited = cited_runs([x for v in runs.values() for x in v]) if runs else set()
+    out["read"] = {k: (None if cited is None else bool(set(v) & cited)) for k, v in runs.items()}
+    out["runs"] = runs
     n = len(out["outstanding"])
     out["state"] = "outstanding" if n else "clear"
     out["reason"] = (
@@ -2736,35 +2792,56 @@ def workstation_ledger(queue_state):
 def retirement_plan(ledger):
     """Ready-tag hygiene: what may be retired, in which order, and what is only reported.
 
-    Never a destructive action itself, and nothing here dispatches. Master's run-signal.yml has
-    no race-safe `retire` signal (a delete guarded by a compare-and-swap on the named pin and the
-    absence of a hold tag), so every tag retirement is a reported candidate only. Nothing is a
-    candidate because of its age, and an unknown ledger plans nothing.
+    Never a destructive action itself, and nothing here dispatches. A queue line is dequeued,
+    and a tag retired (run-signal.yml's `retire`: a delete guarded by a compare-and-swap on the
+    named pin and the absence of a hold tag), only once its exact-pin evidence has returned and
+    its run is cited on master; returned but uncited evidence is a readback obligation, never a
+    retirement. Nothing is a candidate because of its age, and an unknown ledger plans nothing.
     """
     if ledger["state"] == "unknown":
         return [("report", None, None, f"ledger unknown ({ledger['reason']}); plan nothing")]
     plan = []
+    read = ledger.get("read", {})
+    runs = ledger.get("runs", {})
+
+    def readback(r, sha, then):
+        ids = ", ".join(runs.get((r, sha), [])) or "?"
+        if read.get((r, sha)) is None:
+            return ("report", r, sha, f"evidence returned ({ids}); readback unknown (master "
+                    "unreadable): plan nothing")
+        return ("readback", r, sha, f"exact-pin evidence returned ({ids}) but its run is cited "
+                "nowhere on master: read it back and record the verdict in a delta (the owning "
+                f"claim's work, not a new claim), then {then}; not retired unread")
+
     for r, sha in ledger["evidenced"]:
-        plan.append(
-            (
-                "dequeue",
-                r,
-                sha,
-                "exact-pin evidence returned: once its verdict is read and recorded in a delta, "
-                "remove the queue line (a queue-only PR), then retire the tag",
+        if read.get((r, sha)):
+            plan.append(
+                (
+                    "dequeue",
+                    r,
+                    sha,
+                    "exact-pin evidence returned and its run is cited on master: remove the "
+                    "queue line in the next batched queue reconciliation (never one PR per "
+                    "line), then retire the tag",
+                )
             )
-        )
+        else:
+            plan.append(readback(r, sha, "dequeue it"))
     for r, sha, evidenced in ledger["orphans"]:
-        if evidenced:
+        if evidenced and read.get((r, sha)):
             plan.append(
                 (
                     "retire",
                     r,
                     sha,
-                    "bare tag, already evidenced: a retirement candidate once its verdict is "
-                    "recorded; reported only, since run-signal.yml has no guarded retire signal yet",
+                    "bare tag, evidenced and read: inert (never runnable); retire in a batch "
+                    "through run-signal.yml's guarded `retire` (compare-and-swap on this exact "
+                    "pin, refused under a hold, a moved tag, a queue line, or when no branch "
+                    "keeps the commit reachable)",
                 )
             )
+        elif evidenced:
+            plan.append(readback(r, sha, "retire the tag"))
         else:
             plan.append(
                 (
@@ -2776,6 +2853,335 @@ def retirement_plan(ledger):
                 )
             )
     return plan
+
+
+# ---- workstation run duration (expected against actual; observation, never a timeout) ----
+OVERRUN_FACTOR = 2  # a run is overdue at this multiple of its declared upper estimate
+RUN_NOTICE_DAYS = 7  # how far back the channel's start and failure notices are read
+_PIN = r"[0-9a-f]{40}"
+_STAMP = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"
+STARTED_NOTICE = re.compile(
+    rf"\*\*Started:\*\* `just submit (?P<recipe>[A-Za-z0-9._-]+)` at `(?P<pin>{_PIN})` "
+    rf"\((?P<branch>[^)]*)\), (?P<started>{_STAMP})"
+)
+FAILED_NOTICE = re.compile(
+    rf"\*\*Failed:\*\* `just submit (?P<recipe>[A-Za-z0-9._-]+)` at `(?P<pin>{_PIN})` exited "
+    rf"(?P<rc>\d+), started (?P<started>{_STAMP})"
+)
+NOTICE_EXPECT = re.compile(r"\(expect=(\d+)s\)")
+EVIDENCE_NOTICE = re.compile(r"<!-- evidence: (?P<dir>[A-Za-z0-9._-]+)/(?P<stamp>[A-Za-z0-9._-]+) sha256:")
+
+
+def parse_expect(token):
+    """Seconds from an expect= value such as 25m, 1.5h, 90s or 40min; 'malformed' otherwise."""
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)(s|m|min|h)", token or "")
+    if not m or float(m[1]) <= 0:
+        return "malformed"
+    return int(float(m[1]) * {"s": 1, "m": 60, "min": 60, "h": 3600}[m[2]] + 0.5)
+
+
+def queue_expect(queue_state, recipe):
+    """The queue line's declared upper duration in seconds, None if undeclared, or 'malformed'."""
+    for r, _, line in queue_state.get("entries", []):
+        if r == recipe:
+            for tok in line.split()[2:5]:
+                if tok.startswith("expect="):
+                    return parse_expect(tok[7:])
+            return None
+    return None
+
+
+def read_run_notices(queue_state, days=RUN_NOTICE_DAYS, now=None):
+    """(comments, error): the channel's recent comments by the repository's owner, oldest first.
+
+    Only the owner's comments count (the workstation posts as the owner); anyone else's text
+    that looks like a notice is ignored. Fails closed: (None, why) is unknown, never "quiet".
+    """
+    repo = (queue_state.get("meta") or {}).get("repo") or github_repository()
+    channel = (queue_state.get("meta") or {}).get("channel")
+    if not repo or not channel or not re.fullmatch(r"\d+", channel):
+        return None, "the queue declares no repo/channel"
+    if not shutil.which("gh"):
+        return None, "gh unavailable"
+    now = now or dt.datetime.now(dt.timezone.utc)
+    since = (now - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    endpoint = f"repos/{repo}/issues/{channel}/comments?since={since}&per_page=100"
+    try:
+        proc = subprocess.run(
+            ["gh", "api", "--hostname", "github.com", "--paginate", "--slurp", endpoint],
+            cwd=REPO, capture_output=True, text=True, timeout=20,
+        )
+        if proc.returncode:
+            return None, "channel comments unreadable"
+        pages = json.loads(proc.stdout)
+        owner = repo.split("/", 1)[0].lower()
+        out = [
+            {"at": c.get("created_at", ""), "body": c.get("body") or ""}
+            for page in pages for c in page
+            if ((c.get("user") or {}).get("login") or "").lower() == owner
+        ]
+    except (OSError, subprocess.TimeoutExpired, ValueError, TypeError, AttributeError):
+        return None, "channel comments unreadable"
+    return sorted(out, key=lambda c: c["at"]), None
+
+
+def overrun_incident_name(repo, recipe, pin, started, factor, expect, source="repository"):
+    """The deterministic name of one overrun report: one per run, threshold and observer."""
+    t = dt.datetime.strptime(started, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    crossing = (t + dt.timedelta(seconds=factor * expect)).strftime("%Y-%m-%dT%H%M%SZ")
+    key = f"workstation-overrun|{source}|{repo}|{recipe}|{pin}|{started}|{factor}"
+    return f"{crossing}-{hashlib.sha256(key.encode()).hexdigest()[:12]}.md"
+
+
+def _overrun_records():
+    """{name: body} of every workstation-overrun report (off-master record and master), or None."""
+    mod = swarm_module()
+    records = {}
+    if mod is not None:
+        try:
+            _, remote = mod.incident_snapshot()
+        except (RuntimeError, ValueError):
+            return None
+        records.update(remote)
+    d = ROOT / "incidents"
+    for p in d.glob("*.md") if d.is_dir() else []:
+        try:
+            records.setdefault(p.name, p.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+    return {k: v for k, v in records.items() if "kind: workstation-overrun" in v}
+
+
+def workstation_runs(queue_state, notices=None, now=None, factor=OVERRUN_FACTOR, records=None):
+    """Expected against actual duration of this repository's recent workstation runs.
+
+    From the channel's Started/Failed notices (trusted: the owner's), the exact-pin evidence
+    ledger and the declared estimates. One observation per (recipe, pin), the latest start:
+      evidenced          exact-pin evidence returned (terminal; clears all pressure)
+      published          `just submit` posted a bundle for this recipe after this start (and
+                         before its next start), but the bundle records another commit: ended
+                         and published; a pin-mismatch question, not a stalled run
+      ended-no-evidence  a Failed notice, or a later start in this repository (the machine
+                         lock runs one at a time), no exact-pin evidence and no published
+                         bundle: the attempt ended but its publication is missing. Only an
+                         attempt still at its recipe's current ready pin (or one with a Failed
+                         notice) is an obstruction (`current`); a superseded pin is history
+      overdue            no end seen and elapsed >= factor x the upper estimate: a suspected
+                         stall or a finished measurement stuck in finalisation (the incident,
+                         when the workstation wrote one, says which)
+      running            within factor x the estimate
+      unestimated        no end seen and no declared estimate: duration unknown, not overdue
+    Returns {"state": "known"|"unknown", "reason", "runs": [...]}. Start-notice age alone never
+    proves a live or dead process; nothing here acts on the workstation.
+    """
+    if "_runs" in queue_state and notices is None and now is None and records is None:
+        return queue_state["_runs"]
+    out = {"state": "unknown", "reason": "", "runs": []}
+    if queue_state.get("state") == "unknown" or "bundles_by_dir" not in queue_state:
+        out["reason"] = f"queue state unknown ({queue_state.get('reason', '')})"
+        return out
+    memo = notices is None and now is None and records is None
+    now = now or dt.datetime.now(dt.timezone.utc)
+    if notices is None:
+        notices, why = read_run_notices(queue_state, now=now)
+        if notices is None:
+            out["reason"] = why
+            if memo:
+                queue_state["_runs"] = out
+            return out
+    if records is None:
+        records = _overrun_records()
+    starts, failed, published = {}, set(), []
+    for c in notices:
+        for m in EVIDENCE_NOTICE.finditer(c["body"]):
+            published.append((m["dir"], c["at"]))
+        for m in STARTED_NOTICE.finditer(c["body"]):
+            e = NOTICE_EXPECT.search(c["body"][m.end():m.end() + 200])
+            key = (m["recipe"], m["pin"])
+            if key not in starts or m["started"] >= starts[key]["started"]:
+                starts[key] = {"recipe": m["recipe"], "pin": m["pin"], "started": m["started"],
+                               "expect": int(e[1]) if e else None}
+        for m in FAILED_NOTICE.finditer(c["body"]):
+            failed.add((m["recipe"], m["pin"], m["started"]))
+    latest = max((s["started"] for s in starts.values()), default="")
+    repo = (queue_state.get("meta") or {}).get("repo") or ""
+    for (recipe, pin), st in sorted(starts.items(), key=lambda kv: kv[1]["started"]):
+        run = dict(st)
+        if run["expect"] is None:
+            q = queue_expect(queue_state, recipe)
+            run["expect"] = q if isinstance(q, int) else None
+        t = dt.datetime.strptime(run["started"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+        run["elapsed"] = int((now - t).total_seconds())
+        run["ratio"] = round(run["elapsed"] / run["expect"], 2) if run["expect"] else None
+        try:
+            evidenced = pin_has_evidence(queue_state, recipe, pin)
+        except (OSError, tarfile.TarError, EOFError, ValueError):
+            run["state"] = "unknown"
+            out["runs"].append(run)
+            continue
+        dirs = {recipe, recipe.removeprefix("bench-")}
+        nxt = min((s["started"] for s in starts.values()
+                   if s["recipe"] == recipe and s["started"] > run["started"]), default="9")
+        was_failed = (recipe, pin, run["started"]) in failed
+        run["current"] = queue_state.get("ready_tags", {}).get(recipe) == pin or was_failed
+        if evidenced:
+            run["state"] = "evidenced"
+        elif any(d in dirs and run["started"] <= at < nxt for d, at in published):
+            run["state"] = "published"
+        elif was_failed or run["started"] < latest:
+            run["state"] = "ended-no-evidence"
+        elif run["expect"] is None:
+            run["state"] = "unestimated"
+        elif run["elapsed"] >= factor * run["expect"]:
+            run["state"] = "overdue"
+        else:
+            run["state"] = "running"
+        if run["state"] == "overdue":
+            run["incidents"] = (
+                None if records is None
+                else sorted(n for n, b in records.items() if f"`{recipe}` at `{pin}`" in b)
+            )
+            run["incident_name"] = overrun_incident_name(
+                repo, recipe, pin, run["started"], factor, run["expect"])
+        out["runs"].append(run)
+    out["state"] = "known"
+    if memo:
+        queue_state["_runs"] = out
+    return out
+
+
+def overrun_incident_text(run, repo, factor=OVERRUN_FACTOR):
+    """The repository-side overrun report, deterministic for one run and threshold."""
+    mins = max(1, round(run["expect"] / 60))
+    return (
+        "---\nkind: workstation-overrun\nby: frontier\n"
+        f"operation: just submit {run['recipe']}\n---\n"
+        f"**Observed:** `{run['recipe']}` at `{run['pin']}` ({repo}) started {run['started']} "
+        f"(channel Started notice) and no end was seen: no Failed notice, no later start in "
+        f"this repository and no exact-pin evidence on the evidence branch {factor} x its "
+        f"declared upper estimate of {mins} min later ({factor * mins} min). Run identity: "
+        f"{run['recipe']} at {run['pin']}, started {run['started']}. Stage: unknown from the "
+        "repository (a workstation report, when one exists, says whether the outcome was written).\n"
+        "**Expected:** the run ends and its bundle is archived within the estimate.\n"
+        "**Impact:** the machine lock is presumably still held, so later queue entries of every "
+        "repository served wait, and readback of this exact pin waits. Nothing was dispatched, "
+        "retagged, released or rerun: an observation, not a scientific verdict.\n"
+        "**Next safe diagnostic:** owner-only, on the workstation: read the waiter log for this "
+        "run and the process tree under the runner; if the outcome is written and only "
+        "finalisation is stuck, end only the stuck logger or helper and let the recipe archive "
+        "(never rerun the pin to repair its wrapper). Repository side: no action beyond "
+        "awaiting or reading back the exact-pin evidence.\n"
+        "**Uncertain:** the workstation's own state (the notices may be late, the machine may be "
+        "suspended, or the run merely slow). Clears on exact-pin evidence or a recorded disposition.\n"
+    )
+
+
+def workstation_run_lines(queue_state, ledger=None, claims=None):
+    """The brief's run-duration lines: only exceptions, with their contained dependents."""
+    runs = workstation_runs(queue_state)
+    if runs["state"] == "unknown":
+        return [f"- Run durations: unknown ({runs['reason']}); not healthy, not overdue"]
+    lines = []
+    entries = queue_state.get("entries", [])
+    dependents = {}
+    for c in claims or ():
+        if c.get("status") in ("done", "dropped"):
+            continue
+        recipe, _ = _claim_recipe(c, entries)
+        if recipe:
+            dependents.setdefault(recipe, []).append(c["id"])
+    for run in runs["runs"]:
+        dep = dependents.get(run["recipe"], [])
+        dep_note = (f"; dependent work waits ({', '.join(dep)}); independent research is "
+                    "unaffected") if dep else "; independent research is unaffected"
+        if run["state"] == "overdue":
+            inc = run.get("incidents")
+            how = ("incident unknown (record unreadable)" if inc is None
+                   else f"incident {', '.join(inc)}: owner-only workstation inspection; "
+                        "no agent action" if inc
+                   else "no incident yet: `frontier.py workstation --record-overruns` "
+                        "inscribes the one deterministic report (idempotent)")
+            lines.append(
+                f"- **Overdue run:** {run['recipe']} @ {run['pin'][:12]} started {run['started']}, "
+                f"{run['elapsed'] // 60} min elapsed against {run['expect'] // 60 or 1} min expected "
+                f"({run['ratio']}x); {how}{dep_note}"
+            )
+        elif run["state"] == "ended-no-evidence" and run.get("current"):
+            lines.append(
+                f"- **Attempted, evidence missing:** {run['recipe']} @ {run['pin'][:12]} started "
+                f"{run['started']} and ended without exact-pin evidence: owner-only publication "
+                "recovery (`just submit-bundle` from the kept bundle); never a rerun"
+                f"{dep_note}"
+            )
+    for r, sha, ids in queued_unread(queue_state, ledger):
+        dep = dependents.get(r, [])
+        lines.append(
+            f"- **Evidence returned, unread:** {r} @ {sha[:12]} ({', '.join(ids)}): readback "
+            "belongs to the claim that registered the run"
+            f"{' (' + ', '.join(dep) + ', under its existing ownership)' if dep else ''}; "
+            "not retired unread"
+        )
+    return lines
+
+
+def queued_unread(queue_state, ledger=None):
+    """[(recipe, pin, run ids)] of queued, signalled entries whose exact-pin evidence returned
+    but whose run is cited nowhere on master. Cheap: queued entries only, never bare tags.
+    Unreadable evidence or master yields nothing here (the ledger reports it as unknown)."""
+    if ledger is not None:
+        if ledger.get("state") == "unknown":
+            return []
+        return [(r, sha, ledger["runs"].get((r, sha), [])) for r, sha in ledger["evidenced"]
+                if (ledger.get("read") or {}).get((r, sha)) is False]
+    if "entries" not in queue_state or queue_state.get("state") == "unknown":
+        return []
+    found = {}
+    try:
+        for r, _, _ in queue_state["entries"]:
+            sha = queue_state["ready_tags"].get(r)
+            if sha and r not in queue_state["hold_tags"]:
+                ids = pin_runs(queue_state, r, sha)
+                if ids:
+                    found[(r, sha)] = ids
+    except (OSError, tarfile.TarError, EOFError, ValueError):
+        return []
+    cited = cited_runs([x for v in found.values() for x in v])
+    if cited is None:
+        return []
+    return [(r, sha, ids) for (r, sha), ids in found.items() if not set(ids) & cited]
+
+
+def record_overruns(queue_state):
+    """Inscribe the repository-side report for each overdue run that has none yet. Idempotent."""
+    runs = workstation_runs(queue_state)
+    if runs["state"] == "unknown":
+        print(f"run durations unknown ({runs['reason']}); nothing recorded")
+        return 1
+    mod = swarm_module()
+    if mod is None:
+        print("frontier/tools/swarm.py unavailable; nothing recorded")
+        return 1
+    repo = (queue_state.get("meta") or {}).get("repo") or ""
+    rc = 0
+    for run in runs["runs"]:
+        if run["state"] != "overdue":
+            continue
+        if run.get("incidents") is None:
+            print(f"{run['recipe']} @ {run['pin'][:12]}: incident record unreadable; nothing recorded")
+            rc = 1
+            continue
+        if run["incidents"]:
+            print(f"{run['recipe']} @ {run['pin'][:12]}: already reported ({', '.join(run['incidents'])})")
+            continue
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / run["incident_name"]
+            path.write_text(overrun_incident_text(run, repo), encoding="utf-8")
+            try:
+                rc |= mod.record_incident(path)
+            except (RuntimeError, ValueError) as exc:
+                print(f"{run['recipe']} @ {run['pin'][:12]}: not recorded ({exc})")
+                rc = 1
+    return rc
 
 
 def _supply_pin(c, prs_by_claim, preserved):
@@ -2937,17 +3343,21 @@ def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
         bare = [r for r in queue_state["ready_tags"] if r not in queued]
         if bare:
             lines.append(
-                f"- Ready-tag hygiene: {len(bare)} bare ready tag(s) without a queue entry (never "
-                "runnable supply); `frontier.py workstation` gives the exact-pin ledger and the "
-                "report-only retirement plan"
+                f"- Ready-tag hygiene: {len(bare)} bare ready tag(s) without a queue entry: inert "
+                "(the runner only reads queue lines), never supply and no pressure; "
+                "`frontier.py workstation` gives the exact-pin ledger and the batched plan"
             )
     return lines
 
 
-def workstation_report():
-    """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
+def workstation_report(record=False):
+    """`frontier.py workstation`: the whole-queue ledger, retirement plan, run durations and
+    supply. Read-only, except `--record-overruns`, which inscribes the one deterministic report
+    for each overdue run that has none (idempotent; the guarded incident record)."""
     claims = load("claims")
     queue_state = read_workstation_queue_state(fetch=True)
+    if record:
+        return record_overruns(queue_state)
     ledger = workstation_ledger(queue_state)
     print(f"## Exact-pin ledger (whole queue)\n- {ledger['state']}: {ledger['reason']}")
     print("- Physical workstation state: unknown (an outstanding pin counts as occupied capacity)")
@@ -2963,6 +3373,17 @@ def workstation_report():
         print(f"- {action}: {r or '-'}{' @ ' + sha[:12] if sha else ''}: {why}")
     if not plan:
         print("- nothing to retire")
+    print("\n## Run durations (expected against actual; observation only)")
+    runs = workstation_runs(queue_state)
+    if runs["state"] == "unknown":
+        print(f"- unknown: {runs['reason']}")
+    shown = [r for r in runs["runs"] if r["state"] not in ("evidenced", "published")]
+    shown = runs["runs"][-5:] + [r for r in shown if r not in runs["runs"][-5:]]
+    for run in sorted(shown, key=lambda r: r["started"]):
+        exp = f"{run['expect'] // 60 or 1} min" if run["expect"] else "no estimate"
+        print(f"- {run['state']}: {run['recipe']} @ {run['pin'][:12]} started {run['started']}, "
+              f"{run['elapsed'] // 60} min elapsed, {exp}")
+    print("\n".join(workstation_run_lines(queue_state, ledger, claims)))
     all_holds = holds(strict=False)
     flags = open_flags()
     prs, pr_error = read_open_prs()
@@ -5244,7 +5665,8 @@ def brief(can, rules=False, full=False):
         "\n## Recent workstation evidence (origin/evidence)\n"
         + (ev if rc == 0 and ev else "- unavailable")
     )
-    print("\n## Workstation replenishment pressure\n" + "\n".join(format_pressure_lines(pressure)))
+    print("\n## Workstation replenishment pressure\n" + "\n".join(
+        format_pressure_lines(pressure) + workstation_run_lines(queue_state, claims=claims)))
     print("\n## Result-to-release\n" + "\n".join(format_result_to_release_lines(r2r)))
     eff_p = {**pressure["effective_priority"], **r2r["effective_priority"]}
     tiers = pressure["tiers"]
@@ -6258,7 +6680,9 @@ def _build_parser():
     p_check.add_argument("--pr-event", default=None, help="GitHub pull_request event JSON path")
 
     add_cmd("news", "list unposted default/experimental ledger changes")
-    add_cmd("workstation", "whole-queue exact-pin ledger, ready-tag plan, supply")
+    p_ws = add_cmd("workstation", "whole-queue exact-pin ledger, ready-tag plan, run durations, supply")
+    p_ws.add_argument("--record-overruns", action="store_true",
+                      help="inscribe the one deterministic report per overdue run lacking one")
     add_cmd("holds", "list the holds on origin")
 
     p_claim = add_cmd("claim", "acquire a hold, atomically, on origin")
@@ -6374,7 +6798,7 @@ def main(argv):
     elif cmd == "news":
         return news()
     elif cmd == "workstation":
-        return workstation_report()
+        return workstation_report(record=args.record_overruns)
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
             state = (f"malformed ({v['_malformed']})" if v.get("_malformed")

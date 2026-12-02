@@ -261,6 +261,10 @@ jobs:
       # repository, the machine lock, one repository's failure not stopping the other
       - name: The workstation queue, several repositories
         run: python3 bench/test_run_queue_multi.py
+      # the recipes' console-logger restoration (exec 1>&3 2>&4 before waiting for tee): the
+      # defect that hung a finished run, reproduced on a fake benchmark, and a scan of every recipe
+      - name: Console logger restoration
+        run: python3 bench/test_tee_restore.py
       # bench/run_requests.py against a scratch origin and a fake GitHub API: run requests on
       # refs become ready/hold tags only when eligible; receipts, withdrawal, replay, malformed
       - name: Run requests reconciled into ready signals

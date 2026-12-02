@@ -144,6 +144,54 @@ def queue_signals(ledger, remedies):
     ]
 
 
+def duration_signals(runs, unread=(), owners=None):
+    """(signals, remedies, issues) for workstation exceptions, one root per exact pin.
+
+    `runs` is frontier.workstation_runs(...). An overdue run with no report yet has one cheap
+    eligible remedy (inscribe the deterministic report: the guarded record's compare-and-swap
+    is its acquisition, and a duplicate is a no-op); once reported, only owner-only workstation
+    inspection remains, which attracts nobody. An attempt that ended without evidence is an
+    owner-only publication recovery. Returned-but-unread evidence routes to its owning claim,
+    so its existing hold (if any) contains the attraction. Unknown stays unknown.
+    `remedies` maps (recipe, pin) to the action replacing the generic await-evidence one.
+    """
+    owners = owners or {}
+    signals, remedies, issues = [], {}, []
+    if (runs or {}).get("state") != "known":
+        if runs:
+            issues.append(f"run durations unknown ({runs.get('reason', '')})")
+        return signals, remedies, issues
+    for run in runs.get("runs", ()):
+        recipe, pin, state = run.get("recipe"), run.get("pin"), run.get("state")
+        if not isinstance(recipe, str) or not _pin(pin):
+            continue
+        root = f"workstation:{recipe}:{pin}"
+        if state == "overdue":
+            inc = run.get("incidents")
+            if inc is None:
+                issues.append(f"{recipe}@{pin[:12]} overdue; incident record unreadable")
+                continue
+            action = (f"inspect-workstation:{recipe}:{pin}" if inc
+                      else f"record-overrun:{recipe}:{pin}")
+            why = (f"overdue {run.get('ratio')}x the declared estimate since {run.get('started')}"
+                   + (f"; reported ({', '.join(inc)})" if inc else "; not yet reported"))
+        elif state == "ended-no-evidence" and run.get("current", True):
+            action = f"submit-bundle:{recipe}:{pin}"
+            why = f"attempt started {run.get('started')} ended without exact-pin evidence"
+        else:
+            continue
+        remedies[(recipe, pin)] = action
+        signals.append(Signal(root, action, why))
+    for recipe, pin, ids in unread:
+        if not _pin(pin):
+            continue
+        cid = owners.get(recipe)
+        action = f"claim:{cid}" if cid else f"readback-unowned:{recipe}:{pin}"
+        signals.append(Signal(f"readback:{recipe}:{pin}", action,
+                              f"exact-pin evidence returned unread ({', '.join(ids)})"))
+    return signals, remedies, issues
+
+
 def workstation_ledger(queue_state):
     """Whole-queue exact-pin ledger from frontier's existing queue reading.
 
@@ -568,6 +616,27 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
         elif sig.action.startswith("await-evidence:"):
             actions[sig.action] = Action(sig.action, "external",
                                          reason="the workstation owes this exact-pin bundle")
+        elif sig.action.startswith("record-overrun:"):
+            actions[sig.action] = Action(
+                sig.action, "eligible",
+                reason="inscribe the one deterministic overrun report with `frontier.py "
+                       "workstation --record-overruns` (idempotent; the guarded record is the "
+                       "acquisition; no claim, no dispatch, no rerun)")
+        elif sig.action.startswith("inspect-workstation:"):
+            actions[sig.action] = Action(
+                sig.action, "external",
+                reason="reported; owner-only workstation inspection remains; dependent work "
+                       "waits, independent research is unaffected")
+        elif sig.action.startswith("submit-bundle:"):
+            actions[sig.action] = Action(
+                sig.action, "external",
+                reason="owner-only publication recovery on the workstation (`just "
+                       "submit-bundle` from the kept bundle); never a rerun")
+        elif sig.action.startswith("readback-unowned:"):
+            actions[sig.action] = Action(
+                sig.action, "unknown",
+                reason="returned evidence with no single owning claim; read back under the "
+                       "claim that registered the run")
         current_signals.append(sig)
     signals = current_signals
     if pressure and pressure.get("active"):
@@ -761,10 +830,31 @@ def observe(*, limit=12, queue_state=None, f=None):
     try:
         state = queue_state if queue_state is not None else f.read_workstation_queue_state(fetch=True)
         ledger = workstation_ledger(state)
+        remedies = {}
+        if hasattr(f, "workstation_runs"):
+            owners = {}
+            try:
+                entries = state.get("entries", [])
+                for c in f.load("claims"):
+                    if c.get("status") not in CLOSING:
+                        recipe, _ = f._claim_recipe(c, entries)
+                        if recipe:  # two claims naming one recipe: no single owner
+                            owners[recipe] = None if recipe in owners else c["id"]
+                owners = {r: cid for r, cid in owners.items() if cid}
+                unread = f.queued_unread(state)
+            except (OSError, ValueError, KeyError, TypeError):
+                unread = []
+                issues.append("returned-evidence readback unavailable")
+            extra, remedies, more = duration_signals(f.workstation_runs(state), unread, owners)
+            issues.extend(more)
+            outstanding = set(ledger.get("outstanding") or ())
+            signals.extend(sig for sig in extra
+                           if not (sig.key.startswith("workstation:")
+                                   and tuple(sig.key.split(":", 2)[1:]) in outstanding))
         if ledger.get("state") == "unknown":
             issues.append(f"whole-queue evidence unavailable ({state.get('reason', 'unknown')})")
         else:
-            signals.extend(queue_signals(ledger, {}))
+            signals.extend(queue_signals(ledger, remedies))
     except (OSError, ValueError, KeyError, TypeError):
         issues.append("whole-queue evidence unavailable")
     latest, error = f.read_open_prs()

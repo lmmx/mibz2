@@ -116,7 +116,10 @@ Every `just` recipe the maintainer runs on their own machine and sends results b
 - **Writes everything into one new directory per attempt,** never reused (`mkdir`, not
   `mkdir -p`, on a timestamped path), its own console log included:
   `exec > >(tee -a "$DIR/console.log") 2>&1` right after the directory is made. The
-  maintainer runs the bare `just` command, with no `| tee`.
+  maintainer runs the bare `just` command, with no `| tee`. A recipe that waits for its logger
+  before bundling saves `exec 3>&1 4>&2` and restores **both** with `exec 1>&3 2>&4` before
+  `wait`; restoring stdout alone leaves tee's pipe open and hangs the finished run
+  (bench-low-thread-open-i9, 1 December; `bench/test_tee_restore.py` scans every recipe).
 - **Writes nothing to the maintainer's home directory itself.** Results go in the checkout
   (`target/`). The workstation queue's logs and once-per-commit markers are state, under
   `${XDG_STATE_HOME:-~/.local/state}/mibz2/workstation/` (`logs/`, `ran/`; PROTOCOL.md §9);
@@ -161,6 +164,24 @@ command, `just workstation-queue`, runs every ready entry once, then suspends.
   all hold an flock on `${XDG_STATE_HOME:-~/.local/state}/workstation/queue.lock`, and refuse
   while anything else holds it. Another repository's runner (wikidata-pq's) is kept apart only
   once it takes the same lock.
+- **Once per pin, mechanically:** every pass skips an entry whose exact ready pin already has a
+  `ran/` marker without starting its waiter, as one grouped log line; an attempt without a
+  recorded end (`ran/<recipe>-<sha>/exit`) is listed apart, since its evidence may be missing.
+  Terminal lines (exact-pin evidence returned and read back) leave the queue in batches;
+  read-back bare tags retire through `run-signal.yml`'s guarded `retire` (compare-and-swap on the
+  pin; refused under a hold, a queue line, or when no branch keeps the commit). `frontier.py
+  workstation` gives the plan.
+- **Expected against actual duration:** a queue line may carry `expect=<N><s|m|min|h>`, its upper
+  estimate. Past twice that, the waiter's watcher logs OVERDUE and inscribes one
+  `workstation-overrun` incident through `swarm.py incidents record` (deterministic name per run
+  and threshold; channel LOG only where that record is unavailable). It says whether the outcome
+  was already written. It never kills, retags, releases or reruns. Repository side, `brief`
+  derives the same from the channel's Started notices and the evidence ledger: an unreported
+  overrun has one cheap eligible remedy (`frontier.py workstation --record-overruns`); once
+  reported, only owner-only inspection remains and dependent work waits while independent
+  research stays eligible. Deployment: the running runner executes a copy of itself, so it
+  changes only on its next start; the incident needs the checkout's repository-local
+  `user.name`/`user.email`.
 
 `bench-team-size` and `bench-release-scaling` follow it; give any older recipe the same
 shape when it is next used.
