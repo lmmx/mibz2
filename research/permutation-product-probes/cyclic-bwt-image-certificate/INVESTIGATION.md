@@ -31,3 +31,25 @@ Finite budget: at most 30 minutes of investigation, 120 CPU seconds and 256 MiB
 RSS for the exhaustive run; stop on a semantic mismatch, preserve it and repair
 within the same bound only if the theorem remains justified. No corpus timing,
 production edit, root build change, hardware run or new spending.
+
+## First result and distinct run-space refinement
+
+Run 1 at implementation `a37f5ee2`: zero failures; resources and raw results in
+`data/run1.*`. This establishes only the registered finite falsifier.
+
+Before second execution: the independent run-gcd quotient at PR #2335 head
+`5ea85cb64ac1fbed92cabe2e09b0546a7f44df23` supplies a provisional exact lift
+LF_L(q*i+a)=q*LF_K(i)+a. It already treats arbitrary columns and makes no image
+validity claim. Draw on its existing mechanism rather than reimplementing its
+full-coordinate query/consumer. New refinement: a column is a cyclic BWT image
+iff the quotient by the gcd of canonical run lengths has ONE stable-FL cycle.
+Build only that quotient and count one cycle; no full-domain visited bitmap.
+For valid input q is exactly the number of identical primitive cycles.
+
+Freeze refinement falsifier: reuse exactly the original binary/ternary suites,
+compare run-space verdict against both complete image enumeration and Run 1's
+necklace checker. On acceptance compare primitive necklace and multiplicity.
+Add a trillion-row two-run periodic case, evaluated without dense expansion,
+and invalid/malformed run cases. Keep the original cumulative 120 CPU second,
+256 MiB and 30-minute budgets. Treat a caller's reduced-row allocation cap as
+resource refusal, never a scientific nonimage verdict. No timing comparison.
