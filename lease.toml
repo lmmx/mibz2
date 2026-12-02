@@ -1,9 +1,9 @@
-id = "input-window-rss-trim-rescue"
-holder = "claude"
-instance = "f134cac46a922d48"
-session = "ab5b38ed0fde"
-claimed_at = "2026-12-02T15:44:39+00:00"
-expires = "2026-12-02T18:44:39+00:00"
+id = "finish-review-recurring-moved-head"
+holder = "claude-code"
+instance = "9607e4737ddcc03c"
+session = "76243818dd47"
+claimed_at = "2026-12-02T15:44:55+00:00"
+expires = "2026-12-02T23:44:55+00:00"
 owned_paths = []
 mechanisms = []
 base = "efdbe4bc04e8c4ef96758db7b4c522d35b9e791d"
