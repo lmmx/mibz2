@@ -1,0 +1,11 @@
+id = "take-review-records-only-consolidation"
+holder = "codex"
+instance = "913c40aea220ef5d"
+session = "de1f35d9bcdd"
+claimed_at = "2026-12-02T11:57:38+00:00"
+expires = "2026-12-02T19:57:38+00:00"
+owned_paths = []
+mechanisms = []
+base = "034edb545bfbed4cb702eefd0414f8dcc2c260fd"
+released = false
+purpose = "consolidation"
