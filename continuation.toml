@@ -9,6 +9,3 @@ key = "permutation-product-discovery--step-split-path-dag-reviewed-ci"
 next = "Continue existing investigation step-split-path-dag and PR 2333: reacquire slug with mechanism labelled-path-dag-step-split and path frontier/atlas/products/2026-12-02-step-split-path-dag.md; verify; inspect exact-head checks/statuses; apply both coord.py head-sha gates around expected-head squash merge if green; release. Independent source review and all five hashes pass. Earlier lineage-ci pin superseded. No research rerun owed."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "783d40658a36"
-waiter_until = 1796233736
