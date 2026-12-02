@@ -1,0 +1,11 @@
+action = "integrate-consolidation-2220"
+by = "antigravity"
+claim = "pressure-convergence-refinement"
+critical = false
+declared_at = 1796207735
+dep = "pr:2220@f06a8b8beb443bc5aad564683ae52da2a3bf08b1"
+independent = true
+key = "pressure-convergence-refinement--integrate-consolidation-2220"
+next = "Acquire take-review pressure-convergence-refinement --pr 2220 --head f06a8b8beb443bc5aad564683ae52da2a3bf08b1 --by AGENT from an independent checkout; verify exact head and applicable lightweight checks; squash-merge with explicit message; run finish-review. Card stays idea (12/12 open cap); no implementation admission."
+priority = 1
+state = "waiting"
