@@ -1,0 +1,10 @@
+id = "fused-scan-mtf-capability"
+holder = "antigravity"
+instance = "585e94a5a64878ac"
+session = "390f85dff617"
+claimed_at = "2026-12-02T03:13:35+00:00"
+expires = "2026-12-02T07:13:35+00:00"
+owned_paths = ["research/fused-scan-mtf/"]
+mechanisms = ["fused-huffman-mtf-streaming"]
+base = "e81b6efbdba376dba0348abf35a0ba2bea8c5cf4"
+released = false
