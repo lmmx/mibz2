@@ -11,4 +11,4 @@ question = "Can L1d-table-gated block-pair 2-lane interleaved fused K=3 Huffman 
 draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "docs/notebook/2026-12-02-scanner-u16-two-lane/README.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/parallel-fused-open-pipeline/INVESTIGATION.md@6a73ae9697d801135c444e661de3f4f6cc1530ec"]
 checkpoint = "research/blockpair-fused-open-scan"
 base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
-released = false
+released = true
