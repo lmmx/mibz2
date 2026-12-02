@@ -92,3 +92,83 @@ recorded, and it answers nothing about LIMIT 32: it is a measurement of an untou
   else NO GAIN on the lazy route on this VM.
 - **Budget:** inside the original 2 hours; this is the last wall comparison before writing up,
   unless (a) fails narrowly with an identified cost from the Ir diagnostic.
+
+### 3. Comparison 2 (frozen above): NO GAIN by the rule; wikidata 4T disjoint faster (18:40Z)
+
+**Diagnostic, deterministic** (`results/cg-lazy1-*`, Callgrind of `ab child
+mibz2-workers-lazy 1 wikidata.bz2`, one worker, identical output hash `a8830caee5c511a6`,
+209,700,196 bytes): total Ir **4,215,143,186 -> 4,169,754,941, -45.4M (-1.08%)** of the whole
+decoder (Huffman, MTF/runs front, routes, walk, RLE1, CRC, ab's hash). That reproduces the
+probe's matched-codegen Open-kernel saving (-48.5M Ir, `u16_wide` vs `u32`) almost exactly in
+the composed decoder: nothing outside the open kernel gave it back. The line-level split
+(`results/cg-lazy1-diff.txt`) has the probe's shape, `induced_with::<Narrow>` down and
+`Walk::run::<4>` up; callgrind_annotate's per-line attribution moves with inlining, so only
+the total is a claim.
+
+**Wall, 12 paired rounds** (`results/run3-lazy-arm*`; identical bytes on every file and
+thread count):
+
+| file | 1T wall ratio [95% CI] | 4T wall ratio [95% CI] | 4T CPU ratio | 4T peak RSS |
+|---|---|---|---|---|
+| wikidata | 0.958 [0.874, 1.050] | **0.900 [0.834, 0.970]** | 0.954 [0.882, 1.033] | 39 / 39 MB |
+| text | 1.029 [0.923, 1.147] | 0.919 [0.789, 1.070] | 1.002 | 70 / 70 MB |
+| records | 0.998 [0.907, 1.098] | 1.094 [0.998, 1.198] | 1.053 | 65 / 64 MB |
+| random | 1.034 [0.971, 1.101] | 1.051 [0.962, 1.150] | 1.029 | 63 / 62 MB |
+| runs | 0.914 [0.807, 1.036] | 0.934 [0.850, 1.027] | 0.958 | 32 / 30 MB |
+| pattern | 1.006 [0.899, 1.125] | 1.050 [0.922, 1.195] | 1.076 | 42 / 41 MB |
+| onebyte | 0.982 [0.890, 1.083] | 1.024 [0.903, 1.161] | 0.999 | 52 / 52 MB |
+
+Clauses: (a) wikidata 1T upper bound 1.050, not < 1.000: **fails**. (b) 4T upper 0.970 <=
+1.005: passes. (c) RSS 39/39 MB: passes. (d) point ratios above 1.02 on records 4T, random
+1T/4T, pattern 4T, text 1T and onebyte 4T: **fails**. **Verdict: NO GAIN on the lazy route
+on this VM** by the frozen rule. Kept as recorded.
+
+What the numbers can and cannot say. The paired wall CIs here are 8-20% wide on a shared
+4-vCPU cloud VM (ab's `others busy` 0.04-0.30), several times the effect the deterministic
+count predicts (~1% of the 1-worker decode). The (d) "regressions" sit on corpora that
+mostly never reach the open kernel (random and records are not run-route Open blocks; their
+CPU CIs span 1), and the one disjoint result is a wikidata 4T *gain* (0.900) larger than the
+Ir saving can explain at 1 worker. Neither direction should be read as the effect's size.
+This VM cannot resolve a 1% lever by wall; the deterministic Ir count can, and it agrees with
+the probe.
+
+## Findings and what follows
+
+1. **Measurement trap (reusable):** `ab`'s `mibz2` arm (and `BzReader::parallel`, `bzcat`) runs
+   the open kernel only from `LAZY_FROM_THREADS = 8` workers (or the i9's trimmed plans). On a
+   machine with fewer than 8 CPUs, an Open-kernel change measured on the default arm has zero
+   exposure. Use `mibz2-workers-lazy` (or an i9 recipe at the shipped 8/10-thread plans).
+   DECODER.md's twenty-seventh-pass note ("ab's 1T arm never runs OpenCells") is the 1T case of
+   this. It applies to 2-7 workers too.
+2. **The LIMIT 32 Ir saving composes:** -1.08% whole-decoder Ir (-45.4M of 4,215M) at one
+   lazy worker on all 431 real Wikidata blocks, exact, the same size as the kernel-local
+   saving. No other station pays for it.
+3. **Wall on this VM: unresolved.** Two frozen comparisons say NO GAIN, one with no exposure.
+   The exposed one has a disjoint 4T wikidata gain and noisy point losses on corpora that do
+   not run the kernel.
+4. **Production cost not yet priced:** four kernel tests are fixtured to LIMIT 16 (section 1).
+   One of them shows a real cost class: run-heavy synthetic full blocks spill 888 queue
+   chunks to `Spill::ovf` at LIMIT 32 (none at 16). A production version needs those fixtures
+   rewritten and the spill priced on run-heavy inputs, plus `Cap::dense`'s 0.30 checked against
+   text's dense blocks (m/n ~0.42, still refused).
+
+**Next eligible step (not taken here):** the open kernel's surface (`src/open.rs`,
+`src/open/outq.rs`) is held by `default-a5a6a-fast-build`, whose own `stop_test` concerns the
+same OutQ16 push. Whoever next owns that surface can carry `limit32.patch` as one more arm:
+re-fixture the four tests, price the overflow spill, and judge wall on the i9 at the shipped
+8T/10T plans, where the open kernel actually runs and the VM's noise is absent. Under the
+VM-to-i9 transfer prior for compute levers (about 0.2-0.5x), expect about -0.2..-0.5% of
+i9 worker time from this lever alone: small, and composable with the Pass1 work that the
+probe found to be 37.5% of Open Ir.
+
+### Side measurement: in-place RLE1's data movement (rle1_profile.py)
+
+Before choosing this question I sized the parallel `rle::unrle_in_place` opportunity the
+open-work-anatomy notebook pointed to, using a Python re-encoding of the real Wikidata output
+into approximate 899,981-byte blocks (`rle1_profile.py`; the block cuts are approximate, the
+run statistics are not): 12,029 RLE1 runs in 209.7 MB (about 28 per real block), 59 of 234
+approximate blocks with shift > 0, and the in-place algorithm moving ~239 MB of bytes for
+209.7 MB of output (a minimal sign-scheduled order would move ~189 MB; out-of-place 210 MB).
+That ~50 MB difference is ~1.5% of worker time at best, the same envelope that
+`lanes-zero-stitch-l6a-build`'s post-walk fusion dissection (#1396, 1.0-1.2% E2E headroom)
+already closed, so I did not pursue it.
