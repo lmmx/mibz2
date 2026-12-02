@@ -1,0 +1,11 @@
+action = "read-recalibration"
+by = "claude-code"
+claim = "release-0-5-24"
+critical = true
+declared_at = 1796245645
+dep = "evidence:bench-recalibrate-0524@910642c3271cc9667fd711ec0c9a8d4ccf264c5b"
+independent = false
+key = "release-0-5-24--read-recalibration"
+next = "verify the bench-recalibrate-0524 bundle digest; record both \u00a75c family verdicts against docs/journal/2026-12-02-recalibration-0524-registration.md (prediction: no adoption). With no adoption, the queued bench-release-preflight at 4806dd53 vs v0.5.23 stands: next gate evidence:bench-release-preflight@4806dd53761e9683208bef209b1a1e68aacb5310, then release_preflight.py verify, publish v0.5.24 only on PASS. On ADOPTS: hold the preflight (run-signal hold) and carry the retune through C6"
+priority = 1
+state = "waiting"
