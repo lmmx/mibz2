@@ -63,6 +63,11 @@ def _pin(source):
     return f"{str(commit)[:12]}:{path}" if commit and path else str(path or "")
 
 
+def _targets(catalog):
+    targets = catalog.get("targets") if isinstance(catalog, dict) else None
+    return [t for t in targets if isinstance(t, dict)] if isinstance(targets, list) else []
+
+
 def _encounter(kind, key, text, standing, evidence="", date=""):
     return {"kind": kind, "key": key, "text": text, "standing": standing,
             "evidence": evidence, "date": date, "touched_by": []}
@@ -71,8 +76,8 @@ def _encounter(kind, key, text, standing, evidence="", date=""):
 def construction_consumption(catalog):
     """Prebuilt consumer savings set against the cost of producing the representation."""
     out = []
-    for t in (catalog or {}).get("targets", []) if isinstance(catalog, dict) else []:
-        h = t.get("historical") if isinstance(t, dict) else None
+    for t in _targets(catalog):
+        h = t.get("historical")
         if not isinstance(h, dict):
             continue
         tid = str(t.get("id", "?"))
@@ -142,7 +147,7 @@ def obstructions_and_operations(dead_rows, families):
         obs.append(_encounter(OBSTRUCTION, "dead:" + _clip(claim, 60),
                               f"{verdict} {_clip(claim, 70)}: {_clip(showed, 150)}",
                               "observed (scoped verdict)", _clip(ev, 90), _date(ev)))
-    for f in families or []:
+    for f in families if isinstance(families, list) else []:
         if not isinstance(f, dict):
             continue
         note, src = str(f.get("note", "")), _pin(f.get("source"))
@@ -160,8 +165,8 @@ def obstructions_and_operations(dead_rows, families):
 def openings(catalog):
     """Evidenced levers that nobody has yet attempted."""
     out = []
-    for t in (catalog or {}).get("targets", []) if isinstance(catalog, dict) else []:
-        for lv in t.get("levers", []) if isinstance(t, dict) else []:
+    for t in _targets(catalog):
+        for lv in t.get("levers") if isinstance(t.get("levers"), list) else []:
             if not isinstance(lv, dict) or lv.get("state") != "untried":
                 continue
             src = _pin(lv.get("source"))
@@ -266,7 +271,9 @@ def select(encounters, seed, per_kind=2):
         newest = max(group, key=lambda e: (e["date"], e["key"])) if any(e["date"] for e in group) \
             else None
         rest = sorted((e for e in group if e is not newest), key=lambda e: _rank(seed, e["key"]))
-        chosen += ([newest] if newest else []) + rest[: per_kind - (1 if newest else 0)]
+        # Negative knowledge keeps one more place: scoped refutations limit wasted expenditure.
+        n = per_kind + (1 if kind == OBSTRUCTION else 0)
+        chosen += ([newest] if newest else []) + rest[: n - (1 if newest else 0)]
     return chosen
 
 

@@ -966,16 +966,34 @@ def current_branch():
     return out if rc == 0 and out and _checkpoint_error(out) is None else None
 
 
-def remote_branch_sha(branch):
-    """The exact commit of `origin/<branch>` (fetched), or None when absent or unreadable."""
+def remote_branch_sha(branch, heads=None):
+    """The exact commit of `origin/<branch>` (fetched), or None when absent or unreadable.
+
+    `heads` is one `git ls-remote origin 'refs/heads/*'` listing shared by a whole brief; the
+    object is fetched only when it is not already present.
+    """
     if _checkpoint_error(branch):
         return None
-    rc, out = git("ls-remote", "origin", f"refs/heads/{branch}")
-    fields = out.split() if rc == 0 else []
-    if len(fields) != 2 or not re.fullmatch(r"[0-9a-f]{40}", fields[0]):
+    if heads is None:
+        rc, out = git("ls-remote", "origin", f"refs/heads/{branch}")
+        fields = out.split() if rc == 0 else []
+        sha = fields[0] if len(fields) == 2 else None
+    else:
+        sha = heads.get(f"refs/heads/{branch}")
+    if not sha or not re.fullmatch(r"[0-9a-f]{40}", sha):
         return None
-    rc, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", fields[0])
-    return fields[0] if rc == 0 else None
+    if git("cat-file", "-e", f"{sha}^{{commit}}")[0] == 0:
+        return sha
+    rc, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", sha)
+    return sha if rc == 0 else None
+
+
+def _remote_heads():
+    """{ref: sha} for every origin branch in one round trip, or None when unreadable."""
+    rc, out = git("ls-remote", "origin", "refs/heads/*")
+    if rc:
+        return None
+    return {f[1]: f[0] for f in (line.split() for line in out.splitlines()) if len(f) == 2}
 
 
 def resolve_draw(ref, claim_ids, all_holds):
@@ -995,7 +1013,8 @@ def resolve_draw(ref, claim_ids, all_holds):
         sha = remote_branch_sha(cp) if isinstance(cp, str) else None
         return f"{ref}@{sha}" if sha else ref
     if ref in claim_ids:
-        return ref
+        rc, master = git("rev-parse", "origin/master")
+        return f"{ref}@{master}" if rc == 0 else ref
     if _plain_path_error(ref.rstrip("/")) is None:
         rc, master = git("rev-parse", "origin/master")
         if rc == 0 and git("cat-file", "-e", f"origin/master:{ref.rstrip('/')}")[0] == 0:
@@ -1003,39 +1022,45 @@ def resolve_draw(ref, claim_ids, all_holds):
     return None
 
 
-def _findings_at(sha, paths):
-    """findings.tsv rows under any investigation directory in `paths` at commit `sha`."""
-    mod, rows = conditions_module(), []
-    for d in paths:
-        if not d.endswith("/"):
-            continue
-        rc, body = git("show", f"{sha}:{d}{mod.FINDINGS_FILE}")
-        if rc == 0:
-            rows += mod.parse_findings(body)[0]
-    return rows
+def _findings_body(spec):
+    """A findings.tsv body at `spec` (REV:PATH), decoded leniently, or None; one bad file hides
+    only itself."""
+    rc, raw = git_bytes("show", spec)
+    return raw.decode("utf-8", errors="replace") if rc == 0 else None
 
 
 def circulating_findings(live_inv):
-    """[(investigation id, exact pin, live?, rows)] from live checkpoints and from master."""
+    """[(investigation id, exact pin, live?, rows)] from live checkpoints and from master.
+
+    A live investigation contributes the findings.tsv in its own `<root>/<slug>/` directories
+    only (not an earlier investigation's path it extends); a merged file is attributed by path.
+    """
     mod, found, seen = conditions_module(), [], set()
+    heads = _remote_heads() if any(isinstance(v.get("checkpoint"), str)
+                                   for v in live_inv.values()) else {}
     for k, v in sorted(live_inv.items()):
-        cp = v.get("checkpoint")
-        sha = remote_branch_sha(cp) if isinstance(cp, str) else None
-        if sha:
-            rows = _findings_at(sha, v.get("owned_paths") or [])
-            if rows:
-                found.append((k, f"{cp}@{sha[:12]}", True, rows))
-                seen.add(k.split(INVESTIGATION_SEP, 1)[-1])
+        cp, inv = v.get("checkpoint"), split_investigation(k)
+        sha = remote_branch_sha(cp, heads) if isinstance(cp, str) and heads is not None else None
+        if not sha or not inv:
+            continue
+        rows = []
+        for d in v.get("owned_paths") or []:
+            if d.endswith(f"/{inv[1]}/"):
+                body = _findings_body(f"{sha}:{d}{mod.FINDINGS_FILE}")
+                rows += mod.parse_findings(body)[0] if body else []
+                seen.add(f"{d}{mod.FINDINGS_FILE}")
+        if rows:
+            found.append((k, f"{cp}@{sha[:12]}", True, rows))
     rc, listing = git("ls-tree", "-r", "--name-only", "origin/master", "--", "research")
     if rc == 0:
         for path in listing.splitlines():
             parts = path.split("/")
-            if parts[-1] != mod.FINDINGS_FILE or len(parts) < 4 or parts[-2] in seen:
+            if parts[-1] != mod.FINDINGS_FILE or len(parts) < 4 or path in seen:
                 continue
-            rc2, body = git("show", f"origin/master:{path}")
-            rows = mod.parse_findings(body)[0] if rc2 == 0 else []
+            body = _findings_body(f"origin/master:{path}")
+            rows = mod.parse_findings(body)[0] if body else []
             if rows:
-                found.append((parts[-2], f"master:{path}", False, rows))
+                found.append(("/".join(parts[:-1]), f"master:{path}", False, rows))
     return found
 
 
@@ -1059,6 +1084,7 @@ def research_conditions_lines(claims, all_holds, can, flags, *, full=False, seed
         catalog = json.loads((ROOT / "atlas" / "catalog.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         catalog = {}
+    catalog = catalog if isinstance(catalog, dict) else {}
     try:
         import csv
         with open(ROOT / "surface.tsv", encoding="utf-8", newline="") as fh:
@@ -1071,17 +1097,20 @@ def research_conditions_lines(claims, all_holds, can, flags, *, full=False, seed
     except (OSError, ValueError, AttributeError):
         model_state = "state unknown"
     dead_rows = read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0][1:]
-    obs, ops = mod.obstructions_and_operations(
-        dead_rows, catalog.get("families", []) if isinstance(catalog, dict) else [])
     try:
-        found = circulating_findings(live_inv)
+        obs, ops = mod.obstructions_and_operations(dead_rows, catalog.get("families"))
+        encounters = (mod.construction_consumption(catalog)
+                      + mod.regime_contrasts(surface, model_state) + ops
+                      + mod.juxtapose(obs, ops) + mod.openings(catalog))
     except Exception as exc:  # the surface must never break brief
-        found, ops = [], ops + [mod._encounter(mod.CIRCULATING, "unknown", "findings in "
-                                               f"circulation unreadable ({type(exc).__name__})",
-                                               "unknown")]
-    encounters = (mod.circulating(found) + mod.construction_consumption(catalog)
-                  + mod.regime_contrasts(surface, model_state) + ops
-                  + mod.juxtapose(obs, ops) + mod.openings(catalog))
+        encounters = [mod._encounter(mod.OBSTRUCTION, "unreadable", "structured evidence "
+                                     f"unreadable ({type(exc).__name__}); read the sources directly",
+                                     "unknown")]
+    try:
+        encounters = mod.circulating(circulating_findings(live_inv)) + encounters
+    except Exception as exc:
+        encounters.append(mod._encounter(mod.CIRCULATING, "unknown", "findings in circulation "
+                                         f"unreadable ({type(exc).__name__})", "unknown"))
     mod.mark_occupancy(encounters, [(k, v.get("question", ""), v.get("draws_on") or [])
                                     for k, v in live_inv.items()])
     totals = {}
@@ -5157,7 +5186,7 @@ def brief(can, rules=False):
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
     if other:
         print(
-            f"\n## Or explore or synthesise (about one session in five): {', '.join(c['id'] for c in other)}"
+            f"\n## Or synthesise (about one session in five; explore is a programme above): {', '.join(c['id'] for c in other)}"
         )
     n_dead = max(len(read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0]) - 1, 0)
     print(

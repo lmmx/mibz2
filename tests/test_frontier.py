@@ -8066,7 +8066,15 @@ class TestProblemFormation(unittest.TestCase):
         self.assertEqual(lease["owned_paths"], ["research/explorations/memory-layout/"])
         self.assertEqual(lease["programmes"], [EXPLORE])
         self.assertIn(f"{SPC}--spc-transport@{tip}", lease["draws_on"])
-        self.assertIn("dormant-programme", lease["draws_on"])
+        self.assertTrue(any(d.startswith("dormant-programme@") for d in lease["draws_on"]))
+        # An investigation without a pushed checkpoint is recorded unpinned, never with a guessed pin.
+        _git(c, "checkout", "-q", "-b", "work/unpushed")
+        nocp = self._investigate(c, "unpushed", "unpushed:m")
+        self.assertEqual(nocp.returncode, 0, nocp.stdout + nocp.stderr)
+        late = self._investigate(b, "late-reader", "late:m", "--draws-on", f"{SPC}--unpushed",
+                                 programme=EXPLORE)
+        self.assertEqual(late.returncode, 0, late.stdout + late.stderr)
+        self.assertIn(f"{SPC}--unpushed", self._live(b)[f"{EXPLORE}--late-reader"]["draws_on"])
         self.assertTrue(any(d.startswith("research/dormant/old-proof/proof.md@") for d in lease["draws_on"]))
         # Another participant may draw on the same material at once; nothing is reserved by it.
         again = self._investigate(c, "fused-consumer", "consumer:fused-transport",
@@ -8105,6 +8113,16 @@ class TestProblemFormation(unittest.TestCase):
         _git(a, "add", "research")
         _git(a, "commit", "-m", "checkpoint")
         _git(a, "push", "-q", "origin", "work/transport")
+        # One undecodable findings file elsewhere on master hides only itself.
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        bad = seed / "research/explorations/garbled"
+        bad.mkdir(parents=True)
+        (bad / "findings.tsv").write_bytes(b"observation\t\xff\xfe broken\tx\t\n")
+        _git(seed, "add", "research")
+        _git(seed, "commit", "-m", "garbled findings")
+        _git(seed, "push", "origin", "master")
+        _git(reader, "pull", "-q", "origin", "master")
         refs_before = self._refs()
         r = self.sb.run_frontier(reader, "brief")
         self.assertEqual(r.returncode, 0, r.stderr)
