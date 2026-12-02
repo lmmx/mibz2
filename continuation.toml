@@ -1,0 +1,11 @@
+action = "integrate-capacity-bound-2234"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796208698
+dep = "pr:2234@291ba5abff3ab4b5fa6ec61a69de32c35337af37"
+independent = false
+key = "synthesise--integrate-capacity-bound-2234"
+next = "Inspect exact-head check runs and commit statuses for PR #2234; apply documented unaffected-input exceptions against base 7234284b, without bypassing pre-commit or attribution checks. Verify synthesise ownership, merge with expected head 291ba5abff3ab4b5fa6ec61a69de32c35337af37 and explicit squash message, run merged head-sha verification, leave synthesise open, and disposition this continuation. Audit --check and frontier check already pass; incident 2026-12-02T104919Z-96179a.md is persisted."
+priority = 2
+state = "waiting"
