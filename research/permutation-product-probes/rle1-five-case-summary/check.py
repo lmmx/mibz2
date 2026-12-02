@@ -80,6 +80,12 @@ def main():
         fixtures.extend([bytes([byte]), bytes([byte]) * 4,
                          bytes([byte]) * 4 + b'\xff', bytes([byte]) * 5 + b'\0'])
     for word in fixtures:
+        state, emitted = emit(word)
+        good, expected = scalar(word)
+        assert finished(state) == good
+        if good:
+            assert emitted == expected
+        counts['scalar_checks'] += 1
         summary = summarize(word)
         for state in full_states:
             assert summary.apply(state) == dense(word, state)
@@ -106,6 +112,12 @@ def main():
         state, expected = emit(b''.join(chunks), incoming)
         assert (final, total) == (state, len(expected)) == folded.apply(incoming)
         assert assembled == expected
+        prefix = b'' if incoming == IDLE else bytes([incoming[0]]) * incoming[1]
+        good, independently_parsed = scalar(prefix + b''.join(chunks))
+        assert good == finished(final)
+        if good:
+            assert assembled == independently_parsed[len(prefix):]
+        counts['scalar_checks'] += 1
         assert folded == summarize(b''.join(chunks))
     # No fixed-length same-byte prefix synchronizes the five phases.
     for length in range(1, 101):

@@ -50,3 +50,12 @@ performance hypothesis. Check repeats 0..16 on reduced words through length 5
 against independent dense expansion, and a zero-word repeat count 2^80 without
 materialising that input. This tests the distinction between exact integer
 arithmetic and any prospective u64 packing. Preserve Run 1 unchanged.
+
+## Independent payload-check extension before Run 3
+
+Run 2 (`6de2fb00`) also passes powering checks. Strengthen the existing byte
+oracle without changing any contract: parse each full-byte fixture and every
+seeded concatenation independently with the group parser. For an incoming
+(previous, count) state, prepend count literal previous bytes, parse the
+combined valid stream, and remove those already emitted prefix bytes. This
+also tests pending-count input across every seed. Keep Runs 1 and 2 intact.
