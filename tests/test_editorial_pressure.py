@@ -352,8 +352,9 @@ class AdministrativeDemandTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             e.acquire_batch(f, keys, "a")
         calls = []
-        def fake(f, key, by, *, session, deadline, blog_tree):
+        def fake(f, key, by, *, session, deadline, blog_tree, batch):
             calls.append((key, session, deadline, blog_tree))
+            self.assertEqual(batch, keys[0])
             if key == keys[1]:
                 raise ValueError("acquisition lost or refused; refresh and choose other work: lost")
             if key == keys[2]:
@@ -369,6 +370,42 @@ class AdministrativeDemandTests(unittest.TestCase):
         self.assertEqual(len({c[1] for c in calls}), 1)
         self.assertEqual({c[2] for c in calls}, {t0 + dt.timedelta(minutes=e.LEASE_MINUTES)})
         self.assertEqual([c[3] for c in calls], [None, "tree", "tree", "tree", "tree"])
+
+    def test_review_findings_batch_handoff_systemexit_mixed_evidence_heading(self):
+        from unittest import mock
+        import datetime as dt
+        from types import SimpleNamespace
+        # (1) The batch PR branch is a handoff for every member, not only the first.
+        k1, k2 = "1" * 24, "2" * 24
+        c = {"key": k2, "evidence_fingerprint": "f", "sources": [], "kind": "review"}
+        snap = {"candidates": {k2: c}, "receipts": {}, "posts": {}, "blog_tree": "t", "cards": []}
+        lease = {"topic": k2, "batch": k1, "session": "s", "released": False, "holder": "a",
+                 "instance": "i", "expires": "then"}
+        f = SimpleNamespace(live=lambda lease: False)
+        pr = {"number": 9, "head": {"ref": e.branch_prefix(k1) + "s", "sha": "a" * 40}}
+        holds = {e.lease_id(k2): ("x", lease)}
+        self.assertEqual(e.available(f, k2, snap, holds, [pr])[1], "handoff")
+        other = {"number": 9, "head": {"ref": e.branch_prefix(k1) + "other", "sha": "a" * 40}}
+        self.assertEqual(e.available(f, k2, snap, holds, [other])[1], "recover")
+        # (2) A transient SystemExit mid-batch stops and still reports what is held.
+        t0 = dt.datetime(2026, 12, 2, tzinfo=dt.timezone.utc)
+        g = SimpleNamespace(now=lambda: t0)
+        def fake(f, key, by, **kw):
+            if key == k2:
+                raise SystemExit("holds unavailable")
+            return {"topic": key, "blog_tree": "t", "session": kw["session"]}
+        with mock.patch.object(e, "acquire", side_effect=fake):
+            leases, skipped = e.acquire_batch(g, [k1, k2, "3" * 24], "a")
+        self.assertEqual([l["topic"] for l in leases], [k1])
+        self.assertEqual([k for k, _ in skipped], [k2])
+        # (4) Research evidence beside a post keeps an unclaimed delta mined.
+        self.assertFalse(e.editorial_record({"claim": "none"}, ["bench/new.txt", "docs/site/blog/p.md"]))
+        self.assertTrue(e.editorial_record({"claim": "none"}, ["docs/site/blog/p.md", "frontier/deltas/x.md"]))
+        # (5) A '#123' line is not a heading: a reversal inside a named section invalidates.
+        before = "# D\n\n## 1 Dec: foo-claim\n#2100 merged.\nVerdict: ADOPT\n"
+        after = before.replace("ADOPT", "REVERTED")
+        self.assertNotEqual(e.scoped_value("docs/journal/decisions.md", before, ["foo-claim"]),
+                            e.scoped_value("docs/journal/decisions.md", after, ["foo-claim"]))
 
 
 class ReservationTests(unittest.TestCase):

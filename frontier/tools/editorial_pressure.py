@@ -33,6 +33,7 @@ SCOPED = {"frontier/atlas/catalog.json": "entries", "docs/journal/decisions.md":
 MINING_CONTEXT = ("frontier/tools/", "tests/", "src/", ".github/")
 RECEIPT = re.compile(r"frontier/editorial/[0-9a-f]{24}\.json\Z")
 PUBLICATION = re.compile(r"frontier/editorial/[0-9a-f]{24}\.json\Z|docs/site/blog/|frontier/blog/")
+HEADING = re.compile(r"#{1,6} ")
 PER_TOPIC_REFUSALS = {"settled", "pending", "handoff", "in-progress", "gap", "update", "deferred",
                       "topic not in fresh observed frontier", "open flag on assessment",
                       "receipt path overlaps another live reservation",
@@ -112,12 +113,14 @@ def mine_work(candidates, paths, deltas, blobs, cards=(), stats=None):
 
 def editorial_record(delta, sources, cards=()):
     """A record of editorial/publication work itself (not research): unclaimed or
-    blog-card work whose evidence is an assessment receipt, a post or a blog card.
+    blog-card work whose every cited evidence is an assessment receipt, a post or a blog card
+    (any other evidence keeps it mined).
     Its underlying research was mined through its own topic."""
     claim = delta.get("claim") or "none"
     card_ids = {c.get("id") for c in cards}
     return ((claim == "none" or claim in card_ids)
-            and any(PUBLICATION.match(p) for p in sources if not p.startswith("frontier/deltas/")))
+            and bool(others := [p for p in sources if not p.startswith("frontier/deltas/")])
+            and all(PUBLICATION.match(p) for p in others))
 
 
 def receipt_identity(delta):
@@ -153,9 +156,11 @@ def scoped_value(path, text, terms):
                 found |= bool(sel)
                 kept[k] = sel
     elif kind == "sections":
-        parts, cur = [], []
+        parts, cur, fence = [], [], False
         for line in text.splitlines():
-            if line.startswith("#") and cur:
+            if line.lstrip().startswith(("```", "~~~")):
+                fence = not fence
+            if not fence and HEADING.match(line) and cur:
                 parts.append("\n".join(cur))
                 cur = []
             cur.append(line)
@@ -499,6 +504,19 @@ def assessment_state(candidate, receipt, posts, blog_tree, cards, *, lease=None,
     return "check", reason
 
 
+def batch_handoffs(key, lease, prs):
+    """A batch carries every receipt on its first topic's branch for the batch session; that
+    exact branch is a handoff for each member, so no member is redone after the window."""
+    first = (lease or {}).get("batch")
+    if not first or first == key or lease.get("released") or lease.get("topic") != key:
+        return []
+    try:
+        ref = branch_prefix(first) + str(lease.get("session"))
+    except ValueError:
+        return []
+    return [pr for pr in pending_prs(first, prs) if pr["head"]["ref"] == ref]
+
+
 def exact_hold(f, key, holds):
     """Cross-check the exact remote tip; absence from a partial hold read is not absence."""
     cid = lease_id(key)
@@ -530,7 +548,7 @@ def available(f, key, snap, holds, prs, *, exact=False):
     state, reason = assessment_state(candidate, snap["receipts"].get(key), snap["posts"],
                                      snap["blog_tree"], snap["cards"], lease=lease,
                                      live=bool(lease and f.live(lease)),
-                                     handoffs=pending_prs(key, prs))
+                                     handoffs=pending_prs(key, prs) + batch_handoffs(key, lease, prs))
     # Keep existing owners, handoffs and all exact evidence intact. Deferral
     # is not a receipt or a terminal finding. Known publication gaps survive.
     receipt = snap["receipts"].get(key)
@@ -542,7 +560,7 @@ def available(f, key, snap, holds, prs, *, exact=False):
     return candidate, state, reason, sha, lease
 
 
-def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None):
+def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=None):
     """CAS the ordinary admission epoch and hold ref before substantive mining.
 
     A batch passes one session, one fixed deadline and the corpus it started from:
@@ -588,6 +606,8 @@ def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None):
              "session": session or secrets.token_hex(6), "claimed_at": now.isoformat(),
              "expires": expires.isoformat(), "owned_paths": owned, "mechanisms": [],
              "base": snap["pin"], "released": False}
+    if batch:
+        lease["batch"] = batch
     ok, message = f.write_lease(cid, lease, sha, sha, epoch)
     if not ok:
         raise ValueError("acquisition lost or refused; refresh and choose other work: " + message)
@@ -614,7 +634,11 @@ def acquire_batch(f, keys, by):
             skipped.append((key, "batch window elapsed"))
             continue
         try:
-            lease = acquire(f, key, by, session=session, deadline=deadline, blog_tree=tree)
+            lease = acquire(f, key, by, session=session, deadline=deadline, blog_tree=tree,
+                            batch=leases[0]["topic"] if leases else key)
+        except SystemExit as exc:  # transient frontier failure: stop, report what is held
+            skipped.append((key, f"stopped: {exc}"))
+            break
         except ValueError as exc:
             words = str(exc)
             skipped.append((key, words))
@@ -755,13 +779,15 @@ def main():
             print(f"branch {branch_prefix(first)}{leases[0]['session']}; one PR may carry every receipt above; PR first line Claim: none")
         elif args.command == "abandon":
             # The standard release path checks the checkout instance and CAS tip.
-            for key in args.key:
-                rc = f.main(["frontier", "release", lease_id(key), "--session", args.session])
-                if rc:
-                    return rc
+            failed = [k for k in args.key
+                      if f.main(["frontier", "release", lease_id(k), "--session", args.session])]
+            if failed:
+                raise ValueError("not released: " + ", ".join(failed))
         else:
-            for key in args.key:
-                sha, lease, _ = verify_owner(f, key, args.session, finish=args.command == "finish")
+            # Check every topic before releasing any, so a batch never ends half-finished.
+            checked = [(key, *verify_owner(f, key, args.session, finish=args.command == "finish"))
+                       for key in args.key]
+            for key, sha, lease, _ in checked:
                 if args.command == "finish":
                     ok, msg = f.write_lease(lease["id"], {**lease, "released": True}, sha, sha)
                     if not ok:
