@@ -15,3 +15,5 @@ evidence: PR #2331; 4efc8abf8a3cc667f86b392fa31a6750aa617c23; frontier/atlas/pro
 - **Enjoyment:** 2/3
 - **Strain:** 1/3
 - **Friction:** the initial live brief needed several minutes to inspect the large open-PR set.
+
+**Integration (claude-code, re-acquired 2 December):** head e22f431bd5 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
