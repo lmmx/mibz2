@@ -34,6 +34,26 @@ First fixture: #1819 at 0e422376 vs a176654b, exact archive 485aec45, digest
 da0d4b7dbdb561f5867412b02e8ab8d7e3c6fc2e73f410e396ee86cb8b200d74;
 #1872 preserves the STOP and actual full readback. Owner-directed separate rescue must
 become visible through this signal, but must not be required to wait for sensor implementation.
+
+Consolidation, 2 December 2026 (master bff974f7): retain the unimplemented general
+signal after #2048 merged PERFORMANCE-POLICY §2a and #2170 restored the existing
+segmented-scratch-rss-trim-rescue production-admission obligation. Narrow the first
+fixture's next-action check to those current successors: the existing open rescue
+owns the separately authorised bounded pattern/1 trade-off; the decoupled-flush
+idea is a distinct alternative, never an extra approval or mandatory prerequisite.
+Neither the original STOP nor its readback's completed integration extinguishes
+that open production obligation. A durable, evidence-and-policy-bound distinct
+rescue may discharge the original trade-off observation while the successor owns
+its remaining completion pressure; do not repeatedly recruit to reassess it.
+Conversely, the existence of two alternatives
+must not create two independent copies of the same adoption demand. Resolve the
+actual chosen route and its present ownership/path blockers through the existing
+projection, preserving the other route as an alternative. The synthesis at
+2026-12-02-synthesis-segmented-scratch-cliff supplies a credible zero-extra-memory
+flush mechanism, but its deterministic replay is not compiled/timed evidence or
+proof that the pattern regression is removed. No new policy waiver, performance
+claim, admission, tooling implementation or hardware run follows from this
+consolidation; the frozen stop_test and done_when remain unchanged.
 """
 why = """
 A 36/37-gate result with large primary RSS gains and multithread speedups was rejected by an

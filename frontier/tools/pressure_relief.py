@@ -4,6 +4,7 @@ The caller, not this module, establishes freshness, exact-head lineage, ownershi
 capability and authority. Signals are evidence, not assignments or permission to
 acquire, dispatch or merge. The same projection can feed selection and admission.
 """
+import datetime as dt
 from dataclasses import dataclass
 import re
 
@@ -343,8 +344,30 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
         if shape is False:
             return Action(key, "blocked", (f"consolidate:{header}",),
                           reason=f"claim {header} is not admitted; its implementation waits on admission")
-        if lease is not None and live(lease):
-            return Action(key, "held", reason=f"{header} consolidation held by {lease.get('holder')}")
+        if lease is not None:
+            if lease.get("_malformed"):
+                return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
+            phase = lease.get("phase")
+            if live(lease) and phase is None:
+                return Action(key, "held", reason=f"{header} consolidation held by {lease.get('holder')}")
+            if live(lease) and phase == "integration":
+                try:
+                    active = dt.datetime.fromisoformat(lease["expires"]) > dt.datetime.now(dt.timezone.utc)
+                except (KeyError, ValueError, TypeError):
+                    return Action(key, "unknown", reason=f"{header} integration expiry unknown")
+                if active:
+                    return Action(key, "held", reason=f"{header} has an active integration holder")
+            if phase in ("integration", "parked") and lease.get("pr") != number:
+                return Action(key, "blocked", reason="reservation belongs to a different PR")
+            if lease.get("terminal") and lease.get("pr") != number:
+                return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
+            base = lease.get("base")
+            known = OBSERVED_ANCESTRY if ancestry is None else ancestry
+            observed = known.get((base, head)) if _pin(base) else None
+            if observed is False:
+                return Action(key, "blocked", reason="PR head does not descend from the reserved work base")
+            if observed is not True:
+                return Action(key, "unknown", reason="producer-base ancestry unknown; cannot advertise take-review")
         if card is not None and card.get("id") != header:
             return Action(key, "blocked", reason=f"PR #{number}'s exact head carries no {header} "
                           "card; take-review cannot integrate the admission")

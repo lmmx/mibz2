@@ -1,0 +1,23 @@
+id = "regulatory-demand-projection"
+title = "Recognise regulatory demand by function, and keep demand, eligibility and supply apart"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/SWARM.md", "frontier/README.md"]
+mechanisms = ["regulatory-classification"]
+regulates = ["pressure-sensing", "recruitment", "recovery"]
+needs_louis = ""
+question = """
+Owner direction, 2 December 2026. Codex produced #2202 (the parked-consolidation repair) while `swarm.py regulate` returned zero eligible launches and a scope of one claim. `regulation_ids()` recognised a regulatory claim only through its premises intersecting four swarm files (REGULATION_PREMISES) and only at open/review/blocked, so ownership, integration, reservation liveness, contribution terminality, preservation, pressure sensing and recovery work was invisible: the projection confused a mechanism's location with its function, and an empty eligible set was reported as "empty means stop".
+
+Distinguish regulatory demand (evidenced, unterminated defects in the swarm's ability to organise, regulate, integrate, recover and discharge its own work), regulatory eligibility (the next legitimate independently takeable action, following registration, admission, implementation, independent review, integration and operational verification) and regulatory supply (the launch bound under actual capacity and admission). Classify by a declared, closed vocabulary of regulatory functions (`regulates`), validated by `frontier.py check`, with the old premise test kept only as labelled legacy inference and `regulates = []` as an opt-out. Unadmitted demand stays visible with its exact obstruction and legitimate remedy (`admit:` = `claim ID --consolidate` within max_open_claims, blocked with the exact count at the cap). Follow a regulatory card's linked open PRs as operational-verification dependencies. Report zero eligible with nonzero demand as unmet demand with blockers, never as health. Reuse the existing recovery projection, acquisition paths and launch bound: no second work queue, coordinator or recovery system, and no relaxed ownership, review, preservation, admission, quiet or native-capacity gate.
+"""
+why = "Without it the swarm cannot see, and so cannot endogenously recover, the deficiencies in its own organisation; each one needs the owner to notice it."
+stop_test = """
+Freeze hermetic regressions in tests/test_swarm.py before implementation, using this morning's incidents: (1) the parked consolidation repair (#2202) and its linked verification dependency (#2003's parked integration) are demand with take-review actions, and an active integration holder keeps #2003 visible but held; (2) moved-head completion of a recurring claim (finish-review-recurring-moved-head, idea) is demand whose admit action is blocked with the exact open-claim count at the cap, eligible below it and unknown when the cap is unknown; (3) independent stranded-reservation recovery (stranded-lease-recovery) is demand, held while a consolidation is live; (4) interrupted work held by a vanished checkout stays held, neither revoked nor duplicated; (5) late verified custody evidence after a stopped run (pulse-durable-terminal-receipts) is demand. Also: declared function wins over location; legacy inference is labelled; explicit empty opt-out; unknown function is malformed and visible; terminal claims are not demand; a linked Claim: none PR names its real route; the report separates demand, eligibility and supply and never says empty means stop; owner, capability and held gates still supply nothing. Existing swarm, pressure-relief and frontier suites pass. Independent exact-head review before integration.
+"""
+done_when = "An independently reviewed implementation merges under the unchanged gates, and a live `swarm.py regulate` on master lists the regulatory demand, its eligible actions and its exact blockers."
+premises = ["frontier/tools/swarm.py", "frontier/tools/pressure_relief.py", "frontier/SWARM.md", "frontier/claims/take-review-parked-consolidation.toml", "frontier/claims/finish-review-recurring-moved-head.toml", "frontier/claims/pulse-durable-terminal-receipts.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/2202", "https://github.com/lmmx/mibz2/pull/2003", "https://github.com/lmmx/mibz2/pull/2201", "https://github.com/lmmx/mibz2/pull/1816", "frontier/claims/bootstrap-recovery-admission.toml"]
