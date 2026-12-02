@@ -1,4 +1,4 @@
-claim: decoder-composition--direct-mtf-rolling-slab-open
+claim: decoder-composition--rolling-slab-b5-review
 by: codex
 outcome: partial
 evidence: PR #2398 bb923006952dff2b007d4e68684ea830766f2f81; research/composition-probes/direct-mtf-rolling-slab-open/review/README.md; frontier/flags/2026-12-02-rolling-slab-column-reserve.md
@@ -23,3 +23,7 @@ and PR carry that unfinished obligation; this review is not production acceptanc
 **Validation:** Safe witness compiled and passed with rustc 1.99.1. Historical
 unsafe test outcomes were read, not represented as independently rerun.
 **Utility:** 3 | Prevented a memory-unsafe research candidate reaching physical validation and made its missing elapsed-wall evidence explicit.
+
+The original candidate investigation was released after filing the safety objection.
+This separate review investigation owns only the review artifacts so publishing
+the hold cannot be mistaken for proceeding with the held unsafe candidate.
