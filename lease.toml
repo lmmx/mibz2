@@ -1,0 +1,14 @@
+id = "decoder-composition--inverse-lf-open-wiring"
+holder = "antigravity"
+instance = "0a4eeb0c9acfe08d"
+session = "e03d09eaa835"
+claimed_at = "2026-12-02T17:08:58+00:00"
+expires = "2026-12-02T19:08:58+00:00"
+owned_paths = ["research/composition-probes/inverse-lf-open-wiring/"]
+mechanisms = ["inverse-lf-open-wiring", "right-aligned-bwd-open-lanes"]
+programmes = ["decoder-composition"]
+question = "Can reversing OpenCells retained-row wiring from forward FL (edges[Phi(z)]=pi_ret^-1(z)) to exact inverse LF (edges_bwd[j]=Phi(pi_ret(j))) eliminate OutQ16, Spill, and out-buffer zero-fill via a single sequential-write pass with a 2 KiB L1d active-band table, paired with a right-aligned 4-lane backward bounded-slab walk (and LIMIT=24..32 / compact thin-run streaming / fused MTF pass), cutting paid Open C+E+R CPU and Ir on held-out Wikidata and guards at <= 1.00x persistent memory?"
+draws_on = ["src/open.rs@f9113c954811e66c2ed2142f51a298cb6a5c780b", "src/open/outq.rs@f9113c954811e66c2ed2142f51a298cb6a5c780b", "src/open/lanes.rs@f9113c954811e66c2ed2142f51a298cb6a5c780b", "docs/notebook/2026-12-02-explore-machine-capacity/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
+checkpoint = "research/inverse-lf-open-wiring"
+base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
+released = false
