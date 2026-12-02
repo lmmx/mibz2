@@ -11,4 +11,4 @@ question = "Can run-space Move-structure doubling (M_1->M_2->M_4->M_8->M_16 buil
 draws_on = ["frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-01-labelled-band-composition.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/DECODER.md@2f59b48b0020f68502809790d4c103fb0528069e"]
 checkpoint = "research/move-doubling-band-walk"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
-released = false
+released = true
