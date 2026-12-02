@@ -257,7 +257,28 @@ def recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can
     return mod.brief_lines(
         sys.modules[__name__], claims=claims, all_holds=all_holds, prs=prs,
         pressure=pressure, release_ids=rel_state.get("release_critical_ids") or (),
-        queue_state=queue_state, can=can,
+        queue_state=queue_state, can=can, reobserve=lambda: recovery_inputs(can),
+    )
+
+
+def recovery_inputs(can):
+    """One fresh, mutually consistent set of the recovery projection's inputs, as `brief` reads them."""
+    claims, cards = load("claims"), load("blog")
+    all_holds = holds(strict=False)
+    flags = open_flags(fetch=True, strict=False)
+    prs, pr_error = read_open_prs()
+    review_lines, pending = review_projection(claims + cards, prs, pr_error)
+    queue_state = read_workstation_queue_state(fetch=True)
+    pressure = workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=can
+    )
+    r2r = result_to_release(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, pressure, can=can
+    )
+    return dict(
+        claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
+        release_ids=r2r["release_state"].get("release_critical_ids") or (),
+        queue_state=queue_state,
     )
 
 

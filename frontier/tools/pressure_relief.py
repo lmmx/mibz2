@@ -750,6 +750,10 @@ def main():
     return 0
 
 
+class SnapshotMoved(ValueError):
+    """Shared state moved between two coherent reads: re-observe, never project the mix."""
+
+
 def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                     release_ids=(), queue_state=None, can=None):
     """Authoritative observed recovery projection for selection and admission.
@@ -760,7 +764,9 @@ def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     """
     signals, issues, fresh = observe(queue_state=queue_state, f=f)
     if fresh is not True:
-        raise ValueError("snapshot not fresh: " + "; ".join(issues or ["unknown"]))
+        moved = any("snapshot moved" in i for i in issues or ())
+        raise (SnapshotMoved if moved else ValueError)(
+            "snapshot not fresh: " + "; ".join(issues or ["unknown"]))
     current_prs, error = f.read_open_prs()
     if current_prs is None:
         raise ValueError(f"open PRs unknown: {error}")
@@ -784,7 +790,7 @@ def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                     (p.get("base") or {}).get("sha"),
                     claim_header(p.get("body")), p.get("draft")) for p in rows}
         if stamps(prs) != stamps(current_prs):
-            raise ValueError("PR snapshot changed; refresh before projecting")
+            raise SnapshotMoved("PR snapshot changed; refresh before projecting")
     projected = sensed_frontier(
         signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
         pressure=pressure, release_ids=release_ids, can=can, fresh=True,
@@ -793,21 +799,52 @@ def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     return projected, claims, all_holds, current_prs, signals
 
 
+REOBSERVE_LIMIT = 3  # total projections a brief attempts when the shared snapshot moves
+
+
 def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
-                release_ids=(), queue_state=None, can=None):
+                release_ids=(), queue_state=None, can=None, reobserve=None):
     """The `brief` adapter: observe, classify by existing acquisition paths, project.
 
-    Any failure is reported as unknown, never as an empty (healthy) frontier.
+    Any failure is reported as unknown, never as an empty (healthy) frontier. When
+    the shared PR/master snapshot moved during the brief (routine while peers open
+    and merge PRs), `reobserve()` supplies a complete fresh set of inputs and the
+    projection runs again on that one coherent snapshot, at most REOBSERVE_LIMIT
+    times in all. A mixed snapshot is never projected.
     """
-    try:
-        projected, claims, all_holds, current_prs, _ = live_projection(
-            f, claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
-            release_ids=release_ids, queue_state=queue_state, can=can)
-        issues = projected["issues"]
-    except (Exception, SystemExit) as exc:  # the sensor must never break brief
-        return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
-                "this is not an empty frontier"]
+    inputs = dict(claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
+                  release_ids=release_ids, queue_state=queue_state)
+    failure = None
+    for attempt in range(REOBSERVE_LIMIT):
+        try:
+            projected, claims, all_holds, current_prs, _ = live_projection(
+                f, **inputs, can=can)
+            failure = None
+            break
+        except SnapshotMoved as exc:
+            failure = exc
+            if reobserve is None or attempt + 1 == REOBSERVE_LIMIT:
+                break
+            try:
+                inputs = dict(reobserve())
+            except (Exception, SystemExit) as again:  # reported as unknown below
+                failure = again
+                break
+        except (Exception, SystemExit) as exc:  # the sensor must never break brief
+            failure = exc
+            break
+    if failure is not None:
+        reason = " ".join(str(failure).split())[:200]
+        return [f"- unknown: recovery sensor failed ({type(failure).__name__}"
+                + (f": {reason}" if reason else "") + "); this is not an empty frontier"]
+    issues = projected["issues"]
     lines = frontier_lines(projected, issues)
+    return lines + research_lines(f, claims, all_holds, current_prs, can)
+
+
+def research_lines(f, claims, all_holds, current_prs, can):
+    """Research attraction sections, read from the projection's own fresh inputs."""
+    lines = []
     # Research attraction is distinct from recovery admission. It uses the same
     # fresh shared state and never adds to recovery supply.
     try:

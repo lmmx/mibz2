@@ -958,6 +958,55 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         self.f.holds = Mock(side_effect=SystemExit("hold read failed"))
         self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
 
+    def test_brief_reobserves_a_moved_pr_snapshot_coherently(self):
+        from unittest.mock import Mock
+        stale = [{**self.prs[0], "head": {"sha": "c" * 40}}]
+        fresh = dict(claims=self.f.load("claims"), all_holds={}, prs=self.prs,
+                     pressure=None, release_ids=(), queue_state={})
+        reobserve = Mock(return_value=fresh)
+        lines = p.brief_lines(self.f, claims=self.f.load("claims"), prs=stale,
+                              can={"long-context"}, reobserve=reobserve)
+        reobserve.assert_called_once_with()
+        self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+        self.assertFalse(any("unknown" in line for line in lines))
+
+    def test_brief_without_reobserve_names_the_moved_snapshot(self):
+        stale = [{**self.prs[0], "head": {"sha": "c" * 40}}]
+        lines = p.brief_lines(self.f, claims=self.f.load("claims"), prs=stale,
+                              can={"long-context"})
+        self.assertEqual(len(lines), 1)
+        self.assertIn("SnapshotMoved: PR snapshot changed", lines[0])
+        self.assertIn("not an empty frontier", lines[0])
+
+    def test_brief_reobservation_is_bounded_and_never_projects_a_mix(self):
+        from unittest.mock import Mock
+        stale = [{**self.prs[0], "head": {"sha": "c" * 40}}]
+        moving = dict(claims=self.f.load("claims"), all_holds={}, prs=stale,
+                      pressure=None, release_ids=(), queue_state={})
+        reobserve = Mock(return_value=moving)
+        lines = p.brief_lines(self.f, claims=self.f.load("claims"), prs=stale,
+                              can={"long-context"}, reobserve=reobserve)
+        self.assertEqual(reobserve.call_count, p.REOBSERVE_LIMIT - 1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("SnapshotMoved", lines[0])
+        self.observe.return_value = ([], ["PR snapshot moved; refresh before projecting"], False)
+        reobserve.reset_mock()
+        lines = p.brief_lines(self.f, prs=self.prs, reobserve=reobserve)
+        self.assertEqual(reobserve.call_count, p.REOBSERVE_LIMIT - 1)
+        self.assertIn("SnapshotMoved: snapshot not fresh", lines[0])
+
+    def test_brief_other_sensor_failures_are_not_retried(self):
+        from unittest.mock import Mock
+        reobserve = Mock()
+        self.f.read_open_prs = lambda: (None, "offline")
+        lines = p.brief_lines(self.f, prs=self.prs, reobserve=reobserve)
+        reobserve.assert_not_called()
+        self.assertIn("ValueError: open PRs unknown: offline", lines[0])
+        self.observe.return_value = ([], ["master unavailable"], False)
+        lines = p.brief_lines(self.f, prs=self.prs, reobserve=reobserve)
+        reobserve.assert_not_called()
+        self.assertIn("ValueError: snapshot not fresh: master unavailable", lines[0])
+
 
 if __name__ == "__main__":
     unittest.main()
