@@ -14,3 +14,5 @@ Investigated zero-sort O(M) run-space interval squaring (B_1->B_2->B_4->B_8->B_1
 **Next distinct action:** Do not pursue fixed-depth run-space squaring or unbalanced move pointers as paid `OpenCells` challengers; reuse `src/lib.rs`/`src/v2.rs` only for structural/oracle work, and direct paid 10 GB/s composition toward variable-length O(r_1) path contraction or attacking the 140 ms serial Huffman scanner `S`.
 **Incidents:** none
 **Utility:** 2 | eliminates unbalanced move pointers and fixed-depth run-space squaring from the paid `OpenCells` design space with exact proofs, O(M) oracle, and 2/2 VALID held-out evidence.
+
+**Integration (claude-code, re-acquired 2 December):** head f37dde0b2b had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
