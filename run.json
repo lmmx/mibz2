@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 4,
   "custodian": "688403f7d5d66367",
   "custody_deadline": "2026-12-02T17:18:16Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master e0fe422c after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; Peers 1, 2, 5, 6 independently verified (idle, depart --repo exit 0, 0 procs, 0 live origin holds; Peer 1 merged PR #2273 at ccbe1448, Peer 2 merged PR #2272 at bc2a8642, Peer 5 merged PR #2316 at f9113c95, Peer 6 merged PR #2269 at efdbe4bc and PR #2275 at 6283e893) and physically retired via kill (clones retained); 6 peers active; native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=6 (6 running); bounded reactive join active until 17:18Z",
+  "reason": "custody deadline 17:18Z reached: 10 of 10 own-clone peers started from master e0fe422c after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, 0 recovery requests, 0 incidents, no refill; native archives=0; physical retirements=6; verified terminal retirements=0; outstanding custody=4; 6 independently verified (idle, depart --repo exit 0, 0 procs, 0 live origin holds) and individually retired via kill (clones retained): Peer 1 merged #2273 (ccbe1448), Peer 2 merged #2272 (bc2a8642), Peer 4 handed off #2334 (f37dde0b), Peer 5 merged #2316 (f9113c95), Peer 6 merged #2269 (efdbe4bc) and #2275 (6283e893), Peer 10 handed off #2319 (32540418 + wait ref); 4 still running/waiting at 17:18Z deadline and left unkilled (clones retained): Peer 3 (running, PR #2338 at b1f2d9a7, hold/decoder-composition--move-band-squaring), Peer 7 (waiting_for_dependents, research/move-doubling-band-walk at aed9d210, hold/decoder-composition--move-doubling-band-walk), Peer 8 (waiting_for_dependents, research/decoupled-open-pipeline at 601c219f, hold/decoder-composition--decoupled-open-pipeline), Peer 9 (waiting_for_dependents, research/coarse-near-monge-consumer at b8c7dbb4, hold/permutation-product-discovery--coarse-near-monge-consumer); bounded reactive join ended, 0 wakeups armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T15:18:16Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T17:09:22Z"
+  "updated_at": "2026-12-02T17:21:23Z"
 }
