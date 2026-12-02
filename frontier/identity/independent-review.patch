@@ -1,0 +1,244 @@
+diff --git a/frontier/tools/frontier.py b/frontier/tools/frontier.py
+--- a/frontier/tools/frontier.py
++++ b/frontier/tools/frontier.py
+@@ -667,7 +667,64 @@
+     return {}
+ 
+ 
+-def take_review(cid, number, head, by, hours):
++def checkout_instance(*, create=False):
++    """Cooperative checkout identity: publish only a digest, never the local secret.
++
++    This is not authenticated native session identity or a security boundary against
++    a participant who can edit tools/refs. Presence and --by are descriptive only.
++    """
++    rc, out = git("rev-parse", "--absolute-git-dir")
++    if rc or not out:
++        sys.exit("checkout identity unavailable")
++    path = pathlib.Path(out) / "frontier-owner-secret"
++    try:
++        if create and not path.exists():
++            tmp = path.with_name(path.name + "." + secrets.token_hex(12))
++            try:
++                fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
++                with os.fdopen(fd, "wb") as stream:
++                    stream.write(secrets.token_bytes(32))
++                try:
++                    os.link(tmp, path)
++                except FileExistsError:
++                    pass
++            finally:
++                tmp.unlink(missing_ok=True)
++        secret = path.read_bytes()
++    except OSError:
++        sys.exit("checkout identity unavailable; no authority inferred")
++    if len(secret) != 32:
++        sys.exit("checkout identity malformed; no authority inferred")
++    return hashlib.sha256(secret).hexdigest()
++
++
++def require_checkout_owner(lease):
++    """A public reservation locator is insufficient for newly bound leases."""
++    if "holder_instance" not in lease:
++        return  # legacy compatibility; no instance identity established
++    if lease["holder_instance"] != checkout_instance():
++        sys.exit("not held by this checkout instance")
++
++
++def review_producer_identity(lease, by, instance):
++    """Preserve original producer identity, including across review transfers."""
++    producer = lease.get("producer", lease.get("holder"))
++    if not producer:
++        sys.exit("integration handoff requires a recorded producer")
++    original = (
++        lease.get("producer_instance") if "producer" in lease else lease.get("holder_instance")
++    )
++    if original is not None:
++        if not isinstance(original, str) or not re.fullmatch(r"[0-9a-f]{64}", original):
++            sys.exit("integration handoff has malformed producer identity")
++        if original == instance:
++            sys.exit("integration handoff requires an instance different from the producer")
++    elif by == producer:
++        sys.exit("legacy handoff: producer instance unknown; requires a different agent kind")
++    return producer, original
++
++
++def take_review(cid, number, head, by, hours):
+     """Transfer a live claim reservation, or resume a released/expired PR claim into integration."""
+     if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+         sys.exit("invalid claim id")
+@@ -705,9 +762,8 @@
+         sys.exit(f"{cid} is reserved for a different PR")
+     if lease.get("terminal") and lease.get("pr") != number:
+         sys.exit(f"{cid} was already closed for a different PR")
+-    producer = lease.get("producer", lease.get("holder"))
+-    if not producer or by == producer:
+-        sys.exit("integration handoff requires a participant different from the producer")
++    instance = checkout_instance(create=True)
++    producer, producer_instance = review_producer_identity(lease, by, instance)
+     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
+         sys.exit("PR head does not descend from the reserved work base")
+     trunk_paths = trunk.get("owned_paths", []) if trunk.get("zone") == "striated" else []
+@@ -728,9 +784,10 @@
+     check_review_pr(cid, number, head)
+     updated = {
+         **lease,
+-        "holder": by,
+-        "producer": producer,
+-        "session": secrets.token_hex(6),
++        "holder": by,
++        "producer": producer,
++        "holder_instance": instance,
++        "session": secrets.token_hex(6),
+         "owned_paths": owned_paths,
+         "mechanisms": mechanisms,
+         "phase": "integration",
+@@ -739,8 +796,10 @@
+         "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat(),
+         "released": False,
+     }
+-    updated.pop("terminal", None)
+-    ok, out = write_lease(cid, updated, sha, sha, admission)
++    updated.pop("terminal", None)
++    if producer_instance is not None:
++        updated["producer_instance"] = producer_instance
++    ok, out = write_lease(cid, updated, sha, sha, admission)
+     if not ok:
+         sys.exit(f"integration not acquired: {out}")
+     print(f"acquired integration {cid} for PR #{number}; your session is {updated['session']}")
+@@ -2738,7 +2797,7 @@
+         )
+     sha, lease = all_holds.get(cid, (None, None))
+     if lease and live(lease):
+-        sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
++        sys.exit(f"refused: {cid} is held by {lease['holder']} until {lease['expires']}; you do not hold it")
+     paths = c.get("owned_paths", []) if c.get("zone") == "striated" and not consolidate else []
+     hit = conflicts(cid, paths, [] if consolidate else c.get("mechanisms", []), all_holds)
+     if hit:
+@@ -2746,9 +2805,10 @@
+         sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
+     t = now()
+     new = {
+-        "id": cid,
+-        "holder": by,
+-        "session": secrets.token_hex(6),
++        "id": cid,
++        "holder": by,
++        "holder_instance": checkout_instance(create=True),
++        "session": secrets.token_hex(6),
+         "claimed_at": t.isoformat(),
+         "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
+         "owned_paths": paths,
+@@ -2773,8 +2833,9 @@
+     """(sha, lease) if `session` holds `cid` live; exit otherwise."""
+     src = holds() if all_holds is None else all_holds
+     sha, lease = src.get(cid, (None, None))
+-    if not lease or lease.get("session") != session:
+-        sys.exit(f"{cid} is not held by session {session}")
++    if not lease or lease.get("session") != session:
++        sys.exit(f"{cid} is not held by session {session}")
++    require_checkout_owner(lease)
+     if not live(lease) or lease.get("phase") == "parked" or (
+         dt.datetime.fromisoformat(lease["expires"]) <= now()
+     ):
+@@ -3372,8 +3433,9 @@
+         presence_checkpoint()
+     elif cmd == "release":
+         sha, lease = holds().get(argv[2], (None, None))
+-        if not lease or lease.get("session") != opt("--session"):
+-            sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
++        if not lease or lease.get("session") != opt("--session"):
++            sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
++        require_checkout_owner(lease)
+         if lease.get("phase") in ("integration", "parked"):
+             sys.exit("use finish-review after merge, or yield-review before leaving")
+         updated = {**lease, "released": True}
+diff --git a/tests/test_frontier.py b/tests/test_frontier.py
+--- a/tests/test_frontier.py
++++ b/tests/test_frontier.py
+@@ -1212,7 +1212,48 @@
+         }
+         return author, sessions["c1"], head, pr
+ 
+-    def test_handoff_at_saturation_and_recover_after_merge(self):
++    def test_same_kind_sibling_review_and_copied_locator_refused(self):
++        author, old_session, head, pr = self._submitted_review()
++        producer = _load_frontier_module(author)
++        sibling_repo = self.sb.clone("same-kind-sibling")
++        sibling = _load_frontier_module(sibling_repo)
++        for command in ("verify", "renew", "release"):
++            result = self.sb.run_frontier(
++                sibling_repo, command, "c1", "--session", old_session
++            )
++            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
++        with mock.patch.object(producer, "read_pr", return_value=pr):
++            with self.assertRaises(SystemExit):
++                producer.take_review("c1", 42, head, "different-kind", 1)
++        with mock.patch.object(sibling, "read_pr", return_value=pr):
++            sibling.take_review("c1", 42, head, "producer", 1)
++            lease = sibling.holds()["c1"][1]
++            self.assertEqual(lease["producer"], "producer")
++            self.assertNotEqual(lease["producer_instance"], lease["holder_instance"])
++            self.assertEqual(
++                sibling.main(["frontier", "verify", "c1", "--session", lease["session"]]), 0
++            )
++            sibling.yield_review("c1", lease["session"])
++        with mock.patch.object(producer, "read_pr", return_value=pr):
++            with self.assertRaises(SystemExit):
++                producer.take_review("c1", 42, head, "third-label", 1)
++
++    def test_legacy_review_identity_is_not_invented(self):
++        mod = _load_frontier_module(self.sb.clone("legacy-reviewer"))
++        instance = mod.checkout_instance(create=True)
++        with self.assertRaises(SystemExit):
++            mod.review_producer_identity({"holder": "claude-code"}, "claude-code", instance)
++        self.assertEqual(
++            mod.review_producer_identity({"holder": "claude-code"}, "antigravity", instance),
++            ("claude-code", None),
++        )
++        with self.assertRaises(SystemExit):
++            mod.review_producer_identity(
++                {"producer": "claude-code", "holder": "antigravity",
++                 "holder_instance": instance}, "claude-code", instance
++            )
++
++    def test_handoff_at_saturation_and_recover_after_merge(self):
+         """The same reservation transfers at cap; completion survives the reviewer."""
+         author, old_session, head, pr = self._submitted_review()
+         fresh = self.sb.clone("reviewer")
+@@ -1271,10 +1312,11 @@
+         with mock.patch.object(mod, "read_pr", return_value={**pr, "draft": True}):
+             with self.assertRaises(SystemExit):
+                 mod.take_review("c1", 42, head, "reviewer", 1)
+-        with mock.patch.object(mod, "read_pr", return_value=pr):
+-            with self.assertRaises(SystemExit):
+-                mod.take_review("c1", 42, head, "producer", 1)
+-        card = author / "frontier/claims/c1.toml"
++        producer_mod = _load_frontier_module(author)
++        with mock.patch.object(producer_mod, "read_pr", return_value=pr):
++            with self.assertRaises(SystemExit):
++                producer_mod.take_review("c1", 42, head, "different-label", 1)
++        card = author / "frontier/claims/c1.toml"
+         card.write_text(card.read_text().replace('status = "review"', 'status = "open"'))
+         _git(author, "add", str(card))
+         _git(author, "commit", "-m", "withdraw review declaration")
+@@ -2010,11 +2052,14 @@
+         author, head, pr = self._released_pr_handoff("run-a", status="open", number=42)
+         mod = _load_frontier_module(self.sb.clone("reviewer"))
+ 
+-        with mock.patch.object(mod, "read_pr", return_value=pr):
+-            # Producer cannot self-certify its own released PR.
+-            with self.assertRaises(SystemExit) as cm:
+-                mod.take_review("run-a", 42, head, "producer", 1)
+-            self.assertIn("different from the producer", str(cm.exception))
++        producer_mod = _load_frontier_module(author)
++        with mock.patch.object(producer_mod, "read_pr", return_value=pr):
++            # The producer's checkout cannot self-certify even with a changed label.
++            with self.assertRaises(SystemExit) as cm:
++                producer_mod.take_review("run-a", 42, head, "different-label", 1)
++            self.assertIn("different from the producer", str(cm.exception))
++
++        with mock.patch.object(mod, "read_pr", return_value=pr):
+ 
+             # Wrong PR head SHA is refused.
+             with self.assertRaises(SystemExit):
