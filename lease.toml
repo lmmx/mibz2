@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can a second first-return map on a subset of retained anchors be constructed directly from labelled sparse bands, with exact original-coordinate words and a bound on boundary growth, without revisiting base rows?"
 checkpoint = "research/nested-return-induction"
 base = "8fc4b9c16831d03f52786df4d691751d9da65320"
-released = false
+released = true
