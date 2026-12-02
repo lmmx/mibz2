@@ -7,4 +7,4 @@ expires = "2026-12-02T22:53:11+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["consolidation-integration-shape"]
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
-released = false
+released = true
