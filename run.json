@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "03a8a7893335d616",
   "custody_deadline": "2026-12-02T21:29:55Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm; owner bound six; native headroom six. Common soft preference: mathematical discovery, exact reusable operations and constructive counterexamples. First-peer own-clone preflight in progress. Finite bounded join and independently verified terminal retirement; no native archive, no refill.",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-02T19:29:55Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T19:29:55Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T19:30:10Z"
 }
