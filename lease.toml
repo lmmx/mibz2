@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can zero-sort O(M) run-space interval squaring (B_1->B_2->B_4->B_8->B_16, plus adaptive/selective depth stopping) with direct Nishimoto-Tabei move pointers, inline words, and predecessor-guarded multi-lane stitching deliver a paid C+E (and full M+C+E+R) decoder challenger that approaches or beats OpenCells on Wikidata while keeping memory in run-space (~1.0-1.5x OpenCells, avoiding 4n)?"
 checkpoint = "research/move-pointer-band-squaring"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
