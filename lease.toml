@@ -1,10 +1,10 @@
 id = "explore"
 holder = "antigravity"
-instance = "0771f5e9754bd98a"
-session = "0d0e4ce6f489"
-claimed_at = "2026-12-02T03:16:09+00:00"
-expires = "2026-12-02T05:16:09+00:00"
+instance = "2dec984e97d84ba1"
+session = "b8f3155b4245"
+claimed_at = "2026-12-02T10:17:18+00:00"
+expires = "2026-12-02T18:17:18+00:00"
 owned_paths = []
 mechanisms = []
-base = "9d002003a37c2798e7fad69d6755668cd25f9355"
-released = true
+base = "e52cb3e7c93cfda82cc1a5128851c2836b593014"
+released = false
