@@ -1,0 +1,1097 @@
+--------------------------------------------------------------------------------
+Profile data file 'cg.v2.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 1780279411
+Trigger: Program termination
+Profiled target:  /home/user/mibz2/target/top3-prof/release/top3gram-flat-c32 profile /home/user/mibz2/target/corpora/wikidata.bz2 v2 20 (PID 9207, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+650,543,659 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+155,369,851 (23.88%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4 [/home/user/mibz2/target/top3-prof/release/top3gram-flat-c32]
+128,754,726 (19.79%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4 [/home/user/mibz2/target/top3-prof/release/top3gram-flat-c32]
+ 62,879,581 ( 9.67%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+ 43,732,807 ( 6.72%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs [/home/user/mibz2/target/top3-prof/release/top3gram-flat-c32]
+ 34,011,417 ( 5.23%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+ 26,179,240 ( 4.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+ 24,713,986 ( 3.80%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::build_packed_runs [/home/user/mibz2/target/top3-prof/release/top3gram-flat-c32]
+ 18,158,889 ( 2.79%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+ 17,382,725 ( 2.67%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+ 16,926,290 ( 2.60%)  /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/open_core.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+ 15,452,702 ( 2.38%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+ 15,281,586 ( 2.35%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  8,789,240 ( 1.35%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  8,547,649 ( 1.31%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  7,418,866 ( 1.14%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:top3gram_flat_c32::constructors::build_packed_runs
+  6,989,814 ( 1.07%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:top3gram_flat_c32::constructors::build_packed_runs
+  6,869,569 ( 1.06%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  5,055,176 ( 0.78%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+  4,062,560 ( 0.62%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+  3,819,420 ( 0.59%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+  3,815,172 ( 0.59%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+  3,557,924 ( 0.55%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+  3,172,883 ( 0.49%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+  2,443,428 ( 0.38%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs
+  2,119,838 ( 0.33%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:top3gram_flat_c32::constructors::build_packed_runs
+  2,119,774 ( 0.33%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:top3gram_flat_c32::constructors::build_packed_runs
+  2,059,442 ( 0.32%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  2,051,750 ( 0.32%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+  1,848,740 ( 0.28%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+  1,779,623 ( 0.27%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+  1,779,044 ( 0.27%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+  1,765,195 ( 0.27%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+  1,757,818 ( 0.27%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+  1,724,740 ( 0.27%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4
+  1,565,604 ( 0.24%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  1,397,091 ( 0.21%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/traits/accum.rs:top3gram_flat_c32::constructors::construct_v2_back_trie_mlp4
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs
+--------------------------------------------------------------------------------
+Ir                  
+
+-- line 351 ----------------------------------------
+         .                   self.phase1_bytes()
+         .                       + self.fl_packed.len() * 4
+         .                       + self.word_tmp.len()
+         .                       + self.word_ht.len() * 4
+         .                       + self.word_ht_hashes.len() * 8
+         .               }
+         .           
+         .               fn v1_scratch_bytes(&self) -> usize {
+ 2,328,485 ( 0.36%)          self.runs.len() * 8
+         .                       + self.bucket_run.len() * 4
+         .                       + self.word_stack.len()
+   465,697 ( 0.07%)              + self.seg_pool.len() * std::mem::size_of::<Seg>()
+         .                       + self.child_nodes.len() * std::mem::size_of::<ChildNode>()
+         .                       + self.dfs_frames.len() * std::mem::size_of::<DfsFrame>()
+         .                       + 256 * 12
+         .               }
+         .           
+         .               fn v2_scratch_bytes(&self) -> usize {
+         .                   let lanes_b: usize = self.mlp_lanes.iter().map(|l| l.walked.len()).sum();
+ 2,328,485 ( 0.36%)          self.v1_scratch_bytes()
+         .                       + self.pending_singletons.len() * std::mem::size_of::<PendingSingleton>()
+         .                       + self.suffix_arena.len()
+         .                       + lanes_b
+         .               }
+         .           }
+         .           
+         .           // ---------------------------------------------------------------------------
+         .           // Shared Phase 1: Exact O(r) run-space top-3-gram interval discovery
+-- line 378 ----------------------------------------
+-- line 380 ----------------------------------------
+         .           
+         .           pub struct Discovery {
+         .               pub r: usize,
+         .               pub starts: [u32; 256],
+         .               pub l3: u32,
+         .               pub r3: u32,
+         .           }
+         .           
+       180 ( 0.00%)  pub fn discover_top_3gram_from_runs(
+         .               records: &[u16],
+         .               n: usize,
+         .               orig_ptr: u32,
+         .               scratch: &mut ConstructScratch,
+         .           ) -> Result<Discovery, &'static str> {
+        60 ( 0.00%)      if n == 0 || n > MAX_BLOCK_N {
+         .                   return Err("invalid block length n");
+         .               }
+        60 ( 0.00%)      if orig_ptr as usize >= n {
+         .                   return Err("orig_ptr out of range");
+         .               }
+         .           
+         .               // Pass 1a: merge maximal L-runs and count bytes
+         .               scratch.run_pos.clear();
+         .               scratch.run_byte.clear();
+        60 ( 0.00%)      let mut counts = [0u32; 256];
+     1,560 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms (20x)
+         .               let mut total_pos = 0u32;
+         .               maximal(records, |c, pos, width| {
+         .                   scratch.run_pos.push(pos);
+         .                   scratch.run_byte.push(c);
+ 1,059,812 ( 0.16%)          counts[usize::from(c)] += width;
+ 1,059,812 ( 0.16%)          total_pos = pos + width;
+         .               });
+        60 ( 0.00%)      if total_pos as usize != n {
+         .                   return Err("records total width != n");
+         .               }
+         .               scratch.run_pos.push(total_pos);
+         .               let r = scratch.run_byte.len();
+         .           
+        80 ( 0.00%)      let mut starts = [0u32; 256];
+     1,560 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms (20x)
+         .               let mut acc = 0u32;
+         .               for c in 0..256 {
+     5,120 ( 0.00%)          starts[c] = acc;
+     5,120 ( 0.00%)          acc += counts[c];
+         .               }
+         .           
+         .               // Pass 1b: collect non-empty 2-gram interval lengths in exact lexicographic (c1, c2) order
+        60 ( 0.00%)      for v in &mut scratch.two_grams {
+         .                   v.clear();
+         .               }
+        80 ( 0.00%)      let mut in_bkt = [0u32; 256];
+     1,560 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms (20x)
+         .               scratch.touched.clear();
+         .               let mut j = 0usize;
+         .               let mut y = 0u32;
+         .               for c2 in 0..256 {
+    10,240 ( 0.00%)          let c2_end = starts[c2] + counts[c2];
+ 1,070,216 ( 0.16%)          while y < c2_end {
+ 2,119,952 ( 0.33%)              let r_end = scratch.run_pos[j + 1];
+         .                       let step_end = r_end.min(c2_end);
+         .                       let ov = step_end - y;
+ 1,059,976 ( 0.16%)              let c1 = scratch.run_byte[j] as usize;
+ 3,179,928 ( 0.49%)              if in_bkt[c1] == 0 {
+         .                           scratch.touched.push(c1 as u8);
+         .                       }
+ 2,119,952 ( 0.33%)              in_bkt[c1] += ov;
+         .                       y = step_end;
+ 2,119,952 ( 0.33%)              if y == r_end {
+         .                           j += 1;
+         .                       }
+         .                   }
+    34,061 ( 0.01%)          for &c1b in &scratch.touched {
+         .                       let c1 = usize::from(c1b);
+    34,061 ( 0.01%)              scratch.two_grams[c1].push(in_bkt[c1]);
+    34,061 ( 0.01%)              in_bkt[c1] = 0;
+         .                   }
+         .                   scratch.touched.clear();
+         .               }
+         .           
+         .               // Pass 1c: sweep L-runs across 2-gram intervals to find exact top 3-gram interval (l3, r3)
+       100 ( 0.00%)      let mut cur_dst = starts;
+     2,500 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (20x)
+         .               let mut best_len = 0u32;
+         .               let mut best_lo = 0u32;
+         .               j = 0;
+         .               y = 0;
+         .               for c1 in 0..256 {
+         .                   let tg_len = scratch.two_grams[c1].len();
+         .                   for ti in 0..tg_len {
+    34,061 ( 0.01%)              let len2 = scratch.two_grams[c1][ti];
+    34,061 ( 0.01%)              let end2 = y + len2;
+ 1,133,494 ( 0.17%)              while y < end2 {
+ 2,130,744 ( 0.33%)                  let r_end = scratch.run_pos[j + 1];
+         .                           let step_end = r_end.min(end2);
+         .                           let ov = step_end - y;
+ 1,065,372 ( 0.16%)                  let c0 = scratch.run_byte[j] as usize;
+ 3,196,116 ( 0.49%)                  if in_bkt[c0] == 0 {
+         .                               scratch.touched.push(c0 as u8);
+         .                           }
+ 3,196,116 ( 0.49%)                  in_bkt[c0] += ov;
+ 1,065,372 ( 0.16%)                  cur_dst[c0] += ov;
+         .                           y = step_end;
+ 2,130,744 ( 0.33%)                  if y == r_end {
+         .                               j += 1;
+         .                           }
+         .                       }
+   255,662 ( 0.04%)              for &c0b in &scratch.touched {
+         .                           let c0 = usize::from(c0b);
+   511,324 ( 0.08%)                  let len3 = in_bkt[c0];
+   255,662 ( 0.04%)                  let hi3 = cur_dst[c0];
+   255,662 ( 0.04%)                  let lo3 = hi3 - len3;
+ 1,071,649 ( 0.16%)                  if len3 > best_len || (len3 == best_len && lo3 < best_lo) {
+         .                               best_len = len3;
+         .                               best_lo = lo3;
+         .                           }
+   276,486 ( 0.04%)                  in_bkt[c0] = 0;
+         .                       }
+         .                       scratch.touched.clear();
+         .                   }
+         .               }
+         .           
+       160 ( 0.00%)      Ok(Discovery {
+     2,500 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (20x)
+         .                   r,
+         .                   starts,
+         .                   l3: best_lo,
+        40 ( 0.00%)          r3: best_lo + best_len,
+         .               })
+       180 ( 0.00%)  }
+         .           
+         .           /// Brute-force reference top-3-gram finder on explicit `fl` and `f_byte` (for exactness tests).
+         .           pub fn reference_top_3gram_from_column(l: &[u8]) -> (usize, usize) {
+         .               let n = l.len();
+         .               if n == 0 {
+         .                   return (0, 0);
+         .               }
+         .               let mut counts = [0usize; 256];
+-- line 512 ----------------------------------------
+-- line 571 ----------------------------------------
+         .               mark: u32,
+         .               m: usize,
+         .               bits: u32,
+         .               code_cap: usize,
+         .           }
+         .           
+         .           impl AnchorGeom {
+         .               fn new(l3: u32, r3: u32, orig_ptr: u32) -> Self {
+        99 ( 0.00%)          let orig_outside = orig_ptr < l3 || orig_ptr >= r3;
+        38 ( 0.00%)          let len3 = r3 - l3;
+        19 ( 0.00%)          let (anc_off, mark, m) = if !orig_outside {
+         .                       (0, orig_ptr - l3, len3 as usize)
+         1 ( 0.00%)          } else if orig_ptr < l3 {
+         4 ( 0.00%)              (1, 0, (len3 + 1) as usize)
+         .                   } else {
+        54 ( 0.00%)              (0, len3, (len3 + 1) as usize)
+         .                   };
+       140 ( 0.00%)          let bits = if m <= 1 {
+         .                       1
+         .                   } else {
+         .                       ((m - 1).ilog2() + 1).max(1)
+         .                   };
+       100 ( 0.00%)          let code_cap = 1usize << (32 - bits);
+       260 ( 0.00%)          Self {
+         .                       l3,
+         .                       r3,
+         .                       orig_ptr,
+         .                       orig_outside,
+         .                       anc_off,
+         .                       mark,
+         .                       m,
+         .                       bits,
+         .                       code_cap,
+         .                   }
+         .               }
+         .           
+         .               #[inline(always)]
+         .               fn anchor_of(&self, row: u32) -> u32 {
+   100,201 ( 0.02%)          if row >= self.l3 && row < self.r3 {
+        57 ( 0.00%)              (row - self.l3) + self.anc_off
+         .                   } else {
+         .                       debug_assert_eq!(row, self.orig_ptr);
+         .                       self.mark
+         .                   }
+         .               }
+         .           
+         .               #[inline(always)]
+         .               fn is_anchor(&self, row: u32) -> bool {
+14,021,345 ( 2.16%)          (row >= self.l3 && row < self.r3) || row == self.orig_ptr
+         .               }
+         .           
+         .               #[inline(always)]
+         .               fn row_of_anchor(&self, u: usize) -> u32 {
+         .                   let u32_u = u as u32;
+         .                   if !self.orig_outside {
+         .                       self.l3 + u32_u
+         .                   } else if self.orig_ptr < self.l3 {
+-- line 627 ----------------------------------------
+-- line 636 ----------------------------------------
+         .                       self.orig_ptr
+         .                   }
+         .               }
+         .           }
+         .           
+         .           /// Checks the post-discovery density guard (`m * 200 >= n`).
+         .           #[inline(always)]
+         .           fn passes_density_guard(l3: u32, r3: u32, n: usize, enforce_guard: bool) -> bool {
+        40 ( 0.00%)      if !enforce_guard {
+         .                   return true;
+         .               }
+        40 ( 0.00%)      let m3 = (r3 - l3) as usize;
+        40 ( 0.00%)      m3 * 200 >= n
+         .           }
+         .           
+         .           // ---------------------------------------------------------------------------
+         .           // Arm v0_fl_chase: Direct Packed-FL Online Baseline + Flat Open-Addressing WordTable
+         .           // ---------------------------------------------------------------------------
+         .           
+         .           #[inline(always)]
+         .           fn hash_bytes(bytes: &[u8]) -> u64 {
+-- line 656 ----------------------------------------
+-- line 827 ----------------------------------------
+         .               stats.peak_scratch_bytes = scratch.v0_scratch_bytes();
+         .               Ok(stats)
+         .           }
+         .           
+         .           // ---------------------------------------------------------------------------
+         .           // Shared helper for v1 & v2: build packed u64 L-runs and L2-hot bucket_run[x >> 5]
+         .           // ---------------------------------------------------------------------------
+         .           
+       160 ( 0.00%)  fn build_packed_runs(n: usize, disc: &Discovery, scratch: &mut ConstructScratch) {
+        20 ( 0.00%)      let r = disc.r;
+         .               scratch.runs.clear();
+         .               scratch.runs.reserve(r);
+        60 ( 0.00%)      let num_buckets = (n >> BUCKET_SHIFT) + 2;
+         .               scratch.bucket_run.resize(num_buckets, 0);
+         .           
+        60 ( 0.00%)      let mut cur_dst = disc.starts;
+     2,500 ( 0.00%)  => ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms (20x)
+         .               let mut next_b = 0usize;
+         .               for j in 0..r {
+         .                   let pos = scratch.run_pos[j];
+ 1,059,812 ( 0.16%)          let end = scratch.run_pos[j + 1];
+ 1,059,812 ( 0.16%)          let c = scratch.run_byte[j];
+ 1,059,812 ( 0.16%)          let dst = cur_dst[usize::from(c)];
+ 4,239,248 ( 0.65%)          cur_dst[usize::from(c)] = dst + (end - pos);
+         .                   let delta = dst.wrapping_sub(pos) & ROW_MASK;
+         .                   let packed = u64::from(end) | (u64::from(delta) << 20) | (u64::from(c) << 40);
+         .                   scratch.runs.push(packed);
+ 7,069,693 ( 1.09%)          while (next_b << BUCKET_SHIFT) < end as usize {
+   332,370 ( 0.05%)              scratch.bucket_run[next_b] = j as u32;
+   194,298 ( 0.03%)              next_b += 1;
+         .                   }
+         .               }
+       348 ( 0.00%)      while next_b < num_buckets {
+        34 ( 0.00%)          scratch.bucket_run[next_b] = (r.saturating_sub(1)) as u32;
+        34 ( 0.00%)          next_b += 1;
+         .               }
+       160 ( 0.00%)  }
+         .           
+         .           /// Ensures `wide` mode if `code >= code_cap`, unpacking previously written `edges` once.
+         .           #[inline(always)]
+         .           fn ensure_wide_if_needed(
+         .               code: u32,
+         .               geom: &AnchorGeom,
+         .               wide: &mut bool,
+         .               out_map: &mut FlatSpanMap,
+-- line 870 ----------------------------------------
+-- line 889 ----------------------------------------
+         .               u: usize,
+         .               next_u: u32,
+         .               code: u32,
+         .               geom: &AnchorGeom,
+         .               wide: &mut bool,
+         .               out_map: &mut FlatSpanMap,
+         .               filled_mask: &mut [bool],
+         .           ) {
+   158,820 ( 0.02%)      if !*wide && (code as usize) >= geom.code_cap {
+         .                   ensure_wide_if_needed(code, geom, wide, out_map, filled_mask);
+         .               }
+   162,963 ( 0.03%)      if !*wide {
+   300,688 ( 0.05%)          out_map.edges[u] = (code << geom.bits) | next_u;
+         .               } else {
+         .                   out_map.edges[u] = next_u;
+         .                   out_map.extra[u] = code;
+         .               }
+    54,416 ( 0.01%)      if !filled_mask.is_empty() {
+         .                   filled_mask[u] = true;
+         .               }
+         .           }
+         .           
+         .           #[inline(always)]
+         .           fn mint_word_rev(
+         .               first_byte: Option<u8>,
+         .               rev_tail: &[u8],
+-- line 914 ----------------------------------------
+-- line 915 ----------------------------------------
+         .               spans: &mut Vec<u64>,
+         .               spelling: &mut Vec<u8>,
+         .           ) -> u32 {
+         .               let code = spans.len() as u32;
+         .               let start = spelling.len() as u32;
+         .               if let Some(b) = first_byte {
+         .                   spelling.push(b);
+         .               }
+   700,895 ( 0.11%)      for &b in rev_tail.iter().rev() {
+         .                   spelling.push(b);
+         .               }
+         .               let len = spelling.len() as u32 - start;
+    37,860 ( 0.01%)      spans.push((u64::from(len) << 32) | u64::from(start));
+         .               code
+         .           }
+         .           
+         .           #[inline(always)]
+         .           fn mint_word_walked_and_suffix(
+         .               walked_rev: &[u8],
+         .               suffix_fwd: &[u8],
+         .               spans: &mut Vec<u64>,
+         .               spelling: &mut Vec<u8>,
+         .           ) -> u32 {
+         .               let code = spans.len() as u32;
+         .               let start = spelling.len() as u32;
+ 1,784,465 ( 0.27%)      for &b in walked_rev.iter().rev() {
+         .                   spelling.push(b);
+         .               }
+         .               spelling.extend_from_slice(suffix_fwd);
+         .               let len = spelling.len() as u32 - start;
+   150,273 ( 0.02%)      spans.push((u64::from(len) << 32) | u64::from(start));
+         .               code
+         .           }
+         .           
+         .           /// Scalar zero-allocation singleton backward chase from `(x_start, dst)` with `word_stack` prefix.
+         .           #[allow(clippy::too_many_arguments)]
+         .           #[inline(always)]
+         .           fn chase_singleton_scalar(
+         .               x_start: u32,
+-- line 953 ----------------------------------------
+-- line 959 ----------------------------------------
+         .               wide: &mut bool,
+         .               out_map: &mut FlatSpanMap,
+         .               filled_mask: &mut [bool],
+         .           ) -> u64 {
+         .               let mut x = x_start;
+         .               let base_depth = word_stack.len();
+         .               let mut steps = 0u64;
+         .               loop {
+     3,827 ( 0.00%)          let mut j = bucket_run[(x >> BUCKET_SHIFT) as usize] as usize;
+     1,282 ( 0.00%)          let mut r = runs[j];
+     6,536 ( 0.00%)          while (r & ROW_MASK as u64) as u32 <= x {
+       993 ( 0.00%)              j += 1;
+     1,986 ( 0.00%)              r = runs[j];
+         .                   }
+     1,282 ( 0.00%)          let delta = ((r >> 20) & ROW_MASK as u64) as u32;
+       641 ( 0.00%)          let c = (r >> 40) as u8;
+       641 ( 0.00%)          let nx = x.wrapping_add(delta) & ROW_MASK;
+         .                   steps += 1;
+        33 ( 0.00%)          if geom.is_anchor(nx) {
+         .                       let code = mint_word_rev(
+         .                           Some(c),
+         .                           word_stack,
+         .                           &mut out_map.spans,
+         .                           &mut out_map.spelling,
+         .                       );
+        19 ( 0.00%)              let u = geom.anchor_of(nx) as usize;
+         .                       write_single_edge(u, dst, code, geom, wide, out_map, filled_mask);
+         .                       break;
+         .                   }
+         .                   word_stack.push(c);
+         .                   x = nx;
+         .               }
+         .               word_stack.truncate(base_depth);
+         .               steps
+         .           }
+         .           
+         .           /// Drains `pending_singletons` using 4-way software-pipelined MLP on `runs`.
+         .           #[allow(clippy::too_many_arguments)]
+    20,488 ( 0.00%)  fn drain_singletons_mlp4(
+         .               geom: &AnchorGeom,
+         .               runs: &[u64],
+         .               bucket_run: &[u32],
+         .               pending: &mut Vec<PendingSingleton>,
+         .               suffix_arena: &mut Vec<u8>,
+         .               lanes: &mut [MlpLane; 4],
+         .               wide: &mut bool,
+         .               out_map: &mut FlatSpanMap,
+-- line 1005 ----------------------------------------
+-- line 1007 ----------------------------------------
+         .           ) -> u64 {
+         .               let mut steps = 0u64;
+         .               let mut next_idx = 0usize;
+         .               let total = pending.len();
+         .           
+         .               let mut active_cnt = 0usize;
+         .               for lane in lanes.iter_mut() {
+         .                   lane.walked.clear();
+    14,187 ( 0.00%)          if next_idx < total {
+     6,296 ( 0.00%)              let ps = pending[next_idx];
+     3,147 ( 0.00%)              next_idx += 1;
+         .                       lane.active = true;
+    12,595 ( 0.00%)              lane.x = ps.x;
+         .                       lane.dst = ps.dst;
+         .                       lane.suf_start = ps.suf_start;
+         .                       lane.suf_len = ps.suf_len;
+         .                       active_cnt += 1;
+         .                   } else {
+         .                       lane.active = false;
+         .                   }
+         .               }
+         .           
+         .               // Fast 4-way parallel loop while all 4 lanes are active
+ 2,593,402 ( 0.40%)      while active_cnt == 4 {
+   431,185 ( 0.07%)          let x0 = lanes[0].x;
+         .                   let x1 = lanes[1].x;
+         .                   let x2 = lanes[2].x;
+         .                   let x3 = lanes[3].x;
+         .           
+ 1,724,740 ( 0.27%)          let mut j0 = bucket_run[(x0 >> BUCKET_SHIFT) as usize] as usize;
+ 1,724,740 ( 0.27%)          let mut j1 = bucket_run[(x1 >> BUCKET_SHIFT) as usize] as usize;
+ 1,724,740 ( 0.27%)          let mut j2 = bucket_run[(x2 >> BUCKET_SHIFT) as usize] as usize;
+ 1,724,740 ( 0.27%)          let mut j3 = bucket_run[(x3 >> BUCKET_SHIFT) as usize] as usize;
+         .           
+   862,370 ( 0.13%)          let mut r0 = runs[j0];
+   862,370 ( 0.13%)          let mut r1 = runs[j1];
+   862,370 ( 0.13%)          let mut r2 = runs[j2];
+ 1,293,555 ( 0.20%)          let mut r3 = runs[j3];
+         .           
+10,952,497 ( 1.68%)          while (r0 & ROW_MASK as u64) as u32 <= x0 {
+         .                       j0 += 1;
+ 8,711,755 ( 1.34%)              r0 = runs[j0];
+         .                   }
+11,103,573 ( 1.71%)          while (r1 & ROW_MASK as u64) as u32 <= x1 {
+ 2,236,912 ( 0.34%)              j1 += 1;
+ 6,710,736 ( 1.03%)              r1 = runs[j1];
+         .                   }
+10,708,580 ( 1.65%)          while (r2 & ROW_MASK as u64) as u32 <= x2 {
+ 2,245,960 ( 0.35%)              j2 += 1;
+ 8,983,840 ( 1.38%)              r2 = runs[j2];
+         .                   }
+11,102,309 ( 1.71%)          while (r3 & ROW_MASK as u64) as u32 <= x3 {
+ 2,236,596 ( 0.34%)              j3 += 1;
+ 6,709,788 ( 1.03%)              r3 = runs[j3];
+         .                   }
+         .           
+   431,185 ( 0.07%)          steps += 4;
+ 3,880,665 ( 0.60%)          let res = [
+         .                       (
+ 1,293,555 ( 0.20%)                  x0.wrapping_add(((r0 >> 20) & ROW_MASK as u64) as u32) & ROW_MASK,
+   431,185 ( 0.07%)                  (r0 >> 40) as u8,
+         .                       ),
+         .                       (
+ 1,293,555 ( 0.20%)                  x1.wrapping_add(((r1 >> 20) & ROW_MASK as u64) as u32) & ROW_MASK,
+   431,185 ( 0.07%)                  (r1 >> 40) as u8,
+         .                       ),
+         .                       (
+ 1,293,555 ( 0.20%)                  x2.wrapping_add(((r2 >> 20) & ROW_MASK as u64) as u32) & ROW_MASK,
+   431,185 ( 0.07%)                  (r2 >> 40) as u8,
+         .                       ),
+         .                       (
+ 1,293,555 ( 0.20%)                  x3.wrapping_add(((r3 >> 20) & ROW_MASK as u64) as u32) & ROW_MASK,
+   431,185 ( 0.07%)                  (r3 >> 40) as u8,
+         .                       ),
+         .                   ];
+         .           
+         .                   for k in 0..4 {
+ 3,449,480 ( 0.53%)              let (nx, c) = res[k];
+ 6,898,960 ( 1.06%)              lanes[k].walked.push(c);
+    56,399 ( 0.01%)              if geom.is_anchor(nx) {
+    45,878 ( 0.01%)                  let s0 = lanes[k].suf_start as usize;
+    91,756 ( 0.01%)                  let s1 = s0 + lanes[k].suf_len as usize;
+         .                           let code = mint_word_walked_and_suffix(
+         .                               &lanes[k].walked,
+         .                               &suffix_arena[s0..s1],
+         .                               &mut out_map.spans,
+         .                               &mut out_map.spelling,
+         .                           );
+         .                           let u = geom.anchor_of(nx) as usize;
+    45,878 ( 0.01%)                  let dst = lanes[k].dst;
+         .                           write_single_edge(u, dst, code, geom, wide, out_map, filled_mask);
+         .                           lanes[k].walked.clear();
+   137,634 ( 0.02%)                  if next_idx < total {
+    43,795 ( 0.01%)                      let ps = pending[next_idx];
+    43,795 ( 0.01%)                      next_idx += 1;
+    87,590 ( 0.01%)                      lanes[k].x = ps.x;
+         .                               lanes[k].dst = ps.dst;
+         .                               lanes[k].suf_start = ps.suf_start;
+         .                               lanes[k].suf_len = ps.suf_len;
+         .                           } else {
+     2,083 ( 0.00%)                      lanes[k].active = false;
+     2,083 ( 0.00%)                      active_cnt -= 1;
+         .                           }
+         .                       } else {
+ 3,357,724 ( 0.52%)                  lanes[k].x = nx;
+         .                       }
+         .                   }
+         .               }
+         .           
+         .               // Drain remaining 1..3 active lanes
+         .               for lane in lanes.iter_mut() {
+    18,912 ( 0.00%)          if !lane.active {
+         .                       continue;
+         .                   }
+     4,213 ( 0.00%)          let mut x = lane.x;
+         .                   loop {
+   354,137 ( 0.05%)              let mut j = bucket_run[(x >> BUCKET_SHIFT) as usize] as usize;
+   119,450 ( 0.02%)              let mut r = runs[j];
+   641,412 ( 0.10%)              while (r & ROW_MASK as u64) as u32 <= x {
+   100,628 ( 0.02%)                  j += 1;
+   201,256 ( 0.03%)                  r = runs[j];
+         .                       }
+         .                       let delta = ((r >> 20) & ROW_MASK as u64) as u32;
+         .                       let c = (r >> 40) as u8;
+         .                       let nx = x.wrapping_add(delta) & ROW_MASK;
+         .                       steps += 1;
+         .                       lane.walked.push(c);
+     2,713 ( 0.00%)              if geom.is_anchor(nx) {
+     4,213 ( 0.00%)                  let s0 = lane.suf_start as usize;
+     8,426 ( 0.00%)                  let s1 = s0 + lane.suf_len as usize;
+         .                           let code = mint_word_walked_and_suffix(
+         .                               &lane.walked,
+         .                               &suffix_arena[s0..s1],
+         .                               &mut out_map.spans,
+         .                               &mut out_map.spelling,
+         .                           );
+         .                           let u = geom.anchor_of(nx) as usize;
+     4,213 ( 0.00%)                  write_single_edge(u, lane.dst, code, geom, wide, out_map, filled_mask);
+         .                           lane.walked.clear();
+    12,639 ( 0.00%)                  lane.active = false;
+         .                           break;
+         .                       }
+         .                       x = nx;
+         .                   }
+         .               }
+         .           
+         .               pending.clear();
+         .               suffix_arena.clear();
+         .               steps
+    12,608 ( 0.00%)  }
+         .           
+         .           // ---------------------------------------------------------------------------
+         .           // Shared Backward-LF Affine-Segment Trie Engine (`USE_MLP4 = false` -> v1, `true` -> v2)
+         .           // ---------------------------------------------------------------------------
+         .           
+         .           fn construct_back_trie_impl<const USE_MLP4: bool>(
+         .               records: &[u16],
+         .               n: usize,
+         .               orig_ptr: u32,
+         .               enforce_guard: bool,
+         .               scratch: &mut ConstructScratch,
+         .               out_map: &mut FlatSpanMap,
+         .           ) -> Result<ConstructStats, &'static str> {
+         .               let mut stats = ConstructStats::default();
+         .               let t0 = Instant::now();
+       240 ( 0.00%)      let disc = discover_top_3gram_from_runs(records, n, orig_ptr, scratch)?;
+103,505,838 (15.91%)  => /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::discover_top_3gram_from_runs (20x)
+       180 ( 0.00%)      let t1 = Instant::now();
+         .               stats.timings.discover_ns = t1.duration_since(t0).as_nanos() as u64;
+         .           
+        20 ( 0.00%)      if !passes_density_guard(disc.l3, disc.r3, n, enforce_guard) {
+         .                   stats.declined = true;
+         .                   stats.peak_scratch_bytes = scratch.phase1_bytes();
+         .                   return Ok(stats);
+         .               }
+         .           
+         .               // Phase 2: pack L-runs into u64 + build L2-hot bucket_run[x >> 5]
+        40 ( 0.00%)      build_packed_runs(n, &disc, scratch);
+46,126,563 ( 7.09%)  => /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::build_packed_runs (20x)
+       160 ( 0.00%)      let t2 = Instant::now();
+         .               stats.timings.table_ns = t2.duration_since(t1).as_nanos() as u64;
+         .           
+         .               // Phase 3: backward-LF affine-segment trie DFS (zero FL, zero HashMap!)
+         .               let geom = AnchorGeom::new(disc.l3, disc.r3, orig_ptr);
+        40 ( 0.00%)      out_map.n = n;
+        40 ( 0.00%)      out_map.mark = geom.mark;
+        20 ( 0.00%)      out_map.bits = geom.bits;
+        20 ( 0.00%)      out_map.l3 = disc.l3;
+        20 ( 0.00%)      out_map.r3 = disc.r3;
+         .               out_map.edges.clear();
+         .               out_map.edges.resize(geom.m, 0);
+         .               out_map.extra.clear();
+         .               out_map.spans.clear();
+         .               out_map.spelling.clear();
+         .           
+         .               // Only allocate filled_mask if wide mode could ever be reachable (code_cap < m)
+        60 ( 0.00%)      let mut filled_mask: Vec<bool> = if geom.code_cap <= geom.m {
+         .                   vec![false; geom.m]
+         .               } else {
+         .                   Vec::new()
+         .               };
+        20 ( 0.00%)      let mut wide = false;
+         .           
+         .               scratch.word_stack.clear();
+         .               scratch.seg_pool.clear();
+         .               scratch.dfs_frames.clear();
+         .               scratch.pending_singletons.clear();
+         .               scratch.suffix_arena.clear();
+         .           
+         .               // Root 2 (if orig_ptr outside [l3, r3)): width-1 singleton chased directly
+        40 ( 0.00%)      if geom.orig_outside {
+         .                   stats.singleton_steps += chase_singleton_scalar(
+         .                       orig_ptr,
+         .                       geom.mark,
+         .                       &geom,
+         .                       &scratch.runs,
+         .                       &scratch.bucket_run,
+         .                       &mut scratch.word_stack,
+         .                       &mut wide,
+         .                       out_map,
+         .                       &mut filled_mask,
+         .                   );
+         .               }
+         .           
+         .               // Root 1: [l3, r3)
+        40 ( 0.00%)      let len3 = disc.r3 - disc.l3;
+        40 ( 0.00%)      if len3 == 1 {
+         .                   stats.singleton_steps += chase_singleton_scalar(
+         .                       disc.l3,
+         .                       geom.anc_off,
+         .                       &geom,
+         .                       &scratch.runs,
+         .                       &scratch.bucket_run,
+         .                       &mut scratch.word_stack,
+         .                       &mut wide,
+         .                       out_map,
+         .                       &mut filled_mask,
+         .                   );
+        40 ( 0.00%)      } else if len3 > 1 {
+         .                   scratch.seg_pool.push(Seg {
+         .                       lo: disc.l3,
+         .                       hi: disc.r3,
+         .                       dst: geom.anc_off,
+         .                   });
+         .                   scratch.dfs_frames.push(DfsFrame {
+         .                       byte: 0,
+         .                       has_byte: false,
+-- line 1251 ----------------------------------------
+-- line 1259 ----------------------------------------
+         .                   scratch.v2_scratch_bytes()
+         .               } else {
+         .                   scratch.v1_scratch_bytes()
+         .               };
+         .           
+         .               while let Some(frame) = scratch.dfs_frames.pop() {
+         .                   stats.multi_nodes += 1;
+         .                   scratch.word_stack.truncate(frame.depth as usize);
+   931,314 ( 0.14%)          if frame.has_byte {
+         .                       scratch.word_stack.push(frame.byte);
+         .                   }
+         .           
+         .                   scratch.child_nodes.clear();
+         .                   scratch.byte_touched.clear();
+         .           
+         .                   let s_start = frame.seg_start as usize;
+         .                   let s_end = frame.seg_end as usize;
+         .                   let mut j = 0usize;
+         .                   let mut cur_y = u32::MAX;
+         .           
+         .                   for si in s_start..s_end {
+ 5,014,500 ( 0.77%)              let seg = scratch.seg_pool[si];
+         .                       let mut a = seg.lo;
+ 3,343,000 ( 0.51%)              if a != cur_y {
+ 1,397,022 ( 0.21%)                  j = scratch.bucket_run[(a >> BUCKET_SHIFT) as usize] as usize;
+ 5,712,964 ( 0.88%)                  while (scratch.runs[j] & ROW_MASK as u64) as u32 <= a {
+   962,567 ( 0.15%)                      j += 1;
+         .                           }
+         .                       }
+ 6,793,462 ( 1.04%)              while a < seg.hi {
+ 1,778,962 ( 0.27%)                  let run = scratch.runs[j];
+ 3,557,924 ( 0.55%)                  let r_end = (run & ROW_MASK as u64) as u32;
+         .                           let b = seg.hi.min(r_end);
+ 3,557,924 ( 0.55%)                  let delta = ((run >> 20) & ROW_MASK as u64) as u32;
+ 1,778,962 ( 0.27%)                  let c = (run >> 40) as u8;
+ 1,778,962 ( 0.27%)                  let x0 = a.wrapping_add(delta) & ROW_MASK;
+ 1,778,962 ( 0.27%)                  let w = b - a;
+ 3,557,924 ( 0.55%)                  let x1 = x0 + w;
+         .                           let new_dst = seg.dst + (a - seg.lo);
+         .           
+         .                           // Helper closure inlined: append segment to byte c's linked list
+         .                           let push_child = |lo: u32,
+         .                                             hi: u32,
+         .                                             dst: u32,
+         .                                             c_idx: usize,
+         .                                             child_nodes: &mut Vec<ChildNode>,
+-- line 1304 ----------------------------------------
+-- line 1306 ----------------------------------------
+         .                                             byte_tail: &mut [u32; 256],
+         .                                             byte_width: &mut [u32; 256],
+         .                                             byte_touched: &mut Vec<u8>| {
+         .                               let idx = child_nodes.len() as u32;
+         .                               child_nodes.push(ChildNode {
+         .                                   seg: Seg { lo, hi, dst },
+         .                                   next: u32::MAX,
+         .                               });
+ 3,557,948 ( 0.55%)                      if byte_head[c_idx] == u32::MAX {
+   528,312 ( 0.08%)                          byte_head[c_idx] = idx;
+   528,321 ( 0.08%)                          byte_tail[c_idx] = idx;
+   528,312 ( 0.08%)                          byte_width[c_idx] = hi - lo;
+         .                                   byte_touched.push(c_idx as u8);
+         .                               } else {
+ 1,250,662 ( 0.19%)                          let tail = byte_tail[c_idx] as usize;
+ 1,250,662 ( 0.19%)                          child_nodes[tail].next = idx;
+ 1,250,682 ( 0.19%)                          byte_tail[c_idx] = idx;
+ 2,501,339 ( 0.38%)                          byte_width[c_idx] += hi - lo;
+         .                               }
+         .                           };
+         .           
+         .                           let c_idx = usize::from(c);
+ 7,115,848 ( 1.09%)                  if geom.orig_outside && x0 <= orig_ptr && orig_ptr < x1 {
+         .                               // Single point orig_ptr lands as an immediate leaf!
+         .                               let code = mint_word_rev(
+         .                                   Some(c),
+         .                                   &scratch.word_stack,
+         .                                   &mut out_map.spans,
+         .                                   &mut out_map.spelling,
+         .                               );
+        17 ( 0.00%)                      let orig_dst = new_dst + (orig_ptr - x0);
+         .                               write_single_edge(
+         .                                   geom.mark as usize,
+         .                                   orig_dst,
+         .                                   code,
+         .                                   &geom,
+         .                                   &mut wide,
+         .                                   out_map,
+         .                                   &mut filled_mask,
+         .                               );
+        34 ( 0.00%)                      if x0 < orig_ptr {
+         .                                   push_child(
+         .                                       x0,
+         .                                       orig_ptr,
+         .                                       new_dst,
+         .                                       c_idx,
+         .                                       &mut scratch.child_nodes,
+         .                                       &mut scratch.byte_head,
+         .                                       &mut scratch.byte_tail,
+         .                                       &mut scratch.byte_width,
+         .                                       &mut scratch.byte_touched,
+         .                                   );
+         .                               }
+        40 ( 0.00%)                      if orig_ptr + 1 < x1 {
+         .                                   push_child(
+         .                                       orig_ptr + 1,
+         .                                       x1,
+         .                                       orig_dst + 1,
+         .                                       c_idx,
+         .                                       &mut scratch.child_nodes,
+         .                                       &mut scratch.byte_head,
+         .                                       &mut scratch.byte_tail,
+-- line 1367 ----------------------------------------
+-- line 1379 ----------------------------------------
+         .                                   &mut scratch.byte_head,
+         .                                   &mut scratch.byte_tail,
+         .                                   &mut scratch.byte_width,
+         .                                   &mut scratch.byte_touched,
+         .                               );
+         .                           }
+         .           
+         .                           a = b;
+ 8,894,810 ( 1.37%)                  if a == r_end {
+         .                               j += 1;
+         .                           }
+         .                       }
+         .                       cur_y = seg.hi;
+         .                   }
+         .           
+         .                   // Free popped frame's segment slice on the LIFO pool before pushing children
+         .                   scratch.seg_pool.truncate(s_start);
+         .           
+         .                   let cur_depth = scratch.word_stack.len() as u32;
+         .                   let touched_len = scratch.byte_touched.len();
+         .                   for ti in 0..touched_len {
+   528,312 ( 0.08%)              let cb = scratch.byte_touched[ti];
+         .                       let c_idx = usize::from(cb);
+   528,312 ( 0.08%)              let head = scratch.byte_head[c_idx];
+   528,312 ( 0.08%)              let width = scratch.byte_width[c_idx];
+   528,312 ( 0.08%)              scratch.byte_head[c_idx] = u32::MAX;
+   528,312 ( 0.08%)              scratch.byte_tail[c_idx] = u32::MAX;
+   528,312 ( 0.08%)              scratch.byte_width[c_idx] = 0;
+         .           
+   528,312 ( 0.08%)              let first_seg = scratch.child_nodes[head as usize].seg;
+         .                       // Dichotomy theorem: LF_c([u, v)) is either 100% inside [l3, r3) or 100% disjoint!
+ 2,113,248 ( 0.32%)              if first_seg.lo >= geom.l3 && first_seg.lo < geom.r3 {
+         .                           // Provably unique leaf word (ZERO HashMap!)
+         .                           let code = mint_word_rev(
+         .                               Some(cb),
+         .                               &scratch.word_stack,
+         .                               &mut out_map.spans,
+         .                               &mut out_map.spelling,
+         .                           );
+    88,088 ( 0.01%)                  if !wide && (code as usize) >= geom.code_cap {
+         .                               ensure_wide_if_needed(code, &geom, &mut wide, out_map, &mut filled_mask);
+         .                           }
+    37,752 ( 0.01%)                  let code_shifted = code << geom.bits;
+         .                           let mut cur = head;
+   139,974 ( 0.02%)                  while cur != u32::MAX {
+   287,015 ( 0.04%)                      let node = scratch.child_nodes[cur as usize];
+         .                               let seg = node.seg;
+         .                               debug_assert!(seg.lo >= geom.l3 && seg.hi <= geom.r3);
+    57,403 ( 0.01%)                      let u_start = ((seg.lo - geom.l3) + geom.anc_off) as usize;
+   114,806 ( 0.02%)                      let w = (seg.hi - seg.lo) as usize;
+         .                               let mut d = seg.dst;
+   114,806 ( 0.02%)                      if !wide {
+   343,292 ( 0.05%)                          for slot in &mut out_map.edges[u_start..u_start + w] {
+   607,070 ( 0.09%)                              *slot = code_shifted | d;
+   106,417 ( 0.02%)                              d += 1;
+         .                                   }
+         .                               } else {
+         .                                   for k in 0..w {
+         .                                       out_map.edges[u_start + k] = d;
+         .                                       out_map.extra[u_start + k] = code;
+         .                                       d += 1;
+         .                                   }
+         .                               }
+    57,403 ( 0.01%)                      if !filled_mask.is_empty() {
+         .                                   filled_mask[u_start..u_start + w].fill(true);
+         .                               }
+         .                               cur = node.next;
+         .                           }
+ 1,031,456 ( 0.16%)              } else if width == 1 {
+         .                           // Width-1 singleton: zero-allocation scalar loop (v1) or 4-way MLP batch (v2)
+         .                           if USE_MLP4 {
+         .                               let suf_start = scratch.suffix_arena.len() as u32;
+         .                               scratch.suffix_arena.push(cb);
+   731,352 ( 0.11%)                      for &b in scratch.word_stack.iter().rev() {
+         .                                   scratch.suffix_arena.push(b);
+         .                               }
+         .                               let suf_len = scratch.suffix_arena.len() as u32 - suf_start;
+         .                               scratch.pending_singletons.push(PendingSingleton {
+         .                                   x: first_seg.lo,
+         .                                   dst: first_seg.dst,
+         .                                   suf_start,
+         .                                   suf_len,
+         .                               });
+   100,182 ( 0.02%)                      if scratch.pending_singletons.len() >= MLP4_BATCH {
+    20,241 ( 0.00%)                          stats.singleton_steps += drain_singletons_mlp4(
+190,190,181 (29.24%)  => /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4 (1,557x)
+         .                                       &geom,
+         .                                       &scratch.runs,
+         .                                       &scratch.bucket_run,
+         .                                       &mut scratch.pending_singletons,
+         .                                       &mut scratch.suffix_arena,
+         .                                       &mut scratch.mlp_lanes,
+         .                                       &mut wide,
+         .                                       out_map,
+-- line 1471 ----------------------------------------
+-- line 1486 ----------------------------------------
+         .                                   &mut filled_mask,
+         .                               );
+         .                               scratch.word_stack.pop();
+         .                           }
+         .                       } else {
+         .                           // Multi-row internal node: push child segments onto seg_pool and frame onto DFS stack
+         .                           let child_start = scratch.seg_pool.len() as u32;
+         .                           let mut cur = head;
+ 5,945,714 ( 0.91%)                  while cur != u32::MAX {
+10,028,880 ( 1.54%)                      let node = scratch.child_nodes[cur as usize];
+         .                               scratch.seg_pool.push(node.seg);
+         .                               cur = node.next;
+         .                           }
+         .                           let child_end = scratch.seg_pool.len() as u32;
+         .                           scratch.dfs_frames.push(DfsFrame {
+         .                               byte: cb,
+         .                               has_byte: true,
+         .                               depth: cur_depth,
+-- line 1503 ----------------------------------------
+-- line 1507 ----------------------------------------
+         .                       }
+         .                   }
+         .           
+         .                   let cur_scr = if USE_MLP4 {
+         .                       scratch.v2_scratch_bytes()
+         .                   } else {
+         .                       scratch.v1_scratch_bytes()
+         .                   };
+   931,314 ( 0.14%)          if cur_scr > peak_scratch {
+         .                       peak_scratch = cur_scr;
+         .                   }
+         .               }
+         .           
+        20 ( 0.00%)      if USE_MLP4 && !scratch.pending_singletons.is_empty() {
+       171 ( 0.00%)          stats.singleton_steps += drain_singletons_mlp4(
+   797,396 ( 0.12%)  => /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs:top3gram_flat_c32::constructors::drain_singletons_mlp4 (19x)
+         .                       &geom,
+         .                       &scratch.runs,
+         .                       &scratch.bucket_run,
+         .                       &mut scratch.pending_singletons,
+         .                       &mut scratch.suffix_arena,
+        76 ( 0.00%)              &mut scratch.mlp_lanes,
+         .                       &mut wide,
+         .                       out_map,
+         .                       &mut filled_mask,
+         .                   );
+         .               }
+         .           
+       220 ( 0.00%)      let t3 = Instant::now();
+         .               stats.timings.prop_ns = t3.duration_since(t2).as_nanos() as u64;
+         .           
+         .               out_map
+         .                   .spelling
+         .                   .resize(out_map.spelling.len() + INLINE32, 0);
+       140 ( 0.00%)      let t4 = Instant::now();
+         .               stats.timings.pad_ns = t4.duration_since(t3).as_nanos() as u64;
+         .           
+         .               let final_scr = if USE_MLP4 {
+         .                   scratch.v2_scratch_bytes()
+         .               } else {
+         .                   scratch.v1_scratch_bytes()
+         .               };
+         .               stats.peak_scratch_bytes = peak_scratch.max(final_scr);
+       280 ( 0.00%)      Ok(stats)
+         .           }
+         .           
+         .           pub fn construct_v1_back_trie(
+         .               records: &[u16],
+         .               n: usize,
+         .               orig_ptr: u32,
+         .               enforce_guard: bool,
+         .               scratch: &mut ConstructScratch,
+         .               out_map: &mut FlatSpanMap,
+         .           ) -> Result<ConstructStats, &'static str> {
+         .               construct_back_trie_impl::<false>(records, n, orig_ptr, enforce_guard, scratch, out_map)
+         .           }
+         .           
+       280 ( 0.00%)  pub fn construct_v2_back_trie_mlp4(
+         .               records: &[u16],
+         .               n: usize,
+         .               orig_ptr: u32,
+         .               enforce_guard: bool,
+         .               scratch: &mut ConstructScratch,
+         .               out_map: &mut FlatSpanMap,
+         .           ) -> Result<ConstructStats, &'static str> {
+         .               construct_back_trie_impl::<true>(records, n, orig_ptr, enforce_guard, scratch, out_map)
+       160 ( 0.00%)  }
+         .           
+         .           // ---------------------------------------------------------------------------
+         .           // Arm v3_level_bwt: level-synchronous backward-LF trie in increasing BWT order
+         .           // (protocol-v3.md). Frontier pieces are kept sorted by `lo` via byte-radix
+         .           // per-byte lists (LF_c is order preserving), so the `runs` cursor is monotone
+         .           // within a level; node identity comes from adjacency; spellings come from
+         .           // parent pointers. No DFS stack, linked lists, word stack or suffix arena.
+         .           // ---------------------------------------------------------------------------
+-- line 1580 ----------------------------------------
+
+65,986,260 (10.14%)  <counts for unidentified lines in /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/constructors.rs>
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/open_core.rs
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 157 ----------------------------------------
+        .                   start
+        .               })
+        .           }
+        .           
+        .           #[inline(always)]
+        .           pub fn maximal(records: &[u16], mut visit: impl FnMut(u8, u32, u32)) {
+        .               let mut pos = 0;
+        .               let mut i = 0;
+2,119,664 ( 0.33%)      while i < records.len() {
+        .                   let rec = records[i];
+2,119,624 ( 0.33%)          let c = (rec >> 8) as u8;
+1,059,812 ( 0.16%)          let mut width = u32::from(rec & 255);
+        .                   i += 1;
+8,138,947 ( 1.25%)          while i < records.len() && (records[i] >> 8) as u8 == c {
+  205,818 ( 0.03%)              width += u32::from(records[i] & 255);
+        .                       i += 1;
+        .                   }
+        .                   visit(c, pos, width);
+        .                   pos += width;
+        .               }
+        .           }
+        .           
+        .           #[inline(always)]
+-- line 179 ----------------------------------------
+
+3,282,425 ( 0.50%)  <counts for unidentified lines in /home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32/src/open_core.rs>
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/convert/num.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/traits/accum.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mut_ptr.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs
+  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+300,228,975 (46.15%)  events annotated
+

@@ -1,0 +1,29 @@
+id = "continuation-cas-push-diagnostics"
+title = "Distinguish continuation CAS conflicts from git push transport errors in continuation.py"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 3
+status = "idea"
+owned_paths = ["frontier/tools/continuation.py", "tests/test_continuation.py"]
+mechanisms = ["continuation-cas-diagnostics"]
+regulates = ["recovery"]
+needs_louis = ""
+question = """
+Incident `2026-12-01T202610Z-10b6cd.md` observed `continuation.py declare` reporting `refused: continuation <key> already exists; watch or resume it instead` even though `git ls-remote` confirmed no `refs/heads/wait/<key>` ref existed on origin. Cold inspection on `851055cd` confirms `GitRefStore.cas` (`frontier/tools/continuation.py:364-372`) discards stdout and stderr (`rc, _, _`) of `git push --porcelain --force-with-lease=...` and returns `(False, None)` for every non-zero push exit, which `declare()` (`408-410`) unconditionally turns into an `already exists` error.
+
+Distinguish genuine compare-and-swap rejections (remote lease mismatch / non-fast-forward on the target ref) from transport, authentication, hook, or remote-unpack push failures, and surface the sanitised git push diagnostic when a push fails for a non-CAS reason. Keep all CAS refusal semantics, atomic ref exclusivity, and fail-closed behaviour unchanged.
+
+Reassessed 2 December 2026 on master e52cb3e7: the implementation still discards both push output streams. A temporary bare-remote fixture with a rejecting pre-receive hook reproduces the duplicate-key message with no target ref; a genuine duplicate declaration produces the same message with the ref present. Retain this diagnostic repair at P3 and idea, with no admission or retry authority. Narrow its implementation to preserving and classifying the result of the existing single push: a target-ref lease rejection may retain the CAS-loss path, whereas hook/transport failures or uncertain outcomes must remain explicit failures with bounded, credential-safe diagnostics. A later absence/presence observation alone cannot establish the reason an earlier push failed. Do not retry publication, change a terminal continuation, or reinterpret the historical incident's unknown underlying cause.
+"""
+why = """
+Masking a transport or remote push failure as `already exists` misleads participants into hunting for a nonexistent continuation ref and hides actionable push diagnostics needed to classify operational incidents.
+"""
+stop_test = """
+Freeze hermetic regression tests in `tests/test_continuation.py` before implementation covering: (1) a genuine CAS conflict on `declare` (target `wait/<key>` already exists) still raises the existing duplicate-key refusal; (2) a genuine CAS conflict on transition (`watch`/`resume`/`done`) still fails closed as a CAS loss; (3) a non-CAS `git push` failure (e.g., unreachable remote, broken hook, or rejected transport while target ref is absent) raises `ContinuationError` with the sanitised push error instead of claiming the key already exists; (4) `pytest -v tests/test_continuation.py` and `python3 frontier/tools/frontier.py check` pass with 0 errors.
+"""
+done_when = """
+Striated PR updating `frontier/tools/continuation.py` and `tests/test_continuation.py` merged with green CI and a delta confirming genuine CAS conflicts remain refused while non-CAS push failures report their diagnostic.
+"""
+premises = ["frontier/tools/continuation.py", "frontier/incidents/2026-12-01T202610Z-10b6cd.md"]
+links = ["frontier/incidents/review-2026-12-01T202610Z-10b6cd.md"]

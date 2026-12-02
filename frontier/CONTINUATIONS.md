@@ -26,6 +26,8 @@ makes the boundary explicit and resumable without a coordinator:
 - **Ready is not PASS.** A ready evidence pin is `returned-unread`. A green head is not a merge.
   `done` refuses without a written disposition: what was read, and what was decided.
 
+**Investigation continuity.** A single bounded investigation can declare successive gates through this same mechanism; a wait does not require a new research claim or conversational permission. If the next action already lies within its explicit scope, authority and owned paths, resume it in place. Otherwise use the existing independent acquisition/review route. Keep the original budget and frozen rules. A durable handoff preserves the unfinished capability/adoption obligation; it does not mark that obligation complete. Compaction alone is a checkpoint, not departure.
+
 ## The loop
 
 ```sh

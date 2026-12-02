@@ -412,6 +412,48 @@
     "section": " · Research blog",
     "title": "A leaner expander for bzip2's first run-length step"
   },
+  "assets/social/blog-2026-12-01-letting-go-1-from-coordinator-to-custodian.png": {
+    "description": "A custodian that starts fresh sessions but assigns no work lets disposable coding agents choose, claim and finish research on a shared frontier.",
+    "foot": "lmmx.github.io/mibz2 · 1 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Letting go, I: from coordinator to custodian"
+  },
+  "assets/social/blog-2026-12-01-letting-go-2-things-fall-apart.png": {
+    "description": "A single fresh agent with a clear task worked almost at once, while the machinery around it broke in ways that each forced a sharper rule.",
+    "foot": "lmmx.github.io/mibz2 · 1 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Letting go, II: things fall apart"
+  },
+  "assets/social/blog-2026-12-01-letting-go-3-the-shape-of-the-work.png": {
+    "description": "Splitting a hard search into small exact pieces lets waves of agents make real progress even when no single candidate yet beats the decoder.",
+    "foot": "lmmx.github.io/mibz2 · 1 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Letting go, III: the shape of the work"
+  },
+  "assets/social/blog-2026-12-01-letting-go-4-the-stigmergic-turn.png": {
+    "description": "Instead of answering every stall or writing ever longer instructions, we taught the repository to sense when the swarm loses its form and to surface the remedy.",
+    "foot": "lmmx.github.io/mibz2 · 1 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Letting go, IV: the stigmergic turn"
+  },
+  "assets/social/blog-2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea.png": {
+    "description": "Short-lived sessions write with short-term ideas and the repository reads them back with long-term ones, so small pieces of work can join a long inquiry.",
+    "foot": "lmmx.github.io/mibz2 · 1 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Letting go, V: the splendour of the short-term Idea"
+  },
+  "assets/social/blog-2026-12-02-cutting-the-bwt-into-cache-sized-slabs.png": {
+    "description": "Each run of a block's next-row map lands in fewer than two runs on average, which lets an exact optimiser find cache-sized slabs of rows in near-linear time.",
+    "foot": "lmmx.github.io/mibz2 · 2 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Cutting the BWT into cache-sized slabs, exactly and in near-linear time"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",

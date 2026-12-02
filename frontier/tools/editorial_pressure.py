@@ -23,6 +23,22 @@ TOPIC = re.compile(r"[0-9a-f]{24}\Z")
 BY = re.compile(r"[a-z0-9][a-z0-9-]{0,31}\Z")
 CONFIG = "frontier/editorial/config.json"
 LEASE_MINUTES = 30
+BATCH_MAX = 8
+# Shared multi-writer files: only the entries/sections/rows that name the work are
+# relevant evidence. Unmatched, unreadable or malformed content fails closed to the blob.
+SCOPED = {"frontier/atlas/catalog.json": "entries", "docs/journal/decisions.md": "sections",
+          "frontier/dead-ends.tsv": "rows"}
+# Shared implementation cited by a contribution record. A later change is its own
+# contribution with its own record, mined separately; it does not re-open this one.
+MINING_CONTEXT = ("frontier/tools/", "tests/", "src/", ".github/")
+RECEIPT = re.compile(r"frontier/editorial/[0-9a-f]{24}\.json\Z")
+PUBLICATION = re.compile(r"frontier/editorial/[0-9a-f]{24}\.json\Z|docs/site/blog/|frontier/blog/")
+HEADING = re.compile(r"#{1,6} ")
+PER_TOPIC_REFUSALS = {"settled", "pending", "handoff", "in-progress", "gap", "update", "deferred",
+                      "topic not in fresh observed frontier", "open flag on assessment",
+                      "receipt path overlaps another live reservation",
+                      "acquisition lost or refused; refresh and choose other work"}
+PR_HEAD = re.compile(r"#(\d+)\b[^;#]*?\b([0-9a-f]{40})\b")
 
 def work_key(path):
     return digest(["editorial-work-item", path])[:24]
@@ -55,13 +71,14 @@ def new_work(blobs, baseline):
                   and p != "frontier/deltas/README.md" and baseline.get(p) != sha)
 
 
-def mine_work(candidates, paths, deltas, blobs):
+def mine_work(candidates, paths, deltas, blobs, cards=(), stats=None):
     """Every new work record is mined once per source/evidence revision.
 
     Positive discovery and ordinary mining of the same delta share one key.
     Missing verdict or absent downstream activity is not grounds to skip mining,
     but is not evidence of a publishable finding either.
     """
+    seen = {}
     for path in paths:
         d = deltas[path]
         key = work_key(path)
@@ -69,6 +86,21 @@ def mine_work(candidates, paths, deltas, blobs):
         if key in candidates:
             candidates[key]["mining"] = True
             continue
+        if editorial_record(d, sources, cards):
+            if stats is not None:
+                stats["self_records"] = stats.get("self_records", 0) + 1
+            continue  # the assessment's own record; mining it again is self-attraction
+        identity = receipt_identity(d)
+        if identity in seen:
+            first = candidates[seen[identity]]
+            first["sources"] = sorted(set(first["sources"]) | set(sources))
+            first["duplicates"] = sorted(set(first.get("duplicates", [])) | {path})
+            first["evidence_fingerprint"] = digest({p: blobs[p] for p in first["sources"]})
+            if stats is not None:
+                stats["duplicates"] = stats.get("duplicates", 0) + 1
+            continue
+        if identity:
+            seen[identity] = key
         candidates[key] = {
             "key": key, "finding": "Unmined research contribution: " + path.rsplit("/", 1)[-1],
             "sources": sources, "kind": "mining",
@@ -78,6 +110,145 @@ def mine_work(candidates, paths, deltas, blobs):
         }
     return candidates
 
+
+def editorial_record(delta, sources, cards=()):
+    """A record of editorial/publication work itself (not research): unclaimed or
+    blog-card work whose every cited evidence is an assessment receipt, a post or a blog card
+    (any other evidence keeps it mined).
+    Its underlying research was mined through its own topic."""
+    claim = delta.get("claim") or "none"
+    card_ids = {c.get("id") for c in cards}
+    return ((claim == "none" or claim in card_ids)
+            and bool(others := [p for p in sources if not p.startswith("frontier/deltas/")])
+            and all(PUBLICATION.match(p) for p in others))
+
+
+def receipt_identity(delta):
+    """Exact administrative identity of an integration/review record: claim, outcome and
+    the set of (PR, exact 40-hex head) pairs it disposes. None unless every evidence
+    clause names an exact PR head, so research records never collapse."""
+    evidence = delta.get("evidence", "")
+    clauses = [c.strip() for c in evidence.split(";") if c.strip()]
+    pairs = set()
+    for clause in clauses:
+        m = PR_HEAD.search(clause)
+        if not clause.startswith("PR #") or not m:
+            return None
+        pairs.add((int(m.group(1)), m.group(2)))
+    if not pairs:
+        return None
+    return (delta.get("claim") or "none", delta.get("outcome"), frozenset(pairs))
+
+
+def scoped_value(path, text, terms):
+    """Digest of the parts of a shared file that name the work, or None (fail closed)."""
+    kind = SCOPED[path]
+    terms = [s for s in terms if s]
+    if kind == "entries":
+        data = json.loads(text)
+        if not isinstance(data, dict):
+            return None
+        kept = {k: v for k, v in data.items() if not isinstance(v, list)}
+        found = False
+        for k, v in data.items():
+            if isinstance(v, list):
+                sel = [x for x in v if any(s in json.dumps(x, sort_keys=True) for s in terms)]
+                found |= bool(sel)
+                kept[k] = sel
+    elif kind == "sections":
+        parts, cur, fence = [], [], False
+        for line in text.splitlines():
+            if line.lstrip().startswith(("```", "~~~")):
+                fence = not fence
+            if not fence and HEADING.match(line) and cur:
+                parts.append("\n".join(cur))
+                cur = []
+            cur.append(line)
+        if cur:
+            parts.append("\n".join(cur))
+        # Separator blank lines belong to no section: an append must not edit its neighbour.
+        kept = [s.strip() for s in parts if any(t in s for t in terms)]
+        found = bool(kept)
+    else:
+        lines = text.splitlines()
+        rows = [r for r in lines[1:] if any(s in r for s in terms)]
+        kept, found = [lines[:1], rows], bool(rows)
+    return "scoped:" + digest(kept) if found else None
+
+
+def relevant_map(candidate, blobs, read):
+    """Relevant evidence identities of a candidate. With no shared/context source this
+    is exactly the legacy whole-blob map, so existing receipts keep their meaning."""
+    sources = candidate["sources"]
+    mining = candidate.get("kind") == "mining"
+    anchors = [p for p in sources if p not in SCOPED
+               and not (mining and p.startswith(MINING_CONTEXT))]
+    terms = set(anchors) | {PurePosixPath(p).stem for p in anchors
+                            if p.startswith("frontier/deltas/")}
+    terms |= {u for u in candidate.get("users", []) if u not in ("none", "unclaimed contribution")}
+    result = {}
+    for p in sources:
+        if mining and p.startswith(MINING_CONTEXT) and p in blobs:
+            continue
+        value = None
+        if p in SCOPED and p in blobs:
+            try:
+                value = scoped_value(p, read(p), sorted(terms))
+            except (ValueError, TypeError, KeyError):
+                value = None
+        result[p] = value or blobs[p]
+    return result
+
+
+def refine_fingerprints(candidates, blobs, read):
+    """Relevant-evidence fingerprint; keep the legacy whole-blob identity for migration."""
+    for c in candidates.values():
+        c["legacy_fingerprint"] = digest({p: blobs[p] for p in c["sources"]})
+        c["evidence_fingerprint"] = digest(relevant_map(c, blobs, read))
+    return candidates
+
+
+def migrate_receipt(f, pin, candidate, receipt):
+    """Recognise a prior whole-blob receipt only when its old relevant evidence is
+    reconstructed and proven equal; otherwise leave it invalid (never falsely settled)."""
+    if not isinstance(receipt, dict):
+        return receipt
+    old = receipt.get("evidence_fingerprint")
+    if old == candidate["evidence_fingerprint"]:
+        return receipt
+    if old == candidate.get("legacy_fingerprint"):
+        return {**receipt, "evidence_fingerprint": candidate["evidence_fingerprint"],
+                "migrated_from": old}
+    if candidate.get("legacy_fingerprint") == candidate["evidence_fingerprint"]:
+        return receipt  # no shared or context evidence: a mismatch is a material change
+    rc, commit = f.git("log", "-1", "--format=%H", pin, "--", receipt_path(candidate["key"]))
+    if rc or not PIN.fullmatch(commit or ""):
+        return receipt
+    for ref in (commit, commit + "^"):
+        rc, tree = f.git("ls-tree", "-r", "--full-tree", ref, "--", *candidate["sources"])
+        if rc:
+            continue
+        then = {}
+        for line in tree.splitlines():
+            meta, sep, path = line.partition("\t")
+            parts = meta.split()
+            if sep and len(parts) == 3 and parts[1] == "blob":
+                then[path] = parts[2]
+        if set(then) != set(candidate["sources"]) or digest(then) != old:
+            continue
+        def read_then(path, ref=ref):
+            rc, body = f.git("show", f"{ref}:{path}")
+            if rc:
+                raise ValueError(f"{path} unavailable at {ref}")
+            return body
+        try:
+            relevant = digest(relevant_map(candidate, then, read_then))
+        except ValueError:
+            return receipt
+        if relevant == candidate["evidence_fingerprint"]:
+            return {**receipt, "evidence_fingerprint": relevant, "migrated_from": old}
+        return receipt
+    return receipt
 
 
 def digest(value):
@@ -256,6 +427,9 @@ def read_snapshot(f, all_holds, prs, *, pin=None):
     baseline = config.get("baseline")
     if config.get("schema") != 1 or not isinstance(baseline, str) or not PIN.fullmatch(baseline):
         raise ValueError("editorial migration boundary unavailable")
+    routine_mining = config.get("routine_mining", True)
+    if type(routine_mining) is not bool:
+        raise ValueError("editorial routine_mining must be boolean")
     if f.git("merge-base", "--is-ancestor", baseline, pin)[0]:
         raise ValueError("editorial baseline unavailable or non-ancestral")
     unmined_paths = new_work(blobs, tree_at(baseline, "frontier/deltas/"))
@@ -278,19 +452,23 @@ def read_snapshot(f, all_holds, prs, *, pin=None):
     if rc or not posts or not PIN.fullmatch(blog_tree):
         raise ValueError("published corpus unavailable")
     candidates = discover(claims, deltas, blobs, pending=pending, held=held)
-    mine_work(candidates, unmined_paths, deltas, blobs)
+    stats = {}
+    mine_work(candidates, unmined_paths, deltas, blobs, cards, stats)
+    refine_fingerprints(candidates, blobs, read)
     receipts = {}
     for key in candidates:
         path = receipt_path(key)
         if path in blobs:
             try:
-                receipts[key] = json.loads(read(path))
+                receipts[key] = migrate_receipt(f, pin, candidates[key], json.loads(read(path)))
+                stats["migrated"] = stats.get("migrated", 0) + ("migrated_from" in receipts[key])
             except ValueError:
                 pass
     if f.git("rev-parse", "origin/master")[1] != pin:
         raise ValueError("master moved")
     return {"pin": pin, "blog_tree": blog_tree, "posts": posts, "cards": cards,
-            "candidates": candidates, "receipts": receipts, "read": read}
+            "candidates": candidates, "receipts": receipts, "read": read,
+            "routine_mining": routine_mining, "stats": stats}
 
 
 def pending_prs(key, prs):
@@ -329,6 +507,19 @@ def assessment_state(candidate, receipt, posts, blog_tree, cards, *, lease=None,
     return "check", reason
 
 
+def batch_handoffs(key, lease, prs):
+    """A batch carries every receipt on its first topic's branch for the batch session; that
+    exact branch is a handoff for each member, so no member is redone after the window."""
+    first = (lease or {}).get("batch")
+    if not first or first == key or lease.get("released") or lease.get("topic") != key:
+        return []
+    try:
+        ref = branch_prefix(first) + str(lease.get("session"))
+    except ValueError:
+        return []
+    return [pr for pr in pending_prs(first, prs) if pr["head"]["ref"] == ref]
+
+
 def exact_hold(f, key, holds):
     """Cross-check the exact remote tip; absence from a partial hold read is not absence."""
     cid = lease_id(key)
@@ -360,12 +551,23 @@ def available(f, key, snap, holds, prs, *, exact=False):
     state, reason = assessment_state(candidate, snap["receipts"].get(key), snap["posts"],
                                      snap["blog_tree"], snap["cards"], lease=lease,
                                      live=bool(lease and f.live(lease)),
-                                     handoffs=pending_prs(key, prs))
+                                     handoffs=pending_prs(key, prs) + batch_handoffs(key, lease, prs))
+    # Keep existing owners, handoffs and all exact evidence intact. Deferral
+    # is not a receipt or a terminal finding. Known publication gaps survive.
+    receipt = snap["receipts"].get(key)
+    prior_publication_obligation = (isinstance(receipt, dict)
+                                    and receipt.get("disposition") in ("gap", "update"))
+    if (not snap.get("routine_mining", True) and candidate.get("kind") == "mining"
+            and state in ("check", "recover") and not prior_publication_obligation):
+        state, reason = "deferred", "routine delta mining deferred to protect substantive research"
     return candidate, state, reason, sha, lease
 
 
-def acquire(f, key, by):
-    """CAS the ordinary admission epoch and hold ref before substantive mining."""
+def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=None):
+    """CAS the ordinary admission epoch and hold ref before substantive mining.
+
+    A batch passes one session, one fixed deadline and the corpus it started from:
+    every target is still acquired by its own atomic CAS on a fresh snapshot."""
     lease_id(key)
     if not isinstance(by, str) or not BY.fullmatch(by):
         raise ValueError("a named participant kind is required")
@@ -381,6 +583,8 @@ def acquire(f, key, by):
     candidate, state, reason, sha, _lease = available(f, key, snap, holds, prs, exact=True)
     if state not in ("check", "recover"):
         raise ValueError(f"{state}: {reason}")
+    if blog_tree is not None and snap["blog_tree"] != blog_tree:
+        raise ValueError("batch boundary: published corpus changed")
     cid = lease_id(key)
     owned = [receipt_path(key)]
     if f.open_flags(cid, claim_data={"owned_paths": owned, "premises": candidate["sources"]},
@@ -395,18 +599,58 @@ def acquire(f, key, by):
         raise ValueError("checkout instance unavailable")
     now = f.now()
     expires = f.clip_to_quiet(now + dt.timedelta(minutes=LEASE_MINUTES), quiet_at)
+    if deadline is not None:
+        expires = min(expires, deadline)
     if expires <= now or f.git("rev-parse", "origin/master")[1] != snap["pin"]:
         raise ValueError("quiet boundary or snapshot moved")
     lease = {"id": cid, "purpose": "editorial-assessment", "topic": key,
              "evidence_fingerprint": candidate["evidence_fingerprint"],
              "blog_tree": snap["blog_tree"], "holder": by, "instance": instance,
-             "session": secrets.token_hex(6), "claimed_at": now.isoformat(),
+             "session": session or secrets.token_hex(6), "claimed_at": now.isoformat(),
              "expires": expires.isoformat(), "owned_paths": owned, "mechanisms": [],
              "base": snap["pin"], "released": False}
+    if batch:
+        lease["batch"] = batch
     ok, message = f.write_lease(cid, lease, sha, sha, epoch)
     if not ok:
         raise ValueError("acquisition lost or refused; refresh and choose other work: " + message)
     return lease
+
+
+def acquire_batch(f, keys, by):
+    """One contribution resolves up to BATCH_MAX related routine assessments that share the
+    published-corpus context, inside one fixed LEASE_MINUTES window (never extended).
+
+    No new role or queue: each target is its own atomic CAS; a lost or ineligible target is
+    skipped, never redone; any global refusal (quiet, capacity, moved corpus) ends the batch.
+    Returns (leases, skipped)."""
+    keys = list(dict.fromkeys(keys))
+    if not keys or len(keys) > BATCH_MAX:
+        raise ValueError(f"a batch takes 1..{BATCH_MAX} topics")
+    for key in keys:
+        lease_id(key)
+    session = secrets.token_hex(6)
+    deadline = f.now() + dt.timedelta(minutes=LEASE_MINUTES)
+    leases, skipped, tree = [], [], None
+    for key in keys:
+        if f.now() >= deadline:
+            skipped.append((key, "batch window elapsed"))
+            continue
+        try:
+            lease = acquire(f, key, by, session=session, deadline=deadline, blog_tree=tree,
+                            batch=leases[0]["topic"] if leases else key)
+        except SystemExit as exc:  # transient frontier failure: stop, report what is held
+            skipped.append((key, f"stopped: {exc}"))
+            break
+        except ValueError as exc:
+            words = str(exc)
+            skipped.append((key, words))
+            if words.split(":", 1)[0] not in PER_TOPIC_REFUSALS:
+                break  # global boundary (quiet, capacity, moved corpus/snapshot): keep what is held
+            continue
+        tree = tree or lease["blog_tree"]
+        leases.append(lease)
+    return leases, skipped
 
 
 def verify_owner(f, key, session, *, finish=False):
@@ -450,7 +694,7 @@ def format_editorial(f, all_holds, prs, *, limit=12):
         posts = snap["posts"]
         texts = {p: snap["read"](p) for p in posts} if candidates else {}
         out = ["", title, f"- Coverage snapshot: {snap['blog_tree'][:12]}; {len(posts)} published source posts."]
-        actionable, deferred = [], []
+        actionable, deferred, deferred_mining = [], [], []
         settled = 0
         for key, candidate in sorted(candidates.items()):
             _, state, reason, _, _ = available(f, key, snap, all_holds, prs)
@@ -460,14 +704,23 @@ def format_editorial(f, all_holds, prs, *, limit=12):
             hints = sorted(p for p, text in texts.items()
                            if any(s in text for s in candidate["sources"]))
             entry = (state, key, candidate, reason, hints)
-            if state in ("pending", "handoff", "in-progress"):
+            if state == "deferred":
+                deferred_mining.append(entry)
+            elif state in ("pending", "handoff", "in-progress"):
                 deferred.append(entry)
             else:
                 actionable.append(entry)
         order = {"gap": 0, "update": 0, "recover": 1, "check": 2}
         actionable.sort(key=lambda x: (order[x[0]], x[1]))
         out.append(f"- {len(candidates)} work/finding records; {settled} settled; "
-                   f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board.")
+                   f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board; "
+                   f"{len(deferred_mining)} routine mining deferred (not settled).")
+        stats = snap.get("stats") or {}
+        out.append(f"- Administrative demand removed: {stats.get('self_records', 0)} editorial/publication "
+                   f"records not self-mined; {stats.get('duplicates', 0)} duplicate integration receipts "
+                   f"collapsed; {stats.get('migrated', 0)} receipts kept valid across irrelevant shared-file "
+                   f"changes (relevant evidence proven equal). Batch: take up to {BATCH_MAX} topics in one "
+                   f"{LEASE_MINUTES}-minute window (frontier/EDITORIAL.md).")
         for state, key, c, reason, hints in actionable[:limit]:
             out.append(f"- {state.upper()} {key}: {c['finding']} (source: {', '.join(c['users'])}). {reason}")
             out.append(f"  Evidence: {', '.join(c['sources'][:4])}; evidence fingerprint {c['evidence_fingerprint']}.")
@@ -478,6 +731,11 @@ def format_editorial(f, all_holds, prs, *, limit=12):
                 out.append(f"  Acquire before mining: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT")
         for state, key, c, reason, _ in deferred[:limit]:
             out.append(f"- {state.upper()} {key}: {reason}; do not duplicate.")
+        if limit is None:
+            for state, key, c, reason, _ in deferred_mining:
+                out.append(f"- DEFERRED {key}: {reason}. {c['finding']}")
+        elif deferred_mining:
+            out.append("- Deferred routine items remain inspectable via editorial_pressure.py list.")
         if limit is not None and (len(actionable) > limit or len(deferred) > limit):
             out.append("- Additional records: run editorial_pressure.py list.")
         if actionable:
@@ -493,11 +751,11 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
     take = sub.add_parser("take")
-    take.add_argument("key")
+    take.add_argument("key", nargs="+", help=f"one topic, or up to {BATCH_MAX} related topics as one batch")
     take.add_argument("--by", required=True)
     for cmd in ("verify", "finish", "abandon"):
         p = sub.add_parser(cmd)
-        p.add_argument("key")
+        p.add_argument("key", nargs="+")
         p.add_argument("--session", required=True)
     args = parser.parse_args()
     try:
@@ -509,22 +767,37 @@ def main():
                 raise ValueError(error or "PR discovery unavailable")
             print("\n".join(format_editorial(f, holds, prs, limit=None)))
         elif args.command == "take":
-            lease = acquire(f, args.key, args.by)
-            print(f"acquired {lease['id']} until {lease['expires']}; session {lease['session']}")
-            print(f"receipt {receipt_path(args.key)}; evidence {lease['evidence_fingerprint']}; blog tree {lease['blog_tree']}")
-            print(f"branch {branch_prefix(args.key)}{lease['session']}; PR first line Claim: none")
+            if len(args.key) == 1:
+                leases, skipped = [acquire(f, args.key[0], args.by)], []
+            else:
+                leases, skipped = acquire_batch(f, args.key, args.by)
+            for lease in leases:
+                print(f"acquired {lease['id']} until {lease['expires']}; session {lease['session']}")
+                print(f"receipt {receipt_path(lease['topic'])}; evidence {lease['evidence_fingerprint']}; blog tree {lease['blog_tree']}")
+            for key, why in skipped:
+                print(f"skipped {key}: {why}")
+            if not leases:
+                raise ValueError("nothing acquired")
+            first = leases[0]["topic"]
+            print(f"branch {branch_prefix(first)}{leases[0]['session']}; one PR may carry every receipt above; PR first line Claim: none")
         elif args.command == "abandon":
             # The standard release path checks the checkout instance and CAS tip.
-            return f.main(["frontier", "release", lease_id(args.key), "--session", args.session])
+            failed = [k for k in args.key
+                      if f.main(["frontier", "release", lease_id(k), "--session", args.session])]
+            if failed:
+                raise ValueError("not released: " + ", ".join(failed))
         else:
-            sha, lease, _ = verify_owner(f, args.key, args.session, finish=args.command == "finish")
-            if args.command == "finish":
-                ok, msg = f.write_lease(lease["id"], {**lease, "released": True}, sha, sha)
-                if not ok:
-                    raise ValueError("assessment release failed: " + msg)
-                print("assessment mark observed on master; reservation released")
-            else:
-                print("assessment reservation and source snapshot verified")
+            # Check every topic before releasing any, so a batch never ends half-finished.
+            checked = [(key, *verify_owner(f, key, args.session, finish=args.command == "finish"))
+                       for key in args.key]
+            for key, sha, lease, _ in checked:
+                if args.command == "finish":
+                    ok, msg = f.write_lease(lease["id"], {**lease, "released": True}, sha, sha)
+                    if not ok:
+                        raise ValueError(f"{key}: assessment release failed: " + msg)
+                    print(f"{key}: assessment mark observed on master; reservation released")
+                else:
+                    print(f"{key}: assessment reservation and source snapshot verified")
         return 0
     except (Exception, SystemExit) as exc:
         print(f"editorial: refused: {exc}", file=sys.stderr)

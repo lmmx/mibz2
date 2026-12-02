@@ -1,0 +1,125 @@
+id = "pressure-convergence-refinement"
+title = "Extend completion and convergence sensing to unfulfilled policy and sterile recurrence"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["frontier/tools/editorial_pressure.py", "tests/test_editorial_pressure.py", "frontier/EDITORIAL.md"]
+mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
+regulates = ["pressure-sensing"]
+needs_louis = ""
+question = """
+Owner direction 1 December: sharpen existing pressures, not add another controller.
+Read docs/journal/2026-12-01-sharpen-existing-pressures.md. Extend the existing
+completion/convergence and recovery projections to authenticated, materially
+unfulfilled owner-authorised policy changes, and to evidenced sterile recurrence
+that neither changes relevant state nor reduces uncertainty. Bind decision, scope,
+policy revision and actual implementation/verification dependencies to stable
+identities; distinguish a document merge from operational relief. Use the actual
+smallest independently takeable existing action, not an owner prompt or a PR
+count. Deduplicate across causes, preserve holds and admission, and expose
+external or unknown blockers. Do not create a new queue, role or launch.
+Replay the three sparse editorial assessments #2038/#2057/#2062: isolate the
+relevant evidence identities from unrelated catalogue additions, and fix the
+causing invalidation path if confirmed. Preserve real material invalidation,
+including relevant source/published-corpus changes and missing evidence. Do not
+suppress legitimate new experiments, corrections, independent scrutiny or new
+findings. Do not change original completed claims or frozen tests.
+Programme-level exposition belongs with #2042 and positive characterisation
+attraction with #2054; reuse their existing scopes, not competing implementations.
+Sequence overlap with existing holders and #2058/#2042/#2048/#2054. Prefer a
+small pure projection in existing modules and ordinary integration; narrow
+owned paths to the actual patch where appropriate before acquisition. The
+blog admission bug recorded in #2061 is an existing recovery root to resolve
+through ordinary eligible repair, not a prerequisite to all research.
+
+Consolidated 2 December 2026 (master 203ecd66ec3b; retained and narrowed at
+idea, P1; delta 2026-12-02-pressure-convergence-refinement-consolidate.md):
+- **Live recurrence replay & 108-receipt audit:** topic ff519ea4938a48145b35dedb
+  (#2038 closed 3862f127, #2057 closed accf843c, #2062 merged 64a6cc0d at
+  29c3d1f1) was already refreshed a fourth time (#2124 merged a9717536 at
+  e6f11785) and is invalidated again on 203ecd66ec3b (d9e1f3df, state=check,
+  fifth attraction) while all 5 dedicated evidence files and its own
+  catalog.json family entry (labelled-return-bands-sparse) remained identical
+  (catalog.json families grew 9 -> 11 -> 19). Across all 108 editorial receipts
+  on 203ecd66ec3b, 10 are fingerprint-invalidated: 9/10 are sterile shared-file
+  churn with zero edits to the delta or its dedicated files (4x
+  frontier/atlas/catalog.json with all 4 own family entries byte-identical,
+  3x docs/journal/decisions.md pure append +33/-0 and +12/-0, 1x
+  frontier/dead-ends.tsv pure append +5/-0, 1x frontier/tools/frontier.py),
+  while 1/10 (febebceb) is a genuine material edit to dedicated registration
+  renewal-s4-registration.md (b9a0c282 -> 20e27a2c, positive control that must
+  remain invalidated). Root cause: editorial_pressure.py:68,77 (mine_work) and
+  133,140 (discover) hash whole-file blob SHAs for every path matched in a
+  delta's evidence header.
+- **Resolved vs live linked dependencies on 203ecd66ec3b:** #2061/#2053 (blog
+  admission bug) is resolved (#2107 e62278da added trunk_card_path to
+  admission_shaped and take_review; #2053 merged c8396ce6) — retain only as a
+  historical fixture. #2058 merged. #2048 (PERFORMANCE-POLICY.md §2a merged,
+  performance-tradeoff-pressure still idea) and #2054 (research-intent policy
+  merged, research-intent-pressure still idea) are live merged-policy-without-
+  enforcement fixtures; #2042 remains open (4f714125, Claim: none). convergence.py
+  (chains_from_state, lines 284-351) currently senses only result_to_release,
+  release-* and decision+needs_louis chains, with zero policy-to-operation or
+  sterile-recurrence sensing.
+- **Narrowed two-seam implementation plan:** avoid holding all 8 paths at once.
+  (1) *Entry-scoped editorial fingerprinting* (editorial_pressure.py,
+  test_editorial_pressure.py; sequence with #2042): scope catalog.json to
+  referenced family/target entries and append-only ledgers (dead-ends.tsv,
+  decisions.md) to referenced rows/sections, failing closed to the full blob on
+  unmatched, modified or unreadable entries while preserving dedicated-file and
+  corpus invalidation (febebceb positive control).
+  (2) *Policy-to-operation and sterile-recurrence sensing* (convergence.py,
+  test_convergence.py, plus minimal read-only wiring into pressure_relief.py /
+  frontier.py sequenced after open #2215 regulatory-demand-projection).
+- **Why retained at idea now:** master is at 12/12 open claims (max_open_claims
+  = 12) and overlapping PRs #2215 (integration) and #2042 (open) are in flight.
+  Admit once an open slot clears, narrowing owned_paths to the seam taken first.
+  Frozen stop_test and done_when remain byte-identical.
+
+Owner direction, 2 December (morning activity audit, see docs/journal/2026-12-02-administrative-displacement-recovery.md): use this existing refinement as the one consolidated implementation packet for the observed administrative pathologies. The owner wants administrative work amortised within a participant's bounded contribution, leaving capacity for executable mathematical and decoder investigations. Work serially through the seams after ordinary acquisition and independent exact-head review; if a seam requires different ownership, narrow/transfer the existing obligation or reuse its already-registered claim, not a new repair programme.
+
+1. Immediate relief: verify the reversible routine_mining=false implementation after integration. It defers blanket per-delta checks while retaining evidence-linked findings, known gaps, existing owners and handoffs. The lasting repair is relevant-evidence fingerprinting and bounded grouped assessment. Implement entry/section-scoped fingerprints against the 108-receipt audit, with migration recognising a prior whole-blob receipt only where its old relevant evidence can be reconstructed and proven equal. Unknown/missing/ambiguous evidence remains visible, never falsely settled. Preserve true source/corpus changes and positive result discovery. Do not reset the baseline or cause an all-history refresh.
+
+2. Bounded administrative batching: permit one ordinary take one contribution to dispose of several short related administrative items sharing source snapshot, cause, relevant context or integration path. Use existing atomic acquisition and exact-head checks for each target; acquire/process/release sequentially, one active administrative reservation at a time, refreshing relevant observations. One combined evidence/delta/PR where compatible low-risk records and existing admission/identity rules permit; otherwise normal sequential integrations with one compact final summary rather than new PRs merely certifying each merge. Do not combine unrelated implementation/authority changes, extend custody/budget clocks, preempt owners, appoint a standing admin role or recruit per receipt. Proposed initial bound: 30 minutes or 8 related routine items, whichever comes first, stopping earlier on exhausted eligible work, changed evidence, genuine blocker, quiet or lifecycle boundary. A reviewable allocation policy, not additional spend or native authority. Genuine P1 obstructions keep the smallest eligible remedy. Research retains its larger multi-variant envelope. Deduplicate receipts by exact contribution, PR head, disposition and scope (#2187/#2188 motivating duplicate). Reuse passive evidence and existing consolidation/integration machinery.
+
+3. Restore executable research supply. #1940's parked reservation blocks four open decoder investigations and occupies a fifth admission slot while awaiting i9. Its current GitHub PR diff modifies only src/lib.rs, BUT the frozen control cc2dfab6... to candidate d7335292... comparison genuinely modifies lib.rs, open.rs, parallel.rs and read.rs. Do not blindly narrow the live hold. Check exact current trunk/candidate/frozen-control trees, evidence pins, semantic/recipe dependencies and revalidation cost. Prefer holder-authorised evidence-preserving narrowing or handoff; prospective phase-aware parking protects exact changed scope plus justified dependencies, with no edit permission until reacquisition and revalidation. If not safe, use existing consolidation/admission to move genuinely unavailable claims to blocked/idea while carrying obligations and admitting independent nonconflicting research. Compare actual acquirable supply, not nominal slots. No raised caps, weakened ancestry/quiet/ownership/production gates, changed pins, cancellation of legitimate waits, live hold revocation or altered verdicts. Expiry alone is not abandonment.
+
+4. Stop administrative self-attraction. Unchanged scoped defects or repeated full-cap admission attempts must not attract more work solely because shared files/receipts changed. Preserve meaningful new evidence and scrutiny; group consolidation by cause and expose real shared dependencies and smallest eligible relief. Report owner-only external dependencies once with exact pins. Coordinate #2215 regulatory projection, #1816/#2207 terminality, #2222 instruction loading and #2042, without implementing their scopes twice. The existing claim remains idea until ordinarily admitted; no new slot or autonomous launch.
+
+Freeze paired prospective fixtures: (a) one participant can dispose of a bounded set of routine records without weakening ownership/review or duplicating receipts, and a contention loser does not redo another participant's work; (b) unchanged disposition, irrelevant shared changes and unchanged full-cap blockage do not re-attract, but material change and available admission do; (c) replay #1940 with exact current and frozen-control diffs, preserve legitimate evidence, show a research action becoming acquirable or the precise remaining blocker; (d) separate evidenced admin and research eligibility without inferred headroom, arbitrary quotas or a global pause; (e) report before/after acquirable research actions, admin obligations resolved per contribution, unique versus repeated dispositions and observed latency where available, not inferred tokens. Prior frozen stop_test is unchanged. One cohesive repair, smallest safe seam first.
+
+"""
+why = """
+The current swarm detects unfinished tasks better than unfulfilled intentions:
+authorised rules can remain unimplemented while agents repeat administrative
+assessments of unchanged substantive findings. Completion and convergence should
+attract the smallest repair of the cause and decay on real relief.
+"""
+stop_test = """
+Freeze hermetic fixtures before implementation: verified owner direction with
+unintegrated policy, merged prose but missing enforcement, ready reviewed
+implementation, actual verified relief, properly authorised supersession,
+unknown authority, held/blocked/unknown dependencies, and several roots sharing
+one remedy. Show stable deduplicated attraction through actual existing
+acquisition and no inferred permission, fabricated supply or automatic launch.
+Replay recurring same-topic assessments with unrelated catalogue changes;
+unchanged relevant evidence must not re-attract once dispositioned, but changed
+relevant entries, source pins, corpus/post content where material, or unknown
+evidence must not be silently marked settled. Legitimate scientific iteration,
+new evidence, independent review and genuinely distinct corrections are not
+sterile recurrence. Receipt writes must not self-trigger. Test existing
+convergence/editorial/pressure-relief and frontier integration, including cap,
+quiet and ownership; no live launch, spend, publication or frozen gate changes.
+Read-only demonstration on actual current policy and recurrence evidence with
+truthful blockers. Independent scrutiny of any authority/gate enforcement.
+"""
+done_when = """
+Reviewed deterministic refinements in existing pressure machinery, with
+reproducible fixtures and observed or bounded verified relief, or an exact
+scoped obstruction. No duplicate programme/editorial implementation or
+claimed operational completion from documentation alone.
+"""
+premises = ["docs/journal/2026-12-01-sharpen-existing-pressures.md", "frontier/claims/convergence-pressure.toml", "frontier/claims/ship-completion-pressure.toml", "frontier/claims/pressure-relief-enablement.toml", "frontier/EDITORIAL.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2042", "https://github.com/lmmx/mibz2/pull/2048", "https://github.com/lmmx/mibz2/pull/2054", "https://github.com/lmmx/mibz2/pull/2061", "https://github.com/lmmx/mibz2/pull/2062"]

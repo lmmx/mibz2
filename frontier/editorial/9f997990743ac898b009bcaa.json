@@ -1,0 +1,10 @@
+{
+  "topic": "9f997990743ac898b009bcaa",
+  "evidence_fingerprint": "e70954006bce3dce4f04928b0784eb82f6dd9d29cf08edba1e7a1840c493ecb1",
+  "blog_tree": "9fb4b54582419b84e0dae062796a2f627b144081",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-12-02-cutting-the-bwt-into-cache-sized-slabs.md": "563ac995911903c7beb33ce58e75cdf1a9759ef7"
+  },
+  "reason": "Covered by the discovery post 'Cutting the BWT into cache-sized slabs, exactly and in near-linear time' (2 December 2026): the band-overlap edge bound |E| = 2B - 1 - c <= 2B - 1 proved by two tilings on a worked seven-row example; one Monge defect per rewarded edge, placing locality partitioning in Chen's (B + r) log^3 B regime; the exact Monge / sparse / intermediate / dense / anti-Monge census across partition costs with the (1,5,1) and single-merge counterexamples; full-block solver timings on the 2-vCPU VM; and the real-BWT locality witness with the core-and-dust caveat (a half split ties on Wikidata) and the 3.6x-5.4x lift over random mixing at 85-150 KiB slabs. Scope caveats kept in the body: offline mathematics and VM optimiser timings only, no decoder change, no i9 evidence. Supersedes the earlier gap disposition."
+}

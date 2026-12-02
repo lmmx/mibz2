@@ -1,5 +1,7 @@
 # The team's standing rules (APPROVED by Louis, 2026-11-06)
 
+**Current operating authority (owner direction, 1 December 2026).** The autonomous frontier has no coordinator or assigned roles. Read the compact [frontier loop](../../frontier/README.md) and [capability research approach](../../frontier/CAPABILITIES.md); load the [operations runbook](../../frontier/OPERATIONS.md) for the action. Those current instructions govern execution and research granularity. Historical coordinator/channel/role wording below does not recreate a role, routing or approval requirement. The substantive B5/C2/C6 protections, material-objection resolution, performance acceptance and RULES D boundaries retain their existing meaning. This transition changes neither a frozen verdict nor a production gate.
+
 These are the rules that decide who may decide what in the mibz2 agent team: the Coordinator,
 the Optimiser, the Guardian, the Researcher and the Observer. The standing objective is
 STEWARDSHIP.md's: **a measurably faster, correct production decoder, properly released.**

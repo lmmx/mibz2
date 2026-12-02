@@ -44,7 +44,8 @@ about. That sentence is the blog card's `news`, and its kind is `discovery`, `ad
 - **Methodological development (owner direction, 1 December 2026):** a materially new research
   approach actually in use is news even before its intended outcome is established. Explain the
   previous approach, the new intellectual framing or search strategy, concrete use and remaining
-  uncertainties. Do not confuse this with a speculative plan, routine work organisation or an
+  uncertainties. An explicitly owner-committed redefinition grounded in actual changes may be
+  explained now, clearly distinguishing the commitment from implementation and observed effects. Do not confuse this with a speculative plan, routine work organisation or an
   experiment diary. Check coverage and update the original introduction when new evidence
   materially changes its conceptual account. The introduction is also durable shared context
   for later research participants, but must still be written for an outside reader.

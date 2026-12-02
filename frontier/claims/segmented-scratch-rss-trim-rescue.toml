@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "open"
+status = "blocked"
 expected_utility = 3
 owned_paths = ["src/bwt.rs", "src/runs.rs", "src/coop.rs", "src/trace.rs", "src/parallel.rs"]
 mechanisms = ["segmented-scratch-arena"]
@@ -20,6 +20,12 @@ Three findings since Gate 3 define a clean, standalone rescue on current `master
    - *Standing policy bars (synthesis 43):* `PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain") accepts `>= 10%` primary peak RSS reduction (95% CI wholly below `0.90x` on `text` 1T and/or 8T, where fallback `SegScratch` executes; note `wikidata` 8T routes mostly to `OpenCells`, while `wikidata` 1T/4T hits fallback), zero primary wall regression beyond noise, and secondary wall losses `<= 5%` point (rule 3; do not use a `<= 1.02` secondary bar that fails on null layout draws; `#1573`'s 5-6% `random` exception requires a primary speed gain and does not apply to a pure memory gain).
 
 Rebase `e377971c` onto current `master`, re-verify Gate 2 in full (including `wikidata` and `--features forward-anchor-lanes` parity), freeze a C6 i9 adoption registration under `PERFORMANCE-POLICY.md` §2 before any new data, get one independent C6 review, queue on the i9, and land if it passes.
+
+Readback and re-lineage, 2 December 2026. PR #1819 (`0e422376` vs `a176654b`) ran its frozen C6 registration on the physical i9 and returned a valid **STOP** (origin/evidence `485aec45`, `segmented-scratch/run-20261130T180042Z.tar.gz`, SHA-256 `da0d4b7d...7d74` re-verified; registration byte-identical; 36/37 gates; only `pattern/1` secondary wall `1.1225 [1.0841, 1.1623]`). That STOP is immutable (C2; dead-ends row). PR #1872 read it back but marked this claim `done` with `pr = 1819`, which deadlocked integration (take-review refused the card naming closed #1819; claim refused the pending #1872) and conflicted with the owner's direction on #1872 (1 December 2026): preserve the STOP and readback, but rescue the mechanism, considering the isolated `pattern/1` trade-off (+12.25%, 41.70 -> 46.85 ms) under a separate production-admission route (PERFORMANCE-POLICY §2a as proposed in #2048). The claim therefore stays **open** for that route. Do not relabel #1819 or rerun its registration.
+
+Next step for the holder: a fresh current-master candidate of the same mechanism (cherry-pick of `0e422376`'s source diff), with Gate 1 safety/exactness on the exact head, independent C6/production-admission review naming the bounded `pattern/1` exception, and current paired i9 evidence where the production rules require it. `segmented-scratch-decoupled-flush-rescue` (idea) remains the alternative if the trade-off is declined or a cheaper decoupled flush removes the instruction overhead; it is not a prerequisite.
+
+Deferred 2 December 2026 (consolidation, owner-directed administrative displacement repair; delta `2026-12-02-research-supply-1940-deferral.md`, checked on master `ddf43867`; frozen `stop_test` and `done_when` unchanged): status `open` -> `blocked`. This claim's next step edits `src/parallel.rs`, which the parked integration hold `low-thread-open-unification` (PR #1940, head `d73352924abc07102f7e9c8e1198f26f991570d7`) genuinely changes: the candidate differs from its frozen control `cc2dfab6bcea4dea8fcfea4856980b979f5ba907` in `src/lib.rs`, `src/open.rs`, `src/parallel.rs` and `src/read.rs`, and master has no `src/` commit since that control, so neither the hold nor this claim can be narrowed without invalidating the queued C6 comparison. The hold waits on the external i9 bundle for `bench-low-thread-open-i9` at `d7335292`; until it returns, this claim was an unacquirable open slot. Obligation carried unchanged. Reopen through ordinary consolidation once `hold/low-thread-open-unification` is released or #1940 is terminal and an open slot exists; no evidence, pin, gate or verdict changed.
 """
 why = """
 Optimise and rescue (CLAUDE.md, 27 November 2026) and PERFORMANCE-POLICY.md §2 ("A memory gain is a gain"): `e377971c` is already exact, Miri-clean (6/6, 0 UB), cuts `unsafe` by 26 lines, bounds `trace::totals(&l).max`, merges cleanly onto current `master`, and measured -12.7..-16.5% primary `text` peak RSS with zero CPU cost. It stopped only on overly tight VM secondary ratio bars whose denominator was machine-dependent. Admitting this clean rescue also supplies the starved workstation validation queue with a ready, conflict-free i9 adoption candidate.
@@ -34,7 +40,7 @@ To be frozen by the taker before any new data (RULES C1a / C6; C2 never relaxed)
 Do not reuse Gate 3's (`2026-11-29-segmented-scratch-gate3.md`) or the dissection's data as evidence, and never re-run `segmented-scratch-rss-trim`'s stopped registration. Otherwise STOP and record a scoped row in `frontier/dead-ends.tsv`.
 """
 done_when = """
-Rebased onto current `master`, passing safety/exactness checks, independent C6 review, and its frozen i9 adoption gate, merged to `master` with updated `trace.rs` bounded footprint ledger and delta (or closed with a scoped `frontier/dead-ends.tsv` row).
+Rebased onto current `master`, passing safety/exactness checks, independent C6 review, and its frozen i9 adoption gate (or, after #1819's STOP, the owner-directed separate production admission under PERFORMANCE-POLICY §2a with its bounded `pattern/1` exception), merged to `master` with updated `trace.rs` bounded footprint ledger and delta (or closed with a scoped `frontier/dead-ends.tsv` row).
 """
 premises = [
   "docs/notebook/2026-11-29-segmented-scratch-gate3.md",
@@ -45,6 +51,11 @@ premises = [
   "frontier/dead-ends.tsv",
 ]
 links = [
+  "https://github.com/lmmx/mibz2/pull/1819",
+  "https://github.com/lmmx/mibz2/pull/1872",
+  "https://github.com/lmmx/mibz2/pull/2048",
+  "frontier/claims/segmented-scratch-decoupled-flush-rescue.toml",
+  "docs/notebook/2026-11-30-segmented-scratch-rescue-readback.md",
   "frontier/claims/segmented-scratch-rss-trim.toml",
   "frontier/claims/input-window-rss-trim-rescue.toml",
   "docs/notebook/2026-11-28-segmented-scratch-rss-dissection.md",

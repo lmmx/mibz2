@@ -1,0 +1,8 @@
+{
+  "topic": "0612092dba9bb6f83a8e87ee",
+  "evidence_fingerprint": "feeaa19849c73f96153c51d80c776e7d32a58371a7a6b9ba36d4d60aee457792",
+  "blog_tree": "9fb4b54582419b84e0dae062796a2f627b144081",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "Internal swarm-custody consolidation on the idea claim pulse-durable-terminal-receipts, with no decoder execution, measurement, shipped change or demonstrated positive result. The delta retains the claim at idea and narrows its implementation boundary: the hosted runtime exposes current status and reactivation but no durable completion event or reactivation history, so a persisted terminal assertion is not proof of continued validity after reconnect; and stopped runs carry a second guard (_recovery_lineage rejecting descendants of a stopped record) besides pulse_retire's refusal, so removing the first guard alone cannot admit late evidence. These are scoped design constraints on an unimplemented repair, validated only by two existing hermetic regressions. The notebook it cites (docs/notebook/2026-12-02-terminal-receipt-boundaries.md) is not on master at this assessment. Process and launcher bookkeeping is not blog news (frontier/README.md, 'The blog board'; frontier/EDITORIAL.md). Corpus checked at blog tree 9fb4b545824 (69 dated posts): no post discusses terminal receipts, pulse_retire or recovery lineage; the custody posts (2026-11-26-dropping-the-coordinator.md, 2026-12-01-letting-go-1-from-coordinator-to-custodian.md) describe launcher custody at the level a reader needs. An implemented, independently verified terminal-evidence contract would be assessed afresh."
+}

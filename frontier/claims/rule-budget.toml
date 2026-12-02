@@ -4,10 +4,10 @@ kind = "decision"
 zone = "smooth"
 needs = ["shell"]
 priority = 3
-status = "idea"
+status = "done"
 owned_paths = []
 mechanisms = ["frontier-rule-budget"]
-needs_louis = "RULES D (rule changes): adopt asoc-autom's discipline for frontier/README.md's brief section and CLAUDE.md, 'When you add a rule here, delete one. check stays at five checks or fewer' (asoc-autom AGENTS.md, 'Keeping this light'). Evidence: the brief section is now about 16 KB, its four top paragraphs (workstation supply, result-to-release, release completion, swarm) each restate standing authority already in CLAUDE.md. Recommended: adopt in a soft form, that a PR adding a paragraph to the brief section names the paragraph it retires or folds, or says why none can go; no hard count; a one-time consolidation pass under its own claim, preserving meaning, reviewed by a different agent."
+needs_louis = ""
 question = """
 Should the frontier adopt a rule budget, and if so in what form?
 """
@@ -18,7 +18,7 @@ stop_test = """
 Louis's decision recorded verbatim in a delta.
 """
 done_when = """
-Decided and, if adopted, a consolidation claim opened.
+Owner adopted directly on 1 December 2026 and authorised implementation in the same contribution: the compact entry loop and on-demand operations runbook consolidate the instructions without a further administrative claim. Verbatim direction is recorded in the journal and the implementation delta; frozen stop_test is unchanged.
 """
 premises = ["frontier/README.md", "CLAUDE.md"]
 links = ["https://github.com/qu-reeds/asoc-autom/blob/master/AGENTS.md"]

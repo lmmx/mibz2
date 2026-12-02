@@ -1,10 +1,10 @@
 {
   "topic": "184e04f5926435025b176ba6",
   "evidence_fingerprint": "b47f454f1e139d2d50f3d674425472af57d538f336af9eced816163bfe564033",
-  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
-  "disposition": "update",
+  "blog_tree": "bbc7efc1aba8e9f7b250bfcc6a23f8ecc1cd5ad6",
+  "disposition": "covered",
   "posts": {
-    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "365c1313721e8cc1980a5837fedef3407767eb1f"
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "861e23d1beb51198b3b2b415882a30841e6b3ad8"
   },
-  "reason": "Section 2 already shows ordinary text slowing beyond six workers on the i9 and describes a separate Markdown turbo-ramp effect. Add the later pinned-core measurement alongside the follow-up fill-rate assessment (13358d75f06acdef2082a871) to distinguish the causes. On one generated text corpus, eight workers took 60.0 ms on eight cores and 66.7 ms on ten. Their median core clock, measured with cycles and task-clock from the same process, was 4.882 GHz in both cases. Across the four event groups, the ten-core runs consumed 25–32% more cycles, and non-L3 stall per L1D miss rose from 8.1 cycles at six workers to 10.8 at eight workers on eight cores and 16.3 on ten. At six workers the corresponding times were 55.4 and 55.9 ms. This gives the reader a measured example of extra cycles at steady core frequency and a six-worker reference. The November 28 clock-modes article measures pauses between runs, and the November 30 run-length expander article covers a different decoding stage without multi-worker text-walk counters. Preserve those findings and the earlier Markdown result. These whole-process counters leave the uncore clock and the benefit of a walk cap unmeasured."
+  "reason": "Covered in the dated 2 December 2026 update at the end of Section 2 ('where the extra processor time goes', PR #2173) of docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md: conveys the steady same-process core-clock finding from docs/notebook/2026-11-30-explore-walk-cliff-clock/tables.txt (origin/evidence 93df8c47), stating that the core clock held at about 4.88 GHz in every cell so extra processor cycles and memory stalls rather than a turbo-frequency drop caused the 60.0 to 66.7 ms slowdown at eight workers while six workers stayed flat at about 55.5 ms on both eight and ten cores, with corpus scope and the unbuilt walk-concurrency cap kept explicit."
 }

@@ -1,13 +1,11 @@
 {
   "topic": "388dbd8a7f3e19e9d5006ad3",
-  "evidence_fingerprint": "477012f1dc9ac345ee69a513e0e9c818171b0b9676c44482a91ad21f459b8766",
-  "blog_tree": "594ffce3df3da14e0710be31281cd567f7d81fc5",
+  "evidence_fingerprint": "b23978978f3d7cfbdcd75948f7f6b1364a5af3b01601401a2380afabce7802b8",
+  "blog_tree": "59b867fea34578b511ecf4961075aef98f866a2b",
   "disposition": "covered",
   "posts": {
-    "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "3d4f2be015481c62ad4189979460af1d9cef3b58",
-    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "bdabc7af2a541d48d710f3bb8c96303d20dcbef3",
-    "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md": "8fbfc1430fff809d83879fe05ee23323d51e3428",
-    "docs/site/blog/2026-11-28-four-lanes-forward.md": "04962cfaef803c59d202e483ef36cb824f7bc888"
+    "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "64c0a2b75214f240406ed779ebf305f70363df7d",
+    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "6cf3b886c808f4cd9ca5f9647d33c8876b6f639c"
   },
-  "reason": "Complementary bottlenecks (Takeaways, §5, §7, §8, and Sources) and From bottlenecks to better algorithms (introduction, §10, and Sources) now label the original 195/189/184/125 ms eight-worker matrix as the 25 November decoder baseline, link with dated 30 November updates to section 3 of Walking the Burrows–Wheeler cycle forward across four lanes and section 4 of How shrinking one thread's scratch memory sped up a different thread (99.1% excess scanner cycle removal, 4.96 GB/s pinned-scanner throughput), and note that a current full ideal-parts matrix on the changed decoder still awaits measurement."
+  "reason": "Reassessed after frontier/DECODER.md changed in 85b6583a (60aa1789 -> fcce4447) and PR #2053 updated the 28 November four-lane posts (blog tree 59b867fea345); the other four linked evidence/use/activity paths and both cited 26 November posts are unchanged. Complementary bottlenecks (Takeaways, §§3-6, §8, Sources) and From bottlenecks to better algorithms (dated updates, §§2-3, §10, Sources) already convey every demonstrated part of the finding: the 25 November resolution-VI factorial matrix and SxC complementarity (195 -> 125 ms together vs 3-6% alone), the 26 November zero-copy floor (5.2-5.7 ms pipeline residual), the 28 November four-lane flip and 80 KiB bounded-slab recheck (99.1% L3 scanner-cycle excess removed, 4.96 GB/s pinned scanner), and the 1 December v0.5.23 default promotion returning every shipped Wikidata plan to worker-bound balance (serial scan 140.0 ms vs worker/k 194.2, 170.0, and 155.6-164.4 ms), explicitly stating that a changed decoder needs its opportunity map re-established while a renewed full ideal-parts matrix still awaits measurement. The only new content in 85b6583a is the prospective 10 GB/s research target (~83.9 ms on 839 MB) framed as conditional arithmetic against the already-cited v0.5.23 reference (174.9 ms, 4.80 GB/s), not a new measurement or discovery, and frontier/model/receipt.json remains historical while ideal-parts-model-renewal (#2140) is blocked on ideal-parts-model-renewal-run (#2142)."
 }

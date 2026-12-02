@@ -39,7 +39,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_frontier.py .github/workflows/frontier.yml; then
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ bench/run-queue.sh tests/test_frontier.py .github/workflows/frontier.yml; then
             python3 tests/test_frontier.py
           fi
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_swarm.py .github/workflows/frontier.yml; then
