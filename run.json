@@ -5,11 +5,11 @@
   "custodian": "fe0dacf6c71f0f5d",
   "custody_deadline": "2026-12-02T12:40:52Z",
   "mode": "swarm",
-  "reason": "11:03Z sweep: 14 archived total (5 this sweep: completed, unpushed_work false, holds released); 6 remain: #4 #9 #13 #14 idle awaiting CI/integration, #6 running, #12 blocked on a session permission prompt to open a PR (blog/near-monge-partitions pushed); native archives=14; verified terminal retirements=0; outstanding custody=6",
+  "reason": "11:09Z sweep: no new completions; #4 #9 #14 idle awaiting CI on #2245/#2236/#2247 (open), #6 #13 running, #12 blocked on PR-creation permission prompt; native archives=14; verified terminal retirements=0; outstanding custody=6",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T10:40:52Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T11:02:26Z"
+  "updated_at": "2026-12-02T11:09:19Z"
 }
