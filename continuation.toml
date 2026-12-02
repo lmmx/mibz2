@@ -9,3 +9,6 @@ key = "scanner-two-lane-interleave--integrate-reviewed-evidence"
 next = "Acquire exact-head integration with current master client, verify all checks and statuses, squash merge PR #2204 with pre/post head-sha checks, then finish-review; review receipt is on the PR."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "ee74852ab75c"
+waiter_until = 1796207653
