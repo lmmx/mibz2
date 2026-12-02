@@ -1,0 +1,11 @@
+action = "packed-word-physical-screen"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796255862
+dep = "hold-free:composition-i9-transfer-screen"
+independent = false
+key = "decoder-composition--packed-word-physical-screen"
+next = "Investigation decoder-composition--packed-word-transfer-review: read PR #2407 at d5dcd5aed8ec34f1bf8047bddc590055c6f14758. Source f6922c9379fd072654de87416ab2e99fdfb79f4a; P1_full_k8_s32_w8 versus own C2_co12_s16_s8. Check if exact pair was already screened; otherwise acquire ordinary composition-i9-transfer-screen hold and verify before extending its existing driver, freezing combined source/input pins, 1/4/8/12 wall grid and duration under C5/C6, queueing once and reading archived wall evidence. No duplicate #2402/#2405; #2398 safety hold stands. Programme key used because continuation CLI rejects investigation IDs containing double hyphens."
+priority = 1
+state = "waiting"
