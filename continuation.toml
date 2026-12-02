@@ -9,3 +9,6 @@ key = "finish-review-recurring-moved-head--integrate-retained-idea"
 next = "Independently take-review the exact PR #2207 card-plus-delta consolidation; verify the retained idea and source evidence, run exact-head merge gates, preserve idea status, finish-review after merge, and record the disposition."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "3ff9bb51fd05"
+waiter_until = 1796207701
