@@ -56,3 +56,8 @@ bounded question; certificate construction on actual BWT data is not measured.
 Publication observation: initial branch creation push returned generic remote
 rejection '(failed)' and ls-remote showed no branch. No permission failure was
 stated. Registration commit still precedes implementation/data locally.
+Second ordinary push, after repository API reported push permission, returned the
+same generic failure; source commits were absent via GitHub API. No HTTP 403 or
+permission-denied reason was reported. Other peers can publish, so no systemic
+outage is inferred. The empty failed-launch output is named run1.stdout to avoid
+presenting an empty file as a JSON result; its bytes are unchanged.
