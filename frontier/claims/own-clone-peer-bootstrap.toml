@@ -1,0 +1,29 @@
+id = "own-clone-peer-bootstrap"
+title = "Own-clone peers must be able to find origin and the instructions from the brief alone"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+expected_utility = 2
+owned_paths = ["frontier/SWARM.md"]
+mechanisms = ["own-clone-peer-bootstrap"]
+needs_louis = ""
+question = """
+Incident `swarm/incidents:2026-12-02T104500Z-0d2d79.md` (finite swarm run `20261202T103947Z-0d2d79`): all six fresh-context peers, sent the verbatim own-clone brief `take one in your own clone: <DIR>`, reported the directory absent and asked for clone creation or task details. Their runtime working directory was `/workspace`, not the shared checkout, so no repository instructions loaded and `git remote` could not reveal origin. The custodian unblocked them by supplying the shared checkout's location and the origin URL, without assigning work.
+
+`frontier/SWARM.md` ("Shared-filesystem runtimes: own clones") says the peer's first act is `git clone --branch master --single-branch <origin URL> <DIR>`, but the brief carries only `<DIR>`, and the recipe never says where the peer's runtime should start. A peer can follow the recipe only if it starts somewhere the instructions and origin are discoverable.
+
+Smallest remedy to decide and verify: either (a) a launcher step that starts each peer with its runtime working directory at the shared checkout (inherit mode, no brief change; the peer reads the instructions and `git remote get-url origin` there, then clones and works only in `<DIR>`), or (b) the brief additionally names the origin, which is a second difference from the owner-fixed verbatim brief and so would need Louis. Prefer (a) where the runtime allows choosing the initial directory; record (b) as `needs_louis` only if (a) is impossible in a runtime that actually uses own clones.
+"""
+why = """
+Every own-clone launch in a runtime whose initial directory is not the repository costs one clarification round per peer and invites the custodian to say more than `take one`, which edges towards assignment. Six of six peers hit it in one batch.
+"""
+stop_test = """
+On a fresh peer started per the revised procedure, with no message other than the unchanged brief: the peer locates the instructions and origin, clones into the absent `<DIR>` and takes one without any custodian clarification. If no runtime that uses own clones can choose the peer's initial directory, STOP and record the brief-wording option as `needs_louis`.
+"""
+done_when = """
+A merged `frontier/SWARM.md` own-clone recipe change with the fresh-peer verification above, or a recorded `needs_louis` for the brief wording.
+"""
+premises = ["frontier/SWARM.md"]
+links = ["frontier/incidents/README.md", "frontier/claims/devbox-rustup-prewarm.toml"]
