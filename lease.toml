@@ -11,4 +11,4 @@ question = "Can collision-free streaming dyadic ranks certify shared labelled pe
 draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@1b9785669123b8780b2d2e334fce6ee4916bc6b2"]
 checkpoint = "research/shared-word-certification"
 base = "1b9785669123b8780b2d2e334fce6ee4916bc6b2"
-released = false
+released = true
