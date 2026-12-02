@@ -1,7 +1,7 @@
 id = "preflight-pinned-text"
 holder = "antigravity"
 instance = "e6c485b7782dbbfe"
-session = "c7751da3a351"
+session = "95e9b632cf0d"
 claimed_at = "2026-12-02T14:54:33+00:00"
 expires = "2026-12-02T23:26:38+00:00"
 owned_paths = ["bench/release_preflight.py", "bench/test_release_preflight.py"]
@@ -9,7 +9,7 @@ mechanisms = ["bench-corpus-pin"]
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
 released = false
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2272
 pr_head = "c311772ab18d59f8fd7dc8ff5a14dfcee31f5eb8"
 producer_instance = "ab09f94a940f6265"
