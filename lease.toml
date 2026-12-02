@@ -11,4 +11,4 @@ question = "Can cycle-ordered decoupled K-lane chase into a compact per-segment 
 draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/parallel-fused-open-pipeline/INVESTIGATION.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "decoder-composition--decoupled-open-pipeline@aba4d39fed36307fdc4e5f9b51e1c7ca6fd7a044"]
 checkpoint = "research/cycle-ordered-slab-simd-open"
 base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
-released = false
+released = true
