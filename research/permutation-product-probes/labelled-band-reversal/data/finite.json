@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "invalid": 8,
+    "paired_maps": 2372,
+    "seeded": 1000,
+    "single_maps": 31287
+  },
+  "failures": 0,
+  "giant_dag": {
+    "dag_nodes": 42,
+    "emitted_length": 3298534883328,
+    "literal_payload_bytes": 3,
+    "new_reverse_nodes": 0,
+    "prefix_hex": "61624361624361624361624361624361624361624361624361624361624361",
+    "reverse_prefix_hex": "43626143626143626143626143626143626143626143626143626143626143"
+  },
+  "noncancellation_words_hex": [
+    "61626261",
+    "6363"
+  ],
+  "seed": 20261202
+}

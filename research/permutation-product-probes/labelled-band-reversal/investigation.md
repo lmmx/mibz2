@@ -59,3 +59,31 @@ commit: ab82a939. This operation consumes the full-domain reference only; the
 stated sparse first-return adapter remains outside scope. The giant word is
 3 * 2^40 bytes (three-byte leaf doubled 40 times), a stronger size check than
 2^40, with the same traversal bound and no comparative timing claim.
+
+## Evidence and disposition
+
+Implementation commit 0054c5c2. Initial invocation did not run the checker because
+this environment has no /usr/bin/time. Replaced that external measurement wrapper
+with Python resource.getrusage and RLIMIT_CPU/RLIMIT_AS, preserving the frozen
+120-second/256-MiB limits. No implementation repair or failed mathematical arm.
+
+The first executed run passes: 31,287 exhaustive maps, 2,372 pairs, 1,000 seeded
+maps/DAGs and eight rejected invalid inputs. All n<=3 maps also exhaust starts
+and edge counts 0..2n+1; the two-cycle ab/c witness checks k=0..5 explicitly.
+Resource observation: 2.917 CPU seconds, 12,160 KiB peak RSS. No timing comparison.
+The deterministic finite.json SHA-256 is
+1644d11e4b3606ae180ae4e709fb2c1d51c47e0acd0149ea9ea7577a4f331f01.
+The giant-word case has length 3,298,534,883,328, 42 original DAG nodes, three
+literal payload bytes, zero added reverse nodes, and exact 31-byte prefixes in
+both directions. Full expansion was replaced with an exception to catch misuse.
+
+Verdict: exact structural operation, with reusable reverse_view, word_bytes and
+Walker.path. This resolves reversal semantics and storage, not bidirectional
+consumer performance. All proposed rules survive the finite falsifier and have
+the scoped mathematical arguments in the product receipt. Around 35 active
+minutes used including source reading, leaving about 55 of the 90-minute bound;
+no extra variant is justified to answer the now-resolved structural question.
+The next meaningful question is matched consumption of forward and reverse
+views on an existing labelled first-return product, with lane placement, entry
+coordinates, output order and both directories charged. Existing constructor
+and incubation claims can consume this operation; no production adoption follows.
