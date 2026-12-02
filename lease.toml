@@ -11,4 +11,4 @@ question = "Can exact byte ranges of composed labelled words be streamed in eith
 draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@460bed2c5f6de1b773fa58e0aeee76ccff84b551", "frontier/atlas/products/2026-12-02-labelled-band-reversal.md@460bed2c5f6de1b773fa58e0aeee76ccff84b551"]
 checkpoint = "research/labelled-word-range-views"
 base = "460bed2c5f6de1b773fa58e0aeee76ccff84b551"
-released = false
+released = true
