@@ -58,6 +58,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import tomllib
 import urllib.error
 import urllib.parse
@@ -738,6 +739,8 @@ def _trunk_scope(cid):
     The scope a damaged lease no longer states reliably: the claim it reserves still does.
     """
     name = cid.rsplit("/", 1)[-1]
+    def strs(v):
+        return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
     for d in ("claims", "blog"):
         rc, body = git("show", f"origin/master:frontier/{d}/{name}.toml")
         if rc:
@@ -746,11 +749,105 @@ def _trunk_scope(cid):
             c = tomllib.loads(body)
         except tomllib.TOMLDecodeError:
             return [], []
-        def strs(v):
-            return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
         paths = strs(c.get("owned_paths")) if c.get("zone") == "striated" else []
         return paths, strs(c.get("mechanisms"))
+    inv = split_investigation(name)
+    if inv:
+        # A damaged investigation lease no longer states its declared extras: keep its
+        # deterministic per-investigation directories and the programme's canonical surfaces.
+        rc, body = git("show", f"origin/master:frontier/claims/{inv[0]}.toml")
+        try:
+            p = tomllib.loads(body) if rc == 0 else {}
+        except tomllib.TOMLDecodeError:
+            p = {}
+        if is_programme(p):
+            own = [f"{r.rstrip('/')}/{inv[1]}/" for r in strs(p.get("investigation_roots"))]
+            return own + strs(p.get("shared_paths")), []
     return [], []
+
+
+# ---------------------------------------------------------------------------------------------
+# Research programmes and investigations (owner direction, 2 December 2026;
+# docs/journal/2026-12-02-adaptive-rhizome-capability-research.md).
+#
+# A programme claim (`programme = true`) is a non-exclusive entry point: it owns no paths or
+# mechanisms and is never held itself. A participant atomically acquires a distinct, bounded
+# investigation `<programme>--<slug>` on its own `hold/<programme>--<slug>`. The lease owns the
+# investigation's own `<root>/<slug>/` under each `investigation_roots` entry, any further path
+# it declares strictly inside a root or within the programme's canonical `shared_paths`
+# (exclusive, as every owned path is), and the narrow mechanism identities it declares.
+# Ordinary `conflicts`, the live-hold budget, quiet/drain, flags and dead-end verdicts decide
+# admission; there is no per-programme quota, catalogue or allocator.
+# ---------------------------------------------------------------------------------------------
+
+INVESTIGATION_SEP = "--"
+_SLUG_RE = re.compile(r"[a-z0-9](?:[a-z0-9]|-(?!-)){0,39}")
+_MECHANISM_RE = re.compile(r"[a-z0-9][a-z0-9:._-]{0,95}")
+INVESTIGATION_ATTEMPTS = 6  # admission-epoch races between distinct investigations are retried
+
+
+def is_programme(c):
+    """Whether a parsed claim is a research programme: an entry point, never a reservation."""
+    return isinstance(c, dict) and c.get("programme") is True
+
+
+def split_investigation(cid):
+    """(programme_id, slug) for an investigation id `<programme>--<slug>`, else None."""
+    if not isinstance(cid, str) or INVESTIGATION_SEP not in cid:
+        return None
+    prog, slug = cid.split(INVESTIGATION_SEP, 1)
+    if not _CLAIM_ID_RE.fullmatch(prog) or not _SLUG_RE.fullmatch(slug):
+        return None
+    return prog, slug
+
+
+def _str_list(c, key):
+    v = c.get(key)
+    return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+
+
+def _strictly_inside(path, root):
+    pp, pr = pathlib.PurePosixPath(path), pathlib.PurePosixPath(root.rstrip("/"))
+    return pr in pp.parents
+
+
+def investigation_scope(progs, slug, declared):
+    """(owned_paths, None) for an investigation, or (None, reason) for a refused declaration.
+
+    Each root contributes the investigation's own `<root>/<slug>/`. A declared path must lie
+    strictly inside a root (an earlier investigation's code it extends, a new receipt) or
+    within a canonical shared path; a whole root, its ancestors and any production path stay
+    outside a programme investigation and need their ordinary acquisition.
+    """
+    roots = [r for p in progs for r in _str_list(p, "investigation_roots")]
+    shared = [s for p in progs for s in _str_list(p, "shared_paths")]
+    if not roots:
+        return None, "the programme names no investigation_roots"
+    own = [f"{r.rstrip('/')}/{slug}/" for r in roots]
+    extra = []
+    for d in declared:
+        norm = d.strip().lstrip("/")
+        parts = pathlib.PurePosixPath(norm).parts
+        if not norm or ".." in parts or "." in parts:
+            return None, f"path {d!r} is not a plain repository path"
+        if not (any(_strictly_inside(norm, r) for r in roots)
+                or any(overlaps(norm, s) and not _strictly_inside(s, norm) for s in shared)):
+            return None, (f"path {d!r} is outside the programme's investigation roots "
+                          f"({', '.join(roots)}) and canonical shared paths "
+                          f"({', '.join(shared) or 'none'}); a whole root or a production path "
+                          "needs its own ordinary claim")
+        extra.append(norm)
+    return list(dict.fromkeys(own + extra)), None
+
+
+def _programme_history(pid):
+    """(scoped-failure rows, delta heads) recorded for programme `pid` or its investigations."""
+    def ours(claim_id):
+        return claim_id == pid or claim_id.startswith(pid + INVESTIGATION_SEP)
+    rows, _ = read_tsv_checked("dead-ends.tsv", DEAD_COLS)
+    failures = [r for r in rows[1:] if r and ours(r[0].strip())]
+    deltas = [(p, h) for p, _, h in heads("deltas", DELTA_HEAD) if ours(str(h.get("claim", "")))]
+    return failures, deltas
 
 
 ADMISSION_REF = "refs/heads/frontier-admission"
@@ -1682,7 +1779,8 @@ def review_projection(items, prs, error):
             for number, pr in sorted(group.items()):
                 state = "draft, not ready" if pr["draft"] else "open; integration gates apply"
                 notes = []
-                if cid not in by_id:
+                inv = split_investigation(cid)
+                if cid not in by_id and not (inv and is_programme(by_id.get(inv[0]))):
                     notes.append("claim not in this checkout")
                 if len(group) > 1:
                     notes.append("multiple open PRs for claim")
@@ -1720,7 +1818,10 @@ def check_pr_lineage(event_path, items):
         cid = claim_header(pr.get("body"))
         if cid is None:
             return "frontier PR needs its existing Claim: <id> or Claim: none first line"
-        if cid != "none" and cid not in {c["id"] for c in items}:
+        inv = split_investigation(cid)
+        if inv and is_programme(next((c for c in items if c["id"] == inv[0]), None)):
+            pass  # an investigation inside a programme carries its programme's lineage
+        elif cid != "none" and cid not in {c["id"] for c in items}:
             return f"PR Claim: {cid} has no claim or blog card in the checked tree"
         for c in items:
             if (
@@ -4280,6 +4381,24 @@ def _claim_field_errors(c):
     for key in _STR_FIELDS:
         if key in c and not isinstance(c[key], str):
             errs.append(f"{key} must be a string, not {type(c[key]).__name__}")
+    if isinstance(cid, str) and INVESTIGATION_SEP in cid:
+        errs.append(f"id {cid!r} must not contain '--' (reserved for programme investigations)")
+    if "programme" in c and type(c["programme"]) is not bool:
+        errs.append("programme must be a bool")
+    for key in ("investigation_roots", "shared_paths"):
+        v = c.get(key)
+        if key in c and not (isinstance(v, list) and all(isinstance(x, str) and x for x in v)):
+            errs.append(f"{key} must be a list of non-empty strings")
+        elif key in c and c.get("programme") is not True:
+            errs.append(f"{key} is meaningful only on a research programme (programme = true)")
+    if c.get("programme") is True:
+        if c.get("owned_paths") or c.get("mechanisms"):
+            errs.append("a research programme reserves no owned_paths or mechanisms; its "
+                        "investigations do (canonical surfaces go in shared_paths)")
+        roots = c.get("investigation_roots")
+        if not (isinstance(roots, list) and roots and all(
+                isinstance(r, str) and r.endswith("/") for r in roots)):
+            errs.append("a research programme needs investigation_roots: directories ending '/'")
     pr = c.get("pr")
     if "pr" in c and (type(pr) is not int or pr < 0):
         errs.append(f"pr {pr!r} must be a non-negative integer (0 for none)")
@@ -4731,6 +4850,7 @@ def brief(can, rules=False):
         if c.get("status") == "open"
         and c["id"] not in held
         and c["id"] not in pending
+        and not is_programme(c)
         and not c.get("needs_louis")
         and (not can or set(c["needs"]) <= can)
         and not any(_flag_matches(h, c["id"], c) for _, h in flags)
@@ -4785,6 +4905,8 @@ def brief(can, rules=False):
         )
     if c_lines and not elevated:
         print(c_title + "\n" + "\n".join(c_lines))
+    print("\n## Research programmes: non-exclusive entry points (acquire a distinct investigation)\n"
+          + "\n".join(programme_lines(claims, all_holds, can, flags)))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
     if other:
         print(
@@ -4799,6 +4921,44 @@ def brief(can, rules=False):
         print(f"- {p.name}: {h.get('claim')}, {h.get('outcome')} ({h.get('by')})")
 
 
+def programme_lines(claims, all_holds, can, flags):
+    """Attraction and saturation evidence for each open programme; never an allocation.
+
+    Shows the live investigations (their questions and held mechanisms), recorded scoped
+    failures and recent findings, so a participant can judge whether a materially different
+    hypothesis remains. Equivalent mechanisms and paths are refused at acquisition.
+    """
+    out = []
+    progs = [c for c in claims if is_programme(c) and c.get("status") == "open"]
+    live_inv = {k: v for k, (_, v) in all_holds.items()
+                if live(v) and not v.get("_malformed") and split_investigation(k)}
+    for p in sorted(progs, key=lambda c: (c.get("priority", 9), c["id"])):
+        pid = p["id"]
+        blocked = ("needs Louis" if p.get("needs_louis")
+                   else "open flag" if any(_flag_matches(h, pid, p) for _, h in flags)
+                   else "needs " + ",".join(sorted(set(p.get("needs", [])) - can))
+                   if can and not set(p.get("needs", [])) <= can else "")
+        inv = {k: v for k, v in live_inv.items() if pid in (v.get("programmes") or [])}
+        failures, deltas = _programme_history(pid)
+        out.append(f"- {pid} (P{p.get('priority')}): {len(inv)} live investigation(s), "
+                   f"{len(failures)} scoped failure(s), {len(deltas)} delta(s)"
+                   + (f" [{blocked}]" if blocked else ""))
+        for k, v in sorted(inv.items()):
+            q = str(v.get("question", ""))
+            out.append(f"  - {k}: {v.get('holder')} until {v.get('expires')}; "
+                       f"mechanisms {', '.join(v.get('mechanisms') or [])}"
+                       + (f"; {q[:140]}{'...' if len(q) > 140 else ''}" if q else ""))
+        for path, h in deltas[:2]:
+            out.append(f"  - recent: {path.name} ({h.get('claim')}, {h.get('outcome')})")
+    if not progs:
+        return ["- none"]
+    out.append("Enter with `claim PROGRAMME --investigation SLUG --mechanism NARROW-ID "
+               "--question '...'` [--path P] [--across OTHER]. Choose a materially different "
+               "hypothesis or connection; a held mechanism or path is refused, a scoped failure "
+               "invites only a changed mechanism. The live-hold budget, not a quota, bounds concurrency.")
+    return out
+
+
 def claim(cid, by, hours, consolidate=False):
     """Acquire a hold on `cid`, atomically, on origin.
 
@@ -4811,6 +4971,10 @@ def claim(cid, by, hours, consolidate=False):
     if state in ("quiet", "drain"):
         sys.exit(f"not acquired: {words}")
     c = item(cid, fetch=False)
+    if is_programme(c) and not consolidate:
+        sys.exit(f"{cid} is a research programme: a non-exclusive entry point, never held itself. "
+                 f"Acquire a distinct bounded investigation in it: `claim {cid} --investigation SLUG "
+                 "--mechanism NARROW-ID --question '...'` (frontier/CAPABILITIES.md)")
     allowed = ("open", "idea", "blocked") if consolidate else ("open",)
     if c.get("status") not in allowed:
         sys.exit(f"{cid} is {c.get('status')}, not {' or '.join(allowed)}"
@@ -4894,6 +5058,126 @@ def claim(cid, by, hours, consolidate=False):
     print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
     if c.get("premises"):
         print(f"premises to re-read first: {', '.join(c['premises'])}")
+
+
+def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), across=(), question=""):
+    """Atomically acquire one bounded investigation `<prog_id>--<slug>` (see is_programme).
+
+    Distinct investigations share no lock but the admission epoch, so losing an epoch race to
+    a different investigation is retried from fresh state; a real conflict is never retried.
+    """
+    hours = lifetime(hours)
+    if not _SLUG_RE.fullmatch(slug or ""):
+        sys.exit(f"investigation slug {slug!r} must be 1-40 lowercase letters, digits or single '-'")
+    cid = f"{prog_id}{INVESTIGATION_SEP}{slug}"
+    question = " ".join((question or "").split())
+    if not question:
+        sys.exit("state the investigation's bounded question with --question; it is recorded on the lease")
+    mechanisms = list(dict.fromkeys(m.strip() for m in mechanisms or [] if m.strip()))
+    if not mechanisms:
+        sys.exit("name the investigation's conflicting mechanism(s) with --mechanism, as narrowly as honest")
+    _fetch_master(strict=True)
+    state, quiet_at, words = rest_state()
+    if state in ("quiet", "drain"):
+        sys.exit(f"not acquired: {words}")
+    pids = list(dict.fromkeys([prog_id, *across]))
+    progs = []
+    for pid in pids:
+        p = item(pid, fetch=False, required=False)
+        if not is_programme(p):
+            sys.exit(f"{pid} is not a research programme (`programme = true`); claim it ordinarily")
+        if p.get("status") != "open":
+            sys.exit(f"programme {pid} is {p.get('status')}, not open")
+        if p.get("needs_louis"):
+            sys.exit(f"programme {pid} needs Louis: {p['needs_louis']}")
+        if open_flags(pid, claim_data=p, fetch=False, strict=True):
+            sys.exit(f"programme {pid} has an open flag; resolve it first")
+        progs.append(p)
+    claimed = {c.get("id") for c in load("claims")} | set(pids)
+    for m in mechanisms:
+        if not _MECHANISM_RE.fullmatch(m):
+            sys.exit(f"mechanism {m!r} must be lowercase letters, digits, ':', '.', '_' or '-'")
+        if m in claimed:
+            sys.exit(f"mechanism {m!r} names a whole claim or programme; name the conflicting "
+                     "mechanism itself (a broad reservation is not bypassed by renaming it)")
+    owned, why = investigation_scope(progs, slug, paths)
+    if owned is None:
+        sys.exit(f"refused: {why}")
+    if cid in _dead_end_ids():
+        sys.exit(f"refused: {cid} has a terminal verdict in dead-ends.tsv; a distinct rescue is a "
+                 "new investigation with a changed substantive mechanism")
+    if open_flags(cid, claim_data={"owned_paths": owned}, fetch=False, strict=True):
+        sys.exit(f"{cid} has an open flag on its id or paths; resolve it first")
+    carried = []
+    if github_repository():
+        prs, error = read_open_prs()
+        lines, pending = review_projection([], prs, error)
+        if lines[0].startswith("- UNAVAILABLE:"):
+            sys.exit("cannot verify pending work before acquisition")
+        carried = [pr["number"] for pr in prs if claim_header(pr.get("body")) == cid]
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
+    for attempt in range(INVESTIGATION_ATTEMPTS):
+        admission = admission_snapshot()
+        all_holds = holds()
+        if any(live(v) for _, v in all_holds.values()):
+            all_holds = reconcile_integrations(all_holds, fetch_master=False)
+        if sum(budgeted(v) for _, v in all_holds.values()) >= reservation_limit():
+            sys.exit("refused: the live-hold budget is full (max_live_holds); take nothing, "
+                     "or help finish something held")
+        sha, lease = all_holds.get(cid, (None, None))
+        if lease and lease.get("_malformed"):
+            sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); it fails closed")
+        if lease and live(lease):
+            sys.exit(f"refused: investigation {cid} is held by {_holder_words(lease)} until "
+                     f"{lease['expires']}; choose a distinct investigation")
+        hit = conflicts(cid, owned, mechanisms, all_holds)
+        if hit:
+            k, holder, shared = hit[0]
+            sys.exit(f"refused: {cid} would share {shared} with live hold {k}, held by {holder}; "
+                     "choose a materially different mechanism or path")
+        t = now()
+        new = {
+            "id": cid,
+            "holder": by,
+            "instance": instance,
+            "session": secrets.token_hex(6),
+            "claimed_at": t.isoformat(),
+            "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
+            "owned_paths": owned,
+            "mechanisms": mechanisms,
+            "programmes": pids,
+            "question": question,
+            "base": git("rev-parse", "origin/master")[1],
+            "released": False,
+        }
+        ok, out = write_lease(cid, new, sha, sha, admission)
+        if ok:
+            break
+        # Lost to someone: if it was this investigation, the loss is final; if it was only
+        # the shared epoch (another acquisition), re-decide from fresh state.
+        _, again = holds().get(cid, (None, None))
+        if again and live(again):
+            sys.exit(f"not acquired: {cid} was acquired by {_holder_words(again)} first")
+        time.sleep(0.05 + secrets.randbelow(400) / 1000 * (attempt + 1))
+    else:
+        sys.exit(f"not acquired after {INVESTIGATION_ATTEMPTS} admission races; refresh and retry:\n{out}")
+    print(f"acquired investigation {cid} until {new['expires']}; your session is {new['session']}")
+    if words:
+        print(words)
+    print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
+    print(f"owns paths: {', '.join(owned)}; mechanisms: {', '.join(mechanisms)}")
+    if carried:
+        print(f"note: open PR(s) {', '.join('#' + str(n) for n in carried)} declare this "
+              "investigation; you now carry them")
+    for pid, p in zip(pids, progs):
+        failures, _ = _programme_history(pid)
+        if failures:
+            print(f"scoped failures in {pid} (read before spending): "
+                  + "; ".join(f"{r[0]} {r[1]}" for r in failures[-5:]))
+        if p.get("premises"):
+            print(f"{pid} premises to re-read first: {', '.join(p['premises'])}")
 
 
 def mine(cid, session, all_holds=None):
@@ -5514,6 +5798,15 @@ def _build_parser():
     p_claim.add_argument("--by", required=True, type=_nonempty, help="agent kind claiming the hold")
     p_claim.add_argument("--hours", default="8", help="lease duration in hours (0.1..24)")
     p_claim.add_argument("--consolidate", action="store_true", help="hold an idea/blocked claim for consolidation")
+    p_claim.add_argument("--investigation", default=None,
+                         help="acquire this distinct investigation slug inside research programme ID")
+    p_claim.add_argument("--mechanism", action="append", default=[],
+                         help="an investigation's narrow conflicting mechanism (repeatable)")
+    p_claim.add_argument("--path", action="append", default=[],
+                         help="an extra path inside a programme root or shared path (repeatable)")
+    p_claim.add_argument("--across", action="append", default=[],
+                         help="another programme this investigation also enters (repeatable)")
+    p_claim.add_argument("--question", default="", help="the investigation's bounded question")
 
     p_tr = add_cmd("take-review", "transfer a submitted reservation into integration")
     p_tr.add_argument("id", help="claim or blog card id")
@@ -5598,6 +5891,16 @@ def main(argv):
                 f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
             )
     elif cmd == "claim":
+        if args.investigation is not None:
+            if args.consolidate:
+                sys.exit("usage: --consolidate decides a claim card, not an investigation")
+            claim_investigation(args.id, args.investigation, args.by, args.hours,
+                                mechanisms=args.mechanism, paths=args.path,
+                                across=args.across, question=args.question)
+            presence_checkpoint("active", f"{args.id}{INVESTIGATION_SEP}{args.investigation}")
+            return 0
+        if args.mechanism or args.path or args.across or args.question:
+            sys.exit("usage: --mechanism, --path, --across and --question need --investigation")
         claim(args.id, args.by, args.hours, consolidate=args.consolidate)
         presence_checkpoint("active", args.id)
     elif cmd == "take-review":
@@ -5660,6 +5963,12 @@ def main(argv):
         }
         if open_flags(cid, claim_data=claim_data, fetch=False, strict=True):
             sys.exit(f"{cid} has an open flag")
+        for pid in lease.get("programmes", []) or []:
+            p = item(pid, fetch=False, required=False)
+            if not is_programme(p) or p.get("status") != "open" or p.get("needs_louis"):
+                sys.exit(f"{cid}: programme {pid} is no longer an open, unreserved programme")
+            if open_flags(pid, claim_data=p, fetch=False, strict=True):
+                sys.exit(f"{cid}: programme {pid} has an open flag")
         print(f"{cid}: held live by this session; no open flag")
     elif cmd == "renew":
         hours = lifetime(args.hours)
