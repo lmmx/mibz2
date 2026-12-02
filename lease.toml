@@ -1,0 +1,13 @@
+id = "decoder-composition--rolling-slab-b5-review"
+holder = "codex"
+instance = "b7ee7bd543f0fb18"
+session = "444af8a28e9b"
+claimed_at = "2026-12-02T23:52:22+00:00"
+expires = "2026-12-03T07:52:22+00:00"
+owned_paths = ["research/composition-probes/rolling-slab-b5-review/", "research/composition-probes/direct-mtf-rolling-slab-open/review"]
+mechanisms = ["rolling-slab-allocation-bound-review"]
+programmes = ["decoder-composition"]
+question = "Publish the independent bb923006 B5 allocation-bound witness and scoped hold without importing the unsafe candidate; retain the exact physical-transfer handoff."
+checkpoint = "review/rolling-slab-b5-hold"
+base = "2465796957b14b5760f12fb28982944010f1f6bd"
+released = false
