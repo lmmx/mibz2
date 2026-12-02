@@ -9,3 +9,6 @@ key = "permutation-product-discovery--run-gcd-quotient-merge-ci"
 next = "Reacquire permutation-product-discovery investigation run-gcd-quotient, mechanism stable-lf-uniform-run-quotient, receipt path frontier/atlas/products/2026-12-02-run-gcd-quotient.md. Verify ownership and exact-head checks/statuses; squash PR 2335 with explicit metadata and expected head, run post-merge check, disposition and release. Scientific operation complete; do not repeat measurements."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "74ab01c47777"
+waiter_until = 1796232295
