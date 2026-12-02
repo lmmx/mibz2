@@ -9,6 +9,3 @@ key = "permutation-product-discovery--signed-band-integration-ci"
 next = "Reacquire permutation-product-discovery --investigation signed-band-composition with mechanism signed-isometry-labelled-composition and receipt path; verify; inspect applicable exact-head Actions and legacy statuses; run pre/post coord head-sha gates; squash merge PR 2330 with expected head; release. Preserve completed frozen research; independent review delta is on this head."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "2253c79ddeae"
-waiter_until = 1796233667
