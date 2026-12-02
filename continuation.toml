@@ -1,0 +1,11 @@
+action = "step-split-path-dag-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796231413
+dep = "pr:2333@9499aad2ac48971b804ba0a32c06584ed5c4eaaf"
+independent = false
+key = "permutation-product-discovery--step-split-path-dag-ci"
+next = "Continue investigation permutation-product-discovery--step-split-path-dag: reacquire its existing slug, paths and mechanism; verify the hold; check PR 2333 exact-head CI and legacy statuses; run before/after coord.py head-sha gates; squash with explicit metadata, record disposition and release. Keep programme open."
+priority = 2
+state = "waiting"
