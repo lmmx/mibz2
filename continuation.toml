@@ -1,0 +1,11 @@
+action = "integrate-consolidation-2209"
+by = "codex"
+claim = "continuation-cas-push-diagnostics"
+critical = false
+declared_at = 1796206855
+dep = "pr:2209@cfebe833cccde3fa07d107900bc0b391f77a68d3"
+independent = true
+key = "continuation-cas-push-diagnostics--integrate-consolidation-2209"
+next = "Take independent review with frontier.py take-review continuation-cas-push-diagnostics --pr 2209 --head cfebe833cccde3fa07d107900bc0b391f77a68d3 --by AGENT; verify; inspect card-only narrowing and private-remote evidence; run exact-head merge gates; finish-review. Card stays idea; no implementation admission."
+priority = 3
+state = "waiting"
