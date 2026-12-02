@@ -1,0 +1,11 @@
+id = "finish-review-recurring-moved-head"
+holder = "codex"
+instance = "96c81db78e380f1c"
+session = "6aabc7ddab0f"
+claimed_at = "2026-12-02T10:15:46+00:00"
+expires = "2026-12-02T11:15:46+00:00"
+owned_paths = []
+mechanisms = []
+base = "e52cb3e7c93cfda82cc1a5128851c2836b593014"
+released = false
+purpose = "consolidation"
