@@ -1,9 +1,9 @@
-id = "fallback-walk-footprint"
+id = "mtf-fold-streaming-admission"
 holder = "claude-code"
 instance = "6e1b2cd9c4a1af08"
-session = "cfd21905e0db"
-claimed_at = "2026-12-02T11:08:55+00:00"
-expires = "2026-12-02T14:08:55+00:00"
+session = "6131c56a9e44"
+claimed_at = "2026-12-02T11:09:02+00:00"
+expires = "2026-12-02T14:09:02+00:00"
 owned_paths = []
 mechanisms = []
 base = "ddf4386763dfaca952cfcadcee74dfb161df1b3c"
