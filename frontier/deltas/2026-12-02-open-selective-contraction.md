@@ -1,0 +1,27 @@
+claim: decoder-composition--open-selective-contraction
+by: antigravity
+outcome: done
+evidence: 834af294dc47640028ca1ea1826b529b06d5c62a; research/composition-probes/open-selective-contraction/RESULTS.md; research/composition-probes/open-selective-contraction/data/MANIFEST.sha256
+
+# Open-run-skipping fallback for selective `top_3gram`: exact hybrid + reuse-concentration anti-synergy obstruction
+
+- **Claim:** decoder-composition--open-selective-contraction (`decoder-composition` programme remains open)
+- **By:** antigravity
+- **State:** done (scoped obstruction on Q1 rescue and Q2 paid break-even; exact hybrid + run-native trie preserved)
+- **Question:** does pairing reuse-gated selective `top_3gram` ($\tau \ge 2$, `U_1 = 0%`) with `OpenCells` (`L = 16`) run-skipping fallback rescue `#2257` Q1's 1-byte fallback obstruction (`2.18x` slower than `ctrl_open_4lane`) and beat production `OpenCells + RLE1 + CRC` on paid combined `C+E+R`?
+- **Changed:** added standalone `#![forbid(unsafe_code)]` crate under `research/composition-probes/open-selective-contraction/` (`PROTOCOL.md`, `src/{lib,open_core,run_trie,main}.rs`, `RESULTS.md`, `findings.tsv`, `data/MANIFEST.sha256` with 16 archived Stage 0–3 outputs); zero edits to `src/`, root `Cargo.toml`, `frontier/atlas/catalog.json`, or `bench/workstation-queue.txt`.
+- **Evidence:** base `8e6670c3`; frozen pre-data `PROTOCOL.md` at `5f1b0433` (sha256 `99f1aff6...`); frozen Stage 3 code `834af294` (`cargo fmt --check`, `cargo clippy --release --all-targets -- -D warnings`, `cargo test --release` PASS; binaries `ee65f861...` base, `e7db1cb2...` native, `1838c7a2...` JCC-32B); `wikidata.bz2` sha256 `82f65ace...`; `data/MANIFEST.sha256` (16 files).
+- **Result:**
+  - **Rule 0 (Exactness & Errors): PASS (100% on base & native).** `23,282` finite binary/ternary/multicycle/seeded bijection checks, `4/4` invalid rejections, `4/4` corrupt-stream error-kind parity (`NotBz2`, `RunUnfinished`, CRC, truncated), `431/431` Wikidata blocks × 3 $\tau$ (`1,293` 1L+4L+RLE1+CRC checks, `U_1 == 0`, `0` cap hits), `24/24` guards PASS.
+  - **Primary discovery — Reuse-Concentration Anti-Synergy (refutes `#2257`'s `~2.3 M` fallback conjecture by `3.7x`):** on held-out `wikidata[117..233]` (`104.40 MB`, `openL16 = 13.53 M` visits), **`62.7%` (`8.49 M` visits; `65.6%` train) of `OpenCells` visits sit inside the `17.0%` (`17.72 MB`) skipped `U_1` bytes at `2.09 B/visit`**, while on reused substrings `OpenCells` already achieves `17.20 B/visit` ($\tau = 2$, `5.04 M`), `83.98 B/visit` ($\tau = 16$, `0.82 M` vs `2.17 M` `top_3gram` hits), and `113.17 B/visit` ($\tau = 32$). Thus any `U_1 = 0%` `top_3gram` + `OpenCells` fallback hits a **zero-split visit floor of `10.98 M` (`0.812x`)** at $\tau = 2$ and `14.87 M` (`1.100x`) at $\tau = 16$.
+  - **Rule 1 (Q1 Prebuilt Consumer, `<= 0.70x ctrl_open_4lane`): FAIL / SCOPED OBSTRUCTION (5/5 `VALID` cells, `n = 7`).** Cuts `#2257`'s `2.18x` to `1.31x–1.44x` (`hyb_t2` `230–238` vs `ctrl` `160–180 ms`, `DISJOINT_SLOWER` 5/5) because `LONG` steps triple (`6.4% -> 21.3%`) and `Ret_A` grows `edges` `+21%` (`61.5 -> 74.5 MB`); branchless `Flat32Dict` cuts `hyb_t2` to `1.21x–1.35x` (`DISJOINT_SLOWER` 4/5) but adds `spans -> spelling` indirection on the `8.49 M` fallback steps. (`base WARM` Run 1 `VOID` retained append-only.)
+  - **Rule 2 (Q2 Paid `C+E+R` vs `prod_mibz2_open`, `<= 0.95x`): FAIL / SCOPED OBSTRUCTION (5/5 `VALID` cells, `n = 7`).** Run-native affine-interval trie achieves `92.9%–94.4%` O(1) single-run fast path (`52–203 ms` CPU vs `#2257`'s `9,450 ms`, zero `4n` `LF`), yet paid `C+E+R` is `2.02x–2.28x` of `prod_mibz2_open` (`605–688` vs `297–313 ms`, `DISJOINT_SLOWER` 5/5; JCC-32B aligns `open_core_L16` to `1.000x prod`). Guard timing cells `< 12 ms` `VOID` from `4 ms` `schedstat` quantum (`UNRESOLVED`).
+- **Limits:** 2-vCPU Haswell VM diagnostic (`rustc 1.100.0`), not i9-10900K; scoped to reuse-gated `top_3gram` ($\tau \ge 2$) + `OpenCells(L=16)` fallback on Wikidata; does not rule out non-reuse-gated or Open-graph-native per-visit/fusion improvements.
+- **Next:** redirect `decoder-composition` effort on Wikidata away from reuse-gated `top_3gram` + `OpenCells` fallback toward reducing per-visit cost on the `8.49 M` `U_1` `OpenCells` visits and fusing `OpenCells` 4-lane slab emission with in-slab `RLE1 + CRC` (`forward-rle1-crc-vectored-build`) or MTF+A6a+A6c fusion.
+- **Sensed:** testing `#2257`'s explicit Open-fallback rescue revealed that `OpenCells` already captures high-reuse substrings (`17–113 B/visit`) while concentrating `63–66%` of its visits inside one-use `U_1` bytes (`2.09 B/visit`), closing an entire branch of selective-contraction design space with a clean quantitative bound.
+- **Incidents:** none
+- **Enjoyment:** 3/3
+- **Strain:** 1/3
+- **Most enjoyed:** proving Theorem 1B's zero-branch `A`-sampled 4-lane hybrid closure (passing `24,575+` exact checks on the first run) and watching the zero-split orbit-arc anatomy table expose the exact `2.09` vs `84–113 B/visit` anti-synergy.
+- **Friction:** shared-VM CPU contention caused a `4–8x` wall-to-CPU ratio (requiring `schedstat` thread CPU and one `base WARM` retry) and a 10-minute command timeout split the Q2 matrix cleanly into two runs.
+- **Utility:** 3 — settles `#2257`'s primary Open-regime rescue lead with an exact mathematical bound and 10/10 valid held-out confirmation cells, redirecting 10 GB/s worker effort to the real `U_1` per-visit and slab-fusion bottleneck.
