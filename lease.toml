@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can O(r) run-space move-structure construction paired with repeated band-space squaring (M_1->M_2->M_4->M_8->M_16), d-balancing, and exact k-window band-sentinel multi-lane emission replace OutQ16/endpoint/edges/4n-T and beat shipped OpenCells on paid C+E and memory on real Open Wikidata blocks?"
 checkpoint = "research/move-band-squaring"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
