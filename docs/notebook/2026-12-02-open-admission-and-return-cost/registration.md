@@ -1,7 +1,7 @@
 # Bounded synthesis: admission, return-word reuse, and paid construction
 
 Frozen before the independent reconstruction and arithmetic below. Start:
-2026-12-02 01:44 UTC; maximum 60 active minutes, existing CPU only, no timed
+2026-12-02 01:41 UTC (registration commit timestamp); maximum 60 active minutes, existing CPU only, no timed
 decoder runs, no workstation run or production changes.
 
 Question: does synthesis 62's `r/n < 0.21` regime alignment justify using
@@ -34,3 +34,10 @@ Success is a reproducible correction or confirmation of the relation with
 an actionable consequence inside existing constructor/product claims. No
 new claim for a direction already covered. Leave historical text and frozen
 verdicts intact; append a link to any material correction.
+
+Pre-computation source observation (01:42 UTC): the copied probe `open_core.rs`
+uses density cutoffs 3/20 and 7/25, despite the protocol's stated 0.21 upper
+bound. Include both copied and current production count-admission decisions
+in the reconstruction; do not presume that guard_text passes the current gate.
+The initial 01:44 timestamp was a transcription error, corrected against the
+already durable registration commit's 01:41:01Z timestamp.
