@@ -1,0 +1,15 @@
+EXACTNESS PASS (native/ideal-construction): 116/116 blocks, stream_bytes=104396034 (fnv1a=e9806b0be210c1cb), construct_admitted=116 walk_lanes=116 walk_fallback=0, top3gram_persistent_B=36826945 peak_scratch_B=1667934 visits=2832044
+
+=== native / ideal-construction / WARM (3 interleaved repeats) ===
+validity: VALID (stream_spread=1.0671, block_spread=1.1839)
+  prod_stream_open                   wall= 219.26 [ 218.77.. 233.46] (sp=1.0671)  C=  72.49  E=  50.77
+  prod_block_open                    wall= 119.29 [ 118.22.. 139.97] (sp=1.1839)  C=  67.50  E=  51.50
+  prebuilt_top3gram_flat_c32_1lane   wall=  31.78 [  31.58..  42.18] (sp=1.3356)  C=   0.00  E=  31.78
+  online_top3gram_flat_c32_v2        wall= 446.94 [ 424.25.. 474.51] (sp=1.1185)  C= 431.63  E=  15.26
+
+=== native / ideal-construction / EVICT64 (3 interleaved repeats) ===
+validity: VALID (stream_spread=1.1400, block_spread=1.1386)
+  prod_stream_open                   wall= 209.14 [ 205.03.. 233.74] (sp=1.1400)  C=  69.64  E=  50.25
+  prod_block_open                    wall= 119.96 [ 112.59.. 128.20] (sp=1.1386)  C=  69.16  E=  50.23
+  prebuilt_top3gram_flat_c32_1lane   wall=  32.19 [  25.65..  46.18] (sp=1.8002)  C=   0.00  E=  32.19
+  online_top3gram_flat_c32_v2        wall= 430.21 [ 423.52.. 490.45] (sp=1.1580)  C= 417.34  E=  12.99
