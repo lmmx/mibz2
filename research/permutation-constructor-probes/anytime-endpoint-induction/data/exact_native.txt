@@ -1,0 +1,6 @@
+invalid_rejected: 3/3 PASS
+exhaustive_binary_n1_6: 642/642 PASS
+exhaustive_ternary_n1_5: 1641/1641 PASS
+synthetic_stress_spirals: 8/8 PASS
+guards_exact: 24/24 PASS
+wikidata_all_blocks: 431/431 PASS

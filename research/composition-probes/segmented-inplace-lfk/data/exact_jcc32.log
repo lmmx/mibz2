@@ -1,0 +1,12 @@
+stage0_theorem1	exhaustive=322552	seeded=2000	status=PASS
+corpus_exact	docs_md	bytes=11480438	fnv64=5d908e3441fa5463	arms=5	status=PASS
+corpus_exact	src_rs	bytes=9155172	fnv64=3006eea74fce49ed	arms=5	status=PASS
+corpus_exact	repo_json	bytes=9485590	fnv64=9d9091f378485613	arms=5	status=PASS
+corpus_exact	wikidata	bytes=209700196	fnv64=7e03818a3b10adaa	arms=5	status=PASS
+corpus_exact	text	bytes=7937675	fnv64=33ac74a676e28dff	arms=5	status=PASS
+corpus_exact	records	bytes=2400000	fnv64=b340f4a2e3237f50	arms=5	status=PASS
+corpus_exact	random	bytes=2000000	fnv64=3e78bb7f9fbf943c	arms=5	status=PASS
+corpus_exact	runs	bytes=2500444	fnv64=4d641737bfaa9f50	arms=5	status=PASS
+corpus_exact	pattern	bytes=4900000	fnv64=0fe6d4ffb1baa405	arms=5	status=PASS
+corpus_exact	onebyte	bytes=5000000	fnv64=a502d677ee4dc2e5	arms=5	status=PASS
+exact_summary	corpus_checks=50	malformed_checks=50	status=PASS
