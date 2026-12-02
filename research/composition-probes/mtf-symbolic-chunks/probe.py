@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Exact reference operation; Python costs are not a decoder performance price."""
 
-from collections import Counter
 from dataclasses import dataclass
 
 MAX_RUN_WEIGHT = 1 << 21
@@ -29,6 +28,7 @@ def scalar(symbols, alphabet, max_len):
     validate(symbols, alphabet, max_len)
     mtf = list(alphabet)
     out = bytearray()
+    counts = [0] * 256
     run, weight = 0, 1
     eob = len(alphabet) + 1
     for symbol in symbols:
@@ -42,6 +42,7 @@ def scalar(symbols, alphabet, max_len):
             if len(out) + run > max_len:
                 raise DecodeError("BlockTooLong")
             out.extend(bytes([mtf[0]]) * run)
+            counts[mtf[0]] += run
             run, weight = 0, 1
         if symbol == eob:
             break
@@ -50,8 +51,8 @@ def scalar(symbols, alphabet, max_len):
         value = mtf.pop(symbol - 1)
         mtf.insert(0, value)
         out.append(value)
-    counts = Counter(out)
-    return bytes(out), tuple(counts[c] for c in range(256))
+        counts[value] += 1
+    return bytes(out), tuple(counts)
 
 
 def plan(symbols, eob, max_len):

@@ -35,3 +35,13 @@ Budget: 75 minutes wall from 16:08 UTC, <=120 seconds per test/benchmark process
 7 alternating paired repetitions each. No workstation, package installs, unsafe
 code, production edits or additional agents. Stop a timing family if it exceeds
 the process budget. Seeds and complete raw results are retained.
+
+## Control repair before the second diagnostic
+
+The first diagnostic at 32422ecae8 used Counter(output) in the scalar reference,
+while src/mtf.rs increments counts as it emits each literal/run. Its one-run
+apparent advantage therefore includes an avoidable expanded-byte count pass.
+Retain measurements-v1-counter-control.json in full; do not use it to price
+the mechanism. Correct the scalar control to update counts in the loop, rerun
+exactness, then repeat the same eight families, seven rounds and original
+remaining budget. This is a control repair, not a changed acceptance rule.
