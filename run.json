@@ -5,11 +5,11 @@
   "custodian": "d1f5e2b7f5d0c7b0",
   "custody_deadline": "2026-12-02T13:46:45Z",
   "mode": "swarm",
-  "reason": "Five native-completed peers independently verified preserved, with released origin holds and merged or durable exact-head handoffs; native archives=0; verified terminal retirements=5; outstanding custody=1; no refill; bounded join",
+  "reason": "Owner-authorized six-peer ordinary batch complete; each chose independently from current master, no refill. All six native completed turns independently verified: preserved clones, released/transferred origin holds, exact merged dispositions or durable handoffs, no active peer processes. native archives=0; verified terminal retirements=6; outstanding custody=0. Resident conversations and clones retained; no successor. Remaining work preserved in PRs 2259/2260 and exact signal-retirement continuation pending 2253.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T11:46:45Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T12:06:57Z"
+  "updated_at": "2026-12-02T12:14:05Z"
 }
