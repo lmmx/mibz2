@@ -1,0 +1,11 @@
+action = "signed-band-integration-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796232760
+dep = "pr:2330@f5023c72b188d3dab0e9d9245e6e248bf5c99382"
+independent = false
+key = "permutation-product-discovery--signed-band-integration-ci"
+next = "Reacquire permutation-product-discovery --investigation signed-band-composition with mechanism signed-isometry-labelled-composition and receipt path; verify; inspect applicable exact-head Actions and legacy statuses; run pre/post coord head-sha gates; squash merge PR 2330 with expected head; release. Preserve completed frozen research; independent review delta is on this head."
+priority = 1
+state = "waiting"
