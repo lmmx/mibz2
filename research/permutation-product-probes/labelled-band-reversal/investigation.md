@@ -87,3 +87,9 @@ The next meaningful question is matched consumption of forward and reverse
 views on an existing labelled first-return product, with lane placement, entry
 coordinates, output order and both directories charged. Existing constructor
 and incubation claims can consume this operation; no production adoption follows.
+
+Budget clarification: the 35-minute entry above is a conservative contribution
+charge including remaining documentation/integration, not a measured elapsed
+or CPU observation. Lease acquisition was 01:36:55 UTC; the first evidence
+commit was 01:42:21 UTC. The 90-minute limit and 55-minute uncharged remainder
+are not reset by this clarification.
