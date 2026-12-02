@@ -1,0 +1,61 @@
+=== build=jcc32 L3-cold 1T (V7, gen4, pinned CPU 0, n=9) ===
+BENCH dir=/tmp/dc-corpora/gen4 rounds=9 cache=L3-cold-64MiB pin=Some(0) arms=["unfused_local_1t", "prod_open_1t", "v2_fused_2k_early", "v7a_rescue_u16", "v7b_fused_postwalk"]
+
+--- corpus=wikidata (in=11854933 B, out=209700196 B, rounds=9, L3-cold) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         752.10 [  744.15..  801.90]    1507.80 [ 1488.04.. 1611.91]           1.0000 (control)
+prod_open_1t             762.24 [  755.90..  788.82]    1532.63 [ 1515.71.. 1635.50]    1.0111 [0.9856, 1.0373]
+v2_fused_2k_early        730.53 [  722.40..  772.33]    1462.17 [ 1451.22.. 1545.35]    0.9712 [0.9412, 1.0020]
+v7a_rescue_u16           730.68 [  727.45..  748.27]    1465.85 [ 1455.26.. 1502.26]    0.9676 [0.9443, 0.9915]
+v7b_fused_postwalk       726.82 [  720.33..  819.96]    1454.65 [ 1446.58.. 1639.17]    0.9703 [0.9514, 0.9896]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         752.12 [  744.16..  801.93]               0.50           1.0000 (control)
+prod_open_1t             762.25 [  755.91..  788.83]               0.50    1.0111 [0.9856, 1.0373]
+v2_fused_2k_early        730.55 [  722.41..  772.34]               0.50    0.9712 [0.9412, 1.0020]
+v7a_rescue_u16           730.70 [  727.46..  748.30]               0.50    0.9676 [0.9443, 0.9915]
+v7b_fused_postwalk       726.83 [  720.34..  819.98]               0.50    0.9703 [0.9514, 0.9896]
+
+--- corpus=text (in=2378190 B, out=15875364 B, rounds=9, L3-cold) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t          88.14 [   86.67..   90.51]     176.24 [  171.39..  182.54]           1.0000 (control)
+prod_open_1t              89.68 [   88.40..   96.18]     181.21 [  176.29..  194.46]    1.0360 [1.0077, 1.0652]
+v2_fused_2k_early         96.41 [   94.92..  102.74]     192.43 [  186.73..  206.66]    1.1033 [1.0762, 1.1311]
+v7a_rescue_u16            87.86 [   86.45..   89.93]     176.00 [  170.42..  182.54]    0.9989 [0.9863, 1.0115]
+v7b_fused_postwalk        88.05 [   87.22..   99.08]     176.04 [  171.98..  201.20]    1.0140 [0.9787, 1.0506]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t          88.14 [   86.69..   90.52]               0.50           1.0000 (control)
+prod_open_1t              89.69 [   88.41..   96.19]               0.49    1.0360 [1.0077, 1.0651]
+v2_fused_2k_early         96.42 [   94.94..  102.75]               0.50    1.1033 [1.0763, 1.1310]
+v7a_rescue_u16            87.89 [   86.46..   89.95]               0.50    0.9988 [0.9863, 1.0115]
+v7b_fused_postwalk        88.06 [   87.23..   99.10]               0.50    1.0140 [0.9789, 1.0504]
+
+=== build=default L3-cold 1T (V7, gen4, pinned CPU 0, n=9) ===
+BENCH dir=/tmp/dc-corpora/gen4 rounds=9 cache=L3-cold-64MiB pin=Some(0) arms=["unfused_local_1t", "prod_open_1t", "v2_fused_2k_early", "v7a_rescue_u16", "v7b_fused_postwalk"]
+
+--- corpus=wikidata (in=11854933 B, out=209700196 B, rounds=9, L3-cold) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         822.09 [  809.65..  985.99]    1670.58 [ 1621.40.. 2375.38]           1.0000 (control)
+prod_open_1t             828.48 [  810.48.. 1111.24]    1660.81 [ 1639.95.. 2239.12]    1.0161 [0.9771, 1.0566]
+v2_fused_2k_early        775.32 [  763.88..  804.66]    1555.42 [ 1532.00.. 1648.05]    0.9255 [0.8762, 0.9777]
+v7a_rescue_u16           789.65 [  773.93.. 1024.96]    1615.18 [ 1550.80.. 2135.75]    0.9695 [0.9034, 1.0404]
+v7b_fused_postwalk       776.21 [  770.96..  812.19]    1556.88 [ 1541.47.. 1644.88]    0.9297 [0.8830, 0.9789]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         822.11 [  809.66..  986.01]               0.49           1.0000 (control)
+prod_open_1t             828.50 [  810.50.. 1111.26]               0.50    1.0161 [0.9771, 1.0566]
+v2_fused_2k_early        775.33 [  763.91..  804.68]               0.50    0.9255 [0.8762, 0.9777]
+v7a_rescue_u16           789.68 [  773.95.. 1024.98]               0.49    0.9695 [0.9034, 1.0404]
+v7b_fused_postwalk       776.23 [  770.96..  812.19]               0.50    0.9297 [0.8830, 0.9789]
+
+--- corpus=text (in=2378190 B, out=15875364 B, rounds=9, L3-cold) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t          93.19 [   89.90..  100.45]     185.52 [  182.80..  198.92]           1.0000 (control)
+prod_open_1t              95.37 [   92.13..   97.40]     188.01 [  183.94..  230.49]    1.0194 [0.9868, 1.0532]
+v2_fused_2k_early         97.04 [   92.93..  100.06]     197.76 [  187.14..  205.30]    1.0390 [0.9988, 1.0808]
+v7a_rescue_u16            91.18 [   87.88..   95.69]     179.24 [  175.87..  195.62]    0.9775 [0.9528, 1.0028]
+v7b_fused_postwalk        89.92 [   88.16..   98.09]     181.74 [  176.00..  196.78]    0.9800 [0.9612, 0.9993]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t          93.20 [   89.92..  100.47]               0.50           1.0000 (control)
+prod_open_1t              95.40 [   92.13..   97.42]               0.51    1.0194 [0.9868, 1.0532]
+v2_fused_2k_early         97.06 [   92.95..  100.08]               0.49    1.0390 [0.9988, 1.0808]
+v7a_rescue_u16            91.20 [   87.89..   95.71]               0.51    0.9775 [0.9528, 1.0029]
+v7b_fused_postwalk        89.93 [   88.18..   98.11]               0.49    0.9801 [0.9612, 0.9993]

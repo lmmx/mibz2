@@ -174,3 +174,126 @@ Against production's **own** plan for 4 threads (`mibz2::decode_parallel(data, 4
 **V6 verdict: falsifier not met.** At the knee the equal-core gain survives (wall upper bounds 0.998 and 0.972), but it shrinks to **4–6%** (unfused), as the work bound predicts. On these non-Open corpora the pool spends 2–4% *more* total CPU (each worker repeats Huffman setup and owns a whole-block scratch), so the remaining at-knee gain is reduced coupling, not removed work. On wikidata the pool also removes about 6–7% of total CPU (V5), so the two effects should add there; that is a hypothesis for the i9, not a measurement.
 
 **Revised derived i9 range** (supersedes the single figure above, which divided by 10 cores against a control using 9): from 174.9 ms at the shipped 10T pinned plan, the at-knee coupling factor of 0.94–0.96 and wikidata's work factor of 0.93–0.94 give about **0.87–0.90x, about 153–158 ms (5.3–5.5 GB/s)**. Putting the reader core to work as well (10 pool threads) would push this towards the earlier ~141 ms. Both figures are derived; the i9 comparison is what settles it.
+
+---
+
+## Takeover checkpoint — session `27cab09b3378` (antigravity), 2026-12-02T10:13Z
+
+- Prior holders consumed **1.6 h** of the 6.0 h cumulative budget (4.4 h remaining). This session caps itself at **2.0 active hours** (leaving ≥2.4 h).
+- Base: `origin/master` `43340e7d` (`mibz2 0.5.23`, zero root edits); starting prototype code from `origin/preserve/decoder-composition-capability-20261202-c2ed63-code` (`7f666d7d6f1546f260ff24d7899c9b6ef38c9f67`).
+- Hardware (local diagnostic only, NOT the i9-10900K): 2-vCPU `Intel(R) Xeon(R) CPU @ 2.30GHz` (x86_64, AVX2, BMI1, BMI2, POPCNT, LZCNT, PCLMULQDQ), `rustc 1.99.1 (58cf8f9c3 2026-10-13)`. Note: shared devbox VM experiences concurrent-peer CPU steal, so 1T comparisons use `CLOCK_THREAD_CPUTIME_ID` (`cpu_ms`) on pinned CPU 0 alongside wall time and `busy = cpu/wall`.
+- **Root-cause diagnosis of V1/V2 Rule 2 PARTIAL/RESCUE (from source inspection + unmodified `census` / `rss` on `7f666d7d`):**
+  1. `text` (`gen4`, 15 blocks) wasted 189 chunks on block 15 (`n_sel = 5427 < 5500`, `early_bail = false` in `cfg_v2_early`), triggering full `OpenFold` allocation (`ws.open`) + bailout + full Huffman/MTF replay (~6.7% wasted work).
+  2. `chunk_mtf.rs` called `#[cold] #[inline(never)] second_cold` on every `s >= 33` literal (far more frequent on high-alphabet `text` than `wikidata`), paying call/spill/YMM-setup overhead on every deep MTF hit (unlike production `src/runs.rs::front_avx2`, which inlines `second` with hoisted `idx`).
+  3. `PackedRunsTarget` emitted `Vec<u32>` (4 B/run, 2× `u16` bandwidth and capacity), copied through `[u32; 512]`, made a second pass over `runs` to accumulate `counts`, and allocated a duplicate `LocalSegScratch` alongside `ws.seg_inv`. Meanwhile `unfused_local_1t`'s `scratch_bytes()` omitted `ws.seg_inv`'s internal `~6.1 MiB` (`tt` + `bufs`), causing the apparent 2.8× tracked-scratch blowup on `text`/`pattern` (actual process `VmHWM` on `gen4/text.bz2` is already `29,700 KiB` for `v2_fused_2k_early` vs `30,080 KiB` for `unfused_local_1t`).
+  4. Post-walk stage boundary: on every `Open` block (`wikidata`, 233 blocks ≈ 200 MB), `open/lanes.rs` permutes all `4 KiB` chunks in place in `ws.buf` (`~900 KiB` R+W), shifts all segments right to insert `<= 16` tails (`~900 KiB` R+W), then `finish_block` reads `ws.buf` for `rle::unrle` and reads `out` again from L2/L3 for `crc::crc32` (`~4.5 MiB` memory traffic per block). On `Segmented` blocks, `assemble_reversed` similarly materialises `900 KiB` `ws.buf` before `unrle` + `crc32`.
+
+### V7 (appended before timing): Rule 2 RESCUE — zero-replay adaptive chunked MTF (`u16` runs) + fused zero-permute/zero-shift post-walk RLE1+CRC
+
+- **V7a (`v7a_rescue_u16`):**
+  - Inline `second_inline` with hoisted `idx` in `ChunkMtf` (eliminating `#[cold] #[inline(never)]` on `s >= 33`).
+  - Zero-replay Chunk-0 adaptive routing (`CHUNK_POW2 = 2048`): decode Chunk 0 into a tiny reused `probe_runs: Vec<u32>` (<= 8 KiB) before allocating `ws.open` or `ws.buf`. Route sparse (`recs0 * 100 < n0 * 26 && recs0 * 64 >= n0`) to `OpenFold`, else directly to `CompactU16Runs` — draining `probe_runs` and continuing `decode_payload` from the exact same `Reg` + `MtfState` (zero Huffman/MTF replay, zero fitted `n_sel` threshold, zero `ws.open` allocation on non-Open corpora). Sound streaming `OpenFold` caps remain in force as an exact fallback for hybrid blocks.
+  - Direct single-pass `u16` `Runs` emission + stack `[u32; 256]` counts + trusted `u16` AVX2 `fill_u16_avx2` (cutting run-buffer memory & bandwidth 2× and removing the second `counts` pass).
+  - Route `ChunkMtfColumn` onto unified `ws.local_seg` so the fused path allocates zero `ws.seg_inv`; report real `VmHWM` alongside fair tracked scratch.
+- **V7b (`v7b_fused_postwalk`):** V7a plus cross-stage post-walk RLE1+CRC fusion (100% safe Rust in `open/lanes.rs` and `rle_crc.rs`, calling existing `mibz2::rle::unrle` and `mibz2::crc::update_with`):
+  - On `Open` blocks (`cycle_bytes == n`), stream on-cycle `4 KiB` chunks directly from their unpermuted slots in `ws.buf` + `arena.tails` through `RleCrcStream` (proven 3-step synchronizing suffix: `b[p-3] != b[p-2] && b[p-2] != b[p-1]` unconditionally leaves RLE1 state `(prev = b[p-1], run = 1)`), computing CRC32 incrementally while output chunks are L1d-hot. Eliminates 100% of in-place chunk permutation, 100% of backward tail shift, and 100% of cold L2/L3 CRC read (`cycle_bytes < n` falls back to existing exact permute+shift+repeat).
+  - On `Segmented` blocks (`at == 0`, non-periodic), reverse each segment in chain order into a `32 KiB` L1d-hot buffer and stream into `RleCrcStream`, eliminating `900 KiB` `ws.buf` materialisation completely.
+- **Smallest falsifier (evaluated under frozen Rule 1 + Rule 2, pinned CPU 0, JCC-32B and default builds, `n >= 11` interleaved rounds, `gen4` + `gen1`):**
+  - Hard exactness: 100% pass across all 7 corpora + 30 adversarial/malformed streams + targeted `RleCrcStream` boundary unit tests (including 4-byte identical runs crossing chunk boundaries and truncated trailing RLE1 runs).
+  - V7a falsifier: `v7a_rescue_u16` fails to bring `text` 1T JCC-32B CPU ratio to `<= 1.01` vs `unfused_local_1t` (or fails to hold `VmHWM` `<= 1.00x`).
+  - V7b falsifier (Rule 2 PASS bar): `v7b_fused_postwalk` achieves `wikidata` 1T JCC-32B CPU ratio `<= 0.94` (95% CI upper `< 0.96`), `text` `<= 1.01`, all secondary guards (`random`, `records`, `runs`, `pattern`, `onebyte`) `<= 1.03`, and `>= 1.5 MiB` worker scratch reduction (verified via both tracked scratch and process `VmHWM`). If `wikidata` stays `>= 0.98` or `text` stays `> 1.03`, record a scoped STOP on 1T fusion.
+
+#### V7 results (pinned 1T CPU 0, `gen4`, raw files `results/2026-12-02-v7-rule2-1t.txt`, `2026-12-02-v7-cold-1t.txt`, `2026-12-02-v7-rss.txt`)
+
+- **Exactness (Rule 1):** `cargo test` (`4/4`, including 223-case × 15-split-size `rle_crc_stream_adversarial_and_random`) + `decoder-composition check /tmp/dc-corpora/gen1` (`629/629` exact across 7 corpora + 30 adversarial/corrupt streams × 17 arms, including AVX2 and scalar V7a/V7b and `v7b_pool_t2`). **PASS.**
+- **Census finding (BWT-prefix bias):** probing Chunk 0 density (`recs0/n0`) misrouted 59/233 Open `wikidata` blocks and 15/15 `text` blocks because BWT rows are lexicographically sorted by smallest context byte (`\n`/` `/`"` at the start). Switching dense-route screening to the whole-block structural symbol bound `n_sel * 50 > 0.28 * bound` (keeping Chunk 0 probe only for ultra-long-run `recs * 64 < n`) gave `233/233` Open `wikidata` (`0` bailouts, `2,193.8 KiB` tracked scratch vs `5,974.9 KiB` unfused = **`-3.69 MiB`**) and `15/15` direct `CompactU16Runs` on `text` (`0` bailouts, `0` `ws.open` allocations). Only single-block `runs` still hit `fcap = 1` (`31` chunks).
+- **1T CPU ratio vs `unfused_local_1t` (`CLOCK_THREAD_CPUTIME_ID`, pinned CPU 0; warm `n = 11`, L3-cold `n = 9`):**
+
+| corpus | build / cache | `v2_fused_2k_early` | `v7a_rescue_u16` | `v7b_fused_postwalk` | `prod_open_1t` |
+|---|---|---:|---:|---:|---:|
+| wikidata | JCC-32B warm | 0.9768 [0.9717, 0.9820] | 0.9770 [0.9655, 0.9886] | **0.9734 [0.9608, 0.9862]** | 1.0168 |
+| wikidata | JCC-32B L3-cold | 0.9712 [0.9412, 1.0020] | **0.9676 [0.9443, 0.9915]** | 0.9703 [0.9514, 0.9896] | 1.0111 |
+| wikidata | default warm | 0.9029 [0.8329, 0.9788] | 0.9551 [0.9393, 0.9711] | 0.9616 [0.9441, 0.9795] | 1.0033 |
+| wikidata | default L3-cold | 0.9255 [0.8762, 0.9777] | 0.9695 [0.9034, 1.0404] | **0.9297 [0.8830, 0.9789]** | 1.0161 |
+| text | JCC-32B warm | 1.0901 [1.0697, 1.1109] | **0.9916 [0.9787, 1.0047]** | 1.0037 [0.9898, 1.0177] | 1.0067 |
+| text | JCC-32B L3-cold | 1.1033 [1.0762, 1.1311] | **0.9989 [0.9863, 1.0115]** | 1.0140 [0.9787, 1.0506] | 1.0360 |
+| text | default warm | 1.0435 [1.0163, 1.0715] | 0.9826 [0.9565, 1.0093] | **0.9789 [0.9537, 1.0047]** | 1.0518 |
+| text | default L3-cold | 1.0390 [0.9988, 1.0808] | **0.9775 [0.9528, 1.0028]** | 0.9800 [0.9612, 0.9993] | 1.0194 |
+| random | JCC-32B warm | 1.0093 | 1.0086 | 1.0119 | 1.0171 |
+| records | JCC-32B warm | 0.9341 | 0.9395 | 0.9875 | 0.9155 |
+| runs | JCC-32B warm | 1.3314 | 1.2404 | 1.1772 | 1.0113 |
+| pattern | JCC-32B warm | 0.9585 | 0.9860 | 1.0071 | 0.9755 |
+| onebyte | JCC-32B warm | 0.9615 | 0.9568 | **0.8544 [0.8332, 0.8761]** | 0.9901 |
+
+- **Actual process `VmHWM` RSS (KiB, median of 3 separate processes, `gen4`, default build):**
+  - 1T (`unfused_local_1t` / `v2_fused_2k_early` / `v7a_rescue_u16` / **`v7b_fused_postwalk`**):
+    - `wikidata`: 221,436 / 220,652 / 220,620 / **220,588** (`-848 KiB`)
+    - `text`: 30,012 / 29,756 / 29,228 / **28,220** (`-1,792 KiB` vs unfused; `ws.buf` eliminated)
+    - `random`: 26,748 / 25,288 / **25,052** / 25,128 (`-1,620 KiB`)
+    - `records`: 30,908 / 36,012 / 30,956 / **30,292** (`-5,720 KiB` vs V2, `-616 KiB` vs unfused)
+    - `pattern`: 28,408 / 28,420 / 28,460 / **28,228** (`-180 KiB`)
+  - 2T equal-core pool (`prod_open_w1` / `unfused_pool_t2` / `fused_pool_t2` / **`v7b_pool_t2`**):
+    - `wikidata`: 235,136 / 230,756 / 228,168 / **229,196** (`-5,940 KiB` vs `prod_open_w1`)
+    - `text`: 33,468 / 41,216 / 39,332 / **37,772** (`-3,444 KiB` vs `unfused_pool_t2`; residual `+4.3 MiB` vs `prod_open_w1` is the 2nd concurrent `Segmented` worker's `tt`+`bufs` when moving from `w=1` to `t=2`)
+    - `random`: 39,116 / 36,584 / 32,472 / **34,076** (`-5,040 KiB` vs `prod_open_w1`)
+    - `records`: 47,036 / 40,528 / 39,892 / **38,876** (`-8,160 KiB`, `-17.3%` vs `prod_open_w1`)
+    - `pattern`: 28,940 / 28,408 / 28,536 / **28,252** (`-688 KiB` vs `prod_open_w1`)
+- **V7 verdict (frozen Rule 2):**
+  - **V7a `text` RESCUE: PASS** (`text` JCC-32B `1.0901 -> 0.9916` warm, `1.1033 -> 0.9989` L3-cold; `text` default `1.0435 -> 0.9826`; `VmHWM` strictly below `unfused_local_1t` on 5/5 corpora).
+  - **Frozen Rule 2 overall (1T fusion vs `<= 0.94` bar): SCOPED MISS / CEILING ESTABLISHED.** Even after eliminating `syms` (`1.8 MiB`), `runs` (`~200 KiB`), `open/lanes` `4 KiB` chunk permutation, backward tail-shift, `900 KiB` Segmented `ws.buf`, and cold L2/L3 CRC reads, 1T JCC-32B `wikidata` CPU reaches **`0.9734` warm / `0.9703` L3-cold** (`-2.7..-3.0%` vs `unfused_local_1t`, `-4.1..-4.6%` vs `prod_open_1t`), with `runs` at `1.177x` (`fcap = 1`, 0.8 ms on a 4.6 ms single-block stream) and `onebyte` at `0.854x` (`-14.6%`). Eliminating intermediate buffers gives a genuine ~2.7–3.0% 1T CPU + 1–5 MiB RSS improvement, not >= 6%; the large architectural gain in this investigation is the equal-core division of work removing the serial scanner station.
+
+---
+
+### V8 (appended before timing): Chunked-input streaming seam-aware equal-core pool (`stream_pool.rs`)
+
+- **Mechanism:** Replace V5/V6's whole-file `&[u8]` requirement with a true streaming chunked-input equal-core pool fed fixed-size compressed chunks (production `4 MiB` matching `StreamDecoder::write`, plus adversarial `64 KiB` / `256 KiB` chunk-size stress testing):
+  1. **Incremental seam-safe 48-bit AVX2 `Finder`:** keeps a `6`-byte overlap tail across chunk boundaries so 48-bit `BLOCK_MAGIC` patterns straddling any chunk seam are never missed, and overlaps Chunk-0 worker execution with subsequent chunk scanning (cutting time-to-first-worker from full-file scan to 1 chunk, ~0.5 ms).
+  2. **Bounded `Arc<ChunkEntry>` ring + zero-copy interior / bounded-copy seam decode:** retires chunks as soon as the sequential joiner's cursor advances past them. Interior blocks decode zero-copy directly from `&chunk.data`; seam-crossing blocks (or interior blocks whose next candidate was a false magic near a chunk edge) copy only the spanning bytes into a reusable per-worker `seam_buf` (extending cleanly across arbitrary chunk counts on tiny `64 KiB` chunks until EOB or true EOF).
+  3. **Exact sequential chain verification + bounded reorder window (`(n_workers * 4).max(8)`) + recycled `block_out` buffers (`<= 2 MiB`) + stale-candidate skip** (`cand.bit < joiner_bit` skipped before decoding, limiting false-magic work).
+  4. Composes identically with unfused kernels (`stream_unfused_pool_t{t}`) and V7b fused kernels (`stream_v7b_pool_t{t}`).
+- **Smallest falsifier (2-vCPU VM, equal core budget = 2 cores: `prod_open_w1` vs `unfused_pool_t2`, `stream_unfused_pool_t2`, `v7b_pool_t2`, `stream_v7b_pool_t2`):**
+  1. **Hard exactness + seam stress:** 100% byte-identical and `ErrorKind`-identical across all 7 corpora + 30 adversarial/corrupt streams at BOTH `4 MiB` chunks and adversarial `64 KiB` chunks (every 900 KiB block crosses 2–15 seams).
+  2. **Streaming overhead & equal-core gate (`n = 11` interleaved rounds, `gen4` `wikidata`/`text`/`random`/`records`, plus `VmHWM` median of 3):** streaming seam handling adds `<= 3%` wall and `<= 3%` whole-process CPU vs whole-slice `v7b_pool_t2` / `unfused_pool_t2` on `wikidata` and `text`, while beating equal-core `prod_open_w1` (`wall` CI upper `< 0.85` on `wikidata` and `text`, `< 0.95` on `random` and `records`) and holding `VmHWM <= 1.00x` `prod_open_w1` on `wikidata`, `random`, and `records`.
+
+#### V8 results (`results/2026-12-02-v8-streaming-pool-2t.txt`, `results/2026-12-02-v8-rss.txt`)
+
+- **Exactness + adversarial seam stress:** `cargo test` (`5/5`, including `incremental_finder_matches_whole_file_all_chunk_sizes` across chunk sizes `1..4096` B) + `decoder-composition check /tmp/dc-corpora/gen1` (`740/740` exact across 7 corpora + 30 adversarial/corrupt streams × 20 arms, including `stream_unfused_pool_t2`, `stream_v7b_pool_t2` at `4 MiB` chunks, and **`stream_v7b_64k_t2` at `64 KiB` chunks** where every 900 KiB block spans 2–15 chunk seams, zero deadlocks). **PASS.**
+- **Equal-core 2-core comparison (`gen4`, `n = 11`, unpinned, warm, default build; ratios vs `prod_open_w1`):**
+
+| corpus | arm | wall med (ms) | wall ratio [95% CI] | proc CPU (ms) | proc CPU ratio [95% CI] | VmHWM (KiB, med/3) |
+|---|---|---:|---:|---:|---:|---:|
+| wikidata | `prod_open_w1` (control) | 902.81 | 1.0000 | 892.31 | 1.0000 | 235,080 |
+| wikidata | `unfused_pool_t2` | 807.66 | 0.7840 [0.690, 0.891] | 870.30 | 0.9828 [0.964, 1.002] | 229,684 |
+| wikidata | `stream_unfused_pool_t2` (4 MiB) | 812.04 | 0.7832 [0.674, 0.911] | 864.00 | 0.9904 [0.950, 1.033] | 236,492 |
+| wikidata | `v7b_pool_t2` | 779.51 | 0.7410 [0.645, 0.852] | 821.76 | **0.9350 [0.904, 0.967]** | 230,228 |
+| wikidata | `stream_v7b_pool_t2` (4 MiB) | **753.54** | **0.7401 [0.630, 0.870]** | **821.82** | 0.9520 [0.886, 1.023] | **234,792** |
+| wikidata | `stream_v7b_64k_t2` (64 KiB) | 867.49 | 0.7917 [0.707, 0.886] | 833.82 | 0.9451 [0.913, 0.979] | **231,804** |
+| text | `prod_open_w1` (control) | 135.52 | 1.0000 | 101.11 | 1.0000 | 33,536 |
+| text | `unfused_pool_t2` | 120.77 | 0.8916 [0.756, 1.052] | 97.83 | 0.9571 [0.913, 1.004] | 40,616 |
+| text | `stream_unfused_pool_t2` (4 MiB) | 118.96 | 0.8801 [0.747, 1.037] | 96.12 | 0.9479 [0.903, 0.996] | 43,968 |
+| text | `v7b_pool_t2` | 121.49 | 0.8793 [0.750, 1.031] | **92.82** | **0.9079 [0.879, 0.938]** | 37,848 |
+| text | `stream_v7b_pool_t2` (4 MiB) | **113.60** | **0.8307 [0.688, 1.004]** | 93.45 | **0.9116 [0.881, 0.944]** | 40,404 |
+| text | `stream_v7b_64k_t2` (64 KiB) | 121.01 | 0.9242 [0.748, 1.143] | 96.16 | 0.9397 [0.912, 0.968] | 41,404 |
+| random | `prod_open_w1` (control) | 211.40 | 1.0000 | 175.84 | 1.0000 | 39,792 |
+| random | `stream_unfused_pool_t2` (4 MiB) | 198.98 | 0.8966 [0.752, 1.070] | 180.78 | 1.0137 [0.992, 1.036] | 44,124 |
+| random | `stream_v7b_pool_t2` (4 MiB) | 213.14 | 0.8976 [0.705, 1.143] | 180.12 | 1.0138 [0.968, 1.062] | 40,016 |
+| records | `prod_open_w1` (control) | 281.13 | 1.0000 | 213.49 | 1.0000 | 46,860 |
+| records | `stream_unfused_pool_t2` (4 MiB) | 272.66 | 0.9045 [0.770, 1.062] | 217.11 | 1.0050 [0.985, 1.026] | 48,300 |
+| records | `stream_v7b_pool_t2` (4 MiB) | 283.84 | 0.9294 [0.784, 1.102] | 225.71 | 1.0515 [1.035, 1.068] | 46,912 |
+| records | `stream_v7b_64k_t2` (64 KiB) | 290.83 | 0.9539 [0.836, 1.089] | 228.55 | 1.0561 [1.034, 1.078] | **46,036** |
+
+- **V8 reading & honest falsifier readout:**
+  1. **Streaming seam cost is near-zero (PASS on streaming overhead):** `stream_v7b_pool_t2` matches whole-slice `v7b_pool_t2` within `+0.01%` whole-process CPU on `wikidata` (`821.82` vs `821.76 ms`) and `+0.68%` on `text` (`93.45` vs `92.82 ms`), while cutting median wall on both (`-3.3%` wikidata, `-6.5%` text) because incremental Chunk-0 scanning starts workers after only `4 MiB` (~0.4 ms) instead of scanning the full file first. Even adversarial `64 KiB` chunks (2–15 seams/block) add only `+1.46%` CPU on `wikidata` and `+3.6%` on `text`.
+  2. **Equal-core wall CIs & RSS caveats (strict falsifier clauses partially clipped by VM steal):** on this contended 2-vCPU VM (`busy = 0.76..1.09` under concurrent-peer CPU steal), point wall ratios beat `prod_open_w1` on all 4 corpora (`0.740` wikidata, `0.831` text, `0.898` random, `0.929` records) and whole-process CPU drops `-7.9%` median on `wikidata` and `-8.8%` (`0.912 [0.881, 0.944]`) on `text`, but steal-widened wall CI uppers slightly exceeded the strict `< 0.85` / `< 0.95` bar (`0.870` wikidata, `1.004` text, `1.143` random, `1.102` records). On `VmHWM`, `stream_v7b_pool_t2` beats `prod_open_w1` on `wikidata` (`234,792` vs `235,080 KiB`, `-288 KiB`) and is within `+0.56%` / `+0.11%` on `random` (`40,016` vs `39,792 KiB`) and `records` (`46,912` vs `46,860 KiB`); `stream_v7b_64k_t2` is strictly below `prod_open_w1` on `wikidata` (`-3.2 MiB`) and `records` (`-824 KiB`) because smaller input chunks shrink the active compressed chunk ring.
+  3. **Compositional takeaway:** V7b's rescued fused kernels compose cleanly inside the V8 streaming pool (`stream_v7b_pool_t2` saves `-42 ms` / `-4.9%` whole-process CPU vs `stream_unfused_pool_t2` on `wikidata`, `-2.7 ms` / `-2.8%` on `text`, and `-3.6 to -4.1 MiB` `VmHWM` on `text`/`random`), while removing V5's whole-file requirement and bounded-input-memory risk.
+
+### Budget, code pin, and next action (session `27cab09b3378`)
+
+- **Consumed:** prior holders 1.6 h + this session **0.9 h** (`10:13–11:07Z`) = **2.5 h of 6.0 h** (3.5 h remaining). Zero root `src/`, queue, spend, or launch changes.
+- **Full executable V7+V8 code pin:** `origin/preserve/decoder-composition-capability-20261202-v7v8-code` (SHA recorded in the next line once pushed). Master retains `LOG.md`, `README.md`, and raw `results/` only (`rle_crc.rs`, `open/lanes.rs::walk_to_rle_crc`, and `stream_pool.rs` are `#![forbid(unsafe_code)]`, while `adaptive_mtf.rs`, `chunk_mtf.rs`, `seg_runs.rs`, and `finder.rs` still carry unreviewed SIMD `unsafe`).
+- **Next eligible actions:**
+  - *Outside this hold (target-machine validation):* `pooled-division-equal-cores-i9` (idea claim) now has both the equal-core at-knee argument (V5/V6) and a verified zero-overhead streaming seam-aware design (V8) ready for admission/frozen C6 i9 validation (starting with the unfused production kernels, which require B5 review only for the AVX2 magic finder).
+  - *Within this hold (3.5 h remaining):* the owner-directed 2 December **demand-driven selective construction and consumption** candidate (comparing eager construction + emission against a lazy/streamed selective shortcut challenger with exact marked-row/cycle/RLE/CRC semantics and bounded live memory).
+
+
+

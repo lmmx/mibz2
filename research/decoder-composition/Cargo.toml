@@ -1,0 +1,19 @@
+[package]
+name = "decoder-composition"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../..", features = ["moonshot"] }
+libc = "0.2"
+
+[features]
+default = []
+a6b-endpoint-redesign = []
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
