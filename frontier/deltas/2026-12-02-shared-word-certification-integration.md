@@ -28,3 +28,9 @@ exact-head merge gates and release. No missing check is waived.
 **Utility:** 2 — carry an exact reusable operation through its integration gate.
 **Friction:** the recovery projection reports investigation PRs as missing claims;
 the existing investigation-pr-recovery claim owns that separate repair.
+
+Validation completed: independent probe output is byte-identical to the archived
+results.json (SHA-256 8005febe214989d8696351d687752f1f51b5ef49c5eb49b0964923262220ae93).
+All 13 Atlas tests pass; frontier check has zero errors and one pre-existing
+open-claim-count warning; diff whitespace check passes. The checkpoint push
+successfully started CI, Test, frontier and attribution checks on 3be1b907.
