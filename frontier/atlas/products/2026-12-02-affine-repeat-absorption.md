@@ -138,6 +138,12 @@ The run used 2.109035 CPU seconds and 10,624 KiB peak RSS, within the frozen
 comparison. Reproduce with
 `python3 research/permutation-product-probes/affine-repeat-absorption/check.py`.
 
+An implementation review then replaced per-piece binary searches with one
+initial search and a forward band cursor, matching the record bound above.
+Run 3 at `55fe4fb9` returned identical result JSON in 2.409051 CPU seconds and
+10,624 KiB RSS; total test CPU was 4.518086 seconds. Both executions remain.
+There is no performance verdict from these resource-accounting runs.
+
 Charge W's literal bytes, every band and endpoint index, simultaneously live
 inputs/raw output/coalesced output, and the output itself. Under checked 64-bit
 coordinate/coefficient bounds, one packed record could use 57 bytes: two

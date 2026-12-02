@@ -81,3 +81,8 @@ piece, whereas the stated O(Bf log(Bg+1)+Braw) record bound assumes one search
 per f band followed by a forward g cursor. Replace the repeated search with
 that cursor and repeat the same exactness suite. This changes no contract,
 frozen decision rule or prior verdict; run 2 remains evidence for `ff894ba2`.
+
+Run 3 at `55fe4fb9` passes with byte-identical result JSON to run 2:
+2.409051 CPU seconds and 10,624 KiB RSS. Total checker CPU is 4.518086 seconds.
+No timing comparison is inferred; the change aligns implementation record work
+with the independently stated bound. Both raw executions remain in `data/`.
