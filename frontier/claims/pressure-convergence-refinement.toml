@@ -7,7 +7,6 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/convergence.py", "tests/test_convergence.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/editorial_pressure.py", "tests/test_editorial_pressure.py", "frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
-regulates = ["pressure-sensing"]
 needs_louis = ""
 question = """
 Owner direction 1 December: sharpen existing pressures, not add another controller.

@@ -7,7 +7,6 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/editorial_pressure.py", "tests/test_frontier.py", "tests/test_editorial_pressure.py"]
 mechanisms = ["admission-read-latency"]
-regulates = ["admission", "ownership"]
 needs_louis = ""
 question = """
 Incident 2026-11-30T224700Z-7a3c9e records five admission CAS losses on uncontested targets during a 40-peer launch: a measured 67.05-second read window included 27.74 seconds reading 255 leases and 29.17 seconds scanning pinned master content after admission_snapshot. On cc2dfab6, holds() still loops over _read_lease and editorial_pressure.acquire still reads its source snapshot after the epoch. The shared epoch correctly refused stale decisions; shorten the work between observing it and atomically publishing without weakening freshness or ownership.

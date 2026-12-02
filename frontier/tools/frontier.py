@@ -4249,7 +4249,7 @@ def news():
 
 
 _CLAIM_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
-_STR_LIST_FIELDS = ("needs", "owned_paths", "mechanisms", "premises", "links", "regulates")
+_STR_LIST_FIELDS = ("needs", "owned_paths", "mechanisms", "premises", "links")
 _NONEMPTY_STR_FIELDS = ("title", "question", "stop_test")
 _STR_FIELDS = ("needs_louis", "why", "done_when")
 
@@ -4297,16 +4297,8 @@ def check(pr_event=None):
     merged_prs = None
     merged_err = None
     # 1. claims and cards: fields, enums, and premises
-    swarm_mod = swarm_module()
-    reg_vocab = set(getattr(swarm_mod, "REGULATORY_FUNCTIONS", ()) or ())
     for c in claims + cards:
         n = c["_path"].name
-        regulates = c.get("regulates")
-        if reg_vocab and isinstance(regulates, list):
-            unknown = sorted({str(x) for x in regulates} - reg_vocab)
-            if unknown:
-                errs.append(f"{n}: regulates names unknown regulatory function(s) "
-                            f"{', '.join(unknown)} (frontier/tools/swarm.py REGULATORY_FUNCTIONS)")
         errs += [f"{n}: missing {k}" for k in REQUIRED if k not in c]
         errs += [f"{n}: id must equal the file name"] if c.get("id") != c["_path"].stem else []
         errs += [f"{n}: {e}" for e in _claim_field_errors(c)]

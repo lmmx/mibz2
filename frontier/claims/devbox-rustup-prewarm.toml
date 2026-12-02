@@ -8,7 +8,6 @@ status = "idea"
 expected_utility = 2
 owned_paths = ["frontier/SWARM.md"]
 mechanisms = ["own-clone-rustup-prewarm"]
-regulates = ["recruitment"]
 needs_louis = ""
 question = """
 Two independent hosted-devbox own-clone swarm launches have hit a concurrent `rustup` toolchain installation race into shared `/opt/rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu` when fresh peers invoke `rustc` or `cargo` inside clones containing `rust-toolchain.toml` (`channel = "1.99.1"`):

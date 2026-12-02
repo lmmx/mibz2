@@ -4,11 +4,10 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "review"
+status = "done"
 pr = 2202
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["consolidation-integration-reacquisition"]
-regulates = ["admission", "integration", "ownership"]
 needs_louis = ""
 question = """
 PR #2003's independent integration was yielded after its review receipt advanced the head from 15a981c440c7169bfc5021e2e95e9948099206e8 to e0f5e31cb4e78a0d9a5512ad6305dab5a634e653. Reacquisition refuses because the early admission guard treats every live purpose=consolidation lease as unfinished producer work, including phase=parked. live() correctly keeps integration reservations live regardless of lease expiry, so waiting cannot fix this. Distinguish producer consolidation from parked integration using the existing phase semantics; preserve active-holder, exact-head, producer-instance, ancestry, capability, quiet and admission gates. This is acquisition enforcement: independently review the exact implementation head. The reviewed consolidation PR itself changes no implementation and should remain idea.

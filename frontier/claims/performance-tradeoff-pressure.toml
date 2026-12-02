@@ -7,7 +7,6 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/performance_tradeoff.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_performance_tradeoff.py", "tests/test_pressure_relief.py"]
 mechanisms = ["performance-tradeoff-pressure"]
-regulates = ["pressure-sensing"]
 needs_louis = ""
 question = """
 Implement the general evidence-linked trade-off signal specified in PERFORMANCE-POLICY §2a.

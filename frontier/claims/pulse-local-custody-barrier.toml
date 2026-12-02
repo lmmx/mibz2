@@ -8,7 +8,6 @@ status = "review"
 pr = 1808
 owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/SWARM.md"]
 mechanisms = ["swarm-admission", "pulsed-flux"]
-regulates = ["custody", "recruitment"]
 needs_louis = ""
 question = """
 Owner direction, 30 November 2026: record and resolve the cross-swarm pulse barrier diagnosed in docs/journal/2026-11-30-pulse-cross-swarm-barrier.md. At fc2df91c, pulse_open and pulse_barrier treat every non-stopped run other than the pulse itself as unfinished prior custody. Generation 5 of 20261130T093757Z-ab2ffa was inhibited by unrelated ordinary reswarm 20261130T181812Z-4a145d (40 started, 35 unarchived), after the pulse's own 32 siblings were archived and the exact-pin workstation barrier cleared. The protocol and test_round_one_only_after_prior_custody explicitly enforce the old rule; revise its scope, not just its reporting. No change to the original run bounds or current custody records.

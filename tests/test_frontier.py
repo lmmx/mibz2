@@ -6617,7 +6617,7 @@ class TestClaimFieldTypes(unittest.TestCase):
             self.assertIn("priority", self._errs(priority=bad), repr(bad))
 
     def test_string_where_list_expected(self) -> None:
-        for key in ("needs", "owned_paths", "mechanisms", "premises", "links", "regulates"):
+        for key in ("needs", "owned_paths", "mechanisms", "premises", "links"):
             self.assertIn(key, self._errs(**{key: "src/foo.rs"}), key)
             self.assertIn(key, self._errs(**{key: ["ok", 3]}), key)
 

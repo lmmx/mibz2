@@ -7,7 +7,6 @@ priority = 3
 status = "idea"
 owned_paths = ["frontier/tools/continuation.py", "tests/test_continuation.py"]
 mechanisms = ["continuation-cas-diagnostics"]
-regulates = ["recovery"]
 needs_louis = ""
 question = """
 Incident `2026-12-01T202610Z-10b6cd.md` observed `continuation.py declare` reporting `refused: continuation <key> already exists; watch or resume it instead` even though `git ls-remote` confirmed no `refs/heads/wait/<key>` ref existed on origin. Cold inspection on `851055cd` confirms `GitRefStore.cas` (`frontier/tools/continuation.py:364-372`) discards stdout and stderr (`rc, _, _`) of `git push --porcelain --force-with-lease=...` and returns `(False, None)` for every non-zero push exit, which `declare()` (`408-410`) unconditionally turns into an `already exists` error.
