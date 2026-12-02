@@ -1,0 +1,32 @@
+id = "near-monge-partitions"
+title = "Which ways of cutting a BWT admit a fast exact optimiser"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "idea"
+pr = 0
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "discovery"
+news = "Of ten natural costs for cutting a bzip2 block's inverse permutation into contiguous pieces, one has a proved sparse structure that lets an exact optimiser solve a whole block in about a second, and its optimum finds digit, whitespace and lowercase clusters in the data with no alphabet supplied."
+editorial_topics = ["9f997990743ac898b009bcaa"]
+question = """
+Editorial gap 9f997990743ac898b009bcaa: the near-Monge permutation-partition receipt has no post. Explain the Monge condition and why it buys a fast exact partition solver, the dichotomy across the ten objectives (exact, sparse, dense, anti-Monge), the band-overlap certificate (fewer than 2B edges), the exact solver on full blocks, and what its optimum shows on real blocks, with the core-and-dust caveat and the offline, VM-only scope.
+"""
+why = """
+A demonstrated theoretical discovery with a reusable exact solver and an unsupervised locality finding, absent from every published post.
+"""
+stop_test = """
+The board's rules: strict build, check_render.py, check_prose.py reader gate; every figure traced to the atlas receipt, the frozen registration and the raw TSVs.
+"""
+done_when = """
+Published; follow-up passes (simulated reader, link-and-gloss) may improve it in small PRs.
+"""
+links = [
+  "frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md",
+  "research/permutation-product-probes/near-monge-partitions/registration.md",
+  "frontier/deltas/2026-12-02-near-monge-permutation-partitions.md",
+  "frontier/deltas/2026-12-02-near-monge-integration.md",
+]
