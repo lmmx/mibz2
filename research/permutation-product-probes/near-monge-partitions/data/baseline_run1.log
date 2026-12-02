@@ -1,0 +1,60 @@
+ 02:07:22 up  2:40,  0 user,  load average: 0.85, 1.68, 2.14
+=== Stage verify: Exhaustive Verification of Theorems 1-4 (n = 1..=7, 5,913 bijections) ===
+  PASS exhaustive n=1..=7: 5913 bijections, 17739 exact DP checks, 5553 L_inf checks, 38728 overlap edges verified
+  PASS Theorem 2a minimal counterexample: (1,4,1) s_all=0 vs (1,5,1) s_all=1 (min_d=-0.019550)
+  PASS seeded KineticMongeSweep stress tests: 500/500 exact (dp + parent bit-identical)
+  Smallest B<=7 permutation counterexample: pla_l2=Some((4, [0, 1, 3, 4, 5], -0.042857142857143815)), pla_linf=Some((4, [0, 1, 3, 4, 5], -0.3333333333333333))
+  Smallest integer-width counterexample: pla_l2=Some(([1, 2, 1, 1], -0.042857142857143815)), pla_linf=Some(([1, 2, 1, 1], -0.3333333333333333))
+=== Loading pinned corpora from /tmp/near-monge-corpora (stage=all) ===
+  [wikidata] blocks=116, total_n=104398845, total_r=7508691 (r/n=0.0719), open_admitted=116/116
+  [docs_md] blocks=13, total_n=11469536, total_r=4261900 (r/n=0.3716), open_admitted=0/13
+  [src_rs] blocks=10, total_n=8174142, total_r=2362224 (r/n=0.2890), open_admitted=0/10
+  [repo_json] blocks=11, total_n=9459265, total_r=2654426 (r/n=0.2806), open_admitted=0/11
+=== Stage q1: Adjacent Monge Violation Scaling Census ===
+  Wrote data/baseline_q1_census.tsv and data/baseline_q1_summary.tsv
+=== Stage q2: KineticMongeSweep Exactness, Scaling & Full-Block Benchmark ===
+  [Q2 wikidata N=512] rects=1 naive=0.41ms kinetic=0.10ms (3.90x) spread=1.110 [VALID]
+  [Q2 wikidata N=1024] rects=3 naive=1.62ms kinetic=0.26ms (6.22x) spread=1.111 [VALID]
+  [Q2 wikidata N=2048] rects=3 naive=6.79ms kinetic=0.55ms (12.41x) spread=1.143 [VALID]
+  [Q2 wikidata N=4096] rects=911 naive=28.77ms kinetic=1.50ms (19.13x) spread=1.152 [VALID]
+  [Q2 docs_md N=512] rects=0 naive=0.43ms kinetic=0.11ms (3.94x) spread=1.187 [VALID]
+  [Q2 docs_md N=1024] rects=0 naive=1.65ms kinetic=0.24ms (6.99x) spread=1.076 [VALID]
+  [Q2 docs_md N=2048] rects=90 naive=7.03ms kinetic=0.71ms (9.91x) spread=1.833 [VOID]
+  [Q2 docs_md N=4096] rects=1514 naive=31.35ms kinetic=1.65ms (19.01x) spread=1.191 [VALID]
+  [Q2 src_rs N=512] rects=0 naive=0.44ms kinetic=0.14ms (3.02x) spread=1.660 [VOID]
+  [Q2 src_rs N=1024] rects=0 naive=1.71ms kinetic=0.25ms (6.94x) spread=1.438 [VOID]
+  [Q2 src_rs N=2048] rects=0 naive=6.82ms kinetic=0.54ms (12.60x) spread=1.124 [VALID]
+  [Q2 src_rs N=4096] rects=0 naive=27.57ms kinetic=1.21ms (22.77x) spread=1.473 [VOID]
+  [Q2 repo_json N=512] rects=0 naive=0.42ms kinetic=0.11ms (3.84x) spread=1.197 [VALID]
+  [Q2 repo_json N=1024] rects=0 naive=1.70ms kinetic=0.24ms (7.02x) spread=1.710 [VOID]
+  [Q2 repo_json N=2048] rects=0 naive=6.83ms kinetic=0.53ms (12.79x) spread=1.779 [VOID]
+  [Q2 repo_json N=4096] rects=3458 naive=34.48ms kinetic=2.53ms (13.63x) spread=1.358 [VOID]
+  [Q2 FULL wikidata] n=900000 B=66401 edges=81086 rects=81081 solve=190.4ms melts=235075 bsearches=596659 tree=15.23MB (229.3B/B) K=7666
+  [Q2 FULL docs_md] n=899981 B=374940 edges=547616 rects=547610 solve=1121.4ms melts=2158992 bsearches=1967998 tree=88.13MB (235.1B/B) K=125574
+  [Q2 FULL src_rs] n=899981 B=256388 edges=384371 rects=384366 solve=744.1ms melts=1266170 bsearches=1454481 tree=60.50MB (236.0B/B) K=84238
+  [Q2 FULL repo_json] n=899981 B=259059 edges=360966 rects=360960 solve=855.7ms melts=1290831 bsearches=1951575 tree=60.48MB (233.4B/B) K=50316
+=== Stage q3: Full-Block Real-BWT Contiguous Band-Locality Evaluation (150 blocks) ===
+  [Q3 wikidata scale=n/4] K=14391.7 opt_in=0.0966 (eq_row=0.0001 +0.0965, eq_band=0.0007 +0.0959) med=0.0KiB max=114.8KiB (17.02s)
+  [Q3 wikidata scale=n/2] K=8045.4 opt_in=0.2213 (eq_row=0.0002 +0.2212, eq_band=0.0009 +0.2205) med=0.0KiB max=165.9KiB (20.84s)
+  [Q3 wikidata scale=3n/4] K=4759.0 opt_in=0.4535 (eq_row=0.0003 +0.4532, eq_band=0.0010 +0.4525) med=0.0KiB max=419.4KiB (21.94s)
+  [Q3 wikidata scale=1n] K=840.5 opt_in=0.7182 (eq_row=0.0026 +0.7156, eq_band=0.0052 +0.7130) med=0.0KiB max=455.1KiB (20.76s)
+  [Q3 wikidata scale=3n/2] K=284.7 opt_in=0.7425 (eq_row=0.0093 +0.7332, eq_band=0.0170 +0.7255) med=0.0KiB max=455.1KiB (18.06s)
+  [Q3 wikidata scale=2n] K=106.7 opt_in=0.8001 (eq_row=0.2163 +0.5839, eq_band=0.2237 +0.5764) med=0.0KiB max=878.9KiB (16.57s)
+  [Q3 docs_md scale=n/4] K=207274.1 opt_in=0.0898 (eq_row=0.0004 +0.0894, eq_band=0.0005 +0.0893) med=0.0KiB max=100.2KiB (10.53s)
+  [Q3 docs_md scale=n/2] K=110533.9 opt_in=0.1387 (eq_row=0.0004 +0.1383, eq_band=0.0008 +0.1378) med=0.0KiB max=122.1KiB (13.31s)
+  [Q3 docs_md scale=3n/4] K=54866.2 opt_in=0.2589 (eq_row=0.0004 +0.2585, eq_band=0.0010 +0.2579) med=0.0KiB max=358.6KiB (15.29s)
+  [Q3 docs_md scale=1n] K=9097.4 opt_in=0.6515 (eq_row=0.0008 +0.6507, eq_band=0.0020 +0.6496) med=0.0KiB max=601.6KiB (17.35s)
+  [Q3 docs_md scale=3n/2] K=1319.4 opt_in=0.7709 (eq_row=0.0863 +0.6846, eq_band=0.0859 +0.6850) med=0.0KiB max=857.0KiB (14.82s)
+  [Q3 docs_md scale=2n] K=2.1 opt_in=0.9926 (eq_row=0.5949 +0.3977, eq_band=0.5837 +0.4089) med=870.1KiB max=877.2KiB (15.50s)
+  [Q3 src_rs scale=n/4] K=155088.7 opt_in=0.1381 (eq_row=0.0502 +0.0880, eq_band=0.0512 +0.0869) med=0.0KiB max=106.7KiB (5.43s)
+  [Q3 src_rs scale=n/2] K=79674.1 opt_in=0.2095 (eq_row=0.0502 +0.1593, eq_band=0.0557 +0.1538) med=0.0KiB max=131.0KiB (7.09s)
+  [Q3 src_rs scale=3n/4] K=25389.0 opt_in=0.3547 (eq_row=0.0503 +0.3044, eq_band=0.0620 +0.2926) med=0.0KiB max=323.2KiB (8.46s)
+  [Q3 src_rs scale=1n] K=1173.8 opt_in=0.6853 (eq_row=0.0519 +0.6334, eq_band=0.0734 +0.6119) med=0.0KiB max=467.6KiB (13.88s)
+  [Q3 src_rs scale=3n/2] K=1715.2 opt_in=0.9404 (eq_row=0.0515 +0.8889, eq_band=0.0725 +0.8679) med=0.0KiB max=749.1KiB (15.24s)
+  [Q3 src_rs scale=2n] K=1688.2 opt_in=0.9407 (eq_row=0.0569 +0.8838, eq_band=0.0778 +0.8630) med=0.0KiB max=749.4KiB (13.70s)
+  [Q3 repo_json scale=n/4] K=114158.2 opt_in=0.1702 (eq_row=0.0259 +0.1443, eq_band=0.0259 +0.1443) med=0.0KiB max=102.4KiB (14.48s)
+  [Q3 repo_json scale=n/2] K=48564.5 opt_in=0.2630 (eq_row=0.0259 +0.2371, eq_band=0.0260 +0.2370) med=0.0KiB max=152.4KiB (18.01s)
+  [Q3 repo_json scale=3n/4] K=22512.2 opt_in=0.5111 (eq_row=0.0260 +0.4850, eq_band=0.0272 +0.4839) med=0.0KiB max=402.9KiB (19.86s)
+  [Q3 repo_json scale=1n] K=9494.4 opt_in=0.6525 (eq_row=0.0302 +0.6223, eq_band=0.0419 +0.6106) med=0.0KiB max=467.7KiB (19.09s)
+  [Q3 repo_json scale=3n/2] K=95.6 opt_in=0.7311 (eq_row=0.0506 +0.6804, eq_band=0.0839 +0.6472) med=0.0KiB max=467.7KiB (16.75s)
+  [Q3 repo_json scale=2n] K=8.7 opt_in=0.9541 (eq_row=0.2748 +0.6793, eq_band=0.2913 +0.6628) med=0.0KiB max=815.0KiB (15.84s)
