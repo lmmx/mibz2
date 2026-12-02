@@ -5,11 +5,11 @@
   "custodian": "6bef55c50789698d",
   "custody_deadline": "2026-12-02T19:25:15Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 3; outstanding custody 3. Three retirements independently audited; fourth audit in progress. Prior telemetry push transiently refused; retry from fresh record. No refill.",
+  "reason": "Native archives 0; verified terminal retirements 4; outstanding custody 2. All four finished peers have independent preservation audits, origin release checks and exact-head durable handoffs; no active clone processes. Two peers still running. No refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T17:25:15Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T17:38:11Z"
+  "updated_at": "2026-12-02T17:38:35Z"
 }
