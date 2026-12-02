@@ -5,11 +5,11 @@
   "custodian": "364846a943278cc3",
   "custody_deadline": "2026-12-02T23:45:22Z",
   "mode": "swarm",
-  "reason": "Four creation attempts. Three topic-assigned preflight errors ended before admission with clean shared workspace and no holds. One independent preference peer admitted, own-clone verification pending. Preference: exact reusable permutation and word operations. Native archives=0; verified terminal retirements=0; outstanding custody=1; three nonparticipants accounted for.",
+  "reason": "Native archives=0; verified terminal retirements=1; outstanding custody=0. Three unadmitted topic-brief starts ended before work and are accounted for in the preflight-order incident. Independent preference peer merged PR 2339 at 72af68ae, with exact-head released lease and clean custodian departure audit. Four attempted, no replacements.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-02T21:45:22Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-02T21:45:49Z"
+  "updated_at": "2026-12-02T22:02:07Z"
 }
