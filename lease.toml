@@ -7,4 +7,4 @@ expires = "2026-12-02T19:46:56+00:00"
 owned_paths = ["frontier/tools/editorial_pressure.py", "tests/test_editorial_pressure.py", "frontier/EDITORIAL.md"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
 base = "6283e893c2bff3d954e17a218a9109495ad1f2a6"
-released = false
+released = true
