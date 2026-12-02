@@ -234,8 +234,8 @@ workstation check, it sped up Wikidata across 1 to 12 threads, cut eight-worker 
 722 KiB and left all twelve guard cells clean. One single-worker lazy-worker memory check showed an
 order-associated bimodal step (+868 KiB against a +512 KiB limit); that original frozen verdict
 stands alongside the maintainer's decision to promote the bounded walk. The pre-release gate against 0.5.22 ran 744 byte-exact decodes on the same Intel Core i9-10900K.
-Wikidata finished 12.0% faster at 8 threads and 10.5% faster at 10 threads. Twelve to twenty
-threads gained 7% to 9%, while one to four threads and ordinary text stayed flat. Peak memory moved
+Wikidata used 12.0% less wall time at 8 threads and 10.5% less at 10 threads. Twelve to twenty
+threads used 7% to 9% less, while one to four threads and ordinary text stayed flat. Peak memory moved
 by between −2.7 MB and +1.6 MB. Post-release scaling confirmed 11% to 13% speedups at 8 and 10
 threads, plus 8% to 10% at 12 and 16 threads ([release history](../benchmarks/history.md)). The
 earlier 4.96 GB/s figure above remains the pinned-scanner hardware-counter measurement, not a

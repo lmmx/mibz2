@@ -1,13 +1,11 @@
 {
   "topic": "388dbd8a7f3e19e9d5006ad3",
-  "evidence_fingerprint": "477012f1dc9ac345ee69a513e0e9c818171b0b9676c44482a91ad21f459b8766",
-  "blog_tree": "594ffce3df3da14e0710be31281cd567f7d81fc5",
+  "evidence_fingerprint": "a63d20cfcb722872ca0601003776a6ed043763634d01483dafb656829a46bfc9",
+  "blog_tree": "5721eadf1a81b3d8acddfc4fcf9805b3625f0a8e",
   "disposition": "covered",
   "posts": {
-    "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "3d4f2be015481c62ad4189979460af1d9cef3b58",
-    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "bdabc7af2a541d48d710f3bb8c96303d20dcbef3",
-    "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md": "8fbfc1430fff809d83879fe05ee23323d51e3428",
-    "docs/site/blog/2026-11-28-four-lanes-forward.md": "04962cfaef803c59d202e483ef36cb824f7bc888"
+    "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "64c0a2b75214f240406ed779ebf305f70363df7d",
+    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "6cf3b886c808f4cd9ca5f9647d33c8876b6f639c"
   },
-  "reason": "Complementary bottlenecks (Takeaways, §5, §7, §8, and Sources) and From bottlenecks to better algorithms (introduction, §10, and Sources) now label the original 195/189/184/125 ms eight-worker matrix as the 25 November decoder baseline, link with dated 30 November updates to section 3 of Walking the Burrows–Wheeler cycle forward across four lanes and section 4 of How shrinking one thread's scratch memory sped up a different thread (99.1% excess scanner cycle removal, 4.96 GB/s pinned-scanner throughput), and note that a current full ideal-parts matrix on the changed decoder still awaits measurement."
+  "reason": "Complementary bottlenecks (Takeaways, §7, §8, and Sources) and From bottlenecks to better algorithms (introduction, §10, and Sources) now carry dated 1 December 2026 updates recording that the bounded 80 KiB four-lane forward walk ships by default in mibz2 0.5.23 alongside faster default Huffman scanning (four-copy Wikidata serial scan down from 179.4 ms to 140.0 ms on Core i9-10900K in 10 ms per-thread ticks), that every shipped Wikidata plan flipped back to worker-bound (pinned 8T 6W +54.2 ms, pinned 10T 7W +30.0 ms, unpinned 8T-20T 8W +12.5 to +24.4 ms), and that microsecond-precision pre-release comparisons against 0.5.22 corroborate that balance (9.3-10.8% worker CPU cut converting to 7.0-12.0% shorter wall time across 8T-20T), illustrating directly that a changed decoder needs its opportunity map re-established while preserving that a renewed full ideal-parts matrix still awaits measurement. Updates to the two 28 November four-lane posts remain tracked separately under 180758a143c2225f76f400d5."
 }

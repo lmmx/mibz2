@@ -1,0 +1,115 @@
+[
+  {
+    "mode": "flux",
+    "state": "stopped",
+    "requested": null,
+    "attempts": 10,
+    "started": 10,
+    "archived": 7,
+    "unarchived": 3,
+    "blocked": 3,
+    "started_at": "2026-11-28T21:25:56Z",
+    "updated_at": "2026-11-28T22:20:23Z",
+    "deadline": "2026-11-28T21:55:56Z",
+    "custody_deadline": "2026-11-28T23:25:56Z",
+    "reason": "final: 10 of 20 attempts, 10 started, 0 refused; recruitment closed 21:52Z (contested supply, usage warning); 7 archived; 3 unarchived (#4 #5 #9: completed, work merged or closed, unpushed_work true; incident PR #1430); custody scheduling stopped 22:25Z with only blocked exceptions left",
+    "tag": "20261128T212556Z-03c7dc",
+    "sha": "1b763b891da501bf6c432a788703fe459f72eaa8",
+    "url": "https://github.com/lmmx/mibz2/blob/1b763b891da501bf6c432a788703fe459f72eaa8/run.json",
+    "generation_summary": []
+  },
+  {
+    "mode": "pulse",
+    "state": "stopped",
+    "requested": null,
+    "attempts": 32,
+    "started": 32,
+    "archived": 32,
+    "unarchived": 0,
+    "blocked": 0,
+    "started_at": "2026-11-30T09:37:57Z",
+    "updated_at": "2026-11-30T19:11:52Z",
+    "deadline": "2026-11-30T21:07:57Z",
+    "custody_deadline": "2026-11-30T21:37:57Z",
+    "reason": "stopped on owner's 'stop pulse' at 19:12Z after generation 4 of 12: 32 of 45 attempts charged, 32 started, 32 archived, 0 refused, 0 exceptions. Generation 5 was waiting on another custodian's reswarm 4a145d. Highlights: #1743 recovered and merged; #1758 take-review --recover merged; #1821 shallow-clone release-tag fix; v0.5.23 preflight fail at text 10T recorded (#1799), repair claim open; owner rule change #1760 (harness PR footer acceptable).",
+    "tag": "20261130T093757Z-ab2ffa",
+    "sha": "fe475cf1cd1df8f74f8f89177d4a8c43b2661da1",
+    "url": "https://github.com/lmmx/mibz2/blob/fe475cf1cd1df8f74f8f89177d4a8c43b2661da1/run.json",
+    "generation_summary": [
+      {
+        "n": 1,
+        "planned": 6,
+        "charged": 6,
+        "opened_at": "2026-11-30T09:38:20Z",
+        "closed_at": "2026-11-30T12:13:24Z"
+      },
+      {
+        "n": 2,
+        "planned": 9,
+        "charged": 9,
+        "opened_at": "2026-11-30T12:13:24Z",
+        "closed_at": "2026-11-30T14:47:11Z"
+      },
+      {
+        "n": 3,
+        "planned": 8,
+        "charged": 8,
+        "opened_at": "2026-11-30T14:47:11Z",
+        "closed_at": "2026-11-30T15:35:28Z"
+      },
+      {
+        "n": 4,
+        "planned": 9,
+        "charged": 9,
+        "opened_at": "2026-11-30T15:35:28Z",
+        "closed_at": null
+      }
+    ]
+  },
+  {
+    "mode": "swarm",
+    "state": "draining",
+    "requested": 40,
+    "attempts": 0,
+    "started": 40,
+    "archived": 0,
+    "unarchived": 40,
+    "blocked": 0,
+    "started_at": "2026-12-01T18:38:07Z",
+    "updated_at": "2026-12-01T18:52:15Z",
+    "deadline": null,
+    "custody_deadline": "2026-12-01T20:38:07Z",
+    "reason": "Owner-directed hard stop after reported severe shared-devbox CPU oversubscription. No further recruitment or substantive work for this run is authorised. PR #2006 merged and its lease released. Native inventory and local preservation are unavailable to the recording operator; last verified checkpoint: native archives=0; physical retirements=0; verified terminal retirements=0; 40 peers not yet accounted for. Current native state and outstanding custody unknown; all 40 remain unresolved in this record pending evidence. Original custody deadline unchanged; this is an administrative stop request, not verified departure, recovered capacity or final closure.",
+    "tag": "20261201T183807Z-54164e",
+    "sha": "060682a2cb3bb8234da7e5f80943fe27305bd989",
+    "url": "https://github.com/lmmx/mibz2/blob/060682a2cb3bb8234da7e5f80943fe27305bd989/run.json",
+    "generation_summary": []
+  },
+  {
+    "mode": "pulse",
+    "state": "stopped",
+    "requested": null,
+    "attempts": 2,
+    "started": 2,
+    "archived": 0,
+    "unarchived": 2,
+    "blocked": 2,
+    "started_at": "2026-11-30T23:42:00Z",
+    "updated_at": "2026-12-01T11:42:15Z",
+    "deadline": "2026-12-01T11:12:00Z",
+    "custody_deadline": "2026-12-01T11:42:00Z",
+    "reason": "expired pulse administratively closed: 2 charged, 2 recorded starts, 0 native archives, 0 verified terminal retirements, 2 outstanding custody; native headroom unknown",
+    "tag": "20261130T234200Z-81fbdd",
+    "sha": "3492b562daa8192a851fe7295b217f7b58566086",
+    "url": "https://github.com/lmmx/mibz2/blob/3492b562daa8192a851fe7295b217f7b58566086/run.json",
+    "generation_summary": [
+      {
+        "n": 1,
+        "planned": 2,
+        "charged": 2,
+        "opened_at": "2026-12-01T00:21:57Z",
+        "closed_at": null
+      }
+    ]
+  }
+]

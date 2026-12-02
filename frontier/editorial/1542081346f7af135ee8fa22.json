@@ -1,0 +1,10 @@
+{
+  "topic": "1542081346f7af135ee8fa22",
+  "evidence_fingerprint": "ee22010ca25e0494c4c4a67f9dbcc54662a82e37d0bd7dd78395e1d5069ff64a",
+  "blog_tree": "5a5808b2cde65e95c9023d36b380748c9a23f708",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-08-inverse-bwt-navigation-notes.md": "34978f86459a692279424ee574e83f6a5abc177b"
+  },
+  "reason": "Section 5.5 ('Sparse retained domains and the cost of rank coordinates', 1 December 2026) and the updated section 9 summary table and Sources list in docs/site/blog/2026-11-08-inverse-bwt-navigation-notes.md now convey the full sparse-coordinate result to outside readers: the exact direct sparse composition raw band count Braw = Bp + Bq - a - c <= min(m, Bp + Bq - a) (equation A20a) with source/word orientation U(x) followed by V(p(x)), zero-split rank compression, the sharp rank-lifting fragmentation bound Blift <= min(m, B + 2(a - 1)) (equation A20b) with the explicit uniform-label witness A = {0, 1, 2, 4} under rank permutation [2, 3, 0, 1] and general-a family, bounded packed directory/band/DAG byte accounting and O(log B) + O(log a) lookup costs, the verified finite check counts (reproduced cold via check.py, finite.json SHA-256 93e90848...), and explicit non-claims retaining the earlier real-block composition obstruction in 2026-11-26-from-bottlenecks-to-better-algorithms.md section 4."
+}

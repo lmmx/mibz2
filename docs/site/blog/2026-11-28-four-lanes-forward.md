@@ -220,8 +220,8 @@ stalls on the serial scanner. Replacing that growable pool with a strictly bound
 per-worker arena erased 99.1% of the scanner's excess cycles and cut eight-worker peak memory
 below baseline ([How shrinking one thread's scratch memory sped up a different thread](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md)).
 That bounded four-lane walk then shipped as mibz2's default open-returns walk in release 0.5.23.
-In the pre-release gate against 0.5.22 on the same Intel Core i9-10900K, Wikidata ran 12.0% faster
-at 8 threads and 10.5% faster at 10 threads. Twelve to twenty threads gained 7% to 9%, and
+In the pre-release gate against 0.5.22 on the same Intel Core i9-10900K, Wikidata used 12.0% less wall time
+at 8 threads and 10.5% less at 10 threads. Twelve to twenty threads used 7% to 9% less, and
 post-release scaling measured 11% to 13% faster at 8 and 10 threads
 ([release history](../benchmarks/history.md)).
 
