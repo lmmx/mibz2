@@ -5,11 +5,11 @@
   "custodian": "bfbe0115cdc835b4",
   "custody_deadline": "2026-12-02T21:31:06Z",
   "mode": "swarm",
-  "reason": "pref swarm 10 (preference: experimental algorithm design, native composition and empirical performance dissection) on hosted Antigravity devbox from master 458294d5; Peer 1 launched for own-clone preflight; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 10 (preference: experimental algorithm design, native composition and empirical performance dissection) on hosted Antigravity devbox from master 458294d5 (owner cap 10, swarm_size 80); 10 of 10 own-clone peers started after Peer 1 preflight, 0 refused, no refill; native archives=0; verified terminal retirements=0; physical retirements=0; outstanding custody=10; bounded reactive join active until custody deadline 2026-12-02T21:31:06Z",
   "requested": 10,
-  "started": 1,
+  "started": 10,
   "started_at": "2026-12-02T19:31:06Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T19:31:22Z"
+  "state": "active",
+  "unarchived": 10,
+  "updated_at": "2026-12-02T19:32:58Z"
 }
