@@ -1,0 +1,11 @@
+action = "rle1-dag-output-select-merge-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796245900
+dep = "pr:2375@1b136a614cf70f38b032105f46c6dc66bda1f2c5"
+independent = false
+key = "permutation-product-discovery--rle1-dag-output-select-merge-ci"
+next = "Research complete. Reacquire the SAME investigation: frontier.py claim permutation-product-discovery --investigation rle1-dag-output-select --mechanism stateful-rle1-dag-output-select --path frontier/atlas/products/2026-12-02-rle1-dag-output-select.md --checkpoint research/rle1-dag-output-select --question \"Integrate completed PR 2375 exact stateful RLE1 DAG output selection\" --by AGENT. Carry PR 2375, fetch branch and verify ownership; inspect relevant checks and legacy status at exact head 1b136a614cf70f38b032105f46c6dc66bda1f2c5; enforce pre/post head-sha and expected-head squash merge. Do not take-review the synthetic investigation ID or claim the programme itself. Optional master-only mirror cancellation evidence is in the delta; apply OPERATIONS unchanged-input policy, not an assumed pass. Release after disposition."
+priority = 2
+state = "waiting"
