@@ -85,6 +85,10 @@ Follow [`docs/team/CI-INCIDENTS.md`](../docs/team/CI-INCIDENTS.md):
   merge, never other work.
 - **The green-head gate in `docs/STEWARDSHIP.md` holds.**
 
+## Editing a PR's title or body
+
+`gh pr edit` fails in these environments: it queries the retired GraphQL Projects (classic) field `projectCards`, and GraphQL is refused here anyway. Use REST instead: `gh api -X PATCH repos/lmmx/mibz2/pulls/<n> --input body.json` (JSON with `title`/`body`), or a connector's update-pull-request operation. Check the returned head. This failure is not an incident (12 reports on 2 December, each recovered this way).
+
 ## Releases
 
 Any integration session may release mibz2 when merged work is worth releasing (a `ship` in the lexicon). **Before any release, read and follow [`docs/RELEASING.md`](../docs/RELEASING.md),** the release runbook. It covers:
