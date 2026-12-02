@@ -1,0 +1,14 @@
+id = "decoder-composition--cycle-ordered-slab-simd-open"
+holder = "antigravity"
+instance = "24e6623056d572df"
+session = "cd082e07d9b4"
+claimed_at = "2026-12-02T19:50:39+00:00"
+expires = "2026-12-02T21:50:39+00:00"
+owned_paths = ["research/composition-probes/cycle-ordered-slab-simd-open/"]
+mechanisms = ["cycle-ordered-code-tape-open-walk", "stateless-cut-l1-simd-rle-crc"]
+programmes = ["decoder-composition"]
+question = "Can cycle-ordered decoupled K-lane chase into a compact per-segment u16 code tape followed by single-slab L1d-hot cycle-ordered spelling with an exact stateless-cut AVX2 RLE1 + PCLMULQDQ CRC32 pass (zero chunk permutation, zero tail shift, zero cold-L3 RLE1/CRC scans, #![forbid(unsafe_code)]) beat both shipped 4-lane stitched OpenCells and wide-overlaid-pipelined-open's V2b_L16_S8_E2a_W4 end-to-end across default and JCC-32B warm/cold64m regimes?"
+draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/parallel-fused-open-pipeline/INVESTIGATION.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "decoder-composition--decoupled-open-pipeline@aba4d39fed36307fdc4e5f9b51e1c7ca6fd7a044"]
+checkpoint = "research/cycle-ordered-slab-simd-open"
+base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
+released = false
