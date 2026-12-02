@@ -1,0 +1,11 @@
+action = "interval-conjugacy-certificate-final-merge"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796246149
+dep = "pr:2377@f6c4e3797c9ec383b71a15f67eb374d12d5994c4"
+independent = false
+key = "permutation-product-discovery--interval-conjugacy-certificate-final-merge"
+next = "Completed research PR 2377 at final exact pin. Reacquire permutation-product-discovery investigation interval-conjugacy-certificate with translation-conjugacy-certificate mechanism and its receipt path (full command in PR body); verify session, read exact-head CI/statuses, squash under pre/post head gates, release. Do not repeat the finite investigation."
+priority = 2
+state = "waiting"
