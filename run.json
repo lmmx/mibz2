@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2c2b31ff8681f86d",
   "custody_deadline": "2026-12-03T01:50:31Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner bound two; independent safety review and early physical validation preference for #2396/#2398 and shared #2404 implications; no duplication of #2402/#2405. First peer preflight in progress. Native completion and independent clone preservation support terminal retirement; no native archive.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-02T23:50:31Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T23:50:31Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T23:51:03Z"
 }
