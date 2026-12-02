@@ -5,11 +5,11 @@
   "custodian": "df1c5d9f8d8c72e0",
   "custody_deadline": "2026-12-02T17:54:59Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 2; outstanding custody 4. Second completed peer preserved exact PR 2294 head 6c1c35ce, editorial hold release verified on origin, independent depart audit clean and no clone processes. Both resident conversations and clones retained. Bounded join; no refill.",
+  "reason": "Native archives 0; verified terminal retirements 3; outstanding custody 3. Third completed peer preserved PR 2295 exact head 101d661c with remote continuation synthesise--transport-paid-ci; hold released on origin; independent depart audit clean and no clone processes. Incidents persisted on swarm/incidents. Bounded join; no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T15:54:59Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-02T16:08:27Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-02T16:13:51Z"
 }
