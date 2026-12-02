@@ -59,3 +59,88 @@ Exactness checks still pass. Replace the instrument with the safe `cpu-time`
 1.0.0 wrapper around the OS thread CPU clock. No candidate, corpus, gate, number
 of rounds or resource budget changes. This corrects an invalid measurement;
 it is not a retry of an unchanged noisy valid cell. No authored unsafe is added.
+
+## Result: exact operation; no qualified performance win
+
+Source for corrected runs: `06ea584d` (the subsequent `7f16a402` removes only
+rebuildable tracked artifacts). Both profiles pass **2,959** exactness checks,
+including the known CRC of `123456789`, all 511 binary words of lengths 0..8
+under five initial registers, 304 seeded boundary-length checks, and 100 seeded
+multiword output/checksum comparisons. Every timed call has the expected CRC;
+the pre-timing comparisons also check the entire output vector. This establishes
+the tested summary operation; it does not establish a new CRC algebra theorem or
+whole-decoder equivalence.
+
+The frozen screen yields **zero wins, two valid disjoint slowdowns, one valid
+inconclusive cell, and 37 invalid-spread cells** out of 40. Portable fixed 1-byte
+and 8-byte words with paid tables are respectively **1.249661x** and
+**1.133010x** the control CPU median, with non-overlapping ranges. Portable mixed
+1..16 with cached tables is inconclusive (median **1.067583x**, overlapping
+ranges). Every native-JCC cell fails the frozen spread bound. Longer-word
+medians are sometimes lower, but their noisy cells do not qualify a speedup or a
+break-even length. No unchanged retry was made. The original schedstat timing
+files remain VOID; corrected-clock rows are judged separately, not pooled.
+
+This is a scoped obstruction to adding this summary to short reused-word
+spelling on this VM, not a general impossibility result. Both paid metadata and
+cached-table rescue failed to establish a benefit under the frozen screen. The
+operation remains usable for longer, already decoded reused labels, but these
+measurements cannot rank that opportunity. No claim about i9, Wikidata, RLE1
+fusion or 10 GB/s follows. Stop this screen; do not queue a workstation run from
+it. A materially new investigation could first establish that an actual longer
+return-word consumer has enough repeated *post-RLE1* labels to amortize the
+metadata, then price it in that complete consumer under its own ownership. No
+new adoption claim is warranted by these synthetic, mostly invalid timings.
+
+### Contract and memory boundary
+
+The summary is an affine map on the uncomplemented 32-bit CRC register. For a
+word `w`, write `A_n(s)` for the CRC transition through `n` zero bytes and `b_w`
+for `update(0,w)`. Each bit step is linear over GF(2), so
+`update(s,w) = A_len(w)(s) XOR b_w`. Composition preserves order:
+`(A_v, b_v) after (A_w, b_w)` has offset `A_v(b_w) XOR b_v`. Initial state is
+all ones and only the final result is complemented. Empty words use the identity
+transition. The implementation constructs the four lookup tables from the 32
+basis states; it does not confuse the finalized checksum with the zero-state
+residue.
+
+The existing Open dictionaries hold pre-RLE1 bytes. In particular, `AAA | A,2`
+is a valid split of encoded `AAAA,2` that expands to six As. Summarizing the two
+raw labels hashes five encoded bytes instead. Word-local summary reuse therefore
+needs an independently proved RLE1 boundary condition or stateful decoded-label
+construction. The dictionary-based timing fixture deliberately starts *after*
+this unresolved decoder step. It charges output copying, dictionary residues,
+length mapping, allocation and table creation (or persistent cached tables), but
+not discovery of dictionary words or ID selection. Those are common given inputs,
+not zero-cost steps in a proposed decoder. Malformed bzip2 errors are not tested
+or changed by this standalone operation.
+
+Extra storage over the common dictionary, ID sequence and output is 4,096 bytes
+of shift tables per distinct length (65,536 bytes for mixed 1..16), 4,096 bytes
+for 256 `(table_index, residue)` tuples on this 64-bit target, 2,048 bytes of
+length-vector capacity, and the box-pointer vector (8 bytes per length). Table
+construction also uses 128 bytes of basis capacity and a zero-byte buffer up to
+the maximum word length. Allocator overhead and RSS are not measured. Both arms
+have identical output allocation and dictionary/ID inputs; fixed1 uses a large
+32 MiB ID vector and is a synthetic stress case, not an Open block shape.
+
+### Reproduce
+
+From this directory, with Rust 1.90.0:
+
+```sh
+cargo run --locked --release -- --verify-only
+cargo build --locked --release
+taskset -c 0 target/release/word-crc-affine > portable-new.tsv
+RUSTFLAGS='-C target-cpu=native -C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp' cargo build --locked --release --target-dir target-jcc
+taskset -c 0 target-jcc/release/word-crc-affine > native-jcc-new.tsv
+python3 summarize.py
+```
+
+Do not overwrite frozen results. `summarize.py` reads the committed corrected
+files and emits their exact 40 verdicts. Each raw row times eight full output
+constructions, so divide its times by eight for one 4 MiB output. The host is a
+shared five-vCPU Intel Xeon Platinum 8573C KVM environment with runtime CLMUL
+selected, not the target i9. All CPU-clock timings and matching monotonic walls
+are retained. Exact source, toolchain, host and binary digests are recorded under
+`results/`. Total work remained within the frozen effort and CPU budgets.
