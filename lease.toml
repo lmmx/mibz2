@@ -1,7 +1,7 @@
 id = "bootstrap-recovery-admission"
 holder = "codex"
 instance = "c5282779acbd37ef"
-session = "275ce89fa2f3"
+session = "b7e5502aa1e5"
 claimed_at = "2026-12-02T15:53:19+00:00"
 expires = "2026-12-03T00:47:16+00:00"
 owned_paths = ["frontier/tools/swarm.py", "frontier/tools/pressure_relief.py", "tests/test_swarm.py", "tests/test_pressure_relief.py", "frontier/SWARM.md"]
@@ -9,7 +9,7 @@ mechanisms = ["swarm-admission", "bootstrap-recovery"]
 base = "690a8cfd3ac3e1db0ae3cbf7c9e55e808d2aa92e"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 2291
 pr_head = "61920d921b24f6f75edcd9bdc7334454fe8528a4"
 producer_instance = "9942d6fbf9fb2e34"
