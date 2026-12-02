@@ -5,11 +5,11 @@
   "custodian": "50550f66260664b8",
   "custody_deadline": "2026-12-02T16:52:32Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started on hosted devbox from master 4506ffb5 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; Peers 7 and 9 errored immediately at startup with generic::not_found before creating clones or holds (incident swarm/incidents:2026-12-02T145530Z-ff59bf.md; left unretired/blocked, not killed); 8 peers active; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=10 (8 running, 2 blocked); bounded reactive join active until 16:52Z custody deadline",
+  "reason": "10 of 10 own-clone peers started from master 4506ffb5 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; Peer 5 independently verified (idle, depart --repo exit 0, 0 procs, 0 live origin holds, merged #2270 at e571bd7a) and physically retired via kill (clone retained); Peers 7 and 9 errored at startup (incident 2026-12-02T145530Z-ff59bf.md, left unretired/blocked); 7 peers active; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=9 (7 running, 2 blocked); bounded reactive join active until 16:52Z",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T14:52:32Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T14:56:06Z"
+  "updated_at": "2026-12-02T15:12:56Z"
 }
