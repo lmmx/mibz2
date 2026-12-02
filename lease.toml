@@ -11,4 +11,4 @@ question = "Can equal slab transition matrices, slab sizes, cycle structure and 
 draws_on = ["frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md@458294d5dd2712301973ccf472074c7c0b28c544", "frontier/atlas/products/2026-12-02-coarse-near-monge-consumer.md@458294d5dd2712301973ccf472074c7c0b28c544"]
 checkpoint = "research/temporal-locality-counterexample"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
