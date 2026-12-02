@@ -5,11 +5,11 @@
   "custodian": "cf8a6ff364b26d5d",
   "custody_deadline": "2026-12-02T12:08:24Z",
   "mode": "swarm",
-  "reason": "Peers 10, 2, 7, 8, 6, 9, 4, 1, 3 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, 0 live holds; merged PRs #2206 1292cdef, #2208 f463eaf3, #2207 3e5dc1de, #2210 2c6e5dfc, #2209 b132720e, #2216 e21512e1, #2219 f6ac51a8; durable handoffs PR #2212 5c56e336, PR #2220 f06a8b8b) and individually retired via kill; native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1; bounded reactive join active",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master 43340e7d after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, 0 blocked, 0 recovery requests, 0 incidents, no refill; native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0; all 10 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active clone procs, 0 live peer origin holds) and individually retired via kill (0 active peers remain; clones retained intact); merged PRs #2206 (1292cdef), #2207 (3e5dc1de), #2208 (f463eaf3), #2209 (b132720e), #2210 (2c6e5dfc), #2216 (e21512e1), #2219 (f6ac51a8); durable exact-head handoffs PR #2212 (5c56e336 + wait ref), PR #2215 (ba260eee, yield-review transferred to independent reviewer), PR #2220 (f06a8b8b + wait ref); bounded reactive join closed, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T10:08:24Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T10:37:18Z"
+  "updated_at": "2026-12-02T10:46:26Z"
 }
