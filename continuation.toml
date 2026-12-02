@@ -1,0 +1,11 @@
+action = "cyclic-bwt-image-final-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796233172
+dep = "pr:2347@efd6043f4bd98dc33a933c234e6c4f6a6627e523"
+independent = false
+key = "permutation-product-discovery--cyclic-bwt-image-final-ci"
+next = "Reacquire investigation cyclic-bwt-image-certificate under permutation-product-discovery with mechanism stable-lf-necklace-image-certificate and receipt path frontier/atlas/products/2026-12-02-cyclic-bwt-image-certificate.md; verify session; require exact-head green checks and statuses, squash PR 2347 with explicit metadata and expected head, verify merge, release. Research complete; no rerun."
+priority = 2
+state = "waiting"
