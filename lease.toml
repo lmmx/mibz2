@@ -1,14 +1,14 @@
-id = "permutation-product-discovery--shortcut-flux-certificate"
-holder = "codex"
-instance = "8b0db825a6377599"
-session = "fcf9354b2a14"
-claimed_at = "2026-12-02T19:42:24+00:00"
-expires = "2026-12-03T03:42:24+00:00"
-owned_paths = ["research/permutation-product-probes/shortcut-flux-certificate/", "frontier/atlas/products/2026-12-02-shortcut-flux-certificate.md"]
-mechanisms = ["orbit-shortcut-flux-certificate"]
-programmes = ["permutation-product-discovery"]
-question = "Can sparse interval coverage of certified positive orbit arcs certify whether a shortcut map is bijective, and what winding obstruction separates bijectivity from preserving a single original cycle?"
-draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@de1d0ac55d7c39ada2c83bed1618b1022dae5f53"]
-checkpoint = "research/shortcut-flux-certificate"
-base = "de1d0ac55d7c39ada2c83bed1618b1022dae5f53"
+id = "decoder-composition--overlap-packed-flat-spelling"
+holder = "antigravity"
+instance = "60866925a5b4b746"
+session = "e5105ca8d6ac"
+claimed_at = "2026-12-02T19:43:14+00:00"
+expires = "2026-12-02T21:43:14+00:00"
+owned_paths = ["research/composition-probes/overlap-packed-flat-spelling/"]
+mechanisms = ["overlap-packed-flat-spelling", "dag-span-inheritance-dict"]
+programmes = ["decoder-composition"]
+question = "Can exact overlap-packed and DAG-inherited shared contiguous spelling arenas shrink variable-length return-word dictionaries (OpenCells L=16, iterated Open^2, and top-3-gram flat-span maps) and improve paid construction+consumption cache locality and speed while preserving 100% single-copy exact emission?"
+draws_on = ["research/encounters/2026-12-02-pandedup-spectrum-spelling/findings.tsv@2d1c5107f744c56073466b109eee323f87fba1b4", "docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md@2d1c5107f744c56073466b109eee323f87fba1b4", "src/open/endpoint.rs@2d1c5107f744c56073466b109eee323f87fba1b4", "src/open/lanes.rs@2d1c5107f744c56073466b109eee323f87fba1b4", "frontier/atlas/constructors/2026-12-02-top3gram-v5-multisentinel-induction.md@2d1c5107f744c56073466b109eee323f87fba1b4"]
+checkpoint = "research/overlap-packed-flat-spelling"
+base = "2d1c5107f744c56073466b109eee323f87fba1b4"
 released = false
