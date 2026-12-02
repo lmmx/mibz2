@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--labelled-word-range-views"
+holder = "codex"
+instance = "3c9d2830106ce4d9"
+session = "feced59ce154"
+claimed_at = "2026-12-02T17:00:32+00:00"
+expires = "2026-12-02T18:00:32+00:00"
+owned_paths = ["research/permutation-product-probes/labelled-word-range-views/", "frontier/atlas/products/2026-12-02-labelled-word-range-views.md"]
+mechanisms = ["labelled-word-dag-range-view"]
+programmes = ["permutation-product-discovery"]
+question = "Can exact byte ranges of composed labelled words be streamed in either direction without expanding skipped prefixes or copying word payload, with a bound stated in DAG depth and requested output?"
+draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@460bed2c5f6de1b773fa58e0aeee76ccff84b551", "frontier/atlas/products/2026-12-02-labelled-band-reversal.md@460bed2c5f6de1b773fa58e0aeee76ccff84b551"]
+checkpoint = "research/labelled-word-range-views"
+base = "460bed2c5f6de1b773fa58e0aeee76ccff84b551"
+released = false
