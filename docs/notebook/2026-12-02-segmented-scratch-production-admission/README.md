@@ -81,3 +81,14 @@ Reading against the frozen rule:
    reported, and merging waits on CI's paired bench and, if the exceedance stands there or is
    otherwise unresolved, on the owner's weighing (§2 rule 3: 5-10% needs a primary gain at that
    thread count of twice the loss, and `text/1` has none beyond noise).
+
+## Gate 1 result on the candidate tree (`08c1c9d3` on master `6283e893`): passes
+
+- `cargo fmt --check` clean; `cargo clippy --all-targets -- -D warnings` exit 0 under default, `trace`, `forward-anchor-lanes`, `walk-stats`.
+- `cargo test --release`: lib 223 passed / 2 ignored, every other target green; `--features forward-anchor-lanes` green.
+- Miri (`rustc 1.102.0-nightly (852931e6d 2026-12-01)`), 0 UB, 6/6: `bwt::tests::miri_build_lf_and_reverse_copy`, `miri_build_one_pass`, `miri_inputs_reach_every_window_path`, `miri_room_walk_handoffs`, `coop::tests::miri_walk_room_handoffs`, `open::b5::miri_open_kernel_small_columns` (338 s).
+- `unsafe` occurrences against master: `src/bwt.rs` 62 -> 39, `src/coop.rs` 46 -> 43, `src/runs.rs`/`src/trace.rs`/`src/parallel.rs` unchanged.
+- Byte-exact: all 288 timed runs `same bytes`.
+
+Still required before merge: an independent B5 adversarial review of the changed `unsafe` in
+`src/coop.rs` and `src/bwt.rs` (none was ever recorded for #1819's diff), and CI's paired bench.
