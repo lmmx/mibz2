@@ -1,0 +1,30 @@
+id = "buzzsaw-method-mining"
+title = "Mine buzzsaw's lightweight experiment and formal proof methods (multi-round)"
+kind = "synthesise"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "open"
+owned_paths = []
+needs_louis = ""
+question = """
+Take one distinct bounded mining pass, independently acquired through ordinary frontier admission. Start cold from primary evidence; read previous receipts afterwards to avoid duplication. The owner explicitly wants multiple rounds, not a single summary. Initial agenda (choose the next genuinely unanswered question; one contribution per take):
+0. FIRST: finite-quota intensity and operational terminality. Use actual available run/delta/PR records, not PR count as productivity: quantify avoidable reading, repeated admission/status/CI, waiting, redundant receipt PRs, false recovery/recruitment supply, failed acquisitions, duplicated research, context resets. Inspect #2133 and #957; the 49 authorised closures are executed, but the new protocol is not yet established as integrated at the source snapshot. Replay comparable before/after or labelled fixtures to separate unresolved eligible actions from verified terminal history, held/external/unknown and noticeboards. Estimate charged attempts saved only from evidenced links, not 49 PRs = 49 agents. Read passive data first; exact token billing may be unavailable, report characters/tokens estimated and time/attempt proxies honestly. Compare the shortest current brief to a minimal state-first entry path; no new monitoring layer or per-session paperwork. Treat this as evidence for existing rule-budget and existing regulatory mechanisms, not a duplicate cleanup claim. The owner explicitly wants to maximise useful research intensity under finite token quotas. Prioritise low-cost direct savings over additional governance. A shell or web capability is required only for a pass that actually needs it.
+1. Obtain the blog itself; pin sources and reconstruct the actual experiment trajectory, costs, dates, instruction changes, and closure, distinguishing report from proof.
+2. Mine raw benchmark cadence: run duration, repetitions per cell, ordering, baseline controls, selection vs confirmation, CPU placement/cache/clock and actual experiment throughput; compare with existing mibz2 evidence and draft E2.
+3. Mine the light-exploration policy; identify concrete overhead and failure protection in mibz2, especially Atlas constructor records; design E1 with a minimal receipt, no weakening of production gates; link rule-budget.
+4. Mine the proof architecture, named open obligations, abstraction gate, dead ends, machine-code binding and wrap bug; choose one high-value Atlas product/constructor contract and outline E5/E4 with scope and cost.
+5. Independent synthesis/counter-reading: challenge transferability, compare against the existing three-arm-experiment, rank smallest discriminating pilots by validated useful progress per token/machine second, including failed starts and full coordination cost; expose confounds and recommend which existing obligation to pursue.
+For each pass append a distinct dated journal note or delta with exact citations and counterevidence; maintain a compact coverage pointer in the delta, link prior receipts. Each round should yield a new actionable hypothesis, precise objection, or a proposed cheap falsifier (not necessarily a positive result). Further passes only for distinct unresolved material questions; leave open after each contribution while such a question remains, then consolidate to done or dormant. Do not commission arbitrary retries or a parallel queue.
+"""
+why = """
+Buzzsaw's explicit removal of exploratory ceremony, large comparative benchmark matrix, frozen artefact and machine-checked composition may expose wasted effort or useful new research primitives. The Atlas creates a concrete testbed; comparative merit of architectures remains unmeasured.
+"""
+stop_test = """
+Mining only: pin each source and label observed, inferred, proposed and unknown. No claim of causal superiority from cross-project comparison; no benchmark repetitions treated as independent without checking cells and cadence; distinguish theorem assumptions from evidence. No code, workstation runs, launches, rule changes or additional spend from this claim. Do not create recruitment supply from terminal artefacts or passive reports. Any executable experiment requires a distinct bounded registration or existing claim, applicable frozen gates and owner authority where needed. Do not duplicate three-arm-experiment or rule-budget; hand evidence to those obligations.
+"""
+done_when = """
+One append-only source-pinned receipt and delta per take. After the quota/terminality pass and initial distinct passes, a cold synthesis with ranked experiments, proposed controls/decision criteria, named existing dependencies, unresolved questions and scoped dispositions; stop when no material new question remains. No automatic launch or fixed recurring schedule.
+"""
+premises = ["docs/journal/2026-12-01-buzzsaw-cross-reading.md", "frontier/atlas/README.md", "docs/journal/2026-11-30-permutation-research-programme.md"]
+links = ["https://kirancodes.me/posts/log-fizzbuzz-frontier.html", "https://github.com/kiranandcode/fastest-fizzbuzz", "frontier/claims/three-arm-experiment.toml", "frontier/claims/rule-budget.toml", "https://github.com/lmmx/mibz2/pull/2133", "https://github.com/lmmx/mibz2/pull/957"]
