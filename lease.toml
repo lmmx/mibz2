@@ -11,4 +11,4 @@ question = "Does unrle_in_place's up-shift (copy_within of buf[first..n] by the 
 draws_on = ["src/rle.rs@a27014bcc6f65cb1eecf5e2c3caf185fa86d696d", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@a27014bcc6f65cb1eecf5e2c3caf185fa86d696d"]
 checkpoint = "research/rle1-inplace-shift"
 base = "a27014bcc6f65cb1eecf5e2c3caf185fa86d696d"
-released = false
+released = true
