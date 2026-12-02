@@ -5,11 +5,11 @@
   "custodian": "50550f66260664b8",
   "custody_deadline": "2026-12-02T16:52:32Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master 4506ffb5 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; Peer 5 independently verified (idle, depart --repo exit 0, 0 procs, 0 live origin holds, merged #2270 at e571bd7a) and physically retired via kill (clone retained); Peers 7 and 9 errored at startup (incident 2026-12-02T145530Z-ff59bf.md, left unretired/blocked); 7 peers active; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=9 (7 running, 2 blocked); bounded reactive join active until 16:52Z",
+  "reason": "10 of 10 own-clone peers started from master 4506ffb5 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; 2/10 independently verified (idle, depart --repo exit 0, 0 procs, 0 live origin holds) and physically retired via kill (clones retained): Peer 5 (merged #2270 at e571bd7a), Peer 3 (merged #2297 at cbf77c4b); Peers 7 and 9 errored at startup (incident 2026-12-02T145530Z-ff59bf.md, left unretired/blocked); 6 peers active; native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=8 (6 running, 2 blocked); bounded reactive join active until 16:52Z",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T14:52:32Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T15:12:56Z"
+  "updated_at": "2026-12-02T16:29:51Z"
 }
