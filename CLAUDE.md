@@ -22,7 +22,7 @@
 - Immutable evidence and frozen verdicts. Lightweight exploratory records do not qualify production changes.
 - Commits as `Louis Maddox <louismmx@gmail.com>`, author and committer. No AI attribution in commit/PR metadata; internal provenance stays internal. Omit a footer yourself; an unavoidable harness-added PR-body footer is handled by the existing stripping workflow and must not prevent opening the PR.
 - Author-owned integration under applicable checks. `coord.py head-sha` before and after, the expected head enforced, and an explicit squash title/message. Independent scrutiny remains where substantive B5/C6, safety, authority or gate changes require it. Reserved decisions still require Louis.
-- No redirects; name mechanisms, not models. Blog news is for outside readers; routine process and negative results belong in the notebook.
+- No redirects; name mechanisms, not models. Blog news includes substantive research-method changes (frontier/README.md); write for outside readers. Routine process and isolated negative results belong in the notebook.
 
 ## Procedures, when needed
 

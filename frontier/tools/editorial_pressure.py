@@ -279,7 +279,8 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
 
     A positive structured verdict and a live downstream reference suffice to
     attract a *coverage assessment*. Explicit research finding records can
-    describe a demonstrated method or a legacy result without a verdict header.
+    describe a demonstrated method, a material methodology already in use,
+    or a legacy result without a verdict header.
     An idea alone, a target, or a failed diagnostic alone supplies nothing.
     """
     pending, held = set(pending), set(held)
@@ -336,7 +337,7 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
             finding, kind, scope = r.get("finding"), r.get("kind"), r.get("scope")
             evidence, use, activity = (r.get(k) for k in ("evidence", "use", "activity"))
             if (not isinstance(finding, str) or not finding.strip()
-                    or kind not in ("discovery", "advance")
+                    or kind not in ("discovery", "advance", "methodology")
                     or not isinstance(scope, str) or not scope.strip()
                     or any(not isinstance(v, list) or not v
                            or any(not isinstance(p, str) or p not in blobs for p in v)
@@ -346,6 +347,8 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
             # from its prior demonstration. A mere registration is not activity.
             if c not in active and not (set(activity) - set(evidence) - set(use)):
                 continue
+            # Methodological news is evidence of the approach and its actual use,
+            # not a positive verdict on its intended outcome. Semantic review still decides.
             add(" ".join(finding.split()), set(evidence) | set(use), {cid},
                 kind, scope, sorted(set(evidence)))
 

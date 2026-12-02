@@ -82,9 +82,10 @@ ZONES = {"smooth", "striated"}
 STATES = {"idea", "open", "review", "done", "dropped", "blocked"}
 STAGES = ["idea", "outline", "draft", "review", "revise", "ready", "published"]
 # The blog's admission test (Louis, 27 November 2026): a post tells the world a theoretical
-# discovery or an advance in the software. Process narration and negative results alone go in
+# discovery, an advance in the software, or a material methodology already in use.
+# Process narration and negative results alone go in
 # the lab notebook (docs/notebook/). One post at a time between outline and ready.
-NEWS_KINDS = {"discovery", "advance"}
+NEWS_KINDS = {"discovery", "advance", "methodology"}
 IN_PROGRESS = ["outline", "draft", "review", "revise", "ready"]
 REQUIRED = ["id", "title", "kind", "zone", "needs", "priority", "status", "question", "stop_test"]
 DELTA_HEAD = ["claim:", "by:", "outcome:", "evidence:"]
@@ -4565,7 +4566,7 @@ def check(pr_event=None):
                                 errs.append(
                                     f"{n}: change #{pr_num} has no merge commit on origin/master"
                                 )
-            elif kind == "discovery":
+            elif kind in {"discovery", "methodology"}:
                 evidence = c.get("evidence")
                 if (
                     not isinstance(evidence, list)
@@ -4573,12 +4574,26 @@ def check(pr_event=None):
                     or not all(isinstance(p, str) and p.strip() for p in evidence)
                 ):
                     errs.append(
-                        f"{n}: news_kind 'discovery' past idea requires non-empty evidence = [paths]"
+                        f"{n}: news_kind {kind!r} past idea requires non-empty evidence = [paths]"
                     )
                 else:
                     for ev_path in evidence:
                         if not (REPO / ev_path).exists():
                             errs.append(f"{n}: evidence path does not exist: {ev_path}")
+                if kind == "methodology":
+                    use = c.get("use")
+                    if (
+                        not isinstance(use, list)
+                        or not use
+                        or not all(isinstance(p, str) and p.strip() for p in use)
+                    ):
+                        errs.append(
+                            f"{n}: news_kind 'methodology' past idea requires non-empty use = [paths]"
+                        )
+                    else:
+                        for use_path in use:
+                            if not (REPO / use_path).is_file():
+                                errs.append(f"{n}: use path is not a file: {use_path}")
         late = c in cards and STAGES.index(c.get("stage", "idea")) > STAGES.index("review")
         if late and (not c.get("reviewed_by") or c.get("reviewed_by") == c.get("drafted_by")):
             errs.append(
@@ -4593,7 +4608,21 @@ def check(pr_event=None):
             f"release due: {len(due[1])} software commit(s) on master since {due[0]} and no live "
             "release claim; open release-<version> at priority 1 (docs/RELEASING.md section 1)"
         )
-    busy = [c["id"] for c in cards if not c.get("legacy") and c.get("stage") in IN_PROGRESS]
+    busy = [
+        c["id"]
+        for c in cards
+        if not c.get("legacy")
+        and c.get("stage") in IN_PROGRESS
+        and not (
+            c.get("status") == "dropped"
+            or (
+                c.get("status") == "done"
+                and isinstance(c.get("post"), str)
+                and bool(c["post"].strip())
+                and (REPO / c["post"]).is_file()
+            )
+        )
+    ]
     if len(busy) > 1:
         errs.append(
             f"blog: {len(busy)} posts in progress ({', '.join(busy)}); one at a time between "
