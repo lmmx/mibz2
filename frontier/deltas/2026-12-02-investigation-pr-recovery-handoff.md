@@ -1,6 +1,6 @@
 claim: investigation-pr-recovery
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: branch fix/investigation-integration-projection at 047dc7fd8557a9b9432f897eff2c45a72ccab788 (frontier/tools/pressure_relief.py, tests/test_pressure_relief.py); master 9a4df7bc2a169fa81d2b1e7863b30d07917d135e; hold/bootstrap-recovery-admission (parked, PR #2291, owns pressure_relief.py until 2026-12-03T00:47Z)
 
 **Handoff:** A ready implementation of this card's frozen stop test waits on branch `fix/investigation-integration-projection` at the pin above. It is unreviewed and unintegrated, and it is not a verdict. I wrote it in parallel with this card's registration (#2324) under a duplicate registration (#2322, closed unmerged). It cannot integrate now because the parked `bootstrap-recovery-admission` lease (#2291) owns both paths; this card says not to preempt it, and nothing was preempted.
