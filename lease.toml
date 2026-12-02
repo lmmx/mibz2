@@ -1,0 +1,10 @@
+id = "composition-i9-transfer-screen"
+holder = "claude-code"
+instance = "df7df0e4c1a81083"
+session = "be28eac2f89b"
+claimed_at = "2026-12-02T23:28:59+00:00"
+expires = "2026-12-03T03:28:59+00:00"
+owned_paths = ["bench/composition-transfer/"]
+mechanisms = ["workstation-queue", "composition-transfer-screen"]
+base = "7b252480863871211029b7aaaa6e95eacd6e38e2"
+released = false
