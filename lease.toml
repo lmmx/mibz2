@@ -11,4 +11,4 @@ question = "Can run-collapsed bijective-base-2 (<=10 RUNA/RUNB symbols/lookup) a
 draws_on = ["src/huff.rs@72233a073af72d8a5751af7864552bfce31c445b", "src/runs.rs@72233a073af72d8a5751af7864552bfce31c445b", "research/compact-huff-lut/INVESTIGATION.md@72233a073af72d8a5751af7864552bfce31c445b", "research/fused-scan-mtf/INVESTIGATION.md@72233a073af72d8a5751af7864552bfce31c445b", "docs/notebook/2026-12-02-explore-machine-capacity/README.md@72233a073af72d8a5751af7864552bfce31c445b"]
 checkpoint = "research/rle2-bitmap-huff-scanner"
 base = "72233a073af72d8a5751af7864552bfce31c445b"
-released = false
+released = true
