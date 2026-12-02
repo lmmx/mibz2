@@ -1,0 +1,14 @@
+id = "decoder-composition--direct-mtf-rolling-slab-open"
+holder = "antigravity"
+instance = "7b03ec6f893e4088"
+session = "9d2966129c81"
+claimed_at = "2026-12-02T21:57:30+00:00"
+expires = "2026-12-03T01:57:30+00:00"
+owned_paths = ["research/composition-probes/direct-mtf-rolling-slab-open/"]
+mechanisms = ["zerocopy-rolling-drain-cycle-tape", "direct-avx2-mtf-slot4-rolling-composition"]
+programmes = ["decoder-composition"]
+question = "Can a zero-copy pooled-chunk dense-anchor (S=32..64) cycle-front rolling-drain CO-L1RC backend composed with direct AVX2-MTF->Slot4 OutQ16 fusion, OverlaidAos6 endpoints, zero-replay ColumnDirect text bailout, and overlapped chunked SafeF4 scanner-worker coupling beat both shipped mibz2 and cycle-ordered-slab-simd-open (CO-L1RC S=16) end-to-end while curing open_mid_rn L3 read misses and text bailout regression?"
+draws_on = ["research/composition-probes/cycle-ordered-slab-simd-open@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/composition-probes/wide-overlaid-pipelined-open@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/composition-probes/openlf-decoupled-overlaid@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/composition-probes/parallel-fused-open-pipeline@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/fused-scan-mtf@bed8788dfcf4a598cba8d37fb10114876327a96e"]
+checkpoint = "research/direct-mtf-rolling-slab-open"
+base = "bed8788dfcf4a598cba8d37fb10114876327a96e"
+released = false
