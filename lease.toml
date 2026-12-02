@@ -1,0 +1,14 @@
+id = "decoder-composition--adaptive-limit-slab-stitch-open"
+holder = "antigravity"
+instance = "c07b649c7e505d47"
+session = "182d0003dff6"
+claimed_at = "2026-12-02T19:50:15+00:00"
+expires = "2026-12-02T22:50:15+00:00"
+owned_paths = ["research/composition-probes/adaptive-limit-slab-stitch-open/"]
+mechanisms = ["per-byte-adaptive-open-limit", "unpermuted-slab-rle1-crc-assembly"]
+programmes = ["decoder-composition"]
+question = "On canonical wikidata.bz2 (233 Open blocks: 117 train / 116 held-out) and 6 guard corpora, can (1) sub-16 uniform LIMIT and zero-extra-pass per-byte adaptive LIMIT[c] with OverlaidAos6+Slot4 shrink edges[m] and cut paid C+E, and (2) unpermuted cycle-order slab assembly fused with hardware AVX2 rle::unrle + PCLMULQDQ crc32 eliminate lanes.rs double copy_within to cut paid end-to-end CPU and L2/L3 traffic over shipped OpenCells and V2b_L16_S8_E2a_W4?"
+draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/residual-visit-contraction/findings.tsv@6a73ae9697d801135c444e661de3f4f6cc1530ec"]
+checkpoint = "research/adaptive-limit-slab-stitch-open"
+base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
+released = false
