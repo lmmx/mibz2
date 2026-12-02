@@ -9,3 +9,6 @@ key = "fallback-walk-footprint--integrate-current-dependency"
 next = "Take-review PR #2270 at its exact head, verify, run exact-head CI and merge checks, merge the card-plus-records reconciliation retaining blocked status, and finish-review."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "cb150f6940d8"
+waiter_until = 1796224551
