@@ -59,7 +59,7 @@ necessity, including periodic and constant sources.
 
 ## One reduced cycle suffices when runs are available
 
-Draw on the independent [run-gcd quotient receipt](2026-12-02-run-gcd-quotient.md),
+Draw on the independent [run-gcd quotient receipt](https://github.com/lmmx/mibz2/blob/5ea85cb64ac1fbed92cabe2e09b0546a7f44df23/frontier/atlas/products/2026-12-02-run-gcd-quotient.md),
 provisional source PR #2335 at `5ea85cb64ac1fbed92cabe2e09b0546a7f44df23`.
 Its source receipt is byte-identical at original head `3c025dc0e48be8eca2645a4795c94cc374c7c29f`.
 That operation already proves, for arbitrary columns, that dividing canonical
