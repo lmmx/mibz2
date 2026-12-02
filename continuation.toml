@@ -1,0 +1,11 @@
+action = "integrate-canonical-word-concat"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796230651
+dep = "pr:2320@857a1e19f83df066a8a726d4d94fd2c084795fff"
+independent = false
+key = "permutation-product-discovery--integrate-canonical-word-concat"
+next = "Reacquire investigation canonical-word-concat (mechanism dyadic-word-concat-alignment, receipt path frontier/atlas/products/2026-12-02-canonical-word-concat.md), verify PR 2320 exact head, inspect Actions and legacy statuses, then integrate under frontier/OPERATIONS.md and release. No production adoption."
+priority = 2
+state = "waiting"
