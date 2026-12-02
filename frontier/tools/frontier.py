@@ -11,7 +11,7 @@
     frontier.py release ID --session S              end your hold (after your PR has merged)
     frontier.py take-review ID --pr N --head SHA --by AGENT [--recover]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
-    frontier.py finish-review ID --pr N --head SHA   recover/release verified merged reservation
+    frontier.py finish-review ID --pr N --head SHA [--session S]   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
     frontier.py holds                               list the holds on origin
     frontier.py conditions [--all] [--seed S]       research conditions surface (advisory; assigns nothing)
@@ -1884,8 +1884,15 @@ def _merged_pr_head_descends(number, recorded_head, actual_head, merge):
     return False
 
 
-def finish_review(cid, number, head, *, cancelled=False):
-    """Release exactly a verified terminal PR reservation, even after session loss."""
+def finish_review(cid, number, head, *, cancelled=False, session=None):
+    """Release exactly a verified terminal PR reservation, even after session loss.
+
+    `session` is the integration holder's attestation for a merge whose head moved after
+    take-review on a claim that stays open (a recurring claim): only the live integration
+    lease's own session, from its own checkout instance, may release that case.
+    """
+    if session is not None and cancelled:
+        sys.exit("--session applies only to finish-review of a merged reservation")
     sha, lease = holds().get(cid, (None, None))
     if not lease or lease.get("phase") not in ("integration", "parked") or lease.get("pr") != number:
         sys.exit("no matching integration reservation")
@@ -1922,7 +1929,18 @@ def finish_review(cid, number, head, *, cancelled=False):
             # paths without certifying a verified-head merge: it needs the claim terminal on
             # origin/master, a merged head descending from the recorded one, and a record of both.
             if _trunk_item(cid).get("status") not in TERMINAL_CLAIM_STATES:
-                sys.exit("moved-head merge needs the claim terminal on origin/master")
+                # A recurring claim stays open after each merged contribution, so terminal
+                # status cannot identify the reservation. The integration holder that ran
+                # the exact-head merge gates attests the merged head instead: its own live
+                # integration session from its own checkout instance, never a session string
+                # read off origin by another instance (#2164).
+                if session is None:
+                    sys.exit("moved-head merge needs the claim terminal on origin/master, "
+                             "or the integration holder's own --session")
+                if lease.get("phase") != "integration" or lease.get("session") != session:
+                    sys.exit(f"moved-head merge of an open claim: {cid} is not in integration "
+                             f"under session {session}")
+                _same_instance_or_exit(lease, f"{cid} session {session}")
             if not _merged_pr_head_descends(number, lease.get("pr_head"), head, merge):
                 sys.exit("merged PR head does not descend from recorded integration head")
         terminal = merge
@@ -6194,6 +6212,9 @@ def _build_parser():
         p_fr.add_argument("id", help="claim or blog card id")
         p_fr.add_argument("--pr", required=True, type=int, help="pull request number")
         p_fr.add_argument("--head", required=True, type=_nonempty, help="exact 40-char PR head SHA")
+        if name == "finish-review":
+            p_fr.add_argument("--session", default=None, type=_nonempty,
+                              help="integration holder's session: attests a moved-head merge of an open claim")
 
     p_arrive = add_cmd("arrive", "opt in to observational presence")
     p_arrive.add_argument("--as", dest="as_family", required=True, type=_nonempty, help="participant family")
@@ -6287,7 +6308,8 @@ def main(argv):
         yield_review(args.id, args.session)
         presence_checkpoint(ended=args.id)
     elif cmd in ("finish-review", "cancel-review"):
-        finish_review(args.id, args.pr, args.head, cancelled=cmd == "cancel-review")
+        finish_review(args.id, args.pr, args.head, cancelled=cmd == "cancel-review",
+                      session=getattr(args, "session", None))
         presence_checkpoint(ended=args.id)
     elif cmd == "arrive":
         try:

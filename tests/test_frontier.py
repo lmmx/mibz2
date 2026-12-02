@@ -1896,6 +1896,93 @@ class TestFrontierStress(unittest.TestCase):
             fresh.reconcile_integrations(fresh.holds())
         self.assertFalse(fresh.holds()["c1"][1].get("released"))
 
+    def _moved_head_open_claim_merge(self, *, on_master=True, unrelated=False):
+        """Integrate PR #42 at a moved head and land it while c1 stays open on master.
+
+        Returns the integrating reviewer's module and session, the merged PR head, the
+        mocked merged PR and its merge commit (#2164: a recurring claim never turns terminal).
+        """
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        session = reviewer.holds()["c1"][1]["session"]
+        seed = self.sb.seed
+        if unrelated:
+            _git(seed, "checkout", "-q", "-b", "unrelated-pr")
+            _git(seed, "commit", "--allow-empty", "-m", "unrelated replacement head")
+            moved = _git(seed, "rev-parse", "HEAD")
+            _git(seed, "push", "-q", "origin", f"+{moved}:refs/pull/42/head")
+            _git(seed, "checkout", "-q", "master")
+        else:
+            _git(author, "commit", "--allow-empty", "-m", "integrator polish before squash")
+            moved = _git(author, "rev-parse", "HEAD")
+            _git(author, "push", "-q", "origin", f"{moved}:refs/pull/42/head")
+        if on_master:
+            _git(seed, "commit", "--allow-empty", "-m", "squash merge PR #42, recurring claim open")
+            _git(seed, "push", "origin", "master")
+            merge_sha = _git(seed, "rev-parse", "HEAD")
+        else:
+            _git(seed, "checkout", "-q", "-b", "off-master")
+            _git(seed, "commit", "--allow-empty", "-m", "merge commit never on master")
+            merge_sha = _git(seed, "rev-parse", "HEAD")
+            _git(seed, "push", "-q", "origin", "off-master")
+            _git(seed, "checkout", "-q", "master")
+        merged = {**pr, "head": {"sha": moved}, "state": "closed", "merged": True,
+                  "merge_commit_sha": merge_sha}
+        return reviewer, session, head, moved, merged, merge_sha
+
+    def test_moved_head_open_claim_releases_with_holder_session(self):
+        """(1) The integration holder's own session releases a moved-head merge of an open claim."""
+        reviewer, session, head, moved, merged, merge_sha = self._moved_head_open_claim_merge()
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            reviewer.finish_review("c1", 42, moved, session=session)
+            lease = reviewer.holds()["c1"][1]
+            self.assertTrue(lease["released"])
+            self.assertEqual(lease["terminal"], merge_sha)
+            self.assertEqual(lease["moved_head"], [head, moved])
+            # Idempotent once released; the claim itself is untouched (still open on master).
+            reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertIn('status = "open"', (self.sb.seed / "frontier/claims/c1.toml").read_text())
+
+    def test_moved_head_open_claim_refuses_wrong_session_or_instance(self):
+        """(2) A wrong session, another instance with the right session, or no session refuses."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
+        other = _load_frontier_module(self.sb.clone("other"))
+        with mock.patch.object(reviewer, "read_pr", return_value=merged), \
+                mock.patch.object(other, "read_pr", return_value=merged):
+            for mod, sess in ((reviewer, "0123456789ab"), (other, session), (reviewer, None)):
+                with self.assertRaises(SystemExit):
+                    mod.finish_review("c1", 42, moved, session=sess)
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, cancelled=True, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
+    def test_moved_head_open_claim_refuses_parked_lease(self):
+        """A yielded (parked) integration no longer belongs to its former session."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
+        reviewer.yield_review("c1", session)
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
+    def test_moved_head_open_claim_refuses_unrelated_head_with_session(self):
+        """(3) The holder's session does not excuse a merged head unrelated to the recorded one."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge(unrelated=True)
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
+    def test_moved_head_open_claim_refuses_merge_off_master_with_session(self):
+        """(4) The holder's session does not excuse a merge commit absent from origin/master."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge(on_master=False)
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
     def _stale_docs_team_pair(self):
         """Set up archive-team-strata holding docs/team/ and migrate-rules needing docs/team/RULES.md."""
         seed = self.sb.seed
