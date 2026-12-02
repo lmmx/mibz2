@@ -1,0 +1,8 @@
+=== v4d_endpoint_direct7 structural census (heldout, 116 blocks) ===
+total_rows=104398845 anchors=2832044 elim_rows=101566801
+initial_nodes=7509132 (64733.9/blk)
+steps=11996922 (103421.7/blk) avg_rows_per_step=8.466 spirals=0
+rules=4466388 (38503.3/blk, 37.2% of steps) surviving_bands=741512
+avg_len_scratch=2439.7 KiB max_len_scratch=6707.7 KiB max_cap_scratch=10570.0 KiB
+rep: struct_B=11328176 dict_B=25498728 total_B=36826904 spans=422682
+phases_ms: disc=82.54 tbl=215.73 elim=384.70 mat=164.49 total_C=847.45

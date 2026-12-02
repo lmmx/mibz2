@@ -7,6 +7,7 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/swarm.py","tests/test_swarm.py","frontier/SWARM.md"]
 mechanisms = ["terminal-custody-receipts"]
+regulates = ["custody", "preservation"]
 needs_louis = ""
 question = """
 Owner request, 1 December 2026: register the deeper repairs after pulse 20261130T234200Z-81fbdd stalled in draining with two charged peers, zero terminal receipts and zero native archives. Attempt 1 had a terminal observation, reported clean departure and integrated #1969, but retirement failed on the malformed test lease hold/selftest-cas. Attempt 2 integrated #1977 and published readback #1978; after reconnect neither charged peer was visible to the custodian. The abandoned fixture was repaired by an exact-tip fast-forward ae72242f38893e9338c61c430835c6f6021e083a. Its repair establishes no retirement or native capacity recovery.

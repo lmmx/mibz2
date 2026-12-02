@@ -1,0 +1,190 @@
+{
+  "consumer": 1538,
+  "failures": 0,
+  "finite": {
+    "1": 2,
+    "2": 24,
+    "3": 336,
+    "4": 5760,
+    "5": 119040
+  },
+  "seeded": 1000,
+  "witnesses": {
+    "empty_words_4": {
+      "endpoint_induction": {
+        "concat_ops": 0,
+        "initial_nodes": 4,
+        "retained_word_nodes": 1,
+        "return_records": 2,
+        "self_cycles_popped": 0,
+        "spiral_contractions": 0,
+        "spiral_steps_saved": 0,
+        "steps": 2,
+        "surviving_nodes": 2
+      },
+      "first_return": {
+        "intersections": 4,
+        "partition_pieces": 4,
+        "peak_live_records": 4,
+        "retained_word_nodes": 1,
+        "return_records": 2,
+        "rounds": 2,
+        "weighted_steps": 4
+      }
+    },
+    "missed_cycle_8": {
+      "endpoint_induction": {
+        "concat_ops": 5,
+        "initial_nodes": 8,
+        "retained_word_nodes": 7,
+        "return_records": 2,
+        "self_cycles_popped": 1,
+        "spiral_contractions": 0,
+        "spiral_steps_saved": 0,
+        "steps": 6,
+        "surviving_nodes": 2
+      },
+      "first_return": {
+        "intersections": 4,
+        "partition_pieces": 4,
+        "peak_live_records": 4,
+        "retained_word_nodes": 4,
+        "return_records": 2,
+        "rounds": 2,
+        "weighted_steps": 4
+      }
+    },
+    "periodic_aaab_1024": {
+      "endpoint_induction": {
+        "concat_ops": 3,
+        "initial_nodes": 3,
+        "retained_word_nodes": 6,
+        "return_records": 1,
+        "self_cycles_popped": 0,
+        "spiral_contractions": 0,
+        "spiral_steps_saved": 0,
+        "steps": 3,
+        "surviving_nodes": 1
+      },
+      "first_return": {
+        "intersections": 4,
+        "partition_pieces": 4,
+        "peak_live_records": 2,
+        "retained_word_nodes": 6,
+        "return_records": 1,
+        "rounds": 4,
+        "weighted_steps": 1024
+      }
+    },
+    "periodic_abac_1024": {
+      "endpoint_induction": {
+        "concat_ops": 3,
+        "initial_nodes": 4,
+        "retained_word_nodes": 7,
+        "return_records": 1,
+        "self_cycles_popped": 0,
+        "spiral_contractions": 0,
+        "spiral_steps_saved": 0,
+        "steps": 3,
+        "surviving_nodes": 1
+      },
+      "first_return": {
+        "intersections": 4,
+        "partition_pieces": 4,
+        "peak_live_records": 2,
+        "retained_word_nodes": 7,
+        "return_records": 1,
+        "rounds": 4,
+        "weighted_steps": 1024
+      }
+    },
+    "rotation_full_anchor_1024": {
+      "endpoint_induction": {
+        "concat_ops": 0,
+        "initial_nodes": 2,
+        "retained_word_nodes": 2,
+        "return_records": 2,
+        "self_cycles_popped": 0,
+        "spiral_contractions": 0,
+        "spiral_steps_saved": 0,
+        "steps": 0,
+        "surviving_nodes": 2
+      },
+      "first_return": {
+        "intersections": 2,
+        "partition_pieces": 2,
+        "peak_live_records": 3,
+        "retained_word_nodes": 2,
+        "return_records": 2,
+        "rounds": 1,
+        "weighted_steps": 1024
+      }
+    },
+    "rotation_interior_anchor_1024": {
+      "endpoint_induction": {
+        "concat_ops": 36,
+        "initial_nodes": 5,
+        "retained_word_nodes": 30,
+        "return_records": 1,
+        "self_cycles_popped": 0,
+        "spiral_contractions": 2,
+        "spiral_steps_saved": 1017,
+        "steps": 6,
+        "surviving_nodes": 1
+      },
+      "first_return": {
+        "intersections": 1024,
+        "partition_pieces": 1024,
+        "peak_live_records": 2,
+        "retained_word_nodes": 1025,
+        "return_records": 1,
+        "rounds": 1024,
+        "weighted_steps": 1024
+      }
+    },
+    "rotation_one_anchor_1024": {
+      "endpoint_induction": {
+        "concat_ops": 20,
+        "initial_nodes": 3,
+        "retained_word_nodes": 22,
+        "return_records": 1,
+        "self_cycles_popped": 0,
+        "spiral_contractions": 1,
+        "spiral_steps_saved": 1020,
+        "steps": 3,
+        "surviving_nodes": 1
+      },
+      "first_return": {
+        "intersections": 1024,
+        "partition_pieces": 1024,
+        "peak_live_records": 2,
+        "retained_word_nodes": 1025,
+        "return_records": 1,
+        "rounds": 1024,
+        "weighted_steps": 1024
+      }
+    },
+    "rotation_two_ends_1024": {
+      "endpoint_induction": {
+        "concat_ops": 19,
+        "initial_nodes": 4,
+        "retained_word_nodes": 21,
+        "return_records": 2,
+        "self_cycles_popped": 0,
+        "spiral_contractions": 1,
+        "spiral_steps_saved": 1019,
+        "steps": 3,
+        "surviving_nodes": 2
+      },
+      "first_return": {
+        "intersections": 1024,
+        "partition_pieces": 1024,
+        "peak_live_records": 4,
+        "retained_word_nodes": 1024,
+        "return_records": 2,
+        "rounds": 1023,
+        "weighted_steps": 1024
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
 {
   "topic": "09dc7a9d53365381dace761f",
-  "evidence_fingerprint": "f1c00139ef01c4944e40e45e8788215303a9677421ae374f852849f577289a90",
-  "blog_tree": "bda231cbbf148f95e2968d8703add0450451fdc8",
+  "evidence_fingerprint": "6ab3f868ac50d31e41f8704cf0bac9e0a620c2c28575815ed8e96163825d100b",
+  "blog_tree": "9fb4b54582419b84e0dae062796a2f627b144081",
   "disposition": "not-news",
   "posts": {},
-  "reason": "The recovery integrated two synthetic inputs that exercise the construction oracle after the decoder’s admission bands changed. The assertions in tests/ideal_oracles.rs count the blocks that actually reach construction. The five passing tests establish coverage for a future experiment. The recovery supplied no new timing measurements or production decoder change. Complementary Bottlenecks and its technical companion already explain the earlier factorial measurements, and the fixture repair itself is documented in the assessment of the producer’s delta (5cd090cf2fe378696de3367e)."
+  "reason": "Reassessed 2 December 2026 after the evidence fingerprint changed. The delta frontier/deltas/2026-11-30-ideal-parts-oracle-recovery.md is byte-identical since the prior assessment (06335bcd); the only evidence change is five later docs/journal/decisions.md entries (concurrent pulses, terminal custody, verified retirement, bootstrap recovery, research-intent pressure, the Segmented scratch trade-off), none of which concern the construction-oracle fixtures. The finding is unchanged: an orphaned PR recovery that integrated synthetic fixtures exercising the construction oracle after the admission bands moved, with five passing tests and no new timing measurement or production decoder change. Prior assessment, still applicable: The recovery integrated two synthetic inputs that exercise the construction oracle after the decoder’s admission bands changed. The assertions in tests/ideal_oracles.rs count the blocks that actually reach construction. The five passing tests establish coverage for a future experiment. The recovery supplied no new timing measurements or production decoder change. Complementary Bottlenecks and its technical companion already explain the earlier factorial measurements, and the fixture repair itself is documented in the assessment of the producer’s delta (5cd090cf2fe378696de3367e)."
 }

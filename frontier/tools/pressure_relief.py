@@ -285,6 +285,36 @@ def consolidation_action(cid, *, all_holds, live):
                   reason=f"`frontier.py claim {cid} --consolidate --by AGENT` (admit, narrow or rest)")
 
 
+def admission_action(cid, *, claims, all_holds, live, open_count=None, max_open=None):
+    """`admit:<id>`: an unadmitted claim with no PR of its own waits on admission.
+
+    Admission is `claim <id> --consolidate` (admit, narrow or rest) within `max_open_claims`.
+    At the cap it is blocked with the exact count: admission waits on a terminal disposition
+    or a consolidation that rests an open claim, never on a raised cap. An unknown count or cap
+    is unknown, not eligible. A live consolidation is held.
+    """
+    key = f"admit:{cid}"
+    c = claims.get(cid)
+    if c is None:
+        return Action(key, "unknown", reason=f"no claim card {cid} on master")
+    if c.get("needs_louis"):
+        return Action(key, "external", reason="owner decision (needs_louis)")
+    if c.get("status") not in ("idea", "blocked"):
+        return Action(key, "unknown", reason=f"claim status {c.get('status')}; not an admission")
+    lease = _lease(cid, all_holds)
+    if lease is not None and live(lease):
+        return Action(key, "held", reason=f"{cid} held by {lease.get('holder')}")
+    if type(open_count) is not int or type(max_open) is not int:
+        return Action(key, "unknown", reason="open-claim count or max_open_claims unknown")
+    if open_count >= max_open:
+        return Action(key, "blocked", reason=(
+            f"open claims {open_count}/{max_open} (max_open_claims); admission waits on a "
+            "terminal disposition or a consolidation that rests an open claim"))
+    return Action(key, "eligible", reason=(
+        f"`frontier.py claim {cid} --consolidate --by AGENT` (admit within "
+        f"{open_count}/{max_open}, narrow or rest)"))
+
+
 def _other_pr(card, number):
     """Positive PR number named by `card` if it differs from `number`, else None."""
     if not isinstance(card, dict):
@@ -324,6 +354,10 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     this head. Missing observations fail closed, as does an unreadable Git history.
     """
     key = _pr_action(number, head)
+    if header in (None, "none"):
+        return Action(key, "blocked", reason=(
+            f"PR #{number} declares no claim (registration or owner-directed change): its "
+            "author integrates it under ordinary review and checks; there is no take-review path"))
     c = claims.get(header)
     if c is None:
         return Action(key, "blocked",
@@ -471,7 +505,8 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
 
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
                     release_ids=(), can=None, fresh=True, shapes=None, head_cards=None,
-                    conflicts=None, ancestry=None, merged_prs=None):
+                    conflicts=None, ancestry=None, merged_prs=None, open_count=None,
+                    max_open=None):
     """One deduplicated first-priority recovery frontier from fresh shared state.
 
     Adds supply and release obstructions (from frontier's existing derivations)
@@ -524,6 +559,11 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
             integration_key(int(n), h)
         elif sig.action.startswith("claim:"):
             claim_key(sig.action.split(":", 1)[1])
+        elif sig.action.startswith("admit:"):
+            cid = sig.action.split(":", 1)[1]
+            actions[sig.action] = admission_action(cid, claims=claims, all_holds=all_holds,
+                                                   live=live, open_count=open_count,
+                                                   max_open=max_open)
         elif sig.action.startswith("await-evidence:"):
             actions[sig.action] = Action(sig.action, "external",
                                          reason="the workstation owes this exact-pin bundle")
@@ -793,21 +833,49 @@ def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     return projected, claims, all_holds, current_prs, signals
 
 
+SNAPSHOT_REFRESHES = 2
+_SNAPSHOT_MOVED = ("PR snapshot changed", "PR snapshot moved", "master snapshot moved")
+
+
+def _snapshot_moved(exc):
+    """True iff the projection refused only because shared state moved under it."""
+    return any(marker in str(exc) for marker in _SNAPSHOT_MOVED)
+
+
 def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                 release_ids=(), queue_state=None, can=None):
     """The `brief` adapter: observe, classify by existing acquisition paths, project.
 
     Any failure is reported as unknown, never as an empty (healthy) frontier.
+
+    Under concurrent merges the open PRs (whose base SHA follows master) often move
+    between the brief's read and the sensor's, which the projection rightly refuses.
+    For this display-only reader, a moved snapshot gets a bounded number of fresh
+    attempts on the sensor's own consistent snapshot, labelled as such; swarm
+    admission keeps the strict single-snapshot check.
     """
-    try:
-        projected, claims, all_holds, current_prs, _ = live_projection(
-            f, claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
-            release_ids=release_ids, queue_state=queue_state, can=can)
-        issues = projected["issues"]
-    except (Exception, SystemExit) as exc:  # the sensor must never break brief
-        return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
-                "this is not an empty frontier"]
+    refreshed = False
+    for attempt in range(1 + SNAPSHOT_REFRESHES):
+        try:
+            projected, claims, all_holds, current_prs, _ = live_projection(
+                f, claims=claims, all_holds=all_holds,
+                prs=None if refreshed else prs, pressure=pressure,
+                release_ids=release_ids, queue_state=queue_state, can=can)
+            issues = projected["issues"]
+            break
+        except (Exception, SystemExit) as exc:  # the sensor must never break brief
+            if (isinstance(exc, ValueError) and _snapshot_moved(exc)
+                    and attempt < SNAPSHOT_REFRESHES):
+                refreshed = True
+                continue
+            return [f"- unknown: recovery sensor failed ({type(exc).__name__}"
+                    + (f": {exc}" if isinstance(exc, ValueError) and _snapshot_moved(exc)
+                       else "")
+                    + "); this is not an empty frontier"]
     lines = frontier_lines(projected, issues)
+    if refreshed:
+        lines.append("- note: PRs moved during this brief; this section was re-sensed on a "
+                     "fresher consistent snapshot than the review and release sections")
     # Research attraction is distinct from recovery admission. It uses the same
     # fresh shared state and never adds to recovery supply.
     try:

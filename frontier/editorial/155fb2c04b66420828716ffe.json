@@ -1,0 +1,13 @@
+{
+  "topic": "155fb2c04b66420828716ffe",
+  "evidence_fingerprint": "b18c708d5c081255d0949bb9647cf6c6534cbfc1d4915bbe6218a66ba92d3cf3",
+  "blog_tree": "9fb4b54582419b84e0dae062796a2f627b144081",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-28-four-lanes-forward.md": "0add57ea0d6a289afc1752fc772be3cb06a2929b",
+    "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md": "4d5a9eef933bae0922ae9d67692b9237b76b96d2",
+    "docs/site/blog/2026-11-19-open-returns.md": "60c55d6fd42acd405b0156f188e48fcf26009391",
+    "docs/site/blog/2026-11-21-fast-alone-slow-in-a-crowd.md": "8de269cf784605160851af87074f83554975b53e"
+  },
+  "reason": "The delta's own work is its coverage: it chose updates to existing posts over a new post, and those updates are on master. 'Four lanes forward' carries the single-worker interleaving (about 3.15 lanes busy) and a dated 1 December update saying the bounded 80 KiB walk shipped as the default in 0.5.23, linking forward to 'How shrinking one thread's scratch memory sped up a different thread'; that post carries its own dated 1 December default-promotion update; 'Open returns' and 'Fast alone, slow in a crowd' carry dated forward links to the bounded walk and 0.5.23. The unshipped items the delta names (the 1.51 MiB/worker heap census and the stopped 4 MiB to 512 KiB input-window trim, #1660) are not news until input-window-rss-trim-rescue ships; the delta already directs a new card then. Lines checked on master: four-lanes-forward 98 and 216-222; shrinking-worker-scratch 231-232; open-returns 147; fast-alone-slow-in-a-crowd 176."
+}

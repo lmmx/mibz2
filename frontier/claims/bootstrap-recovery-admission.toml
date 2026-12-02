@@ -7,6 +7,7 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/swarm.py", "frontier/tools/pressure_relief.py", "tests/test_swarm.py", "tests/test_pressure_relief.py", "frontier/SWARM.md"]
 mechanisms = ["swarm-admission", "bootstrap-recovery"]
+regulates = ["admission", "recovery", "recruitment"]
 needs_louis = ""
 question = """
 Owner direction, 1 December 2026: make a recovery mechanism distinct from regulatory swarm. The motivating pulse 20261130T234200Z-81fbdd lost its original custody visibility; admission PR #1982 for the actual recovery required an independent reviewer while the producer checkout could not integrate it. Normal recruitment remained obstructed. The owner separately authorised one independent reviewer for that case, then approved a standing, tightly bounded recovery mechanism. See the decision journal and SWARM.md Bootstrap recovery. Do not confuse a registration or admission PR with verified operational relief.

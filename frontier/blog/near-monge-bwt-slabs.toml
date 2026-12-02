@@ -1,0 +1,39 @@
+id = "near-monge-bwt-slabs"
+title = "Cutting the BWT into cache-sized slabs, exactly and in near-linear time"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+news_kind = "discovery"
+news = "Every bzip2 block's next-row map is made of shifted runs whose overlaps form a graph of at most 2B - 1 edges, so the exact cache-locality partition of a block is a sparsely non-Monge problem that a near-linear algorithm solves on whole blocks."
+evidence = [
+  "frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md",
+  "research/permutation-product-probes/near-monge-partitions/registration.md",
+  "frontier/deltas/2026-12-02-near-monge-permutation-partitions.md",
+  "frontier/deltas/2026-12-02-near-monge-integration.md",
+  "frontier/editorial/9f997990743ac898b009bcaa.json",
+]
+post = "docs/site/blog/2026-12-02-cutting-the-bwt-into-cache-sized-slabs.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+question = """
+Publish the verified editorial gap on near-Monge contiguous partitioning of BWT permutations (frontier/editorial/9f997990743ac898b009bcaa.json): the band-overlap edge bound, the Monge / sparse / dense / anti-Monge dichotomy across partition costs, the exact near-linear solver on full blocks, and the real-BWT locality witness with its core-and-dust caveat. Scope: offline mathematics and VM-only optimiser timings; no decoder change, no i9 evidence, no current decoder price.
+"""
+why = """
+Cold-verified editorial gap: no published post covers the result; it is a positive theoretical discovery with exhaustive verification.
+"""
+stop_test = """
+The site's rules: outside-reader prose with no claim ids, PR numbers, hashes or code-formatted numbers in the body; every figure traced to the receipt; strict build, check_site.py, check_render.py, check_prose.py and frontier.py check clean. A post-publication independent source-check may revise it.
+"""
+done_when = """
+Published on master with social card, index card, navigation and llms.txt entries.
+"""
+editorial_topics = ["9f997990743ac898b009bcaa"]
+links = [
+  "docs/site/blog/2026-11-08-inverse-bwt-navigation.md",
+  "docs/journal/2026-11-30-permutation-arxiv-leads/README.md",
+]

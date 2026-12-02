@@ -20,6 +20,12 @@ Build a distinct algorithmic rescue on current `master` (starting from `build/se
 1. **Decouple `room_segments` pass length from `SEG_CHUNK`:** run full `TILE = 256`-step passes unconditionally (removing the `min_k(SEG_CHUNK - l.off)` outer-loop truncation), and let `flush` split a lane's `len <= TILE` copy across at most one chunk boundary when `l.off + len > SEG_CHUNK` (single fast-path slice copy when `l.off + len <= SEG_CHUNK`, else fill remainder of current chunk, `alloc_chunk`, copy spill). Keep `#![forbid(unsafe_code)]` safety parity or net `<= 0` `unsafe` lines with Miri 0 UB.
 2. **Price `SEG_CHUNK` sizing (`512` vs `1024` vs `2048`):** measure `pattern/1` and `text/1` retired instructions, wall, and RSS on a VM against `master` (`SEG_CHUNK = 2048` adds `~768 KiB`/worker over `512`, still tightly bounded and far below `Vec<Vec<u8>>`'s ratcheting high-water mark, while cutting `alloc_chunk` and `for_each_chunk` iterations `4×`).
 3. Once VM diagnostic confirms `pattern/1` retired instructions and wall recover to `<= 1.02x` while retaining `text/1` RSS `<= 0.88x`, freeze a fresh C6 physical i9 adoption registration under `PERFORMANCE-POLICY.md` §2 (one independent C6 review before queueing) and validate on the i9.
+
+Consolidation, 2 December 2026: retain this distinct rescue as an idea, narrowed to the `SEG_CHUNK = 512`, `TILE = 256` single-split implementation first. The existing replay (`docs/notebook/2026-12-02-synthesis-segmented-scratch-cliff/verify.py`, `sim_room_segments`) reproduces 41,231 coupled versus 3,741 decoupled flush calls and the same 1,379 chunk grows on its one 900,000-row cyclic-order model. That is a structural reason to try decoupling, not proof that the instruction tax, wall regression, or pinned-10T text guard disappears. The replay does not execute Rust copies or final chunk-chain assembly; its sorted-start segment lengths are one model, not a census of the corpora's LF permutations. Charge the new boundary check, split copies, unchanged chunk allocations and assembly in the real comparison. The model's 512-byte arena bound stays unchanged; process RSS and elapsed time remain unmeasured for this variant.
+
+The smallest next implementation compares current master, the coupled 512-byte candidate, and decoupled 512-byte flushes on the same pinned inputs, with exact segment bytes and handoff/boundary cases checked before timing. Only investigate 1024/2048-byte chunks if remaining measured allocation or assembly cost justifies that separate memory trade-off; a larger coupled chunk is not a prerequisite. These diagnostic comparisons neither replace nor relax any `stop_test` gate below. Preserve #1819's STOP and all frozen records.
+
+`segmented-scratch-rss-trim-rescue` remains the separate production trade-off route under the now-merged `PERFORMANCE-POLICY.md` §2a, including the owner's narrowly bounded historical pattern/1 exception. This idea is an alternative, not a prerequisite or a veto on that route. Do not implement under a consolidation hold: first admit and ordinarily acquire the claim after conflicting ownership permits it. No production scope or numerical gate changes in this consolidation.
 """
 why = """
 Optimise and rescue (CLAUDE.md, 27 November 2026): #1819 already demonstrated -16.25% primary text/1 RSS, -11.2% wikidata/1 RSS, -9.9..-10.6% text/8..10 RSS, and -6.6..-10.9% multi-thread wall speedup (text/8, text/10, pattern/8) on the physical i9 with 0 UB and -26 unsafe lines. Only a mechanical 32-lane pass-truncation bug (`SEG_CHUNK = 512` capping `room` below `TILE = 256`) caused +21.93% instructions on `pattern/1`. Eliminating that truncation should turn a single-cell STOP into a decisive default-path memory and multi-thread speed win.
@@ -42,6 +48,7 @@ premises = [
   "frontier/deltas/2026-11-30-segmented-scratch-rss-trim-rescue-readback.md",
   "docs/journal/2026-11-30-segmented-scratch-rescue/registration.md",
   "docs/team/PERFORMANCE-POLICY.md",
+  "docs/notebook/2026-12-02-synthesis-segmented-scratch-cliff/README.md",
   "frontier/dead-ends.tsv",
 ]
 links = [
