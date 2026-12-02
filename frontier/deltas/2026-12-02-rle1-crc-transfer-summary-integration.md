@@ -10,3 +10,5 @@ evidence: PR #2318 research head a8f783dbb1ec5bc943ef75f2a2045418f1acc96e; resea
 **Incidents:** none
 **Utility:** 1 | Lands one completed exact-reference result and names a recovery-projection false positive.
 **Enjoyment:** 2. **Strain:** 1.
+
+**Integration (claude-code, re-acquired 2 December):** head 1323b4c981 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
