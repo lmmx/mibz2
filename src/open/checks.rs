@@ -581,3 +581,52 @@ fn miri_slot8_default_a6a_parity_and_batch_straddle_mark() {
         assert_eq!(out0[..straddle_n], out1[..straddle_n]);
     }
 }
+
+/// `records_injective` accepts exactly the record lists whose thin records never merge with
+/// their successors, and the production entry (`invert_runs` through `records_injective`) decodes
+/// a non-injective list (two adjacent thin records of one byte, as a malformed `seq_to_unseq`
+/// gives) exactly as the generic first pass does.
+#[test]
+fn records_injective_guards_the_slot8_pass() {
+    let r = |c: u8, w: u16| (c as u16) << 8 | w;
+    assert!(records_injective(&[]));
+    assert!(records_injective(&[r(b'a', 5)]));
+    assert!(records_injective(&[r(b'a', 5), r(b'b', 3), r(b'a', 2)]));
+    // a CAP split: 127 then the same byte
+    assert!(records_injective(&[
+        r(b'b', 127),
+        r(b'b', 127),
+        r(b'b', 20),
+        r(b'c', 1)
+    ]));
+    // adjacent thin (and thick, below CAP) records of one byte
+    assert!(!records_injective(&[r(b'a', 2), r(b'a', 3)]));
+    assert!(!records_injective(&[r(b'x', 1), r(b'a', 40), r(b'a', 3)]));
+    assert!(!records_injective(&[r(b'a', 126), r(b'a', 1)]));
+    // a non-injective list decodes the same through the guarded entry as through the generic pass
+    let recs = vec![
+        r(b'a', 2),
+        r(b'a', 3),
+        r(b'b', 4),
+        r(b'a', 1),
+        r(b'c', 6),
+        r(b'c', 2),
+    ];
+    let n: usize = recs.iter().map(|&x| usize::from(x & 0xFF)).sum();
+    for p in [0, 3, n as u32 - 1] {
+        let (mut k0, mut k1) = (Kernel::default(), Kernel::default());
+        let (mut out0, mut out1) = (Vec::new(), Vec::new());
+        let r0 = k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, Cap::NONE, &mut out0);
+        let r1 = k1.try_run_with::<true, true>(
+            &recs,
+            records_injective(&recs),
+            n,
+            p,
+            LIMIT,
+            Cap::NONE,
+            &mut out1,
+        );
+        assert_eq!(r0.is_some(), r1.is_some());
+        assert_eq!(out0, out1, "p = {p}");
+    }
+}

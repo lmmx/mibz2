@@ -371,6 +371,20 @@ fn take_thick(
     (i, m, pos + width)
 }
 
+/// Whether no two adjacent records share a byte unless the first has width 127, the `CAP` at
+/// which `runs::front` splits a long run: the precondition of `construct_first_slot8`, whose thin
+/// records never merge with their successors (`take_thick` merges only after a 127). Every
+/// block whose `seq_to_unseq` entries reached by its symbols are distinct satisfies it; any
+/// other record list (a malformed or synthetic block) takes the generic first pass. One
+/// branch-free pass over the records, which the first pass reads next.
+fn records_injective(records: &[u16]) -> bool {
+    let mut bad = false;
+    for (&a, &b) in records.iter().zip(&records[records.len().min(1)..]) {
+        bad |= ((a ^ b) < 0x100) & ((a & 0xFF) != 127);
+    }
+    !bad
+}
+
 /// Zero-spill safe-Rust hot loop over one batch of injective run records (`w <= LIMIT` never merges).
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
@@ -1605,9 +1619,15 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                 }
                 return self.fallback.invert_runs(r, n, p, out, k);
             }
-            let ran =
-                self.open
-                    .try_run_with::<true, true>(recs, r.is_injective(), n, p, LIMIT, cap, out);
+            let ran = self.open.try_run_with::<true, true>(
+                recs,
+                records_injective(recs),
+                n,
+                p,
+                LIMIT,
+                cap,
+                out,
+            );
             #[cfg(feature = "census")]
             if let Some(c) = &ran {
                 crate::census::record(r.records(), n, p, LIMIT, c);
