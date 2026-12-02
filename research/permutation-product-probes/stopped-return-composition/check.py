@@ -67,6 +67,65 @@ def from_rows(mapping, labels, words):
                      for x, y in enumerate(mapping)])
 
 
+def absorb(bands, anchors, n, words):
+    """Freeze sorted anchor components using only interval intersections."""
+    validate(bands, n, words)
+    if not anchors:
+        raise ValueError('nonempty anchor set required')
+    previous = -1
+    for lo, hi in anchors:
+        if not 0 <= lo < hi <= n or lo <= previous:
+            raise ValueError('anchors must be maximal disjoint ordered intervals')
+        previous = hi
+    cuts = sorted({0, n, *(x for interval in anchors for x in interval)})
+    anchor_starts = [lo for lo, hi in anchors]
+    out = []
+    for b in bands:
+        points = [b.lo] + cuts[bisect.bisect_right(cuts, b.lo):
+                               bisect.bisect_left(cuts, b.hi)] + [b.hi]
+        for lo, hi in zip(points, points[1:]):
+            k = bisect.bisect_right(anchor_starts, lo) - 1
+            frozen = k >= 0 and lo < anchors[k][1]
+            out.append(Band(lo, hi, 0 if frozen else b.delta, 0 if frozen else b.word))
+    return coalesce(out)
+
+
+def first_returns(bands, anchors, n, words):
+    """Band-only first returns on A; disconnected cycles are never queried.
+
+    Preserve all output words; do not equate arrival at an anchor with emitting
+    one original cycle. A decoder must still supply its marked start and length.
+    """
+    prior['validate'](bands, n, words)  # The starting map really must be bijective.
+    power, horizon = absorb(bands, anchors, n, words), 1
+    while horizon < n:
+        power = coalesce(compose(power, power, n, words))
+        horizon *= 2
+    full = compose(bands, power, n, words)
+    # Restrict the source to A with a monotone interval sweep.
+    out, j = [], 0
+    for lo, hi in anchors:
+        while full[j].hi <= lo:
+            j += 1
+        while full[j].lo < hi:
+            b = full[j]
+            out.append(Band(max(lo, b.lo), min(hi, b.hi), b.delta, b.word))
+            if b.hi >= hi:
+                break
+            j += 1
+    return out
+
+
+def components(points):
+    out = []
+    for x in sorted(points):
+        if out and out[-1][1] == x:
+            out[-1] = (out[-1][0], x + 1)
+        else:
+            out.append((x, x + 1))
+    return out
+
+
 def rows(bands, words):
     return [(x + b.delta, words.expand(b.word))
             for b in bands for x in range(b.lo, b.hi)]
@@ -100,6 +159,8 @@ def absorbing_case(p, anchors, labels, summary):
     n, words = len(p), Words()
     g = from_rows([x if x in anchors else p[x] for x in range(n)],
                   [b'' if x in anchors else labels[x] for x in range(n)], words)
+    original = from_rows(p, labels, words)
+    assert absorb(original, components(anchors), n, words) == g
     power, steps = g, 1
     while steps < n:
         raw, mult = audit(power, power, n, words)
@@ -124,6 +185,10 @@ def absorbing_case(p, anchors, labels, summary):
         assert (end, labels[x] + tail) == expected[:2]
         summary['anchor_returns'] += 1
     assert len({oracle(p, labels, anchors, x, True)[0] for x in anchors}) == len(anchors)
+    # Test the reusable band-only entry point separately from the dense oracle.
+    returned = first_returns(original, components(anchors), n, words)
+    assert rows(returned, words) == [oracle(p, labels, anchors, x, True)[:2]
+                                    for x in sorted(anchors)]
 
 
 def main():
@@ -185,6 +250,13 @@ def main():
         else:
             raise AssertionError('invalid map accepted')
     s['invalid_rejections'] = len(invalid)
+    for anchors in ([], [(0, 0)], [(0, 3)], [(0, 1), (1, 2)], [(1, 2), (0, 1)]):
+        try:
+            absorb([Band(0, 2, 0, 0)], anchors, 2, Words())
+        except ValueError:
+            s['invalid_rejections'] += 1
+        else:
+            raise AssertionError('invalid anchors accepted')
     s['failures'] = len(s['absorbing_violations'])
     print(json.dumps(s, indent=2, sort_keys=True))
     assert not s['failures']

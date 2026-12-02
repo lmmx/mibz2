@@ -52,3 +52,13 @@ Test this positive theorem, retain a general-map counterexample as the contrast,
 and bound the n=7 search to its first 256 permutations (32,512 anchor cases),
 rather than spend the budget searching against a proved invariant. This amendment
 precedes all checker execution; original contract and budget remain intact.
+
+## Run 1 and follow-through
+
+Run 1 passed: 398,595 absorbing squares, 422,329 anchor returns, 5,898 general
+map pairs; no additive-bound violation for absorbing maps; the explicit general
+map witness has 4 output bands against the old bound of 3. Resource use was
+17.99 CPU seconds / 11,736 KiB. Preserve this result as run1-finite.json.
+The mathematical result warrants a reusable entry point: add band-only anchor
+freezing and first_returns, validate anchor intervals, and rerun the same suite
+against the entry point as invocation 2. No changed verdict or decision rule.
