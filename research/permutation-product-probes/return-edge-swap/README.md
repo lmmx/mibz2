@@ -28,3 +28,9 @@ analytically; no array of 2^60 rows or bytes is constructed. Other row/byte
 materialisation is exclusively finite validation. No timing or decoder adoption
 claim. The frozen budget and amendments are in `INVESTIGATION.md`; source hashes,
 deterministic results and validation resource observations are in `data/`.
+
+`data/finite-initial.json` preserves the first successful checker result.
+`data/check-initial.diff` reconstructs that initial checker from the final one;
+its SHA-256 is in the manifest. The final run adds the explicit fully covered
+location-information counterexample, with no changes to the repair operation
+or previously checked counts.
