@@ -11,4 +11,4 @@ question = "Can a zero-copy pooled-chunk dense-anchor (S=32..64) cycle-front rol
 draws_on = ["research/composition-probes/cycle-ordered-slab-simd-open@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/composition-probes/wide-overlaid-pipelined-open@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/composition-probes/openlf-decoupled-overlaid@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/composition-probes/parallel-fused-open-pipeline@bed8788dfcf4a598cba8d37fb10114876327a96e", "research/fused-scan-mtf@bed8788dfcf4a598cba8d37fb10114876327a96e"]
 checkpoint = "research/direct-mtf-rolling-slab-open"
 base = "bed8788dfcf4a598cba8d37fb10114876327a96e"
-released = false
+released = true
