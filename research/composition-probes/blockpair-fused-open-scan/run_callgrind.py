@@ -148,26 +148,34 @@ def parse_cg_phases(path: str) -> dict:
 
 def run_one(args, corpus, raw_len, arm, cache_lbl, cflags):
     cg_file = os.path.join(args.tmp_dir, f"cg_{corpus}_{arm}_{cache_lbl}.out")
-    cmd = [
-        "valgrind",
-        "--tool=callgrind",
-        "--cache-sim=yes",
-        *cflags,
-        f"--callgrind-out-file={cg_file}",
-        args.bin,
-        "cg",
-        "--extra-dir",
-        args.extra_dir,
-        "--corpus",
-        corpus,
-        "--arm",
-        arm,
-        "--l1-gate",
-        str(args.l1_gate),
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    if proc.returncode != 0:
-        raise RuntimeError(f"valgrind failed for {corpus}/{arm}/{cache_lbl}:\n{proc.stderr}")
+    need_run = True
+    if args.reuse and os.path.exists(cg_file):
+        try:
+            _ = parse_cg_summary(cg_file)
+            need_run = False
+        except Exception:
+            need_run = True
+    if need_run:
+        cmd = [
+            "valgrind",
+            "--tool=callgrind",
+            "--cache-sim=yes",
+            *cflags,
+            f"--callgrind-out-file={cg_file}",
+            args.bin,
+            "cg",
+            "--extra-dir",
+            args.extra_dir,
+            "--corpus",
+            corpus,
+            "--arm",
+            arm,
+            "--l1-gate",
+            str(args.l1_gate),
+        ]
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(f"valgrind failed for {corpus}/{arm}/{cache_lbl}:\n{proc.stderr}")
     sm = parse_cg_summary(cg_file)
     ph = parse_cg_phases(cg_file)
     ir = sm["Ir"]
@@ -202,16 +210,24 @@ def main():
     ap.add_argument("--l1-gate", type=int, default=8)
     ap.add_argument("--tmp-dir", default="/tmp/bp_cg")
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--corpora", default="")
+    ap.add_argument("--caches", default="L2_256K,L3_2M")
+    ap.add_argument("--reuse", action="store_true")
     args = ap.parse_args()
 
     os.makedirs(args.tmp_dir, exist_ok=True)
     os.makedirs(os.path.dirname(os.path.abspath(args.out_tsv)), exist_ok=True)
 
     all_corpora = PRIMARY_CORPORA + GUARD_CORPORA
-    caches = [
+    if args.corpora:
+        wanted = set(args.corpora.split(","))
+        all_corpora = [c for c in all_corpora if c[0] in wanted]
+    all_caches = [
         ("L2_256K", ["--I1=32768,8,64", "--D1=32768,8,64", "--LL=262144,4,64"]),
         ("L3_2M", ["--I1=32768,8,64", "--D1=32768,8,64", "--LL=2097152,16,64"]),
     ]
+    wanted_caches = set(args.caches.split(","))
+    caches = [c for c in all_caches if c[0] in wanted_caches]
     tasks = [
         (corpus, raw_len, arm, cache_lbl, cflags)
         for corpus, raw_len in all_corpora
