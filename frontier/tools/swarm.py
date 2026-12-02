@@ -2419,6 +2419,91 @@ def fingerprint(c, claims):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
+def retain_rebinds(claims, deltas, ref="origin/master"):
+    """{(claim, fingerprint)}: retain receipts bound to the obligation their own change landed.
+
+    A receipt names the fingerprint its author computed, which can miss the obligation the same
+    change wrote (computed before the edit, on an older base, or mistyped), so the unchanged
+    retained claim re-attracts consolidation. Where the commit that added the receipt on `ref`
+    also edited the claim's card, the receipt binds to the claim's fingerprint at that commit
+    (successor statuses as they stood then). A later change to the obligation still differs
+    from it and re-attracts. Empty on shallow or unreadable history: names stay as written."""
+    rc, shallow = git("rev-parse", "--is-shallow-repository")
+    if rc or shallow == "true":
+        return set()
+    by_id = {c["id"]: c for c in claims}
+    stale = [
+        d
+        for d in deltas
+        if d.get("retain")
+        and d["claim"] in by_id
+        and d["retain"] != fingerprint(by_id[d["claim"]], claims)
+    ]
+    if not stale:
+        return set()
+    rc, log = git(
+        "log", ref, "--first-parent", "--diff-filter=A", "--format=@%H", "--name-only", "--",
+        "frontier/deltas",
+    )
+    if rc:
+        return set()
+    added, sha = {}, None
+    for line in log.splitlines():
+        if line.startswith("@"):
+            sha = line[1:]
+        elif line.endswith(".md"):
+            added.setdefault(pathlib.Path(line).name, sha)
+    wants, plan = [], []
+    for d in stale:
+        a = added.get(d["name"])
+        if not a:
+            continue
+        c = by_id[d["claim"]]
+        ids = [d["claim"]] + [o["id"] for o in successors(c, claims)]
+        plan.append((d["claim"], a, ids))
+        wants += [f"{a}^:frontier/claims/{d['claim']}.toml"]
+        wants += [f"{a}:frontier/claims/{i}.toml" for i in ids]
+    blobs = _cat_blobs(wants)
+    out = set()
+    for cid, a, ids in plan:
+        own = blobs.get(f"{a}:frontier/claims/{cid}.toml")
+        if own is None or own == blobs.get(f"{a}^:frontier/claims/{cid}.toml"):
+            continue  # the receipt's change did not edit the card: its name stands as written
+        then = []
+        try:
+            for i in ids:  # a successor added later is absent then, so live now it differs
+                body = blobs.get(f"{a}:frontier/claims/{i}.toml")
+                if body is not None:
+                    then.append({**tomllib.loads(body), "id": i})
+        except tomllib.TOMLDecodeError:
+            continue  # unreadable then: fail closed, the name stands as written
+        out.add((cid, fingerprint(then[0], then)))
+    return out
+
+
+def _cat_blobs(specs):
+    """{rev:path: text} for those that exist, read in one `git cat-file --batch`."""
+    if not specs:
+        return {}
+    r = subprocess.run(
+        ["git", "-C", str(REPO), "cat-file", "--batch"],
+        input="\n".join(specs).encode() + b"\n",
+        capture_output=True,
+    )
+    if r.returncode:
+        return {}
+    out, buf, pos = {}, r.stdout, 0
+    for spec in specs:
+        nl = buf.index(b"\n", pos)
+        head = buf[pos:nl].split()
+        pos = nl + 1
+        if len(head) == 3 and head[1] == b"blob":
+            size = int(head[2])
+            out[spec] = buf[pos : pos + size].decode("utf-8", "replace")
+            pos += size + 1
+    return out
+
+
 def release_critical(c, effective_priority=None):
     """Work that turns evidence into shipped software is never rested by consolidation."""
     p = (effective_priority or {}).get(c["id"], c.get("priority"))
@@ -2461,8 +2546,11 @@ def consolidation(
     effective_priority=None,
     added_at=None,
     drifted=(),
+    rebound=(),
 ):
-    """(overview lines, candidates). Pure: the caller gathers claims, deltas, holds and history."""
+    """(overview lines, candidates). Pure: the caller gathers claims, deltas, holds and history.
+
+    `rebound` holds (claim, fingerprint) retentions bound from history (`retain_rebinds`)."""
     by_id = {c["id"]: c for c in claims}
     active = [c for c in claims if c.get("status") in ACTIVE]
     counts = {s: sum(c.get("status") == s for c in claims) for s in ACTIVE}
@@ -2522,7 +2610,7 @@ def consolidation(
             f"- predicted vs realised utility on {len(pred)} claim(s): mean shift {shift:+.1f}"
         )
     addressed = {(d["claim"], name) for d in deltas for name in d["addresses"]}
-    retained = {(d["claim"], d["retain"]) for d in deltas if d.get("retain")}
+    retained = {(d["claim"], d["retain"]) for d in deltas if d.get("retain")} | set(rebound)
     candidates = []
     for c in active:
         cid = c["id"]
@@ -2818,13 +2906,15 @@ def _main(argv):
         ]
         created, resolved = growth_counts()
         added, drifted = history_facts(claims)
+        deltas = load_deltas()
         overview, cands = consolidation(
             claims,
-            load_deltas(),
+            deltas,
             created=created,
             resolved=resolved,
             added_at=added,
             drifted=drifted,
+            rebound=retain_rebinds(claims, deltas),
         )
         print("\n".join(consolidation_lines(overview, cands, limit=len(cands) or 1)))
         return 0

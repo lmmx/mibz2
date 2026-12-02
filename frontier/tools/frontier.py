@@ -308,9 +308,11 @@ def consolidation_state(claims, all_holds, eff_p=None, pending=()):
     created, resolved = mod.growth_counts()
     added, drifted = mod.history_facts(claims)
     pending_ids = set(pending or ())
+    deltas = mod.load_deltas(ROOT)
+    rebinds = getattr(mod, "retain_rebinds", None)
     overview, candidates = mod.consolidation(
         claims,
-        mod.load_deltas(ROOT),
+        deltas,
         held=held,
         max_open=max_open,
         created=created,
@@ -318,6 +320,7 @@ def consolidation_state(claims, all_holds, eff_p=None, pending=()):
         effective_priority=eff_p,
         added_at=added,
         drifted=drifted,
+        rebound=rebinds(claims, deltas) if rebinds else (),
     )
     if pending_ids:
         candidates = [c for c in candidates if c["id"] not in pending_ids]
@@ -4987,6 +4990,19 @@ def check(pr_event=None):
             oc = _parse_head(text.splitlines(), DELTA_HEAD).get("outcome", "") if text else ""
             if oc and oc not in DELTA_OUTCOMES:
                 errs.append(f"{path}: outcome {oc!r} is not one of {' | '.join(DELTA_OUTCOMES)}")
+            # A new retain receipt names the obligation as this tree leaves it, so the change
+            # that edits a claim cannot retain the text it replaced (SWARM.md, consolidation).
+            if text and swarm_mod is not None and hasattr(swarm_mod, "parse_delta"):
+                rd = swarm_mod.parse_delta(pathlib.Path(path).name, text)
+                card = next((c for c in claims if c.get("id") == rd["claim"]), None)
+                if rd.get("retain") and card is not None:
+                    want = swarm_mod.fingerprint(card, claims)
+                    if rd["retain"] != want:
+                        errs.append(
+                            f"{path}: Retain obligations names {rd['retain']}, but {rd['claim']}'s "
+                            f"obligation fingerprint in this tree is {want}; name the obligation "
+                            "this change leaves (`swarm.py consolidation` after the edit)"
+                        )
         rc_dead, old_dead = git("show", f"{base}:frontier/dead-ends.tsv")
         if rc_dead == 0:
             cur_dead = {
