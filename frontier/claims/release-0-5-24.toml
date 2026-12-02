@@ -1,0 +1,26 @@
+id = "release-0-5-24"
+title = "Release 0.5.24: reduced Segmented scratch memory"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", ".just/bench.just", "examples/ab.rs", "tests/recalibrate_arms.rs", "bench/workstation-queue.txt"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Follow docs/RELEASING.md for the accepted default-path batch since v0.5.23. PR #2341, ff7a43d2 (Segmented scratch arena with decoupled flush), is accepted default software and creates P1 release completion pressure. Its evidence is docs/notebook/2026-12-02-segmented-scratch-production-admission/ and the frontier ledger. The experimental ideal-construction replay change cc2dfab6 is not itself default adoption.
+
+Next eligible action: acquire this release normally; inspect current accepted default-path changes, classify their actual performance inputs with bench/release_preflight.py, freeze the candidate, and perform the existing pre-publication CI, worker recalibration where required, and physical i9 regression gates before publishing. Do not reuse the prior release's evidence as certification of this changed candidate. Inspect current queue/tags/evidence before scheduling; a recipe or PR is not a queued run. Preserve scope-specific STOP verdicts and charge all remaining gates. A stable candidate is not held for optional future research.
+"""
+why = """
+docs/RELEASING.md requires the first participant seeing accepted software without a live release claim to register the release at P1. frontier.py check reported one such commit on 2 December after #2341 merged. This card records that existing obligation and does not claim publication or target-machine qualification.
+"""
+stop_test = """
+Apply docs/RELEASING.md unchanged: green applicable CI and paired benchmark, research-feature retention review, candidate classification and required worker-count recalibration, verified physical i9 preflight for changed default performance, publication only after PASS, package/site verification, and exact-pin post-release scaling/crossover queueing and result recording. A regression is repaired or reverted before publication; missing evidence is not PASS. Freeze candidate-specific comparison details before new data.
+"""
+done_when = """
+0.5.24 published and verified on crates.io, PyPI and docs.rs after required gates; CHANGELOG records measured evidence; post-tag scaling/crossover obligations are dispositioned and the completion delta is committed.
+"""
+premises = ["docs/RELEASING.md", "frontier/ledger.tsv", "docs/notebook/2026-12-02-segmented-scratch-production-admission/README.md", "bench/release_preflight.py"]
+links = ["https://github.com/lmmx/mibz2/pull/2341", "frontier/claims/release-0-5-23.toml"]
