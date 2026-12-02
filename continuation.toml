@@ -1,0 +1,11 @@
+action = "mtf-symbolic-chunks-integration"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796228201
+dep = "pr:2304@d53b92441864e8d89f37721c444718e632a31003"
+independent = false
+key = "decoder-composition--mtf-symbolic-chunks-integration"
+next = "Resume existing investigation decoder-composition--mtf-symbolic-chunks (not the programme); verify exact PR head, applicable checks and legacy statuses; run pre/post exact-head merge gates, squash PR 2304 with explicit attribution-safe message, release. Research/evidence complete; native performance unmeasured."
+priority = 2
+state = "waiting"
