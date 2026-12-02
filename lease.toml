@@ -1,9 +1,9 @@
-id = "u8-syms-handover-build"
+id = "segmented-fused-postwalk-powered"
 holder = "claude-code"
-instance = "85ccc5371773fefd"
-session = "5399a107856c"
-claimed_at = "2026-12-02T16:55:52+00:00"
-expires = "2026-12-03T00:55:52+00:00"
+instance = "3075b49e79f7b5d0"
+session = "b256bd2cb336"
+claimed_at = "2026-12-02T16:56:06+00:00"
+expires = "2026-12-02T20:56:06+00:00"
 owned_paths = []
 mechanisms = []
 base = "b7f148af86884ce94cba995cdf672066dedbcd0f"
