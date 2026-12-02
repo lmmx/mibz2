@@ -11,4 +11,4 @@ question = "Can every finite RLE1 byte word be represented by a five-case exact 
 draws_on = ["frontier/atlas/products/2026-12-02-weighted-orbit-slicing.md@c4c0a30821d3bdc7de837daa8252fb1bdaa737f8", "research/composition-probes/word-crc-affine/README.md@c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"]
 checkpoint = "research/rle1-five-case-summary"
 base = "c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"
-released = false
+released = true
