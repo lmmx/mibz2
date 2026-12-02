@@ -43,3 +43,14 @@ Cost ledger to report: validation over all shortcut labels; literal orbit
 materialisation H+1 rows; option inspection at visited offsets; DP and path
 storage; consumer output H labels; all shortcut word storage. A theoretical
 visit advantage does not imply any elapsed-time advantage.
+
+## Additional proof falsifier — before its run
+
+The initial run established the greedy gap and selection counterexamples
+in `results.json` (224,669 exhaustive cases; 4,674 strict greedy losses).
+A distinct rescue condition is full suffix closure: every interior row of
+an available shortcut can finish its remaining suffix in one visit. Test
+this condition on the same 1,000 seeded inputs, adding their certified
+suffix records and requiring greedy to equal optimal. This remains inside
+the original session/case budget. The existing result is preserved as
+`initial-results.json`; closure results extend rather than replace it.
