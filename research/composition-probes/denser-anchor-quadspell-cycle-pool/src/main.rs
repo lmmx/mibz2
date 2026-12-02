@@ -738,6 +738,155 @@ fn run_track_c(
     }
 }
 
+/// Physical transfer screen (composition-i9-transfer-screen): one corpus file, one thread count,
+/// the named arms interleaved in a rotating order per round, one TSV row per decode. `threads == 1`
+/// runs the 1T sink arms (`run_arm_1t`); `threads > 1` runs the Track C pool arms with identical
+/// `Vec<u8>` delivery. `parity` decodes each arm once, untimed, and prints its output SHA-256.
+fn screen_pool_vec(arm: &str, comp_arm: &str, bz2: &Arc<[u8]>, threads: usize) -> Vec<u8> {
+    let c1_cfg = OpenConfig::P1_V2B_W4;
+    let c2_cfg = OpenConfig::with_cycle_walk(CycleWalkMode::C2_CO16_K12);
+    match arm {
+        "C0_ship_par" => decode_bzreader_vec(bz2, threads),
+        "B1_bar_v2b" => {
+            decode_parallel_vec(
+                bz2,
+                threads,
+                BlockEngine::FusedStream(c1_cfg),
+                MagicFinder::SafeF4,
+            )
+            .expect("B1")
+            .0
+        }
+        "B2_bar_co16" => {
+            decode_parallel_vec(
+                bz2,
+                threads,
+                BlockEngine::FusedStream(c2_cfg),
+                MagicFinder::SafeF4,
+            )
+            .expect("B2")
+            .0
+        }
+        "M3_ov_v2b" => {
+            decode_overlapping_vec(bz2, threads, c1_cfg)
+                .expect("M3 v2b")
+                .0
+        }
+        "M3_ov_co16" => {
+            decode_overlapping_vec(bz2, threads, c2_cfg)
+                .expect("M3 co16")
+                .0
+        }
+        "M3_ov_comp" => {
+            let cfg = find_arm(comp_arm).unwrap_or_else(|| panic!("unknown comp arm {comp_arm}"));
+            decode_overlapping_vec(bz2, threads, cfg)
+                .expect("M3 comp")
+                .0
+        }
+        other => panic!("unknown pool arm {other}"),
+    }
+}
+
+fn screen_decode(
+    arm: &str,
+    comp_arm: &str,
+    bz2: &Arc<[u8]>,
+    threads: usize,
+    scratch: &mut [u8],
+) -> usize {
+    if threads <= 1 {
+        run_arm_1t(arm, bz2, scratch)
+    } else {
+        let out = screen_pool_vec(arm, comp_arm, bz2, threads);
+        let n = out.len();
+        black_box(out);
+        n
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_screen(
+    corpus_file: &str,
+    corpus_name: &str,
+    threads: usize,
+    arms: &[String],
+    comp_arm: &str,
+    rounds: usize,
+    cold_mb: usize,
+    parity: bool,
+    tsv_path: Option<&str>,
+) {
+    assert!(!arms.is_empty(), "--arms required");
+    let bz2: Arc<[u8]> = Arc::from(
+        fs::read(corpus_file)
+            .expect("read corpus")
+            .into_boxed_slice(),
+    );
+    let mut scratch = vec![0u8; 64 * 1024];
+    if parity {
+        for a in arms {
+            let out = if threads <= 1 {
+                if a == "P0_ship" {
+                    decode_bzreader_vec(&bz2, 1)
+                } else {
+                    let cfg = find_arm(a).unwrap_or_else(|| panic!("unknown arm {a}"));
+                    let mut v = Vec::new();
+                    decode_seq_sink(&bz2, BlockEngine::FusedStream(cfg), |c| {
+                        v.extend_from_slice(c)
+                    })
+                    .expect("decode_seq_sink");
+                    v
+                }
+            } else {
+                screen_pool_vec(a, comp_arm, &bz2, threads)
+            };
+            println!(
+                "parity\t{corpus_name}\t{a}\t{threads}\t{}\t{}",
+                out.len(),
+                sha256_hex(&out)
+            );
+        }
+        return;
+    }
+    let mut evict = vec![0u8; cold_mb * 1024 * 1024];
+    let mut tsv: Box<dyn Write> = match tsv_path {
+        Some(p) => Box::new(File::create(p).expect("create tsv")),
+        None => Box::new(std::io::stdout()),
+    };
+    writeln!(
+        tsv,
+        "corpus\tarm\tthreads\tround\tslot\twall_ms\tproc_cpu_ms\tbytes"
+    )
+    .unwrap();
+    // One untimed warm-up decode per arm.
+    let mut expect = None;
+    for a in arms {
+        let n = screen_decode(a, comp_arm, &bz2, threads, &mut scratch);
+        assert_eq!(*expect.get_or_insert(n), n, "arm {a} length differs");
+    }
+    for r in 0..rounds {
+        for step in 0..arms.len() {
+            let ai = (r + step) % arms.len();
+            let a = &arms[ai];
+            if !evict.is_empty() {
+                evict_l3(&mut evict, r * arms.len() + step);
+            }
+            let t0 = Instant::now();
+            let p0 = process_cpu_ns();
+            let n = screen_decode(a, comp_arm, &bz2, threads, &mut scratch);
+            let dp = process_cpu_ns().saturating_sub(p0) as f64 / 1e6;
+            let dw = t0.elapsed().as_nanos() as f64 / 1e6;
+            assert_eq!(Some(n), expect, "arm {a} length differs");
+            writeln!(
+                tsv,
+                "{corpus_name}\t{a}\t{threads}\t{r}\t{step}\t{dw:.4}\t{dp:.4}\t{n}"
+            )
+            .unwrap();
+        }
+    }
+    tsv.flush().unwrap();
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut mode = String::from("verify");
@@ -751,6 +900,9 @@ fn main() {
     let mut cg_file: Option<String> = None;
     let mut cg_arm = String::from("C1_v2b");
     let mut dump_dir: Option<String> = None;
+    let mut corpus_file: Option<String> = None;
+    let mut corpus_name = String::from("corpus");
+    let mut parity = false;
 
     let mut i = 0;
     while i < args.len() {
@@ -762,6 +914,16 @@ fn main() {
             "--track-b" => mode = "track-b".into(),
             "--guards" => mode = "guards".into(),
             "--track-c" => mode = "track-c".into(),
+            "--screen" => mode = "screen".into(),
+            "--parity" => parity = true,
+            "--corpus-file" => {
+                i += 1;
+                corpus_file = Some(args[i].clone());
+            }
+            "--corpus-name" => {
+                i += 1;
+                corpus_name = args[i].clone();
+            }
             "--extra-dir" => {
                 i += 1;
                 extra_dir = Some(args[i].clone());
@@ -815,6 +977,22 @@ fn main() {
         let mut scratch = vec![0u8; 64 * 1024];
         let n = run_arm_1t(&cg_arm, &bz2, &mut scratch);
         println!("callgrind_done arm={cg_arm} bytes={n}");
+        return;
+    }
+
+    if mode == "screen" {
+        let path = corpus_file.expect("--corpus-file path");
+        run_screen(
+            &path,
+            &corpus_name,
+            threads,
+            &arms,
+            &comp_arm,
+            rounds,
+            cold_mb,
+            parity,
+            tsv_out.as_deref(),
+        );
         return;
     }
 

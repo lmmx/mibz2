@@ -472,8 +472,10 @@ impl DirectMtfScratch {
         self.mtf.carry_bits = 0;
 
         if self.ll.capacity() < max_len + 16 {
-            let cap = self.ll.capacity();
-            self.ll.reserve(max_len + 16 - cap);
+            // `reserve` is relative to `len`, not `capacity`: request exactly enough that
+            // `capacity >= max_len + 16`, which the unchecked writes below rely on.
+            let len = self.ll.len();
+            self.ll.reserve(max_len + 16 - len);
         }
 
         let ll_vec = &mut self.ll;
