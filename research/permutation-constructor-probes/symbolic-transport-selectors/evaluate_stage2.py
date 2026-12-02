@@ -232,8 +232,8 @@ def evaluate_synthetic_discrimination() -> List[str]:
     fams = json.loads(fam_path.read_text())
     lines = ["\n=== SYNTHETIC CONTROLLED DISCRIMINATION (E1a vs E1b vs E2) ==="]
     preds = [
-        ("KappaGte:3:1 (uses m=r_c+h_c)", lambda o, rc, hc, m: o >= 3 * m),
-        ("RcKappaGte:3:1 (ablation r_c-only)", lambda o, rc, hc, m: o >= 3 * rc),
+        ("KappaGte:16:1 (uses m=r_c+h_c)", lambda o, rc, hc, m: o >= 16 * m),
+        ("RcKappaGte:16:1 (ablation r_c-only)", lambda o, rc, hc, m: o >= 16 * rc),
         ("HcEqZero (Corollary 1)", lambda o, rc, hc, m: hc == 0),
         ("HcLteMcRatio:1:2 (h_c <= m/2)", lambda o, rc, hc, m: 2 * hc <= m),
         ("HcLteRcRatio:1:1 (h_c <= r_c)", lambda o, rc, hc, m: hc <= rc),
