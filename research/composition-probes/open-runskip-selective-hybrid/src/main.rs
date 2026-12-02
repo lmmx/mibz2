@@ -1034,7 +1034,13 @@ struct PrebuiltOpenBlock {
     lens: Vec<u8>,
 }
 
-fn cmd_bench_q1(wiki_path: &str, split: &str, repeats: usize, raw_tsv: Option<&str>) {
+fn cmd_bench_q1(
+    wiki_path: &str,
+    split: &str,
+    repeats: usize,
+    raw_tsv: Option<&str>,
+    cache_filter: &str,
+) {
     let all = load_bz2_blocks(wiki_path, true);
     let blocks = select_split(&all, split);
     let mut core = OpenCore::default();
@@ -1136,7 +1142,12 @@ fn cmd_bench_q1(wiki_path: &str, split: &str, repeats: usize, raw_tsv: Option<&s
     let mut lane_bufs: [Vec<u8>; 4] = Default::default();
     let mut out = Vec::with_capacity(900_032);
 
-    for cache in ["WARM", "COLD64M"] {
+    let q1_caches: &[&str] = match cache_filter {
+        "warm" => &["WARM"],
+        "cold" => &["COLD64M"],
+        _ => &["WARM", "COLD64M"],
+    };
+    for &cache in q1_caches {
         let mut cpu_samples: Vec<Vec<f64>> = vec![Vec::with_capacity(repeats); arms.len()];
         let mut wall_samples: Vec<Vec<f64>> = vec![Vec::with_capacity(repeats); arms.len()];
 
@@ -1305,17 +1316,30 @@ fn cmd_bench_q1(wiki_path: &str, split: &str, repeats: usize, raw_tsv: Option<&s
     }
 }
 
-fn cmd_bench_paid(wiki_path: &str, split: &str, repeats: usize, raw_tsv: Option<&str>) {
+fn cmd_bench_paid(
+    wiki_path: &str,
+    split: &str,
+    repeats: usize,
+    raw_tsv: Option<&str>,
+    cache_filter: &str,
+) {
     let all = load_bz2_blocks(wiki_path, true);
     let blocks = select_split(&all, split);
-    run_paid_suite(blocks, &format!("wikidata_{split}"), repeats, raw_tsv, true);
+    run_paid_suite(
+        blocks,
+        &format!("wikidata_{split}"),
+        repeats,
+        raw_tsv,
+        true,
+        cache_filter,
+    );
 }
 
 fn cmd_guards(repeats: usize, raw_tsv: Option<&str>) {
     for kind in ["guard_runs", "guard_random", "guard_text"] {
         let blocks = make_guard_blocks(kind);
         let path_owned = raw_tsv.map(|p| format!("{p}.{kind}.tsv"));
-        run_paid_suite(&blocks, kind, repeats, path_owned.as_deref(), false);
+        run_paid_suite(&blocks, kind, repeats, path_owned.as_deref(), false, "warm");
     }
 }
 
@@ -1325,6 +1349,7 @@ fn run_paid_suite(
     repeats: usize,
     raw_tsv: Option<&str>,
     has_prod_runs: bool,
+    cache_filter: &str,
 ) {
     let k = Kernels::detect();
     let mut arms: Vec<&str> = Vec::new();
@@ -1366,7 +1391,11 @@ fn run_paid_suite(
     let mut dec_out = Vec::with_capacity(1_048_576);
 
     let caches: &[&str] = if has_prod_runs {
-        &["WARM", "COLD64M"]
+        match cache_filter {
+            "warm" => &["WARM"],
+            "cold" => &["COLD64M"],
+            _ => &["WARM", "COLD64M"],
+        }
     } else {
         &["WARM"]
     };
@@ -1641,6 +1670,7 @@ fn main() {
         std::process::exit(2);
     }
     let mut split = "train".to_string();
+    let mut cache_filter = "both".to_string();
     let mut repeats = 7usize;
     let mut raw_tsv: Option<String> = None;
     let mut i = 2;
@@ -1650,6 +1680,10 @@ fn main() {
             "--split" => {
                 i += 1;
                 split = args[i].clone();
+            }
+            "--cache" => {
+                i += 1;
+                cache_filter = args[i].clone();
             }
             "--repeats" => {
                 i += 1;
@@ -1667,8 +1701,20 @@ fn main() {
     match args[1].as_str() {
         "exact" => cmd_exact(positional.first().map(|s| s.as_str())),
         "census" => cmd_census(&positional[0], &split),
-        "bench-q1" => cmd_bench_q1(&positional[0], &split, repeats, raw_tsv.as_deref()),
-        "bench-paid" => cmd_bench_paid(&positional[0], &split, repeats, raw_tsv.as_deref()),
+        "bench-q1" => cmd_bench_q1(
+            &positional[0],
+            &split,
+            repeats,
+            raw_tsv.as_deref(),
+            &cache_filter,
+        ),
+        "bench-paid" => cmd_bench_paid(
+            &positional[0],
+            &split,
+            repeats,
+            raw_tsv.as_deref(),
+            &cache_filter,
+        ),
         "guards" => cmd_guards(repeats, raw_tsv.as_deref()),
         other => {
             eprintln!("unknown subcommand: {other}");
