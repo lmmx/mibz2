@@ -1,0 +1,66 @@
+{
+  "checker_sha256": "4088f4dd4a9381f78a73c8ee010f570b0107ca7bdf05c69ebcfd4ddbc7c08b89",
+  "counts": {
+    "anchor_cycle_checks": 38862,
+    "bwt_columns": 1602,
+    "bwt_power_maps": 19202,
+    "bwt_power_queries": 120006,
+    "composition_pairs": 149828,
+    "invalid_rejected": 12,
+    "reflected_output_bands": 13824,
+    "return_maps": 14301,
+    "return_queries": 37869,
+    "singleton_orientation_pairs": 2372
+  },
+  "cpu_seconds": 4.347,
+  "failures": 0,
+  "generic_reflection_witnesses": [
+    {
+      "n": 2,
+      "signed_bands": 1,
+      "translation_bands": 2
+    },
+    {
+      "n": 4,
+      "signed_bands": 1,
+      "translation_bands": 4
+    },
+    {
+      "n": 8,
+      "signed_bands": 1,
+      "translation_bands": 8
+    },
+    {
+      "n": 16,
+      "signed_bands": 1,
+      "translation_bands": 16
+    },
+    {
+      "n": 32,
+      "signed_bands": 1,
+      "translation_bands": 32
+    },
+    {
+      "n": 64,
+      "signed_bands": 1,
+      "translation_bands": 64
+    }
+  ],
+  "implementation_sha256": "47d5672ecfa648c97159f6f5392afbb6ef76d481e4c9f688e80dba9337aca16f",
+  "max_rss_kib": 12032,
+  "status": "PASS",
+  "unlabelled_bwt_escape": {
+    "F": [
+      0,
+      1
+    ],
+    "FL": [
+      1,
+      0
+    ],
+    "L": [
+      1,
+      0
+    ]
+  }
+}
