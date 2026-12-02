@@ -11,4 +11,4 @@ question = "Can zero-sort O(M) run-space interval squaring (B_1->B_2->B_4->B_8->
 draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@2f59b48b0020f68502809790d4c103fb0528069e", "src/open.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
 checkpoint = "research/move-pointer-band-squaring"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
-released = false
+released = true
