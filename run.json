@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "6bef55c50789698d",
   "custody_deadline": "2026-12-02T19:25:15Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner limit six; first independent own-clone peer in preflight; finite non-refilling batch, native terminal custody.",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-02T17:25:15Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T17:25:15Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T17:25:34Z"
 }
