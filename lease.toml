@@ -1,0 +1,11 @@
+id = "pressure-convergence-refinement"
+holder = "antigravity"
+instance = "a20f11625cbd47e1"
+session = "9bbd2428f222"
+claimed_at = "2026-12-02T10:29:04+00:00"
+expires = "2026-12-02T18:29:04+00:00"
+owned_paths = []
+mechanisms = []
+base = "203ecd66ec3be654437368ba3fffc4882d97c07e"
+released = false
+purpose = "consolidation"
