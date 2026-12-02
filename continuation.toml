@@ -1,0 +1,11 @@
+action = "transport-paid-ci"
+by = "codex"
+claim = "synthesise"
+critical = false
+declared_at = 1796227746
+dep = "pr:2295@101d661c6a431ac0121a13154e12d3b45d2bfb0e"
+independent = false
+key = "synthesise--transport-paid-ci"
+next = "Read the transport paid-contract audit and exact-head Actions checks plus commit statuses; merge PR 2295 under ordinary gates, leave synthesise open, and release its hold."
+priority = 2
+state = "waiting"
