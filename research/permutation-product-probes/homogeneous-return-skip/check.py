@@ -5,7 +5,7 @@ Standard library only. Dense permutations occur in the differential oracle,
 never in BandMap, first_hit, or their validation.
 """
 
-from bisect import bisect_left, bisect_right
+from bisect import bisect_right
 from dataclasses import dataclass
 from itertools import permutations
 import json
@@ -26,33 +26,41 @@ class Band:
 
 
 class BandMap:
-    def __init__(self, n, bands):
+    def __init__(self, n, bands, *, sparse=False):
         if not integer(n) or n < 1:
             raise ValueError("positive integer domain required")
         self.n = n
         self.bands = tuple(bands)
         cursor = 0
+        sources = []
         images = []
         for b in self.bands:
             if not isinstance(b, Band) or not all(
                 integer(x) for x in (b.lo, b.hi, b.delta, b.weight)
             ):
                 raise ValueError("integer band fields required")
-            if b.lo != cursor or not b.lo < b.hi <= n:
+            if (b.lo < cursor if sparse else b.lo != cursor) or not 0 <= b.lo < b.hi <= n:
                 raise ValueError("ordered source partition required")
             if type(b.word) is not bytes or b.weight <= 0:
                 raise ValueError("byte word and positive original-step weight required")
+            sources.append((b.lo, b.hi))
             images.append((b.lo + b.delta, b.hi + b.delta))
             cursor = b.hi
-        if cursor != n:
+        if not sources or (not sparse and cursor != n):
             raise ValueError("source partition does not cover domain")
-        cursor = 0
-        for lo, hi in sorted(images):
-            if lo != cursor or hi > n:
-                raise ValueError("images must partition the same domain")
-            cursor = hi
-        if cursor != n:
-            raise ValueError("image partition does not cover domain")
+        def components(intervals):
+            out = []
+            for lo, hi in intervals:
+                if lo < 0 or hi > n or (out and lo < out[-1][1]):
+                    raise ValueError("overlapping or out-of-domain images")
+                if out and lo == out[-1][1]:
+                    out[-1] = (out[-1][0], hi)
+                else:
+                    out.append((lo, hi))
+            return out
+        if components(sources) != components(sorted(images)):
+            raise ValueError("images must partition exactly the source domain")
+        self.cardinality = sum(hi - lo for lo, hi in sources)
         self.starts = tuple(b.lo for b in self.bands)
 
 
@@ -134,8 +142,11 @@ def first_hit(mapping, anchors, start, horizon=None):
         raise ValueError("map and anchor domains differ")
     if not integer(start) or not 0 <= start < mapping.n:
         raise ValueError("start outside domain")
+    index = bisect_right(mapping.starts, start) - 1
+    if index < 0 or start >= mapping.bands[index].hi:
+        raise ValueError("start falls in a source-domain gap")
     if horizon is None:
-        horizon = mapping.n
+        horizon = mapping.cardinality
     if not integer(horizon) or horizon < 1:
         raise ValueError("positive transition horizon required")
     x = start
@@ -155,10 +166,7 @@ def first_hit(mapping, anchors, start, horizon=None):
         checks += examined
         if band.word:
             # References to validated source words; no output transcript.
-            if chunks and chunks[-1][0] == band.word:
-                chunks[-1] = (band.word, chunks[-1][1] + count)
-            else:
-                chunks.append((band.word, count))
+            chunks.append((band.word, count))
         x += count * band.delta
         taken += count
         steps += count * band.weight
@@ -282,6 +290,8 @@ def suite():
         assert (result.dest, result.transitions, result.original_steps, result.hit) == (0, n, 3 * n - 1, True)
         assert result.excursions == 2 and len(result.chunks) == 2
         assert result.output_bytes == 2 * n - 1
+        assert result.chunks == (((b"ab", n - 1), (b"z", 1)) if direction == 1 else
+                                 ((b"z", 1), (b"ab", n - 1)))
         try:
             result.expand()
         except ValueError:
@@ -305,8 +315,47 @@ def suite():
     points = set(range(1, n, 2))
     residue = compare([(x + 2) % n for x in range(n)], [b"a"] * n, [1] * n, points, 0, n)
     assert not residue.hit and residue.anchor_checks >= n // 2
+
+    sparse_queries = 0
+    for _ in range(500):
+        n = rng.randrange(1, 33)
+        p = list(range(n))
+        rng.shuffle(p)
+        words = [rng.choice((b"", b"ab", b"c")) for _ in range(n)]
+        weights = [rng.randrange(1, 5) for _ in range(n)]
+        points = {x for x in range(n) if rng.randrange(3) == 0}
+        embedded = lambda x: 3 * x + 7
+        universe = embedded(n)
+        mapping = BandMap(universe, [Band(embedded(x), embedded(x) + 1,
+                          embedded(p[x]) - embedded(x), words[x], weights[x]) for x in range(n)], sparse=True)
+        anchors = anchor_intervals(universe, {embedded(x) for x in points})
+        for start in range(n):
+            result = first_hit(mapping, anchors, embedded(start))
+            expected = oracle(p, words, weights, points, start, n)
+            assert (result.dest, result.transitions, result.original_steps, result.hit, result.expand()) == (
+                embedded(expected[0]), *expected[1:])
+            sparse_queries += 1
+    m = 1 << 59
+    sparse_map = BandMap(3 * m, [Band(0, m - 1, 1, b"a"), Band(m - 1, m, m + 1, b"b"),
+                        Band(2 * m, 3 * m - 1, 1, b"c"), Band(3 * m - 1, 3 * m, 1 - 3 * m, b"d")], sparse=True)
+    sparse_huge = first_hit(sparse_map, Anchors(3 * m, [(0, 1)]), 0)
+    assert (sparse_huge.dest, sparse_huge.transitions, sparse_huge.hit, sparse_huge.excursions) == (0, 2 * m, True, 4)
+    assert sparse_huge.chunks == ((b"a", m - 1), (b"b", 1), (b"c", m - 1), (b"d", 1))
+    for invalid in (
+        lambda: first_hit(sparse_map, Anchors(3 * m, []), m),
+        lambda: BandMap(5, [Band(0, 1, 2, b""), Band(3, 4, -3, b"")], sparse=True),
+        lambda: BandMap(5, [], sparse=True),
+    ):
+        try:
+            invalid()
+        except ValueError:
+            counts["malformed_rejections"] += 1
+        else:
+            raise AssertionError("invalid sparse domain accepted")
     counts.update(huge=huge, alternating_rotations=bad_rotations,
                   residue_miss={"excursions": residue.excursions, "anchor_checks": residue.anchor_checks},
+                  sparse_queries=sparse_queries,
+                  sparse_huge={"universe": 3 * m, "domain_rows": 2 * m, "excursions": sparse_huge.excursions},
                   failures=0)
     return counts
 
