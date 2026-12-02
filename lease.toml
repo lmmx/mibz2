@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Integrate exact original-step path-splitting PR #2333 from its durable handoff; preserve existing implementation and frozen evidence."
 checkpoint = "research/step-split-path-dag"
 base = "458294d5dd2712301973ccf472074c7c0b28c544"
-released = false
+released = true
