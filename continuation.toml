@@ -1,0 +1,11 @@
+action = "cold-review-worker-only"
+by = "codex"
+claim = "low-thread-open-unification"
+critical = false
+declared_at = 1796224481
+dep = "manual:PR2274@1e23cf87-independent-diagnostic-review"
+independent = true
+key = "low-thread-open-unification--cold-review-worker-only"
+next = "Independently acquire low-thread-open-unification and read draft PR #2274 at its exact 1e23cf87 handoff head (resolve the full SHA from the branch). Review research/low-thread-worker-rescue raw evidence and source-head 6ec25f3602074614a29b32860a769dfc2c769333 CI paired results. Local continuation criteria failed: do not adopt or queue a workstation run. Decide whether a materially distinct controlled diagnostic is justified within 90 remaining active minutes and at most one remaining candidate variant, retaining the original STOP and failed local rule."
+priority = 3
+state = "waiting"
