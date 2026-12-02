@@ -9,6 +9,3 @@ key = "decoder-composition-capability--merge-2310"
 next = "head-sha check, squash-merge #2310 at the pinned head with expectedHeadSha, head-sha --merged, finish-review decoder-composition-capability"
 priority = 2
 state = "waiting"
-waiter_holder = "claude-code"
-waiter_session = "46452eb6f240"
-waiter_until = 1796233753
