@@ -1,15 +1,15 @@
 {
-  "archived": 14,
+  "archived": 16,
   "attempts": 0,
   "blocked": 1,
   "custodian": "fe0dacf6c71f0f5d",
   "custody_deadline": "2026-12-02T12:40:52Z",
   "mode": "swarm",
-  "reason": "11:16Z sweep: no new completions; #4 #9 #14 idle with CI still in progress on #2245/#2236/#2247; #13 idle review_ready; #6 running; #12 blocked on PR-creation permission prompt; native archives=14; verified terminal retirements=0; outstanding custody=6",
+  "reason": "11:23Z sweep: 16 archived (#9 merged #2236 brief-sensor fix; #14 closed #2247 as superseded); #13 completed (merged #2250) but unpushed_work true, one recovery request sent; #4 awaiting CI on #2245; #6 running; #12 blocked on PR-creation permission prompt; native archives=16; verified terminal retirements=0; outstanding custody=4",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T10:40:52Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-02T11:15:58Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-02T11:22:52Z"
 }
