@@ -175,6 +175,19 @@ target. The v0.5.24 candidate 4806dd53 (#2341, failed gate #2389) reduced text C
 but regressed physical text wall time at 4, 8 and 12 threads; the preceding 54-minute
 recalibration could not rescue that failure.
 
+**Wall time is the decisive performance outcome (owner clarification, 2 December 2026).**
+Lead research handoffs, production assessments and release reports with end-to-end elapsed
+wall time or throughput derived from elapsed wall time, naming machine, corpus, thread
+count, baseline and uncertainty. CPU time (including steal-free CPU), instructions, cache
+simulation and RSS are diagnostic or resource outcomes, not substitutes for elapsed time.
+A CPU-only win is a promising diagnostic, not an established wall-time speedup; explicitly
+label missing wall evidence as unknown. Physical screens must measure paired elapsed wall
+time at representative concurrency, not just CPU time. A credible primary wall regression
+vetoes adoption regardless of CPU or memory savings; preserve the existing §2 secondary
+trade-off rules and memory-gain admission with no primary wall loss. Do not rank or promote
+research as a delivered speedup solely on proxy metrics. Use proxies to explain results
+and select the next experiment, not to override measured elapsed performance.
+
 **Research-to-production transfer is also in scope.** A promising standalone research
 architecture with credible paid end-to-end gains and a material target-transfer risk must
 advance to a bounded physical screen at research handoff, before substantial production
