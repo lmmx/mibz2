@@ -1,0 +1,1 @@
+native_exact_comparisons=19948,avx2=true
