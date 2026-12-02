@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "3683851535e71dd6",
   "custody_deadline": "2026-12-02T23:48:19Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 4 (owner cap 4, swarm_size 80) from master bed8788; preference: novel composed decoder architectures (cycle-ordered slab-SIMD, direct MTF-to-Slot4 construction, overlaid endpoints, denser decoupled anchors, scanner-worker coupling; paid end-to-end capabilities); Peer 1 launched for own-clone preflight; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 4,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-02T21:48:19Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T21:48:19Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T21:48:48Z"
 }
