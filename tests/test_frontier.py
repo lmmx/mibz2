@@ -6524,7 +6524,10 @@ class TestPrototypeSupplyIntegration(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("- clear: every one of 4 signalled queue entry(ies)", out)
         self.assertIn("- report: bench-legacy", out)
-        self.assertIn("- dequeue: bench-r1", out)
+        # returned but cited nowhere on master: a readback first, never retired unread
+        self.assertIn("- readback: bench-r1", out)
+        self.assertIn("not retired unread", out)
+        self.assertNotIn("- dequeue:", out)
 
 
 def _push_raw_hold(repo: pathlib.Path, ref_name: str, files: dict[str, bytes]) -> None:

@@ -2213,7 +2213,9 @@ def cited_runs(run_ids, ref="origin/master"):
     changelog names its run directory). Uncited is not proof of an unread verdict (early runs
     were read on the channel), and None (unreadable) is unknown, never "read". One git grep.
     """
-    stamps = {r: r.split("/", 1)[-1] for r in run_ids}
+    # a timestamped run directory is unique on its own (journals often cite only it); any other
+    # stamp counts only with its recipe directory
+    stamps = {r: (r.split("/", 1)[-1] if re.search(r"\d{8}T\d{6}Z", r) else r) for r in run_ids}
     if not stamps:
         return set()
     args = ["grep", "-h", "-o", "-F"]
