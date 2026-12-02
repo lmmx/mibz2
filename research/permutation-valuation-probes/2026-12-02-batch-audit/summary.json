@@ -1,0 +1,780 @@
+{
+  "all_pass": true,
+  "receipts_audited": 8,
+  "results": {
+    "band_bipartite_v10": {
+      "audit_pass": true,
+      "commit": "837faf26a312cff2d710f5c1037a3bacc3b147a1",
+      "dev_cells": [
+        {
+          "build": "baseline",
+          "c_v10_ms": 200.05,
+          "c_v9_ms": 188.122,
+          "ce_ratio": 1.0472,
+          "ce_v10_ms": 274.524,
+          "ce_v9_ms": 262.145,
+          "cens_ratio": 1.1831,
+          "cens_v10_ms": 27.323,
+          "cens_v9_ms": 23.094,
+          "dev_stop_confirmed": true,
+          "n_repeats": 3
+        },
+        {
+          "build": "native",
+          "c_v10_ms": 206.576,
+          "c_v9_ms": 199.914,
+          "ce_ratio": 1.0389,
+          "ce_v10_ms": 289.444,
+          "ce_v9_ms": 278.595,
+          "cens_ratio": 1.172,
+          "cens_v10_ms": 27.465,
+          "cens_v9_ms": 23.434,
+          "dev_stop_confirmed": true,
+          "n_repeats": 3
+        }
+      ],
+      "manifest_all_ok": true,
+      "manifest_entries": 13,
+      "native_process_rusage_note_present": true,
+      "receipt": "frontier/atlas/constructors/2026-12-02-band-bipartite-direct-literal-census.md"
+    },
+    "band_bipartite_v8": {
+      "audit_pass": true,
+      "commit": "b7c881dc938752213c6699e140144d0560b7620a",
+      "native_primary_no_overlap_count": 4,
+      "primary_cells": [
+        {
+          "build": "baseline",
+          "c8_ms": 320.9,
+          "c_no_overlap": false,
+          "c_ratio": 0.9361,
+          "ce8_ms": 416.04,
+          "ce_ratio": 0.9429,
+          "mode": "WARM",
+          "n_repeats": 7,
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.862
+        },
+        {
+          "build": "baseline",
+          "c8_ms": 301.6,
+          "c_no_overlap": false,
+          "c_ratio": 0.9108,
+          "ce8_ms": 403.04,
+          "ce_ratio": 0.9113,
+          "mode": "WARM",
+          "n_repeats": 7,
+          "product": "B4_lit_only",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.8356
+        },
+        {
+          "build": "baseline",
+          "c8_ms": 314.02,
+          "c_no_overlap": false,
+          "c_ratio": 0.9454,
+          "ce8_ms": 409.27,
+          "ce_ratio": 0.9569,
+          "mode": "EVICT64",
+          "n_repeats": 7,
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.8652
+        },
+        {
+          "build": "baseline",
+          "c8_ms": 296.33,
+          "c_no_overlap": true,
+          "c_ratio": 0.941,
+          "ce8_ms": 395.22,
+          "ce_ratio": 0.9538,
+          "mode": "EVICT64",
+          "n_repeats": 7,
+          "product": "B4_lit_only",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.8734
+        },
+        {
+          "build": "native",
+          "c8_ms": 292.73,
+          "c_no_overlap": true,
+          "c_ratio": 0.9096,
+          "ce8_ms": 389.88,
+          "ce_ratio": 0.9278,
+          "mode": "WARM",
+          "n_repeats": 7,
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.7946
+        },
+        {
+          "build": "native",
+          "c8_ms": 275.08,
+          "c_no_overlap": true,
+          "c_ratio": 0.9033,
+          "ce8_ms": 379.37,
+          "ce_ratio": 0.9334,
+          "mode": "WARM",
+          "n_repeats": 7,
+          "product": "B4_lit_only",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.7895
+        },
+        {
+          "build": "native",
+          "c8_ms": 288.71,
+          "c_no_overlap": true,
+          "c_ratio": 0.9041,
+          "ce8_ms": 386.03,
+          "ce_ratio": 0.9237,
+          "mode": "EVICT64",
+          "n_repeats": 7,
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.7897
+        },
+        {
+          "build": "native",
+          "c8_ms": 272.33,
+          "c_no_overlap": true,
+          "c_ratio": 0.906,
+          "ce8_ms": 376.22,
+          "ce_ratio": 0.9381,
+          "mode": "EVICT64",
+          "n_repeats": 7,
+          "product": "B4_lit_only",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.7864
+        }
+      ],
+      "receipt": "frontier/atlas/constructors/2026-12-01-band-bipartite-v8-transposed-elim-fused-wire.md",
+      "rule1_pass_count": 8,
+      "rule2_pass_count": 8
+    },
+    "band_bipartite_v9": {
+      "audit_pass": true,
+      "commit": "6bfab702ba97bd8c3be52d5dc4833eb6d8c7dcac",
+      "cross_build_stop_confirmed": true,
+      "native_primary_full_pass_no_overlap": 4,
+      "primary_cells": [
+        {
+          "build": "baseline",
+          "c9_ms": 287.13,
+          "c_no_overlap": true,
+          "c_ratio": 0.9506,
+          "ce9_ms": 381.74,
+          "ce_ratio": 0.9599,
+          "mode": "WARM",
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": false,
+          "rw_ratio": 0.8837
+        },
+        {
+          "build": "baseline",
+          "c9_ms": 277.9,
+          "c_no_overlap": false,
+          "c_ratio": 0.977,
+          "ce9_ms": 376.36,
+          "ce_ratio": 0.9831,
+          "mode": "WARM",
+          "product": "B4_lit_only",
+          "rule1_pass": false,
+          "rule2_pass": false,
+          "rw_ratio": 0.9361
+        },
+        {
+          "build": "baseline",
+          "c9_ms": 294.55,
+          "c_no_overlap": false,
+          "c_ratio": 0.9372,
+          "ce9_ms": 394.07,
+          "ce_ratio": 0.9505,
+          "mode": "EVICT64",
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.8626
+        },
+        {
+          "build": "baseline",
+          "c9_ms": 290.29,
+          "c_no_overlap": false,
+          "c_ratio": 0.9882,
+          "ce9_ms": 394.41,
+          "ce_ratio": 0.9907,
+          "mode": "EVICT64",
+          "product": "B4_lit_only",
+          "rule1_pass": false,
+          "rule2_pass": false,
+          "rw_ratio": 0.9542
+        },
+        {
+          "build": "native",
+          "c9_ms": 277.72,
+          "c_no_overlap": true,
+          "c_ratio": 0.934,
+          "ce9_ms": 380.98,
+          "ce_ratio": 0.9591,
+          "mode": "WARM",
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.8388
+        },
+        {
+          "build": "native",
+          "c9_ms": 249.64,
+          "c_no_overlap": true,
+          "c_ratio": 0.8811,
+          "ce9_ms": 352.2,
+          "ce_ratio": 0.9045,
+          "mode": "WARM",
+          "product": "B4_lit_only",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.7545
+        },
+        {
+          "build": "native",
+          "c9_ms": 274.07,
+          "c_no_overlap": true,
+          "c_ratio": 0.935,
+          "ce9_ms": 371.92,
+          "ce_ratio": 0.9476,
+          "mode": "EVICT64",
+          "product": "B2_compact",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.8234
+        },
+        {
+          "build": "native",
+          "c9_ms": 250.08,
+          "c_no_overlap": true,
+          "c_ratio": 0.901,
+          "ce9_ms": 352.26,
+          "ce_ratio": 0.9244,
+          "mode": "EVICT64",
+          "product": "B4_lit_only",
+          "rule1_pass": true,
+          "rule2_pass": true,
+          "rw_ratio": 0.7622
+        }
+      ],
+      "receipt": "frontier/atlas/constructors/2026-12-01-band-bipartite-v9-bitmask-elim-preshifted-wire.md",
+      "rule1_pass_count": 6,
+      "rule2_pass_count": 5
+    },
+    "kgram_4lane_diagnosis": {
+      "all_digests_ok": true,
+      "audit_pass": true,
+      "commit": "e131368f808ba39f8bc4a61dfd872891308c526b",
+      "digests": [
+        {
+          "expected_prefix": "66d7b0a0ba91164229584665abfedd781a473955920c18b663b6428eccd3d9d3",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/registration.md",
+          "sha256": "66d7b0a0ba91164229584665abfedd781a473955920c18b663b6428eccd3d9d3"
+        },
+        {
+          "expected_prefix": "ecbf5351665a610fd9497d933518684db488af973c6c15a8f28a76a6251a883b",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/src/main.rs",
+          "sha256": "ecbf5351665a610fd9497d933518684db488af973c6c15a8f28a76a6251a883b"
+        },
+        {
+          "expected_prefix": "b1a60a3b66d85d125e96026a4b1333f7cde1faba3ce3e4d64fdcc48c380085e1",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/data/baseline.tsv",
+          "sha256": "b1a60a3b66d85d125e96026a4b1333f7cde1faba3ce3e4d64fdcc48c380085e1"
+        },
+        {
+          "expected_prefix": "4733adad683063a19a14cac11cc1e790d918ace1a93b69b43ad1414c4f4d3a02",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/data/baseline.log",
+          "sha256": "4733adad683063a19a14cac11cc1e790d918ace1a93b69b43ad1414c4f4d3a02"
+        },
+        {
+          "expected_prefix": "b72dc4435c55f205706319c3e7d23be4fa194af86bf0c662dd564be7a4bbd24f",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/data/native.tsv",
+          "sha256": "b72dc4435c55f205706319c3e7d23be4fa194af86bf0c662dd564be7a4bbd24f"
+        },
+        {
+          "expected_prefix": "ff8ace7c806fa20a35e92527e3318beaf7caad51816a6c49d409c1625713b456",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/data/native.log",
+          "sha256": "ff8ace7c806fa20a35e92527e3318beaf7caad51816a6c49d409c1625713b456"
+        },
+        {
+          "expected_prefix": "e46c989ae29678055688b82ab262a31f24814e0b08c25d4e4e94ab035ed777c2",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/data/baseline_run1_void_contended.tsv",
+          "sha256": "e46c989ae29678055688b82ab262a31f24814e0b08c25d4e4e94ab035ed777c2"
+        },
+        {
+          "expected_prefix": "12ffd9cd509190c4331f6cb8cf94e43e303dc76d608e5614e44b79f708b55cdb",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-4lane-consumer-bench/data/baseline_run2_void_contended.tsv",
+          "sha256": "12ffd9cd509190c4331f6cb8cf94e43e303dc76d608e5614e44b79f708b55cdb"
+        }
+      ],
+      "key_arms": {
+        "top_2gram_inline32_4lane": {
+          "base_cold_ms": 60.94,
+          "base_warm_ms": 38.56,
+          "disjoint_faster_than_f4a_4of4": false,
+          "nat_cold_ms": 59.98,
+          "nat_warm_ms": 36.71,
+          "total_B": 48725651,
+          "visits": 4749592
+        },
+        "top_3gram_direct64_1lane": {
+          "base_cold_ms": 49.75,
+          "base_warm_ms": 23.01,
+          "disjoint_faster_than_f4a_4of4": false,
+          "nat_cold_ms": 49.18,
+          "nat_warm_ms": 23.82,
+          "total_B": 44771768,
+          "visits": 2832044
+        },
+        "top_3gram_flat_1lane": {
+          "base_cold_ms": 40.2,
+          "base_warm_ms": 25.74,
+          "disjoint_faster_than_f4a_4of4": true,
+          "nat_cold_ms": 41.3,
+          "nat_warm_ms": 27.28,
+          "total_B": 36825048,
+          "visits": 2832044
+        }
+      },
+      "receipt": "frontier/atlas/products/2026-12-01-kgram-4lane-consumer-diagnosis.md",
+      "tables": {
+        "baseline": {
+          "ctrl_cold_spread": 1.0808,
+          "ctrl_warm_spread": 1.0527,
+          "row_count": 25,
+          "valid": true,
+          "wide_blks_max": 0
+        },
+        "baseline_run1_void": {
+          "ctrl_cold_spread": 1.6658,
+          "ctrl_warm_spread": 1.1815,
+          "row_count": 25,
+          "valid": false,
+          "wide_blks_max": 0
+        },
+        "baseline_run2_void": {
+          "ctrl_cold_spread": 1.0538,
+          "ctrl_warm_spread": 1.2957,
+          "row_count": 25,
+          "valid": false,
+          "wide_blks_max": 0
+        },
+        "native": {
+          "ctrl_cold_spread": 1.1441,
+          "ctrl_warm_spread": 1.0338,
+          "row_count": 25,
+          "valid": true,
+          "wide_blks_max": 0
+        }
+      },
+      "top_2gram_inline32_4lane_disjoint_beats_1lane": true,
+      "top_3gram_multilane_monotonic_regression": {
+        "chunk16": {
+          "base_warm": [
+            31.98,
+            39.89,
+            51.33
+          ],
+          "nat_warm": [
+            31.91,
+            46.76,
+            50.62
+          ],
+          "strictly_increasing": true
+        },
+        "direct64": {
+          "base_warm": [
+            23.01,
+            33.65,
+            42.86
+          ],
+          "nat_warm": [
+            23.82,
+            35.26,
+            41.72
+          ],
+          "strictly_increasing": true
+        },
+        "flat": {
+          "base_warm": [
+            25.74,
+            36.83,
+            44.06
+          ],
+          "nat_warm": [
+            27.28,
+            37.4,
+            42.18
+          ],
+          "strictly_increasing": true
+        },
+        "inline32": {
+          "base_warm": [
+            26.25,
+            32.34,
+            40.88
+          ],
+          "nat_warm": [
+            24.6,
+            34.02,
+            39.58
+          ],
+          "strictly_increasing": true
+        }
+      }
+    },
+    "kgram_flat_frontier": {
+      "all_digests_ok": true,
+      "audit_pass": true,
+      "commit": "da562928931533e60674772e7cee17cf442803b3",
+      "cross_corpus_compactness_failures_of_12": 12,
+      "csr32_c32_byte_delta_vs_flat_c32": -1690264,
+      "digests": [
+        {
+          "expected_prefix": "935d909c9381d84882660506da20a3e1f84e19c15585642e008401a3b21d5ea1",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/registration.md",
+          "sha256": "935d909c9381d84882660506da20a3e1f84e19c15585642e008401a3b21d5ea1"
+        },
+        {
+          "expected_prefix": "d784045e28bc108d64f60417e052b31d8f048bf0a3dd9fa1b9ee08e56149db5a",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/src/main.rs",
+          "sha256": "d784045e28bc108d64f60417e052b31d8f048bf0a3dd9fa1b9ee08e56149db5a"
+        },
+        {
+          "expected_prefix": "2b4f9164216bec31cc76b2a71f8f2e53b26f14d62e57ac5e5ab54d33cd648d4d",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/data/baseline.tsv",
+          "sha256": "2b4f9164216bec31cc76b2a71f8f2e53b26f14d62e57ac5e5ab54d33cd648d4d"
+        },
+        {
+          "expected_prefix": "7c57d525d21f3edcdb8aa146b884d8412b98d69ccb72c511d675193e1712b658",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/data/native.tsv",
+          "sha256": "7c57d525d21f3edcdb8aa146b884d8412b98d69ccb72c511d675193e1712b658"
+        },
+        {
+          "expected_prefix": "6c227a63",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/data/baseline_repeats.tsv",
+          "sha256": "6c227a6317005ef8b876c01017cb36a4d064b23ce910624b3ef615908e987207"
+        },
+        {
+          "expected_prefix": "d3acb5b6",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/data/native_repeats.tsv",
+          "sha256": "d3acb5b60278f2a8f84db3a0712bda82740f1dd67cc43b4e085bfd05a7bd4c5d"
+        },
+        {
+          "expected_prefix": "92264657272a1b45f152a808d1514688ad069ba665ce2a17a0d62327bfa33f81",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/data/baseline_run1_partial_void.tsv",
+          "sha256": "92264657272a1b45f152a808d1514688ad069ba665ce2a17a0d62327bfa33f81"
+        },
+        {
+          "expected_prefix": "5fd5c5c74a6162acd1791aca17627d4a8816d83fa9ab225dbb619160da4724a2",
+          "ok": true,
+          "path": "research/permutation-product-probes/kgram-flat-frontier/data/native_run1_void_contended.tsv",
+          "sha256": "5fd5c5c74a6162acd1791aca17627d4a8816d83fa9ab225dbb619160da4724a2"
+        }
+      ],
+      "flat_c32_byte_delta_vs_c16": 1856,
+      "paired_flat_c32_vs_c16": {
+        "baseline_cold": {
+          "c16_med": 38.775,
+          "c32_med": 35.235,
+          "disjoint": true,
+          "paired_wins": 7,
+          "total": 7
+        },
+        "baseline_warm": {
+          "c16_med": 24.769,
+          "c32_med": 21.104,
+          "disjoint": true,
+          "paired_wins": 7,
+          "total": 7
+        },
+        "native_cold": {
+          "c16_med": 40.206,
+          "c32_med": 36.385,
+          "disjoint": true,
+          "paired_wins": 7,
+          "total": 7
+        },
+        "native_warm": {
+          "c16_med": 26.056,
+          "c32_med": 21.85,
+          "disjoint": false,
+          "paired_wins": 7,
+          "total": 7
+        }
+      },
+      "receipt": "frontier/atlas/products/2026-12-01-kgram-flat-frontier.md",
+      "repeat_recomputation_mismatches": [],
+      "valid_4of4": {
+        "baseline": true,
+        "native": true
+      }
+    },
+    "labelled_band_reversal": {
+      "audit_pass": true,
+      "commit": "ef6832234e163dde64fea4c32a37f9b6708552b9",
+      "expected_sha256": "1644d11e4b3606ae180ae4e709fb2c1d51c47e0acd0149ea9ea7577a4f331f01",
+      "payload_summary": {
+        "counts": {
+          "invalid": 8,
+          "paired_maps": 2372,
+          "seeded": 1000,
+          "single_maps": 31287
+        },
+        "failures": 0,
+        "giant_dag": {
+          "dag_nodes": 42,
+          "emitted_length": 3298534883328,
+          "literal_payload_bytes": 3,
+          "new_reverse_nodes": 0,
+          "prefix_hex": "61624361624361624361624361624361624361624361624361624361624361",
+          "reverse_prefix_hex": "43626143626143626143626143626143626143626143626143626143626143"
+        },
+        "noncancellation_words_hex": [
+          "61626261",
+          "6363"
+        ],
+        "seed": 20261202
+      },
+      "receipt": "frontier/atlas/products/2026-12-02-labelled-band-reversal.md",
+      "reproduced_sha256": "1644d11e4b3606ae180ae4e709fb2c1d51c47e0acd0149ea9ea7577a4f331f01",
+      "script_matches_immutable_blob": true,
+      "sha256_exact_match": true
+    },
+    "pla_band_navigation": {
+      "all_digests_ok": true,
+      "audit_pass": true,
+      "commit": "98be9c4809c1a2c5aa85bd4bf70f366837c6141f",
+      "digests": [
+        {
+          "expected_prefix": "606c35dc4a0617a6c26ac29eefbd5b83de4e97e1e79ee9132397f0e44bd69446",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/registration.md",
+          "sha256": "606c35dc4a0617a6c26ac29eefbd5b83de4e97e1e79ee9132397f0e44bd69446"
+        },
+        {
+          "expected_prefix": "6788832dbbfa768c2bbf2a3efd46b2cad9e48517bf2c551725cb2395d0ac2918",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/src/main.rs",
+          "sha256": "6788832dbbfa768c2bbf2a3efd46b2cad9e48517bf2c551725cb2395d0ac2918"
+        },
+        {
+          "expected_prefix": "af671c1259ad4f8d0ee83fb915f4b852eb4221814963ddc8ae465493dca085d3",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/Cargo.toml",
+          "sha256": "af671c1259ad4f8d0ee83fb915f4b852eb4221814963ddc8ae465493dca085d3"
+        },
+        {
+          "expected_prefix": "7223aadb4dabe8f135038f84f5beb6e4b9615d09da9b4ca2e4e87cac8e9b9262",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/data/baseline_q1_census.tsv",
+          "sha256": "7223aadb4dabe8f135038f84f5beb6e4b9615d09da9b4ca2e4e87cac8e9b9262"
+        },
+        {
+          "expected_prefix": "a22c2c7084574e4331888c9850ce1ea57958840afbb7390b378c20da9fb8921e",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/data/baseline_q2_summary.tsv",
+          "sha256": "a22c2c7084574e4331888c9850ce1ea57958840afbb7390b378c20da9fb8921e"
+        },
+        {
+          "expected_prefix": "7cc5a7b93fec2e16ec09f678e727cb598a2616b9477e8a539bc64e098e0a7d4e",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/data/baseline_run1_partial_void_q2_summary.tsv",
+          "sha256": "7cc5a7b93fec2e16ec09f678e727cb598a2616b9477e8a539bc64e098e0a7d4e"
+        },
+        {
+          "expected_prefix": "86e1c76c67f82a20b0862d2681fb5c8a772a7f8ccc47c5bd0595688a6f37801a",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/data/baseline_q3_summary.tsv",
+          "sha256": "86e1c76c67f82a20b0862d2681fb5c8a772a7f8ccc47c5bd0595688a6f37801a"
+        },
+        {
+          "expected_prefix": "1ba2120aafa331922d5a66e7d6ea379a979baaf0a5ab0ab23253e3d0f093c7e4",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/data/native_q2_summary.tsv",
+          "sha256": "1ba2120aafa331922d5a66e7d6ea379a979baaf0a5ab0ab23253e3d0f093c7e4"
+        },
+        {
+          "expected_prefix": "a9987a8642fb90c55a57ff3b97d7056d1a63a93785f998d4aca88aa8af0011d1",
+          "ok": true,
+          "path": "research/permutation-product-probes/pla-band-navigation/data/native_q3_summary.tsv",
+          "sha256": "a9987a8642fb90c55a57ff3b97d7056d1a63a93785f998d4aca88aa8af0011d1"
+        }
+      ],
+      "q1_quant_splits_total": 0,
+      "q1_real_eps16_all_pass": true,
+      "q1_real_eps16_count": 8,
+      "q1_rows": 90,
+      "q2_native_real_checks": {
+        "docs_md": {
+          "bsearch_ns_q": 103.06,
+          "pla_eps16_ns_q": 104.06,
+          "pla_fails_q2_0p70_gate": true,
+          "pla_over_bsearch": 1.0097,
+          "pla_over_ud_matched": 2.0392,
+          "ud_matched_smaller_than_pla": true,
+          "ud_matched_speedup_vs_bsearch": 2.02,
+          "uniform_dir_matched_ns_q": 51.03,
+          "uniform_dir_s6_ns_q": 41.92
+        },
+        "repo_json": {
+          "bsearch_ns_q": 85.49,
+          "pla_eps16_ns_q": 90.37,
+          "pla_fails_q2_0p70_gate": true,
+          "pla_over_bsearch": 1.0571,
+          "pla_over_ud_matched": 2.1599,
+          "ud_matched_smaller_than_pla": true,
+          "ud_matched_speedup_vs_bsearch": 2.043,
+          "uniform_dir_matched_ns_q": 41.84,
+          "uniform_dir_s6_ns_q": 34.76
+        },
+        "src_rs": {
+          "bsearch_ns_q": 86.98,
+          "pla_eps16_ns_q": 86.42,
+          "pla_fails_q2_0p70_gate": true,
+          "pla_over_bsearch": 0.9936,
+          "pla_over_ud_matched": 2.1011,
+          "ud_matched_smaller_than_pla": true,
+          "ud_matched_speedup_vs_bsearch": 2.115,
+          "uniform_dir_matched_ns_q": 41.13,
+          "uniform_dir_s6_ns_q": 34.22
+        },
+        "wikidata": {
+          "bsearch_ns_q": 46.99,
+          "pla_eps16_ns_q": 65.87,
+          "pla_fails_q2_0p70_gate": true,
+          "pla_over_bsearch": 1.4018,
+          "pla_over_ud_matched": 2.815,
+          "ud_matched_smaller_than_pla": true,
+          "ud_matched_speedup_vs_bsearch": 2.008,
+          "uniform_dir_matched_ns_q": 23.4,
+          "uniform_dir_s6_ns_q": 15.39
+        }
+      },
+      "q3_baseline_crossover": {
+        "docs_md": {
+          "ctrl_warm_ns_b": 22.42,
+          "move_bytes_over_4n": 1.5645,
+          "move_warm_ns_b": 32.78,
+          "move_wins_space_and_speed": false
+        },
+        "repo_json": {
+          "ctrl_warm_ns_b": 17.73,
+          "move_bytes_over_4n": 1.1725,
+          "move_warm_ns_b": 22.94,
+          "move_wins_space_and_speed": false
+        },
+        "src_rs": {
+          "ctrl_warm_ns_b": 21.8,
+          "move_bytes_over_4n": 1.2374,
+          "move_warm_ns_b": 28.32,
+          "move_wins_space_and_speed": false
+        },
+        "wikidata": {
+          "ctrl_warm_ns_b": 22.08,
+          "move_bytes_over_4n": 0.2959,
+          "move_warm_ns_b": 10.31,
+          "move_wins_space_and_speed": true
+        }
+      },
+      "q3_native_src_rs_void_confirmed": true,
+      "receipt": "frontier/atlas/products/2026-12-01-pla-band-navigation.md"
+    },
+    "top3gram_flat_c32_online": {
+      "audit_pass": true,
+      "cells": [
+        {
+          "build": "baseline",
+          "ctrl4_ce_ms": 251.73,
+          "ctrl4_ce_spread": 1.047,
+          "regime": "WARM",
+          "rule2_disjoint_pass": true,
+          "rule3_breakeven_pass": false,
+          "v2_c_ms": 759.39,
+          "v2_c_over_v0": 0.65,
+          "v2_ce_ms": 789.26,
+          "v2_ce_over_ctrl4": 3.1353,
+          "v2_e_ms": 30.16,
+          "valid": true
+        },
+        {
+          "build": "baseline",
+          "ctrl4_ce_ms": 247.05,
+          "ctrl4_ce_spread": 1.048,
+          "regime": "EVICT64",
+          "rule2_disjoint_pass": true,
+          "rule3_breakeven_pass": false,
+          "v2_c_ms": 749.7,
+          "v2_c_over_v0": 0.663,
+          "v2_ce_ms": 778.06,
+          "v2_ce_over_ctrl4": 3.1494,
+          "v2_e_ms": 28.65,
+          "valid": true
+        },
+        {
+          "build": "native",
+          "ctrl4_ce_ms": 261.54,
+          "ctrl4_ce_spread": 1.0765,
+          "regime": "WARM",
+          "rule2_disjoint_pass": true,
+          "rule3_breakeven_pass": false,
+          "v2_c_ms": 758.42,
+          "v2_c_over_v0": 0.6517,
+          "v2_ce_ms": 786.83,
+          "v2_ce_over_ctrl4": 3.0084,
+          "v2_e_ms": 28.57,
+          "valid": true
+        },
+        {
+          "build": "native",
+          "ctrl4_ce_ms": 266.58,
+          "ctrl4_ce_spread": 1.0834,
+          "regime": "EVICT64",
+          "rule2_disjoint_pass": true,
+          "rule3_breakeven_pass": false,
+          "v2_c_ms": 766.94,
+          "v2_c_over_v0": 0.6588,
+          "v2_ce_ms": 796.69,
+          "v2_ce_over_ctrl4": 2.9886,
+          "v2_e_ms": 29.79,
+          "valid": true
+        }
+      ],
+      "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
+      "guard_runs_fail_confirmed": true,
+      "manifest_all_ok": true,
+      "manifest_entries": 22,
+      "native_guard_runs_v2_overhead_pct": 7.88,
+      "receipt": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
+    }
+  }
+}

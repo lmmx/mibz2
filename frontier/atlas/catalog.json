@@ -154,6 +154,135 @@
       "prices": [],
       "records": [],
       "levers": []
+    },
+    {
+      "id": "top-3gram-flat-1lane",
+      "title": "Three-gram interval flat-span return map, one lane (16-byte chunks)",
+      "contract": "top_3gram_flat_1lane; labelled FL first-return on per-block most frequent three-gram BWT interval plus orig_ptr; 4 B/anchor edges + 8 B/word packed (len,start) spans + padded spelling; zero inline/LONG branch; zero-memcpy 16-byte chunk loop; gated to Open-regime r/n < 0.21; exact marked-orbit output",
+      "related_family": "kgram-4lane-consumer-diagnosis",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, baseline x86-64 warm per-block prebuilt consumer, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; standalone DictReturnMap control, not current production lanes",
+        "source": {
+          "commit": "e131368f808ba39f8bc4a61dfd872891308c526b",
+          "path": "frontier/atlas/products/2026-12-01-kgram-4lane-consumer-diagnosis.md"
+        },
+        "control_consumer_ms": 91.8,
+        "consumer_ms": 25.74,
+        "visits": 2832044,
+        "representation_kib_per_block": 310.016905,
+        "offline_build_ms": 2300.8
+      },
+      "scope_note": "Pre-registered 1-lane matrix witness beating 4-lane RePair F4a disjointly in all four valid build/cache cells at 27.9% smaller footprint (36.83 MB); strictly separate from multi-lane Q2 FAIL. Independent immutable-hash and raw-TSV audit verified. Historical prebuilt witness only; superseded in 1-lane speed by top-3gram-flat-c32-1lane. See valuations/2026-12-02-batch-audit-and-opencells-price.md.",
+      "prices": [],
+      "records": [],
+      "levers": []
+    },
+    {
+      "id": "top-3gram-direct64-1lane",
+      "title": "Three-gram interval direct-64 return map, one lane",
+      "contract": "top_3gram_direct64_1lane; labelled FL first-return on per-block most frequent three-gram BWT interval plus orig_ptr; 8 B/anchor packed u64 (len|start|next_j) + padded spelling; zero dictionary table; 2 memory hops/visit; exact marked-orbit output",
+      "related_family": "kgram-4lane-consumer-diagnosis",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, baseline x86-64 warm per-block prebuilt consumer, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; standalone DictReturnMap control, not current production lanes",
+        "source": {
+          "commit": "e131368f808ba39f8bc4a61dfd872891308c526b",
+          "path": "frontier/atlas/products/2026-12-01-kgram-4lane-consumer-diagnosis.md"
+        },
+        "control_consumer_ms": 91.8,
+        "consumer_ms": 23.01,
+        "visits": 2832044,
+        "representation_kib_per_block": 376.917497,
+        "offline_build_ms": 2319.0
+      },
+      "scope_note": "Fastest warm 1-lane 16B-chunk consumer (23.01/23.82 ms base/native = 0.786-0.789x F4a), but loses cold (49.75/49.18 ms vs 40.20/41.30 ms for flat_1lane) because 8 B/anchor edges double cold edge bytes (22.66 vs 11.33 MB). Independent immutable-hash and raw-TSV audit verified; no current price or online record. See valuations/2026-12-02-batch-audit-and-opencells-price.md.",
+      "prices": [],
+      "records": [],
+      "levers": []
+    },
+    {
+      "id": "top-2gram-inline32-4lane",
+      "title": "Two-gram interval 32-byte inline return map, four lanes",
+      "contract": "top_2gram_inline32_4lane; labelled FL first-return on per-block most frequent two-gram BWT interval plus orig_ptr; 32 B inline slots (86.81% inline hit rate) + zero-memcpy 32B chunk loop; 4-lane consumer; exact marked-orbit output",
+      "related_family": "kgram-4lane-consumer-diagnosis",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, baseline x86-64 warm per-block prebuilt consumer, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; standalone DictReturnMap control, not current production lanes",
+        "source": {
+          "commit": "e131368f808ba39f8bc4a61dfd872891308c526b",
+          "path": "frontier/atlas/products/2026-12-01-kgram-4lane-consumer-diagnosis.md"
+        },
+        "control_consumer_ms": 91.8,
+        "consumer_ms": 38.56,
+        "visits": 4749592,
+        "representation_kib_per_block": 410.203824,
+        "offline_build_ms": 2607.3
+      },
+      "scope_note": "Cures the 4-lane regression on top_2gram by lifting fixed-width inline coverage from 43.68% to 86.81%, beating top_2gram_orig_1lane disjointly in all four cells (-17.5..-19.0% warm, -17.7..-18.0% cold); still slower and larger than top-3gram-flat-c32-1lane. Independent immutable-hash and raw-TSV audit verified; no current price or online record. See valuations/2026-12-02-batch-audit-and-opencells-price.md.",
+      "prices": [],
+      "records": [],
+      "levers": []
+    },
+    {
+      "id": "top-3gram-flat-c32-1lane",
+      "title": "Three-gram interval flat-span return map, one lane (32-byte chunks)",
+      "contract": "top_3gram_flat_c32_1lane; labelled FL first-return on per-block most frequent three-gram BWT interval plus orig_ptr; 4 B/anchor edges + 8 B/word packed (len,start) spans + 32B-padded spelling; 1-lane zero-memcpy 32-byte chunk loop; gated to Open-regime r/n < 0.21; exact marked-orbit output",
+      "related_family": "kgram-flat-frontier",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, baseline x86-64 warm per-block prebuilt consumer, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; standalone DictReturnMap control, not current production lanes",
+        "source": {
+          "commit": "da562928931533e60674772e7cee17cf442803b3",
+          "path": "frontier/atlas/products/2026-12-01-kgram-flat-frontier.md"
+        },
+        "control_consumer_ms": 94.542,
+        "consumer_ms": 21.104,
+        "visits": 2832044,
+        "representation_kib_per_block": 310.03253,
+        "offline_build_ms": 1968.85
+      },
+      "scope_note": "Strict C2 Q1a literal FAIL (+1,856 B pad delta vs flat_c16 and 0.095 ms native warm repeat overlap despite 7/7 paired wins), yet breaks < 38 ms cold on both builds (21.10/35.24 ms base, 21.85/36.39 ms native; 0.703-0.825x F4a at 36.83 MB). First exact online baseline v2_back_trie_mlp4 (bab8ae27) is audited (749.7-766.9 ms C, 653 KiB/blk scratch, guard_runs FAIL). Unreviewed matched production OpenCells C0/E0/E/g pricing receipt collected in valuations/2026-12-02-batch-audit-and-opencells-price.md (C0=144.2-146.2 ms, E0=94.3-96.2 ms, Cmax=189.5-208.3 ms at g=2% T_total); awaits independent review before price/record import.",
+      "prices": [],
+      "records": [],
+      "levers": [
+        {
+          "id": "narrow-node-inline-dfs",
+          "source": {
+            "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
+            "path": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
+          },
+          "state": "untried",
+          "note": "prop (593-621 ms, 79-81% of v2_back_trie_mlp4 C) is dominated by 2.92M multi-row trie nodes (~160 ns/node); inline width <= 4..8 nodes without byte_head/seg_pool or route directly into batched MLP"
+        },
+        {
+          "id": "fused-bnb-discover-and-pack",
+          "source": {
+            "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
+            "path": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
+          },
+          "state": "untried",
+          "note": "discover (106-108 ms) + table (40-50 ms) run four passes; fuse maximal+Pass1b, branch-and-bound prune buckets with counts[c1] <= best_len (also addressing guard_runs +6.5..+8.9% FAIL), and fuse runs+bucket_run packing"
+        }
+      ]
+    },
+    {
+      "id": "top-3gram-csr32-c32-1lane",
+      "title": "Three-gram interval CSR32 return map, one lane (32-byte chunks)",
+      "contract": "top_3gram_csr32_c32_1lane; labelled FL first-return on per-block most frequent three-gram BWT interval plus orig_ptr; 4 B/anchor edges + 4 B/word CSR u32 offsets + 32B-padded spelling; 1-lane zero-memcpy 32-byte chunk loop; gated to Open-regime r/n < 0.21; exact marked-orbit output",
+      "related_family": "kgram-flat-frontier",
+      "historical": {
+        "context": "116 held-out Wikidata blocks, baseline x86-64 warm per-block prebuilt consumer, 2-vCPU Haswell VM, one pinned thread, 7 interleaved repeats; standalone DictReturnMap control, not current production lanes",
+        "source": {
+          "commit": "da562928931533e60674772e7cee17cf442803b3",
+          "path": "frontier/atlas/products/2026-12-01-kgram-flat-frontier.md"
+        },
+        "control_consumer_ms": 94.542,
+        "consumer_ms": 25.337,
+        "visits": 2832044,
+        "representation_kib_per_block": 295.802802,
+        "offline_build_ms": 1954.696
+      },
+      "scope_note": "Smallest exact top_3gram layout (35.14 MB, -1.69 MB vs flat_c32, Q3 CSR byte identity 4*(|V|-1) verified); clears literal byte/speed Q1a gates on -C target-cpu=native (23.35/37.51 ms disjoint) but fails baseline x86-64 (25.34/37.93 ms) and trails flat_c32 on both builds. Independent immutable-hash and per-repeat TSV audit verified; no current price or online record. See valuations/2026-12-02-batch-audit-and-opencells-price.md.",
+      "prices": [],
+      "records": [],
+      "levers": []
     }
   ],
   "families": [
@@ -244,6 +373,70 @@
         "path": "frontier/atlas/products/2026-12-01-return-band-consumer-witness.md"
       },
       "note": "SCOPED CONSUMER OBSTRUCTION: d=2 fbucket_top1 band consumer has 15,667,867 visits and 37,175,276 logical bytes but takes 198.61/199.19 ms baseline/native warm versus 92.75/93.66 ms matched standalone four-lane control (2.13-2.14x); cold/streaming also loses. Compact bytes do not establish consumer benefit. Does not exclude other anchors, other band implementations, or generic band operations; no online constructor or current decoder price."
+    },
+    {
+      "id": "kgram-4lane-consumer-diagnosis",
+      "source": {
+        "commit": "e131368f808ba39f8bc4a61dfd872891308c526b",
+        "path": "frontier/atlas/products/2026-12-01-kgram-4lane-consumer-diagnosis.md"
+      },
+      "note": "SCOPED MULTI-LANE OBSTRUCTION & 1-LANE FLAT WITNESS: Q1/Q2/Q3 FAIL under strict C2; refutes memcpy ABI clobbers as sole cause and identifies the long-word regime split (top_3gram 90.99% > 16 B, 41.51% > 32 B: monotonic 1->2->4 lane regression across all four layouts). Raising inline width to 32 B on top_2gram (86.81% <= 32 B) cures its 4-lane regression (top_2gram_inline32_4lane beats 1-lane disjointly in 4/4 cells). Pre-registered 1-lane top_3gram_flat_1lane (36.83 MB) beats 4-lane F4a disjointly in 4/4 cells (25.74/40.20 ms base, 27.28/41.30 ms native); top_3gram_direct64_1lane wins warm (23.01/23.82 ms) but loses cold. Independent immutable-hash and 4-TSV audit (including 2 retained VOID runs) passes. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+    },
+    {
+      "id": "kgram-flat-frontier",
+      "source": {
+        "commit": "da562928931533e60674772e7cee17cf442803b3",
+        "path": "frontier/atlas/products/2026-12-01-kgram-flat-frontier.md"
+      },
+      "note": "1-LANE C32 WITNESS & K=4 / CROSS-CORPUS TRANSCRIPT-WALL OBSTRUCTIONS: Q1a literal FAIL (+1,856 B pad delta and 1 native overlap on top_3gram_flat_c32_1lane despite 7/7 paired wins; baseline miss on csr32_c32), yet flat_c32 breaks < 38 ms cold on both builds (21.10/35.24 ms base, 21.85/36.39 ms native, 36.83 MB) and Q3 CSR byte identity passes 564/564. Q1b FAIL pins k=3 as unique compact non-transcript Wikidata optimum (k=4 hits U_1/n=29.15% > 25%, 43.49-44.88 MB). Q2 FAIL on 0/12 dense non-Open corpus cells (docs_md, src_rs, repo_json: U_1/n=26.3-98.3%, total_B/n=0.94-2.12), restricting single-interval k-gram maps strictly to Open-regime r/n < 0.21. Independent immutable-hash and per-repeat TSV recomputation passes with 0 mismatches. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+    },
+    {
+      "id": "pla-band-navigation",
+      "source": {
+        "commit": "98be9c4809c1a2c5aa85bd4bf70f366837c6141f",
+        "path": "frontier/atlas/products/2026-12-01-pla-band-navigation.md"
+      },
+      "note": "PROVED PLA STRUCTURAL COMPRESSION, RECURSIVE-PLA OBSTRUCTION, UNIFORM-DIR WITNESS & MOVE-D2 CROSSOVER: Theorems 1-3 verified (0 quant splits across 90 Q1 rows); Q1 structural PASS on 4/4 corpora (153x-323x, 6-20 KiB/blk at eps=16). Q2 FAIL for recursive PLA on 0/4 real corpora (0.994-1.42x bsearch_std — audit notes native warm src_rs 0.9936x tie — and 2.0-2.95x slower than smaller uniform_dir_matched); positive 2.0-3.1x prebuilt witness for O(1) shift directories (uniform_dir_matched/s6). Q3 FAIL for pla_eps16_fl; move_d2_fl wins 2.14-2.16x at 0.296x 4n on wikidata (r/n=0.072) but loses space and speed on all 3 dense corpora (1.17-1.56x 4n, r/n >= 0.281), pinning r/n < ~0.238 crossover. Native Q3 src_rs cold VOID confirmed. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+    },
+    {
+      "id": "labelled-band-reversal",
+      "source": {
+        "commit": "ef6832234e163dde64fea4c32a37f9b6708552b9",
+        "path": "frontier/atlas/products/2026-12-02-labelled-band-reversal.md"
+      },
+      "note": "EXACT STRUCTURAL OPERATION (no consumer timings or price): labelled-band-reverse-view inverts full-domain labelled bands in B output records and zero new DAG word nodes, preserves exact semantic minimum band count, satisfies reverse(q after p) = reverse(p) after reverse(q) involution, and establishes free-monoid non-cancellation (coordinate inversion does not erase emitted labels). Independent execution of check.py reproduces deterministic JSON SHA-256 1644d11e4b3606ae180ae4e709fb2c1d51c47e0acd0149ea9ea7577a4f331f01 byte-for-byte (31,287 exhaustive n<=5, 2,372 paired n<=3, 1,000 seeded n<=128, 8 invalid, 3.3 TB DAG word). See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+    },
+    {
+      "id": "sampled-band-bipartite-v8-record",
+      "source": {
+        "commit": "b7c881dc938752213c6699e140144d0560b7620a",
+        "path": "frontier/atlas/constructors/2026-12-01-band-bipartite-v8-transposed-elim-fused-wire.md"
+      },
+      "note": "UNPRICED CROSS-BUILD ONLINE CONSTRUCTOR RECORD (sampled BandBipartite f1a envelope, distinct from RePair F1a): v8 passes 8/8 primary single-lane cells on Rule 1 (rank+wire -12.7..-21.4%) and Rule 2 (C -5.5..-9.7%, CE8 < CE6, 4/4 native zero-overlap), lowers scratch (-18.5..-43.4 KiB/b), and preserves bit-identical v6 products. Independent raw-phase recomputation confirms 8/8 PASS and Rust cargo test --release passes 6/6. Still +134.4..+164.3 ms above decoder break-even; not a price-linked catalog row. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+    },
+    {
+      "id": "sampled-band-bipartite-v9-stop",
+      "source": {
+        "commit": "6bfab702ba97bd8c3be52d5dc4833eb6d8c7dcac",
+        "path": "frontier/atlas/constructors/2026-12-01-band-bipartite-v9-bitmask-elim-preshifted-wire.md"
+      },
+      "note": "SCOPED CROSS-BUILD STOP (sampled BandBipartite f1a envelope; v8 stays cross-build record): v9 passes 4/4 native primary and 4/4 native 4-lane cells with zero-overlap C (-6.5..-11.9%, B4_lit_only 249.64-250.08 ms) and strictly lower scratch in 8/8 cells (-83.2..-89.2 KiB/b), but misses baseline x86-64 rules (6/8 Rule 1, 5/8 Rule 2) due to %cl variable-shift contention and JCC-32B alignment. Independent raw-phase recomputation confirms 6/8 Rule 1, 5/8 Rule 2, 4/4 native PASS; Rust release tests pass 6/6. Still +105.4 ms above break-even. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+    },
+    {
+      "id": "top3gram-flat-c32-online-baseline",
+      "source": {
+        "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
+        "path": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
+      },
+      "note": "FIRST EXACT ONLINE CONSTRUCTOR BASELINE for top_3gram_flat_c32_1lane (unpriced): v2_back_trie_mlp4 runs 749.70-766.94 ms C (0.650-0.663x v0_fl_chase disjoint in 4/4 valid cells, 653.0 KiB/b peak scratch = -83.8% vs v0, 36.83 MB rep), passing Rules 0-2 but failing Rule 3 paid break-even (2.99-3.15x ctrl4) and Rule 4 guards (guard_runs +6.5..+8.9% FAIL > +5%; guard_text U_1/n=80.99%). Independent 22/22 manifest hash audit, per-repeat TSV recomputation, and Rust release tests (3/3) pass. Unreviewed matched production OpenCells pricing receipt in valuations/2026-12-02-batch-audit-and-opencells-price.md places real Cmax at 189.5-208.3 ms (3.77-3.92x speedup + guard fix needed)."
+    },
+    {
+      "id": "sampled-band-bipartite-v10-direct-literal-stop",
+      "source": {
+        "commit": "837faf26a312cff2d710f5c1037a3bacc3b147a1",
+        "path": "frontier/atlas/constructors/2026-12-02-band-bipartite-direct-literal-census.md"
+      },
+      "note": "SCOPED DEVELOPMENT STOP for v10 paid u16 destination-label map (sampled BandBipartite LitOnly): census slows 17-18% (23.09->27.32 ms base, 23.43->27.47 ms native), single-lane C+E slows 3.9-4.7%, and tracked scratch rises +702.1 KiB/b; no held-out run invoked. Independent manifest audit, raw-phase recomputation, Rust release tests (6/6), and disclosed native RUSAGE_CHILDREN logger limitation verified. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
     }
   ]
 }
