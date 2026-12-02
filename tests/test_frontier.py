@@ -7548,3 +7548,396 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         after = rev2.holds()["idea-one"][1]
         self.assertEqual((after["phase"], after["purpose"], after["holder"], after["pr_head"]),
                          ("integration", "consolidation", "reviewer-2", head1))
+
+
+def _programme_toml(cid: str, roots: list[str], shared: list[str], status: str = "open") -> str:
+    """A research programme claim: a non-exclusive entry point owning no paths or mechanisms."""
+    body = _claim_toml(cid, kind="build", zone="striated", status=status, priority=2)
+    q = lambda xs: "[" + ", ".join(f'"{x}"' for x in xs) + "]"  # noqa: E731
+    return body.replace(
+        "owned_paths = []\n",
+        f"programme = true\nowned_paths = []\ninvestigation_roots = {q(roots)}\n"
+        f"shared_paths = {q(shared)}\n",
+    )
+
+
+SPC = "permutation-product-discovery"
+DC = "decoder-composition"
+
+
+class TestResearchInvestigations(unittest.TestCase):
+    """Programmes are non-exclusive entry points; investigations own only real conflicts.
+
+    Motivating case: four methods after selective partial contraction (#2257).
+    """
+
+    METHODS = {
+        "spc-online-construction": "selective-contraction:online-construction",
+        "spc-fused-construction": "selective-contraction:fused-construction",
+        "spc-open-run-skip-fallback": "selective-contraction:open-run-skip-fallback",
+        "spc-demand-driven": "selective-contraction:demand-driven-materialisation",
+    }
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-investigations-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.seed
+        claims = seed / "frontier" / "claims"
+        (claims / f"{SPC}.toml").write_text(_programme_toml(
+            SPC, ["research/permutation-product-probes/"], ["frontier/atlas/products/README.md"]))
+        (claims / f"{DC}.toml").write_text(_programme_toml(DC, ["research/composition-probes/"], []))
+        (claims / "permutation-atlas-valuation.toml").write_text(_programme_toml(
+            "permutation-atlas-valuation", ["research/permutation-valuation-probes/"],
+            ["frontier/atlas/catalog.json"]))
+        (claims / "dormant-programme.toml").write_text(_programme_toml(
+            "dormant-programme", ["research/dormant/"], [], status="idea"))
+        self._set_cap(seed, 8)
+        _git(seed, "add", "frontier")
+        _git(seed, "commit", "-m", "programme fixtures")
+        _git(seed, "push", "origin", "master")
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    @staticmethod
+    def _set_cap(repo: pathlib.Path, cap: int) -> None:
+        cfg = repo / "frontier" / "config.toml"
+        cfg.write_text(BASE_CONFIG.replace("max_live_holds = 3",
+                                           'limits_file = "limits.toml"\nmax_live_holds = 0'))
+        (repo / "frontier" / "limits.toml").write_text(f"max_live_holds = {cap}\n")
+
+    def _push_cap(self, cap: int) -> None:
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        self._set_cap(seed, cap)
+        _git(seed, "commit", "-am", f"cap {cap}")
+        _git(seed, "push", "origin", "master")
+
+    def _investigate(self, repo, slug, mechanism, *extra, programme=SPC):
+        args = ["claim", programme, "--by", repo.name, "--investigation", slug,
+                "--question", f"Does {slug} remove paid visits?"]
+        for m in [mechanism] if isinstance(mechanism, str) else mechanism:
+            args += ["--mechanism", m]
+        return self.sb.run_frontier(repo, *args, *extra)
+
+    def _live(self, repo):
+        mod = _load_frontier_module(repo)
+        return {k: v for k, (_, v) in mod.holds().items() if mod.live(v)}
+
+    def test_four_methods_acquire_concurrently_in_independent_processes(self) -> None:
+        """Four clones acquire four distinct investigations of one capability at the same time."""
+        clones = [self.sb.clone(f"peer-{i}") for i in range(4)]
+        barrier = threading.Barrier(4)
+
+        def go(i):
+            slug, mech = list(self.METHODS.items())[i]
+            barrier.wait(timeout=20)
+            extra = ("--across", DC) if slug == "spc-demand-driven" else ()
+            return self._investigate(clones[i], slug, mech, *extra)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(go, range(4)))
+        for r in results:
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("acquired investigation", r.stdout)
+        live = self._live(clones[0])
+        ids = {f"{SPC}--{s}" for s in self.METHODS}
+        self.assertEqual(set(live), ids)
+        for slug, mech in self.METHODS.items():
+            lease = live[f"{SPC}--{slug}"]
+            self.assertEqual(lease["mechanisms"], [mech])
+            self.assertIn(f"research/permutation-product-probes/{slug}/", lease["owned_paths"])
+            self.assertTrue(lease["question"].startswith("Does "))
+        demand = live[f"{SPC}--spc-demand-driven"]
+        self.assertEqual(demand["programmes"], [SPC, DC])
+        self.assertIn("research/composition-probes/spc-demand-driven/", demand["owned_paths"])
+        # No programme was itself reserved, and the programme can still be entered.
+        self.assertNotIn(SPC, live)
+        fifth = self._investigate(clones[0], "algebraic-conjugacy", "conjugacy:interval-induction")
+        self.assertEqual(fifth.returncode, 0, fifth.stdout + fifth.stderr)
+
+    def test_admission_epoch_race_between_distinct_investigations_is_retried(self) -> None:
+        """Losing only the shared epoch to a different investigation is not a conflict."""
+        mods = [_load_frontier_module(self.sb.clone(f"racer-{i}")) for i in range(2)]
+        barrier = threading.Barrier(2)
+
+        def attempt(i):
+            mod, original, first = mods[i], mods[i].write_lease, [True]
+
+            def write(cid, lease, parent, expected, admission=None):
+                if first[0]:
+                    first[0] = False
+                    barrier.wait(timeout=10)
+                return original(cid, lease, parent, expected, admission)
+
+            slug, mech = list(self.METHODS.items())[i]
+            with mock.patch.object(mod, "write_lease", side_effect=write):
+                mod.claim_investigation(SPC, slug, f"agent-{i}", 1, mechanisms=[mech],
+                                        question="distinct method")
+            return True
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            self.assertEqual(list(pool.map(attempt, range(2))), [True, True])
+        self.assertEqual(len(self._live(self.sb.clone("reader"))), 2)
+
+    def test_genuine_conflicts_are_refused_and_freed_by_release(self) -> None:
+        a, b = self.sb.clone("holder"), self.sb.clone("contender")
+        first = self._investigate(a, "spc-online-construction",
+                                  "selective-contraction:online-construction",
+                                  "--path", "research/permutation-product-probes/selective-partial-contraction/")
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        session = _extract_session(first.stdout)
+        cases = {
+            "same mechanism": self._investigate(
+                b, "online-again", "selective-contraction:online-construction"),
+            "same investigation": self._investigate(b, "spc-online-construction", "other:mech"),
+            "same implementation path": self._investigate(
+                b, "extends-crate", "selective-contraction:fused-construction",
+                "--path", "research/permutation-product-probes/selective-partial-contraction/src/lib.rs"),
+        }
+        for name, r in cases.items():
+            self.assertNotEqual(r.returncode, 0, name)
+            self.assertIn("refused", r.stderr, name)
+        # The same capability by a different method coexists.
+        ok = self._investigate(b, "spc-fused-construction", "selective-contraction:fused-construction")
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        verify = self.sb.run_frontier(a, "verify", f"{SPC}--spc-online-construction",
+                                      "--session", session)
+        self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+        rel = self.sb.run_frontier(a, "release", f"{SPC}--spc-online-construction",
+                                   "--session", session)
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+        again = self._investigate(b, "online-again", "selective-contraction:online-construction")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+
+    def test_scope_guards_keep_programmes_entry_points_not_reservations(self) -> None:
+        a, b = self.sb.clone("scoper"), self.sb.clone("other")
+        bare = self.sb.run_frontier(a, "claim", SPC, "--by", "scoper")
+        self.assertNotEqual(bare.returncode, 0)
+        self.assertIn("non-exclusive entry point", bare.stderr)
+        refused = {
+            "programme as mechanism": self._investigate(a, "rename", SPC),
+            "whole root": self._investigate(
+                a, "root", "m:root", "--path", "research/permutation-product-probes/"),
+            "ancestor": self._investigate(a, "anc", "m:anc", "--path", "research/"),
+            "production path": self._investigate(a, "prod", "m:prod", "--path", "src/bwt.rs"),
+            "escape": self._investigate(
+                a, "esc", "m:esc", "--path", "research/permutation-product-probes/../../src/"),
+            "other programme's surface": self._investigate(
+                a, "cat", "m:cat", "--path", "frontier/atlas/catalog.json"),
+            "not a programme": self._investigate(a, "x", "m:x", programme="c1"),
+            "unadmitted programme": self._investigate(a, "x", "m:x", programme="dormant-programme"),
+            "bad slug": self._investigate(a, "Bad--slug", "m:x"),
+        }
+        for name, r in refused.items():
+            self.assertNotEqual(r.returncode, 0, name)
+        noq = self.sb.run_frontier(a, "claim", SPC, "--by", "s", "--investigation", "q",
+                                   "--mechanism", "m:q")
+        self.assertIn("--question", noq.stderr)
+        nomech = self.sb.run_frontier(a, "claim", SPC, "--by", "s", "--investigation", "q",
+                                      "--question", "q?")
+        self.assertIn("--mechanism", nomech.stderr)
+        stray = self.sb.run_frontier(a, "claim", "c1", "--by", "s", "--mechanism", "m")
+        self.assertIn("need --investigation", stray.stderr)
+        self.assertEqual(self._live(a), {})
+        # A canonical shared surface is exclusive: only one investigation may declare it.
+        cat1 = self._investigate(a, "import-hybrid", "catalogue:import-hybrid",
+                                 "--path", "frontier/atlas/catalog.json",
+                                 programme="permutation-atlas-valuation")
+        self.assertEqual(cat1.returncode, 0, cat1.stdout + cat1.stderr)
+        cat2 = self._investigate(b, "import-other", "catalogue:import-other",
+                                 "--path", "frontier/atlas/catalog.json",
+                                 programme="permutation-atlas-valuation")
+        self.assertNotEqual(cat2.returncode, 0)
+        self.assertIn("frontier/atlas/catalog.json", cat2.stderr)
+        # An ordinary claim sharing an investigation's mechanism or path conflicts too.
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        (seed / "frontier/claims/prod-adopt.toml").write_text(_claim_toml(
+            "prod-adopt", zone="striated", owned_paths=["frontier/atlas/catalog.json"]))
+        _git(seed, "add", "frontier")
+        _git(seed, "commit", "-m", "ordinary claim")
+        _git(seed, "push", "origin", "master")
+        _git(b, "pull", "-q", "origin", "master")
+        prod = self.sb.run_frontier(b, "claim", "prod-adopt", "--by", "other")
+        self.assertNotEqual(prod.returncode, 0)
+        self.assertIn("refused", prod.stderr)
+
+    def test_existing_gates_still_bind_investigations(self) -> None:
+        a = self.sb.clone("gated")
+        # Terminal verdict: the same investigation is not reopened; a changed one may start.
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        with (seed / "frontier/dead-ends.tsv").open("a") as f:
+            f.write(f"{SPC}--spc-single-byte-fallback\tSTOP\t2.2x slower\tdelta-x\n")
+        _git(seed, "commit", "-am", "scoped failure")
+        _git(seed, "push", "origin", "master")
+        _git(a, "pull", "-q", "origin", "master")
+        dead = self._investigate(a, "spc-single-byte-fallback", "selective-contraction:single-byte")
+        self.assertNotEqual(dead.returncode, 0)
+        self.assertIn("terminal verdict", dead.stderr)
+        rescue = self._investigate(a, "spc-open-run-skip-fallback",
+                                   "selective-contraction:open-run-skip-fallback")
+        self.assertEqual(rescue.returncode, 0, rescue.stdout + rescue.stderr)
+        self.assertIn("scoped failures", rescue.stdout)
+        session = _extract_session(rescue.stdout)
+        # The live-hold budget, not a quota, bounds concurrency.
+        self._push_cap(2)
+        _git(a, "pull", "-q", "origin", "master")
+        second = self._investigate(a, "spc-fused-construction", "selective-contraction:fused")
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        full = self._investigate(a, "spc-online-construction", "selective-contraction:online")
+        self.assertNotEqual(full.returncode, 0)
+        self.assertIn("live-hold budget is full", full.stderr)
+        # Drain refuses new investigations.
+        self._push_cap(0)
+        drain = self._investigate(a, "spc-online-construction", "selective-contraction:online")
+        self.assertNotEqual(drain.returncode, 0)
+        self.assertIn("DRAIN", drain.stderr)
+        # An open flag on the programme refuses entry and fails an existing investigation's verify.
+        self._push_cap(8)
+        _git(seed, "pull", "-q", "origin", "master")
+        (seed / "frontier/flags/2026-12-02-programme.md").write_text(
+            SAMPLE_FLAG.replace("flags: flagged-init", f"flags: {SPC}"))
+        _git(seed, "add", "frontier")
+        _git(seed, "commit", "-m", "flag programme")
+        _git(seed, "push", "origin", "master")
+        flagged = self._investigate(a, "spc-online-construction", "selective-contraction:online")
+        self.assertNotEqual(flagged.returncode, 0)
+        self.assertIn("open flag", flagged.stderr)
+        verify = self.sb.run_frontier(a, "verify", f"{SPC}--spc-open-run-skip-fallback",
+                                      "--session", session)
+        self.assertNotEqual(verify.returncode, 0)
+        self.assertIn("open flag", verify.stderr)
+
+    def test_check_brief_and_lineage_know_programmes(self) -> None:
+        a = self.sb.clone("reader")
+        mod = _load_frontier_module(a)
+        r = self._investigate(a, "spc-online-construction", "selective-contraction:online")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        brief = self.sb.run_frontier(a, "brief")
+        self.assertEqual(brief.returncode, 0, brief.stderr)
+        section = brief.stdout.split("## Research programmes", 1)[1]
+        self.assertIn(f"{SPC}--spc-online-construction", section)
+        self.assertIn("selective-contraction:online", section)
+        takeable = brief.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
+        self.assertNotIn(SPC, takeable)
+        # check: a programme cannot reserve a domain, and '--' is reserved for investigations.
+        bad = mod.tomllib.loads(_programme_toml("p", ["research/p/"], []))
+        self.assertEqual(mod._claim_field_errors(bad), [])
+        bad["owned_paths"] = ["research/"]
+        self.assertTrue(any("reserves no owned_paths" in e for e in mod._claim_field_errors(bad)))
+        self.assertTrue(any("'--'" in e for e in mod._claim_field_errors({"id": "a--b"})))
+        self.assertTrue(any("investigation_roots" in e
+                            for e in mod._claim_field_errors({"id": "x", "investigation_roots": ["research/p/"]})))
+        self.assertEqual(self.sb.run_frontier(a, "check").returncode, 0)
+        # A PR for an investigation carries its programme's lineage; an unknown one does not.
+        event = a / "event.json"
+        base = _git(a, "rev-parse", "HEAD~1")
+        pr = {"number": 7, "base": {"sha": base}, "body": f"Claim: {SPC}--spc-online-construction"}
+        event.write_text(json.dumps({"pull_request": pr}))
+        items = mod.load("claims")
+        self.assertIsNone(mod.check_pr_lineage(event, items))
+        pr["body"] = "Claim: not-a-programme--x"
+        event.write_text(json.dumps({"pull_request": pr}))
+        self.assertIn("no claim", mod.check_pr_lineage(event, items))
+
+    # Independent review of PR #2263: damaged state and card admissibility fail closed.
+
+    def _raw_lease(self, repo, slug, **fields):
+        base = {"id": f"{SPC}--{slug}", "holder": "ghost", "session": "abc",
+                "expires": "2999-01-01T00:00:00+00:00", "released": False}
+        base.update(fields)
+        mod = _load_frontier_module(repo)
+        body = "".join(f"{k} = {mod._toml_value(v)}\n" for k, v in base.items())
+        _push_raw_hold(repo, f"{SPC}--{slug}", {"lease.toml": body.encode()})
+
+    def test_malformed_investigation_lease_keeps_its_declared_scope(self) -> None:
+        a = self.sb.clone("damage")
+        extra = "research/permutation-product-probes/old-probe/"
+        self._raw_lease(a, "x", expires="garbage", mechanisms=["sc:online"], programmes=[SPC, DC],
+                        owned_paths=[f"research/permutation-product-probes/x/", extra])
+        same_mech = self._investigate(a, "y", "sc:online")
+        self.assertNotEqual(same_mech.returncode, 0, same_mech.stdout)
+        same_path = self._investigate(a, "z", "other:mech", "--path", extra)
+        self.assertNotEqual(same_path.returncode, 0, same_path.stdout)
+        across = self._investigate(a, "x", "other:two", programme=DC)
+        self.assertNotEqual(across.returncode, 0, across.stdout)  # its --across directory
+        distinct = self._investigate(a, "w", "other:three")
+        self.assertEqual(distinct.returncode, 0, distinct.stdout + distinct.stderr)
+
+    def test_malformed_investigation_lease_with_unknown_scope_blocks_its_programme(self) -> None:
+        a = self.sb.clone("damage2")
+        self._raw_lease(a, "x", mechanisms="sc:online")
+        r = self._investigate(a, "fresh", "fresh:mech")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        other = self._investigate(a, "fresh", "fresh:mech", programme=DC)
+        self.assertEqual(other.returncode, 0, other.stdout + other.stderr)
+
+    def test_bad_programmes_or_question_marks_lease_malformed_not_crash(self) -> None:
+        a = self.sb.clone("damage3")
+        self._raw_lease(a, "x", programmes=5, mechanisms=["m:x"], owned_paths=[])
+        self._raw_lease(a, "q", question=7, programmes=[SPC], mechanisms=["m:q"], owned_paths=[])
+        mod = _load_frontier_module(a)
+        held = mod.holds()
+        self.assertIn("_malformed", held[f"{SPC}--x"][1])
+        self.assertIn("_malformed", held[f"{SPC}--q"][1])
+        brief = self.sb.run_frontier(a, "brief")
+        self.assertEqual(brief.returncode, 0, brief.stderr)
+
+    def test_programme_cards_cannot_root_at_production_or_top_level(self) -> None:
+        a = self.sb.clone("cards")
+        mod = _load_frontier_module(a)
+        for roots, shared in ((["/"], []), (["./"], []), (["research/../src/"], []),
+                              (["src/"], []), (["research/"], []), ([""], []), (["research//x/"], []),
+                              (["research/ok/"], ["src/lib.rs"]), (["research/ok/"], ["frontier/"])):
+            card = mod.tomllib.loads(_programme_toml("evil", roots, shared))
+            self.assertTrue(mod._claim_field_errors(card), (roots, shared))
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        (seed / "frontier/claims/evil.toml").write_text(_programme_toml("evil", ["/"], []))
+        _git(seed, "add", "frontier")
+        _git(seed, "commit", "-m", "inadmissible programme")
+        _git(seed, "push", "origin", "master")
+        _git(a, "pull", "-q", "origin", "master")
+        self.assertNotEqual(self.sb.run_frontier(a, "check").returncode, 0)
+        r = self._investigate(a, "x", "m1", "--path", "src/lib.rs", programme="evil")
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn("not admissible", r.stderr)
+
+    def test_terminal_mechanism_is_not_reopened_under_a_new_slug(self) -> None:
+        a = self.sb.clone("terminal")
+        first = self._investigate(a, "spc-single-byte", "selective-contraction:single-byte")
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        rel = self.sb.run_frontier(a, "release", f"{SPC}--spc-single-byte",
+                                   "--session", _extract_session(first.stdout))
+        self.assertEqual(rel.returncode, 0, rel.stderr)
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        with (seed / "frontier/dead-ends.tsv").open("a") as f:
+            f.write(f"{SPC}--spc-single-byte\tSTOP\t2.2x slower\tdelta-x\n")
+        _git(seed, "commit", "-am", "scoped failure")
+        _git(seed, "push", "origin", "master")
+        # The participant's working tree is stale; origin/master decides.
+        renamed = self._investigate(a, "spc-single-byte-2", "selective-contraction:single-byte")
+        self.assertNotEqual(renamed.returncode, 0, renamed.stdout)
+        self.assertIn("terminal verdict", renamed.stderr)
+        rescue = self._investigate(a, "spc-run-skip", "selective-contraction:run-skip")
+        self.assertEqual(rescue.returncode, 0, rescue.stdout + rescue.stderr)
+
+    def test_receipt_files_are_declarable_but_not_whole_receipt_directories(self) -> None:
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        (seed / "frontier/claims" / f"{SPC}.toml").write_text(_programme_toml(
+            SPC, ["research/permutation-product-probes/"],
+            ["frontier/atlas/products/README.md", "frontier/atlas/products/"]))
+        _git(seed, "commit", "-am", "receipt directory")
+        _git(seed, "push", "origin", "master")
+        a = self.sb.clone("receipts")
+        receipt = "frontier/atlas/products/2026-12-02-spc-online.md"
+        ok = self._investigate(a, "spc-online", "sc:online", "--path", receipt)
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        dup = self._investigate(a, "spc-fused", "sc:fused", "--path", receipt)
+        self.assertNotEqual(dup.returncode, 0, dup.stdout)
+        whole = self._investigate(a, "spc-lazy", "sc:lazy", "--path", "frontier/atlas/products/")
+        self.assertNotEqual(whole.returncode, 0, whole.stdout)

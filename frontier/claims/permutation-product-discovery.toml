@@ -5,11 +5,16 @@ zone = "striated"
 needs = ["shell","math","long-context"]
 priority = 2
 status = "open"
-owned_paths = ["frontier/atlas/products/","research/permutation-product-probes/"]
-mechanisms = ["permutation-product-discovery"]
+programme = true
+owned_paths = []
+mechanisms = []
+investigation_roots = ["research/permutation-product-probes/"]
+shared_paths = ["frontier/atlas/products/README.md", "frontier/atlas/products/"]
 atlas_targets = ["f1a", "f1b", "f4a"]
 needs_louis = ""
 question = """
+Programme (owner direction, 2 December 2026; docs/journal/2026-12-02-adaptive-rhizome-capability-research.md): this claim is a non-exclusive entry point and is never held itself. Each take formulates and atomically acquires one distinct bounded investigation: `frontier.py claim permutation-product-discovery --investigation SLUG --mechanism NARROW-ID --question "..."`. It owns research/permutation-product-probes/SLUG/, any path it declares inside that root (for example an earlier probe it extends) and its declared mechanism identities; frontier/atlas/products/README.md and new receipts in frontier/atlas/products/ are canonical shared surfaces: a file there, or a new receipt file strictly inside a listed directory, is reserved exclusively only by declaring it with --path (a whole directory cannot be declared). Several participants may investigate the same capability by materially different methods at once; a held mechanism or path is refused. The directions below are leads, not a catalogue of compulsory subtasks. Receipts remain append-only new files; frozen registrations, STOP/KILL/VOID verdicts and existing scopes are unchanged.
+
 Owner direction, 1 December: this bounded contribution may contain multiple distinct variants, counterexamples and repairs while its frozen contract, comparison and finite budget remain binding. Keep one append-only investigation record and a substantive final receipt; no claim or PR per variant. Continue justified work within the existing paths and scope; any out-of-scope adoption/queue action still needs its ordinary acquisition. See frontier/CAPABILITIES.md.
 
 Owner direction, 2 December: investigate the following additional distinct product-discovery questions where credible, within the existing one bounded contribution per take. They are research leads, not six compulsory experiments or new gates. Prefer the smallest discriminating question, and preserve the existing mathematical freedom and scoped STOPs.
