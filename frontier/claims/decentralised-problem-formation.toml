@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "python"]
 priority = 1
 status = "done"
+pr = 2265
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/research_conditions.py", "frontier/tools/permutation_atlas.py", "tests/test_frontier.py", "frontier/CAPABILITIES.md", "frontier/README.md", "frontier/sensate-backpressure.md", "frontier/claims/explore.toml", "frontier/claims/decentralised-problem-formation.toml"]
 mechanisms = ["frontier-research-problem-formation"]
 needs_louis = ""
