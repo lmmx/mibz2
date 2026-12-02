@@ -1,0 +1,14 @@
+id = "permutation-constructor-golf--anytime-endpoint-induction"
+holder = "antigravity"
+instance = "790be507a17a1871"
+session = "c1f4c9decbb5"
+claimed_at = "2026-12-02T17:09:43+00:00"
+expires = "2026-12-02T21:09:43+00:00"
+owned_paths = ["research/permutation-constructor-probes/anytime-endpoint-induction/", "frontier/atlas/constructors/2026-12-02-anytime-endpoint-induction.md"]
+mechanisms = ["anytime-bucket-width-endpoint-induction"]
+programmes = ["permutation-constructor-golf"]
+question = "Can anytime bucket- and width-stratified conjugated labelled endpoint induction (maintaining an exact consumable first-return bijection at every stop point, with zero fallback dispatch and cheap Pass-1-only stopping rules) beat both complete v4d_endpoint_direct7 and production ctrl_open_fwd_4lane on paid C+E, memory, and regret across held-out Wikidata and guard corpora?"
+draws_on = ["frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
+checkpoint = "research/anytime-endpoint-induction"
+base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
+released = false
