@@ -12,3 +12,5 @@ The acquisition guard now distinguishes a live producer consolidation from integ
 **What's next:** Independent exact-head review of this implementation, applicable checks and integration; then disposition #2003 through ordinary take-review and unchanged merge gates. Keep the claim unfinished until that happens. #2192 owns recurring holder-attested completion; #1816 owns independent stranded recovery and fencing. Neither is activated or duplicated here.
 **Incidents:** Initial claim refused for missing local Git identity; configured required identity and acquired normally. Persisted as 2026-12-02T094100Z-bb7a21.md on swarm/incidents.
 **Utility:** 2 — tested candidate repair; relief awaits independent review and integration.
+
+**Validation completion:** Full frontier acquisition suite: 192 tests passed. Pressure-relief suite: 47 passed. Swarm suite: 108 passed. Restored lifecycle/refusal cases also passed in isolation. PR #2202 carries the review handoff; independent review and #2003 disposition remain outstanding. Initial PR checks were in flight, with legacy pre-commit success; no CI completion or integration is claimed.
