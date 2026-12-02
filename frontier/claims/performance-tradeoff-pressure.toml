@@ -4,7 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "idea"
+status = "open"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/performance_tradeoff.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_performance_tradeoff.py", "tests/test_pressure_relief.py"]
 mechanisms = ["performance-tradeoff-pressure"]
 regulates = ["pressure-sensing"]
@@ -55,6 +55,73 @@ flush mechanism, but its deterministic replay is not compiled/timed evidence or
 proof that the pattern regression is removed. No new policy waiver, performance
 claim, admission, tooling implementation or hardware run follows from this
 consolidation; the frozen stop_test and done_when remain unchanged.
+Owner direction, 2 December 2026: expedite this existing P1 implementation; Claude
+may take it through ordinary ownership. Add the following separately identified,
+prospective evidential-escalation extension, without changing the original frozen
+stop_test or done_when. No new claim, scheduler, compulsory procedure or launch.
+The immediate owner-authorised worker-only rescue in #2274 proceeds independently
+of this implementation (owner direction comment 7350979906).
+
+Second evidence class: an exact implemented candidate with an unsuccessful local
+continuation diagnostic, where substantial credible primary value survives but
+the instrument demonstrably lacks the discrimination demanded by the timing veto.
+Use a small pure Python classifier over existing structured run/scorer evidence,
+invoked automatically through the existing shared projection, not an additional
+mandatory script or CI gate. Reuse existing benchmark evidence adapters, result-to-
+release, workstation supply/ledger and recovery/atomic acquisition paths. Prefer
+structured scoring output at source; do not require per-variant manual forms.
+A draft PR may be an evidence-bearing candidate for assessment/recipe preparation,
+never an integration-ready PR merely because it is detected. Do not globally relax
+draft exclusion or treat a draft as a runnable queue entry.
+
+Initial sufficient screen, freeze fixture semantics before implementation:
+- exact current source candidate/base, provenance, input/binary identities and
+  complete paired results; verify route controls and byte/error correctness;
+- substantial primary memory value (at least 10% measured RSS reduction, an
+  opportunity screen not a production confidence rule), or an independently
+  evidenced substantial relevant computational/performance gain;
+- no established primary timing harm or hard correctness, safety, memory or
+  provenance failure; the outstanding local veto is timing, not a hard guard;
+- a declared unchanged-route control demonstrates inability to discriminate at
+  the registered guard magnitude (e.g. an adverse point beyond that guard with
+  interval spanning parity). Check matched metric and scope; do not infer
+  unchanged machine code from unchanged dispatch. CPU steal/occupancy corroborate
+  but no fixed steal threshold or automatic invalidation; genuine secondary loss
+  remains an unresolved risk, not automatically noise;
+- the target instrument can resolve that uncertainty; verify exact-pin ledger,
+  existing evidence, pending recipes/continuations, flags, holds and spending.
+Return an advisory disposition: prepare fresh independently reviewed C6 target
+recipe, inspect missing evidence/unknown, or no escalation. Keep the local FAIL
+and earlier valid target STOP immutable; do not demand a changed implementation
+when only the instrument changes. Never retry an unchanged experiment to pass,
+waive production acceptance, auto-dispatch, bypass C2/C6 or create a new gate.
+Reuse the existing claim/continuation if present; report the actual next eligible
+action or blocker. A queued/running candidate is not another preparation demand.
+Keep the observation visible even when another queue pin exists, without
+asserting physical idleness or granting extra priority/capacity.
+
+Additional prospective acceptance fixtures (in addition to, not replacing, the
+original frozen tests): replay #2274, measured source
+6ec25f3602074614a29b32860a769dfc2c769333, baseline
+4506ffb56623d8329729e1c764a0b01cf3031473, handoff
+1e23cf87c49b2fbbca7cfd689a3504a6dc16e78b; use raw paired/scored evidence under
+research/low-thread-worker-rescue/ and verify identities/digests. Local FAILED,
+63/63 parity, Wikidata/3 RSS 0.4897 and unchanged Wikidata/1 CPU 1.1500
+[0.8044, 1.6442]; distinguish the pattern/3 CPU harm signal and preserve all
+seven corpora/controls. Detect opportunity or its real blocker; the existing
+owner-directed continuation must suppress duplicate acquisition. Negative fixtures:
+reliable negative timing with stable controls, no material value, a genuine primary
+loss, parity/safety/memory failure, missing or stale evidence, prior exact target
+verdict, already prepared/queued/held successor, unavailable ledger, conflicting
+ownership and repeated identical evidence. Test material identity change and
+disposition-driven relief; a missing control is unknown, not proof of noise.
+Retain #1819/#1872 detection and all original regression/admission tests unchanged.
+Completion of extension: reviewed deterministic classifier and automatic ordinary
+brief/next-action projection with these fixtures, existing evidence and no added
+participant cognitive step. Independent scrutiny of authority and gate semantics
+before activation. Prefer implementation now over further policy exposition.
+Journal: docs/journal/2026-12-02-evidential-escalation.md.
+
 """
 why = """
 A 36/37-gate result with large primary RSS gains and multithread speedups was rejected by an
