@@ -1,0 +1,11 @@
+action = "admit-screen-2142"
+by = "codex"
+claim = "ideal-parts-model-renewal-run"
+critical = false
+declared_at = 1796175991
+dep = "pr:2142@839ccbc1211956a3e495d7acea8ac05740f1cb2c"
+independent = true
+key = "ideal-parts-model-renewal-run--admit-screen-2142"
+next = "Take-review ideal-parts-model-renewal-run PR 2142 at 839ccbc1211956a3e495d7acea8ac05740f1cb2c; verify current open-claim capacity and exact head, merge admission on applicable green checks, release integration, then acquire the ordinary run hold for its frozen recipe and queue work."
+priority = 2
+state = "waiting"
