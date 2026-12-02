@@ -28,6 +28,10 @@ def validate(edges, lengths, common):
     if {e.target for e in edges.values()} != set(edges):
         raise ValueError("not an original-coordinate permutation")
     for edge in edges.values():
+        if type(edge.target) is not int or edge.target < 0:
+            raise ValueError("invalid original target row")
+        if type(edge.word) is not int or edge.word < 0:
+            raise ValueError("invalid word identity")
         if not positive_int(edge.steps):
             raise ValueError("steps must be positive integers")
         length = lengths.get(edge.word)

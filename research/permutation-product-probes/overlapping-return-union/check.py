@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import random
 import resource
+import sys
 import time
 
 from union import Edge, merge_union
@@ -85,7 +86,8 @@ def negative_fixtures():
     good = {0: Edge(0, 2, 0)}
     for bad in ({-1: Edge(-1, 2, 0)}, {0: Edge(1, 2, 0)},
                 {0: Edge(0, 0, 0)}, {0: Edge(0, -1, 0)},
-                {0: Edge(0, True, 0)}, {0: Edge(0, 2, 9)}):
+                {0: Edge(0, True, 0)}, {0: Edge(0, 2, 9)},
+                {0: Edge(False, 2, 0)}, {0: Edge(0, 2, False)}):
         fails(bad, good, {0: 3})
     fails(good, good, {0: -1})
     fails(good, good, {0: True})
@@ -96,7 +98,7 @@ def negative_fixtures():
     fails({0: Edge(1, 2, 0), 1: Edge(0, 1, 1)},
           {0: Edge(2, 1, 1), 2: Edge(0, 2, 0)}, {0: 1, 1: 3})
     fails({0: Edge(0, 2, 0)}, {1: Edge(1, 2, 0)}, {0: 0})
-    return 13
+    return 15
 
 
 def counterexamples():
@@ -165,10 +167,10 @@ def main():
         "max_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
     }
     assert result["cpu_seconds"] < 180 and result["max_rss_kib"] < 256 * 1024
-    target = Path(__file__).parent / "data" / "finite.json"
-    if target.exists():
-        raise FileExistsError("append-only result exists; choose a new attempt")
-    target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    if len(sys.argv) > 1:
+        target = Path(sys.argv[1])
+        with target.open("x") as output:
+            output.write(json.dumps(result, indent=2, sort_keys=True) + "\n")
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
