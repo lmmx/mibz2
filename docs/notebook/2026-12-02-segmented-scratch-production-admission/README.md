@@ -47,3 +47,37 @@ flagged by CI gets one re-run (§2 "one bench run decides").
 
 **Budget.** One local run (~40 min of VM time), one CI cycle plus at most one primary re-run.
 No variant search: the candidate is fixed above.
+
+## Local paired run (17:20-18:10Z): raw `runs.jsonl` (288 runs), `summary.txt`, `inputs.sha256`
+
+Arms: `mibz2` = candidate `08c1c9d3` cherry-picked on master (in-process `ab`), `mibz2@base` =
+master `6283e893`'s `ab`. 4-vCPU VM, rustc 1.99.1, 12 rounds, 1T and 4T. Every run `same bytes`.
+Peak-RSS ratios are paired per round (log-ratio mean, t interval, n = 12); wall ratios are `ab summary`'s.
+
+| cell | wall [95%] | peak RSS [95%] | base RSS |
+|---|---|---|---|
+| **text/1** | 0.976 [0.893, 1.068] | **0.842 [0.840, 0.844]** | 24.8 MiB |
+| **text/4** | **0.886 [0.809, 0.970]** | 0.931 [0.905, 0.958] | 69.6 MiB |
+| pattern/1 | 0.960 [0.859, 1.072] | 0.871 [0.870, 0.872] | 12.5 MiB |
+| pattern/4 | 0.896 [0.819, 0.981] | 0.871 [0.825, 0.919] | 40.6 MiB |
+| random/1 | **1.054** [0.987, 1.126] | 0.864 [0.862, 0.866] | 23.8 MiB |
+| random/4 | 0.924 [0.852, 1.002] | 0.908 [0.887, 0.929] | 61.3 MiB |
+| records/1 | 0.944 [0.886, 1.005] | 0.857 [0.854, 0.860] | 24.0 MiB |
+| records/4 | 0.943 [0.871, 1.021] | 0.907 [0.881, 0.935] | 64.1 MiB |
+| runs/1 | 1.004 [0.925, 1.090] | 0.985 [0.982, 0.987] | 31.0 MiB |
+| runs/4 | 0.978 [0.914, 1.047] | 0.985 [0.983, 0.987] | 32.1 MiB |
+| onebyte/1 | 0.975 [0.897, 1.060] | 0.982 [0.981, 0.983] | 51.5 MiB |
+| onebyte/4 | 0.973 [0.896, 1.058] | 0.982 [0.980, 0.984] | 52.3 MiB |
+
+Reading against the frozen rule:
+1. Primary memory gain: **met**. `text/1` peak RSS `0.842`, interval wholly below 0.90.
+2. No primary loss: **met** on this run. `text/4` is faster beyond noise (`0.886`), and `text/1` is within noise.
+3. Secondary point estimates: `pattern/1` is `0.960`, inside the §2a bound and also inside 5%.
+   **`random/1` is `1.054`, above the frozen `<= 1.05` bar.** Its interval includes 1. Its CPU ratio is
+   `1.063 [0.994, 1.136]`, while the median wall moved only 0.243 -> 0.247 s. The identical code's earlier
+   VM run gave `random/1` `0.974 [0.918, 1.034]`, with callgrind Ir `1.0061`. This does not establish a
+   real `random` regression. It is still above the bar I froze, so I record it as an exceedance
+   and do not re-run to settle it (§2 "one bench run decides"). By the frozen rule this cell is
+   reported, and merging waits on CI's paired bench and, if the exceedance stands there or is
+   otherwise unresolved, on the owner's weighing (§2 rule 3: 5-10% needs a primary gain at that
+   thread count of twice the loss, and `text/1` has none beyond noise).
