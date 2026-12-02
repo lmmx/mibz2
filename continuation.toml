@@ -1,0 +1,11 @@
+action = "homogeneous-return-skip-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796233338
+dep = "pr:2350@8180e81740a5cfa1995962975b20459a098f55ee"
+independent = false
+key = "permutation-product-discovery--homogeneous-return-skip-ci"
+next = "Reacquire permutation-product-discovery investigation homogeneous-return-skip with mechanism arithmetic-homogeneous-band-excursion and receipt path frontier/atlas/products/2026-12-02-homogeneous-return-skip.md; research complete. Verify session, inspect exact-head Actions and legacy status green, run pre-merge coord.py head-sha, squash PR 2350 with expected exact head and explicit metadata, run post-merge gate, release."
+priority = 2
+state = "waiting"
