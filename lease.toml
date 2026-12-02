@@ -11,4 +11,4 @@ question = "Can O(r) run-space move-structure construction paired with repeated 
 draws_on = ["frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-01-labelled-band-composition.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-12-01-pla-band-navigation.md@2f59b48b0020f68502809790d4c103fb0528069e", "frontier/atlas/products/2026-11-30-return-band-balancing.md@2f59b48b0020f68502809790d4c103fb0528069e"]
 checkpoint = "research/move-band-squaring"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
-released = false
+released = true
