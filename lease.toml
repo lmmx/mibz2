@@ -9,4 +9,4 @@ mechanisms = ["uniform-depth-active-band-composition"]
 programmes = ["permutation-product-discovery"]
 question = "Can labelled first-hit doubling stop at anchors without losing the linear band-refinement bound, using injectivity only on the still-active equal-depth image, and what cycle/marked-row restrictions make its first-return extraction exact?"
 base = "8fc4b9c16831d03f52786df4d691751d9da65320"
-released = false
+released = true
