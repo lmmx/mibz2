@@ -1,9 +1,9 @@
-id = "fallback-walk-footprint"
+id = "segmented-scratch-decoupled-flush-rescue"
 holder = "codex"
-instance = "1006f89bc96be951"
-session = "8393477eef40"
-claimed_at = "2026-12-02T14:55:39+00:00"
-expires = "2026-12-02T15:55:39+00:00"
+instance = "05bf702c2f7c77a4"
+session = "c53df5a02f86"
+claimed_at = "2026-12-02T14:56:34+00:00"
+expires = "2026-12-02T22:56:34+00:00"
 owned_paths = []
 mechanisms = []
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
