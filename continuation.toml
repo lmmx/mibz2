@@ -1,0 +1,11 @@
+action = "affine-repeat-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796233108
+dep = "pr:2346@1ffaec8de95d2ada118bef5f0c452ef1eeb5729d"
+independent = false
+key = "permutation-product-discovery--affine-repeat-ci"
+next = "Once exact-head checks and legacy status are green, reacquire investigation affine-repeat-absorption with mechanism affine-repeat-absorbing-band-algebra and receipt path frontier/atlas/products/2026-12-02-affine-repeat-absorption.md; verify, squash PR 2346 with exact-head pre/post checks, release. Research complete; do not rerun."
+priority = 2
+state = "waiting"
