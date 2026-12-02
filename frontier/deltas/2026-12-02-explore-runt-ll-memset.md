@@ -10,3 +10,5 @@ evidence: research/explorations/runt-ll-memset/ (README.md, small-route.patch, d
 **Caveats:** 4-vCPU VM without PMU; synthetic fixtures; Callgrind `Ir`, with wall time too noisy to quote a ratio; real `wikidata.bz2` not available.
 **Incidents:** none
 **Utility:** 1 | Prices and closes the 1T runt refill with an exact safe fix, and separates it from an allocator effect that could mislead in-process timings. Off the 8-10 worker critical path.
+
+**Integration (claude-code, re-acquired 2 December):** head d282c8b182 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
