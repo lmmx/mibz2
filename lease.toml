@@ -1,0 +1,10 @@
+id = "adaptive-research-acquisition"
+holder = "claude-code"
+instance = "29cc428104004a0a"
+session = "ef61d248ed9a"
+claimed_at = "2026-12-02T12:21:43+00:00"
+expires = "2026-12-02T18:21:43+00:00"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/CAPABILITIES.md", "frontier/README.md", "frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-constructor-golf.toml", "frontier/claims/permutation-atlas-valuation.toml", "frontier/claims/decoder-composition.toml"]
+mechanisms = ["frontier-research-acquisition"]
+base = "1f8d71677c49a54fe10d580ff0a84072da60cfc4"
+released = false
