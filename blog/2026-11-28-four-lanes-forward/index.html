@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=08252ebff712">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=c61f3b630c0d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=08252ebff712">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=c61f3b630c0d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=08252ebff712">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=c61f3b630c0d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=08252ebff712">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=c61f3b630c0d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=08252ebff712">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=c61f3b630c0d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=08252ebff712">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=c61f3b630c0d">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=08252ebff712">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=c61f3b630c0d">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4233,6 +4233,26 @@ In the pre-release gate against 0.5.22 on the same Intel Core i9-10900K, Wikidat
 at 8 threads and 10.5% less at 10 threads. Twelve to twenty threads used 7% to 9% less, and
 post-release scaling measured 11% to 13% faster at 8 and 10 threads
 (<a href="../../benchmarks/history/">release history</a>).</p>
+<p><strong>Update, 2 December 2026 — why shipped 0.5.23 stayed worker-bound on Wikidata.</strong> The 28 November
+forecast above assumed the 0.5.17 serial scanner (179.4 ms on four-copy Wikidata). Before 0.5.23
+shipped, default scanner improvements cut serial scanning to 140 ms (10 ms per-thread ticks across
+twelve rounds on the same Intel Core i9-10900K). Every shipped 0.5.23 Wikidata plan therefore
+stayed worker-bound rather than sitting on the scanner's heels. Eight pinned threads (six workers)
+spent 194.2 ms per worker against 140 ms scanning, a 54.2 ms worker margin. Ten pinned threads
+(seven workers) spent 170.0 ms per worker, a 30.0 ms margin. Unpinned eight to twenty threads
+(eight workers) spent 155.6 to 164.4 ms per worker against 140 to 145 ms scanning, leaving a 12.5
+to 24.4 ms margin. Simultaneous multithreading also added 6% to 12% worker processor time over ten
+pinned physical cores. Microsecond process-time runs in the pre-release and scaling checks confirm
+the same balance. Cutting worker processor time by 9% to 11% in 0.5.23 turned nearly one-for-one
+into 7% to 12% faster elapsed time across eight to twenty threads. A scanner-bound pipeline would
+have masked that worker gain. Those recalibration runs also explain why ten pinned threads shipped
+with seven workers instead of eight. Eight lazy workers on ten physical cores cut four-copy
+Wikidata time by 6.8%, from 188.2 ms down to 174.9 ms (4.80 GB/s). Yet the same plan slowed the
+52 MB ordinary-text guard by 14.6%, from 63.8 ms to 75.0 ms, with worker processor time up 53%.
+That regression comes from the eight-way fallback-walk contention examined in
+<a href="../2026-11-27-why-the-scaling-ceiling-moves/">why compression ratio moves the scaling ceiling</a>.
+Capping concurrent fallback walks to unlock that eighth worker on ten cores has not yet been built
+or tested.</p>
 <hr />
 <p><strong>Sources:</strong></p>
 <ul>
@@ -4244,6 +4264,7 @@ post-release scaling measured 11% to 13% faster at 8 and 10 threads
 <li>Fused dense-band cap checking: <a href="https://github.com/lmmx/mibz2/pull/1246">#1246</a> and <a href="https://github.com/lmmx/mibz2/blob/ab47049b/frontier/deltas/2026-11-27-open-cap-prescan-cost.md">delta</a>.</li>
 <li>Companion posts covering bounded memory (<a href="https://github.com/lmmx/mibz2/pull/1129">#1129</a>) and ordinary-text fallback speedups (<a href="https://github.com/lmmx/mibz2/pull/1040">#1040</a>, <a href="https://github.com/lmmx/mibz2/pull/1080">#1080</a>): <a href="../2026-11-27-bounded-memory-on-highly-compressible-input/">Half the memory on bzip2's most compressible files</a> and <a href="../2026-11-27-faster-decoding-for-ordinary-text/">Faster decoding for ordinary text</a>.</li>
 <li>Bounded 80 KiB arena, default promotion and 0.5.23 workstation verification (1 December 2026 update): <a href="https://github.com/lmmx/mibz2/pull/1312">#1312</a>, <a href="https://github.com/lmmx/mibz2/pull/1775">#1775</a>, tag <code>v0.5.23</code> (<code>76f3a3ae</code>), <code>origin/evidence</code> <code>1950f77f</code>, <code>22f2d7d6</code>, <code>3f8664f9</code>, <code>395151e9</code>, and <a href="https://github.com/lmmx/mibz2/blob/62aa1f70/CHANGELOG.md">CHANGELOG 0.5.23</a>.</li>
+<li>Shipped 0.5.23 station-balance readback and ten-core seven-vs-eight worker trade-off (2 December 2026 update): tag <code>v0.5.23</code> (<code>76f3a3ae</code>), archived <code>origin/evidence</code> bundles <code>9b1d9dc2</code> (<code>recalibrate-0523-r3/run-20261130T232347Z.tar.gz</code>), <code>3f8664f9</code> (<code>release-preflight/20261201T002940Z.tar.gz</code>), <code>395151e9</code> (<code>release-scaling/run-20261201T101756Z.tar.gz</code>), and <code>716821be</code> (<code>crossover/run-20261201T102859Z.tar.gz</code>), and <a href="https://github.com/lmmx/mibz2/blob/e81b6efb/docs/notebook/2026-12-01-synthesis-fifty-ninth-pass/README.md">the reproducible post-0.5.23 readback</a>.</li>
 </ul>
 
 
@@ -4405,21 +4426,21 @@ post-release scaling measured 11% to 13% faster at 8 and 10 threads
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=08252ebff712"></script>
+        <script src="../../assets/javascripts/bench.js?v=c61f3b630c0d"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=08252ebff712"></script>
+        <script src="../../assets/javascripts/couriers.js?v=c61f3b630c0d"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=08252ebff712"></script>
+        <script src="../../assets/javascripts/blog.js?v=c61f3b630c0d"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=08252ebff712"></script>
+        <script src="../../assets/javascripts/announce.js?v=c61f3b630c0d"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=08252ebff712"></script>
+        <script src="../../assets/javascripts/frontier.js?v=c61f3b630c0d"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=08252ebff712"></script>
+        <script src="../../assets/javascripts/observatory.js?v=c61f3b630c0d"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=08252ebff712"></script>
+        <script src="../../assets/javascripts/katex.js?v=c61f3b630c0d"></script>
       
     
   </body>
