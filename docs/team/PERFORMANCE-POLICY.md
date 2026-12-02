@@ -71,6 +71,53 @@ A change built for a specific machine, gated on its hardware, is judged on that 
 
 **One bench run decides.** A regression flagged in a secondary corpus is weighed under rule 3, not re-run to settle it. Only a flagged primary regression gets one re-run; if it shows again, it stands.
 
+### 2a. Sensed performance trade-off pressure (owner direction, 1 December 2026)
+
+**Distinguish experimental truth from production value.** A frozen STOP is an immutable answer to
+its registered question, not a universal judgement that the mechanism is worthless. A valid result
+with a substantial useful gain and a disproportionate performance-only veto should attract a
+bounded, independent trade-off assessment or a distinct rescue, rather than silently disappear
+from the adoption frontier.
+
+The value order is Wikidata first, text next, and other corpora according to their demonstrated
+relevance to real use. The synthetic guards still reveal real costs and mechanisms. Do not silently
+demote the existing primary no-loss gates, invent workload-frequency weights, or treat the count
+of passing cells as a vote. Until a reviewed prospective change specifies more, the numerical
+limits and corpus classes in §2 remain binding. The owner has not set a new ordering among the
+other corpora or a blanket numerical waiver.
+
+A trade-off assessment reads the complete valid paired result and frozen registration. It states
+the absolute and relative costs, uncertainty, machine, affected corpus/thread cells, significance
+of the gain (including memory), scope and causal evidence where available, and whether the loss
+is isolated or widespread. Compare the useful value and the cost of further rescue work; retain
+all guard results. A small low-value regression can be worth accepting; a single critical
+correctness, memory-safety, evidence-validity or serious primary failure can still be decisive.
+
+A sensed opportunity has three possible dispositions: a separate production-admission decision
+under standing or explicit owner authority; a distinct, credible bounded rescue under the ordinary
+claim rules; or a reasoned defer/decline. Prefer the shortest defensible route; do not require
+perfection or an exhaustive causal investigation as a precondition for a useful change. Where
+authority for a trade-off is already delegated, decide without asking again. Where a loss remains
+owner-reserved, expose the precise trade-off and recommendation once (not a repeating approval
+loop). Never make sensing itself a waiver of §1, C2, C6, memory limits, holds, or merge gates.
+
+**Initial application, Segmented scratch (#1819 / #1872).** The owner explicitly requests rescue
+and accepts consideration of the isolated measured pattern/1 regression as an exception to the
+usual secondary veto: +12.25% wall (41.70 to 46.85 ms), against the demonstrated primary RSS
+reductions and multithread gains. This is authority to pursue a separate production admission
+without treating that historical trade-off as an automatic veto, not to reclassify the old STOP
+or merge a stale candidate. Independently verify the exact candidate/current baseline,
+preservation of the gains, all other applicable checks and absence of a new or materially worse
+regression; use current applicable evidence, with new paired validation only where needed under
+the normal C6/production rules. The measured historical loss bounds this specific exception;
+it is not a general 12.25% allowance. If a distinct decoupled-flush rescue is cheaper or more
+valuable, retain that alternative, but it is not an obligatory prerequisite to accepting a
+defensible trade-off. Do not rerun the original registration unchanged or alter its gate table.
+See the original readback in #1872 and the owner decision journal.
+
+The mechanical signal is to be implemented through the existing shared frontier and result-to-release
+projection. It attracts assessment/rescue, not adoption authority, no new launch or reserved role.
+
 ## 3. Statistical tests
 
 The standing CI paired bench and sign test are pre-approved. A **new** test needs one review (Researcher); the Guardian is involved only on a HOLD. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.
