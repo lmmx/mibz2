@@ -175,6 +175,54 @@ up at ten. Rust source hits its floor at five workers (167.4 ms, 1.09 GB/s). JSO
 four to six workers (184.6 ms, 1.03 GB/s) before climbing. Markdown is already at its fastest at
 four workers (187.5 ms, 0.98 GB/s) and drifts gently upward from there.
 
+**Update, 2 December 2026: concurrent walk latency, not L3 capacity or locks.** Two follow-up
+hardware-counter sweeps on the same Intel Core i9-10900K revisited the guess above that L3 capacity
+and queue locks caused the text slowdown. Both sweeps decoded a generated 55.6 MB text workload
+with threads pinned one per physical core.
+
+In the first sweep, eight workers moved from eight physical cores to ten. Elapsed time climbed from
+60.0 ms to 66.7 ms across all twelve rounds, and processor time rose by 34%. Meanwhile, six workers
+stayed flat at 55.4 ms on eight cores and 55.9 ms on ten, beating eight workers on either core
+count. Same-process counters held a flat median core clock of 4.88 GHz on both eight and ten cores.
+That rules out a turbo-clock drop. Ten-core runs instead burned 25% to 32% more cycles for the same
+instruction count.
+
+Both halves of the original guess failed the counters. Last-level cache misses did not rise from
+eight cores to ten, and L3-miss stalls explained only 11% of the added processor time. Kernel
+cycles and voluntary context switches barely moved either. User-space memory stalls outside L3
+misses carried roughly 64% of the extra time. Each L1 data miss simply cost more to serve. Non-L3
+stall climbed from 8.1 cycles per miss at six workers to 10.8 cycles at eight workers on eight
+cores and 16.3 cycles on ten. Even on eight cores, stepping from six workers to eight already cost
+22% more cycles for 2.7% more instructions. Last-level cache misses also jumped 40% in that step.
+That pre-registered result stopped a cache-footprint admission cap based on L3 size.
+
+A second counter sweep tested cross-core cache sharing against shared-subsystem queueing.
+Cross-core snoop hits stayed flat against the six-worker control, and read-for-ownership misses and
+memory-ordering clears barely moved. Worker tables stay private, so cross-core handoffs were not
+the culprit. Yet throughput fell as concurrent fallback walks rose, even though L2 misses per byte
+stayed flat:
+
+| workers | physical cores | elapsed time, ms | derived aggregate L2 fill rate, GB/s |
+|---:|---:|---:|---:|
+| 6 | 8 | 54.50 | 93.7 |
+| 6 | 10 | 54.55 | 93.2 |
+| 8 | 8 | 60.80 | 83.8 |
+| 8 | 10 | 68.60 | 72.4 |
+
+In the demand-read slice visible to offcore counters, average latency rose from 332 cycles to 378
+cycles in all twelve rounds. The six-worker control shifted only from 249 cycles to 255 cycles. Six
+walkers moved more cache lines per second than eight. That is not a flat bandwidth ceiling; it is
+throughput degrading under concurrency.
+
+Important scope limits remain. Both sweeps measured one generated text workload on one workstation
+using whole-process counters without recording the uncore clock. Because the fallback walk
+prefetches ahead on every lane, demand-only offcore counters saw only about 5.7% of total L2 misses
+([memory-level parallelism notes](2026-11-02-memory-level-parallelism-notes.md)). Shared L3 ring
+queueing versus per-core fill-buffer pressure therefore stays unresolved. A concurrency cap on
+active fallback walks is still unbuilt and untested on hardware; the six-worker timings only price
+its potential upside. Shared L3 capacity did bind on Wikidata before the worker arena was bounded
+([shrinking worker scratch memory](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md)).
+
 ## 3. Why a faster scanner disappears on Wikidata at eight threads
 
 Once you know where the balance point sits, a puzzle from mibz2 0.5.15 makes immediate sense.
@@ -265,3 +313,6 @@ crates.io and PyPI.
 - Coalesced Huffman scanner in 0.5.15: [#1034](https://github.com/lmmx/mibz2/pull/1034), i9-10900K hardware verdict ([#1151](https://github.com/lmmx/mibz2/pull/1151), `origin/evidence` `9de7b6e0`), and 0.5.15 release scaling (`origin/evidence` `bce3914d`, [release record](https://github.com/lmmx/mibz2/blob/c5c34377/frontier/deltas/2026-11-27-release-0-5-15-done.md)).
 - Wider branchless run admission in 0.5.16: [#1175](https://github.com/lmmx/mibz2/pull/1175), [dissection note](https://github.com/lmmx/mibz2/blob/7cbbb78d/docs/journal/2026-11-27-explore/runs-takes-runs-post-1080.md), and 0.5.16 workstation scaling check ([#1199](https://github.com/lmmx/mibz2/pull/1199), `origin/evidence` `4710ef99`).
 - Chunked whole-file Python reads in 0.5.16: [#1176](https://github.com/lmmx/mibz2/pull/1176) and [delta](https://github.com/lmmx/mibz2/blob/9001629a/frontier/deltas/2026-11-27-python-readall-abi3.md).
+- Ten-core NOT-L3 hardware-counter sweep (2 December 2026 update): [verdict record](https://github.com/lmmx/mibz2/blob/ad7065a5/docs/journal/2026-11-30-text-walk-l3/verdict.md) ([#1738](https://github.com/lmmx/mibz2/pull/1738)), archived bundle `origin/evidence` `93df8c47` (`text-walk-l3/run-20261130T065145Z.tar.gz`).
+- Same-process core-clock and cycle breakdown (2 December 2026 update): [tables](https://github.com/lmmx/mibz2/blob/99d2c426/docs/notebook/2026-11-30-explore-walk-cliff-clock/tables.txt) ([#1759](https://github.com/lmmx/mibz2/pull/1759)).
+- Ten-core snoop and aggregate L2 fill-rate follow-up (2 December 2026 update): [verdict record](https://github.com/lmmx/mibz2/blob/70464352/docs/journal/2026-11-30-text-walk-snoop/verdict.md) and [fill-rate derivation](https://github.com/lmmx/mibz2/blob/70464352/docs/journal/2026-11-30-text-walk-snoop/fill_rate.py) ([#1791](https://github.com/lmmx/mibz2/pull/1791)), archived bundle `origin/evidence` `60b963b4` (`text-walk-snoop/run-20261130T102024Z.tar.gz`).
