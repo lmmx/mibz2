@@ -1,0 +1,14 @@
+claim: finish-review-recurring-moved-head
+by: codex
+outcome: done
+evidence: master e52cb3e7c93cfda82cc1a5128851c2836b593014; release f4de54aba69fff3fa1e52b779720f834896405ee; PR #2201 at a3acf10bb03386d59cf8900df2eb882e699218dc
+
+**What was asked:** Reassess the P1 recurring moved-head completion repair after its premises changed.
+**What I found:** The permanent defect remains: `finish_review` requires a terminal claim for a moved-head merge, and its existing open-claim retention test still passes. The exact #2164 integration was separately released at f4de54ab, recording terminal merge 493dd4fb and moved heads 2d55823b -> 57760773. Fresh origin holds now show a different ordinary producer reservation for permutation-product-discovery, not the old integration. PR #2201 preserves the owner-directed separation of ordinary holder-attested completion, independent recovery and native custody; its proposal is not a landed implementation. The earlier parked-consolidation prerequisite is done on master. The currently live regulatory-demand-projection hold conflicts on frontier.py and tests/test_frontier.py.
+**What changed:** Retained this P1 idea and prepended a dated factual checkpoint to its question. The original observation is historical, its exact-release portion is satisfied, and the general implementation remains necessary. Preserved the frozen stop_test, done_when, priority, idea status, paths and mechanisms. No tool, test, lease belonging to another worker or custody record changed.
+**What's next:** Independent exact-head integration of this card-plus-delta consolidation through take-review after producer release. Keep the card at idea; reconcile PR #2201 and ordinary admission/capacity, then acquire implementation only after conflicting tooling ownership clears. Freeze the existing specified regression set and obtain independent review of the gate change. Do not release the new permutation-product-discovery lease or repeat the old owner exception.
+**Validation:** Two existing hermetic regressions pass: open recurring claim retains a moved-head reservation; terminal claim releases a descendant moved-head reservation. Parsed frozen fields equal origin/master. `frontier.py check` and whitespace checks recorded below before handoff.
+**Caveats:** Producer-consolidation verify correctly refuses implementation on an idea; the independent admission-shaped integration path remains required. This receipt establishes repository facts and does not attest native archive state. No general recovery mechanism is implemented here.
+**Incidents:** none.
+**Utility:** 2 | Removes a resolved historical obstruction from the remaining repair while preserving its distinct permanent defect and exact next dependency.
+**Retain obligations:** 66789e38bb48 | The permanent recurring completion defect remains; the historical #2164 release is complete and distinct from current research ownership.
