@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "9d2db005c798ede8",
   "custody_deadline": "2026-12-02T17:41:10Z",
   "mode": "swarm",
-  "reason": "16:00Z checkpoint: 2 completed and archived (#2280 merged; #2285 handed to independent review, hold transferred); 8 working or idle awaiting own tests/retries; native archives=2; verified terminal retirements=0; outstanding custody=8",
+  "reason": "16:07Z checkpoint: 3 completed and archived (#2280 merged; #2285 and #2287 awaiting independent review, holds transferred/released); 7 working or idle awaiting own tests/retries; native archives=3; verified terminal retirements=0; outstanding custody=7",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T15:41:10Z",
   "state": "active",
-  "unarchived": 8,
-  "updated_at": "2026-12-02T16:00:49Z"
+  "unarchived": 7,
+  "updated_at": "2026-12-02T16:07:07Z"
 }
