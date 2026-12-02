@@ -5,11 +5,11 @@
   "custodian": "50550f66260664b8",
   "custody_deadline": "2026-12-02T16:52:32Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master 4506ffb5 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; 7/10 independently verified (idle, depart --repo exit 0, 0 procs, 0 live origin holds) and physically retired via kill (clones retained): Peer 1 (handoff #2310 at 4bfe5ffb), Peer 2 (merged #2314 at 19feff7e), Peer 3 (merged #2297 at cbf77c4b), Peer 4 (handoff #2311 at c13bae2c), Peer 5 (merged #2270 at e571bd7a), Peer 6 (merged #2309 at 05eb74cb), Peer 8 (handoff #2312 at 3fd39add); Peers 7 and 9 errored at startup (incident 2026-12-02T145530Z-ff59bf.md, left unretired/blocked); 1 peer active (Peer 10); native archives=0; physical retirements=7; verified terminal retirements=0; outstanding custody=3 (1 running, 2 blocked); bounded reactive join active until 16:52Z",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master 4506ffb5 after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; 8/10 independently verified (idle, depart --repo exit 0, single clean worktree, 0 stashes, 0 procs, 0 unreleased origin holds) and individually physically retired via kill (8 clones retained intact on disk): Peer 1 (durable handoff #2310 at 4bfe5ffb), Peer 2 (merged #2314 at 19feff7e), Peer 3 (merged #2297 at cbf77c4b), Peer 4 (durable handoff #2311 at c13bae2c), Peer 5 (merged #2270 at e571bd7a), Peer 6 (merged #2309 at 05eb74cb), Peer 8 (durable handoff #2312 at 3fd39add), Peer 10 (durable handoff #2315 at f27e97e7); 2/10 blocked/unretired (not killed): Peers 7 and 9 errored immediately at startup with generic::not_found before creating clones, processes, or holds (incident swarm/incidents:2026-12-02T145530Z-ff59bf.md); native archives=0; physical retirements=8; verified terminal retirements=0; outstanding custody=2 (0 running, 2 blocked); 0 active peer processes remain; bounded reactive join closed, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T14:52:32Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T16:50:26Z"
+  "updated_at": "2026-12-02T16:52:11Z"
 }
