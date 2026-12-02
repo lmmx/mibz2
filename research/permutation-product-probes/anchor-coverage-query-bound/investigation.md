@@ -74,3 +74,4 @@ subtracting A, transiently storing n rather than n-|A| entries. Replaced this
 with a filtered comprehension to match the stated auxiliary-entry bound. This
 does not change queries, decisions or certificates. Run 3 repeats the exact
 finite checker; Run 2 and its implementation pin remain preserved.
+Run 3 at b1173958d reproduced Run 2 byte-for-byte: 1.811 CPU seconds, 9,216 KiB max RSS; aggregate 3.154 CPU seconds.

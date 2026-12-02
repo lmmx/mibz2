@@ -114,6 +114,8 @@ The [frozen investigation](../../../research/permutation-product-probes/anchor-c
 is committed at `e0da8fdc9`; the executable falsifier before data is `87d7a7272`.
 Run `python3 research/permutation-product-probes/anchor-coverage-query-bound/check.py`.
 Raw outputs and resource observations are in the adjacent `data/` directory.
+Post-result workspace audit replaced a transient n-entry complement construction
+with a filtered comprehension at `b1173958d`; Run 3 repeats the same checks.
 
 - 49,489 permutation/nonempty-anchor cases through n=6 agree with independent
   cycle decomposition and use exactly n-a point queries.
@@ -126,7 +128,9 @@ Raw outputs and resource observations are in the adjacent `data/` directory.
 - The trillion-row rotation verifies with B=2, T=2 and K=3. Zero failures.
 - Run 1 never executed because `/usr/bin/time` was absent. Run 2 completed in
   1.343 CPU seconds, with 9,216 KiB maximum RSS, inside the frozen 120 aggregate
-  CPU-second/256 MiB limit. No comparative performance inference follows.
+  CPU-second/256 MiB limit. Run 3 reproduces every count after the workspace
+  correction in 1.811 CPU seconds and 9,216 KiB max RSS; aggregate checker CPU
+  is 3.154 seconds. No comparative performance inference follows.
 
 This can be used as a coverage checker where a constructor already produces
 compact first-hit distances, or as a falsifier for claims of sublinear global
