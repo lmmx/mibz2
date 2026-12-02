@@ -5,11 +5,11 @@
   "custodian": "f2186c97a44282f9",
   "custody_deadline": "2026-12-02T04:53:16Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master bf473dda (owner cap 10, swarm_size 40), 0 refused, no refill; 9/10 verified (idle, depart --repo exit 0, 0 procs, 0 live holds) and retired via kill: Peer 1 (handoff #2172), Peer 2 (merged #2165/#2166/#2065/#2177), Peer 3 (merged #2176/#2199), Peer 4 (merged #2139/#2187), Peer 5 (merged #2189), Peer 6 (merged #2185), Peer 8 (merged #2190), Peer 9 (merged #2198), Peer 10 (merged #2191); native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1; bounded reactive join active, no wakeup armed",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master bf473dda after Peer 1 preflight (owner cap 10, swarm_size 40), 0 refused, no refill; 10/10 independently verified (idle, depart --repo exit 0, single clean worktree, 0 stashes, 0 active procs, 0 live origin holds across all peer instances) and individually retired via kill (0 active peers remain; all 10 clones retained intact on disk); native archives=0; physical retirements=10; verified terminal retirements=0; outstanding custody=0; merged PRs #2065 (e76265b1) #2139 (9d40883d) #2165 (99499b27) #2166 (ab520b5f) #2176 (6876d840) #2177 (e81b6efb) #2185 (761561d8) #2187 (eb688439) #2189 (f7729bd7) #2190 (f785f73c) #2191 (2c83392a) #2198 (91891cb2) #2199 (68a77665) #2200 (43340e7d), plus Peer 1 handoff #2172 (ff6cbeb8, subsequently merged edadb7ed); 0 incidents, 0 recovery requests; bounded reactive join closed, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T02:53:16Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T04:19:14Z"
+  "updated_at": "2026-12-02T04:23:33Z"
 }
