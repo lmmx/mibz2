@@ -1,14 +1,14 @@
-id = "decoder-composition--open-runskip-selective-hybrid"
+id = "decoder-composition--open-selective-contraction"
 holder = "antigravity"
-instance = "fe62aabd77a78841"
-session = "9fabbfd1d4bb"
-claimed_at = "2026-12-02T15:05:22+00:00"
-expires = "2026-12-02T17:05:22+00:00"
-owned_paths = ["research/composition-probes/open-runskip-selective-hybrid/"]
-mechanisms = ["open-runskip-selective-hybrid"]
+instance = "867beab84712c491"
+session = "b62b6b794d1f"
+claimed_at = "2026-12-02T15:05:54+00:00"
+expires = "2026-12-02T19:05:54+00:00"
+owned_paths = ["research/composition-probes/open-selective-contraction/"]
+mechanisms = ["open-run-skipping-selective-contraction"]
 programmes = ["decoder-composition"]
-question = "Can composing an Open-run-skipping (width>L) base with selective partial contraction (Open fallback for skipped top-3gram singletons, single-pass width-gated conjugated induction, and two-stage post-Open contraction) beat shipped OpenCells in prebuilt walk and paid end-to-end block decoding (C+E+RLE1+CRC32 and peak memory) on Wikidata Open blocks and guards?"
-draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@8e6670c337c4bd88c63456f34ef9d6624dea399a"]
-checkpoint = "research/open-runskip-selective-hybrid"
+question = "Can selective partial contraction paired with OpenCells run-skipping fallback—both exact hybrid top_3gram(tau)+OpenCells fallback and unified selective-width endpoint induction A_tau={width<tau} U I(top_3gram) U {p}—rescue #2257 Q1 and beat production OpenCells+RLE1+CRC on paid combined C+E+R and memory across held-out Wikidata and guards?"
+draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/DECODER.md@8e6670c337c4bd88c63456f34ef9d6624dea399a"]
+checkpoint = "research/open-selective-contraction"
 base = "8e6670c337c4bd88c63456f34ef9d6624dea399a"
 released = false
