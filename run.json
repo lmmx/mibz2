@@ -5,11 +5,11 @@
   "custodian": "53e58ff9e03a65f6",
   "custody_deadline": "2026-12-02T22:56:07Z",
   "mode": "swarm",
-  "reason": "Two completed terminal peers independently audited: PR 2339 exact handoff and PR 2363 amendment preserved at 054568b9 with manual integration handoff; fresh origin leases released; own-clone departure checks pass, no active processes. native archives=0; verified terminal retirements=2; outstanding custody=4. Bounded native join, no refill.",
+  "reason": "Five terminal peers independently verified: preserved exact handoffs for PRs 2339,2363,2374,2375,2376; fresh origin lease releases; clean own-clone departure audits; no active processes in completed checkouts. native archives=0; verified terminal retirements=5; outstanding custody=1. Last peer still active; bounded native join, no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T20:56:07Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T21:12:00Z"
+  "updated_at": "2026-12-02T21:15:37Z"
 }
