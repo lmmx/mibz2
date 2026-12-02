@@ -1,0 +1,11 @@
+id = "segmented-scratch-decoupled-flush-rescue"
+holder = "codex"
+instance = "d112da69c8f2d4f2"
+session = "63d4ab5d60bb"
+claimed_at = "2026-12-02T10:12:16+00:00"
+expires = "2026-12-02T18:12:16+00:00"
+owned_paths = []
+mechanisms = []
+base = "78c71203794ef72180d413a31503e4a2e40b806d"
+released = false
+purpose = "consolidation"
