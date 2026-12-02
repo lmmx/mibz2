@@ -9,3 +9,6 @@ key = "segmented-fused-postwalk-powered--merge-handoff"
 next = "merge #2342 (card handoff note, notebook, delta) under the coord.py head-sha gates once its pre-commit and check-commit are green; PR-event CI was not running repo-wide from about 16:50Z (incident 2026-12-02T170414Z-645052)"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "c5ea73545997"
+waiter_until = 1796234751
