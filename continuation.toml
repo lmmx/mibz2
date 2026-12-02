@@ -1,0 +1,11 @@
+action = "integrate-reviewed-evidence"
+by = "codex"
+claim = "scanner-two-lane-interleave"
+critical = false
+declared_at = 1796206745
+dep = "pr:2204@c3882aec1d00136427b525f032c65f7a1b7acfc5"
+independent = false
+key = "scanner-two-lane-interleave--integrate-reviewed-evidence"
+next = "Acquire exact-head integration with current master client, verify all checks and statuses, squash merge PR #2204 with pre/post head-sha checks, then finish-review; review receipt is on the PR."
+priority = 1
+state = "waiting"
