@@ -1,14 +1,13 @@
 id = "permutation-constructor-golf--open-contracted-top3gram"
-holder = "antigravity"
-instance = "640acf5bf172f7dc"
-session = "e3ec8c0de9d4"
-claimed_at = "2026-12-02T17:10:28+00:00"
-expires = "2026-12-03T01:10:28+00:00"
+holder = "claude-code"
+instance = "d77782b48e6584af"
+session = "e0552b09a543"
+claimed_at = "2026-12-02T19:41:08+00:00"
+expires = "2026-12-02T23:41:08+00:00"
 owned_paths = ["research/permutation-constructor-probes/open-contracted-top3gram/", "frontier/atlas/constructors/2026-12-02-top3gram-v5-open-contracted.md"]
 mechanisms = ["open-strip-contracted-trigram-induction"]
 programmes = ["permutation-constructor-golf"]
 question = "Can two-stage Open(L) thick-strip contraction (protecting A = [l3, r3) U {orig_ptr}) composed with contracted-domain multi-lane forward chasing, tuned L, and canonical code-pair memoisation construct exact top_3gram_flat_c32_1lane faster and with lower scratch than v4d_endpoint_direct7, and does it approach or cross paid VM break-even against ctrl_open_fwd_4lane?"
-draws_on = ["frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "research/permutation-constructor-probes/top3gram-flat-c32/src/open_core.rs@f9113c954811e66c2ed2142f51a298cb6a5c780b", "frontier/atlas/products/2026-12-01-kgram-flat-frontier.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
 checkpoint = "research/open-contracted-top3gram"
-base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
-released = true
+base = "4806dd53761e9683208bef209b1a1e68aacb5310"
+released = false
