@@ -1,6 +1,6 @@
 claim: permutation-product-discovery--anchor-coverage-query-bound
 by: codex
-outcome: done
+outcome: partial
 evidence: frontier/atlas/products/2026-12-02-anchor-coverage-query-bound.md; research/permutation-product-probes/anchor-coverage-query-bound/data/run2.json; implementation 87d7a7272
 
 **What changed:** supplied an exact global cycle-coverage oracle, an independently checked piecewise-affine first-arrival certificate, and a scoped tight query lower bound. Original coordinates and labels stay unchanged; production code and malformed-input behavior are untouched.
@@ -11,3 +11,5 @@ evidence: frontier/atlas/products/2026-12-02-anchor-coverage-query-bound.md; res
 **Incidents:** persisted on swarm/incidents as 2026-12-02T171600Z-1e409e.md. Initial branch creation pushes returned generic remote rejection despite API push permission; the ordinary GitHub object API preserved exact SHAs and created the branch. Subsequent ordinary push to 24af6c72a succeeded; remote preservation is verified.
 **Utility:** 2 | resolves a precise validation cost model and supplies a compressed certificate escape, without a decoder price.
 **Friction:** remote branch creation failed after local registration; permission state was checked before retry.
+
+**Integration handoff:** research is complete in PR #2340. Current master was merged to preserve the acquisition's lineage; local checks remain clean. The observed head 66666d34f had no Actions check runs and aggregate legacy status pending, so integration is not green. The PR body and continuation preserve the final exact head and resume command. Reacquire this same investigation when its exact CI pin is green, then perform ordinary exact-head squash/post-merge checks and release. Do not repeat the finite investigation.
