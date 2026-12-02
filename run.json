@@ -5,11 +5,11 @@
   "custodian": "b96f4b9d2943dc54",
   "custody_deadline": "2026-12-02T17:54:39Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 5; outstanding custody 1. PRs 2292, 2296, 2298, 2300 and 2301 have exact durable handoffs, released remote holds, independently clean preserved clones and no clone processes. Last peer active; no refill.",
+  "reason": "Fixed six-peer ordinary batch complete; no refill. Native archives 0; verified terminal retirements 6; outstanding custody 0. PR 2299 merged as 9a7a0e11e787b9b54af8c941f559eee6748f61ab; PRs 2292, 2296, 2298, 2300 and 2301 have exact durable integration handoffs. All six native turns completed, own-clone departure audits passed, remote holds released, no active clone processes; clones retained and no reactivation. Reported operational incidents preserved on swarm/incidents.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T15:54:39Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T16:20:25Z"
+  "updated_at": "2026-12-02T16:22:28Z"
 }
