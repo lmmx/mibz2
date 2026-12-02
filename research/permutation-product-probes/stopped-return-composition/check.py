@@ -126,6 +126,24 @@ def components(points):
     return out
 
 
+def rotation_witness():
+    """A one-anchor final return is compact while absorbing intermediates grow."""
+    checked = 0
+    for n in range(2, 65):
+        w = Words()
+        p = from_rows([(x + 1) % n for x in range(n)], [b'a'] * n, w)
+        g = absorb(p, [(0, 1)], n, w)
+        power = g
+        for k in range(1, 2 * n + 1):
+            assert len(power) == min(n, k + 2)
+            power = coalesce(compose(power, g, n, w))
+            checked += 1
+        out = first_returns(p, [(0, 1)], n, w)
+        assert len(out) == 1 and rows(out, w) == [(0, b'a' * n)]
+    return {'rotation_powers': checked, 'final_returns': 63, 'failures': 0,
+            'n64_k32_bands': 34, 'n64_k64_bands': 64, 'n64_final_bands': 1}
+
+
 def rows(bands, words):
     return [(x + b.delta, words.expand(b.word))
             for b in bands for x in range(b.lo, b.hi)]

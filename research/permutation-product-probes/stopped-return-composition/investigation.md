@@ -62,3 +62,12 @@ map witness has 4 output bands against the old bound of 3. Resource use was
 The mathematical result warrants a reusable entry point: add band-only anchor
 freezing and first_returns, validate anchor intervals, and rerun the same suite
 against the entry point as invocation 2. No changed verdict or decision rule.
+
+## Run 2 and final cost falsifier
+
+The band-only entry point passes the unchanged finite suite, plus eleven invalid
+map/anchor fixtures (31.50 CPU seconds / 12,032 KiB). The proof also exposes a
+separate limitation: absorption can make all intermediate maps require n
+translation records although the final return on one anchor is one record.
+Invocation 3 checks the analytical rotation family n=2..64, k=1..2n only; it
+is a representation-size witness, not a timing comparison or new constructor.
