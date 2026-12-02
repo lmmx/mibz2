@@ -37,3 +37,16 @@ Budget: 60 minutes active work; at most 120 seconds execution per probe and 512 
 RSS. No root production edits, workstation runs, new dependency or paid compute.
 One source-pinned operation/obstruction receipt, reproducible raw counts and delta.
 No decoder speed, i9 transfer, universal compressed-string bound or adoption claim.
+
+## Append-only execution record
+
+- 2026-12-02: implementation pinned at 310be8ce before the first successful run.
+  `/usr/bin/time` was absent, so the command used Python `resource` and
+  `time.monotonic` only to verify the finite execution budget, with `timeout 120s`.
+  First successful probe: 129,959 binary parenthesizations exact; 8.90 s,
+  153,656 KiB maximum RSS. At n=65,536 the unique-pair shift allocated 98,302
+  nodes versus one for aligned doubling; periodic length 2^40 used 79 shift nodes.
+  The log-time universal-concat hypothesis is rejected on this finite family.
+- Next within the same scope: add memory-accounting counters (intern/cache records,
+  reachable roots) and reverse/unequal raw-grammar checks. These are diagnostic
+  refinements, not a changed decision rule. Preserve the first results separately.

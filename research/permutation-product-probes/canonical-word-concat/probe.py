@@ -87,6 +87,18 @@ class Arena:
         cut = 1 << ((len(word) - 1).bit_length() - 1)
         return self.raw(self.build(word[:cut]), self.build(word[cut:]))
 
+    def reachable(self, root):
+        seen, stack = set(), [root]
+        while stack:
+            node = stack.pop()
+            if node in seen:
+                continue
+            seen.add(node)
+            n, left, right = self.nodes[node]
+            if n > 1:
+                stack.extend((left, right))
+        return seen
+
     def expand(self, root):
         n, left, right = self.nodes[root]
         if n == 0:
@@ -220,8 +232,11 @@ def check():
         for lo, hi in zip(cuts, cuts[1:]):
             piece = a.build(word[lo:hi])
             raw, canon = a.raw(raw, piece), a.cat(canon, piece)
-        assert canon == canonical and a.equal(raw, canonical)
+        assert canon == canonical and a.equal(raw, canonical) and a.equal(canonical, raw)
         assert a.expand(raw) == word
+        if word:
+            other = a.build(word[:-1] + bytes([word[-1] ^ 1]))
+            assert not a.equal(raw, other) and not a.equal(other, raw)
         random_cases += 1
         for _ in range(5):
             lo = rng.randrange(len(word) + 1)
@@ -264,6 +279,7 @@ def counts():
             root = a.build(word)
             base_nodes = len(a.nodes)
             aligned = a.cat(root, root)
+            assert a.length(aligned) == 2 * n
             aligned_new = len(a.nodes) - base_nodes
             before, cv, sv = len(a.nodes), a.cat_visits, a.slice_visits
             # Shift the word right by one byte, dropping its final byte.
@@ -271,6 +287,9 @@ def counts():
             shifted_new = len(a.nodes) - before
             assert a.expand(shifted) == word[-1:] + word[:-1]
             cat_calls, slice_calls = a.cat_visits - cv, a.slice_visits - sv
+            shift_cache_records = len(a.cat_cache) + len(a.slice_cache)
+            retained_shift = sum(a.length(i) > 1 for i in a.reachable(shifted))
+            reachable_new = sum(i >= before for i in a.reachable(shifted))
             # Repair: semantic comparison on raw parenthesizations without normalization.
             raw = a.raw(word[-1] + 1, a.slice(root, 0, n - 1))
             before_eq, ev, ec = len(a.nodes), a.eq_visits, len(a.eq_cache)
@@ -278,7 +297,11 @@ def counts():
             assert len(a.nodes) == before_eq
             rows.append({'family': family, 'n': n, 'base_internal_nodes': base_nodes - 257,
                          'aligned_new_nodes': aligned_new, 'shift_new_nodes': shifted_new,
-                         'cat_calls': cat_calls, 'slice_calls': slice_calls,
+                          'cat_calls': cat_calls, 'slice_calls': slice_calls,
+                         'shift_cache_records_total': shift_cache_records,
+                         'shift_reachable_internal_nodes': retained_shift,
+                         'shift_reachable_new_nodes': reachable_new,
+                         'arena_internal_nodes_after_equality': len(a.nodes) - 257,
                          'demand_equal_calls': a.eq_visits - ev,
                          'demand_cache_records': len(a.eq_cache) - ec})
             if family == 'unique_pairs':
