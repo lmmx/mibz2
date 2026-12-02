@@ -9,3 +9,6 @@ key = "flux-equivalent-peer-custody--merge-2292"
 next = "verify exact head a41b0fbba47bfcc63048913cc1a51db174086f08 green (check-runs + pre-commit.ci), merge PR #2292 under coord.py head-sha gates with explicit squash message, run finish-review"
 priority = 1
 state = "waiting"
+waiter_holder = "antigravity"
+waiter_session = "a6d5f5270d52"
+waiter_until = 1796232970
