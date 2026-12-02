@@ -9,4 +9,4 @@ mechanisms = ["absorbing-anchor-band-doubling"]
 programmes = ["permutation-product-discovery"]
 question = "Can interval composition stopped at first anchor hit construct exact labelled first-return maps by doubling without changing cycle coverage, including anchor-free cycles, and what fragmentation and work bounds survive?"
 base = "7c32a375bcde1c42ee4473f7c26124de9abc6935"
-released = false
+released = true
