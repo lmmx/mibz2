@@ -1,7 +1,7 @@
 id = "synthesise"
 holder = "codex"
 instance = "8d6476bbcec54aad"
-session = "61c4e185e994"
+session = "8b18680662fb"
 claimed_at = "2026-12-02T10:44:33+00:00"
 expires = "2026-12-02T19:56:06+00:00"
 owned_paths = ["docs/notebook/2026-12-02-capacity-bound-contract/README.md", "docs/notebook/2026-12-02-capacity-bound-contract/summary.json", "docs/notebook/2026-12-02-capacity-bound-contract/verify.py"]
@@ -9,7 +9,7 @@ mechanisms = []
 base = "7234284b5ec30af41f4a036b8b75bdbd9f0cabdf"
 released = false
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2234
 pr_head = "291ba5abff3ab4b5fa6ec61a69de32c35337af37"
 provenance = "unattested"
