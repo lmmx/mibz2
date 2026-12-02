@@ -39,3 +39,20 @@ The first-priority routes observed before entry were unavailable: PR #2342
 refused take-review because its card was not ready for handoff; PR #2253 refused
 on the live bootstrap-recovery-admission path reservation. The programme's
 workstation-supply attraction is generic, not a specific available run.
+
+## Run 1 and a distinct interface refinement
+
+Registration pin 08b80ff7da; implementation pin 86ed7eebd1. Run 1 passed 40,224
+exhaustive cases, 2,000 seeded cases and 19 invalid fixtures in 1.646 CPU seconds
+and 9,088 KiB RSS. Raw stdout/stderr are retained in data/run1.*.
+
+The event algorithm only needs each anchor's certified (cycle ID, rank) and each
+cycle length; it does not need the entire base-row index. Before new execution,
+add a sparse-coordinate entry point with those explicit upstream assumptions,
+while keeping the fully validated O(n) permutation adapter. This is a changed
+interface, not an uncharged coordinate conversion. Compare both entry points
+on the same finite oracle; add invalid sparse-coordinate cases and a symbolic
+2^80-row cycle with two supplied anchor ranks. Retain Run 1, keep the original
+cumulative budget, and make no claim that the sparse inputs certify themselves
+against an unseen base permutation. Also aggregate cycle winding sums in one
+pass instead of rescanning all shortcut cycles per base cycle.

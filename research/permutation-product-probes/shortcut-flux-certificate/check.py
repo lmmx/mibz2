@@ -42,6 +42,33 @@ def certify(permutation, arcs):
     cycles, ranks = cycle_index(permutation)
     if not isinstance(arcs, dict):
         raise ValueError("arcs must be a dictionary")
+    anchor_ranks = {x: ranks[x] for x in arcs if x in ranks}
+    result = certify_ranked([len(cycle) for cycle in cycles], anchor_ranks, arcs)
+    result["cycles"], result["ranks"] = cycles, ranks
+    return result
+
+
+def certify_ranked(lengths, ranks, arcs):
+    """Certify using upstream-certified sparse cycle coordinates only.
+
+    lengths[c] is the base cycle length; ranks[x]=(c, rank) for exactly x in A.
+    The caller certifies that these ranks describe p, and separately certifies
+    the emitted words. This function validates the sparse scalar contract.
+    """
+    if not isinstance(lengths, (list, tuple)) or any(type(v) is not int or v < 1 for v in lengths):
+        raise ValueError("invalid cycle lengths")
+    if not isinstance(ranks, dict) or not isinstance(arcs, dict) or set(ranks) != set(arcs):
+        raise ValueError("ranks must describe exactly the arc sources")
+    coordinates = set()
+    for x, entry in ranks.items():
+        if type(x) is not int or x < 0 or not isinstance(entry, tuple) or len(entry) != 2:
+            raise ValueError("invalid sparse rank record")
+        ci, rank = entry
+        if type(ci) is not int or type(rank) is not int or not 0 <= ci < len(lengths):
+            raise ValueError("invalid sparse cycle or rank")
+        if not 0 <= rank < lengths[ci] or entry in coordinates:
+            raise ValueError("rank outside cycle or duplicated")
+        coordinates.add(entry)
     events, full_turns = defaultdict(Counter), Counter()
     indegree, touched = Counter(), set()
     for x, arc in arcs.items():
@@ -57,7 +84,7 @@ def certify(permutation, arcs):
         ci, start = ranks[x]
         if y not in ranks or ranks[y][0] != ci:
             raise ValueError("destination on another base cycle")
-        length = len(cycles[ci])
+        length = lengths[ci]
         turns, remainder = divmod(steps, length)
         if (start + remainder) % length != ranks[y][1]:
             raise ValueError("destination disagrees with orbit step count")
@@ -75,7 +102,7 @@ def certify(permutation, arcs):
                 events[ci][end - length] -= 1
     flux = {}
     for ci in sorted(touched):
-        length = len(cycles[ci])
+        length = lengths[ci]
         event = events[ci]
         points = sorted(set(event) | {0, length})
         value, segments = full_turns[ci], []
@@ -89,8 +116,8 @@ def certify(permutation, arcs):
         flux[ci] = segments
     bijective = all(indegree[x] == 1 for x in arcs)
     assert bijective == all(len(parts) == 1 for parts in flux.values())
-    first_return = all(parts == [(0, len(cycles[ci]), 1)] for ci, parts in flux.items())
-    winding_cycles = []
+    first_return = all(parts == [(0, lengths[ci], 1)] for ci, parts in flux.items())
+    winding_cycles, winding_totals = [], Counter()
     if bijective:
         seen = set()
         for root in arcs:
@@ -105,14 +132,13 @@ def certify(permutation, arcs):
                 x = target
             assert x == root
             ci = ranks[root][0]
-            length = len(cycles[ci])
+            length = lengths[ci]
             assert steps % length == 0 and steps >= length
             winding_cycles.append((ci, rows, steps // length))
+            winding_totals[ci] += steps // length
         for ci, parts in flux.items():
-            assert sum(w for c, _, w in winding_cycles if c == ci) == parts[0][2]
+            assert winding_totals[ci] == parts[0][2]
     return {
-        "cycles": cycles,
-        "ranks": ranks,
         "flux": flux,
         "bijective": bijective,
         "first_return": first_return,
@@ -125,6 +151,9 @@ def certify(permutation, arcs):
 def check_case(permutation, arcs, labels=None):
     """Compare full edge visits, first-return semantics, labels and winding."""
     result = certify(permutation, arcs)
+    ranked = certify_ranked([len(c) for c in result["cycles"]],
+                            {x: result["ranks"][x] for x in arcs}, arcs)
+    assert all(result[key] == value for key, value in ranked.items())
     coverage, endpoints = Counter(), []
     actual_first = True
     for x, (expected, steps) in arcs.items():
@@ -252,7 +281,13 @@ def witnesses():
     assert huge["flux"] == {0: [(0, 6, giant)]}
     assert huge["event_positions"] == 0
     assert huge["winding_cycles"] == [(0, [0], giant)]
-    return {"equal_flux": a["flux"], "split_windings": [1, 1], "single_windings": [2],
+    length = 2**80
+    implicit = certify_ranked([length], {100: (0, 0), 900: (0, length - 1)},
+                              {100: (900, length - 1), 900: (100, 1)})
+    assert implicit["first_return"] and implicit["flux"] == {0: [(0, length, 1)]}
+    assert implicit["winding_cycles"] == [(0, [100, 900], 1)]
+    return {"implicit_cycle_length": length, "implicit_anchors": 2,
+            "implicit_event_positions": implicit["event_positions"], "equal_flux": a["flux"], "split_windings": [1, 1], "single_windings": [2],
             "collision_flux": collision["flux"], "giant_steps": 6 * giant,
             "giant_events": huge["event_positions"], "missed_cycle_count": 1}
 
@@ -274,7 +309,20 @@ def invalid():
         except ValueError:
             continue
         raise AssertionError((permutation, arcs))
-    return len(cases)
+    rank_cases = [
+        ([], {0: (0, 0)}, {0: (0, 1)}), ([0], {}, {}), ([True], {}, {}),
+        ([2], {0: (0, 2)}, {0: (0, 2)}), ([2], {0: (-1, 0)}, {0: (0, 2)}),
+        ([2], {0: (0, 0), 1: (0, 0)}, {0: (0, 2), 1: (1, 2)}),
+        ([2], {}, {0: (0, 2)}), ([2], {0: [0, 0]}, {0: (0, 2)}),
+        ([2], {0: (0, True)}, {0: (0, 2)}), ([2], {0: (0, 0)}, []),
+    ]
+    for lengths, ranks, arcs in rank_cases:
+        try:
+            certify_ranked(lengths, ranks, arcs)
+        except ValueError:
+            continue
+        raise AssertionError((lengths, ranks, arcs))
+    return len(cases) + len(rank_cases)
 
 
 def main():
