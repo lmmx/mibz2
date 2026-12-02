@@ -1,13 +1,14 @@
-id = "permutation-product-discovery--signed-band-composition"
-holder = "codex"
-instance = "d2e741d3c0d26f75"
-session = "b88e34a23e44"
-claimed_at = "2026-12-02T17:11:57+00:00"
-expires = "2026-12-02T18:11:57+00:00"
-owned_paths = ["research/permutation-product-probes/signed-band-composition/", "frontier/atlas/products/2026-12-02-signed-band-composition.md"]
-mechanisms = ["signed-isometry-labelled-composition"]
-programmes = ["permutation-product-discovery"]
-question = "Can exact labelled composition of interval permutations with both translation and reflection bands preserve an additive breakpoint bound, and can reflection-aware local coordinates reduce band count without hiding mapping or label costs?"
-checkpoint = "peer5-work"
-base = "6ec5a3ad4f3c399afac6aefacd505304a2b56d47"
+id = "decoder-composition--wide-overlaid-pipelined-open"
+holder = "antigravity"
+instance = "53e1dd63bb908899"
+session = "17a073ccb088"
+claimed_at = "2026-12-02T17:13:22+00:00"
+expires = "2026-12-02T21:13:22+00:00"
+owned_paths = ["research/composition-probes/wide-overlaid-pipelined-open/"]
+mechanisms = ["wide-limit-stream-outq16", "safe-edges-overlaid-soa-endpoint", "pipelined-multilane-open-walk"]
+programmes = ["decoder-composition"]
+question = "Can co-designing chunk-streamed Huffman->MTF->push_wide OutQ16 (LIMIT=16..32), zero-RSS safe edges-overlaid unpacked SoA endpoint induction (E2), and software-pipelined 4-lane / K=6,8 bounded-slab forward walk (<= 80 KiB/worker) jointly cut total Ir/B and paid 1T/2T Open-regime decode cost beyond both shipped OpenCells and #2316's fused baseline while preserving exact bytes, malformed parity, and <= 1.01x RSS?"
+draws_on = ["research/composition-probes/parallel-fused-open-pipeline@bedd226927d226f72a11e72ee682587fc01ef352", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@bedd226927d226f72a11e72ee682587fc01ef352", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@bedd226927d226f72a11e72ee682587fc01ef352", "docs/notebook/2026-12-02-explore-machine-capacity/README.md@bedd226927d226f72a11e72ee682587fc01ef352"]
+checkpoint = "research/wide-overlaid-pipelined-open"
+base = "bedd226927d226f72a11e72ee682587fc01ef352"
 released = false
