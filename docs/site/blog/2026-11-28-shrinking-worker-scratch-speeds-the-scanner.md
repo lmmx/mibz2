@@ -236,7 +236,7 @@ order-associated bimodal step (+868 KiB against a +512 KiB limit); that original
 stands alongside the maintainer's decision to promote the bounded walk. The pre-release gate against 0.5.22 ran 744 byte-exact decodes on the same Intel Core i9-10900K.
 Wikidata used 12.0% less wall time at 8 threads and 10.5% less at 10 threads. Twelve to twenty
 threads used 7% to 9% less, while one to four threads and ordinary text stayed flat. Peak memory moved
-by between −2.7 MB and +1.6 MB. Post-release scaling confirmed 11% to 13% speedups at 8 and 10
+by between −2.7 MB and +1.6 MB. Post-release scaling measured 11% to 13% speedups at 8 and 10
 threads, plus 8% to 10% at 12 and 16 threads ([release history](../benchmarks/history.md)). The
 earlier 4.96 GB/s figure above remains the pinned-scanner hardware-counter measurement, not a
 shipped default milestone.

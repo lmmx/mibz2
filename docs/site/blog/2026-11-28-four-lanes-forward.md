@@ -215,8 +215,8 @@ worker setup together. Neither station alone can outrun the other by much anymor
 
 **Update, 1 December 2026 — bounded to 80 KiB and shipped as the default in 0.5.23.** Hardware
 counters later overturned the cold-slab assumption above. At eight workers, the recycled 32 KiB
-slabs pushed active working sets past the shared 20 MiB L3 cache and more than doubled L3-miss
-stalls on the serial scanner. Replacing that growable pool with a strictly bounded 80 KiB
+slabs pushed active working sets past the shared 20 MiB L3 cache. Going from four to eight
+workers added more than twice as many L3-miss stall cycles to the scanner as in the baseline. Replacing that growable pool with a strictly bounded 80 KiB
 per-worker arena erased 99.1% of the scanner's excess cycles and cut eight-worker peak memory
 below baseline ([How shrinking one thread's scratch memory sped up a different thread](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md)).
 That bounded four-lane walk then shipped as mibz2's default open-returns walk in release 0.5.23.
