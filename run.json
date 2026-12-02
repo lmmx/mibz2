@@ -5,11 +5,11 @@
   "custodian": "3683851535e71dd6",
   "custody_deadline": "2026-12-02T23:48:19Z",
   "mode": "swarm",
-  "reason": "pref swarm 4 (owner cap 4, swarm_size 80) from master bed8788; preference: novel composed decoder architectures (cycle-ordered slab-SIMD, direct MTF-to-Slot4 construction, overlaid endpoints, denser decoupled anchors, scanner-worker coupling; paid end-to-end capabilities); 4 of 4 own-clone peers started after Peer 1 preflight, 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=4; bounded reactive join active (custody deadline 23:48:19Z)",
+  "reason": "pref swarm 4 (owner cap 4, swarm_size 80) from master bed8788; preference: novel composed decoder architectures; 4/4 own-clone peers started, 0 refused, no refill; Peer 2 independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 clone procs, hold released, PR #2391 merged 7fa21f80->ddcfd1bf) and individually physically retired via kill (clone retained); native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=3 (Peers 1, 3, 4 active); bounded reactive join active (custody deadline 23:48:19Z)",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-02T21:48:19Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-02T21:52:40Z"
+  "updated_at": "2026-12-02T22:56:46Z"
 }
