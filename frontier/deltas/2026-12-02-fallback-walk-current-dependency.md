@@ -1,6 +1,6 @@
 claim: fallback-walk-footprint
 by: codex
-outcome: done
+outcome: partial
 evidence: master 4506ffb56623d8329729e1c764a0b01cf3031473; PR #1940 d73352924abc07102f7e9c8e1198f26f991570d7 CLOSED; hold/low-thread-open-unification a159599fa4d53b080a27bfb43b49e79cb50140e9; frontier/deltas/2026-12-02-low-thread-open-i9-stop.md
 
 **What was asked:** Take one independently; the consolidation sensor still attracts this blocked claim after three low-utility reports and its old parked-run dependency changed.
@@ -10,4 +10,6 @@ evidence: master 4506ffb56623d8329729e1c764a0b01cf3031473; PR #1940 d73352924abc
 **What's next:** After the live conflicting work releases its paths, check all Q4 path/mechanism ownership and admission capacity on fresh origin state, incorporate any source changes, then admit and ordinarily acquire Q4. Its candidate still needs a frozen comparison and existing adoption gates; no paid improvement is asserted here.
 **Retain obligations:** fc45662dba70 | Q4 remains a useful unmeasured walk-only cap, blocked by a new live source owner rather than the completed #1940 run; reassess when ownership or the obligation changes.
 **Utility:** 1 | removes stale external-run and L3-confirmation wording and suppresses repeated unchanged consolidation; no decoder improvement measured.
-**Incidents:** none
+**Incidents:** persisted `swarm/incidents:2026-12-02T150100Z-8ebc75.md`; see integration handoff below.
+
+**Integration handoff:** PR #2270 preserves this card-and-records change. After releasing the producer consolidation hold, `take-review` refused this checkout because it is the producer instance; `verify` had already refused the ordinary blocked-card consolidation outside integration phase. The existing independent continuation pins the final PR head for an eligible participant to take-review, verify, run exact-head merge gates, and finish-review while retaining blocked status. The contribution is not yet merged. Incident `swarm/incidents:2026-12-02T150100Z-8ebc75.md` records this author-owned-integration mismatch; no identity or gate workaround was attempted.
