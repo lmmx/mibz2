@@ -31,7 +31,7 @@ only on material changed evidence/policy/candidate. Preserve ordinary admission,
 quiet/drain, launch limits and independent scrutiny. No new scheduler or assignment role.
 Sequence implementation after conflicting live owners and pending policy/tool changes.
 First fixture: #1819 at 0e422376 vs a176654b, exact archive 485aec45, digest
-da0d4b7db561f5867412b02e8ab8d7e3c6fc2e73f410e396ee86cb8b200d74;
+da0d4b7dbdb561f5867412b02e8ab8d7e3c6fc2e73f410e396ee86cb8b200d74;
 #1872 preserves the STOP and actual full readback. Owner-directed separate rescue must
 become visible through this signal, but must not be required to wait for sensor implementation.
 """
