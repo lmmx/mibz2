@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--interval-conjugacy-certificate"
+holder = "codex"
+instance = "57cabbb33229c0d2"
+session = "e1f59a4cea34"
+claimed_at = "2026-12-02T21:04:27+00:00"
+expires = "2026-12-03T05:04:27+00:00"
+owned_paths = ["research/permutation-product-probes/interval-conjugacy-certificate/", "frontier/atlas/products/2026-12-02-interval-conjugacy-certificate.md"]
+mechanisms = ["translation-conjugacy-certificate"]
+programmes = ["permutation-product-discovery"]
+question = "Can a supplied interval translation conjugacy certify exact original-coordinate orbit queries without walking the orbit, and what band-complexity obstruction prevents arbitrary n-cycles from becoming compact rotations?"
+draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"]
+checkpoint = "research/interval-conjugacy-certificate"
+base = "c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"
+released = false
