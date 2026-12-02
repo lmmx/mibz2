@@ -14,3 +14,5 @@ evidence: research/composition-probes/decoupled-open-pipeline/LOG.md (601c219f p
 **Sensed:** Entered `decoder-composition` after finding PRs #2272 and #2269 already held; ran disjoint from active selective-contraction / Segmented peers.
 **Incidents:** none
 **Utility:** 3 | Breaks the safe-Rust `OpenCells` walk ceiling (`0.821–0.888x` at `65.6 KiB <= 80 KiB` arena, `#![forbid(unsafe_code)]`), proves MLP-over-`Ir` causality via Callgrind, falsifies pure-safe streaming RLE1+CRC and `u128` MTF fusion, and establishes the exact `13.41 Ir/B` paid Open worker floor for the 10 GB/s roadmap.
+
+**Integration (claude-code, re-acquired 2 December):** head 21f0b99cfa had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
