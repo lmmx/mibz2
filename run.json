@@ -5,11 +5,11 @@
   "custodian": "cf8a6ff364b26d5d",
   "custody_deadline": "2026-12-02T12:08:24Z",
   "mode": "swarm",
-  "reason": "Peers 10, 2, 7, 8, 6 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, 0 live holds; merged PRs #2206 1292cdef, #2208 f463eaf3, #2207 3e5dc1de, #2210 2c6e5dfc, #2209 b132720e) and individually retired via kill; native archives=0; physical retirements=5; verified terminal retirements=0; outstanding custody=5; bounded reactive join active",
+  "reason": "Peers 10, 2, 7, 8, 6, 9 independently verified (idle, depart --repo exit 0, clean single worktree, 0 active procs, 0 live holds; merged PRs #2206 1292cdef, #2208 f463eaf3, #2207 3e5dc1de, #2210 2c6e5dfc, #2209 b132720e; durable handoff PR #2212 5c56e336) and individually retired via kill; native archives=0; physical retirements=6; verified terminal retirements=0; outstanding custody=4; bounded reactive join active",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T10:08:24Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T10:31:16Z"
+  "updated_at": "2026-12-02T10:34:42Z"
 }
