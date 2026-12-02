@@ -9,3 +9,6 @@ key = "permutation-product-discovery--interval-conjugacy-certificate-merge"
 next = "Research is complete in investigation permutation-product-discovery--interval-conjugacy-certificate. Reacquire that same investigation if unheld, verify it, check exact-head CI/statuses, squash PR 2377 with pre/post head gates, and release. Do not repeat the finite investigation."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "2615cbe682b0"
+waiter_until = 1796246891
