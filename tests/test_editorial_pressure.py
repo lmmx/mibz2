@@ -134,6 +134,57 @@ class EditorialTests(unittest.TestCase):
             e.lease_id("../bad")
 
 
+    def test_routine_mining_deferral_preserves_findings_ownership_and_receipts(self):
+        from types import SimpleNamespace
+        f = SimpleNamespace(live=lambda lease: lease.get("live", False))
+        candidates = e.mine_work({}, [self.delta], self.d, self.blobs)
+        key = e.work_key(self.delta)
+        candidate = candidates[key]
+        snap = {"candidates": candidates, "receipts": {}, "posts": {},
+                "blog_tree": "tree", "cards": [], "routine_mining": False}
+
+        def state(holds=None, prs=None):
+            return e.available(f, key, snap, holds or {}, prs or [])[1]
+
+        self.assertEqual(state(), "deferred")
+        self.assertEqual(state({e.lease_id(key): ("a", {
+            "holder": "old", "released": False, "live": False})}), "deferred")
+        self.assertEqual(state({e.lease_id(key): ("a", {
+            "holder": "old", "released": False, "live": True})}), "pending")
+        self.assertEqual(state(prs=[{"number": 1, "head": {
+            "ref": e.branch_prefix(key) + "handoff", "sha": "a"*40}}]), "handoff")
+        snap["receipts"][key] = {"topic": key,
+            "evidence_fingerprint": candidate["evidence_fingerprint"],
+            "reason": "not positive", "disposition": "not-news"}
+        self.assertEqual(state(), "settled")
+        snap["receipts"][key] = {**snap["receipts"][key], "disposition": "gap",
+                                 "blog_tree": "old-tree"}
+        self.assertEqual(state(), "check")
+        snap["receipts"].clear()
+        snap["candidates"] = self.discover([self.claim()])
+        self.assertEqual(state(), "check")
+        snap["candidates"] = candidates
+        snap["routine_mining"] = True
+        self.assertEqual(state(), "check")
+
+    def test_routine_mining_deferral_refuses_new_acquisition(self):
+        from unittest import mock
+        from types import SimpleNamespace
+        f = SimpleNamespace(rest_state=lambda: ("open", None, ""),
+                            admission_snapshot=lambda: "epoch",
+                            holds=lambda **kwargs: {},
+                            read_open_prs=lambda: ([], None),
+                            live=lambda lease: False)
+        key = e.work_key(self.delta)
+        snap = {"candidates": e.mine_work({}, [self.delta], self.d, self.blobs),
+                "receipts": {}, "posts": {}, "blog_tree": "tree", "cards": [],
+                "routine_mining": False}
+        with (mock.patch.object(e, "read_snapshot", return_value=snap),
+              mock.patch.object(e, "exact_hold", return_value=(None, None))):
+            with self.assertRaisesRegex(ValueError, "deferred:"):
+                e.acquire(f, key, "test")
+
+
 class ReservationTests(unittest.TestCase):
     """The real shared hold and admission CAS, two independent clones, no GitHub."""
 

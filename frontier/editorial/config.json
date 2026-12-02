@@ -1,5 +1,6 @@
 {
   "schema": 1,
   "baseline": "f883e955045b7a39c2248a13387f0a434e542fad",
-  "reason": "Activation boundary for per-contribution mining; historical evidence-linked findings remain discoverable."
+  "reason": "Activation boundary for per-contribution mining; historical evidence-linked findings remain discoverable.",
+  "routine_mining": false
 }

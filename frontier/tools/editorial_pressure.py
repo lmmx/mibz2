@@ -253,6 +253,9 @@ def read_snapshot(f, all_holds, prs, *, pin=None):
     baseline = config.get("baseline")
     if config.get("schema") != 1 or not isinstance(baseline, str) or not PIN.fullmatch(baseline):
         raise ValueError("editorial migration boundary unavailable")
+    routine_mining = config.get("routine_mining", True)
+    if type(routine_mining) is not bool:
+        raise ValueError("editorial routine_mining must be boolean")
     if f.git("merge-base", "--is-ancestor", baseline, pin)[0]:
         raise ValueError("editorial baseline unavailable or non-ancestral")
     unmined_paths = new_work(blobs, tree_at(baseline, "frontier/deltas/"))
@@ -287,7 +290,8 @@ def read_snapshot(f, all_holds, prs, *, pin=None):
     if f.git("rev-parse", "origin/master")[1] != pin:
         raise ValueError("master moved")
     return {"pin": pin, "blog_tree": blog_tree, "posts": posts, "cards": cards,
-            "candidates": candidates, "receipts": receipts, "read": read}
+            "candidates": candidates, "receipts": receipts, "read": read,
+            "routine_mining": routine_mining}
 
 
 def pending_prs(key, prs):
@@ -358,6 +362,14 @@ def available(f, key, snap, holds, prs, *, exact=False):
                                      snap["blog_tree"], snap["cards"], lease=lease,
                                      live=bool(lease and f.live(lease)),
                                      handoffs=pending_prs(key, prs))
+    # Keep existing owners, handoffs and all exact evidence intact. Deferral
+    # is not a receipt or a terminal finding. Known publication gaps survive.
+    receipt = snap["receipts"].get(key)
+    prior_publication_obligation = (isinstance(receipt, dict)
+                                    and receipt.get("disposition") in ("gap", "update"))
+    if (not snap.get("routine_mining", True) and candidate.get("kind") == "mining"
+            and state in ("check", "recover") and not prior_publication_obligation):
+        state, reason = "deferred", "routine delta mining deferred to protect substantive research"
     return candidate, state, reason, sha, lease
 
 
@@ -447,7 +459,7 @@ def format_editorial(f, all_holds, prs, *, limit=12):
         posts = snap["posts"]
         texts = {p: snap["read"](p) for p in posts} if candidates else {}
         out = ["", title, f"- Coverage snapshot: {snap['blog_tree'][:12]}; {len(posts)} published source posts."]
-        actionable, deferred = [], []
+        actionable, deferred, deferred_mining = [], [], []
         settled = 0
         for key, candidate in sorted(candidates.items()):
             _, state, reason, _, _ = available(f, key, snap, all_holds, prs)
@@ -457,14 +469,17 @@ def format_editorial(f, all_holds, prs, *, limit=12):
             hints = sorted(p for p, text in texts.items()
                            if any(s in text for s in candidate["sources"]))
             entry = (state, key, candidate, reason, hints)
-            if state in ("pending", "handoff", "in-progress"):
+            if state == "deferred":
+                deferred_mining.append(entry)
+            elif state in ("pending", "handoff", "in-progress"):
                 deferred.append(entry)
             else:
                 actionable.append(entry)
         order = {"gap": 0, "update": 0, "recover": 1, "check": 2}
         actionable.sort(key=lambda x: (order[x[0]], x[1]))
         out.append(f"- {len(candidates)} work/finding records; {settled} settled; "
-                   f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board.")
+                   f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board; "
+                   f"{len(deferred_mining)} routine mining deferred (not settled).")
         for state, key, c, reason, hints in actionable[:limit]:
             out.append(f"- {state.upper()} {key}: {c['finding']} (source: {', '.join(c['users'])}). {reason}")
             out.append(f"  Evidence: {', '.join(c['sources'][:4])}; evidence fingerprint {c['evidence_fingerprint']}.")
@@ -475,6 +490,11 @@ def format_editorial(f, all_holds, prs, *, limit=12):
                 out.append(f"  Acquire before mining: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT")
         for state, key, c, reason, _ in deferred[:limit]:
             out.append(f"- {state.upper()} {key}: {reason}; do not duplicate.")
+        if limit is None:
+            for state, key, c, reason, _ in deferred_mining:
+                out.append(f"- DEFERRED {key}: {reason}. {c['finding']}")
+        elif deferred_mining:
+            out.append("- Deferred routine items remain inspectable via editorial_pressure.py list.")
         if limit is not None and (len(actionable) > limit or len(deferred) > limit):
             out.append("- Additional records: run editorial_pressure.py list.")
         if actionable:
