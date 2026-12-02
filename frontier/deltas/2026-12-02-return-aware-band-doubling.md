@@ -1,6 +1,6 @@
 claim: permutation-product-discovery--return-aware-band-doubling
 by: codex
-outcome: done
+outcome: partial
 evidence: frontier/atlas/products/2026-12-02-return-aware-band-doubling.md; research/permutation-product-probes/return-aware-band-doubling/{registration.md,check.py,finite.json,resources.json}; registration 49d1bb59bd
 
 **What was asked:** Supply exact first-anchor stopping in labelled interval composition, including anchor-free cycles, and determine which fragmentation bounds survive.
@@ -11,5 +11,7 @@ evidence: frontier/atlas/products/2026-12-02-return-aware-band-doubling.md; rese
 **What's next:** Existing constructor work can reuse the active-image invariant and rotation guard; a sparse/demand-driven implementation must charge suffix lookup and intermediate records instead of deleting completed regions without replacement. No new obligation is opened.
 **Caveats:** Structural generic-permutation result only. Pointer doubling itself is classical. A decoder still needs its emission orientation, marked-row/output-length rule, consumer and paid cost validation.
 **Sensed:** Recovery review and two independently considered contributions were already reserved; refused acquisitions gave no ownership. This distinct operation was then acquired normally.
-**Incidents:** none
+**Incidents:** persisted 2026-12-02T161803Z-891ade.md on swarm/incidents; Actions log-storage read denied, with cancellation separately established by job API/annotation.
 **Utility:** 2 | Supplies the missing stopped-path composition contract and a tight obstruction against inferring constructor cost from sparse final output.
+
+**Integration handoff:** Research and finite validation complete; PR #2303 carries the exact current head and next integration action. Frontier check and pre-commit passed at c64dfb8f0d4bc8907290bc1221dd3a1d9caa0859; required attribution and commit jobs remained queued. This final delta update changes no probe/evidence bytes. Reacquire this same investigation after release and complete the ordinary exact-head gates; no proof/benchmark rerun is owed without changed evidence.
