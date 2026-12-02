@@ -19,8 +19,8 @@ CONTRACTS_DIR = Path(__file__).resolve().parents[2] / "labelled-interval-contrac
 if str(CONTRACTS_DIR) not in sys.path:
     sys.path.insert(0, str(CONTRACTS_DIR))
 
-from first_return import Band, Domain, Words, first_return, query, sparse  # noqa: E402
-from top3gram import column_map, construct as ref_construct, replay  # noqa: E402
+from first_return import Band, Domain, Words, first_return, sparse  # noqa: E402
+from top3gram import column_map, construct as ref_construct  # noqa: E402
 
 
 @dataclass
@@ -95,7 +95,6 @@ def multisentinel_first_return(
     pieces = _split_at_points(bands, boundaries, use_image=False)
     pieces = _split_at_points(pieces, boundaries, use_image=True)
 
-    # Compute conjugated coordinates tau: A -> [0, m), B -> [m, total)
     src_a = [b for b in pieces if _in_domain(b.lo, boundaries)]
     src_b = [b for b in pieces if not _in_domain(b.lo, boundaries)]
     src_a.sort(key=lambda b: b.lo)
@@ -109,9 +108,6 @@ def multisentinel_first_return(
     total = sum(b.hi - b.lo for b in pieces)
     b_len = total - m
 
-    # Build conjugated bands on [0, total) with explicit (t_lo, u_lo, width, word)
-    # First map each piece's original intervals to conjugated coordinates.
-    # For clean splitting at interior sentinels p_1..p_{K-1} in (m, total):
     conj: list[tuple[int, int, int, int]] = []
     src_pos: dict[int, int] = {}
     cur = 0
@@ -126,22 +122,23 @@ def multisentinel_first_return(
     for b in pieces:
         conj.append((src_pos[id(b)], dst_pos[id(b)], b.hi - b.lo, b.word))
 
-    # Choose K regions partitioning [m, total)
-    eff_k = max(1, min(k_lanes, b_len)) if b_len > 0 else 0
-    cuts: list[int] = [m]
-    for lane in range(1, eff_k):
-        p = m + (b_len * lane) // eff_k
-        if p > cuts[-1] and p < total:
-            cuts.append(p)
-    cuts.append(total)
-    eff_k = len(cuts) - 1  # number of nonempty B regions
+    if b_len == 0:
+        eff_k = 0
+        cuts: list[int] = []
+    else:
+        eff_k = max(1, min(k_lanes, b_len))
+        cuts = [m]
+        for lane in range(1, eff_k):
+            p = m + (b_len * lane) // eff_k
+            if p > cuts[-1] and p < total:
+                cuts.append(p)
+        cuts.append(total)
+        eff_k = len(cuts) - 1
 
-    # Split conjugated bands at all cuts (m and interior sentinel coords) on both sides
     split_pts = [p for p in cuts if 0 < p < total]
     if split_pts:
         tmp = []
         for t, u, w, wd in conj:
-            # collect interior offsets from both Side 0 and Side 1
             offs = [0, w]
             for p in split_pts:
                 if t < p < t + w:
@@ -156,10 +153,6 @@ def multisentinel_first_return(
                     tmp.append((t + a, u + a, b - a, wd))
         conj = tmp
 
-    # Build circular doubly linked lists with sentinels:
-    # Node 0 = main sentinel (s_K, after total and before 0).
-    # Nodes 1..=eff_k = sentinels s_0..s_{K-1} (Wait: s_0 at m, s_1 at p_1, ..., s_{K-1} at p_{K-1}, and 0 at p_K = total!)
-    # Real nodes start at base = eff_k + 1.
     num_sentinels = eff_k + 1  # 0 is s_K (at total), 1..=eff_k are s_0..s_{K-1}
     n_real = len(conj)
     n_tot = num_sentinels + n_real
@@ -175,14 +168,13 @@ def multisentinel_first_return(
         width[nid] = w
         word[nid] = wd
 
-    # Order 0: real nodes sorted by t, with sentinel s_j (node j+1) inserted at coord cuts[j] for j=0..eff_k-1
     order0_real = sorted(range(n_real), key=lambda i: conj[i][0])
     seq0: list[int] = []
     cut_idx = 0
     pos = 0
     for i in order0_real:
         while eff_k > 0 and cut_idx < eff_k and pos == cuts[cut_idx]:
-            seq0.append(cut_idx + 1)  # sentinel s_{cut_idx}
+            seq0.append(cut_idx + 1)
             cut_idx += 1
         seq0.append(num_sentinels + i)
         pos += conj[i][2]
@@ -240,8 +232,6 @@ def multisentinel_first_return(
         next1[at] = v
         prev1[nx] = v
 
-    # Active lanes: lane j (0..eff_k-1) eliminates region (s_j, s_{j+1}) at sentinel s_{j+1}
-    # Sentinel node ids: s_0 = 1, s_1 = 2, ..., s_{eff_k-1} = eff_k, s_{eff_k} = 0.
     sent_of_lane = [j + 2 if j + 1 < eff_k else 0 for j in range(eff_k)]
     rem = [cuts[j + 1] - cuts[j] for j in range(eff_k)]
     active = list(range(eff_k))
@@ -331,14 +321,9 @@ def multisentinel_first_return(
                 cut1(s)
             active.remove(lane)
 
-    # Remove remaining sentinel s_0 (node 1) if present
     if eff_k > 0:
         cut0(1)
         cut1(1)
-
-    # Reconstruct exact ambient bands from surviving Side 0 / Side 1 lists
-    anchor_coords = [x for lo, hi in anchors.intervals for x in range(lo, hi)]
-    assert len(anchor_coords) == m
 
     bottom = [0] * n_tot
     pos1 = 0
@@ -350,160 +335,100 @@ def multisentinel_first_return(
         v = next1[v]
     assert pos1 == m
 
-    # Map surviving bands back to ambient coordinates (splitting at anchor interval jumps if any)
-    result: list[Band] = []
+    compact: list[Band] = []
     pos0 = 0
     v = next0[0]
     while v != 0:
         stats.surviving_nodes += 1
         w = width[v]
-        b0 = bottom[v]
-        wd = word[v]
-        # emit maximal contiguous ambient-coordinate sub-bands
-        off = 0
-        while off < w:
-            a_src = anchor_coords[pos0 + off]
-            a_dst = anchor_coords[b0 + off]
-            run = 1
-            while (
-                off + run < w
-                and anchor_coords[pos0 + off + run] == a_src + run
-                and anchor_coords[b0 + off + run] == a_dst + run
-            ):
-                run += 1
-            result.append(Band(a_src, a_src + run, a_dst - a_src, wd))
-            off += run
+        compact.append(Band(pos0, pos0 + w, bottom[v] - pos0, word[v]))
         pos0 += w
         v = next0[v]
     assert pos0 == m
-    return result, stats
+    lifted = sparse.lift(compact, anchors, words)
+    sparse.validate(lifted, anchors, words)
+    return lifted, stats
 
 
 def verify_all() -> dict:
     failures = 0
     exh_cases = 0
-    # 1. Exhaustive permutations n=1..=5 across all nonempty anchor subsets and K in {1, 2, 3, 4}
     rng = random.Random(20261202)
+
+    # 1. Exhaustive permutations n=1..=5 across all nonempty anchor subsets and K in {1, 2, 3, 4}
     for n in range(1, 6):
-        dom = Domain.full(n)
+        dom = Domain(n, [(0, n)])
         for perm in itertools.permutations(range(n)):
             words_ref = Words()
-            lits = [words_ref.literal(bytes([65 + i])) for i in range(n)]
-            bands = [Band(i, i + 1, perm[i] - i, lits[i]) for i in range(n)]
-            for mask in range(1, (1 << n)):
+            labels = [bytes([65 + i]) for i in range(n)]
+            bands = sparse.from_rows(list(range(n)), list(perm), labels, words_ref)
+            for mask in range(1, 1 << n):
                 pts = [i for i in range(n) if (mask >> i) & 1]
-                # compress pts to intervals
-                ivs = []
-                s = pts[0]
-                p = pts[0]
-                for x in pts[1:]:
-                    if x == p + 1:
-                        p = x
-                    else:
-                        ivs.append((s, p + 1))
-                        s = p = x
-                ivs.append((s, p + 1))
-                anc = Domain(n, tuple(ivs))
-                ref_bands = first_return(bands, dom, anc, words_ref)
-                # Test K=1,2,3,4 on n<=4 and K=2,4 on n=5
+                anc = Domain(n, sparse.cover((x, x + 1) for x in pts))
+                ref_bands, _ = first_return(bands, dom, anc, words_ref)
+                ref_rows = sparse.rows(ref_bands, words_ref)
                 ks = (1, 2, 3, 4) if n <= 4 else (2, 4)
                 for k in ks:
                     got, _ = multisentinel_first_return(
                         bands, dom, anc, words_ref, k_lanes=k, schedule="round_robin"
                     )
-                    for x in pts:
-                        ry, rw = query(ref_bands, x, words_ref)
-                        gy, gw = query(got, x, words_ref)
-                        if ry != gy or rw != gw:
-                            failures += 1
-                            raise AssertionError(f"Mismatch n={n} perm={perm} mask={mask} K={k} x={x}")
+                    if sparse.rows(got, words_ref) != ref_rows:
+                        failures += 1
+                        raise AssertionError(f"Mismatch n={n} perm={perm} mask={mask} K={k}")
                     exh_cases += 1
 
-    # 2. Seeded sparse / multicycle / multibyte stress cases (n <= 64, K in {2, 4, 8}, round_robin + random)
+    # 2. 1,000 seeded sparse / multicycle / multibyte stress cases (n <= 64, K in {2, 4, 8}, round_robin + random)
     stress_cases = 0
-    for trial in range(500):
-        n = rng.randint(4, 64)
-        dom = Domain.full(n)
-        perm = list(range(n))
-        rng.shuffle(perm)
+    for trial in range(1000):
+        n = rng.randrange(1, 65)
+        coords = sorted(rng.sample(range(n), rng.randrange(1, n + 1)))
+        targets = rng.sample(coords, len(coords))
+        labels = [rng.choice((b"", b"a", b"bc", b"\x00\xff\x01")) for _ in coords]
+        chosen = sorted(rng.sample(coords, rng.randrange(1, len(coords) + 1)))
+        dom = Domain(n, sparse.cover((x, x + 1) for x in coords))
+        anc = Domain(n, sparse.cover((x, x + 1) for x in chosen))
         words = Words()
-        bands = []
-        for i in range(n):
-            lbl = bytes([rng.randint(0, 255) for _ in range(rng.randint(1, 3))])
-            bands.append(Band(i, i + 1, perm[i] - i, words.literal(lbl)))
-        m_cnt = rng.randint(1, max(1, n // 2))
-        pts = sorted(rng.sample(range(n), m_cnt))
-        ivs = []
-        s = p = pts[0]
-        for x in pts[1:]:
-            if x == p + 1:
-                p = x
-            else:
-                ivs.append((s, p + 1))
-                s = p = x
-        ivs.append((s, p + 1))
-        anc = Domain(n, tuple(ivs))
-        ref_bands = first_return(bands, dom, anc, words)
+        bands = sparse.from_rows(coords, targets, labels, words)
+        ref_bands, _ = first_return(bands, dom, anc, words)
+        ref_rows = sparse.rows(ref_bands, words)
         for k, sched in ((2, "round_robin"), (4, "round_robin"), (8, "round_robin"), (4, "random")):
             got, _ = multisentinel_first_return(
                 bands, dom, anc, words, k_lanes=k, schedule=sched, rng=rng
             )
-            for x in pts:
-                if query(ref_bands, x, words) != query(got, x, words):
-                    failures += 1
-                    raise AssertionError(f"Stress mismatch trial={trial} K={k} sched={sched}")
+            if sparse.rows(got, words) != ref_rows:
+                failures += 1
+                raise AssertionError(f"Stress mismatch trial={trial} K={k} sched={sched}")
             stress_cases += 1
 
     # 3. Rotation spiral stress: rotation_one_anchor_1024 across K in {1, 2, 4, 8}
     n = 1024
     words = Words()
-    lit_a = words.literal(b"a")
-    lit_b = words.literal(b"b")
-    rot_bands = [Band(0, n - 1, 1, lit_a), Band(n - 1, n, -(n - 1), lit_b)]
-    dom = Domain.full(n)
-    anc = Domain(n, ((0, 1),))
-    ref_rot = first_return(rot_bands, dom, anc, words)
+    rot_bands = sparse.from_rows(list(range(n)), list(range(1, n)) + [0], [b"a"] * n, words)
+    dom = Domain(n, [(0, n)])
+    anc = Domain(n, [(0, 1)])
+    ref_rot, _ = first_return(rot_bands, dom, anc, words)
+    ref_rot_rows = sparse.rows(ref_rot, words)
     spiral_stats = {}
     for k in (1, 2, 4, 8):
         got, st = multisentinel_first_return(rot_bands, dom, anc, words, k_lanes=k, spirals=True)
-        assert query(ref_rot, 0, words) == query(got, 0, words)
+        assert sparse.rows(got, words) == ref_rot_rows
         spiral_stats[f"K={k}"] = asdict(st)
 
-    # 4. Top-3-gram BWT marked-row cases (binary & ternary n=1..=7, K in {1, 2, 4})
+    # 4. 1,538 top-3-gram BWT marked-row cases (all binary L columns n=1..=7, K in {1, 2, 4})
     top3_cases = 0
     for n in range(1, 8):
-        alph = [b"a"[0], b"b"[0]] if n <= 7 else [b"a"[0], b"b"[0], b"c"[0]]
-        for raw_tuple in itertools.product(alph, repeat=n):
-            raw = bytes(raw_tuple)
-            # Build BWT L and orig_ptr
-            rots = sorted(range(n), key=lambda i: raw[i:] + raw[:i])
-            orig_ptr = rots.index(0)
-            L = bytes(raw[(i - 1) % n] for i in rots)
-            ref_top = ref_construct(L, orig_ptr)
-            words = Words()
-            bands, dom = column_map(L, words)
-            # Build anchor domain from ref_top.l3..r3 U {orig_ptr}
-            pts = sorted(set(range(ref_top.l3, ref_top.r3)) | {orig_ptr})
-            ivs = []
-            s = p = pts[0]
-            for x in pts[1:]:
-                if x == p + 1:
-                    p = x
-                else:
-                    ivs.append((s, p + 1))
-                    s = p = x
-            ivs.append((s, p + 1))
-            anc = Domain(n, tuple(ivs))
-            for k in (1, 2, 4):
-                got, _ = multisentinel_first_return(bands, dom, anc, words, k_lanes=k)
-                # Replay from orig_ptr and verify exact byte recovery
-                cur = orig_ptr
-                out = bytearray()
-                while len(out) < n:
-                    cur, w_bytes = query(got, cur, words)
-                    out.extend(w_bytes)
-                assert bytes(out) == raw, f"BWT replay mismatch raw={raw!r} K={k}"
-                top3_cases += 1
+        dom = Domain(n, [(0, n)])
+        for column in itertools.product((0, 1), repeat=n):
+            fl, labels = column_map(column)
+            for mark in range(n):
+                ref_bands, anchors, ref_words, _, _ = ref_construct(column, mark)
+                ref_rows = sparse.rows(ref_bands, ref_words)
+                words = Words()
+                bands_in = sparse.from_rows(list(range(n)), fl, labels, words)
+                for k in (1, 2, 4):
+                    got, _ = multisentinel_first_return(bands_in, dom, anchors, words, k_lanes=k)
+                    assert sparse.rows(got, words) == ref_rows, f"Top3 mismatch col={column} mark={mark} K={k}"
+                    top3_cases += 1
 
     summary = {
         "failures": failures,
