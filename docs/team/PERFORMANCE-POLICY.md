@@ -166,6 +166,8 @@ Resolve the pending owner-decision field through the existing claim/handoff; ver
 current exact candidate/base, V2-specific evidence and all ordinary CI/bench gates.
 No new owner decision is required merely because of the 4% auxiliary target.
 
+Owner clarification, 2 December 2026 (issue #944, comment 7360664519): this is standing authority across all harnesses, not a one-off permission workflow. Do not create or retain `needs_louis` for ordinary production validation/admission already authorised by §1–2 merely because a research target failed. Resolve such stale blockers through normal claim/continuation and review paths; escalate only an actual owner-reserved exception. Preserve frozen verdicts, exact-head checks, holds and release candidate protection.
+
 
 ### 2c. Early physical target validation (owner direction, 2 December 2026)
 
