@@ -1,0 +1,14 @@
+id = "decoder-composition--segmented-inplace-lfk"
+holder = "antigravity"
+instance = "d93ed4f10b9b6912"
+session = "306afd959736"
+claimed_at = "2026-12-02T15:09:33+00:00"
+expires = "2026-12-02T19:09:33+00:00"
+owned_paths = ["research/composition-probes/segmented-inplace-lfk/"]
+mechanisms = ["segmented-inplace-lfk-contraction"]
+programmes = ["decoder-composition"]
+question = "Can in-place START-guarded LF^2/LF^k contraction (asymmetric L1-dTLB-clean Hot-K1xK2 streams and zero-extra-array in-place cascade into 16 KiB L1d unified u64 LUT) fused with Segmented 32-lane room_segments and real RLE1+CRC achieve paid end-to-end speedup over shipped Segmented on dense non-Open corpora at zero extra per-row memory?"
+draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "src/bwt.rs@e571bd7a8569b5ad14a18cd455d46caa2c661ade"]
+checkpoint = "research/segmented-inplace-lfk"
+base = "e571bd7a8569b5ad14a18cd455d46caa2c661ade"
+released = false
