@@ -1,0 +1,11 @@
+action = "merge-rle1-crc-reference"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796230415
+dep = "pr:2318@a8f783dbb1ec5bc943ef75f2a2045418f1acc96e"
+independent = false
+key = "decoder-composition--merge-rle1-crc-reference"
+next = "For investigation decoder-composition--rle1-crc-transfer-summary only: verify its hold or reacquire the same slug and mechanism, inspect exact-head checks and statuses, merge PR 2318 under head-sha gates, then release that investigation hold. No production adoption is claimed."
+priority = 2
+state = "waiting"
