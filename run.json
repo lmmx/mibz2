@@ -1,15 +1,15 @@
 {
-  "archived": 8,
+  "archived": 9,
   "attempts": 0,
   "blocked": 1,
   "custodian": "ae0798439d4849a2",
   "custody_deadline": "2026-12-02T04:52:18Z",
   "mode": "swarm",
-  "reason": "03:38Z sweep: 1 completed but NOT archivable: integration hold/permutation-product-discovery cannot be released by current tooling (finish-review recurring moved-head gap; fix recorded as idea #2192; worker incidents 2026-12-02T032223Z-bb83de, 2026-12-02T032945Z-fa6096); 1 running (decoder-composition #2181 CI); native archives=8; verified terminal retirements=0; outstanding custody=2",
+  "reason": "03:44Z sweep: decoder-composition completed and archived (flag false, #2181 merged); 1 completed-but-blocked remains: hold/permutation-product-discovery (phase integration, released=false) unreleasable pending idea #2192 frontier.py fix; native archives=9; verified terminal retirements=0; outstanding custody=1",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T02:52:18Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-02T03:38:50Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T03:44:33Z"
 }
