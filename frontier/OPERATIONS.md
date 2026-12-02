@@ -12,7 +12,7 @@ The common execution contract is [README.md](README.md). This runbook retains th
   in `error` or `pending` on the head is not green, whatever the check runs say. (#351 was
   merged at 16:2x on 10 November with pre-commit.ci's class B error still on its head; the
   re-run passed minutes later.)
-- **Run only relevant heavy checks.** The Test and CI workflows classify the complete Git diff using `.github/ci_scope.py`. A prose/frontier-data-only change keeps applicable lightweight checks and site checks but skips the decoder suite and packaging matrix. Unknown, mixed, code/tool/workflow/fixture changes, manual runs and release tags retain the full applicable suites. This is automated scope, not an agent-by-agent waiver.
+- **Run only relevant heavy checks.** The Test and CI workflows classify the complete Git diff using `.github/ci_scope.py`. A prose/frontier-data-only change keeps applicable lightweight checks and site checks but skips the decoder suite and packaging matrix. A change confined to frontier operational tooling (`frontier/tools/*.py`) and its dedicated tests, plus prose, runs frontier.yml's regression suites and skips the same; one confined to the workstation queue and submission tooling runs only Test's `submit` job, and the benchmark workflows ignore it. Unknown or mixed-scope changes, decoder/packaging/fixture, classifier and workflow changes, manual runs and release tags retain the full applicable suites. This is automated scope, not an agent-by-agent waiver.
 
 - **When not to wait for CI** (Louis, 17 November 2026; the third case 18 November 2026). In these
   cases a PR merges without waiting for some or all of its CI, with the head-sha checks still
