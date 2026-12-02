@@ -11,4 +11,4 @@ question = "Can a bounded-length periodic min-plus transfer compute the exact fi
 draws_on = ["frontier/atlas/products/2026-12-02-shortcut-dispatch-oracle.md@c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"]
 checkpoint = "research/periodic-shortcut-dispatch"
 base = "c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"
-released = false
+released = true
