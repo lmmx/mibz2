@@ -9,3 +9,6 @@ key = "decoder-composition--mtf-symbolic-chunks-integration"
 next = "Resume existing investigation decoder-composition--mtf-symbolic-chunks (not the programme); verify exact PR head, applicable checks and legacy statuses; run pre/post exact-head merge gates, squash PR 2304 with explicit attribution-safe message, release. Research/evidence complete; native performance unmeasured."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "0fdca50f647a"
+waiter_until = 1796229334
