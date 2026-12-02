@@ -163,6 +163,51 @@ class LiveAdapterTests(unittest.TestCase):
         self.assertEqual(relieved["eligible"], {})
         self.assertIn("ordinary research is eligible", p.frontier_lines(relieved)[0])
 
+    def test_overdue_run_attracts_one_cheap_report_then_contains_itself(self):
+        """workstation-duration-pressure: one root per exact pin; reported -> owner-only."""
+        run = {"recipe": "r", "pin": self.H, "state": "overdue", "started": "2026-12-01T19:14:40Z",
+               "ratio": 2.4, "incidents": []}
+        runs = {"state": "known", "runs": [run]}
+        sig, remedies, issues = p.duration_signals(runs)
+        self.assertEqual((issues, remedies), ([], {("r", self.H): f"record-overrun:r:{self.H}"}))
+        led = p.workstation_ledger({"state": "runnable", "runnable": [("r", self.H)]})
+        roots = p.queue_signals(led, remedies)  # replaces the generic wait, never a second root
+        self.assertEqual([s.key for s in roots], [f"workstation:r:{self.H}"])
+        out = p.sensed_frontier(roots, claims=self.claims, all_holds={}, live=_live)
+        self.assertEqual(list(out["eligible"]), [f"record-overrun:r:{self.H}"])
+        self.assertIn("--record-overruns", out["actions"][f"record-overrun:r:{self.H}"].reason)
+        # once reported, only owner-only inspection remains: no participant is attracted
+        sig, remedies, _ = p.duration_signals({"state": "known",
+                                               "runs": [dict(run, incidents=["x.md"])]})
+        out = p.sensed_frontier(p.queue_signals(led, remedies), claims=self.claims,
+                                all_holds={}, live=_live)
+        self.assertEqual(out["eligible"], {})
+        self.assertIn("owner-only workstation inspection", out["blocked"][0][1])
+        self.assertIn("independent research is unaffected", out["blocked"][0][1])
+        # an unreadable incident record or unknown telemetry is unknown, never an action
+        self.assertEqual(p.duration_signals({"state": "known", "runs": [dict(run, incidents=None)]})[0], [])
+        self.assertEqual(p.duration_signals({"state": "unknown", "reason": "x"})[2],
+                         ["run durations unknown (x)"])
+
+    def test_missing_publication_is_owner_only_and_unread_evidence_follows_its_claim(self):
+        runs = {"state": "known", "runs": [
+            {"recipe": "r", "pin": self.H, "state": "ended-no-evidence", "started": "t"},
+            {"recipe": "s", "pin": self.H, "state": "running", "started": "t"},
+            {"recipe": "u", "pin": self.H, "state": "evidenced", "started": "t"}]}
+        sig, _, _ = p.duration_signals(runs, unread=[("q", self.H, ["q/run-1"])],
+                                       owners={"q": "producing"})
+        self.assertEqual(sorted(s.action for s in sig),
+                         ["claim:producing", f"submit-bundle:r:{self.H}"])
+        out = p.sensed_frontier(sig, claims=self.claims, all_holds=self.holds, live=_live)
+        self.assertEqual(out["eligible"], {})  # the owning claim is held: attraction attenuated
+        reasons = " ".join(r for _, r in out["blocked"])
+        self.assertIn("never a rerun", reasons)
+        self.assertIn("held by c", reasons)
+        free = p.sensed_frontier(p.duration_signals(runs, [("q", self.H, ["q/run-1"])],
+                                                    {"q": "open-free"})[0],
+                                 claims=self.claims, all_holds={}, live=_live, can={"shell"})
+        self.assertEqual(list(free["eligible"]), ["claim:open-free"])
+
     def test_outstanding_pins_are_waits_and_unknown_queue_is_unknown(self):
         led = p.workstation_ledger({"state": "runnable", "runnable": [("r", self.H)]})
         out = p.sensed_frontier(p.queue_signals(led, {}), claims=self.claims,

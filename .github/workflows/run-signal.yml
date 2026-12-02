@@ -19,12 +19,12 @@ on:
   workflow_dispatch:
     inputs:
       signal:
-        description: "ready, hold, clear (delete both tags), or reconcile (decide run requests now)"
+        description: "ready, hold, clear (delete both tags), reconcile (decide run requests now), or retire (guarded batch delete of exact read-back bare ready tags)"
         required: true
         type: choice
-        options: [ready, hold, clear, reconcile]
+        options: [ready, hold, clear, reconcile, retire]
       recipe:
-        description: "the recipe, e.g. bench-pipelined-default (any value for reconcile)"
+        description: "the recipe, e.g. bench-pipelined-default (any value for reconcile; for retire, space-separated recipe@sha pairs from `frontier.py workstation`)"
         required: true
         type: string
       sha:
@@ -37,7 +37,9 @@ permissions:
 
 jobs:
   signal:
-    if: github.event_name == 'workflow_dispatch' && inputs.signal != 'reconcile'
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.signal != 'reconcile'
+      && inputs.signal != 'retire'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +78,61 @@ jobs:
             got=$(git ls-remote --tags origin "refs/tags/ready/$RECIPE" | awk '{print $1}')
             [[ "$got" == "$SHA" ]] || { echo "::error::ready/$RECIPE is at '${got:-nothing}' on origin, not $SHA"; exit 1; }
           fi
+
+  retire:
+    # Batched retirement of exact ready tags whose evidence has returned and been read back
+    # (frontier.py workstation's plan). Each pair is deleted only if, at that moment, the tag
+    # still names exactly that commit (a compare-and-swap: --force-with-lease on the delete, so
+    # a newer pin set meanwhile survives), no hold/ tag exists for the recipe, the default
+    # branch's queue has no line for it (a queued tag is a live run signal), and some branch
+    # still contains the commit (a tag that alone keeps measured code reachable stays). Each pair stands
+    # alone: a refusal is reported and the rest go on; nothing else is touched. History stays:
+    # the commits, the evidence bundles (which record their pins) and the queue's git history.
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.signal == 'retire'
+      && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: run-requests
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # every branch's history (no blobs): a tag is retired only if a branch still keeps
+          # its commit reachable, so retiring never orphans the exact code a bundle measured
+          fetch-depth: 0
+          filter: blob:none
+      - name: Retire exact read-back ready tags
+        env:
+          PAIRS: ${{ inputs.recipe }}
+        run: |
+          set -uo pipefail
+          queued=$(grep -v '^[[:space:]]*#' bench/workstation-queue.txt | awk 'NF >= 2 {print $1}')
+          refused=0; n=0
+          for pair in $PAIRS; do
+            recipe=${pair%@*}; sha=${pair#*@}
+            if [[ ! $recipe =~ ^[a-z0-9][a-z0-9-]*$ || ! $sha =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::warning::$pair: not recipe@full-sha; skipped"; refused=1; continue
+            fi
+            if grep -qx -- "$recipe" <<<"$queued"; then
+              echo "::warning::$recipe: still queued on the default branch; not retired"; refused=1; continue
+            fi
+            refs=$(git ls-remote --tags origin "refs/tags/ready/$recipe" "refs/tags/hold/$recipe") \
+              || { echo "::warning::$recipe: origin unreadable; not retired"; refused=1; continue; }
+            if grep -q "refs/tags/hold/$recipe\$" <<<"$refs"; then
+              echo "::warning::$recipe: on hold; not retired"; refused=1; continue
+            fi
+            if [[ -z $(git for-each-ref --contains "$sha" --count=1 refs/remotes/origin 2>/dev/null) ]]; then
+              echo "::warning::$recipe: no branch keeps $sha reachable; the tag stays for provenance"; refused=1; continue
+            fi
+            if git push --force-with-lease="refs/tags/ready/$recipe:$sha" origin ":refs/tags/ready/$recipe"; then
+              echo "retired ready/$recipe at $sha"; n=$((n + 1))
+            else
+              echo "::warning::ready/$recipe: not at $sha any more (or already gone); left as it is"; refused=1
+            fi
+          done
+          echo "retired $n tag(s); refusals are listed above"
+          exit $refused
 
   reconcile:
     # scheduled runs use the default branch's copy of this file and of bench/run_requests.py;

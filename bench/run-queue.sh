@@ -12,11 +12,20 @@
 # an entry runs in its own checkout through that repository's own bench/await-submit.sh (read
 # from its origin's default branch) and its own `just submit`. Nothing is shared but the machine.
 #
-# An entry is a line "<recipe> <branch> [args=A,B] <what it measures>": the optional args= column
-# is passed to the waiter as --args A,B (as wikidata-pq's queue uses it).
+# An entry is a line "<recipe> <branch> [args=A,B] [expect=25m] <what it measures>": the
+# optional args= column is passed to the waiter as --args A,B (as wikidata-pq's queue uses it);
+# the optional expect= column (either order) is the run's upper expected duration, which the
+# waiter reads itself for its observational overrun watcher (bench/await-submit.sh).
 #
 # --hours N waits up to N hours for each entry's ready tag (default 0: run what is ready
 # now, and skip the rest). An entry that already ran here, or is on HOLD, is skipped.
+# Every pass, the first included, reads each repository's tags once and skips an entry whose
+# exact ready pin already has a ran/ marker here without starting its waiter; the skips are
+# logged as one grouped line per repository, never one refusal per entry. A marker whose run
+# never recorded its end (ran/<recipe>-<sha>/exit, written by the waiter) is listed apart: an
+# attempt without a recorded outcome, whose evidence may be missing, is not completed work.
+# An entry whose ready tag is unset or held still goes to its waiter, which waits for it
+# under --hours or reports it not ready or on hold, as before.
 #
 # Sharing the machine: the repositories take turns, in the order listed. In its turn a
 # repository runs at most one entry (it skips past entries that are not ready, on hold or
@@ -128,7 +137,7 @@ indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3;
 
 # Per repository i: its checkout, name, state directory, origin's default branch, waiter
 # (a copy of its bench/await-submit.sh from that branch), queue entries, and this pass's to-do.
-R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=()
+R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=()
 summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=()
 label() { ((multi)) && printf '[%s] ' "${R_NAME[$1]}"; return 0; }
 refuse_repo() { say "REFUSED: $1"; summary+=("$1"); }
@@ -176,17 +185,68 @@ read_queue() {
   # grep exits 1 on a queue of comments only; that is an empty queue, not a failure
   # each entry as "recipe branch args", args being - when the line has no args= column
   R_ENTRIES[i]=$( { grep -v '^[[:space:]]*#' <<<"$queue" || true; } \
-    | awk 'NF>=2 {a = ($3 ~ /^args=./) ? substr($3, 6) : "-"; print $1, $2, a}')
+    | awk 'NF>=2 {a = "-"; for (k = 3; k <= 4 && k <= NF; k++) if ($k ~ /^args=./) a = substr($k, 6)
+                  print $1, $2, a}')
+}
+# Repository i's ready/ and hold/ tags on origin, read once for a pass (0 when read). A failed
+# read leaves R_TAGS[i] unset, so ready_of asks origin for each recipe as before.
+read_tags() {
+  local i=$1 refs
+  unset 'R_TAGS[i]'
+  cd "${R_DIR[i]}" || return 1
+  refs=$(git ls-remote --tags origin 'refs/tags/ready/*' 'refs/tags/hold/*' 2>/dev/null) || return 1
+  R_TAGS[i]=$refs
 }
 # The commit ready/<recipe> names, or nothing when it is unset or hold/<recipe> is set
-# (run in the repository's checkout).
+# (run in the repository's checkout; $2, when given, is the repository's index for its tags).
 ready_of() {
   local refs
-  refs=$(git ls-remote --tags origin "refs/tags/ready/$1" "refs/tags/ready/$1^{}" \
-           "refs/tags/hold/$1" 2>/dev/null) || return 0
-  grep -q "refs/tags/hold/$1\$" <<<"$refs" && return 0
-  awk -v p="refs/tags/ready/$1^{}" -v r="refs/tags/ready/$1" \
-      '$2==p {pk=$1} $2==r {pl=$1} END {print (pk ? pk : pl)}' <<<"$refs"
+  if [[ -n ${2:-} && -n ${R_TAGS[$2]+set} ]]; then
+    refs=${R_TAGS[$2]}
+  else
+    refs=$(git ls-remote --tags origin "refs/tags/ready/$1" "refs/tags/ready/$1^{}" \
+             "refs/tags/hold/$1" 2>/dev/null) || return 0
+  fi
+  awk -v h="refs/tags/hold/$1" -v p="refs/tags/ready/$1^{}" -v r="refs/tags/ready/$1" \
+      '$2==h {held=1} $2==p {pk=$1} $2==r {pl=$1}
+       END {if (!held) print (pk ? pk : pl)}' <<<"$refs"
+}
+# Repository i's entries for its first pass: every entry, less those whose exact ready pin
+# already ran here (named on stdout as "skip <recipe> <ready> <ended|unended>" lines, which
+# first_pass turns into one grouped log line). Unset or held entries still go to the waiter.
+first_entries() {
+  local i=$1 recipe branch args ready
+  cd "${R_DIR[i]}" || return 0
+  read_tags "$i" || { sed 's/$/ /' <<<"${R_ENTRIES[i]}"; return 0; }
+  while read -r recipe branch args; do
+    [[ -z "$recipe" ]] && continue
+    ready=$(ready_of "$recipe" "$i")
+    if [[ -n "$ready" && -e ${R_STATE[i]}/ran/$recipe-$ready ]]; then
+      if [[ -e ${R_STATE[i]}/ran/$recipe-$ready/exit ]]; then
+        echo "skip $recipe $ready ended"
+      else
+        echo "skip $recipe $ready unended"
+      fi
+      continue
+    fi
+    echo "$recipe $branch $args $ready"
+  done <<<"${R_ENTRIES[i]}"
+}
+# Log repository i's skipped already-run pins as one grouped line (and the unended apart).
+report_skips() {
+  local i=$1 skips=$2 ended unended
+  [[ -n $skips ]] || return 0
+  ended=$(awk '$4 == "ended" {printf "%s%s", sep, $2; sep = ", "}' <<<"$skips")
+  unended=$(awk '$4 == "unended" {printf "%s%s@%s", sep, $2, substr($3, 1, 12); sep = ", "}' <<<"$skips")
+  local n; n=$(grep -c . <<<"$skips")
+  say "$(label "$i")skipped $n entr$( ((n == 1)) && echo y || echo ies) whose exact ready pin already ran here (no waiter started)"
+  summary+=("$(label "$i")already ran here at their ready pins, skipped: $n")
+  if [[ -n $unended ]]; then
+    say "$(label "$i")  of which with no recorded end (attempted; outcome and evidence unconfirmed here): $unended"
+    summary+=("$(label "$i")attempted here with no recorded end (check its evidence; never rerun): $unended")
+  fi
+  [[ -n $ended ]] && say "$(label "$i")  $ended"
+  return 0
 }
 # Repository i's entries whose ready tag is set, with no hold, at a commit not yet run on this
 # machine (no marker in its ran/, which the waiter makes just before a run), and not already
@@ -194,9 +254,10 @@ ready_of() {
 new_entries() {
   local i=$1 recipe branch args ready
   cd "${R_DIR[i]}" || return 0
+  read_tags "$i"
   while read -r recipe branch args; do
     [[ -z "$recipe" ]] && continue
-    ready=$(ready_of "$recipe")
+    ready=$(ready_of "$recipe" "$i")
     [[ -n "$ready" && ! -e ${R_STATE[i]}/ran/$recipe-$ready ]] || continue
     [[ -n "${tried[$i $recipe-$ready]:-}" ]] && continue
     echo "$recipe $branch $args $ready"
@@ -254,7 +315,8 @@ gather_new() {
   return $any
 }
 
-# The first pass: every entry of every repository's queue, through its waiter.
+# The first pass: every entry of every repository's queue, through its waiter, except those
+# whose exact ready pin already ran here (skipped mechanically, as later passes do).
 for i in "${!R_DIR[@]}"; do
   if ! read_queue "$i"; then
     ((multi)) || exit 5
@@ -267,7 +329,9 @@ for i in "${!R_DIR[@]}"; do
   else
     say "$(label "$i")queue:"; indent <<<"${R_ENTRIES[i]}"
   fi
-  R_TODO[i]=${R_ENTRIES[i]}
+  todo=$(first_entries "$i")
+  report_skips "$i" "$(grep '^skip ' <<<"$todo" || true)"
+  R_TODO[i]=$(grep -v '^skip ' <<<"$todo" | sed 's/ *$//' || true)
 done
 if ! ((served)); then
   say "no repository could be served: nothing was run"
