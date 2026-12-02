@@ -1,10 +1,10 @@
 id = "decoder-composition-capability"
 holder = "antigravity"
-instance = "ffdbd20c8c042d39"
-session = "27cab09b3378"
-claimed_at = "2026-12-02T10:13:05+00:00"
-expires = "2026-12-02T18:13:05+00:00"
+instance = "c82860678dc9e3ad"
+session = "3a3fbcdf8f5c"
+claimed_at = "2026-12-02T14:57:10+00:00"
+expires = "2026-12-02T22:57:10+00:00"
 owned_paths = ["research/decoder-composition/"]
 mechanisms = ["decoder-composition-research-harness"]
-base = "bff974f7150bed44556e90f88af59c941e845613"
-released = true
+base = "4506ffb56623d8329729e1c764a0b01cf3031473"
+released = false
