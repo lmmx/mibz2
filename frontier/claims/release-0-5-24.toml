@@ -1,0 +1,40 @@
+id = "release-0-5-24"
+title = "Release 0.5.24: the Segmented scratch arena with decoupled flush (#2341, 17% less text memory)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+pr = 0
+candidate_pin = "4806dd53761e9683208bef209b1a1e68aacb5310"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", ".just/bench.just", "examples/ab.rs", "tests/recalibrate_arms.rs", "bench/workstation-queue.txt"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.24 by `docs/RELEASING.md`, step by step. One default-path software commit has merged to `master` since `v0.5.23` (`76f3a3ae8208501a0b73db6a90f485efc3deaea6`):
+- `#2341` (`ff7a43d2d0`): the Segmented fallback walk's per-segment growing scratch becomes one flat arena of 512-byte chunks linked per segment, with full 256-step room-walk tiles and a decoupled flush (`src/bwt.rs`, `src/coop.rs`, `src/runs.rs`, `src/parallel.rs`, `src/trace.rs`). Admitted under PERFORMANCE-POLICY §2 "A memory gain is a gain": CI paired bench text/1 peak RSS -16.8%, wall -4.3%; Wikidata/1 RSS -11.7%; no primary loss; independent B5 review with no objection.
+
+The other `src/` change since v0.5.23, `cc2dfab6bc` (`src/open.rs`, `src/ideal/construction.rs`), is gated behind the `ideal-construction` research feature and is not on the default path.
+
+Path classification (`bench/release_preflight.py classify_paths`, 2 December 2026, over every `src`/`Cargo.toml`/`pyproject.toml` path changed since v0.5.23) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/bwt.rs`, `src/coop.rs`, `src/runs.rs`, `src/parallel.rs` are worker-cost). The candidate is master `4806dd53761e9683208bef209b1a1e68aacb5310` (performance inputs byte-identical to `ff7a43d2`). For it: run the §3.1/§3.2 CI checks, the §5c worker-count recalibration (0.5.23's r3 design, re-pinned), the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.23`), publish `v0.5.24` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs. Until publication, defer merges that change `src/`, `Cargo.*`, `pyproject.toml` or `python/` (RELEASING §2a stabilisation).
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. Opened 2 December 2026 when `frontier.py check` reported release due: 1 software commit on master since v0.5.23 (#2341, a §2 memory gain) and no live release claim.
+"""
+stop_test = """
+Frozen before data: done when (1) `master` is green (`Test`, `Fingerprint`, `Documentation site`); (2) the §3.2 paired CI `Benchmark` of `v0.5.23` against `master` has run and its CPU is named; (3) the §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed; (4) the §5c recalibration has a recorded verdict on the pinned candidate; (5) `python3 bench/release_preflight.py verify` passes on the pinned `v0.5.24` candidate against `v0.5.23`, including the §3.5 physical i9 preflight bundle SHA-256 verification; (6) `Deploy Release` (`bump = patch`) has published the crate and Python package, both verified on crates.io, PyPI and docs.rs; (7) the post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs of `v0.5.24` are queued on the i9 and recorded in `CHANGELOG.md` when they return; (8) a completion delta is committed. The release is described strictly by measured numbers, never targets or projections.
+"""
+done_when = """
+0.5.24 published, verified on crates.io/PyPI/docs.rs, `CHANGELOG.md` updated from measured benches, post-tag i9 runs queued (and recorded when returned), and completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2341",
+  "frontier/claims/segmented-scratch-rss-trim-rescue.toml",
+  "frontier/claims/release-0-5-23.toml",
+]
