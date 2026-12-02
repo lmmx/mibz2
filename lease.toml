@@ -1,0 +1,11 @@
+id = "devbox-rustup-prewarm"
+holder = "antigravity"
+instance = "62e727e04ff17802"
+session = "30b2c596ef5f"
+claimed_at = "2026-12-02T10:23:09+00:00"
+expires = "2026-12-02T18:23:09+00:00"
+owned_paths = []
+mechanisms = []
+base = "1292cdeffd3ebbaf86f1f0f286acba9e0ce1d580"
+released = false
+purpose = "consolidation"
