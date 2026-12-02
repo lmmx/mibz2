@@ -1,7 +1,7 @@
 id = "finish-review-recurring-moved-head"
 holder = "codex"
 instance = "6c884ab24486ebd6"
-session = "e2ea00728831"
+session = "ad601916bcc7"
 claimed_at = "2026-12-02T15:48:31+00:00"
 expires = "2026-12-02T23:58:09+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
@@ -9,7 +9,7 @@ mechanisms = ["integration-release-moved-head"]
 base = "d396b6d97cdbecf5447bbecf07d32f65cf6aee38"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 2285
 pr_head = "a3c67d3359109d8c48e60b941c6fa1904b9b5232"
 producer_instance = "9607e4737ddcc03c"
