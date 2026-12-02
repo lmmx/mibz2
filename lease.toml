@@ -1,11 +1,10 @@
-id = "preflight-pinned-text"
+id = "synthesise"
 holder = "codex"
-instance = "613832ad1af90df5"
-session = "50745f9ab414"
-claimed_at = "2026-12-02T10:44:21+00:00"
-expires = "2026-12-02T18:44:21+00:00"
+instance = "0ab8dc7eacded0b3"
+session = "96179afd9a8b"
+claimed_at = "2026-12-02T10:44:33+00:00"
+expires = "2026-12-02T18:44:33+00:00"
 owned_paths = []
 mechanisms = []
 base = "7234284b5ec30af41f4a036b8b75bdbd9f0cabdf"
 released = false
-purpose = "consolidation"
