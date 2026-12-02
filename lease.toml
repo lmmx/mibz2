@@ -11,4 +11,4 @@ question = "Using exact KineticMongeSweep (with per-slab penalty alpha to suppre
 draws_on = ["frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md@2f59b48b0020f68502809790d4c103fb0528069e", "research/permutation-product-probes/near-monge-partitions/src/lib.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
 checkpoint = "research/coarse-near-monge-consumer"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
-released = false
+released = true
