@@ -1,0 +1,10 @@
+id = "labelled-interval-capability"
+holder = "codex"
+instance = "7909c922c249e602"
+session = "c8908a811ea0"
+claimed_at = "2026-12-02T01:35:50+00:00"
+expires = "2026-12-02T09:35:50+00:00"
+owned_paths = ["research/labelled-interval-contracts/"]
+mechanisms = ["labelled-interval-contract-reference"]
+base = "6dadb1630b66595778abf9dfc12c797a7e37ee1a"
+released = false
