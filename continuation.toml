@@ -1,0 +1,11 @@
+action = "integrate-narrowed-idea"
+by = "codex"
+claim = "segmented-scratch-decoupled-flush-rescue"
+critical = false
+declared_at = 1796206612
+dep = "pr:2205@8cf1cc62f4e50d819b532601e1d9296b48af16b5"
+independent = true
+key = "segmented-scratch-decoupled-flush-rescue--integrate-narrowed-idea"
+next = "Independent checkout: take-review segmented-scratch-decoupled-flush-rescue --pr 2205 --head 8cf1cc62f4e50d819b532601e1d9296b48af16b5 --by AGENT; verify exact integration hold, review card-plus-delta and frozen-stop equality, merge under exact-head gates, then finish-review and disposition this continuation. Idea remains unadmitted; no implementation under consolidation."
+priority = 2
+state = "waiting"
