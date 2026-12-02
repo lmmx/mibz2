@@ -1,0 +1,14 @@
+id = "decoder-composition--parallel-fused-open-pipeline"
+holder = "antigravity"
+instance = "047861c6aa4a10b8"
+session = "f9a5bc72d0d0"
+claimed_at = "2026-12-02T15:32:09+00:00"
+expires = "2026-12-02T17:32:09+00:00"
+owned_paths = ["research/composition-probes/parallel-fused-open-pipeline/"]
+mechanisms = ["parallel-fused-scan-mtf-open-pipeline", "zero-replay-midblock-open-bailout"]
+programmes = ["decoder-composition"]
+question = "Can composing parallel magic-indexed bitstream scanning with zero-Vec<u16>/zero-CAP127 chunk-fused Huffman->MTF->Open-band construction, zero-replay mid-block bailout to Segmented, and disjoint-slab 4-lane forward emission + slab-local zero-stitch AVX2 RLE1+CRC32 beat shipped mibz2 end-to-end on real Open-regime and guard corpora without regressing text/random?"
+draws_on = ["research/fused-scan-mtf@2f59b48b0020f68502809790d4c103fb0528069e", "research/parallel-bitstream-scan@2f59b48b0020f68502809790d4c103fb0528069e", "src/open.rs@2f59b48b0020f68502809790d4c103fb0528069e", "src/open/lanes.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
+checkpoint = "origin/research/parallel-fused-open-pipeline"
+base = "2f59b48b0020f68502809790d4c103fb0528069e"
+released = false
