@@ -1,9 +1,9 @@
-id = "pulse-durable-terminal-receipts"
+id = "scanner-post-a3-direct-u8-avx2"
 holder = "codex"
-instance = "ce405d13a8c8acbf"
-session = "b1fbc321ed01"
-claimed_at = "2026-12-02T10:17:53+00:00"
-expires = "2026-12-02T18:17:53+00:00"
+instance = "c7bf60ad490a181b"
+session = "3119acdf143d"
+claimed_at = "2026-12-02T10:18:09+00:00"
+expires = "2026-12-02T18:18:09+00:00"
 owned_paths = []
 mechanisms = []
 base = "e52cb3e7c93cfda82cc1a5128851c2836b593014"
