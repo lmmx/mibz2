@@ -41,3 +41,12 @@ stop on unrepaired exactness failure or budget. Pin source before running;
 preserve original results and append corrections rather than overwrite them.
 Costs must include summary construction, all records, prefix scans, second
 pass emission, external encoded storage, output and checked integer widths.
+
+## Post-run extension, frozen before the second run
+
+Run 1 (`edb73114`, `data/run1.json`) passes every original check. Extend the
+same exact operation with binary powering for repeated encoded words, no new
+performance hypothesis. Check repeats 0..16 on reduced words through length 5
+against independent dense expansion, and a zero-word repeat count 2^80 without
+materialising that input. This tests the distinction between exact integer
+arithmetic and any prospective u64 packing. Preserve Run 1 unchanged.

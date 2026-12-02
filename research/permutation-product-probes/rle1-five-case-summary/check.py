@@ -8,7 +8,7 @@ import resource
 import subprocess
 import time
 
-from summary import IDLE, chunk_seeds, compose, emit, finished, summarize
+from summary import IDLE, chunk_seeds, compose, emit, finished, power, summarize
 
 
 def dense(word, state):
@@ -133,6 +133,24 @@ def main():
             counts['invalid_rejections'] += 1
         else:
             raise AssertionError(bad)
+    counts['power_checks'] = 0
+    for word, summary in cache.items():
+        if len(word) <= 5:
+            for repetitions in range(17):
+                repeated = power(summary, repetitions)
+                for state in reduced_states:
+                    assert repeated.apply(state) == dense(word * repetitions, state)
+                    counts['power_checks'] += 1
+    huge_repetitions = 2 ** 80
+    huge = power(summarize(bytes(5)), huge_repetitions)
+    assert huge.apply() == (IDLE, 4 * huge_repetitions)
+    for bad in [-1, True, 1.5]:
+        try:
+            power(summarize(b'a'), bad)
+        except ValueError:
+            counts['invalid_rejections'] += 1
+        else:
+            raise AssertionError(bad)
     elapsed = time.process_time() - start
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     assert elapsed <= 180 and rss <= 256 * 1024
@@ -141,6 +159,7 @@ def main():
         counts=counts, failures=0, seed=20261202,
         full_byte_fixtures=len(fixtures), all_state_count=len(full_states),
         nonsynchronizing_lengths=100, cpu_seconds=elapsed, max_rss_kib=rss,
+        huge_repetitions=huge_repetitions, huge_decoded_length=huge.apply()[1],
         source_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
         sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                 for p in (root / 'summary.py', root / 'check.py')},

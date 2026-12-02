@@ -102,3 +102,17 @@ def chunk_seeds(summaries, state=IDLE):
         state, length = summary.apply(state)
         offset += length
     return seeds, state, offset
+
+
+def power(summary, repetitions):
+    """Action of a repeated encoded word, in logarithmically many compositions."""
+    if type(repetitions) is not int or repetitions < 0:
+        raise ValueError("repetitions must be a nonnegative integer")
+    result = Summary(None, ())
+    while repetitions:
+        if repetitions & 1:
+            result = compose(result, summary)
+        repetitions >>= 1
+        if repetitions:
+            summary = compose(summary, summary)
+    return result
