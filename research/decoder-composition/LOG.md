@@ -345,3 +345,63 @@ Against production's **own** plan for 4 threads (`mibz2::decode_parallel(data, 4
    - **PASS (Dense regime, V11 vs `ctrl_seg_1t` on `text`):** combined block-level (`invBWT + RLE1 + CRC32`) JCC-32B CPU ratio `<= 0.92` (95% CI upper `< 0.96`) on `text`, `random`/`records` `<= 1.03`, and `VmHWM <= 1.02x` `ctrl_seg_1t`.
    - **RESCUE:** if a variant beats its control in one regime or on memory while lazy dispatch/cache misses/recomputation erase the gain elsewhere, diagnose the exact cost driver from census counters and test one distinct bounded refinement within the 1.5 h session cap.
    - **SCOPED OBSTRUCTION / STOP:** if lazy dispatch, directory lookup, cache misses, recomputation, or tandem-check overhead exceeds eliminated materialization/traversal across all tested V9–V11 mechanisms (JCC-32B combined block-level ratio `>= 0.98` on both Open `wikidata` vs `ctrl_open_1t` and dense `text` vs `ctrl_seg_1t`), record the exact paid cost breakdown, cache/memory ledger, and conditional complementary scanner/worker implication under `frontier/DECODER.md` without claiming a win.
+
+#### V9–V11 Results (exactness, census, paired block-level & whole-stream timings, and process `VmHWM`)
+
+- **Frozen pre-data contract commit:** `33bf605fef7dd1b421640a2a4bed1b9e337606a3`.
+- **Reproducible `#![forbid(unsafe_code)]` crate:** `research/decoder-composition/demand-driven/` (zero `unsafe`, zero external dependencies beyond `mibz2` with `features = ["moonshot"]` for read-only `Runs::records()`; passes `cargo fmt --check`, `cargo clippy --release --all-targets -- -D warnings`, and `cargo test --release`).
+- **Rule 1 Exactness & Contract Gate — PASS (100%, 0 failures):**
+  - `cargo test --release` (`4/4` PASS):
+    - `exhaustive_all_5913_finite_bijections_two_sided_certification`: all `5,913` finite bijections ($n = 1..=7$), every `orig_ptr`, $\tau \in \{2, 3\}$ (multi-cycle, periodic, boundary truncation), `0` failures;
+    - `exhaustive_binary_and_ternary_columns_all_kernels`: `>24,000` exhaustive binary ($n = 1..=10$) and ternary ($n = 1..=6$) columns × all `orig_ptr` × all 9 kernels (`V9a/V9b`, `V10`, `V11a/V11b`), `0` failures;
+    - `seeded_multilane_periodic_and_stream_rle_crc_stress`: `200` seeded periodic/multi-cycle/run-heavy columns ($n \in [260, 1160]$) across all 9 kernels + direct `RleCrcStream` parity (`Ok` and `Err(RunUnfinished)`), `0` failures;
+    - `rle_crc_stream_exact_across_splits_and_adversarial`: exact RLE1 + CRC32 + `RunUnfinished` parity across 13 chunk split sizes (`1..4096` B), `0` failures.
+  - `demand-driven check /tmp/dc-demand-corpora/gen1`: **`502/502` PASS** across all `7` corpora (`wikidata` 209.7 MB / 431 blocks, `text`, `random`, `records`, `runs`, `pattern`, `onebyte`) × `13` arms (+ `v9a_stream_t2` block path) + `31` deterministic adversarial/malformed `.bz2` streams × `13` arms (byte-identical and `ErrorKind`-identical).
+
+- **Untimed structural & demand-cache census (`results/2026-12-02-v9v11-census.txt`, `gen4`):**
+  - **V9 (`DemandFlKernel`, `128 KiB` bounded `4,096`-slot cache):** on `wikidata` (`233` Open blocks, `15.14M` maximal runs), `v9a_t2` hits `22.47%` of bytes (`v9a_t4` `26.27%`, `v9b_4l_t2` `20.22%`) and retains `10.08M` shortcuts (`~43k/block` competing for `4,096` slots -> 10× cache oversubscription), leaving `162.6M` traced tile-directory steps (`154.6M` at `TAU=4`). On `text` (`11` admitted / `4` fallback blocks), `v9a_t4` hits `29.24%` of bytes.
+  - **V10 (`SelectiveOpenKernel`, forward-`FL` Open + lazy sentinel):** on `wikidata` (`233` Open blocks, `m = 26.57M` retained rows):
+    - `v10_eager_t1` (`TAU = 1`): `1,533,412` dict words, `1.17M` (`4.39%`) overflow lazy rows (`24.75M` lazy steps), tracked scratch `6,662.2 KiB`;
+    - `v10_lazy_t2` (`TAU = 2`, **zero recomputation** on width-1 singletons!): cuts dict words **`-56.0%`** (`674,556` words) and tracked scratch `-602 KiB` (`6,060.2 KiB`); ONLY **`5.87%`** of retained rows (`1.56M`) go lazy, yet they carry **`89.24M` thick-strip steps (`42.6%` of Wikidata's 209.7 MB, mean `57.2` steps per singleton!)**;
+    - `v10_lazy_t4` (`TAU = 4`): cuts dict words **`-77.9%`** (`338,446` words, `5,931.2 KiB`), pushing `8.32%` of rows (`2.21M`) lazy with `119.99M` lazy steps (now paying 2×–3× recomputation on width-2/3 bands).
+  - **V11 (`DemandTandemKernel`, `64 KiB` bounded `4,096`-entry unified-tag16 dict):** `random`/`records` have `0–2` tandem triggers and `0` patched rows; `text` saturates all `3,840` shortcut slots on `15/15` blocks (`57,600` dict entries -> `11.01%` shortcut bytes for `v11b_4l_s7`); `wikidata` saturates `894.7k` entries -> **`29.08%`** shortcut bytes (`61.0 MB`).
+
+- **Matched block-level paid timings (`invBWT + RLE1 + CRC32`, `CLOCK_THREAD_CPUTIME_ID` median ms, `n = 9` JCC-32B / `n = 7` default; raw files `results/2026-12-02-v9v11-block-*.txt`):**
+
+| corpus | build / cache | `ctrl_open` | `ctrl_seg` | `v9a_stream_t2` | `v10_eager_t1` | `v10_lazy_t2` | `v11_nopatch_4l` | `v11b_4l_s7` |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| wikidata | JCC-32B warm | **484.3** (`1.00x`) | 770.3 (`1.63x`) | 3970.8 (`8.30x`) | 2759.9 (`5.71x`) | 2658.9 (`5.55x`) | 3935.5 (`9.26x`) | 3630.8 (`8.05x`) |
+| wikidata | JCC-32B L3-cold | **474.6** (`1.00x`) | 749.8 (`1.59x`) | 3893.9 (`8.19x`) | 2749.5 (`5.80x`) | 2700.6 (`5.70x`) | 3816.4 (`8.03x`) | 3407.3 (`7.11x`) |
+| wikidata | default warm | **515.0** (`1.00x`) | 776.9 (`1.49x`) | 3918.5 (`7.49x`) | 2855.3 (`5.43x`) | 2816.6 (`5.43x`) | 3906.5 (`7.58x`) | 3568.6 (`6.92x`) |
+| text | JCC-32B warm | 71.8 (`1.02x` seg) | **68.0** (`1.00x`) | 531.8 (`7.68x`) | 91.5 (`1.31x`) | 90.6 (`1.32x`) | 482.8 (`6.73x`) | 484.7 (`7.13x`) |
+| text | JCC-32B L3-cold | 60.0 (`1.07x` seg) | **58.8** (`1.00x`) | — | — | 83.9 (`1.40x`) | 337.5 (`5.66x`) | 357.9 (`5.96x`) |
+| text | default warm | 63.9 (`1.07x` seg) | **60.0** (`1.00x`) | 439.7 (`7.47x`) | 83.3 (`1.42x`) | 84.0 (`1.44x`) | 305.9 (`5.32x`) | 337.9 (`5.80x`) |
+| random | JCC-32B L3-cold | 36.0 (`1.03x` seg) | **36.0** (`1.00x`) | — | — | 36.0 (`1.00x`) | 151.8 (`4.26x`) | 201.8 (`5.65x`) |
+| records | JCC-32B L3-cold | 43.9 (`0.99x` seg) | **43.9** (`1.00x`) | — | — | 44.0 (`0.98x`) | 199.0 (`4.52x`) | 239.9 (`5.63x`) |
+
+*(All `v9`, `v10`, and `v11` primary cells are `DISJOINT_SLOWER` than `ctrl_open` on `wikidata` and `ctrl_seg` on `text`. Additional rows in raw files: `v9a_t2` warm `wikidata` `4009.7 ms` vs `v9a_stream_t2` `3970.8 ms` (`-1.0%`), `v10_lazy_t4` warm `wikidata` `2892.4 ms` (`+8.8%` slower than `v10_lazy_t2`), `v11b_4l_s3` L3-cold `text` `339.6 ms` (`+0.6%` vs `v11_nopatch_4l`), `runs`/`pattern`/`onebyte` guards.)*
+
+- **Whole-stream `mibz2::decode_with` confirmation (JCC-32B warm, `n = 5`, `results/2026-12-02-v9v11-stream-jcc-warm.txt`):**
+  - `wikidata`: `ctrl_open` **`868.6 ms`** vs `ctrl_seg` `1,295.7 ms` (`1.46x`), `v10_lazy_t2` `3,132.2 ms` (`3.69x`), `v10_eager_t1` `3,209.1 ms` (`3.72x`), `v11b_4l_s7` `4,066.8 ms` (`4.71x`), `v9a_t2` `4,531.6 ms` (`5.18x`) — all `DISJOINT_SLOWER`.
+  - `text`: `ctrl_seg` **`105.0 ms`**, `ctrl_open` `106.8 ms` vs `v10_lazy_t2` `128.1 ms` (`1.21x`), `v11b_4l_s7` `487.0 ms` (`4.57x`), `v9a_t2` `530.7 ms` (`4.91x`) — all `DISJOINT_SLOWER`.
+
+- **Separate-process `VmHWM` peak RSS (KiB, median of 3, `results/2026-12-02-v9v11-rss.txt`):**
+  - Whole-file `decode_with`:
+    - `wikidata`: `ctrl_open` `221,100`, `v9a_t2` `221,812`, `v11b_4l_s7` `224,640` (`-6.2 MiB` vs `ctrl_seg` `231,032`), `v10_lazy_t2` `228,848` (`-452 KiB` vs `v10_eager_t1` `229,300`);
+    - `text`: `v11b_4l_s7` **`25,696`** (`-3.9 MiB` vs `ctrl_seg` `29,688` / `ctrl_open` `29,660`), `v9a_t2` `30,716`, `v10_lazy_t2` `35,116`;
+    - `random`: `v11b_4l_s7` **`23,648`** (`-2.6 MiB` vs `ctrl_seg` `26,344`); `records`: `v11b_4l_s7` **`27,856`** (`-2.5 MiB` vs `ctrl_seg` `30,424`).
+  - Per-block streamed `v9a_stream_t2` (does NOT retain the whole-file decoded output vector — not an apples-to-apples whole-file `VmHWM`, reported separately for honest memory accounting): `wikidata` `57,232 KiB`, `text` `22,776 KiB`, `random` `25,588 KiB`, `records` `29,828 KiB`.
+
+#### Verdict & Causal Diagnosis (Frozen Falsifier: SCOPED OBSTRUCTION / STOP)
+
+1. **Verdict:** **SCOPED OBSTRUCTION / STOP** for all three tested demand-driven selective construction & consumption designs (`V9` pure demand-driven `FL` tile cache, `V10` forward-`FL` selective `Open` with lazy tile-trace singletons, and `V11` tandem-endpoint demand-patched `FL`) against shipped eager `OpenCells` (`ctrl_open`) and 32-lane prefetched `Segmented` (`ctrl_seg`). Exactness passed `100%` (`4/4` unit suites + `502/502` corpus/adversarial checks), but lazy dispatch, tile-directory lookups, cache oversubscription, and reduced MLP overwhelm eliminated materialization by `3.7×–8.3×` on `wikidata` and `4.6×–7.7×` on `text`.
+2. **Causal mechanism 1 — Strip-space joint elimination (`endpoint::induced`) beats row-level lazy tracing even at zero recomputation:** Comparing `v10_lazy_t2` against matched `v10_eager_t1` isolates singleton pruning cleanly: pruning width-1 singletons (`TAU = 2`, zero recomputation) cuts dictionary words **`-56.0%`** (`1.53M -> 675k`), saves `-602 KiB` tracked scratch (`-452 KiB` `VmHWM`), and trims `-1.8%..-3.7%` CPU (`TAU = 4` regresses `+8.8%` from width-2/3 recomputation). Yet the `5.87%` singleton retained rows (`1.56M`) carry **`89.24M` bytes (`42.6%` of Wikidata, mean `57.2` steps/singleton)**. Tracing them lazily one row at a time through `tiles + dir` still costs `~2,000 ms` — **4.1× slower than `ctrl_open`'s entire decode (`484 ms`)** — because `endpoint::induced` resolves thick strips **jointly in strip-space** (`O(ns) ≈ 8M` strip operations across 233 blocks, `11×` fewer operations than even singleton-only row tracing).
+3. **Causal mechanism 2 — Bounded L2 cache oversubscription (`V9`):** `4,096` slots (`128 KiB`) are 10× oversubscribed by Wikidata's `~43k` thick sub-intervals/block (`22.5%` hit bytes -> `162.6M` tile lookups). Eliminating the `900 KiB` pre-RLE1 buffer via `RleCrcStream` (`v9a_stream_t2`) trims `-1.0%` (`-39 ms`), far too small to close the `8.2×` tile-chasing gap.
+4. **Causal mechanism 3 — Tandem-endpoint patching (`V11`) beats matched unpatched 4-lane `FL` on `wikidata` (`-10.7%` L3-cold, `3,407` vs `3,816 ms`, `29.1%` shortcut bytes, `-2.5..6.2 MiB` `VmHWM` vs `ctrl_seg`),** validating the O(1) 2-endpoint monotonicity lemma as an exact zero-eager-pass mechanism, **but loses `4.5×–5.8×` to 32-lane prefetched `ctrl_seg`** and regresses `+20..+36%` on `random`/`records` where an unsaturated dictionary pays an extra `T[y+SPAN]` load per row.
+5. **Conditional complementary scanner/worker implication (`frontier/DECODER.md`):** On the cited v0.5.23 i9 baseline (`174.9 ms` = `4.80 GB/s`, `S ≈ 140 ms`, `W/8 ≈ 146.9 ms`, worker-bound across shipped plans), row-level lazy tile tracing and 4-lane tandem `T`-patching inflate worker service `W` by `3.7×–8.3×` and warrant **no** i9 run or decoder integration. Any future selective-materialization rescue in `Open` must act **inside `endpoint::induced`'s strip-space elimination** (skipping `spelling`/`inline16` writes for width-1 bands without abandoning strip-space elimination). Meanwhile, the surviving high-leverage cross-stage composition from this investigation remains **V5/V6/V8's equal-core streaming seam-aware pool** (`pooled-division-equal-cores-i9`).
+
+### Budget, code pin, and completion (session `3a3fbcdf8f5c`)
+
+- **Consumed:** prior holders 2.5 h + this session **0.8 h** (`14:57–16:32Z` active work, excluding background wait) = **3.3 h of 6.0 h** cumulative budget. Zero root `src/`, `Cargo.toml`, queue, spend, or launch changes.
+- **Reproducible code & evidence on `master`:** `research/decoder-composition/demand-driven/` (`#![forbid(unsafe_code)]`) and 7 raw result files `research/decoder-composition/results/2026-12-02-v9v11-*.txt`.
+- **Claim disposition:** All three scoped tracks of `decoder-composition-capability` (V1–V6 equal-core pooled division, V7–V8 text rescue & streaming seam-aware pool, and V9–V11 2 December owner-directed demand-driven selective construction & consumption) are now complete with frozen contracts, verified exactness, and raw evidence. Claim status updated to `done`; next eligible target-machine validation remains `pooled-division-equal-cores-i9`.
