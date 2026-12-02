@@ -11,4 +11,4 @@ question = "Can cached affine CRC summaries of reused words remove the paid chec
 draws_on = ["src/crc.rs@cb6fc017f0441e3878387bc6c75c908c36661396", "src/open/lanes.rs@cb6fc017f0441e3878387bc6c75c908c36661396", "frontier/dead-ends.tsv@cb6fc017f0441e3878387bc6c75c908c36661396"]
 checkpoint = "research/word-crc-affine"
 base = "cb6fc017f0441e3878387bc6c75c908c36661396"
-released = false
+released = true
