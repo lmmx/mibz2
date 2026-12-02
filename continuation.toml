@@ -1,0 +1,11 @@
+action = "weighted-orbit-slicing-verified-head-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796232700
+dep = "pr:2331@e22f431bd582c5bc1a2184d1c42501b96534f229"
+independent = false
+key = "permutation-product-discovery--weighted-orbit-slicing-verified-head-ci"
+next = "Integrate PR #2331 after exact-head green checks, preserving the weighted orbit slicing registration and evidence; reacquire the same investigation and receipt path, verify, run pre/post exact-head gates and release. The refreshed-ci predecessor had a transcription error and is superseded; this pin comes from git rev-parse HEAD."
+priority = 2
+state = "waiting"
