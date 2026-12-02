@@ -92,3 +92,12 @@ Reading against the frozen rule:
 
 Still required before merge: an independent B5 adversarial review of the changed `unsafe` in
 `src/coop.rs` and `src/bwt.rs` (none was ever recorded for #1819's diff), and CI's paired bench.
+
+## B5 review (PR #2341 comment 7353424510): no objection
+
+Reviewed by the integrating session, which wrote none of the code. The arena is #1819's; the decoupled flush is `08c1c9d3`'s.
+- Argument scope: coop `traverse`/`Segs`/`RoomWalk`, bwt `sstep!` staging, re-indented reverse copies, and `reserve_tt`.
+- The coop arena cannot be overrun: `alloc_chunk` asserts before every write. The bound `ns + n/SEG_CHUNK` is sufficient because every T-vector is a counting-sort permutation, so each row is visited once, and each segment has at most one empty chunk.
+- Mutation: bound − 1 is killed by 3 failing coop tests. Dropping the link write is killed by 4. `room = SEG_CHUNK` survives but is equivalent, since its bound is still in range.
+- Differential: `difftest.py 60` compared candidate against master at 1T/4T on 474 random, structured, bit-flipped and truncated inputs, with 0 mismatches in SHA-256, error kind, error block and length.
+- No fuzz harness exists in the repository.
