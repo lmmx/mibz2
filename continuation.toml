@@ -1,0 +1,11 @@
+action = "integrate-nested-return-2296"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796227937
+dep = "pr:2296@2ef8f30aee1ef22c6a0f898444fd16b156ad46fd"
+independent = false
+key = "permutation-product-discovery--integrate-nested-return-2296"
+next = "Reacquire investigation permutation-product-discovery--nested-return-induction (mechanism nested-first-return-band-induction; receipt path frontier/atlas/products/2026-12-02-nested-return-induction.md), verify hold, inspect exact-head Actions and legacy status results, run pre-merge head-sha, squash merge PR 2296 at 2ef8f30aee1ef22c6a0f898444fd16b156ad46fd with explicit message, run post-merge head-sha, release hold and dispose this continuation. Finite research validation is complete; see delta and receipt."
+priority = 2
+state = "waiting"
