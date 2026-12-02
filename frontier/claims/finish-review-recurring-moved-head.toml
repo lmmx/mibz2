@@ -1,0 +1,22 @@
+id = "finish-review-recurring-moved-head"
+title = "Release a merged integration whose head moved, on a recurring claim that never becomes terminal"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["integration-release-moved-head"]
+needs_louis = ""
+question = """
+`finish_review` releases a merged integration at a head that moved after `take-review` only when the claim is terminal on origin/master (#1303). A recurring claim (for example permutation-product-discovery, permutation-constructor-golf, synthesise) stays `open` after every merged contribution, and `live()` keeps integration-phase leases live regardless of expiry, so any integrator commit after take-review (an integration note, a delta, a master merge) strands the reservation and its paths indefinitely; `release` refuses integration phase and `renew` cannot lapse it. Observed on PR #2164: recorded head 2d55823b, merged head 57760773, merge 493dd4fb; hold/permutation-product-discovery (session adf86da1b713) remains live (incidents 2026-12-02T032223Z-bb83de, 2026-12-02T032945Z-fa6096).
+
+Recommended repair: let `finish-review` take an optional `--session S`. When the merged head moved and the claim is not terminal, release only if S equals the live integration lease's session from the same checkout instance (the holder that ran the exact-head merge gates attests the merged head), the API head matches exactly, the merge commit is on origin/master and the recorded head is an ancestor of the merged head; record `moved_head`. Without `--session`, keep the existing terminal requirement unchanged (the retained-while-live regression stays). Then release hold/permutation-product-discovery with it.
+"""
+why = "Each recurring claim's integration with any integrator commit permanently blocks that claim and its paths, removing recurring research supply."
+stop_test = """
+Freeze hermetic regressions before implementation: (1) the holder with matching session and instance releases a moved-head merge of an open claim and records moved_head; (2) a wrong session, another instance, or no session on an open claim refuses (existing retained-while-live test unchanged); (3) an unrelated (non-descendant) head refuses; (4) a merge commit not on master refuses; (5) exact-head and terminal-claim paths are unchanged. tests/test_frontier.py passes in full. Independent review of the gate change before merge.
+"""
+done_when = "An independently reviewed repair merges under the unchanged gates, and hold/permutation-product-discovery for PR #2164 is released with moved_head recorded."
+premises = ["frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/claims/permutation-product-discovery.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/2164", "https://github.com/lmmx/mibz2/pull/1303", "frontier/claims/take-review-parked-consolidation.toml"]
