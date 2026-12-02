@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "eb5502adce6e9f3f",
   "custody_deadline": "2026-12-02T18:41:29Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner cap 6; runtime has 6 peer slots. One own-clone peer admitted for preflight; no refill. Bounded join and verified terminal retirement; no native archive. Initial run publication refused missing local Git identity, configured required identity and publication succeeded.",
   "requested": 40,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-02T16:41:29Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T16:41:29Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T16:41:52Z"
 }
