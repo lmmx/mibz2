@@ -454,6 +454,13 @@
     "section": " · Research blog",
     "title": "Cutting the BWT into cache-sized slabs, exactly and in near-linear time"
   },
+  "assets/social/blog-2026-12-02-from-choosing-tasks-to-inventing-research-problems.png": {
+    "description": "Opening broad research lines to parallel work lets fresh agents frame their own bounded questions, moving our method from picking tasks to forming new problems.",
+    "foot": "lmmx.github.io/mibz2 · 2 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "From choosing tasks to inventing research problems"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
