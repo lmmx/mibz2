@@ -1,0 +1,14 @@
+/home/user/sfp/target-base/release/deps/pbz2-ca39a72c5476ee84.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/decode.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/encode.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/engine.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/pool.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/split.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/workers.rs
+
+/home/user/sfp/target-base/release/deps/libpbz2-ca39a72c5476ee84.rlib: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/decode.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/encode.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/engine.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/pool.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/split.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/workers.rs
+
+/home/user/sfp/target-base/release/deps/libpbz2-ca39a72c5476ee84.rmeta: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/decode.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/encode.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/engine.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/pool.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/split.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/workers.rs
+
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/lib.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/decode.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/encode.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/engine.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/error.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/pool.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/split.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pbz2-0.2.0/src/workers.rs:
