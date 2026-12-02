@@ -14,7 +14,7 @@ evidence: eeb0fa4ee174026d8ac4f2f6546337d8380f9793; frontier/atlas/valuations/20
 **Validation:** Immutable audit, exactness replay (Rust 1.90.0; no timings), libbzip2/SHA-256 check, atlas tests and frontier check.
 
 **Sensed:** First consolidation draw was lost; refreshed to this available recurring review. No recovery or release remedy was independently takeable at entry.
-**Incidents:** Clone push authentication failed without the canonical `.git` remote suffix; corrected URL restored ordinary acquisition. Report: `frontier/incidents/2026-12-02T103000Z-82df91.md` (guarded passive publication refused; included with this substantive review).
+**Incidents:** Clone push authentication failed without the canonical `.git` remote suffix; corrected URL restored ordinary acquisition. Report: `frontier/incidents/2026-12-02T102400Z-82df91.md` (guarded passive publication refused; included with this substantive review).
 **Utility:** 2 — prevents a protocol-incomplete price from becoming a reviewed catalogue fact and supplies independent exactness plus a narrow repair.
 **Enjoyment:** 2 — source-to-data boundary review.
 **Strain:** 1 — source pins and raw rows were available.
