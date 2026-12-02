@@ -189,6 +189,131 @@ impl<S: Source> Scanner<S> {
             }
         }
     }
+
+    /// Compact `u8` twin of [`Scanner::next`], decoding into a recycled [`SymBuf`] and
+    /// preserving its capacity across concatenated streams.
+    pub(crate) fn next_compact(&mut self, mut syms: block::SymBuf) -> Result<CompactEvent, Error> {
+        loop {
+            match self.state {
+                State::Done => return Ok(CompactEvent::Done),
+                State::Header { first } => {
+                    let at = self.bit;
+                    let err = |kind| Error {
+                        kind,
+                        block: None,
+                        bit: Some(at),
+                    };
+                    let (data, eof) = self.src.view(at / 8, 4).map_err(err)?;
+                    if data.is_empty() && eof {
+                        if first {
+                            return Err(err(ErrorKind::Empty));
+                        }
+                        self.state = State::Done;
+                        continue;
+                    }
+                    match data {
+                        [b'B', b'Z', b'h', l @ b'1'..=b'9', ..] => {
+                            self.state = State::Stream {
+                                level: (l - b'0') as u32,
+                                combined: 0,
+                            };
+                            self.bit += 32;
+                        }
+                        _ => {
+                            return Err(err(if first {
+                                ErrorKind::NotBz2
+                            } else {
+                                ErrorKind::TrailingData
+                            }))
+                        }
+                    }
+                }
+                State::Stream { level, combined } => {
+                    let at = self.bit;
+                    let index = self.blocks;
+                    let err = |kind| Error {
+                        kind,
+                        block: Some(index),
+                        bit: Some(at),
+                    };
+                    let base = at / 8;
+                    let (data, eof) = self.src.view(base, self.lookahead).map_err(err)?;
+                    let mut br = Bits::at(data, at % 8);
+                    let item = block::read_item_compact_with_scratch(
+                        &mut br,
+                        level,
+                        syms,
+                        &mut self.scratch,
+                    );
+                    let used = br.bit_pos() - at % 8;
+                    if br.overran() {
+                        if eof {
+                            return Err(err(ErrorKind::Truncated));
+                        }
+                        if self.lookahead >= MAX_ITEM {
+                            return Err(err(ErrorKind::BlockTooLarge));
+                        }
+                        self.lookahead = (self.lookahead * 2).max(data.len() + 1).min(MAX_ITEM);
+                        syms = match item {
+                            Ok((block::CompactItem::Block(b), _)) => b.syms,
+                            Ok((block::CompactItem::End(_), s)) => s.unwrap_or_default(),
+                            Err((_, s)) => s,
+                        };
+                        continue;
+                    }
+                    self.bit += used;
+                    self.src.release(self.bit / 8);
+                    match item.map_err(|(kind, _)| err(kind))? {
+                        (block::CompactItem::End(stored), returned_syms) => {
+                            if stored != combined {
+                                return Err(err(ErrorKind::StreamCrc {
+                                    stored,
+                                    computed: combined,
+                                }));
+                            }
+                            self.bit = self.bit.div_ceil(8) * 8;
+                            self.state = State::Header { first: false };
+                            self.streams += 1;
+                            syms = returned_syms.unwrap_or_default();
+                            syms.clear();
+                        }
+                        (block::CompactItem::Block(symbols), _) => {
+                            self.state = State::Stream {
+                                level,
+                                combined: combined.rotate_left(1) ^ symbols.crc,
+                            };
+                            self.blocks += 1;
+                            let (end, stream) = (self.bit, self.streams);
+                            return Ok(CompactEvent::Block {
+                                index,
+                                bit: at,
+                                end,
+                                stream,
+                                level,
+                                symbols,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[allow(clippy::large_enum_variant)]
+pub(crate) enum CompactEvent {
+    Block {
+        index: u64,
+        bit: u64,
+        #[allow(dead_code)]
+        end: u64,
+        #[allow(dead_code)]
+        stream: u64,
+        #[allow(dead_code)]
+        level: u32,
+        symbols: block::CompactSymbols,
+    },
+    Done,
 }
 
 /// Whether the item at bit `bit` of `data` is a stream's end (its 48-bit magic), read

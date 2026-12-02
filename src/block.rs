@@ -5,7 +5,7 @@
 //! the same way, in the same terms, so a stream libbzip2 refuses is refused here too.
 
 use super::bits::{Bits, Reg};
-use super::huff::{Huff, Patches, CHUNK_LEN, GROUP, MAX_ALPHA};
+use super::huff::{Huff, Patches, SymSink, CHUNK_LEN, GROUP, MAX_ALPHA};
 use super::ErrorKind;
 use std::cell::RefCell;
 
@@ -23,6 +23,79 @@ const PAIR_GATE_SEL: usize = 64;
 /// Skip the 3-symbol table pass on blocks with fewer than this many selectors: on Wikidata
 /// these are 46% of blocks but under 0.05% of symbols, too few to repay the pass.
 const TRIPLE_GATE_SEL: usize = 1024;
+
+/// The workers' handover of a block's symbols: one byte a symbol (`0..=255`), with the
+/// positions of symbol `256` (`n_in_use == 256` blocks only) kept apart in `pos256`, each a
+/// `255` placeholder in `bytes` so that run-symbol tests (`s <= 1`) stay exact. The end
+/// (EOB) is implicit at `bytes.len()`. Half the bytes of `Vec<u16>`, and the scanner's
+/// staging chunk is appended as it is, not widened.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct SymBuf {
+    pub(crate) bytes: Vec<u8>,
+    pub(crate) pos256: Vec<u32>,
+}
+
+impl SymBuf {
+    #[inline]
+    #[cfg(test)]
+    pub(crate) fn new() -> Self {
+        Self::default()
+    }
+
+    #[inline]
+    #[allow(dead_code)]
+    pub(crate) fn byte_len(&self) -> usize {
+        self.bytes.len() + self.pos256.len() * std::mem::size_of::<u32>()
+    }
+
+    #[inline]
+    #[allow(dead_code)]
+    pub(crate) fn byte_capacity(&self) -> usize {
+        self.bytes.capacity() + self.pos256.capacity() * std::mem::size_of::<u32>()
+    }
+
+    #[inline]
+    pub(crate) fn clear(&mut self) {
+        self.bytes.clear();
+        self.pos256.clear();
+    }
+
+    /// (tests) The compact form of `u16` symbols, up to their end symbol `eob`
+    #[cfg(test)]
+    pub(crate) fn from_u16_slice(syms: &[u16], eob: u16) -> Self {
+        let mut out = Self::new();
+        for &s in syms {
+            if s > 1 && s == eob {
+                break;
+            }
+            if s >= 256 {
+                out.pos256.push(out.bytes.len() as u32);
+                out.bytes.push(255);
+            } else {
+                out.bytes.push(s as u8);
+            }
+        }
+        out
+    }
+}
+
+/// [`Symbols`] with its symbols as a [`SymBuf`]: the scanner's handover to the workers
+pub(crate) struct CompactSymbols {
+    pub(crate) crc: u32,
+    pub(crate) orig_ptr: u32,
+    pub(crate) seq_to_unseq: [u8; 256],
+    pub(crate) syms: SymBuf,
+    #[allow(dead_code)]
+    pub(crate) eob: u16,
+    pub(crate) max_len: usize,
+}
+
+/// [`Item`] with a [`CompactSymbols`] block
+#[allow(clippy::large_enum_variant)]
+pub(crate) enum CompactItem {
+    Block(CompactSymbols),
+    End(u32),
+}
 
 /// A block's header and symbols (phase 1's output), for a worker to finish
 pub struct Symbols {
@@ -85,17 +158,34 @@ pub fn read_item(br: &mut Bits, level: u32, syms: Vec<u16>) -> Result<Item, (Err
     })
 }
 
+/// [`read_item`] into a recycled [`SymBuf`] (`read_item_compact_with_scratch`), reusing the
+/// thread's `ScanScratch`
+pub(crate) fn read_item_compact(
+    br: &mut Bits,
+    level: u32,
+    syms: SymBuf,
+) -> Result<(CompactItem, Option<SymBuf>), (ErrorKind, SymBuf)> {
+    TLS_SCAN_SCRATCH.with(|cell| {
+        if let Ok(mut sc) = cell.try_borrow_mut() {
+            read_item_compact_with_scratch(br, level, syms, &mut sc)
+        } else {
+            let mut sc = ScanScratch::default();
+            read_item_compact_with_scratch(br, level, syms, &mut sc)
+        }
+    })
+}
+
 /// Decode all coalesced same-selector runs of a block into `syms`, preserving exact per-group
 /// `Truncated` / `bit_pos` parity whenever input overrun is reachable.
 #[inline(always)]
-fn decode_runs_inner(
+fn decode_runs_inner<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     mut r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
     patches: &mut Patches,
-    syms: &mut Vec<u16>,
+    syms: &mut S,
 ) -> (Result<(), ErrorKind>, Reg) {
     let data_len = data.len();
     let mut ck = 0usize;
@@ -137,38 +227,38 @@ fn decode_runs_inner(
 /// `vzeroupper` and zero unsafe operations in the body (`#![deny(unsafe_op_in_unsafe_fn)]`).
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "bmi2")]
-unsafe fn decode_runs_bmi2(
+unsafe fn decode_runs_bmi2<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
     patches: &mut Patches,
-    syms: &mut Vec<u16>,
+    syms: &mut S,
 ) -> (Result<(), ErrorKind>, Reg) {
     decode_runs_inner(tables, runs, r, data, chunk, patches, syms)
 }
 
-fn decode_runs_scalar(
+fn decode_runs_scalar<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
     patches: &mut Patches,
-    syms: &mut Vec<u16>,
+    syms: &mut S,
 ) -> (Result<(), ErrorKind>, Reg) {
     decode_runs_inner(tables, runs, r, data, chunk, patches, syms)
 }
 
-fn decode_runs(
+fn decode_runs<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
     patches: &mut Patches,
-    syms: &mut Vec<u16>,
+    syms: &mut S,
 ) -> (Result<(), ErrorKind>, Reg) {
     #[cfg(target_arch = "x86_64")]
     if std::is_x86_feature_detected!("bmi2") {
@@ -424,25 +514,40 @@ fn read_lengths(r: &mut Reg, data: &[u8], lens: &mut [u8]) -> Result<(), ErrorKi
     Ok(())
 }
 
-/// The next item of a stream of level `level` (1-9) from `br`, at a block header or the
-/// stream's end: a block's header and its symbols (into `syms`, reused), or the end and
-/// its CRC. A block found to run past the input (`br.overran()`) is the caller's to judge.
-///
-/// Zero-allocation `read_item` using explicit `ScanScratch` (`Scanner<S>` and parallel workers).
-pub fn read_item_with_scratch(
+/// A block header's fields, read before its symbols
+struct Header {
+    crc: u32,
+    orig_ptr: u32,
+    seq_to_unseq: [u8; 256],
+    eob: u16,
+    max_len: usize,
+}
+
+/// What [`read_into`] found at a block header or the stream's end
+enum Read {
+    Block(Header),
+    End(u32),
+}
+
+/// The next item of a stream of level `level` (1-9) from `br`: a block's header, its symbols
+/// appended to `syms` (after `prepare`, only once the header is read), or the stream's end
+/// and its CRC. `syms` is untouched where the header fails.
+#[inline(always)]
+fn read_into<S: SymSink>(
     br: &mut Bits,
     level: u32,
-    mut syms: Vec<u16>,
+    syms: &mut S,
+    prepare: impl FnOnce(&mut S),
     scratch: &mut ScanScratch,
-) -> Result<Item, (ErrorKind, Vec<u16>)> {
+) -> Result<Read, ErrorKind> {
     macro_rules! fail {
         ($k:expr) => {
-            return Err(($k, syms))
+            return Err($k)
         };
     }
     let magic = (br.bits(24) as u64) << 24 | br.bits(24) as u64;
     if magic == END_MAGIC {
-        return Ok(Item::End(br.bits(32)));
+        return Ok(Read::End(br.bits(32)));
     }
     if magic != BLOCK_MAGIC {
         fail!(ErrorKind::BadBlockMagic);
@@ -517,12 +622,7 @@ pub fn read_item_with_scratch(
     }
 
     let eob = (alpha - 1) as u16;
-    if syms.capacity() < MAX_SYMS {
-        syms.clear();
-        syms.reserve(MAX_SYMS);
-    } else {
-        syms.clear();
-    }
+    prepare(syms);
     let (res, r) = decode_runs(
         &scratch.tables,
         &scratch.runs[..n_runs],
@@ -530,21 +630,84 @@ pub fn read_item_with_scratch(
         data,
         &mut scratch.chunk,
         &mut scratch.patches,
-        &mut syms,
+        syms,
     );
 
     br.set(r);
     if let Err(err) = res {
         fail!(err);
     }
-    Ok(Item::Block(Symbols {
+    Ok(Read::Block(Header {
         crc,
         orig_ptr,
         seq_to_unseq,
-        syms,
         eob,
         max_len,
     }))
+}
+
+/// The next item of a stream of level `level` (1-9) from `br`, at a block header or the
+/// stream's end: a block's header and its symbols (into `syms`, reused), or the end and
+/// its CRC. A block found to run past the input (`br.overran()`) is the caller's to judge.
+///
+/// Zero-allocation `read_item` using explicit `ScanScratch` (`Scanner<S>` and parallel workers).
+pub fn read_item_with_scratch(
+    br: &mut Bits,
+    level: u32,
+    mut syms: Vec<u16>,
+    scratch: &mut ScanScratch,
+) -> Result<Item, (ErrorKind, Vec<u16>)> {
+    let prepare = |syms: &mut Vec<u16>| {
+        if syms.capacity() < MAX_SYMS {
+            syms.clear();
+            syms.reserve(MAX_SYMS);
+        } else {
+            syms.clear();
+        }
+    };
+    match read_into(br, level, &mut syms, prepare, scratch) {
+        Ok(Read::End(stored)) => Ok(Item::End(stored)),
+        Ok(Read::Block(h)) => Ok(Item::Block(Symbols {
+            crc: h.crc,
+            orig_ptr: h.orig_ptr,
+            seq_to_unseq: h.seq_to_unseq,
+            syms,
+            eob: h.eob,
+            max_len: h.max_len,
+        })),
+        Err(k) => Err((k, syms)),
+    }
+}
+
+/// [`read_item_with_scratch`] into a recycled [`SymBuf`], the workers' handover: at the
+/// stream's end the buffer is handed back unused
+pub(crate) fn read_item_compact_with_scratch(
+    br: &mut Bits,
+    level: u32,
+    mut syms: SymBuf,
+    scratch: &mut ScanScratch,
+) -> Result<(CompactItem, Option<SymBuf>), (ErrorKind, SymBuf)> {
+    let prepare = |syms: &mut SymBuf| {
+        syms.clear();
+        if syms.bytes.capacity() < MAX_SYMS {
+            syms.bytes.reserve(MAX_SYMS);
+        }
+    };
+    match read_into(br, level, &mut syms, prepare, scratch) {
+        Ok(Read::End(stored)) => Ok((CompactItem::End(stored), Some(syms))),
+        Ok(Read::Block(h)) => Ok((
+            CompactItem::Block(CompactSymbols {
+                crc: h.crc,
+                orig_ptr: h.orig_ptr,
+                seq_to_unseq: h.seq_to_unseq,
+                syms,
+                eob: h.eob,
+                max_len: h.max_len,
+            }),
+            None,
+        )),
+        Err(k) => Err((k, syms)),
+    }
 }
 
 #[cfg(test)]

@@ -96,16 +96,56 @@ impl Patches {
         }
     }
 
-    /// Append the staged `chunk` to `syms` as `u16`, restoring each `256`
-    #[inline(never)]
-    fn flush(&mut self, chunk: &[u8], syms: &mut Vec<u16>) {
-        let base = syms.len();
-        syms.extend(chunk.iter().map(|&b| u16::from(b)));
-        for &p in &self.pos[..self.len] {
-            syms[base + p as usize] = 256;
-        }
+    /// Append the staged `chunk` to `syms`, restoring each `256` (the sink's own way)
+    #[inline(always)]
+    fn flush<S: SymSink>(&mut self, chunk: &[u8], syms: &mut S) {
+        syms.put_chunk(chunk, &self.pos[..self.len]);
         self.len = 0;
     }
+}
+
+/// Where the scanner's staged symbols go: a block's symbols as `u16` (the public
+/// [`crate::block::Symbols`]), or as bytes with the positions of symbol `256` apart
+/// ([`crate::block::SymBuf`], the workers' handover)
+pub(crate) trait SymSink {
+    /// Append the staged `chunk`, whose positions `patches` are symbol `256` (staged as `0`)
+    fn put_chunk(&mut self, chunk: &[u8], patches: &[u16]);
+    /// The block's end symbol, after the last chunk
+    fn put_eob(&mut self, eob: u16);
+}
+
+impl SymSink for Vec<u16> {
+    #[inline(never)]
+    fn put_chunk(&mut self, chunk: &[u8], patches: &[u16]) {
+        let base = self.len();
+        self.extend(chunk.iter().map(|&b| u16::from(b)));
+        for &p in patches {
+            self[base + p as usize] = 256;
+        }
+    }
+
+    #[inline(always)]
+    fn put_eob(&mut self, eob: u16) {
+        self.push(eob);
+    }
+}
+
+impl SymSink for crate::block::SymBuf {
+    #[inline(never)]
+    fn put_chunk(&mut self, chunk: &[u8], patches: &[u16]) {
+        let base = self.bytes.len();
+        self.bytes.extend_from_slice(chunk);
+        for &p in patches {
+            let at = base + p as usize;
+            // (a `255` placeholder: never a run symbol, so `s <= 1` tests stay exact)
+            self.bytes[at] = 255;
+            self.pos256.push(at as u32);
+        }
+    }
+
+    /// (the end is implicit at `bytes.len()`)
+    #[inline(always)]
+    fn put_eob(&mut self, _eob: u16) {}
 }
 
 pub(crate) struct Huff {
@@ -709,14 +749,14 @@ impl Huff {
     /// short pipelined batch and takes `SINGLE_STEPS` lookups a refill instead.
     #[allow(clippy::too_many_arguments)]
     #[inline(always)]
-    pub(crate) fn decode_run(
+    pub(crate) fn decode_run<S: SymSink>(
         &self,
         r_out: &mut Reg,
         data: &[u8],
         chunk: &mut [u8; CHUNK_LEN],
         patches: &mut Patches,
         ck_out: &mut usize,
-        syms: &mut Vec<u16>,
+        syms: &mut S,
         target: usize,
     ) -> Result<bool, ErrorKind> {
         debug_assert!(target >= GROUP && *ck_out <= CHUNK_STOP);
@@ -753,7 +793,7 @@ impl Huff {
                 let at = $at;
                 if s == eob {
                     patches.flush(&chunk[..at], syms);
-                    syms.push(s);
+                    syms.put_eob(s);
                     *ck_out = 0;
                     *r_out = r;
                     return Ok(true);

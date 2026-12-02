@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicI32, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, RwLock};
 
-use crate::block::Symbols;
+use crate::block::{CompactSymbols, SymBuf, Symbols};
 use crate::ideal::frozen::FrozenSlot;
 
 /// What the parallel decoder's scanner does.
@@ -119,17 +119,20 @@ pub(crate) fn place_scanner() {
     SCANNER_PIN_STATUS.store(-1, Ordering::SeqCst);
 }
 
-/// A recorded block: `Symbols`' fields, the symbols shared behind `Arc<[u16]>`.
+/// A recorded block: `Symbols` / `CompactSymbols` fields, shared behind `Arc`.
 pub struct Entry {
     pub crc: u32,
     pub orig_ptr: u32,
     pub seq_to_unseq: [u8; 256],
     pub syms: Arc<[u16]>,
+    pub bytes: Arc<[u8]>,
+    pub pos256: Arc<[u32]>,
     pub eob: u16,
     pub max_len: usize,
 }
 
 impl Entry {
+    #[allow(dead_code)]
     fn same(&self, s: &Symbols) -> bool {
         self.crc == s.crc
             && self.orig_ptr == s.orig_ptr
@@ -137,6 +140,16 @@ impl Entry {
             && self.eob == s.eob
             && self.max_len == s.max_len
             && *self.syms == s.syms[..]
+    }
+
+    fn same_compact(&self, s: &CompactSymbols) -> bool {
+        self.crc == s.crc
+            && self.orig_ptr == s.orig_ptr
+            && self.seq_to_unseq == s.seq_to_unseq
+            && self.eob == s.eob
+            && self.max_len == s.max_len
+            && *self.bytes == s.syms.bytes[..]
+            && *self.pos256 == s.syms.pos256[..]
     }
 }
 
@@ -168,6 +181,7 @@ fn freeze_store() {
     });
 }
 
+#[allow(dead_code)]
 fn hash(s: &Symbols) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     let mut eat = |b: u8| {
@@ -191,6 +205,35 @@ fn hash(s: &Symbols) -> u64 {
     h
 }
 
+fn hash_compact(s: &CompactSymbols) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut eat = |b: u8| {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0100_0000_01b3);
+    };
+    for b in s.crc.to_le_bytes() {
+        eat(b);
+    }
+    for b in s.orig_ptr.to_le_bytes() {
+        eat(b);
+    }
+    for b in (s.syms.bytes.len() as u64).to_le_bytes() {
+        eat(b);
+    }
+    for &b in &s.syms.bytes {
+        eat(b);
+    }
+    for b in (s.syms.pos256.len() as u64).to_le_bytes() {
+        eat(b);
+    }
+    for &p in &s.syms.pos256 {
+        for b in p.to_le_bytes() {
+            eat(b);
+        }
+    }
+    h
+}
+
 /// Empty the store and invalidate any frozen snapshot.
 pub fn clear_store() {
     *STORE.write().unwrap_or_else(|e| e.into_inner()) = Some(Store::default());
@@ -198,6 +241,7 @@ pub fn clear_store() {
 }
 
 /// Record block `index`'s symbols (the oracle pass).
+#[allow(dead_code)]
 pub(crate) fn record(index: u64, s: &Symbols) {
     let h = hash(s);
     let mut g = STORE.write().unwrap_or_else(|e| e.into_inner());
@@ -212,6 +256,8 @@ pub(crate) fn record(index: u64, s: &Symbols) {
             orig_ptr: s.orig_ptr,
             seq_to_unseq: s.seq_to_unseq,
             syms: Arc::from(s.syms.as_slice()),
+            bytes: Arc::from(&[][..]),
+            pos256: Arc::from(&[][..]),
             eob: s.eob,
             max_len: s.max_len,
         });
@@ -225,6 +271,44 @@ pub(crate) fn record(index: u64, s: &Symbols) {
     }
     match &st.blocks[i] {
         Some(e) if !e.same(s) => st.conflicts += 1,
+        Some(_) => {}
+        None => st.blocks[i] = Some(entry),
+    }
+    FROZEN.mark_dirty();
+}
+
+/// Record block `index`'s compact symbols (the oracle pass on the compact parallel path).
+pub(crate) fn record_compact(index: u64, s: &CompactSymbols) {
+    let h = hash_compact(s);
+    let mut g = STORE.write().unwrap_or_else(|e| e.into_inner());
+    let st = g.get_or_insert_with(Store::default);
+    let found = st
+        .distinct
+        .get(&h)
+        .and_then(|v| v.iter().find(|e| e.same_compact(s)).cloned());
+    let entry = found.unwrap_or_else(|| {
+        let e = Arc::new(Entry {
+            crc: s.crc,
+            orig_ptr: s.orig_ptr,
+            seq_to_unseq: s.seq_to_unseq,
+            syms: Arc::from(&[][..]),
+            bytes: Arc::from(s.syms.bytes.as_slice()),
+            pos256: Arc::from(s.syms.pos256.as_slice()),
+            eob: s.eob,
+            max_len: s.max_len,
+        });
+        st.bytes += e.bytes.len() as u64
+            + (e.pos256.len() * std::mem::size_of::<u32>()) as u64
+            + std::mem::size_of::<Entry>() as u64;
+        st.distinct.entry(h).or_default().push(e.clone());
+        e
+    });
+    let i = index as usize;
+    if st.blocks.len() <= i {
+        st.blocks.resize(i + 1, None);
+    }
+    match &st.blocks[i] {
+        Some(e) if !e.same_compact(s) => st.conflicts += 1,
         Some(_) => {}
         None => st.blocks[i] = Some(entry),
     }
@@ -275,6 +359,7 @@ pub(crate) fn count_scanned() {
 /// symbol bytes copied on the scanner thread) together with the recorded symbols' byte length
 /// for occupancy accounting. Workers borrow `&[u16]` straight from the frozen store via
 /// [`with_syms`]. Returns `None` past the last recorded block.
+#[allow(dead_code)]
 pub(crate) fn replay_header(index: u64) -> Option<(Symbols, usize)> {
     let out = FROZEN
         .with(&TLS, |blocks| {
@@ -286,6 +371,31 @@ pub(crate) fn replay_header(index: u64) -> Option<(Symbols, usize)> {
                     orig_ptr: entry.orig_ptr,
                     seq_to_unseq: entry.seq_to_unseq,
                     syms: Vec::new(),
+                    eob: entry.eob,
+                    max_len: entry.max_len,
+                },
+                syms_bytes,
+            ))
+        })
+        .flatten();
+    if out.is_some() {
+        REPLAYED.fetch_add(1, Ordering::Relaxed);
+    }
+    out
+}
+
+/// Zero-copy scanner hand-over for the compact symbol path.
+pub(crate) fn replay_header_compact(index: u64) -> Option<(CompactSymbols, usize)> {
+    let out = FROZEN
+        .with(&TLS, |blocks| {
+            let entry = blocks.get(index as usize)?.as_ref()?;
+            let syms_bytes = entry.bytes.len() + entry.pos256.len() * std::mem::size_of::<u32>();
+            Some((
+                CompactSymbols {
+                    crc: entry.crc,
+                    orig_ptr: entry.orig_ptr,
+                    seq_to_unseq: entry.seq_to_unseq,
+                    syms: SymBuf::default(),
                     eob: entry.eob,
                     max_len: entry.max_len,
                 },
@@ -317,4 +427,22 @@ pub(crate) fn with_syms<R>(b: &Symbols, f: impl FnOnce(&[u16]) -> R) -> R {
         }
     }
     f(&b.syms)
+}
+
+/// Borrow compact block `b`'s `(bytes, pos256)` slices without copying on the `Replay` path.
+#[inline]
+pub(crate) fn with_syms_compact<R>(b: &CompactSymbols, f: impl FnOnce(&[u8], &[u32]) -> R) -> R {
+    if mode() == Mode::Replay && b.syms.bytes.is_empty() {
+        if let Some(idx) = crate::ideal::current_block() {
+            let mut f = Some(f);
+            if let Some(Some(res)) = FROZEN.with(&TLS, |blocks| {
+                let entry = blocks.get(idx as usize)?.as_ref()?;
+                Some((f.take().unwrap())(&entry.bytes, &entry.pos256))
+            }) {
+                return res;
+            }
+            return (f.take().unwrap())(&b.syms.bytes, &b.syms.pos256);
+        }
+    }
+    f(&b.syms.bytes, &b.syms.pos256)
 }

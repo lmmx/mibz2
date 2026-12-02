@@ -1224,11 +1224,11 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     /// block refused by its literals alone, `runs::fold::refused`, before its runs are sent).
     pub(crate) fn fold(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut Runs,
         buf: &mut Vec<u8>,
         k: Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         use crate::runs::fold::{self, Outcome};
         let bound = b.max_len;
@@ -1255,7 +1255,7 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         } else {
             fold::refused(bound)
         };
-        let (n, records) = match fold::front(b, scratch, k, &mut sink, refused) {
+        let (n, records) = match fold::front_compact(b, scratch, k, &mut sink, refused) {
             Ok(x) => x,
             Err(o) => return o,
         };
@@ -1340,13 +1340,14 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         true
     }
     #[cfg(feature = "mtf-fold")]
+    #[allow(private_interfaces)]
     fn fold_runs(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut Runs,
         buf: &mut Vec<u8>,
         k: Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         self.fold(b, scratch, buf, k, admitted)
     }

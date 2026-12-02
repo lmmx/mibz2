@@ -524,6 +524,57 @@ pub fn decode_block<I: bwt::InverseBwt>(
     column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
 }
 
+/// Internal compact-symbol twin of [`decode_block`], used by calling-thread entry points
+/// (`decode`, `decode_with`, `decode_blocks`, sequential `BzReader`).
+pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
+    b: &block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+    out: &mut Vec<u8>,
+) -> Result<u32, ErrorKind> {
+    let cooperative = s.inverse.wants_checkpoints();
+    if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
+        let n = runs::front_compact(b, &mut s.runs, k)?;
+        if b.orig_ptr as usize >= n {
+            return Err(ErrorKind::BadOrigPtr);
+        }
+        #[cfg(feature = "trace")]
+        trace::mark_sized(
+            trace::Kind::InvertStart,
+            trace::NONE,
+            n as u64,
+            trace::UNREAD,
+        );
+        let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
+        #[cfg(feature = "trace")]
+        trace::mark(trace::Kind::InvertEnd, trace::NONE);
+        if done {
+            #[cfg(any(test, feature = "trace"))]
+            s.record_allocation(
+                if s.inverse.took_cells() {
+                    trace::OutputRoute::Cells
+                } else {
+                    trace::OutputRoute::Runs
+                },
+                n,
+                b.max_len,
+                k,
+            );
+            return finish(&s.ll, b.crc, k, out);
+        }
+        debug_assert!(false, "the run records don't tile the block");
+    }
+    let n = if cooperative {
+        mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+    } else {
+        mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
+    };
+    if b.orig_ptr as usize >= n {
+        return Err(ErrorKind::BadOrigPtr);
+    }
+    column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
+}
+
 /// Research only (`mtf-fold`): `decode_owned`'s run route for a kernel that folds
 /// (`InverseBwt::folds`): the block inverted straight from its symbols, its first pass fed by
 /// the MTF/RLE2 front with no run records (`runs::fold`), then its RLE1 undone in place and its
@@ -538,8 +589,8 @@ pub fn decode_block<I: bwt::InverseBwt>(
 /// block's bytes leave in the scratch buffer and the one taken becomes the worker's scratch.
 /// No byte is copied.
 #[cfg(feature = "mtf-fold")]
-fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
-    b: &mut block::Symbols,
+fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, block::SymBuf) -> Vec<u8>>(
+    b: &mut block::CompactSymbols,
     k: Kernels,
     s: &mut Scratch<I>,
     take: &mut Option<T>,
@@ -610,28 +661,28 @@ fn decode_folded<I: bwt::InverseBwt, T: FnOnce(usize, Vec<u16>) -> Vec<u8>>(
 /// empty); where `decode_block` errs before (the move-to-front's errors, `BadOrigPtr`), it
 /// is not called, and `b.syms` is left as it was.
 ///
-/// The buffer's contents are overwritten. On the records' route (`runs::takes_runs`, for a
+/// The buffer's contents are overwritten. On the records' route (`runs::takes_runs_compact`, for a
 /// kernel that reads them) the block is inverted straight into it, not into `ll`, and its
 /// RLE1 undone there in place, its CRC taken as the bytes are written
 /// (`rle::unrle_in_place`). On the column's route, it is `decode_block`'s, into the buffer
 /// emptied.
 ///
 /// The one departure from `decode_block`: on the records' route, records that don't tile
-/// the block (`invert_runs` refusing them, a bug in `runs::front`, which a debug build stops
-/// at) are the block's `Internal` error, where `decode_block` takes the column's route
-/// instead. The symbols have been handed back by then. `runs::front`'s records tile the
+/// the block (`invert_runs` refusing them, a bug in `runs::front_compact`, which a debug build
+/// stops at) are the block's `Internal` error, where `decode_block` takes the column's route
+/// instead. The symbols have been handed back by then. `runs::front_compact`'s records tile the
 /// block by construction (its rows are their sum, and each byte's count its records' sum),
 /// so no input reaches it.
 pub(crate) fn decode_owned<I: bwt::InverseBwt>(
-    b: &mut block::Symbols,
+    b: &mut block::CompactSymbols,
     k: Kernels,
     s: &mut Scratch<I>,
-    take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
+    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
 ) -> Result<Vec<u8>, ErrorKind> {
     #[cfg(feature = "mtf-fold")]
     let take = {
         let mut take = Some(take);
-        if s.inverse.folds() && runs::fold::wants(b) && runs::takes_runs(b) {
+        if s.inverse.folds() && runs::fold::wants_compact(b) && runs::takes_runs_compact(b) {
             if let Some(res) = decode_folded(b, k, s, &mut take) {
                 return res;
             }
@@ -660,9 +711,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             Some(ideal::mtf::Replay::Runs(n)) => Some(n),
             Some(ideal::mtf::Replay::Column(_)) => None,
             _ => {
-                if s.inverse.reads_runs() && runs::takes_runs(b) {
+                if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
                     ideal::mtf::count_executed();
-                    let n = runs::front(b, &mut s.runs, k)?;
+                    let n = runs::front_compact(b, &mut s.runs, k)?;
                     if orig_ptr as usize >= n {
                         return Err(ErrorKind::BadOrigPtr);
                     }
@@ -678,8 +729,8 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             }
         }
         #[cfg(not(feature = "ideal-mtf"))]
-        if s.inverse.reads_runs() && runs::takes_runs(b) {
-            Some(runs::front(b, &mut s.runs, k)?)
+        if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
+            Some(runs::front_compact(b, &mut s.runs, k)?)
         } else {
             None
         }
@@ -762,9 +813,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         } else {
             ideal::mtf::count_executed();
             let n = if cooperative {
-                mtf::mtf_checkpoints(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+                mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
             } else {
-                mtf::mtf(b, &mut s.ll, &mut s.counts, k)?
+                mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
             };
             if orig_ptr as usize >= n {
                 return Err(ErrorKind::BadOrigPtr);
@@ -779,9 +830,9 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         }
         #[cfg(not(feature = "ideal-mtf"))]
         if cooperative {
-            mtf::mtf_checkpoints(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+            mtf::mtf_checkpoints_compact(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
         } else {
-            mtf::mtf(b, &mut s.ll, &mut s.counts, k)?
+            mtf::mtf_compact(b, &mut s.ll, &mut s.counts, k)?
         }
     };
     if orig_ptr as usize >= n {
@@ -926,23 +977,23 @@ pub fn decode_with<I: bwt::InverseBwt>(data: &[u8], k: Kernels) -> Result<Vec<u8
     let mut sc = stream::Scanner::new(stream::SliceSource(data));
     let mut out = Vec::new();
     let mut s = Scratch::<I>::default();
-    let mut syms = Vec::new();
+    let mut syms = block::SymBuf::default();
     loop {
-        match sc.next(syms)? {
-            stream::Event::Block {
+        match sc.next_compact(syms)? {
+            stream::CompactEvent::Block {
                 index,
                 bit,
                 symbols,
                 ..
             } => {
-                decode_block(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
+                decode_block_compact(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
                     kind,
                     block: Some(index),
                     bit: Some(bit),
                 })?;
                 syms = symbols.syms;
             }
-            stream::Event::Done => return Ok(out),
+            stream::CompactEvent::Done => return Ok(out),
         }
     }
 }
@@ -976,7 +1027,7 @@ pub fn decode_blocks(
     out: &mut Vec<u8>,
 ) -> Result<Range, Error> {
     let mut s = Scratch::<bwt::Cells>::default();
-    let mut syms = Vec::new();
+    let mut syms = block::SymBuf::default();
     let mut range = Range {
         end: start_bit,
         ..Range::default()
@@ -990,23 +1041,23 @@ pub fn decode_blocks(
             bit: Some(bit),
         };
         let mut br = bits::Bits::at(data, bit);
-        let item = block::read_item(&mut br, level, syms);
+        let item = block::read_item_compact(&mut br, level, syms);
         if br.overran() {
             return Err(at(ErrorKind::Truncated));
         }
         let next = br.bit_pos();
-        match item.map_err(|(kind, _)| at(kind))? {
-            block::Item::End(crc) => {
+        match item.map_err(|(kind, _)| at(kind))?.0 {
+            block::CompactItem::End(crc) => {
                 range.stream_end = true;
                 range.stored_combined = crc;
                 range.end = next;
                 return Ok(range);
             }
-            block::Item::Block(b) => {
+            block::CompactItem::Block(b) => {
                 if next > end_bit {
                     return Err(at(ErrorKind::RangeOvershoot));
                 }
-                let crc = decode_block(&b, k, &mut s, out).map_err(at)?;
+                let crc = decode_block_compact(&b, k, &mut s, out).map_err(at)?;
                 range.blocks.push((bit, next, crc));
                 syms = b.syms;
             }

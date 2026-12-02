@@ -461,11 +461,11 @@ fn miri_the_job_queue() {
     {
         let tx = JobsTx(jobs.clone());
         for place in 0..n {
-            let symbols = crate::block::Symbols {
+            let symbols = crate::block::CompactSymbols {
                 crc: 0,
                 orig_ptr: 0,
                 seq_to_unseq: [0; 256],
-                syms: vec![],
+                syms: crate::block::SymBuf::default(),
                 eob: 1,
                 max_len: 100_000,
             };
