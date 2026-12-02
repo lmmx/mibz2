@@ -18,3 +18,14 @@ evidence: 599c780f6d5f0fc05f725ad925f47f346a5de527; frontier/atlas/products/2026
 - **Strain:** 1/3
 - **Most enjoyed:** carrying a state-dependent length through an ordinary subtree selection proof.
 - **Friction:** existing nearby operations required scoped searches to avoid rediscovering their five-case algebra.
+
+Integration handoff: PR #2375 preserves the completed reference and evidence.
+Pre-commit is green; check-commit, frontier check, attribution and scope were still
+queued at the departure checkpoint. Optional master-only mirror job 143786479874
+was cancelled with zero steps: `Canceling since a higher priority waiting request
+for frontier-status-mirror exists`. Base c4c0a308's mirror run 46969631416 is also
+cancelled. The branch does not modify the mirror workflow/tool inputs. Shell log
+fetch hit the already known results-receiver outbound-host restriction; the public
+job record and check annotation establish this cancellation directly, so no new
+incident or assumed pass is recorded. The exact-head continuation records the next
+integration action under the ordinary relevant-check and expected-head gates.
