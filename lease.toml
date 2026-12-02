@@ -11,4 +11,4 @@ question = "Can exact compact RLE1 chunk-boundary summaries remove serial expans
 draws_on = ["src/rle.rs@cb6fc017f0441e3878387bc6c75c908c36661396", "src/open/lanes.rs@cb6fc017f0441e3878387bc6c75c908c36661396"]
 checkpoint = "research/rle1-boundary-summary"
 base = "cb6fc017f0441e3878387bc6c75c908c36661396"
-released = false
+released = true
