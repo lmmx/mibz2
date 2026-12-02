@@ -50,3 +50,14 @@ No decoder speed, i9 transfer, universal compressed-string bound or adoption cla
 - Next within the same scope: add memory-accounting counters (intern/cache records,
   reachable roots) and reverse/unequal raw-grammar checks. These are diagnostic
   refinements, not a changed decision rule. Preserve the first results separately.
+- Accounting refinement at eaaa313f: same exactness passes; 7.60 s / 153,712 KiB.
+  For n=65,536 unique pairs, all 65,535 final internal nodes are new; 294,891
+  concat/slice cache records remain, separately from 65,535 demand-comparison
+  records. A finite family alone does not disprove an asymptotic big-O bound:
+  the first-run wording about universal log-time is only a finite cost falsifier.
+- Analytical refinement: binary de Bruijn cycles of order h=2^t have length
+  n=2^h. Rotating by one byte requires n/h fresh canonical length-h nodes,
+  because all h-substrings are distinct and old/new alignments are disjoint.
+  This proves an infinite-family Omega(n/log2 n) node lower bound in the
+  specified canonical representation. Check h=2,4,8,16; no claim that the
+  finite byte-pair witness proves a universal linear lower bound.

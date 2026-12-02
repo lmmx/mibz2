@@ -161,13 +161,13 @@ def coalesce(arena, bands, canonical):
     return out
 
 
-def debruijn_pairs(alphabet=256):
-    # Fredricksen-Kessler-Maiorana necklace construction, order 2.
-    a, seq = [0] * (2 * alphabet), []
+def debruijn_pairs(alphabet=256, order=2):
+    # Fredricksen-Kessler-Maiorana necklace construction.
+    a, seq = [0] * (order * alphabet), []
 
     def db(t, period):
-        if t > 2:
-            if 2 % period == 0:
+        if t > order:
+            if order % period == 0:
                 seq.extend(a[1:period + 1])
         else:
             a[t] = a[t - period]
@@ -336,9 +336,31 @@ def huge():
             'output_materialized': False}
 
 
+def binary_alignment():
+    rows = []
+    for width in [2, 4, 8, 16]:
+        word = debruijn_pairs(2, width)
+        n = len(word)
+        assert n == 1 << width
+        cyclic = word + word[:width - 1]
+        assert len({cyclic[i:i + width] for i in range(n)}) == n
+        a = Arena()
+        root = a.build(word)
+        before = len(a.nodes)
+        shifted = a.cat(word[-1] + 1, a.slice(root, 0, n - 1))
+        assert a.expand(shifted) == word[-1:] + word[:-1]
+        new_at_width = sum(i >= before and a.length(i) == width
+                           for i in a.reachable(shifted))
+        assert new_at_width == n // width
+        rows.append({'alphabet_size': 2, 'n': n, 'block_width': width,
+                     'new_reachable_nodes_at_width': new_at_width,
+                     'shift_new_nodes': len(a.nodes) - before})
+    return rows
+
+
 if __name__ == '__main__':
-    result = {'exactness': check(), 'counts': counts(), 'huge_periodic': huge()}
+    result = {'exactness': check(), 'counts': counts(), 'huge_periodic': huge(), 'binary_alignment': binary_alignment()}
     target = Path(__file__).with_name('results.json')
     target.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps({'exactness': result['exactness'], 'huge_periodic': result['huge_periodic'],
-                      'largest_counts': result['counts'][-3:]}, indent=2))
+                      'largest_counts': result['counts'][-3:], 'binary_alignment': result['binary_alignment']}, indent=2))
