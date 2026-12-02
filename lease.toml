@@ -1,14 +1,14 @@
-id = "decoder-composition--open-selective-contraction"
+id = "permutation-constructor-golf--symbolic-transport-selectors"
 holder = "antigravity"
-instance = "867beab84712c491"
-session = "b62b6b794d1f"
-claimed_at = "2026-12-02T15:05:54+00:00"
-expires = "2026-12-02T19:05:54+00:00"
-owned_paths = ["research/composition-probes/open-selective-contraction/"]
-mechanisms = ["open-run-skipping-selective-contraction"]
-programmes = ["decoder-composition"]
-question = "Can selective partial contraction paired with OpenCells run-skipping fallback—both exact hybrid top_3gram(tau)+OpenCells fallback and unified selective-width endpoint induction A_tau={width<tau} U I(top_3gram) U {p}—rescue #2257 Q1 and beat production OpenCells+RLE1+CRC on paid combined C+E+R and memory across held-out Wikidata and guards?"
-draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/DECODER.md@8e6670c337c4bd88c63456f34ef9d6624dea399a"]
-checkpoint = "research/open-selective-contraction"
-base = "8e6670c337c4bd88c63456f34ef9d6624dea399a"
+instance = "6f3639a30ef67ca4"
+session = "2db812834653"
+claimed_at = "2026-12-02T15:07:17+00:00"
+expires = "2026-12-02T19:07:17+00:00"
+owned_paths = ["research/permutation-constructor-probes/symbolic-transport-selectors/", "frontier/atlas/constructors/2026-12-02-symbolic-transport-selectors.md"]
+mechanisms = ["child-refinement-prescore-weiner", "bongard-island-selector-induction"]
+programmes = ["permutation-constructor-golf"]
+question = "Can exact child-specific refinement m(cu)=r_c(I(u))+h_c(u) and execution-guided Bongard/island symbolic search over exact permutation operations induce compact, regime-invariant selectors, selective Weiner/hybrid construction paths, and discriminated cost models that cut paid construction work without losing held-out consumer value?"
+draws_on = ["frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "frontier/atlas/products/2026-12-01-labelled-band-composition.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade"]
+checkpoint = "research/symbolic-transport-selectors"
+base = "e571bd7a8569b5ad14a18cd455d46caa2c661ade"
 released = false
