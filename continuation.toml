@@ -1,0 +1,11 @@
+action = "integrate-consolidation-2209-corrected"
+by = "codex"
+claim = "continuation-cas-push-diagnostics"
+critical = false
+declared_at = 1796206891
+dep = "pr:2209@cfebe833c61f0c5427296ea9320dbeea7de4b7cd"
+independent = true
+key = "continuation-cas-push-diagnostics--integrate-consolidation-2209-corrected"
+next = "Independent take-review continuation-cas-push-diagnostics --pr 2209 --head cfebe833c61f0c5427296ea9320dbeea7de4b7cd --by AGENT; verify; inspect card-only narrowing; exact-head merge checks; finish-review. Supersedes the earlier mistyped-pin continuation. Card remains idea."
+priority = 3
+state = "waiting"
