@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=087d8bb934d1">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=f3ba28a19af3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=087d8bb934d1">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=f3ba28a19af3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=087d8bb934d1">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=f3ba28a19af3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=087d8bb934d1">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=f3ba28a19af3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=087d8bb934d1">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=f3ba28a19af3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=087d8bb934d1">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=f3ba28a19af3">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=087d8bb934d1">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=f3ba28a19af3">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4193,6 +4193,7 @@
 <h2 id="5-what-shipped-and-what-the-model-still-needs">5. What shipped, and what the model still needs<a class="headerlink" href="#5-what-shipped-and-what-the-model-still-needs" title="Permanent link">&para;</a></h2>
 <!-- STATUS (dated): update when the low-thread plan or the unpinned run lands -->
 <p><strong>Status on 17 November 2026.</strong> mibz2 0.5.4, released today, trims its workers on the test machine in two modes. Pinned to one logical CPU on each of exactly as many cores as threads, it runs 7 lazy-letters workers at 10 threads, 6 at 8, and 5 and 3 eager workers at 6 and 4 threads. Unpinned, it runs 7 lazy-letters workers from 10 threads, at 0.873 of 10 workers' time, and changes nothing below. It recognises the machine from its present and online CPUs. It is not the model: no general selector has shipped.</p>
+<p><em>Update (2 December 2026).</em> mibz2 0.5.23 extends that pinned table on the ten-core Core i9-10900K to seven and nine threads. Five pinned threads, unpinned runs and other machines stay unchanged. With seven threads pinned one per physical core, the decoder moved from seven eager workers (28 blocks in flight) to six lazy-letters workers (24 in flight). On four copies of the Wikidata extract over 12 paired rounds, median wall time fell 38%, from 378 ms to 233 ms (ratio 0.619, 95% interval 0.611 to 0.627). That beats the 259 ms six-thread median and removes the seven-thread cliff. Median peak memory fell 61%, from 153 MiB to 59 MiB. With nine pinned threads, trimming from nine lazy-letters workers (36 in flight) to seven (28 in flight) cut wall time 12%, from 211 ms to 186 ms (ratio 0.882, interval 0.872 to 0.892). Median peak memory fell 10%, from 68 MiB to 61 MiB. On smaller multi-block inputs, text decoded 2% faster at seven threads and 6% faster at nine. Binary records and random data were flat at seven threads and about 2% slower at nine, with 8% to 20% less peak memory across all three. At seven threads, worker count, window size and kernel moved together, so the run measures their combined effect under this affinity. Every unchanged cell measured flat, and both the pre-release recalibration and post-release crossover run confirmed the shipped 0.5.23 counts.</p>
 <p>The two modes differ because the pinned gains below 10 threads did not transfer to the full machine. Every sweep of 10 threads or fewer ran pinned, so the workers shared their cores with the scanner, the reader and the main thread, and a worker fewer freed a core for them. Unpinned, those threads have CPUs of their own: at 8 threads 6 workers took 1.000 of 8's time, and at 4 threads 3 took 1.214 of 4's. That implicates competition for the CPU, the effect the CPU bound is meant to capture, but it doesn't rule a cache benefit in or out. A net ratio can hide both: a cache saving to 0.96 of the cycles and a parallelism loss of 1.0417 multiply to 1.000. So the pinned 6- and 8-thread points can't calibrate cache contention alone, and they come out of the contention fit. At 10 threads the gain survives unpinned, at 0.873, and the counters support interference in a shared resource, with the exact mechanism unresolved. (0.5.3 had read the machine through the process's affinity set, which a pinned 10-thread run limits to 10 logical CPUs, so its trim fired only unpinned; 0.5.4 fires in both.) Beyond the cores, 0.5.3's release run measured about 6.5% less wall time than 0.5.2 at 12 to 20 threads, with about 25% less processor time and 22% lower peak memory. 0.5.4 admits only the two configurations above: a 10-CPU mask spread over five cores' hardware threads, say, gets the old plan. Whether a general model should read topology machine-wide or through the affinity set is still open.</p>
 <figure class="bf-fig">
 <p class="bf-title">Two LLC-sharing domains: the limit is summed per domain</p>
@@ -4211,6 +4212,7 @@
 <li>Release: <a href="https://github.com/lmmx/mibz2/pull/145#issuecomment-6946439743">0.5.3</a> and <a href="https://github.com/lmmx/mibz2/pull/145#issuecomment-6946756938">its scaling run</a>; <a href="https://github.com/lmmx/mibz2/pull/145#issuecomment-6949008682">the unpinned run</a>; <a href="https://github.com/lmmx/mibz2/pull/145#issuecomment-6952096740">0.5.4</a></li>
 <li>The model's records: <a href="https://github.com/lmmx/mibz2/blob/c7ea4a5c5e8447fbdfd407c6f0ae07b6669bd87e/docs/journal/monodromy/2026-11-17-worker-rule.md">the rule as a spec</a>, <a href="https://github.com/lmmx/mibz2/blob/c7ea4a5c5e8447fbdfd407c6f0ae07b6669bd87e/docs/journal/monodromy/2026-11-17-rule-scope.md">its scope</a>, <a href="https://github.com/lmmx/mibz2/blob/c7ea4a5c5e8447fbdfd407c6f0ae07b6669bd87e/docs/journal/monodromy/2026-11-17-level3-scoring.md">the <code>-3</code> scoring</a>, <a href="https://github.com/lmmx/mibz2/blob/c7ea4a5c5e8447fbdfd407c6f0ae07b6669bd87e/docs/journal/monodromy/2026-11-17-miss-cost-scoring.md">the miss-cost run scored</a></li>
 <li>The <a href="../2026-11-17-modelling-the-cache-to-rightsize-workers-notes/">technical notes</a>, with every other record</li>
+<li>Pinned seven- and nine-thread trims (2 December 2026 update): <a href="https://github.com/lmmx/mibz2/releases/tag/v0.5.23">mibz2 0.5.23 release tag</a>, <a href="https://github.com/lmmx/mibz2/blob/76f3a3ae8208501a0b73db6a90f485efc3deaea6/docs/journal/2026-11-30-pinned-trim-cliffs/registration.md">the pre-registered i9 plan</a>, <a href="https://github.com/lmmx/mibz2/blob/76f3a3ae8208501a0b73db6a90f485efc3deaea6/frontier/deltas/2026-11-30-pinned-trim-cliffs-i9-pass.md">the i9 readback</a>, <a href="https://github.com/lmmx/mibz2/blob/ef6832234e163dde64fea4c32a37f9b6708552b9/frontier/deltas/2026-12-01-release-0523-recalibration-readback.md">the pre-release worker-count recalibration</a>, and <a href="https://github.com/lmmx/mibz2/blob/ef6832234e163dde64fea4c32a37f9b6708552b9/frontier/deltas/2026-12-01-release-0-5-23-complete.md">the 0.5.23 post-release crossover confirmation</a></li>
 </ul>
 
 
@@ -4372,21 +4374,21 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=087d8bb934d1"></script>
+        <script src="../../assets/javascripts/bench.js?v=f3ba28a19af3"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=087d8bb934d1"></script>
+        <script src="../../assets/javascripts/couriers.js?v=f3ba28a19af3"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=087d8bb934d1"></script>
+        <script src="../../assets/javascripts/blog.js?v=f3ba28a19af3"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=087d8bb934d1"></script>
+        <script src="../../assets/javascripts/announce.js?v=f3ba28a19af3"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=087d8bb934d1"></script>
+        <script src="../../assets/javascripts/frontier.js?v=f3ba28a19af3"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=087d8bb934d1"></script>
+        <script src="../../assets/javascripts/observatory.js?v=f3ba28a19af3"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=087d8bb934d1"></script>
+        <script src="../../assets/javascripts/katex.js?v=f3ba28a19af3"></script>
       
     
   </body>
