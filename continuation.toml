@@ -1,0 +1,11 @@
+action = "merge-rle1-reference"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796227985
+dep = "pr:2299@b01c841d574d1f12112f696802d3e6ca1169cbba"
+independent = false
+key = "decoder-composition--merge-rle1-reference"
+next = "Acquire decoder-composition--rle1-boundary-summary with its original mechanism rle1-finite-state-boundary-composition; verify that investigation hold. Inspect exact-head Actions and legacy statuses, merge PR 2299 under OPERATIONS.md gates, then release. Reference checks and paid-cost scope are in its README and delta."
+priority = 2
+state = "waiting"
