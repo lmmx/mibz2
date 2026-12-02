@@ -11,4 +11,4 @@ question = "Can sparse interval coverage of certified positive orbit arcs certif
 draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@de1d0ac55d7c39ada2c83bed1618b1022dae5f53"]
 checkpoint = "research/shortcut-flux-certificate"
 base = "de1d0ac55d7c39ada2c83bed1618b1022dae5f53"
-released = false
+released = true
