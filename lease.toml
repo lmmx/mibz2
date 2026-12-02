@@ -7,4 +7,4 @@ expires = "2026-12-02T09:50:59+00:00"
 owned_paths = [".just/bench.just", "bench/workstation-queue.txt", "bench/ideal_screen.py", "bench/test_ideal_screen.py"]
 mechanisms = ["decoder-characterisation-queue"]
 base = "6656c9bfeb9fd78d4a21d85e824db3614f8fe2b0"
-released = false
+released = true
