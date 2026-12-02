@@ -26,7 +26,7 @@ and the ordinary C6 gates.
 4. `mtf-fold`'s guarded `push_thin_fast` defers `w > 16` to `push` (research feature only;
    keeps that build correct).
 
-## Frozen before data (2 December 2026, ~17:10Z)
+## Frozen before data (2 December 2026; committed 17:04:56Z, before any timing)
 
 - **Exactness:** candidate `cargo test --release --lib` passes; every `ab` run's output hash is
   identical across arms on every file (ab checks it).
@@ -46,7 +46,7 @@ and the ordinary C6 gates.
 
 ## Log
 
-### 1. Candidate tests (17:15Z)
+### 1. Candidate tests (committed 17:10Z)
 
 `cargo test --release --lib` on the candidate: 219 passed, 4 failed, 2 ignored. Every failing
 test's exactness assertion (`out == plain(...)`) passes before it fails; the failures are
@@ -63,7 +63,7 @@ fixture calibrations to LIMIT 16, not wrong output:
   Wikidata's max m (probe: 258,542 of ~900k) fits; a production version must re-fixture these
   four tests and price the spill on run-heavy inputs.
 
-### 2. Comparison 1 (frozen above): NO WHOLE-DECODER GAIN, with zero exposure (17:45Z)
+### 2. Comparison 1 (frozen above): NO WHOLE-DECODER GAIN, with zero exposure (committed 17:33Z)
 
 A first launch named the candidate arm `cand@EXE`; ab ran no decode for it ("unknown arm
 cand"), so that file is void and not kept. The corrected run (`results/run2-default-arm*`,
@@ -81,7 +81,7 @@ cand (+0.065%), with every hot function (`cells::Kernel::induce_cells` 683.6M, `
 cost, and no `open::` symbol in the top 30 (`results/cg-bzcat1-*`). The verdict stands as
 recorded, and it answers nothing about LIMIT 32: it is a measurement of an untouched path.
 
-## Comparison 2, frozen before data (17:50Z): the forced lazy route
+## Comparison 2, frozen before data (committed 17:33:10Z, before its runs): the forced lazy route
 
 - **Arm:** `mibz2-workers-lazy` (`StreamDecoder::workers(t, .., lazy = true)`: OpenCells at
   any thread count) in both builds: `--arms mibz2-workers-lazy,mibz2-workers-lazy@ab-cand
@@ -93,7 +93,7 @@ recorded, and it answers nothing about LIMIT 32: it is a measurement of an untou
 - **Budget:** inside the original 2 hours; this is the last wall comparison before writing up,
   unless (a) fails narrowly with an identified cost from the Ir diagnostic.
 
-### 3. Comparison 2 (frozen above): NO GAIN by the rule; wikidata 4T disjoint faster (18:40Z)
+### 3. Comparison 2 (frozen above): NO GAIN by the rule; wikidata 4T disjoint faster (committed 17:47Z)
 
 **Diagnostic, deterministic** (`results/cg-lazy1-*`, Callgrind of `ab child
 mibz2-workers-lazy 1 wikidata.bz2`, one worker, identical output hash `a8830caee5c511a6`,
@@ -172,3 +172,7 @@ approximate blocks with shift > 0, and the in-place algorithm moving ~239 MB of 
 That ~50 MB difference is ~1.5% of worker time at best, the same envelope that
 `lanes-zero-stitch-l6a-build`'s post-walk fusion dissection (#1396, 1.0-1.2% E2E headroom)
 already closed, so I did not pursue it.
+
+*Timestamps:* section headings give the author times of the commits that recorded them. Rebasing
+onto master rewrote the committer dates, so the author times are the record. The comparison-2 rule
+(17:33:10Z) predates the lazy-arm Callgrind and ab runs, which started after that commit was pushed.
