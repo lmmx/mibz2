@@ -11,4 +11,4 @@ question = "Can a labelled path DAG retain exact intermediate row coordinates an
 draws_on = ["research/labelled-interval-contracts@1b9785669123b8780b2d2e334fce6ee4916bc6b2", "frontier/atlas/products/2026-12-02-labelled-band-reversal.md@1b9785669123b8780b2d2e334fce6ee4916bc6b2"]
 checkpoint = "research/step-split-path-dag"
 base = "1b9785669123b8780b2d2e334fce6ee4916bc6b2"
-released = false
+released = true
