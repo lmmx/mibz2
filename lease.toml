@@ -11,4 +11,4 @@ question = "Can interval composition stopped at first anchor hit construct exact
 draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@ad5d4003aab95d05926a871748a2597140918b56", "frontier/atlas/products/2026-12-01-sparse-labelled-coordinates.md@ad5d4003aab95d05926a871748a2597140918b56"]
 checkpoint = "research/return-aware-band-doubling"
 base = "ad5d4003aab95d05926a871748a2597140918b56"
-released = false
+released = true
