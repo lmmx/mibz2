@@ -86,3 +86,97 @@ Let $L[0..n) \in \Sigma^n$ be any finite array ($n \ge 1$; no single-cycle, prim
 ## 2. Append-Only Execution Log
 
 *(Appended strictly chronologically after Stage 0 verification and measurements.)*
+
+### 2.1 Environment, Pins & Stage 0 Verification (0 Failures)
+
+- **Pre-data frozen contract commit:** `aed9d2107de350f5560d33e40331c66935ec0949` (`origin/research/move-doubling-band-walk`)
+- **Compiler & host:** `rustc 1.100.0 (0ef1bc386 2026-11-09)`, Linux x86\_64 2-vCPU KVM VM (Haswell-class Xeon @ 2.30 GHz, AVX2/BMI2, shared devbox with concurrent swarm peers), pinned CPU 0 (`taskset -c 0`), `#![forbid(unsafe_code)]` across the entire crate, nanosecond thread CPU timer via `/proc/thread-self/schedstat` field 0 (verified bit-identical to `CLOCK_THREAD_CPUTIME_ID` / `time.thread_time_ns()`).
+- **Pinned corpora verified before measurement:**
+  - `wikidata.bz2` (built from `origin/bench-data` `a0692452` windows `w00..w11`): `11,854,933` B, `431` blocks (`233` Open split `117` train / `116` held-out = `104,398,845` B), SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915` (exact match to `bench/wikidata.json`).
+  - `ab gen 4` corpora (`text.bz2` pinned `v0.5.22` source tree `88178376434f`, `15,875,364` B uncompressed, `15` blocks, SHA-256 `dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c`; plus `random`, `records`, `runs`, `pattern`, `onebyte`).
+- **Stage 0 exhaustive & real-corpus verification (`data/verify.log`, `cargo test --release`): PASS (`0` failures):**
+  - All `510` binary arrays $L$ ($n = 1..8$, `3,586` `(L, orig_ptr)` checks × all fixed-depth $k \in \{1,2,4,8,16\}$, balanced/unbalanced, 1/4/8-lane, `Move16Aos`, and `VarMove` arms): `0` failures.
+  - All `363` ternary arrays $L$ ($n = 1..5$, all `orig_ptr`): `0` failures.
+  - `500` seeded random multicycle/periodic/skewed arrays ($n \in [9, 2048]$, $\sigma \in \{1,2,4,16,256\}$, up to 16-lane): `0` failures (caught and fixed a `src_start = n - filled` vs `n - copy` slice bug in `repeat_cycle_suffix` before any real-corpus run).
+  - **Theorem 3 Part C sharpness counterexample (`stage0_theorem3_sharpness_counterexample`):** verified on explicit $n = 35$ single-cycle bijection with $K_{\max} = 2, d = 2$: $\mu_{\max} = 2$, $\Psi_{\text{before}} = 2$, $\Psi_{\text{after}} = 2$, $\Delta \Psi = 0$, proving $d > K_{\max}$ is tight for the potential drop $\Delta \Psi \le -(d - K_{\max})$.
+  - **Real-corpus parity (`data/verify.log`):** **490/490 blocks** (`431` `wikidata`, `15` `text`, `9` `random`, `11` `records`, `1` `runs`, `22` `pattern`, `1` `onebyte`) × `12` arms = **5,880/5,880 block-arm comparisons bit-exact** against `mibz2::bwt::Segmented`.
+
+### 2.2 Stage 1 Structural Census (`data/census.tsv`)
+
+| Corpus | Blks | Bytes | $r_1/n$ | $r_2/r_1$ | $r_4/r_1$ | $r_8/r_1$ | $r_{16}/r_1$ | `m8` MB | `ff_m8` unbal | `ff_m8` $d=4$ (`+bands`) | `ff_m8` $d=2$ (`+bands`) | `ff_m16` unbal | `vm2/r1` (`mean_k`, $\mu_{\max}$) | `ff_vm2` unbal → $d=9$ (`+bands`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `wiki_train` | 117 | 105.30M | 0.0725 | 1.219 | 1.502 | 1.961 | 2.695 | 239.5 | 29.13 | 0.718 (`+9.4%`) | 0.339 (`+27.0%`) | 25.64 | 1.091 (`5.36`, `8`) | 30.38 → 1.729 (`+5.2%`) |
+| `wiki_held` | 116 | 104.40M | 0.0719 | 1.222 | 1.511 | **1.979** | **2.725** | 237.7 | **29.09** | **0.744** (`+9.3%`) | **0.345** (`+27.1%`) | **24.43** | **1.093** (`5.25`, `8`) | **27.49 → 1.715** (`+5.1%`) |
+| `text` | 15 | 13.27M | 0.2197 | 1.490 | 2.108 | 2.778 | 3.240 | 129.6 | 0.729 | 0.271 (`+0.7%`) | 0.179 (`+3.1%`) | 0.252 | 1.139 (`3.48`, `8`) | **158.08 → 1.921** (`+2.8%`) |
+| `random` | 9 | 8.00M | 0.9922 | 1.008 | 1.008 | 1.008 | 1.008 | 128.0 | 0.000 | 0.000 (`+0.0%`) | 0.000 (`+0.0%`) | 0.000 | 1.008 (`8.00`, `4`) | 0.000 → 0.000 (`+0.0%`) |
+| `records` | 11 | 9.60M | 0.9968 | 1.003 | 1.003 | 1.003 | 1.003 | 153.6 | 0.000 | 0.000 (`+0.0%`) | 0.000 (`+0.0%`) | 0.000 | 1.003 (`8.00`, `4`) | 0.000 → 0.000 (`+0.0%`) |
+| `runs` | 1 | 0.25M | 0.1781 | 1.744 | 3.225 | 4.705 | 5.552 | 3.41 | 0.336 | 0.276 (`+0.4%`) | 0.170 (`+2.8%`) | 0.013 | 1.010 (`3.74`, `7`) | **883.62 → 1.399** (`+19.7%`) |
+| `pattern` | 22 | 19.60M | 0.0000 | 1.120 | 1.360 | 1.840 | 2.800 | 0.01 | 0.787 | 0.787 (`+0.0%`) | 0.787 (`+0.0%`) | 1.574 | 1.840 (`8.00`, `1`) | 0.787 → 0.787 (`+0.0%`) |
+
+Key structural findings:
+1. **Balancing is non-optional for Move-pointer consumers:** Unbalanced `Move(LF^8)` averages `29.09` fast-forward steps/jump on `wiki_held`; Nishimoto–Tabei $d=4$ balancing cuts `ff/step` **`39.1×`** (`29.09 -> 0.744`) for `+9.3%` bands, and $d=2$ cuts it **`84.3×`** (`0.345`) for `+27.1%` bands.
+2. **Theorem 3 variable-depth balancing works quantitatively on real BWTs:** On shatter-capped `VarMove` (`split_cap = 2`, `138.1 MB` = `1.19 MB/blk` on `wiki_held`, `mean_k = 5.25`), $d = K_{\max}+1 = 9$ cuts `ff/step` **`16.0×`** on `wiki_held` (`27.49 -> 1.715`, `+5.1%` bands), **`82.3×`** on `text` (`158.08 -> 1.921`, `+2.8%` bands), and **`631×`** on `runs` (`883.62 -> 1.399`), with `max_mu <= K_max` and `max_covered <= 2d` on 100% of blocks.
+
+### 2.3 Append-Only Optimization Progression (`Round 1` → `Round 2` → `Round 3`)
+
+- **Round 1 (`data/round1_default_warm.tsv`, `wiki_heldout`, `n = 9`, default warm):**
+  - Established `pre_m1_1l = 3,695.98 ms` (`120.14 MB`) vs `ctrl_open_paid = 243.31 ms` and `ctrl_seg_paid = 389.40 ms`.
+  - Unbalanced `pre_m8_8l` ran `873.37 ms`; balancing (`pre_m8_b4_8l`) cut that **`-36%`** to `557.07 ms` (`6.45×` faster than `pre_m1_1l`); `pre_vm2_b_8l` cut `1,189.85 -> 719.60 ms` (`-39.5%`, `138.09 MB`).
+  - *Root-cause diagnosis:* Round 1 walkers paid ~`313 MB`/pass of repeated `memset` (`lane_bufs.resize` + `out.clear(); out.resize`), `2` loads/step (`bands[b]` then `bands[nb].meta`), dynamic `actual_l`/`match k`, and `compute_starts` re-scanning the entire band array on every block.
+- **Round 2 (`data/round2_default_prebuilt_wiki_warm.tsv`, `data/profile_c.tsv`):**
+  - Implemented `src/fast_walk.rs`: zero-`memset` slab reuse (`ensure_len_no_zero`), carry-forward 1-load/step `Band16` & `Band32` loops, compile-time `K` specialization, 64-step batching, register-resident 4/8-lane state, and `balance_move16`.
+  - *Diagnostic discovery:* `pre_m16_b4_4lf` (`610.4 ms`) did NOT beat `pre_m8_b2_4lf` (`604.0 ms`) despite half as many steps because `compute_starts` inside the walk still scanned `719–841 MB` of `Move16` bands + `120 MB` of `M_1` before walking!
+- **Round 3 (`PrebuiltPlan` zero-setup prebuilt walkers; `default` & `JCC-32B`, `warm` & `cold64`):**
+  - Precomputed the `<= 1.5 KiB/block` start+guard metadata (`PrebuiltPlan`, charged honestly in `tot_MB`, `+0.06..0.10 MB` across 116 blocks), eliminating `compute_starts` from prebuilt consumer `E`.
+
+### 2.4 Stage 1 Prebuilt Consumer Results (`Round 3`, thread CPU median ms)
+
+#### A. Primary Open Corpus: `wiki_heldout` (`116` real Wikidata Open blocks, `104.40 MB`)
+
+| Arm | `tot_MB` (`MB/blk`) | Default WARM (`n=11`) | Default COLD64 (`n=5`)* | JCC-32B WARM (`n=7`) | `vs pre_m1_1l` (3,696 ms) | `vs v5_band_native` (972–1,034 ms) | `vs ctrl_open_paid` (JCC WARM) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `ctrl_open_paid` (full `C+E`) | ~59.6 (`0.51`) | **262.01** | **279.84** (`min 263.2`) | **223.95** | `0.061x` | `0.22–0.23x` | `1.000x` |
+| `ctrl_seg_paid` (full `C+E`) | 417.6 (`3.60`) | 476.81 | 581.16 (`min 442.9`) | 389.12 | `0.105x` | `0.38–0.40x` | `1.689x` |
+| `pre_m8_b4_4lf` ($k=8, d=4, 4L$) | 259.9 (`2.24`) | 527.17 | 2,010.2 (`min 527.6`) | 485.61 | `7.61x` faster | `2.00–2.13x` faster | `2.073x` |
+| `pre_m8_b2_4lf` ($k=8, d=2, 4L$) | 302.1 (`2.60`) | 537.18 | 2,140.6 (`min 989.1`) | 491.56 | `7.52x` faster | `1.98–2.10x` faster | `2.097x` |
+| **`pre_m8_b2_8lf`** ($k=8, d=2, 8L$) | 302.2 (`2.60`) | **500.06** | 2,191.3 (`min 598.4`) | **443.47** | **`8.33x` faster** | **`2.19–2.33x` faster** | `1.910x` |
+| **`pre_m16_b4_4lf`** ($k=16, d=4, 4L$) | 719.3 (`6.20`) | **484.71** | 4,267.9 (`min 524.9`) | **429.90** | **`8.60x` faster** | **`2.26–2.41x` faster** | `1.848x` |
+| `pre_m16_b2_4lf` ($k=16, d=2, 4L$) | 841.3 (`7.25`) | 488.77 | 1,779.4 (`min 581.3`) | 432.16 | `8.55x` faster | `2.25–2.39x` faster | `1.868x` |
+| `pre_vm2_b_4lf` (`VarMove` cap=2, $d=9$) | **138.2** (`1.19`) | 663.13 | **896.4** (`min 695.2`) | 579.61 | `6.38x` faster | `1.68–1.78x` faster | `2.480x` |
+| **`pre_vm4_b_4lf`** (`VarMove` cap=4, $d=9$) | **145.2** (`1.25`) | **566.59** | **932.3** (`min 580.7`) | **508.24** | **`7.27x` faster** | **`1.91–2.03x` faster** | `2.164x` |
+
+*\*Note on `wiki_heldout` `COLD64`:* holding all 7 prebuilt arrays simultaneously in `run_prebuilt_bench` (~`2.7 GB` process RSS) alongside 64 MiB L3 eviction on a shared devbox triggered severe memory-pressure spikes on the larger `Move8`/`Move16` tables (`259–841 MB`, `max_ms` up to `7,052 ms`) while the smaller `VarMove` tables (`138–145 MB`) degraded far less (`896–932 ms`); both median and clean `min_ms` are reported verbatim from `data/round3_default_prebuilt_wiki_cold.tsv`.
+
+#### B. Primary Dense Corpus: `text` (`15` blocks, `13.27 MB`, pinned `v0.5.22`)
+
+| Arm | `tot_MB` (`vs 4n`) | Default WARM (`n=11`) | Default COLD64 (`n=11`) | JCC-32B WARM (`n=9`) | JCC-32B COLD64 (`n=9`) | `vs ctrl_seg_paid` (JCC WARM) |
+|---|---:|---:|---:|---:|---:|---:|
+| `ctrl_open_paid` | — | 63.05 | 66.95 | 61.75 | 48.00 | `1.052x` |
+| **`ctrl_seg_paid`** (full `C+E`) | 53.08 (`1.00x`) | **59.66** | **60.70** | **57.93** | **47.97** | **`1.000x`** |
+| `pre_m8_b2_8lf` | 133.64 (`2.52x`) | 101.65 | 109.27 | 97.59 | 91.97 | `1.687x` |
+| **`pre_m16_b2_4lf`** | 306.59 (`5.78x`) | **79.02** | **83.32** | **75.12** | **71.55** | **`1.316x`** |
+| `pre_vm4_b_4lf` | 64.56 (`1.22x`) | 166.42 | 179.81 | 150.92 | 127.72 | `2.513x` |
+
+### 2.5 Stage 2 Paid Construction (`C`) & End-to-End (`C + E`) Breakdown (`data/profile_c.tsv`, `data/round3_default_paid_text_warm.tsv`)
+
+- **Construction phase profile (`data/profile_c.tsv`, thread CPU ms):**
+  - `wiki_heldout` (`116` blocks, `104.40 MB`, vs `ctrl_open_paid` total `C + E = 223.95–262.01 ms`):
+    - `m1` alone (`build_m1_from_runs`): **`216.70 ms`** (already `83%–97%` of `OpenCells`'s entire `C + E`!)
+    - Doubling passes: `d12 = 367.78 ms`, `d24 = 363.80 ms`, `d48 = 668.38 ms` (`relink2a = 33.1M`, `relink2b = 74.8M`), `d816 = 1,277.26 ms`
+    - Balancing passes: `bal8_d4 = 2,135.78 ms`, `bal8_d2 = 3,951.73 ms`, `bal16_d4 = 4,066.54 ms`, `bal16_d2 = 7,948.96 ms`
+    - Total paid `C` (`late_b4`): **`3,752.44 ms`** (`14.3–16.8×` `OpenCells` `C+E`!); `early_b4` (balancing `M_1` before doubling): `4,201.97 ms`; `VarMove` cap=2: `1,362.26 ms` + `1,498.75 ms` balance = **`3,077.7 ms`** (`11.7–13.7×` `OpenCells` `C+E`).
+  - `text` (`15` blocks, `13.27 MB`, vs `ctrl_seg` total `C + E = 48.04 ms` in `data/round3_default_paid_text_warm.tsv`, `n = 5`):
+    - Unbalanced doubling on `text` hit a `2.06 billion`-step relink bottleneck (`relink2a_48 = 967.9M`, `relink2b_48 = 1,089.8M`, `late_b4 = 5,671.1 ms`); balancing `M_1` first (`early_b4 = 2,847.2 ms`) cut that `2.0×`, yet still remained `~59×` `ctrl_seg`!
+    - Paired paid `C + E` on `text` (`n = 5` warm): `ctrl_seg = 48.04 ms` vs `paid_vm2_b_4lf = 1,924.26 ms` (`C = 1,784.5`, `E = 143.7`, **`37.0×`**), `paid_m8_b4_4lf = 5,879.15 ms` (`C = 5,779.8`, `E = 99.4`, **`107.9×`**), `paid_m16_b2_4lf = 8,613.51 ms` (`C = 8,493.6`, `E = 120.0`, **`162.4×`**).
+
+### 2.6 Strict Verdict Against Frozen Pre-Data Decision Rules (§1.4)
+
+1. **Stage 0 (Theorems 1–3 & Exactness): PASS (`0` failures).** Proved and exhaustively verified: $O(r_k)$ zero-sort child-pointer Move doubling (Thm 1), zero-split `HAS_GUARD` $k$-successor multi-lane sentinel walks (Thm 2), and variable-depth Move balancing with overlap multiplicity $\mu \le K_{\max}$, termination $S \le \Psi_0/(d - K_{\max})$ for $d > K_{\max}$, and tight $d = K_{\max} = 2$ sharpness counterexample (Thm 3).
+2. **Stage 1 (Prebuilt Consumer Witness): PARTIAL PASS / SCOPED CACHE-HIERARCHY OBSTRUCTION.**
+   - **PASSES** `>= 3.0×` vs `ctrl_move_k1` (`6.5×–8.6×` faster across `Move8`, `Move16`, `VarMove`) and cuts `v5_band_native_k8`'s shift-directory consumer time **`~2.0×–2.4×`** (`972–1,034 ms -> 430–508 ms`), directly resolving `transport-geometry` Question #2.
+   - **FAILS** frozen `<= 1.00× ctrl_mibz2_open` (`1.80×–2.16×` slower than `ctrl_open_paid` even when prebuilt `E` is compared against `OpenCells`'s full `C + E`!) and `<= 0.40× v5_band_native_k8` (`0.42–0.52×`).
+   - **Mechanistic cause (Cache-Hierarchy Working-Set Law):** Full-domain band-native Move structures retain all $r_k$ bands (`1.25–6.20 MB/block`, `2.4×–12×` `OpenCells`'s `0.51 MB/block`). Doubling $k: 8 \to 16$ halves walk steps (`13.05M -> 6.52M`) but inflates working set `2.4×` (`2.60 -> 6.20 MB/block`), doubling per-step cache-miss latency (`38.3 -> 74.3 ns/step`) and canceling the step reduction (`443 -> 430 ms` JCC-32B, `500 -> 485 ms` default).
+3. **Stage 2 (Paid Online `C + E` Challenger): SCOPED OBSTRUCTION.**
+   - Paid `C` alone (`3,078–7,949 ms` on `wiki_heldout`, `1,784–8,494 ms` on `text`) is `12×–30×` slower than `OpenCells` and `37×–162×` slower than `Segmented`; even `M_1` alone (`216.7 ms`) consumes `83%–97%` of `OpenCells`'s total `C + E`.
+   - **Actionable implication for 10 GB/s:** Stop pursuing full-domain $O(r_k)$ band-native Move structures (`Move(LF^k)` or `VarMove`) as online `OpenCells` or `Segmented` replacements. Winning over `OpenCells` (`0.51 MB/block`, `224–262 ms`) requires **state-space contraction** (keeping the active walk table `<= 0.5 MB/block` inside L2/L3 with zero fast-forward scan) combined with upstream stage elimination (`Pass1` elimination, `parallel-bitstream-scan`, `fused-scan-mtf`).
+- **Effort consumed:** ~1.9 active hours (within 2.0 h budget); zero root `src/` edits, zero `unsafe`, zero workstation spend.
