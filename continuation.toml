@@ -9,6 +9,3 @@ key = "synthesise--transport-paid-ci"
 next = "Read the transport paid-contract audit and exact-head Actions checks plus commit statuses; merge PR 2295 under ordinary gates, leave synthesise open, and release its hold."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "058de3762c56"
-waiter_until = 1796228649
