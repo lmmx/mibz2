@@ -11,4 +11,4 @@ question = "Can a supplied interval translation conjugacy certify exact original
 draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"]
 checkpoint = "research/interval-conjugacy-certificate"
 base = "c4c0a30821d3bdc7de837daa8252fb1bdaa737f8"
-released = false
+released = true
