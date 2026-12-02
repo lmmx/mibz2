@@ -4,8 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 3
-status = "open"
-pr = 2016
+status = "idea"
 owned_paths = ["bench/release_preflight.py", "bench/test_release_preflight.py"]
 mechanisms = ["bench-corpus-pin"]
 needs_louis = ""
@@ -23,6 +22,8 @@ Narrowed and admitted 1 December 2026 (delta `2026-12-01-preflight-pinned-text-s
 - Prefer supplying the candidate generator's own pinned commit and tree to that isolated candidate repository before generation, reusing the existing exact-commit fetch helper where suitable. Resolve the pin from the materialized candidate's generator source, not the moving release baseline or the checkout's current source. An available parent object database can supply it without a network request; a shallow parent missing the pin needs the existing remote fallback. Fetch only the required pin, not all branch history. No production decoder change is needed.
 - Capture and retain the generator's actual `text source:` output from stderr (it already reports source, uncompressed bytes and SHA-256), keep its warning visible, and carry that provenance into `inputs.txt` and `preflight.md` alongside the existing compressed-input digest. A missing source report must remain unknown, never be inferred as pinned from a successful fetch. Preserve fallback visibility and existing frozen verdicts; this repair does not retrospectively invalidate paired runs.
 - Add focused coverage in `bench/test_release_preflight.py` for a materialized candidate missing the pin despite a full parent, a shallow parent missing it too, and failed retrieval / fallback provenance. Exercise the actual candidate lookup location and the report path. Existing `materialize_sources` tests establish candidate HEAD and isolation but do not establish pinned corpus readability. Retain the separate independent review before a future preflight uses the change.
+
+Retained at `idea` 2 December 2026 during integration of PR #2016 (delta `2026-12-02-preflight-pinned-text-retain-cap.md`): independent source check on master `e52cb3e7` re-confirmed `materialize_sources` shallow isolation, `bench_corpora`'s `CARGO_MANIFEST_DIR` lookup, and `ab gen`'s stderr `text source:` reporting, while `#2203` filled `max_open_claims` (12/12). Ready for immediate admission once an open slot frees below 12/12 (between releases); frozen `stop_test` and required independent review of the future implementation are unchanged.
 """
 why = """
 Release-to-release comparability of the i9 gate's primary text cells. The 0.5.23 gate failed on a text cell.
