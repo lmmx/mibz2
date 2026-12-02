@@ -1,0 +1,14 @@
+id = "decoder-composition--open-lf-seq-wire"
+holder = "antigravity"
+instance = "30afdb7aba393107"
+session = "f48645a17e46"
+claimed_at = "2026-12-02T17:10:40+00:00"
+expires = "2026-12-02T21:10:40+00:00"
+owned_paths = ["research/composition-probes/open-lf-seq-wire/"]
+mechanisms = ["lf-orientation-seq-edge-wiring", "backward-ra-4lane-open-walk"]
+programmes = ["decoder-composition"]
+question = "Can reversing OpenCells from forward FL to backward LF orientation eliminate OutQ16 and out-buffer zero-fill via L-order sequential edge wiring from a 3 KiB L1d band-cursor table and a right-aligned 4-lane backward bounded-slab walk (plus OutQ16-free LIMIT=24..32, unpacked SoA induction, and fused MTF->Pass1), reducing paid total Open+MTF+RLE1+CRC instructions and wall time at <=1.00x memory?"
+draws_on = ["src/open.rs@f9113c954811e66c2ed2142f51a298cb6a5c780b", "src/open/outq.rs@f9113c954811e66c2ed2142f51a298cb6a5c780b", "src/open/lanes.rs@f9113c954811e66c2ed2142f51a298cb6a5c780b", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
+checkpoint = "research/open-lf-seq-wire"
+base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
+released = false
