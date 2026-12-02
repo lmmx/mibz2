@@ -5,11 +5,11 @@
   "custodian": "9acfd4031f75b2c5",
   "custody_deadline": "2026-12-02T03:30:06Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master 916e47c5 (owner-limited to 10; swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=6; verified terminal retirements=0; outstanding custody=4 (3 running, 1 blocked); retired after independent audit: Peer 7 (handoff PR #2146 at 2b759331), Peer 5 (17 incident receipts at 33a63664), Peer 6 (merged PR #2153 at 03797ac4), Peer 8 (merged PR #2158 at 2e7cceb8), Peer 9 (merged PR #2156 at 6fd243bf, incident 2026-12-02T013506Z-9e4a2c.md), Peer 4 (merged PR #2155 at f3ba28a1); blocked: Peer 3 errored (incident 2026-12-02T015730Z-d08b1b.md, depart exit 0, PR #2152 closed unmerged, hold/editorial-ad695a4e9435e6a74267c19c expires 02:26:07Z)",
+  "reason": "10 of 10 own-clone peers started from master 916e47c5 (owner-limited to 10; swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=7; verified terminal retirements=0; outstanding custody=3 (2 running, 1 blocked); retired after independent audit: Peer 7 (handoff PR #2146 at 2b759331), Peer 5 (17 incident receipts at 33a63664), Peer 6 (merged PR #2153 at 03797ac4), Peer 8 (merged PR #2158 at 2e7cceb8), Peer 9 (merged PR #2156 at 6fd243bf, incident 2026-12-02T013506Z-9e4a2c.md), Peer 4 (merged PR #2155 at f3ba28a1), Peer 10 (merged PRs #2142/#2161/#2162/#2163 at bf473dda); blocked: Peer 3 errored (incident 2026-12-02T015730Z-d08b1b.md, depart exit 0, PR #2152 closed unmerged, hold/editorial-ad695a4e9435e6a74267c19c expires 02:26:07Z)",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T01:30:06Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T02:08:19Z"
+  "updated_at": "2026-12-02T02:23:16Z"
 }
