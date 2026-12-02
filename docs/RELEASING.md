@@ -27,9 +27,9 @@ Worth releasing:
   change.
 
 - **A batch of default-path changes,** each accepted under its own PR's rule (the CI bench, or a
-  measurement admitted under PERFORMANCE-POLICY.md §2), even with no workstation run of any of
-  them (Louis, 27 November 2026). A release doesn't wait for each change to be validated on the
-  i9 one at a time. The combined release candidate must, however, pass the pre-publication i9
+  measurement admitted under PERFORMANCE-POLICY.md §2), subject to risk-proportionate early physical validation under PERFORMANCE-POLICY §2c.
+  Low-risk changes need not each run on the i9; compatible higher-risk changes may share
+  a justified exact-input screen. The combined release candidate must, however, pass the pre-publication i9
   regression gate in §3.5 when default-path performance can change. The paired CI bench and the
   workstation gate decide whether the candidate may ship; the post-release scaling run records
   what shipped. A primary loss is fixed or reverted before publication, not deferred to the next
@@ -105,7 +105,14 @@ A release never requires the maintainer to keep reminding the swarm to finish it
    purpose and a removal condition that hasn't been met. Remove any whose reason has lapsed in
    its own PR, never in the release's. The review never delays the release, and a removal is
    never automatic: list what was reviewed, and what is to go, in the release's report.
-4. **Recalibrate the worker counts first, if the cost model has moved (§5c).** When the release
+4. **Check early target evidence, then recalibrate if the cost model has moved (§5c).**
+   Before spending on recalibration, verify applicable §2c physical screen evidence for
+   the candidate's performance inputs. If absent or stale, run the smallest registered
+   representative screen first; a clear primary regression stops the release path before
+   recalibration. Reuse adequate existing evidence, including a repair's exact-input screen.
+   The full §3.5 gate remains mandatory after applicable recalibration.
+
+   **Recalibrate the worker counts if the cost model has moved (§5c).** When the release
    would change what a worker costs, the trims are re-measured on master *before* the release, and
    any retune ships in the same release. Then the release never ships a kernel change with
    stale worker counts that could worsen the knee or the profile. This step is mandatory when its trigger applies, including a change in work performed within an
