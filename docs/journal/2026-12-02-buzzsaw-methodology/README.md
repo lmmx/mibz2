@@ -10,7 +10,9 @@
 - [Mibz2 allocation census](allocation/README.md): reproducible six-day record census and manually coded last-day view, with explicit limitations on time and value attribution.
 - [Figures and reconstruction instructions](figures.md): complete diagram source and descriptions; the numerical comparison is retained as a table.
 - [Owner's follow-up, verbatim](owner-followup.md).
-- [Archive status](archive-status.md): identifies the earlier response whose exact text remains unavailable, without substituting a reconstruction.
+- [Cross-reading synthesis transcript](cross-reading-transcript.md): the formerly missing response, preserved as supplied by the owner.
+- [The next swarm after the capability transition](next-swarm-transition-transcript.md): verbatim conversational material, with figure reconstruction notes, for a possible follow-up to the published *Letting go* series. Historical pre-launch expectations, not observed outcomes or an editorial work request.
+- [Archive status](archive-status.md): provenance of the recovered transcript.
 
 ## Source scope
 

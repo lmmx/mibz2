@@ -1,5 +1,11 @@
 # Archival status
 
+## Resolved on 2 December 2026
+
+The owner supplied the full plain-text copy of the earlier response. It is now preserved in [Cross-reading synthesis transcript](cross-reading-transcript.md), verbatim as supplied, including the clipboard placeholders and tab-separated tables. The missing graphical components have not been reconstructed, at the owner's request. Status statements and proposed performance targets in the transcript are historical, not current policy. The earlier recovery account below is retained for provenance.
+
+## Original recovery account
+
 The owner clarified that the requested verbatim record was the earlier substantive assistant response opening “both readings are now preserved”, containing the cross-reading synthesis and overhaul proposal. The owner wants the substantive written responses preserved for posterity.
 
 The exact text of that response was not available in the current conversation context or the inspected committed journal records. A precise personal-context retrieval returned “Personal context is disabled.” No text has been invented, silently reconstructed from a summary, or represented as a verbatim recovery.
