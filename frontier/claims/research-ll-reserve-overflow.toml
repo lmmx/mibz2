@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
 status = "review"
-pr = 0
+pr = 2404
 owned_paths = [
   "research/fused-scan-mtf/src/fused_mtf.rs",
   "research/fused-scan-mtf/src/l2_fused.rs",
