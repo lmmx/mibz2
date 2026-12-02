@@ -9,3 +9,6 @@ key = "segmented-scratch-rss-trim-rescue--merge"
 next = "read CI paired bench on #2341 under the frozen rule in docs/notebook/2026-12-02-segmented-scratch-production-admission/README.md (random/1 local 1.054 resolved iff CI random/1 <= 1.05); then coord.py head-sha merge with explicit squash message and mark claim done, else one needs_louis with the trade-off"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "5b1e5047ba2d"
+waiter_until = 1796236199
