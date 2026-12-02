@@ -1,0 +1,11 @@
+action = "review-pinned-generator"
+by = "codex"
+claim = "preflight-pinned-text"
+critical = false
+declared_at = 1796223665
+dep = "pr:2272@c311772ab18d59f8fd7dc8ff5a14dfcee31f5eb8"
+independent = true
+key = "preflight-pinned-text--review-pinned-generator"
+next = "Independently review the candidate-local corpus pin and provenance change; acquire take-review preflight-pinned-text --pr 2272 at its exact current head, run focused tests and applicable exact-head merge gates, mark done when integrating, then finish-review."
+priority = 1
+state = "waiting"
