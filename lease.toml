@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can constant-or-translation bands with affine repetition counts compose exactly and avoid the linear absorbing-rotation intermediate obstruction, with scoped limits for noncommuting labels?"
 checkpoint = "research/affine-repeat-absorption"
 base = "ff7a43d2d0d2274a6e41eca021ddb20a7dc7654f"
-released = false
+released = true
