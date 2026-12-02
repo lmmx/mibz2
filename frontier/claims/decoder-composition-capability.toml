@@ -1,0 +1,24 @@
+id = "decoder-composition-capability"
+title = "Build a paid decoder challenger that removes work across a stage boundary"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "open"
+owned_paths = ["research/decoder-composition/"]
+mechanisms = ["decoder-composition-research-harness"]
+needs_louis = ""
+question = """
+Using current primary source and the decoder system model, select one substantial change to the factorisation of compressed block to output: avoid a materialised intermediate, fuse a paid construction/consumer pass, or combine a worker improvement with its actual scanner complement. The 10 GB/s destination is about 83.9 ms on 839 MB; it invites changing the computation rather than merely tuning the existing stage boundaries. Choose one falsifiable mechanism whose full cost can be observed in a small executable challenger. Reuse existing good kernels, fixtures and measurement code; do not create a general framework, another permanent decoder organisation or a fresh catalogue. Experimental components may be composed before individual production adoption. Maintain a pinned production control, and a paid path exercising the selected stages and real output consumer. Iterate distinct variants and repair failures within this investigation. Root production edits or queue actions remain outside this hold and require their ordinary acquisition if the result warrants them.
+"""
+why = """
+The cited v0.5.23 4.80 GB/s cell has both large scanner and worker demand. An isolated kernel percentage does not establish progress towards 10 GB/s. A reusable paid composition can expose eliminated work, coupling costs and the next credible architecture, while useful accepted releases continue independently.
+"""
+stop_test = """
+Before measurements, freeze the investigation's exact control/source/input/output contract, allowed comparison paths, finite local trial budget and pass/fail/inconclusive rule. Before timing each distinct variant, append its mechanism and smallest falsifier; preserve each prior hypothesis and verdict rather than changing them. Bound this initial investigation to six active work hours cumulatively across holders and compactions and existing local resources, or a shorter lifecycle deadline; record consumed and remaining effort in the existing log/checkpoint; no new spending, launches, workstation queue or root-default/dependency changes. Validate exact output and applicable malformed-input/error behaviour against the control, using deterministic representative and adversarial fixtures and held-out inputs if a selector is fitted. Charge discovery, construction, selection, validation, mapping, output, allocation and peak/persistent memory actually required by the candidate; no free transcript or omitted stage. Local timings are diagnostic and labelled with hardware/build/placement/cache controls, not target-machine gains. Compare real combined execution; never add isolated percentages or treat max(station demands) as a prediction. Preserve all variants, raw observations and existing scoped STOPs. Stop on a decisive obstruction, exhausted budget or no distinct credible lever; a promising candidate advances to prospective existing adoption gates, never retroactive qualification.
+"""
+done_when = """
+A reproducible paid challenger either demonstrates a concrete removed cost or coupling improvement with exact semantics and honest limits, or establishes a scoped obstruction from executable evidence. Leave the reusable comparison, raw results and one substantive delta naming the smallest next eligible improvement/validation/adoption action. Carry eligible fixes and confirmation through within this envelope; a design essay, opened PR or one failed variant alone is insufficient. Preserve incomplete work and the exact next action at the finite boundary without claiming success or resetting the budget.
+"""
+premises = ["frontier/CAPABILITIES.md", "frontier/DECODER.md", "frontier/MODEL.md", "frontier/atlas/README.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["frontier/claims/permutation-constructor-golf.toml", "frontier/claims/labelled-interval-capability.toml", "frontier/claims/ideal-parts-model-renewal.toml", "frontier/claims/mtf-fold-streaming-admission.toml", "frontier/claims/scanner-adaptive-seam-composed.toml"]
