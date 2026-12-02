@@ -1,14 +1,14 @@
-id = "decoder-composition--parallel-fused-open-pipeline"
+id = "permutation-product-discovery--coarse-near-monge-consumer"
 holder = "antigravity"
-instance = "047861c6aa4a10b8"
-session = "f9a5bc72d0d0"
-claimed_at = "2026-12-02T15:32:09+00:00"
-expires = "2026-12-02T23:32:39+00:00"
-owned_paths = ["research/composition-probes/parallel-fused-open-pipeline/"]
-mechanisms = ["parallel-fused-scan-mtf-open-pipeline", "zero-replay-midblock-open-bailout"]
-programmes = ["decoder-composition"]
-question = "Can composing parallel magic-indexed bitstream scanning with zero-Vec<u16>/zero-CAP127 chunk-fused Huffman->MTF->Open-band construction, zero-replay mid-block bailout to Segmented, and disjoint-slab 4-lane forward emission + slab-local zero-stitch AVX2 RLE1+CRC32 beat shipped mibz2 end-to-end on real Open-regime and guard corpora without regressing text/random?"
-draws_on = ["research/fused-scan-mtf@2f59b48b0020f68502809790d4c103fb0528069e", "research/parallel-bitstream-scan@2f59b48b0020f68502809790d4c103fb0528069e", "src/open.rs@2f59b48b0020f68502809790d4c103fb0528069e", "src/open/lanes.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
-checkpoint = "research/parallel-fused-open-pipeline"
+instance = "48dbfc7fbe2b6767"
+session = "f4038409b359"
+claimed_at = "2026-12-02T15:32:58+00:00"
+expires = "2026-12-02T19:32:58+00:00"
+owned_paths = ["research/permutation-product-probes/coarse-near-monge-consumer/", "frontier/atlas/products/2026-12-02-coarse-near-monge-consumer.md"]
+mechanisms = ["runspace-alphabet-near-monge-dp", "slab-u16-hotcore-bwt-consumer"]
+programmes = ["permutation-product-discovery"]
+question = "Using exact KineticMongeSweep (with per-slab penalty alpha to suppress core-and-dust) as reference oracle, how much contiguous F-space locality survives coarsening to run-space alphabet boundaries (M<=256) or coarse row/band grids (G<=1024), and does the locality objective predict real paid BWT walk consumption (slab-local u16 escape & hot-core compact consumers vs matched-size simple partitions and full u32 control) across held-out Wikidata and dense non-Open corpora?"
+draws_on = ["frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md@2f59b48b0020f68502809790d4c103fb0528069e", "research/permutation-product-probes/near-monge-partitions/src/lib.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
+checkpoint = "research/coarse-near-monge-consumer"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
 released = false
