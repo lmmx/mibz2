@@ -39,3 +39,16 @@ Budget: 45 minutes implementation/analysis; 300 CPU seconds and 512 MiB per
 checker invocation, at most three invocations after implementation. Report
 representation and scratch costs, including DAG/word bytes. No production,
 workstation, catalogue, unsafe-code or permission change.
+
+## Pre-run refinement from proof analysis
+
+The absent bijection does not alone refute the additive bound: every non-anchor
+has at most one preimage under an absorbing power, and a source boundary inside
+an anchor component is removable (identity, empty word). Therefore any interior
+boundary of an anchor-coalesced second power has at least one non-anchor neighbour,
+so at most one first-map image crosses it. Proposed stronger result: additive
+composition survives for absorbing powers after anchor identity coalescing.
+Test this positive theorem, retain a general-map counterexample as the contrast,
+and bound the n=7 search to its first 256 permutations (32,512 anchor cases),
+rather than spend the budget searching against a proved invariant. This amendment
+precedes all checker execution; original contract and budget remain intact.
