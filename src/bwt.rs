@@ -1197,6 +1197,45 @@ impl SegScratch {
         }
     }
 
+    /// Segment `seg`'s first `limit` bytes (walk order), as chunk slices from the highest
+    /// offset down, each with its offset in the segment: the fused post-walk's reverse
+    /// streaming order. Every slice is bounds-checked against the arena; the iteration ends
+    /// after at most `ceil(min(len, limit) / SEG_CHUNK)` slices, whatever the links hold.
+    #[inline(always)]
+    fn rev_chunks(&self, seg: usize, limit: usize) -> RevChunks<'_> {
+        let len = self.segs[seg].len as usize;
+        let hi = len.min(limit);
+        if hi == 0 {
+            return RevChunks {
+                s: self,
+                c: NO_CHUNK,
+                lo: 0,
+                hi: 0,
+            };
+        }
+        // the tail chunk holds offsets [lo, len); skip any chunk wholly at or above `limit`
+        let mut c = self.segs[seg].tail;
+        let mut lo = (len - 1) / SEG_CHUNK * SEG_CHUNK;
+        while lo >= hi {
+            c = self.links[c as usize].prev;
+            lo -= SEG_CHUNK;
+        }
+        RevChunks { s: self, c, lo, hi }
+    }
+
+    /// Write segment `seg`'s bytes, reversed, into `dst[at..]` and return the end offset
+    /// (safe indexing: a segment longer than `dst` has room for panics, never overruns).
+    fn reverse_segment_into(&self, seg: usize, dst: &mut [u8], mut at: usize) -> usize {
+        for (_, piece) in self.rev_chunks(seg, usize::MAX) {
+            let d = &mut dst[at..at + piece.len()];
+            for (d, &b) in d.iter_mut().zip(piece.iter().rev()) {
+                *d = b;
+            }
+            at += piece.len();
+        }
+        at
+    }
+
     /// Collect segment `seg`'s bytes into a `Vec<u8>` (test oracle helper).
     #[cfg(test)]
     pub(crate) fn segment_bytes(&self, seg: usize) -> Vec<u8> {
@@ -1387,7 +1426,7 @@ impl SegScratch {
         let mut total = 0usize;
         let mut seg = self.first;
         while total < n {
-            let blen = self.bufs[seg].len().min(n - total);
+            let blen = (self.segs[seg].len as usize).min(n - total);
             if heap_chain.is_empty() && stack_len < FLAGGED_SEGMENTS && seg <= u16::MAX as usize {
                 stack_chain[stack_len] = seg as u16;
                 stack_len += 1;
@@ -1421,12 +1460,10 @@ impl SegScratch {
                 stack_chain[..stack_len].reverse();
                 #[cfg(target_arch = "x86_64")]
                 if k.avx2 {
-                    // SAFETY: `k.avx2` guarantees AVX2 + BMI1 (`Kernels` invariant); every
-                    // segment index in `stack_chain[..stack_len]` came from `self.first` /
-                    // `self.next` and is `< self.bufs.len()`.
+                    // SAFETY: `k.avx2` guarantees AVX2 + BMI1 (`Kernels` invariant).
                     return unsafe {
                         fused_rev_rle_crc_buf_avx2::<BUF_CAP, CRC_TILE, u16>(
-                            &self.bufs,
+                            self,
                             &stack_chain[..stack_len],
                             n,
                             start,
@@ -1436,7 +1473,7 @@ impl SegScratch {
                     };
                 }
                 fused_rev_rle_crc_buf_scalar::<BUF_CAP, CRC_TILE, u16>(
-                    &self.bufs,
+                    self,
                     &stack_chain[..stack_len],
                     n,
                     start,
@@ -1447,11 +1484,10 @@ impl SegScratch {
                 heap_chain.reverse();
                 #[cfg(target_arch = "x86_64")]
                 if k.avx2 {
-                    // SAFETY: `k.avx2` guarantees AVX2 + BMI1 (`Kernels` invariant); every
-                    // segment index in `heap_chain` is `< self.bufs.len()`.
+                    // SAFETY: `k.avx2` guarantees AVX2 + BMI1 (`Kernels` invariant).
                     return unsafe {
                         fused_rev_rle_crc_buf_avx2::<BUF_CAP, CRC_TILE, usize>(
-                            &self.bufs,
+                            self,
                             &heap_chain,
                             n,
                             start,
@@ -1461,7 +1497,7 @@ impl SegScratch {
                     };
                 }
                 fused_rev_rle_crc_buf_scalar::<BUF_CAP, CRC_TILE, usize>(
-                    &self.bufs,
+                    self,
                     &heap_chain,
                     n,
                     start,
@@ -1485,19 +1521,11 @@ impl SegScratch {
             let mut off = 0usize;
             if heap_chain.is_empty() {
                 for &sg in stack_chain[..stack_len].iter().rev() {
-                    let b = &self.bufs[sg as usize];
-                    let len = b.len();
-                    // SAFETY: `b` and `cyc[off..off + len]` are disjoint valid `len`-byte ranges.
-                    unsafe { reverse_copy_scalar(b.as_ptr(), cyc.as_mut_ptr().add(off), len) };
-                    off += len;
+                    off = self.reverse_segment_into(sg as usize, cyc, off);
                 }
             } else {
                 for &sg in heap_chain.iter().rev() {
-                    let b = &self.bufs[sg];
-                    let len = b.len();
-                    // SAFETY: `b` and `cyc[off..off + len]` are disjoint valid `len`-byte ranges.
-                    unsafe { reverse_copy_scalar(b.as_ptr(), cyc.as_mut_ptr().add(off), len) };
-                    off += len;
+                    off = self.reverse_segment_into(sg, cyc, off);
                 }
             }
             debug_assert_eq!(off, m);
@@ -1514,6 +1542,35 @@ impl SegScratch {
             out.truncate(start);
         }
         res
+    }
+}
+
+/// `SegScratch::rev_chunks`'s iterator: `(offset in the segment, chunk bytes)`, offsets
+/// descending, covering `[0, hi)` of the segment exactly once.
+struct RevChunks<'a> {
+    s: &'a SegScratch,
+    c: u32,
+    lo: usize,
+    hi: usize,
+}
+
+impl<'a> Iterator for RevChunks<'a> {
+    type Item = (usize, &'a [u8]);
+
+    #[inline(always)]
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.hi == 0 {
+            return None;
+        }
+        let base = self.c as usize * SEG_CHUNK;
+        let piece = &self.s.arena[base..base + (self.hi - self.lo)];
+        let lo = self.lo;
+        self.hi = lo;
+        if lo > 0 {
+            self.c = self.s.links[self.c as usize].prev;
+            self.lo = lo - SEG_CHUNK;
+        }
+        Some((lo, piece))
     }
 }
 
@@ -1746,11 +1803,11 @@ macro_rules! decode_rev_buf_avx2 {
 /// # Safety
 ///
 /// AVX2 and BMI1 must be available (`k.avx2 == true`). Every segment index in `chain` must be
-/// `< bufs.len()`.
+/// `< s.segs.len()` (out-of-range indices panic in safe indexing; they are never read unchecked).
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1")]
 unsafe fn fused_rev_rle_crc_buf_avx2<const BUF_CAP: usize, const CRC_TILE: usize, I: SegIdx>(
-    bufs: &[Vec<u8>],
+    s: &SegScratch,
     chain: &[I],
     n: usize,
     start: usize,
@@ -1773,41 +1830,43 @@ unsafe fn fused_rev_rle_crc_buf_avx2<const BUF_CAP: usize, const CRC_TILE: usize
     let mut rem_n = n;
 
     for &sg in chain {
-        // SAFETY: caller guarantees every segment index in `chain` is `< bufs.len()`.
-        let b = unsafe { bufs.get_unchecked(sg.as_usize()) };
-        let seg_take = b.len().min(rem_n);
+        let seg = sg.as_usize();
+        let seg_take = s.segment_len(seg).min(rem_n);
         rem_n -= seg_take;
-        let mut pos = seg_take;
-        while pos > 0 {
-            let space = BUF_CAP - buf_len;
-            let chunk = pos.min(space);
-            pos -= chunk;
-            // Inline AVX2 32B reverse copy into L1d `rev_buf` (zero `vzeroupper`).
-            // SAFETY: `pos + chunk <= seg_take <= b.len()` and `buf_len + chunk <= BUF_CAP`,
-            // with `b` and `rev_buf` disjoint.
-            unsafe {
-                let src = b.as_ptr().add(pos);
-                let dst = rev_buf.0.as_mut_ptr().add(buf_len);
-                let mut ri = 0usize;
-                while ri + 32 <= chunk {
-                    let v = _mm256_loadu_si256(src.add(ri) as *const __m256i);
-                    let s = _mm256_shuffle_epi8(v, rev);
-                    let r = _mm256_permute2x128_si256::<0x01>(s, s);
-                    _mm256_storeu_si256(dst.add(chunk - ri - 32) as *mut __m256i, r);
-                    ri += 32;
+        for (lo, b) in s.rev_chunks(seg, seg_take) {
+            let mut pos = b.len();
+            while pos > 0 {
+                let space = BUF_CAP - buf_len;
+                let chunk = pos.min(space);
+                pos -= chunk;
+                // Inline AVX2 32B reverse copy into L1d `rev_buf` (zero `vzeroupper`).
+                // SAFETY: `pos + chunk <= b.len()` (`b` is one bounds-checked arena chunk slice)
+                // and `buf_len + chunk <= BUF_CAP`, with `b` and `rev_buf` disjoint.
+                unsafe {
+                    let src = b.as_ptr().add(pos);
+                    let dst = rev_buf.0.as_mut_ptr().add(buf_len);
+                    let mut ri = 0usize;
+                    while ri + 32 <= chunk {
+                        let v = _mm256_loadu_si256(src.add(ri) as *const __m256i);
+                        let s = _mm256_shuffle_epi8(v, rev);
+                        let r = _mm256_permute2x128_si256::<0x01>(s, s);
+                        _mm256_storeu_si256(dst.add(chunk - ri - 32) as *mut __m256i, r);
+                        ri += 32;
+                    }
+                    if ri < chunk {
+                        reverse_copy_scalar(src.add(ri), dst, chunk - ri);
+                    }
                 }
-                if ri < chunk {
-                    reverse_copy_scalar(src.add(ri), dst, chunk - ri);
+                buf_len += chunk;
+                if buf_len >= BUF_CAP - 32 {
+                    // the bytes still to stream: later segments, this chunk's rest, lower chunks
+                    let rem_after = rem_n + lo + pos;
+                    let is_eof = rem_after == 0;
+                    decode_rev_buf_avx2!(
+                        rev_buf.0, buf_len, is_eof, n, rem_after, start, out, out_p, out_len,
+                        out_cap, crc_state, crc_at, CRC_TILE, k
+                    );
                 }
-            }
-            buf_len += chunk;
-            if buf_len >= BUF_CAP - 32 {
-                let rem_after = rem_n + pos;
-                let is_eof = rem_after == 0;
-                decode_rev_buf_avx2!(
-                    rev_buf.0, buf_len, is_eof, n, rem_after, start, out, out_p, out_len, out_cap,
-                    crc_state, crc_at, CRC_TILE, k
-                );
             }
         }
     }
@@ -1889,7 +1948,7 @@ unsafe fn fused_rev_rle_crc_cycle_avx2<const BUF_CAP: usize, const CRC_TILE: usi
 
 /// Portable scalar fused reverse-into-4KiB-L1d + RLE1 + 64 KiB CRC32 for full-cycle chains.
 fn fused_rev_rle_crc_buf_scalar<const BUF_CAP: usize, const CRC_TILE: usize, I: SegIdx>(
-    bufs: &[Vec<u8>],
+    s: &SegScratch,
     chain: &[I],
     n: usize,
     start: usize,
@@ -1912,32 +1971,34 @@ fn fused_rev_rle_crc_buf_scalar<const BUF_CAP: usize, const CRC_TILE: usize, I: 
     };
 
     for &sg in chain {
-        let b = &bufs[sg.as_usize()];
-        let seg_take = b.len().min(rem_n);
+        let seg = sg.as_usize();
+        let seg_take = s.segment_len(seg).min(rem_n);
         rem_n -= seg_take;
-        let mut pos = seg_take;
-        while pos > 0 {
-            let space = BUF_CAP - buf_len;
-            let chunk = pos.min(space);
-            pos -= chunk;
-            // SAFETY: `pos + chunk <= seg_take <= b.len()`, `buf_len + chunk <= BUF_CAP`,
-            // and `b` vs `rev_buf` are disjoint.
-            unsafe {
-                reverse_copy_scalar(
-                    b.as_ptr().add(pos),
-                    rev_buf.as_mut_ptr().add(buf_len),
-                    chunk,
-                );
-            }
-            buf_len += chunk;
-            if buf_len >= BUF_CAP - 32 {
-                let is_eof = rem_n == 0 && pos == 0;
-                let rem = crate::rle::decode_chunk_scalar(&rev_buf, buf_len, is_eof, out)?;
-                if rem > 0 {
-                    rev_buf.copy_within(buf_len - rem..buf_len, 0);
+        for (lo, b) in s.rev_chunks(seg, seg_take) {
+            let mut pos = b.len();
+            while pos > 0 {
+                let space = BUF_CAP - buf_len;
+                let chunk = pos.min(space);
+                pos -= chunk;
+                // SAFETY: `pos + chunk <= b.len()` (`b` is one bounds-checked arena chunk slice),
+                // `buf_len + chunk <= BUF_CAP`, and `b` vs `rev_buf` are disjoint.
+                unsafe {
+                    reverse_copy_scalar(
+                        b.as_ptr().add(pos),
+                        rev_buf.as_mut_ptr().add(buf_len),
+                        chunk,
+                    );
                 }
-                buf_len = rem;
-                flush_crc(&mut crc_state, &mut crc_at, out);
+                buf_len += chunk;
+                if buf_len >= BUF_CAP - 32 {
+                    let is_eof = rem_n == 0 && lo + pos == 0;
+                    let rem = crate::rle::decode_chunk_scalar(&rev_buf, buf_len, is_eof, out)?;
+                    if rem > 0 {
+                        rev_buf.copy_within(buf_len - rem..buf_len, 0);
+                    }
+                    buf_len = rem;
+                    flush_crc(&mut crc_state, &mut crc_at, out);
+                }
             }
         }
     }
@@ -3878,30 +3939,45 @@ pub(crate) mod tests {
     /// (split into arbitrary segment sizes `splits`), so tests can place RLE1 runs and
     /// `RunUnfinished` errors at exact segment and 4 KiB buffer boundaries.
     fn synthetic_scratch(forward: &[u8], splits: &[usize], cycle_repeat: usize) -> SegScratch {
-        let mut bufs = Vec::new();
+        let mut segs = Vec::new();
         let mut pos = 0usize;
         let mut si = 0usize;
         while pos < forward.len() {
             let take = splits[si % splits.len()].min(forward.len() - pos);
             let mut seg = forward[pos..pos + take].to_vec();
             seg.reverse();
-            bufs.push(seg);
+            segs.push(seg);
             pos += take;
             si += 1;
         }
-        let ns = bufs.len();
+        let ns = segs.len();
+        let mut s = SegScratch {
+            starts: (0..ns as u32).collect(),
+            ..Default::default()
+        };
+        // lay each segment into the flat chunk arena as the walks do (`push_byte`), so the
+        // fused path reads real chunk chains, including partial and exactly-full tails
+        s.prepare_arena(forward.len(), ns);
+        for (i, bytes) in segs.iter().enumerate() {
+            let head = s.alloc_chunk(NO_CHUNK);
+            let (mut chunk, mut off, mut len) = (head, 0usize, 0u32);
+            for &b in bytes {
+                s.push_byte(&mut chunk, &mut off, &mut len, b);
+            }
+            s.segs[i] = SegMeta {
+                head,
+                tail: chunk,
+                len,
+            };
+            assert_eq!(s.segment_bytes(i), *bytes);
+        }
         // Backward walk order is the reverse of forward order: `ns - 1 -> ns - 2 -> ... -> 0`.
-        let next: Vec<usize> = (0..ns)
+        s.next = (0..ns)
             .map(|i| if i == 0 { ns - 1 } else { i - 1 })
             .collect();
-        SegScratch {
-            starts: (0..ns as u32).collect(),
-            bitmap: Vec::new(),
-            bufs,
-            next,
-            n: forward.len() * cycle_repeat,
-            first: ns - 1,
-        }
+        s.n = forward.len() * cycle_repeat;
+        s.first = ns - 1;
+        s
     }
 
     /// Verify `assemble_reversed_rle_crc` (both scalar and detected AVX2/CLMUL kernels)
@@ -3995,6 +4071,25 @@ pub(crate) mod tests {
             vec![2, 4],
             1,
         ));
+        // cycles whose segments span several arena chunks (`SEG_CHUNK` = 512): one cycle
+        // within the 4 KiB stack buffer, one above it (the heap cycle buffer), with exactly
+        // full, one-over and partial tail chunks
+        for (tag, m, splits, reps) in [
+            ("stack", 1537usize, vec![512, 513, 1], 3usize),
+            ("heap", 5000, vec![1024, 1500, 511], 2),
+        ] {
+            let mut rng = 0x9e37_79b9u32 ^ m as u32;
+            let cyc: Vec<u8> = (0..m)
+                .map(|_| {
+                    rng ^= rng << 13;
+                    rng ^= rng >> 17;
+                    rng ^= rng << 5;
+                    // literals only (no four-byte runs), so any repeat count decodes
+                    b'a' + (rng % 23) as u8
+                })
+                .collect();
+            cases.push((format!("multichunk_cycle_{tag}"), cyc, splits, reps));
+        }
 
         // 4. Multi-tile block (> 64 KiB CRC tile) with dense runs + literals (skipped under Miri
         //    to keep Miri runtime fast; exercised natively in `cargo test`).
