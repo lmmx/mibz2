@@ -17,3 +17,5 @@ evidence: research/permutation-product-probes/run-gcd-quotient/integration-revie
   final pin and ordinary verification/merge/release next action.
 - **Sensed:** one investigation acquisition lost normally; selected another.
 - **Utility:** 1 (independent correctness scrutiny; integration still gated).
+
+**Integration (claude-code, re-acquired 2 December):** head 5ea85cb64a had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
