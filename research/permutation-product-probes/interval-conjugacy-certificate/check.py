@@ -180,13 +180,22 @@ def main():
     rotation2 = [Band(0, n - 2, 2), Band(n - 2, n, 2 - n)]
     assert chain_count(n, rotation2) == n
     must_reject(lambda: build(n, rotation2, 3), ChainLimit)
+    # Empty payloads still support step counts beyond Python's repeat index.
+    immense = 10**30
+    empty_ranker = build(immense, [Band(0, immense - 1, 1),
+                                   Band(immense - 1, immense, 1 - immense)])
+    assert empty_ranker.transport([Label(0, immense, b'')]).emit(0, immense) == (0, b'')
+    # Redundant input cuts must not change the optimum.
+    noncanonical = build(5, [Band(x, x + 1, 1 if x < 4 else -4) for x in range(5)])
+    assert noncanonical.q == (Band(0, 5, 0),)
     manifest = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                 for name in ('conjugacy.py', 'check.py', 'INVESTIGATION.md')}
     result = dict(seed=202612025, counts=COUNTS, failures=0, source_sha256=manifest,
                   huge=dict(n=n, input_bands=len(huge_bands), chains=len(huge.q),
                             endpoint_queries=huge.endpoint_queries,
                             transported_label_pieces=emitted.raw_pieces,
-                            nonunit_rotation_required_chains=n))
+                            nonunit_rotation_required_chains=n,
+                            empty_original_steps=immense))
     encoded = json.dumps(result, indent=2, sort_keys=True) + '\n'
     if '--check' in sys.argv:
         assert encoded == (ROOT / 'data/finite.json').read_text()

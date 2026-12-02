@@ -125,7 +125,8 @@ integer modular arithmetic. A supplied candidate with J bands is validated in
 O(J log J), then checked in O(J+K). Label transport uses O(K+L) intersections
 and O((K+L) log(K+L)) sorting; comparing/coalescing equal byte payloads also pays
 their lengths. Integers pay their bit lengths, not an unconditional unit-cost
-assumption. Python tuple, object, hash-directory and sorting overhead is real;
+assumption. Hash-directory operations have expected constant lookup cost, not a worst-case
+hash bound. Python tuple, object, hash-directory and sorting overhead is real;
 there is no packed-byte or resident-memory saving claim. `emit` pays label-range
 lookups, temporary repeated-word bytes, bytearray growth and the final byte copy.
 
