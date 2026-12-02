@@ -32,6 +32,50 @@ small pure projection in existing modules and ordinary integration; narrow
 owned paths to the actual patch where appropriate before acquisition. The
 blog admission bug recorded in #2061 is an existing recovery root to resolve
 through ordinary eligible repair, not a prerequisite to all research.
+
+Consolidated 2 December 2026 (master 203ecd66ec3b; retained and narrowed at
+idea, P1; delta 2026-12-02-pressure-convergence-refinement-consolidate.md):
+- **Live recurrence replay & 108-receipt audit:** topic ff519ea4938a48145b35dedb
+  (#2038 closed 3862f127, #2057 closed accf843c, #2062 merged 64a6cc0d at
+  29c3d1f1) was already refreshed a fourth time (#2124 merged a9717536 at
+  e6f11785) and is invalidated again on 203ecd66ec3b (d9e1f3df, state=check,
+  fifth attraction) while all 5 dedicated evidence files and its own
+  catalog.json family entry (labelled-return-bands-sparse) remained identical
+  (catalog.json families grew 9 -> 11 -> 19). Across all 108 editorial receipts
+  on 203ecd66ec3b, 10 are fingerprint-invalidated: 9/10 are sterile shared-file
+  churn with zero edits to the delta or its dedicated files (4x
+  frontier/atlas/catalog.json with all 4 own family entries byte-identical,
+  3x docs/journal/decisions.md pure append +33/-0 and +12/-0, 1x
+  frontier/dead-ends.tsv pure append +5/-0, 1x frontier/tools/frontier.py),
+  while 1/10 (febebceb) is a genuine material edit to dedicated registration
+  renewal-s4-registration.md (b9a0c282 -> 20e27a2c, positive control that must
+  remain invalidated). Root cause: editorial_pressure.py:68,77 (mine_work) and
+  133,140 (discover) hash whole-file blob SHAs for every path matched in a
+  delta's evidence header.
+- **Resolved vs live linked dependencies on 203ecd66ec3b:** #2061/#2053 (blog
+  admission bug) is resolved (#2107 e62278da added trunk_card_path to
+  admission_shaped and take_review; #2053 merged c8396ce6) — retain only as a
+  historical fixture. #2058 merged. #2048 (PERFORMANCE-POLICY.md §2a merged,
+  performance-tradeoff-pressure still idea) and #2054 (research-intent policy
+  merged, research-intent-pressure still idea) are live merged-policy-without-
+  enforcement fixtures; #2042 remains open (4f714125, Claim: none). convergence.py
+  (chains_from_state, lines 284-351) currently senses only result_to_release,
+  release-* and decision+needs_louis chains, with zero policy-to-operation or
+  sterile-recurrence sensing.
+- **Narrowed two-seam implementation plan:** avoid holding all 8 paths at once.
+  (1) *Entry-scoped editorial fingerprinting* (editorial_pressure.py,
+  test_editorial_pressure.py; sequence with #2042): scope catalog.json to
+  referenced family/target entries and append-only ledgers (dead-ends.tsv,
+  decisions.md) to referenced rows/sections, failing closed to the full blob on
+  unmatched, modified or unreadable entries while preserving dedicated-file and
+  corpus invalidation (febebceb positive control).
+  (2) *Policy-to-operation and sterile-recurrence sensing* (convergence.py,
+  test_convergence.py, plus minimal read-only wiring into pressure_relief.py /
+  frontier.py sequenced after open #2215 regulatory-demand-projection).
+- **Why retained at idea now:** master is at 12/12 open claims (max_open_claims
+  = 12) and overlapping PRs #2215 (integration) and #2042 (open) are in flight.
+  Admit once an open slot clears, narrowing owned_paths to the seam taken first.
+  Frozen stop_test and done_when remain byte-identical.
 """
 why = """
 The current swarm detects unfinished tasks better than unfulfilled intentions:
