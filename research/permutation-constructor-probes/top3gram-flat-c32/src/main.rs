@@ -1377,6 +1377,37 @@ fn main() {
                 raw_file.as_mut(),
             );
         }
+        "profile" => {
+            // Untimed diagnostic for instruction-count profilers: construct only.
+            let path = args.get(2).expect("missing WIKIDATA.bz2 path");
+            let arm = args.get(3).expect("missing arm").as_str();
+            let k: usize = args.get(4).map_or(117, |v| v.parse().expect("block count"));
+            let blocks = load_bz2_blocks(path, false, false);
+            let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+            let mut scratch = ConstructScratch::default();
+            let mut map = FlatSpanMap::default();
+            let mut words = 0usize;
+            for b in &admitted[..k.min(TRAIN_SPLIT_BLOCKS)] {
+                let cs = match arm {
+                    "v2" => construct_v2_back_trie_mlp4(
+                        &b.records,
+                        b.n,
+                        b.p,
+                        true,
+                        &mut scratch,
+                        &mut map,
+                    ),
+                    "v3" => {
+                        construct_v3_level_bwt(&b.records, b.n, b.p, true, &mut scratch, &mut map)
+                    }
+                    other => panic!("unknown arm {other}"),
+                }
+                .expect("construct");
+                black_box(&cs);
+                words += map.spans.len();
+            }
+            println!("profile arm={arm} blocks={k} words={words}");
+        }
         other => panic!("unknown subcommand: {other}"),
     }
 }
