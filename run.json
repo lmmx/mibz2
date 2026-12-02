@@ -5,11 +5,11 @@
   "custodian": "b96f4b9d2943dc54",
   "custody_deadline": "2026-12-02T17:54:39Z",
   "mode": "swarm",
-  "reason": "All six own-clone preflights verified with full current master and live GitHub access. Independent selection underway. Native archives 0; verified terminal retirements 0; outstanding custody 6. No refill; bounded native join.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 5. Completed peer exact PR 2292 head a988da29afea58edf23841cd11c9d71c989dd8f4 handed off for integration, remote hold released, independent depart passed, no clone process. Resident clone preserved; no reactivation or refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T15:54:39Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T16:00:05Z"
+  "updated_at": "2026-12-02T16:08:06Z"
 }
