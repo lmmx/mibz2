@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Five normalized RLE1 cases augmented with zero-seeded CRC actions compose exactly without rescanning decoded bytes, including arbitrary pending-count byte substitution	README.md; probe.py; results.json	Known pre-RLE1 chunk order; non-reflected polynomial 0x04c11db7; arbitrary-size reference lengths; native costs unpriced
+counterexample	A CRC added naively to the normalized pending-count row is wrong: chunk 007a with four pending 41 bytes emits 41414141, CRC0 d99547f5 instead of the normalized 00000000	results.json:naive_lift_counterexample; README.md	Summary action excludes the trailing pending byte until final flush
+operation	A supplied homogeneous encoded run has a logarithmic CRC-carrying constructor by closed-form RLE1 phase counts and repeated-byte action doubling	probe.py:summarize_run; results.json	Run discovery and final output writes remain paid; no decoder throughput claim
