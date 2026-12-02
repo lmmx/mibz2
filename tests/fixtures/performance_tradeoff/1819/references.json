@@ -1,0 +1,37 @@
+{
+  "text": {
+    "out": 31750742,
+    "sha256": "9a0864f77bc3111278e464de52c63b469c4892bf5826a8bf4ed2d675fb0a17c4",
+    "hash": "c8d9d8f488b2bffb"
+  },
+  "records": {
+    "out": 19200000,
+    "sha256": "93880bf79d4cb0c1567a7ba58874b0018daa6727c821d2597c8546b769c58cc3",
+    "hash": "56ff3a0b8c177055"
+  },
+  "random": {
+    "out": 16000000,
+    "sha256": "71b9e5abf7821af66f22af1d8897bd334f739643d8363836ccf7513cec6076b0",
+    "hash": "2c6bb0107456bc7c"
+  },
+  "pattern": {
+    "out": 39200000,
+    "sha256": "a1aeba031f968749292b7d098939867e5274c0586becf6df286449981bca87ae",
+    "hash": "7a63ce698ad422c9"
+  },
+  "runs": {
+    "out": 20000375,
+    "sha256": "1f82334ee670c5a8c85cd7f0719a1a40b473514dc6375a9dfed92bb6488d0626",
+    "hash": "3e251ff22aa916f1"
+  },
+  "onebyte": {
+    "out": 40000000,
+    "sha256": "4a85e306aab98c44a6aba6476a263bd47310aadd05e5313ad28d6dff6aae3592",
+    "hash": "f8657acfc69846c1"
+  },
+  "wikidata": {
+    "out": 838800784,
+    "sha256": "02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf",
+    "hash": "0bb184f44d120804"
+  }
+}
