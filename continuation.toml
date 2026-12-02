@@ -1,0 +1,11 @@
+action = "mtf-permutation-chunks-native-merge"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796229357
+dep = "pr:2305@93422302522e9d3f91240345443d56406900914d"
+independent = false
+key = "decoder-composition--mtf-permutation-chunks-native-merge"
+next = "Reacquire decoder-composition investigation mtf-permutation-chunks with mechanism mtf-rank-permutation-prefix; verify PR 2305 exact head, all applicable CI and legacy statuses; merge the completed reference and scoped native STOP under ordinary gates. No new benchmark or production adoption is implied."
+priority = 2
+state = "waiting"
