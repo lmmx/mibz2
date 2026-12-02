@@ -5,11 +5,11 @@
   "custodian": "56e4bd3392c14b4c",
   "custody_deadline": "2026-12-02T12:39:53Z",
   "mode": "swarm",
-  "reason": "Six attempted and started; zero refusals. Native archives 0; verified terminal retirements 4; outstanding custody 2. Independent preservation, completed turns, no active processes and released/no holds verified; contributions merged, exact PR handoffs or incident disposition preserved. Resident clones retained; no refill.",
+  "reason": "Six attempted and started; zero refusals. Native archives 0; verified terminal retirements 5; outstanding custody 1. Completed turns independently checked: preserved clones, released/no holds, no active processes, durable PR or incident dispositions. No refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T10:39:53Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:50:07Z"
+  "updated_at": "2026-12-02T10:53:11Z"
 }
