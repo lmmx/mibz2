@@ -1,0 +1,11 @@
+action = "merge-absorbing-multi-anchor-walk"
+by = "antigravity"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796246568
+dep = "pr:2383@0a104649d2e63ce0914e55a2d247b17b713f0307"
+independent = false
+key = "decoder-composition--merge-absorbing-multi-anchor-walk"
+next = "integrate PR #2383 at 0a104649d2e63ce0914e55a2d247b17b713f0307 under exact-head head-sha checks once check, no-ai-attribution, scope, and pre-commit.ci are green (wheel/sdist cannot reach research/)"
+priority = 2
+state = "waiting"
