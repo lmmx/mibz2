@@ -96,15 +96,38 @@ impl Patches {
         }
     }
 
-    /// Append the staged `chunk` to `syms` as `u16`, restoring each `256`
+    /// Append the staged `chunk` to `syms`, restoring each `256` as the sink represents it
     #[inline(never)]
-    fn flush(&mut self, chunk: &[u8], syms: &mut Vec<u16>) {
-        let base = syms.len();
-        syms.extend(chunk.iter().map(|&b| u16::from(b)));
-        for &p in &self.pos[..self.len] {
-            syms[base + p as usize] = 256;
-        }
+    fn flush<S: SymSink>(&mut self, chunk: &[u8], syms: &mut S) {
+        syms.append_chunk(chunk, &self.pos[..self.len]);
         self.len = 0;
+    }
+}
+
+/// Where the scanner's staged chunks go: the public `Vec<u16>` symbols, or the internal
+/// compact `u8` + sparse symbol-`256` buffer. The hot decode loop is monomorphised over it
+/// and touches the sink only at a chunk flush and at the block's end.
+pub(crate) trait SymSink {
+    /// Append `chunk` (each symbol `< 256` as its byte, a `256` staged as `0`); `pos` are the
+    /// chunk positions holding a `256`, ascending
+    fn append_chunk(&mut self, chunk: &[u8], pos: &[u16]);
+    /// The block's end-of-block symbol
+    fn push_end(&mut self, eob: u16);
+}
+
+impl SymSink for Vec<u16> {
+    #[inline(always)]
+    fn append_chunk(&mut self, chunk: &[u8], pos: &[u16]) {
+        let base = self.len();
+        self.extend(chunk.iter().map(|&b| u16::from(b)));
+        for &p in pos {
+            self[base + p as usize] = 256;
+        }
+    }
+
+    #[inline(always)]
+    fn push_end(&mut self, eob: u16) {
+        self.push(eob);
     }
 }
 
@@ -709,14 +732,14 @@ impl Huff {
     /// short pipelined batch and takes `SINGLE_STEPS` lookups a refill instead.
     #[allow(clippy::too_many_arguments)]
     #[inline(always)]
-    pub(crate) fn decode_run(
+    pub(crate) fn decode_run<S: SymSink>(
         &self,
         r_out: &mut Reg,
         data: &[u8],
         chunk: &mut [u8; CHUNK_LEN],
         patches: &mut Patches,
         ck_out: &mut usize,
-        syms: &mut Vec<u16>,
+        syms: &mut S,
         target: usize,
     ) -> Result<bool, ErrorKind> {
         debug_assert!(target >= GROUP && *ck_out <= CHUNK_STOP);
@@ -753,7 +776,7 @@ impl Huff {
                 let at = $at;
                 if s == eob {
                     patches.flush(&chunk[..at], syms);
-                    syms.push(s);
+                    syms.push_end(s);
                     *ck_out = 0;
                     *r_out = r;
                     return Ok(true);

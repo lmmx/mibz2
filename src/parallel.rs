@@ -33,7 +33,8 @@
 //! A worker's panic (a bug, never the input's doing by design) is caught and becomes an
 //! error, so a bad input can only ever end the decode with an error.
 
-use super::stream::{Event, Scanner, Source};
+use super::block::{CompactSymbols, SymBuf};
+use super::stream::{CompactEvent, Scanner, Source};
 use super::{Error, ErrorKind, Kernels, Scratch};
 use std::collections::{BTreeMap, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -67,8 +68,8 @@ macro_rules! mark {
     };
 }
 
-/// A block to finish: its place in the stream, its first bit, its symbols
-type Job = (u64, u64, super::block::Symbols);
+/// A block to finish: its place in the stream, its first bit, its compact symbols
+type Job = (u64, u64, CompactSymbols);
 
 /// The decoded bytes the plain workers' decoder keeps ready and unread before its scanner
 /// waits (`StreamDecoder::with_inverse`; `Shared::cap`): past them, the scanner runs only
@@ -293,7 +294,7 @@ struct State {
     free_out: Vec<Vec<u8>>,
     /// total capacity in bytes across `free_out`
     free_out_bytes: usize,
-    free_syms: Vec<Vec<u16>>,
+    free_syms: Vec<SymBuf>,
     free_in: Vec<Vec<u8>>,
     /// the reader waits for a block (on `Shared::cv`), the scanner for room (on
     /// `Shared::scan_cv`), and cap-gated workers on `Shared::worker_cv`: each is woken only
@@ -1237,10 +1238,10 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             st.free_syms.pop().unwrap_or_default()
         };
         mark!(SlotGot);
-        let next = catch_unwind(AssertUnwindSafe(|| sc.next(syms)))
+        let next = catch_unwind(AssertUnwindSafe(|| sc.next_compact(syms)))
             .unwrap_or_else(|p| Err(Error::new(ErrorKind::Internal(panic_message(p)))));
         match next {
-            Ok(Event::Block {
+            Ok(CompactEvent::Block {
                 index,
                 bit,
                 symbols,
@@ -1250,7 +1251,7 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
                 {
                     crate::scan_oracle::count_scanned();
                     if recording {
-                        crate::scan_oracle::record(index, &symbols);
+                        crate::scan_oracle::record_compact(index, &symbols);
                     }
                 }
                 let mut st = shared.lock();
@@ -1260,8 +1261,8 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
                 mark!(
                     Issued,
                     place,
-                    std::mem::size_of_val(&symbols.syms[..]),
-                    symbols.syms.capacity() * std::mem::size_of::<u16>()
+                    symbols.syms.byte_len(),
+                    symbols.syms.byte_capacity()
                 );
                 debug_assert_eq!(place, index);
                 if !jobs.send_job((place, bit, symbols)) {
@@ -1269,7 +1270,7 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
                 }
                 mark!(Enqueued, place);
             }
-            Ok(Event::Done) => return finish(None),
+            Ok(CompactEvent::Done) => return finish(None),
             Err(e) => return finish(Some(e)),
         }
     }
@@ -1279,8 +1280,8 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
 
 /// (research only, `scan-oracle`) Zero-copy lock-free replay scanner (`scan_oracle::Mode::Replay`):
 /// drains and recycles compressed input chunks, enforces the same slot and ready-byte bounds, and
-/// sends lightweight headers (`syms: Vec::new()`, 0 bytes copied) so workers borrow `&[u16]`
-/// directly from the frozen `OnceLock` store.
+/// sends lightweight headers (`syms: SymBuf::default()`, 0 bytes copied) so workers borrow
+/// `(&[u8], &[u32])` directly from the frozen `OnceLock` store.
 #[cfg(feature = "scan-oracle")]
 fn replay_scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
     use std::sync::mpsc::TryRecvError;
@@ -1322,7 +1323,7 @@ fn replay_scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             st.issued
         };
         mark!(SlotGot);
-        let Some((symbols, syms_bytes)) = crate::scan_oracle::replay_header(index) else {
+        let Some((symbols, syms_bytes)) = crate::scan_oracle::replay_header_compact(index) else {
             while !eof {
                 match rx.recv() {
                     Ok(chunk) => recycle(chunk),
@@ -1390,7 +1391,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
             let _ideal_block = crate::ideal::enter_block(place);
             super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
                 let mut st = shared.lock();
-                if syms.capacity() > 0 && st.free_syms.len() < slots {
+                if syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
                     st.free_syms.push(syms);
                 }
                 if n >= POOLED_FROM {
@@ -1427,7 +1428,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
         #[cfg(feature = "trace")]
         let ready_bytes = st.ready.bytes;
         // (the symbols, where the block failed before its rows were known)
-        if symbols.syms.capacity() > 0 && st.free_syms.len() < slots {
+        if symbols.syms.bytes.capacity() > 0 && st.free_syms.len() < slots {
             st.free_syms.push(std::mem::take(&mut symbols.syms));
         }
         drop(st);
@@ -1625,7 +1626,7 @@ impl Team {
 struct Staged {
     place: u64,
     bit: u64,
-    symbols: super::block::Symbols,
+    symbols: CompactSymbols,
     front: usize,
 }
 
@@ -1633,21 +1634,21 @@ struct Staged {
 struct Inverted {
     place: u64,
     bit: u64,
-    symbols: super::block::Symbols,
+    symbols: CompactSymbols,
     buf: usize,
 }
 
 /// The move-to-front stage of a block into `f`, and its primary index checked
-/// (`decode_block`'s first steps): its length. A block of few symbols (`runs::takes_runs`)
-/// is staged as its run records and their cuts (`runs::front`, `runs::cuts`), with no last
+/// (`decode_block`'s first steps): its length. A block of few symbols (`runs::takes_runs_compact`)
+/// is staged as its run records and their cuts (`runs::front_compact`, `runs::cuts`), with no last
 /// column, as `decode_block` stages it for a kernel that reads runs. The cuts are the
 /// tiling's whole check, made here, so that no later stage refuses the records; records
-/// that fail it are a bug in `runs::front` (a debug build stops here), and the block is
+/// that fail it are a bug in `runs::front_compact` (a debug build stops here), and the block is
 /// then staged by its column, which still gives the right bytes.
-fn front_stage(b: &super::block::Symbols, f: &mut Front, k: Kernels) -> Result<usize, ErrorKind> {
+fn front_stage(b: &CompactSymbols, f: &mut Front, k: Kernels) -> Result<usize, ErrorKind> {
     f.by_runs = false;
-    if super::runs::takes_runs(b) {
-        let n = super::runs::front(b, &mut f.runs, k)?;
+    if super::runs::takes_runs_compact(b) {
+        let n = super::runs::front_compact(b, &mut f.runs, k)?;
         if b.orig_ptr as usize >= n {
             return Err(ErrorKind::BadOrigPtr);
         }
@@ -1657,7 +1658,8 @@ fn front_stage(b: &super::block::Symbols, f: &mut Front, k: Kernels) -> Result<u
         }
         debug_assert!(false, "the run records don't tile the block");
     }
-    let n = super::mtf::mtf_checkpoints(b, &mut f.ll, &mut f.counts, &mut f.checkpoints, k)?;
+    let n =
+        super::mtf::mtf_checkpoints_compact(b, &mut f.ll, &mut f.counts, &mut f.checkpoints, k)?;
     if b.orig_ptr as usize >= n {
         return Err(ErrorKind::BadOrigPtr);
     }
@@ -1685,7 +1687,7 @@ fn finish_block(inverted: &[u8], crc: u32, k: Kernels, out: &mut Vec<u8>) -> Res
 
 /// A block's result (or error, with its place and bit) into `ready`, and its symbols'
 /// buffer recycled: the worker's own last steps
-fn publish(shared: &Shared, place: u64, bit: u64, res: Result<Vec<u8>, ErrorKind>, syms: Vec<u16>) {
+fn publish(shared: &Shared, place: u64, bit: u64, res: Result<Vec<u8>, ErrorKind>, syms: SymBuf) {
     let res = res.map_err(|kind| Error {
         kind,
         block: Some(place),
@@ -2162,7 +2164,7 @@ struct Back {
 struct Prepared {
     place: u64,
     bit: u64,
-    symbols: super::block::Symbols,
+    symbols: CompactSymbols,
     front: Front,
     rows: usize,
 }
@@ -2171,7 +2173,7 @@ struct Prepared {
 struct Walked {
     place: u64,
     bit: u64,
-    symbols: super::block::Symbols,
+    symbols: CompactSymbols,
     back: Back,
 }
 
@@ -4235,11 +4237,11 @@ mod service_tests {
     }
 
     fn job(place: u64) -> Job {
-        let symbols = super::super::block::Symbols {
+        let symbols = CompactSymbols {
             crc: 0,
             orig_ptr: 0,
             seq_to_unseq: [0; 256],
-            syms: vec![],
+            syms: SymBuf::default(),
             eob: 1,
             max_len: 100_000,
         };
@@ -4635,26 +4637,26 @@ mod front_tests {
     //! The teams' front stage: which path it stages a block by, and that the block staged
     //! inverts to the column's bytes, alone and as a team's source.
 
-    use super::super::block::Symbols;
+    use super::super::block::{CompactSymbols, SymBuf};
     use super::super::bwt::{self, SegScratch, TVector};
     use super::super::coop::{invert_team_from, Pool, Source};
     use super::super::runs;
     use super::*;
 
-    /// A column as a block's symbols: its bytes in use, move-to-front indices, and RUNA and
-    /// RUNB for the zeros (as bzip2 codes them), under a bound of `max_len` rows
-    fn symbols_of(ll: &[u8], max_len: usize) -> Symbols {
+    /// A column as a block's compact symbols: its bytes in use, move-to-front indices, and RUNA
+    /// and RUNB for the zeros (as bzip2 codes them), under a bound of `max_len` rows
+    fn symbols_of(ll: &[u8], max_len: usize) -> CompactSymbols {
         let mut used = [false; 256];
         ll.iter().for_each(|&c| used[c as usize] = true);
         let mut seq_to_unseq = [0u8; 256];
         let mut list: Vec<u8> = (0..=255u8).filter(|&c| used[c as usize]).collect();
         seq_to_unseq[..list.len()].copy_from_slice(&list);
         let eob = list.len() as u16 + 1;
-        let (mut syms, mut zeros) = (Vec::new(), 0u32);
-        let flush = |zeros: &mut u32, syms: &mut Vec<u16>| {
+        let (mut syms, mut zeros) = (SymBuf::new(), 0u32);
+        let flush = |zeros: &mut u32, syms: &mut SymBuf| {
             // (bijective base 2: RUNA 1, RUNB 2, weights doubling)
             while *zeros > 0 {
-                syms.push(((*zeros - 1) & 1) as u16);
+                syms.bytes.push(((*zeros - 1) & 1) as u8);
                 *zeros = (*zeros - 1) >> 1;
             }
         };
@@ -4665,13 +4667,18 @@ mod front_tests {
                 continue;
             }
             flush(&mut zeros, &mut syms);
-            syms.push(i as u16 + 1);
+            let sym = i as u16 + 1;
+            if sym == 256 {
+                syms.pos256.push(syms.bytes.len() as u32);
+                syms.bytes.push(255);
+            } else {
+                syms.bytes.push(sym as u8);
+            }
             list.remove(i);
             list.insert(0, c);
         }
         flush(&mut zeros, &mut syms);
-        syms.push(eob);
-        Symbols {
+        CompactSymbols {
             crc: 0,
             orig_ptr: 0,
             seq_to_unseq,
@@ -4684,7 +4691,7 @@ mod front_tests {
     /// A record `runs::front` never writes (its length is over a record's cap)
     const UNTOUCHED: u16 = 0xffff;
 
-    /// `front_stage` stages a block by its records exactly where `runs::takes_runs` admits
+    /// `front_stage` stages a block by its records exactly where `runs::takes_runs_compact` admits
     /// it (one front set reused across both kinds, as a team reuses it), with the block's
     /// rows; and the block staged gives `bwt::walk`'s bytes, inverted alone
     /// (`Front::invert_alone`) and as a team's source (`Front::source`), which is the
@@ -4729,7 +4736,7 @@ mod front_tests {
                 // (the bound is the length, so a block of a symbol a row keeps the column)
                 let mut b = symbols_of(&ll, n);
                 b.orig_ptr = (n / 3) as u32;
-                let want_path = runs::takes_runs(&b);
+                let want_path = runs::takes_runs_compact(&b);
                 assert_eq!(want_path, runny, "case {i}: the selector");
                 let mut want_tt = TVector::new();
                 let mut counts = [0u32; 256];
@@ -4802,7 +4809,7 @@ mod front_tests {
                 })
                 .collect();
             let mut b = symbols_of(&ll, ll.len());
-            assert_eq!(runs::takes_runs(&b), runny);
+            assert_eq!(runs::takes_runs_compact(&b), runny);
             let mut f = Front::default();
             b.orig_ptr = ll.len() as u32;
             assert_eq!(
