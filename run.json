@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2cc5615dc87ee16d",
   "custody_deadline": "2026-12-03T01:41:54Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner bound four peers; six native peer slots available. First own-clone peer establishing preflight. Shared preference: early physical i9 paired end-to-end wall-time validation under section 2c and #2397, exact pins and evidence readback; no duplicate pending work. Finite bounded join; verified terminal retirement, no native archives.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-02T23:41:54Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-02T23:41:54Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T23:42:29Z"
 }
