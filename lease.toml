@@ -9,4 +9,4 @@ mechanisms = ["reused-word-affine-crc"]
 programmes = ["decoder-composition"]
 question = "Can cached affine CRC summaries of reused words remove the paid checksum scan while preserving ordered byte output and RLE1 boundary semantics, or does per-word composition cost obstruct short Open words?"
 base = "b7f148af86884ce94cba995cdf672066dedbcd0f"
-released = false
+released = true
