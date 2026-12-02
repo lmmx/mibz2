@@ -9,4 +9,4 @@ mechanisms = ["absorbing-return-band-multiplicity"]
 programmes = ["permutation-product-discovery"]
 question = "Does first-return stopping preserve the additive band-composition bound? Establish a multiplicity-aware exact composition contract for absorbing maps and a finite counterexample or scoped positive result, with anchor-return correctness."
 base = "81cacf092cec1c64c617d4024327f64ccbb64c86"
-released = false
+released = true
