@@ -1,15 +1,15 @@
 {
-  "archived": 9,
+  "archived": 14,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "fe0dacf6c71f0f5d",
   "custody_deadline": "2026-12-02T12:40:52Z",
   "mode": "swarm",
-  "reason": "10:55Z sweep: 9 archived total (8 this sweep), each completed with unpushed_work false and holds released; 11 working (#9 idle awaiting CI on #2236); several workers report the brief recovery sensor failing on master/PR snapshot drift (incidents b93a1a, 0a0c7e, dcdf4f, bba59e; fix in #2236) and claims stranded behind the #1940 parked-hold scope; native archives=9; verified terminal retirements=0; outstanding custody=11",
+  "reason": "11:03Z sweep: 14 archived total (5 this sweep: completed, unpushed_work false, holds released); 6 remain: #4 #9 #13 #14 idle awaiting CI/integration, #6 running, #12 blocked on a session permission prompt to open a PR (blog/near-monge-partitions pushed); native archives=14; verified terminal retirements=0; outstanding custody=6",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T10:40:52Z",
   "state": "active",
-  "unarchived": 11,
-  "updated_at": "2026-12-02T10:55:02Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-02T11:02:26Z"
 }
