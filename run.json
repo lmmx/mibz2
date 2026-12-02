@@ -1,15 +1,15 @@
 {
-  "archived": 7,
+  "archived": 8,
   "attempts": 0,
   "blocked": 0,
   "custodian": "9d2db005c798ede8",
   "custody_deadline": "2026-12-02T17:41:10Z",
   "mode": "swarm",
-  "reason": "16:42Z checkpoint: 7 completed and archived, holds verified released/transferred (incl. one negative result parked on a preserved branch); 3 working (one waiting on another session's hold until its own 17:24Z recheck); native archives=7; verified terminal retirements=0; outstanding custody=3",
+  "reason": "17:02Z checkpoint: 8 completed and archived, holds verified released/transferred (incl. blog post published, #2288 merged); 2 working (one on PR CI, one waiting on another session's hold); native archives=8; verified terminal retirements=0; outstanding custody=2",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T15:41:10Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-02T16:42:46Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-02T17:02:31Z"
 }
