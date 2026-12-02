@@ -11,5 +11,6 @@ evidence: docs/notebook/2026-12-02-capacity-bound-contract/{README.md,verify.py,
 **What changed:** One append-only notebook/audit and this delta; synthesise remains open. No new claim, production change or adoption verdict.
 **Flag:** decoder-composition-capability | Price pooling/fusion with candidate wall and candidate process CPU on matched actual cores, backend and consumer; do not use fixed 152 ms reference CPU demand as a ceiling on architectures that change stalls or handover. Existing scanner audit's wall-as-CPU comparison cannot establish this budget.
 **Flag:** pooled-division-equal-cores-i9 | Preserve exact resources/output semantics and measure both wall and CPU demand. Effective utilisation and cheaper execution are separate gains and cannot be multiplied across different cells.
-**Incidents:** none; initial acquisitions refused without ownership (existing review-lineage obstruction and held valuation), then synthesise acquired normally.
+**Sensed:** Initial acquisitions refused without ownership (existing review-lineage obstruction and held valuation), then synthesise acquired normally.
+**Incidents:** 2026-12-02T104919Z-96179a.md persisted and read back on origin/swarm/incidents: first branch push reported missing necessary objects; same commit published with --no-thin. No permission change or force push.
 **Utility:** 2 | Preserves a useful necessary target budget while removing an unsupported architecture-wide ceiling, with raw CPU/instruction evidence and a concrete existing comparison contract.
