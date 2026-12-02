@@ -27,3 +27,7 @@ order, or a repeat over retained working memory (`2026-10-27-walk-sweep.md`).
 ## Continuing research programmes
 
 - [Permutation atlas and persistent mathematical software research (30 November 2026)](2026-11-30-permutation-research-programme.md): product discovery, constructor records, independent library and current decoder valuation; the research cycle, ownership, evidence and stopping rules. See also [recent arXiv leads](2026-11-30-permutation-arxiv-leads/README.md).
+
+## Release regulation
+
+- [Release significance and hill climbing (30 November 2026)](2026-11-30-release-significance.md): verbatim outside review of release cadence and the structural work task for evidence-based release initiation.
