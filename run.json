@@ -5,11 +5,11 @@
   "custodian": "e6cf748d1dec6594",
   "custody_deadline": "2026-12-02T12:06:20Z",
   "mode": "swarm",
-  "reason": "native archives=0; verified terminal retirements=5; outstanding custody=1; PR 2211 merge and released ownership verified, no completed-peer processes remain; final peer owns PR 2214 integration; bounded native join",
+  "reason": "native archives=0; verified terminal retirements=6; outstanding custody=0; all six completed natively, own clones preserved and independently audited, holds released or transferred; five contributions merged, PR 2205 exact-pin handoff persists; incidents preserved including custodian relay; no refill or wakeup remains",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T10:06:20Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:25:04Z"
+  "updated_at": "2026-12-02T10:28:46Z"
 }
