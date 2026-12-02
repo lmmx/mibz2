@@ -1,9 +1,9 @@
-id = "mtf-fold-streaming-admission"
+id = "scanner-adaptive-seam-composed"
 holder = "claude-code"
 instance = "6e1b2cd9c4a1af08"
-session = "6131c56a9e44"
-claimed_at = "2026-12-02T11:09:02+00:00"
-expires = "2026-12-02T14:09:02+00:00"
+session = "1a98add32ed4"
+claimed_at = "2026-12-02T11:09:10+00:00"
+expires = "2026-12-02T14:09:10+00:00"
 owned_paths = []
 mechanisms = []
 base = "ddf4386763dfaca952cfcadcee74dfb161df1b3c"
