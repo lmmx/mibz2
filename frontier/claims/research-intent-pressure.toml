@@ -39,6 +39,7 @@ renewal, not a new competing research assignment. Evidence may legitimately chan
 proxy, property or target family within authorised scope; a purpose/scope change needs
 appropriate authority. Neither historical prebuilt value nor a generic library result
 is an actual decoder wall-time gain.
+Retained at `idea` and sequenced 2 December 2026 (consolidation, delta `2026-12-02-research-intent-pressure-retain.md`, master `c752718c`). Open claims are 12/12, so no admission is possible now; priority 1 means it is never rested or dropped. Two dependencies govern the order of work once a slot frees. First, #2042 (`news_kind = "methodology"` in `editorial_pressure.py`, `frontier.py` and their tests), the editorial half this claim must reuse, is still open with `Claim: none` and conflicts with master (last updated 1 December). Implement against #2042's merged schema, or carry its rebase in the same ordinary sequence, never against the pre-#2042 editorial schema. Second, the live hold `regulatory-demand-projection` owns `frontier/tools/frontier.py`, `frontier/tools/pressure_relief.py`, `tests/test_frontier.py` and `tests/test_pressure_relief.py`, four of this claim's eight owned paths. Admit when a slot frees and that hold has released. Purpose, frozen stop test and done-when are unchanged.
 """
 why = """
 The public introduction can be a durable conceptual reference and reveal a discrepancy
@@ -73,4 +74,4 @@ by automation. If the necessary inputs cannot be obtained, record exact scoped
 obstruction rather than invent a diagnosis.
 """
 premises = ["docs/journal/2026-12-01-research-intent-feedback.md", "docs/journal/2026-11-30-permutation-research-programme.md", "frontier/atlas/README.md", "frontier/MODEL.md", "frontier/EDITORIAL.md"]
-links = ["https://github.com/lmmx/mibz2/pull/2042", "https://github.com/lmmx/mibz2/pull/2048", "frontier/claims/permutation-constructor-golf.toml", "frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-atlas-valuation.toml", "frontier/claims/ideal-parts-model-renewal.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/2042", "https://github.com/lmmx/mibz2/pull/2048", "frontier/claims/permutation-constructor-golf.toml", "frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-atlas-valuation.toml", "frontier/claims/ideal-parts-model-renewal.toml", "frontier/deltas/2026-12-02-research-intent-pressure-retain.md"]
