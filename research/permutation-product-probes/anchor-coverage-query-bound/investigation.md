@@ -41,3 +41,18 @@ no claim of novelty for ranking functions or path-merging adversaries.
 Selection: #2253 take-review refused live overlap with bootstrap recovery;
 #2287 refused reserved-base lineage; #2295 refused handoff readiness. Existing
 composition replenishment candidates were held. No recovery ownership taken.
+
+## Execution and disposition
+
+Implementation pin 87d7a7272. Run 1 failed before checker execution because
+/usr/bin/time was absent; its empty stdout and launch explanation are retained.
+Run 2 used Python resource.getrusage for budget observation: 49,489 dense cases,
+7,182 adversary transcripts, 12 malformed fixtures; no failures. A band-only
+ranking certificate validates a trillion-row rotation with four input records.
+The exact n-|A| point-query theorem and the affine-certificate escape are proved
+in the receipt. No additional measured variants were needed. This resolves the
+bounded question; certificate construction on actual BWT data is not measured.
+
+Publication observation: initial branch creation push returned generic remote
+rejection '(failed)' and ls-remote showed no branch. No permission failure was
+stated. Registration commit still precedes implementation/data locally.
