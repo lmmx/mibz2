@@ -1,0 +1,1 @@
+cpu_user=3.118186 cpu_system=0.010131 max_rss_kib=10752 elapsed=3.132247 exit=0

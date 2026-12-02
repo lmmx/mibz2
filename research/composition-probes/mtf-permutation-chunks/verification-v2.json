@@ -1,0 +1,68 @@
+{
+  "exhaustive_decode_comparisons": 102108,
+  "seeded_decode_comparisons": 16000,
+  "adversarial_decode_comparisons": 250,
+  "permutation_associativity_triples": 14049,
+  "recovered_permutation_checks": 472885,
+  "shuffled_chunk_schedule_checks": 16000,
+  "failures": 0,
+  "seed": "0x4d5446",
+  "exhaustive_symbol_sha256": "1593f8448de720f228c11a211f5dac44e19d93b43b0b0f12e04ebb6a2ae95079",
+  "diagnostic_cpu_seconds": 16.243701545,
+  "errors": [
+    {
+      "fixture": "run-before-literal seam",
+      "error": null
+    },
+    {
+      "fixture": "multidigit run seam",
+      "error": null
+    },
+    {
+      "fixture": "unterminated run discarded",
+      "error": null
+    },
+    {
+      "fixture": "post-EOB ignored",
+      "error": null
+    },
+    {
+      "fixture": "run-weight before flush-cap",
+      "error": "RunTooLong"
+    },
+    {
+      "fixture": "cap before later run-weight",
+      "error": "BlockTooLong"
+    },
+    {
+      "fixture": "whole run cap before EOB",
+      "error": "BlockTooLong"
+    },
+    {
+      "fixture": "large valid run cap",
+      "error": "BlockTooLong"
+    },
+    {
+      "fixture": "largest literal and EOB",
+      "error": "BlockTooLong"
+    },
+    {
+      "fixture": "empty symbol sequence",
+      "error": null
+    }
+  ],
+  "naive_seam_counterexample": {
+    "symbols": [
+      0,
+      2,
+      3
+    ],
+    "naive": [
+      77
+    ],
+    "correct": [
+      11,
+      77
+    ]
+  }
+}
