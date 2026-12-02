@@ -348,7 +348,7 @@ Against production's **own** plan for 4 threads (`mibz2::decode_parallel(data, 4
 
 #### V9–V11 Results (exactness, census, paired block-level & whole-stream timings, and process `VmHWM`)
 
-- **Frozen pre-data contract commit:** `33bf605fef7dd1b421640a2a4bed1b9e337606a3`.
+- **Frozen pre-data contract commit:** `f9cd33721e674988f73d3ac5bcd9db371dc12133` (rebased cleanly onto `origin/master` from original pre-data commit `33bf605fef7dd1b421640a2a4bed1b9e337606a3`, identical tree diff).
 - **Reproducible `#![forbid(unsafe_code)]` crate:** `research/decoder-composition/demand-driven/` (zero `unsafe`, zero external dependencies beyond `mibz2` with `features = ["moonshot"]` for read-only `Runs::records()`; passes `cargo fmt --check`, `cargo clippy --release --all-targets -- -D warnings`, and `cargo test --release`).
 - **Rule 1 Exactness & Contract Gate — PASS (100%, 0 failures):**
   - `cargo test --release` (`4/4` PASS):
