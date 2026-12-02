@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "399e3058636cbfe7",
   "custody_deadline": "2026-12-02T18:53:32Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master b7f148af after Peer 1 preflight (owner cap 10, swarm_size 80), 0 refused, no refill; Peers 3, 5, 8 independently verified (idle, depart --repo exit 0, 0 clone procs, origin holds released/parked: Peer 3 handoff PR #2358 at c184fdac; Peer 5 handoff PR #2292 at a41b0fbb + wait ref; Peer 8 merged PR #2354 at 2fb02bf1 from ec48ad9a) and physically retired via kill (clones retained); 7 peers active; native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=7 (7 active); bounded reactive join active until 18:53Z",
+  "reason": "Two-hour custody deadline (18:53:32Z) reached; 10 of 10 own-clone peers started from master b7f148af after Peer 1 preflight (owner cap 10, swarm_size 80), 0 refused, no refill; native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1; 9/10 independently verified (idle, depart --repo exit 0, 0 clone procs, origin holds released/parked) and individually retired via kill (clones retained): Peer 1 handoff PR #2357 (dc05c56c + wait ref), Peer 2 handoff PR #2359 (d5c7d44c), Peer 3 handoff PR #2358 (c184fdac), Peer 4 merged PR #2360 (3aede63c from 6220398c), Peer 5 handoff PR #2292 (a41b0fbb + wait ref, parked via yield-review), Peer 6 merged PR #2355 (a11a51db from 77ff99b9), Peer 8 merged PR #2354 (2fb02bf1 from ec48ad9a), Peer 9 merged PR #2361 (d76e0d33 from de4a4343), Peer 10 merged PR #2356 (9b43bbf3 from c1b29942); 1 unresolved exception left running/unretired (not cancelled): Peer 7 still actively running on permutation-constructor-golf--top3gram-multisentinel-induction (branch research/top3gram-multisentinel-induction, hold active until 21:10:16Z, no PR yet); no wakeup armed, no refill",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T16:53:32Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T18:51:09Z"
+  "updated_at": "2026-12-02T18:55:26Z"
 }
