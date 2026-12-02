@@ -148,8 +148,29 @@ Against production's **own** plan for 4 threads (`mibz2::decode_parallel(data, 4
 
 ### Budget and next action
 
-- Consumed: prior holder 1.1 h + this session about 1.2 h = **2.3 h of 6.0**. No workstation, spend, launch or root changes.
+- Consumed: prior holder 1.1 h + this session about 0.5 h (02:50–03:20Z by the container clock, including V6) = **1.6 h of 6.0**. No workstation, spend, launch or root changes.
 - **Smallest next eligible action (outside this hold):** target-machine evidence for the equal-core pool on the i9 — 10 pool threads (unfused production kernels, finder overlapped or serial) against the shipped v0.5.23 10T plan on wikidata x4 and the text/random/records guards, wall + whole-process CPU + `VmHWM`, with a frozen registration and C6 review because it is a cross-binary comparison. Recorded as idea claim `pooled-division-equal-cores-i9`.
-- **Within this hold for a successor (remaining 3.7 h):** the fused-kernel text regression is the rule-2 RESCUE target (the non-Open path's direct `Segmented` sink allocates `ll`/runs scratch beyond the unfused path's); and a streaming/seam-aware pool is the composition the production path needs.
+- **Within this hold for a successor (remaining 4.4 h):** the fused-kernel text regression is the rule-2 RESCUE target (the non-Open path's direct `Segmented` sink allocates `ll`/runs scratch beyond the unfused path's); and a streaming/seam-aware pool is the composition the production path needs.
 
 - **Code pin for every result above:** `origin/preserve/decoder-composition-capability-20261202-c2ed63-code` at `7f666d7d6f1546f260ff24d7899c9b6ef38c9f67` (`research/decoder-composition/`). Master carries this log and `results/` only: the crate's ~100 `unsafe` sites have not had B5 review.
+
+### V6 (appended before timing): equal-core pool *at the knee*, by corpus choice
+
+- **Question:** the i9 argument rests on whether the pool's equal-core advantage survives at `w ≈ k*`, where the work bound ties. Wikidata cannot reach its knee on 4 vCPUs (k* = 7.08), but records (k* = 3.45) and random (k* = 3.98) sit at it with w = 3, and text (5.15) sits just above it.
+- **Arms:** `prod_open_w3` vs `unfused_pool_t4`, `fused_pool_t4`; also `prod_open_w2` vs `unfused_pool_t3` (below the knee for comparison). n = 31 interleaved rounds, unpinned, warm, scale-4 corpora; same code pin.
+- **Falsifier:** at w = 3 on records and random, the unfused pool's wall ratio CI upper is >= 1.00. Then the equal-core gain does not survive at the knee on this VM, and the derived i9 figure loses its main support.
+
+**V6 result** (`results/2026-12-02-v6-knee-n31.txt`, n = 31; wall ratio [95% CI], then whole-process CPU ratio, unfused pool / fused pool):
+
+| cores | corpus (k*) | position | unfused wall | fused wall | unfused CPU | fused CPU |
+|---|---|---|---:|---:|---:|---:|
+| 4 (w=3) | records (3.45) | at knee | 0.963 [0.930, 0.998] | 0.960 [0.929, 0.993] | 1.044 [1.022, 1.066] | 1.034 |
+| 4 (w=3) | random (3.98) | at knee | 0.942 [0.912, 0.972] | 0.898 [0.866, 0.930] | 1.023 [1.003, 1.043] | 0.971 |
+| 4 (w=3) | text (5.15) | below knee | 0.794 [0.752, 0.837] | 0.850 [0.813, 0.889] | 0.942 | 0.977 |
+| 3 (w=2) | records | below knee | 0.864 [0.842, 0.887] | 0.906 [0.879, 0.934] | 0.996 | 1.048 |
+| 3 (w=2) | random | below knee | 0.835 [0.804, 0.867] | 0.792 [0.759, 0.826] | 1.032 | 0.978 |
+| 3 (w=2) | text | below knee | 0.719 [0.693, 0.746] | 0.762 [0.731, 0.794] | 0.936 | 0.973 |
+
+**V6 verdict: falsifier not met.** At the knee the equal-core gain survives (wall upper bounds 0.998 and 0.972), but it shrinks to **4–6%** (unfused), as the work bound predicts. On these non-Open corpora the pool spends 2–4% *more* total CPU (each worker repeats Huffman setup and owns a whole-block scratch), so the remaining at-knee gain is reduced coupling, not removed work. On wikidata the pool also removes about 6–7% of total CPU (V5), so the two effects should add there; that is a hypothesis for the i9, not a measurement.
+
+**Revised derived i9 range** (supersedes the single figure above, which divided by 10 cores against a control using 9): from 174.9 ms at the shipped 10T pinned plan, the at-knee coupling factor of 0.94–0.96 and wikidata's work factor of 0.93–0.94 give about **0.87–0.90x, about 153–158 ms (5.3–5.5 GB/s)**. Putting the reader core to work as well (10 pool threads) would push this towards the earlier ~141 ms. Both figures are derived; the i9 comparison is what settles it.
