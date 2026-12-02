@@ -5,11 +5,11 @@
   "custodian": "00fe26e25b80d100",
   "custody_deadline": "2026-12-02T12:39:47Z",
   "mode": "swarm",
-  "reason": "Configured target 40 capped by verified six peer slots. Six fresh contexts launched; first own clone full-history, isolated, GitHub read/write access verified. Finite bounded join; native archives 0, verified terminal retirements 0, outstanding custody 6. No refill.",
+  "reason": "All six full-history own clones independently verified, one worktree each. Six peers running under finite bounded join; no refill. Native archives 0, verified terminal retirements 0, outstanding custody 6. Bootstrap ambiguity persisted in swarm/incidents as 2026-12-02T104500Z-0d2d79.md.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T10:39:47Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:41:50Z"
+  "updated_at": "2026-12-02T10:44:50Z"
 }
