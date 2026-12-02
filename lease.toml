@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can decoupling OpenCells pointer chasing from word spelling (branchless K=8..16-lane chase into L1-hot code buffers + zero-spill single-lane spelling) break the 4-lane safe-Rust walk optimum (30.01 Ir/step), shift the joint LIMIT*MLP optimum to cut endpoint induction, and compose with fused MTF-to-Slot8/lazy-thin construction, unpacked SoA induction, and fused slab-stitch RLE1+CRC to cut total paid OpenCells worker work (Ir/B, warm/cold CPU+wall, <=1.01x RSS) towards the 10 GB/s budget?"
 checkpoint = "research/decoupled-open-pipeline"
 base = "ff7a43d2d0d2274a6e41eca021ddb20a7dc7654f"
-released = false
+released = true
