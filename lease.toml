@@ -1,14 +1,14 @@
-id = "decoder-composition--open-limit32-composed"
+id = "decoder-composition--u8-handover-current"
 holder = "claude-code"
-instance = "1c34e41b2dd2aadc"
-session = "2448082559df"
-claimed_at = "2026-12-02T17:04:05+00:00"
-expires = "2026-12-02T21:04:05+00:00"
-owned_paths = ["research/composition-probes/open-limit32-composed/"]
-mechanisms = ["open-thin-limit-32"]
+instance = "5a9f97a15bb9cd8e"
+session = "a2ddae53e7f3"
+claimed_at = "2026-12-02T17:04:29+00:00"
+expires = "2026-12-02T21:04:29+00:00"
+owned_paths = ["research/composition-probes/u8-handover-current/"]
+mechanisms = ["u8-handover-current-master-price"]
 programmes = ["decoder-composition"]
-question = "Does raising OpenCells' thin-strip LIMIT 16->32, with a w<=32 OutQ16::push fast path and Cap::dense recalibrated so no Wikidata Open block falls to Segmented, give an exact whole-decoder paid gain on real wikidata.bz2 (1T and 4T BzReader), at <=1.01x peak RSS and no text/secondary regression? Branch-only patch kept in the investigation dir; the explore probe measured only Open-phase Ir/1T."
-draws_on = ["docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
-checkpoint = "research/open-limit32-composed"
+question = "On current master (post-#1343 byte-staged scanner, 4-lane OpenCells default), does handing workers the scanner's existing u8 staging plus sparse symbol-256 positions (no u16 widening; u8 runs::front/mtf from preserved ffac2b97) cut paid whole-decoder CPU and wall on the pinned wikidata corpus without guard loss, measured paired on a VM? Settles whether u8-syms-handover-build deserves the next admission slot and supplies its rebased candidate."
+draws_on = ["frontier/claims/u8-syms-handover-build.toml@f9113c954811e66c2ed2142f51a298cb6a5c780b", "ffac2b97433ee264301b5fb4b92f7b41a9a9bde7:src/runs.rs"]
+checkpoint = "research/u8-handover-current"
 base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
 released = false
