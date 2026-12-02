@@ -1,0 +1,11 @@
+action = "anchor-coverage-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796231767
+dep = "pr:2340@a5bf78a29dd2b26daf28347f40f65f64760ff4e4"
+independent = false
+key = "permutation-product-discovery--anchor-coverage-ci"
+next = "Once exact head is green, reacquire investigation anchor-coverage-query-bound with mechanism permutation-oracle-cycle-coverage-bound and path frontier/atlas/products/2026-12-02-anchor-coverage-query-bound.md; verify, inspect PR 2340, run exact-head merge gates, squash and post-merge check, release. Research complete: do not rerun."
+priority = 2
+state = "waiting"
