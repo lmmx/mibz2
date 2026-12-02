@@ -5,11 +5,11 @@
   "custodian": "eb8609c3f475e712",
   "custody_deadline": "2026-12-02T21:30:28Z",
   "mode": "swarm",
-  "reason": "pref swarm (production engineering, validation/integration, regulatory). 21:25Z sweep: 1 idle awaiting own CI (#2310) with hold; not archivable. native archives=4; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm (production engineering, validation/integration, regulatory), owner bound 5: requested 5, started 5, refused 0. Custody deadline 21:30Z reached. 4 natively archived after completion with holds released/handed off and unpushed_work false. Exception: 1 peer still active (idle between turns awaiting its own CI on #2310 integration, hold retained, unpushed_work false); left unarchived, not cancelled. native archives=4; verified terminal retirements=0; outstanding custody=1",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-02T19:30:28Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-02T21:25:13Z"
+  "updated_at": "2026-12-02T21:32:06Z"
 }
