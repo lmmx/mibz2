@@ -175,6 +175,24 @@ target. The v0.5.24 candidate 4806dd53 (#2341, failed gate #2389) reduced text C
 but regressed physical text wall time at 4, 8 and 12 threads; the preceding 54-minute
 recalibration could not rescue that failure.
 
+**Research-to-production transfer is also in scope.** A promising standalone research
+architecture with credible paid end-to-end gains and a material target-transfer risk must
+advance to a bounded physical screen at research handoff, before substantial production
+porting or further optimisation based on presumed transfer. The research author or next
+participant owns the registered recipe, exact ready pin, evidence readback and disposition.
+Do not require a production PR first. Research archive integration may proceed independently;
+it is not a substitute for queueing the screen. Prioritise candidates by useful gain,
+transfer uncertainty and the next engineering decision; do not screen every exploratory
+primitive, failed hypothesis or minor variant. A known guard failure may justify a scoped
+architectural screen, not production acceptance. Reuse compatible evidence at later production
+admission only when the performance inputs and coverage remain applicable.
+
+Immediate applications: #2391 (dense-anchor slab composition) and #2392 (direct MTF/OpenLF).
+Prepare and queue short registered physical comparisons against their matched research
+baselines using existing C5/C6 machinery, with affected primary/guard coverage and explicit
+scope; preserve #2392's known secondary regressions. Do not duplicate a pending adequate run.
+No new owner permission or separate infrastructure project is required.
+
 For a default-path change materially affecting worker working sets, allocation/layout,
 cache traffic, parallel walks, scheduling, dispatch or output assembly, require a bounded
 physical transfer screen before production merge. For other changes record why transfer risk
