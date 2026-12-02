@@ -1,6 +1,6 @@
 claim: permutation-product-discovery--cyclic-bwt-image-certificate
 by: codex
-outcome: handoff
+outcome: partial
 evidence: frontier/atlas/products/2026-12-02-cyclic-bwt-image-certificate.md; research/permutation-product-probes/cyclic-bwt-image-certificate/
 
 **Result:** proved and implemented the exact stable-FL primitive-necklace image criterion. Combining the separately evidenced run-gcd quotient reduces image certification to one cycle of n/gcd(run lengths) rows, without expanding the input when runs already exist.
