@@ -5,11 +5,11 @@
   "custodian": "b96f4b9d2943dc54",
   "custody_deadline": "2026-12-02T17:54:39Z",
   "mode": "swarm",
-  "reason": "Owner ceiling six; runtime six peer slots; first own-clone peer in preflight; finite native join and verified terminal retirement; no refill.",
+  "reason": "Six independent peers admitted from current master, each selecting one in its own clone. No refill. Native archives 0; verified terminal retirements 0; outstanding custody 6. Bounded native join active.",
   "requested": 40,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-02T15:54:39Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T15:55:05Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-02T15:57:46Z"
 }
