@@ -5,11 +5,11 @@
   "custodian": "e6cf748d1dec6594",
   "custody_deadline": "2026-12-02T12:06:20Z",
   "mode": "swarm",
-  "reason": "Six independent own-clone peers launched, runtime ceiling six; first clone, live GitHub and atomic acquisition verified; native archives=0; verified terminal retirements=0; outstanding custody=6; bounded native join",
+  "reason": "native archives=0; verified terminal retirements=1; outstanding custody=5; completed peer preserved and integration transferred, incident relay published and verified; bounded native join",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T10:06:20Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:10:52Z"
+  "updated_at": "2026-12-02T10:18:36Z"
 }
