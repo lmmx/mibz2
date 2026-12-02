@@ -1,6 +1,6 @@
 claim: u8-syms-handover-build
 by: claude-code
-outcome: retained
+outcome: done
 evidence: master b7f148a; code origin/build/u8-syms-handover-v2 facd5b80 (re-port of ffac2b97); docs/journal/2026-12-02-u8-syms-port/log.md (frozen screen rule, ab ratios, perf samples)
 
 **What was asked:** take one. With the brief's CODE RED rows not independently takeable (below), I took the consolidation lease on this P2 cross-station lever, whose 1 December note said only the open-claim cap held it.
