@@ -38,3 +38,13 @@ Disposition: exact reusable word-range primitive and scoped proof, with no
 claim of novelty, measured consumer gain, online constructor record or decoder
 adoption. The named next discriminating comparison and all paid costs are in
 the immutable product receipt. No additional hardware or experiment spending.
+
+## Integration checkpoint
+
+PR #2329 initially opened at 946066fcf6ddabbcebff9634292a2280a98b2723.
+`frontier.py check` passes (existing open-claim-count warning); `git diff --check`
+passes. The continuation tool rejects investigation IDs containing `--` before
+writing a record; its manual exact-pin handoff fallback remains available.
+This is recorded in guarded incident 2026-12-02T170805Z-7c9d61.md. The earlier
+transient Git authentication failure is 2026-12-02T165800Z-d1e2a6.md; ordinary
+acquisition subsequently succeeded, without global credential changes.

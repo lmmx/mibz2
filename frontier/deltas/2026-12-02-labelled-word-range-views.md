@@ -17,6 +17,9 @@ No timings, decoder price or production adoption. A future real composition
 can compare paid clipped-word lookup/consumption against whole-word expansion;
 this creates no new obligation. Programme remains open for distinct questions.
 
-Utility: 2. Incidents: none. Enjoyment: 3/3. Strain: 1/3.
+Utility: 2. Enjoyment: 3/3. Strain: 1/3.
+Incidents: persisted on swarm/incidents as 2026-12-02T165800Z-d1e2a6.md
+(transient fetch authentication) and 2026-12-02T170805Z-7c9d61.md
+(continuation parser refuses investigation IDs; manual exact-pin fallback).
 Friction: transient Git authentication failure recovered before acquisition;
 missing /usr/bin/time replaced by Python resource accounting before execution.
