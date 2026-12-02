@@ -1,0 +1,11 @@
+id = "performance-tradeoff-pressure"
+holder = "codex"
+instance = "c3c7d76707d095ce"
+session = "83360a338aca"
+claimed_at = "2026-12-02T10:14:10+00:00"
+expires = "2026-12-02T18:14:10+00:00"
+owned_paths = []
+mechanisms = []
+base = "bff974f7150bed44556e90f88af59c941e845613"
+released = false
+purpose = "consolidation"
