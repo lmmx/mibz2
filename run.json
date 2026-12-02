@@ -5,11 +5,11 @@
   "custodian": "98cc2c9c86d77b38",
   "custody_deadline": "2026-12-03T01:24:58Z",
   "mode": "swarm",
-  "reason": "checkpoint 23:37Z: 2 running, 0 archived; next check armed",
+  "reason": "checkpoint 23:43Z: 2 running, 0 archived; next check armed",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-02T23:24:58Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-02T23:37:41Z"
+  "updated_at": "2026-12-02T23:43:56Z"
 }
