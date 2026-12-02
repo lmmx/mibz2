@@ -5,11 +5,11 @@
   "custodian": "2d431bcaa246be5d",
   "custody_deadline": "2026-12-02T12:03:49Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master 43340e7d (owner cap 10, swarm_size 40), 0 refused, no refill; 8/10 independently verified (idle, depart --repo exit 0, single clean worktree, 0 procs, origin holds released/transferred) and physically retired via kill (clones retained): Peer 10 (merged #2213 at 6492fa5d, closed #2039), Peer 2 (handoff #2216 at 46ae346d), Peer 7 (merged #2016 at 203ecd66), Peer 5 (18 incident review receipts on origin/swarm/incidents at b4f8fe0c), Peer 9 (merged #2217 at 40b83d20), Peer 6 (merged #2218 at 41c22e3c), Peer 3 (merged #2249 at 58d9dc29, preserve branch 4f2f0888), Peer 1 (merged #2252 at 5c76f5cc); native archives=0; physical retirements=8; verified terminal retirements=0; outstanding custody=2; bounded reactive join active",
+  "reason": "10 of 10 own-clone peers started from master 43340e7d (owner cap 10, swarm_size 40), 0 refused, no refill; 9/10 independently verified (idle, depart --repo exit 0, single clean worktree, 0 procs, origin holds released/transferred) and physically retired via kill (clones retained): Peer 10 (merged #2213 at 6492fa5d, closed #2039), Peer 2 (handoff #2216 at 46ae346d), Peer 7 (merged #2016 at 203ecd66), Peer 5 (18 incident review receipts on origin/swarm/incidents at b4f8fe0c), Peer 9 (merged #2217 at 40b83d20), Peer 6 (merged #2218 at 41c22e3c), Peer 3 (merged #2249 at 58d9dc29, preserve branch 4f2f0888), Peer 1 (merged #2252 at 5c76f5cc), Peer 4 (merged #2255 at 2a66911c); native archives=0; physical retirements=9; verified terminal retirements=0; outstanding custody=1; bounded reactive join active",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T10:03:49Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T11:26:40Z"
+  "updated_at": "2026-12-02T11:40:53Z"
 }
