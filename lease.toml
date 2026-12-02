@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate PR #2315 (released investigation record of in-place START-guarded LF^k contraction fused with Segmented 32-lane decode): carry the author's frozen C2 verdicts onto master unchanged."
 checkpoint = "research/segmented-inplace-lfk"
 base = "460bed2c5f6de1b773fa58e0aeee76ccff84b551"
-released = false
+released = true
