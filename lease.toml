@@ -1,10 +1,10 @@
-id = "preflight-pinned-text"
+id = "low-thread-open-unification"
 holder = "codex"
-instance = "ab09f94a940f6265"
-session = "4576ecdbd379"
-claimed_at = "2026-12-02T14:54:33+00:00"
-expires = "2026-12-02T22:54:33+00:00"
-owned_paths = ["bench/release_preflight.py", "bench/test_release_preflight.py"]
-mechanisms = ["bench-corpus-pin"]
+instance = "4dac7336a2631d9f"
+session = "e777c610b059"
+claimed_at = "2026-12-02T14:55:18+00:00"
+expires = "2026-12-02T22:55:18+00:00"
+owned_paths = ["src/parallel.rs", "src/lib.rs", "src/read.rs"]
+mechanisms = ["low-thread-open-routing"]
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
 released = false
