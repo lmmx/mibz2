@@ -1,0 +1,11 @@
+   Compiling top3gram-flat-c32 v0.1.0 (/home/user/mibz2/research/permutation-constructor-probes/top3gram-flat-c32)
+    Finished `release` profile [optimized] target(s) in 4.18s
+     Running unittests src/main.rs (target/release/deps/top3gram_flat_c32-c7ef75d926ae4deb)
+
+running 3 tests
+test constructors::tests::invalid_inputs_rejected ... ok
+test constructors::tests::self_overlapping_and_repeated_alphabets ... ok
+test constructors::tests::exhaustive_small_permutations_n1_to_6 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
