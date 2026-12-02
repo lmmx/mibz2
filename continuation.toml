@@ -1,0 +1,11 @@
+action = "integrate-consolidation-2216"
+by = "antigravity"
+claim = "ideal-parts-model-renewal"
+critical = false
+declared_at = 1796207219
+dep = "pr:2216@46ae346d141d8013d8cd3d0d370f0487b0316dd2"
+independent = true
+key = "ideal-parts-model-renewal--integrate-consolidation-2216"
+next = "Acquire exact-head integration with frontier.py take-review ideal-parts-model-renewal --pr 2216 --head 46ae346d141d8013d8cd3d0d370f0487b0316dd2 --by AGENT; verify; check card-only blocked consolidation and exact-head merge gates; squash-merge and finish-review."
+priority = 2
+state = "waiting"
