@@ -5,11 +5,11 @@
   "custodian": "fe0dacf6c71f0f5d",
   "custody_deadline": "2026-12-02T12:40:52Z",
   "mode": "swarm",
-  "reason": "11:24Z: #13 recovery request cleared (redundant local refs pruned), flag false, archived; remaining #4 (CI on #2245), #6 running, #12 blocked on PR-creation permission prompt; native archives=17; verified terminal retirements=0; outstanding custody=3",
+  "reason": "11:29Z sweep: no change; #4 idle awaiting 2 in-progress jobs on #2245; #6 running (PR #2248 awaiting CI); #12 blocked on PR-creation permission prompt; native archives=17; verified terminal retirements=0; outstanding custody=3",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T10:40:52Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-02T11:27:24Z"
+  "updated_at": "2026-12-02T11:28:52Z"
 }
