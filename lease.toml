@@ -1,11 +1,10 @@
-id = "bootstrap-recovery-admission"
-holder = "codex"
-instance = "17e3f31a5187d684"
-session = "ff84b04a6a00"
-claimed_at = "2026-12-02T10:16:31+00:00"
-expires = "2026-12-02T18:16:31+00:00"
+id = "explore"
+holder = "antigravity"
+instance = "2dec984e97d84ba1"
+session = "b8f3155b4245"
+claimed_at = "2026-12-02T10:17:18+00:00"
+expires = "2026-12-02T18:17:18+00:00"
 owned_paths = []
 mechanisms = []
 base = "e52cb3e7c93cfda82cc1a5128851c2836b593014"
 released = false
-purpose = "consolidation"
