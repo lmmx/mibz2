@@ -25,7 +25,7 @@ mechanism (owner authority to admit it separately, with #1819's measured `patter
 removes about 80% of #1819's extra `pattern` instructions, so it is the cheaper, more valuable
 form of the mechanism that §2a says to retain.
 
-## Frozen before data (2 December 2026, 17:15Z)
+## Frozen before data (2 December 2026, ~16:58Z: written before the local run started, committed while it ran)
 
 **Gate 1, safety and exactness (exact head).** `cargo fmt --check`; `cargo clippy --all-targets
 -- -D warnings` under default, `trace`, `forward-anchor-lanes`, `walk-stats`; full
@@ -48,7 +48,7 @@ flagged by CI gets one re-run (§2 "one bench run decides").
 **Budget.** One local run (~40 min of VM time), one CI cycle plus at most one primary re-run.
 No variant search: the candidate is fixed above.
 
-## Local paired run (17:20-18:10Z): raw `runs.jsonl` (288 runs), `summary.txt`, `inputs.sha256`
+## Local paired run (16:58-17:18Z): raw `runs.jsonl` (288 runs), `summary.txt`, `inputs.sha256`
 
 Arms: `mibz2` = candidate `08c1c9d3` cherry-picked on master (in-process `ab`), `mibz2@base` =
 master `6283e893`'s `ab`. 4-vCPU VM, rustc 1.99.1, 12 rounds, 1T and 4T. Every run `same bytes`.
