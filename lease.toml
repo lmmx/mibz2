@@ -11,4 +11,4 @@ question = "Can co-designing chunk-streamed Huffman->MTF->push_wide OutQ16 (LIMI
 draws_on = ["research/composition-probes/parallel-fused-open-pipeline@bedd226927d226f72a11e72ee682587fc01ef352", "docs/notebook/2026-12-02-explore-open-limit-landscape/README.md@bedd226927d226f72a11e72ee682587fc01ef352", "docs/notebook/2026-12-02-explore-open-work-anatomy/README.md@bedd226927d226f72a11e72ee682587fc01ef352", "docs/notebook/2026-12-02-explore-machine-capacity/README.md@bedd226927d226f72a11e72ee682587fc01ef352"]
 checkpoint = "research/wide-overlaid-pipelined-open"
 base = "bedd226927d226f72a11e72ee682587fc01ef352"
-released = false
+released = true
