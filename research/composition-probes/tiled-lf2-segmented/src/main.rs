@@ -182,12 +182,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf1_room_fused::<32>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf1_room_fused::<32>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }
@@ -203,12 +199,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf1_room_fused::<16>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf1_room_fused::<16>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }
@@ -245,12 +237,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf2_room_fused::<32>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf2_room_fused::<32>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }
@@ -266,12 +254,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf2_room_fused::<32>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf2_room_fused::<32>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }
@@ -287,12 +271,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf2_room_fused::<32>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf2_room_fused::<32>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }
@@ -308,12 +288,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf2_room_fused::<32>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf2_room_fused::<32>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }
@@ -329,12 +305,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf2_room_fused::<16>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf2_room_fused::<16>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }
@@ -350,12 +322,8 @@ fn run_arm_block(
             )?;
             let tc = t0.elapsed().as_nanos() as u64;
             let t1 = Instant::now();
-            let crc = consume_lf2_room_fused::<32>(
-                &st.rep,
-                &mut st.cscratch,
-                &mut st.out_buf,
-                kernels,
-            )?;
+            let crc =
+                consume_lf2_room_fused::<32>(&st.rep, &mut st.cscratch, &mut st.out_buf, kernels)?;
             let te = t1.elapsed().as_nanos() as u64;
             Ok((crc, tc, te))
         }

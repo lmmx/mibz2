@@ -260,7 +260,12 @@ impl Default for LfTable {
 
 impl LfTable {
     pub fn persistent_bytes(&self) -> usize {
-        self.base.len() * 4 + if self.is_k2 { self.dict_u32.len() * 4 } else { 0 }
+        self.base.len() * 4
+            + if self.is_k2 {
+                self.dict_u32.len() * 4
+            } else {
+                0
+            }
     }
 }
 
@@ -444,9 +449,7 @@ pub fn build_lf1_safe(
 }
 
 #[inline]
-fn select_hot_alphabet<const H: usize>(
-    counts: &[u32; 256],
-) -> ([u8; H], [u8; 256], usize, u64) {
+fn select_hot_alphabet<const H: usize>(counts: &[u32; 256]) -> ([u8; H], [u8; 256], usize, u64) {
     let mut order: [(u32, u8); 256] = [(0, 0); 256];
     for c in 0..256usize {
         order[c] = (counts[c], c as u8);
@@ -469,11 +472,7 @@ fn select_hot_alphabet<const H: usize>(
 }
 
 #[inline]
-fn populate_k2_dict<const H: usize>(
-    dict_u32: &mut Vec<u32>,
-    hot_bytes: &[u8; H],
-    hot_cnt: usize,
-) {
+fn populate_k2_dict<const H: usize>(dict_u32: &mut Vec<u32>, hot_bytes: &[u8; H], hot_cnt: usize) {
     init_literal_dict_u32(dict_u32);
     for &c1 in &hot_bytes[..hot_cnt] {
         let c1_sh = u32::from(c1) << 8;
@@ -1830,8 +1829,18 @@ mod tests {
         let c1 = consume_lf1_room_fused::<32>(&rep, &mut cscratch, &mut out, kernels);
         match (&ref_res, &c1) {
             (Ok((ref_out, ref_crc)), Ok(crc1)) => {
-                assert_eq!(*crc1, *ref_crc, "C1 crc mismatch n={} op={orig_ptr}", ll.len());
-                assert_eq!(out, *ref_out, "C1 bytes mismatch n={} op={orig_ptr}", ll.len());
+                assert_eq!(
+                    *crc1,
+                    *ref_crc,
+                    "C1 crc mismatch n={} op={orig_ptr}",
+                    ll.len()
+                );
+                assert_eq!(
+                    out,
+                    *ref_out,
+                    "C1 bytes mismatch n={} op={orig_ptr}",
+                    ll.len()
+                );
             }
             (Err(e1), Err(e2)) => assert_eq!(e1, e2),
             _ => panic!("C1 error mismatch"),
@@ -1860,7 +1869,9 @@ mod tests {
                     .unwrap(),
                 3 => build_sentinel_cmov::<42>(ll, &counts, orig_ptr, 32, &mut rep, &mut bscratch)
                     .unwrap(),
-                _ => build_tiled16_cmov(ll, &counts, orig_ptr, 32, &mut rep, &mut bscratch).unwrap(),
+                _ => {
+                    build_tiled16_cmov(ll, &counts, orig_ptr, 32, &mut rep, &mut bscratch).unwrap()
+                }
             }
             let r32 = consume_lf2_room_fused::<32>(&rep, &mut cscratch, &mut out, kernels);
             match (&ref_res, &r32) {
@@ -1956,11 +1967,11 @@ mod tests {
             vec![],
             vec![7],
             vec![7, 7, 7],
-            vec![7, 7, 7, 7],             // unfinished run -> Err
-            vec![7, 7, 7, 7, 0],          // count = 0
-            vec![7, 7, 7, 7, 1],          // count = 1
-            vec![7, 7, 7, 7, 255],        // max count
-            vec![7, 7, 7, 7, 7],          // count byte equals run byte!
+            vec![7, 7, 7, 7],      // unfinished run -> Err
+            vec![7, 7, 7, 7, 0],   // count = 0
+            vec![7, 7, 7, 7, 1],   // count = 1
+            vec![7, 7, 7, 7, 255], // max count
+            vec![7, 7, 7, 7, 7],   // count byte equals run byte!
             vec![7, 7, 7, 7, 0, 7, 7, 7, 7, 2],
             vec![1, 2, 3, 4, 4, 4, 4, 3, 4, 4, 4, 4, 0, 5, 6],
             vec![9; 100],
@@ -1986,7 +1997,8 @@ mod tests {
         }
         for raw in &cases {
             let mut ref_out = Vec::new();
-            let ref_res = rle::unrle(raw, &mut ref_out, kernels).map(|()| crc::crc32(&ref_out, kernels));
+            let ref_res =
+                rle::unrle(raw, &mut ref_out, kernels).map(|()| crc::crc32(&ref_out, kernels));
             for split_sz in [1usize, 2, 3, 4, 5, 7, 16, 17, 32, 63, 1024] {
                 let mut stream = RleCrcStream::new(kernels);
                 let mut out = Vec::new();
