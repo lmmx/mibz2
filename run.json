@@ -5,11 +5,11 @@
   "custodian": "2c2b31ff8681f86d",
   "custody_deadline": "2026-12-03T01:50:31Z",
   "mode": "swarm",
-  "reason": "Owner bound two; independent safety review and early physical validation preference for #2396/#2398 and shared #2404 implications; no duplication of #2402/#2405. First peer preflight in progress. Native completion and independent clone preservation support terminal retirement; no native archive.",
+  "reason": "Owner bound two reached; no refill. Shared preference: independent safety review and early physical validation #2396/#2398 including #2404 implications; preserve holds and avoid #2402/#2405. First independent clone and live GitHub push permission verified before second admission. Native archives 0; verified terminal retirements 0; outstanding custody 2; bounded join active.",
   "requested": 49,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-02T23:50:31Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T23:51:03Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-02T23:52:16Z"
 }
