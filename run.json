@@ -1,15 +1,15 @@
 {
-  "archived": 19,
+  "archived": 20,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fe0dacf6c71f0f5d",
   "custody_deadline": "2026-12-02T12:40:52Z",
   "mode": "swarm",
-  "reason": "#12 disposition: superseded contribution (owner decision) - its near-Monge article duplicates the discovery article merged in #2245; no PR opened, no further editorial review; branch blog/near-monge-partitions preserved on origin at 7535a869; no holds (no hold/near-monge-partitions; editorial-9f99799 hold was another holder's and is released), unpushed_work false; natively archived. Remaining: #6 (PR #2248 awaiting CI). native archives=19; verified terminal retirements=0; outstanding custody=1",
+  "reason": "final 11:42Z: 20 of 20 started (owner cap 20), 0 refused, all 20 natively archived with unpushed_work false and holds released; 1 recovery request (#13, redundant local refs pruned, cleared); #12 superseded by #2245 per owner decision, branch blog/near-monge-partitions preserved at 7535a869, no PR; merged incl. #2201 #2225 #2226 #2227 #2229 #2233 #2236 (brief recovery-sensor fix) #2237 #2240 #2245 #2248 #2250; open for owner: i9 run for #1940, take-one origin-URL wording; native archives=20; verified terminal retirements=0; outstanding custody=0",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T10:40:52Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T11:42:02Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-02T11:42:26Z"
 }
