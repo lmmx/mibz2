@@ -1,14 +1,14 @@
-id = "decoder-composition--maxruns-fused-segmented"
-holder = "antigravity"
-instance = "f3b19b18008e8d0f"
-session = "3ddddf41239f"
-claimed_at = "2026-12-02T19:52:25+00:00"
-expires = "2026-12-02T21:52:25+00:00"
-owned_paths = ["research/composition-probes/maxruns-fused-segmented/"]
-mechanisms = ["maxruns-avx2-lf-fill", "colocated-singlebase-u24-walk"]
-programmes = ["decoder-composition"]
-question = "Can composing zero-Vec<u16>, zero-CAP=127 L2-tiled Huffman->MTF->MaxRuns directly into an AVX2 8-wide monotonic MaxRuns LF builder and a single-base co-located zero-spill u24_p1024 / u32 32-lane prefetched Segmented walker eliminate #2316's text bailout regression and compact-lf's f_lut_ptr stack spill, beating shipped mibz2 end-to-end on text/dense corpora at <= 1.00x RSS and -22% LF footprint?"
-draws_on = ["research/composition-probes/parallel-fused-open-pipeline/INVESTIGATION.md@21061bd4b28ee0f57b494cbb06c6e9b7b68a8cfd", "research/compact-lf-capability/README.md@21061bd4b28ee0f57b494cbb06c6e9b7b68a8cfd", "research/fused-scan-mtf/src/l2_fused.rs@21061bd4b28ee0f57b494cbb06c6e9b7b68a8cfd"]
-checkpoint = "research/maxruns-fused-segmented"
-base = "21061bd4b28ee0f57b494cbb06c6e9b7b68a8cfd"
+id = "segmented-fused-postwalk-powered"
+producer = "unattested"
+base = "9a4df7bc2a169fa81d2b1e7863b30d07917d135e"
+owned_paths = ["src/bwt.rs", "src/rle.rs", "src/lib.rs", "docs/notebook/2026-12-02-segmented-fused-postwalk-reprice/README.md", "docs/notebook/2026-12-02-segmented-fused-postwalk-reprice/pair.py", "docs/notebook/2026-12-02-segmented-fused-postwalk-reprice/reprice.jsonl.gz"]
+mechanisms = ["segmented-fused-postwalk"]
 released = false
+provenance = "unattested"
+holder = "claude-code"
+instance = "c21e3ea108d08e3a"
+session = "60a5f5ed88e2"
+phase = "integration"
+pr = 2342
+pr_head = "0e46c07166f35edc60f4f00c944b8082ac11ec4e"
+expires = "2026-12-03T04:21:23+00:00"
