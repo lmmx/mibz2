@@ -849,7 +849,6 @@ impl Kernel {
     }
 }
 
-
 /// Zero-RSS `#![forbid(unsafe_code)]` unpacked SoA endpoint induction overlaid directly
 /// inside the already-allocated `edges` buffer (no separate heap arrays, no bitfield shifts
 /// or masks, monomorphized side-0/side-1 links, no dead `Counts` updates).
@@ -1248,8 +1247,8 @@ mod soa_overlay {
                 return self.pairs[slot + 1];
             }
             let start = self.spelling.len();
-            let memoized =
-                handle >> ID_BITS >= INLINE as u32 && e.rules[SoaElim::rule_idx(id) + 3] != u32::MAX;
+            let memoized = handle >> ID_BITS >= INLINE as u32
+                && e.rules[SoaElim::rule_idx(id) + 3] != u32::MAX;
             let (entry, len) = e.inline_word(handle, byte, self.stack, self.spelling);
             if self.contents.is_empty() {
                 return self.insert(entry, len);

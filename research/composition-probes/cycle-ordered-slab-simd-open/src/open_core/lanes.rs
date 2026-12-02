@@ -500,12 +500,7 @@ impl<const SLAB: usize, const ANCHORS: usize> Walk<'_, SLAB, ANCHORS> {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn walk_impl<
-    const LANES: usize,
-    const SLAB: usize,
-    const ANCHORS: usize,
-    const MODE: u8,
->(
+fn walk_impl<const LANES: usize, const SLAB: usize, const ANCHORS: usize, const MODE: u8>(
     edges: &mut [u32],
     spelling: &[u8],
     inline: &[[u8; INLINE]],

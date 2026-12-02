@@ -681,13 +681,7 @@ fn spell_cycle_fused<const SLAB: usize>(
                                 return Err(PhaseBErr::CorruptLen);
                             }
                             flush_slab_simd(
-                                slab,
-                                &mut fill,
-                                &mut state,
-                                out,
-                                &mut crc,
-                                kernels,
-                                false,
+                                slab, &mut fill, &mut state, out, &mut crc, kernels, false,
                             )
                             .map_err(PhaseBErr::Rle)?;
                         }
@@ -698,13 +692,7 @@ fn spell_cycle_fused<const SLAB: usize>(
                             return Err(PhaseBErr::CorruptLen);
                         }
                         spell_slice_through_slab::<SLAB>(
-                            word,
-                            slab,
-                            &mut fill,
-                            &mut state,
-                            out,
-                            &mut crc,
-                            kernels,
+                            word, slab, &mut fill, &mut state, out, &mut crc, kernels,
                         )
                         .map_err(PhaseBErr::Rle)?;
                     }
@@ -1242,7 +1230,11 @@ pub(super) fn walk_d8_stitch(
 mod tests {
     use super::*;
 
-    fn stream_via_slab(input: &[u8], slab_sz: usize, kernels: Kernels) -> Result<(Vec<u8>, u32), ErrorKind> {
+    fn stream_via_slab(
+        input: &[u8],
+        slab_sz: usize,
+        kernels: Kernels,
+    ) -> Result<(Vec<u8>, u32), ErrorKind> {
         let mut slab = vec![0u8; slab_sz + 32];
         let mut fill = 0usize;
         let mut state = RleState::clean();
@@ -1252,10 +1244,14 @@ mod tests {
             slab[fill] = b;
             fill += 1;
             if fill >= slab_sz {
-                flush_slab_simd(&mut slab, &mut fill, &mut state, &mut out, &mut crc, kernels, false)?;
+                flush_slab_simd(
+                    &mut slab, &mut fill, &mut state, &mut out, &mut crc, kernels, false,
+                )?;
             }
         }
-        flush_slab_simd(&mut slab, &mut fill, &mut state, &mut out, &mut crc, kernels, true)?;
+        flush_slab_simd(
+            &mut slab, &mut fill, &mut state, &mut out, &mut crc, kernels, true,
+        )?;
         Ok((out, !crc))
     }
 

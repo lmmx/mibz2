@@ -884,8 +884,15 @@ impl Kernel {
         if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
             return false;
         }
-        let (retained, mark, bits) =
-            self.finish_induced(&done.f, done.ns, n as u32, &out[..], &done.heads, done.wide_q, cfg);
+        let (retained, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            &out[..],
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
         self.walk(cfg, n, retained, mark, bits, out);
         true
     }
@@ -911,9 +918,18 @@ impl Kernel {
         if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
             return Ok(None);
         }
-        let (retained, mark, bits) =
-            self.finish_induced(&done.f, done.ns, n as u32, &out[..], &done.heads, done.wide_q, cfg);
-        let cm = cfg.cycle_walk.expect("finish_stream_rle_crc requires CycleWalkMode");
+        let (retained, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            &out[..],
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
+        let cm = cfg
+            .cycle_walk
+            .expect("finish_stream_rle_crc requires CycleWalkMode");
         let crc = self.walk_rle_crc(cm, n, retained, mark, bits, out, kernels)?;
         Ok(Some(crc))
     }
@@ -935,8 +951,15 @@ impl Kernel {
         if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
             return None;
         }
-        let (m, mark, bits) =
-            self.finish_induced(&done.f, done.ns, n as u32, out, &done.heads, done.wide_q, cfg);
+        let (m, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            out,
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
         let wide = !self.extra.is_empty();
         if self.predecessor.is_some()
             || !lanes::fits(wide, self.lens.len(), m as u32, bits)
@@ -1069,8 +1092,15 @@ impl Kernel {
         if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
             return false;
         }
-        let (retained, mark, bits) =
-            self.finish_induced(&done.f, done.ns, n as u32, &out[..], &done.heads, done.wide_q, cfg);
+        let (retained, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            &out[..],
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
         self.walk(cfg, n, retained, mark, bits, out);
         true
     }
@@ -1109,9 +1139,18 @@ impl Kernel {
         if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
             return Ok(None);
         }
-        let (retained, mark, bits) =
-            self.finish_induced(&done.f, done.ns, n as u32, &out[..], &done.heads, done.wide_q, cfg);
-        let cm = cfg.cycle_walk.expect("run_from_maxruns_rle_crc requires CycleWalkMode");
+        let (retained, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            &out[..],
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
+        let cm = cfg
+            .cycle_walk
+            .expect("run_from_maxruns_rle_crc requires CycleWalkMode");
         let crc = self.walk_rle_crc(cm, n, retained, mark, bits, out, kernels)?;
         Ok(Some(crc))
     }

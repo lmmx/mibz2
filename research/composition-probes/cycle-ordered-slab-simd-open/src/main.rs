@@ -319,12 +319,7 @@ fn run_heap(corpora: &[NamedCorpus], arms: &[String]) {
     }
 }
 
-fn run_track_a(
-    corpora: &[NamedCorpus],
-    rounds: usize,
-    cold_mb: usize,
-    tsv_path: Option<&str>,
-) {
+fn run_track_a(corpora: &[NamedCorpus], rounds: usize, cold_mb: usize, tsv_path: Option<&str>) {
     let kernels = Kernels::detect();
     let mut thrash = if cold_mb > 0 {
         vec![1u8; cold_mb * 1024 * 1024]
@@ -437,10 +432,7 @@ fn run_track_b(
         "WARM".to_string()
     };
 
-    let base_idx = arms
-        .iter()
-        .position(|a| a == "P1_v2b_w4")
-        .unwrap_or(0);
+    let base_idx = arms.iter().position(|a| a == "P1_v2b_w4").unwrap_or(0);
 
     println!(
         "\n=== TRACK B: FULL END-TO-END 1T STEAL-FREE CPU ({regime}, n={rounds}, base={}) ===",
@@ -557,6 +549,8 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut mode = String::from("verify");
     let mut extra_dir: Option<String> = None;
+    let mut dump_dir: Option<String> = None;
+    let mut cg_file: Option<String> = None;
     let mut rounds = 11usize;
     let mut cold_mb = 64usize;
     let mut corpus_filter: Option<String> = None;
@@ -575,6 +569,16 @@ fn main() {
             "--track-b" => mode = "track-b".into(),
             "--par2" => mode = "par2".into(),
             "--callgrind" => mode = "callgrind".into(),
+            "--dump-bz2" => {
+                mode = "dump-bz2".into();
+                i += 1;
+                dump_dir = Some(args[i].clone());
+            }
+            "--callgrind-file" => {
+                mode = "callgrind-file".into();
+                i += 1;
+                cg_file = Some(args[i].clone());
+            }
             "--extra-dir" => {
                 i += 1;
                 extra_dir = Some(args[i].clone());
@@ -610,7 +614,30 @@ fn main() {
         i += 1;
     }
 
+    if mode == "callgrind-file" {
+        let path = cg_file.expect("--callgrind-file path required");
+        let aname = arm_filter.expect("--arm required");
+        let bytes = fs::read(&path).expect("read bz2 file");
+        let bz2: Arc<[u8]> = Arc::from(bytes.into_boxed_slice());
+        let mut scratch = vec![0u8; 64 * 1024];
+        let (n, _) = run_arm_1t(&aname, &bz2, &mut scratch);
+        println!("CG_DONE\t{path}\t{aname}\t{n}");
+        return;
+    }
+
     let corpora = load_all_corpora(extra_dir.as_deref());
+    if mode == "dump-bz2" {
+        let dir = dump_dir.expect("--dump-bz2 dir required");
+        fs::create_dir_all(&dir).expect("mkdir dump-bz2");
+        for c in corpora.iter().filter(|c| c.is_primary) {
+            let p = Path::new(&dir).join(format!("{}.bz2", c.name));
+            if !p.exists() {
+                fs::write(&p, &c.bz2).expect("write bz2");
+            }
+            println!("DUMPED\t{}\t{}\t{}", c.name, c.raw_len, p.display());
+        }
+        return;
+    }
     let default_arms: Vec<String> = vec![
         "P0_ship".into(),
         "P1_v2b_w4".into(),

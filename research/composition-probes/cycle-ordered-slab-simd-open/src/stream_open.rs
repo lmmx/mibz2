@@ -101,9 +101,18 @@ impl<'a> StreamOpenSink<'a> {
     fn promote_prefix_to_open_stream(&mut self) {
         let parts = self.parts.take().expect("StreamParts available once");
         let cap_strips = self.max_len / (self.cfg.limit as usize + 1) + 2;
-        let mut pass =
-            StreamPass::from_parts(parts, self.orig_ptr, self.max_len as u32, cap_strips, self.cfg);
-        let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 { 256 } else { 512 };
+        let mut pass = StreamPass::from_parts(
+            parts,
+            self.orig_ptr,
+            self.max_len as u32,
+            cap_strips,
+            self.cfg,
+        );
+        let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 {
+            256
+        } else {
+            512
+        };
         for sub in self.v2.maximal.chunks(chunk_sz) {
             pass.push_batch(sub, self.injective, None);
         }
@@ -170,7 +179,11 @@ impl ChunkSink for StreamOpenSink<'_> {
                 debug_assert!(self.v2.maximal.is_empty());
                 self.v2.flush_chunk(chunk, len, patches, is_final)?;
                 if let Some(pass) = self.pass.as_mut() {
-                    let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 { 256 } else { 512 };
+                    let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 {
+                        256
+                    } else {
+                        512
+                    };
                     for sub in self.v2.maximal.chunks(chunk_sz) {
                         pass.push_batch(sub, self.injective, None);
                     }

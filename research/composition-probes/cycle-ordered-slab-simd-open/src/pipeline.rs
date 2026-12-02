@@ -191,7 +191,13 @@ impl FusedWorker {
                         None => {
                             out.clear();
                             routes.blocks_chimeric_fallback += 1;
-                            self.cold_chimeric_fallback(data, start_bit, level, meta.orig_ptr, out)?;
+                            self.cold_chimeric_fallback(
+                                data,
+                                start_bit,
+                                level,
+                                meta.orig_ptr,
+                                out,
+                            )?;
                         }
                     }
                 } else {
@@ -253,17 +259,17 @@ impl FusedWorker {
                     }
                 } else {
                     out.clear();
-                    let opened =
-                        open_cap(self.v2.cap_127_recs, n, meta.orig_ptr, cfg.limit).is_some()
-                            && self.open.run_from_maxruns(
-                                &self.v2.maximal,
-                                self.v2.injective,
-                                self.v2.cap_127_recs,
-                                n,
-                                meta.orig_ptr,
-                                cfg,
-                                &mut self.bwt_out,
-                            );
+                    let opened = open_cap(self.v2.cap_127_recs, n, meta.orig_ptr, cfg.limit)
+                        .is_some()
+                        && self.open.run_from_maxruns(
+                            &self.v2.maximal,
+                            self.v2.injective,
+                            self.v2.cap_127_recs,
+                            n,
+                            meta.orig_ptr,
+                            cfg,
+                            &mut self.bwt_out,
+                        );
                     if opened {
                         routes.blocks_open_maxruns += 1;
                         rle::unrle(&self.bwt_out, out, self.kernels)?;
@@ -294,7 +300,11 @@ impl FusedWorker {
     }
 
     #[inline]
-    fn finish_column_into_out(&mut self, orig_ptr: u32, out: &mut Vec<u8>) -> Result<(), ErrorKind> {
+    fn finish_column_into_out(
+        &mut self,
+        orig_ptr: u32,
+        out: &mut Vec<u8>,
+    ) -> Result<(), ErrorKind> {
         if self
             .seg
             .invert_in_place(&mut self.v2.ll, &self.v2.counts, orig_ptr)
@@ -318,7 +328,13 @@ impl FusedWorker {
         orig_ptr: u32,
         out: &mut Vec<u8>,
     ) -> Result<(), ErrorKind> {
-        let _ = read_item_fused(data, start_bit, level, &mut self.scan, &mut self.col_fallback)?;
+        let _ = read_item_fused(
+            data,
+            start_bit,
+            level,
+            &mut self.scan,
+            &mut self.col_fallback,
+        )?;
         if self.seg.invert_in_place(
             &mut self.col_fallback.ll,
             &self.col_fallback.counts,
@@ -407,7 +423,10 @@ impl UnfusedWorker {
             if orig_ptr as usize >= n {
                 return Err(ErrorKind::BadOrigPtr);
             }
-            if self.open.invert_in_place(&mut self.ll, &self.counts, orig_ptr) {
+            if self
+                .open
+                .invert_in_place(&mut self.ll, &self.counts, orig_ptr)
+            {
                 rle::unrle(&self.ll, out, self.kernels)?;
             } else {
                 self.bwt_out.clear();
@@ -526,10 +545,7 @@ fn assign_candidate_levels(data: &[u8], hits: &[MagicHit]) -> Result<Vec<(u64, u
     Ok(out)
 }
 
-pub fn decode_seq(
-    data: &[u8],
-    engine: BlockEngine,
-) -> Result<(Vec<u8>, PipelineStats), ErrorKind> {
+pub fn decode_seq(data: &[u8], engine: BlockEngine) -> Result<(Vec<u8>, PipelineStats), ErrorKind> {
     let mut out = Vec::with_capacity(data.len().saturating_mul(4));
     let stats = decode_seq_sink(data, engine, |chunk| out.extend_from_slice(chunk))?;
     Ok((out, stats))
@@ -682,8 +698,14 @@ pub fn decode_parallel_sink<F: FnMut(&[u8])>(
                             BlockEngine::UnfusedOpen => {
                                 unfused_workers[0].decode_block(data, sb, lvl, &mut slot.buf)
                             }
-                            BlockEngine::FusedStream(cfg) => fused_workers[0]
-                                .decode_block(data, sb, lvl, cfg, &mut slot.buf, &mut r),
+                            BlockEngine::FusedStream(cfg) => fused_workers[0].decode_block(
+                                data,
+                                sb,
+                                lvl,
+                                cfg,
+                                &mut slot.buf,
+                                &mut r,
+                            ),
                         };
                     }
                     stats.merge_routes(&r);
@@ -706,9 +728,7 @@ pub fn decode_parallel_sink<F: FnMut(&[u8])>(
                             }
                         }
                         BlockEngine::FusedStream(cfg) => {
-                            for (fw, rt) in
-                                fused_workers.iter_mut().zip(thread_routes.iter_mut())
-                            {
+                            for (fw, rt) in fused_workers.iter_mut().zip(thread_routes.iter_mut()) {
                                 let next_ref = &next_idx;
                                 s.spawn(move || loop {
                                     let i = next_ref.fetch_add(1, Ordering::Relaxed);
@@ -862,4 +882,3 @@ pub fn prepare_open_blocks(data: &[u8]) -> Result<Vec<open_core::PreparedOpenBlo
     }
     Ok(blocks)
 }
-
