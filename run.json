@@ -5,11 +5,11 @@
   "custodian": "df1c5d9f8d8c72e0",
   "custody_deadline": "2026-12-02T17:54:59Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 5; outstanding custody 1. Two further completed peers have exact PR handoffs 2304@d53b9244 and 2303@7b9afa04, remote released investigation holds, clean independent depart audits and no clone processes. Remaining peer is running bounded native validation. Clones retained; no refill.",
+  "reason": "Finite owner-authorised six-peer swarm complete, no refill. Native archives 0; verified terminal retirements 6; outstanding custody 0. Every native turn completed; independent depart audits passed; no worker processes; all holds released or parked/transferred and exact work preserved. Review repair handoff PR 2285; CI handoffs PRs 2294, 2295, 2303, 2304, 2305. Incidents persisted. Resident peers never reactivated; clones retained.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T15:54:59Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T16:27:24Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-02T16:37:52Z"
 }
