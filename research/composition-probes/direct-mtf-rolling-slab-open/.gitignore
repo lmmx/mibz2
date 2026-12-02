@@ -1,0 +1,4 @@
+/target/
+/target-jcc32/
+*.out
+callgrind.out.*
