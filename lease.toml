@@ -1,11 +1,11 @@
 id = "preflight-pinned-text"
 holder = "claude-code"
-instance = "3a5ea3052bd93aa9"
-session = "1c7f6b12cf26"
-claimed_at = "2026-12-02T10:48:11+00:00"
-expires = "2026-12-02T18:48:11+00:00"
+instance = "044aa358403213f3"
+session = "b366feb07b2a"
+claimed_at = "2026-12-02T10:48:34+00:00"
+expires = "2026-12-02T18:48:34+00:00"
 owned_paths = []
 mechanisms = []
 base = "3e027b6d3c92e11b1770875ab8bec029532f121a"
-released = true
+released = false
 purpose = "consolidation"
