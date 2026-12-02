@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can exact labelled composition of interval permutations with both translation and reflection bands preserve an additive breakpoint bound, and can reflection-aware local coordinates reduce band count without hiding mapping or label costs?"
 checkpoint = "peer5-work"
 base = "6ec5a3ad4f3c399afac6aefacd505304a2b56d47"
-released = false
+released = true
