@@ -5,10 +5,11 @@
 # Fresh independent sibling sessions to request for one explicit `swarm` or `re-swarm`, each told
 # only `take one`. A launch target, not a pool to refill or a quota of tasks to invent. 0 disables
 # launching peers. Independent of max_live_holds (limits.toml): siblings beyond the hold ceiling
-# consolidate, review, explore or synthesise. Owner direction, 30 November 2026: retain a
-# maximum ordinary wave of 40 per harness, not 80 in one harness. Native headroom, custody
-# and the other admission gates still apply; this is not an aggregate live-session counter.
-swarm_size = 40
+# consolidate, review, explore or synthesise. Owner direction, 2 December 2026: raise the
+# maximum ordinary wave to 80 per harness, superseding the 30 November ceiling of 40.
+# Native headroom, harness-specific ceilings, custody and other admission gates still apply;
+# this is not an aggregate live-session counter.
+swarm_size = 80
 
 # Claude Code cloud sibling ceiling per invocation, including siblings launched and archived during
 # it. The harness refused sibling 50 ("too many tasks at once", asoc-autom, 28 November 2026).

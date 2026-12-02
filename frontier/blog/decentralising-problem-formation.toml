@@ -7,7 +7,7 @@ priority = 2
 status = "done"
 owned_paths = []
 needs_louis = ""
-stage = "review"
+stage = "published"
 news_kind = "methodology"
 news = "Independent research agents can now formulate and atomically acquire their own bounded investigations, rather than reserve entire recurring research programmes; the next design direction is to make the conditions for new problem formation perceptible without prescribing the problems."
 evidence = [
@@ -33,7 +33,7 @@ use = [
 ]
 post = "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md"
 drafted_by = "antigravity"
-reviewed_by = ""
+reviewed_by = "claude-code"
 question = """
 Owner-commissioned standalone public exposition of the capability shift, following the five-part Letting go series. This is a committed change in research approach, not a speculative announcement to be deferred merely because all of its hoped-for effects have not yet been demonstrated. Read the verbatim owner direction and the linked journal sequence. Write one coherent, eloquent article for an outside reader, with enough Deleuzian character to illuminate the practical design, never philosophical ornament for its own sake.
 

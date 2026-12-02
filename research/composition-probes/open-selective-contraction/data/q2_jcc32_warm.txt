@@ -1,0 +1,7 @@
+
+Q2_SUMMARY	suite=wikidata_ho	cache=WARM	repeats=7	prod_spread=1.1161	valid=true
+Q2_ROW	wikidata_ho	prod_mibz2_open	297.29	277.85	310.12	1.1161	1.0000x_prod(CTRL)	1.0000x_oc(OVERLAP)	wall=2511.32
+Q2_ROW	wikidata_ho	open_core_L16	297.28	279.40	310.71	1.1121	1.0000x_prod(OVERLAP)	1.0000x_oc(OC_CTRL)	wall=2436.00
+Q2_ROW	wikidata_ho	hyb_open_t4	663.67	648.00	678.03	1.0463	2.2324x_prod(DISJOINT_SLOWER)	2.2325x_oc(DISJOINT_SLOWER)	wall=5454.64
+Q2_ROW	wikidata_ho	hyb_open_t8	623.74	614.39	660.33	1.0748	2.0981x_prod(DISJOINT_SLOWER)	2.0981x_oc(DISJOINT_SLOWER)	wall=5016.45
+Q2_ROW	wikidata_ho	hyb_open_t16	605.10	582.20	621.15	1.0669	2.0354x_prod(DISJOINT_SLOWER)	2.0355x_oc(DISJOINT_SLOWER)	wall=5014.28
