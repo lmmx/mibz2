@@ -11,4 +11,4 @@ question = "On canonical wikidata.bz2 (233 Open blocks: 117 train / 116 held-out
 draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/residual-visit-contraction/findings.tsv@6a73ae9697d801135c444e661de3f4f6cc1530ec"]
 checkpoint = "research/adaptive-limit-slab-stitch-open"
 base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
-released = false
+released = true
