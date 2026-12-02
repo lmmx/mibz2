@@ -1,7 +1,7 @@
 id = "decoder-composition-capability"
 holder = "claude-code"
 instance = "2c56f820815ee22a"
-session = "73fda41160dc"
+session = "1b7fb261a994"
 claimed_at = "2026-12-02T14:57:10+00:00"
 expires = "2026-12-03T05:37:56+00:00"
 owned_paths = ["research/decoder-composition/"]
@@ -9,7 +9,7 @@ mechanisms = ["decoder-composition-research-harness"]
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
 released = false
 producer = "antigravity"
-phase = "integration"
+phase = "parked"
 pr = 2310
 pr_head = "c031bf1ce17dde3103745c8ff6a302bb2989288a"
 producer_instance = "c82860678dc9e3ad"
