@@ -9,6 +9,3 @@ key = "ideal-parts-model-renewal--admit-returned-screen"
 next = "Acquire ordinary renewal hold, independently review raw controls, publish validated receipt and normalized rows, then return recurring card to idea"
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "a780b8c715d9"
-waiter_until = 1796224438
