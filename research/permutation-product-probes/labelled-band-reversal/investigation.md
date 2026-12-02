@@ -49,3 +49,13 @@ fails, preserve counterexample and narrow its statement without relabelling the
 original rule as passed. Deliver reusable functions, reproducible checks and
 one receipt naming the next concrete constructor/consumer use. Python allocation
 measurements are not packed-layout byte counts or decoder prices.
+
+## Pre-data source-pin correction
+
+The full checked-out baseline is 6dadb1630b66595778abf9dfc12c797a7e37ee1a.
+The short 4b221fbe1109 above was a brief's coverage-snapshot field, not HEAD;
+retain this correction rather than replacing the frozen text. Registration
+commit: ab82a939. This operation consumes the full-domain reference only; the
+stated sparse first-return adapter remains outside scope. The giant word is
+3 * 2^40 bytes (three-byte leaf doubled 40 times), a stronger size check than
+2^40, with the same traversal bound and no comparative timing claim.
