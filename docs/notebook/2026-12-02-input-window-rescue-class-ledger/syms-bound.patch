@@ -1,0 +1,17 @@
+diff --git a/src/block.rs b/src/block.rs
+index 6ce51719d2..36a047d19b 100644
+--- a/src/block.rs
++++ b/src/block.rs
+@@ -517,9 +517,10 @@ pub fn read_item_with_scratch(
+     }
+ 
+     let eob = (alpha - 1) as u16;
+-    if syms.capacity() < MAX_SYMS {
++    let need = n_sel.min(MAX_SELECTORS) * GROUP;
++    if syms.capacity() < need {
+         syms.clear();
+-        syms.reserve(MAX_SYMS);
++        syms.reserve(need);
+     } else {
+         syms.clear();
+     }

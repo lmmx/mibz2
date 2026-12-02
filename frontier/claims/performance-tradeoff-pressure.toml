@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "open"
-owned_paths = ["frontier/tools/frontier.py", "frontier/tools/performance_tradeoff.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_performance_tradeoff.py", "tests/test_pressure_relief.py"]
+owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff"]
 mechanisms = ["performance-tradeoff-pressure"]
 regulates = ["pressure-sensing"]
 needs_louis = ""
@@ -121,6 +121,14 @@ brief/next-action projection with these fixtures, existing evidence and no added
 participant cognitive step. Independent scrutiny of authority and gate semantics
 before activation. Prefer implementation now over further policy exposition.
 Journal: docs/journal/2026-12-02-evidential-escalation.md.
+Sequencing consolidation, 2 December 2026 (master 37d5cfbd): frontier/tools/frontier.py
+is held live by finish-review-recurring-moved-head and pressure_relief.py by
+bootstrap-recovery-admission. Without preempting either, the implementation owns only
+the new classifier module, its tests and fixtures: a pure, inert evidence classifier
+with a read-only CLI. Activation (the single guarded brief hook beside the existing
+model/atlas/editorial readers in pressure_relief.brief_lines) is a later bounded step
+under this same claim, after that hold releases and after independent scrutiny of the
+authority and gate semantics; widen owned_paths to that file only then.
 
 """
 why = """
