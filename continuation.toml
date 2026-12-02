@@ -1,0 +1,11 @@
+action = "rotation-return-floor-sum-merge"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796231448
+dep = "pr:2337@de4a9d7139ed89f7f8131177809e059ae2b72b97"
+independent = false
+key = "permutation-product-discovery--rotation-return-floor-sum-merge"
+next = "Investigation permutation-product-discovery--rotation-return-floor-sum only: verify or reacquire its own investigation hold, inspect exact-head checks/statuses, run coord.py head-sha before and after squash merge PR 2337, release investigation and verify departure. Programme itself is never held."
+priority = 2
+state = "waiting"
