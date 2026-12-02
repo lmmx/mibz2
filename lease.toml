@@ -11,4 +11,4 @@ question = "Can selective partial contraction (pruning width < tau intervals dur
 draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@4506ffb56623d8329729e1c764a0b01cf3031473", "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@4506ffb56623d8329729e1c764a0b01cf3031473"]
 checkpoint = "research/selective-open-contraction"
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
-released = false
+released = true
