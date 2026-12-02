@@ -1,0 +1,14 @@
+id = "decoder-composition--residual-visit-contraction"
+holder = "antigravity"
+instance = "0874b45dbb06e1cd"
+session = "8cf0deb9d49a"
+claimed_at = "2026-12-02T17:07:15+00:00"
+expires = "2026-12-02T20:07:15+00:00"
+owned_paths = ["research/composition-probes/residual-visit-contraction/"]
+mechanisms = ["baseline-conditioned-residual-selector", "band-marginal-shortcut-accounting"]
+programmes = ["decoder-composition"]
+question = "Can baseline-conditioned residual-visit selection and exact band-level marginal shortcut accounting expose avoidable OpenCells visits in pre-wire band space and yield a paid decoder improvement over shipped OpenCells?"
+draws_on = ["research/encounters/2026-12-02-residual-contraction/findings.tsv@f9113c954811e66c2ed2142f51a298cb6a5c780b", "docs/journal/2026-12-02-from-permutation-products-to-paid-composition.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "research/composition-probes/open-selective-contraction/RESULTS.md@f9113c954811e66c2ed2142f51a298cb6a5c780b", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md@f9113c954811e66c2ed2142f51a298cb6a5c780b"]
+checkpoint = "research/residual-visit-contraction"
+base = "f9113c954811e66c2ed2142f51a298cb6a5c780b"
+released = false
