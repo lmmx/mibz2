@@ -1,14 +1,14 @@
-id = "decoder-composition--cycle-ordered-slab-simd-open"
+id = "decoder-composition--blockpair-fused-open-scan"
 holder = "antigravity"
-instance = "24e6623056d572df"
-session = "cd082e07d9b4"
-claimed_at = "2026-12-02T19:50:39+00:00"
-expires = "2026-12-02T21:50:39+00:00"
-owned_paths = ["research/composition-probes/cycle-ordered-slab-simd-open/"]
-mechanisms = ["cycle-ordered-code-tape-open-walk", "stateless-cut-l1-simd-rle-crc"]
+instance = "a3804816400c4e36"
+session = "ffb4570b0d3c"
+claimed_at = "2026-12-02T19:51:19+00:00"
+expires = "2026-12-02T21:51:19+00:00"
+owned_paths = ["research/composition-probes/blockpair-fused-open-scan/"]
+mechanisms = ["blockpair-l1-gated-fused-huff", "direct-avx2-mtf-slot4-open"]
 programmes = ["decoder-composition"]
-question = "Can cycle-ordered decoupled K-lane chase into a compact per-segment u16 code tape followed by single-slab L1d-hot cycle-ordered spelling with an exact stateless-cut AVX2 RLE1 + PCLMULQDQ CRC32 pass (zero chunk permutation, zero tail shift, zero cold-L3 RLE1/CRC scans, #![forbid(unsafe_code)]) beat both shipped 4-lane stitched OpenCells and wide-overlaid-pipelined-open's V2b_L16_S8_E2a_W4 end-to-end across default and JCC-32B warm/cold64m regimes?"
-draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/parallel-fused-open-pipeline/INVESTIGATION.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "decoder-composition--decoupled-open-pipeline@aba4d39fed36307fdc4e5f9b51e1c7ca6fd7a044"]
-checkpoint = "research/cycle-ordered-slab-simd-open"
+question = "Can L1d-table-gated block-pair 2-lane interleaved fused K=3 Huffman streaming (with !multi u16 uniform-table fast path) composed with direct zero-maximal AVX2-MTF-to-Slot4-OutQ16 fusion and direct-Column text bailout cut paid end-to-end Open-regime and guard CPU/Ir below V2b_L16_S8_E2a_W4 (where Scan+P1 is 57-58% of Ir) at <=1.00x persistent heap?"
+draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "docs/notebook/2026-12-02-scanner-u16-two-lane/README.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/parallel-fused-open-pipeline/INVESTIGATION.md@6a73ae9697d801135c444e661de3f4f6cc1530ec"]
+checkpoint = "research/blockpair-fused-open-scan"
 base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
 released = false
