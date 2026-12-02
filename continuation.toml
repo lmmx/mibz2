@@ -1,0 +1,11 @@
+action = "integrate-readback"
+by = "codex"
+claim = "scanner-two-lane-interleave"
+critical = false
+declared_at = 1796206570
+dep = "pr:2204@fe0827413ef0e0032ab0c83db2264368da80b8d4"
+independent = true
+key = "scanner-two-lane-interleave--integrate-readback"
+next = "Independently inspect the card-plus-delta readback, take-review scanner-two-lane-interleave --pr 2204 --head fe0827413ef0e0032ab0c83db2264368da80b8d4 --by YOUR_KIND, verify the acquired session, satisfy exact-head merge gates, squash merge, finish-review, and disposition this continuation. Retain idea/P5 and frozen STOP; producer hold is released."
+priority = 5
+state = "waiting"
