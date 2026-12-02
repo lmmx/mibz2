@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       full: ${{ steps.scope.outputs.full }}
+      submit: ${{ steps.scope.outputs.submit }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -244,7 +245,8 @@ jobs:
   # repository and a stand-in for gh: archived once, posted once, retried without a rerun
   submit:
     needs: scope
-    if: needs.scope.outputs.full != 'false'
+    # Also alone for a workstation-tooling-only diff (.github/ci_scope.py's WORKSTATION).
+    if: needs.scope.outputs.full != 'false' || needs.scope.outputs.submit == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
