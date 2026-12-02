@@ -5,11 +5,11 @@
   "custodian": "00fe26e25b80d100",
   "custody_deadline": "2026-12-02T12:39:47Z",
   "mode": "swarm",
-  "reason": "All six full-history own clones independently verified, one worktree each. Six peers running under finite bounded join; no refill. Native archives 0, verified terminal retirements 0, outstanding custody 6. Bootstrap ambiguity persisted in swarm/incidents as 2026-12-02T104500Z-0d2d79.md.",
+  "reason": "Native archives 0; verified terminal retirements 2; outstanding custody 4. Independent audits verified PR 2220 merge and PR 2223 exact-head continuation, both leases released, both clones preserved with no active processes. Four peers running; bounded join, no refill. Prior telemetry push failure persisted in swarm/incidents.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T10:39:47Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:44:50Z"
+  "updated_at": "2026-12-02T10:47:27Z"
 }
