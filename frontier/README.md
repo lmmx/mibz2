@@ -12,8 +12,8 @@ There is no coordinator and no routing. The repository's files are the shared st
 **Develop a capability through one bounded investigation.** Seek algorithms, representations, construction avoidance, memory locality and parallel compositions that can make the decoder substantially more capable. The destination is **10 GB/s** on the defined primary workload, with correctness and memory costs intact; it is a target, not a measurement. Read [CAPABILITIES.md](CAPABILITIES.md) for research and the current summary in [DECODER.md](DECODER.md) for performance work. `take one` can include many variants, repairs, confirmation and integration. A failed arm, note, PR or queued run is not completion while a justified next step remains within scope and budget.
 
 1. **Read fresh state:** `frontier.py brief --can <your execution abilities>`. Respect quiet/drain, flags, live holds and unknown observations. Take a real independently available recovery or release dependency before discretionary work; a terminally dispositioned record creates no new demand. Search relevant prior attempts and their frozen evidence, rather than ingesting the archive. Load the [procedure for the action](#load-the-procedure-when-it-applies), not every runbook.
-2. **Choose independently and acquire atomically:** `frontier.py claim ID --by KIND`; only **acquired** grants ownership. A lost draw means refresh and choose other eligible work. Claims bound actual conflicting work, not whole research domains. Use existing `question`, `stop_test`, `done_when`, paths and premises; no new capability registry or assignment hierarchy. Read-only work needs no hold. `needs`/`--can` describe execution abilities, not the research capabilities being developed.
-3. **Investigate and iterate:** freeze the question, exact contract, comparison/decision rule and finite budget before data. Keep distinct attempts in one append-only investigation record with code/input pins and raw results; no claim, PR or review per variant. Keep all frozen rules and verdicts. Charge construction, validation, mapping, consumption and memory. A failed total-cost test invites a distinct justified rescue, not an unchanged retry. New/changed unsafe code retains B5. Branch-only research does not alter production acceptance.
+2. **Choose independently and acquire atomically:** `frontier.py claim ID --by KIND`; only **acquired** grants ownership. A lost draw means refresh and choose other eligible work. Claims bound actual conflicting work, not whole research domains: a research programme (`programme = true`) is a non-exclusive entry point, entered with `claim PROGRAMME --investigation SLUG --mechanism ID --question '...'`; `explore` takes a question outside every category, and `--draws-on` composes with any material without owning or admitting it ([CAPABILITIES.md](CAPABILITIES.md)). The brief's *Research conditions* expose material differences to form a question from; they assign nothing. Use existing `question`, `stop_test`, `done_when`, paths and premises; no new capability registry or assignment hierarchy. Read-only work needs no hold. `needs`/`--can` describe execution abilities, not the research capabilities being developed.
+3. **Investigate and iterate:** entertain and reformulate many Ideas without registering them; before a measured comparison freeze its question, exact contract, decision rule and finite budget. Keep distinct attempts in one append-only investigation record with code/input pins and raw results; no claim, PR or review per variant. Keep all frozen rules and verdicts. Charge construction, validation, mapping, consumption and memory. A failed total-cost test invites a distinct justified rescue, not an unchanged retry. New/changed unsafe code retains B5. Branch-only research does not alter production acceptance.
 4. **Carry the sequence through:** implement, check, fix, compose and validate while worthwhile. Use the applicable [merge procedure](OPERATIONS.md#the-merge-gates-every-agent-that-merges) and author-owned integration. Required independent scrutiny remains for B5, C6 adoption registrations, material objections and substantive safety/authority/gate changes. Before consequential work, `frontier.py verify ID --session S` must pass. Actual recovery, returned evidence and accepted release work keep their completion pressure ([below](#recovery-and-completion)). For asynchronous boundaries use the existing [continuations](CONTINUATIONS.md): wait mechanically or preserve an exact pin and next action. An unavailable dependency blocks its scope, not the swarm.
 5. **Preserve and finish:** checkpoint durable work, leave one concise delta per contribution/session, update the relevant claim and changed evidence, run `frontier.py check`, integrate or make a precise legitimate handoff, then release. A handoff preserves the unfinished obligation; it is not a success verdict. Compaction means checkpoint and resume, not abandon the investigation. Follow [clean departure](SWARM.md#clean-departure-every-worker); honour real deadlines, quiet, authority and finite budgets.
 
@@ -188,6 +188,9 @@ expected_utility = 2             # optional, 0-3, written before data; brief com
 merged_into = ""                 # only on a dropped claim whose obligations moved to this live claim
 owned_paths = []                 # the striated zone only: paths no other live claim may own
 mechanisms = []                  # what it changes in the decoder (e.g. "scan", "construction", "spelling", "delivery"): no two live holds share one
+programme = false                # optional; true makes a non-exclusive research entry point (owned_paths and mechanisms empty)
+investigation_roots = []         # programme only: each investigation owns <root>/<slug>/ (hold/<id>--<slug>)
+shared_paths = []                # programme only: canonical surfaces an investigation reserves exclusively by declaring them
 needs_louis = ""                 # a reason, if only Louis can unblock it (RULES D: spending, rules, roles, his workstation, releases he reserves)
 question = """…"""
 why = """… which number it could move …"""
@@ -197,7 +200,7 @@ premises = []                    # the evidence this claim rests on: re-read it 
 links = []
 ```
 
-Blog cards add `stage` (idea → outline → draft → review → revise → ready → published), `post` (its file under `docs/site/blog/`), `drafted_by`, `reviewed_by`, and from `outline` on `news` (one plain sentence: what an outside reader learns), `news_kind` (`discovery` or `advance`), and either `changes = [<PR numbers>]` (for `advance`, each ledgered and merged on `origin/master`) or `evidence = [paths]` (for `discovery`, each existing). See "The blog board".
+Blog cards add `stage` (idea → outline → draft → review → revise → ready → published), `post` (its file under `docs/site/blog/`), `drafted_by`, `reviewed_by`, and from `outline` on `news` (one plain sentence: what an outside reader learns), `news_kind` (`discovery`, `advance` or `methodology`), and either `changes = [<PR numbers>]` (for `advance`, each ledgered and merged on `origin/master`) or `evidence = [paths]` (for `discovery` or `methodology`, each existing); methodology also needs `use = [paths]` (concrete application). See "The blog board".
 
 ## The ledger
 
@@ -213,13 +216,28 @@ world, written for a reader outside the project. Start from [the ledger](#the-le
 `default` and `experimental` changes merged since the newest published post and not yet named by
 any card, rather than re-deriving what shipped from narratives. Dense shorthand belongs in the
 [lab notebook](../docs/notebook/README.md), never on the blog.
-- **A post carries news of one of two kinds:** a theoretical *discovery*, or an *advance* in the
-  software itself. Positive findings far outweigh negative ones.
+- **A post carries news of three kinds:** a theoretical *discovery*, an *advance* in the
+  software itself, or a material *methodological* development in research (owner direction,
+  1–2 December 2026). An adopted research approach, or an explicitly owner-committed
+  redefinition grounded in a concrete change already put to use, can be news before its hoped-for
+  scientific or software outcome is established.
 - **Never a post:** process narration (how work was organised, reviewed, queued, run or merged), a
   digest of recent PRs or deltas, or a negative result on its own ("the hardware rejected X").
   These go in the notebook. A negative result reaches the blog only inside a positive finding it
-  explains.
-- **The title names the finding,** in plain words. Never an event ("when the hardware says no"),
+  explains, or within a substantive methodological refinement it evidences.
+- **Methodology, not process narration.** Introduce a materially different way of framing a
+  research problem, organising its intellectual search, establishing reusable intermediate
+  products or judging evidence when it has actually been put into practice. Explain what
+  changed from the previous approach, why it matters to an outside researcher, its concrete
+  use, and what remains unresolved. A mere plan, routine workflow change, isolated miss or
+  newly registered idea is not enough. Treat the introductory article as a durable shared
+  exposition for readers and later participants; update it when evidence materially changes
+  the method or its interpretation. Do not publish one post per experiment.
+  Explain committed next directions as such, not as implemented or observed results. Check existing
+  coverage first; a direct owner commission uses one existing blog card, not an extra coverage
+  assessment. No new publishing
+  authority or waiver of a topic-specific hold follows.
+- **The title names the finding or methodological development,** in plain words. Never an event ("when the hardware says no"),
   never a list of three things.
 - **Written for a stranger, from the evidence, not from deltas.** No claim ids, PR or issue
   numbers, evidence hashes, constants, flags or verdict labels in the body: say what each thing
@@ -229,10 +247,13 @@ any card, rather than re-deriving what shipped from narratives. Dense shorthand 
 **The board enforces it.** `frontier.py check` fails:
 - a blog card past `idea` without `news`, one plain sentence saying what an outside reader
   learns;
-- a card whose `news_kind` is not `discovery` or `advance`;
+- a card whose `news_kind` is not `discovery`, `advance` or `methodology`;
 - an `advance` card past `idea` without `changes = [<PR numbers>]`, or naming a PR without a row in
   `frontier/ledger.tsv` or without a merge commit on `origin/master`;
 - a `discovery` card past `idea` without `evidence = [paths]`, or naming a path that does not exist;
+- a `methodology` card past `idea` without nonempty `evidence = [paths]` and `use = [paths]`,
+  naming existing sources for the methodological change and concrete application. The semantic
+  reader check must distinguish actual adoption of the method from hoped-for results;
 - more than one card in progress (`outline` to `ready`): publish or drop one first.
 
 Cards from before 27 November carry `legacy = true` and are exempt. CI's `check_prose.py` adds a

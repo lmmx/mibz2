@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 246" role="img" aria-label="A transversal investigation crossing mathematics, construction, representation and consumption">
+<rect width="340" height="246" fill="#fafafa"/>
+<path d="M70 50Q170 80 270 50 M70 50Q30 140 100 200 M270 50Q310 140 240 200 M70 50L240 200 M270 50L100 200 M100 200Q170 160 240 200" fill="none" stroke="#333" stroke-opacity=".23" stroke-width="1.7"/>
+<path d="M30 164Q85 80 170 125T310 76" stroke="#29966d" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g font-family="sans-serif" font-size="12" text-anchor="middle" fill="#222">
+<circle cx="70" cy="50" r="7" fill="#6489b7"/><text x="70" y="35">Mathematics</text>
+<circle cx="270" cy="50" r="7" fill="#6489b7"/><text x="270" y="35">Construction</text>
+<circle cx="100" cy="200" r="7" fill="#6489b7"/><text x="100" y="185">Representation</text>
+<circle cx="240" cy="200" r="7" fill="#6489b7"/><text x="240" y="185">Consumption</text>
+<circle cx="170" cy="125" r="9" fill="#29966d"/>
+<rect x="98" y="139" width="144" height="26" rx="5" fill="#29966d" fill-opacity=".12"/>
+<text x="170" y="156" font-size="11">Transport compressibility</text>
+</g></svg>

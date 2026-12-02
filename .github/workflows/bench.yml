@@ -55,6 +55,16 @@ on:
       - "tests/common/**" # (the corpora's recipe)
       - "rust-toolchain.toml" # (the compiler: a bump is measured)
       - "bench/**"
+      # The workstation's tooling (.github/ci_scope.py's WORKSTATION): Test's submit job covers it.
+      - "!bench/run-queue.sh"
+      - "!bench/await-submit.sh"
+      - "!bench/run_requests.py"
+      - "!bench/submit.sh"
+      - "!bench/workstation-queue.txt"
+      - "!bench/test_workstation_queue.py"
+      - "!bench/test_run_queue_multi.py"
+      - "!bench/test_run_requests.py"
+      - "!bench/test_submit.py"
       - ".github/workflows/bench.yml"
   push:
     branches: [master]
@@ -68,6 +78,16 @@ on:
       - "tests/common/**"
       - "rust-toolchain.toml"
       - "bench/**"
+      # The workstation's tooling (.github/ci_scope.py's WORKSTATION): Test's submit job covers it.
+      - "!bench/run-queue.sh"
+      - "!bench/await-submit.sh"
+      - "!bench/run_requests.py"
+      - "!bench/submit.sh"
+      - "!bench/workstation-queue.txt"
+      - "!bench/test_workstation_queue.py"
+      - "!bench/test_run_queue_multi.py"
+      - "!bench/test_run_requests.py"
+      - "!bench/test_submit.py"
       - ".github/workflows/bench.yml"
   workflow_dispatch:
     inputs:

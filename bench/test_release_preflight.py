@@ -31,6 +31,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "bench") not in sys.path:
@@ -1151,6 +1152,80 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertEqual(git(dirs["base"], "rev-parse", "HEAD"), self.repo.v0517_sha)
         self.assertIn("shallow test change", (dirs["candidate"] / "src/open/dense.rs").read_text())
         self.assertIn("v0.5.17 prescan", (dirs["base"] / "src/open/dense.rs").read_text())
+
+    def _text_candidate(self, pin: str) -> tuple[str, Path]:
+        self.repo.write("tests/common/mod.rs", f'pub const BENCH_TEXT_COMMIT: &str = "{pin}";\n')
+        cand = self.repo.commit("test: candidate corpus pin")
+        dest = self.tmp / "text-materialized"
+        dest.mkdir()
+        candidate = rp.materialize_sources(dest, self.repo.work, {"candidate": cand})["candidate"]
+        self.assertNotEqual(rp._git(candidate, "cat-file", "-e", f"{pin}^{{tree}}")[0], 0)
+        return cand, candidate
+
+    def test_text_pin_full_parent_supplies_isolated_candidate_without_remote(self) -> None:
+        pin = self.repo.v0516_sha
+        cand, candidate = self._text_candidate(pin)
+        # Parent source deliberately disagrees: only the materialized generator is authoritative.
+        self.repo.write(
+            "tests/common/mod.rs", 'pub const BENCH_TEXT_COMMIT: &str = "' + "f" * 40 + '";\n'
+        )
+        git(self.repo.work, "remote", "set-url", "origin", str(self.tmp / "unavailable"))
+        self.assertTrue(rp.prepare_text_pin(candidate, self.repo.work))
+        self.assertEqual(git(candidate, "show", f"{pin}:src/open/dense.rs"), "// v0.5.16 dense")
+        self.assertEqual(git(candidate, "rev-parse", "HEAD"), cand)
+        self.assertEqual(git(candidate, "status", "--porcelain"), "")
+        # Already-present objects must require no fetch.
+        with patch.object(rp, "_git", wraps=rp._git) as calls:
+            self.assertTrue(rp.prepare_text_pin(candidate, self.repo.work))
+        self.assertFalse(any("fetch" in call.args for call in calls.call_args_list))
+
+    def test_text_pin_shallow_parent_fetches_exact_pin_from_remote(self) -> None:
+        pin = self.repo.v0516_sha
+        cand, candidate = self._text_candidate(pin)
+        shallow = self.tmp / "text-shallow"
+        git(self.tmp, "clone", "-q", "--depth=1", f"file://{self.repo.origin}", str(shallow))
+        self.assertNotEqual(rp._git(shallow, "cat-file", "-e", f"{pin}^{{tree}}")[0], 0)
+        self.assertTrue(rp.prepare_text_pin(candidate, shallow))
+        self.assertEqual(git(candidate, "show", f"{pin}:src/open/dense.rs"), "// v0.5.16 dense")
+        self.assertEqual(git(candidate, "rev-parse", "HEAD"), cand)
+        self.assertEqual(git(shallow, "rev-parse", "HEAD"), cand)
+        # Object supply is candidate-local, not a mutation of the parent's history.
+        self.assertNotEqual(rp._git(shallow, "cat-file", "-e", f"{pin}^{{tree}}")[0], 0)
+
+    def test_text_pin_failure_and_generator_provenance_remain_visible(self) -> None:
+        cand, candidate = self._text_candidate("f" * 40)
+        with patch("sys.stderr", new_callable=io.StringIO) as warnings:
+            self.assertFalse(rp.prepare_text_pin(candidate, self.repo.work))
+        self.assertIn("generator may fall back", warnings.getvalue())
+        self.assertEqual(git(candidate, "rev-parse", "HEAD"), cand)
+        fallback = (
+            "working tree (pinned v0.5.22 unavailable: git ls-tree failed), 100 bytes, sha256 abc"
+        )
+        for source in (fallback, "pinned v0.5.22 (88178376434f), 100 bytes, sha256 abc", None):
+            stderr = "ab gen: warning: retained warning\n"
+            if source:
+                stderr += f"text source: {source}\n"
+            result = subprocess.CompletedProcess([], 0, stderr=stderr)
+            with (
+                patch.object(rp.subprocess, "run", return_value=result),
+                patch("sys.stderr", new_callable=io.StringIO) as echoed,
+            ):
+                actual = rp.generate_corpora(Path("ab-candidate"), self.tmp / "corpora", self.tmp)
+            self.assertEqual((self.tmp / "generator-stderr.txt").read_text(), stderr)
+            self.assertEqual(echoed.getvalue(), stderr)
+            self.assertEqual(actual, source or "unknown (missing or ambiguous generator report)")
+            report = rp._format_markdown({"pass": True}, {"candidate": cand}, actual)
+            self.assertIn(actual, report)
+
+    def test_generator_failure_preserves_stderr(self) -> None:
+        result = subprocess.CompletedProcess([], 1, stderr="generator failed\n")
+        with (
+            patch.object(rp.subprocess, "run", return_value=result),
+            patch("sys.stderr", new_callable=io.StringIO),
+        ):
+            with self.assertRaises(subprocess.CalledProcessError):
+                rp.generate_corpora(Path("ab-candidate"), self.tmp / "corpora", self.tmp)
+        self.assertEqual((self.tmp / "generator-stderr.txt").read_text(), result.stderr)
 
     # ------------------------------------------------------------------
     # 10. Required §5c recalibration before final candidate comparison

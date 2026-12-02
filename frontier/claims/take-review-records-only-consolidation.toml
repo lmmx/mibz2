@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "idea"
+status = "open"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["consolidation-integration-shape"]
 needs_louis = ""
@@ -16,6 +16,8 @@ Observed 2 December 2026 on PR #2223 (Claim: preflight-pinned-text, head 47aa40d
 3. `verify` under that consolidation hold refuses ("a consolidation hold decides the claim's disposition; it is idea"), because its `consolidating` exemption also requires `admission_shaped`.
 
 The alternative of touching the card to satisfy the shape check defeats itself. The fingerprint covers status, question, stop_test, done_when and live successors (swarm.py `fingerprint`), so a retain that edits the question invalidates its own `Retain obligations` line. That is how preflight-pinned-text's earlier retain-cap receipt went stale (64eb5070b448 -> a9ae5885df76) and the claim kept reappearing as an oldest-idea consolidation candidate. Records-only retains cannot be integrated; card-touching retains do not quiet the sensor. Brief's sensed section reports this as a CODE RED admission deadlock with no takeable remedy (`admission-deadlock:2223:47aa40df...`). Independently reported by codex in incident 2026-12-02T104820Z-7df4c1.md.
+
+Admission and current scope, 2 December 2026, master bf327a2e: the open-claim count is 8 against max_open_claims=12, and the earlier regulatory-demand-projection hold is released. Admit the existing mechanical repair under its unchanged stop test and independent-review requirement. PR #2223 has now merged at its exact recorded head after preflight-pinned-text was separately admitted by #2258; that particular integration obligation is fulfilled, not a reason to rediscover or repeat the receipt. The general records-only defect remains: admission_shaped still requires one changed card, and its regression test explicitly rejects a delta/incident-only list. Retain #2223 as a hermetic regression fixture; fix only the ordinary idea/blocked records-only acquisition and verification path. Empty, unreadable, unrelated-card and implementation diffs must continue to refuse. The existing frozen requirement to preserve admission_shaped tests rules out silently changing its records-only rejection. Prefer the already-proposed sibling records_only predicate at the operation boundary, sharing the effective classification with pressure_relief; retain the helper's existing meaning and tests. This is implementation guidance within the original alternatives, not a changed frozen rule. No new release, queue or recruitment authority follows from this admission.
 
 Fix: treat a non-empty diff whose every path starts with `ADMISSION_RECORD_PREFIXES` (frontier/deltas/, frontier/incidents/) as consolidation-shaped for the claim named in the PR's Claim header. That applies in `take_review`'s idea/blocked admission branch and in `verify`'s `consolidating` test, either by widening `admission_shaped` to allow zero touched cards or by adding a sibling `records_only(paths)` test at those two call sites. pressure_relief's `OBSERVED_SHAPES` classification then follows automatically if `admission_shaped` itself is widened. The card-at-head check (`c.get("id") != cid`) already holds for an unchanged card. Implementation PRs (any path outside the card and records) keep refusing as now.
 """

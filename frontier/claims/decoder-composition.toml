@@ -1,0 +1,31 @@
+id = "decoder-composition"
+title = "Paid decoder composition: enter with a distinct cross-stage investigation"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "open"
+programme = true
+owned_paths = []
+mechanisms = []
+investigation_roots = ["research/composition-probes/"]
+shared_paths = []
+needs_louis = ""
+question = """
+Programme (owner direction, 2 December 2026; docs/journal/2026-12-02-adaptive-rhizome-capability-research.md): a non-exclusive entry point for paid decoder challengers that remove or overlap work across current stage boundaries, never held itself. Each take formulates and atomically acquires one distinct bounded investigation: `frontier.py claim decoder-composition --investigation SLUG --mechanism NARROW-ID --question "..."` (add `--across permutation-product-discovery` or another programme when the investigation consumes or extends that programme's results). It owns research/composition-probes/SLUG/, any path it declares inside that root and its declared mechanism identities. Use the contract, evidence and stop discipline of frontier/CAPABILITIES.md and the existing decoder-composition-capability claim: freeze the control, exact output/error contract, comparison rule and a finite budget before data; charge construction, selection, fallback, mapping, output and peak/persistent memory; compare real combined execution, never summed percentages.
+
+The existing investigation decoder-composition-capability keeps its own paths (research/decoder-composition/), its harness mechanism and its cumulative six-hour budget across holders. Continuing that investigation's variants (the pooled division, its V-series rescues and its own owner-directed demand-driven candidate) is that claim, not a new investigation here: a new investigation must test a materially different method and never resets, extends or evades that budget. Root production edits, workstation queue entries and adoption remain outside every investigation and use their ordinary acquisition and gates.
+
+Example leads from selective partial contraction (#2257; frontier/atlas/products/2026-12-02-selective-partial-contraction.md), each a possible independent investigation by a different method rather than a required task: online construction of the certified hybrid product inside the decoder; a construction fused with the consumer pass; an Open run-skipping fallback for the skipped singleton rows; demand-driven materialisation that constructs a region only when it is consumed.
+"""
+why = """
+The 10 GB/s destination (frontier/CAPABILITIES.md) needs changed factorisations of compressed block to output. Several independent methods can attack the same capability at once; one domain-wide reservation turned that into a queue of one.
+"""
+stop_test = """
+Per investigation: freeze the question, exact semantics, control, comparison rule and finite effort/compute budget before data; validate exact bytes and malformed-input/error behaviour against the control; charge all paid stages and memory; stop on a decisive obstruction, exhausted budget or no credible distinct lever. Exploratory results are not production qualification; new unsafe code keeps B5; no spending, queue or root-default change under an investigation.
+"""
+done_when = """
+Per investigation: a reproducible paid result or scoped obstruction with its raw evidence under research/composition-probes/SLUG/, one delta (`claim: decoder-composition--SLUG`) and the next eligible adoption or validation action named. The programme itself stays open while distinct credible methods remain and is dispositioned by ordinary consolidation otherwise.
+"""
+premises = ["frontier/CAPABILITIES.md", "frontier/DECODER.md", "frontier/MODEL.md", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["frontier/claims/decoder-composition-capability.toml", "frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-constructor-golf.toml", "docs/journal/2026-12-02-adaptive-rhizome-capability-research.md"]

@@ -1,6 +1,6 @@
 # Editorial coverage as sensed pressure
 
-Owner direction, 29 November 2026. The blog should arise from the research's demonstrated findings and their public coverage, not from individual instructions to write posts. This is an observational extension of the existing [blog board](README.md#the-blog-board), not a new queue, approval stage, quota, scheduler, publishing authority or assignment. Maintain the existing distinction between a positive finding/advance and mere process narration.
+Owner direction, 29 November 2026. The blog should arise from the research's demonstrated findings and their public coverage, not from individual instructions to write posts. This is an observational extension of the existing [blog board](README.md#the-blog-board), not a new queue, approval stage, quota, scheduler, publishing authority or assignment. Distinguish discoveries, software advances and substantive methodological developments from mere process narration.
 
 ## Ordinary development: defer blanket mining, preserve meaningful news
 
@@ -17,14 +17,16 @@ Owner direction, 2 December 2026 (administrative displacement repair; `pressure-
 
 ## The three conditions
 
+Owner direction, 1–2 December 2026: a material research-method change actually in use may be news before its intended outcome is known. An explicitly commissioned exposition of a committed redefinition grounded in concrete changes may also explain its prospective extension, distinguishing intent, implementation and observed effects. Use the existing blog card directly for such a commission; do not create a parallel coverage assessment or automatic pressure from commitment alone. For autonomous sensing, require the existing evidence/use/activity relation and external reader value. Introduce the method once; revisit only a material conceptual change, not every variant, miss or administrative adjustment. Routine mining remains deferred under the setting above.
+
 At a fresh shared-state checkpoint, sense (1) research actually being pursued, (2) a demonstrated positive result or method already put to use, and (3) whether the outside reader can already learn that finding from the published corpus. The first two together attract a **coverage check**. Independently, every new or revised durable contribution (the session delta, including a negative result or a result without a structured verdict) attracts a bounded mining check until marked. The migration baseline in editorial/config.json excludes pre-protocol history from blanket mining, not from the existing demonstrated-finding discovery. A late-dated or amended delta cannot escape the comparison. A mining check may find no news; it is not publication pressure. Neither an interesting idea nor a new PR by itself establishes news. If the semantic check finds missing coverage, the residual attracts publication or an update. If the topic is already explained, there is no article to invent.
 
-The reader in `tools/editorial_pressure.py` joins the current open/review/blocked cards and held/pending ideas with structured positive verdict deltas they actually reference (premises or links, exact evidence paths). The same result used by many active cards is one coverage candidate. This is deliberately an evidence-linked discovery signal, not a machine claim that every PASS is publishable. An independent participant reads the source evidence, tests that the finding is positive, materially useful and actually demonstrated, and checks the article corpus. A CI PASS alone is not proof of a theoretical discovery or default-path gain. Old unstructured findings can be made intelligible using the existing research card's optional structured relationship data, not a blog task:
+The reader in `tools/editorial_pressure.py` joins the current open/review/blocked cards and held/pending ideas with structured positive verdict deltas they actually reference (premises or links, exact evidence paths). The same result used by many active cards is one coverage candidate. This is deliberately an evidence-linked discovery signal, not a machine claim that every PASS is publishable. An independent participant reads the source evidence, tests that the finding is positive, materially useful and actually demonstrated, and checks the article corpus. For methodological news, establish the actual material change and its use, not a positive verdict on its intended scientific outcome. A CI PASS alone is not proof of a theoretical discovery or default-path gain. Old unstructured findings can be made intelligible using the existing research card's optional structured relationship data, not a blog task:
 
 ```toml
 [[public_findings]]
 finding = "A plain, bounded statement of the demonstrated finding."
-kind = "discovery" # or advance, under the existing board rule
+kind = "discovery" # or advance or methodology, under the board rule
 scope = "What was demonstrated, what remains experimental or prospective."
 evidence = ["docs/journal/.../measured-result.md"]
 use = ["docs/notebook/.../actual-application.md"]
@@ -50,7 +52,7 @@ A participant records a semantic assessment in `frontier/editorial/<topic>.json`
 }
 ```
 
-Dispositions: **covered** (adequate, exact post and section), **gap** (distinct positive finding absent after checking the corpus), **update** (existing article needs a material addition or links; name it), **not-news** (not positive, already routine, speculative or insufficiently evidenced). For gap/update the assessed full blog tree must still match; for covered the named post blobs must still match. An unrelated new article does not invalidate a covered assessment. Changed evidence invalidates all dispositions; changed corpus reopens absence claims. Use `git rev-parse origin/master:docs/site/blog` and `git rev-parse origin/master:<post path>` for exact identities. No invented disposition from lexical similarity. If the evidence or corpus is unavailable, report unknown, not uncovered or settled.
+Dispositions: **covered** (adequate, exact post and section), **gap** (distinct eligible finding or methodological development absent after checking the corpus), **update** (existing article needs a material addition or links; name it), **not-news** (routine, isolated negative result, speculative plan without concrete grounding or insufficiently evidenced). For gap/update the assessed full blog tree must still match; for covered the named post blobs must still match. An unrelated new article does not invalidate a covered assessment. Changed evidence invalidates all dispositions; changed corpus reopens absence claims. Use `git rev-parse origin/master:docs/site/blog` and `git rev-parse origin/master:<post path>` for exact identities. No invented disposition from lexical similarity. If the evidence or corpus is unavailable, report unknown, not uncovered or settled.
 
 ## From pressure to public exposition
 

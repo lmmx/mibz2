@@ -52,6 +52,23 @@ class EditorialTests(unittest.TestCase):
         c["public_findings"] = [{**rec, "activity": [self.proof]}]
         self.assertFalse(self.discover([c], {}))
 
+    def test_methodology_in_use_needs_no_positive_outcome_but_needs_sources(self):
+        rec = {"finding": "Separate exact construction from consumer valuation",
+               "kind": "methodology", "scope": "method in use; outcome uncertain",
+               "evidence": [self.proof], "use": ["docs/journal/use.md"],
+               "activity": ["frontier/tools/active.py"]}
+        c = {**self.claim(), "public_findings": [rec]}
+        negative = {self.delta: {**self.d[self.delta], "verdict": "stop"}}
+        candidates = self.discover([c], negative)
+        self.assertEqual(len(candidates), 1)
+        candidate = next(iter(candidates.values()))
+        self.assertEqual(candidate["kind"], "methodology")
+        self.assertEqual(e.coverage_state(candidate, None, {}, "tree", [])[0], "check")
+        c["public_findings"] = [{**rec, "use": []}]
+        self.assertFalse(self.discover([c], negative))
+        c["public_findings"] = [{**rec, "use": ["docs/missing.md"]}]
+        self.assertFalse(self.discover([c], negative))
+
     def test_gap_only_after_semantic_disposition(self):
         c = next(iter(self.discover([self.claim()]).values()))
         posts = {self.post: "c"}

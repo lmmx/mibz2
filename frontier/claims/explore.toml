@@ -1,23 +1,29 @@
 id = "explore"
-title = "Exploration off the map (recurring)"
+title = "Exploration off the map: enter with a question outside every category"
 kind = "explore"
 zone = "smooth"
 needs = ["long-context"]
 priority = 3
 status = "open"
+programme = true
 owned_paths = []
+mechanisms = []
+investigation_roots = ["research/explorations/"]
+shared_paths = []
 needs_louis = ""
 question = """
-Go beyond the surface. Pick a phenomenon in the decoder or its corpora that no claim covers, and investigate it cold: primary evidence (code, bundles, the TSVs) before anyone's interpretation. Also: try to falsify the assumption behind the current top claim. This claim is recurring: leave it open.
+Go beyond the surface. Pick a phenomenon in the decoder, its corpora, its mathematics or another discipline that no claim or programme covers, and investigate it cold: primary evidence (code, bundles, the TSVs, the literature) before anyone's interpretation. Also: try to falsify the assumption behind the current top claim.
+
+Owner direction, 2 December 2026 (decentralised problem formation): this is the non-exclusive entry point for a bounded experimental question that belongs to no existing programme. `frontier.py claim explore --investigation SLUG --mechanism NARROW-ID --question "..."` owns research/explorations/SLUG/ and the named mechanisms only; several explorations run at once. Compose with any other material through `--draws-on` without entering or admitting its programme. Programme membership is navigation, not the legitimate territory of thought. Each exploration states its own finite budget and, before any measured comparison, its decision rule (frontier/CAPABILITIES.md); exploratory evidence never qualifies production, new unsafe code keeps B5, and no workstation, queue or spending change follows. Within it, entertain, test, discard and reformulate many Ideas without registering any. The frozen stop test's claim at idea is for a promising result that needs ownership beyond the exploration; an Idea itself is not an obligation.
 """
 why = """
-The surface is a map of what is known, not a boundary (against monoculture). Interval-exchange induction itself was found off any existing map.
+The surface is a map of what is known, not a boundary (against monoculture). Interval-exchange induction itself was found off any existing map; the transport-compressibility horizon (docs/journal/2026-12-02-transport-compressibility.md) arose between programmes, not inside one.
 """
 stop_test = """
 None for the exploration itself. Anything promising becomes a claim at idea, with its own stop test.
 """
 done_when = """
-A delta of what was looked at and found, including nothing.
+Per exploration: a delta (`claim: explore--SLUG`) of what was looked at and found, including nothing, with the operative material preserved under research/explorations/SLUG/ (optionally findings.tsv). A result needing different ownership is left as an evidenced opening or, only where genuinely required, a claim at idea; an Idea is not an obligation.
 """
-premises = []
-links = []
+premises = ["frontier/CAPABILITIES.md"]
+links = ["docs/journal/2026-12-02-rhizomorphous-research-assemblage.md", "docs/journal/2026-12-02-becoming-intense-molecular-swarms.md"]

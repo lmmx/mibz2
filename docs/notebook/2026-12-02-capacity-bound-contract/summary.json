@@ -1,0 +1,170 @@
+{
+  "reference_conditional_bounds": {
+    "fixed_cpu_wall_reduction_fraction": 0.128522,
+    "target_cpu_ms_at_full_utilisation": 838.800784,
+    "target_cpu_ratio_at_full_utilisation": 0.55016,
+    "target_wall_ms": 83.8800784
+  },
+  "scratch_8t_paired_gm_ci": {
+    "pattern": {
+      "cpu": [
+        0.898561,
+        0.886743,
+        0.910536
+      ],
+      "cycles": [
+        0.899938,
+        0.887748,
+        0.912295
+      ],
+      "instructions": [
+        1.099738,
+        1.094495,
+        1.105005
+      ],
+      "task_clock_s": [
+        0.899331,
+        0.887255,
+        0.911571
+      ],
+      "wall": [
+        0.890683,
+        0.879749,
+        0.901752
+      ]
+    },
+    "random": {
+      "cpu": [
+        0.978556,
+        0.967712,
+        0.989522
+      ],
+      "cycles": [
+        0.972122,
+        0.965814,
+        0.978472
+      ],
+      "instructions": [
+        1.002592,
+        1.001673,
+        1.003511
+      ],
+      "task_clock_s": [
+        0.975753,
+        0.965414,
+        0.986204
+      ],
+      "wall": [
+        0.997489,
+        0.982851,
+        1.012346
+      ]
+    },
+    "records": {
+      "cpu": [
+        0.976453,
+        0.968367,
+        0.984606
+      ],
+      "cycles": [
+        0.976422,
+        0.969839,
+        0.983049
+      ],
+      "instructions": [
+        1.006253,
+        1.005456,
+        1.00705
+      ],
+      "task_clock_s": [
+        0.977196,
+        0.968405,
+        0.986066
+      ],
+      "wall": [
+        1.001203,
+        0.994808,
+        1.007638
+      ]
+    },
+    "text": {
+      "cpu": [
+        0.936963,
+        0.923013,
+        0.951123
+      ],
+      "cycles": [
+        0.940905,
+        0.927405,
+        0.954602
+      ],
+      "instructions": [
+        1.021893,
+        1.016853,
+        1.026959
+      ],
+      "task_clock_s": [
+        0.940667,
+        0.927228,
+        0.954301
+      ],
+      "wall": [
+        0.924711,
+        0.900897,
+        0.949154
+      ]
+    }
+  },
+  "sources": [
+    {
+      "commit": "485aec45ba6d388533975f85dcb82989d57ce646",
+      "path": "segmented-scratch/run-20261130T180042Z.tar.gz",
+      "rows": 576,
+      "sha256": "da0d4b7dbdb561f5867412b02e8ab8d7e3c6fc2e73f410e396ee86cb8b200d74"
+    },
+    {
+      "commit": "9b1d9dc2d2042e2f6c4fe0015edbe8ba536cffc8",
+      "path": "recalibrate-0523-r3/run-20261130T232347Z.tar.gz",
+      "rows": 648,
+      "sha256": "9aab8b80838849043c43bddd4fbcc9fab746b1efacd6940575d0a6bab975b5f1"
+    }
+  ],
+  "wikidata_x4_pinned_10_core_plans": {
+    "mibz2-occ-10-40": {
+      "cpu_ms": 1617.8,
+      "cpu_over_10_ms": 161.78,
+      "utilisation": 0.795574,
+      "wall_ms": 203.35
+    },
+    "mibz2-occ-6-24": {
+      "cpu_ms": 1465.4,
+      "cpu_over_10_ms": 146.54,
+      "utilisation": 0.682852,
+      "wall_ms": 214.6
+    },
+    "mibz2-occ-7-28": {
+      "cpu_ms": 1483.4,
+      "cpu_over_10_ms": 148.34,
+      "utilisation": 0.788204,
+      "wall_ms": 188.2
+    },
+    "mibz2-occ-8-32": {
+      "cpu_ms": 1524.65,
+      "cpu_over_10_ms": 152.465,
+      "utilisation": 0.871478,
+      "wall_ms": 174.95
+    },
+    "mibz2-occ-9-27": {
+      "cpu_ms": 1546.5,
+      "cpu_over_10_ms": 154.65,
+      "utilisation": 0.805049,
+      "wall_ms": 192.1
+    },
+    "mibz2-occ-9-36": {
+      "cpu_ms": 1617.45,
+      "cpu_over_10_ms": 161.745,
+      "utilisation": 0.828612,
+      "wall_ms": 195.2
+    }
+  }
+}

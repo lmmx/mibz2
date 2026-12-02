@@ -5,11 +5,16 @@ zone = "striated"
 needs = ["shell","rust","math"]
 priority = 2
 status = "open"
-owned_paths = ["frontier/atlas/constructors/","research/permutation-constructor-probes/"]
-mechanisms = ["permutation-constructor-golf"]
+programme = true
+owned_paths = []
+mechanisms = []
+investigation_roots = ["research/permutation-constructor-probes/"]
+shared_paths = ["frontier/atlas/constructors/README.md", "frontier/atlas/constructors/"]
 atlas_targets = ["f1a", "f1b", "f4a"]
 needs_louis = ""
 question = """
+Programme (owner direction, 2 December 2026; docs/journal/2026-12-02-adaptive-rhizome-capability-research.md): this claim is a non-exclusive entry point and is never held itself. Each take formulates and atomically acquires one distinct bounded investigation: `frontier.py claim permutation-constructor-golf --investigation SLUG --mechanism NARROW-ID --question "..."`. It owns research/permutation-constructor-probes/SLUG/, any path it declares inside that root (for example an earlier probe it extends) and its declared mechanism identities; frontier/atlas/constructors/README.md and new receipts in frontier/atlas/constructors/ are canonical shared surfaces: a file there, or a new receipt file strictly inside a listed directory, is reserved exclusively only by declaring it with --path (a whole directory cannot be declared). Several participants may investigate the same capability by materially different methods at once; a held mechanism or path is refused. The directions below are leads, not a catalogue of compulsory subtasks. Receipts remain append-only new files; frozen registrations, STOP/KILL/VOID verdicts and existing scopes are unchanged.
+
 Owner direction, 1 December: this bounded contribution may contain multiple distinct variants, counterexamples and repairs while its frozen contract, comparison and finite budget remain binding. Keep one append-only investigation record and a substantive final receipt; no claim or PR per variant. Continue justified work within the existing paths and scope; any out-of-scope adoption/queue action still needs its ordinary acquisition. See frontier/CAPABILITIES.md.
 
 Owner direction, 2 December: selective and anytime construction are attractive distinct alternatives to completing a globally contracted permutation. Where a precise hybrid product contract or independent existing operation makes it credible, investigate one bounded route to partial construction from runs/bands, retaining the ordinary exact traversal for unselected regions. Count avoided dependent visits, full construction and consumer work, selector and dispatch, boundary/label mapping, duplicated metadata, rollback/fallback and peak scratch. Compare against ordinary control and a complete construction of the same family where available; preserve earlier STOPs. The smallest falsifier is that marginal shortcut savings fail to pay their complete marginal cost on representative and guard blocks.

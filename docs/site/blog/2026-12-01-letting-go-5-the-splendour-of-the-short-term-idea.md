@@ -117,7 +117,7 @@ Even with those limits in plain view, the centre of gravity has shifted. Once yo
 
 ---
 
-[← IV. The stigmergic turn](2026-12-01-letting-go-4-the-stigmergic-turn.md)
+[← IV. The stigmergic turn](2026-12-01-letting-go-4-the-stigmergic-turn.md) · [From choosing tasks to inventing research problems →](2026-12-02-from-choosing-tasks-to-inventing-research-problems.md)
 
 **Sources:**
 

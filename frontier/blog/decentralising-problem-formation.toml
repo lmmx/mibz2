@@ -1,0 +1,82 @@
+id = "decentralising-problem-formation"
+title = "From choosing tasks to inventing research problems"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "published"
+news_kind = "methodology"
+news = "Independent research agents can now formulate and atomically acquire their own bounded investigations, rather than reserve entire recurring research programmes; the next design direction is to make the conditions for new problem formation perceptible without prescribing the problems."
+evidence = [
+  "frontier/deltas/2026-12-02-adaptive-research-acquisition.md",
+  "frontier/deltas/2026-12-02-decentralised-problem-formation.md",
+  "frontier/tools/frontier.py",
+  "frontier/tools/research_conditions.py",
+  "tests/test_frontier.py",
+  "frontier/atlas/products/2026-12-02-selective-partial-contraction.md",
+  "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md",
+  "frontier/deltas/2026-12-02-transport-geometry-word-intervals.md",
+  "docs/journal/2026-12-02-transport-compressibility.md",
+]
+use = [
+  "frontier/claims/adaptive-research-acquisition.toml",
+  "frontier/claims/decentralised-problem-formation.toml",
+  "frontier/tools/research_conditions.py",
+  "tests/test_frontier.py",
+  "frontier/deltas/2026-12-02-adaptive-research-acquisition.md",
+  "frontier/deltas/2026-12-02-decentralised-problem-formation.md",
+  "frontier/atlas/products/2026-12-02-selective-partial-contraction.md",
+  "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md",
+]
+post = "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md"
+drafted_by = "antigravity"
+reviewed_by = "claude-code"
+question = """
+Owner-commissioned standalone public exposition of the capability shift, following the five-part Letting go series. This is a committed change in research approach, not a speculative announcement to be deferred merely because all of its hoped-for effects have not yet been demonstrated. Read the verbatim owner direction and the linked journal sequence. Write one coherent, eloquent article for an outside reader, with enough Deleuzian character to illuminate the practical design, never philosophical ornament for its own sake.
+
+Begin from the concrete difficulty: making agents independent did not make research territories independent; recurring capability claims could still reserve entire domains, diverting surplus participants into administration. Explain the merged non-exclusive programme/independent investigation acquisition mechanism (#2263), its demonstrated concurrent-acquisition and conflict-rejection tests, and the more substantial commitment to decentralised problem formation. Distinguish a capability (an operation made available to others), a finite contribution, a research question, and an enduring but permeable research programme. The practical distinction is between owning conflicting work and owning a question.
+
+Develop the positive account through one concrete mathematical encounter: selective partial contraction (#2257), fast prebuilt consumption with expensive construction, the labelled interval results and FM-index boundary transport. Show how their conjunction elicited transport compressibility, a provisional Idea rather than a prescribed new programme. Distinguish the established consumer results, the unresolved fully paid online economics, the conjecture and any subsequently verified results. The example is evidence of how new questions arise, not a claim that a fast online constructor or a new collective feedback mechanism has already been demonstrated.
+
+Use the journals' reading of A Thousand Plateaus as an intellectual resource: the non-radicle multiplicity; Bateson's non-escalating plateau; growing offshoots rather than sowing tasks; alliance rather than historical filiation; the middle as a place of intensification rather than averaging; molecular circulation of Ideas through heterogeneous encounters. Explain the proposed generative counterpart to restorative sensate backpressure: expose productive differences, anomalous observations and reusable material, not instructions to implement our preferred hypothesis; allow many short-term Ideas within one bounded inquiry, and early reuse of independently interpretable provisional findings where safe. Intellectual proliferation need not increase the population, budget, backlog or number of PRs. Exactness, evidence, atomic ownership, custody and production acceptance remain stable material supports. Avoid presenting the philosophy as proof that this architecture will work.
+
+Re-read live implementation and evidence before writing: report what is merged and tested, what has been observed in real autonomous swarms, what the owner has committed to pursue, and what is still a hypothesis or proposed mechanism. Do not claim that the generative sensing or transversal problem-formation proposal is operational unless it has actually landed; do not claim collective gains without observations. No invented figures or citation provenance. Check D&G quotations and page locators against the actual edition and Bateson's original text if used; the journal transcripts and their archival caveats are leads, not substitutes for source verification.
+
+Use a restrained, reader-facing voice: a little philosophical flare where it clarifies a mechanism; no florid rhetoric, fashionable terminology, self-congratulation, model-name comparisons or process diary. One or two genuinely explanatory figures are enough. The article should stand on its own while linking back to the relevant Letting go instalments. Check that the new exposition adds something materially distinct rather than rewriting the series or the journals.
+"""
+why = """
+The owner explicitly commissions public exposition of the committed capability redefinition. The first acquisition change has been implemented and tested, and the mathematical encounter motivating the next direction is concrete. The reader-facing contribution is the distinction between allocating existing tasks and enabling agents to form new problems, with the practical mechanics and limits explained rather than merely narrated. This is one article, not an editorial campaign, new governance project or standing writing obligation.
+"""
+stop_test = """
+Respect the existing one-in-progress blog rule and publishing gates. This card is registered at idea because the current board still admits only discovery and advance; the already-open substantive methodology policy PR #2042 is the relevant existing route. Do not mislabel methodological exposition as a theoretical discovery or default decoder advance, invoke a legacy exemption, or open a separate policy claim to make this card pass. Once the applicable methodology route is integrated, set its supported news_kind and the actual evidence/use paths before advancing stage. Retain the owner's direct commission; do not require blanket editorial mining or a separate coverage-assessment task.
+
+Read the existing series and primary evidence; distinguish tested acquisition mechanics, current observations, prospective changes and conjectures. Cite checked sources, verify every quantitative claim and quotation, follow the existing write-blog-post style, reader/state gates, strict site build, check_site.py, check_render.py, check_prose.py and frontier.py check. No speculative speedup or claim of demonstrated generative swarm behaviour. No changes to research policy, production code, CI, admission or spending in the article contribution.
+"""
+done_when = """
+One distinct reader-facing article is published on master with the ordinary site wiring, figures and relevant reciprocal links, under the existing publication authority and applicable checks. Close the card and release its reservation through the ordinary procedure. No additional writing tasks, recurring reviews, separate synopsis, research-direction claims or policy machinery arise merely from its publication.
+"""
+premises = [
+  "docs/journal/2026-12-02-problem-formation-blog-direction.md",
+  "docs/journal/2026-12-02-adaptive-rhizome-capability-research.md",
+  "docs/journal/2026-12-02-rhizomorphous-research-assemblage.md",
+  "docs/journal/2026-12-02-rhizome-horizon-and-sensate-backpressure.md",
+  "docs/journal/2026-12-02-intensification-and-intellectual-effervescence.md",
+  "docs/journal/2026-12-02-becoming-intense-molecular-swarms.md",
+  "docs/journal/2026-12-02-rhizome-transversal-research.md",
+  "docs/journal/2026-12-02-transport-compressibility.md",
+  "frontier/CAPABILITIES.md",
+  "frontier/sensate-backpressure.md",
+]
+links = [
+  "docs/site/blog/2026-12-01-letting-go-1-from-coordinator-to-custodian.md",
+  "docs/site/blog/2026-12-01-letting-go-2-things-fall-apart.md",
+  "docs/site/blog/2026-12-01-letting-go-3-the-shape-of-the-work.md",
+  "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
+  "docs/site/blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea.md",
+  "frontier/claims/adaptive-research-acquisition.toml",
+  "frontier/atlas/products/2026-12-01-labelled-band-composition.md",
+  "frontier/atlas/products/2026-12-02-selective-partial-contraction.md",
+]

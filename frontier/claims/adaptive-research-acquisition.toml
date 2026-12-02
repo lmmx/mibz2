@@ -1,0 +1,25 @@
+id = "adaptive-research-acquisition"
+title = "Research programmes become non-exclusive entry points for atomically acquired investigations"
+kind = "build"
+zone = "striated"
+needs = ["shell", "python"]
+priority = 1
+status = "done"
+pr = 2263
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/CAPABILITIES.md", "frontier/README.md", "frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-constructor-golf.toml", "frontier/claims/permutation-atlas-valuation.toml", "frontier/claims/decoder-composition.toml", "frontier/atlas/README.md"]
+mechanisms = ["frontier-research-acquisition"]
+needs_louis = ""
+question = """
+Owner direction, 2 December 2026 (docs/journal/2026-12-02-adaptive-rhizome-capability-research.md): the recurring research claims reserve whole intellectual domains (product discovery owns all of frontier/atlas/products/ and research/permutation-product-probes/ plus a domain-wide mechanism). Change the acquisition semantics so a broad programme is a non-exclusive entry point and a participant atomically acquires a distinct, bounded investigation inside or across programmes, owning only its actual conflicting mechanisms and implementation paths. Concurrency follows opportunity and the existing live-hold budget, not per-programme quotas. Shared production paths, the canonical Atlas catalogue, frozen contracts, existing investigation budgets and safety gates keep their protections.
+"""
+why = """
+Motivating case: selective partial contraction (#2257) opened at least four independent methods (online construction, fused construction, Open run-skipping fallback, demand-driven materialisation). Under the current semantics only one participant can enter permutation product discovery at all, so the owner would have to enumerate and register each as a separate claim.
+"""
+stop_test = """
+PASS iff hermetic sandbox tests show (1) four independent clones concurrently acquire four distinct investigations in one programme, (2) a second acquisition sharing a mechanism, a slug or an implementation path is refused, (3) a bare programme claim, a whole-root or production-path reservation and an equivalent-to-programme mechanism are refused, (4) a canonical shared path is exclusive, and (5) quiet, the live-hold budget, open flags and terminal dead-end verdicts still refuse; and the full existing frontier test suite stays green. FAIL otherwise; no unchanged retry.
+"""
+done_when = """
+The client change, the converted programme claims, the documentation fold and the tests are merged to master under the ordinary gates, with a delta.
+"""
+premises = ["docs/journal/2026-12-02-adaptive-rhizome-capability-research.md", "frontier/CAPABILITIES.md", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md"]
+links = ["frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-constructor-golf.toml", "frontier/claims/permutation-atlas-valuation.toml", "frontier/claims/decoder-composition-capability.toml"]
