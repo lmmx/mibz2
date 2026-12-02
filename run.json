@@ -1,15 +1,15 @@
 {
-  "archived": 18,
+  "archived": 19,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "fe0dacf6c71f0f5d",
   "custody_deadline": "2026-12-02T12:40:52Z",
   "mode": "swarm",
-  "reason": "11:35Z sweep: #4 archived (both scaling-article PRs incl. #2245 merged; flag false); remaining #6 running (PR #2248 awaiting CI), #12 blocked on PR-creation permission prompt; native archives=18; verified terminal retirements=0; outstanding custody=2",
+  "reason": "#12 disposition: superseded contribution (owner decision) - its near-Monge article duplicates the discovery article merged in #2245; no PR opened, no further editorial review; branch blog/near-monge-partitions preserved on origin at 7535a869; no holds (no hold/near-monge-partitions; editorial-9f99799 hold was another holder's and is released), unpushed_work false; natively archived. Remaining: #6 (PR #2248 awaiting CI). native archives=19; verified terminal retirements=0; outstanding custody=1",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T10:40:52Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-02T11:34:42Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-02T11:42:02Z"
 }
