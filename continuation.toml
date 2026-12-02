@@ -1,0 +1,11 @@
+action = "merge-head"
+by = "claude-code"
+claim = "segmented-scratch-rss-trim-rescue"
+critical = false
+declared_at = 1796238917
+dep = "pr:2341@10f0d86ffd84d4674ac52ad3d94b8373b961ea48"
+independent = false
+key = "segmented-scratch-rss-trim-rescue--merge-head"
+next = "merge #2341 at exactly 10f0d86ffd84d4674ac52ad3d94b8373b961ea48: coord.py head-sha --pr 2341 --sha 10f0d86ffd84d4674ac52ad3d94b8373b961ea48; squash with expected head and the prepared message (squash text in PR comment); coord.py head-sha --merged; then finish-review the claim. All gates already satisfied: frozen rule PASS on CI bench, Gate 1, B5; decoder jobs green on c9271d29 (identical src/tests/Cargo), check/no-ai-attribution/pre-commit green on 10f0d86ffd84d4674ac52ad3d94b8373b961ea48; macOS x86_64 not acquired (OPERATIONS: never holds)."
+priority = 2
+state = "waiting"
