@@ -49,10 +49,11 @@ def verify(p, labels, words, queries):
     accepted = [valid_query(q, n, words) for q in queries]
     positions = [q.start if ok else 0 for q, ok in zip(queries, accepted)]
     scheduled = [i for i, ok in enumerate(accepted) if ok]
-    stats = dict(rows=n, dictionary_bytes=sum(map(len, words)), queries=len(queries),
+    stats = dict(rows=n, dictionary_bytes=sum(map(len, words)),
+                 dictionary_entries=len(words), queries=len(queries),
                  levels=levels, base_pairs=0, base_jump_compositions=0,
                  dictionary_pairs=0, dictionary_partition_bit_tests=0,
-                 setup_scalar_items=4 * n + sum(map(len, words)) + 3 * len(queries),
+                 setup_scalar_items=4 * n + sum(map(len, words)) + 4 * len(words) + 3 * len(queries),
                  query_bit_tests=0,
                  query_comparisons=0, target_comparisons=0, max_intern_entries=0,
                  max_live_chunk_ranks=0)
@@ -180,6 +181,8 @@ def main():
         lengths = sorted({2, 3, 16, 255, 256, rng.randrange(2, 257)})
         report['random_queries'] += exercise(p, labels, lengths)
     assert verify([], b'', [], [])[0] == []
+    assert verify([], b'', [b''] * 1000, [])[0] == []
+    report['zero_byte_dictionary_entries'] = 1000
     assert verify([0], b'a', [b'aa'], [Query(0, 0, 2, 0)])[0] == [True]
     malformed = [Query(-1, 0, 2, 0), Query(1, 0, 2, 0), Query(0, 1, 2, 0),
                  Query(0, 0, 1, 0), Query(0, 0, 3, 0), Query(0, 0, 2, -1),

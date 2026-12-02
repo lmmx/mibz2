@@ -11,7 +11,16 @@
    compositions, query bit tests, dictionary partition bit tests and setup
    scalar items (4n+D+3q for base validation/initial arrays, dictionary leaves
    and initial query arrays). Retain the narrower counters and expose their
-   expanded sum as `charged_work_units` in `results.json`. These heterogeneous
+   expanded sum as `charged_work_units` in `results-accounting.json`. These heterogeneous
    logical operations are not instruction counts or elapsed time. Dictionary
    metadata, hash-table implementation and allocations still cost constants
    beyond this abstract model; O(n+D+q) storage includes them.
+4. Bound correction from source inspection, not an acceptance-rule change:
+   the contract permits unused empty dictionary entries. With n=D=q=0 and d
+   such entries, checking their type alone takes Omega(d) work. The general
+   bound therefore needs dictionary entry count d: O(n H+D+d+q H) operations
+   and O(n+D+d+q) storage including input. For nonempty words d<=D, recovering
+   the original bound. Add an explicit 1,000-empty-entry check and charge the
+   four per-entry scans to setup; final evidence is `results.json`. The frozen
+   universally stated D-only bound is refuted at this metadata corner, retained
+   above, and replaced only by this explicit corrected theorem.
