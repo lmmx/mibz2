@@ -3961,6 +3961,27 @@ mod service_tests {
         (z, (at[s] as u64 + 4) * 8)
     }
 
+    #[test]
+    fn two_three_worker_default_preserves_bytes_and_malformed_errors() {
+        let mut cases = vec![
+            Z.to_vec(),
+            Z[..Z.len() / 2].to_vec(),
+            Z[..Z.len() - 3].to_vec(),
+        ];
+        cases.extend((0..4).map(|i| flipped(i).0));
+        for k in [Kernels::scalar(), Kernels::detect()] {
+            for (case, z) in cases.iter().enumerate() {
+                for t in [2, 3] {
+                    let eager = StreamDecoder::workers(t, 4 * t, k, false);
+                    let want = run(&eager, z);
+                    let candidate = StreamDecoder::new(t, 4 * t, k);
+                    assert!(candidate.is_lazy());
+                    assert_eq!(run(&candidate, z), want, "case {case}, {t} workers, {k:?}");
+                }
+            }
+        }
+    }
+
     /// A hub as `service_with_fault` makes it, with no threads: `lookahead` blocks of
     /// lookahead and `fronts` front sets
     fn hub(lookahead: usize, fronts: usize) -> Hub {
@@ -5226,7 +5247,8 @@ mod plan_tests {
 
     /// Off the admitted cells, nothing changes: on every other profile and thread count,
     /// the default decoder is exactly master's (`masters`: its kernel, threads, window, and
-    /// whether pipelined or the service core). That is the i9 at 1 to 9 threads (8 and 9
+    /// whether pipelined or the service core), excluding the 2/3-worker rescue. The i9
+    /// counts below 10 outside the older admitted cells remain unchanged (8 and 9
     /// included), the i9 at 10 or more on the scalar kernels or either kernel alone, the
     /// i9 but for one fact (`near_misses`: another model, vendor or name, 9 or 11 cores, no
     /// SMT, another L3, unread, a cpu.max quota of any size, an unknown quota) at every
