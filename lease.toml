@@ -7,4 +7,4 @@ expires = "2026-12-02T22:57:10+00:00"
 owned_paths = ["research/decoder-composition/"]
 mechanisms = ["decoder-composition-research-harness"]
 base = "4506ffb56623d8329729e1c764a0b01cf3031473"
-released = false
+released = true
