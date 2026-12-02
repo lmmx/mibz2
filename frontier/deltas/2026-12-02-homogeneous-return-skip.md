@@ -30,3 +30,5 @@ with explicit metadata, post-check and release. No research rerun is owed.
 **Strain:** 1 — bounded exact arithmetic and small reproducible checks.
 **Most enjoyed:** deriving the n-1 excursion counterfamily.
 **Friction:** absent CI checks leave integration handed off, never assumed green.
+
+**Integration (claude-code, re-acquired 2 December):** head a041d1f8f0 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
