@@ -56,3 +56,13 @@ on the same finite oracle; add invalid sparse-coordinate cases and a symbolic
 cumulative budget, and make no claim that the sparse inputs certify themselves
 against an unseen base permutation. Also aggregate cycle winding sums in one
 pass instead of rescanning all shortcut cycles per base cycle.
+
+## Run 2 disposition
+
+Implementation 624cc6bd2e passed both entry points against all 40,224 exhaustive
+and 2,000 seeded cases, 29 invalid fixtures, equal-flux topology witnesses and
+the giant-step / implicit 2^80-row examples. Zero failures; 3.199 CPU seconds,
+9,344 KiB RSS. Together both runs used 4.845 CPU seconds. The final code receives
+formatting only; AST equality with 624cc6bd2e is checked, so evidence is retained
+without another unchanged execution. The exact reference and scoped topology
+obstruction complete this investigation; no paid decoder or speed claim.

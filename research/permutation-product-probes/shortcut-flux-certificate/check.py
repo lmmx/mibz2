@@ -151,8 +151,9 @@ def certify_ranked(lengths, ranks, arcs):
 def check_case(permutation, arcs, labels=None):
     """Compare full edge visits, first-return semantics, labels and winding."""
     result = certify(permutation, arcs)
-    ranked = certify_ranked([len(c) for c in result["cycles"]],
-                            {x: result["ranks"][x] for x in arcs}, arcs)
+    ranked = certify_ranked(
+        [len(c) for c in result["cycles"]], {x: result["ranks"][x] for x in arcs}, arcs
+    )
     assert all(result[key] == value for key, value in ranked.items())
     coverage, endpoints = Counter(), []
     actual_first = True
@@ -207,11 +208,14 @@ def exhaustive():
                 for x in anchors:
                     ci, rank = ranks[x]
                     length = len(cycles[ci])
-                    choices.append([
-                        (y, (ranks[y][1] - rank - 1) % length + 1 + wrap * length)
-                        for y in anchors if ranks[y][0] == ci
-                        for wrap in range(2)
-                    ])
+                    choices.append(
+                        [
+                            (y, (ranks[y][1] - rank - 1) % length + 1 + wrap * length)
+                            for y in anchors
+                            if ranks[y][0] == ci
+                            for wrap in range(2)
+                        ]
+                    )
                 for values in itertools.product(*choices):
                     arcs = dict(zip(anchors, values))
                     r = check_case(p, arcs)
@@ -282,26 +286,48 @@ def witnesses():
     assert huge["event_positions"] == 0
     assert huge["winding_cycles"] == [(0, [0], giant)]
     length = 2**80
-    implicit = certify_ranked([length], {100: (0, 0), 900: (0, length - 1)},
-                              {100: (900, length - 1), 900: (100, 1)})
+    implicit = certify_ranked(
+        [length], {100: (0, 0), 900: (0, length - 1)}, {100: (900, length - 1), 900: (100, 1)}
+    )
     assert implicit["first_return"] and implicit["flux"] == {0: [(0, length, 1)]}
     assert implicit["winding_cycles"] == [(0, [100, 900], 1)]
-    return {"implicit_cycle_length": length, "implicit_anchors": 2,
-            "implicit_event_positions": implicit["event_positions"], "equal_flux": a["flux"], "split_windings": [1, 1], "single_windings": [2],
-            "collision_flux": collision["flux"], "giant_steps": 6 * giant,
-            "giant_events": huge["event_positions"], "missed_cycle_count": 1}
+    return {
+        "implicit_cycle_length": length,
+        "implicit_anchors": 2,
+        "implicit_event_positions": implicit["event_positions"],
+        "equal_flux": a["flux"],
+        "split_windings": [1, 1],
+        "single_windings": [2],
+        "collision_flux": collision["flux"],
+        "giant_steps": 6 * giant,
+        "giant_events": huge["event_positions"],
+        "missed_cycle_count": 1,
+    }
 
 
 def invalid():
     """Malformed maps, arc coordinates, lengths and endpoint claims fail closed."""
     p = {0: 1, 1: 0, 3: 3}
     cases = [
-        ([], {}), ({0: 1}, {}), ({0: 1, 1: 1}, {}), ({-1: -1}, {}),
-        ({True: True}, {}), ({0: False}, {}), (p, []), (p, {9: (9, 1)}),
-        (p, {0: (1, 1)}), (p, {0: (0, 0)}), (p, {0: (0, -2)}),
-        (p, {0: (0, True)}), (p, {0: (0, 2.0)}), (p, {0: (0, 1)}),
-        (p, {0: (3, 1), 3: (3, 1)}), (p, {0: (0,)}),
-        (p, {0: [0, 2]}), (p, {False: (0, 2)}), (p, {0: (False, 2)}),
+        ([], {}),
+        ({0: 1}, {}),
+        ({0: 1, 1: 1}, {}),
+        ({-1: -1}, {}),
+        ({True: True}, {}),
+        ({0: False}, {}),
+        (p, []),
+        (p, {9: (9, 1)}),
+        (p, {0: (1, 1)}),
+        (p, {0: (0, 0)}),
+        (p, {0: (0, -2)}),
+        (p, {0: (0, True)}),
+        (p, {0: (0, 2.0)}),
+        (p, {0: (0, 1)}),
+        (p, {0: (3, 1), 3: (3, 1)}),
+        (p, {0: (0,)}),
+        (p, {0: [0, 2]}),
+        (p, {False: (0, 2)}),
+        (p, {0: (False, 2)}),
     ]
     for permutation, arcs in cases:
         try:
@@ -310,11 +336,16 @@ def invalid():
             continue
         raise AssertionError((permutation, arcs))
     rank_cases = [
-        ([], {0: (0, 0)}, {0: (0, 1)}), ([0], {}, {}), ([True], {}, {}),
-        ([2], {0: (0, 2)}, {0: (0, 2)}), ([2], {0: (-1, 0)}, {0: (0, 2)}),
+        ([], {0: (0, 0)}, {0: (0, 1)}),
+        ([0], {}, {}),
+        ([True], {}, {}),
+        ([2], {0: (0, 2)}, {0: (0, 2)}),
+        ([2], {0: (-1, 0)}, {0: (0, 2)}),
         ([2], {0: (0, 0), 1: (0, 0)}, {0: (0, 2), 1: (1, 2)}),
-        ([2], {}, {0: (0, 2)}), ([2], {0: [0, 0]}, {0: (0, 2)}),
-        ([2], {0: (0, True)}, {0: (0, 2)}), ([2], {0: (0, 0)}, []),
+        ([2], {}, {0: (0, 2)}),
+        ([2], {0: [0, 0]}, {0: (0, 2)}),
+        ([2], {0: (0, True)}, {0: (0, 2)}),
+        ([2], {0: (0, 0)}, []),
     ]
     for lengths, ranks, arcs in rank_cases:
         try:
@@ -328,8 +359,13 @@ def invalid():
 def main():
     """Run the frozen bounded falsifier; output exact counts and budget evidence."""
     started = time.process_time()
-    output = {"exhaustive": exhaustive(), "seeded": seeded(),
-              "witnesses": witnesses(), "invalid_rejections": invalid(), "failures": 0}
+    output = {
+        "exhaustive": exhaustive(),
+        "seeded": seeded(),
+        "witnesses": witnesses(),
+        "invalid_rejections": invalid(),
+        "failures": 0,
+    }
     output["cpu_seconds"] = time.process_time() - started
     output["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     print(json.dumps(output, indent=2, sort_keys=True))
