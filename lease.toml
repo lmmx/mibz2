@@ -11,4 +11,4 @@ question = "Can weighted binary lifting locate and split exact output-byte inter
 draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@460bed2c5f6de1b773fa58e0aeee76ccff84b551"]
 checkpoint = "research/weighted-orbit-slicing"
 base = "7c32a375bcde1c42ee4473f7c26124de9abc6935"
-released = false
+released = true
