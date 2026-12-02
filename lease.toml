@@ -11,4 +11,4 @@ question = "Can a #![forbid(unsafe_code)] zero-lens PackedWord16 (15B+len) + 4-w
 draws_on = ["research/composition-probes/cycle-ordered-slab-simd-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/wide-overlaid-pipelined-open@72af68ae94417d182cde4923c724e90744208127", "research/composition-probes/openlf-decoupled-overlaid@72af68ae94417d182cde4923c724e90744208127", "research/fused-scan-mtf@72af68ae94417d182cde4923c724e90744208127"]
 checkpoint = "research/packed-word-direct-slab-open"
 base = "72af68ae94417d182cde4923c724e90744208127"
-released = false
+released = true
