@@ -1,15 +1,36 @@
 {
   "schema": 1,
-  "state": "historical",
-  "reason": "25 November matrix predates current default; no exact current oracle baseline receipt",
+  "state": "validated",
+  "baseline": "3d91c2f561554327ed6d91ea8c7c99699dc6f228",
+  "fingerprint": "a3608a9babf26a8bebe07d3f11048afc05b7ae1665c9303965333878dfdeac4e",
   "evidence": [
     {
-      "commit": "7dd7b070",
-      "path": "docs/journal/2026-11-24-algorithm-level/ideal-parts/results/full/README.md"
+      "commit": "1a52aaaad9bbce42ba855d1ed74e589ff4f431d3",
+      "path": "ideal-screen/run-20261202T112413Z.tar.gz"
     },
     {
-      "commit": "cc8ba137",
-      "path": "docs/journal/2026-11-24-algorithm-level/ideal-parts/results/floor/README.md"
+      "commit": "3d91c2f561554327ed6d91ea8c7c99699dc6f228",
+      "path": "docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md"
+    },
+    {
+      "commit": "3d91c2f561554327ed6d91ea8c7c99699dc6f228",
+      "path": "research/ideal-screen/score.py"
+    }
+  ],
+  "cells": [
+    {
+      "label": "wikidata x4 (sha256 0b820d14), i9-10900K, shipped BzReader::parallel plan: 10T requested unpinned -> 8 lazy workers / 32 slots; OpenCells route 932 of 1724 blocks (4-lane walk)",
+      "parts": [
+        "S",
+        "C",
+        "M",
+        "R",
+        "D"
+      ],
+      "rows": "frontier/model/2026-12-02-wikidata-x4-10T-unpinned-i9-scmrd.jsonl",
+      "oracle_checks": "pass",
+      "paired_controls": "pass",
+      "cache_controls": "pass"
     }
   ]
 }

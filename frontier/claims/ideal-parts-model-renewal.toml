@@ -4,13 +4,17 @@ kind = "probe"
 zone = "smooth"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "blocked"
+status = "idea"
 pr = 0
 owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts", "tests/ideal_oracles.rs"]
 mechanisms = ["decoder-characterisation"]
 model_refresh = true
 needs_louis = ""
 question = """
+Validated 2 December 2026 (delta `2026-12-02-ideal-parts-receipt-validated.md`): independent raw-control review (`docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-12-02-renewal-s5-raw-control-review.md`, separate audit script, 0 failures) of bundle `1a52aaaa` / `ideal-screen/run-20261202T112413Z` (SHA-256 `13241122...12ef`) attests oracle, paired and cache controls; `frontier/model/receipt.json` is now `validated` at baseline `3d91c2f5` (fingerprint `a3608a9babf26a8b`, equal to master `232303e8`) with normalized rows in `frontier/model/2026-12-02-wikidata-x4-10T-unpinned-i9-scmrd.jsonl`. One cell (Wikidata x4, shipped 8-worker plan, i9): direct room C 0.095, M 0.070, S 0.047, D 0.016 log; R unresolved (-0.022, handover-masked); complementary S x C (joint 0.452, 4q -0.310) and S x M (joint 0.175, 4q -0.058); C x M substitutes (4q +0.047). C room is understated by its 6.9% edge-copy handover and cold-store walk. Returned to idea (dormant while the receipt is current). Next renewal, when performance inputs change or a new cell is justified: text cell (Segmented construction oracle needed), E on the four-lane walk, triple arms for S x C x M.
+
+Reopened 2 December 2026 after the exact awaited bundle returned: `origin/evidence` `1a52aaaa`, `ideal-screen/run-20261202T112413Z.tar.gz`, SHA-256 `1324112293d9a7ba2bdec3d8b53c739d63d60328f012c6496cc07b548f3412ef`. Read-only verification reproduced the archived scorer verdict VALID / receipt_eligible=true for the frozen 3d91c2f561554327ed6d91ea8c7c99699dc6f228 pin and unchanged a3608a9babf26a8b performance fingerprint. The external execution blocker is gone. Next acquire an ordinary hold, independently audit raw controls and handover/cold-store diagnostics, publish the reviewed normalized rows and receipt if the frozen publication gate holds, and return this recurring card to idea. This admission does not itself validate a current model or waive the independent raw-control review; no new run is needed.
+
 Owner direction 29 November: make the hybrid model a recurrent sensed basis for choosing decoder research. The old ideal-parts matrix is historical, not a current payoff map. Recover the existing oracle branch/recipes, rebase on the exact current default input identity, check actual routes and the warm/zero-copy controls, and register the smallest informative paired singles and interactions across the primary workload's relevant actual plans. Include text or other materially different binding regimes where justified. Use normal consolidation, ownership and reviewed recipe/queue path; split striated work into its existing legitimate acquisition if needed. No new spend or repeat of superseded arms.
 
 Narrowed 30 November 2026 (consolidation, delta `2026-11-30-ideal-parts-model-renewal-narrow.md`), checked on master `77878d82`:

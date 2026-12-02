@@ -1,0 +1,361 @@
+{
+  "C_ms": {
+    "basis_names": [
+      "n_MB",
+      "r_M",
+      "prescore_M",
+      "segs_mat_M",
+      "base_writes_M",
+      "dict_K",
+      "segs_x_rn",
+      "prescore_x_rn"
+    ],
+    "out_of_model_prob": 0.07758347814212296,
+    "n_baseline": {
+      "terms": [
+        0
+      ],
+      "term_names": [
+        "n_MB"
+      ],
+      "tied_groups": null,
+      "coeffs": [
+        22.49779731324558
+      ],
+      "n_params": 1,
+      "train_mape": 0.6555959911603808,
+      "score": -9.315320863162045,
+      "expr": "22.498*n_MB",
+      "origin": "single"
+    },
+    "top_models": [
+      {
+        "terms": [
+          1,
+          2,
+          4
+        ],
+        "term_names": [
+          "r_M",
+          "prescore_M",
+          "base_writes_M"
+        ],
+        "tied_groups": null,
+        "coeffs": [
+          5.69569778040416,
+          20.32693914206471,
+          1.385681561787976
+        ],
+        "n_params": 3,
+        "train_mape": 0.04857861771247793,
+        "score": -70.01513034427761,
+        "expr": "5.696*r_M + 20.327*prescore_M + 1.386*base_writes_M",
+        "origin": "add_term",
+        "posterior_prob": 0.5732686723423064
+      },
+      {
+        "terms": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "term_names": [
+          "r_M",
+          "prescore_M",
+          "base_writes_M",
+          "dict_K"
+        ],
+        "tied_groups": null,
+        "coeffs": [
+          4.487848313355006,
+          20.3586095888928,
+          1.2211938578096193,
+          0.375902632482981
+        ],
+        "n_params": 4,
+        "train_mape": 0.050942950006991915,
+        "score": -67.88557143501231,
+        "expr": "4.488*r_M + 20.359*prescore_M + 1.221*base_writes_M + 0.376*dict_K",
+        "origin": "add_term",
+        "posterior_prob": 0.10434548519095972
+      },
+      {
+        "terms": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "term_names": [
+          "r_M",
+          "prescore_M",
+          "segs_mat_M",
+          "base_writes_M"
+        ],
+        "tied_groups": [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "coeffs": [
+          15.461530402143662,
+          6.173356478553924,
+          1.3826084311879878
+        ],
+        "n_params": 3,
+        "train_mape": 0.05284139520515531,
+        "score": -67.75126449045868,
+        "expr": "15.462*(r_M+prescore_M) + 6.173*segs_mat_M + 1.383*base_writes_M",
+        "origin": "tie_params",
+        "posterior_prob": 0.09371533260588015
+      },
+      {
+        "terms": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "term_names": [
+          "r_M",
+          "prescore_M",
+          "segs_mat_M",
+          "base_writes_M"
+        ],
+        "tied_groups": null,
+        "coeffs": [
+          13.107096542791282,
+          16.46818456068806,
+          4.975211625779025,
+          1.387739287721016
+        ],
+        "n_params": 4,
+        "train_mape": 0.05310138382553974,
+        "score": -66.93914493530987,
+        "expr": "13.107*r_M + 16.468*prescore_M + 4.975*segs_mat_M + 1.388*base_writes_M",
+        "origin": "add_term",
+        "posterior_prob": 0.04893858608471207
+      },
+      {
+        "terms": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "term_names": [
+          "n_MB",
+          "r_M",
+          "prescore_M",
+          "base_writes_M"
+        ],
+        "tied_groups": [
+          [
+            0,
+            4
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "coeffs": [
+          1.1261401068366803,
+          3.1687115412546234,
+          20.46035539235048
+        ],
+        "n_params": 3,
+        "train_mape": 0.056385631720326526,
+        "score": -66.26448705708759,
+        "expr": "1.126*(n_MB+base_writes_M) + 3.169*r_M + 20.460*prescore_M",
+        "origin": "tie_params",
+        "posterior_prob": 0.02852668212550776
+      }
+    ],
+    "max_train_divergence": {
+      "m1": "4.488*r_M + 20.359*prescore_M + 1.221*base_writes_M + 0.376*dict_K",
+      "m2": "13.107*r_M + 16.468*prescore_M + 4.975*segs_mat_M + 1.388*base_writes_M",
+      "arm": "c_hc0_k6",
+      "corpus": "wikidata",
+      "blk_idx": 9,
+      "actual": 4.797,
+      "pred_m1": 4.8669,
+      "pred_m2": 4.4256,
+      "rel_div": 0.095
+    }
+  },
+  "E_ms": {
+    "basis_names": [
+      "visits_M",
+      "n_MB",
+      "short_MB",
+      "lit_MB",
+      "vis_x_logD",
+      "vis_x_rn"
+    ],
+    "out_of_model_prob": 0.06650392850701614,
+    "n_baseline": {
+      "terms": [
+        1
+      ],
+      "term_names": [
+        "n_MB"
+      ],
+      "tied_groups": null,
+      "coeffs": [
+        7.21892538143812
+      ],
+      "n_params": 1,
+      "train_mape": 0.46979487409693976,
+      "score": -17.57181030563537,
+      "expr": "7.219*n_MB",
+      "origin": "single"
+    },
+    "top_models": [
+      {
+        "terms": [
+          4,
+          5
+        ],
+        "term_names": [
+          "vis_x_logD",
+          "vis_x_rn"
+        ],
+        "tied_groups": [
+          [
+            4,
+            5
+          ]
+        ],
+        "coeffs": [
+          11.19279595348943
+        ],
+        "n_params": 1,
+        "train_mape": 0.07627260263399124,
+        "score": -61.34865775486016,
+        "expr": "11.193*(vis_x_logD+vis_x_rn)",
+        "origin": "tie_params",
+        "posterior_prob": 0.4914012585376155
+      },
+      {
+        "terms": [
+          0,
+          5
+        ],
+        "term_names": [
+          "visits_M",
+          "vis_x_rn"
+        ],
+        "tied_groups": [
+          [
+            0,
+            5
+          ]
+        ],
+        "coeffs": [
+          11.67627066887643
+        ],
+        "n_params": 1,
+        "train_mape": 0.07947446751350709,
+        "score": -60.38264874704715,
+        "expr": "11.676*(visits_M+vis_x_rn)",
+        "origin": "tie_params",
+        "posterior_prob": 0.2268873899686434
+      },
+      {
+        "terms": [
+          4,
+          5
+        ],
+        "term_names": [
+          "vis_x_logD",
+          "vis_x_rn"
+        ],
+        "tied_groups": null,
+        "coeffs": [
+          11.564997615270059,
+          9.685822499505674
+        ],
+        "n_params": 2,
+        "train_mape": 0.08230248366842824,
+        "score": -58.85940916827735,
+        "expr": "11.565*vis_x_logD + 9.686*vis_x_rn",
+        "origin": "add_term",
+        "posterior_prob": 0.06707840452044658
+      },
+      {
+        "terms": [
+          0,
+          5
+        ],
+        "term_names": [
+          "visits_M",
+          "vis_x_rn"
+        ],
+        "tied_groups": null,
+        "coeffs": [
+          12.609289208812672,
+          8.128812458511472
+        ],
+        "n_params": 2,
+        "train_mape": 0.0827271636298748,
+        "score": -58.738092350989426,
+        "expr": "12.609*visits_M + 8.129*vis_x_rn",
+        "origin": "add_term",
+        "posterior_prob": 0.06087415486065271
+      },
+      {
+        "terms": [
+          0,
+          4,
+          5
+        ],
+        "term_names": [
+          "visits_M",
+          "vis_x_logD",
+          "vis_x_rn"
+        ],
+        "tied_groups": [
+          [
+            0,
+            5
+          ],
+          [
+            4
+          ]
+        ],
+        "coeffs": [
+          8.87621931647238,
+          3.357356669645411
+        ],
+        "n_params": 2,
+        "train_mape": 0.08373475471454844,
+        "score": -58.10259108115905,
+        "expr": "8.876*(visits_M+vis_x_rn) + 3.357*vis_x_logD",
+        "origin": "tie_params",
+        "posterior_prob": 0.03661315793603911
+      }
+    ],
+    "max_train_divergence": {
+      "m1": "11.676*(visits_M+vis_x_rn)",
+      "m2": "11.565*vis_x_logD + 9.686*vis_x_rn",
+      "arm": "c_gain4_k4",
+      "corpus": "docs_md",
+      "blk_idx": 2,
+      "actual": 13.745,
+      "pred_m1": 14.2689,
+      "pred_m2": 12.2845,
+      "rel_div": 0.1495
+    }
+  }
+}

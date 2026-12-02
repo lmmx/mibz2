@@ -1,0 +1,318 @@
+=== RULE C: Strictly Held-Out Symbolic Cost-Model Discrimination ===
+
+--- Held-out C_ms (n_obs=798, 134 unseen real blocks x 6 arms) ---
+  [n_MB baseline] 22.498*n_MB | train_MAPE=65.56% -> HELDOUT_MAPE=74.18%
+  #1 P=57.3%: 5.696*r_M + 20.327*prescore_M + 1.386*base_writes_M | train=4.86% -> HELDOUT_MAPE=5.51% (docs_md:3.9% repo_json:4.1% src_rs:10.0% wikidata:5.4%)
+  #2 P=10.4%: 4.488*r_M + 20.359*prescore_M + 1.221*base_writes_M + 0.376*dict_K | train=5.09% -> HELDOUT_MAPE=5.61% (docs_md:3.8% repo_json:3.4% src_rs:9.7% wikidata:5.5%)
+  #3 P=9.4%: 15.462*(r_M+prescore_M) + 6.173*segs_mat_M + 1.383*base_writes_M | train=5.28% -> HELDOUT_MAPE=6.01% (docs_md:5.3% repo_json:5.4% src_rs:7.6% wikidata:6.0%)
+  #4 P=4.9%: 13.107*r_M + 16.468*prescore_M + 4.975*segs_mat_M + 1.388*base_writes_M | train=5.31% -> HELDOUT_MAPE=6.01% (docs_md:5.0% repo_json:4.6% src_rs:8.3% wikidata:6.0%)
+  #5 P=2.9%: 1.126*(n_MB+base_writes_M) + 3.169*r_M + 20.460*prescore_M | train=5.64% -> HELDOUT_MAPE=6.95% (docs_md:3.6% repo_json:4.3% src_rs:9.9% wikidata:7.0%)
+  [Held-out Discriminating Point]: rel_div=21.4% on (src_rs[4], c_kappa3_k6): actual=2.879ms | M2=2.012ms (err 30.1%) vs M3=1.623ms (err 43.6%)
+
+--- Held-out E_ms (n_obs=798, 134 unseen real blocks x 6 arms) ---
+  [n_MB baseline] 7.219*n_MB | train_MAPE=46.98% -> HELDOUT_MAPE=64.23%
+  #1 P=49.1%: 11.193*(vis_x_logD+vis_x_rn) | train=7.63% -> HELDOUT_MAPE=8.95% (docs_md:6.7% repo_json:14.6% src_rs:15.4% wikidata:8.9%)
+  #2 P=22.7%: 11.676*(visits_M+vis_x_rn) | train=7.95% -> HELDOUT_MAPE=8.85% (docs_md:7.3% repo_json:17.2% src_rs:17.0% wikidata:8.7%)
+  #3 P=6.7%: 11.565*vis_x_logD + 9.686*vis_x_rn | train=8.23% -> HELDOUT_MAPE=9.66% (docs_md:6.8% repo_json:14.3% src_rs:15.6% wikidata:9.7%)
+  #4 P=6.1%: 12.609*visits_M + 8.129*vis_x_rn | train=8.27% -> HELDOUT_MAPE=10.84% (docs_md:7.2% repo_json:16.9% src_rs:17.5% wikidata:10.8%)
+  #5 P=3.7%: 8.876*(visits_M+vis_x_rn) + 3.357*vis_x_logD | train=8.37% -> HELDOUT_MAPE=10.21% (docs_md:7.6% repo_json:16.5% src_rs:16.9% wikidata:10.2%)
+  [Held-out Discriminating Point]: rel_div=16.9% on (src_rs[4], c_gain4_k4): actual=0.253ms | M2=0.938ms (err 270.9%) vs M3=0.792ms (err 213.0%)
+
+=== RULES A, B & D: Strictly Held-Out Confirmation Audit ===
+
+--- Confirmation (baseline) ---
+  [docs_md_full | WARM | VALID] ctrl_v4: C=901.4 E=68.0 CE=974.0 segs=32,465,125 vis/n=0.4164 | fl4=163.6 lf8=123.9 v6b=143.8 ship=48.0
+    s1_occ_ratio_k6           : C= 559.8 (0.621x v4 FAST) E= 75.7 CE= 634.4 (0.651x v4 FAST, 3.877x fl4 SLOW, 4.411x v6b) | segs_cut= 61.4% vis_ret=100.9% peak=18.50MB
+    s2_bongard_kappa4_k6      : C= 209.1 (0.232x v4 FAST) E=142.8 CE= 352.4 (0.362x v4 FAST, 2.154x fl4 SLOW, 2.451x v6b) | segs_cut= 99.0% vis_ret= 22.4% peak=9.00MB
+    s3_island_gain4_k4        : C= 207.8 (0.231x v4 FAST) E=139.9 CE= 347.8 (0.357x v4 FAST, 2.125x fl4 SLOW, 2.418x v6b) | segs_cut= 98.8% vis_ret= 23.2% peak=9.01MB
+    s4_ablation_no_hc         : C= 295.9 (0.328x v4 FAST) E=103.6 CE= 399.7 (0.410x v4 FAST, 2.443x fl4 SLOW, 2.780x v6b) | segs_cut= 93.0% vis_ret= 61.6% peak=10.10MB
+    s5_adaptive_rep           : C=  67.7 (0.075x v4 FAST) E= 79.1 CE= 139.6 (0.143x v4 FAST, 0.853x fl4 OVLP, 0.971x v6b) | segs_cut=100.0% vis_ret= 77.6% peak=3.43MB
+    s6_island_gain6_k3        : C= 188.1 (0.209x v4 FAST) E=151.8 CE= 335.7 (0.345x v4 FAST, 2.051x fl4 SLOW, 2.334x v6b) | segs_cut= 99.7% vis_ret= 12.4% peak=8.95MB
+  [docs_md_full | COLD_64M | VOID(1.281)] ctrl_v4: C=915.1 E=80.0 CE=990.8 segs=32,465,125 vis/n=0.4164 | fl4=162.1 lf8=131.2 v6b=142.1 ship=48.0
+    s1_occ_ratio_k6           : C= 556.2 (0.608x v4 FAST) E= 71.9 CE= 630.4 (0.636x v4 FAST, 3.890x fl4 SLOW, 4.436x v6b) | segs_cut= 61.4% vis_ret=100.9% peak=18.50MB
+    s2_bongard_kappa4_k6      : C= 203.9 (0.223x v4 FAST) E=140.0 CE= 347.9 (0.351x v4 FAST, 2.147x fl4 SLOW, 2.448x v6b) | segs_cut= 99.0% vis_ret= 22.4% peak=9.00MB
+    s3_island_gain4_k4        : C= 207.9 (0.227x v4 FAST) E=139.1 CE= 346.0 (0.349x v4 FAST, 2.135x fl4 SLOW, 2.435x v6b) | segs_cut= 98.8% vis_ret= 23.2% peak=9.01MB
+    s4_ablation_no_hc         : C= 295.2 (0.323x v4 FAST) E=111.9 CE= 399.9 (0.404x v4 FAST, 2.468x fl4 SLOW, 2.814x v6b) | segs_cut= 93.0% vis_ret= 61.6% peak=10.10MB
+    s5_adaptive_rep           : C=  60.0 (0.066x v4 FAST) E= 85.4 CE= 149.2 (0.151x v4 FAST, 0.921x fl4 OVLP, 1.050x v6b) | segs_cut=100.0% vis_ret= 77.6% peak=3.43MB
+    s6_island_gain6_k3        : C= 184.0 (0.201x v4 FAST) E=148.0 CE= 335.8 (0.339x v4 FAST, 2.072x fl4 SLOW, 2.363x v6b) | segs_cut= 99.7% vis_ret= 12.4% peak=8.95MB
+  [docs_md_heldout | WARM | VALID] ctrl_v4: C=444.7 E=35.9 CE=479.9 segs=15,631,184 vis/n=0.4134 | fl4=80.0 lf8=63.8 v6b=71.9 ship=28.0
+    s1_occ_ratio_k6           : C= 266.7 (0.600x v4 FAST) E= 40.0 CE= 307.3 (0.640x v4 FAST, 3.842x fl4 SLOW, 4.274x v6b) | segs_cut= 62.4% vis_ret=100.9% peak=16.25MB
+    s2_bongard_kappa4_k6      : C= 112.0 (0.252x v4 FAST) E= 64.0 CE= 179.3 (0.374x v4 FAST, 2.241x fl4 SLOW, 2.493x v6b) | segs_cut= 98.4% vis_ret= 33.4% peak=8.79MB
+    s3_island_gain4_k4        : C= 111.5 (0.251x v4 FAST) E= 67.9 CE= 178.0 (0.371x v4 FAST, 2.225x fl4 SLOW, 2.476x v6b) | segs_cut= 98.1% vis_ret= 33.8% peak=8.79MB
+    s4_ablation_no_hc         : C= 147.9 (0.333x v4 FAST) E= 56.0 CE= 203.9 (0.425x v4 FAST, 2.550x fl4 SLOW, 2.836x v6b) | segs_cut= 91.8% vis_ret= 69.2% peak=9.90MB
+    s5_adaptive_rep           : C=  31.9 (0.072x v4 FAST) E= 39.9 CE=  72.0 (0.150x v4 FAST, 0.900x fl4 FAST, 1.001x v6b) | segs_cut=100.0% vis_ret= 77.5% peak=3.43MB
+    s6_island_gain6_k3        : C=  95.9 (0.216x v4 FAST) E= 79.5 CE= 171.7 (0.358x v4 FAST, 2.146x fl4 SLOW, 2.387x v6b) | segs_cut= 99.4% vis_ret= 21.4% peak=8.77MB
+  [docs_md_heldout | COLD_64M | VOID(1.400)] ctrl_v4: C=446.4 E=40.0 CE=490.5 segs=15,631,184 vis/n=0.4134 | fl4=84.0 lf8=68.0 v6b=72.0 ship=25.6
+    s1_occ_ratio_k6           : C= 270.5 (0.606x v4 FAST) E= 36.0 CE= 309.9 (0.632x v4 FAST, 3.691x fl4 SLOW, 4.305x v6b) | segs_cut= 62.4% vis_ret=100.9% peak=16.25MB
+    s2_bongard_kappa4_k6      : C= 111.7 (0.250x v4 FAST) E= 75.1 CE= 185.6 (0.378x v4 FAST, 2.211x fl4 SLOW, 2.578x v6b) | segs_cut= 98.4% vis_ret= 33.4% peak=8.79MB
+    s3_island_gain4_k4        : C= 110.5 (0.247x v4 FAST) E= 71.9 CE= 180.5 (0.368x v4 FAST, 2.150x fl4 SLOW, 2.508x v6b) | segs_cut= 98.1% vis_ret= 33.8% peak=8.79MB
+    s4_ablation_no_hc         : C= 154.4 (0.346x v4 FAST) E= 48.0 CE= 203.8 (0.416x v4 FAST, 2.428x fl4 SLOW, 2.831x v6b) | segs_cut= 91.8% vis_ret= 69.2% peak=9.90MB
+    s5_adaptive_rep           : C=  32.0 (0.072x v4 FAST) E= 40.0 CE=  72.0 (0.147x v4 FAST, 0.858x fl4 OVLP, 1.000x v6b) | segs_cut=100.0% vis_ret= 77.5% peak=3.43MB
+    s6_island_gain6_k3        : C=  96.0 (0.215x v4 FAST) E= 76.0 CE= 172.0 (0.351x v4 FAST, 2.048x fl4 SLOW, 2.389x v6b) | segs_cut= 99.4% vis_ret= 21.4% peak=8.77MB
+  [repo_json_full | WARM | VOID(1.443)] ctrl_v4: C=571.1 E=59.9 CE=629.3 segs=18,286,328 vis/n=0.4316 | fl4=124.0 lf8=92.0 v6b=111.9 ship=39.9
+    s1_occ_ratio_k6           : C= 328.1 (0.575x v4 FAST) E= 55.8 CE= 383.4 (0.609x v4 FAST, 3.092x fl4 SLOW, 3.425x v6b) | segs_cut= 63.7% vis_ret=102.1% peak=13.07MB
+    s2_bongard_kappa4_k6      : C= 164.0 (0.287x v4 FAST) E= 91.3 CE= 252.0 (0.400x v4 FAST, 2.032x fl4 SLOW, 2.251x v6b) | segs_cut= 96.3% vis_ret= 52.2% peak=7.09MB
+    s3_island_gain4_k4        : C= 162.2 (0.284x v4 FAST) E= 87.4 CE= 249.6 (0.397x v4 FAST, 2.013x fl4 SLOW, 2.229x v6b) | segs_cut= 96.0% vis_ret= 53.5% peak=7.11MB
+    s4_ablation_no_hc         : C= 219.3 (0.384x v4 FAST) E= 67.9 CE= 286.8 (0.456x v4 FAST, 2.313x fl4 SLOW, 2.562x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C= 152.0 (0.266x v4 FAST) E= 87.8 CE= 242.9 (0.386x v4 FAST, 1.959x fl4 SLOW, 2.170x v6b) | segs_cut= 96.1% vis_ret= 56.0% peak=7.11MB
+    s6_island_gain6_k3        : C= 143.8 (0.252x v4 FAST) E=103.2 CE= 239.5 (0.381x v4 FAST, 1.931x fl4 SLOW, 2.139x v6b) | segs_cut= 98.6% vis_ret= 36.1% peak=6.92MB
+  [repo_json_full | COLD_64M | VOID(1.803)] ctrl_v4: C=568.7 E=56.0 CE=620.7 segs=18,286,328 vis/n=0.4316 | fl4=128.0 lf8=99.8 v6b=103.9 ship=39.6
+    s1_occ_ratio_k6           : C= 334.7 (0.589x v4 FAST) E= 55.5 CE= 386.7 (0.623x v4 FAST, 3.021x fl4 SLOW, 3.721x v6b) | segs_cut= 63.7% vis_ret=102.1% peak=13.07MB
+    s2_bongard_kappa4_k6      : C= 171.5 (0.301x v4 FAST) E= 92.7 CE= 263.1 (0.424x v4 FAST, 2.056x fl4 SLOW, 2.532x v6b) | segs_cut= 96.3% vis_ret= 52.2% peak=7.09MB
+    s3_island_gain4_k4        : C= 163.9 (0.288x v4 FAST) E= 99.1 CE= 258.2 (0.416x v4 FAST, 2.018x fl4 SLOW, 2.485x v6b) | segs_cut= 96.0% vis_ret= 53.5% peak=7.11MB
+    s4_ablation_no_hc         : C= 231.3 (0.407x v4 FAST) E= 67.9 CE= 293.7 (0.473x v4 FAST, 2.295x fl4 SLOW, 2.826x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C= 164.6 (0.289x v4 FAST) E= 94.4 CE= 245.2 (0.395x v4 FAST, 1.916x fl4 SLOW, 2.360x v6b) | segs_cut= 96.1% vis_ret= 56.0% peak=7.11MB
+    s6_island_gain6_k3        : C= 147.6 (0.260x v4 FAST) E=100.0 CE= 246.7 (0.397x v4 FAST, 1.928x fl4 SLOW, 2.374x v6b) | segs_cut= 98.6% vis_ret= 36.1% peak=6.92MB
+  [repo_json_heldout | WARM | VOID(1.269)] ctrl_v4: C=284.0 E=24.0 CE=308.0 segs=9,424,500 vis/n=0.4315 | fl4=64.0 lf8=48.0 v6b=55.9 ship=20.0
+    s1_occ_ratio_k6           : C= 172.0 (0.606x v4 FAST) E= 24.0 CE= 196.0 (0.636x v4 FAST, 3.064x fl4 SLOW, 3.503x v6b) | segs_cut= 63.3% vis_ret=102.2% peak=13.07MB
+    s2_bongard_kappa4_k6      : C=  88.0 (0.310x v4 FAST) E= 44.0 CE= 128.0 (0.416x v4 FAST, 2.001x fl4 SLOW, 2.288x v6b) | segs_cut= 96.0% vis_ret= 53.9% peak=7.09MB
+    s3_island_gain4_k4        : C=  83.9 (0.296x v4 FAST) E= 40.0 CE= 124.0 (0.403x v4 FAST, 1.939x fl4 SLOW, 2.217x v6b) | segs_cut= 95.7% vis_ret= 55.0% peak=7.11MB
+    s4_ablation_no_hc         : C= 112.0 (0.394x v4 FAST) E= 32.0 CE= 144.0 (0.467x v4 FAST, 2.251x fl4 SLOW, 2.574x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C=  80.0 (0.282x v4 FAST) E= 40.0 CE= 120.0 (0.390x v4 FAST, 1.876x fl4 SLOW, 2.145x v6b) | segs_cut= 95.8% vis_ret= 59.8% peak=7.11MB
+    s6_island_gain6_k3        : C=  72.0 (0.253x v4 FAST) E= 51.9 CE= 120.0 (0.390x v4 FAST, 1.876x fl4 SLOW, 2.145x v6b) | segs_cut= 98.5% vis_ret= 37.4% peak=6.92MB
+  [repo_json_heldout | COLD_64M | VOID(2.800)] ctrl_v4: C=283.4 E=31.9 CE=315.3 segs=9,424,500 vis/n=0.4315 | fl4=63.8 lf8=48.0 v6b=52.0 ship=20.0
+    s1_occ_ratio_k6           : C= 168.0 (0.593x v4 FAST) E= 31.7 CE= 198.9 (0.631x v4 OVLP, 3.117x fl4 SLOW, 3.826x v6b) | segs_cut= 63.3% vis_ret=102.2% peak=13.07MB
+    s2_bongard_kappa4_k6      : C=  88.0 (0.311x v4 FAST) E= 47.7 CE= 132.0 (0.419x v4 FAST, 2.068x fl4 OVLP, 2.538x v6b) | segs_cut= 96.0% vis_ret= 53.9% peak=7.09MB
+    s3_island_gain4_k4        : C=  87.4 (0.309x v4 FAST) E= 39.9 CE= 127.3 (0.404x v4 FAST, 1.995x fl4 OVLP, 2.449x v6b) | segs_cut= 95.7% vis_ret= 55.0% peak=7.11MB
+    s4_ablation_no_hc         : C= 118.3 (0.417x v4 FAST) E= 35.9 CE= 147.9 (0.469x v4 FAST, 2.317x fl4 OVLP, 2.844x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C=  79.9 (0.282x v4 FAST) E= 46.7 CE= 122.1 (0.387x v4 FAST, 1.913x fl4 OVLP, 2.348x v6b) | segs_cut= 95.8% vis_ret= 59.8% peak=7.11MB
+    s6_island_gain6_k3        : C=  76.0 (0.268x v4 FAST) E= 51.1 CE= 119.9 (0.380x v4 FAST, 1.879x fl4 OVLP, 2.307x v6b) | segs_cut= 98.5% vis_ret= 37.4% peak=6.92MB
+  [src_rs_full | WARM | VALID] ctrl_v4: C=603.5 E=47.4 CE=647.5 segs=20,237,022 vis/n=0.3985 | fl4=116.0 lf8=80.0 v6b=100.0 ship=36.0
+    s1_occ_ratio_k6           : C= 359.8 (0.596x v4 FAST) E= 51.8 CE= 410.3 (0.634x v4 FAST, 3.537x fl4 SLOW, 4.103x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C= 136.0 (0.225x v4 FAST) E= 96.0 CE= 227.9 (0.352x v4 FAST, 1.965x fl4 SLOW, 2.280x v6b) | segs_cut= 99.1% vis_ret= 31.1% peak=6.17MB
+    s3_island_gain4_k4        : C= 139.0 (0.230x v4 FAST) E= 90.5 CE= 228.0 (0.352x v4 FAST, 1.966x fl4 SLOW, 2.280x v6b) | segs_cut= 98.2% vis_ret= 33.5% peak=6.34MB
+    s4_ablation_no_hc         : C= 215.0 (0.356x v4 FAST) E= 55.6 CE= 268.0 (0.414x v4 FAST, 2.310x fl4 SLOW, 2.680x v6b) | segs_cut= 88.2% vis_ret= 77.7% peak=8.10MB
+    s5_adaptive_rep           : C=  44.0 (0.073x v4 FAST) E= 51.6 CE=  99.5 (0.154x v4 FAST, 0.857x fl4 FAST, 0.995x v6b) | segs_cut=100.0% vis_ret= 73.0% peak=3.43MB
+    s6_island_gain6_k3        : C= 120.0 (0.199x v4 FAST) E=104.0 CE= 224.0 (0.346x v4 FAST, 1.931x fl4 SLOW, 2.240x v6b) | segs_cut= 99.8% vis_ret= 17.2% peak=6.06MB
+  [src_rs_full | COLD_64M | VOID(1.258)] ctrl_v4: C=612.4 E=52.0 CE=659.7 segs=20,237,022 vis/n=0.3985 | fl4=128.0 lf8=84.0 v6b=106.7 ship=35.8
+    s1_occ_ratio_k6           : C= 364.0 (0.594x v4 FAST) E= 44.0 CE= 409.1 (0.620x v4 FAST, 3.197x fl4 SLOW, 3.833x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C= 134.3 (0.219x v4 FAST) E= 91.2 CE= 225.3 (0.341x v4 FAST, 1.760x fl4 SLOW, 2.110x v6b) | segs_cut= 99.1% vis_ret= 31.1% peak=6.17MB
+    s3_island_gain4_k4        : C= 143.5 (0.234x v4 FAST) E= 91.9 CE= 235.2 (0.356x v4 FAST, 1.837x fl4 SLOW, 2.203x v6b) | segs_cut= 98.2% vis_ret= 33.5% peak=6.34MB
+    s4_ablation_no_hc         : C= 211.4 (0.345x v4 FAST) E= 60.0 CE= 271.5 (0.412x v4 FAST, 2.121x fl4 SLOW, 2.544x v6b) | segs_cut= 88.2% vis_ret= 77.7% peak=8.10MB
+    s5_adaptive_rep           : C=  48.0 (0.078x v4 FAST) E= 52.0 CE= 100.0 (0.152x v4 FAST, 0.781x fl4 OVLP, 0.936x v6b) | segs_cut=100.0% vis_ret= 73.0% peak=3.43MB
+    s6_island_gain6_k3        : C= 119.9 (0.196x v4 FAST) E= 99.8 CE= 223.9 (0.339x v4 FAST, 1.750x fl4 SLOW, 2.098x v6b) | segs_cut= 99.8% vis_ret= 17.2% peak=6.06MB
+  [src_rs_heldout | WARM | VOID(1.450)] ctrl_v4: C=271.0 E=24.0 CE=291.4 segs=9,095,213 vis/n=0.3992 | fl4=48.0 lf8=36.0 v6b=44.0 ship=16.0
+    s1_occ_ratio_k6           : C= 163.8 (0.605x v4 FAST) E= 20.0 CE= 187.7 (0.644x v4 FAST, 3.914x fl4 SLOW, 4.268x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C=  62.5 (0.231x v4 FAST) E= 40.0 CE= 103.6 (0.355x v4 FAST, 2.159x fl4 SLOW, 2.354x v6b) | segs_cut= 99.2% vis_ret= 31.0% peak=6.16MB
+    s3_island_gain4_k4        : C=  64.4 (0.238x v4 FAST) E= 40.0 CE= 104.0 (0.357x v4 FAST, 2.168x fl4 SLOW, 2.364x v6b) | segs_cut= 98.2% vis_ret= 33.4% peak=6.33MB
+    s4_ablation_no_hc         : C=  95.9 (0.354x v4 FAST) E= 24.0 CE= 119.9 (0.411x v4 FAST, 2.499x fl4 SLOW, 2.724x v6b) | segs_cut= 88.2% vis_ret= 77.5% peak=8.08MB
+    s5_adaptive_rep           : C=  24.0 (0.089x v4 FAST) E= 22.4 CE=  48.0 (0.165x v4 FAST, 1.000x fl4 OVLP, 1.090x v6b) | segs_cut=100.0% vis_ret= 73.1% peak=3.43MB
+    s6_island_gain6_k3        : C=  52.0 (0.192x v4 FAST) E= 48.0 CE= 103.9 (0.357x v4 FAST, 2.166x fl4 SLOW, 2.362x v6b) | segs_cut= 99.8% vis_ret= 17.0% peak=6.05MB
+  [src_rs_heldout | COLD_64M | VOID(1.404)] ctrl_v4: C=267.9 E=28.0 CE=291.8 segs=9,095,213 vis/n=0.3992 | fl4=56.0 lf8=39.2 v6b=44.0 ship=16.0
+    s1_occ_ratio_k6           : C= 164.0 (0.612x v4 FAST) E= 20.0 CE= 183.7 (0.629x v4 FAST, 3.280x fl4 SLOW, 4.175x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C=  63.9 (0.239x v4 FAST) E= 39.9 CE=  99.9 (0.343x v4 FAST, 1.785x fl4 SLOW, 2.272x v6b) | segs_cut= 99.2% vis_ret= 31.0% peak=6.16MB
+    s3_island_gain4_k4        : C=  60.0 (0.224x v4 FAST) E= 40.0 CE=  99.9 (0.343x v4 FAST, 1.785x fl4 SLOW, 2.272x v6b) | segs_cut= 98.2% vis_ret= 33.4% peak=6.33MB
+    s4_ablation_no_hc         : C=  92.0 (0.343x v4 FAST) E= 28.0 CE= 119.9 (0.411x v4 FAST, 2.142x fl4 SLOW, 2.726x v6b) | segs_cut= 88.2% vis_ret= 77.5% peak=8.08MB
+    s5_adaptive_rep           : C=  20.0 (0.075x v4 FAST) E= 27.9 CE=  46.8 (0.160x v4 FAST, 0.835x fl4 OVLP, 1.063x v6b) | segs_cut=100.0% vis_ret= 73.1% peak=3.43MB
+    s6_island_gain6_k3        : C=  52.0 (0.194x v4 FAST) E= 51.5 CE=  99.9 (0.343x v4 FAST, 1.785x fl4 SLOW, 2.272x v6b) | segs_cut= 99.8% vis_ret= 17.0% peak=6.05MB
+  [wikidata_heldout | WARM | VALID] ctrl_v4: C=1558.5 E=407.5 CE=1962.0 segs=36,280,629 vis/n=0.3165 | fl4=1514.0 lf8=1030.4 v6b=947.6 ship=383.9
+    s1_occ_ratio_k6           : C=1202.0 (0.771x v4 FAST) E=379.5 CE=1544.8 (0.787x v4 OVLP, 1.020x fl4 OVLP, 1.630x v6b) | segs_cut= 64.5% vis_ret=100.0% peak=4.91MB
+    s2_bongard_kappa4_k6      : C=1094.0 (0.702x v4 FAST) E=383.2 CE=1485.8 (0.757x v4 FAST, 0.981x fl4 OVLP, 1.568x v6b) | segs_cut= 77.2% vis_ret= 99.6% peak=3.90MB
+    s3_island_gain4_k4        : C= 905.8 (0.581x v4 FAST) E=391.5 CE=1308.2 (0.667x v4 FAST, 0.864x fl4 FAST, 1.381x v6b) | segs_cut= 82.6% vis_ret= 96.1% peak=3.68MB
+    s4_ablation_no_hc         : C=1107.7 (0.711x v4 FAST) E=383.4 CE=1489.0 (0.759x v4 FAST, 0.983x fl4 OVLP, 1.571x v6b) | segs_cut= 74.1% vis_ret= 99.9% peak=4.13MB
+    s5_adaptive_rep           : C= 799.9 (0.513x v4 FAST) E=423.0 CE=1222.9 (0.623x v4 FAST, 0.808x fl4 OVLP, 1.291x v6b) | segs_cut= 87.2% vis_ret= 92.4% peak=3.43MB
+    s6_island_gain6_k3        : C= 724.1 (0.465x v4 FAST) E=514.7 CE=1238.7 (0.631x v4 FAST, 0.818x fl4 FAST, 1.307x v6b) | segs_cut= 89.8% vis_ret= 84.1% peak=3.38MB
+  [wikidata_heldout | COLD_64M | VOID(1.502)] ctrl_v4: C=1633.7 E=407.2 CE=2039.6 segs=36,280,629 vis/n=0.3165 | fl4=1692.8 lf8=1037.4 v6b=979.4 ship=415.0
+    s1_occ_ratio_k6           : C=1251.8 (0.766x v4 FAST) E=428.6 CE=1682.2 (0.825x v4 FAST, 0.994x fl4 OVLP, 1.717x v6b) | segs_cut= 64.5% vis_ret=100.0% peak=4.91MB
+    s2_bongard_kappa4_k6      : C=1164.4 (0.713x v4 FAST) E=415.3 CE=1582.8 (0.776x v4 FAST, 0.935x fl4 OVLP, 1.616x v6b) | segs_cut= 77.2% vis_ret= 99.6% peak=3.90MB
+    s3_island_gain4_k4        : C= 965.4 (0.591x v4 FAST) E=435.6 CE=1421.0 (0.697x v4 FAST, 0.839x fl4 OVLP, 1.451x v6b) | segs_cut= 82.6% vis_ret= 96.1% peak=3.68MB
+    s4_ablation_no_hc         : C=1140.5 (0.698x v4 FAST) E=423.2 CE=1537.6 (0.754x v4 FAST, 0.908x fl4 OVLP, 1.570x v6b) | segs_cut= 74.1% vis_ret= 99.9% peak=4.13MB
+    s5_adaptive_rep           : C= 812.3 (0.497x v4 FAST) E=453.8 CE=1266.1 (0.621x v4 FAST, 0.748x fl4 FAST, 1.293x v6b) | segs_cut= 87.2% vis_ret= 92.4% peak=3.43MB
+    s6_island_gain6_k3        : C= 726.4 (0.445x v4 FAST) E=531.5 CE=1257.9 (0.617x v4 FAST, 0.743x fl4 OVLP, 1.284x v6b) | segs_cut= 89.8% vis_ret= 84.1% peak=3.38MB
+
+--- Confirmation (native) ---
+  [docs_md_full | WARM | VOID(5.455)] ctrl_v4: C=935.2 E=76.0 CE=1002.8 segs=32,465,125 vis/n=0.4164 | fl4=160.0 lf8=127.9 v6b=142.4 ship=48.0
+    s1_occ_ratio_k6           : C= 574.5 (0.614x v4 FAST) E= 71.9 CE= 641.1 (0.639x v4 FAST, 4.007x fl4 OVLP, 4.501x v6b) | segs_cut= 61.4% vis_ret=100.9% peak=18.50MB
+    s2_bongard_kappa4_k6      : C= 219.9 (0.235x v4 FAST) E=139.9 CE= 363.5 (0.362x v4 FAST, 2.272x fl4 OVLP, 2.553x v6b) | segs_cut= 99.0% vis_ret= 22.4% peak=9.00MB
+    s3_island_gain4_k4        : C= 219.8 (0.235x v4 FAST) E=143.9 CE= 363.7 (0.363x v4 FAST, 2.273x fl4 OVLP, 2.554x v6b) | segs_cut= 98.8% vis_ret= 23.2% peak=9.01MB
+    s4_ablation_no_hc         : C= 304.0 (0.325x v4 FAST) E=109.9 CE= 411.8 (0.411x v4 FAST, 2.574x fl4 OVLP, 2.892x v6b) | segs_cut= 93.0% vis_ret= 61.6% peak=10.10MB
+    s5_adaptive_rep           : C=  67.9 (0.073x v4 FAST) E= 80.4 CE= 148.0 (0.148x v4 FAST, 0.925x fl4 OVLP, 1.039x v6b) | segs_cut=100.0% vis_ret= 77.6% peak=3.43MB
+    s6_island_gain6_k3        : C= 191.9 (0.205x v4 FAST) E=164.1 CE= 355.9 (0.355x v4 FAST, 2.225x fl4 OVLP, 2.499x v6b) | segs_cut= 99.7% vis_ret= 12.4% peak=8.95MB
+  [docs_md_full | COLD_64M | VOID(1.299)] ctrl_v4: C=920.9 E=80.0 CE=999.1 segs=32,465,125 vis/n=0.4164 | fl4=159.9 lf8=127.9 v6b=143.9 ship=48.0
+    s1_occ_ratio_k6           : C= 568.4 (0.617x v4 FAST) E= 75.1 CE= 644.0 (0.645x v4 FAST, 4.026x fl4 SLOW, 4.474x v6b) | segs_cut= 61.4% vis_ret=100.9% peak=18.50MB
+    s2_bongard_kappa4_k6      : C= 219.3 (0.238x v4 FAST) E=135.9 CE= 359.3 (0.360x v4 FAST, 2.246x fl4 SLOW, 2.496x v6b) | segs_cut= 99.0% vis_ret= 22.4% peak=9.00MB
+    s3_island_gain4_k4        : C= 219.4 (0.238x v4 FAST) E=137.9 CE= 357.2 (0.357x v4 FAST, 2.233x fl4 SLOW, 2.481x v6b) | segs_cut= 98.8% vis_ret= 23.2% peak=9.01MB
+    s4_ablation_no_hc         : C= 303.8 (0.330x v4 FAST) E=103.7 CE= 406.7 (0.407x v4 FAST, 2.543x fl4 SLOW, 2.825x v6b) | segs_cut= 93.0% vis_ret= 61.6% peak=10.10MB
+    s5_adaptive_rep           : C=  64.0 (0.070x v4 FAST) E= 75.9 CE= 140.0 (0.140x v4 FAST, 0.875x fl4 OVLP, 0.972x v6b) | segs_cut=100.0% vis_ret= 77.6% peak=3.43MB
+    s6_island_gain6_k3        : C= 198.4 (0.215x v4 FAST) E=150.6 CE= 347.7 (0.348x v4 FAST, 2.174x fl4 SLOW, 2.415x v6b) | segs_cut= 99.7% vis_ret= 12.4% peak=8.95MB
+  [docs_md_heldout | WARM | VOID(1.570)] ctrl_v4: C=455.9 E=44.0 CE=491.2 segs=15,631,184 vis/n=0.4134 | fl4=87.3 lf8=67.5 v6b=75.9 ship=27.8
+    s1_occ_ratio_k6           : C= 280.0 (0.614x v4 FAST) E= 40.0 CE= 315.5 (0.642x v4 FAST, 3.613x fl4 SLOW, 4.156x v6b) | segs_cut= 62.4% vis_ret=100.9% peak=16.25MB
+    s2_bongard_kappa4_k6      : C= 113.2 (0.248x v4 FAST) E= 68.0 CE= 187.7 (0.382x v4 FAST, 2.150x fl4 SLOW, 2.473x v6b) | segs_cut= 98.4% vis_ret= 33.4% peak=8.79MB
+    s3_island_gain4_k4        : C= 115.8 (0.254x v4 FAST) E= 70.5 CE= 188.0 (0.383x v4 FAST, 2.153x fl4 SLOW, 2.476x v6b) | segs_cut= 98.1% vis_ret= 33.8% peak=8.79MB
+    s4_ablation_no_hc         : C= 156.0 (0.342x v4 FAST) E= 48.0 CE= 210.9 (0.429x v4 FAST, 2.415x fl4 SLOW, 2.778x v6b) | segs_cut= 91.8% vis_ret= 69.2% peak=9.90MB
+    s5_adaptive_rep           : C=  35.4 (0.078x v4 FAST) E= 39.8 CE=  73.9 (0.151x v4 FAST, 0.847x fl4 OVLP, 0.974x v6b) | segs_cut=100.0% vis_ret= 77.5% peak=3.43MB
+    s6_island_gain6_k3        : C= 100.0 (0.219x v4 FAST) E= 79.0 CE= 175.9 (0.358x v4 FAST, 2.015x fl4 SLOW, 2.317x v6b) | segs_cut= 99.4% vis_ret= 21.4% peak=8.77MB
+  [docs_md_heldout | COLD_64M | VOID(1.800)] ctrl_v4: C=457.3 E=47.8 CE=494.6 segs=15,631,184 vis/n=0.4134 | fl4=94.3 lf8=68.0 v6b=76.4 ship=27.1
+    s1_occ_ratio_k6           : C= 276.5 (0.605x v4 FAST) E= 38.5 CE= 314.9 (0.637x v4 FAST, 3.338x fl4 SLOW, 4.121x v6b) | segs_cut= 62.4% vis_ret=100.9% peak=16.25MB
+    s2_bongard_kappa4_k6      : C= 117.9 (0.258x v4 FAST) E= 72.0 CE= 184.0 (0.372x v4 FAST, 1.950x fl4 SLOW, 2.407x v6b) | segs_cut= 98.4% vis_ret= 33.4% peak=8.79MB
+    s3_island_gain4_k4        : C= 120.0 (0.262x v4 FAST) E= 68.6 CE= 183.9 (0.372x v4 FAST, 1.950x fl4 SLOW, 2.407x v6b) | segs_cut= 98.1% vis_ret= 33.8% peak=8.79MB
+    s4_ablation_no_hc         : C= 160.0 (0.350x v4 FAST) E= 56.0 CE= 207.6 (0.420x v4 FAST, 2.201x fl4 SLOW, 2.717x v6b) | segs_cut= 91.8% vis_ret= 69.2% peak=9.90MB
+    s5_adaptive_rep           : C=  38.3 (0.084x v4 FAST) E= 36.0 CE=  75.7 (0.153x v4 FAST, 0.802x fl4 OVLP, 0.990x v6b) | segs_cut=100.0% vis_ret= 77.5% peak=3.43MB
+    s6_island_gain6_k3        : C= 108.0 (0.236x v4 FAST) E= 80.0 CE= 180.0 (0.364x v4 FAST, 1.908x fl4 SLOW, 2.355x v6b) | segs_cut= 99.4% vis_ret= 21.4% peak=8.77MB
+  [repo_json_full | WARM | VOID(1.275)] ctrl_v4: C=573.0 E=60.0 CE=635.2 segs=18,286,328 vis/n=0.4316 | fl4=119.7 lf8=92.0 v6b=107.9 ship=39.7
+    s1_occ_ratio_k6           : C= 333.5 (0.582x v4 FAST) E= 52.0 CE= 387.9 (0.611x v4 FAST, 3.241x fl4 SLOW, 3.594x v6b) | segs_cut= 63.7% vis_ret=102.1% peak=13.07MB
+    s2_bongard_kappa4_k6      : C= 174.1 (0.304x v4 FAST) E= 88.0 CE= 259.7 (0.409x v4 FAST, 2.169x fl4 SLOW, 2.406x v6b) | segs_cut= 96.3% vis_ret= 52.2% peak=7.09MB
+    s3_island_gain4_k4        : C= 167.9 (0.293x v4 FAST) E= 87.9 CE= 251.9 (0.397x v4 FAST, 2.104x fl4 SLOW, 2.333x v6b) | segs_cut= 96.0% vis_ret= 53.5% peak=7.11MB
+    s4_ablation_no_hc         : C= 227.1 (0.396x v4 FAST) E= 68.0 CE= 295.4 (0.465x v4 FAST, 2.468x fl4 SLOW, 2.737x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C= 159.4 (0.278x v4 FAST) E= 86.8 CE= 246.8 (0.388x v4 FAST, 2.062x fl4 SLOW, 2.286x v6b) | segs_cut= 96.1% vis_ret= 56.0% peak=7.11MB
+    s6_island_gain6_k3        : C= 143.9 (0.251x v4 FAST) E=100.0 CE= 243.5 (0.383x v4 FAST, 2.035x fl4 SLOW, 2.256x v6b) | segs_cut= 98.6% vis_ret= 36.1% peak=6.92MB
+  [repo_json_full | COLD_64M | VOID(2.201)] ctrl_v4: C=571.9 E=63.5 CE=627.8 segs=18,286,328 vis/n=0.4316 | fl4=127.9 lf8=98.6 v6b=108.0 ship=36.0
+    s1_occ_ratio_k6           : C= 339.8 (0.594x v4 FAST) E= 51.9 CE= 387.9 (0.618x v4 FAST, 3.033x fl4 SLOW, 3.592x v6b) | segs_cut= 63.7% vis_ret=102.1% peak=13.07MB
+    s2_bongard_kappa4_k6      : C= 172.0 (0.301x v4 FAST) E= 88.0 CE= 256.0 (0.408x v4 FAST, 2.001x fl4 SLOW, 2.370x v6b) | segs_cut= 96.3% vis_ret= 52.2% peak=7.09MB
+    s3_island_gain4_k4        : C= 168.0 (0.294x v4 FAST) E= 92.0 CE= 263.9 (0.420x v4 FAST, 2.064x fl4 SLOW, 2.444x v6b) | segs_cut= 96.0% vis_ret= 53.5% peak=7.11MB
+    s4_ablation_no_hc         : C= 228.0 (0.399x v4 FAST) E= 67.8 CE= 291.9 (0.465x v4 FAST, 2.283x fl4 SLOW, 2.703x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C= 163.9 (0.287x v4 FAST) E= 88.0 CE= 247.7 (0.395x v4 FAST, 1.937x fl4 OVLP, 2.294x v6b) | segs_cut= 96.1% vis_ret= 56.0% peak=7.11MB
+    s6_island_gain6_k3        : C= 147.9 (0.259x v4 FAST) E=100.0 CE= 247.8 (0.395x v4 FAST, 1.938x fl4 OVLP, 2.295x v6b) | segs_cut= 98.6% vis_ret= 36.1% peak=6.92MB
+  [repo_json_heldout | WARM | VALID] ctrl_v4: C=299.8 E=31.8 CE=331.8 segs=9,424,500 vis/n=0.4315 | fl4=72.0 lf8=52.0 v6b=56.0 ship=20.0
+    s1_occ_ratio_k6           : C= 172.0 (0.574x v4 FAST) E= 32.0 CE= 200.0 (0.603x v4 FAST, 2.778x fl4 SLOW, 3.574x v6b) | segs_cut= 63.3% vis_ret=102.2% peak=13.07MB
+    s2_bongard_kappa4_k6      : C=  92.0 (0.307x v4 FAST) E= 44.0 CE= 136.0 (0.410x v4 FAST, 1.889x fl4 SLOW, 2.430x v6b) | segs_cut= 96.0% vis_ret= 53.9% peak=7.09MB
+    s3_island_gain4_k4        : C=  91.9 (0.307x v4 FAST) E= 43.7 CE= 132.4 (0.399x v4 FAST, 1.839x fl4 SLOW, 2.367x v6b) | segs_cut= 95.7% vis_ret= 55.0% peak=7.11MB
+    s4_ablation_no_hc         : C= 120.0 (0.400x v4 FAST) E= 31.9 CE= 151.9 (0.458x v4 FAST, 2.110x fl4 SLOW, 2.715x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C=  83.9 (0.280x v4 FAST) E= 40.0 CE= 124.0 (0.374x v4 FAST, 1.722x fl4 SLOW, 2.215x v6b) | segs_cut= 95.8% vis_ret= 59.8% peak=7.11MB
+    s6_island_gain6_k3        : C=  75.9 (0.253x v4 FAST) E= 51.9 CE= 127.9 (0.386x v4 FAST, 1.777x fl4 SLOW, 2.286x v6b) | segs_cut= 98.5% vis_ret= 37.4% peak=6.92MB
+  [repo_json_heldout | COLD_64M | VALID] ctrl_v4: C=303.3 E=32.0 CE=335.6 segs=9,424,500 vis/n=0.4315 | fl4=67.9 lf8=55.8 v6b=55.9 ship=20.0
+    s1_occ_ratio_k6           : C= 175.9 (0.580x v4 FAST) E= 31.8 CE= 207.9 (0.620x v4 FAST, 3.061x fl4 SLOW, 3.718x v6b) | segs_cut= 63.3% vis_ret=102.2% peak=13.07MB
+    s2_bongard_kappa4_k6      : C=  92.0 (0.303x v4 FAST) E= 43.9 CE= 139.7 (0.416x v4 FAST, 2.056x fl4 SLOW, 2.497x v6b) | segs_cut= 96.0% vis_ret= 53.9% peak=7.09MB
+    s3_island_gain4_k4        : C=  88.0 (0.290x v4 FAST) E= 48.0 CE= 135.9 (0.405x v4 FAST, 2.000x fl4 SLOW, 2.430x v6b) | segs_cut= 95.7% vis_ret= 55.0% peak=7.11MB
+    s4_ablation_no_hc         : C= 119.9 (0.395x v4 FAST) E= 36.0 CE= 155.9 (0.464x v4 FAST, 2.295x fl4 SLOW, 2.787x v6b) | segs_cut= 88.1% vis_ret= 82.2% peak=8.44MB
+    s5_adaptive_rep           : C=  84.0 (0.277x v4 FAST) E= 47.9 CE= 131.8 (0.393x v4 FAST, 1.941x fl4 SLOW, 2.357x v6b) | segs_cut= 95.8% vis_ret= 59.8% peak=7.11MB
+    s6_island_gain6_k3        : C=  76.0 (0.250x v4 FAST) E= 51.8 CE= 127.9 (0.381x v4 FAST, 1.882x fl4 SLOW, 2.286x v6b) | segs_cut= 98.5% vis_ret= 37.4% peak=6.92MB
+  [src_rs_full | WARM | VOID(1.621)] ctrl_v4: C=615.6 E=60.0 CE=675.4 segs=20,237,022 vis/n=0.3985 | fl4=124.0 lf8=88.2 v6b=107.2 ship=35.6
+    s1_occ_ratio_k6           : C= 375.1 (0.609x v4 FAST) E= 51.9 CE= 433.9 (0.642x v4 FAST, 3.500x fl4 SLOW, 4.047x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C= 144.0 (0.234x v4 FAST) E= 99.9 CE= 247.7 (0.367x v4 FAST, 1.998x fl4 SLOW, 2.310x v6b) | segs_cut= 99.1% vis_ret= 31.1% peak=6.17MB
+    s3_island_gain4_k4        : C= 148.0 (0.240x v4 FAST) E= 98.0 CE= 250.2 (0.370x v4 FAST, 2.018x fl4 SLOW, 2.333x v6b) | segs_cut= 98.2% vis_ret= 33.5% peak=6.34MB
+    s4_ablation_no_hc         : C= 223.7 (0.363x v4 FAST) E= 67.3 CE= 283.8 (0.420x v4 FAST, 2.289x fl4 SLOW, 2.646x v6b) | segs_cut= 88.2% vis_ret= 77.7% peak=8.10MB
+    s5_adaptive_rep           : C=  43.9 (0.071x v4 FAST) E= 69.4 CE= 111.9 (0.166x v4 FAST, 0.903x fl4 OVLP, 1.044x v6b) | segs_cut=100.0% vis_ret= 73.0% peak=3.43MB
+    s6_island_gain6_k3        : C= 124.1 (0.202x v4 FAST) E=116.0 CE= 247.9 (0.367x v4 FAST, 2.000x fl4 SLOW, 2.312x v6b) | segs_cut= 99.8% vis_ret= 17.2% peak=6.06MB
+  [src_rs_full | COLD_64M | VOID(1.386)] ctrl_v4: C=631.1 E=58.7 CE=683.8 segs=20,237,022 vis/n=0.3985 | fl4=131.2 lf8=95.1 v6b=112.0 ship=35.9
+    s1_occ_ratio_k6           : C= 372.6 (0.590x v4 FAST) E= 51.9 CE= 423.9 (0.620x v4 FAST, 3.230x fl4 SLOW, 3.786x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C= 140.0 (0.222x v4 FAST) E=103.9 CE= 235.9 (0.345x v4 FAST, 1.797x fl4 SLOW, 2.107x v6b) | segs_cut= 99.1% vis_ret= 31.1% peak=6.17MB
+    s3_island_gain4_k4        : C= 148.0 (0.235x v4 FAST) E=108.0 CE= 255.8 (0.374x v4 FAST, 1.949x fl4 SLOW, 2.285x v6b) | segs_cut= 98.2% vis_ret= 33.5% peak=6.34MB
+    s4_ablation_no_hc         : C= 220.0 (0.349x v4 FAST) E= 64.0 CE= 283.3 (0.414x v4 FAST, 2.158x fl4 SLOW, 2.530x v6b) | segs_cut= 88.2% vis_ret= 77.7% peak=8.10MB
+    s5_adaptive_rep           : C=  44.0 (0.070x v4 FAST) E= 59.9 CE= 104.0 (0.152x v4 FAST, 0.792x fl4 OVLP, 0.929x v6b) | segs_cut=100.0% vis_ret= 73.0% peak=3.43MB
+    s6_island_gain6_k3        : C= 121.2 (0.192x v4 FAST) E=115.6 CE= 239.9 (0.351x v4 FAST, 1.828x fl4 SLOW, 2.143x v6b) | segs_cut= 99.8% vis_ret= 17.2% peak=6.06MB
+  [src_rs_heldout | WARM | VOID(2.132)] ctrl_v4: C=291.9 E=27.9 CE=320.0 segs=9,095,213 vis/n=0.3992 | fl4=63.2 lf8=44.0 v6b=52.0 ship=20.0
+    s1_occ_ratio_k6           : C= 183.1 (0.627x v4 FAST) E= 27.2 CE= 211.9 (0.662x v4 FAST, 3.353x fl4 SLOW, 4.078x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C=  67.9 (0.233x v4 FAST) E= 56.0 CE= 128.0 (0.400x v4 FAST, 2.026x fl4 OVLP, 2.463x v6b) | segs_cut= 99.2% vis_ret= 31.0% peak=6.16MB
+    s3_island_gain4_k4        : C=  72.0 (0.247x v4 FAST) E= 56.0 CE= 128.0 (0.400x v4 FAST, 2.025x fl4 OVLP, 2.463x v6b) | segs_cut= 98.2% vis_ret= 33.4% peak=6.33MB
+    s4_ablation_no_hc         : C= 103.9 (0.356x v4 FAST) E= 33.6 CE= 132.0 (0.412x v4 FAST, 2.088x fl4 SLOW, 2.540x v6b) | segs_cut= 88.2% vis_ret= 77.5% peak=8.08MB
+    s5_adaptive_rep           : C=  22.9 (0.079x v4 FAST) E= 28.0 CE=  47.9 (0.150x v4 FAST, 0.758x fl4 OVLP, 0.922x v6b) | segs_cut=100.0% vis_ret= 73.1% peak=3.43MB
+    s6_island_gain6_k3        : C=  60.0 (0.206x v4 FAST) E= 64.0 CE= 120.0 (0.375x v4 FAST, 1.898x fl4 OVLP, 2.308x v6b) | segs_cut= 99.8% vis_ret= 17.0% peak=6.05MB
+  [src_rs_heldout | COLD_64M | VOID(1.500)] ctrl_v4: C=285.5 E=23.3 CE=308.4 segs=9,095,213 vis/n=0.3992 | fl4=51.9 lf8=38.6 v6b=47.8 ship=16.0
+    s1_occ_ratio_k6           : C= 168.0 (0.588x v4 FAST) E= 20.0 CE= 187.8 (0.609x v4 FAST, 3.619x fl4 SLOW, 3.927x v6b) | segs_cut= 60.5% vis_ret=100.6% peak=12.82MB
+    s2_bongard_kappa4_k6      : C=  63.7 (0.223x v4 FAST) E= 40.0 CE= 103.8 (0.337x v4 FAST, 2.001x fl4 SLOW, 2.172x v6b) | segs_cut= 99.2% vis_ret= 31.0% peak=6.16MB
+    s3_island_gain4_k4        : C=  64.0 (0.224x v4 FAST) E= 39.9 CE= 104.0 (0.337x v4 FAST, 2.004x fl4 SLOW, 2.175x v6b) | segs_cut= 98.2% vis_ret= 33.4% peak=6.33MB
+    s4_ablation_no_hc         : C=  99.9 (0.350x v4 FAST) E= 24.0 CE= 123.9 (0.402x v4 FAST, 2.388x fl4 SLOW, 2.592x v6b) | segs_cut= 88.2% vis_ret= 77.5% peak=8.08MB
+    s5_adaptive_rep           : C=  20.0 (0.070x v4 FAST) E= 24.0 CE=  44.0 (0.143x v4 FAST, 0.848x fl4 OVLP, 0.920x v6b) | segs_cut=100.0% vis_ret= 73.1% peak=3.43MB
+    s6_island_gain6_k3        : C=  56.0 (0.196x v4 FAST) E= 51.9 CE= 104.0 (0.337x v4 FAST, 2.004x fl4 SLOW, 2.174x v6b) | segs_cut= 99.8% vis_ret= 17.0% peak=6.05MB
+  [wikidata_heldout | WARM | VALID] ctrl_v4: C=1569.0 E=406.5 CE=1972.5 segs=36,280,629 vis/n=0.3165 | fl4=1555.1 lf8=1051.1 v6b=919.5 ship=375.2
+    s1_occ_ratio_k6           : C=1191.1 (0.759x v4 FAST) E=387.9 CE=1583.8 (0.803x v4 FAST, 1.018x fl4 OVLP, 1.722x v6b) | segs_cut= 64.5% vis_ret=100.0% peak=4.91MB
+    s2_bongard_kappa4_k6      : C=1120.5 (0.714x v4 FAST) E=387.8 CE=1494.0 (0.757x v4 FAST, 0.961x fl4 OVLP, 1.625x v6b) | segs_cut= 77.2% vis_ret= 99.6% peak=3.90MB
+    s3_island_gain4_k4        : C= 931.8 (0.594x v4 FAST) E=415.6 CE=1347.4 (0.683x v4 FAST, 0.866x fl4 OVLP, 1.465x v6b) | segs_cut= 82.6% vis_ret= 96.1% peak=3.68MB
+    s4_ablation_no_hc         : C=1152.8 (0.735x v4 OVLP) E=413.4 CE=1534.3 (0.778x v4 OVLP, 0.987x fl4 OVLP, 1.669x v6b) | segs_cut= 74.1% vis_ret= 99.9% peak=4.13MB
+    s5_adaptive_rep           : C= 817.9 (0.521x v4 FAST) E=438.0 CE=1246.4 (0.632x v4 OVLP, 0.801x fl4 OVLP, 1.356x v6b) | segs_cut= 87.2% vis_ret= 92.4% peak=3.43MB
+    s6_island_gain6_k3        : C= 760.0 (0.484x v4 FAST) E=503.5 CE=1262.1 (0.640x v4 FAST, 0.812x fl4 FAST, 1.373x v6b) | segs_cut= 89.8% vis_ret= 84.1% peak=3.38MB
+  [wikidata_heldout | COLD_64M | VALID] ctrl_v4: C=1578.6 E=399.2 CE=1980.4 segs=36,280,629 vis/n=0.3165 | fl4=1629.0 lf8=1078.8 v6b=947.8 ship=379.5
+    s1_occ_ratio_k6           : C=1201.7 (0.761x v4 FAST) E=402.5 CE=1590.7 (0.803x v4 FAST, 0.977x fl4 OVLP, 1.678x v6b) | segs_cut= 64.5% vis_ret=100.0% peak=4.91MB
+    s2_bongard_kappa4_k6      : C=1124.1 (0.712x v4 FAST) E=379.8 CE=1523.7 (0.769x v4 FAST, 0.935x fl4 OVLP, 1.608x v6b) | segs_cut= 77.2% vis_ret= 99.6% peak=3.90MB
+    s3_island_gain4_k4        : C= 943.4 (0.598x v4 FAST) E=426.7 CE=1364.8 (0.689x v4 FAST, 0.838x fl4 FAST, 1.440x v6b) | segs_cut= 82.6% vis_ret= 96.1% peak=3.68MB
+    s4_ablation_no_hc         : C=1139.8 (0.722x v4 FAST) E=399.2 CE=1533.5 (0.774x v4 FAST, 0.941x fl4 OVLP, 1.618x v6b) | segs_cut= 74.1% vis_ret= 99.9% peak=4.13MB
+    s5_adaptive_rep           : C= 802.2 (0.508x v4 FAST) E=460.0 CE=1261.8 (0.637x v4 FAST, 0.775x fl4 FAST, 1.331x v6b) | segs_cut= 87.2% vis_ret= 92.4% peak=3.43MB
+    s6_island_gain6_k3        : C= 767.4 (0.486x v4 FAST) E=537.6 CE=1287.4 (0.650x v4 FAST, 0.790x fl4 FAST, 1.358x v6b) | segs_cut= 89.8% vis_ret= 84.1% peak=3.38MB
+
+=== RULE D: Synthetic Guard Suite Audit (guard_random, guard_runs, guard_periodic) ===
+
+--- Guards (baseline) ---
+  [guard_periodic | WARM] fl4: C=0.00 CE=4.00 | v4: C=79.62 CE=80.03 segs=2,109,337 | v6b: CE=7.89
+    s1_occ_ratio_k6           : C= 12.00 (12003000.00x fl4) E= 4.00 CE= 15.96 (0.20x v4) segs=381,741 vis/n=0.9010 exact=1
+    s2_bongard_kappa4_k6      : C=  4.00 (4002000.00x fl4) E= 4.00 CE= 11.72 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  4.00 (4002000.00x fl4) E= 4.00 CE= 11.92 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  7.86 (7858000.00x fl4) E= 4.00 CE=  8.00 (0.10x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  4.00 (3997000.00x fl4) E= 4.00 CE=  8.00 (0.10x v4) segs=0 vis/n=0.5003 exact=1
+    s6_island_gain6_k3        : C=  7.63 (7634000.00x fl4) E= 3.99 CE= 11.12 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_periodic | COLD_64M] fl4: C=0.00 CE=3.99 | v4: C=80.01 CE=80.01 segs=2,109,337 | v6b: CE=7.99
+    s1_occ_ratio_k6           : C= 12.00 (12002000.00x fl4) E= 4.00 CE= 16.00 (0.20x v4) segs=381,741 vis/n=0.9010 exact=1
+    s2_bongard_kappa4_k6      : C=  8.00 (7998000.00x fl4) E= 3.99 CE= 11.99 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  4.00 (4003000.00x fl4) E= 4.01 CE= 11.99 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  3.98 (3982000.00x fl4) E= 7.44 CE= 11.92 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  4.00 (4001000.00x fl4) E= 3.99 CE=  7.81 (0.10x v4) segs=0 vis/n=0.5003 exact=1
+    s6_island_gain6_k3        : C=  7.33 (7332000.00x fl4) E= 3.56 CE= 11.03 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_random | WARM] fl4: C=0.00 CE=7.86 | v4: C=51.31 CE=55.41 segs=157,750 | v6b: CE=4.00
+    s1_occ_ratio_k6           : C=  4.04 (4038000.00x fl4) E= 4.00 CE= 11.23 (0.20x v4) segs=0 vis/n=1.0000 exact=1
+    s2_bongard_kappa4_k6      : C=  4.00 (3998000.00x fl4) E= 4.00 CE= 11.25 (0.20x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  4.00 (4005000.00x fl4) E= 4.00 CE= 10.75 (0.19x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  4.00 (4002000.00x fl4) E= 4.00 CE=  8.01 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  0.00 (0.00x fl4) E= 4.00 CE=  4.00 (0.07x v4) segs=0 vis/n=1.0000 exact=1
+    s6_island_gain6_k3        : C=  4.01 (4007000.00x fl4) E= 3.99 CE=  8.00 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_random | COLD_64M] fl4: C=3.99 CE=4.00 | v4: C=51.95 CE=55.97 segs=157,750 | v6b: CE=4.00
+    s1_occ_ratio_k6           : C=  7.99 (2.00x fl4) E= 3.99 CE=  8.00 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+    s2_bongard_kappa4_k6      : C=  7.99 (2.00x fl4) E= 4.00 CE= 11.99 (0.21x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  7.99 (2.00x fl4) E= 3.93 CE= 11.79 (0.21x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  7.99 (2.00x fl4) E= 4.00 CE= 11.99 (0.21x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  0.00 (0.00x fl4) E= 3.99 CE=  3.99 (0.07x v4) segs=0 vis/n=1.0000 exact=1
+    s6_island_gain6_k3        : C=  7.97 (2.00x fl4) E= 4.00 CE=  8.00 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_runs | WARM] fl4: C=0.00 CE=15.35 | v4: C=10.88 CE=12.00 segs=97,491 | v6b: CE=11.96
+    s1_occ_ratio_k6           : C= 12.14 (12141000.00x fl4) E= 0.00 CE= 15.90 (1.32x v4) segs=80,566 vis/n=0.2252 exact=1
+    s2_bongard_kappa4_k6      : C= 11.84 (11839000.00x fl4) E= 0.00 CE= 12.00 (1.00x v4) segs=80,566 vis/n=0.2252 exact=1
+    s3_island_gain4_k4        : C= 11.79 (11790000.00x fl4) E= 3.27 CE= 15.27 (1.27x v4) segs=40,068 vis/n=0.2579 exact=1
+    s4_ablation_no_hc         : C= 15.39 (15389000.00x fl4) E= 0.00 CE= 15.39 (1.28x v4) segs=80,566 vis/n=0.2252 exact=1
+    s5_adaptive_rep           : C= 11.18 (11181000.00x fl4) E= 4.00 CE= 15.08 (1.26x v4) segs=40,068 vis/n=0.2579 exact=1
+    s6_island_gain6_k3        : C=  4.01 (4009000.00x fl4) E= 7.68 CE= 11.98 (1.00x v4) segs=23,849 vis/n=0.3355 exact=1
+  [guard_runs | COLD_64M] fl4: C=3.99 CE=15.98 | v4: C=11.79 CE=11.99 segs=97,491 | v6b: CE=8.00
+    s1_occ_ratio_k6           : C=  8.00 (2.00x fl4) E= 4.00 CE= 15.84 (1.32x v4) segs=80,566 vis/n=0.2252 exact=1
+    s2_bongard_kappa4_k6      : C= 11.99 (3.00x fl4) E= 0.00 CE= 15.70 (1.31x v4) segs=80,566 vis/n=0.2252 exact=1
+    s3_island_gain4_k4        : C= 11.31 (2.83x fl4) E= 3.74 CE= 11.99 (1.00x v4) segs=40,068 vis/n=0.2579 exact=1
+    s4_ablation_no_hc         : C= 15.75 (3.94x fl4) E= 0.00 CE= 15.75 (1.31x v4) segs=80,566 vis/n=0.2252 exact=1
+    s5_adaptive_rep           : C=  7.99 (2.00x fl4) E= 3.98 CE= 11.99 (1.00x v4) segs=40,068 vis/n=0.2579 exact=1
+    s6_island_gain6_k3        : C=  8.00 (2.00x fl4) E= 0.00 CE= 11.99 (1.00x v4) segs=23,849 vis/n=0.3355 exact=1
+
+--- Guards (native) ---
+  [guard_periodic | WARM] fl4: C=0.00 CE=4.00 | v4: C=83.32 CE=83.89 segs=2,109,337 | v6b: CE=8.00
+    s1_occ_ratio_k6           : C= 15.99 (15992000.00x fl4) E= 3.99 CE= 19.98 (0.24x v4) segs=381,741 vis/n=0.9010 exact=1
+    s2_bongard_kappa4_k6      : C=  8.00 (8004000.00x fl4) E= 0.00 CE= 11.71 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  8.00 (8003000.00x fl4) E= 3.99 CE= 12.00 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  4.01 (4008000.00x fl4) E= 7.95 CE= 11.99 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  4.00 (3997000.00x fl4) E= 0.00 CE=  4.00 (0.05x v4) segs=0 vis/n=0.5003 exact=1
+    s6_island_gain6_k3        : C=  8.00 (8002000.00x fl4) E= 3.69 CE= 11.99 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_periodic | COLD_64M] fl4: C=0.00 CE=3.99 | v4: C=75.94 CE=79.93 segs=2,109,337 | v6b: CE=4.00
+    s1_occ_ratio_k6           : C= 11.80 (11803000.00x fl4) E= 7.72 CE= 15.99 (0.20x v4) segs=381,741 vis/n=0.9010 exact=1
+    s2_bongard_kappa4_k6      : C=  8.00 (7997000.00x fl4) E= 3.97 CE= 11.99 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  8.00 (7996000.00x fl4) E= 0.00 CE= 11.99 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  7.99 (7994000.00x fl4) E= 4.00 CE= 11.99 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  4.00 (3995000.00x fl4) E= 0.00 CE=  7.99 (0.10x v4) segs=0 vis/n=0.5003 exact=1
+    s6_island_gain6_k3        : C=  7.99 (7993000.00x fl4) E= 4.00 CE= 11.99 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_random | WARM] fl4: C=0.00 CE=4.00 | v4: C=52.00 CE=55.96 segs=157,750 | v6b: CE=4.00
+    s1_occ_ratio_k6           : C=  4.01 (4006000.00x fl4) E= 7.92 CE= 12.00 (0.21x v4) segs=0 vis/n=1.0000 exact=1
+    s2_bongard_kappa4_k6      : C=  4.00 (4002000.00x fl4) E= 4.00 CE=  8.02 (0.14x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  7.96 (7964000.00x fl4) E= 4.00 CE= 11.97 (0.21x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  4.49 (4487000.00x fl4) E= 4.00 CE= 11.97 (0.21x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  0.00 (0.00x fl4) E= 4.00 CE=  4.00 (0.07x v4) segs=0 vis/n=1.0000 exact=1
+    s6_island_gain6_k3        : C=  8.00 (7995000.00x fl4) E= 0.00 CE= 11.99 (0.21x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_random | COLD_64M] fl4: C=0.00 CE=3.99 | v4: C=51.95 CE=51.99 segs=157,750 | v6b: CE=4.00
+    s1_occ_ratio_k6           : C=  4.00 (3997000.00x fl4) E= 4.00 CE=  8.00 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s2_bongard_kappa4_k6      : C= 11.99 (11990000.00x fl4) E= 0.00 CE= 11.99 (0.23x v4) segs=0 vis/n=1.0000 exact=1
+    s3_island_gain4_k4        : C=  3.99 (3993000.00x fl4) E= 3.68 CE=  8.00 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s4_ablation_no_hc         : C=  8.00 (7995000.00x fl4) E= 0.00 CE=  8.00 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+    s5_adaptive_rep           : C=  0.00 (0.00x fl4) E= 3.99 CE=  4.00 (0.08x v4) segs=0 vis/n=1.0000 exact=1
+    s6_island_gain6_k3        : C=  3.99 (3993000.00x fl4) E= 4.03 CE=  8.02 (0.15x v4) segs=0 vis/n=1.0000 exact=1
+  [guard_runs | WARM] fl4: C=3.97 CE=12.00 | v4: C=8.01 CE=12.00 segs=97,491 | v6b: CE=8.00
+    s1_occ_ratio_k6           : C= 11.81 (2.97x fl4) E= 4.00 CE= 16.00 (1.33x v4) segs=80,566 vis/n=0.2252 exact=1
+    s2_bongard_kappa4_k6      : C= 11.99 (3.02x fl4) E= 0.00 CE= 12.00 (1.00x v4) segs=80,566 vis/n=0.2252 exact=1
+    s3_island_gain4_k4        : C=  8.07 (2.03x fl4) E= 4.00 CE= 12.00 (1.00x v4) segs=40,068 vis/n=0.2579 exact=1
+    s4_ablation_no_hc         : C= 11.99 (3.02x fl4) E= 4.00 CE= 12.00 (1.00x v4) segs=80,566 vis/n=0.2252 exact=1
+    s5_adaptive_rep           : C=  8.00 (2.01x fl4) E= 4.00 CE= 12.00 (1.00x v4) segs=40,068 vis/n=0.2579 exact=1
+    s6_island_gain6_k3        : C=  7.83 (1.97x fl4) E= 4.00 CE= 11.99 (1.00x v4) segs=23,849 vis/n=0.3355 exact=1
+  [guard_runs | COLD_64M] fl4: C=7.99 CE=15.99 | v4: C=7.96 CE=11.96 segs=97,491 | v6b: CE=8.00
+    s1_occ_ratio_k6           : C= 12.00 (1.50x fl4) E= 0.00 CE= 15.58 (1.30x v4) segs=80,566 vis/n=0.2252 exact=1
+    s2_bongard_kappa4_k6      : C= 12.00 (1.50x fl4) E= 0.00 CE= 15.98 (1.34x v4) segs=80,566 vis/n=0.2252 exact=1
+    s3_island_gain4_k4        : C=  7.99 (1.00x fl4) E= 4.00 CE= 11.99 (1.00x v4) segs=40,068 vis/n=0.2579 exact=1
+    s4_ablation_no_hc         : C= 12.00 (1.50x fl4) E= 3.99 CE= 15.95 (1.33x v4) segs=80,566 vis/n=0.2252 exact=1
+    s5_adaptive_rep           : C= 11.97 (1.50x fl4) E= 0.00 CE= 11.99 (1.00x v4) segs=40,068 vis/n=0.2579 exact=1
+    s6_island_gain6_k3        : C=  8.00 (1.00x fl4) E= 4.00 CE= 11.99 (1.00x v4) segs=23,849 vis/n=0.3355 exact=1
+
+=== SYNTHETIC CONTROLLED DISCRIMINATION (E1a vs E1b vs E2) ===
+  KappaGte:16:1 (uses m=r_c+h_c)      : E1a=PRUNE | E1b=PRUNE | E2=KEEP
+  RcKappaGte:16:1 (ablation r_c-only) : E1a=PRUNE | E1b=KEEP | E2=KEEP
+  HcEqZero (Corollary 1)              : E1a=KEEP | E1b=PRUNE | E2=KEEP
+  HcLteMcRatio:1:2 (h_c <= m/2)       : E1a=KEEP | E1b=PRUNE | E2=KEEP
+  HcLteRcRatio:1:1 (h_c <= r_c)       : E1a=KEEP | E1b=PRUNE | E2=KEEP

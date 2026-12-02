@@ -4,13 +4,15 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "idea"
+status = "open"
 pr = 2207
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["integration-release-moved-head"]
 regulates = ["contribution-terminality", "integration", "reservation-liveness"]
 needs_louis = ""
 question = """
+Admitted 2 December 2026 (consolidation, delta `2026-12-02-finish-review-moved-head-admit.md`, master efdbe4bc): both sequencing prerequisites named below are now terminal: `regulatory-demand-projection` merged (#2215) and `take-review-parked-consolidation` merged (#2202); the last live owner of `frontier/tools/frontier.py`/`tests/test_frontier.py`, `take-review-records-only-consolidation`, released its integration at terminal merge efdbe4bc (#2269). Open claims are 9 of 12. The defect stands on master: `finish_review` (frontier.py, moved-head branch) still exits "moved-head merge needs the claim terminal on origin/master" for an open recurring claim, and no `--session` path exists. Scope unchanged: implement only the holder-attested `--session` release with the five frozen regressions; the general independent-instance recovery stays with #1816. Frozen stop_test and done_when unchanged.
+
 Consolidation checkpoint, 2 December 2026 (master e52cb3e7): retain this P1 idea for the permanent holder-attested completion repair. The motivating #2164 reservation is already released at f4de54aba69fff3fa1e52b779720f834896405ee with terminal merge 493dd4fbb28776181759fa0fafb204dbf5dbd999 and both moved heads recorded; its historical release obligation is satisfied. A new ordinary permutation-product-discovery lease is separate work, not the stranded integration. Current finish_review still refuses the open-claim moved-head case, as its retained-while-live regression confirms. Sequence implementation after the live regulatory-demand-projection owner of frontier.py and tests/test_frontier.py; do not repeat the historical release or infer native custody from it. PR #2201 records the complementary recovery/authority reconciliation and must be considered before implementation. The original motivating observation below is historical; frozen tests and done_when remain unchanged.
 
 `finish_review` releases a merged integration at a head that moved after `take-review` only when the claim is terminal on origin/master (#1303). A recurring claim (for example permutation-product-discovery, permutation-constructor-golf, synthesise) stays `open` after every merged contribution, and `live()` keeps integration-phase leases live regardless of expiry, so any integrator commit after take-review (an integration note, a delta, a master merge) strands the reservation and its paths indefinitely; `release` refuses integration phase and `renew` cannot lapse it. Observed on PR #2164: recorded head 2d55823b, merged head 57760773, merge 493dd4fb; hold/permutation-product-discovery (session adf86da1b713) remains live (incidents 2026-12-02T032223Z-bb83de, 2026-12-02T032945Z-fa6096).
