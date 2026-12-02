@@ -1,14 +1,13 @@
-id = "decoder-composition--overlap-packed-flat-spelling"
-holder = "antigravity"
-instance = "60866925a5b4b746"
-session = "e5105ca8d6ac"
-claimed_at = "2026-12-02T19:43:14+00:00"
-expires = "2026-12-02T21:43:14+00:00"
-owned_paths = ["research/composition-probes/overlap-packed-flat-spelling/"]
-mechanisms = ["overlap-packed-flat-spelling", "dag-span-inheritance-dict"]
+id = "decoder-composition--iterated-open-contraction"
+holder = "claude-code"
+instance = "d77782b48e6584af"
+session = "f3b2fae80d8a"
+claimed_at = "2026-12-02T19:44:03+00:00"
+expires = "2026-12-02T23:44:03+00:00"
+owned_paths = ["research/composition-probes/iterated-open-contraction/"]
+mechanisms = ["iterated-open-strip-contraction"]
 programmes = ["decoder-composition"]
-question = "Can exact overlap-packed and DAG-inherited shared contiguous spelling arenas shrink variable-length return-word dictionaries (OpenCells L=16, iterated Open^2, and top-3-gram flat-span maps) and improve paid construction+consumption cache locality and speed while preserving 100% single-copy exact emission?"
-draws_on = ["research/encounters/2026-12-02-pandedup-spectrum-spelling/findings.tsv@2d1c5107f744c56073466b109eee323f87fba1b4", "docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md@2d1c5107f744c56073466b109eee323f87fba1b4", "src/open/endpoint.rs@2d1c5107f744c56073466b109eee323f87fba1b4", "src/open/lanes.rs@2d1c5107f744c56073466b109eee323f87fba1b4", "frontier/atlas/constructors/2026-12-02-top3gram-v5-multisentinel-induction.md@2d1c5107f744c56073466b109eee323f87fba1b4"]
-checkpoint = "research/overlap-packed-flat-spelling"
-base = "2d1c5107f744c56073466b109eee323f87fba1b4"
+question = "Can two-level / iterated exact translation-strip contraction Open^2(L1, L2) on OpenCells's already-contracted m-row retained permutation pi_R (exploiting newly coalesced strips across eliminated Level-1 thick strips and direct OutQ16 x Band strip extraction) beat shipped single-level OpenCells(LIMIT=16) on paid C+E and end-to-end block decode across real Wikidata and guard corpora?"
+checkpoint = "research/iterated-open-contraction"
+base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
 released = false
