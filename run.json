@@ -1,15 +1,15 @@
 {
-  "archived": 11,
+  "archived": 13,
   "attempts": 0,
   "blocked": 2,
   "custodian": "9a4122f2acfb91dc",
   "custody_deadline": "2026-12-02T18:51:23Z",
   "mode": "swarm",
-  "reason": "checkpoint 18:47Z: no new departures; 11 archived; 2 blocked by PR-creation permission denial; 7 working or awaiting PR CI; native archives=11; verified terminal retirements=0; outstanding custody=9",
+  "reason": "custody deadline 18:51Z reached; requested 20, started 20, refused 0; native archives=13; verified terminal retirements=0; outstanding custody=7 left unarchived: 2 completed but blocked holding live claims after PR-creation permission denial (pushed branches research/open-buffer-zero-fill, record/u8-handover-current; incident 2026-12-02T170758Z-ce4b1c); 5 still integrating, waiting on PR CI (PRs #2318, #2328, #2339, #2341 and one on research/rle1-inplace-shift), one with unpushed_work=true mid-task; PR-triggered CI outage since ~16:49Z per incidents 2026-12-02T170414Z-645052, 173500Z-a71c3e, 174221Z-8725e6, 175100Z-af4e08. No refill.",
   "requested": 20,
   "started": 20,
   "started_at": "2026-12-02T16:51:23Z",
-  "state": "active",
-  "unarchived": 9,
-  "updated_at": "2026-12-02T18:46:58Z"
+  "state": "stopped",
+  "unarchived": 7,
+  "updated_at": "2026-12-02T18:54:18Z"
 }
