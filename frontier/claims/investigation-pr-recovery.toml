@@ -1,0 +1,24 @@
+id = "investigation-pr-recovery"
+title = "Recovery projection judges a programme investigation's PR by its lease, not by a claim card it never has"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # CODE RED: 13 of 17 brief obstructions are investigation PRs misread as unregistered claims
+status = "idea"
+pr = 0
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+mechanisms = ["investigation-integration-projection"]
+needs_louis = ""
+question = """
+Sequencing: `frontier/tools/pressure_relief.py` and `tests/test_pressure_relief.py` are reserved by the parked `bootstrap-recovery-admission` integration (PR #2291, flagged for repair); acquire this after that hold releases or narrows. Until then a released investigation is re-acquired directly with `frontier.py claim PROGRAMME --investigation SLUG --mechanism M --question Q` (mechanisms and question as on its released lease), which carries its open PRs into integration.
+`pressure_relief.integration_action` looks a PR's `Claim:` header up in the claim cards and, when absent, returns `blocked: claim X not on master; reconcile registration and PR lineage`. A programme investigation `<programme>--<slug>` never has a card: its lease on `hold/<programme>--<slug>` is its only record (frontier.py `split_investigation`, `claim_investigation`; `check_pr_lineage` and the review list already accept it). Observed 2 December ~17:00 UTC: brief's CODE RED lists 17 obstructions, 13 of them investigation PRs (#2296 #2298 #2300 #2301 #2303 #2304 #2305 #2311 #2312 #2315 #2316 #2318 #2319). Three are live (held, should not be obstructions); ten have released leases with the PR still open (genuine orphans) for which the brief advertises no remedy, though `claim PROGRAMME --investigation SLUG` re-acquires a released investigation and carries its PRs. Fix: classify an investigation header inside a known open programme by its lease: malformed -> blocked; live and not parked -> held; dead-ended -> blocked; programme not open / needs_louis / missing capability -> blocked/external; otherwise eligible with the exact re-acquisition command (mechanisms and question as recorded on the lease).
+"""
+why = """
+A false CODE RED both hides the real obstructions and strands ten finished research PRs with no advertised acquisition path. Every fresh peer reads the same misdiagnosis.
+"""
+stop_test = """
+Frozen before the fix, hermetic in tests/test_pressure_relief.py: (1) an investigation PR whose lease is live is `held` and raises no structural signal; (2) a released lease yields `eligible` naming `frontier.py claim PROGRAMME --investigation SLUG --mechanism M`; (3) a malformed lease is `blocked`; (4) an investigation of an unknown or non-programme prefix keeps the existing `not on master` block; (5) a programme that is not open blocks; (6) the full tests/test_pressure_relief.py and tests/test_frontier.py pass.
+"""
+done_when = "Merged with exact-head checks; fresh brief no longer lists live investigation PRs as obstructions and names the re-acquisition remedy for released ones."
+premises = ["frontier/tools/pressure_relief.py", "frontier/tools/frontier.py"]
+links = []
