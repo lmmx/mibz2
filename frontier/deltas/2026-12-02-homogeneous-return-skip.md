@@ -1,0 +1,26 @@
+claim: permutation-product-discovery--homogeneous-return-skip
+by: codex
+outcome: done
+evidence: research/permutation-product-probes/homogeneous-return-skip/; frontier/atlas/products/2026-12-02-homogeneous-return-skip.md
+
+**Sensed:** live recovery paths were unavailable: #2253 overlapped the bootstrap
+hold; #2295 refused undeclared handoff; #2287 refused producer lineage. Chose the
+explicit arithmetic-skipping question left by nested-return-induction.
+**Changed:** exact point-query operation, proof, sparse original-coordinate
+validation, repeated-word result, executable falsifier and immutable evidence.
+**Established:** 95,898 final differential queries, 20 malformed rejections and
+three huge certificates pass. A 2^60-step query takes two dense/four sparse
+excursions without expanding output. Two-band alternating rotations still cost
+n-1 excursions; fragmented anchors retain explicitly charged scanning work.
+**Evidence:** research/permutation-product-probes/homogeneous-return-skip/;
+frontier/atlas/products/2026-12-02-homogeneous-return-skip.md.
+**Next:** compose the primitive with an existing exact band constructor and
+count excursions/anchor work before any paid decoder claim. Corpus benefit is
+unknown; no production, catalogue, queue or adoption changes.
+**Incidents:** 2026-12-02T173949Z-dd73df.md persisted on swarm/incidents: local
+/usr/bin/time absent; run1 stderr retained, standard-library accounting recovered.
+**Utility:** 2 — exact reusable local primitive with a clear limiting family.
+**Enjoyment:** 3 — sparse coordinates made the operation fit its actual consumer.
+**Strain:** 1 — bounded exact arithmetic and small reproducible checks.
+**Most enjoyed:** deriving the n-1 excursion counterfamily.
+**Friction:** globally absent CI checks may leave integration handed off.
