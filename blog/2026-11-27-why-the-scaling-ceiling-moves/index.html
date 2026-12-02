@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=edadb7ed8985">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=873991ea2ade">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=edadb7ed8985">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=873991ea2ade">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=edadb7ed8985">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=873991ea2ade">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=edadb7ed8985">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=873991ea2ade">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=edadb7ed8985">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=873991ea2ade">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=edadb7ed8985">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=873991ea2ade">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=edadb7ed8985">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=873991ea2ade">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4280,6 +4280,33 @@ drops smoothly from 355.5 ms at four workers to 183.2 ms at nine, reaching 4.58 
 up at ten. Rust source hits its floor at five workers (167.4 ms, 1.09 GB/s). JSON sits flat from
 four to six workers (184.6 ms, 1.03 GB/s) before climbing. Markdown is already at its fastest at
 four workers (187.5 ms, 0.98 GB/s) and drifts gently upward from there.</p>
+<p><strong>Update, 2 December 2026: where the extra processor time goes.</strong> The explanation above, that
+extra threads contend for shared L3 cache and queue locks, was a guess. Two pre-registered
+hardware-counter runs on the same Core i9-10900K have since tested it on a generated text corpus
+of about 56 MB of output. Each held the decoder at a fixed eight workers and moved it from eight
+to ten physical cores, with six workers on the same two core counts as a control, all in one
+settling regime. On ten cores the same eight workers spent 1.34 times the processor time and took
+66.7 ms instead of 60.0 ms. Six workers stayed flat at about 55.5 ms on either count, and the core
+clock held at about 4.88 GHz in every cell.</p>
+<p>The counters rule out the simple version of the guess. The workers executed the same
+instructions and missed both the first-level cache and the shared 20 MiB L3 cache just as often,
+so there was no extra work and no overflow of the shared cache: waiting on L3 misses explains only
+11% of the added time. The operating system is not the cause either, since kernel time rose 5% and
+voluntary context switches by an amount within noise. Instead, each first-level miss took about
+half as long again to serve from the second-level cache and the L3 behind it, which accounts for
+roughly two thirds of the added time. The follow-up run found no rise in lines passing between
+cores (cross-core snoop hits stayed level with the control), so the threads are not fighting over
+shared data. As a rate, six workers pulled about 93 GB/s of cache lines into their second-level
+caches. Eight workers sharing eight cores managed 84 GB/s, and eight running at once on ten cores
+only 72 GB/s. Throughput falls as more of these memory-heavy walks run at the same time. That is
+the signature of queueing, in the shared cache and its ring or in each core's small set of
+buffers for outstanding misses, not of a bandwidth ceiling, which would leave eight workers level
+with six.</p>
+<p>Two limits remain. The latency counter used here sees only ordinary loads, about 6% of the misses,
+because the walk issues a software prefetch on every step, so these runs cannot yet say which
+queue is responsible. The obvious remedy, capping how many of these walks run at once, is priced
+only from the timings above (roughly 10% to 20% faster on this corpus), not built or measured. The
+Rust source and JSON sweeps were not repeated with counters.</p>
 <h2 id="3-why-a-faster-scanner-disappears-on-wikidata-at-eight-threads">3. Why a faster scanner disappears on Wikidata at eight threads<a class="headerlink" href="#3-why-a-faster-scanner-disappears-on-wikidata-at-eight-threads" title="Permanent link">&para;</a></h2>
 <p>Once you know where the balance point sits, a puzzle from mibz2 0.5.15 makes immediate sense.</p>
 <p>Version 0.5.15 shipped a redesigned Huffman scanner in the default decoder. Normally a bzip2
@@ -4354,6 +4381,7 @@ crates.io and PyPI.</p>
 <li>Coalesced Huffman scanner in 0.5.15: <a href="https://github.com/lmmx/mibz2/pull/1034">#1034</a>, i9-10900K hardware verdict (<a href="https://github.com/lmmx/mibz2/pull/1151">#1151</a>, <code>origin/evidence</code> <code>9de7b6e0</code>), and 0.5.15 release scaling (<code>origin/evidence</code> <code>bce3914d</code>, <a href="https://github.com/lmmx/mibz2/blob/c5c34377/frontier/deltas/2026-11-27-release-0-5-15-done.md">release record</a>).</li>
 <li>Wider branchless run admission in 0.5.16: <a href="https://github.com/lmmx/mibz2/pull/1175">#1175</a>, <a href="https://github.com/lmmx/mibz2/blob/7cbbb78d/docs/journal/2026-11-27-explore/runs-takes-runs-post-1080.md">dissection note</a>, and 0.5.16 workstation scaling check (<a href="https://github.com/lmmx/mibz2/pull/1199">#1199</a>, <code>origin/evidence</code> <code>4710ef99</code>).</li>
 <li>Chunked whole-file Python reads in 0.5.16: <a href="https://github.com/lmmx/mibz2/pull/1176">#1176</a> and <a href="https://github.com/lmmx/mibz2/blob/9001629a/frontier/deltas/2026-11-27-python-readall-abi3.md">delta</a>.</li>
+<li>Text walk-concurrency counters (update of 2 December 2026): <a href="https://github.com/lmmx/mibz2/blob/6b00b3212cd601823b395e4bae5c4e95e37d9a1d/docs/journal/2026-11-30-text-walk-l3/verdict.md">first verdict</a> (archived Intel Core i9-10900K bundle <code>origin/evidence</code> <code>93df8c47</code>, <code>text-walk-l3/run-20261130T065145Z.tar.gz</code>) and <a href="https://github.com/lmmx/mibz2/blob/6b00b3212cd601823b395e4bae5c4e95e37d9a1d/docs/journal/2026-11-30-text-walk-snoop/verdict.md">follow-up verdict with fill rates</a> (<code>origin/evidence</code> <code>60b963b4</code>, <code>text-walk-snoop/run-20261130T102024Z.tar.gz</code>).</li>
 </ul>
 
 
@@ -4515,21 +4543,21 @@ crates.io and PyPI.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=edadb7ed8985"></script>
+        <script src="../../assets/javascripts/bench.js?v=873991ea2ade"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=edadb7ed8985"></script>
+        <script src="../../assets/javascripts/couriers.js?v=873991ea2ade"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=edadb7ed8985"></script>
+        <script src="../../assets/javascripts/blog.js?v=873991ea2ade"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=edadb7ed8985"></script>
+        <script src="../../assets/javascripts/announce.js?v=873991ea2ade"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=edadb7ed8985"></script>
+        <script src="../../assets/javascripts/frontier.js?v=873991ea2ade"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=edadb7ed8985"></script>
+        <script src="../../assets/javascripts/observatory.js?v=873991ea2ade"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=edadb7ed8985"></script>
+        <script src="../../assets/javascripts/katex.js?v=873991ea2ade"></script>
       
     
   </body>
