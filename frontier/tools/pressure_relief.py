@@ -388,8 +388,9 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
                        shape=None, card=None, ancestry=None, merged_prs=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
-    `shape` is True when the exact diff is admission-shaped (the claim's own card plus
-    records, `frontier.admission_shaped`), False for an implementation, None unobserved.
+    `shape` is True when the exact diff is consolidation-shaped (the claim's own card plus
+    records, or records alone, `frontier.consolidation_shaped`), False for an implementation,
+    None unobserved.
     `card` is the linked claim's card at the exact head (`head_card`; {} when absent), None
     unobserved. When observed it is judged as take-review judges it (`head_declares`): a
     live producer hold with an undeclared head card is held; a released, expired, absent
@@ -794,11 +795,12 @@ def observe(*, limit=12, queue_state=None, f=None):
         if not valid:
             continue
         observed[number] = (head, base, f.claim_header(pr.get("body")), pr.get("draft"))
-        if hasattr(f, "pr_paths") and hasattr(f, "admission_shaped"):
+        if hasattr(f, "pr_paths") and hasattr(f, "consolidation_shaped"):
             changed = f.pr_paths(number, head)
             if changed is not None:
-                OBSERVED_SHAPES[(number, head)] = f.admission_shaped(
-                    f.claim_header(pr.get("body")), changed)
+                OBSERVED_SHAPES[(number, head)] = f.consolidation_shaped(
+                    f.claim_header(pr.get("body")), changed,
+                    f.trunk_card_path(f.claim_header(pr.get("body"))))
         cid = f.claim_header(pr.get("body"))
         card = head_card(f, head, cid)
         OBSERVED_HEAD_CARDS[(number, head)] = card

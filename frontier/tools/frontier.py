@@ -1635,6 +1635,21 @@ def admission_shaped(cid, paths, card=_ANY_CARD):
     )
 
 
+def consolidation_shaped(cid, paths, card=_ANY_CARD):
+    """A card decision or a records-only receipt, with the same card identity guard.
+
+    Keep admission_shaped's card-changing contract: a retain receipt need not edit
+    the card (and doing so can invalidate its frozen obligation fingerprint).
+    """
+    if admission_shaped(cid, paths, card):
+        return True
+    if not paths or not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+        return False
+    if card is not _ANY_CARD and card not in _card_paths(cid):
+        return False
+    return all(path.startswith(ADMISSION_RECORD_PREFIXES) for path in paths)
+
+
 def take_review(cid, number, head, by, hours, *, recover=False):
     """Transfer a live claim reservation, or resume a released/expired PR claim into integration.
 
@@ -1652,7 +1667,7 @@ def take_review(cid, number, head, by, hours, *, recover=False):
     _fetch_master(strict=True)
     trunk = _trunk_item(cid)
     # An unadmitted (idea/blocked) claim's PR is integrable here only when it is the
-    # claim's own consolidation: card plus records. Its implementation PR instead
+    # claim's own consolidation: card plus records, or records alone. Implementation
     # needs admission first (`claim ID --consolidate`), never a review lease.
     admission = trunk.get("status") in ("idea", "blocked") and not trunk.get("needs_louis")
     orphan_recovery = False
@@ -1661,7 +1676,7 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         if paths is None:
             sys.exit(f"cannot read PR #{number}'s exact diff; refusing integration transition")
         card_path = trunk_card_path(cid)
-        if not admission_shaped(cid, paths, card_path):
+        if not consolidation_shaped(cid, paths, card_path):
             sys.exit(f"{cid} is {trunk.get('status')}: PR #{number} implements an unadmitted claim; "
                      f"admit it first with `frontier.py claim {cid} --consolidate`")
         rc, body = git("show", f"{head}:{card_path}")
@@ -5736,7 +5751,7 @@ def claim(cid, by, hours, consolidate=False):
             card_path = trunk_card_path(cid)
             for pr in mine_prs:
                 paths = pr_paths(pr["number"], pr["head"]["sha"])
-                if paths is None or card_path is None or admission_shaped(cid, paths, card_path):
+                if paths is None or card_path is None or consolidation_shaped(cid, paths, card_path):
                     detail = (" (exact diff unreadable)" if paths is None
                               else " (trunk card location unreadable)" if card_path is None else "")
                     sys.exit(f"{cid} already has a pending consolidation PR #{pr['number']}"
@@ -6734,11 +6749,11 @@ def main(argv):
         _fetch_master(strict=True)
         c = item(cid, fetch=False, required=False)
         # A consolidation hold decides the card, not its work. Its own exact-head
-        # integration of a card-plus-records PR (take-review's only admission path) is that
+        # integration of a consolidation-shaped PR (take-review's admission path) is that
         # decision, whatever status it leaves; anything else under it is implementation.
         consolidating = (lease.get("phase") == "integration"
-                         and admission_shaped(cid, pr_paths(lease["pr"], lease["pr_head"]),
-                                              trunk_card_path(cid)))
+                         and consolidation_shaped(cid, pr_paths(lease["pr"], lease["pr_head"]),
+                                                  trunk_card_path(cid)))
         if (lease.get("purpose") == "consolidation" and c.get("status") != "open"
                 and not consolidating):
             sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "

@@ -7252,6 +7252,87 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
         self.assertFalse(mod.admission_shaped(cid, [blog], card=None))
         self.assertFalse(mod.admission_shaped(cid, [claim], card=None))
 
+    def test_records_only_consolidations_acquire_and_verify(self) -> None:
+        # PR #2223's unchanged-card retain receipt, plus incident and blocked cases.
+        cases = (("idea-one", "deltas"), (self.CID, "incidents"),
+                 (self.BLOCKED_CID, "deltas"))
+        for number, (cid, directory) in enumerate(cases, 90):
+            with self.subTest(cid=cid, directory=directory):
+                def edit(repo):
+                    path = repo / "frontier" / directory / f"receipt-{number}.md"
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(f"claim: {cid}\n")
+
+                head, pr = self._pr(number, edit, cid=cid)
+                mod = self._mod(f"integrator-{number}", [pr])
+                with mock.patch.object(mod, "read_pr", return_value=pr):
+                    mod.take_review(cid, number, head, "integrator", 1)
+                    lease = mod.holds()[cid][1]
+                    self.assertEqual((lease["phase"], lease["purpose"], lease["pr_head"]),
+                                     ("integration", "consolidation", head))
+                    self.assertEqual(mod.main(["frontier", "verify", cid,
+                                              "--session", lease["session"]]), 0)
+                    # Losing exact diff evidence also refuses verification.
+                    with mock.patch.object(mod, "pr_paths", return_value=None):
+                        with self.assertRaisesRegex(SystemExit, "consolidation hold decides"):
+                            mod.main(["frontier", "verify", cid,
+                                      "--session", lease["session"]])
+
+    def test_records_only_pending_consolidation_is_not_duplicated(self) -> None:
+        _, pr = self._pr(93, lambda repo: self._delta(repo, "idea-one"), cid="idea-one")
+        mod = self._mod("consolidator-records", [pr])
+        with self.assertRaisesRegex(SystemExit, "pending consolidation PR #93"):
+            mod.claim("idea-one", "consolidator", 1, consolidate=True)
+        self.assertNotIn("idea-one", mod.holds())
+
+    def test_records_only_shape_preserves_identity_and_nonempty_guards(self) -> None:
+        mod = _load_frontier_module(REPO_ROOT)
+        cid = "idea-one"
+        records = ["frontier/deltas/retain.md", "frontier/incidents/receipt.md"]
+        card = f"frontier/claims/{cid}.toml"
+        self.assertTrue(mod.consolidation_shaped(cid, records, card))
+        self.assertFalse(mod.admission_shaped(cid, records, card))
+        for paths in (None, [], [*records, "frontier/claims/other.toml"],
+                      [*records, card, "frontier/tools/frontier.py"],
+                      [*records, "frontier/surface.tsv"]):
+            self.assertFalse(mod.consolidation_shaped(cid, paths, card), paths)
+        for wrong_card in (None, "frontier/claims/other.toml"):
+            self.assertFalse(mod.consolidation_shaped(cid, records, wrong_card))
+        for bad_cid in (None, "../escape", ""):
+            self.assertFalse(mod.consolidation_shaped(bad_cid, records))
+
+    def test_records_only_take_review_refuses_unknown_empty_or_missing_card(self) -> None:
+        head, pr = self._pr(94, lambda repo: self._delta(repo, "idea-one"), cid="idea-one")
+        mod = self._mod("integrator-unknown-records", [pr])
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            for paths, message in ((None, "cannot read"), ([], "implements an unadmitted")):
+                with mock.patch.object(mod, "pr_paths", return_value=paths):
+                    with self.assertRaisesRegex(SystemExit, message):
+                        mod.take_review("idea-one", 94, head, "integrator", 1)
+            with mock.patch.object(mod, "trunk_card_path", return_value=None):
+                with self.assertRaisesRegex(SystemExit, "implements an unadmitted"):
+                    mod.take_review("idea-one", 94, head, "integrator", 1)
+        self.assertNotIn("idea-one", mod.holds())
+
+    def test_recovery_observes_records_only_as_consolidation(self) -> None:
+        with mock.patch.object(sys, "path", [str(REPO_ROOT / "frontier" / "tools"), *sys.path]):
+            import pressure_relief as pressure
+        head, pr = self._pr(95, lambda repo: self._delta(repo, "idea-one"), cid="idea-one")
+        mod = self._mod("sensor-records", [pr])
+        pr["base"]["sha"] = mod.git("rev-parse", "origin/master")[1]
+        with mock.patch("shutil.which", return_value=None), \
+             mock.patch.object(pressure, "workstation_ledger", return_value={"state": "clear"}):
+            _, _, fresh = pressure.observe(f=mod, queue_state={})
+        self.assertTrue(fresh)
+        self.assertTrue(pressure.OBSERVED_SHAPES[(95, head)])
+        action = pressure.integration_action(
+            95, head, "idea-one", claims={"idea-one": mod._trunk_item("idea-one")},
+            all_holds={}, live=mod.live, can={"shell"},
+            shape=pressure.OBSERVED_SHAPES[(95, head)],
+            card=pressure.OBSERVED_HEAD_CARDS[(95, head)])
+        self.assertEqual(action.state, "eligible")
+        self.assertIn("take-review", action.reason)
+
     def test_take_review_admits_idea_and_blocked_blog_card(self) -> None:
         head_idea, pr_idea = self._pr(70, self._admit_blog(self.CID, "idea"), cid=self.CID)
         head_blk, pr_blk = self._pr(
