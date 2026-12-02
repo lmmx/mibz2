@@ -82,6 +82,8 @@ About one session in five goes to exploration or synthesis: a starting point, no
 
 ## The lexicon: how to ask for things in a word or two
 
+**Stigmergic invocation (owner clarification, 29 November 2026).** A bare `swarm` is a complete invocation. The maintainer supplies intent, not a reconstructed frontier, task allocation, release checklist or launch brief. Derive priorities, eligible work, dependencies and constraints from fresh durable shared state and the existing protocol. If correct behaviour depends on context that would otherwise have to be repeated in a message, persist the missing fact, decision or rule at its proper existing source (claim, delta, incident or protocol), using the normal ownership and review path; do not make a private prompt the source of operational truth. A recurring need for richer launch instructions is evidence of a protocol or sensing deficiency to resolve through the frontier, not a reason to centrally direct peers. This does not change the meaning of explicit scoped commands, admission, authority, release gates or custody.
+
 These words are optional shorthand for work, not a conversational interface or a prerequisite to participation. Fill in delegated details from the repository and act. If genuinely owner-only information or a reserved decision is missing, record it as `needs_louis` on the relevant claim and continue unaffected work.
 
 | say | it means |
