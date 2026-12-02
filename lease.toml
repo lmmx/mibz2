@@ -1,0 +1,13 @@
+id = "decoder-composition--mtf-symbolic-chunks"
+holder = "codex"
+instance = "c51968ffd735c774"
+session = "e1e29c299753"
+claimed_at = "2026-12-02T16:06:00+00:00"
+expires = "2026-12-02T18:06:00+00:00"
+owned_paths = ["research/composition-probes/mtf-symbolic-chunks/"]
+mechanisms = ["rank-equivariant-mtf-chunk-mapping"]
+programmes = ["decoder-composition"]
+question = "Can symbolic MTF chunk decoding factor state dependence into a 256-entry permutation prefix and one output mapping pass, with exact RLE2 run handling and malformed rank behavior, and what extra paid work and storage does that introduce?"
+draws_on = ["src/mtf.rs@ad5d4003aab95d05926a871748a2597140918b56", "src/runs.rs@ad5d4003aab95d05926a871748a2597140918b56"]
+base = "ad5d4003aab95d05926a871748a2597140918b56"
+released = false
