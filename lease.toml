@@ -1,9 +1,9 @@
-id = "permutation-atlas-valuation"
+id = "flux-equivalent-peer-custody"
 holder = "antigravity"
-instance = "6131a705cb8d6187"
-session = "9cf83bdcc27a"
-claimed_at = "2026-12-02T01:41:25+00:00"
-expires = "2026-12-02T09:41:25+00:00"
+instance = "0010233469e7016a"
+session = "58072fa4b806"
+claimed_at = "2026-12-02T01:41:58+00:00"
+expires = "2026-12-02T09:41:58+00:00"
 owned_paths = []
 mechanisms = []
 base = "6dadb1630b66595778abf9dfc12c797a7e37ee1a"
