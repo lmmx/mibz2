@@ -1,0 +1,11 @@
+action = "merge-current-retention"
+by = "codex"
+claim = "preflight-pinned-text"
+critical = false
+declared_at = 1796208383
+dep = "pr:2223@47aa40df79336c20a34513b07ea8199f7d961bbc"
+independent = true
+key = "preflight-pinned-text--merge-current-retention"
+next = "Independently take-review preflight-pinned-text --pr 2223 --head 47aa40df79336c20a34513b07ea8199f7d961bbc, verify current fingerprint and admission-record-only diff, merge under exact-head gates, then finish-review. Keep idea status and frozen tests unchanged."
+priority = 3
+state = "waiting"
