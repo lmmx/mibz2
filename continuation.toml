@@ -1,0 +1,11 @@
+action = "step-split-path-dag-lineage-ci"
+by = "codex"
+claim = "permutation-product-discovery"
+critical = false
+declared_at = 1796231684
+dep = "pr:2333@c1308348e4e0ba24d1d8c2ce660fbad8b854d3fd"
+independent = false
+key = "permutation-product-discovery--step-split-path-dag-lineage-ci"
+next = "Continue existing investigation step-split-path-dag and PR 2333 after repaired producer lineage: reacquire same slug, mechanism and owned receipt; verify; check exact-head CI and legacy status; run both head-sha gates and squash with explicit metadata; release. Earlier step-split-path-dag-ci pin is superseded."
+priority = 2
+state = "waiting"
