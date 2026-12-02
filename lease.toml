@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--rotation-return-floor-sum"
+holder = "codex"
+instance = "2ea471f9ed282e96"
+session = "886a3dea750e"
+claimed_at = "2026-12-02T17:02:34+00:00"
+expires = "2026-12-02T18:32:34+00:00"
+owned_paths = ["research/permutation-product-probes/rotation-return-floor-sum/", "frontier/atlas/products/2026-12-02-rotation-return-floor-sum.md"]
+mechanisms = ["modular-hit-count-return-constructor"]
+programmes = ["permutation-product-discovery"]
+question = "Can floor-sum hit counts construct exact labelled first-return bands for constant-labelled modular rotations onto one interval without row traversal or all-row stopped-power intermediates, including non-coprime cycles and huge coordinates?"
+draws_on = ["frontier/atlas/products/2026-12-02-return-aware-band-doubling.md@b8bb258154330eb9c7de0265ede431b382117318", "frontier/atlas/products/2026-12-02-nested-return-induction.md@b8bb258154330eb9c7de0265ede431b382117318"]
+checkpoint = "research/rotation-return-floor-sum"
+base = "b8bb258154330eb9c7de0265ede431b382117318"
+released = false
