@@ -1,10 +1,10 @@
 id = "take-review-parked-consolidation"
-holder = "antigravity"
-instance = "deaf8874295208c6"
-session = "eef268f0d080"
-claimed_at = "2026-12-02T01:56:58+00:00"
-expires = "2026-12-02T09:56:58+00:00"
+holder = "codex"
+instance = "15f92c0515608ceb"
+session = "fa2751910654"
+claimed_at = "2026-12-02T09:41:23+00:00"
+expires = "2026-12-02T17:41:23+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["consolidation-integration-reacquisition"]
-base = "bb22ae20a3434022103d7899a0881b071c9c4f0b"
-released = true
+base = "43340e7dc4e7718883bdcc1b1ea9cba9b7ddefb2"
+released = false
