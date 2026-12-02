@@ -1,0 +1,69 @@
+id = "retire-coordinator-channel"
+title = "Finish the coordinator removal: retire the #145 message board and move workstation notices to durable receipts"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "long-context"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "bench/receipt.sh",
+  "bench/submit.sh",
+  "bench/await-submit.sh",
+  ".just/submit.just",
+  "bench/workstation-queue.txt",
+  "bench/test_submit.py",
+  "bench/test_submit_recipe.py",
+  "bench/test_workstation_queue.py",
+  "bench/test_telemetry_check.py",
+  "bench/test_release_preflight.py",
+  "frontier/tools/workstation_receipts.py",
+  "frontier/tools/frontier.py",
+  "tests/test_workstation_receipts.py",
+  ".github/coordination/",
+  ".github/workflows/channel-routing.yml",
+  ".github/workflows/frontier.yml",
+  ".github/workflows/bench.yml",
+  ".github/workflows/bench-links.yml",
+  ".github/ci_scope.py",
+  "frontier/OPERATIONS.md",
+  "docs/team/",
+  "docs/RELEASING.md",
+  "docs/STEWARDSHIP.md",
+  "docs/journal/decisions.md",
+  "docs/site/blog/2026-11-26-dropping-the-coordinator.md",
+  "frontier/claims/migrate-rules.toml",
+]
+mechanisms = ["workstation-receipts"]
+needs_louis = ""
+question = """
+Owner-directed (issue #2393, 2 December 2026). The coordinator was abolished on 26 November, but
+PR #145 (still titled for compact30) stayed a live message board: the workstation's start,
+failure and evidence notices were posted there addressed `TO: coordinator`, agents kept posting
+coordination there, the channel-routing workflow and coord.py's routing commands still ran,
+and RULES/OWNERSHIP/PERFORMANCE-POLICY/STEWARDSHIP/RELEASING still gave the Coordinator
+operative duties (#1065 awaited a decision). Complete the migration by meaning: replace the
+notices with durable, discoverable, participant-readable workstation receipts (exact pin,
+start, ETA, overdue time, end, evidence digest and location) on existing shared state, read by
+the frontier; retire the routing machinery; reconcile #1065; rename and close #145 as an archive
+without losing in-flight evidence; inventory what stays as historical citation.
+"""
+why = """
+The repository's behaviour must agree with its coordinator-free architecture; a surviving
+central board re-centralises coordination and its notices are neither exact-pin readable nor
+overrun-aware.
+"""
+stop_test = """
+Done when: no active producer posts to #145 or addresses a coordinator (old pins included, via
+the waiter); receipts publish and read back end to end under regression tests; `frontier.py
+workstation` and the brief show running/overdue/failed attempts from receipts; the routing
+workflow and commands are gone with `coord.py head-sha` intact; active docs agree; #145 is
+renamed, marked superseded and closed with its comments intact. Stop and hand off if a change
+would touch release candidate performance inputs (src, python, Cargo.*, pyproject, build.rs,
+examples/ab.rs) or alter any frozen verdict.
+"""
+done_when = """
+Merged with the inventory and cutover recorded in a delta; #145 retired; #2393 closed.
+"""
+premises = ["bench/submit.sh", "bench/await-submit.sh", "bench/workstation-queue.txt", "frontier/OPERATIONS.md", "docs/team/RULES.md", "frontier/claims/migrate-rules.toml", "frontier/claims/workstation-duration-pressure.toml"]
+links = ["https://github.com/lmmx/mibz2/issues/2393", "https://github.com/lmmx/mibz2/pull/1065", "https://github.com/lmmx/mibz2/pull/145", "https://github.com/lmmx/mibz2/pull/2253"]
