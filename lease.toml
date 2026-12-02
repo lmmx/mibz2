@@ -1,0 +1,13 @@
+id = "decoder-composition--packed-word-transfer-review"
+holder = "codex"
+instance = "141af258f83a5106"
+session = "c62de50d9321"
+claimed_at = "2026-12-02T23:52:58+00:00"
+expires = "2026-12-03T01:52:58+00:00"
+owned_paths = ["research/composition-probes/packed-word-transfer-review/"]
+mechanisms = ["packed-word-transfer-readiness"]
+programmes = ["decoder-composition"]
+question = "Does #2396 retain its memory-safety preconditions after #2404, and what exact candidate/control and wall-time contract can reuse the held #2391/#2392 screen without duplicating it?"
+draws_on = ["research/composition-probes/packed-word-direct-slab-open@f6922c9379fd072654de87416ab2e99fdfb79f4a"]
+base = "f6922c9379fd072654de87416ab2e99fdfb79f4a"
+released = false
