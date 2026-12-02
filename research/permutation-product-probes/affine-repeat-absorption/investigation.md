@@ -49,3 +49,27 @@ The singleton tail of the initial map is deliberately encoded by n-x so exact
 coalescing survives squaring. This is certified algebraic input, not inferred
 from measured output. General count-only labels need a common repeated word:
 `ab` and `ba` have equal symbol counts and unequal ordered output.
+
+## Execution and disposition
+
+Registration commit: `de782a20`; reference implementation: `ff894ba2`.
+Run 1 did not start Python: `/usr/bin/time` is absent. Its empty stdout and shell
+error are retained. Run 2 used Python's `resource` accounting with child limits
+of 120 CPU seconds and 512 MiB address space. It passed all frozen checks in
+2.109035 CPU seconds, 10,624 KiB peak RSS. The implementation was not changed
+after seeing these data. Reproduction is `python3 check.py` from this directory.
+
+Results: 2,238 total-map/label pairs; 4,000 compositions from 1,000 seeded
+three-map cases; 64,353 associativity rows; 4,129 exhaustive permutation/anchor
+cases, 20,179 stopped rows and 10,449 first returns; 49,536 rotation rows;
+125 linear-fragmentation witnesses; 12 malformed fixtures; zero failures.
+The symbolic trillion-row case used 52 compositions, at most three coalesced
+bands (four raw pieces), and two final bands. No trillion-row array or output
+was materialised. This establishes the scoped operation and escape from the
+translation-only representation obstruction. It does not establish compactness
+for arbitrary permutations, heterogeneous words, BWT data or a paid decoder gain.
+
+The follow-on mathematical opportunity is detecting/constructing affine distance
+fibres directly from a real run-space map while preserving ordered labels. Its
+discovery, common-word certification, fallback and conversion costs are unknown;
+no new claim, hardware run or implementation authority is implied.
