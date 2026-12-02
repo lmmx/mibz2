@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 3,
   "custodian": "9acfd4031f75b2c5",
   "custody_deadline": "2026-12-02T03:30:06Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master 916e47c5 (owner-limited to 10; swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=7; verified terminal retirements=0; outstanding custody=3 (2 running, 1 blocked); retired after independent audit: Peer 7 (handoff PR #2146 at 2b759331), Peer 5 (17 incident receipts at 33a63664), Peer 6 (merged PR #2153 at 03797ac4), Peer 8 (merged PR #2158 at 2e7cceb8), Peer 9 (merged PR #2156 at 6fd243bf, incident 2026-12-02T013506Z-9e4a2c.md), Peer 4 (merged PR #2155 at f3ba28a1), Peer 10 (merged PRs #2142/#2161/#2162/#2163 at bf473dda); blocked: Peer 3 errored (incident 2026-12-02T015730Z-d08b1b.md, depart exit 0, PR #2152 closed unmerged, hold/editorial-ad695a4e9435e6a74267c19c expires 02:26:07Z)",
+  "reason": "final: 10 of 10 own-clone peers started on hosted devbox from master 916e47c5 (owner-limited to 10; swarm_size 40) after Peer 1 preflight, 0 refused, no refill; native archives=0; physical retirements=7; verified terminal retirements=0; outstanding custody=3 (0 running, 3 blocked); 7/10 independently verified (idle, depart --repo exit 0, single clean worktree, 0 procs, 0 live holds on origin) and individually retired via kill: Peer 4 (merged #2155 at f3ba28a1), Peer 5 (17 incident receipts on origin/swarm/incidents at 33a63664), Peer 6 (merged #2153 at 03797ac4), Peer 7 (durable handoff #2146 at 2b759331), Peer 8 (merged #2158 at 2e7cceb8), Peer 9 (merged #2156 at 6fd243bf; incident 2026-12-02T013506Z-9e4a2c.md), Peer 10 (merged #2142/#2161/#2162/#2163 at bf473dda, queued bench-ideal-screen); 3/10 unretired/blocked (0 active peers remain, not killed, holds not revoked, clones preserved on disk): Peer 1 (stopped by env restart, state unspecified, depart --repo exit 1 with 22 untracked files under research/decoder-composition/, hold/decoder-composition-capability expires 09:37:32Z, incident 2026-12-02T023530Z-d08b1b.md), Peer 2 (stopped by env restart, state unspecified, depart --repo exit 0, pushed #2164 at 2d55823b, hold/permutation-product-discovery expires 09:49:40Z, incident 2026-12-02T023530Z-d08b1b.md), Peer 3 (errored on LLM stream API generic::not_found then state unspecified, depart --repo exit 0, closed #2152 unmerged as invalidated by #2053, hold/editorial-ad695a4e9435e6a74267c19c expired 02:26:07Z, incident 2026-12-02T015730Z-d08b1b.md); bounded reactive join closed, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T01:30:06Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 10,
-  "updated_at": "2026-12-02T02:23:16Z"
+  "updated_at": "2026-12-02T02:35:50Z"
 }
