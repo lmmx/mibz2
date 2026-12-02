@@ -1,8 +1,8 @@
 claim: low-thread-open-unification
 by: codex
 outcome: done
-verdict: stop
 evidence: PR #1940 d73352924abc07102f7e9c8e1198f26f991570d7; control cc2dfab6bcea4dea8fcfea4856980b979f5ba907; origin/evidence f8b82d0c; archive SHA-256 8a46da21a8c025643ac1ec1123e02f995a6285a9c5b43a30c6e1cbf421eca8cf; docs/notebook/2026-12-02-low-thread-open-i9-stop/
+verdict: stop
 
 **What was asked:** Independently take one; acquired returned-unread low-thread OpenCells integration and judged the frozen physical i9 run.
 **What I found:** Verified **STOP**: text/1 wall 1.0240 [1.0124, 1.0358] (44.5 -> 45.6 ms). Wikidata 1/2/3T wall 0.9383/0.8835/0.8484 and paired RSS 0.6177/0.6245/0.4937; all other frozen gates pass. Exact-head CI also reports text/1 +2.7% [1.5%, 3.9%] on EPYC, without constituting a second i9 run. No secondary layout-check trigger; no adoption or unchanged retry.
