@@ -240,7 +240,7 @@ overrun_text() {  # <limit seconds> <stage>
   printf '**Uncertain:** whether the run is stalled or only slow; the estimate is a declaration, not a measurement. Clears on exact-pin evidence for %s at %s or a recorded disposition.\n' "$recipe" "$ready"
 }
 overrun_report() {  # <limit seconds>
-  local out stage first name hex crossing body tools rc attempt
+  local out stage first incident hex crossing body tools rc attempt
   out=$(find target -mindepth 2 -maxdepth 4 -name outcome.txt -newer "$mark/started" 2>/dev/null | head -1)
   if [[ -n $out ]] && first=$(head -1 "$out" | tr -cd '[:alnum:][:space:][:punct:]' | cut -c1-160) \
      && [[ -n $first && $first != INCOMPLETE* ]]; then
@@ -252,8 +252,8 @@ overrun_report() {  # <limit seconds>
   crossing=$(date -u -d "@$(( start_epoch + $1 ))" +%Y-%m-%dT%H%M%SZ)
   hex=$(printf 'workstation-overrun|%s|%s|%s|%s|%s' "${repo:-$name}" "$recipe" "$ready" "$started" "$factor" \
     | sha256sum | cut -c1-12)
-  name=$crossing-$hex.md
-  mkdir -p "$state/incidents" && overrun_text "$1" "$stage" > "$state/incidents/$name" \
+  incident=$crossing-$hex.md
+  mkdir -p "$state/incidents" && overrun_text "$1" "$stage" > "$state/incidents/$incident" \
     || { say "OVERDUE report could not be written locally"; return 0; }
   # the guarded incident record, from origin's default branch (never the checked-out pin's copy)
   tools=$(mktemp -d)
@@ -262,17 +262,17 @@ overrun_report() {  # <limit seconds>
      && git show "$def:frontier/tools/swarm.py" > "$tools/frontier/tools/swarm.py" 2>/dev/null; then
     for attempt in 1 2 3; do
       GIT_DIR=$(git rev-parse --absolute-git-dir) timeout 120 python3 -I \
-        "$tools/frontier/tools/swarm.py" incidents record "$state/incidents/$name" 2>&1 | sed 's/^/  /'
+        "$tools/frontier/tools/swarm.py" incidents record "$state/incidents/$incident" 2>&1 | sed 's/^/  /'
       rc=${PIPESTATUS[0]}
-      ((rc == 0)) && { say "OVERDUE incident inscribed: swarm/incidents $name"; rm -rf "$tools"; return 0; }
+      ((rc == 0)) && { say "OVERDUE incident inscribed: swarm/incidents $incident"; rm -rf "$tools"; return 0; }
       sleep $(( attempt * ${AWAIT_SUBMIT_RETRY_SECS:-20} ))
     done
-    say "OVERDUE incident NOT inscribed (kept at $state/incidents/$name); falling back to the channel"
+    say "OVERDUE incident NOT inscribed (kept at $state/incidents/$incident); falling back to the channel"
   else
     say "OVERDUE: no frontier/tools/swarm.py on $def, so no incident record; falling back to the channel"
   fi
   rm -rf "$tools"
-  body=$(awk 'n >= 2 {print} /^---$/ {n++}' "$state/incidents/$name" 2>/dev/null)
+  body=$(awk 'n >= 2 {print} /^---$/ {n++}' "$state/incidents/$incident" 2>/dev/null)
   notice "**Overdue (incident record unavailable):** $body"
 }
 overrun_watch() {  # <limit seconds>: sleep to the threshold, report once if the run is still on
