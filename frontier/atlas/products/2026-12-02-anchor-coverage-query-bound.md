@@ -107,7 +107,9 @@ explicit structure, not a fast method for discovering that structure on corpora.
 
 ## Reproducible evidence and next use
 
-Baseline and source receipts: `f9113c954811e66c2ed2142f51a298cb6a5c780b`.
+Source-receipt snapshot: `f9113c954811e66c2ed2142f51a298cb6a5c780b`.
+Checkout base: `7c32a375bcde1c42ee4473f7c26124de9abc6935`; the reference is
+standalone and imports no decoder or other probe code.
 The [frozen investigation](../../../research/permutation-product-probes/anchor-coverage-query-bound/investigation.md)
 is committed at `e0da8fdc9`; the executable falsifier before data is `87d7a7272`.
 Run `python3 research/permutation-product-probes/anchor-coverage-query-bound/check.py`.

@@ -61,3 +61,10 @@ same generic failure; source commits were absent via GitHub API. No HTTP 403 or
 permission-denied reason was reported. Other peers can publish, so no systemic
 outage is inferred. The empty failed-launch output is named run1.stdout to avoid
 presenting an empty file as a JSON result; its bytes are unchanged.
+
+Publication recovered by ordinary GitHub Git-object API calls and branch
+creation: every original commit SHA and identity matched exactly; ls-remote
+confirmed 275e1a6be8b2da52b273764da2f279d4adb5e44a. No API denial or permission
+change occurred. The initial source snapshot named above is f9113c954; the
+checkout parent of registration was 7c32a375b. This clarifies provenance without
+changing the pre-data question, decision rule or budget.
