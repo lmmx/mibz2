@@ -5,11 +5,11 @@
   "custodian": "aa7106463d3a443a",
   "custody_deadline": "2026-12-02T19:25:18Z",
   "mode": "swarm",
-  "reason": "Peers 1-5 completed with merged PR 2259 or exact-pin handoffs 2337,2335,2344,2349; clean independent departure audits, released/absent holds and no active peer processes verified. Native archives=0; verified terminal retirements=5; outstanding custody=1. No refill.",
+  "reason": "Finite six-peer ordinary swarm complete; no refill. All native turns completed; all own-clone departure audits clean, no active processes, holds released/absent on origin. Merged PR 2259; durable exact-head handoffs PRs 2335,2337,2344,2349,2350 await CI/ref availability. Native archives=0; verified terminal retirements=6; outstanding custody=0. All clones retained. Transient telemetry push and departure fetch failures recovered on fresh retry.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T17:25:18Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T17:42:01Z"
+  "updated_at": "2026-12-02T17:47:08Z"
 }
