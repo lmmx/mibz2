@@ -5,11 +5,11 @@
   "custodian": "d1f5e2b7f5d0c7b0",
   "custody_deadline": "2026-12-02T13:46:45Z",
   "mode": "swarm",
-  "reason": "First peer native completed; independently verified exact PR handoff, prior producer lease released on origin, preservation passes and no active clone processes; native archives=0; verified terminal retirements=1; outstanding custody=5; no refill; bounded join",
+  "reason": "Two native-completed peers verified: preserved clones, exact merged contributions or durable handoff, released origin holds, no active peer processes; native archives=0; verified terminal retirements=2; outstanding custody=4; no refill; bounded join",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T11:46:45Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T11:56:35Z"
+  "updated_at": "2026-12-02T11:59:57Z"
 }
