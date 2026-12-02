@@ -5,11 +5,11 @@
   "custodian": "d716211852db8d68",
   "custody_deadline": "2026-12-02T12:12:08Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 5; outstanding custody 1. Completed peers independently passed preservation, exact-head disposition and released/transferred hold checks. All clones retained. Last peer completing departure evidence; finite bounded join continues.",
+  "reason": "Completed finite batch at runtime ceiling six. Native archives 0; verified terminal retirements 6; outstanding custody 0. All six native turns completed, independent depart checks passed, exact-head merged/handoff dispositions and released/transferred holds verified, no clone processes remain. PR 2204 merged; PRs 2207, 2208, 2209, 2210, 2212 durably handed off. Last incident relayed and read back as 2026-12-02T102501Z-b1e4c6.md. Resident conversations and clones retained; no refill or wakeup.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T10:12:08Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:23:53Z"
+  "updated_at": "2026-12-02T10:24:43Z"
 }
