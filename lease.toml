@@ -1,13 +1,13 @@
-id = "decoder-composition--move-band-squaring"
+id = "decoder-composition--decoupled-open-pipeline"
 holder = "claude-code"
 instance = "d77782b48e6584af"
-session = "4f9eeceed4e9"
-claimed_at = "2026-12-02T19:37:37+00:00"
-expires = "2026-12-02T23:37:37+00:00"
-owned_paths = ["research/composition-probes/move-band-squaring/"]
-mechanisms = ["move-pointer-band-squaring"]
+session = "5debe7d6dc11"
+claimed_at = "2026-12-02T19:37:52+00:00"
+expires = "2026-12-02T23:37:52+00:00"
+owned_paths = ["research/composition-probes/decoupled-open-pipeline/"]
+mechanisms = ["decoupled-chase-spell-open-walk", "fused-open-rle1-crc-composition"]
 programmes = ["decoder-composition"]
-question = "Can O(r) run-space move-structure construction paired with repeated band-space squaring (M_1->M_2->M_4->M_8->M_16), d-balancing, and exact k-window band-sentinel multi-lane emission replace OutQ16/endpoint/edges/4n-T and beat shipped OpenCells on paid C+E and memory on real Open Wikidata blocks?"
-checkpoint = "research/move-band-squaring"
-base = "458294d5dd2712301973ccf472074c7c0b28c544"
+question = "Can decoupling OpenCells pointer chasing from word spelling (branchless K=8..16-lane chase into L1-hot code buffers + zero-spill single-lane spelling) break the 4-lane safe-Rust walk optimum (30.01 Ir/step), shift the joint LIMIT*MLP optimum to cut endpoint induction, and compose with fused MTF-to-Slot8/lazy-thin construction, unpacked SoA induction, and fused slab-stitch RLE1+CRC to cut total paid OpenCells worker work (Ir/B, warm/cold CPU+wall, <=1.01x RSS) towards the 10 GB/s budget?"
+checkpoint = "research/decoupled-open-pipeline"
+base = "ff7a43d2d0d2274a6e41eca021ddb20a7dc7654f"
 released = false
