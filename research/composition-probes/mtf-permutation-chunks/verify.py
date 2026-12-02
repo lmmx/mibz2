@@ -6,7 +6,7 @@ import random
 import time
 
 from mtf_chunks import (
-    consume, decode, partition, prefix_permutations, recover_permutation, scalar, summarize,
+    consume, decode, decode_twopass, partition, prefix_permutations, recover_permutation, scalar, summarize,
 )
 
 
@@ -23,6 +23,7 @@ def main():
                         for target in [1, 2, 4]:
                             actual = decode(symbols, alphabet, maximum, target)
                             assert actual == expected, (symbols, alphabet, maximum, target)
+                            assert decode_twopass(symbols, alphabet, maximum, target) == expected
                             exhaustive += 1
                     digest.update(bytes(symbols))
 
@@ -40,6 +41,7 @@ def main():
         expected = scalar(symbols, alphabet, maximum)
         for target in [1, 7, 32, 257]:
             assert decode(symbols, alphabet, maximum, target) == expected
+            assert decode_twopass(symbols, alphabet, maximum, target) == expected
             seeded += 1
             parts = partition(symbols, q, target)
             order = list(range(len(parts)))
@@ -76,6 +78,7 @@ def main():
         expected = scalar(symbols, alphabet, maximum)
         for target in range(1, 26):
             assert decode(symbols, alphabet, maximum, target) == expected, name
+            assert decode_twopass(symbols, alphabet, maximum, target) == expected
             adversarial += 1
         errors.append({"fixture": name, "error": expected[2]})
 
@@ -104,6 +107,7 @@ def main():
         "permutation_associativity_triples": associativity,
         "recovered_permutation_checks": recovered,
         "shuffled_chunk_schedule_checks": shuffled,
+        "two_pass_decode_comparisons": exhaustive + seeded + adversarial,
         "failures": 0,
         "seed": "0x4d5446",
         "exhaustive_symbol_sha256": digest.hexdigest(),

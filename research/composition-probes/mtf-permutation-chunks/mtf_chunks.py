@@ -145,3 +145,58 @@ def recover_permutation(events, q):
             seen.add(label)
             recent.append(label)
     return tuple(recent + [i for i in range(q) if i not in seen])
+
+
+@dataclass(frozen=True)
+class StateChunk:
+    permutation: tuple[int, ...]
+    length: int
+    error: str | None
+
+
+def summarize_state(symbols, q):
+    """No emitted-event or expanded-byte storage; checked native lengths need u64."""
+    order = list(range(q))
+    length = 0
+    run, weight = 0, 1
+    error = None
+    for symbol in symbols:
+        if symbol <= 1:
+            if weight >= MAX_RUN_WEIGHT:
+                error = "RunTooLong"
+                break
+            run += (symbol + 1) * weight
+            weight <<= 1
+            continue
+        length += run
+        run, weight = 0, 1
+        if symbol == q + 1:
+            break
+        value = order.pop(symbol - 1)
+        order.insert(0, value)
+        length += 1
+    return StateChunk(tuple(order), length, error)
+
+
+def decode_twopass(symbols, alphabet, maximum, target):
+    """State-only construction, ordered length validation, then direct replay."""
+    q = len(alphabet)
+    parts = partition(symbols, q, target)
+    states = [summarize_state(part, q) for part in parts]
+    total = 0
+    for state in states:
+        total += state.length
+        if total > maximum:
+            return None, None, "BlockTooLong"
+        if state.error:
+            return None, None, state.error
+    incoming = tuple(alphabet)
+    output = []
+    histogram = [0] * 256
+    for part, state in zip(parts, states):
+        decoded, counts, error = scalar(part, incoming, state.length)
+        assert error is None and len(decoded) == state.length
+        output.append(decoded)
+        histogram = [a + b for a, b in zip(histogram, counts)]
+        incoming = tuple(incoming[i] for i in state.permutation)
+    return b"".join(output), tuple(histogram), None

@@ -36,3 +36,30 @@ Variants within this investigation: expanded rank-labelled bytes versus compact
 rank-labelled run events; favour compact events if exactness preserves ordered
 errors and avoids expanded scratch. Price chunk discovery, local MTF work,
 permutation prefix, remapping, expansion, histogram and storage explicitly.
+
+## Logical-cost census registration (16:12 UTC, before census)
+
+The exact adapter is now pinned at `43c3523e9fba441c75346732689d3bfcdc66ec18`.
+To distinguish an operation from a cost-free parallel oracle, generate a cyclic
+BWT of the first 32,768 bytes of `src/lib.rs` and `src/rle.rs` at that commit,
+and two explicitly synthetic 32,768-byte controls (constant byte, seeded uniform
+bytes). Encode their last columns with an independent forward MTF/RLE2 encoder.
+For chunk targets 256, 1024 and 4096 encoded symbols, record input symbols,
+chunks, local events, permutation entries, and compact-layout byte estimates.
+Verify the composed output directly against the known last column. These are
+small structural fixtures, not primary Wikidata or benchmark timing evidence.
+The frozen decision is whether expanded-rank and compact-event scratch change
+which representation is affordable; no threshold will qualify a decoder change.
+
+## Paid storage rescue (after the first census)
+
+The two source-text fixtures produce 14,562–15,027 events for 32,768 output
+bytes: even packed 5-byte events exceed expanded rank-byte scratch. Keep that
+negative result. Test a distinct state-only/two-pass variant: first derive only
+final permutation, emitted length and ordered local error; validate prefix
+lengths before allocating output; replay each chunk with its resolved incoming
+alphabet directly into its final interval. The exactness rule is unchanged.
+This trades a second local MTF pass for removal of event/expanded-label scratch,
+and makes malformed expansion bounded before output allocation. The Python
+reference collects output pieces; a native disjoint-output implementation is
+still unimplemented and unpriced.
