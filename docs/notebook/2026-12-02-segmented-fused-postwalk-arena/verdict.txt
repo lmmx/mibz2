@@ -1,0 +1,4 @@
+complete rounds 200; invalid children 0
+candidate/base 1.0138 [0.9924, 1.0358] sd(log) 0.1537
+A/A (aa/base)  1.0041 [0.9813, 1.0274] sd(log) 0.1645
+VERDICT: STOP (candidate/base interval not wholly below 1.000)

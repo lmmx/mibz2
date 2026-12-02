@@ -1,0 +1,143 @@
+=== CALLGRIND FULL WORKER (233 Open Wikidata blocks, 209697662 B, Ir-only) ===
+--- ARM: p0_shipped ---
+events: Ir
+summary: 3268756166
+3,268,756,166 (100.0%)  PROGRAM TOTALS
+3,268,756,166 (100.0%)  research/composition-probes/decoupled-open-pipeline/src/main.rs:decoupled_open_pipeline::run_full_arm [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+3,073,720,855 (94.03%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt
+3,073,719,224 (94.03%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  928,699,275 (28.41%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_walk [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  892,961,107 (27.32%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_pass1_uniform::<false> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  732,140,544 (22.40%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_induced [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  715,085,162 (21.88%)  research/composition-probes/decoupled-open-pipeline/src/open/endpoint.rs:<decoupled_open_pipeline::open::Kernel>::phase_induced
+  707,370,971 (21.64%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  449,387,075 (13.75%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/runs.rs:mibz2::runs::front
+  332,892,673 (10.18%)  research/composition-probes/decoupled-open-pipeline/src/open/outq.rs:<decoupled_open_pipeline::open::Kernel>::phase_pass1_uniform::<false>
+  240,077,560 ( 7.34%)  src/runs.rs:mibz2::runs::front [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  106,504,157 ( 3.26%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/rle.rs:mibz2::rle::unrle
+   91,865,410 ( 2.81%)  src/rle.rs:mibz2::rle::unrle [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   88,525,065 ( 2.71%)  src/crc.rs:decoupled_open_pipeline::run_full_arm
+   74,036,634 ( 2.26%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4>
+   70,404,238 ( 2.15%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_wire [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   59,647,204 ( 1.82%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front
+   56,086,149 ( 1.72%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<3> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   52,259,712 ( 1.60%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   51,872,892 ( 1.59%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   45,683,891 ( 1.40%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<decoupled_open_pipeline::open::Kernel>::phase_pass1_uniform::<false>
+   34,634,490 ( 1.06%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::spill_word [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   33,512,842 ( 1.03%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::front
+   32,279,784 ( 0.99%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_pass1_uniform::<false>
+--- ARM: p1_slot8_l16 ---
+events: Ir
+summary: 2946958245
+2,946,958,245 (100.0%)  PROGRAM TOTALS
+2,946,958,245 (100.0%)  research/composition-probes/decoupled-open-pipeline/src/main.rs:decoupled_open_pipeline::run_full_arm [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+2,751,922,934 (93.38%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt
+2,751,750,748 (93.38%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  928,699,252 (31.51%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_walk [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  732,140,739 (24.84%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_induced [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  715,085,366 (24.27%)  research/composition-probes/decoupled-open-pipeline/src/open/endpoint.rs:<decoupled_open_pipeline::open::Kernel>::phase_induced
+  707,370,971 (24.00%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  575,205,602 (19.52%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  449,387,075 (15.25%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/runs.rs:mibz2::runs::front
+  311,823,423 (10.58%)  research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  240,077,560 ( 8.15%)  src/runs.rs:mibz2::runs::front [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  160,454,330 ( 5.44%)  research/composition-probes/decoupled-open-pipeline/src/open/outq.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  106,504,157 ( 3.61%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/rle.rs:mibz2::rle::unrle
+   91,865,410 ( 3.12%)  src/rle.rs:mibz2::rle::unrle [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   88,525,065 ( 3.00%)  src/crc.rs:decoupled_open_pipeline::run_full_arm
+   74,036,634 ( 2.51%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4>
+   66,294,081 ( 2.25%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_wire_of::<960, 1024> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   59,647,204 ( 2.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front
+   58,646,213 ( 1.99%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+   56,086,149 ( 1.90%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<3> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   52,259,712 ( 1.77%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   51,872,892 ( 1.76%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   34,634,490 ( 1.18%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::spill_word [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   33,512,842 ( 1.14%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::front
+   30,053,403 ( 1.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::front
+   28,689,552 ( 0.97%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+--- ARM: p2_slot8_soa_l16 ---
+events: Ir
+summary: 2868564552
+2,868,564,552 (100.0%)  PROGRAM TOTALS
+2,868,564,552 (100.0%)  research/composition-probes/decoupled-open-pipeline/src/main.rs:decoupled_open_pipeline::run_full_arm [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+2,673,529,318 (93.20%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt
+2,673,356,433 (93.19%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  928,699,045 (32.38%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_walk [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  707,370,972 (24.66%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  652,068,613 (22.73%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_induced_soa [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  575,205,635 (20.05%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  449,774,249 (15.68%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/runs.rs:mibz2::runs::front
+  311,823,423 (10.87%)  research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  240,077,560 ( 8.37%)  src/runs.rs:mibz2::runs::front [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  160,454,363 ( 5.59%)  research/composition-probes/decoupled-open-pipeline/src/open/outq.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  106,504,080 ( 3.71%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/rle.rs:mibz2::rle::unrle
+   91,865,410 ( 3.20%)  src/rle.rs:mibz2::rle::unrle [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   88,525,065 ( 3.09%)  src/crc.rs:decoupled_open_pipeline::run_full_arm
+   74,036,658 ( 2.58%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4>
+   67,584,659 ( 2.36%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_wire_of::<960, 1024> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   59,647,204 ( 2.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front
+   58,646,213 ( 2.04%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+   56,086,157 ( 1.96%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<3> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   52,259,734 ( 1.82%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   51,872,864 ( 1.81%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   34,634,371 ( 1.21%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::spill_word [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   33,512,842 ( 1.17%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::front
+   30,053,403 ( 1.05%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::front
+   28,689,552 ( 1.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+--- ARM: p4_slot8_soa_w0_l32 ---
+events: Ir
+summary: 2812075930
+2,812,075,930 (100.0%)  PROGRAM TOTALS
+2,812,075,930 (100.0%)  research/composition-probes/decoupled-open-pipeline/src/main.rs:decoupled_open_pipeline::run_full_arm [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+2,617,040,826 (93.06%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt
+2,616,867,941 (93.06%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+1,140,514,761 (40.56%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_walk [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  890,263,269 (31.66%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  565,575,995 (20.11%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  449,774,715 (15.99%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/runs.rs:mibz2::runs::front
+  396,715,970 (14.11%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_induced_soa [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  283,912,944 (10.10%)  research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  240,077,560 ( 8.54%)  src/runs.rs:mibz2::runs::front [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  172,342,782 ( 6.13%)  research/composition-probes/decoupled-open-pipeline/src/open/outq.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  106,503,950 ( 3.79%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/rle.rs:mibz2::rle::unrle
+   91,865,410 ( 3.27%)  src/rle.rs:mibz2::rle::unrle [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   88,525,065 ( 3.15%)  src/crc.rs:decoupled_open_pipeline::run_full_arm
+   86,039,595 ( 3.06%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4>
+   66,903,911 ( 2.38%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<3> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   64,262,268 ( 2.29%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_wire_of::<960, 1024> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   62,560,745 ( 2.22%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+   62,031,429 ( 2.21%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   59,863,501 ( 2.13%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   59,647,204 ( 2.12%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front
+   35,690,287 ( 1.27%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::spill_word [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   33,512,842 ( 1.19%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::front
+   30,547,990 ( 1.09%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+   30,053,403 ( 1.07%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::front
+--- ARM: p4_slot8_soa_d8_l32 ---
+events: Ir
+summary: 3001503744
+3,001,503,744 (100.0%)  PROGRAM TOTALS
+3,001,503,744 (100.0%)  research/composition-probes/decoupled-open-pipeline/src/main.rs:decoupled_open_pipeline::run_full_arm [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+2,806,468,497 (93.50%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt
+2,806,295,612 (93.50%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::run_full_bwt [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+1,329,942,279 (44.31%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_walk_decoupled::<8, 128, 32, 2048, true> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+1,329,926,202 (44.31%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:decoupled_open_pipeline::open::decoupled::walk::<8, 128, 32, 2048, false, true>
+1,245,545,579 (41.50%)  research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:decoupled_open_pipeline::open::decoupled::walk::<8, 128, 32, 2048, false, true> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  565,575,992 (18.84%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  449,774,804 (14.98%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/runs.rs:mibz2::runs::front
+  396,715,795 (13.22%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_induced_soa [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  283,912,944 ( 9.46%)  research/composition-probes/decoupled-open-pipeline/src/open/fast_a6a.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  240,077,560 ( 8.00%)  src/runs.rs:mibz2::runs::front [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  172,342,779 ( 5.74%)  research/composition-probes/decoupled-open-pipeline/src/open/outq.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+  106,504,093 ( 3.55%)  /home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/src/rle.rs:mibz2::rle::unrle
+   91,865,410 ( 3.06%)  src/rle.rs:mibz2::rle::unrle [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   88,525,065 ( 2.95%)  src/crc.rs:decoupled_open_pipeline::run_full_arm
+   67,271,095 ( 2.24%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:decoupled_open_pipeline::open::decoupled::walk::<8, 128, 32, 2048, false, true>
+   64,262,277 ( 2.14%)  research/composition-probes/decoupled-open-pipeline/src/open/mod.rs:<decoupled_open_pipeline::open::Kernel>::phase_wire_of::<960, 1024> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+   62,560,745 ( 2.08%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+   59,647,204 ( 1.99%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front
+   33,512,842 ( 1.12%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:mibz2::runs::front
+   30,547,990 ( 1.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records
+   30,053,403 ( 1.00%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::front
