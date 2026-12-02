@@ -354,7 +354,7 @@ pub fn validate_worker(
         if check_segments {
             for (i, (name, size)) in [
                 ("seg.next", std::mem::size_of::<usize>()),
-                ("seg.bufs.outer", std::mem::size_of::<Vec<u8>>()),
+                ("seg.bufs.outer", std::mem::size_of::<crate::bwt::SegMeta>()),
             ]
             .into_iter()
             .enumerate()
@@ -778,7 +778,8 @@ pub fn ledger(s: &Settings) -> Vec<Entry> {
     let (t, rows, max_rows) = (s.threads, s.rows, block_rows(s.level));
     let segmented = rows >= crate::bwt::MIN_SEGMENTED;
     let ns = crate::bwt::FLAGGED_SEGMENTS;
-    let seg_cap = 2 * rows / ns + 64;
+    let seg_chunks = crate::bwt::seg_arena_chunks(rows, ns);
+    let seg_bytes = seg_chunks * crate::bwt::SEG_CHUNK;
     let out_req = (rows + 64).max(s.decoded);
     let window_max = crate::parallel::COMPACT + LOOKAHEAD + s.chunk;
     let needs = s.worker.unwrap_or(WorkerNeeds {
@@ -807,11 +808,17 @@ pub fn ledger(s: &Settings) -> Vec<Entry> {
             count: t,
             per: "threads",
             alloc: TT_ROW * needs.tt_rows,
-            alloc_max: Some(if needs.tt == 0 { 0 } else { TT_ROW * 4.max((2 * needs.tt).saturating_sub(1)) }),
+            alloc_max: Some(if needs.tt == 0 {
+                0
+            } else {
+                TT_ROW
+                    * 4.max((2 * needs.tt).saturating_sub(1))
+                        .min(crate::bwt::MAX_TT_CAP.max(needs.tt))
+            }),
             live: TT_ROW * rows,
             hot: TT_ROW * rows,
             life: "once",
-            note: "the T-vector: live rows exclude AVX2 run fill's eight slack slots; growth bounds include that request and retained history",
+            note: "the T-vector: live rows exclude AVX2 run fill's eight slack slots; growth caps at MAX_TT_CAP (900,008 entries) instead of doubling past a level-9 block",
         },
         if needs.rle == 0 {
             Entry {
@@ -860,24 +867,36 @@ pub fn ledger(s: &Settings) -> Vec<Entry> {
                 name: "seg.bufs",
                 count: t,
                 per: "threads",
-                alloc: ns * seg_cap,
-                alloc_max: None,
+                alloc: seg_bytes,
+                alloc_max: Some(seg_bytes),
                 live: rows,
                 hot: 0,
                 life: "once",
-                note: "the walk's segments, joined into rle: each reserved 2 x the mean segment, doubled when its segment fills it, so each ratchets with the longest it has held",
+                note: "the walk's flat chunked segment arena: single Vec<u8> of SEG_CHUNK-byte chunks sized to the tight bound (ns + rows / SEG_CHUNK) * SEG_CHUNK",
             },
             Entry {
                 owner: "worker",
                 name: "seg.bufs.outer",
                 count: t,
                 per: "threads",
-                alloc: ns * std::mem::size_of::<Vec<u8>>(),
-                alloc_max: Some(2 * ns * std::mem::size_of::<Vec<u8>>()),
-                live: ns * std::mem::size_of::<Vec<u8>>(),
+                alloc: ns * std::mem::size_of::<crate::bwt::SegMeta>(),
+                alloc_max: Some(2 * ns * std::mem::size_of::<crate::bwt::SegMeta>()),
+                live: ns * std::mem::size_of::<crate::bwt::SegMeta>(),
                 hot: 0,
                 life: "once",
-                note: "the segments' Vec headers",
+                note: "the segments' chunk-chain endpoints and lengths (SegMeta)",
+            },
+            Entry {
+                owner: "worker",
+                name: "seg.links",
+                count: t,
+                per: "threads",
+                alloc: seg_chunks * std::mem::size_of::<crate::bwt::ChunkLink>(),
+                alloc_max: Some(seg_chunks * std::mem::size_of::<crate::bwt::ChunkLink>()),
+                live: seg_chunks * std::mem::size_of::<crate::bwt::ChunkLink>(),
+                hot: 0,
+                life: "once",
+                note: "doubly-linked next/prev chunk indices for walk-order and reverse segment iteration",
             },
             Entry {
                 owner: "worker",
@@ -1117,12 +1136,15 @@ mod tests {
         assert!(ns > FLAGGED - 8 && ns <= FLAGGED, "{ns} segments");
         within("seg.next", next.cap);
         within("seg.bufs.outer", get(&b, "seg.bufs.outer").cap);
-        // each segment's buffer reserved 2 x the mean segment at least: the ledger's
-        // figure, less the starts that coincided
+        // the flat chunked segment arena: sized to the exact mathematical bound for (rows, ns)
         let seg = get(&b, "seg.bufs");
-        let cap0 = 2 * rows[1] / ns + 64;
-        assert!(seg.cap >= ns * cap0 && seg.cap >= seg.len, "{seg:?}");
-        assert!(seg.cap + (FLAGGED - ns) * cap0 >= entry(&l, "seg.bufs").alloc);
+        let want_cap = crate::bwt::seg_arena_bytes(rows[1], ns);
+        assert!(
+            seg.cap >= want_cap && seg.cap <= entry(&l, "seg.bufs").alloc,
+            "{seg:?} outside {want_cap}..={}",
+            entry(&l, "seg.bufs").alloc
+        );
+        assert!(seg.cap >= seg.len, "{seg:?}");
         assert!(seg.len >= rows[1] && seg.len <= rows[1] + FLAGGED);
         // a block's symbols: the format's bound, whatever the level
         assert_eq!(syms_cap, entry(&l, "symbols").alloc);
@@ -1370,7 +1392,7 @@ mod tests {
         let l = ledger(&Settings::new(9, 4, 8));
         assert_eq!(entry(&l, "ll").alloc, 900_000);
         assert_eq!(entry(&l, "tt").alloc, 3_600_000);
-        assert_eq!(entry(&l, "tt").alloc_max, Some(7_199_996));
+        assert_eq!(entry(&l, "tt").alloc_max, Some(4 * crate::bwt::MAX_TT_CAP));
         assert_eq!(entry(&l, "tt").hot, 3_600_000);
         // rle: unallocated in place (the default); a block, doubling, otherwise
         assert_eq!(entry(&l, "rle").alloc, 0);
@@ -1384,9 +1406,12 @@ mod tests {
         assert_eq!(entry(&l, "symbols").count, 8);
         assert_eq!(entry(&l, "out").count, 9);
         assert_eq!(entry(&l, "chunks").count, 4);
-        assert_eq!(entry(&l, "seg.bufs").alloc, 512 * (2 * 900_000 / 512 + 64));
+        assert_eq!(
+            entry(&l, "seg.bufs").alloc,
+            crate::bwt::seg_arena_bytes(900_000, 512)
+        );
         let (_, max, _, hot) = totals(&l);
-        assert_eq!(max, None);
+        assert!(max.is_some());
         assert_eq!(hot, 4 * (3_600_000 + 1024 + 2048));
         // the window raised to the threads, as StreamDecoder::new raises it
         assert_eq!(Settings::new(9, 4, 1).slots, 4);
