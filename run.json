@@ -5,11 +5,11 @@
   "custodian": "f2186c97a44282f9",
   "custody_deadline": "2026-12-02T04:53:16Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master bf473dda (owner cap 10, swarm_size 40), 0 refused, no refill; 3/10 verified (idle, depart --repo exit 0, 0 procs, 0 live holds) and retired via kill: Peer 1 (handoff #2172), Peer 2 (merged #2165/#2166/#2065/#2177), Peer 4 (merged #2139/#2187); native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=7; bounded reactive join active, no wakeup armed",
+  "reason": "10 of 10 own-clone peers started from master bf473dda (owner cap 10, swarm_size 40), 0 refused, no refill; 4/10 verified (idle, depart --repo exit 0, 0 procs, 0 live holds) and retired via kill: Peer 1 (handoff #2172), Peer 2 (merged #2165/#2166/#2065/#2177), Peer 4 (merged #2139/#2187), Peer 6 (merged #2185); native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=6; bounded reactive join active, no wakeup armed",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T02:53:16Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T03:26:46Z"
+  "updated_at": "2026-12-02T03:28:05Z"
 }
