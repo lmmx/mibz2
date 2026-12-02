@@ -5,11 +5,11 @@
   "custodian": "eb5502adce6e9f3f",
   "custody_deadline": "2026-12-02T18:41:29Z",
   "mode": "swarm",
-  "reason": "Owner cap 6; runtime has 6 peer slots. One own-clone peer admitted for preflight; no refill. Bounded join and verified terminal retirement; no native archive. Initial run publication refused missing local Git identity, configured required identity and publication succeeded.",
+  "reason": "All 6 owner-authorized independent peers started; runtime ceiling 6 verified. First peer own-clone, full history, authenticated GitHub push access and local atomic ownership client verified. No refill. Native archives 0; terminal retirements 0; outstanding custody 6. Bounded join active; clone paths retained.",
   "requested": 40,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-02T16:41:29Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T16:41:52Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-02T16:43:19Z"
 }
