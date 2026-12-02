@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--weighted-orbit-slicing"
+holder = "codex"
+instance = "d49a2868d28fc2f0"
+session = "09b29b961b92"
+claimed_at = "2026-12-02T17:00:02+00:00"
+expires = "2026-12-03T01:00:02+00:00"
+owned_paths = ["research/permutation-product-probes/weighted-orbit-slicing/", "frontier/atlas/products/2026-12-02-weighted-orbit-slicing.md"]
+mechanisms = ["weighted-labelled-orbit-offset-slicing"]
+programmes = ["permutation-product-discovery"]
+question = "Can weighted binary lifting locate and split exact output-byte intervals on a labelled permutation without expanding its emitted transcript, including zero-length labels and periodic multi-cycle cases, and what construction, query and memory costs does that require?"
+draws_on = ["frontier/atlas/products/2026-12-01-labelled-band-composition.md@460bed2c5f6de1b773fa58e0aeee76ccff84b551"]
+checkpoint = "research/weighted-orbit-slicing"
+base = "7c32a375bcde1c42ee4473f7c26124de9abc6935"
+released = false
