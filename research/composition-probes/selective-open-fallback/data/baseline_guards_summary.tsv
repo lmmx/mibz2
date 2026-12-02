@@ -1,0 +1,17 @@
+corpus	blks	open_blks	arm	cpu_med_ms	cpu_min_ms	cpu_max_ms	cpu_spread	ratio_vs_prod	valid
+guard_text	7	0	ctrl_prod_open	36.0110	31.9407	47.4492	1.4855	1.0000	false
+guard_text	7	0	ctrl_mirror_open	37.9276	31.9915	52.4741	1.6403	1.0532	false
+guard_text	7	0	v5a_compact_l1d	36.0840	31.8128	47.7532	1.5011	1.0020	false
+guard_text	7	0	v5b_compact_hot	36.0237	32.0467	47.6033	1.4854	1.0004	false
+guard_runs	1	1	ctrl_prod_open	3.9739	0.0000	4.5668	inf	1.0000	false
+guard_runs	1	1	ctrl_mirror_open	3.9518	0.0000	4.0041	inf	0.9945	false
+guard_runs	1	1	v5a_compact_l1d	3.9996	0.0000	5.5384	inf	1.0065	false
+guard_runs	1	1	v5b_compact_hot	4.0011	0.0000	5.9585	inf	1.0069	false
+guard_random	5	0	ctrl_prod_open	31.8324	27.8276	35.6414	1.2808	1.0000	false
+guard_random	5	0	ctrl_mirror_open	28.0372	27.5492	38.1491	1.3848	0.8808	false
+guard_random	5	0	v5a_compact_l1d	28.0450	27.7799	32.0009	1.1519	0.8810	false
+guard_random	5	0	v5b_compact_hot	28.0504	27.9356	32.2137	1.1531	0.8812	false
+guard_records	10	10	ctrl_prod_open	28.0277	24.6813	32.7759	1.3280	1.0000	false
+guard_records	10	10	ctrl_mirror_open	31.9047	27.9781	40.0596	1.4318	1.1383	false
+guard_records	10	10	v5a_compact_l1d	35.9681	32.0102	41.8183	1.3064	1.2833	false
+guard_records	10	10	v5b_compact_hot	35.9455	35.7706	39.9788	1.1176	1.2825	false
