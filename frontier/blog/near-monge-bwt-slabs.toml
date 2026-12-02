@@ -32,6 +32,7 @@ The site's rules: outside-reader prose with no claim ids, PR numbers, hashes or 
 done_when = """
 Published on master with social card, index card, navigation and llms.txt entries.
 """
+editorial_topics = ["9f997990743ac898b009bcaa"]
 links = [
   "docs/site/blog/2026-11-08-inverse-bwt-navigation.md",
   "docs/journal/2026-11-30-permutation-arxiv-leads/README.md",
