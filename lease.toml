@@ -1,13 +1,14 @@
-id = "decoder-composition--iterated-open-contraction"
-holder = "claude-code"
-instance = "d77782b48e6584af"
-session = "f3b2fae80d8a"
-claimed_at = "2026-12-02T19:44:03+00:00"
-expires = "2026-12-02T23:44:03+00:00"
-owned_paths = ["research/composition-probes/iterated-open-contraction/"]
-mechanisms = ["iterated-open-strip-contraction"]
+id = "decoder-composition--openlf-decoupled-overlaid"
+holder = "antigravity"
+instance = "2fb472dade972116"
+session = "787e0608a23b"
+claimed_at = "2026-12-02T19:44:37+00:00"
+expires = "2026-12-02T21:44:37+00:00"
+owned_paths = ["research/composition-probes/openlf-decoupled-overlaid/"]
+mechanisms = ["openlf-decoupled-reverse-batch-walk", "openlf-overlaid-aos6-composition"]
 programmes = ["decoder-composition"]
-question = "Can two-level / iterated exact translation-strip contraction Open^2(L1, L2) on OpenCells's already-contracted m-row retained permutation pi_R (exploiting newly coalesced strips across eliminated Level-1 thick strips and direct OutQ16 x Band strip extraction) beat shipped single-level OpenCells(LIMIT=16) on paid C+E and end-to-end block decode across real Wikidata and guard corpora?"
-checkpoint = "research/iterated-open-contraction"
+question = "Does composing Backward-LF OpenCells (zero OutQ16, zero out-memset) with edges-overlaid AoS6 endpoint induction (0 B extra scratch, LIMIT 16/24/32) and decoupled K=8..12 backward-chase / reverse-batch forward-spell (plus S=16..64 anchor balancing) beat both shipped OpenCells and forward Slot4+OverlaidAos6+Decoupled-K8 end-to-end across Open density regimes and dense text crossover?"
+draws_on = ["research/composition-probes/open-lf-seq-wire@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/wide-overlaid-pipelined-open@6a73ae9697d801135c444e661de3f4f6cc1530ec", "decoder-composition--decoupled-open-pipeline@aba4d39fed36307fdc4e5f9b51e1c7ca6fd7a044"]
+checkpoint = "research/openlf-decoupled-overlaid"
 base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
 released = false
