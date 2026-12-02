@@ -167,6 +167,38 @@ current exact candidate/base, V2-specific evidence and all ordinary CI/bench gat
 No new owner decision is required merely because of the 4% auxiliary target.
 
 
+### 2c. Early physical target validation (owner direction, 2 December 2026)
+
+Validate transfer to the i9 during the production lifecycle, before committing to expensive
+release validation. VM/CI gains are not evidence of many-worker performance on the physical
+target. The v0.5.24 candidate 4806dd53 (#2341, failed gate #2389) reduced text CPU and RSS
+but regressed physical text wall time at 4, 8 and 12 threads; the preceding 54-minute
+recalibration could not rescue that failure.
+
+For a default-path change materially affecting worker working sets, allocation/layout,
+cache traffic, parallel walks, scheduling, dispatch or output assembly, require a bounded
+physical transfer screen before production merge. For other changes record why transfer risk
+is low; ordinary CI remains sufficient. Compatible candidates may share a screen only when
+the exact combined inputs and attribution/repair decision are clear. Reuse applicable exact
+input evidence; do not duplicate an existing adequate target run.
+
+Register before data: exact candidate and base, affected primary corpora, representative
+thread counts (include the affected scaling knee; 4/8/12 are a useful starting grid for
+worker-layout changes), paired protocol, parity, validity, decision and expected duration.
+Aim for 10–15 minutes where feasible, not a universal sample count or a new numerical
+acceptance threshold. Use existing C5/C6 queue and review authority. Screen for credible
+primary wall-time harm; a clear regression blocks integration pending repair or defer.
+Invalid or materially inconclusive evidence is not a pass; choose the smallest justified
+follow-up under the existing rules, not repeated runs to chase a pass. A short screen is
+risk reduction, not proof of equivalence or a replacement for §1–2 or final release gates.
+
+Agents own classification, registration, queueing, readback and disposition. No routine
+owner approval, no new role, no interruption of running jobs, no extra spending authority.
+Keep independent work moving while the screen is pending. Surface exact pins, ETA and
+next action through existing frontier/workstation projections. Implement/reuse a shallow
+paired recipe and regression tests through normal review; do not wait for new tooling if
+an existing reviewed equivalent suffices.
+
 ## 3. Statistical tests
 
 The standing CI paired bench and sign test are pre-approved. A **new** test needs one review (Researcher); the Guardian is involved only on a HOLD. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.
