@@ -513,9 +513,8 @@ def investigation_action(number, head, header, *, claims, all_holds, live, can=N
     pid, slug = _investigation_programme(header, claims)
     lease = _lease(header, all_holds)
     if lease is None:
-        return Action(key, "blocked", reason=(
-            f"investigation {header} has no lease on origin: its scope and question are unrecorded; "
-            "reconcile registration and PR lineage"))
+        # Never reserved: the id is free, so a participant acquires it with their own question.
+        lease = {"released": True, "programmes": [pid], "owned_paths": [], "_absent": True}
     if lease.get("_malformed"):
         return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
     if live(lease):
@@ -524,6 +523,8 @@ def investigation_action(number, head, header, *, claims, all_holds, live, can=N
     owned = _str_items(lease.get("owned_paths"))
     progs = _str_items(lease.get("programmes")) or [pid]
     question = " ".join(str(lease.get("question") or "").split())
+    if lease.get("_absent"):
+        mechanisms, question = ["MECHANISM"], "QUESTION"
     if not mechanisms or owned is None or not question or progs[0] != pid:
         return Action(key, "blocked", reason=(
             f"hold/{header} does not record its mechanisms, paths, programme or question; "
@@ -573,6 +574,11 @@ def investigation_action(number, head, header, *, claims, all_holds, live, can=N
     if isinstance(checkpoint, str) and checkpoint:
         words += ["--checkpoint", checkpoint]
     how = " ".join(shlex.quote(w) for w in words) + " --by AGENT"
+    if lease.get("_absent"):
+        how = how.replace("'MECHANISM'", "MECHANISM").replace("'QUESTION'", "QUESTION")
+        return Action(key, "eligible", reason=(
+            f"`{how}` (no lease ever recorded: name the mechanism and question honestly) then "
+            f"integrate PR #{number} at {head} under the ordinary gates"))
     return Action(key, "eligible", reason=(
         f"`{how}` then integrate PR #{number} at {head} under the ordinary gates "
         "(re-acquires the released investigation and carries its PR; frontier/CAPABILITIES.md)"))
