@@ -7889,7 +7889,7 @@ class TestResearchInvestigations(unittest.TestCase):
         a = self.sb.clone("cards")
         mod = _load_frontier_module(a)
         for roots, shared in ((["/"], []), (["./"], []), (["research/../src/"], []),
-                              (["src/"], []), (["research/"], []), ([""], []),
+                              (["src/"], []), (["research/"], []), ([""], []), (["research//x/"], []),
                               (["research/ok/"], ["src/lib.rs"]), (["research/ok/"], ["frontier/"])):
             card = mod.tomllib.loads(_programme_toml("evil", roots, shared))
             self.assertTrue(mod._claim_field_errors(card), (roots, shared))

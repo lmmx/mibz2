@@ -850,7 +850,7 @@ def _plain_path_error(path):
     """Why `path` is not a plain relative repository path, or None."""
     parts = pathlib.PurePosixPath(path).parts if isinstance(path, str) else ()
     if (not isinstance(path, str) or not path.strip() or path.startswith("/") or not parts
-            or any(x in (".", "..") for x in path.split("/") if x)):
+            or any(x in (".", "..") for x in path.split("/") if x) or "//" in path):
         return f"{path!r} is not a plain relative repository path"
     return None
 
