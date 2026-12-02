@@ -1,6 +1,6 @@
 claim: decoder-composition--segmented-inplace-lfk
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: PR #2315; research/composition-probes/segmented-inplace-lfk/RESULTS.md
 
 # Integration carry for the released segmented in-place LF^k record
