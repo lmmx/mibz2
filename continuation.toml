@@ -9,6 +9,3 @@ key = "permutation-product-discovery--step-split-path-dag-ci"
 next = "Continue investigation permutation-product-discovery--step-split-path-dag: reacquire its existing slug, paths and mechanism; verify the hold; check PR 2333 exact-head CI and legacy statuses; run before/after coord.py head-sha gates; squash with explicit metadata, record disposition and release. Keep programme open."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "72c45a32f4a4"
-waiter_until = 1796232341
