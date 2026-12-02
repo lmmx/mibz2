@@ -1011,6 +1011,10 @@ class TestFrontierStress(unittest.TestCase):
 
     def test_compact_status_preserves_live_state_and_expands_archives(self) -> None:
         a = self.sb.clone("context-status")
+        archive = a / "frontier/dead-ends.tsv"
+        archive.write_text(BASE_DEAD_ENDS + "".join(
+            f"historical-{i}\tSTOP\t{'x' * 300}\tpin-{i}\n" for i in range(30)
+        ))
         mod = _load_frontier_module(a)
         compact = mod.render()
         full = mod.render(full=True)
@@ -1029,7 +1033,9 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIn("slower by 12%", full)
         self.assertNotIn("demo row", compact)
         self.assertIn("demo row", full)
-        self.assertLess(len(compact), len(full) + 1000)
+        self.assertLess(len(compact), len(full))
+        self.assertNotIn("historical-29", compact)
+        self.assertIn("historical-29", full)
         run = self.sb.run_frontier(a, "status", "--full")
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn("slower by 12%", (a / "frontier/STATUS.md").read_text())
