@@ -1,0 +1,14 @@
+id = "decoder-composition--fused-adaptive-open-stack"
+holder = "antigravity"
+instance = "6b6603f0940cb052"
+session = "b84305c688f2"
+claimed_at = "2026-12-02T19:49:10+00:00"
+expires = "2026-12-02T21:49:10+00:00"
+owned_paths = ["research/composition-probes/fused-adaptive-open-stack/"]
+mechanisms = ["adaptive-2lane-chunk-huff", "direct-avx2-mtf-slot4-outq", "overlaid-decoupled-batch-open"]
+programmes = ["decoder-composition"]
+question = "Can composing per-block adaptive 2-lane u32 Huffman L1d chunk streaming (<= 32 KiB L1d table gate), direct AVX2-MTF-to-Slot4 OutQ16 fusion (eliminating intermediate maximal Vec<u32>), and zero-extra-heap OverlaidAos6 + decoupled K=8..12-lane pure-chase/u16-fastbatch-spell walk (<= 80 KiB arena, LIMIT in {16,24,32}) beat both shipped mibz2 and #2316/V2b chunk-streamed OpenCells end-to-end from .bz2 bits to CRC32 bytes at <= 1.00x heap and zero guard regressions?"
+draws_on = ["research/composition-probes/wide-overlaid-pipelined-open/REPORT.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/composition-probes/parallel-fused-open-pipeline/INVESTIGATION.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "docs/notebook/2026-12-02-scanner-u16-two-lane/README.md@6a73ae9697d801135c444e661de3f4f6cc1530ec", "research/fused-scan-mtf/src/fused_mtf.rs@6a73ae9697d801135c444e661de3f4f6cc1530ec"]
+checkpoint = "research/fused-adaptive-open-stack"
+base = "6a73ae9697d801135c444e661de3f4f6cc1530ec"
+released = false
