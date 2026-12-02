@@ -1,0 +1,11 @@
+action = "policy-separation-integration"
+by = "codex"
+claim = "input-window-rss-trim-rescue"
+critical = false
+declared_at = 1796232709
+dep = "pr:2344@26238e4b431ad4faf0b5f9fa7dca9515f62e35ea"
+independent = false
+key = "input-window-rss-trim-rescue--policy-separation-integration"
+next = "Fetch refs/pull/2344/head and confirm the exact head, take-review input-window-rss-trim-rescue for PR 2344, verify, merge the consolidation under exact-head checks, then finish-review; preserve the idea status and frozen tests."
+priority = 2
+state = "waiting"
