@@ -1,6 +1,6 @@
 claim: permutation-product-discovery--shared-word-certification
 by: codex
-outcome: done
+outcome: partial
 evidence: research/permutation-product-probes/shared-word-certification/README.md
 
 # Shared-word shortcut certification
@@ -24,3 +24,11 @@ implementation/results pin `f07171d6ada2de3a4177f616665e3d082b2b897b`.
 **Utility:** 2 — reusable exact validator with explicit losing regimes.
 **Friction:** initial acquisition needed repository-local identity, not inherited global identity.
 **Next:** demand-restricted power certification is distinct possible research; no new hold.
+
+Integration handoff: PR #2336 preserves the complete research contribution.
+At `dd31e86464d7968e2db380cffe67e287d31d4145`, GitHub reported no Actions runs
+or check runs and aggregate commit status pending with no contexts. No merge
+gate is waived. The PR body pins its final handoff head and exact next action.
+`continuation.py declare` refuses investigation IDs containing `--`; use the
+documented PR/delta manual fallback. Re-acquire this same investigation, verify,
+check applicable checks/statuses, run both exact-head gates, merge and release.

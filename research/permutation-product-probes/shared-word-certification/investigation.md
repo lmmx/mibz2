@@ -24,3 +24,10 @@
    four per-entry scans to setup; final evidence is `results.json`. The frozen
    universally stated D-only bound is refuted at this metadata corner, retained
    above, and replaced only by this explicit corrected theorem.
+5. Integration boundary: PR #2336 at
+   `dd31e86464d7968e2db380cffe67e287d31d4145` has no check runs or Actions runs;
+   aggregate commit status is pending with no contexts. The research checks
+   passed locally, but the merge gates remain unmet. `continuation.py declare`
+   rejects this investigation's double-hyphen ID before writing a continuation.
+   Follow CONTINUATIONS.md's exact-pin PR/delta fallback, release the hold and
+   leave the branch preserved; the PR body records the final handoff head.
