@@ -169,6 +169,9 @@ OBSERVED_ANCESTRY = {}
 # inherited trunk PR number -> True (merged) / False (open or unmerged) / None (unknown).
 # Reset each observation so uninspected PRs never inherit permission across snapshots.
 OBSERVED_MERGED_PRS = {}
+# Investigation ids with a terminal dead-ends.tsv verdict on fetched master (frontier.py
+# `_dead_end_ids`), filled by `observe`; None is unobserved, which fails closed.
+OBSERVED_DEAD_ENDS = None
 CLOSING = ("done", "dropped")  # frontier.CLOSING: a head card that disposes of the claim
 
 
@@ -337,7 +340,8 @@ def _inherited_open_pr(card, trunk, other_pr):
 
 
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
-                       shape=None, card=None, ancestry=None, merged_prs=None):
+                       shape=None, card=None, ancestry=None, merged_prs=None,
+                       conflicts=None, dead_ends=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
     `shape` is True when the exact diff is consolidation-shaped (the claim's own card plus
@@ -353,6 +357,8 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     unreserved PR and an unheld admission PR are recoverable with take-review.
     A retained producer lease also requires observed ancestry from its exact base to
     this head. Missing observations fail closed, as does an unreadable Git history.
+    A programme investigation's PR (`Claim: PROGRAMME--SLUG`) has no card by design and is
+    classified by its lease (`investigation_action`); `conflicts` and `dead_ends` serve it.
     """
     key = _pr_action(number, head)
     if header in (None, "none"):
@@ -360,6 +366,10 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
             f"PR #{number} declares no claim (registration or owner-directed change): its "
             "author integrates it under ordinary review and checks; there is no take-review path"))
     c = claims.get(header)
+    if c is None and _investigation_programme(header, claims) is not None:
+        return investigation_action(number, head, header, claims=claims, all_holds=all_holds,
+                                    live=live, can=can, ancestry=ancestry,
+                                    conflicts=conflicts, dead_ends=dead_ends)
     if c is None:
         return Action(key, "blocked",
                       reason=f"claim {header!r} not on master; reconcile registration and PR lineage")
@@ -469,8 +479,107 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     return Action(key, "eligible", reason=how)
 
 
+INVESTIGATION_SEP = "--"  # mirrors frontier.py: `<programme>--<slug>`
+
+
+def _investigation_programme(header, claims):
+    """(programme id, slug) when `header` names an investigation of a programme card, else None."""
+    if not isinstance(header, str) or INVESTIGATION_SEP not in header:
+        return None
+    pid, slug = header.split(INVESTIGATION_SEP, 1)
+    prog = claims.get(pid)
+    if not slug or not isinstance(prog, dict) or prog.get("programme") is not True:
+        return None
+    return pid, slug
+
+
+def _str_items(v):
+    return [x for x in v if isinstance(x, str)] if isinstance(v, list) else None
+
+
+def investigation_action(number, head, header, *, claims, all_holds, live, can=None,
+                         ancestry=None, conflicts=None, dead_ends=None):
+    """Classify a programme-investigation PR by the reacquisition `claim_investigation` offers.
+
+    The lease `hold/PROGRAMME--SLUG` is the investigation's only record (frontier/CAPABILITIES.md):
+    a handoff is a delta plus release, and the next participant re-acquires the same id and
+    carries its PR. This mirrors claim_investigation's refusals: the entry programme(s) must be
+    open, owner-free and capability-compatible; a malformed lease fails closed; a live lease is
+    held (its holder integrates); a terminal dead-ends verdict on the id, or on a lease mechanism
+    under another investigation, is not reopened; a live overlapping hold is held. Unobserved
+    dead-ends state is unknown, never eligible. `ancestry` is accepted for signature parity only.
+    """
+    key = _pr_action(number, head)
+    pid, slug = _investigation_programme(header, claims)
+    lease = _lease(header, all_holds)
+    if lease is None:
+        return Action(key, "blocked", reason=(
+            f"investigation {header} has no lease on origin: its scope and question are unrecorded; "
+            "reconcile registration and PR lineage"))
+    if lease.get("_malformed"):
+        return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
+    if live(lease):
+        return Action(key, "held", reason=f"investigation {header} held by {lease.get('holder')}")
+    mechanisms = _str_items(lease.get("mechanisms"))
+    owned = _str_items(lease.get("owned_paths"))
+    progs = _str_items(lease.get("programmes")) or [pid]
+    question = " ".join(str(lease.get("question") or "").split())
+    if not mechanisms or owned is None or not question or progs[0] != pid:
+        return Action(key, "blocked", reason=(
+            f"hold/{header} does not record its mechanisms, paths, programme or question; "
+            "the reacquisition cannot be reconstructed"))
+    roots = []
+    for prog_id in progs:
+        prog = claims.get(prog_id)
+        if not isinstance(prog, dict) or prog.get("programme") is not True:
+            return Action(key, "blocked", reason=f"{prog_id} is not a research programme on master")
+        if prog.get("needs_louis"):
+            return Action(key, "external", reason=f"programme {prog_id}: owner decision (needs_louis)")
+        if prog.get("status") != "open":
+            return Action(key, "blocked", reason=f"programme {prog_id} is {prog.get('status')}, not open")
+        if can:
+            missing = sorted(set(prog.get("needs") or ()) - set(can))
+            if missing:
+                return Action(key, "external", reason=f"needs {', '.join(missing)}")
+        roots += [f"{r.rstrip('/')}/{slug}/" for r in _str_items(prog.get("investigation_roots")) or ()]
+    known_dead = OBSERVED_DEAD_ENDS if dead_ends is None else dead_ends
+    if known_dead is None:
+        return Action(key, "unknown", reason=(
+            f"terminal-verdict state for {header} unobserved; cannot advertise its reacquisition"))
+    if header in known_dead:
+        return Action(key, "blocked", reason=(
+            f"{header} has a terminal verdict in dead-ends.tsv; reacquisition refuses it"))
+    for other, (_, v) in sorted((all_holds or {}).items()):
+        held = _str_items(v.get("mechanisms")) or []
+        same = sorted(set(mechanisms) & set(held))
+        if other != header and other in known_dead and same and INVESTIGATION_SEP in other:
+            return Action(key, "blocked", reason=(
+                f"mechanism {', '.join(same)} ended with a terminal verdict as {other}"))
+    if conflicts is not None:
+        hit = conflicts(header, owned, mechanisms, all_holds or {})
+        if hit:
+            other, holder, shared = hit[0][0], hit[0][1], hit[0][2]
+            return Action(key, "held", reason=f"{header} overlaps live hold {other} (held by "
+                          f"{holder}) on {', '.join(map(str, shared))}")
+    # No producer-base ancestry test: reacquisition does not apply one, and a re-acquired
+    # lease's `base` is master at re-acquisition, which an earlier head need not descend from.
+    import shlex
+    words = ["frontier.py", "claim", pid, "--investigation", slug]
+    words += [w for m in mechanisms for w in ("--mechanism", m)]
+    words += [w for path in owned if path not in roots for w in ("--path", path)]
+    words += [w for prog_id in progs[1:] for w in ("--across", prog_id)]
+    words += ["--question", question]
+    checkpoint = lease.get("checkpoint")
+    if isinstance(checkpoint, str) and checkpoint:
+        words += ["--checkpoint", checkpoint]
+    how = " ".join(shlex.quote(w) for w in words) + " --by AGENT"
+    return Action(key, "eligible", reason=(
+        f"`{how}` then integrate PR #{number} at {head} under the ordinary gates "
+        "(re-acquires the released investigation and carries its PR; frontier/CAPABILITIES.md)"))
+
+
 def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=None,
-                       ancestry=None, merged_prs=None):
+                       ancestry=None, merged_prs=None, conflicts=None, dead_ends=None):
     """Cheap whole-open-PR coverage, including items outside the bounded check scan.
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
@@ -491,12 +600,14 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
         card = head_cards.get(n)
         a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
                                shape=shapes.get(n), card=card, ancestry=ancestry,
-                               merged_prs=merged_prs)
+                               merged_prs=merged_prs, conflicts=conflicts, dead_ends=dead_ends)
         c = claims.get(cid) or {}
         lease = _lease(cid, all_holds)
         undeclared = card is not None and not head_declares(card, n)
+        # A released investigation's PR waits on reacquisition: stranded until taken.
+        investigation = cid not in claims and _investigation_programme(cid, claims) is not None
         stranded = (a.state == "eligible" and (
-            lease is None or c.get("status") in ("idea", "blocked") or undeclared))
+            lease is None or investigation or c.get("status") in ("idea", "blocked") or undeclared))
         if a.state in ("blocked", "unknown") or stranded:
             signals.append(Signal(f"admission-deadlock:{n}:{head}", a.key, a.reason))
         if p.get("mergeable") is False:
@@ -507,7 +618,7 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
                     release_ids=(), can=None, fresh=True, shapes=None, head_cards=None,
                     conflicts=None, ancestry=None, merged_prs=None, open_count=None,
-                    max_open=None):
+                    max_open=None, dead_ends=None):
     """One deduplicated first-priority recovery frontier from fresh shared state.
 
     Adds supply and release obstructions (from frontier's existing derivations)
@@ -532,12 +643,13 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     head_cards = dict(head_cards)
     if fresh is True:
         signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes, head_cards,
-                                          ancestry, merged_prs))
+                                          ancestry, merged_prs, conflicts, dead_ends))
 
     def integration_key(n, h):
         a = integration_action(n, h, headers.get(n), claims=claims, all_holds=all_holds,
                                live=live, can=can, shape=shapes.get(n), card=head_cards.get(n),
-                               ancestry=ancestry, merged_prs=merged_prs)
+                               ancestry=ancestry, merged_prs=merged_prs, conflicts=conflicts,
+                               dead_ends=dead_ends)
         for dep in a.dependencies:
             if dep.startswith("consolidate:"):
                 actions[dep] = consolidation_action(dep.split(":", 1)[1],
@@ -670,12 +782,19 @@ def observe(*, limit=12, queue_state=None, f=None):
 
     signals = []
     issues = []
+    global OBSERVED_DEAD_ENDS
     OBSERVED_ANCESTRY.clear()
     OBSERVED_MERGED_PRS.clear()
+    OBSERVED_DEAD_ENDS = None
     ok, _ = f._fetch_master(strict=False)
     if not ok:
         return [], ["master unavailable"], False
     master = f.git("rev-parse", "origin/master")[1]
+    if hasattr(f, "_dead_end_ids"):
+        try:
+            OBSERVED_DEAD_ENDS = frozenset(f._dead_end_ids("origin/master"))
+        except (SystemExit, OSError, ValueError):
+            OBSERVED_DEAD_ENDS = None  # unreadable: investigation reacquisitions stay unknown
     prs, error = f.read_open_prs()
     if prs is None:
         return [], [error or "PR discovery unavailable"], False
