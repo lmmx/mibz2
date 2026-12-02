@@ -1,13 +1,13 @@
-id = "decoder-composition--decoupled-open-pipeline"
+id = "permutation-product-discovery--shortcut-dispatch-oracle"
 holder = "claude-code"
 instance = "d77782b48e6584af"
-session = "5debe7d6dc11"
-claimed_at = "2026-12-02T19:37:52+00:00"
-expires = "2026-12-02T23:37:52+00:00"
-owned_paths = ["research/composition-probes/decoupled-open-pipeline/"]
-mechanisms = ["decoupled-chase-spell-open-walk", "fused-open-rle1-crc-composition"]
-programmes = ["decoder-composition"]
-question = "Can decoupling OpenCells pointer chasing from word spelling (branchless K=8..16-lane chase into L1-hot code buffers + zero-spill single-lane spelling) break the 4-lane safe-Rust walk optimum (30.01 Ir/step), shift the joint LIMIT*MLP optimum to cut endpoint induction, and compose with fused MTF-to-Slot8/lazy-thin construction, unpacked SoA induction, and fused slab-stitch RLE1+CRC to cut total paid OpenCells worker work (Ir/B, warm/cold CPU+wall, <=1.01x RSS) towards the 10 GB/s budget?"
-checkpoint = "research/decoupled-open-pipeline"
+session = "687b6fddd42f"
+claimed_at = "2026-12-02T19:38:05+00:00"
+expires = "2026-12-02T23:38:05+00:00"
+owned_paths = ["research/permutation-product-probes/shortcut-dispatch-oracle/", "frontier/atlas/products/2026-12-02-shortcut-dispatch-oracle.md"]
+mechanisms = ["bounded-orbit-shortest-dispatch"]
+programmes = ["permutation-product-discovery"]
+question = "For overlapping certified shortcuts plus unit fallback, does longest-first minimise dependent visits for a finite labelled orbit segment, and what exact oracle and selector counterexamples quantify its gap?"
+checkpoint = "research/shortcut-dispatch-oracle"
 base = "ff7a43d2d0d2274a6e41eca021ddb20a7dc7654f"
 released = false
