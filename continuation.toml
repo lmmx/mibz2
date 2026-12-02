@@ -9,3 +9,6 @@ key = "permutation-product-discovery--homogeneous-return-skip-verified-ci"
 next = "Reacquire permutation-product-discovery investigation homogeneous-return-skip with mechanism arithmetic-homogeneous-band-excursion and receipt path frontier/atlas/products/2026-12-02-homogeneous-return-skip.md. Research complete; verify session, inspect exact-head Actions and legacy status green, run pre-merge coord.py head-sha, squash PR 2350 with expected head and explicit metadata, run post-merge gate, release."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "afb34ab6f658"
+waiter_until = 1796234376
