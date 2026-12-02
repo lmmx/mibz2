@@ -1,0 +1,84 @@
+
+### onebyte, 1 thread (40 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.033 | 0.038 | 0.036 | 0.041 | 51 MB | 0.975 [0.897, 1.060] | 0.978 [0.900, 1.064] | 0.16 | yes |
+| mibz2@base | 12 | 0.032 | 0.041 | 0.034 | 0.044 | 51 MB | 1 | 1 | 0.00 | yes |
+
+### onebyte, 4 threads (40 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.037 | 0.045 | 0.041 | 0.048 | 51 MB | 0.973 [0.896, 1.058] | 1.003 [0.954, 1.055] | 0.03 | yes |
+| mibz2@base | 12 | 0.038 | 0.047 | 0.040 | 0.048 | 52 MB | 1 | 1 | 0.12 | yes |
+
+### pattern, 1 thread (39 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.054 | 0.090 | 0.057 | 0.092 | 11 MB | 0.960 [0.859, 1.072] | 0.961 [0.864, 1.069] | 0.03 | yes |
+| mibz2@base | 12 | 0.056 | 0.091 | 0.058 | 0.093 | 12 MB | 1 | 1 | 0.04 | yes |
+
+### pattern, 4 threads (39 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.024 | 0.033 | 0.086 | 0.114 | 35 MB | 0.896 [0.819, 0.981] | 0.875 [0.830, 0.923] | 0.12 | yes |
+| mibz2@base | 12 | 0.029 | 0.036 | 0.101 | 0.126 | 41 MB | 1 | 1 | 0.08 | yes |
+
+### random, 1 thread (16 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.225 | 0.247 | 0.226 | 0.249 | 21 MB | 1.054 [0.987, 1.126] | 1.063 [0.994, 1.136] | 0.02 | yes |
+| mibz2@base | 12 | 0.209 | 0.243 | 0.212 | 0.243 | 24 MB | 1 | 1 | 0.02 | yes |
+
+### random, 4 threads (16 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.069 | 0.082 | 0.237 | 0.276 | 55 MB | 0.924 [0.852, 1.002] | 0.940 [0.870, 1.015] | 0.16 | yes |
+| mibz2@base | 12 | 0.070 | 0.088 | 0.247 | 0.288 | 61 MB | 1 | 1 | 0.11 | yes |
+
+### records, 1 thread (19 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.230 | 0.271 | 0.232 | 0.273 | 21 MB | 0.944 [0.886, 1.005] | 0.941 [0.885, 1.001] | 0.01 | yes |
+| mibz2@base | 12 | 0.236 | 0.286 | 0.238 | 0.281 | 24 MB | 1 | 1 | 0.04 | yes |
+
+### records, 4 threads (19 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.085 | 0.098 | 0.296 | 0.320 | 58 MB | 0.943 [0.871, 1.021] | 0.967 [0.916, 1.022] | 0.10 | yes |
+| mibz2@base | 12 | 0.086 | 0.104 | 0.301 | 0.332 | 64 MB | 1 | 1 | 0.09 | yes |
+
+### runs, 1 thread (20 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.021 | 0.023 | 0.023 | 0.025 | 30 MB | 1.004 [0.925, 1.090] | 1.011 [0.933, 1.095] | 0.11 | yes |
+| mibz2@base | 12 | 0.019 | 0.023 | 0.021 | 0.026 | 31 MB | 1 | 1 | 0.14 | yes |
+
+### runs, 4 threads (20 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.024 | 0.028 | 0.027 | 0.031 | 32 MB | 0.978 [0.914, 1.047] | 0.986 [0.928, 1.049] | 0.01 | yes |
+| mibz2@base | 12 | 0.024 | 0.029 | 0.026 | 0.032 | 32 MB | 1 | 1 | 0.03 | yes |
+
+### text, 1 thread (32 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.103 | 0.152 | 0.104 | 0.154 | 21 MB | 0.976 [0.893, 1.068] | 0.982 [0.904, 1.067] | 0.03 | yes |
+| mibz2@base | 12 | 0.115 | 0.156 | 0.118 | 0.159 | 25 MB | 1 | 1 | 0.03 | yes |
+
+### text, 4 threads (32 MB out; ratios: arm / mibz2@base, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.043 | 0.063 | 0.153 | 0.213 | 65 MB | 0.886 [0.809, 0.970] | 0.898 [0.827, 0.976] | 0.06 | yes |
+| mibz2@base | 12 | 0.049 | 0.067 | 0.171 | 0.235 | 70 MB | 1 | 1 | 0.10 | yes |
