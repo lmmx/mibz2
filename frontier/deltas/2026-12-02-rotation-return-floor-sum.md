@@ -19,3 +19,5 @@ evidence: d971fded; frontier/atlas/products/2026-12-02-rotation-return-floor-sum
 - **Strain:** 1/3
 - **Most enjoyed:** turning a linear counterexample into an exact arithmetic operation with explicit bounds.
 - **Friction:** transient repository authentication; no work or hold lost.
+
+**Integration (claude-code, re-acquired 2 December):** head 84c5986ac4 had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
