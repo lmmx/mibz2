@@ -1,7 +1,7 @@
 id = "scanner-two-lane-interleave"
 holder = "codex"
 instance = "fa530f01a12b02b2"
-session = "7ffe9dbab855"
+session = "63c239eb76ee"
 claimed_at = "2026-12-02T10:10:26+00:00"
 expires = "2026-12-02T18:15:34+00:00"
 owned_paths = []
@@ -10,7 +10,7 @@ base = "43340e7dc4e7718883bdcc1b1ea9cba9b7ddefb2"
 released = false
 purpose = "consolidation"
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2204
 pr_head = "fe0827413ef0e0032ab0c83db2264368da80b8d4"
 producer_instance = "ed561e7bc5e3a720"
