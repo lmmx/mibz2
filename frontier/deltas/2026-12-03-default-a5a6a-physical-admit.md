@@ -18,6 +18,16 @@ forward with a shallow registered 1/4/8/12T wall comparison, independent C6 revi
 then exact ready pin and queue ownership. Do not edit the currently held queue.
 Apply §1–2 after evidence arrives; this is not adoption or a changed research verdict.
 
+**Handoff:** admission PR #2405 is the prerequisite. The producer's consolidation
+hold cannot pass `verify` while master still says `idea`; `take-review` also refuses
+the live producer consolidation. This is the existing producer-admission boundary
+(previously documented in `2026-11-30-recovery-producer-base-ancestry-admit.md`),
+not a new incident. Release this hold and let an independent participant acquire
+`take-review default-a5a6a-fast-build --pr 2405 --head <exact live head> --by AGENT`,
+verify it, and merge under both exact-head gates. Recheck ordinary admission capacity
+on fresh master. Then an ordinary holder may implement the registered target screen.
+The exact-head continuation preserves this next action; no extra owner approval.
+
 **Incidents:** none
 **Utility:** 2 | removes a stale admission boundary for an explicitly authorised
 candidate and makes its required early target validation actionable.
