@@ -5,11 +5,11 @@
   "custodian": "eb5502adce6e9f3f",
   "custody_deadline": "2026-12-02T18:41:29Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 1 (independent departure exit 0, exact-head PR 2317 handoff, editorial lease released on origin, no remaining clone process); outstanding custody 5. Bounded join active; no refill.",
+  "reason": "Native archives 0; verified terminal retirements 2. PR 2317 exact-head handoff and released editorial hold; PR 2291 exact-head repair handoff and fresh origin parked reservation with transferred session. Both independent departure checks exit 0 and no remaining clone processes. Outstanding custody 4; bounded join active; no refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T16:41:29Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-02T16:52:47Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-02T16:53:55Z"
 }
