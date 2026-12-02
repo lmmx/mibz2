@@ -5,11 +5,11 @@
   "custodian": "e01ae5fed622c4d1",
   "custody_deadline": "2026-12-02T03:30:04Z",
   "mode": "swarm",
-  "reason": "All six permitted peers launched from fresh independent contexts with own-clone instructions after first-peer preflight. Configured target 40 capped by six runtime slots; no refusal, refill or allocated work. Bounded native join and independent preservation checks retain custody. Native archives=0; verified terminal retirements=0; outstanding custody=6.",
+  "reason": "Six independent peers active with atomic ownership and distinct contributions. First peer integrated admission PR 2114 and continues its chosen outcome. No further admissions. Native archives=0; verified terminal retirements=0; outstanding custody=6. Bounded native join continues within original two-hour deadline.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T01:30:04Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-02T01:34:28Z"
+  "updated_at": "2026-12-02T01:39:56Z"
 }
