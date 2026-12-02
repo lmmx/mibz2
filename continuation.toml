@@ -9,3 +9,6 @@ key = "permutation-product-discovery--weighted-orbit-slicing-verified-head-ci"
 next = "Integrate PR #2331 after exact-head green checks, preserving the weighted orbit slicing registration and evidence; reacquire the same investigation and receipt path, verify, run pre/post exact-head gates and release. The refreshed-ci predecessor had a transcription error and is superseded; this pin comes from git rev-parse HEAD."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "8202d065200b"
+waiter_until = 1796233629
