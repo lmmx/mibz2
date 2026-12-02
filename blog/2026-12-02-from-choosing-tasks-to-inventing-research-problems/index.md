@@ -68,6 +68,8 @@ the source interval \\(\[T\_w(a), T\_w(b))\\) translates rigidly onto \\(\[a, b)
 
 Watch what that link did to our research categories. Previously, product discovery asked *which shortcut tables run fastest*, while constructor golf asked *how to build a fixed shortcut table more cheaply*. Once a word's transport geometry governs how cheaply we can infer its destinations from the input, those two stages dissolve into one harder question: **which exact objects are cheap to infer and cheap to consume together?** We provisionally called this property *transport compressibility*. We refused to turn it into a permanent programme; we treated it as a moving line connecting repetition of content with repetition of computation.
 
+By *transversal*, we mean an inquiry that cuts across established research categories and, through their conjunction, changes the problem itself.
+
 The transport-compressibility encounter: prebuilt disparity, transversal synthesis, and tested outcomes
 
 How a new problem forms and mutates under evidence. Left: the measured prebuilt disparity on dense Rust source that made an alternative construction route attractive without dictating one. Right: four heterogeneous findings, brought together in a conversation with the owner, prompted a directed transport-geometry investigation. It proved the boundary identity and tested it exhaustively on small arrays, showed by operation count that naive FM splitting is uneconomic on dense blocks, confirmed a run-space crossover on Wikidata, and pivoted through an adjoint backward-gather identity to an online builder for a shallower table that is 15–29× faster than the reference offline builder yet still trails mibz2's shipped decoders.
