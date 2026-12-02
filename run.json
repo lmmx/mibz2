@@ -5,11 +5,11 @@
   "custodian": "9d2db005c798ede8",
   "custody_deadline": "2026-12-02T17:41:10Z",
   "mode": "swarm",
-  "reason": "17:29Z checkpoint: 9 completed and archived, holds verified released/transferred or none held; 1 working (merging its verdict PR on CI); native archives=9; verified terminal retirements=0; outstanding custody=1",
+  "reason": "custody deadline 17:41Z reached: 9 completed and archived with holds verified released/transferred; 1 peer left unarchived and still working (idle awaiting CI on its own verdict PR #2313, unpushed_work=false at 17:42Z, not completed); native archives=9; verified terminal retirements=0; outstanding custody=1",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T15:41:10Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-02T17:29:08Z"
+  "updated_at": "2026-12-02T17:42:57Z"
 }
