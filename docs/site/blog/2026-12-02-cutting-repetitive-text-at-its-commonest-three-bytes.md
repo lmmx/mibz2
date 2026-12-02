@@ -36,16 +36,18 @@ kept row, copying whole words.
 Which rows to keep is a free choice, and it decides how long the words are and how often they
 repeat. This post reports what happens when the kept rows are chosen by content rather than by
 run length: keep exactly the rows whose text begins with the block's most frequent three-byte
-string. On 116 held-out blocks of a Wikidata dump, a prebuilt table of this kind spells the
-text in about a fifth of the time the shipped Open table takes on the same small virtual
-machine, and faster than the best table we have built with grammar compression, which takes
-ten times longer to construct. Three bytes is the best length on that data. On ordinary prose,
-source code and JSON the same idea fails completely, because almost every word occurs once,
-and a second family of shortcut tables fails on those corpora at almost the same density of
-runs.
+string. On 116 blocks of a Wikidata dump, held out from all tuning, the best prebuilt table of
+this kind spells the text in about a fifth of the time the shipped Open table takes on the
+same small virtual machine. It is also faster than the best table we have built with grammar
+compression, which our reference builders take eight to eleven times longer to construct.
+Three bytes is the only length that keeps the table both compact and made mostly of reused
+words. On ordinary prose, source code and JSON the idea fails completely, because almost every
+word occurs once, and a different kind of shortcut table, built from runs of rows, stops paying
+at almost the same point.
 
 None of this is yet a faster decoder. The tables were built offline and timed on their own;
-building one inside the decoder still costs about twice what the whole shipped decode costs.
+building one inside the decoder and then using it still costs about twice the shipped decoder's
+total.
 [Section 1](#1-what-does-cutting-at-a-string-mean) works a small example by hand.
 [Section 2](#2-how-fast-is-the-table) gives the measurements and
 [section 3](#3-why-three-bytes) explains why three bytes wins.
@@ -120,7 +122,8 @@ that cost.
 
 A second run changed only how words are stored and copied: each word becomes a packed start
 and length, and words are copied in 32-byte pieces that the compiler turns into single wide
-vector moves, never a call to a general copy routine. The figure below is from that run.
+vector moves, never a call to a general copy routine. The figure below is from that run, which
+timed the grammar table in its faster four-walk form.
 
 <figure class="bf-fig">
 <p class="bf-title">Time to spell 116 Wikidata blocks from a prebuilt table (warm, one core)</p>
@@ -134,11 +137,13 @@ With the packed layout, the three-byte table spelled the blocks in 21.1 millisec
 fastest grammar repeat in all four combinations of warm or cold and of a generic or a
 processor-tuned build.
 
-The two results have different statuses. The first table was registered in advance with a
-target of at most 0.65 times the shipped table's time, and passed it. The packed layout was a
-later variant whose registered rule asked for a smaller table as well as a faster one; it was
-16 bytes per block larger than the layout it replaced, so it failed that rule as written, and
-we report it as a measured finding beside that verdict.
+The two results have different statuses. The first table was registered in advance, with a written prediction and decision rule
+committed before any data. Its target was at most 0.65 times the shipped table's time, and it
+passed. The packed layout was a
+later variant, compared against the same packed layout copying in 16-byte pieces. Its
+registered rule asked for a table no larger as well as faster; the 32-byte copies need 16 more
+bytes of padding per block, so it failed that rule as written, and we report the speed as a
+measured finding beside that verdict.
 
 ## 3. Why three bytes?
 
@@ -161,7 +166,7 @@ Three bytes is the only length that is both compact and mostly made of reused wo
 
 The shipped Open table runs four independent walks through a block at once, interleaved in
 one loop, so that the processor can overlap their memory waits. Four walks speed up both the
-shipped table and the grammar table. They slowed the three-byte table down by about half.
+shipped table and the grammar table. They made the three-byte table take about half as long again.
 
 The cause is the length of the words. The shipped table's words are short, 94% of them
 16 bytes or fewer, so each copy is one small move. The three-byte table's words are long: 91%
@@ -189,8 +194,9 @@ failed both of the registered tests for a real shortcut table.
 A separate study met the same wall from another direction. The next-row map of a block is made
 of **bands**, ranges of consecutive rows that all move by the same amount, as
 [the slabs post](2026-12-02-cutting-the-bwt-into-cache-sized-slabs.md) explains. A **move
-structure** stores one 16-byte record per band, and splits a few long bands so that finding a
-row's band never takes more than four extra hops. On Wikidata it walked the whole text 2.1
+structure** stores one 16-byte record per band. After each jump the walk may land a few bands
+past the record it needs, so the structure splits a few long bands to guarantee it never has
+to step forward more than four records. On Wikidata it walked the whole text 2.1
 times faster than mibz2's row-by-row walk (10.3 against 22.1 nanoseconds per byte), in 124 MB
 against the row table's 418 MB. On all three dense corpora it was larger than the row table
 and 1.3 to 1.5 times slower. The arithmetic explains the boundary: the plain walk stores four
@@ -221,8 +227,9 @@ works, because the words stop repeating.
 
 What the decoder pays for is building the table as well as using it. Every timing above
 assumes the table already exists. Building it inside the decoder, from the data bzip2 actually
-stores, is a separate line of work. The first exact online builder for the three-byte table
-took about 750 milliseconds for the 116 blocks, so that building and using it cost about three
+stores, is a separate line of work: the builder must find the commonest string from the runs
+of the sorted last column, before any text exists. The first online builder that reproduces
+the three-byte table byte for byte took about 750 milliseconds for the 116 blocks, so that building and using it cost about three
 times the shipped decoder's total on the same machine. A second builder, which derives each
 anchor's next anchor and word by reasoning about the intervals of rows rather than by walking,
 cut that to about twice the shipped decoder's total. To break even, the builder still has to
