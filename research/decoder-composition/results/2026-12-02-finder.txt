@@ -1,0 +1,4 @@
+FINDER file=corpora/gen4/wikidata.bz2 in=11854933 candidates=431 median_ms=1.478 min_ms=1.414 GB/s=8.02
+FINDER file=corpora/gen4/text.bz2 in=2378190 candidates=15 median_ms=0.311 min_ms=0.276 GB/s=7.64
+FINDER file=corpora/gen4/random.bz2 in=7097921 candidates=9 median_ms=0.807 min_ms=0.749 GB/s=8.80
+FINDER file=corpora/gen4/records.bz2 in=9587840 candidates=11 median_ms=1.396 min_ms=1.321 GB/s=6.87
