@@ -1,0 +1,67 @@
+id = "pressure-convergence-refinement"
+title = "Extend completion and convergence sensing to unfulfilled policy and sterile recurrence"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/convergence.py", "tests/test_convergence.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/editorial_pressure.py", "tests/test_editorial_pressure.py", "frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
+needs_louis = ""
+question = """
+Owner direction 1 December: sharpen existing pressures, not add another controller.
+Read docs/journal/2026-12-01-sharpen-existing-pressures.md. Extend the existing
+completion/convergence and recovery projections to authenticated, materially
+unfulfilled owner-authorised policy changes, and to evidenced sterile recurrence
+that neither changes relevant state nor reduces uncertainty. Bind decision, scope,
+policy revision and actual implementation/verification dependencies to stable
+identities; distinguish a document merge from operational relief. Use the actual
+smallest independently takeable existing action, not an owner prompt or a PR
+count. Deduplicate across causes, preserve holds and admission, and expose
+external or unknown blockers. Do not create a new queue, role or launch.
+Replay the three sparse editorial assessments #2038/#2057/#2062: isolate the
+relevant evidence identities from unrelated catalogue additions, and fix the
+causing invalidation path if confirmed. Preserve real material invalidation,
+including relevant source/published-corpus changes and missing evidence. Do not
+suppress legitimate new experiments, corrections, independent scrutiny or new
+findings. Do not change original completed claims or frozen tests.
+Programme-level exposition belongs with #2042 and positive characterisation
+attraction with #2054; reuse their existing scopes, not competing implementations.
+Sequence overlap with existing holders and #2058/#2042/#2048/#2054. Prefer a
+small pure projection in existing modules and ordinary integration; narrow
+owned paths to the actual patch where appropriate before acquisition. The
+blog admission bug recorded in #2061 is an existing recovery root to resolve
+through ordinary eligible repair, not a prerequisite to all research.
+"""
+why = """
+The current swarm detects unfinished tasks better than unfulfilled intentions:
+authorised rules can remain unimplemented while agents repeat administrative
+assessments of unchanged substantive findings. Completion and convergence should
+attract the smallest repair of the cause and decay on real relief.
+"""
+stop_test = """
+Freeze hermetic fixtures before implementation: verified owner direction with
+unintegrated policy, merged prose but missing enforcement, ready reviewed
+implementation, actual verified relief, properly authorised supersession,
+unknown authority, held/blocked/unknown dependencies, and several roots sharing
+one remedy. Show stable deduplicated attraction through actual existing
+acquisition and no inferred permission, fabricated supply or automatic launch.
+Replay recurring same-topic assessments with unrelated catalogue changes;
+unchanged relevant evidence must not re-attract once dispositioned, but changed
+relevant entries, source pins, corpus/post content where material, or unknown
+evidence must not be silently marked settled. Legitimate scientific iteration,
+new evidence, independent review and genuinely distinct corrections are not
+sterile recurrence. Receipt writes must not self-trigger. Test existing
+convergence/editorial/pressure-relief and frontier integration, including cap,
+quiet and ownership; no live launch, spend, publication or frozen gate changes.
+Read-only demonstration on actual current policy and recurrence evidence with
+truthful blockers. Independent scrutiny of any authority/gate enforcement.
+"""
+done_when = """
+Reviewed deterministic refinements in existing pressure machinery, with
+reproducible fixtures and observed or bounded verified relief, or an exact
+scoped obstruction. No duplicate programme/editorial implementation or
+claimed operational completion from documentation alone.
+"""
+premises = ["docs/journal/2026-12-01-sharpen-existing-pressures.md", "frontier/claims/convergence-pressure.toml", "frontier/claims/ship-completion-pressure.toml", "frontier/claims/pressure-relief-enablement.toml", "frontier/EDITORIAL.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2042", "https://github.com/lmmx/mibz2/pull/2048", "https://github.com/lmmx/mibz2/pull/2054", "https://github.com/lmmx/mibz2/pull/2061", "https://github.com/lmmx/mibz2/pull/2062"]
