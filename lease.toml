@@ -1,10 +1,10 @@
 id = "pressure-convergence-refinement"
-holder = "claude-code"
-instance = "6e1b2cd9c4a1af08"
-session = "cb146524e8ca"
-claimed_at = "2026-12-02T11:20:34+00:00"
-expires = "2026-12-02T15:20:34+00:00"
+holder = "claude"
+instance = "a56f56983dc2e3ad"
+session = "150cc1c2f238"
+claimed_at = "2026-12-02T15:46:56+00:00"
+expires = "2026-12-02T19:46:56+00:00"
 owned_paths = ["frontier/tools/editorial_pressure.py", "tests/test_editorial_pressure.py", "frontier/EDITORIAL.md"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
-base = "2643faeb6690db56a33842c2063a43fbcdb995ed"
-released = true
+base = "6283e893c2bff3d954e17a218a9109495ad1f2a6"
+released = false
