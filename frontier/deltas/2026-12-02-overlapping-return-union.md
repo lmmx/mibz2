@@ -1,9 +1,9 @@
-# Overlapping return maps can be merged without reopening base rows
+claim: permutation-product-discovery--overlapping-return-union
+by: codex
+outcome: done
+evidence: frontier/atlas/products/2026-12-02-overlapping-return-union.md; research/permutation-product-probes/overlapping-return-union/data/finite-hardened.json
 
-Claim: permutation-product-discovery--overlapping-return-union
-By: codex
-Status: done
-Utility: 2
+**Utility:** 2 | exact reusable union operation and two information obstructions
 
 - Exact operation: certified R_A and R_B sharing an anchor on every represented
   cycle yield R_(A union B) in O(|A|+|B|) sparse-edge work. Merge by accumulated
