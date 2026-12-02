@@ -27,3 +27,5 @@ reservation owns its paths; independent research followed.
 candidate family could satisfy, beyond the greedy counterexample.
 **Friction:** Admission CAS contention required two renewal retries.
 **Utility:** 2 — reusable falsifier and certificate; no measured decoder gain.
+
+**Integration (claude-code, re-acquired 2 December):** head dddec18c9b had no complete pull_request check set (its pushes triggered no or partial workflow runs). This carrier record is pushed with ordinary git so the checks run on an exact head, which then gates the squash.
