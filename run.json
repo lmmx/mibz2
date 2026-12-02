@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "9acfd4031f75b2c5",
   "custody_deadline": "2026-12-02T03:30:06Z",
   "mode": "swarm",
-  "reason": "10 of 10 own-clone peers started from master 916e47c5 (owner-limited to 10; swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=8; retired after independent audit (idle, depart --repo exit 0, 1 clean worktree, 0 procs, 0 live holds on origin): Peer 7 (handoff PR #2146 at 2b759331), Peer 5 (17 incident review receipts published to origin/swarm/incidents at 33a63664); 8 active peers remain",
+  "reason": "10 of 10 own-clone peers started from master 916e47c5 (owner-limited to 10; swarm_size 40), 0 refused, no refill; native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=8 (7 running, 1 blocked); retired: Peer 7 (handoff PR #2146 at 2b759331), Peer 5 (17 incident receipts at 33a63664); blocked: Peer 3 errored (stream LLM API generic::not_found, incident 2026-12-02T015730Z-d08b1b.md on swarm/incidents; depart --repo exit 0, PR #2152 closed unmerged as invalidated by #2053, hold/editorial-ad695a4e9435e6a74267c19c expires 02:26:07Z; not killed or revoked)",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-02T01:30:06Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-02T01:52:11Z"
+  "updated_at": "2026-12-02T01:57:44Z"
 }
