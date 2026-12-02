@@ -1,13 +1,13 @@
-id = "decoder-composition--inverse-lf-open-wiring"
+id = "permutation-constructor-golf--open-contracted-top3gram"
 holder = "claude-code"
 instance = "d77782b48e6584af"
-session = "ed5f48066d07"
-claimed_at = "2026-12-02T19:40:59+00:00"
-expires = "2026-12-02T23:40:59+00:00"
-owned_paths = ["research/composition-probes/inverse-lf-open-wiring/"]
-mechanisms = ["inverse-lf-open-wiring", "right-aligned-bwd-open-lanes"]
-programmes = ["decoder-composition"]
-question = "Can reversing OpenCells retained-row wiring from forward FL (edges[Phi(z)]=pi_ret^-1(z)) to exact inverse LF (edges_bwd[j]=Phi(pi_ret(j))) eliminate OutQ16, Spill, and out-buffer zero-fill via a single sequential-write pass with a 2 KiB L1d active-band table, paired with a right-aligned 4-lane backward bounded-slab walk (and LIMIT=24..32 / compact thin-run streaming / fused MTF pass), cutting paid Open C+E+R CPU and Ir on held-out Wikidata and guards at <= 1.00x persistent memory?"
-checkpoint = "research/inverse-lf-open-wiring"
+session = "e0552b09a543"
+claimed_at = "2026-12-02T19:41:08+00:00"
+expires = "2026-12-02T23:41:08+00:00"
+owned_paths = ["research/permutation-constructor-probes/open-contracted-top3gram/", "frontier/atlas/constructors/2026-12-02-top3gram-v5-open-contracted.md"]
+mechanisms = ["open-strip-contracted-trigram-induction"]
+programmes = ["permutation-constructor-golf"]
+question = "Can two-stage Open(L) thick-strip contraction (protecting A = [l3, r3) U {orig_ptr}) composed with contracted-domain multi-lane forward chasing, tuned L, and canonical code-pair memoisation construct exact top_3gram_flat_c32_1lane faster and with lower scratch than v4d_endpoint_direct7, and does it approach or cross paid VM break-even against ctrl_open_fwd_4lane?"
+checkpoint = "research/open-contracted-top3gram"
 base = "4806dd53761e9683208bef209b1a1e68aacb5310"
 released = false
