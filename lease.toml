@@ -9,4 +9,4 @@ mechanisms = ["labelled-path-dag-step-split"]
 programmes = ["permutation-product-discovery"]
 question = "Integrate exact original-step path-splitting PR #2333 from its durable handoff; preserve existing implementation and frozen evidence."
 base = "ed9ce09139c2015fc86a993a9ee80ada61a710e8"
-released = false
+released = true
