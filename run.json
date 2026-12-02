@@ -5,11 +5,11 @@
   "custodian": "56e4bd3392c14b4c",
   "custody_deadline": "2026-12-02T12:39:53Z",
   "mode": "swarm",
-  "reason": "Six attempted and started; zero refusals. Native archives 0; verified terminal retirements 5; outstanding custody 1. Completed turns independently checked: preserved clones, released/no holds, no active processes, durable PR or incident dispositions. No refill.",
+  "reason": "Finite swarm complete: configured target 40, runtime ceiling six peers, six attempted/started, zero refused. Native archives 0; verified terminal retirements 6; outstanding custody 0. All completed turns independently checked: clean preserved clones, no active processes, released/no holds. Merged PRs 2212 and 2221; exact handoffs 2227, 2232, 2235, 2239; incident disposition persisted. Resident clones retained. No refill.",
   "requested": 40,
   "started": 6,
   "started_at": "2026-12-02T10:39:53Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-02T10:53:11Z"
+  "updated_at": "2026-12-02T10:56:14Z"
 }
