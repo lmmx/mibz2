@@ -568,3 +568,396 @@ unsafe fn mtf_checkpoints_avx2(
     ll.set_len(n);
     result.map(|()| n)
 }
+
+/// Compact `u8` twin of [`mtf`], operating directly on [`CompactSymbols`] (`u8` bytes +
+/// sparse `pos256` with implicit `EOB` at `bytes.len()`).
+pub(crate) fn mtf_compact(
+    b: &crate::block::CompactSymbols,
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+    k: Kernels,
+) -> Result<usize, ErrorKind> {
+    #[cfg(feature = "scan-oracle")]
+    {
+        crate::scan_oracle::with_syms_compact(b, |bytes, pos256| {
+            mtf_compact_with_syms(b, bytes, pos256, ll, counts, k)
+        })
+    }
+    #[cfg(not(feature = "scan-oracle"))]
+    {
+        mtf_compact_with_syms(b, &b.syms.bytes, &b.syms.pos256, ll, counts, k)
+    }
+}
+
+fn mtf_compact_with_syms(
+    b: &crate::block::CompactSymbols,
+    bytes: &[u8],
+    pos256: &[u32],
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+    k: Kernels,
+) -> Result<usize, ErrorKind> {
+    #[cfg(target_arch = "x86_64")]
+    {
+        if k.avx2 {
+            // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant).
+            return unsafe { mtf_avx2_compact(b, bytes, pos256, ll, counts) };
+        }
+    }
+    let _ = k;
+    mtf_scalar_compact_with_syms(b, bytes, pos256, ll, counts)
+}
+
+pub(crate) fn mtf_scalar_compact_with_syms(
+    b: &crate::block::CompactSymbols,
+    bytes: &[u8],
+    pos256: &[u32],
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+) -> Result<usize, ErrorKind> {
+    ll.clear();
+    ll.reserve(b.max_len);
+    *counts = [0; 256];
+    let mut list: [u8; 256] = std::array::from_fn(|i| i as u8);
+    let (mut run, mut weight) = (0u32, 1u32);
+    let mut pi = 0usize;
+    for (i, &sb) in bytes.iter().enumerate() {
+        let s: u16 = if pi < pos256.len() && pos256[pi] as usize == i {
+            pi += 1;
+            256
+        } else {
+            sb as u16
+        };
+        if s <= 1 {
+            if weight >= MAX_RUN_WEIGHT {
+                return Err(ErrorKind::RunTooLong);
+            }
+            run += (s as u32 + 1) * weight;
+            weight <<= 1;
+            continue;
+        }
+        if run != 0 {
+            if ll.len() + run as usize > b.max_len {
+                return Err(ErrorKind::BlockTooLong);
+            }
+            let c = b.seq_to_unseq[list[0] as usize];
+            counts[c as usize] += run;
+            ll.resize(ll.len() + run as usize, c);
+            (run, weight) = (0, 1);
+        }
+        if ll.len() >= b.max_len {
+            return Err(ErrorKind::BlockTooLong);
+        }
+        let nn = (s - 1) as usize;
+        let v = list[nn];
+        list.copy_within(0..nn, 1);
+        list[0] = v;
+        let c = b.seq_to_unseq[v as usize];
+        counts[c as usize] += 1;
+        ll.push(c);
+    }
+    if run != 0 {
+        if ll.len() + run as usize > b.max_len {
+            return Err(ErrorKind::BlockTooLong);
+        }
+        let c = b.seq_to_unseq[list[0] as usize];
+        counts[c as usize] += run;
+        ll.resize(ll.len() + run as usize, c);
+    }
+    Ok(ll.len())
+}
+
+/// Segmented AVX2 MTF over compact `u8` symbols + sparse `pos256` side-list.
+///
+/// Iterating contiguous slices `&bytes[cur..pi]` between sorted `pos256` positions removes
+/// both per-symbol `s == b.eob` and per-symbol `s == 256` checks from the inner hot loop.
+///
+/// # Safety
+///
+/// AVX2 must be available; `pos256` must be strictly increasing indices strictly below
+/// `bytes.len()`. `ll` reserves `b.max_len` bytes and every write is guarded by `n < max`
+/// or `n + run <= max` (with the 64-byte SIMD short-run fast path guarded by `n + 64 <= max`).
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn mtf_avx2_compact(
+    b: &crate::block::CompactSymbols,
+    bytes: &[u8],
+    pos256: &[u32],
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+) -> Result<usize, ErrorKind> {
+    use std::arch::x86_64::*;
+    let max = b.max_len;
+    ll.clear();
+    ll.reserve(max);
+    *counts = [0; 256];
+    let s2u = &b.seq_to_unseq;
+    let mut f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
+    let mut f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
+    #[repr(align(64))]
+    struct Rows([u8; 224]);
+    let mut rows = Rows([0u8; 224]);
+    rows.0.copy_from_slice(&s2u[32..]);
+    let tail = rows.0.as_mut_ptr();
+    let idx = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
+    let steps = STEPS.as_ptr();
+    let (mut run, mut weight) = (0u32, 1u32);
+    let out = ll.as_mut_ptr();
+    let mut n = 0usize;
+
+    macro_rules! flush_run {
+        () => {{
+            if run != 0 {
+                if n + run as usize > max {
+                    ll.set_len(n);
+                    return Err(ErrorKind::BlockTooLong);
+                }
+                let c = _mm_cvtsi128_si32(f0) as u8;
+                counts[c as usize] += run;
+                if run <= 64 && n + 64 <= max {
+                    let v = _mm256_broadcastb_epi8(f0);
+                    _mm256_storeu_si256(out.add(n) as *mut __m256i, v);
+                    _mm256_storeu_si256(out.add(n + 32) as *mut __m256i, v);
+                } else {
+                    std::ptr::write_bytes(out.add(n), c, run as usize);
+                }
+                n += run as usize;
+                run = 0;
+                weight = 1;
+            }
+        }};
+    }
+
+    macro_rules! run_slice {
+        ($sl:expr) => {{
+            for &sb in $sl {
+                if sb <= 1 {
+                    if weight >= MAX_RUN_WEIGHT {
+                        ll.set_len(n);
+                        return Err(ErrorKind::RunTooLong);
+                    }
+                    run += (sb as u32 + 1) * weight;
+                    weight <<= 1;
+                    continue;
+                }
+                flush_run!();
+                if n >= max {
+                    ll.set_len(n);
+                    return Err(ErrorKind::BlockTooLong);
+                }
+                let nn = (sb - 1) as usize;
+                if nn < 32 {
+                    let t = steps.add(nn);
+                    let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+                    let bb = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+                    let m = _mm_load_si128((*t).m.as_ptr() as *const __m128i);
+                    let g0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, bb));
+                    f1 = _mm_blendv_epi8(f1, _mm_alignr_epi8::<15>(f1, f0), m);
+                    f0 = g0;
+                } else {
+                    let v = second(tail, nn - 32, f1, idx);
+                    f1 = _mm_alignr_epi8::<15>(f1, f0);
+                    f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+                }
+                let c = _mm_cvtsi128_si32(f0) as u8;
+                counts[c as usize] += 1;
+                *out.add(n) = c;
+                n += 1;
+            }
+        }};
+    }
+
+    let mut cur = 0usize;
+    for &p in pos256 {
+        let pi = p as usize;
+        if pi >= bytes.len() || pi < cur {
+            ll.set_len(n);
+            return Err(ErrorKind::Internal("unsorted pos256".into()));
+        }
+        run_slice!(&bytes[cur..pi]);
+        flush_run!();
+        if n >= max {
+            ll.set_len(n);
+            return Err(ErrorKind::BlockTooLong);
+        }
+        // `s == 256` => `nn == 255` => `tail` index `223`.
+        let v = second(tail, 223, f1, idx);
+        f1 = _mm_alignr_epi8::<15>(f1, f0);
+        f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+        let c = _mm_cvtsi128_si32(f0) as u8;
+        counts[c as usize] += 1;
+        *out.add(n) = c;
+        n += 1;
+        cur = pi + 1;
+    }
+    run_slice!(&bytes[cur..]);
+    if run != 0 {
+        if n + run as usize > max {
+            ll.set_len(n);
+            return Err(ErrorKind::BlockTooLong);
+        }
+        let c = _mm_cvtsi128_si32(f0) as u8;
+        counts[c as usize] += run;
+        if run <= 64 && n + 64 <= max {
+            let v = _mm256_broadcastb_epi8(f0);
+            _mm256_storeu_si256(out.add(n) as *mut __m256i, v);
+            _mm256_storeu_si256(out.add(n + 32) as *mut __m256i, v);
+        } else {
+            std::ptr::write_bytes(out.add(n), c, run as usize);
+        }
+        n += run as usize;
+    }
+    // SAFETY: the first `n` bytes were written above and `n <= max <= ll.capacity()`.
+    ll.set_len(n);
+    Ok(n)
+}
+
+/// Compact `u8` twin of [`mtf_checkpoints`].
+pub(crate) fn mtf_checkpoints_compact(
+    b: &crate::block::CompactSymbols,
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+    checkpoints: &mut Vec<[u32; 256]>,
+    k: Kernels,
+) -> Result<usize, ErrorKind> {
+    let r = mtf_compact(b, ll, counts, k);
+    checkpoints.clear();
+    let mut cum = [0u32; 256];
+    checkpoints.push(cum);
+    if r.is_ok() {
+        for chunk in ll.chunks_exact(CHECKPOINT) {
+            for &c in chunk {
+                cum[c as usize] += 1;
+            }
+            checkpoints.push(cum);
+        }
+    }
+    r
+}
+
+#[cfg(test)]
+mod compact_tests {
+    use super::*;
+    use crate::block::{CompactSymbols, SymBuf, Symbols};
+
+    #[test]
+    fn miri_compact_mtf_pos256_edges() {
+        let mut s2u = [0u8; 256];
+        for (i, slot) in s2u.iter_mut().enumerate() {
+            *slot = (i as u8).wrapping_mul(29).wrapping_add(7);
+        }
+        let cases: &[(&str, u16, usize, Vec<u16>)] = &[
+            ("empty", 256, 1000, vec![256]),
+            ("run_only", 256, 1000, vec![0, 1, 0, 0, 1, 256]),
+            (
+                "n_in_use_255",
+                256,
+                10_000,
+                (0..150u16)
+                    .map(|i| match i % 7 {
+                        0 => 0,
+                        1 => 1,
+                        2 => 255,
+                        3 => 254,
+                        _ => (i * 13 % 255) + 1,
+                    })
+                    .chain([256])
+                    .collect(),
+            ),
+            ("pos256_index0", 257, 1000, vec![256, 2, 3, 257]),
+            ("pos256_end", 257, 1000, vec![0, 1, 4, 255, 256, 257]),
+            (
+                "pos256_consecutive_and_runs",
+                257,
+                10_000,
+                vec![
+                    256, 256, 0, 1, 256, 255, 256, 256, 256, 0, 0, 1, 33, 256, 1, 0, 256, 257,
+                ],
+            ),
+            (
+                "pos256_mixed_wide",
+                257,
+                10_000,
+                (0..200u16)
+                    .map(|i| {
+                        if i == 0 || i == 1 || i == 63 || i == 64 || i == 128 || i == 199 {
+                            256
+                        } else if i % 11 == 0 {
+                            255
+                        } else if i % 5 == 0 {
+                            0
+                        } else if i % 5 == 1 {
+                            1
+                        } else {
+                            (i * 17 % 254) + 2
+                        }
+                    })
+                    .chain([257])
+                    .collect(),
+            ),
+            (
+                "block_too_long_after_256",
+                257,
+                4,
+                vec![256, 2, 0, 0, 0, 257],
+            ),
+            (
+                "run_too_long_with_256",
+                257,
+                100_000,
+                std::iter::once(256)
+                    .chain(std::iter::repeat(0).take(40))
+                    .chain([257])
+                    .collect(),
+            ),
+        ];
+
+        let test_kernels = [Kernels::scalar(), Kernels::detect()];
+
+        let (mut ll_want, mut ll_got) = (Vec::new(), Vec::new());
+        let (mut c_want, mut c_got) = ([0u32; 256], [0u32; 256]);
+        let (mut cp_want, mut cp_got) = (Vec::new(), Vec::new());
+
+        for &(label, eob, max_len, ref syms) in cases {
+            let b16 = Symbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: s2u,
+                syms: syms.clone(),
+                eob,
+                max_len,
+            };
+            let b8 = CompactSymbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: s2u,
+                syms: SymBuf::from_u16_slice(syms, eob),
+                eob,
+                max_len,
+            };
+            if eob <= 256 {
+                assert_eq!(b8.syms.pos256.capacity(), 0, "{label}: zero pos256 alloc");
+            }
+            for k in test_kernels {
+                let want = mtf(&b16, &mut ll_want, &mut c_want, k);
+                let got = mtf_compact(&b8, &mut ll_got, &mut c_got, k);
+                assert_eq!(got, want, "mtf {label}, {k:?}");
+                if got.is_ok() {
+                    assert_eq!(ll_got, ll_want, "mtf ll {label}, {k:?}");
+                    assert_eq!(c_got, c_want, "mtf counts {label}, {k:?}");
+                }
+                let want_cp = mtf_checkpoints(&b16, &mut ll_want, &mut c_want, &mut cp_want, k);
+                let got_cp = mtf_checkpoints_compact(&b8, &mut ll_got, &mut c_got, &mut cp_got, k);
+                assert_eq!(got_cp, want_cp, "mtf_checkpoints {label}, {k:?}");
+                if got_cp.is_ok() {
+                    assert_eq!(ll_got, ll_want, "cp ll {label}, {k:?}");
+                    assert_eq!(c_got, c_want, "cp counts {label}, {k:?}");
+                    assert_eq!(cp_got, cp_want, "cp checkpoints {label}, {k:?}");
+                }
+            }
+        }
+    }
+}
