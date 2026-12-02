@@ -11,4 +11,4 @@ question = "Can selective partial contraction paired with an Open-run-skipping (
 draws_on = ["frontier/atlas/products/2026-12-02-selective-partial-contraction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@8e6670c337c4bd88c63456f34ef9d6624dea399a", "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@8e6670c337c4bd88c63456f34ef9d6624dea399a"]
 checkpoint = "research/selective-open-fallback"
 base = "8e6670c337c4bd88c63456f34ef9d6624dea399a"
-released = false
+released = true
