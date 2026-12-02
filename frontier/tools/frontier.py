@@ -1,7 +1,8 @@
 """The frontier: claims, holds, blog cards, deltas, flags and the surface.
 
-    frontier.py brief [--can shell,rust,...] [--rules]  the state; the rule when changed (or --rules)
-    frontier.py status                              rewrite frontier/STATUS.md from files and open PRs
+    frontier.py brief [--can shell,rust,...] [--rules] [--full]  the state; the rule when changed
+    frontier.py status [--full]                     compact STATUS.md; --full includes archives
+    frontier.py evidence TERM [TERM ...] [--source NAME] [--limit N]  pinned literal evidence lookup
     frontier.py check                               validate the frontier's files
     frontier.py news                                list unposted default/experimental ledger changes
     frontier.py workstation                         whole-queue exact-pin ledger, ready-tag plan, supply (read-only)
@@ -1065,7 +1066,7 @@ def circulating_findings(live_inv):
     return found
 
 
-def research_conditions_lines(claims, all_holds, can, flags, *, full=False, seed=None):
+def research_conditions_lines(claims, all_holds, can, flags, *, full=False, seed=None, compact=False):
     """The perceptual surface for problem formation: occupancy plus materially grounded encounters.
 
     Advisory and self-limiting: it lists live investigations (saturation), scoped refutations
@@ -1075,7 +1076,7 @@ def research_conditions_lines(claims, all_holds, can, flags, *, full=False, seed
     out = ["Conditions, not tasks: material differences in existing evidence, with what is "
            "observed, provisional, conjectured or unknown. Nothing here is owed; form your own "
            "question, inside or outside any programme, or leave it alone."]
-    out += programme_lines(claims, all_holds, can, flags)
+    out += programme_lines(claims, all_holds, can, flags, details=not compact)
     mod = conditions_module()
     if mod is None:
         return out + ["- encounters unavailable: research_conditions.py missing"]
@@ -1358,6 +1359,79 @@ def _tsv_table(name, cols):
     if not rows:
         return [f"_{errs[0] if errs else name + ': empty'}; `frontier.py check` names the defect._"]
     return table(rows)
+
+
+def archive_summary(name, cols, head):
+    """Expose a ledger's size, provenance and errors without copying its contents."""
+    rows, errs = read_tsv_checked(name, cols)
+    repo = github_repository()
+    path = f"frontier/{name}"
+    source = f"[`{path}`](https://github.com/{repo}/blob/{head}/{path})" if repo else f"`{path}`"
+    if errs:
+        return [f"- {source}: unreadable or malformed ({errs[0]}); `frontier.py check` names the defects."]
+    return [
+        f"- {max(len(rows) - 1, 0)} rows preserved in {source} at {head}.",
+        "- Search by mechanism or question with `frontier.py evidence TERM`; "
+        "read exact matching rows and their pinned sources. "
+        "`frontier.py status --full` restores the complete tables locally.",
+    ]
+
+
+EVIDENCE_PATHS = {
+    "dead-ends": ["frontier/dead-ends.tsv"],
+    "surface": ["frontier/surface.tsv"],
+    "atlas": ["frontier/atlas/"],
+    "claims": ["frontier/claims/"],
+    "notes": ["frontier/deltas/", "docs/journal/", ":(glob)docs/notebook/**/*.md"],
+    "findings": [":(glob)research/**/findings.tsv"],
+}
+
+
+def evidence_excerpt(line, term, width=360):
+    """Bound displayed context, favouring the first matching literal."""
+    if len(line) <= width:
+        return line
+    pos = max(line.casefold().find(term.casefold()), 0)
+    start = min(max(pos - width // 3, 0), len(line) - width)
+    return ("…" if start else "") + line[start:start + width] + ("…" if start + width < len(line) else "")
+
+
+def evidence_lookup(terms, source="all", limit=12, ref="origin/master"):
+    """Search immutable tracked text; terms are literal AND matches on the same line.
+
+    Read-only, no network fetch, no ranking that affects acquisition, and no raw
+    benchmark dump. Each result carries a commit, path and line number.
+    """
+    rc, pin = git("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}")
+    if rc:
+        print(f"Evidence ref {ref!r} unavailable; fetch or name an existing commit. {pin}", file=sys.stderr)
+        return 1
+    paths = [p for ps in EVIDENCE_PATHS.values() for p in ps] if source == "all" else EVIDENCE_PATHS[source]
+    args = ["grep", "-n", "-I", "-i", "-F", "--no-color"]
+    for i, term in enumerate(terms):
+        if i:
+            args.append("--and")
+        args.extend(["-e", term])
+    rc, body = git(*args, pin, "--", *paths)
+    if rc not in (0, 1) or (rc == 1 and body.strip()):
+        print(f"Evidence lookup failed: {body}", file=sys.stderr)
+        return 1
+    matches = body.splitlines() if rc == 0 else []
+    print(f"Evidence at {pin}; source={source}; {len(matches)} matching line(s).")
+    # Lead with scoped negative evidence, then retain deterministic Git order.
+    matches.sort(key=lambda line: (not line.startswith(f"{pin}:frontier/dead-ends.tsv:"),))
+    for line in matches[:limit]:
+        fields = line.split(":", 3)
+        if len(fields) != 4:
+            print(f"  unreadable match location: {evidence_excerpt(line, terms[0])}")
+            continue
+        commit, path, number, content = fields
+        print(f"- {commit}:{path}:{number}: {evidence_excerpt(content, terms[0])}")
+    if len(matches) > limit:
+        print(f"{len(matches) - limit} omitted; narrow the terms/source or increase --limit.")
+    print("Search matches are leads, not verdicts. Read the relevant full rows, contracts and evidence. "
+          "No match is not proof of novelty; try alternative terms and inspect live mechanisms.")
+    return 0
 
 
 def claim_header(body):
@@ -4419,8 +4493,8 @@ def format_result_to_release_lines(r2r):
     return lines
 
 
-def render():
-    """STATUS.md from files and live PRs (live holds are in `brief` and `holds`)."""
+def render(full=False):
+    """Compact status from files and live PRs; full archives only on explicit request."""
     claims, cards = load("claims"), load("blog")
     every = claims + cards
     queue_state = read_workstation_queue_state(fetch=True)
@@ -4516,11 +4590,12 @@ def render():
         for p, _, h in heads("deltas", DELTA_HEAD)[:12]
     ] or ["- none"]
     out += ["", "## Dead ends (`dead-ends.tsv`)", ""]
-    out += _tsv_table("dead-ends.tsv", DEAD_COLS)
+    out += _tsv_table("dead-ends.tsv", DEAD_COLS) if full else archive_summary("dead-ends.tsv", DEAD_COLS, head)
     out += ["", "## The surface (`surface.tsv`)", ""]
-    out += _tsv_table("surface.tsv", SURFACE_COLS)
+    out += _tsv_table("surface.tsv", SURFACE_COLS) if full else archive_summary("surface.tsv", SURFACE_COLS, head)
     done = [c["id"] for c in every if c.get("status") in ("done", "dropped")]
-    return "\n".join(out + ["", f"Closed: {', '.join(done) or 'none'}.", ""])
+    closed = ', '.join(done) or 'none' if full else f"{len(done)} (full list: `frontier.py status --full`)"
+    return "\n".join(out + ["", f"Closed: {closed}.", ""])
 
 
 def _merge_base():
@@ -5108,7 +5183,7 @@ def brief_rule(rules=False):
     return text
 
 
-def brief(can, rules=False):
+def brief(can, rules=False, full=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
     claims, cards = load("claims"), load("blog")
@@ -5246,7 +5321,7 @@ def brief(can, rules=False):
     if c_lines and not elevated:
         print(c_title + "\n" + "\n".join(c_lines))
     print("\n## Research conditions: material for forming an investigation (advisory; assigns nothing)\n"
-          + "\n".join(research_conditions_lines(claims, all_holds, can, flags)))
+          + "\n".join(research_conditions_lines(claims, all_holds, can, flags, compact=not full)))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
     if other:
         print(
@@ -5254,14 +5329,15 @@ def brief(can, rules=False):
         )
     n_dead = max(len(read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0]) - 1, 0)
     print(
-        f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Read it before proposing a direction."
+        f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Search relevant attempts with "
+        "`frontier.py evidence TERM --source dead-ends` before proposing a direction; read their full evidence."
     )
     print("\n## Recent deltas")
     for p, _, h in heads("deltas", DELTA_HEAD)[:6]:
         print(f"- {p.name}: {h.get('claim')}, {h.get('outcome')} ({h.get('by')})")
 
 
-def programme_lines(claims, all_holds, can, flags):
+def programme_lines(claims, all_holds, can, flags, *, details=True):
     """Attraction and saturation evidence for each open programme; never an allocation.
 
     Shows the live investigations (their questions and held mechanisms), recorded scoped
@@ -5284,6 +5360,9 @@ def programme_lines(claims, all_holds, can, flags):
                    f"{len(failures)} scoped failure(s), {len(deltas)} delta(s)"
                    + (f" [{blocked}]" if blocked else ""))
         for k, v in sorted(inv.items()):
+            if not details:
+                out.append(f"  - {k}: mechanisms {', '.join(v.get('mechanisms') or [])}")
+                continue
             q = str(v.get("question", ""))
             out.append(f"  - {k}: {v.get('holder')} until {v.get('expires')}; "
                        f"mechanisms {', '.join(v.get('mechanisms') or [])}"
@@ -5296,6 +5375,9 @@ def programme_lines(claims, all_holds, can, flags):
             out.append(f"  - recent: {path.name} ({h.get('claim')}, {h.get('outcome')})")
     if not progs:
         return ["- programmes: none"]
+    if not details:
+        out.append("Expand questions, checkpoint refs and dependencies with `frontier.py conditions` "
+                   "or `brief --full`; all held mechanism IDs remain visible above.")
     out.append("Enter with `claim PROGRAMME --investigation SLUG --mechanism NARROW-ID "
                "--question '...'` [--draws-on REF] [--path P] [--across OTHER]; `explore` takes "
                "a question outside every category. Composing with other material is `--draws-on` "
@@ -6161,7 +6243,16 @@ def _build_parser():
     p_brief.add_argument("--can", default="", help="comma-separated capabilities")
     p_brief.add_argument("--rules", action="store_true", help="print the full loop rule")
 
-    add_cmd("status", "rewrite frontier/STATUS.md from files and open PRs")
+    p_brief.add_argument("--full", action="store_true", help="expand live investigation questions and provenance")
+
+    p_status = add_cmd("status", "rewrite compact frontier/STATUS.md from files and open PRs")
+    p_status.add_argument("--full", action="store_true", help="include full historical ledgers and closed IDs")
+
+    p_evidence = add_cmd("evidence", "search pinned research records without loading archives")
+    p_evidence.add_argument("terms", nargs="+", type=_nonempty, help="literal terms; AND on the same line")
+    p_evidence.add_argument("--source", choices=["all", *EVIDENCE_PATHS], default="all")
+    p_evidence.add_argument("--limit", type=int, default=12, help="maximum displayed matches (default 12)")
+    p_evidence.add_argument("--ref", default="origin/master", help="existing local ref or commit; no fetch")
 
     p_check = add_cmd("check", "validate the frontier's files")
     p_check.add_argument("--pr-event", default=None, help="GitHub pull_request event JSON path")
@@ -6265,14 +6356,18 @@ def main(argv):
     can = [c for c in (getattr(args, "can", "") or "").split(",") if c]
     if cmd == "brief":
         presence_checkpoint(caps=can or None)
-        brief(set(can), rules=args.rules)
+        brief(set(can), rules=args.rules, full=args.full)
     elif cmd == "conditions":
         _fetch_master(strict=False)
         print("\n".join(research_conditions_lines(
             load("claims"), holds(strict=False), set(can), open_flags(fetch=False, strict=False),
             full=args.all, seed=args.seed)))
+    elif cmd == "evidence":
+        if args.limit < 1:
+            parser.error("--limit must be positive")
+        return evidence_lookup(args.terms, args.source, args.limit, args.ref)
     elif cmd == "status":
-        (ROOT / "STATUS.md").write_text(render())
+        (ROOT / "STATUS.md").write_text(render(full=args.full))
         print("wrote frontier/STATUS.md")
     elif cmd == "check":
         return check(args.pr_event)

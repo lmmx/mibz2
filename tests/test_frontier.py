@@ -1009,6 +1009,74 @@ class TestFrontierStress(unittest.TestCase):
         r_sib = self.sb.run_frontier(b, "claim", "run-sibling", "--by", "agent-b")
         self.assertEqual(r_sib.returncode, 0, r_sib.stdout + r_sib.stderr)
 
+    def test_compact_status_preserves_live_state_and_expands_archives(self) -> None:
+        a = self.sb.clone("context-status")
+        archive = a / "frontier/dead-ends.tsv"
+        archive.write_text(BASE_DEAD_ENDS + "".join(
+            f"historical-{i}\tSTOP\t{'x' * 300}\tpin-{i}\n" for i in range(30)
+        ))
+        mod = _load_frontier_module(a)
+        compact = mod.render()
+        full = mod.render(full=True)
+        for heading in ("## Needs Louis", "## Release due", "## Open flags",
+                        "## Population", "## Awaiting review or merge",
+                        "## Workstation replenishment pressure", "## Result-to-release"):
+            self.assertIn(heading, compact)
+        # Only historical sections change; the actual live projection is identical.
+        self.assertEqual(compact.split("## Dead ends", 1)[0],
+                         full.split("## Dead ends", 1)[0])
+        self.assertIn("frontier/dead-ends.tsv", compact)
+        self.assertIn("frontier/surface.tsv", compact)
+        self.assertIn("rows preserved", compact)
+        self.assertIn("status --full", compact)
+        self.assertNotIn("slower by 12%", compact)
+        self.assertIn("slower by 12%", full)
+        self.assertNotIn("demo row", compact)
+        self.assertIn("demo row", full)
+        self.assertLess(len(compact), len(full))
+        self.assertNotIn("historical-29", compact)
+        self.assertIn("historical-29", full)
+        run = self.sb.run_frontier(a, "status", "--full")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("slower by 12%", (a / "frontier/STATUS.md").read_text())
+        run = self.sb.run_frontier(a, "status")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertNotIn("slower by 12%", (a / "frontier/STATUS.md").read_text())
+
+    def test_evidence_lookup_is_pinned_literal_bounded_and_read_only(self) -> None:
+        a = self.sb.clone("context-evidence")
+        archive = a / "frontier/dead-ends.tsv"
+        archive.write_text(BASE_DEAD_ENDS + "context-probe\tSTOP\t" + "x" * 500
+                           + " Literal Needle [abc] " + "y" * 500 + "\tpin-one\n"
+                           + "context-other\tSTOP\tLiteral Needle [abc]\tpin-two\n")
+        _git(a, "add", "frontier/dead-ends.tsv")
+        _git(a, "commit", "-m", "pinned evidence")
+        pin = _git(a, "rev-parse", "HEAD")
+        before = _git(a, "status", "--porcelain")
+        # The local commit is intentionally not on origin/master.
+        stale = self.sb.run_frontier(a, "evidence", "Needle", "--source", "dead-ends")
+        self.assertEqual(stale.returncode, 0, stale.stdout + stale.stderr)
+        self.assertIn("0 matching line(s)", stale.stdout)
+        got = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                   "dead-ends", "--ref", pin, "--limit", "1")
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+        self.assertIn("2 matching line(s)", got.stdout)
+        self.assertIn(f"{pin}:frontier/dead-ends.tsv:3:", got.stdout)
+        self.assertIn("Literal Needle [abc]", got.stdout)
+        self.assertIn("1 omitted", got.stdout)
+        self.assertNotIn("x" * 500, got.stdout)
+        self.assertNotIn("pin-two", got.stdout)
+        both = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                    "dead-ends", "--ref", pin, "--limit", "10")
+        self.assertIn(f"{pin}:frontier/dead-ends.tsv:4:", both.stdout)
+        self.assertIn("pin-two", both.stdout)
+        missing = self.sb.run_frontier(a, "evidence", "needle", "--ref", "missing-ref")
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("unavailable", missing.stderr)
+        invalid = self.sb.run_frontier(a, "evidence", "needle", "--limit", "0")
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertEqual(_git(a, "status", "--porcelain"), before)
+
     def test_s7_brief_withholds_path_blocked_claims_from_take(self) -> None:
         """`brief` does not offer a claim that `claim` would refuse for path overlap."""
         a = self.sb.clone("agent-a")
@@ -8050,6 +8118,12 @@ class TestResearchInvestigations(unittest.TestCase):
         section = brief.stdout.split("## Research conditions", 1)[1]
         self.assertIn(f"{SPC}--spc-online-construction", section)
         self.assertIn("selective-contraction:online", section)
+        self.assertIn("Expand questions, checkpoint refs and dependencies", section)
+        expanded = self.sb.run_frontier(a, "brief", "--full")
+        self.assertEqual(expanded.returncode, 0, expanded.stderr)
+        expanded_section = expanded.stdout.split("## Research conditions", 1)[1]
+        self.assertIn("selective-contraction:online", expanded_section)
+        self.assertNotIn("Expand questions, checkpoint refs and dependencies", expanded_section)
         takeable = brief.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
         self.assertNotIn(SPC, takeable)
         # check: a programme cannot reserve a domain, and '--' is reserved for investigations.
