@@ -11,4 +11,4 @@ question = "Can composing parallel magic-indexed bitstream scanning with zero-Ve
 draws_on = ["research/fused-scan-mtf@2f59b48b0020f68502809790d4c103fb0528069e", "research/parallel-bitstream-scan@2f59b48b0020f68502809790d4c103fb0528069e", "src/open.rs@2f59b48b0020f68502809790d4c103fb0528069e", "src/open/lanes.rs@2f59b48b0020f68502809790d4c103fb0528069e"]
 checkpoint = "research/parallel-fused-open-pipeline"
 base = "2f59b48b0020f68502809790d4c103fb0528069e"
-released = false
+released = true
