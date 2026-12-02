@@ -9,3 +9,6 @@ key = "permutation-product-discovery--rotation-return-floor-sum-merge"
 next = "Investigation permutation-product-discovery--rotation-return-floor-sum only: verify or reacquire its own investigation hold, inspect exact-head checks/statuses, run coord.py head-sha before and after squash merge PR 2337, release investigation and verify departure. Programme itself is never held."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "b817447770db"
+waiter_until = 1796232351
