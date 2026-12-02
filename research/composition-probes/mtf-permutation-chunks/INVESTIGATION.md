@@ -100,3 +100,14 @@ independent-block division of work under the same four-core allowance. The
 block-parallel control retains the returned block vectors until the batch ends;
 the intra-block candidate drops one block result before the next. Report that
 memory/lifecycle distinction rather than claiming whole-decoder equivalence.
+
+## Native result
+
+Both native variants are exact (19,948 candidate comparisons), but all 256 paired
+Wikidata/source-text candidate rows are slower in the registered screen. Code,
+inputs and all 640 timing rows are preserved. Scoped STOP on identity materialise/
+remap and scalar-state/native-replay adapters; no whole-decoder adoption follows.
+The readable report retains storage costs, shared-VM noise, block-control lifecycle
+differences and the small-sample/MTF-stage limits. The initially missing compiler
+was recovered, so it is no longer the reason to stop. The exact law remains useful;
+the tested paid implementations supply no surviving speed advantage to qualify.

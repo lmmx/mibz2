@@ -3,33 +3,38 @@ by: codex
 outcome: done
 evidence: research/composition-probes/mtf-permutation-chunks/README.md
 
-# Independent rank-labelled MTF chunks
+# Exact MTF chunk composition, with a scoped native stop
 
-Established the exact relabelling and associative-prefix law for MTF chunks,
-including RUNA/RUNB seams, EOB, truncated runs and ordered block-cap/run-weight
-errors. Added event-based and state-only two-pass references, plus an adapter
-recovering final permutations from output so a native SIMD decoder need not
-expose its private list.
+Established the relabelling and associative-prefix law for MTF chunks, including
+RUNA/RUNB seams, EOB, truncated runs and ordered cap/run-weight errors. Python
+references pass 118,358 comparisons each; final-list recovery and shuffled chunk
+schedules are independently checked. A cost census rejects compact events as a
+universal scratch saving; state-only replay is a distinct memory rescue.
 
-Both implementations pass 118,358 byte/count/error comparisons each; 14,049
-composition triples, 472,885 permutation recoveries and 16,000 shuffled schedules
-also pass. Twelve independent forward-encoding fixtures recover their known
-last columns. All raw evidence and the initial code pin are retained.
+Recovered the missing Rust 1.99.1 compiler and implemented two safe native
+adapters against the actual decoder. They pass 19,948 differential comparisons.
+The pre-registered default/JCC screen preserves 640 raw rows: eight rounds,
+Wikidata first-window subset, source text, and two guards. All 256 paired primary-
+sample adapter rows lose to the detected-kernel control, including four-worker
+variants. State replay's selected paired median ratios are 2.918/3.368 on the
+Wikidata subset and 1.544/1.379 on source text (default/JCC, 16384-symbol chunks).
 
-The logical cost census rejects compact events as a universal scratch saving:
-on two 32 KiB source-text fixtures they require 116–120 KB with an 8-byte layout.
-State-only replay removes that scratch while duplicating local rank work.
-Native paid speed and RSS remain unmeasured because Rust is unavailable; no
-production, unsafe, adoption, queue, or target-machine claim follows. The next
-concrete native three-arm comparison and complete cost ledger are in the record.
-The exact operation is complete; native validation is explicitly outstanding.
+Scoped STOP on materialise/remap and scalar-state/native-replay implementations.
+The exact operation remains reusable; no whole-decoder gain, RSS qualification,
+full-primary acceptance, i9 verdict, production or unsafe change is claimed.
+Source, registration, inputs, limits and all attempted variants are preserved.
+PR #2305 carries the contribution. Final integration must wait for exact-head
+checks and legacy status; no CI gate is waived. The programme remains open for
+distinct investigations.
 
-**Sensed:** priority acquisition for #2253 refused due to a live overlapping
-bootstrap-recovery reservation; respected it and chose distinct composition work.
-**Incidents:** persisted `swarm/incidents:2026-12-02T161058Z-ca0d90.md`.
-**Utility:** 2 — usable intra-block composition primitive with a memory obstruction
-and exact error discipline; no evidence yet of a decoder throughput gain.
-**Enjoyment:** 3 — the relabelling law connects a serial kernel to parallel prefix.
-**Strain:** 1 — missing native compiler bounded the result to structural evidence.
-**Most enjoyed:** finding a state-only rescue after event storage lost.
-**Friction:** native paid validation needs a compatible Rust environment.
+**Sensed:** priority acquisition for #2253 refused due to a live overlapping hold;
+respected it and chose distinct composition work. Continuation ids use the parent
+programme and a distinct action because literal investigation ids contain `--`.
+**Incidents:** compiler preflight and its resolved receipt persisted on
+`swarm/incidents` as `2026-12-02T161058Z-ca0d90.md` and its review receipt.
+**Utility:** 2 — reusable exact primitive, tested paid failure and memory rescue.
+**Enjoyment:** 3 — connecting serial MTF to parallel prefix, then pricing it.
+**Strain:** 1 — environment setup recovered without changing the frozen budget.
+**Most enjoyed:** preserving exact malformed ordering through speculative chunks.
+**Friction:** PR checks did not appear promptly; final exact pin is handed off if
+still pending, with the ordinary continuation and released investigation hold.
