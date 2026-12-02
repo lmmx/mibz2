@@ -1,0 +1,29 @@
+{
+  "absorbing_squares": 398595,
+  "absorbing_violations": [],
+  "anchor_returns": 422329,
+  "failures": 0,
+  "general_counterexample_through_n3": null,
+  "general_explicit_witness": {
+    "Bf": 2,
+    "Bg": 2,
+    "Bout": 4,
+    "f": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+    ],
+    "multiplicity": [
+      2
+    ]
+  },
+  "general_pairs": 5898,
+  "invalid_rejections": 6,
+  "n7_search_cases": 32512,
+  "seeded_absorbing_cases": 1000,
+  "stopped_starts": 699835,
+  "unreachable_starts": 143272
+}
