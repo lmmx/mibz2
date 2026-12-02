@@ -143,3 +143,18 @@ is created exclusively, refusing to overwrite any prior result.
   visits hold for every accepted case.
 - Final run: 0.516 CPU seconds, 29,632 KiB maximum RSS, inside the frozen
   180-second/256-MiB budget. These are budget observations, not timing comparisons.
+
+## Integration validation
+
+Independent integration inspection found that repeatedly restarting a Python
+set iterator after deletions could rescan old buckets on many short cycles.
+The coverage validator now makes one stable scan of input-map keys and skips
+already visited rows. Each key is considered once and each edge is followed
+once; this supports the stated linear expected hash-operation bound without
+assuming constant-time iterator restarts. The mathematical operation is unchanged.
+
+The appended `data/finite-linear-coverage.json` retains the same 16,812 exhaustive
+and 1,000 seeded cases, 6,090 accepts, 11,722 coverage rejections, 15 malformed
+fixtures and both counterexamples, with zero failures. It records the exact code
+hashes and 0.478119 CPU seconds / 29,792 KiB RSS. Earlier raw evidence and frozen
+rules remain intact; these resources are not comparative timings.

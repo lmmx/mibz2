@@ -38,8 +38,11 @@ def validate(edges, lengths, common):
         if type(length) is not int or length < 0:
             raise ValueError("word has no nonnegative byte length")
     unseen = set(edges)
-    while unseen:
-        x = next(iter(unseen))
+    # One stable key scan avoids repeatedly restarting iteration over a set
+    # whose deleted buckets can otherwise make many short cycles expensive.
+    for x in edges:
+        if x not in unseen:
+            continue
         cycle = set()
         while x not in cycle:
             cycle.add(x)

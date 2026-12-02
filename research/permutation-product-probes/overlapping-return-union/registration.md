@@ -31,3 +31,16 @@ row IDs, and symbolic huge-step/huge-word-length cases proving no expansion is
 required. Check positive first return for singleton/fixed-point/identical/nested
 sets. Operation counts, not elapsed comparisons, may establish linear edge work.
 Record exact seed/code pin/raw JSON and CPU/RSS as budget observations only.
+
+## Integration review amendment (2 December, before revalidation)
+
+The exact-head review at 86d5551faab3dd7ceb143019634426c10ff2c3d6
+found that coverage validation repeatedly used `next(iter(unseen))` after set
+deletions. On many short cycles this can rescan deleted hash-table buckets;
+expected constant-time dictionary access alone does not justify linear total
+iterator work. Replace only the outer restart by one stable iteration over
+input-map keys, skipping already visited rows. Each key is considered once and
+each cycle edge is visited once. Mathematical semantics and frozen decision
+rules stay unchanged. Re-run the existing deterministic checker once into a new
+append-only result, under its original 180 CPU-second / 256 MiB cap. This is
+coverage-validator hardening during integration, not a new performance trial.
