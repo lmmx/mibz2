@@ -5,11 +5,11 @@
   "custodian": "3683851535e71dd6",
   "custody_deadline": "2026-12-02T23:48:19Z",
   "mode": "swarm",
-  "reason": "pref swarm 4 (owner cap 4, swarm_size 80) from master bed8788; preference: novel composed decoder architectures; 4/4 own-clone peers started, 0 refused, no refill; 2/4 independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 clone procs, holds released) and individually physically retired via kill (clones retained): Peer 2 PR #2391 merged (7fa21f80->ddcfd1bf), Peer 3 PR #2392 merged (33a45d64->38cf0063); native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=2 (Peers 1 and 4 active); bounded reactive join active (custody deadline 23:48:19Z)",
+  "reason": "pref swarm 4 (owner cap 4, swarm_size 80) from master bed8788; preference: novel composed decoder architectures; 4/4 own-clone peers started, 0 refused, no refill; 3/4 independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 clone procs, holds released) and individually physically retired via kill (clones retained): Peer 1 durable B5 handoff PR #2398 (bb923006), Peer 2 PR #2391 merged (7fa21f80->ddcfd1bf), Peer 3 PR #2392 merged (33a45d64->38cf0063); native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=1 (Peer 4 active); bounded reactive join active (custody deadline 23:48:19Z)",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-02T21:48:19Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-02T23:15:22Z"
+  "updated_at": "2026-12-02T23:19:47Z"
 }
