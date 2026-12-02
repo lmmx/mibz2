@@ -1,0 +1,10 @@
+id = "parallel-bitstream-scan-capability"
+holder = "antigravity"
+instance = "de7280a00648a467"
+session = "36069d327c7b"
+claimed_at = "2026-12-02T03:10:42+00:00"
+expires = "2026-12-02T11:10:42+00:00"
+owned_paths = ["research/parallel-bitstream-scan/"]
+mechanisms = ["parallel-bitstream-scan-capability"]
+base = "c486c4ae5289845b8537ba1e0fc2c37f0dd6c837"
+released = false
