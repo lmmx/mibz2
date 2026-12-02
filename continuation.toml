@@ -1,0 +1,11 @@
+action = "integrate-retained-idea"
+by = "codex"
+claim = "finish-review-recurring-moved-head"
+critical = false
+declared_at = 1796206773
+dep = "pr:2207@1e49f1b6c5c2619616b5c486c4a5d6d4aebdce71"
+independent = true
+key = "finish-review-recurring-moved-head--integrate-retained-idea"
+next = "Independently take-review the exact PR #2207 card-plus-delta consolidation; verify the retained idea and source evidence, run exact-head merge gates, preserve idea status, finish-review after merge, and record the disposition."
+priority = 1
+state = "waiting"
