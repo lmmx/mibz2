@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 6,
   "custodian": "8d212248604281c8",
   "custody_deadline": "2026-12-02T18:52:43Z",
   "mode": "swarm",
-  "reason": "All 6 owner-limited independent peers launched; first-peer clone isolation, live GitHub permissions and atomic claim path verified; own clones and fresh contexts; no assignments or refill. Native archives=0; verified terminal retirements=0; outstanding custody=6. Bounded join through 18:52:43 UTC.",
+  "reason": "Shared runtime GitHub authentication failed after launch (HTTP 401; git fetch cannot authenticate). No acquired holds reported. Native archives=0; verified terminal retirements=0; outstanding custody=6. No refill. Remote departure checks unavailable; clones retained.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-02T16:52:43Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-02T16:56:07Z"
+  "updated_at": "2026-12-02T16:59:45Z"
 }
