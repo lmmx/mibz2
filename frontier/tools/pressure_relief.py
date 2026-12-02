@@ -793,21 +793,49 @@ def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     return projected, claims, all_holds, current_prs, signals
 
 
+SNAPSHOT_REFRESHES = 2
+_SNAPSHOT_MOVED = ("PR snapshot changed", "PR snapshot moved", "master snapshot moved")
+
+
+def _snapshot_moved(exc):
+    """True iff the projection refused only because shared state moved under it."""
+    return any(marker in str(exc) for marker in _SNAPSHOT_MOVED)
+
+
 def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                 release_ids=(), queue_state=None, can=None):
     """The `brief` adapter: observe, classify by existing acquisition paths, project.
 
     Any failure is reported as unknown, never as an empty (healthy) frontier.
+
+    Under concurrent merges the open PRs (whose base SHA follows master) often move
+    between the brief's read and the sensor's, which the projection rightly refuses.
+    For this display-only reader, a moved snapshot gets a bounded number of fresh
+    attempts on the sensor's own consistent snapshot, labelled as such; swarm
+    admission keeps the strict single-snapshot check.
     """
-    try:
-        projected, claims, all_holds, current_prs, _ = live_projection(
-            f, claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
-            release_ids=release_ids, queue_state=queue_state, can=can)
-        issues = projected["issues"]
-    except (Exception, SystemExit) as exc:  # the sensor must never break brief
-        return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
-                "this is not an empty frontier"]
+    refreshed = False
+    for attempt in range(1 + SNAPSHOT_REFRESHES):
+        try:
+            projected, claims, all_holds, current_prs, _ = live_projection(
+                f, claims=claims, all_holds=all_holds,
+                prs=None if refreshed else prs, pressure=pressure,
+                release_ids=release_ids, queue_state=queue_state, can=can)
+            issues = projected["issues"]
+            break
+        except (Exception, SystemExit) as exc:  # the sensor must never break brief
+            if (isinstance(exc, ValueError) and _snapshot_moved(exc)
+                    and attempt < SNAPSHOT_REFRESHES):
+                refreshed = True
+                continue
+            return [f"- unknown: recovery sensor failed ({type(exc).__name__}"
+                    + (f": {exc}" if isinstance(exc, ValueError) and _snapshot_moved(exc)
+                       else "")
+                    + "); this is not an empty frontier"]
     lines = frontier_lines(projected, issues)
+    if refreshed:
+        lines.append("- note: PRs moved during this brief; this section was re-sensed on a "
+                     "fresher consistent snapshot than the review and release sections")
     # Research attraction is distinct from recovery admission. It uses the same
     # fresh shared state and never adds to recovery supply.
     try:
