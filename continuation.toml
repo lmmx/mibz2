@@ -1,0 +1,11 @@
+action = "retire-completed-signal"
+by = "codex"
+claim = "low-thread-open-unification"
+critical = false
+declared_at = 1796213563
+dep = "merged:2253@ffa695a5423e9d5966faab9cd71fb7bee493beca"
+independent = false
+key = "low-thread-open-unification--retire-completed-signal"
+next = "After the reviewed exact-pin retire operation is integrated, verify no bench-low-thread-open-i9 queue line or hold tag, ready tag still d73352924abc07102f7e9c8e1198f26f991570d7 and original branch reachability; retire only that completed ready tag. If #2253 head changes, re-pin to its verified integrated implementation, never use unguarded clear or rerun the rejected candidate."
+priority = 1
+state = "waiting"
