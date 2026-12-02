@@ -5,11 +5,11 @@
   "custodian": "03a8a7893335d616",
   "custody_deadline": "2026-12-02T21:29:55Z",
   "mode": "swarm",
-  "reason": "Preference swarm; owner bound six; native headroom six. Common soft preference: mathematical discovery, exact reusable operations and constructive counterexamples. First-peer own-clone preflight in progress. Finite bounded join and independently verified terminal retirement; no native archive, no refill.",
+  "reason": "Six peers launched at owner bound and verified native headroom. Common soft preference: mathematical discovery, exact reusable operations and constructive counterexamples. Own-clone preflight passed; live GitHub read/write permission verified. Native archives 0; terminal retirements 0; outstanding custody 6. Finite bounded join active; no refill.",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-02T19:29:55Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-02T19:30:10Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-02T19:32:23Z"
 }
