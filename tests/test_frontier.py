@@ -8163,12 +8163,15 @@ class TestProblemFormation(unittest.TestCase):
 
     def test_rotation_is_bounded_and_varies_by_participant_without_assignment(self) -> None:
         mod = _load_conditions_module()
-        enc = [mod._encounter(mod.OBSTRUCTION, f"dead:{i}", f"stop {i}", "observed", "", "")
+        enc = [mod._encounter(mod.OPENING, f"lever:{i}", f"lever {i}", "observed", "", "")
                for i in range(12)]
         picks = {tuple(e["key"] for e in mod.select(enc, seed, 2)) for seed in ("a", "b", "c", "d", "e")}
         self.assertTrue(all(len(p) == 2 for p in picks))
         self.assertGreater(len(picks), 1)
         self.assertEqual(mod.select(enc, "a", 2), mod.select(enc, "a", 2))
+        obs = [mod._encounter(mod.OBSTRUCTION, f"dead:{i}", f"stop {i}", "observed", "", "")
+               for i in range(12)]
+        self.assertEqual(len(mod.select(obs, "a", 2)), 3)  # negative knowledge keeps one more place
 
     def test_missing_measurements_are_unknown_and_findings_are_typed(self) -> None:
         mod = _load_conditions_module()
