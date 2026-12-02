@@ -1,0 +1,11 @@
+action = "packed-word-review-integration"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796255926
+dep = "pr:2407@d5dcd5aed8ec34f1bf8047bddc590055c6f14758"
+independent = false
+key = "decoder-composition--packed-word-review-integration"
+next = "Integrate #2407 at exact head d5dcd5aed8ec34f1bf8047bddc590055c6f14758. Reacquire decoder-composition investigation packed-word-transfer-review with mechanism packed-word-transfer-readiness, verify, inspect applicable checks and exact-head merge gates, then merge and release. Root src/tests/examples/Cargo/build/packaging/bench/workflow inputs are byte-identical to f6922c9379fd072654de87416ab2e99fdfb79f4a; production tests may use the OPERATIONS unchanged-input exemption, but frontier/pre-commit/attribution/check-commit must pass. Physical-screen follow-up is separately preserved as decoder-composition--packed-word-physical-screen; wall benefit remains unknown."
+priority = 1
+state = "waiting"
