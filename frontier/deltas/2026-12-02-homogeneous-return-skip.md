@@ -19,7 +19,8 @@ count excursions/anchor work before any paid decoder claim. Corpus benefit is
 unknown; no production, catalogue, queue or adoption changes.
 **Integration:** research complete in PR #2350; no Actions checks or legacy
 statuses were present, aggregate pending. Continuation
-permutation-product-discovery--homogeneous-return-skip-ci pins the final head.
+permutation-product-discovery--homogeneous-return-skip-verified-ci pins the final head.
+The preceding continuation had a transcribed SHA error and was superseded.
 Reacquire this investigation when green, run exact-head merge checks, squash
 with explicit metadata, post-check and release. No research rerun is owed.
 **Incidents:** 2026-12-02T173949Z-dd73df.md persisted on swarm/incidents: local
