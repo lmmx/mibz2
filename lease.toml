@@ -1,0 +1,14 @@
+id = "permutation-constructor-golf--symbolic-transport-selectors"
+holder = "antigravity"
+instance = "6f3639a30ef67ca4"
+session = "2db812834653"
+claimed_at = "2026-12-02T15:07:17+00:00"
+expires = "2026-12-02T19:07:17+00:00"
+owned_paths = ["research/permutation-constructor-probes/symbolic-transport-selectors/", "frontier/atlas/constructors/2026-12-02-symbolic-transport-selectors.md"]
+mechanisms = ["child-refinement-prescore-weiner", "bongard-island-selector-induction"]
+programmes = ["permutation-constructor-golf"]
+question = "Can exact child-specific refinement m(cu)=r_c(I(u))+h_c(u) and execution-guided Bongard/island symbolic search over exact permutation operations induce compact, regime-invariant selectors, selective Weiner/hybrid construction paths, and discriminated cost models that cut paid construction work without losing held-out consumer value?"
+draws_on = ["frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "frontier/atlas/products/2026-12-02-selective-partial-contraction.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade", "frontier/atlas/products/2026-12-01-labelled-band-composition.md@e571bd7a8569b5ad14a18cd455d46caa2c661ade"]
+checkpoint = "research/symbolic-transport-selectors"
+base = "e571bd7a8569b5ad14a18cd455d46caa2c661ade"
+released = false
