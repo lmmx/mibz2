@@ -32,3 +32,9 @@ production policy. Readback must fetch exact evidence, verify its SHA-256 and re
 `transfer.py DIR --readback` from the ready tree, then record wall-first disposition.
 Incident 2026-12-03T002403Z-ce34e5 is persisted on swarm/incidents: first thin push
 failed missing objects; a complete non-thin pack preserved #2416 successfully.
+
+Admission update before merge: #2401 landed at f5327e29 and completed
+`retire-coordinator-channel`, leaving 11 open claims. Admit
+`column-direct-i9-transfer` into that ordinary slot (12 total); no ceiling change
+or bypass. Recheck the live count before integration and acquire its hold only after
+this admission reaches master. The prior prepared/unqueued statement still holds.
