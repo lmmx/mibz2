@@ -253,6 +253,25 @@ def recovery_module():
     return mod
 
 
+def workstation_receipt_rows():
+    """(rows, error, module): the workstation's recent attempts from receipts on origin/evidence
+    (frontier/tools/workstation_receipts.py). The caller has fetched origin/evidence. Never
+    fails: anything unreadable is an error string (unknown), never "idle"."""
+    import importlib.util
+
+    path = ROOT / "tools" / "workstation_receipts.py"
+    if not path.exists():
+        return [], "workstation_receipts.py not installed", None
+    try:
+        spec = importlib.util.spec_from_file_location("frontier_workstation_receipts", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        attempts, error = mod.read(cwd=str(ROOT.parent))
+        return (mod.classify(attempts) if not error else []), error, mod
+    except Exception as e:  # noqa: BLE001 (observational: never break the brief)
+        return [], f"receipts unreadable: {type(e).__name__}", None
+
+
 def recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can):
     """The brief's sensed first-priority subset (frontier/README.md). Never fails."""
     mod = recovery_module()
@@ -2950,7 +2969,13 @@ def workstation_report():
     queue_state = read_workstation_queue_state(fetch=True)
     ledger = workstation_ledger(queue_state)
     print(f"## Exact-pin ledger (whole queue)\n- {ledger['state']}: {ledger['reason']}")
-    print("- Physical workstation state: unknown (an outstanding pin counts as occupied capacity)")
+    rows, error, mod = workstation_receipt_rows()
+    print("\n## Workstation receipts (origin/evidence receipts/; observations, not verdicts)")
+    if mod is None:
+        print(f"- unknown: {error}")
+    else:
+        print("\n".join(mod.lines(rows, error)))
+    print("")
     for r, sha in ledger["outstanding"]:
         print(f"- outstanding: {r} @ {sha[:12]}")
     if ledger["held"]:
@@ -5240,6 +5265,10 @@ def brief(can, rules=False, full=False):
         + "\n".join(recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can))
     )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
+    ws_rows, ws_error, ws_mod = workstation_receipt_rows()
+    ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
+    if ws_lines:
+        print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
     print(
         "\n## Open flags\n"
         + ("\n".join(f"- {p.name}: {h.get('flags')}" for p, h in flags) or "- none")

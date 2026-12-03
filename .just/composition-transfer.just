@@ -1,0 +1,4 @@
+# Frozen i9-10900K screen: physical wall-time transfer of the #2391 and #2392 decoder compositions
+# (docs/journal/2026-12-03-composition-transfer/registration.md).
+bench-composition-transfer *args:
+    bash bench/composition-transfer/run.sh {{ args }}

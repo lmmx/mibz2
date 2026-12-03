@@ -1,7 +1,8 @@
-"""bench/submit.sh against a scratch repository and a stand-in for gh: it archives a bundle
-once, posts once, refuses a different bundle under the same run, and keeps the bundle when a
-push fails, so the same command retries it. The repository and channel are the ones the
-checkout's bench/workstation-queue.txt declares.
+"""bench/submit.sh and bench/receipt.sh against a scratch repository and a stand-in for gh: a
+bundle is archived once, a different bundle under the same run is refused, and a failed push
+keeps the bundle, so the same command retries it. With "# receipts: evidence" (mibz2's queue)
+the run's evidence receipt is published beside the bundle and gh is never called; a repository
+that still declares "# channel: N" gets its notice there once, addressed to nobody.
 
     python3 bench/test_submit.py
 """
@@ -113,13 +114,13 @@ class Submit(unittest.TestCase):
         self.assertEqual(stored, tarball.read_bytes())
         [c] = self.comments()
         for line in (
-            "FROM: louis via workstation",
-            "TO: coordinator",
+            "FROM: workstation",
             "TYPE: LOG",
             "**Outcome:** VALID PASS",
             "head " + "a" * 40,
         ):
             self.assertIn(line, c["body"])
+        self.assertNotIn("coordinator", c["body"])
         # again: nothing new committed or posted
         second = self.submit(tarball)
         self.assertEqual(second.returncode, 0, second.stderr)
@@ -170,14 +171,136 @@ class Submit(unittest.TestCase):
             [c["path"] for c in self.comments()], ["repos/lmmx/mibz2/issues/7/comments"]
         )
 
-    def test_a_queue_file_declaring_no_channel_is_refused_and_the_bundle_kept(self):
+    def test_a_queue_file_declaring_neither_receipts_nor_channel_is_refused_and_the_bundle_kept(self):
         self.queue.write_text("# repo: lmmx/mibz2\n")
         tarball = self.bundle("VALID PASS")
         r = self.submit(tarball)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("no '# channel: N' line", r.stderr)
+        self.assertIn("neither '# receipts: evidence' nor '# channel: N'", r.stderr)
         self.assertTrue(tarball.exists())
         self.assertFalse(Path(self.env["FAKE_COMMENTS"]).exists())
+
+
+RECEIPT = Path(__file__).resolve().parent / "receipt.sh"
+ATTEMPT = "bench-three-team/20261106T115900Z-" + "a" * 12
+
+# gh's stand-in for repositories that keep receipts: any call is a failure
+NO_GH = """#!/usr/bin/env python3
+import os, sys
+open(os.environ["FAKE_GH_CALLS"], "a").write(" ".join(sys.argv[1:]) + "\\n")
+sys.exit(9)
+"""
+
+
+class Receipts(Submit):
+    """mibz2's queue declares "# receipts: evidence" and no channel: nothing is posted."""
+
+    def setUp(self):
+        super().setUp()
+        self.queue.write_text("# the queue\n# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              "bench-three-team  master  expect=25m  what\n")
+        gh = self.tmp / "gh"
+        gh.write_text(NO_GH)
+        self.env["FAKE_GH_CALLS"] = str(self.tmp / "gh-calls")
+        self.env["WORKSTATION_ATTEMPT"] = ATTEMPT
+
+    def receipt(self, attempt, event):
+        return json.loads(git(self.remote, "show", f"evidence:receipts/{attempt}/{event}.json"))
+
+    def receipt_sh(self, *args, **env):
+        return subprocess.run(["bash", str(RECEIPT), *args], cwd=self.work,
+                              env={**self.env, **env}, capture_output=True, text=True)
+
+    def test_archives_and_publishes_the_evidence_receipt_once(self):
+        tarball = self.bundle("VALID PASS")
+        first = self.submit(tarball)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertFalse(Path(self.env["FAKE_GH_CALLS"]).exists(), "gh was called")
+        rec = self.receipt(ATTEMPT, "evidence")
+        run = "three-team-policy/20261106T120000Z"
+        self.assertEqual(rec["run"], run)
+        self.assertEqual(rec["bundle"], f"{run}.tar.gz")
+        self.assertEqual(rec["head"], "a" * 40)
+        self.assertEqual(rec["outcome"], "VALID PASS")
+        sidecar = git(self.remote, "show", f"evidence:{run}.tar.gz.sha256").split()[0]
+        self.assertEqual(rec["sha256"], sidecar)
+        # the receipt names the commit that archived the bundle, which holds it
+        git(self.remote, "cat-file", "-e", f"{rec['evidence_commit']}:{run}.tar.gz")
+        second = self.submit(tarball)
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertIn("already published", second.stdout)
+        self.assertEqual(len(git(self.remote, "rev-list", "evidence").split()), 2)
+
+    def test_without_an_attempt_only_the_bundle_is_archived(self):
+        del self.env["WORKSTATION_ATTEMPT"]
+        r = self.submit(self.bundle("VALID PASS"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        tree = git(self.remote, "ls-tree", "-r", "--name-only", "evidence").split()
+        self.assertFalse([t for t in tree if t.startswith("receipts/")], tree)
+
+    def test_a_checkout_left_at_an_old_pin_cannot_revive_the_channel(self):
+        # origin's default branch declares receipts; the checked-out pin still names #145
+        git(self.work, "add", "bench/workstation-queue.txt")
+        git(self.work, "commit", "-q", "-m", "queue")
+        git(self.work, "push", "-q", "origin", "HEAD:master")
+        git(self.work, "fetch", "-q", "origin")
+        git(self.work, "remote", "set-head", "origin", "master")
+        self.queue.write_text("# repo: lmmx/mibz2\n# channel: 145\n")
+        r = self.submit(self.bundle("VALID PASS"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(Path(self.env["FAKE_GH_CALLS"]).exists(), "gh was called")
+        self.receipt(ATTEMPT, "evidence")
+
+    def test_start_and_end_receipts_carry_the_pin_eta_and_exit(self):
+        pin = "c" * 40
+        r = self.receipt_sh("start", "bench-three-team", pin, "master", "/state/log", "x", "y")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        attempt, started = r.stdout.split()[-2:]
+        self.assertRegex(attempt, r"^bench-three-team/\d{8}T\d{6}Z-cccccccccccc$")
+        rec = self.receipt(attempt, "started")
+        self.assertEqual((rec["pin"], rec["branch"], rec["args"], rec["started_at"]),
+                         (pin, "master", "x y", started))
+        self.assertEqual(rec["expect_seconds"], 1500)
+        from datetime import datetime, timedelta
+        t0 = datetime.strptime(started, "%Y-%m-%dT%H:%M:%SZ")
+        self.assertEqual(rec["eta"], (t0 + timedelta(minutes=25)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        self.assertEqual(rec["overdue_at"], (t0 + timedelta(minutes=50)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        r = self.receipt_sh("end", attempt, "bench-three-team", pin, "3", started, "/state/log")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        end = self.receipt(attempt, "ended")
+        self.assertEqual((end["exit"], end["outcome"], end["started_at"]), (3, "failed", started))
+
+    def test_an_unestimated_or_malformed_expect_has_no_eta(self):
+        self.queue.write_text("# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              "bench-a  master  what\nbench-b  master  expect=soon  what\n")
+        for recipe, declared in (("bench-a", ""), ("bench-b", "malformed")):
+            r = self.receipt_sh("start", recipe, "d" * 40, "master", "")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            rec = self.receipt(r.stdout.split()[-2], "started")
+            self.assertEqual((rec["expect_seconds"], rec["eta"], rec["overdue_at"]), (None, "", ""))
+            self.assertEqual(rec["expect_declared"], declared)
+
+    def test_a_receipt_is_written_once(self):
+        f = self.tmp / "r.json"
+        f.write_text('{"a": 1}\n')
+        self.assertEqual(self.receipt_sh("publish", ATTEMPT, "ended", str(f)).returncode, 0)
+        self.assertIn("already published",
+                      self.receipt_sh("publish", ATTEMPT, "ended", str(f)).stdout)
+        f.write_text('{"a": 2}\n')
+        r = self.receipt_sh("publish", ATTEMPT, "ended", str(f))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("different contents", r.stderr)
+        for bad in (("publish", "x/y", "ended", str(f)), ("publish", ATTEMPT, "note", str(f)),
+                    ("start", "bench-a", "abc", "master", "")):
+            self.assertNotEqual(self.receipt_sh(*bad).returncode, 0, bad)
+
+    # the inherited channel tests do not apply to a repository without a channel
+    test_archives_and_posts_once = None
+    test_a_second_run_is_added_beside_the_first = None
+    test_a_different_bundle_under_the_same_run_is_refused = None
+    test_a_failed_push_keeps_the_bundle_and_a_retry_submits_it = None
+    test_the_channel_is_the_one_the_queue_file_declares = None
+    test_a_queue_file_declaring_neither_receipts_nor_channel_is_refused_and_the_bundle_kept = None
 
 
 BUNDLE = Path(__file__).resolve().parent / "bundle.sh"

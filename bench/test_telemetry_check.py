@@ -93,7 +93,7 @@ class EndToEnd(unittest.TestCase):
         self.remote.parent.mkdir()
         git(self.tmp, "init", "-q", "--bare", str(self.remote))
         self.work = self.tmp / "work"
-        for rel in ("Justfile", ".just", "bench/bundle.sh", "bench/submit.sh", "bench/workstation-queue.txt",
+        for rel in ("Justfile", ".just", "bench/bundle.sh", "bench/submit.sh", "bench/receipt.sh", "bench/workstation-queue.txt",
                     "docs/journal/2026-11-09-telemetry-check-registration.md"):
             src, dst = ROOT / rel, self.work / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -179,7 +179,10 @@ class EndToEnd(unittest.TestCase):
                 self.assertIn("archived", r.stdout + r.stderr)
         tree = git(self.remote, "ls-tree", "-r", "--name-only", "evidence").split()
         self.assertEqual(len([t for t in tree if t.endswith(".tar.gz")]), 3)
-        bodies = [c["body"] for c in json.loads((self.tmp / "comments.json").read_text())]
+        # each outcome is in its run's evidence receipt (nothing is posted to an issue)
+        self.assertFalse((self.tmp / "comments.json").exists())
+        bodies = [git(self.remote, "show", f"evidence:{t}") for t in tree if t.endswith("/evidence.json")]
+        self.assertEqual(len(bodies), 3)
         self.assertTrue(any("FAILED" in b for b in bodies))
         self.assertTrue(any("INCOMPLETE" in b for b in bodies))
 

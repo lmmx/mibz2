@@ -1,14 +1,19 @@
 # The workstation queue: frozen recipes ready to run on the workstation, in run order.
 # `just workstation-queue` runs every entry whose ready/<recipe> tag is set, once each,
-# then suspends. The coordinator maintains this file (docs/team/PROTOCOL.md §9):
+# then suspends. Any participant maintains it under the standing queue authorisation
+# (frontier/OPERATIONS.md, "Workstation recipes"), with the run's claim:
 # - an entry is added only when its run needs no further decision: the recipe frozen,
 #   reviewed and green, and its ready tag set at the exact commit to run;
 # - an entry is removed once its bundle has been read.
+# An entry may declare its upper expected duration as expect=<N><s|m|min|h> (third to fifth
+# column): its started receipt then carries an ETA and an overdue time.
 #
-# Where this repository's runs report (read by bench/submit.sh and bench/await-submit.sh, so
-# that those scripts name no repository; keep these two lines):
+# Where this repository's runs report (read by bench/submit.sh, bench/await-submit.sh and
+# bench/receipt.sh, so that those scripts name no repository; keep these two lines). Runs publish
+# durable receipts (started, evidence, ended) beside their bundles on the evidence branch,
+# under receipts/<recipe>/<start>-<pin12>/; nothing is posted to an issue (#145 is retired):
 # repo: lmmx/mibz2
-# channel: 145
+# receipts: evidence
 #
 # recipe                       branch                    what it measures
 bench-miss-cost              bench/miss-cost           contention counters at 10 threads, W = 10/9/8/7, THP arm and load-latency sampling (#529; MONODROMY record 47 frozen before the data)
