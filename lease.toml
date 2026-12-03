@@ -7,4 +7,4 @@ expires = "2026-12-03T05:27:02+00:00"
 owned_paths = ["bench/receipt.sh", "bench/submit.sh", "bench/await-submit.sh", ".just/submit.just", "bench/workstation-queue.txt", "bench/test_submit.py", "bench/test_submit_recipe.py", "bench/test_workstation_queue.py", "bench/test_telemetry_check.py", "bench/test_release_preflight.py", "frontier/tools/workstation_receipts.py", "frontier/tools/frontier.py", "tests/test_workstation_receipts.py", ".github/coordination/", ".github/workflows/channel-routing.yml", ".github/workflows/frontier.yml", ".github/workflows/bench.yml", ".github/workflows/bench-links.yml", ".github/ci_scope.py", "frontier/OPERATIONS.md", "docs/team/", "docs/RELEASING.md", "docs/STEWARDSHIP.md", "docs/journal/decisions.md", "docs/site/blog/2026-11-26-dropping-the-coordinator.md", "frontier/claims/migrate-rules.toml"]
 mechanisms = ["workstation-receipts"]
 base = "a70c3ca5fcf97196ba9d444789f44d661d94bffa"
-released = false
+released = true
