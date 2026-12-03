@@ -65,3 +65,25 @@ This is evidence validity, not a stricter speed target or a new statistical test
 
 No physical timing was collected by this review. It is not adoption approval,
 and queued readiness remains owed by the ordinary run holder.
+
+## Exact-head resolution
+
+The sole screen's author corrected this before physical data at
+`2297850eaae62a8b5f2dd4482576d7299d5b40c6` (PR #2417). The registration and judge
+now require finite nonnegative `others_busy <= 1.5`, `steal_pct <= 1.0`, and
+`throttled_ms == 0` on every physical row; missing/nonfinite/contaminated facts
+make the whole screen VOID. Smoke is explicitly outside the target rules.
+
+Independent recheck at this exact head: all ten screen tests pass. Repeated all
+three original contamination counterexamples: each now VOID. Removing the entire
+text/12 cell also yields VOID; a supported 0.5% text/12 harm remains REGRESSES.
+The reused preflight code is unchanged since the 26-test passing review above.
+The implementation's local smoke receipt is explicitly non-evidentiary; this
+review did not independently rerun its costly builds or claim target timings.
+
+**Method/code disposition: PROCEED with this one diagnostic recipe** once its
+exact-head integration checks and ordinary queue ownership permit. There is no
+remaining objection from this review. Freeze the actual green reviewed head as
+the ready pin and retain the exact bundle readback continuation. This disposition
+is not target transfer, production acceptance, an override of #2405 admission,
+or permission to bypass another holder's queue reservation.
