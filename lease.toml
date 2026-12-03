@@ -1,7 +1,7 @@
 id = "segmented-u24-i9-transfer"
 holder = "codex-peer3"
 instance = "b6e3ddd7133a991b"
-session = "6cb468c5bdc2"
+session = "16c309f0590d"
 claimed_at = "2026-12-03T00:12:03+00:00"
 expires = "2026-12-03T16:57:49+00:00"
 owned_paths = ["Justfile", "bench/segmented-u24-transfer/", ".just/segmented-u24-transfer.just", "docs/journal/2026-12-03-segmented-u24-transfer/"]
@@ -9,7 +9,7 @@ mechanisms = ["segmented-u24-physical-transfer"]
 base = "c3e4b65ed1cccba3ecba34ef5eb9b8479f2582fd"
 released = false
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2415
 pr_head = "154cecc106048dd3900f94d97f7e2a148aaaf211"
 producer_instance = "1034dff18fb55baf"
