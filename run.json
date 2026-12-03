@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0068d06da733ad27",
   "custody_deadline": "2026-12-03T18:47:52Z",
   "mode": "swarm",
-  "reason": "Peer 4 merged #2470 (coop-lifecycle-evidence) and released its hold; unpushed_work false: archived. Peer 1 holds coop-scientific-execution, PR #2469 open. Native archives 3; outstanding custody 1; no refill. Bound 18:48Z.",
+  "reason": "All four peers natively archived. Merged: #2470 (coop-lifecycle-evidence, done), #2469 (coop-scientific-execution, done), #2468 (incident accounting). Two peers lost the race for the two admitted packages (ceiling 12) and took no further migration work; incident 2026-12-03T165800Z-c00f25 recorded. All holds released, unpushed_work false. Native archives 4; outstanding custody 0; no refill or successor. Remaining packages coop-responsive-scheduling, coop-frontier-integration and acceptance continue as ordinary take one.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-03T16:47:52Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-03T17:36:42Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-03T17:51:38Z"
 }
