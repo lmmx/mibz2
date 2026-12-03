@@ -1,0 +1,11 @@
+action = "ready-signal"
+by = "codex-peer3"
+claim = "packed32-long-i9-transfer"
+critical = false
+declared_at = 1796301236
+dep = "ref:refs/tags/ready/bench-packed32-long-transfer@1a3196ee3c5019f46bbd77bc61e0f8daea785802"
+independent = false
+key = "packed32-long-i9-transfer--ready-signal"
+next = "Verify ready tag, add queue-only row with expect=25m, then release hold while waiting for evidence"
+priority = 1
+state = "waiting"
