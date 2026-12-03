@@ -9,3 +9,6 @@ key = "forward-slot4-i9-transfer-run--repair-scope"
 next = "Root glue #2430@3b188862a4106b2733180c6dc066abcecd75e383 has a diagnosed Class-A fixture import failure (comment7374141104). Once shared queue ownership is free, independent take-review --recover can replace the direct research import with the same prepared command inline in owned Justfile, leaving all frozen experiment files untouched. Run telemetry/submit regression tests and exact CI; integrate, release, then ordinary one-attempt ready/queue/readback continuation. No source or queue change while blocked."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "c86af0c543b5"
+waiter_until = 1796292242
