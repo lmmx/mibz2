@@ -228,5 +228,64 @@ class Clocks(unittest.TestCase):
         self.assertIn("production", el.disposition("transfer-confirmation"))
 
 
+class EvidenceState(unittest.TestCase):
+    """evidence:<recipe>@<pin> from receipts alone (the continuation probe and readiness)."""
+
+    A2 = "bench-x/20261203T173000Z-aaaaaaaaaaaa"
+    OTHER = "bench-y/20261203T175000Z-dddddddddddd"
+
+    def final(self):
+        return {"completeness": "final", "run": "x/r-batch-0002", "roles": {"candidate": PIN, "baseline": BASE}}
+
+    def test_partial_progress_never_complete(self):
+        ev = {"started": started(), "batch-0000": batch(0, 20), "batch-0001": batch(1, 10)}
+        st, a, evd = el.evidence_state({ATTEMPT: ev}, "bench-x", PIN, NOW)
+        self.assertEqual((st, a, evd), ("yielded", ATTEMPT, None))
+        self.assertEqual(el.continuation_observation(st)[0], "waiting")
+
+    def test_final_complete_ready_without_archives(self):
+        ev = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+              "evidence": self.final()}
+        st, a, evd = el.evidence_state({ATTEMPT: ev}, "bench-x", PIN, NOW)
+        self.assertEqual((st, a), ("complete", ATTEMPT))
+        self.assertEqual(evd["completeness"], "final")
+
+    def test_baseline_pin_never_candidate_evidence(self):
+        ev = {"started": started(), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+              "evidence": self.final()}
+        self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW), (None, None, None))
+        st, _, _ = el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW, role="baseline")
+        self.assertEqual(st, "complete")
+
+    def test_failed_attempt_is_recovery_until_a_newer_one(self):
+        failed = {"started": started(cooperative=False, roles=None), "ended": {"exit": 1}}
+        st, _, _ = el.evidence_state({ATTEMPT: failed}, "bench-x", PIN, NOW)
+        self.assertEqual(el.continuation_observation(st)[0], "failed")
+        rerun = {"started": started(cooperative=False, roles=None,
+                                    started_at=iso(NOW - dt.timedelta(minutes=29)))}
+        st, a, _ = el.evidence_state({ATTEMPT: failed, self.A2: rerun}, "bench-x", PIN, NOW)
+        self.assertEqual((st, a), ("running", self.A2))
+
+    def test_yield_not_superseded_by_other_recipe(self):
+        ev = {"started": started(), "batch-0000": batch(0, 20)}
+        other = {"started": {"recipe": "bench-y", "pin": "d" * 40, "started_at": iso(NOW)}}
+        st, _, _ = el.evidence_state({ATTEMPT: ev, self.OTHER: other}, "bench-x", PIN, NOW)
+        self.assertEqual(st, "yielded")
+        atomic = {"started": started(cooperative=False, roles=None)}
+        st, _, _ = el.evidence_state({ATTEMPT: atomic, self.OTHER: other}, "bench-x", PIN, NOW)
+        self.assertEqual(st, "superseded")
+
+    def test_unreadable_start_is_malformed_not_absent(self):
+        st, _, _ = el.evidence_state({ATTEMPT: {"started": {"malformed": "x"}}}, "bench-x", PIN, NOW)
+        self.assertEqual(st, "malformed")
+
+    def test_investigation_owner(self):
+        self.assertEqual(el.investigation_owner("decoder-composition--pool"), ("decoder-composition", "pool"))
+        self.assertEqual(el.investigation_owner("explore"), ("explore", None))
+        for bad in ("a--b--c", "a---b", "A--b", ""):
+            with self.assertRaises(el.LifecycleError):
+                el.investigation_owner(bad)
+
+
 if __name__ == "__main__":
     unittest.main()

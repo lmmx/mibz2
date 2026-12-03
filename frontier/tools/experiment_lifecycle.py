@@ -31,8 +31,10 @@ import json
 import re
 
 SHA = re.compile(r"[0-9a-f]{40}")
-TOKEN = r"[a-z0-9][a-z0-9._-]{0,79}"
-INVESTIGATION = re.compile(rf"{TOKEN}(?:--{TOKEN})?")
+# One id part: lowercase, never containing "--", so PROGRAMME--SLUG and PROGRAMME--SLUG--action
+# (a continuation key) split without ambiguity at their "--" separators.
+PART = r"[a-z0-9](?:[a-z0-9._]|-(?!-)){0,79}"
+INVESTIGATION = re.compile(rf"{PART}(?:--{PART})?")
 RECIPE = re.compile(r"[A-Za-z0-9._-]+")
 ATTEMPT = re.compile(r"(?P<recipe>[A-Za-z0-9._-]+)/(?P<stamp>\d{8}T\d{6}Z)-(?P<pin12>[0-9a-f]{12})")
 EVENT = re.compile(r"started|evidence|ended|suspended|batch-(?P<index>\d{4})")
@@ -377,3 +379,78 @@ def investigation_spend(attempts, investigation):
 def disposition(purpose):
     """The natural consequence of returned evidence, fixed by the registered purpose."""
     return PURPOSES.get(purpose, "existing acceptance lifecycle (unregistered purpose)")
+
+
+def _attempt_start(attempt):
+    m = ATTEMPT.fullmatch(attempt or "")
+    if not m:
+        return None
+    return dt.datetime.strptime(m["stamp"], "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
+
+
+def attempt_candidate(attempt, events):
+    """The candidate pin an attempt was dispatched for: started roles first, then its pin."""
+    st = events.get("started") or {}
+    roles = st.get("roles")
+    if isinstance(roles, dict) and SHA.fullmatch(str(roles.get("candidate", ""))):
+        return roles["candidate"]
+    if SHA.fullmatch(str(st.get("pin", ""))):
+        return st["pin"]
+    return None
+
+
+def evidence_state(attempts, recipe, pin, now, role="candidate"):
+    """(state, attempt, evidence receipt) for evidence:<recipe>@<pin>, receipts only.
+
+    `attempts` maps attempt id -> events for every attempt the reader fetched (all recipes, so
+    a later start on the one machine can be seen). An attempt is this dependency's when its
+    recipe is `recipe` and its candidate is `pin` (a baseline or reference role never is). Any
+    attempt whose final evidence `evidence_matches` makes the state `complete`; otherwise the
+    newest such attempt's `interpret` state decides; (None, None, None) when none was started
+    (the caller may then consult historical archives, excluding partial bundles)."""
+    order = sorted(
+        (a for a in attempts if _attempt_start(a) is not None), key=lambda a: (_attempt_start(a), a)
+    )
+    later = {a: (order[i + 1] if i + 1 < len(order) else None) for i, a in enumerate(order)}
+    mine = []
+    for a in order:
+        events = attempts[a] or {}
+        if a.split("/", 1)[0] != recipe:
+            continue
+        st = events.get("started") or {}
+        cand = attempt_candidate(a, events)
+        if role != "candidate":
+            roles = st.get("roles") if isinstance(st.get("roles"), dict) else {}
+            ev_roles = (events.get("evidence") or {}).get("roles")
+            roles = ev_roles if isinstance(ev_roles, dict) and ev_roles else roles
+            if roles.get(role) != pin:
+                continue
+        elif cand is None:
+            # unreadable start: only an exact pin12 match is ours, and then it is malformed
+            if not a.endswith("-" + pin[:12]):
+                continue
+        elif cand != pin:
+            continue
+        mine.append(a)
+    if not mine:
+        return None, None, None
+    for a in reversed(mine):
+        events = attempts[a]
+        res = interpret(events, now, a, later_start=later.get(a))
+        evd = events.get("evidence")
+        if res["state"] == "complete" and evidence_matches(evd, events.get("started"), recipe, pin, role):
+            return "complete", a, evd
+    newest = mine[-1]
+    res = interpret(attempts[newest], now, newest, later_start=later.get(newest))
+    state = res["state"]
+    if state == "complete":  # final evidence present but not for this role/pin: never ready
+        state = "malformed"
+    return state, newest, None
+
+
+def investigation_owner(investigation):
+    """(claim card id, slug or None) of an investigation id; the claim is the text before `--`."""
+    if not isinstance(investigation, str) or not INVESTIGATION.fullmatch(investigation):
+        raise LifecycleError(f"bad investigation id {investigation!r}")
+    head, sep, slug = investigation.partition("--")
+    return head, (slug if sep else None)
