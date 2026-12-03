@@ -7,4 +7,4 @@ expires = "2026-12-03T20:57:45+00:00"
 owned_paths = ["research/composition-probes/packed32-long-physical-screen/", ".just/bench.just", "bench/workstation-queue.txt"]
 mechanisms = ["packed32-inline-long-physical-transfer"]
 base = "14e0d5a2d760a2c1876ca3670a7f4b0574270f77"
-released = false
+released = true
