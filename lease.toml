@@ -1,0 +1,11 @@
+id = "physical-experimentation-and-research-autonomy"
+holder = "antigravity"
+instance = "3783b019ba671c1f"
+session = "fb32d04c2929"
+claimed_at = "2026-12-03T18:56:40+00:00"
+expires = "2026-12-03T20:56:40+00:00"
+owned_paths = []
+mechanisms = []
+base = "f208b7c3c74ba780f6518cca3d3ab9a85ac61579"
+released = false
+purpose = "consolidation"
