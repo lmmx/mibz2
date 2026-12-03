@@ -1,0 +1,53 @@
+id = "forward-slot4-i9-transfer-run"
+title = "Run and read the #2380 forward Slot4 physical i9 wall-time transfer screen"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "research/composition-probes/forward-slot4-i9-transfer/",
+  ".just/forward-slot4-transfer.just",
+  "Justfile",
+  "bench/workstation-queue.txt",
+]
+mechanisms = ["forward-slot4-physical-transfer-dispatch"]
+needs_louis = ""
+question = """
+Does #2380's safe forward Slot4 + OverlaidAos6 + denser decoupled K8/S32 walk
+retain an end-to-end elapsed wall gain at physical i9 concurrency under shipped
+scheduling, against matched OpenCells? The complete executable driver, paired
+recipe and pre-data registration are in research/composition-probes/forward-slot4-i9-transfer/.
+This is distinct from #2408's fused #2391/#2392 comparisons and from #2396's
+packed-word composition. No production port or acceptance is implied.
+"""
+why = """
+PERFORMANCE-POLICY §2c requires target transfer before porting a promising research
+architecture. #2380 reports substantial paid worker CPU gains, but physical wall
+benefit is unknown. The prepared driver reuses the shipped streaming decoder and
+compares the kernels alone, leaving the exact scheduling knee observable.
+"""
+stop_test = """
+Freeze and review the existing registration and final code/input pins before data.
+Add the shallow Justfile import and recipe (bash the prepared run.sh), run existing
+queue tests, and acquire legitimate queue ownership after overlapping holds release.
+Set ready/bench-forward-slot4-transfer at the exact reviewed green head through
+run-signal.yml; verify the remote tag and queue row. Read the one returned immutable
+bundle, verify its SHA-256 and exact pin, reproduce screen.py --score, and retain
+REGRESSES / NEEDS-REPAIR / TRANSFERS / INCONCLUSIVE / VOID as registered. No automatic
+repeat or owner intervention. Physical primary harm vetoes porting; TRANSFERS only
+opens ordinary production qualification, never adoption.
+"""
+done_when = """
+One physical attempt has returned and been read, its wall/RSS/parity verdict is
+recorded with exact evidence, and the next engineering disposition is explicit.
+A pending queue or recipe is a handoff, not completion. Retire the queue entry only
+after readback. Preparation budget and one-attempt limit are in registration.md.
+"""
+premises = [
+  "docs/team/PERFORMANCE-POLICY.md",
+  "research/composition-probes/openlf-decoupled-overlaid/REPORT.md",
+  "research/composition-probes/forward-slot4-i9-transfer/registration.md",
+]
+links = ["https://github.com/lmmx/mibz2/pull/2380", "https://github.com/lmmx/mibz2/pull/2408"]
