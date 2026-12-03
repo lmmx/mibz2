@@ -5,11 +5,11 @@
   "custodian": "f243f3eabcae7ff3",
   "custody_deadline": "2026-12-03T13:40:00Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner-bound preference swarm of six, following 20261203T105258Z-09ad16; production adoption and physical validation, minimal paid end-to-end comparisons against shipped decoding; preserve holds/handoffs; exclude #2438. Six runtime peer slots. First-peer independent-clone preflight in progress. Finite resident bounded join; no native archive; terminal retirement requires independent preservation and hold verification.",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-03T11:40:00Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-03T11:40:00Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-03T11:40:27Z"
 }
