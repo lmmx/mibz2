@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-outq-init-transfer/20261203T113825Z-dd8d56c05b15",
+ "ended_at": "2026-12-03T11:49:33Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-outq-init-transfer-20261203T113818Z.log",
+ "outcome": "failed",
+ "pin": "dd8d56c05b15498b3d8839e17af4b8cec16df496",
+ "recipe": "bench-outq-init-transfer",
+ "schema": 1,
+ "started_at": "2026-12-03T11:38:25Z"
+}
