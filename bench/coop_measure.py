@@ -15,6 +15,10 @@ The `measure` object (frozen with the plan; any change is a new experiment):
     files       {corpus path: sha256} in registered order; distinct stems (ab records stems)
     builds      optional {path: sha256} pins for prepared executables (ab and ARM@EXE builds);
                 an unpinned executable's digest is recorded by batch 0 and must not change
+    prepare     the build of the dispatched pin's harness, run in its checkout before every
+                batch: ["cargo", "build", "--release", "--example", "ab"] plus optional
+                "--locked" and "--features" F. Required when an unpinned executable is under
+                target/, so a binary built from another commit is never measured as this pin
     args        extra `ab run` flags from ALLOWED_ARGS (e.g. ["--settle", "0", "--unpinned"])
     settle      optional {"seconds": S, "interval": I}: `ab settle` before each batch's
                 warmup, its line recorded; {"require": true} refuses an unsettled machine
@@ -149,7 +153,50 @@ def validate_measure(plan):
         errs.append("measure.regime: {equal: [dotted machine keys]}")
     if not isinstance(m.get("ab", AB), str):
         errs.append("measure.ab: a path")
+    else:
+        prepare = m.get("prepare")
+        if prepare is not None and not _prepare_ok(prepare):
+            errs.append("measure.prepare: cargo build --release --example ab [--locked] [--features F]")
+        unpinned = [
+            p for p in _executables(m) if p not in builds and Path(p).parts[:1] == ("target",)
+        ] if isinstance(arms, list) and isinstance(builds, dict) else []
+        if unpinned and prepare is None:
+            errs.append(f"measure.prepare: required to build {', '.join(unpinned)} at the dispatched pin")
     return errs
+
+
+PREPARE = ["cargo", "build", "--release", "--example", "ab"]
+
+
+def _prepare_ok(prepare):
+    if not isinstance(prepare, list) or prepare[: len(PREPARE)] != PREPARE:
+        return False
+    rest = prepare[len(PREPARE) :]
+    while rest:
+        if rest[0] == "--locked":
+            rest = rest[1:]
+        elif rest[0] == "--features" and len(rest) > 1 and isinstance(rest[1], str) and rest[1]:
+            rest = rest[2:]
+        else:
+            return False
+    return True
+
+
+def prepare_batch(plan, timeout=3600):
+    """Build the registered harness at the checked-out (dispatched) pin before a batch.
+
+    Cargo rebuilds nothing when the sources are unchanged, so a resumed batch measures the same
+    build; its digest is still checked against batch 0's by measure_batch. A failed build raises
+    MeasureError before anything is measured, and is never retried here.
+    """
+    prepare = (plan.get("measure") or {}).get("prepare")
+    if prepare is None:
+        return
+    if not _prepare_ok(prepare):
+        raise MeasureError("unregistrable measure.prepare")
+    out = subprocess.run(prepare, capture_output=True, text=True, timeout=timeout)
+    if out.returncode:
+        raise MeasureError(f"prepare failed ({out.returncode}): {out.stderr.strip()[-300:]}")
 
 
 def arm_order(round_, n):

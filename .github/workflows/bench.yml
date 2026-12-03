@@ -71,6 +71,7 @@ on:
       - "!bench/cooperative_probe.py"
       - "!bench/coop_measure.py"
       - "!bench/test_coop_measure.py"
+      - "!bench/test_cooperative_acceptance.py"
       - "!bench/cooperative/**"
       - ".github/workflows/bench.yml"
   push:
@@ -101,6 +102,7 @@ on:
       - "!bench/cooperative_probe.py"
       - "!bench/coop_measure.py"
       - "!bench/test_coop_measure.py"
+      - "!bench/test_cooperative_acceptance.py"
       - "!bench/cooperative/**"
       - ".github/workflows/bench.yml"
   workflow_dispatch:

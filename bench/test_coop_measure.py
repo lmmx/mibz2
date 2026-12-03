@@ -309,6 +309,44 @@ class PreparedPlan(unittest.TestCase):
             self.assertEqual(cells[0][0], plan["rounds_per_batch"])  # global ids
 
 
+class Prepare(unittest.TestCase):
+    """A harness under target/ is built at the dispatched pin before every batch, never taken
+    from whatever an earlier recipe left there."""
+
+    def plan(self, **measure):
+        m = {"arms": ["mibz2", "workers"], "threads": [4], "files": {"c.bz2": "0" * 64}}
+        m.update(measure)
+        return {"measure": m}
+
+    def test_unpinned_target_build_needs_a_registered_prepare(self):
+        errs = cm.validate_measure(self.plan())
+        self.assertTrue(any("measure.prepare: required" in e for e in errs), errs)
+        self.assertEqual(cm.validate_measure(self.plan(prepare=cm.PREPARE + ["--locked"])), [])
+        pinned = self.plan(builds={"target/release/examples/ab": "1" * 64})
+        self.assertEqual(cm.validate_measure(pinned), [])  # a pinned build is never rebuilt
+        self.assertEqual(cm.validate_measure(self.plan(ab="/opt/ab")), [])
+
+    def test_only_the_registrable_build_runs(self):
+        for bad in (["cargo", "build"], cm.PREPARE + ["--target-dir", "/tmp"],
+                    ["sh", "-c", "true"], cm.PREPARE + ["--features"]):
+            self.assertTrue(cm.validate_measure(self.plan(prepare=bad)), bad)
+            with self.assertRaises(cm.MeasureError):
+                cm.prepare_batch(self.plan(prepare=bad))
+
+    def test_failed_build_raises_before_measurement(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake = Path(d) / "cargo"
+            fake.write_text("#!/bin/sh\necho broken >&2\nexit 101\n")
+            fake.chmod(0o755)
+            path = os.environ["PATH"]
+            os.environ["PATH"] = f"{d}:{path}"
+            try:
+                with self.assertRaisesRegex(cm.MeasureError, "prepare failed"):
+                    cm.prepare_batch(self.plan(prepare=cm.PREPARE))
+            finally:
+                os.environ["PATH"] = path
+
+
 AB_BIN = ROOT / "target" / "release" / "examples" / "ab"
 
 

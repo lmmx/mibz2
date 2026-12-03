@@ -83,6 +83,7 @@ WORKSTATION = {
     "bench/cooperative_probe.py",
     "bench/coop_measure.py",
     "bench/test_coop_measure.py",
+    "bench/test_cooperative_acceptance.py",
     "bench/cooperative/**",
 }
 

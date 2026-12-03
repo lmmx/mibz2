@@ -364,6 +364,12 @@ def step(plan_path, state, pin, publish=True, attempt=None):
                 f"{archived} batch(es) of {attempt} are archived but {len(rows)} are local: "
                 "recover (--recover) or publish them; never measure again"
             )
+    if "measure" in plan:
+        # build the harness from this checkout (the dispatched pin) before measuring; a failed
+        # build ends the step before the batch is in flight, so nothing is half-measured
+        prepare = getattr(measure_module(), "prepare_batch", None)  # (a fixture may have none)
+        if prepare is not None:
+            prepare(plan)
     (state.parent / "resumable").unlink(missing_ok=True)
     index = len(rows)
     save(state / "inflight", {"index": index, "identity": identity})
