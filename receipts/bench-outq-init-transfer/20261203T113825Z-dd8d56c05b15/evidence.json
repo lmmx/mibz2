@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-outq-init-transfer/20261203T113825Z-dd8d56c05b15",
+ "bundle": "zero-outq-transfer/20261203T113829Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "09d735d17671ca68e07dfe4dec52b111aa729e1e",
+ "head": "",
+ "outcome": "VOID: A/A median differs by more than 3%; preserve all rows",
+ "repo": "lmmx/mibz2",
+ "run": "zero-outq-transfer/20261203T113829Z",
+ "schema": 1,
+ "sha256": "9bb6f913c6476e50713f5912bd57cbf04da06498141c5f228569d7cf11c01eb6",
+ "size": 66497832
+}
