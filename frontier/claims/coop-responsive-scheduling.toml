@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "idea"
+status = "done"
 owned_paths = ["bench/run-queue.sh", "bench/await-submit.sh", "bench/test_run_queue_multi.py", "bench/test_workstation_queue.py"]
 mechanisms = ["cooperative-queue-scheduling"]
 needs_louis = ""
@@ -21,4 +21,4 @@ done_when = """
 Integrated under exact-head gates with bench/test_run_queue_multi.py and bench/test_workstation_queue.py green, and deployable by the ordinary workstation refresh (run-queue.sh is copied from origin's default branch at start). Interface changes amend bench/cooperative/LIFECYCLE.md in the same PR.
 """
 premises = ["bench/cooperative/LIFECYCLE.md", "frontier/tools/experiment_lifecycle.py", "docs/journal/2026-12-03-physical-rd-workstation-cadence.md"]
-links = ["https://github.com/lmmx/mibz2/pull/2253"]
+links = ["https://github.com/lmmx/mibz2/pull/2471", "https://github.com/lmmx/mibz2/pull/2253"]

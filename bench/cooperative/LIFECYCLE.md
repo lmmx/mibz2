@@ -128,6 +128,16 @@ dispatched pin `head` and each other registered role by name.
   enforced by `cooperative.py`), per-investigation spend (`investigation_spend` over all its
   attempts, checked at registration). Occupancy (bundling, publication, refresh) is recorded
   separately in each batch receipt (`occupancy_seconds`) and is not charged to measurement.
+- Scheduling (`run-queue.sh`): a fresh experiment's first turn is *admission* and consumes the
+  fresh allowance whether it completes or yields; only a turn of an already-pending attempt
+  restores it, so fresh cooperative arrivals cannot starve pending work (A1 B1 A2 C1 B2 ...).
+  At a boundary with pending work the fresh choice is the shortest estimate (a cooperative plan's
+  `batch_seconds` at the ready pin, else the queue line's `expect=`; unknown is long), except
+  that an entry passed over `RUN_QUEUE_MAX_PASSOVER` (default 3) times goes first. With nothing
+  pending, queue order is unchanged. On start the runner rebuilds pending attempts from
+  `ran/*/resumable` markers, oldest yield first. A pending pin whose row was removed, whose
+  `hold/` tag appeared or whose ready tag moved publishes `suspended.json` (reason `removed`,
+  `held` or `moved`) once and stops being pending; it resumes only at the same pin.
 
 ## 7. Scientific measurement interface (for `measure` plans)
 
