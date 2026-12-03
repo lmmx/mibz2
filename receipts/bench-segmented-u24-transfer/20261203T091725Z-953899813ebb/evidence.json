@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-segmented-u24-transfer/20261203T091725Z-953899813ebb",
+ "bundle": "segmented-u24-transfer/run-20261203T091730Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "b94e57b174514e42f59b8cdaf3e4ef65575e7b6f",
+ "head": "",
+ "outcome": "VOID: A/A offset exceeds 5%: onebyte/1: 1.130870123921735",
+ "repo": "lmmx/mibz2",
+ "run": "segmented-u24-transfer/run-20261203T091730Z",
+ "schema": 1,
+ "sha256": "778b6bfc58373b46717f7b0e7155606d6f2232ae2936eb4b64a69d0d39b03433",
+ "size": 17158
+}
