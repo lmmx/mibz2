@@ -1,0 +1,11 @@
+action = "resume-physical-screen"
+by = "codex"
+claim = "packed-word-i9-transfer-screen"
+critical = true
+declared_at = 1796289347
+dep = "hold-free:packed-word-i9-transfer-screen"
+independent = false
+key = "packed-word-i9-transfer-screen--resume-physical-screen"
+next = "Inspect #2424 final exact merged head and reviewed green ready/queue state; acquire ordinary packed-word-i9-transfer-screen only when legitimate, publish missing signal/queue once, then read and disposition its archived exact-pin evidence without repeating a prior attempt."
+priority = 1
+state = "waiting"
