@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "030583a967c158e3",
   "custody_deadline": "2026-12-03T13:41:45Z",
   "mode": "swarm",
-  "reason": "Owner-bound preference swarm of two (PackedWord16 #2435 / dense-anchor #2391/#2422 production adoption; respect Codex holds and #2428). Peer 2 completed: #2428 reviewed, integration prepared at review/dense-anchor-crossover-integration e87072770f (unmerged, waits on packed-word16-production-port hold until 17:45Z); unpushed_work=false; no live hold; natively archived. Peer 1 active on packed-word16-production-port. native archives=1; verified terminal retirements=0; outstanding custody=1. No refill. Custody deadline 13:42Z.",
+  "reason": "Owner-bound preference swarm of two complete. Peer 1: PackedWord16 production port #2457 exact but scoped STOP (no primary gain beyond noise on CI paired bench; closed unmerged, branch kept); disposition #2458 merged 00f06371; hold packed-word16-production-port released. Peer 2: #2428 reviewed, integration prepared at review/dense-anchor-crossover-integration e87072770f, unmerged (was waiting on the now-released PackedWord16 hold; independently takeable). Both unpushed_work=false. native archives=2; verified terminal retirements=0; outstanding custody=0. No refill, no successor.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-03T11:41:45Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-03T12:17:38Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-03T12:49:39Z"
 }
