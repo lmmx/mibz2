@@ -7,4 +7,4 @@ expires = "2026-12-03T17:45:54+00:00"
 owned_paths = ["src/open.rs", "src/open/"]
 mechanisms = ["packed-word16-zero-lens"]
 base = "c3f466c2230dc50dc06b056801434cefa84714d7"
-released = false
+released = true
