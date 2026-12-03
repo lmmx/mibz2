@@ -7,4 +7,4 @@ expires = "2026-12-04T00:50:38+00:00"
 owned_paths = ["bench/coop_measure.py", "bench/test_coop_measure.py", "examples/ab.rs", ".github/workflows/test.yml", ".github/workflows/bench.yml", ".github/workflows/bench-links.yml"]
 mechanisms = ["cooperative-paired-measurement"]
 base = "c8dd780cc5d5223c67225e22de292e533c26f818"
-released = false
+released = true
