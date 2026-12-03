@@ -40,8 +40,13 @@ def registration_digest(plan):
 
 
 def validate(plan):
-    if plan["purpose"] != "protocol-demo" or plan["order"] != ["a", "b", "b", "a"]:
-        raise ValueError("only prospectively balanced protocol demonstrations are supported")
+    if plan["purpose"] not in ("protocol-demo", "diagnostic") or plan["order"] != [
+        "a",
+        "b",
+        "b",
+        "a",
+    ]:
+        raise ValueError("only prospectively balanced diagnostics are supported")
     for key in ("batches", "rounds_per_batch", "warmups"):
         if type(plan[key]) is not int or not 1 <= plan[key] <= 100:
             raise ValueError(f"invalid finite {key}")

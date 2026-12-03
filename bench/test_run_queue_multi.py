@@ -275,6 +275,19 @@ class MultiRepo(unittest.TestCase):
         again = self.run_queue("--repo", str(self.a.ws))
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
         self.assertEqual(list(state.glob("batch-*.json")), before)
+        evidence_paths = git(self.a.origin, "ls-tree", "-r", "--name-only", "evidence").splitlines()
+        demo_receipts = [
+            name for name in evidence_paths if name.startswith("receipts/bench-cooperative-demo/")
+        ]
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("started.json")]), 1)
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("evidence.json")]), 1)
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("ended.json")]), 1)
+        self.assertEqual(len([name for name in evidence_paths if name.endswith(".tar.gz")]), 3)
+        # Loss of local markers is not permission to repeat a remote attempted pin.
+        shutil.rmtree(state.parent)
+        recovered = self.run_queue("--repo", str(self.a.ws))
+        self.assertNotIn("] == ", recovered.stdout)
+        self.assertIn("attempted remotely", recovered.stdout)
 
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")

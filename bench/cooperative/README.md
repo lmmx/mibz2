@@ -1,5 +1,6 @@
 # Balanced cooperative demonstration
 
+Plans may declare `purpose` as `protocol-demo` or `diagnostic`; neither qualifies a production default.
 The opt-in queue recipe `bench-cooperative-demo` executes the pinned JSON plan through
 `bench/cooperative.py`. No new service, process preemption or execution lock is involved.
 The waiter retains one exact-pin attempt and start receipt across invocations. Each batch
