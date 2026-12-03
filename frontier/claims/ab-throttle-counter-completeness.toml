@@ -1,0 +1,16 @@
+id = "ab-throttle-counter-completeness"
+title = "Preserve unavailable throttling time instead of fabricating measured zero"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["examples/ab.rs"]
+mechanisms = ["ab-throttle-counter-completeness"]
+needs_louis = ""
+question = "Make the existing throttling collector return unavailable unless both count and time parse; preserve complete cgroup v1/v2 units and actual zero."
+why = "The exact compiled collector maps absent, malformed and overflowing time to zero via unwrap_or(0). This can falsely satisfy a prospective finite-zero timing guard. Hermetic evidence is in research/explorations/prospective-throttle-evidence/. #2437's distinct null failure and VOID remain unchanged. Admitted at 10 open claims on master 6eace30b against max_open_claims=12; recheck before integration."
+stop_test = "Rust regressions must reject missing/invalid/overflowing time and missing/invalid count while preserving complete v1 nanosecond-to-microsecond conversion, v2 microseconds and true zeros. No reinterpretation of historical JSON, frozen scorers or VOID results; no unrelated quota/mount redesign or physical run."
+done_when = "Minimal parser fix and regressions integrated under ordinary exact-head checks; prospective evidence retains unavailable versus measured-zero semantics."
+premises = ["examples/ab.rs", "research/explorations/prospective-throttle-evidence/REPORT.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2437"]

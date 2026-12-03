@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+counterexample	Shipped ab throttled() fabricates zero time for absent, invalid or overflowing time when count exists	collector-results.json; exact extracted function SHA256 ad8767c7f87f21de302c666a4c71763f27f2ca440fa35f466f3f0d840668ce83	Filesystem reads redirected; original function body unchanged
+operation	Require both time and count; strict t? candidate passes all ten deterministic cases	collector-results.json; reproduce.py	No production change in this investigation
+obstruction	A6a finite-zero screen was incompatible with archived throttling=false before its 320 measured rows	archive-receipt.json; preflight.py	Archived VOID remains frozen; cpu.stat absence prevents causal attribution
