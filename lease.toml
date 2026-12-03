@@ -7,4 +7,4 @@ expires = "2026-12-03T22:51:08+00:00"
 owned_paths = ["bench/cooperative.py", "bench/test_cooperative.py", "bench/cooperative/bench-cooperative-demo.json", "bench/cooperative/README.md", "bench/receipt.sh", "bench/submit.sh", "bench/test_submit.py", "frontier/tools/experiment_lifecycle.py", "frontier/tools/workstation_receipts.py", "frontier/tools/continuation.py", "tests/test_experiment_lifecycle.py", "tests/test_workstation_receipts.py", "tests/test_continuation.py"]
 mechanisms = ["cooperative-attempt-lifecycle"]
 base = "c8dd780cc5d5223c67225e22de292e533c26f818"
-released = false
+released = true
