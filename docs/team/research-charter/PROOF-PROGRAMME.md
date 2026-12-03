@@ -300,7 +300,7 @@ division step and squaring (O11) and cycle decomposition (L1).
 A separate small Lake package, either a sibling repository or a `lean/` directory with its own
 workflow. The sibling repository is the better default: Mathlib's build cache is several GB,
 `elan` and `lake` should not enter `src/`'s CI, and a docs or Rust PR to mibz2 then never waits
-on a Lean build. The decision belongs to the Coordinator; a new repository is new
+on a Lean build. The decision belongs to the participant who takes it on; a new repository is new
 infrastructure and needs Louis's approval (RULES D). Pin one Lean toolchain and one Mathlib
 commit, and build in CI only.
 

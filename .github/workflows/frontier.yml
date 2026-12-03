@@ -66,6 +66,12 @@ jobs:
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/fixtures/performance_tradeoff/ tests/test_performance_tradeoff.py .github/workflows/frontier.yml; then
             python3 tests/test_performance_tradeoff.py
           fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ bench/receipt.sh tests/test_workstation_receipts.py .github/workflows/frontier.yml; then
+            python3 tests/test_workstation_receipts.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- .github/coordination/ .github/workflows/frontier.yml; then
+            (cd .github/coordination && python3 -m unittest test_coord)
+          fi
 
   mirror:
     if: github.event_name != 'pull_request'
