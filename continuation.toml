@@ -1,0 +1,11 @@
+action = "read-bundle"
+by = "claude-code"
+claim = "composition-i9-transfer-screen"
+critical = false
+declared_at = 1796260095
+dep = "evidence:bench-composition-transfer@e62385d9fad31e92b713fea80b89ea12656dbe40"
+independent = false
+key = "composition-i9-transfer-screen--read-bundle"
+next = "verify the bundle SHA-256 on origin/evidence, read outcome.txt/results.json/summary.md, record the 2391 and 2392 verdicts and their registered next steps (registration section 5) in a delta, dequeue the row and retire the ready tag"
+priority = 1
+state = "waiting"
