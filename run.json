@@ -5,11 +5,11 @@
   "custodian": "633231effc86d6f9",
   "custody_deadline": "2026-12-03T02:08:05Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 2 (peers4,5); outstanding custody 4. Independently audited both peer4 clones and peer5 clone: work preserved, no changes/stashes/processes; peer4 exact receipt #2418 head54a3eb5e is open pending CI and duplicate hold released. Active authors/reviewer pursuing #2414/#2416/#2417/#2419 exact-head integration. No new ready pin claimed; queue lease still respected. No refill.",
+  "reason": "Native archives 0; verified terminal retirements 4 (peers3,4,5,6); outstanding custody 2. Independent preservation/terminal/process/hold checks passed. A6a executable #2417 df5608c24a6eae300f07c24b71a89df0f0918086 and review #2419 aca6cce771a89a6525ddf548cb3a5b12476c251c handed off with continuation a6a-v2-i9-screen--publish-screen, no queue/tag claimed. Remaining authors pursuing #2414/#2416. Bounded join active, no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T00:08:05Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T00:33:22Z"
+  "updated_at": "2026-12-03T00:36:26Z"
 }
