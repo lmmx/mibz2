@@ -1,0 +1,20 @@
+{
+ "attempt": "bench-coop-policy-paired/20261203T200108Z-2fceb6690fcb",
+ "batches": 4,
+ "bundle": "bench-coop-policy-paired/20261203T200108Z-2fceb6690fcb-batch-0003.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "dce7adcd74eedd8bef0533aa48a7367c1f816c30",
+ "head": "2fceb6690fcb89e128d815e7789464fede10ce3e",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-03T23:25:01Z",
+ "registration": "25e246d521b5f2911ff53c01ea85a5f66399078627856ffc85a64ff50a2b4851",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "c8dd780cc5d5223c67225e22de292e533c26f818"
+ },
+ "run": "bench-coop-policy-paired/20261203T200108Z-2fceb6690fcb-batch-0003",
+ "schema": 1,
+ "sha256": "8c0923d72915568f45b8a030cbd84eb2a1f0f5be6187aee50d4db44bb60a8bfc",
+ "size": 6073
+}
