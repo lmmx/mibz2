@@ -223,6 +223,35 @@ class Clocks(unittest.TestCase):
                                        "decoder-composition--pool")
         self.assertEqual(spend, 100 + 100 + 50 + 30 * 60)
 
+    def test_strict_spend_never_under_counts(self):
+        inv = "decoder-composition--pool"
+        for bad in ({"batch-0000": {"malformed": "not json"}},
+                    {"batch-0000": dict(batch(0, 3), effort_seconds=-5000)},
+                    {"batch-0000": dict(batch(0, 3), effort_seconds=float("nan"))},
+                    {"batch-0000": dict(batch(0, 3), effort_seconds="lots")}):
+            attempts = {"a": {"started": started(), **bad}}
+            with self.assertRaises(el.LifecycleError):
+                el.investigation_spend(attempts, inv, strict=True)
+            self.assertGreaterEqual(el.investigation_spend(attempts, inv), 0)  # observational
+
+    def test_ceiling_is_the_first_attempts(self):
+        inv = "decoder-composition--pool"
+        a1 = "bench-x/20261203T100000Z-" + PIN[:12]
+        a2 = "bench-y/20261203T110000Z-" + PIN[:12]
+        attempts = {a2: {"started": started(investigation_budget_seconds=9000)},
+                    a1: {"started": started(investigation_budget_seconds=3000)}}
+        self.assertEqual(el.investigation_ceiling(attempts, inv), 3000)
+        self.assertIsNone(el.investigation_ceiling(attempts, "explore--none"))
+
+    def test_non_finite_budgets_never_register(self):
+        for kw in ({"investigation_budget_seconds": float("nan")},
+                   {"investigation_budget_seconds": float("inf")},
+                   {"investigation_budget_seconds": 1e308},
+                   {"budget_seconds": float("nan")},
+                   {"batch_seconds": float("inf")}):
+            self.assertTrue(el.validate_registration(plan(**kw)), kw)
+        self.assertEqual(el.validate_registration(plan(investigation_budget_seconds=3600)), [])
+
     def test_disposition_from_registered_purpose(self):
         self.assertIn("next variant", el.disposition("comparative-development"))
         self.assertIn("production", el.disposition("transfer-confirmation"))

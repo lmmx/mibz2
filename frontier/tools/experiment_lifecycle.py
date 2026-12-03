@@ -28,6 +28,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import math
 import re
 
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -57,6 +58,7 @@ COOPERATIVE_PURPOSES = RESEARCH_PURPOSES | {"transfer-confirmation"}
 ROLES = ("candidate", "baseline", "reference", "recovery_base")
 MAX_BATCH_SECONDS = 1800
 MAX_BUDGET_SECONDS = 4 * 3600
+MAX_INVESTIGATION_SECONDS = 48 * 3600  # a finite ceiling on one investigation's physical effort
 STALL_HOURS = 3  # a yielded attempt without progress this long is a scheduling observation
 SUSPEND_REASONS = {
     "superseded": "superseded",  # a newer variant replaces it; history kept
@@ -139,7 +141,7 @@ def validate_registration(plan):
         if type(v) is not int or not 1 <= v <= 100:
             errs.append(f"invalid finite {key}")
     budget = plan.get("budget_seconds")
-    if not isinstance(budget, (int, float)) or not 0 < budget <= MAX_BUDGET_SECONDS:
+    if not _finite(budget) or not 0 < budget <= MAX_BUDGET_SECONDS:
         errs.append("invalid cumulative budget_seconds")
     if schema == 1:
         if purpose not in ("protocol-demo", "diagnostic"):
@@ -151,7 +153,7 @@ def validate_registration(plan):
     if not isinstance(inv, str) or not INVESTIGATION.fullmatch(inv):
         errs.append("schema 2 needs an investigation id (claim or PROGRAMME--SLUG)")
     bs = plan.get("batch_seconds")
-    if not isinstance(bs, (int, float)) or not 0 < bs <= MAX_BATCH_SECONDS:
+    if not _finite(bs) or not 0 < bs <= MAX_BATCH_SECONDS:
         errs.append(f"batch_seconds must be in (0, {MAX_BATCH_SECONDS}]")
     elif isinstance(budget, (int, float)) and type(plan.get("batches")) is int:
         if bs * plan["batches"] < budget * 0.5:
@@ -164,8 +166,13 @@ def validate_registration(plan):
             if role not in ROLES or not SHA.fullmatch(str(sha)):
                 errs.append(f"bad role {role!r}")
     ib = plan.get("investigation_budget_seconds")
-    if ib is not None and (not isinstance(ib, (int, float)) or ib < (budget or 0)):
-        errs.append("investigation_budget_seconds must cover this experiment's budget")
+    if ib is not None and (
+        not _finite(ib) or ib > MAX_INVESTIGATION_SECONDS or ib < (budget if _finite(budget) else 0)
+    ):
+        errs.append(
+            "investigation_budget_seconds must be finite, at most "
+            f"{MAX_INVESTIGATION_SECONDS}, and cover this experiment's budget"
+        )
     return errs
 
 
@@ -394,28 +401,55 @@ def clocks(events, ready_at=None):
     }
 
 
-def investigation_spend(attempts, investigation):
+def _finite(v):
+    return type(v) in (int, float) and math.isfinite(v)
+
+
+def investigation_spend(attempts, investigation, strict=False):
     """Physical effort (seconds) charged to `investigation` across all its attempts.
 
     `attempts` maps attempt id -> events. Cooperative attempts are charged their batch receipts'
     effort_seconds; atomic attempts registered to the investigation their start-to-end span.
+    With `strict` (an authority decision reads it), anything that could under-count raises
+    LifecycleError instead: a malformed receipt of the investigation's attempts, or an effort
+    that is missing, non-numeric, negative or not finite.
     """
     total = 0.0
-    for events in attempts.values():
+    for attempt, events in attempts.items():
         st = events.get("started") or {}
         if st.get("investigation") != investigation:
             continue
+        if strict and any(isinstance(v, dict) and v.get("malformed") for v in events.values()):
+            raise LifecycleError(f"malformed receipt(s) of {attempt}: its spend cannot be read")
         if st.get("cooperative"):
-            total += sum(
-                float(v.get("effort_seconds") or 0)
-                for k, v in events.items()
-                if k.startswith("batch-") and isinstance(v, dict) and not v.get("malformed")
-            )
+            for k, v in events.items():
+                if not k.startswith("batch-") or not isinstance(v, dict) or v.get("malformed"):
+                    continue
+                effort = v.get("effort_seconds")
+                if not _finite(effort) or effort < 0:
+                    if strict:
+                        raise LifecycleError(f"{attempt} {k}: effort_seconds {effort!r} is not a spend")
+                    continue
+                total += effort
         else:
             a, b = ts(st.get("started_at")), ts((events.get("ended") or {}).get("ended_at"))
             if a and b and b >= a:
                 total += (b - a).total_seconds()
     return total
+
+
+def investigation_ceiling(attempts, investigation):
+    """The investigation_budget_seconds its earliest started attempt recorded, else None. A
+    later registration cannot raise it (LIFECYCLE.md section 2: constant across experiments)."""
+    first = None
+    for attempt, events in attempts.items():
+        st = events.get("started") or {}
+        if st.get("investigation") != investigation or not _finite(st.get("investigation_budget_seconds")):
+            continue
+        start = _attempt_start(attempt)
+        if start is not None and (first is None or start < first[0]):
+            first = (start, st["investigation_budget_seconds"])
+    return first[1] if first else None
 
 
 def disposition(purpose):
