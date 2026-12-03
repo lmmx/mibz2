@@ -5,11 +5,11 @@
   "custodian": "0068d06da733ad27",
   "custody_deadline": "2026-12-03T18:47:52Z",
   "mode": "swarm",
-  "reason": "Peer 3 lost the package race, merged #2468 (illegible cadence incidents accounted), held nothing, unpushed_work false: archived. Peer 1 holds coop-scientific-execution with PR #2469 awaiting CI (idle, hold live: not archivable). Peer 4 holds coop-lifecycle-evidence, running. Native archives 2; outstanding custody 2; no refill. Bound 18:48Z.",
+  "reason": "Peer 1: PR #2469 (coop-scientific-execution) CI running, frontier check job red at c62787c9; peer resumes on its own notifications. Peer 4 running coop-lifecycle-evidence. Native archives 2; outstanding custody 2; no refill. Bound 18:48Z.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-03T16:47:52Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-03T17:00:58Z"
+  "updated_at": "2026-12-03T17:07:47Z"
 }
