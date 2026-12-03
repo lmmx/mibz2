@@ -1,0 +1,11 @@
+id = "coop-frontier-integration"
+holder = "claude-code"
+instance = "0068d06da733ad27"
+session = "db8377115f5b"
+claimed_at = "2026-12-03T18:01:50+00:00"
+expires = "2026-12-04T02:01:50+00:00"
+owned_paths = []
+mechanisms = []
+base = "99f81d2dae28088d88507c5463065ebd7886a3ea"
+released = false
+purpose = "consolidation"
