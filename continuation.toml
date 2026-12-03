@@ -1,0 +1,11 @@
+action = "review-screen-exact"
+by = "codex"
+claim = "segmented-u24-i9-transfer"
+critical = true
+declared_at = 1796257373
+dep = "pr:2415@18937459e854b4b3cf50bd141c4b32c1f6a83fd4"
+independent = true
+key = "segmented-u24-i9-transfer--review-screen-exact"
+next = "Independently review #2415, acquire take-review ownership and verify, integrate under exact-head checks, then respect queue hold and arrange exact ready/queue pin followed by returned-bundle readback. Earlier review-screen record has an incorrect SHA and is superseded; never use it."
+priority = 1
+state = "waiting"
