@@ -5,11 +5,11 @@
   "custodian": "81d7e40f21933b8c",
   "custody_deadline": "2026-12-03T12:52:58Z",
   "mode": "swarm",
-  "reason": "Owner-bound preference swarm of six; verified native headroom six. Shared preference: physical decoder research to minimal production ports, section 2c/2397 continuations, PackedWord16, dense-anchor, ColumnDirect, new architectures, telemetry and CI resilience. First own-clone preflight and GitHub access verified. Native archives=0; verified terminal retirements=0; outstanding custody=6. Bounded native join; no refill.",
+  "reason": "All six independent peer turns active. First-priority acquisition respects existing parked reservations. Peer working clones independently inspected; peer3 replaced initial shared clone with independent origin clone, initial clone retained. Native archives=0; verified terminal retirements=0; outstanding custody=6. Bounded join continues; no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T10:52:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T10:55:31Z"
+  "updated_at": "2026-12-03T11:01:16Z"
 }
