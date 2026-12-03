@@ -5,11 +5,11 @@
   "custodian": "6f2b84653404a0b6",
   "custody_deadline": "2026-12-03T02:01:55Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 3; outstanding custody 1. PR 2413 exact handoff 314faf2eb29319472cc4df33141817e57fe9b8a4 verified, clean preservation check and fresh origin hold released. Remaining u24 peer active. No refill.",
+  "reason": "Finite owner-requested preference batch complete. Native archives 0; verified terminal retirements 4; outstanding custody 0. Independent clean preservation/process/hold-release checks passed. Exact handoffs: PR2411 8a0fb17b, PR2412 bacabb34, PR2413 314faf2e, PR2415 154cecc1. No ready tags or new physical runs; reviews, admission and existing queue holds retained. Duplicate PR2410 closed; corrected continuation typo incident persisted. No refill.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-03T00:01:55Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-03T00:24:38Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-03T00:28:28Z"
 }
