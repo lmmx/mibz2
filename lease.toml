@@ -7,4 +7,4 @@ expires = "2026-12-03T02:17:57+00:00"
 owned_paths = ["docs/journal/2026-12-03-a6a-v2-screen/", "bench/a6a_v2_screen.py", "bench/test_a6a_v2_screen.py", ".just/bench.just"]
 mechanisms = ["a6a-v2-physical-elapsed-screen"]
 base = "e3e80e46325f05fa8dde51500664c81578632fe9"
-released = false
+released = true
