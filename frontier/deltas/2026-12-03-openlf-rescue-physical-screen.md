@@ -26,7 +26,8 @@ comparison. The corrected fat-LTO/equal-budget smoke passed 20 parity checks and
 40 timed rows; readback matched exactly as SMOKE-NOT-EVIDENCE. At 4T it records
 shipped 1 worker + 3 auxiliaries, research 3 + caller. No physical inference.
 Physical Rust stays pinned to 1.99.1. CI's earlier manifest-format failure was
-classified from its log and repaired before the final head.
+classified from its log and repaired. Master CI integration supplies the missing
+test_ci_checks.py on older PR checkouts; source pins stayed identical.
 
 Next: prospective recipe review and exact-head integration, then acquire the
 existing queue surface before setting/confirming ready and queue row. No physical

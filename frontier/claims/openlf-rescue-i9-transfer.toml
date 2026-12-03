@@ -6,6 +6,7 @@ needs = ["shell", "rust", "repo-write"]
 priority = 1
 status = "review"
 pr = 2453
+recipe = "bench-openlf-rescue-transfer"
 owned_paths = ["bench/openlf-rescue-transfer/", "docs/journal/2026-12-03-openlf-rescue-transfer/", "Justfile", ".just/openlf-rescue-transfer.just"]
 mechanisms = ["openlf-rescue-physical-transfer"]
 needs_louis = ""
