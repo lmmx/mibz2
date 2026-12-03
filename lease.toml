@@ -7,4 +7,4 @@ expires = "2026-12-03T20:38:30+00:00"
 owned_paths = ["research/composition-probes/zero-outq-forward-dense-anchor/", ".just/bench.just", "bench/workstation-queue.txt"]
 mechanisms = ["outq-init-physical-transfer"]
 base = "ba267d7ebc12f8e18aea89615eff28aea51b623c"
-released = false
+released = true
