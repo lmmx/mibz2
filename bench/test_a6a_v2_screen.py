@@ -5,6 +5,8 @@ import copy
 import unittest
 from unittest import mock
 import tempfile
+import os
+import subprocess
 from pathlib import Path
 
 import a6a_v2_screen as screen
@@ -46,6 +48,45 @@ class ScreenTest(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     screen.main()
             self.assertEqual((out / "outcome.txt").read_text(), "original result\n")
+
+    def test_recipe_refuses_reuse_before_logger_or_bundle(self):
+        recipe = (
+            (screen.ROOT / ".just/bench.just")
+            .read_text()
+            .split("bench-a6a-v2-screen *args:\n", 1)[1]
+        )
+        body = "\n".join(
+            line[4:] if line.startswith("    ") else line for line in recipe.splitlines()
+        ).replace("{{args}}", "")
+        for existing_directory in (True, False):
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                bindir = root / "bin"
+                bindir.mkdir()
+                date = bindir / "date"
+                date.write_text("#!/bin/sh\nprintf '20261203T010000Z\\n'\n")
+                date.chmod(0o755)
+                parent = root / "target/a6a-v2-screen"
+                parent.mkdir(parents=True)
+                console = parent / "console-20261203T010000Z.log"
+                console.write_text("original console\n")
+                out = parent / "run-20261203T010000Z"
+                if existing_directory:
+                    out.mkdir()
+                    (out / "outcome.txt").write_text("original result\n")
+                done = subprocess.run(
+                    ["bash", "-c", body],
+                    cwd=root,
+                    env={**os.environ, "PATH": str(bindir) + ":" + os.environ["PATH"]},
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(done.returncode, 0)
+                self.assertEqual(console.read_text(), "original console\n")
+                self.assertEqual(out.exists(), existing_directory)
+                if existing_directory:
+                    self.assertEqual((out / "outcome.txt").read_text(), "original result\n")
+                self.assertFalse(list(parent.glob("*.tar.gz")))
 
     def test_complete_physical_transfer(self):
         result = screen.judge(*fixture())
