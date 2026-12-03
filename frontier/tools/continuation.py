@@ -907,19 +907,18 @@ def _live_read_pr(n):
     return _gh_json(f"repos/{_repo_name()}/pulls/{n}")
 
 
-def summarise_checks(runs, status):
+def summarise_checks(runs, status, head=None):
     """Judge a head from its check runs and combined status: (success|failure|pending, time).
 
     A re-run leaves its earlier attempt listed at the same head, so only the latest run of
     each check name (by start time, then id) counts.
     """
-    latest = {}
-    for r in runs:
-        k = (r.get("app", {}) or {}).get("id"), r.get("name")
-        order = (r.get("started_at") or "", r.get("id") or 0)
-        if k not in latest or order > latest[k][0]:
-            latest[k] = (order, r)
-    runs = [r for _, r in latest.values()]
+    # Also importable by file path in the hermetic continuation tests.
+    sys.path.insert(0, str(REPO))
+    from frontier.tools.ci_checks import effective_status, latest_runs
+
+    runs = latest_runs(runs)
+    status = effective_status(runs, status, head)
     times = [_parse_time(r.get("completed_at")) for r in runs]
     times += [_parse_time(x.get("updated_at")) for x in status.get("statuses", [])]
     at = max([x for x in times if x is not None], default=None)
@@ -938,7 +937,7 @@ def summarise_checks(runs, status):
 def _live_read_checks(sha):
     repo = _repo_name()
     runs = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?per_page=100").get("check_runs", [])
-    return summarise_checks(runs, _gh_json(f"repos/{repo}/commits/{sha}/status"))
+    return summarise_checks(runs, _gh_json(f"repos/{repo}/commits/{sha}/status"), sha)
 
 
 def _live_bundles(recipe):
