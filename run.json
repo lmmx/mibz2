@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "f243f3eabcae7ff3",
   "custody_deadline": "2026-12-03T13:40:00Z",
   "mode": "swarm",
-  "reason": "Owner-bound preference swarm of six, following 20261203T105258Z-09ad16; production adoption and physical validation, minimal paid end-to-end comparisons against shipped decoding; preserve holds/handoffs; exclude #2438. Six runtime peer slots. First-peer independent-clone preflight in progress. Finite resident bounded join; no native archive; terminal retirement requires independent preservation and hold verification.",
+  "reason": "All six owner-bound peers admitted after first independent clone, live API push permission, fresh checkpoint and atomic ownership path verified. Same production-adoption/physical-validation preference brief; #2438 excluded; no assignments or refill. Native archives=0; verified terminal retirements=0; outstanding custody=6. Finite resident bounded join active; independent departure/hold/process audits required.",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-03T11:40:00Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-03T11:40:27Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-03T11:43:27Z"
 }
