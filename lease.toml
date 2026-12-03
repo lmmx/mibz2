@@ -11,4 +11,4 @@ question = "Can prospective physical-screen validity distinguish unavailable thr
 draws_on = ["research/composition-probes/a6a-v2-wall-screen@6b4bcdfa17b7c9f056cdccd9c773a9f2bf77f56c"]
 checkpoint = "research/prospective-throttle-evidence"
 base = "6b4bcdfa17b7c9f056cdccd9c773a9f2bf77f56c"
-released = false
+released = true
