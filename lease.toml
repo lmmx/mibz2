@@ -7,4 +7,4 @@ expires = "2026-12-03T10:39:30+00:00"
 owned_paths = ["bench/workstation-queue.txt", "docs/journal/2026-12-03-segmented-u24-transfer/"]
 mechanisms = ["segmented-u24-physical-transfer"]
 base = "f361a7104ded90337000bd767f85c6b15bcfceee"
-released = false
+released = true
