@@ -1,0 +1,11 @@
+action = "ready-tag"
+by = "codex-peer5"
+claim = "column-direct-i9-transfer"
+critical = true
+declared_at = 1796296296
+dep = "ref:refs/tags/ready/bench-column-direct-transfer@64702ceea98cc99e9d9116c3ed947e8b225f805c"
+independent = false
+key = "column-direct-i9-transfer--ready-tag"
+next = "Verify exact ready tag and no hold, then publish queue-only bench-column-direct-transfer bench/column-direct-recipe expect=15m row under current ordinary queue reservation; verify origin row and release, declare exact evidence readback continuation."
+priority = 1
+state = "waiting"
