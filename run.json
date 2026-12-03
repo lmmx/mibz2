@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "Actual i9-10900K execution confirmed for bench-segmented-u24-transfer at ready pin 953899813ebb0ff71750d8c6656870874d172696, started receipt 20261203T091725Z-953899813ebb. Exact bundle readback pending. Other peers unheld while honouring external integration lease and ordinary admission cap. Native archives 0; verified terminal retirements 0; outstanding custody 4. Bounded join; no refill.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 3. Segmented-u24 peer terminal: independent departure audit exit0, work preserved, clean/stash-free single checkout, no active processes, exact 2431 merge and remote hold released=true verified. Actual i9 run completed 1040 parity outputs, frozen VOID, no rerun; queue row retired. Packed-word running, A6a queued, Slot4 root wiring repair active. Bounded join and original deadline unchanged; no refill.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-03T09:22:57Z"
+  "updated_at": "2026-12-03T09:57:36Z"
 }
