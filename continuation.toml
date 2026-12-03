@@ -1,0 +1,11 @@
+action = "recipe-green"
+by = "codex"
+claim = "forward-slot4-i9-transfer-run"
+critical = true
+declared_at = 1796290748
+dep = "pr:2430@3b188862a4106b2733180c6dc066abcecd75e383"
+independent = false
+key = "forward-slot4-i9-transfer-run--recipe-green"
+next = "Root recipe wiring is preserved with no frozen driver/registration changes. Producer released full scope to allow returned u24 evidence disposition first. Independent take-review --recover can integrate this exact head after applicable green checks and live-path exclusion. Then release integration, acquire ordinary full run scope, verify prior attempts and hold/ready tags, publish one exact ready signal and queue row, release shared ownership, and read the immutable physical result. No forward Slot4 physical attempt yet."
+priority = 1
+state = "waiting"
