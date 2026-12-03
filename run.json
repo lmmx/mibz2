@@ -5,11 +5,11 @@
   "custodian": "f243f3eabcae7ff3",
   "custody_deadline": "2026-12-03T13:40:00Z",
   "mode": "swarm",
-  "reason": "Native archives=0; verified terminal retirements=5; outstanding custody=1 (peer3 active). Peer5 independent departure audit passed; origin hold released; no process; #2453 exact0ff7b640 preserved with recover-new-card continuation and incident2026-12-03T122100Z-2bb951.md. Ownership obstruction remains explicit, no bypass or ready signal. Peer6 #2454 merged/#2456 handoff; #2448/#2426/#2452 merged and verified. No refill; #2438 excluded.",
+  "reason": "Finite six-peer preference batch complete. Native archives=0; verified terminal retirements=6; outstanding custody=0. All independent clone departure audits pass, origin holds released, terminal turns observed, no active peer processes; clones retained. Merged #2448 telemetry, #2426 CI, #2452 ColumnDirect failed-artifact recovery, #2454 zero-handover screen, #2455/#2459/#2460 Packed32/LONG screen/recipe/queue, #2461 OutQ VOID readback, #2462 Packed32/LONG physical VOID readback; consumed rows retired. #2456 exactfd3bc244 CI continuation and #2453 exact0ff7b640 ownership-recovery continuation preserved. No production adoption/calibration/release claimed; external PackedWord16 STOP preserved. No refill, #2438 untouched. Incidents persisted by peers; no custody exception.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T11:40:00Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-03T12:24:18Z"
+  "updated_at": "2026-12-03T13:11:49Z"
 }
