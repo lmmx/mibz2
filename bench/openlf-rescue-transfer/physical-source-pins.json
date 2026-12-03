@@ -1,0 +1,17 @@
+{
+  ".cargo": "b5436be2fbf636a36672e2ab75f831861f61367e",
+  "Cargo.lock": "e2a2ec8d232ab6d644f056cd64621d26f260bfdc",
+  "Cargo.toml": "68f7d0221a5c2fb5e0f973af0a10bed42490bf2a",
+  "bench/forward_adopt.py": "4f9e59f392eca9c175046ff37a6c5b58db23509e",
+  "bench/mtf_fold.py": "85a50c50c18a2d3aa0b4edc9ad95b4742fdf410f",
+  "bench/wikidata.json": "8360bb5a60cb1b18da5c42b6c06822dd766c8b97",
+  "bench/wikidata.py": "1e4898462209873f03c78b1d6233635f4d5b768c",
+  "examples": "fe8c729a5133f42dba36d99ba9ee60c9c23c305f",
+  "research/composition-probes/denser-anchor-quadspell-cycle-pool": "673503277dc58301517e4727214f255aa5bbbb03",
+  "research/composition-probes/direct-mtf-openlf-reverse-simd": "9d0ee266407ee647ea4b58512f6a39324e5c178b",
+  "research/composition-probes/openlf-obstruction-dmtf-v2-compose": "a60505f781398454f9167e4d083bb9f1b378ed22",
+  "research/fused-scan-mtf": "c47bd63d5934006c70431aeb7a3d91b4b2aa65cf",
+  "research/parallel-bitstream-scan": "2da4cb95bf51c4ed67ec860a33582ffc87b9a11a",
+  "src": "c55bd0c1df6ce827f7cdc763061b7fe99a8dada2",
+  "tests/common": "d486e225de1f19291e994f36b59074ddcae8f44a"
+}

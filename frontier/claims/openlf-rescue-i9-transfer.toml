@@ -1,0 +1,17 @@
+id = "openlf-rescue-i9-transfer"
+title = "Physical paid wall transfer of the guard-clean OpenLF rescue"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = ["bench/openlf-rescue-transfer/", "docs/journal/2026-12-03-openlf-rescue-transfer/", "Justfile", ".just/openlf-rescue-transfer.just"]
+mechanisms = ["openlf-rescue-physical-transfer"]
+needs_louis = ""
+question = "Does #2442 M2_lf_w8inl_dual2inl retain its paid wall benefit over V4_orig_openlf and establish a high-concurrency advantage over C2_v2_dual2inl and shipped BzReader on physical i9?"
+why = "The #2442 rescue removes diagnosed cold wiring and spelling overhead, but VM CPU evidence cannot establish physical wall transfer. Its multi-stream persistent pool already handles real Wikidata without an external parallel adapter."
+stop_test = "Freeze exact source pins, all paid stages, equal total thread budgets, malformed and byte parity, primary and guard panels, RSS, explicit validity and finite attempt cap before data. Preserve historical #2422 regressions and #2442 VM verdicts. One reviewed exact-pin physical diagnostic, no automatic repeat. Root production changes and queue mutation require their own ordinary ownership."
+done_when = "Reviewed green physical recipe prepared, exact-pin queue action acquired separately, immutable returned bundle verified and scored, and port, repair or defer disposition recorded. A prepared or queued recipe is a preserved handoff, not a pass."
+premises = ["docs/team/PERFORMANCE-POLICY.md", "research/composition-probes/openlf-obstruction-dmtf-v2-compose/REPORT.md", "docs/journal/2026-12-03-composition-transfer/results.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2442", "https://github.com/lmmx/mibz2/pull/2422"]

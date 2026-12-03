@@ -1,0 +1,16 @@
+[package]
+name = "openlf-rescue-physical"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+openlf-obstruction-dmtf-v2-compose = { path = "../../research/composition-probes/openlf-obstruction-dmtf-v2-compose" }
+mibz2 = { path = "../.." }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+opt-level = 3
+
+[workspace]

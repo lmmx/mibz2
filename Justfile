@@ -23,6 +23,7 @@ import ".just/forward-adopt-rescue.just"
 import ".just/pinned-trim-cliffs.just"
 import ".just/composition-transfer.just"
 import ".just/packed-word-transfer.just"
+import ".just/openlf-rescue-transfer.just"
 
 import ".just/segmented-u24-transfer.just"
 
