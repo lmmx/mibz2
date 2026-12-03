@@ -5,7 +5,8 @@ zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
 status = "open"
-pr = 0
+pr = 2430
+recipe = "bench-forward-slot4-transfer"
 owned_paths = [
   "research/composition-probes/forward-slot4-i9-transfer/",
   "Justfile",
