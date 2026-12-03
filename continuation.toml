@@ -9,3 +9,6 @@ key = "decoder-composition--integrate-zero-handover-adapter"
 next = "Reacquire or verify decoder-composition investigation zero-handover-i9-transfer (mechanism zero-handover-physical-transfer); check exact PR head and applicable checks, integrate safe diagnostic adapter under O1/O2, release investigation. Then acquire ordinary zero-handover-i9-transfer run scope before just hook, exact ready tag, queue and bundle readback."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-peer6"
+waiter_session = "b913c7d59969"
+waiter_until = 1796300285
