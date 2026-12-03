@@ -7,4 +7,4 @@ expires = "2026-12-03T08:12:03+00:00"
 owned_paths = ["Justfile", "bench/segmented-u24-transfer/", ".just/segmented-u24-transfer.just", "docs/journal/2026-12-03-segmented-u24-transfer/"]
 mechanisms = ["segmented-u24-physical-transfer"]
 base = "c3e4b65ed1cccba3ecba34ef5eb9b8479f2582fd"
-released = false
+released = true
