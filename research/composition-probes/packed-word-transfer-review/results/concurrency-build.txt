@@ -1,0 +1,8 @@
+     Locking 4 packages to highest compatible versions
+   Compiling mibz2 v0.5.23 (/workspace/peers/20261202T235031Z-e9455f-1)
+   Compiling parallel-bitstream-scan v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/parallel-bitstream-scan)
+   Compiling fused-scan-mtf v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/fused-scan-mtf)
+   Compiling packed-word-direct-slab-open v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/composition-probes/packed-word-direct-slab-open)
+   Compiling packed-word-transfer-review v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/composition-probes/packed-word-transfer-review)
+    Finished `release` profile [optimized] target(s) in 16.73s
+     Running `research/composition-probes/packed-word-transfer-review/target/release/packed-word-transfer-review`

@@ -1,7 +1,10 @@
 # Opening prompt for a research session
 
 *Prepared 20 November 2026 by the Coordinator, for a fresh Gemini Neon session in Google
-Antigravity with the mibz2 checkout.*
+Antigravity with the mibz2 checkout.* *Historical prompt: a session now starts from
+`frontier.py brief --rules` instead ([frontier/README.md](../../../frontier/README.md)); where this
+prompt says to hand back to the Coordinator or paste its verdict, record a delta, PR or claim
+update for any participant to read.*
 
 The method itself lives in [METHOD.md](METHOD.md) and governs every session. This prompt sets the
 mission and the environment and points there. Paste everything inside the fence.
