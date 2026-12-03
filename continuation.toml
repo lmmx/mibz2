@@ -1,0 +1,11 @@
+action = "integrate-complete-status"
+by = "codex"
+claim = "precommit-actions"
+critical = true
+declared_at = 1796295959
+dep = "pr:2426@e4953d7673620b1237ccb4840f47a8abe86577bd"
+independent = false
+key = "precommit-actions--integrate-complete-status"
+next = "After independent pinned review and applicable exact-head CI, acquire precommit-actions at the current head, verify, merge #2426 and release. Recovery projection remains within held bootstrap-recovery-admission paths."
+priority = 1
+state = "waiting"
