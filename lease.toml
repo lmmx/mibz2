@@ -7,4 +7,4 @@ expires = "2026-12-03T10:39:37+00:00"
 owned_paths = ["research/composition-probes/packed-word-physical-screen/", ".just/packed-word-transfer.just"]
 mechanisms = ["packed-word-physical-wall-screen"]
 base = "6252377649c564aaa94508048403077074076c2a"
-released = false
+released = true
