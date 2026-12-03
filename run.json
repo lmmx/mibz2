@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "aaaab5c586f75032",
   "custody_deadline": "2026-12-03T10:45:59Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 6 active on hosted Antigravity devbox from master b05c773c after Peer 1 own-clone preflight (owner cap 6, swarm_size 80; 6 started, 0 refused, no refill). Shared preference: fundamental decoder architecture advances informed by i9 results in #2422 and docs/journal/2026-12-03-composition-transfer/results.md (separable dense-anchor improvements from #2391, zero-handover compatible with production scanner-worker pipeline, direct AVX2 MTF into Forward eliminating records/random/runs/pattern regressions, physical obstruction behind #2392 reverse OpenLF regression, novel paid end-to-end compositions preserving high-concurrency scaling, wall vs CPU throughput, \u00a72c/#2397, physical validation continuations, respect existing validation holds). native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=6; bounded reactive join active until 2026-12-03T10:45:59Z.",
   "requested": 6,
-  "started": null,
+  "started": 6,
   "started_at": "2026-12-03T08:45:59Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-03T08:45:59Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-03T08:48:07Z"
 }
