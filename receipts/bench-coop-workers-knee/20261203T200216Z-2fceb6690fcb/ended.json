@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-coop-workers-knee/20261203T200216Z-2fceb6690fcb",
+ "ended_at": "2026-12-03T20:02:54Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-coop-workers-knee-20261203T200211Z.log",
+ "outcome": "passed",
+ "pin": "2fceb6690fcb89e128d815e7789464fede10ce3e",
+ "recipe": "bench-coop-workers-knee",
+ "schema": 1,
+ "started_at": "2026-12-03T20:02:16Z"
+}
