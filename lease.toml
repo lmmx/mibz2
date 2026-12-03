@@ -11,4 +11,4 @@ question = "Does #2396 retain its memory-safety preconditions after #2404, and w
 draws_on = ["research/composition-probes/packed-word-direct-slab-open@00059795ee89b63639d5fd49383445a3a6be69cb"]
 checkpoint = "review/packed-word-transfer"
 base = "00059795ee89b63639d5fd49383445a3a6be69cb"
-released = false
+released = true
