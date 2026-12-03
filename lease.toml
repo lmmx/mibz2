@@ -1,0 +1,11 @@
+id = "forward-slot4-i9-transfer-run"
+holder = "codex"
+instance = "0dc045b972dcf0a3"
+session = "79ccbdda2b85"
+claimed_at = "2026-12-03T08:49:54+00:00"
+expires = "2026-12-03T12:49:54+00:00"
+owned_paths = []
+mechanisms = []
+base = "3e4b20c4ea5a150b977680b2768c114ea4e5998f"
+released = false
+purpose = "consolidation"
