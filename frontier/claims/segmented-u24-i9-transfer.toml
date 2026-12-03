@@ -1,0 +1,40 @@
+id = "segmented-u24-i9-transfer"
+title = "Physical wall-time transfer of colocated u24 Segmented against matched u32"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = ["Justfile", "bench/segmented-u24-transfer/", ".just/segmented-u24-transfer.just", "docs/journal/2026-12-03-segmented-u24-transfer/"]
+mechanisms = ["segmented-u24-physical-transfer"]
+needs_louis = ""
+question = """
+Does #2378's paid E2_l2_u24 decoder retain an elapsed wall-time advantage over its matched
+E1_l2_u32 control on the physical i9 at 1/4/8/12 threads, and how does each compare with
+shipped decoding on Wikidata and text? Use the preserved libraries at current repaired
+master; do not modify decoder implementations. Register exact source pins, paired wall
+protocol, output parity, primary and secondary coverage, validity, finite duration and
+readback decisions before data. This is a scoped architecture screen, not adoption.
+"""
+why = """
+#2378 reports VM CPU and cache benefits from single-base colocated u24 storage, including
+20.0–24.4% smaller LF tables. Physical many-worker wall evidence is unknown. PERFORMANCE-POLICY
+section 2c requires transfer validation before production porting. The separate #2408 screen
+covers #2391/#2392 and does not measure this Segmented architecture. Known small RLE1-guard
+costs remain reported and cannot be waived by a positive architecture screen.
+"""
+stop_test = """
+One registered short physical screen, targeting 10–15 minutes, with exact output checks,
+paired elapsed times and all affected primary cells at representative concurrency. A credible
+primary wall regression blocks a port; invalid or inconclusive evidence is not a pass.
+Use existing workstation automation and independent C6 review. No timing on the cloud VM
+is target evidence. Do not duplicate existing ready pins or change production gates.
+"""
+done_when = """
+Recipe implemented and reviewed, exact ready pin and queue entry verified under separately
+acquired queue authority, returned bundle digest verified, wall-time readback recorded and
+port/repair/defer disposition stated. Queueing alone is a precise handoff, not completion.
+"""
+premises = ["docs/team/PERFORMANCE-POLICY.md", "research/composition-probes/maxruns-fused-segmented/README.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2378"]
