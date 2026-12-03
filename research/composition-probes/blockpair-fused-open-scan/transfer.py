@@ -22,13 +22,13 @@ from text_knee import (  # noqa: E402
 )
 
 SOURCE = "287341f5843dbe03fb229935a3cd1f5c7bf26655"
-SOURCE_PATHS = [".cargo", "rust-toolchain.toml", "src", "Cargo.toml", "Cargo.lock", "build.rs", "examples", "tests",
+SOURCE_PATHS = [".cargo", "rust-toolchain.toml", "src", "Cargo.toml", "Cargo.lock", "build.rs", "examples", "tests/common",
                 "research/fused-scan-mtf", "research/parallel-bitstream-scan",
                 "research/composition-probes/wide-overlaid-pipelined-open",
                 "research/composition-probes/blockpair-fused-open-scan/src",
                 "research/composition-probes/blockpair-fused-open-scan/Cargo.toml",
                 "research/composition-probes/blockpair-fused-open-scan/Cargo.lock",
-                "bench/wikidata.json"]
+                "bench/wikidata.json", "bench/wikidata.py", "bench/text_knee.py", "bench/mtf_fold.py"]
 PRIMARY = ("wikidata", "text")
 GUARDS = ("records", "random", "pattern", "onebyte", "runs")
 ARMS = ("base", "candidate", "shipped")

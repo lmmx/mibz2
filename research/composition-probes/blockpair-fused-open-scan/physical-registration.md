@@ -108,3 +108,23 @@ Root examples and the standalone probe now build in separate target directories
 `target/column-direct-transfer-build/{root,probe}`. A local repeated build exposed
 Cargo reuse of incompatible LTO objects between the two release profiles; isolation
 repairs that preparation failure without changing either registered profile.
+
+## Current receipt routing and exact compiler verification
+
+Master #2401 (`f5327e29`) retired issue notices while this preparation was in flight.
+The publication/readback paragraph's #145 reference is superseded: use immutable
+`receipts/bench-column-direct-transfer/.../evidence.json` on the evidence branch for
+the bundle path, evidence commit and SHA-256. Queue entry must declare `expect=15m`.
+No issue message or manual workstation-owner action is part of this experiment.
+
+The source guard pins `tests/common` (the actual `ab gen` input), not unrelated
+frontier tests; it also pins imported mtf_fold/text_knee/wikidata helper files. Their
+diff, all decoder and adapter source, corpus generators and build settings remain
+empty against active source287341f5 after merging current master. This avoids a
+false preparation failure from #2401's unrelated receipt tests without admitting any
+changed benchmark input. No data or frozen decision changes.
+
+Author verification now also ran **Rust1.99.1**: all eight source-library tests and
+both adapter/hash tests pass, plus exact-toolchain Clippy `--bin transfer -D warnings`
+without lint exceptions. The preserved whole-run smoke remains correctly labelled
+Rust1.90/SMOKE; it is not physical evidence.
