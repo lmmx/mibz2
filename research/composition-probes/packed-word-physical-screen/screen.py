@@ -93,6 +93,12 @@ def analyse(rows, expected=CELLS, rounds=ROUNDS):
             "scope": "diagnostic only; secondary and RSS costs require policy assessment before adoption"}
 
 
+def validate_inputs(observed):
+    expected = json.loads((HERE / "inputs.json").read_text())
+    if observed != expected:
+        raise InvalidRun("corpus fingerprints differ from frozen inputs.json")
+
+
 def main(out, smoke=False):
     started = time.monotonic()
     out.mkdir(parents=True, exist_ok=False)
@@ -142,6 +148,8 @@ def main(out, smoke=False):
                 "rustc": command("rustc", "-Vv"), "seed": SEED,
                 "binary_sha256": sha256_file(driver), "rounds": rounds,
                 "corpora": {c: dict(ref, compressed_sha256=sha256_file(corp / f"{c}.bz2")) for c, ref in refs.items()}}
+        if not smoke:
+            validate_inputs(meta["corpora"])
         save(out / "meta.json", meta)
         cells = list(cells)
         random.Random(SEED).shuffle(cells)

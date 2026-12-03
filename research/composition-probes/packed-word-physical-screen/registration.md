@@ -49,12 +49,16 @@ not a replacement for wall time. The third label `aa` executes exactly the same 
 - Wikidata uses the existing `bench/text_knee.py::materialize_wikidata` path and pinned
   `bench/wikidata.json` windows. Compressed x4 SHA-256 must equal
   `0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e`;
-  decoded length is 838,800,784 bytes.
+  decoded length is 838,800,784 bytes. Its decoded SHA-256 in `inputs.json` reuses the
+  archived `frontier/model/2026-12-02-wikidata-x4-10T-unpinned-i9-scmrd.jsonl` receipt;
+  all other input hashes were materialised untimed from the pinned generators.
 - Text and guards `records`, `random`, `runs`, `pattern`, `onebyte` come from frozen-source
   `ab gen <dir> 4`; pinned-text provenance is required. These preserve the normal guard panel.
 - Additional `rle_dense_open`: #2396's deterministic `build_rle_dense_open_corpus(4_500_000)`.
   All six guards run at 1 and 8 threads. Generator source is frozen with the decoder pin;
-  each compressed and independently decoded SHA-256/length is recorded before timing.
+  each compressed and independently decoded SHA-256/length must match the frozen
+  `inputs.json` manifest before timing. It includes pinned v0.5.22 text (15,875,364 bytes,
+  decoded SHA-256 `d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a`).
 - 12 paired rounds in all 20 cells, each with `base`, `cand`, `aa`. The six possible arm
   orders repeat twice, balancing order and position. Cells shuffle at fixed seed 2396.
   A 150 ms settle precedes each process, plus its parity warm-up. All threads unpinned;

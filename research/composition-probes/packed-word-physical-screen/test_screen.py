@@ -1,3 +1,4 @@
+import json
 import unittest
 import screen
 
@@ -10,6 +11,13 @@ def samples():
 
 
 class ScreenTests(unittest.TestCase):
+    def test_changed_input_is_rejected(self):
+        inputs = json.loads((screen.HERE / "inputs.json").read_text())
+        screen.validate_inputs(inputs)
+        inputs["text"]["out"] += 1
+        with self.assertRaises(screen.InvalidRun):
+            screen.validate_inputs(inputs)
+
     def test_complete_primary_gain(self):
         self.assertEqual(screen.analyse(samples())["verdict"], "TRANSFERS")
 
