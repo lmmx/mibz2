@@ -7,4 +7,4 @@ expires = "2026-12-03T12:10:44+00:00"
 owned_paths = [".just/bench.just", "bench/column-direct-transfer/", "docs/journal/2026-12-03-column-direct-transfer/", "bench/workstation-queue.txt"]
 mechanisms = ["column-direct-physical-transfer", "workstation-queue"]
 base = "3c9c4df876cdc34bcbdfa527245380ec133e0c81"
-released = false
+released = true
