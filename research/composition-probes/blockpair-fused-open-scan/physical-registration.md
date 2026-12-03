@@ -92,3 +92,19 @@ ordinary queue ownership. No run under this investigation's hold alone. Verify n
 returned exact-pin evidence before publishing. Read returned archive from the evidence
 branch, verify #145's SHA-256, then run `python3 .../transfer.py DIR --readback` from
 the exact ready tree; record verdict and port/repair/defer action in a durable delta.
+
+## Pre-data implementation repairs (3 December, no physical attempt yet)
+
+Active source pin is now `287341f5843dbe03fb229935a3cd1f5c7bf26655`, superseding
+`01291e07` solely for post-clock verification implementation. Timed decoder code and
+all rules above are unchanged. The pure-std research SHA helper copies its entire
+input and uses scalar SHA; applying it to all 839 MB Wikidata x4 outputs risks using
+the finite screen budget mostly on verification. The adapter now streams output to
+system `sha256sum` **after** wall/RSS capture, with no extra Rust output copy. Exact
+SHA parity remains mandatory per sample; an empty/abc/1 MB hash-equivalence test
+passes. No physical data prompted this repair or source-pin update.
+
+Root examples and the standalone probe now build in separate target directories
+`target/column-direct-transfer-build/{root,probe}`. A local repeated build exposed
+Cargo reuse of incompatible LTO objects between the two release profiles; isolation
+repairs that preparation failure without changing either registered profile.

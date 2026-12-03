@@ -21,7 +21,7 @@ from text_knee import (  # noqa: E402
     materialize_wikidata, reference_bz2,
 )
 
-SOURCE = "01291e078c870f5da068b70cf70aaf7d4fe05939"
+SOURCE = "287341f5843dbe03fb229935a3cd1f5c7bf26655"
 SOURCE_PATHS = [".cargo", "rust-toolchain.toml", "src", "Cargo.toml", "Cargo.lock", "build.rs", "examples", "tests",
                 "research/fused-scan-mtf", "research/parallel-bitstream-scan",
                 "research/composition-probes/wide-overlaid-pipelined-open",
@@ -126,11 +126,12 @@ def run(out, smoke):
         if not version.startswith("rustc 1.99.1 "):
             raise ValueError("physical screen requires Rust 1.99.1")
     target = ROOT / "target/column-direct-transfer-build"
-    env = {**os.environ, "CARGO_TARGET_DIR": str(target)}
+    env = {**os.environ, "CARGO_TARGET_DIR": str(target / "root")}
     command(["cargo", "build", "--release", "--locked", "--example", "ab", "--example", "windows"], env=env)
-    command(["cargo", "build", "--release", "--locked", "--manifest-path", HERE / "Cargo.toml", "--bin", "transfer", "--bin", "blockpair-fused-open-scan"], env=env)
-    ab = target / "release/examples/ab"
-    binary = target / "release/transfer"
+    probe_env = {**os.environ, "CARGO_TARGET_DIR": str(target / "probe")}
+    command(["cargo", "build", "--release", "--locked", "--manifest-path", HERE / "Cargo.toml", "--bin", "transfer", "--bin", "blockpair-fused-open-scan"], env=probe_env)
+    ab = target / "root/release/examples/ab"
+    binary = target / "probe/release/transfer"
     facts = json.loads(command([ab, "env", "--facts"], capture_output=True, text=True).stdout)
     save(out / "environment.json", facts)
     if not smoke:
@@ -142,9 +143,9 @@ def run(out, smoke):
         raise ValueError("pinned text corpus unavailable")
     if not smoke:
         probe_corp = out / "probe-corpora"
-        command([target / "release/blockpair-fused-open-scan", "dump-corpora", "--extra-dir", probe_corp])
+        command([target / "probe/release/blockpair-fused-open-scan", "dump-corpora", "--extra-dir", probe_corp])
         (corp / "probe_text.bz2").write_bytes((probe_corp / "text.bz2").read_bytes())
-        wd = materialize_wikidata(corp, ROOT, target / "release/examples/windows")
+        wd = materialize_wikidata(corp, ROOT, target / "root/release/examples/windows")
         assert wd["wall_path"] == corp / "wikidata.bz2"
     selected = [("text", 1), ("text", 4)] if smoke else CELLS
     corpora = {name: {**reference_bz2(corp / f"{name}.bz2"),
