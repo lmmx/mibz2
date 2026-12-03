@@ -22,3 +22,8 @@ phase, not authority granted by this integration lease.
 
 **Utility:** 2 | removes independent review and stale-base obstructions from an
 existing physical-validation continuation without adding an experiment.
+
+**CI repair:** head 6945b742 inherited master's triage CSV CRLF failure. Local
+`just pc-ci` reproduced that sole whitespace error; incorporated the separately
+reviewed #2425 repair at c6cc2635 without changing any frozen input. Full local
+CI-mode pre-commit now passes; fresh hosted lightweight checks remain required.
