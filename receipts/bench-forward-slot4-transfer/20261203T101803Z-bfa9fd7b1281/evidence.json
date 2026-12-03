@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-forward-slot4-transfer/20261203T101803Z-bfa9fd7b1281",
+ "bundle": "forward-slot4-transfer/20261203T101808Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "735109389224c454a3ebe566de422e03c6218422",
+ "head": "",
+ "outcome": "REGRESSES",
+ "repo": "lmmx/mibz2",
+ "run": "forward-slot4-transfer/20261203T101808Z",
+ "schema": 1,
+ "sha256": "a2e2cd6ccbff626426c40a4d60aebd85a010a63edc39825b385a77c974e23e75",
+ "size": 12136
+}
