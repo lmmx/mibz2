@@ -534,3 +534,239 @@ The additional changes were not implemented and the regression suites were not i
 ### Owner's follow-up
 
 This looks like a substantial migration, not fixation on progressively smaller bugs. A decisive approach is needed; a standing-prompt or standing-instruction change alone cannot accomplish it. Preserve this entire assessment directly in the journal and continue the audit to establish the significant elements that will inform the migration.
+
+## Fifth assessment: migrating the experimental system
+
+The complete fourth assessment was appended directly to master in [88fe040](https://github.com/lmmx/mibz2/commit/88fe0407fbb32ee976916c07c62e2e364318e442), preserving the findings, proposed changes, diagrams in textual form and the owner's clarification about the scale of the migration. No PR, new claim or implementation change. This warrants a decisive migration: we are changing the underlying model of experimental work, rather than simply adding a scheduler feature.
+
+This pass concentrated on whether our existing institutions of research — ownership, experimental registration, evidence, statistical comparison and autonomous selection — actually support the new execution model.
+
+There are several substantial findings, including a concrete fairness counterexample.
+
+### 1. The scheduler's fairness guarantee has an untested counterexample
+
+The current implementation permits one fresh experiment between resumptions of pending cooperative work. However, when that fresh experiment itself yields, the code resets the fresh-job allowance to one.
+
+In [run-queue.sh, lines 237–245](https://github.com/lmmx/mibz2/blob/master/bench/run-queue.sh#L237-L245), the allowance is reset on every successful yield.
+
+Intended scheduling: A₁ → B₁ → A₂ → C₁ → B₂ → A₃. Existing experiments continue progressing as new ones enter.
+
+Possible behaviour under the current selection rule: A₁ → B₁ → C₁ → D₁ → E₁ → … . Every new experiment yields and replenishes the allowance. A can remain waiting.
+
+The existing fairness test introduces continuing **atomic short jobs**, which complete and consume the allowance. It doesn't test continuing arrivals of fresh cooperative experiments.
+
+**Required change:** distinguish admission of a new experiment from advancement of an already pending experiment. A fresh arrival must consume its scheduling allowance regardless of whether it subsequently yields.
+
+Fairness must hold across both kinds of arrivals and across runner restarts.
+
+This is a source-derived counterexample, not one independently executed against the test suite.
+
+### 2. Research ownership and execution authority are still institutionally separated
+
+This is a deeper issue with the intended autonomy of the research loop.
+
+The capability programmes allow an agent to formulate its own investigation and acquire a narrowly scoped reservation without creating an ordinary claim card.
+
+But [bench/run_requests.py](../../bench/run_requests.py) requires:
+
+- A claim card on master.
+- Explicit ownership of the queue mechanism or queue file.
+- A named recipe on that claim.
+- A live lease and reviewed exact-head PR.
+
+That is consistent with the previous model, in which physical validation was generally a distinct registered obligation. It makes iterative physical research more cumbersome.
+
+An autonomous investigator can freely develop several algorithmic variants, but moving from those variants to physical experimentation still requires crossing the ordinary claim-admission and queue-ownership boundary.
+
+Current institutional boundary: independent research investigation → ordinary run claim, admission and queue ownership (separate shared-state transition) → physical experiment.
+
+**Required change:** provide a narrow, ordinary publication path from an investigation-owned experimental registration to the shared workstation queue.
+
+The investigator must still obtain legitimate queue publication authority. But they shouldn't need a new research claim for every substantive variant.
+
+The experiment is an operation performed by the investigation, not necessarily another independently managed research project.
+
+Existing safety, exact-head review, expenditure and ownership checks should bind that operation directly.
+
+### 3. The experiment needs a stable identity independent of its mutable ready signal
+
+The existing machinery largely identifies executions using recipe + commit SHA. For traditional atomic benchmarks, this has been a useful convention.
+
+However, the complete scientific identity of an experiment may also depend upon recipe arguments, registration and protocol, candidate/baseline/reference builds, input corpus identities, and registered measurement grid and budget.
+
+The ready tag identifies a source commit. It doesn't necessarily identify all of those things. Furthermore, the existing run-request reconciler checks whether a recipe is queued on the requested branch, but its queue lookup does not bind the full argument contract.
+
+**Required change:** distinguish four identities explicitly.
+
+| Identity | Meaning |
+|---|---|
+| Investigation | The continuing research question |
+| Experiment | One frozen scientific comparison |
+| Attempt | One authorised execution of that experiment |
+| Batch | One independently valid subdivision of that attempt |
+
+A ready tag is a publication signal associated with an experiment. It is not the experiment itself.
+
+This becomes important when variants are developed rapidly, queue entries change, or a newer ready pin supersedes an older one.
+
+### 4. Superseding a ready tag can strand a partially completed experiment
+
+Cooperative execution deliberately releases the machine between batches. During that interval, the ready tag may move, the queue row may be removed, or a hold may be set.
+
+The runner correctly prevents the old pin from continuing when it is no longer eligible. But this is not the same thing as giving the old experiment a terminal disposition.
+
+```text
+Experiment A at pin X:
+  Batch 1 completed and archived
+  Batch 2 completed and archived
+  Ready tag moves to pin Y
+  Remaining batches of X never execute
+```
+
+What is the status of X? It is neither completed nor necessarily invalid. It may be intentionally abandoned, superseded by a better variant, temporarily suspended, or accidentally stranded.
+
+The existing completion machinery doesn't express these distinctions adequately.
+
+**Required change:** make suspension and supersession explicit lifecycle transitions with preserved reasons and evidence.
+
+A newer variant must not erase the old one's experimental history. Nor should an abandoned partial experiment remain an indefinitely outstanding execution obligation.
+
+This is particularly important when physical R&D becomes adaptive.
+
+### 5. The evidence matcher currently conflates candidate identity and baseline identity
+
+Another problem is in [frontier.py, _bundle_inspect](https://github.com/lmmx/mibz2/blob/master/frontier/tools/frontier.py#L2265).
+
+The function extracts every 40-character commit SHA from commit.txt and commits.txt into a single set. Subsequent evidence matching asks whether the desired pin appears anywhere in that set.
+
+But a benchmark bundle can contain several distinct roles:
+
+```text
+candidate X
+base Y
+recovery_base Z
+```
+
+The presence of Y does not establish that an experiment was performed with Y as its candidate.
+
+This is an existing ambiguity, but it becomes more consequential as researchers rapidly compare successive variants, reuse earlier candidates as baselines, and consume each other's physical evidence.
+
+**Required change:** make evidence matching role-aware.
+
+Retain the exact recipe, experiment registration, attempt identity, candidate and baseline roles. Use the receipt's final bundle identity rather than an untyped collection of commits.
+
+Historical evidence lacking those distinctions can remain available for manual or explicitly compatible interpretation. It should not be silently promoted to stronger evidence.
+
+### 6. We need to integrate physical feedback into the research conditions surface
+
+We already have an excellent mechanism for circulating discoveries among independent agents: the research conditions surface. It draws upon the permutation atlas, surface.tsv, scoped obstructions, exact operations and optional append-only findings.tsv records.
+
+But the new cooperative experiment infrastructure does not itself feed meaningful observations into this surface. This creates a risk that physical results remain confined to a benchmark archive, a run claim, a continuation or a result-to-release projection. Other researchers may not encounter their scientific significance.
+
+**Required change:** use the existing research findings format to circulate interpreted physical observations with exact provenance and scope.
+
+For example, an observation that a bounded pool improves performance at 4T but not 8T can become material for an independently arriving researcher investigating cache behaviour, even if the original architecture never qualifies for production.
+
+Don't automatically convert every raw timing row into a research finding. The investigator still interprets the result.
+
+The important distinction is that **the experiment's completion dependency and its contribution to collective research are separate things**.
+
+### 7. Existing statistical machinery needs a genuinely resumable measurement contract
+
+Inspection of examples/ab.rs, rather than just the cooperative Python driver, reveals that the existing benchmark harness already rotates and reverses arm ordering across rounds. For two arms, a complete four-round cycle balances their positions.
+
+But every invocation of ab run starts its round loop at zero, while opening the output file in append mode. That means naively executing several smaller invocations and concatenating their output is insufficient.
+
+There are two problems:
+
+- Round identities repeat, potentially confusing pairing and complete-grid verification.
+- Arm ordering restarts, potentially changing the registered experimental balance if interruption occurs at an inappropriate boundary.
+
+**Required change:** make ab support a prospectively registered global round range, or an equivalent explicit measurement-unit identity.
+
+Each resumed batch must preserve its position in the original comparison. The scorer must verify the registered global schedule, not merely count the number of rows.
+
+This is a practical route to using cooperative scheduling for our actual decoder experiments without replacing the existing scientific harness.
+
+### 8. The ready-signal reconciliation has its own outdated interpretation of CI
+
+Recently #2426 was integrated to make successful exact-head repository-controlled pre-commit validation sufficient when the external pre-commit service is unavailable.
+
+However, [bench/run_requests.py, check_ci](https://github.com/lmmx/mibz2/blob/master/bench/run_requests.py#L427) still independently requires the legacy pre-commit context to report success, as well as the aggregate commit status.
+
+Therefore, an experiment can satisfy the revised ordinary integration policy while remaining blocked from declarative ready-signal publication.
+
+This is especially undesirable for rapid physical iteration, because it reintroduces an external dependency precisely where we wanted less latency.
+
+**Required change:** reuse the existing exact-head CI equivalence interpretation from #2426 for run-request reconciliation.
+
+Preserve the substantive checks. Eliminate the divergent definition of successful validation.
+
+### 9. Experimental iteration requires a budget that survives multiple experiments
+
+The cooperative driver has a cumulative budget across batches. That's necessary, but it only bounds one experiment.
+
+The research framework also requires that an investigation retain its original finite budget across variants, resumptions and different participants.
+
+These are different boundaries: one finite investigation may contain Experiment A (batches 1, 2), followed by Experiment B informed by A (batches 1, 2). Distinct experiment budgets sit inside the continuing investigation budget.
+
+At present, the cooperative plan doesn't carry a structured investigation identity or its remaining physical research allowance.
+
+**Required change:** preserve the relationship between successive experiments and their originating investigation.
+
+This must not become an elaborate token-accounting system. But recorded experiment budgets and actual consumed physical effort should be attributable to the investigation, so a new variant doesn't silently reset its finite scope.
+
+The investigator remains responsible for deciding whether further work is worthwhile.
+
+### Emerging migration architecture
+
+Across the successive audits, the target system can now be described more precisely:
+
+```text
+Independent investigation (question, hypotheses, ownership, cumulative research scope)
+    ↓
+Registered experiment (scientific purpose, exact inputs, comparison, budget, batch contract)
+    ↓
+Authorised responsive queue (ready signals, fair scheduling, exclusive execution)
+    ↓
+Durable attempt and batch lifecycle (started, measuring, yielded, resumed, completed, suspended or failed)
+    ↓
+Verified evidence and interpretation (partial progress distinct from final scientific result)
+    ├── Research circulation (next hypothesis or refinement)
+    └── Production lifecycle (when evidence warrants adoption)
+```
+
+The decisive change would be to establish this as **one coherent experimental lifecycle**, then make the existing components consume its shared semantics.
+
+Not nine separate bug-fix projects. Not another coordinator. Not simply stronger standing instructions.
+
+### A migration acceptance test
+
+Require an end-to-end demonstration with the following properties:
+
+1. Two independent investigations formulate distinct physical questions.
+2. Both register legitimate experiments using the existing ownership and review mechanisms.
+3. A longer real decoder comparison yields to a shorter experiment.
+4. The longer experiment resumes, including after a controlled runner restart.
+5. Both produce complete, correctly identified and scientifically valid evidence.
+6. The ordinary continuation machinery recognises the results without manual archive discovery.
+7. One investigator develops a subsequent variant using the returned evidence.
+8. The other investigator's findings become available through the existing research conditions surface.
+9. All relevant scheduling, measurement and cumulative budgets remain intact.
+10. No owner intervention or special coordinating agent is required after ordinary workstation deployment.
+
+That would demonstrate the **research system**, not merely the execution mechanism.
+
+### Assessment of where the audit stands
+
+We are approaching the underlying architectural boundaries now. The latest findings concern shared identity, authority, lifecycle and information circulation, rather than incidental implementation details.
+
+Those are the things to settle before implementing the migration.
+
+The counterexamples and regression suites were not independently executed; distinguish source-confirmed implementation behaviour, logically derived counterexamples and proposed design changes.
+
+The only repository change in that turn was the requested archival commit directly to master.
+
+### Owner's follow-up
+
+Preserve the fifth assessment directly on master, then stop expanding the audit into increasingly theoretical territory and move to implementation. Choose a harness and a bounded migration approach; use parallel participants where they can acquire genuinely disjoint implementation surfaces without collisions. Do the migration properly and promptly, not as a prolonged administrative exercise.
