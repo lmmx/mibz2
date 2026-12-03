@@ -9,3 +9,6 @@ key = "segmented-u24-i9-transfer--review-screen-exact"
 next = "Independently review #2415, acquire take-review ownership and verify, integrate under exact-head checks, then respect queue hold and arrange exact ready/queue pin followed by returned-bundle readback. Earlier review-screen record has an incorrect SHA and is superseded; never use it."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "b9eb7d44c1f1"
+waiter_until = 1796258517
