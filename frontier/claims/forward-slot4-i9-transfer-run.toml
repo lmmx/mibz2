@@ -11,7 +11,7 @@ owned_paths = [
   "Justfile",
   "bench/workstation-queue.txt",
 ]
-mechanisms = ["forward-slot4-physical-transfer-dispatch"]
+mechanisms = ["forward-slot4-physical-transfer-dispatch", "workstation-queue"]
 needs_louis = ""
 question = """
 Does #2380's safe forward Slot4 + OverlaidAos6 + denser decoupled K8/S32 walk

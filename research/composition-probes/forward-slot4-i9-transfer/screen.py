@@ -222,6 +222,8 @@ def run(out, smoke):
 
 def score(out):
     """Reproduce a verdict only from complete parity and raw evidence."""
+    if (out / "outcome.txt").read_text().startswith("VOID"):
+        raise ValueError("the attempt recorded VOID; preserve its disposition")
     provenance = json.loads((out / "provenance.json").read_text())
     smoke = provenance["smoke"]
     cells = tuple(tuple(c) for c in provenance["cells"])
