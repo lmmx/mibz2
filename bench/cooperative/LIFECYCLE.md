@@ -43,7 +43,10 @@ schema 2 and add, frozen before any batch (`validate_registration`):
   investigation's experiments);
 - either schema-1 `commands`/`stdout_sha256`, or `measure` (§7) for real decoder comparisons.
 
-The registration digest is sha256 of the canonical JSON. Any change is a new experiment.
+The registration digest is sha256 of the canonical (key-sorted) JSON. Any change is a new
+experiment. Because the digest ignores object key order, any order that matters to execution or
+verification (arms, corpora, threads) is registered as a list; persisted copies of the plan
+keep the registered key order but no reader may depend on it.
 
 ## 3. Execution authority
 
@@ -112,7 +115,9 @@ dispatched pin `head` and each other registered role by name.
   Lost local progress is reconstructed from archived batch bundles verified against their
   `batch-NNNN.json` digests, without repeating a batch or resetting the budget, only when the
   recorded host regime and registration re-establish exactly; otherwise the attempt stays
-  `recovery-required`. `cooperative.py PLAN STATE PIN --recover ATTEMPT` does this and writes the
+  `recovery-required`. A failed final *publication* later recovered by resubmitting the retained
+  final bundle reads `complete` (same registration, final last batch, no overrun); its nonzero
+  `ended.json` stays as history. `cooperative.py PLAN STATE PIN --recover ATTEMPT` does this and writes the
   runner's `resumable`/`receipt` markers; `cooperative.py` refuses to measure while the evidence
   branch holds more archived batches of the attempt than its local state (or cannot be read).
 - Clocks (`clocks`): queue delay (ready to first start), active execution (sum of batch active

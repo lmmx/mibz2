@@ -257,6 +257,19 @@ class EvidenceState(unittest.TestCase):
         st, _, _ = el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW, role="baseline")
         self.assertEqual(st, "complete")
 
+    def test_recovered_final_publication_after_failed_submit_is_complete(self):
+        rows = {f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)}
+        rows["batch-0002"]["completeness"] = "final"
+        ev = {"started": started(), **rows, "ended": {"exit": 1},
+              "evidence": {**self.final(), "registration": REG}}
+        res = el.interpret(ev, NOW, ATTEMPT)
+        self.assertEqual(res["state"], "complete")
+        self.assertIn("recovered after exit 1", res["detail"])
+        foreign = {**ev, "evidence": {**ev["evidence"], "registration": "d" * 64}}
+        self.assertEqual(el.interpret(foreign, NOW, ATTEMPT)["state"], "malformed")
+        over = {**ev, "batch-0001": {**rows["batch-0001"], "overran": True}}
+        self.assertEqual(el.interpret(over, NOW, ATTEMPT)["state"], "malformed")
+
     def test_dispatched_pin_speaks_as_candidate_unless_registered_otherwise(self):
         src = "e" * 40  # the ready pin the plan is frozen in cannot name itself
         ev = {"started": started(pin=src), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},

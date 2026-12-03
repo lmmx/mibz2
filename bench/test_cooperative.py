@@ -271,6 +271,35 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("already published", r.stdout)
 
+    def test_failed_final_submit_then_submit_bundle_is_ready(self):
+        attempt = self.start()
+        self.assertEqual(self.step(attempt), 75)
+        real = subprocess.run
+
+        def fail_submit(cmd, *args, **kwargs):
+            if len(cmd) > 1 and str(cmd[1]).endswith("/submit.sh"):
+                raise subprocess.CalledProcessError(1, cmd)
+            return real(cmd, *args, **kwargs)
+
+        with patch.object(batch.subprocess, "run", side_effect=fail_submit):
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.step(attempt)
+        subprocess.run(["bash", str(HERE / "receipt.sh"), "end", attempt, self.RECIPE, self.pin, "1",
+                        "2026-12-03T00:00:00Z", "/log"], cwd=self.work, check=True, capture_output=True)
+        self.assertEqual(self.lifecycle_state(), "recovery-required")
+        final = self.work / "target" / self.RECIPE / f"{attempt.split('/')[1]}-batch-0001.tar.gz"
+        r = self.resubmit(final)  # just submit-bundle: no WORKSTATION_ATTEMPT, bundle names it
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.lifecycle_state(), "complete")
+        self.assertEqual(batch.lifecycle().continuation_observation("complete")[0], "ready")
+
+    def test_persisted_plan_keeps_registered_key_order(self):
+        self.plan = {"stdout_sha256": self.plan.pop("stdout_sha256"), **self.plan}
+        self.commit_plan()
+        attempt = self.start()
+        self.assertEqual(self.step(attempt), 75)
+        self.assertEqual(list(json.loads((self.state / "plan.json").read_text())), list(self.plan))
+
     def test_recovery_from_archived_batches_preserves_budget(self):
         self.plan["batches"] = 3
         self.commit_plan()

@@ -45,9 +45,9 @@ def utc():
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def save(path, value):
+def save(path, value, sort_keys=True):
     with path.open("x") as out:
-        json.dump(value, out, sort_keys=True)
+        json.dump(value, out, sort_keys=sort_keys)
         out.flush()
         os.fsync(out.fileno())
     fd = os.open(path.parent, os.O_RDONLY)
@@ -343,7 +343,9 @@ def step(plan_path, state, pin, publish=True, attempt=None):
             raise ValueError("changed registration or host regime")
     else:
         save(registration, identity)
-        save(state / "plan.json", plan)
+        # the plan as registered, key order kept: the digest is over canonical (sorted) JSON,
+        # so nothing may depend on object key order, but the persisted copy never reorders it
+        save(state / "plan.json", plan, sort_keys=False)
     rows = records(state, plan, identity)
     if (state / "inflight").exists() or (state / "complete").exists():
         raise ValueError("attempt already complete or interrupted; no retry")
@@ -515,7 +517,7 @@ def recover(plan_path, state, pin, attempt, ref="refs/remotes/origin/evidence", 
             if json.loads((state / name).read_text()) != value:
                 raise ValueError("changed registration or host regime; recovery refused")
         else:
-            save(state / name, value)
+            save(state / name, value, sort_keys=name != "plan.json")
     for member, data in rows[len(have):]:
         with (state / f"{member}.json").open("xb") as out:
             out.write(data)

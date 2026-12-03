@@ -266,9 +266,21 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
     if evd:
         if evd.get("completeness") != "final" or len(done) != total:
             return {**out, "state": "malformed", "detail": "evidence receipt without a complete final grid"}
+        detail = f"{len(done)}/{total} batches; final {evd.get('run')}"
         if end and end.get("exit") not in (0, None):
-            return {**out, "state": "malformed", "detail": f"final evidence but exit {end.get('exit')}"}
-        return {**out, "state": "complete", "detail": f"{len(done)}/{total} batches; final {evd.get('run')}"}
+            # A nonzero end with final evidence is a failed *publication* later recovered
+            # (`just submit-bundle` of the retained final bundle), not contradictory data: final
+            # evidence is only published after the complete grid verifies. It counts only for
+            # the same registration, a final last batch receipt and no overrun; ended.json
+            # stays as history.
+            if (
+                evd.get("registration") not in (None, st.get("registration"))
+                or done[-1].get("completeness") != "final"
+                or any(r.get("overran") for r in done)
+            ):
+                return {**out, "state": "malformed", "detail": f"final evidence but exit {end.get('exit')}"}
+            detail += f"; publication recovered after exit {end.get('exit')}"
+        return {**out, "state": "complete", "detail": detail}
     if end:
         over = [r.get("index") for r in done if r.get("overran")]
         why = (
