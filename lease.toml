@@ -1,0 +1,12 @@
+id = "decoder-composition--packed-word-physical-screen"
+holder = "codex"
+instance = "114980b676534177"
+session = "bdac593ba021"
+claimed_at = "2026-12-03T00:11:35+00:00"
+expires = "2026-12-03T03:11:35+00:00"
+owned_paths = ["research/composition-probes/packed-word-physical-screen/"]
+mechanisms = ["packed-word-physical-wall-screen"]
+programmes = ["decoder-composition"]
+question = "Does the repaired #2396 P1 retain its elapsed wall advantage over C2 at representative physical i9 concurrency?"
+base = "c70915b1bb9dd27d294d0d3f9f11f757908f8f00"
+released = false
