@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does the guard-clean M2 reverse OpenLF rescue from #2442 beat Forward V2 and shipped decoding in a paid physical i9 wall comparison at 1/4/8/10/12 total threads?"
 draws_on = ["research/composition-probes/openlf-obstruction-dmtf-v2-compose@c3f466c2230dc50dc06b056801434cefa84714d7"]
 base = "c3f466c2230dc50dc06b056801434cefa84714d7"
-released = false
+released = true
