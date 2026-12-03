@@ -15,7 +15,11 @@
 //!                      thread count, the arms' order rotated a step each round and
 //!                      reversed every other cycle of rounds (`arm_order`): over 2 × arms
 //!                      rounds, each arm runs in each position equally often
-//!     --cap ARM=N,..   run ARM (as given in --arms) in the first N rounds only
+//!     --round-start N  the first round's global id (default 0): rounds N..N+rounds run, with
+//!                      `arm_order` and --cap read at the global id, so a run resumed with
+//!                      --round-start N continues exactly the order of one long run from its
+//!                      round N (a cooperative batch, bench/coop_measure.py)
+//!     --cap ARM=N,..   run ARM (as given in --arms) in the first N rounds only (global ids)
 //!     --pin CPU        the CPU 1-thread runs are pinned to (default 1)
 //!     --spread         pin a run of T threads, where the machine has at least T physical
 //!                      cores, to one CPU on each of T cores (its first SMT sibling), so 2
@@ -2455,6 +2459,7 @@ fn run(args: &[String]) {
     let mut arms = vec!["mibz2".to_string(), "pbz2".into(), "lbzip2".into()];
     let mut threads = vec![1usize, 4];
     let mut rounds = 5;
+    let mut round_start = 0usize;
     let mut max_busy = 1.5;
     let mut settle = 2.0;
     let mut pin = "1".to_string();
@@ -2481,6 +2486,10 @@ fn run(args: &[String]) {
             }
             "--rounds" => {
                 rounds = args[i + 1].parse().unwrap();
+                i += 1;
+            }
+            "--round-start" => {
+                round_start = args[i + 1].parse().unwrap();
                 i += 1;
             }
             "--pin" => {
@@ -2545,7 +2554,7 @@ fn run(args: &[String]) {
     let cores = cores();
     let online = hold.map(|_| online_cores()).unwrap_or_default();
     let spread_cpus = |t: usize| spread.then(|| spread_list(&cores, t)).flatten();
-    for round in 0..rounds {
+    for round in rounds_of(round_start, rounds) {
         for file in &files {
             for &t in &threads {
                 for arm in arm_order(round, arms.len()).into_iter().map(|i| &arms[i]) {
@@ -2754,6 +2763,13 @@ impl Term {
         };
         format!("\"termination\":\"{t}\"")
     }
+}
+
+/// The global ids of a run's rounds: `rounds` of them from `start` (`--round-start`), so
+/// consecutive runs whose starts follow on each other's ends make exactly one long run's
+/// rounds, and every round-dependent choice (`arm_order`, `--cap`) reads the global id
+fn rounds_of(start: usize, rounds: usize) -> std::ops::Range<usize> {
+    start..start + rounds
 }
 
 /// The arms' order in round `round` (indices into the arms): rotated a step each round,
@@ -2965,7 +2981,7 @@ fn main() {
             machine::sample(&args[1..], &cpus)
         }
         Some("telemetry-check") => std::process::exit(machine::check()),
-        _ => eprintln!("usage: ab gen DIR [SCALE] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
+        _ => eprintln!("usage: ab gen DIR [SCALE] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--round-start N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
     }
 }
 
@@ -5294,6 +5310,26 @@ mod tests {
         assert!(unpinned_refusal(true, false, false, true)
             .unwrap()
             .contains("--hold-cpu"));
+    }
+
+    #[test]
+    fn resumed_rounds_continue_one_long_run() {
+        // batches of k rounds from global starts 0, k, 2k.. are one run of 3k rounds:
+        // the same ids, and the same arm order in each (rotation and reversal by global id)
+        for n in 1..=5 {
+            for k in 1..=7 {
+                let long: Vec<(usize, Vec<usize>)> =
+                    rounds_of(0, 3 * k).map(|r| (r, arm_order(r, n))).collect();
+                let resumed: Vec<(usize, Vec<usize>)> = (0..3)
+                    .flat_map(|b| rounds_of(b * k, k))
+                    .map(|r| (r, arm_order(r, n)))
+                    .collect();
+                assert_eq!(long, resumed, "n {n} k {k}");
+            }
+        }
+        // the default start is today's 0..rounds
+        assert_eq!(rounds_of(0, 5), 0..5);
+        assert_eq!(rounds_of(7, 3).collect::<Vec<_>>(), vec![7, 8, 9]);
     }
 
     #[test]

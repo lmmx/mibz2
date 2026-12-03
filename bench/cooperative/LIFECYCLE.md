@@ -118,13 +118,26 @@ output hash, and each batch's regime is comparable to batch 0 under the plan's r
 global rotate-and-reverse order. `cooperative.py` calls these when `measure` is present and
 keeps its schema-1 `commands` runner otherwise.
 
+The `measure` object (`validate_measure`, documented in the module): `ab` (default
+`target/release/examples/ab`), `arms` (ARM or ARM@EXE, registered order), `threads`, `files`
+(`{path: sha256}`, distinct stems), optional `builds` (`{path: sha256}`; an unpinned
+executable's digest is recorded per batch and must not change), `args` (only the allowlisted
+`ab run` flags; `--arms/--threads/--rounds/--round-start` are derived), optional `settle`,
+`telemetry` and `regime.equal` (dotted keys of the batch's `machine`, which always fixes host,
+kernel, executables and corpora). Each batch runs the plan's `warmups` rounds (discarded, at
+rounds from 0, identical on every resume) and then its `rounds_per_batch` global rounds;
+`measure_batch` raises `MeasureError` and never retries. `verify_grid` returns the ordered
+samples for the existing paired-ratio scoring; it gives no verdict. Prepared plans that are not
+yet recipes live under `bench/cooperative/plans/` (validated by `bench/test_coop_measure.py`);
+`make_fake_ab` there is the stand-in harness for `cooperative.py`'s hook fixture.
+
 ## 8. Work packages (claims), owned paths and interfaces
 
 | claim | owns | provides | consumes |
 |---|---|---|---|
 | [coop-lifecycle-evidence](../../frontier/claims/coop-lifecycle-evidence.toml) | `bench/cooperative.py`, `bench/test_cooperative.py`, `bench/cooperative/*.json`, `bench/cooperative/README.md`, `bench/receipt.sh`, `bench/submit.sh`, `bench/test_submit.py`, `frontier/tools/experiment_lifecycle.py`, `frontier/tools/workstation_receipts.py`, `frontier/tools/continuation.py`, their `tests/` | §1, §4-§6: receipts, completeness, submission, recovery, continuation keys and evidence probe | `coop_measure` (§7) |
 | [coop-responsive-scheduling](../../frontier/claims/coop-responsive-scheduling.toml) | `bench/run-queue.sh`, `bench/await-submit.sh`, `bench/test_run_queue_multi.py`, `bench/test_workstation_queue.py` | fair selection, short-job preference, restart reconstruction, boundary suspension | `receipt.sh` events, `interpret` |
-| [coop-scientific-execution](../../frontier/claims/coop-scientific-execution.toml) | `bench/coop_measure.py`, `bench/test_coop_measure.py`, `examples/ab.rs` (round-start only), `.github/workflows/test.yml`, `bench.yml`, `bench-links.yml` (cooperative coverage) | §7, CI coverage | `cooperative.py` hook |
+| [coop-scientific-execution](../../frontier/claims/coop-scientific-execution.toml) | `bench/coop_measure.py`, `bench/test_coop_measure.py`, `bench/cooperative/plans/`, `examples/ab.rs` (round-start only), `.github/workflows/test.yml`, `bench.yml`, `bench-links.yml`, `.github/ci_scope.py` (cooperative coverage) | §7, CI coverage | `cooperative.py` hook |
 | [coop-frontier-integration](../../frontier/claims/coop-frontier-integration.toml) | `frontier/tools/frontier.py`, `tests/test_frontier.py`, `bench/run_requests.py`, `bench/test_run_requests.py`, `frontier/tools/research_conditions.py`, `frontier/README.md`, `frontier/OPERATIONS.md`, `frontier/CAPABILITIES.md`, `frontier/CONTINUATIONS.md` | §3, receipts-first readiness, cooperative-aware replenishment, purpose-aware disposition, returned-evidence attraction | `interpret`, `evidence_matches`, `investigation_spend`, `disposition` |
 
 The parent [cooperative-rd-lifecycle](../../frontier/claims/cooperative-rd-lifecycle.toml) owns
