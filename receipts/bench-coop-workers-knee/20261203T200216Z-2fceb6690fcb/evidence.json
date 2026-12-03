@@ -1,0 +1,20 @@
+{
+ "attempt": "bench-coop-workers-knee/20261203T200216Z-2fceb6690fcb",
+ "batches": 1,
+ "bundle": "bench-coop-workers-knee/20261203T200216Z-2fceb6690fcb-batch-0000.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "327ff2478747fe7625d5293c50ca2d6d35626512",
+ "head": "2fceb6690fcb89e128d815e7789464fede10ce3e",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-03T20:02:41Z",
+ "registration": "a28d2c4203e98b0f1e4fde851fd7627f177fb7d5c54ae51df908cdd747b7cb89",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "c8dd780cc5d5223c67225e22de292e533c26f818"
+ },
+ "run": "bench-coop-workers-knee/20261203T200216Z-2fceb6690fcb-batch-0000",
+ "schema": 1,
+ "sha256": "7b9c18e544149076506680b340aab4f5f4bcf825f4506fefe0bf4809ecf8eecd",
+ "size": 3341
+}
