@@ -1,0 +1,11 @@
+action = "read-variant"
+by = "claude-code"
+claim = "cooperative-rd-lifecycle"
+critical = false
+declared_at = 1796342165
+dep = "evidence:bench-coop-policy-smt@2d6c5edf68e312069625abea55c502510827c6ba"
+independent = false
+key = "cooperative-rd-lifecycle--read-variant"
+next = "read the variant's final grid, score it and record its reading in the coop-policy-paired record"
+priority = 1
+state = "waiting"
