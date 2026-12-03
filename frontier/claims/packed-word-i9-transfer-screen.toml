@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
 status = "open"
+pr = 2424
 owned_paths = ["research/composition-probes/packed-word-physical-screen/", ".just/packed-word-transfer.just", "Justfile", "bench/workstation-queue.txt"]
 mechanisms = ["packed-word-physical-wall-screen", "workstation-queue"]
 recipe = "bench-packed-word-transfer"
