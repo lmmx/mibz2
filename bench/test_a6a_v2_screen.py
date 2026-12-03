@@ -3,6 +3,9 @@
 
 import copy
 import unittest
+from unittest import mock
+import tempfile
+from pathlib import Path
 
 import a6a_v2_screen as screen
 
@@ -34,6 +37,16 @@ def fixture():
 
 
 class ScreenTest(unittest.TestCase):
+    def test_reused_output_is_preserved(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp) / "attempt"
+            out.mkdir()
+            (out / "outcome.txt").write_text("original result\n")
+            with mock.patch("sys.argv", ["a6a_v2_screen.py", "run", str(out)]):
+                with self.assertRaises(FileExistsError):
+                    screen.main()
+            self.assertEqual((out / "outcome.txt").read_text(), "original result\n")
+
     def test_complete_physical_transfer(self):
         result = screen.judge(*fixture())
         self.assertEqual(result["verdict"], "TRANSFERS", result)

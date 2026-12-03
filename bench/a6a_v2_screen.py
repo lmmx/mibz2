@@ -118,7 +118,6 @@ def parity(out, bins, files, refs, smoke):
 
 
 def run(out, smoke=False):
-    out.mkdir(parents=True, exist_ok=False)
     recipe = fa.output("git", "rev-parse", "HEAD", cwd=ROOT)
     (out / "commit.txt").write_text(recipe + "\n")
     (out / "commits.txt").write_text(f"recipe {recipe}\ncandidate {CANDIDATE}\nbase {BASE}\n")
@@ -260,8 +259,12 @@ def main():
         )
         print(json.dumps(result, indent=2))
         return 0 if result["valid"] else 1
+    # Acquire the output directory before the failure handler: a refused reuse must
+    # never overwrite an earlier attempt's outcome.
+    args.directory = args.directory.resolve()
+    args.directory.mkdir(parents=True, exist_ok=False)
     try:
-        return run(args.directory.resolve(), args.smoke)
+        return run(args.directory, args.smoke)
     except (
         ValueError,
         subprocess.SubprocessError,
