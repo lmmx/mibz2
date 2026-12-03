@@ -1,0 +1,11 @@
+action = "admission-repaired"
+by = "codex"
+claim = "forward-slot4-i9-transfer-run"
+critical = true
+declared_at = 1796288754
+dep = "pr:2423@73f410fe7b9e5ddb68279517ef20929037dd3333"
+independent = false
+key = "forward-slot4-i9-transfer-run--admission-repaired"
+next = "The shared newline-only lint repair #2425 is now included. Integrate #2423 under exact-head green checks and a fresh open-claim count (master 11 before this admission), then release consolidation and acquire ordinary full run scope. Wire the prepared root recipe, verify frozen source and exact green head, publish one ready tag and queue row after prior-evidence and hold checks, and read the immutable physical bundle. No physical attempt has occurred."
+priority = 1
+state = "waiting"
