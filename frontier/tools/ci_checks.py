@@ -35,7 +35,7 @@ def effective_status(runs, status, head):
     Preserve all other statuses, including errors and unknown states. Do not turn
     a missing, stale, pending, skipped or failed fallback into a pass.
     """
-    if not equivalent_precommit(runs, head):
+    if not status.get("statuses") or not equivalent_precommit(runs, head):
         return status
     remaining = [s for s in status.get("statuses", []) if s.get("context") not in EXTERNAL]
     states = {s.get("state") for s in remaining}

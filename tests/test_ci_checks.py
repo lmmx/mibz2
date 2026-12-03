@@ -1,5 +1,9 @@
 """Outage, validation failure and exact-head fallback regression cases."""
 import copy
+import contextlib
+import importlib.util
+import io
+from unittest.mock import patch
 import pathlib
 import sys
 import unittest
@@ -54,10 +58,28 @@ class EquivalentValidation(unittest.TestCase):
             self.assertNotEqual(self.judge(status=st), "success")
         self.assertEqual(self.judge([self.run, {**self.run, "name": "typing", "conclusion": "failure"}]), "failure")
 
+    def test_unexplained_aggregate_without_contexts_is_not_erased(self):
+        self.assertEqual(self.judge(status={"state": "failure", "statuses": []}), "failure")
+
     def test_does_not_relabel_external_failure_as_service_outage(self):
         original = copy.deepcopy(self.status)
         effective_status([self.run], self.status, HEAD)
         self.assertEqual(self.status, original)
+
+    def test_merge_command_uses_the_same_exact_head_gate(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location("coord", root / '.github/coordination/coord.py')
+        coord = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(coord)
+        for conclusion, expected in (("success", 0), ("failure", 1)):
+            run = {**self.run, "conclusion": conclusion}
+            responses = [{"head": {"sha": HEAD}}, {"check_runs": [run], "total_count": 1}, self.status]
+            with patch.object(coord, 'get', side_effect=responses), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(coord.main(['checks', '--pr', '1', '--sha', HEAD]), expected)
+        with patch.object(coord, 'get', return_value={"head": {"sha": "b" * 40}}) as get:
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(coord.main(['checks', '--pr', '1', '--sha', HEAD]), 1)
+            self.assertEqual(get.call_count, 1)
 
     def test_workflow_preserves_contract(self):
         root = pathlib.Path(__file__).resolve().parents[1]

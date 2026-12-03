@@ -936,7 +936,10 @@ def summarise_checks(runs, status, head=None):
 
 def _live_read_checks(sha):
     repo = _repo_name()
-    runs = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?per_page=100").get("check_runs", [])
+    payload = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?filter=latest&per_page=100")
+    runs = payload["check_runs"]
+    if payload["total_count"] != len(runs):
+        raise ContinuationError("incomplete check metadata")
     return summarise_checks(runs, _gh_json(f"repos/{repo}/commits/{sha}/status"), sha)
 
 
