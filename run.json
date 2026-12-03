@@ -5,11 +5,11 @@
   "custodian": "81d7e40f21933b8c",
   "custody_deadline": "2026-12-03T12:52:58Z",
   "mode": "swarm",
-  "reason": "Two peer turns completed and independently audited: #2444 registration and #2446 review receipt merged; #2426 exact e4953d76 continuation with parked integration reservation verified. Native archives=0; verified terminal retirements=2; outstanding custody=4 (three active, one safety-filter failure). Departure checks pass, no active peer processes for completed turns. No refill.",
+  "reason": "Four peers completed with independent preservation, origin handoff/hold and process checks. #2444/#2446/#2447 and ColumnDirect #2416/#2445/#2450 merged; #2426/#2448 exact-head handoffs verified. ColumnDirect ready64702cee and live queue row verified, evidence pending. Native archives=0; verified terminal retirements=4; outstanding custody=2 (one active, one safety-filter exception). No refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T10:52:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T11:11:37Z"
+  "updated_at": "2026-12-03T11:18:57Z"
 }
