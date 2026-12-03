@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "done"
-owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "bench/run_requests.py", "bench/test_run_requests.py", "frontier/tools/research_conditions.py", "frontier/README.md", "frontier/OPERATIONS.md", "frontier/CAPABILITIES.md", "frontier/CONTINUATIONS.md"]
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "bench/run_requests.py", "bench/test_run_requests.py", "frontier/tools/research_conditions.py", "frontier/README.md", "frontier/OPERATIONS.md", "frontier/CAPABILITIES.md", "frontier/CONTINUATIONS.md", "frontier/tools/experiment_lifecycle.py", "tests/test_experiment_lifecycle.py", "frontier/tools/pressure_relief.py"]
 mechanisms = ["cooperative-frontier-integration"]
 needs_louis = ""
 question = """
@@ -21,4 +21,4 @@ done_when = """
 Integrated under exact-head gates with tests/test_frontier.py and bench/test_run_requests.py green; brief and workstation outputs show cooperative attempts correctly on current receipts (ColumnDirect remains recovery, not supply). Interface changes amend bench/cooperative/LIFECYCLE.md in the same PR.
 """
 premises = ["bench/cooperative/LIFECYCLE.md", "frontier/tools/experiment_lifecycle.py", "frontier/tools/ci_checks.py", "docs/journal/2026-12-03-cooperative-queue-frontier-integration.md"]
-links = ["https://github.com/lmmx/mibz2/pull/2426"]
+links = ["https://github.com/lmmx/mibz2/pull/2472", "https://github.com/lmmx/mibz2/pull/2426"]

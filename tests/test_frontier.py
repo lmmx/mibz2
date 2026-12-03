@@ -6359,7 +6359,7 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         self.assertTrue(coop["active"])
         self.assertEqual(len(coop["actionable"]), 1)
         self.assertEqual(len(coop["effective_priority"]), 1)
-        self.assertIn("at most one short experiment", coop["status_note"])
+        self.assertIn("attract at most one experiment", coop["status_note"])
         for state in ("replenished", "unknown"):  # fresh supply present / unknown: none
             p = self._pressure(state, claims)
             self.assertFalse(p["active"])
@@ -6368,6 +6368,47 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         busy = self._pressure("cooperative", claims)
         self.assertEqual(busy["actionable"], [])
         self.assertFalse(busy["active"])
+
+    def _bundle(self, members):
+        """An evidence commit holding one tarball with `members`; returns (commit, rel)."""
+        import io as _io
+        import tarfile as _tar
+
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        _git(tmp, "init", "-q")
+        buf = _io.BytesIO()
+        with _tar.open(fileobj=buf, mode="w:gz") as tf:
+            for name, text in members.items():
+                data = text.encode()
+                info = _tar.TarInfo(f"run/{name}")
+                info.size = len(data)
+                tf.addfile(info, _io.BytesIO(data))
+        (tmp / "x").mkdir()
+        (tmp / "x" / "run.tar.gz").write_bytes(buf.getvalue())
+        _git(tmp, "add", "-A")
+        _git(tmp, "commit", "-qm", "e")
+        old = self.mod.REPO
+        self.mod.REPO = tmp
+        self.addCleanup(setattr, self.mod, "REPO", old)
+        return _git(tmp, "rev-parse", "HEAD").strip(), "x/run.tar.gz"
+
+    def test_bundle_roles_and_malformed_completeness_fail_closed(self) -> None:
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\ncandidate {FAKE_PIN}\nbase {OTHER_PIN}\n"})
+        info = self.mod._bundle_inspect(ev, rel)
+        self.assertEqual((info["candidates"], info["final"]), ({FAKE_PIN}, None))
+        ev, rel = self._bundle({"commits.txt": f"head {FAKE_PIN}\nbase {FAKE_PIN}\n"})  # A/A
+        self.assertEqual(self.mod._bundle_inspect(ev, rel)["candidates"], {FAKE_PIN})
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": "{broken"})
+        with self.assertRaises(ValueError):
+            self.mod._bundle_inspect(ev, rel)
+        bad = json.dumps({"completeness": "final", "batch": 0, "batches": 3})  # contradictory
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": bad})
+        with self.assertRaises(ValueError):
+            self.mod._bundle_inspect(ev, rel)
+        part = json.dumps({"completeness": "partial", "batch": 0, "batches": 3})
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": part})
+        self.assertIs(self.mod._bundle_inspect(ev, rel)["final"], False)
 
     def test_receipt_cited_findings_circulate_with_provenance(self) -> None:
         import importlib.util

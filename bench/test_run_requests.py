@@ -520,8 +520,10 @@ class Investigation(Fixture):
 
     def with_plan(self, **over):
         plan = json.loads((HERE / "cooperative/plans/coop-policy-paired.json").read_text())
-        plan.update(investigation=self.INV, roles={"candidate": "c" * 40})
+        plan.update(investigation=self.INV, roles={"candidate": "c" * 40},
+                    investigation_budget_seconds=3600)
         plan.update(over)
+        plan = {k: v for k, v in plan.items() if v is not None}
         w = self.work
         git(w, "checkout", "-q", BRANCH)
         (w / "bench" / "cooperative").mkdir(exist_ok=True)
@@ -535,18 +537,20 @@ class Investigation(Fixture):
         self.api.reviews[7][0]["commit_id"] = self.sha
         self.make_green(self.sha)
 
-    def spend(self, seconds):
+    def spend(self, seconds, ceiling=3000, raw_batch=None, raw_started=None):
         """A cooperative attempt of the investigation with `seconds` of archived batch effort."""
         w = self.work
         attempt = f"receipts/{RECIPE}/20261126T100000Z-{'d' * 12}"
         started = {"recipe": RECIPE, "pin": "d" * 40, "cooperative": True,
                    "investigation": self.INV, "registration": "r", "batches": 4,
-                   "started_at": "2026-11-26T10:00:00Z"}
+                   "started_at": "2026-11-26T10:00:00Z", "investigation_budget_seconds": ceiling}
         batch = {"index": 0, "registration": "r", "completeness": "partial",
                  "effort_seconds": seconds}
+        files = (("started.json", raw_started or json.dumps(started)),
+                 ("batch-0000.json", raw_batch or json.dumps(batch)))
         tree = git(w, "mktree", input="".join(
-            f"100644 blob {git(w, 'hash-object', '-w', '--stdin', input=json.dumps(rec))}\t{name}\n"
-            for name, rec in (("started.json", started), ("batch-0000.json", batch))
+            f"100644 blob {git(w, 'hash-object', '-w', '--stdin', input=text)}\t{name}\n"
+            for name, text in files
         ))
         for part in reversed(attempt.split("/")):
             tree = git(w, "mktree", input=f"040000 tree {tree}\t{part}\n")
@@ -554,7 +558,12 @@ class Investigation(Fixture):
         git(w, "push", "-qf", "origin", f"{commit}:refs/heads/evidence")
 
     def outcome(self):
-        return [d for d in self.reconcile() if d.recipe == RECIPE][0]
+        """The decision on the latest request (an earlier refused one may still be listed)."""
+        return [d for d in self.reconcile() if d.ref == self.ref][0]
+
+    def publish(self, **over):
+        self.ref = super().publish(**over)
+        return self.ref
 
     def test_investigation_requests_its_own_registered_plan(self):
         self.with_plan()
@@ -583,6 +592,49 @@ class Investigation(Fixture):
         self.assertIn("does not fit", self.outcome().reason)
         self.spend(500)  # 500 + 2400 <= 3000
         self.assertEqual(self.outcome().outcome, "activated")
+
+    def test_non_finite_missing_or_raised_ceiling_is_refused(self):
+        for bad in (float("nan"), float("inf"), 1e308):
+            self.with_plan(investigation_budget_seconds=bad)
+            self.publish(claim=self.INV)
+            self.assertIn("registration refused", self.outcome().reason)
+        self.with_plan(investigation_budget_seconds=None)
+        self.publish(claim=self.INV)
+        self.assertIn("needs its plan's investigation_budget_seconds", self.outcome().reason)
+        self.spend(100, ceiling=3000)  # the first attempt recorded the ceiling
+        self.with_plan(investigation_budget_seconds=9000)
+        self.publish(claim=self.INV)
+        self.assertIn("recorded by its first attempt", self.outcome().reason)
+        self.with_plan(investigation_budget_seconds=3000)
+        self.publish(claim=self.INV)
+        self.assertEqual(self.outcome().outcome, "activated")
+
+    def test_unreadable_or_negative_spend_refuses(self):
+        self.with_plan(investigation_budget_seconds=3000)
+        cases = (
+            dict(seconds=-5000),
+            dict(seconds=float("nan")),
+            dict(seconds=0, raw_batch="{not json"),
+            dict(seconds="lots"),
+            dict(seconds=0, raw_started="[]"),
+        )
+        for case in cases:
+            self.spend(**case)
+            self.publish(claim=self.INV)
+            d = self.outcome()
+            self.assertEqual(d.outcome, "refused", case)
+            self.assertIsNone(self.tag(f"ready/{RECIPE}"), case)
+
+    def test_open_flag_on_the_programme_holds_its_investigations(self):
+        flags = self.work / "frontier" / "flags"
+        flags.mkdir(parents=True, exist_ok=True)
+        (flags / "2026-12-03-prog.md").write_text("flags: demo-prog\ninvariant: t\nby: a\nstatus: open\n")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "flag the programme")
+        git(self.work, "push", "-q", "origin", "master")
+        self.with_plan()
+        self.publish(claim=self.INV)
+        self.assertIn("open flag 2026-12-03-prog.md", self.outcome().reason)
 
     def test_investigation_of_a_non_programme_is_refused(self):
         (self.work / "frontier" / "claims" / "demo-prog.toml").write_text(

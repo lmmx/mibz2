@@ -56,6 +56,7 @@ import argparse
 import dataclasses
 import datetime as dt
 import json
+import math
 import os
 import pathlib
 import re
@@ -380,6 +381,8 @@ class World:
             "+refs/heads/evidence:refs/reconcile/evidence", check=False,
         )
         if p.returncode:
+            if "couldn't find remote ref" in p.stderr:
+                return {}  # no evidence branch yet: no attempt has spent anything
             raise Unavailable(f"evidence: {p.stderr.strip()[:200]}")
         attempts, error = _tool("workstation_receipts").read(
             cwd=self.cwd, ref="refs/reconcile/evidence", days=None
@@ -619,13 +622,26 @@ def evaluate_investigation(world, req, programme):
     if plan.get("investigation") != inv:
         raise Refused(f"the plan registers {plan.get('investigation')!r}, not {inv}")
     limit = plan.get("investigation_budget_seconds")
-    if limit is not None:
-        spent = lc.investigation_spend(world.attempts(), inv)
-        if spent + plan["budget_seconds"] > limit:
-            raise Refused(
-                f"{inv} has spent {spent:.0f}s of {limit:.0f}s; "
-                f"{plan['budget_seconds']:.0f}s more does not fit"
-            )
+    if limit is None:
+        raise Refused("an investigation's request needs its plan's investigation_budget_seconds")
+    attempts = world.attempts()
+    # an unreadable start of this recipe could be this investigation's: its spend is unknown
+    for attempt, events in attempts.items():
+        st = events.get("started") or {}
+        if attempt.split("/", 1)[0] == recipe and (not st or st.get("malformed")):
+            raise Refused(f"receipts of {attempt} are unreadable; {inv}'s spend is unknown")
+    try:
+        ceiling = lc.investigation_ceiling(attempts, inv)
+        spent = lc.investigation_spend(attempts, inv, strict=True)
+    except (lc.LifecycleError, TypeError, ValueError) as e:
+        raise Refused(f"{inv}'s spend cannot be read: {e}"[:300]) from None
+    if ceiling is not None and limit != ceiling:
+        raise Refused(f"{inv}'s ceiling is {ceiling:.0f}s, recorded by its first attempt; not {limit}")
+    if not math.isfinite(spent) or spent < 0 or spent + plan["budget_seconds"] > limit:
+        raise Refused(
+            f"{inv} has spent {spent:.0f}s of {limit:.0f}s; "
+            f"{plan['budget_seconds']:.0f}s more does not fit"
+        )
 
 
 def evaluate_ready(world, req, now, when):
@@ -653,7 +669,10 @@ def evaluate_ready(world, req, now, when):
             raise Refused(f"claim {req['claim']} is not a workstation queue claim")
         if not names_recipe(claim, recipe):
             raise Refused(f"claim {req['claim']} does not name {recipe}")
-    open_flag = _matching_open_flag(world, req["claim"], recipe, claim)
+    # a flag naming the programme also holds every one of its investigations
+    open_flag = _matching_open_flag(world, req["claim"], recipe, claim) or (
+        _matching_open_flag(world, programme, recipe, claim) if investigation else None
+    )
     if open_flag:
         raise Refused(f"open flag {open_flag} blocks {req['claim']}/{recipe}")
     lease = world.lease(req["claim"])

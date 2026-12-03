@@ -2325,7 +2325,7 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                 sidecar_status = "ok"
             else:
                 sidecar_status = "mismatch"
-    commits, others, completeness = set(), set(), None
+    commits, others, labelled, completeness = set(), set(), set(), None
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
         for member in tf.getmembers():
             if not member.isfile():
@@ -2338,14 +2338,17 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                     commits.update(re.findall(r"\b[0-9a-f]{40}\b", text))
                     for line in text.splitlines():
                         parts = line.strip().split()
+                        shas = re.findall(r"\b[0-9a-f]{40}\b", line)
                         if len(parts) >= 2 and parts[0].rstrip(":") in NON_CANDIDATE_ROLES:
-                            others.update(re.findall(r"\b[0-9a-f]{40}\b", line))
+                            others.update(shas)
+                        else:  # a bare SHA or a head/candidate/recipe line speaks for the run
+                            labelled.update(shas)
             elif name == "completeness.json":
                 fh = tf.extractfile(member)
                 try:
                     completeness = json.loads(fh.read().decode("utf-8", errors="replace")) if fh else {}
                 except ValueError:
-                    completeness = {}
+                    raise ValueError(f"malformed completeness.json in {rel_path}") from None
             elif name == "provenance.json":
                 fh = tf.extractfile(member)
                 if fh is not None:
@@ -2355,14 +2358,14 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                             val = data.get(key)
                             if isinstance(val, str) and re.fullmatch(r"[0-9a-f]{40}", val.lower()):
                                 commits.add(val.lower())
-    # a SHA recorded only under a baseline/base/reference role never speaks for the run
-    candidates = {c for c in commits if c not in others}
+    # a SHA recorded only under a baseline/base/reference role never speaks for the run (an A/A
+    # bundle whose head is also its base still does)
+    candidates = {c for c in commits if c not in others or c in labelled}
     final = None
     if completeness is not None:
-        try:
-            final = _lifecycle_module().bundle_is_final(completeness)
-        except ValueError:
-            final = False
+        # a malformed or contradictory record is unknown evidence, never absence: raise, and the
+        # queue reading fails closed (unknown) rather than offering the pin as supply again
+        final = _lifecycle_module().bundle_is_final(completeness)
     return {
         "commits": commits,
         "candidates": candidates,
@@ -2779,8 +2782,8 @@ def _workstation_pressure(
     if result["review_ready"] or result["actionable"]:
         result["active"] = True
         result["status_note"] = (
-            "active (cooperative attempts pending with no fresh entry: at most one short "
-            "experiment, at most one batch long, between their batches; declared priorities unchanged)"
+            "active (cooperative attempts pending with no fresh entry: attract at most one "
+            "experiment, preferably no longer than one of their batches; declared priorities unchanged)"
             if one_short
             else "active (derived effective P1 for shortest eligible path; declared claim priorities unchanged)"
         )
