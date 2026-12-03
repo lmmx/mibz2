@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": null,
   "custodian": "98cc2c9c86d77b38",
   "custody_deadline": "2026-12-03T01:24:58Z",
   "mode": "swarm",
-  "reason": "checkpoint 01:18Z: peer 2 running, screen hold live, registration PR merged; 1 remains",
+  "reason": "final 01:25Z: both peers departed and archived (unpushed false, holds released). Repair #2404 merged; screen registered #2408, queued #2421, i9 verdicts #2422 (2391 TRANSFERS, 2392 REGRESSES). No custody remains.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-02T23:24:58Z",
-  "state": "launching",
+  "state": "stopped",
   "unarchived": null,
-  "updated_at": "2026-12-03T01:18:16Z"
+  "updated_at": "2026-12-03T01:25:32Z"
 }
