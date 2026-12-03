@@ -1,10 +1,10 @@
 //! Research only (`ideal-construction`): lock-free factor C of the ideal-parts oracles.
 //!
 //! Records Open's built structures (`Kernel::construct_capped`: `edges[..m]`, `extra`,
-//! `spelling`, `inline16`, `lens` with the 256 literal slots pre-populated, `predecessor`, `m`,
+//! `spelling`, `inline16` (length in each entry's last byte) with the 256 literal slots pre-populated, `predecessor`, `m`,
 //! `mark`, `bits`) by block index during a `Record` pass, sharing repeated blocks across streams.
 //! Entering `Replay` freezes the store into a lock-free `OnceLock` snapshot; `with_built` borrows
-//! `&Built` directly for emission (`spelling`, `inline16`, `lens`, `extra` zero-copy; when
+//! `&Built` directly for emission (`spelling`, `inline16`, `extra` zero-copy; when
 //! `lanes::fits`, `edges[..m]` is copied into the worker's own `Kernel::edges` scratch so
 //! `lanes::walk` can tag and clear its anchors in place, with the copy time reported in
 //! [`PhaseStats`]).
@@ -106,7 +106,6 @@ pub(crate) struct Built {
     pub(crate) extra: Box<[u32]>,
     pub(crate) spelling: Box<[u8]>,
     pub(crate) inline16: Box<[[u8; INLINE]]>,
-    pub(crate) lens: Box<[u8]>,
 }
 
 enum Entry {
@@ -127,7 +126,6 @@ impl Built {
         extra: &[u32],
         spelling: &[u8],
         inline16: &[[u8; INLINE]],
-        lens: &[u8],
     ) -> bool {
         self.n == n
             && self.m == m
@@ -138,7 +136,6 @@ impl Built {
             && *self.extra == *extra
             && *self.spelling == *spelling
             && *self.inline16 == *inline16
-            && *self.lens == *lens
     }
 
     fn byte_size(&self) -> u64 {
@@ -147,7 +144,6 @@ impl Built {
             + (self.extra.len() * std::mem::size_of::<u32>()) as u64
             + self.spelling.len() as u64
             + (self.inline16.len() * INLINE) as u64
-            + self.lens.len() as u64
     }
 }
 
@@ -162,7 +158,6 @@ fn hash_built(
     extra: &[u32],
     spelling: &[u8],
     inline16: &[[u8; INLINE]],
-    lens: &[u8],
 ) -> u64 {
     let mut h = Fnv1a::new();
     h.bytes(&[1]);
@@ -191,8 +186,6 @@ fn hash_built(
     for w in inline16 {
         h.bytes(w);
     }
-    h.bytes(&(lens.len() as u64).to_le_bytes());
-    h.bytes(lens);
     h.finish()
 }
 
@@ -364,7 +357,6 @@ pub(crate) fn record_built(
     extra: &[u32],
     spelling: &[u8],
     inline16: &[[u8; INLINE]],
-    lens: &[u8],
 ) {
     let h = hash_built(
         n,
@@ -376,7 +368,6 @@ pub(crate) fn record_built(
         extra,
         spelling,
         inline16,
-        lens,
     );
     let mut g = STORE.write().unwrap_or_else(|e| e.into_inner());
     let st = g.get_or_insert_with(Store::default);
@@ -393,7 +384,6 @@ pub(crate) fn record_built(
                     extra,
                     spelling,
                     inline16,
-                    lens,
                 ),
                 Entry::Refused => false,
             })
@@ -410,7 +400,6 @@ pub(crate) fn record_built(
             extra: extra.into(),
             spelling: spelling.into(),
             inline16: inline16.into(),
-            lens: lens.into(),
         };
         st.bytes += built.byte_size();
         let e = Arc::new(Entry::Built(built));
@@ -434,7 +423,6 @@ pub(crate) fn record_built(
                     extra,
                     spelling,
                     inline16,
-                    lens,
                 ),
                 Entry::Refused => false,
             };

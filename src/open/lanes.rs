@@ -25,7 +25,7 @@
 
 #![forbid(unsafe_code)]
 
-use super::{emit, long_word, repeat, INLINE, LONG};
+use super::{emit, long_word, repeat, INLINE, LEN, LONG};
 
 #[cfg(test)]
 thread_local! {
@@ -128,7 +128,6 @@ struct Walk<'a> {
     edges: &'a [u32],
     spelling: &'a [u8],
     inline: &'a [[u8; INLINE]],
-    lens: &'a [u8],
     bits: u32,
     mask: u32,
     arena: &'a mut Arena,
@@ -165,10 +164,11 @@ impl Walk<'_> {
     fn word(&mut self, lane: &mut Lane, edge: u32) {
         let code = (edge >> self.bits) as usize;
         lane.j = edge & self.mask;
-        let len = self.lens[code];
+        let entry = &self.inline[code];
+        let len = entry[LEN];
         let o = usize::from(lane.off);
         if len != LONG && o <= SLAB - INLINE {
-            lane.slab[o..o + INLINE].copy_from_slice(&self.inline[code]);
+            lane.slab[o..o + INLINE].copy_from_slice(entry);
             lane.off = (o + usize::from(len)) as u16;
         } else {
             self.spill_word(lane, code, len);
@@ -249,9 +249,7 @@ impl Walk<'_> {
     fn run<const K: usize>(&mut self, lanes: &mut [Lane]) -> bool {
         let lanes = &mut lanes[..K];
         let edges = self.edges;
-        let nw = self.lens.len().min(self.inline.len());
-        let lens = &self.lens[..nw];
-        let inline = &self.inline[..nw];
+        let inline = self.inline;
         let spelling = self.spelling;
         let (bits, mask) = (self.bits, self.mask);
         let mut j: [u32; K] = std::array::from_fn(|i| lanes[i].j);
@@ -269,13 +267,14 @@ impl Walk<'_> {
             for i in 0..K {
                 let code = (e[i] >> bits) as usize;
                 j[i] = e[i] & mask;
-                let len = lens[code];
+                let entry = &inline[code];
+                let len = entry[LEN];
                 let o = off[i];
                 if len != LONG && o <= SLAB - INLINE {
-                    lanes[i].slab[o..o + INLINE].copy_from_slice(&inline[code]);
+                    lanes[i].slab[o..o + INLINE].copy_from_slice(entry);
                     off[i] = o + usize::from(len);
                 } else if len == LONG {
-                    let word = long_word(&inline[code], spelling);
+                    let word = long_word(entry, spelling);
                     let wlen = word.len();
                     if wlen <= SLAB - o {
                         lanes[i].slab[o..o + wlen].copy_from_slice(word);
@@ -319,7 +318,6 @@ pub(super) fn walk(
     edges: &mut [u32],
     spelling: &[u8],
     inline: &[[u8; INLINE]],
-    lens: &[u8],
     n: usize,
     mark: u32,
     bits: u32,
@@ -346,7 +344,6 @@ pub(super) fn walk(
         edges,
         spelling,
         inline,
-        lens,
         bits,
         mask: (1 << bits) - 1,
         arena,
@@ -404,7 +401,7 @@ pub(super) fn walk(
         edges[a as usize] &= !TAG;
     }
     if bad {
-        emit(edges, &[], spelling, inline, lens, n, mark, bits, out);
+        emit(edges, &[], spelling, inline, n, mark, bits, out);
         return;
     }
 
@@ -486,7 +483,7 @@ pub(super) fn walk(
         cycle_bytes = cycle_bytes.saturating_add(usize::from(tail_span[usize::from(s)].1));
     }
     if cycle_bytes == 0 || cycle_bytes > n {
-        emit(edges, &[], spelling, inline, lens, n, mark, bits, out);
+        emit(edges, &[], spelling, inline, n, mark, bits, out);
         return;
     }
 
@@ -534,6 +531,7 @@ mod tests {
         let mut slot = [0u8; INLINE];
         slot[0..4].copy_from_slice(&(start as u32).to_ne_bytes());
         slot[4..8].copy_from_slice(&(len as u32).to_ne_bytes());
+        slot[LEN] = LONG;
         slot
     }
 
@@ -629,16 +627,10 @@ mod tests {
 
         let mut spelling = Vec::new();
         let mut inline = Vec::new();
-        let mut lens = Vec::new();
 
-        let mut short1 = [0u8; INLINE];
-        short1[0] = b'A';
-        inline.push(short1);
-        lens.push(1u8);
-
-        let short16 = *b"0123456789abcdef";
-        inline.push(short16);
-        lens.push(INLINE as u8);
+        inline.push(super::super::short_slot(b"A"));
+        // the longest inline word: `PackedWord16` keeps its length in the last byte
+        inline.push(super::super::short_slot(b"0123456789abcde"));
 
         let mut push_long = |len: usize, seed: u8| {
             let start = spelling.len();
@@ -646,7 +638,6 @@ mod tests {
                 spelling.push(seed.wrapping_add((i * 31 + (i >> 5)) as u8));
             }
             inline.push(encode_long_slot(start, len));
-            lens.push(LONG);
         };
         push_long(2048, 0x10); // divides SLAB = 4096 evenly (2 * 2048 == 4096)
         push_long(2049, 0x40); // misaligned -> hits rem == wlen - 1 and short-tail spills
@@ -689,10 +680,11 @@ mod tests {
             let nxt = order[(pos + 1) % m];
             let code = codes[pos];
             edges[cur] = (code << bits) | (nxt as u32);
-            let w = if lens[code as usize] == LONG {
-                long_word(&inline[code as usize], &spelling)
+            let entry = &inline[code as usize];
+            let w = if entry[LEN] == LONG {
+                long_word(entry, &spelling)
             } else {
-                &inline[code as usize][..usize::from(lens[code as usize])]
+                &entry[..usize::from(entry[LEN])]
             };
             expected.extend_from_slice(w);
             n += w.len();
@@ -704,7 +696,7 @@ mod tests {
             out.clear();
             out.extend_from_slice(&[0xAA; 64]);
             walk(
-                &mut edges, &spelling, &inline, &lens, n, 0, bits, &mut arena, &mut out,
+                &mut edges, &spelling, &inline, n, 0, bits, &mut arena, &mut out,
             );
             assert_eq!(edges, edges_before, "tags must be cleared");
             assert_eq!(out.len(), n);
@@ -734,13 +726,8 @@ mod tests {
         let m = 512usize;
         let bits = 10;
         let inline: Vec<[u8; INLINE]> = (0..=255u8)
-            .map(|c| {
-                let mut v = [0; INLINE];
-                v[0] = c;
-                v
-            })
+            .map(|c| super::super::short_slot(&[c]))
             .collect();
-        let lens = vec![1u8; 256];
         let mut arena = Arena::default();
         let mut out = Vec::new();
         for shape in 0..3u32 {
@@ -756,17 +743,7 @@ mod tests {
                 .collect();
             let before = edges.clone();
             for n in [m, 3 * m, 100_000] {
-                walk(
-                    &mut edges,
-                    &[],
-                    &inline,
-                    &lens,
-                    n,
-                    0,
-                    bits,
-                    &mut arena,
-                    &mut out,
-                );
+                walk(&mut edges, &[], &inline, n, 0, bits, &mut arena, &mut out);
                 assert_eq!(out.len(), n);
                 assert_eq!(edges, before);
             }

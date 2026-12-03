@@ -112,7 +112,6 @@ pub struct Kernel {
     edges: Vec<u32>,
     extra: Vec<u32>,
     inline16: Vec<[u8; INLINE]>,
-    lens: Vec<u8>,
     lanes: lanes::Arena,
 }
 
@@ -564,12 +563,7 @@ impl Kernel {
                 self.trace(x, first[a] + all[a], a as u8, &mut k, &mut stats);
             }
             assert_eq!(k, m);
-            inline_words(
-                &self.spelling,
-                &self.offsets,
-                &mut self.inline16,
-                &mut self.lens,
-            );
+            inline_words(&self.spelling, &self.offsets, &mut self.inline16);
             cursors
         };
         stats.bands = self.bands.len();
@@ -579,7 +573,7 @@ impl Kernel {
             self.edges.fill(0xA5A5_A5A5);
         }
         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
-        let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
+        let wide = self.inline16.len() - 1 > (u32::MAX >> bits) as usize;
         // (the memory diet) `edges` keeps its length: its rows from `m` are stale, and its
         // first `m` are all written below (the bands partition the retained ranks)
         if self.edges.len() < m as usize {
@@ -592,7 +586,7 @@ impl Kernel {
         stats.table_bytes = 4 * (m as usize + self.extra.len());
         self.predecessor = None;
         // Default open walk: a block the bounded-slab four-lane walk takes keeps forward links
-        let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+        let xor = !lanes::fits(wide, self.inline16.len(), m, bits);
         if QUEUE && !wide && m >= 65_536 && xor {
             self.predecessor = Some(wire_xor_edges::<CHUNK, STRIDE>(
                 out,
@@ -689,7 +683,7 @@ impl Kernel {
                         let m = b.m as usize;
                         debug_assert_eq!(b.edges.len(), m);
                         if b.predecessor.is_none()
-                            && lanes::fits(!b.extra.is_empty(), b.lens.len(), b.m, b.bits)
+                            && lanes::fits(!b.extra.is_empty(), b.inline16.len(), b.m, b.bits)
                         {
                             let t_copy = std::time::Instant::now();
                             if self.edges.len() < m {
@@ -703,7 +697,6 @@ impl Kernel {
                                 &mut self.edges[..m],
                                 &b.spelling,
                                 &b.inline16,
-                                &b.lens,
                                 n,
                                 b.mark,
                                 b.bits,
@@ -724,7 +717,6 @@ impl Kernel {
                                 &b.extra,
                                 &b.spelling,
                                 &b.inline16,
-                                &b.lens,
                                 n,
                                 b.mark,
                                 b.bits,
@@ -790,7 +782,6 @@ impl Kernel {
                         &self.extra,
                         &self.spelling,
                         &self.inline16,
-                        &self.lens,
                     ),
                     None => crate::ideal::construction::record_refused(idx),
                 }
@@ -802,7 +793,7 @@ impl Kernel {
     /// The walk from the marked row using the constructed dictionary: the block's bytes into `out`
     fn walk(&mut self, n: usize, m: usize, mark: u32, bits: u32, out: &mut Vec<u8>) {
         let use_lanes = self.predecessor.is_none()
-            && lanes::fits(!self.extra.is_empty(), self.lens.len(), m as u32, bits);
+            && lanes::fits(!self.extra.is_empty(), self.inline16.len(), m as u32, bits);
         #[cfg(feature = "ideal-construction")]
         let t_walk = std::time::Instant::now();
         if use_lanes {
@@ -810,7 +801,6 @@ impl Kernel {
                 &mut self.edges[..m],
                 &self.spelling,
                 &self.inline16,
-                &self.lens,
                 n,
                 mark,
                 bits,
@@ -824,7 +814,6 @@ impl Kernel {
                 &self.extra,
                 &self.spelling,
                 &self.inline16,
-                &self.lens,
                 n,
                 mark,
                 bits,
@@ -928,17 +917,16 @@ fn walk_slices(
     extra: &[u32],
     spelling: &[u8],
     inline16: &[[u8; INLINE]],
-    lens: &[u8],
     n: usize,
     mark: u32,
     bits: u32,
     out: &mut Vec<u8>,
 ) {
     if let Some(before) = predecessor {
-        emit_bidirectional(edges, spelling, inline16, lens, n, mark, before, bits, out);
+        emit_bidirectional(edges, spelling, inline16, n, mark, before, bits, out);
         return;
     }
-    emit(edges, extra, spelling, inline16, lens, n, mark, bits, out);
+    emit(edges, extra, spelling, inline16, n, mark, bits, out);
 }
 
 /// Rows a thin run may have, as retained ranks (the arm `Open<16, true, true>` measured on the
@@ -1409,16 +1397,34 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
     }
 }
 
-/// The bytes of a code's word kept inline, and the longest word kept whole there
+/// A code's dictionary entry (`PackedWord16`, #2396/#2435): the word's bytes, zero padded,
+/// with its length in the last byte, so the walk reads one 16-byte line per word and no
+/// separate length array. `INLINE` is also the width of every short word's copy.
 const INLINE: usize = 16;
-/// `lens` of a word longer than `INLINE`: its bytes are read from `spelling` (the cold path)
+/// The entry byte holding the word's length: `1..=SHORT`, or `LONG`
+const LEN: usize = INLINE - 1;
+/// The longest word kept inline (the length byte takes the entry's last byte)
+const SHORT: usize = INLINE - 1;
+/// The length byte of a word longer than `SHORT`: its bytes are read from `spelling` (the cold
+/// path)
 const LONG: u8 = u8::MAX;
 
-/// Long words use their otherwise unused inline slot for two spelling offsets.
+/// A short word's entry: its bytes, zero padded, and its length in the last byte.
+#[inline(always)]
+fn short_slot(word: &[u8]) -> [u8; INLINE] {
+    debug_assert!(!word.is_empty() && word.len() <= SHORT);
+    let mut slot = [0; INLINE];
+    slot[..word.len()].copy_from_slice(word);
+    slot[LEN] = word.len() as u8;
+    slot
+}
+
+/// Long words use their inline slot for two spelling offsets, tagged `LONG`.
 fn long_slot(start: u32, end: u32) -> [u8; INLINE] {
     let mut slot = [0; INLINE];
     slot[..4].copy_from_slice(&start.to_le_bytes());
     slot[4..8].copy_from_slice(&end.to_le_bytes());
+    slot[LEN] = LONG;
     slot
 }
 
@@ -1429,52 +1435,32 @@ fn long_word<'a>(slot: &[u8; INLINE], spelling: &'a [u8]) -> &'a [u8] {
 }
 
 /// Keep the literal entries across blocks and reserve exactly the new word count.
-fn begin_inline(words: usize, inline16: &mut Vec<[u8; INLINE]>, lens: &mut Vec<u8>) {
+fn begin_inline(words: usize, inline16: &mut Vec<[u8; INLINE]>) {
     if inline16.len() < 256 {
         inline16.clear();
-        inline16.extend((0..=255u8).map(|c| {
-            let mut v = [0; INLINE];
-            v[0] = c;
-            v
-        }));
-        lens.clear();
-        lens.resize(256, 1);
+        inline16.extend((0..=255u8).map(|c| short_slot(&[c])));
     }
     inline16.truncate(256);
-    lens.truncate(256);
     // (the memory diet) the table to its exact size, not doubled: 256 literals and the words
     inline16.reserve_exact(words);
-    lens.reserve_exact(words);
 }
 
 /// Build the tracing constructor's dictionary from its contiguous spellings.
-fn inline_words(
-    spelling: &[u8],
-    offsets: &[u32],
-    inline16: &mut Vec<[u8; INLINE]>,
-    lens: &mut Vec<u8>,
-) {
-    begin_inline(offsets.len() - 1, inline16, lens);
+fn inline_words(spelling: &[u8], offsets: &[u32], inline16: &mut Vec<[u8; INLINE]>) {
+    begin_inline(offsets.len() - 1, inline16);
     for w in offsets.windows(2) {
         let word = &spelling[w[0] as usize..w[1] as usize];
-        let mut v = [0; INLINE];
-        if word.len() <= INLINE {
-            v[..word.len()].copy_from_slice(word);
+        inline16.push(if word.len() <= SHORT {
+            short_slot(word)
         } else {
-            v = long_slot(w[0], w[1]);
-        }
-        inline16.push(v);
-        lens.push(if word.len() <= INLINE {
-            word.len() as u8
-        } else {
-            LONG
+            long_slot(w[0], w[1])
         });
     }
 }
 
 /// The walk over the retained rows from the marked one, each row's word appended; a cycle
 /// shorter than the block is repeated to `n` bytes (the journal's code, with Carbon cycle 2's
-/// `U16` emit). A word of at most 16 bytes is one unconditional 16-byte copy from `inline16`
+/// `U16` emit). A word of at most 15 bytes is one unconditional 16-byte copy from `inline16`
 /// at the cursor, which then advances by the word's length; a longer one is a slice copy from
 /// `spelling`. `out` is sized `n + 16` for the copies' overrun and truncated at the end. Its
 /// bytes from an earlier block are not cleared: every byte kept is written first.
@@ -1484,7 +1470,6 @@ fn emit(
     extra: &[u32],
     spelling: &[u8],
     inline16: &[[u8; INLINE]],
-    lens: &[u8],
     n: usize,
     mark: u32,
     bits: u32,
@@ -1506,13 +1491,14 @@ fn emit(
             extra[j as usize]
         } as usize;
         j = edge & mask;
-        let len = lens[code];
+        let entry = &inline16[code];
+        let len = entry[LEN];
         if len != LONG {
             // `at < n` here, so the copy ends within `n + 16`
-            out[at..at + INLINE].copy_from_slice(&inline16[code]);
+            out[at..at + INLINE].copy_from_slice(entry);
             at += usize::from(len);
         } else {
-            let word = long_word(&inline16[code], spelling);
+            let word = long_word(entry, spelling);
             let take = word.len().min(n - at);
             out[at..at + take].copy_from_slice(&word[..take]);
             at += take;
@@ -1533,7 +1519,6 @@ fn emit_bidirectional(
     edges: &[u32],
     spelling: &[u8],
     inline: &[[u8; INLINE]],
-    lens: &[u8],
     n: usize,
     mark: u32,
     before: u32,
@@ -1552,7 +1537,7 @@ fn emit_bidirectional(
         let ef = edges[front as usize];
         let cf = (ef >> bits) as usize;
         let single = front == back;
-        let lf = lens[cf];
+        let lf = inline[cf][LEN];
         if lf != LONG && hi - lo >= INLINE {
             out[lo..lo + INLINE].copy_from_slice(&inline[cf]);
             lo += usize::from(lf);
@@ -1571,7 +1556,7 @@ fn emit_bidirectional(
         }
         let eb = edges[back as usize];
         let cb = (eb >> bits) as usize;
-        let lb = lens[cb];
+        let lb = inline[cb][LEN];
         if lb != LONG && hi - lo >= INLINE {
             let shifted = u128::from_le_bytes(inline[cb]) << (8 * (INLINE - usize::from(lb)));
             out[hi - INLINE..hi].copy_from_slice(&shifted.to_le_bytes());

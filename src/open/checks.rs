@@ -75,8 +75,12 @@ fn audit<const INDUCE: bool, const QUEUE: bool>(
         };
         if c < 256 {
             assert_eq!(w, [c as u8]);
-        } else if k.lens[c as usize] != LONG {
-            assert_eq!(w, k.inline16[c as usize][..usize::from(k.lens[c as usize])]);
+        } else if k.inline16[c as usize][LEN] != LONG {
+            let entry = &k.inline16[c as usize];
+            assert!(usize::from(entry[LEN]) <= SHORT);
+            assert_eq!(w, entry[..usize::from(entry[LEN])]);
+            // zero padded, so equal words have equal entries
+            assert!(entry[usize::from(entry[LEN])..LEN].iter().all(|&b| b == 0));
         } else {
             assert_eq!(w, long_word(&k.inline16[c as usize], &k.spelling));
         }
@@ -191,7 +195,7 @@ fn emit_matches_reference() {
             .wrapping_add(1442695040888963407);
         ((seed >> 33) as usize) % below.max(1)
     };
-    let (mut inline16, mut lens) = (Vec::new(), Vec::new());
+    let mut inline16 = Vec::new();
     let mut out = Vec::new();
     let (mut cases, mut panics) = (0usize, 0usize);
     for _ in 0..200_000 {
@@ -245,9 +249,9 @@ fn emit_matches_reference() {
         out.clear();
         out.resize(next(2 * n + 40), 0xA5);
         let got = catch_unwind(AssertUnwindSafe(|| {
-            inline_words(&spelling, &offsets, &mut inline16, &mut lens);
+            inline_words(&spelling, &offsets, &mut inline16);
             emit(
-                &edges, &extra, &spelling, &inline16, &lens, n, mark, bits, &mut out,
+                &edges, &extra, &spelling, &inline16, n, mark, bits, &mut out,
             );
         }))
         .ok()
@@ -317,7 +321,7 @@ fn dictionary_reuse_matches_each_blocks_plain_inverse() {
         let stats = kernel.run::<true, true>(r.records(), l.len(), 53, LIMIT, &mut out);
         assert!(out == super::b5::plain(l, 53));
         if l.len() > 100 {
-            assert!(kernel.lens.len() - 256 < stats.words);
+            assert!(kernel.inline16.len() - 256 < stats.words);
         }
     }
 }
@@ -339,8 +343,7 @@ fn full_block_reserves_spelling_once() {
 #[test]
 fn two_ended_emission_meets_on_odd_even_and_singleton_cycles() {
     let mut inline = vec![];
-    let mut lens = vec![];
-    begin_inline(0, &mut inline, &mut lens);
+    begin_inline(0, &mut inline);
     for cycle in 1..=7usize {
         let n = 73;
         let bits = 4;
@@ -354,7 +357,6 @@ fn two_ended_emission_meets_on_odd_even_and_singleton_cycles() {
             &edges,
             &[],
             &inline,
-            &lens,
             n,
             0,
             (cycle - 1) as u32,

@@ -10,7 +10,7 @@
 //! word), six otherwise (`Wide`). The two lists are linked as the nodes are made, with no
 //! staging lists. After the elimination a node's side-1 links, read once more by the walk
 //! along the bottom, give way to its bottom coordinate.
-use super::{begin_inline, Band, Counts, Kernel, Strip, INLINE, LONG};
+use super::{begin_inline, Band, Counts, Kernel, Strip, INLINE, LEN, LONG, SHORT};
 
 /// A node's links in the arena
 trait Links {
@@ -470,9 +470,12 @@ impl<L: Links> Elim<'_, L> {
         let id = word & ID_MASK;
         let height = (word >> ID_BITS) as usize;
 
-        if height < INLINE {
+        // `PackedWord16`: a word of at most `SHORT` bytes is inline with its length in the
+        // entry's last byte; a 16-byte word, like every longer one, is spelled
+        if height < SHORT {
             let mut bytes = self.short_payload(id).to_le_bytes();
             bytes[height] = byte;
+            bytes[LEN] = (height + 1) as u8;
             (bytes, (height + 1) as u8)
         } else {
             let start = spelling.len() as u32;
@@ -516,7 +519,6 @@ struct Dictionary<'a> {
     pairs: &'a mut [u32],
     contents: &'a mut [u32],
     inline16: &'a mut Vec<[u8; INLINE]>,
-    lens: &'a mut Vec<u8>,
     spelling: &'a mut Vec<u8>,
     stack: &'a mut Vec<u32>,
 }
@@ -534,10 +536,12 @@ impl Dictionary<'_> {
         }
 
         let start = self.spelling.len();
-        let memoized = handle >> ID_BITS >= INLINE as u32 && e.a[e.rule(id) + 3] != u32::MAX;
+        // Spelling a short rule (a 15-byte word) or a memoized one adds no memo entries, so a
+        // duplicate's spelling can be dropped whole
+        let memoized = handle >> ID_BITS < INLINE as u32 || e.a[e.rule(id) + 3] != u32::MAX;
         let (entry, len) = e.inline_word(handle, byte, self.stack, self.spelling);
         if self.contents.is_empty() {
-            return self.insert(entry, len);
+            return self.insert(entry);
         }
         let bytes = if len == LONG {
             &self.spelling[start..]
@@ -547,7 +551,7 @@ impl Dictionary<'_> {
         let index = spelling_hash(&entry, len, bytes) as usize & (self.contents.len() - 1);
         let old = self.contents[index] as usize;
         let same = old != 0
-            && self.lens[old] == len
+            && self.inline16[old][LEN] == len
             && if len == LONG {
                 super::long_word(&self.inline16[old], self.spelling) == bytes
             } else {
@@ -565,7 +569,7 @@ impl Dictionary<'_> {
             }
             old as u32
         } else {
-            let code = self.insert(entry, len);
+            let code = self.insert(entry);
             self.contents[index] = code;
             code
         };
@@ -574,10 +578,9 @@ impl Dictionary<'_> {
         code
     }
 
-    fn insert(&mut self, entry: [u8; INLINE], len: u8) -> u32 {
-        let code = self.lens.len() as u32;
+    fn insert(&mut self, entry: [u8; INLINE]) -> u32 {
+        let code = self.inline16.len() as u32;
         self.inline16.push(entry);
-        self.lens.push(len);
         code
     }
 }
@@ -660,7 +663,6 @@ impl Kernel {
             spelling,
             edges,
             inline16,
-            lens,
             ..
         } = self;
         let nodes_words = L::STRIDE * most;
@@ -797,12 +799,11 @@ impl Kernel {
             nodes,
             _links: std::marker::PhantomData,
         };
-        begin_inline(if n >= 65_536 { 1536 } else { 0 }, inline16, lens);
+        begin_inline(if n >= 65_536 { 1536 } else { 0 }, inline16);
         let mut dictionary = Dictionary {
             pairs,
             contents,
             inline16,
-            lens,
             spelling,
             stack: &mut endpoint.stack,
         };
@@ -852,7 +853,9 @@ impl Kernel {
 
 #[cfg(feature = "a6b-endpoint-redesign")]
 mod redesign {
-    use super::super::{begin_inline, long_slot, long_word, Band, Counts, Kernel, INLINE, LONG};
+    use super::super::{
+        begin_inline, long_slot, long_word, Band, Counts, Kernel, INLINE, LEN, LONG, SHORT,
+    };
     #[cfg(test)]
     use super::Clobber;
     use super::{CERTIFIED_WIDTH, NARROW_NODES};
@@ -1481,30 +1484,41 @@ mod redesign {
         rules: &mut [[u32; 4]],
         gen_cache: &mut GenCache,
         inline16: &mut Vec<[u8; INLINE]>,
-        lens: &mut Vec<u8>,
         spelling: &mut Vec<u8>,
         stack: &mut Vec<u32>,
     ) -> u32 {
         let tag = (word >> 120) as u32;
-        if tag < 16 {
-            let entry_u128 = (word & U128_PAYLOAD_MASK) | (u128::from(byte) << (8 * tag));
+        if tag < SHORT as u32 {
+            // `PackedWord16`: the length rides in the entry's last byte
             let len = (tag + 1) as u8;
+            let entry_u128 = (word & U128_PAYLOAD_MASK)
+                | (u128::from(byte) << (8 * tag))
+                | (u128::from(len) << (8 * LEN));
             let idx = (short_u128_hash(entry_u128, len) as usize) & (GEN_CONTENT_SLOTS - 1);
             let g = gen_cache.content_gen;
             let slot = gen_cache.contents[idx];
             if (slot >> 16) == g {
                 let old = (slot & 0xFFFF) as usize;
-                if lens[old] == len && u128::from_le_bytes(inline16[old]) == entry_u128 {
+                // equal entries have equal lengths: the length is the entry's last byte
+                if u128::from_le_bytes(inline16[old]) == entry_u128 {
                     return old as u32;
                 }
             }
-            let code = lens.len() as u32;
+            let code = inline16.len() as u32;
             inline16.push(entry_u128.to_le_bytes());
-            lens.push(len);
             if code < 65_536 {
                 gen_cache.contents[idx] = (g << 16) | code;
             }
             code
+        } else if tag < 16 {
+            dict_code_inline_long(
+                word & U128_PAYLOAD_MASK,
+                tag,
+                byte,
+                gen_cache,
+                inline16,
+                spelling,
+            )
         } else {
             dict_code_rule_long(
                 word as u32,
@@ -1512,11 +1526,46 @@ mod redesign {
                 rules,
                 gen_cache,
                 inline16,
-                lens,
                 spelling,
                 stack,
             )
         }
+    }
+
+    /// A 15-byte inline payload and its retained byte: a 16-byte word, which `PackedWord16`
+    /// spells (the entry's last byte holds the length). It adds no rule memo, so a duplicate's
+    /// spelling is dropped whole.
+    #[cold]
+    #[inline(never)]
+    fn dict_code_inline_long(
+        payload: u128,
+        tag: u32,
+        byte: u8,
+        gen_cache: &mut GenCache,
+        inline16: &mut Vec<[u8; INLINE]>,
+        spelling: &mut Vec<u8>,
+    ) -> u32 {
+        let start = spelling.len();
+        spelling.extend_from_slice(&payload.to_le_bytes()[..tag as usize]);
+        spelling.push(byte);
+        let end = spelling.len();
+        let bytes = &spelling[start..end];
+        let idx = (long_bytes_hash(bytes) as usize) & (GEN_CONTENT_SLOTS - 1);
+        let g = gen_cache.content_gen;
+        let slot = gen_cache.contents[idx];
+        if (slot >> 16) == g {
+            let old = (slot & 0xFFFF) as usize;
+            if inline16[old][LEN] == LONG && long_word(&inline16[old], spelling) == bytes {
+                spelling.truncate(start);
+                return old as u32;
+            }
+        }
+        let code = inline16.len() as u32;
+        inline16.push(long_slot(start as u32, end as u32));
+        if code < 65_536 {
+            gen_cache.contents[idx] = (g << 16) | code;
+        }
+        code
     }
 
     #[cold]
@@ -1528,7 +1577,6 @@ mod redesign {
         rules: &mut [[u32; 4]],
         gen_cache: &mut GenCache,
         inline16: &mut Vec<[u8; INLINE]>,
-        lens: &mut Vec<u8>,
         spelling: &mut Vec<u8>,
         stack: &mut Vec<u32>,
     ) -> u32 {
@@ -1554,7 +1602,7 @@ mod redesign {
         let slot = gen_cache.contents[idx];
         if (slot >> 16) == g {
             let old = (slot & 0xFFFF) as usize;
-            if lens[old] == LONG && long_word(&inline16[old], spelling) == bytes {
+            if inline16[old][LEN] == LONG && long_word(&inline16[old], spelling) == bytes {
                 if memoized {
                     spelling.truncate(start);
                 } else {
@@ -1569,9 +1617,8 @@ mod redesign {
             }
         }
 
-        let code = lens.len() as u32;
+        let code = inline16.len() as u32;
         inline16.push(entry);
-        lens.push(LONG);
         if code < 65_536 {
             gen_cache.contents[idx] = (g << 16) | code;
         }
@@ -1600,7 +1647,6 @@ mod redesign {
                 spelling,
                 edges,
                 inline16,
-                lens,
                 ..
             } = self;
             let strips_raw = &edges[..3 * ns];
@@ -1640,7 +1686,7 @@ mod redesign {
 
             assign_bottom_soa_64k(&mut soa.links, &soa.widths, stats.retained as u32);
             redesign.gen_cache.next_block();
-            begin_inline(if n >= 65_536 { 1536 } else { 0 }, inline16, lens);
+            begin_inline(if n >= 65_536 { 1536 } else { 0 }, inline16);
 
             let mut cursors = [0usize; 256];
             let links = &*soa.links;
@@ -1688,7 +1734,6 @@ mod redesign {
                             rules,
                             &mut redesign.gen_cache,
                             inline16,
-                            lens,
                             spelling,
                             &mut endpoint.stack,
                         )
@@ -1730,13 +1775,12 @@ mod tests {
             nodes: 0,
             _links: std::marker::PhantomData,
         };
-        let (mut inline, mut lens) = (vec![], vec![]);
-        begin_inline(0, &mut inline, &mut lens);
+        let mut inline = vec![];
+        begin_inline(0, &mut inline);
         let mut dict = Dictionary {
             pairs: &mut [0; 2048],
             contents: &mut [0; 1],
             inline16: &mut inline,
-            lens: &mut lens,
             spelling: &mut vec![],
             stack: &mut vec![],
         };
@@ -1857,8 +1901,11 @@ mod tests {
             let start = spelling.len();
             let (inline, len) = e.inline_word(handle, 255, &mut stack, &mut spelling);
             let want: Vec<_> = (1..=n).chain([255]).collect();
-            if n < 16 {
+            // `PackedWord16`: at most `SHORT` bytes inline, the length in the last byte; a
+            // 16-byte word (n = 15) is spelled like every longer one
+            if usize::from(n) < SHORT {
                 assert_eq!(&inline[..usize::from(len)], want);
+                assert_eq!(inline[LEN], len);
                 assert_eq!(spelling.len(), 0);
             } else {
                 assert_eq!(len, LONG);

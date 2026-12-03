@@ -24,7 +24,8 @@ fn construct(k: &mut Kernel, l: &[u8], p: u32, spirals: Option<bool>) -> Built {
         .collect();
     let mut words = Vec::new();
     let mut ends = Vec::new();
-    for (i, &len) in k.lens[256..].iter().enumerate() {
+    for (i, entry) in k.inline16[256..].iter().enumerate() {
+        let len = entry[LEN];
         if len == LONG {
             words.extend_from_slice(long_word(&k.inline16[256 + i], &k.spelling));
         } else {
