@@ -9,6 +9,3 @@ key = "packed32-long-i9-transfer--recipe-checks"
 next = "Verify applicable exact-head checks and input-equivalent heavy jobs, merge recipe, set and verify ready signal, then queue once"
 priority = 1
 state = "waiting"
-waiter_holder = "codex-peer3"
-waiter_session = "9d82734527fb"
-waiter_until = 1796301957
