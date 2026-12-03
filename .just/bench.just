@@ -2272,3 +2272,7 @@ bench-ideal-screen:
     }
     trap finish EXIT
     python3 bench/ideal_screen.py run "$out"
+
+# Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
+bench-column-direct-transfer:
+    bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

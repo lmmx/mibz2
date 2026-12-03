@@ -6,8 +6,9 @@ needs = ["shell", "rust", "repo-write"]
 priority = 1
 status = "open"
 pr = 0
-owned_paths = [".just/bench.just", "bench/column-direct-transfer/", "docs/journal/2026-12-03-column-direct-transfer/"]
-mechanisms = ["column-direct-physical-transfer"]
+recipe = "bench-column-direct-transfer"
+owned_paths = [".just/bench.just", "bench/column-direct-transfer/", "docs/journal/2026-12-03-column-direct-transfer/", "bench/workstation-queue.txt"]
+mechanisms = ["column-direct-physical-transfer", "workstation-queue"]
 needs_louis = ""
 question = """
 Does #2384's A1_stream_fix ColumnDirect bailout retain a primary elapsed wall gain
