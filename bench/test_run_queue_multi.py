@@ -322,15 +322,16 @@ exit 0
         turns = log.read_text().splitlines()
         self.assertEqual(
             turns[:9],
+            # admission versus advancement: A1 B1 A2 C1 B2 D1 A3 E1 B3
             [
                 "long-a",
                 "long-b",
+                "long-a",
                 "short0",
-                "long-a",
-                "short1",
                 "long-b",
-                "short2",
+                "short1",
                 "long-a",
+                "short2",
                 "long-b",
             ],
         )
@@ -339,6 +340,149 @@ exit 0
         self.assertLess(
             max(i for i, name in enumerate(turns) if name == "long-b"), turns.index("short6")
         )
+
+    # A waiter stand-in for the cooperative lifecycle: coop-* recipes yield (exit 75, resumable
+    # marker) until their COOP_BATCHES-th turn; FAKE_HOOK runs after every turn with the recipe
+    # and its turn number, to publish arrivals or holds mid-run.
+    COOP_WAITER = r"""#!/bin/bash
+recipe=$1
+mark="$XDG_STATE_HOME/alpha/workstation/ran/$recipe-$WORKSTATION_EXPECTED_PIN"
+mkdir -p "$mark"
+echo "$recipe" >> "$BATCH_LOG"
+n=$(cat "$mark/count" 2>/dev/null || echo 0); n=$((n+1)); echo "$n" > "$mark/count"
+[[ -f $mark/receipt ]] || echo "$recipe/20261203T170000Z-${WORKSTATION_EXPECTED_PIN:0:12} 2026-12-03T17:00:00Z" > "$mark/receipt"
+[[ -n ${FAKE_HOOK:-} ]] && (cd "$QUEUE_DEV" && bash "$FAKE_HOOK" "$recipe" "$n")
+if [[ $recipe == coop-* ]] && ((n < ${COOP_BATCHES:-3})); then touch "$mark/resumable"; exit 75; fi
+rm -f "$mark/resumable"
+exit 0
+"""
+
+    def coop_queue(self, lines, ready, receipts=False):
+        (self.a.dev / "bench/await-submit.sh").write_text(self.COOP_WAITER)
+        meta = "# repo: lmmx/alpha\n" + ("# receipts: evidence\n" if receipts else "")
+        (self.a.dev / "bench/workstation-queue.txt").write_text(meta + "\n".join(lines) + "\n")
+        if receipts:
+            shutil.copy(HERE / "receipt.sh", self.a.dev / "bench" / "receipt.sh")
+        self.a.head = self.a.commit("queue")
+        self.a.ready(*ready)
+
+    def coop_run(self, hook="", **env):
+        log = self.tmp / "turns"
+        log.unlink(missing_ok=True)
+        hook_file = self.tmp / "hook.sh"
+        hook_file.write_text(hook)
+        r = self.run_queue(
+            "--repo", str(self.a.ws), BATCH_LOG=str(log), QUEUE_DEV=str(self.a.dev),
+            FAKE_HOOK=str(hook_file) if hook else "", **env,
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return (log.read_text().splitlines() if log.exists() else []), r.stdout
+
+    ARRIVE = r"""recipe=$1 n=$2
+arrive() {
+  sed -i "\$a $1 master cooperative arrival" bench/workstation-queue.txt
+  git add . && git commit -qm "arrival $1" && git push -q origin HEAD:master
+  git tag "ready/$1" && git push -q origin "ready/$1"
+}
+"""
+
+    def test_fresh_cooperative_arrivals_cannot_starve_pending_work(self):
+        # Fifth-assessment counterexample: each fresh arrival yields. Previously every yield
+        # restored the fresh allowance (A1 F1 F2 F3 F4 ...); now A advances every other turn.
+        hook = self.ARRIVE + r"""
+if ((n == 1)); then
+  case $recipe in
+    coop-a) arrive coop-f1 ;;
+    coop-f[1-3]) arrive "coop-f$(( ${recipe#coop-f} + 1 ))" ;;
+  esac
+fi
+"""
+        self.coop_queue(["coop-a master long cooperative"], ["coop-a"])
+        turns, _ = self.coop_run(hook)
+        self.assertEqual(turns[:7], ["coop-a", "coop-f1", "coop-a", "coop-f2", "coop-f1", "coop-f3", "coop-a"])
+        for name in ("coop-a", "coop-f1", "coop-f2", "coop-f3", "coop-f4"):
+            self.assertEqual(turns.count(name), 3, turns)
+        # between two fresh admissions while work is pending there is always an advancement
+        firsts = [i for i, t in enumerate(turns) if turns[:i].count(t) == 0]
+        for x, y in zip(firsts[1:], firsts[2:]):
+            self.assertGreater(y - x, 1, turns)
+
+    def test_short_estimate_preferred_at_boundary_with_passover_bound(self):
+        lines = [
+            "coop-a master long cooperative",
+            "unknown1 master no estimate",
+            "long1 master expect=60m long atomic",
+            "short1 master expect=2m short",
+        ]
+        ready = ["coop-a", "unknown1", "long1", "short1"]
+        self.coop_queue(lines, ready)
+        turns, _ = self.coop_run()
+        self.assertEqual(turns, ["coop-a", "short1", "coop-a", "long1", "coop-a", "unknown1"])
+        # a lower bound on pass-overs: the unknown (long) estimate goes first once passed over
+        for d in ("alpha",):
+            shutil.rmtree(self.state / d / "workstation" / "ran")
+        self.a.head = self.a.commit("again")
+        self.a.ready(*ready)
+        turns, _ = self.coop_run(RUN_QUEUE_MAX_PASSOVER="1")
+        self.assertEqual(turns, ["coop-a", "short1", "coop-a", "unknown1", "coop-a", "long1"])
+
+    def test_legacy_order_without_pending_cooperative_work(self):
+        self.coop_queue(["long1 master expect=60m a", "short1 master expect=1m b"], ["long1", "short1"])
+        turns, _ = self.coop_run()
+        self.assertEqual(turns, ["long1", "short1"])
+
+    def test_restart_reconstructs_pending_attempts_oldest_first(self):
+        self.coop_queue(
+            ["fresh-x master fresh", "coop-b master cooperative", "coop-a master cooperative"],
+            ["fresh-x", "coop-b", "coop-a"],
+        )
+        ran = self.state / "alpha/workstation/ran"
+        for i, name in enumerate(("coop-a", "coop-b")):  # a yielded before b, then the runner died
+            mark = ran / f"{name}-{self.a.head}"
+            mark.mkdir(parents=True)
+            (mark / "count").write_text("1")
+            (mark / "resumable").touch()
+            os.utime(mark / "resumable", (1_000_000 + i, 1_000_000 + i))
+        turns, out = self.coop_run()
+        self.assertIn("resuming pending cooperative attempt coop-a", out)
+        self.assertEqual(turns, ["coop-a", "fresh-x", "coop-b", "coop-a", "coop-b"])
+
+    def test_hold_between_batches_suspends_once_and_resumes_same_pin(self):
+        hook = r"""recipe=$1
+if [[ $recipe == short1 ]]; then git tag hold/coop-a && git push -q origin hold/coop-a; fi
+"""
+        self.coop_queue(
+            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+        )
+        turns, out = self.coop_run(hook)
+        self.assertEqual(turns, ["coop-a", "short1"])
+        self.assertIn("suspended between batches (held)", out)
+        attempt = f"coop-a/20261203T170000Z-{self.a.head[:12]}"
+        rec = json.loads(git(self.a.origin, "show", f"evidence:receipts/{attempt}/suspended.json"))
+        self.assertEqual((rec["reason"], rec["pin"]), ("held", self.a.head))
+        turns, out = self.coop_run()  # still held: no dispatch, no second receipt
+        self.assertEqual(turns, [])
+        self.assertNotIn("suspended between batches", out)
+        git(self.a.dev, "push", "-q", "origin", ":refs/tags/hold/coop-a", env=self.env)
+        git(self.a.dev, "tag", "-d", "hold/coop-a", env=self.env)
+        turns, out = self.coop_run()  # lifted: the same attempt resumes at the same pin
+        self.assertEqual(turns, ["coop-a", "coop-a"])
+        self.assertIn("resuming pending cooperative attempt coop-a", out)
+
+    def test_moved_ready_pin_suspends_pending_attempt(self):
+        hook = r"""recipe=$1
+if [[ $recipe == short1 ]]; then
+  git commit -q --allow-empty -m newer && git push -q origin HEAD:master
+  git tag -f ready/coop-a && git push -q -f origin ready/coop-a
+fi
+"""
+        self.coop_queue(
+            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+        )
+        turns, out = self.coop_run(hook)
+        self.assertIn("suspended between batches (moved)", out)
+        # the new pin is a new experiment: a fresh attempt, never the old one's batches
+        self.assertEqual(turns, ["coop-a", "short1", "coop-a", "coop-a", "coop-a"])
 
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")

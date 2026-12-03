@@ -126,8 +126,12 @@ indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3;
 
 # Per repository i: its checkout, name, state directory, origin's default branch, waiter
 # (a copy of its bench/await-submit.sh from that branch), queue entries, and this pass's to-do.
-R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=(); R_ATTEMPTED=()
-summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=() pending=() allowance=()
+R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=(); R_ATTEMPTED=(); R_QUEUE=()
+summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=() pending=() allowance=() passed=()
+# Cooperative boundaries (bench/cooperative/LIFECYCLE.md): a fresh entry chosen over another
+# fresh one may be passed over at most this many boundaries before it goes first.
+max_passover=${RUN_QUEUE_MAX_PASSOVER:-3}
+[[ $max_passover =~ ^[0-9]+$ ]] || { echo "RUN_QUEUE_MAX_PASSOVER must be a count"; exit 2; }
 label() { ((multi)) && printf '[%s] ' "${R_NAME[$1]}"; return 0; }
 refuse_repo() { say "REFUSED: $1"; summary+=("$1"); }
 
@@ -189,6 +193,7 @@ while data:
  print(r["recipe"],r["pin"])
  data=data[n:].strip()' <<<"$attempts") || return 1
   fi
+  R_QUEUE[i]=$queue
   R_ENTRIES[i]=$( { grep -v '^[[:space:]]*#' <<<"$queue" || true; } \
     | awk 'NF>=2 {a = "-"; for (k=3; k<=4 && k<=NF; k++) if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}')
 }
@@ -230,19 +235,26 @@ run_one() {
   cd "${R_DIR[i]}" || { summary+=("$(label "$i")$recipe: refused: could not enter ${R_DIR[i]}"); return 1; }
   [[ -z "$ready" ]] && ready=$(ready_of "$recipe" "$i")
   [[ -n "$ready" ]] && tried[$i $recipe-$ready]=1
+  local entry="$recipe $branch $args $ready" was_pending=0 had_pending=0
+  [[ -n ${pending[$i]:-} ]] && had_pending=1
+  grep -Fxq "$entry" <<<"${pending[$i]:-}" && was_pending=1
   say "== $(label "$i")$recipe ($branch)"
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
   WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
-  if ((rc == 75)) && [[ -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
-    unset 'tried[$i $recipe-$ready]'
-    previous=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]:-}" || true)
-    pending[$i]="${previous:+$previous$'\n'}$recipe $branch $args $ready"
-    allowance[$i]=1
-    ran=1
-  elif [[ -n ${pending[$i]:-} ]]; then
-    allowance[$i]=0
-    pending[$i]=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]}" || true)
+  # Admission versus advancement: a fresh experiment admitted while others were pending
+  # spends the allowance whether it completes or yields; advancing a pending experiment
+  # (oldest first, then to the back) restores one fresh admission. A refusal measured
+  # nothing and changes neither.
+  if ((rc == 0 || rc == 1 || rc == 75)); then
+    pending[$i]=$(grep -Fxv "$entry" <<<"${pending[$i]:-}" || true)
+    if ((rc == 75)) && [[ -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
+      unset 'tried[$i $recipe-$ready]'
+      pending[$i]="${pending[$i]:+${pending[$i]}$'\n'}$entry"
+      ran=1
+    fi
+    if ((was_pending || !had_pending)); then allowance[$i]=1; else allowance[$i]=0; fi
+    unset 'passed[$i $recipe-$ready]'
   fi
   case $rc in
     75) what="yielded: archived balanced batch" ;;
@@ -256,6 +268,109 @@ run_one() {
 }
 # A single fresh dispatch per turn. Advance the cursor after refusals too, and
 # refresh every repository before selecting again; no network activity during a run.
+# Seconds one turn of an entry is expected to occupy the machine: a cooperative plan's
+# registered batch_seconds at the ready pin, else the queue line's expect=, else unknown (long).
+estimate_of() {
+  local i=$1 recipe=$2 ready=$3 v
+  v=$(git -C "${R_DIR[i]}" show "$ready:bench/cooperative/$recipe.json" 2>/dev/null \
+    | python3 -I -c 'import json,sys
+try:
+    v = json.load(sys.stdin).get("batch_seconds")
+    print(int(v) if isinstance(v, (int, float)) and v > 0 else "")
+except Exception:
+    print("")' 2>/dev/null)
+  if [[ -z $v ]]; then
+    v=$(awk -v r="$recipe" '!/^[[:space:]]*#/ && $1 == r {
+          for (k = 3; k <= 5 && k <= NF; k++) if ($k ~ /^expect=/) {print substr($k, 8); exit} exit }' \
+        <<<"${R_QUEUE[i]}" | awk '{
+          if (match($0, /^[0-9]+(\.[0-9]+)?/)) { n = substr($0, 1, RLENGTH); u = substr($0, RLENGTH + 1) } else exit
+          m = (u == "s") ? 1 : (u == "m" || u == "min") ? 60 : (u == "h") ? 3600 : 0
+          if (m && n > 0) printf "%d\n", n * m + 0.5 }')
+  fi
+  echo "${v:-999999999}"
+}
+# At a cooperative boundary, the fresh entry to admit: one passed over max_passover times
+# first (in queue order), else the shortest estimate (queue order breaks ties; an unknown
+# estimate counts as long). Nothing here grants more than one admission.
+choose_fresh() {
+  local i=$1 recipe branch args ready best="" best_s="" s
+  while read -r recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${pending[$i]:-}" && continue
+    if (( ${passed[$i $recipe-$ready]:-0} >= max_passover )); then
+      echo "$recipe $branch $args $ready"; return
+    fi
+    s=$(estimate_of "$i" "$recipe" "$ready")
+    if [[ -z $best ]] || (( s < best_s )); then best="$recipe $branch $args $ready"; best_s=$s; fi
+  done <<<"${R_TODO[i]}"
+  echo "$best"
+}
+# Every other eligible fresh entry at this boundary was passed over once more.
+note_passed() {
+  local i=$1 chosen=$2 recipe branch args ready
+  while read -r recipe branch args ready; do
+    [[ -n $recipe && "$recipe $branch $args $ready" != "$chosen" ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${pending[$i]:-}" && continue
+    passed[$i $recipe-$ready]=$(( ${passed[$i $recipe-$ready]:-0} + 1 ))
+  done <<<"${R_TODO[i]}"
+}
+# Pending cooperative attempts survive a runner restart: every eligible entry whose exact
+# attempt marker is resumable is pending, oldest resumable marker first.
+reconstruct_pending() {
+  local i=$1 recipe branch args ready mark found=""
+  while read -r recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    mark=${R_STATE[i]}/ran/$recipe-$ready
+    [[ -f $mark/resumable ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${pending[$i]:-}" && continue
+    found+="$(stat -c %Y "$mark/resumable") $recipe $branch $args $ready"$'\n'
+  done <<<"${R_TODO[i]}"
+  [[ -n $found ]] || return 0
+  while read -r _ recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    pending[$i]="${pending[$i]:+${pending[$i]}$'\n'}$recipe $branch $args $ready"
+    say "$(label "$i")resuming pending cooperative attempt $recipe@${ready:0:12}"
+  done < <(sort -n <<<"$found")
+}
+# A pending attempt that stopped being eligible between batches gets an explicit, once-only
+# suspended receipt (held, moved or removed); its marker stays resumable at the same pin only.
+suspend_stale() {
+  local i=$1 recipe branch args ready mark reason now_ready rec sh attempt
+  while read -r recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${R_TODO[i]}" && continue
+    pending[$i]=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]}" || true)
+    mark=${R_STATE[i]}/ran/$recipe-$ready
+    [[ -f $mark/resumable && ! -e $mark/suspended ]] || continue
+    now_ready=$(ready_of "$recipe" "$i")
+    if awk -v r="refs/tags/hold/$recipe" '$2==r {f=1} END {exit !f}' <<<"${R_TAGS[i]}"; then
+      reason=held
+    elif ! awk -v r="$recipe" -v b="$branch" '$1==r && $2==b {f=1} END {exit !f}' <<<"${R_ENTRIES[i]}"; then
+      reason=removed
+    elif [[ -n $now_ready && $now_ready != "$ready" ]]; then
+      reason=moved
+    else
+      continue
+    fi
+    say "$(label "$i")$recipe@${ready:0:12} suspended between batches ($reason); resumable at the same pin only"
+    summary+=("$(label "$i")$recipe: suspended ($reason)")
+    : > "$mark/suspended"
+    [[ -f $mark/receipt ]] || continue
+    read -r attempt _ < "$mark/receipt"
+    sh=$(mktemp /tmp/receipt.XXXXXX.sh); rec=$(mktemp)
+    if (cd "${R_DIR[i]}" && git show "origin/${R_BRANCH[i]}:bench/receipt.sh" > "$sh" \
+        && [[ $(bash "$sh" meta receipts) == evidence ]] \
+        && bash "$sh" json schema:int=1 event=suspended attempt="$attempt" recipe="$recipe" \
+             pin="$ready" reason="$reason" ready_now="$now_ready" \
+             at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" note="observed by run-queue.sh at a batch boundary" > "$rec" \
+        && timeout 120 bash "$sh" publish "$attempt" suspended "$rec"); then
+      say "$(label "$i")receipt: published receipts/$attempt/suspended.json"
+    else
+      say "$(label "$i")receipt: suspended.json not published (kept locally in $mark/suspended)"
+    fi
+    rm -f "$sh" "$rec"
+  done <<<"${pending[$i]:-}"
+}
 cursor=0
 run_pass() {
   local offset i line found
@@ -272,9 +387,10 @@ run_pass() {
         if [[ ${allowance[$i]:-0} == 0 ]]; then
           line=$eligible_pending
         else
-          other=$(grep -Fxv -f <(printf '%s\n' "${pending[$i]}") <<<"${R_TODO[i]}" | head -1)
+          other=$(choose_fresh "$i")
           line=${other:-$eligible_pending}
         fi
+        note_passed "$i" "$line"
       fi
       run_one "$i" "$line" || true
       cursor=$(( (i + 1) % ${#R_DIR[@]} ))
@@ -292,6 +408,8 @@ gather_new() {
     R_TODO[i]=""
     read_queue "$i" || { say "$(label "$i")left out of this pass"; continue; }
     R_TODO[i]=$(new_entries "$i")
+    suspend_stale "$i"
+    reconstruct_pending "$i"
     if [[ -n ${R_TODO[i]} ]]; then
       any=0; say "$1 $(label "$i")new on origin:"; indent <<<"${R_TODO[i]}"
     fi
@@ -313,6 +431,7 @@ for i in "${!R_DIR[@]}"; do
     say "$(label "$i")queue:"; indent <<<"${R_ENTRIES[i]}"
   fi
   R_TODO[i]=$(new_entries "$i")
+  reconstruct_pending "$i"
 done
 if ! ((served)); then
   say "no repository could be served: nothing was run"
