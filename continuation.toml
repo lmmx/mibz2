@@ -9,6 +9,3 @@ key = "packed-word-i9-transfer-screen--read-physical-evidence"
 next = "Acquire narrowed packed-word-i9-transfer-screen; verify archived bundle SHA-256, exact pins, parity and complete primary/guard wall/RSS matrix, apply frozen verdict, preserve no-repeat cap and record next engineering action."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "026a88cd41d6"
-waiter_until = 1796292762
