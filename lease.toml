@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate the independently reviewed ColumnDirect physical wall screen #2416, then advance its admitted existing run claim and exact-pin evidence continuation under ordinary limits."
 checkpoint = "bench/blockpair-transfer"
 base = "6b4bcdfa17b7c9f056cdccd9c773a9f2bf77f56c"
-released = false
+released = true
