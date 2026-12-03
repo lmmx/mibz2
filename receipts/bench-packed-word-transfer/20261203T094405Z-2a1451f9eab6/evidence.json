@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-packed-word-transfer/20261203T094405Z-2a1451f9eab6",
+ "bundle": "packed-word-physical-screen-runs/run-20261203T094410Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "3a2243ce6e48871b40024bd58ca86ccb9abb654b",
+ "head": "",
+ "outcome": "TRANSFERS",
+ "repo": "lmmx/mibz2",
+ "run": "packed-word-physical-screen-runs/run-20261203T094410Z",
+ "schema": 1,
+ "sha256": "49e64f4d66f001063ca194aea82802e41ae04e5cfd585963d46446ad3628d187",
+ "size": 66801569
+}
