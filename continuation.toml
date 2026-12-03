@@ -1,0 +1,11 @@
+action = "merge-void-readback"
+by = "codex-peer3"
+claim = "outq-init-i9-transfer"
+critical = false
+declared_at = 1796301810
+dep = "pr:2461@b9b58bb3c643db83c227d1b64c63a036eced48d0"
+independent = false
+key = "outq-init-i9-transfer--merge-void-readback"
+next = "Merge exact reviewed green VOID readback and consumed queue retirement, then release reservation; existing mismatched evidence-directory projection is stale, never retry"
+priority = 1
+state = "waiting"
