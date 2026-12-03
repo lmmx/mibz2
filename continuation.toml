@@ -1,0 +1,11 @@
+action = "integrate-fallback"
+by = "codex"
+claim = "precommit-actions"
+critical = true
+declared_at = 1796289486
+dep = "pr:2426@9a7992fd8bc4a0d24c5215eab73a2e6d64544586"
+independent = true
+key = "precommit-actions--integrate-fallback"
+next = "Acquire precommit-actions via take-review at the current exact head; inspect Actions all-files fallback and other applicable checks, integrate under ordinary gates. Recovery adapter in pressure_relief.py remains reserved by bootstrap-recovery-admission; preserve that dependency and use ci_checks.effective_status when available."
+priority = 1
+state = "waiting"
