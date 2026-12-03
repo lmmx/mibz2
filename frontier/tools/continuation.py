@@ -914,8 +914,8 @@ def summarise_checks(runs, status, head=None):
     each check name (by start time, then id) counts.
     """
     # Also importable by file path in the hermetic continuation tests.
-    sys.path.insert(0, str(REPO))
-    from frontier.tools.ci_checks import effective_status, latest_runs
+    sys.path.insert(0, str(REPO / "frontier" / "tools"))
+    from ci_checks import effective_status, latest_runs
 
     runs = latest_runs(runs)
     status = effective_status(runs, status, head)

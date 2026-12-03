@@ -6,6 +6,7 @@ import io
 from unittest.mock import patch
 import pathlib
 import sys
+import subprocess
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -80,6 +81,14 @@ class EquivalentValidation(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(coord.main(['checks', '--pr', '1', '--sha', HEAD]), 1)
             self.assertEqual(get.call_count, 1)
+
+    def test_direct_tool_import_does_not_shadow_frontier_package(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        result = subprocess.run([sys.executable, '-c',
+            "import continuation; print(continuation.summarise_checks([], {'state':'pending'})[0])"],
+            cwd=root / 'frontier/tools', capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), 'pending')
 
     def test_workflow_preserves_contract(self):
         root = pathlib.Path(__file__).resolve().parents[1]
