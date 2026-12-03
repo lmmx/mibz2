@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "98cc2c9c86d77b38",
   "custody_deadline": "2026-12-03T01:24:58Z",
   "mode": "swarm",
-  "reason": "checkpoint 00:09Z: peer 1 idle, CI waiter pending on one running rust job for merged repair PR; peer 2 running; 0 archived",
+  "reason": "checkpoint 00:17Z: peer 1 departed (repair merged, hold released, unpushed false) and archived; peer 2 running with screen PR open; 1 remains",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-02T23:24:58Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-03T00:10:09Z"
+  "updated_at": "2026-12-03T00:17:30Z"
 }
