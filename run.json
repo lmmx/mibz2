@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "030583a967c158e3",
   "custody_deadline": "2026-12-03T13:41:45Z",
   "mode": "swarm",
-  "reason": "Owner-bound preference swarm of two: production engineering/adoption of physically validated decoder research (PackedWord16 per #2435; separable dense-anchor from #2391/#2422), respecting Codex reservations and #2428. Native siblings; no refill. native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 13:42Z.",
+  "reason": "Owner-bound preference swarm of two (PackedWord16 #2435 / dense-anchor #2391/#2422 production adoption; respect Codex holds and #2428). Peer 2 completed: #2428 reviewed, integration prepared at review/dense-anchor-crossover-integration e87072770f (unmerged, waits on packed-word16-production-port hold until 17:45Z); unpushed_work=false; no live hold; natively archived. Peer 1 active on packed-word16-production-port. native archives=1; verified terminal retirements=0; outstanding custody=1. No refill. Custody deadline 13:42Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-03T11:41:45Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-03T11:42:06Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-03T12:17:38Z"
 }
