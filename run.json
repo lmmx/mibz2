@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "First peer clone independently verified: separate checkout and single worktree. Initial exec error resolved as nonexistent cwd before clone, not capability failure; original peer resumed preflight and was not retired. GitHub repository permissions include push. Owner bound four; bounded join; no refill. Native archives 0, verified terminal retirements 0, outstanding custody 1.",
+  "reason": "Owner-bound four-peer preference swarm launched after first-peer separate clone, single worktree, own live GitHub read, atomic acquisition path and observable bounded lifecycle verified. Identical shared physical-validation preference, independently selected work. Native archives 0; verified terminal retirements 0; outstanding custody 4. Bounded join through original two-hour custody deadline; no refill or successor.",
   "requested": 49,
-  "started": 1,
+  "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-03T08:45:57Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-03T08:46:54Z"
 }
