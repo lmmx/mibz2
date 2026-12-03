@@ -1,0 +1,11 @@
+action = "merge-readback"
+by = "codex-peer3"
+claim = "packed32-long-i9-transfer"
+critical = false
+declared_at = 1796303001
+dep = "pr:2462@60fbe0472783736f2f932877712f1b1552ec1b5c"
+independent = false
+key = "packed32-long-i9-transfer--merge-readback"
+next = "Merge exact-head readback and consumed queue retirement after applicable checks, release run hold, then clean departure. No candidate adoption or repeat from VOID."
+priority = 1
+state = "waiting"
