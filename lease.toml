@@ -1,0 +1,13 @@
+id = "explore--coop-workers-knee"
+holder = "claude-code"
+instance = "0068d06da733ad27"
+session = "9a983211a4cc"
+claimed_at = "2026-12-03T18:51:58+00:00"
+expires = "2026-12-04T02:51:58+00:00"
+owned_paths = ["research/explorations/coop-workers-knee/"]
+mechanisms = ["coop:workers-knee"]
+programmes = ["explore"]
+question = "At 10 and 20 threads on Wikidata, is Plan::Workers' advantage over the default policy a property of the worker plan itself or of the thread count at which the default policy switches plans? One balanced cooperative batch, mechanism only."
+checkpoint = "claude/cooperative-rd-lifecycle-ic4alk"
+base = "f208b7c3c74ba780f6518cca3d3ab9a85ac61579"
+released = false
