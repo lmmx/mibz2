@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Advance the separable deferred OutQ initialization and retained-buffer variants from #2440 through a bounded shipped-relative physical wall screen, preserving frozen transpose obstructions and existing admission limits."
 checkpoint = "bench/zero-outq-transfer"
 base = "50ded8db99e1ce693bd5f4e0be2cf5c1f69f64b8"
-released = false
+released = true
