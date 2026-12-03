@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate existing independent exact-head method/code review in #2419 of the sole A6a V2 diagnostic #2417; no duplicate physical experiment."
 checkpoint = "review/a6a-v2-screen-validity"
 base = "f1305143b45f7908dfe1228e57b6df4bf294ed36"
-released = false
+released = true
