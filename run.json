@@ -5,11 +5,11 @@
   "custodian": "98cc2c9c86d77b38",
   "custody_deadline": "2026-12-03T01:24:58Z",
   "mode": "swarm",
-  "reason": "checkpoint 23:56Z: peer 1 idle with repair PR awaiting full CI then merge (hold live); peer 2 running; 0 archived",
+  "reason": "checkpoint 00:02Z: repair PR merged 23:52Z (claim done); peer 1 idle with CI waiter pending, not yet departed; peer 2 running; 0 archived",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-02T23:24:58Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-02T23:56:48Z"
+  "updated_at": "2026-12-03T00:03:14Z"
 }
