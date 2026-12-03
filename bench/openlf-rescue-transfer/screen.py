@@ -51,7 +51,7 @@ def analyse(rows, cells=CELLS, rounds=ROUNDS, *, enforce_aa=True):
         if key in indexed or key not in expected:
             raise ValueError(f"duplicate or unexpected row {key}")
         if any(
-            not isinstance(row[k], (int, float)) or not math.isfinite(row[k]) or row[k] <= 0
+            type(row[k]) not in (int, float) or not math.isfinite(row[k]) or row[k] <= 0
             for k in ("wall", "rss_kib", "bytes", "repeats")
         ):
             raise ValueError(f"invalid measurement {key}")

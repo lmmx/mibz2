@@ -74,6 +74,7 @@ class PhysicalTests(unittest.TestCase):
                 self.score(bad)
         for key, value in (
             ("wall", float("nan")),
+            ("wall", True),
             ("rss_kib", float("inf")),
             ("workers", 8),
             ("repeats", 2),

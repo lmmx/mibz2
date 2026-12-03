@@ -23,6 +23,9 @@ Validation: adapter release build and clippy with warnings denied on available
 Rust 1.90.0; nine Python scorer/adapter tests including complete multistream bytes
 at all five budgets and malformed-input rejection; #2442's existing release tests
 include exact malformed ErrorKind parity; Rust formatting, Ruff and shell syntax.
+The complete recipe smoke produced 20 full-output parity receipts and 40 timed
+rows across four small cells; standalone readback reproduced its summary exactly,
+labelled `SMOKE-NOT-EVIDENCE`. No physical result is inferred.
 The physical recipe remains fixed to Rust 1.99.1; local timings are not evidence.
 
 Next: ordinary prospective recipe review and exact-head integration, then acquire
