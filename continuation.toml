@@ -9,6 +9,3 @@ key = "decoder-composition--a6a-v2-review-integration"
 next = "Reacquire investigation a6a-v2-wall-screen, verify exact-head CI and review-only diff, merge PR2419 under both coord head-sha gates. Final sole A6a recipe review is PROCEED at df5608c24a6eae300f07c24b71a89df0f0918086. Never revive withdrawn duplicate."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "2508116b0f93"
-waiter_until = 1796258734
