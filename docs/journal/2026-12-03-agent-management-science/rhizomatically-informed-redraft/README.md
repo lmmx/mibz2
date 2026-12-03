@@ -5,7 +5,8 @@
 1. [Owner prompt — high-level reading informed by acentrism](01-owner-prompt.md)
 2. [Four empirical findings — a rhizomatically informed reading](02-four-empirical-findings.md)
 3. [Owner response and redrafting direction](03-owner-response-and-redrafting-direction.md)
+4. [Assistant brief — from independence to encounter](04-assistant-brief.md)
 
-The prompts are verbatim, including dictation artefacts; the assistant's prose is preserved, and chart content is rendered as static SVGs. These are conversation records, not a finished draft, a revised blog commission, or an implementation mandate. In particular, the final owner response is a critique of the preceding response, not assent to its proposed narrative distinction.
+The prompts are verbatim, including dictation artefacts; the assistant's prose is preserved, and chart content is rendered as static SVGs. These are conversation records, not a finished draft, a revised blog commission, or an implementation mandate. In particular, the owner response is a critique of the preceding response, not assent to its proposed narrative distinction.
 
 See [first attempt](../first-attempt/README.md) and [revisited](../revisited/README.md) for the earlier stages.
