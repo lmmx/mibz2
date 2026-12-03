@@ -1,10 +1,10 @@
 id = "forward-slot4-i9-transfer-run"
 holder = "codex"
 instance = "0dc045b972dcf0a3"
-session = "938f019122c9"
-claimed_at = "2026-12-03T10:04:06+00:00"
-expires = "2026-12-03T18:04:06+00:00"
+session = "4cbdb4914387"
+claimed_at = "2026-12-03T10:33:51+00:00"
+expires = "2026-12-03T18:33:51+00:00"
 owned_paths = ["research/composition-probes/forward-slot4-i9-transfer/", "Justfile", "bench/workstation-queue.txt"]
 mechanisms = ["forward-slot4-physical-transfer-dispatch", "workstation-queue"]
-base = "279760bdb67b40d8f5aaad494d77958fb33da811"
-released = true
+base = "ac0bb5de3dc4be678e24f87e9636fdd04ef70e5e"
+released = false
