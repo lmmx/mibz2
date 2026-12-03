@@ -9,6 +9,3 @@ key = "column-direct-i9-transfer--read-physical"
 next = "Acquire column-direct-i9-transfer after exact evidence arrives, verify receipt archive SHA256 and pin, run frozen transfer.py DIR --readback at ready64702cee; retain every validity/REGRESSES/TRANSFERS rule. Record all wall/RSS and guard cells, then retire exact completed queue row. No unchanged rerun or inferred production acceptance."
 priority = 1
 state = "waiting"
-waiter_holder = "codex-peer5"
-waiter_session = "911bc7aa79b9"
-waiter_until = 1796297512
