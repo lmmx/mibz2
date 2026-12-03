@@ -1,0 +1,12 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+
+x86_64
+features: avx2, bmi1, bmi2, abm, popcnt
+code: f6922c9379fd072654de87416ab2e99fdfb79f4a
+This VM is not physical i9 evidence.
