@@ -18,7 +18,8 @@ Primary wall harm vetoes a port; secondary/RSS costs remain visible.
 streams, malformed errors, missing/duplicate pairs and verdict rules. Complete
 smoke run (8 parity cells, 16 timing rows) reproduces SMOKE-NOT-EVIDENCE.
 
-**Next:** forward-slot4-i9-transfer-run owns the remaining shallow root recipe,
+**Next:** admit forward-slot4-i9-transfer-run once the 12/12 open-claim slot
+clears (#2409 used the last slot); it bounds the remaining shallow root recipe,
 review, exact ready tag, legitimate queue acquisition and returned-bundle readback.
 The existing composition-i9-transfer-screen/retire-coordinator-channel queue
 holds bind. No queue row, ready signal or physical execution is claimed here.
