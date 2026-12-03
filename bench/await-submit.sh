@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Wait for the coordinator to mark a frozen recipe ready, run it once with `just submit`,
-# then suspend the machine.
+# Wait for a frozen recipe's ready signal, run it once with `just submit`, then suspend the
+# machine.
 #
 #   just submit-when-ready <recipe> <branch> [--no-suspend] [--hours N] [--args A,B]
 #   (or: bash bench/await-submit.sh <recipe> <branch> ...)
 # --args A,B passes A and B to the recipe: `just submit <recipe> A B`.
 #
-# The signal is a tag on origin. The coordinator pushes it only once the recipe is frozen,
-# reviewed and green:
+# The signal is a tag on origin, set through .github/workflows/run-signal.yml (a dispatch, or a
+# reconciled run request) by the participant whose claim owns the run, only once the recipe is
+# frozen, reviewed and green (frontier/OPERATIONS.md):
 #   ready/<recipe>  points at the exact commit to run. The script requires that commit to
 #                   be on <branch>, checks it out (detached), then runs
 #                   `just submit <recipe>` once. So the branch may move on meanwhile.
@@ -34,13 +35,22 @@
 # - a failed check of origin is logged, and retried at the next poll;
 # - the exit status is 0 only when the run ran and passed: 1 when it failed, 3 on HOLD,
 #   4 on timeout, 5 on a refusal.
-# Notices: when a run starts, and when one fails, a LOG is posted on the repository's channel
-# (the run's success is posted there by `just submit` with its bundle), so the coordinator sees
-# the workstation pick work up without waiting for the bundle. The repository and the channel's
-# issue number are the ones bench/workstation-queue.txt declares on its "# repo: owner/name"
-# and "# channel: N" lines (the checkout's copy, else origin's default branch's). A notice is
-# best effort: one that can't be posted (gh signed out, no network, no channel declared) is
-# logged and the run goes on. AWAIT_SUBMIT_NOTICES=0 turns them off.
+# Receipts: where bench/workstation-queue.txt declares "# receipts: evidence", the run's start,
+# its archived evidence and its end are published as small immutable JSON receipts on origin's
+# `evidence` branch, under receipts/<recipe>/<start>-<pin12>/ (bench/receipt.sh, read from
+# origin's default branch, never the checked-out pin's copy): started.json before the run (the
+# exact pin, branch, args, start, host, this waiter's log and, when the queue line declares
+# expect=, the ETA and the overdue time), evidence.json once `just submit` archives the bundle,
+# and ended.json with the exit status when it returns. Any participant reads them with
+# `frontier.py workstation` or `git ls-tree -r origin/evidence receipts/`; nothing is posted or
+# addressed to anyone. A receipt is best effort: one that can't be published is logged and the
+# run goes on (its bundle is still archived by `just submit`). An older pin's own submit.sh
+# may still try to post its notice on a retired issue: the waiter gives it a stand-in for gh
+# that captures that post instead, and turns it into the attempt's evidence.json, checked
+# against the bundle's digest on the evidence branch.
+# A repository that still declares "# channel: N" (an issue for notices) also gets a short
+# start and failure notice there, as before; mibz2 declares none. AWAIT_SUBMIT_NOTICES=0 turns
+# notices and receipts off.
 # Nothing here names a repository: the file is the same in every repository that uses it.
 set -uo pipefail
 
@@ -80,27 +90,41 @@ log=$state/logs/await-submit-${recipe}-$(date -u +%Y%m%dT%H%M%SZ).log
 exec > >(tee -a "$log") 2>&1
 say() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
-# A setting bench/workstation-queue.txt declares on a "# <key>: <value>" line: the checkout's
-# copy, else origin's default branch's.
+# A setting bench/workstation-queue.txt declares on a "# <key>: <value>" line: origin's default
+# branch's copy when it has one, else the checkout's, never a mix (a checkout left at an old
+# pin must not revive a retired setting).
 queue_meta() {
   local def
   def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
-  { cat bench/workstation-queue.txt 2>/dev/null; git show "$def:bench/workstation-queue.txt" 2>/dev/null; } \
+  { git show "$def:bench/workstation-queue.txt" 2>/dev/null || cat bench/workstation-queue.txt 2>/dev/null; } \
     | sed -n "s/^#[[:space:]]*$1:[[:space:]]*\([^[:space:]]*\)[[:space:]]*\$/\1/p" | head -1
 }
 # Read now, before the ready commit is checked out (an older commit may not declare them)
+def_branch=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
+timeout 60 git fetch -q origin "${def_branch#origin/}" 2>/dev/null || true
 repo=${EVIDENCE_REPO:-$(queue_meta repo)}
 channel=${EVIDENCE_CHANNEL:-$(queue_meta channel)}
+receipts=$(queue_meta receipts)
+[[ ${AWAIT_SUBMIT_NOTICES:-1} == 1 ]] || receipts=""
+cleanup_tmp() { rm -f "${receipt_sh:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"; }
+trap cleanup_tmp EXIT
+# bench/receipt.sh from origin's default branch (else this checkout's), copied now, before the
+# ready commit is checked out
+receipt_sh=""
+if [[ $receipts == evidence ]]; then
+  receipt_sh=$(mktemp /tmp/receipt.XXXXXX.sh)
+  git show "$def_branch:bench/receipt.sh" > "$receipt_sh" 2>/dev/null \
+    || cp bench/receipt.sh "$receipt_sh" 2>/dev/null \
+    || { say "no bench/receipt.sh on $def_branch or here: receipts are off for this run"; receipts=""; }
+fi
 
-# Post a LOG on the channel (best effort, at most 60 s: a notice never stops or fails the run)
+# Post a notice on a repository's declared notice issue (only where it still declares one; best
+# effort, at most 60 s: a notice never stops or fails the run)
 notice() {
   [[ ${AWAIT_SUBMIT_NOTICES:-1} == 1 ]] || return 0
+  [[ -n $repo && -n $channel ]] || return 0
   local gh=${GH:-gh} body url
-  if [[ -z $repo || -z $channel ]]; then
-    say "notice not posted: bench/workstation-queue.txt declares no '# repo:' or '# channel:'; the run goes on"
-    return 0
-  fi
-  body=$(printf 'FROM: louis via workstation\nTO: coordinator\nRE: %s\nTYPE: LOG\n\n%s\n' \
+  body=$(printf 'FROM: workstation\nRE: %s\nTYPE: LOG\n\n%s\n' \
     "$recipe at ${ready:-?}" "$1")
   if url=$(timeout 60 "$gh" api "repos/$repo/issues/$channel/comments" -f "body=$body" --jq .html_url 2>/dev/null); then
     say "notice posted: $url"
@@ -145,7 +169,7 @@ ready=""
 while :; do
   if refs=$(query); then
     if grep -q "refs/tags/hold/$recipe\$" <<<"$refs"; then
-      finish "HOLD: the coordinator put the run on hold; nothing was run" 3
+      finish "HOLD: hold/$recipe is set; nothing was run" 3
     fi
     ready=$(ready_commit "$refs")
   fi
@@ -169,7 +193,7 @@ head=$(git rev-parse HEAD)
 
 # HOLD once more, just before the run.
 if refs=$(query) && grep -q "refs/tags/hold/$recipe\$" <<<"$refs"; then
-  finish "HOLD: the coordinator put the run on hold before it started; nothing was run" 3
+  finish "HOLD: hold/$recipe was set before the run started; nothing was run" 3
 fi
 # One run at a time on the machine: keep the lock a queue runner passed down (flock on the same
 # open file succeeds), else take it, held on fd 9 until this waiter exits.
@@ -188,13 +212,98 @@ if ! mkdir "$mark" 2>/dev/null; then
   finish "REFUSED: $recipe at $ready already ran on this machine ($mark); nothing was run" 5
 fi
 
+# ---- receipts ----
+attempt=""
+started_at=""
+legacy_dir=""
+if [[ $receipts == evidence ]]; then
+  if out=$(timeout 120 bash "$receipt_sh" start "$recipe" "$ready" "$branch" "$log" "${args[@]}" 2>&1); then
+    read -r attempt started_at <<<"$(tail -1 <<<"$out")"
+    say "receipt: published receipts/$attempt/started.json"
+    export WORKSTATION_ATTEMPT=$attempt WORKSTATION_RECEIPT_SH=$receipt_sh
+  else
+    say "receipt: the started receipt was not published (the run goes on, without receipts): $out"
+    export WORKSTATION_NO_RECEIPTS=1
+  fi
+  if [[ -n $attempt && -z $channel ]]; then
+    # An older pin's submit.sh still posts its notice on the issue its own queue copy named:
+    # capture that post instead, with a stand-in for gh that passes everything else through.
+    legacy_dir=$(mktemp -d)
+    real_gh=$(command -v "${GH:-gh}" 2>/dev/null || echo gh)
+    {
+      echo '#!/usr/bin/env bash'
+      echo '# captures issue-comment reads and posts by an older submit.sh; passes the rest to gh'
+      printf 'dir=%q\nreal=%q\n' "$legacy_dir" "$real_gh"
+      cat <<'SHIM'
+if [[ $1 == api && " $* " =~ \ repos/[^/\ ]+/[^/\ ]+/issues/[0-9]+/comments ]]; then
+  for a in "$@"; do
+    case $a in
+      body=@*) n=$(find "$dir" -name 'notice-*' | wc -l); cp "${a#body=@}" "$dir/notice-$n.md"
+               echo "captured, not posted: $dir/notice-$n.md"; exit 0 ;;
+      body=*)  n=$(find "$dir" -name 'notice-*' | wc -l); printf '%s\n' "${a#body=}" > "$dir/notice-$n.md"
+               echo "captured, not posted: $dir/notice-$n.md"; exit 0 ;;
+    esac
+  done
+  exit 0  # a read of the retired issue: nothing was posted there, so nothing is found
+fi
+exec "$real" "$@"
+SHIM
+    } > "$legacy_dir/gh"
+    chmod +x "$legacy_dir/gh"
+    export GH=$legacy_dir/gh
+  fi
+fi
+# After the run: the attempt's evidence.json, where `just submit` (an older pin's) published
+# none, from the notice the stand-in captured, checked against the bundle's digest on origin
+link_legacy_evidence() {
+  [[ -n $attempt && -n $legacy_dir ]] || return 0
+  timeout 60 git fetch -q origin "+refs/heads/evidence:refs/remotes/origin/evidence" 2>/dev/null || true
+  git cat-file -e "refs/remotes/origin/evidence:receipts/$attempt/evidence.json" 2>/dev/null && return 0
+  local f run digest commit sidecar rec
+  for f in "$legacy_dir"/notice-*.md; do
+    [[ -f $f ]] || continue
+    run=$(sed -n 's/.*<!-- evidence: \([^ ]*\) sha256:\([0-9a-f]\{64\}\) -->.*/\1/p' "$f" | head -1)
+    digest=$(sed -n 's/.*<!-- evidence: \([^ ]*\) sha256:\([0-9a-f]\{64\}\) -->.*/\2/p' "$f" | head -1)
+    [[ -n $run && -n $digest ]] || continue
+    sidecar=$(git show "refs/remotes/origin/evidence:$run.tar.gz.sha256" 2>/dev/null | cut -d' ' -f1)
+    if [[ $sidecar != "$digest" ]]; then
+      say "receipt: the captured notice names $run sha256 $digest, which origin/evidence does not hold; no evidence receipt"
+      continue
+    fi
+    commit=$(git log -1 --format=%H refs/remotes/origin/evidence -- "$run.tar.gz")
+    # only a bundle archived during this attempt (not an older one the pin's code re-announced)
+    if (( $(git log -1 --format=%ct "$commit" 2>/dev/null || echo 0) + 5 < $(date -u -d "$started_at" +%s) )); then
+      say "receipt: the captured notice names $run, archived before this attempt started; not linked"
+      continue
+    fi
+    rec=$(mktemp)
+    bash "$receipt_sh" json schema:int=1 event=evidence attempt="$attempt" run="$run" \
+      bundle="$run.tar.gz" evidence_commit="$commit" sha256="$digest" \
+      size:int="$(git cat-file -s "refs/remotes/origin/evidence:$run.tar.gz" 2>/dev/null)" \
+      outcome="$(sed -n 's/^- \*\*Outcome:\*\* //p' "$f" | head -1)" head="$ready" repo="$repo" \
+      linked_from=captured-notice > "$rec"
+    timeout 120 bash "$receipt_sh" publish "$attempt" evidence "$rec" 2>&1 | sed 's/^/  /'
+    rm -f "$rec"
+    return 0
+  done
+}
+end_receipt() {  # <exit status>
+  [[ -n $attempt ]] || return 0
+  link_legacy_evidence
+  timeout 120 bash "$receipt_sh" end "$attempt" "$recipe" "$ready" "$1" "$started_at" "$log" 2>&1 \
+    | sed 's/^/  /'
+  [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the ended receipt was not published"
+}
+
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1). Its bundle is posted here when it ends; a failure is posted too."
+notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)."
 if just submit "$recipe" "${args[@]}"; then
+  end_receipt 0
   finish "RUN DONE: just submit $recipe exited 0" 0
 else
   rc=$?
-  notice "**Failed:** \`just submit $recipe\` at \`$ready\` exited $rc, started $started, ended $(date -u +%Y-%m-%dT%H:%M:%SZ). The waiter's log on the workstation: \`$log\`. A bundle, if the recipe made one, is posted separately."
+  end_receipt "$rc"
+  notice "**Failed:** \`just submit $recipe\` at \`$ready\` exited $rc, started $started, ended $(date -u +%Y-%m-%dT%H:%M:%SZ). The waiter's log on the workstation: \`$log\`."
   finish "RUN FAILED: just submit $recipe exited $rc" 1
 fi
