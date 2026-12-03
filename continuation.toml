@@ -8,12 +8,16 @@ claim = "outq-init-i9-transfer"
 critical = true
 declared_at = 1796296808
 dep = "pr:2451@dd8d56c05b15498b3d8839e17af4b8cec16df496"
+disposed_at = 1796297486
+disposition = "#2451 merged at exact head dd8d56c05b15498b3d8839e17af4b8cec16df496; merge c3f466c2230dc50dc06b056801434cefa84714d7. Ready tag verified at that pin after successful signal run 47096351680; one expect=20m queue row live. Run hold released. No physical evidence interpreted."
 first_acquired_at = 1796297483
 independent = false
 key = "outq-init-i9-transfer--queue-ready"
 last_detail = "#2451 merged at pin"
 next = "Verify applicable exact-head checks, publish and verify ready/bench-outq-init-transfer at dd8d56c05b15498b3d8839e17af4b8cec16df496, then merge the live queue row with expected head; release queue hold and read its single immutable bundle."
+next_key = "outq-init-i9-transfer--read-evidence"
+next_started_at = 1796297486
 priority = 1
 ready_authoritative = 1796297449
 ready_observed = 1796297483
-state = "acquired"
+state = "done"
