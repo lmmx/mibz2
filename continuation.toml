@@ -9,3 +9,6 @@ key = "a6a-v2-i9-screen--read-screen"
 next = "Verify immutable bundle SHA-256, exact recipe/source/toolchain/host/input pins, full parity and non-smoke mode. Recompute frozen verdict with scorer from df5608c24a6eae300f07c24b71a89df0f0918086; record scoped verdict and next production-admission or repair action, preserving historical CPU STOP and #2417 integration lineage blocker. Acquire ordinary a6a-v2-screen-queue if retiring the queue row or publishing result; no repeat or threshold change."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "66acc28ff812"
+waiter_until = 1796292538
