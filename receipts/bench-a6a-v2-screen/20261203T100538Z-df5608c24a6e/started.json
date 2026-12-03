@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-a6a-v2-screen/20261203T100538Z-df5608c24a6e",
+ "branch": "bench/a6a-v2-screen",
+ "eta": "2026-12-03T10:20:38Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6a-v2-screen-20261203T100532Z.log",
+ "overdue_at": "2026-12-03T10:35:38Z",
+ "overrun_factor": 2,
+ "pin": "df5608c24a6eae300f07c24b71a89df0f0918086",
+ "recipe": "bench-a6a-v2-screen",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-03T10:05:38Z"
+}
