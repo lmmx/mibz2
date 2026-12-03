@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "633231effc86d6f9",
   "custody_deadline": "2026-12-03T02:08:05Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner bound six; first preference peer admitted for own-clone preflight. Shared preference: implementation and physical i9 queue readiness for #2396/#2380/#2378/#2384/#2405 under policy 2c, shared safety #2404, preserve holds, no duplicate #2408, defer obstructed #2398. Native archives 0; verified terminal retirements 0; outstanding custody 1. Finite bounded join; no refill.",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-03T00:08:05Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-03T00:08:05Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-03T00:08:22Z"
 }
