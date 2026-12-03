@@ -5,11 +5,11 @@
   "custodian": "81d7e40f21933b8c",
   "custody_deadline": "2026-12-03T12:52:58Z",
   "mode": "swarm",
-  "reason": "Five peer turns active; one failed under platform safety filter, work independently preserved but handoff/hold release unverified. Incident 2026-12-03T111200Z-09ad16.md published and read back. Native archives=0; verified terminal retirements=0; outstanding custody=6. Bounded join continues; no refill or further failed-peer retry.",
+  "reason": "Two peer turns completed and independently audited: #2444 registration and #2446 review receipt merged; #2426 exact e4953d76 continuation with parked integration reservation verified. Native archives=0; verified terminal retirements=2; outstanding custody=4 (three active, one safety-filter failure). Departure checks pass, no active peer processes for completed turns. No refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T10:52:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T11:06:04Z"
+  "updated_at": "2026-12-03T11:11:37Z"
 }
