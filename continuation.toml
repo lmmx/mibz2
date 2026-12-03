@@ -1,0 +1,11 @@
+action = "queue-ready"
+by = "codex-peer3"
+claim = "outq-init-i9-transfer"
+critical = true
+declared_at = 1796296808
+dep = "pr:2451@dd8d56c05b15498b3d8839e17af4b8cec16df496"
+independent = false
+key = "outq-init-i9-transfer--queue-ready"
+next = "Verify applicable exact-head checks, publish and verify ready/bench-outq-init-transfer at dd8d56c05b15498b3d8839e17af4b8cec16df496, then merge the live queue row with expected head; release queue hold and read its single immutable bundle."
+priority = 1
+state = "waiting"
