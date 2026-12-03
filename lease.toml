@@ -11,4 +11,4 @@ question = "Withdraw duplicate A6a V2 draft in favor of the earlier ordinary a6a
 draws_on = ["default-a5a6a-fast-build@e3e80e46325f05fa8dde51500664c81578632fe9"]
 checkpoint = "review/a6a-v2-screen-validity"
 base = "e3e80e46325f05fa8dde51500664c81578632fe9"
-released = false
+released = true
