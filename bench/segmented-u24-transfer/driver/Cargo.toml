@@ -1,13 +1,13 @@
 [package]
-name = "segmented-u24-transfer-driver"
-version = "0.1.0"
 edition = "2021"
+name = "segmented-u24-transfer-driver"
 publish = false
+version = "0.1.0"
 
 [dependencies]
-mibz2 = { path = "../../..", features = ["moonshot"] }
 maxruns-fused-segmented = { path = "../../../research/composition-probes/maxruns-fused-segmented" }
+mibz2 = { path = "../../..", features = ["moonshot"] }
 
 [profile.release]
-opt-level = 3
 debug = "line-tables-only"
+opt-level = 3
