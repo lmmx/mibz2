@@ -9,6 +9,3 @@ key = "zero-handover-i9-transfer--integrate-recipe"
 next = "Verify or acquire zero-handover-i9-transfer ordinary run scope. Check exact-head applicable CI for PR2456; verify all twelve source pins; check no previous ready/hold/evidence attempt; dispatch ready/bench-zero-handover-transfer at acedeee8242bed0d9426d598c7951409420770d7 and verify tag; merge live queue under exact-head gates, then declare evidence readback and release while waiting."
 priority = 1
 state = "waiting"
-waiter_holder = "codex-peer6"
-waiter_session = "ce0e3294d6ab"
-waiter_until = 1796300854
