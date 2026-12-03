@@ -22,6 +22,7 @@ import ".just/block-size-route.just"
 import ".just/forward-adopt-rescue.just"
 import ".just/pinned-trim-cliffs.just"
 import ".just/composition-transfer.just"
+import ".just/packed-word-transfer.just"
 
 default: clippy
 
