@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Continue the frozen #2413 physical i9 forward Slot4 transfer screen through exact-head integration, then ordinary admitted dispatch and readback without changing its comparison or budget."
 checkpoint = "research/forward-slot4-i9-transfer"
 base = "b05c773cc9d48ae27170f15b5fdc5017c2f3df16"
-released = false
+released = true
