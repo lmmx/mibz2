@@ -31,8 +31,10 @@ import json
 import re
 
 SHA = re.compile(r"[0-9a-f]{40}")
-TOKEN = r"[a-z0-9][a-z0-9._-]{0,79}"
-INVESTIGATION = re.compile(rf"{TOKEN}(?:--{TOKEN})?")
+# One id part: lowercase, never containing "--", so PROGRAMME--SLUG and PROGRAMME--SLUG--action
+# (a continuation key) split without ambiguity at their "--" separators.
+PART = r"[a-z0-9](?:[a-z0-9._]|-(?!-)){0,79}"
+INVESTIGATION = re.compile(rf"{PART}(?:--{PART})?")
 RECIPE = re.compile(r"[A-Za-z0-9._-]+")
 ATTEMPT = re.compile(r"(?P<recipe>[A-Za-z0-9._-]+)/(?P<stamp>\d{8}T\d{6}Z)-(?P<pin12>[0-9a-f]{12})")
 EVENT = re.compile(r"started|evidence|ended|suspended|batch-(?P<index>\d{4})")
@@ -171,7 +173,8 @@ def bundle_roles(commits_txt):
     """{role: sha} from a bundle's commits.txt; only labelled lines carry a role.
 
     `head` (the dispatched ready pin) and `candidate` are the candidate role. A bare SHA, or
-    one under an unknown label, is kept as `unlabelled` and never matches as a candidate."""
+    one under an unknown label, is kept as `unlabelled` and never matches as a candidate.
+    """
     roles = {}
     for line in (commits_txt or "").splitlines():
         parts = line.strip().lower().split()
@@ -209,7 +212,9 @@ def bundle_is_final(completeness):
     ):
         raise LifecycleError("malformed completeness.json")
     final = completeness["completeness"] == "final"
-    if final != (completeness.get("batch", -1) + 1 == completeness.get("batches")):
+    last = completeness.get("batch", -1) + 1 == completeness.get("batches")
+    # an overrun last batch is archived partial: the attempt ends without final evidence
+    if final != last and not (last and not final and completeness.get("overran") is True):
         raise LifecycleError("completeness.json contradicts its batch position")
     return final
 
@@ -238,7 +243,8 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
 
     `events` maps event name -> receipt dict (or {"malformed": reason}). `later_start` is the id
     of a later attempt started on the same machine: it supersedes only an *atomic* unended
-    attempt, never a cooperative one, which legitimately yields to later work."""
+    attempt, never a cooperative one, which legitimately yields to later work.
+    """
     st, evd, end = (events.get(k) or {} for k in ("started", "evidence", "ended"))
     out = {"attempt": attempt, "cooperative": bool(st.get("cooperative")), "batches_done": 0}
     bad = [k for k, v in events.items() if isinstance(v, dict) and v.get("malformed")]
@@ -260,14 +266,32 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
     if evd:
         if evd.get("completeness") != "final" or len(done) != total:
             return {**out, "state": "malformed", "detail": "evidence receipt without a complete final grid"}
+        detail = f"{len(done)}/{total} batches; final {evd.get('run')}"
         if end and end.get("exit") not in (0, None):
-            return {**out, "state": "malformed", "detail": f"final evidence but exit {end.get('exit')}"}
-        return {**out, "state": "complete", "detail": f"{len(done)}/{total} batches; final {evd.get('run')}"}
+            # A nonzero end with final evidence is a failed *publication* later recovered
+            # (`just submit-bundle` of the retained final bundle), not contradictory data: final
+            # evidence is only published after the complete grid verifies. It counts only for
+            # the same registration, a final last batch receipt and no overrun; ended.json
+            # stays as history.
+            if (
+                evd.get("registration") not in (None, st.get("registration"))
+                or done[-1].get("completeness") != "final"
+                or any(r.get("overran") for r in done)
+            ):
+                return {**out, "state": "malformed", "detail": f"final evidence but exit {end.get('exit')}"}
+            detail += f"; publication recovered after exit {end.get('exit')}"
+        return {**out, "state": "complete", "detail": detail}
     if end:
+        over = [r.get("index") for r in done if r.get("overran")]
+        why = (
+            f"; batch {over[0]:04d} overran batch_seconds (partial evidence for a redesigned experiment)"
+            if over
+            else ""
+        )
         return {
             **out,
             "state": "recovery-required",
-            "detail": f"ended exit {end.get('exit')} after {len(done)}/{total} batches without final evidence",
+            "detail": f"ended exit {end.get('exit')} after {len(done)}/{total} batches without final evidence{why}",
         }
     sus = events.get("suspended")
     if sus:
@@ -315,15 +339,34 @@ def evidence_matches(evidence, started, recipe, pin, role="candidate"):
 
     Final only: a cooperative evidence receipt must say completeness = final. The role comes
     from the receipt's `roles`, else (historical receipts) the attempt's dispatched pin is the
-    candidate and no other role can be inferred."""
+    candidate and no other role can be inferred.
+    """
     if not evidence or not started or started.get("recipe") != recipe:
         return False
     if started.get("cooperative") and evidence.get("completeness") != "final":
         return False
-    roles = evidence.get("roles") or started.get("roles")
-    if isinstance(roles, dict) and roles:
-        return roles.get(role) == pin
-    return role == "candidate" and started.get("pin") == pin
+    return pin in role_pins(started, evidence, role)
+
+
+def role_pins(started, evidence=None, role="candidate"):
+    """The pins an attempt's final evidence speaks for in `role`.
+
+    A registered plan cannot name the commit it is frozen in, so the dispatched ready pin
+    (started.pin, the source the runner measured from) also speaks as candidate, unless that
+    SHA is registered in another role. A baseline, reference or recovery-base SHA never
+    speaks as candidate.
+    """
+    started = started or {}
+    roles = (evidence or {}).get("roles") or started.get("roles")
+    roles = roles if isinstance(roles, dict) else {}
+    out = set()
+    if SHA.fullmatch(str(roles.get(role, ""))):
+        out.add(roles[role])
+    dispatched = started.get("pin")
+    others = {v for k, v in roles.items() if k != "candidate"}
+    if role == "candidate" and SHA.fullmatch(str(dispatched or "")) and dispatched not in others:
+        out.add(dispatched)
+    return out
 
 
 def clocks(events, ready_at=None):
@@ -355,7 +398,8 @@ def investigation_spend(attempts, investigation):
     """Physical effort (seconds) charged to `investigation` across all its attempts.
 
     `attempts` maps attempt id -> events. Cooperative attempts are charged their batch receipts'
-    effort_seconds; atomic attempts registered to the investigation their start-to-end span."""
+    effort_seconds; atomic attempts registered to the investigation their start-to-end span.
+    """
     total = 0.0
     for events in attempts.values():
         st = events.get("started") or {}
@@ -377,3 +421,61 @@ def investigation_spend(attempts, investigation):
 def disposition(purpose):
     """The natural consequence of returned evidence, fixed by the registered purpose."""
     return PURPOSES.get(purpose, "existing acceptance lifecycle (unregistered purpose)")
+
+
+def _attempt_start(attempt):
+    m = ATTEMPT.fullmatch(attempt or "")
+    if not m:
+        return None
+    return dt.datetime.strptime(m["stamp"], "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
+
+
+def evidence_state(attempts, recipe, pin, now, role="candidate"):
+    """(state, attempt, evidence receipt) for evidence:<recipe>@<pin>, receipts only.
+
+    `attempts` maps attempt id -> events for every attempt the reader fetched (all recipes, so
+    a later start on the one machine can be seen). An attempt is this dependency's when its
+    recipe is `recipe` and its candidate is `pin` (a baseline or reference role never is). Any
+    attempt whose final evidence `evidence_matches` makes the state `complete`; otherwise the
+    newest such attempt's `interpret` state decides; (None, None, None) when none was started
+    (the caller may then consult historical archives, excluding partial bundles).
+    """
+    order = sorted(
+        (a for a in attempts if _attempt_start(a) is not None), key=lambda a: (_attempt_start(a), a)
+    )
+    later = {a: (order[i + 1] if i + 1 < len(order) else None) for i, a in enumerate(order)}
+    mine = []
+    for a in order:
+        events = attempts[a] or {}
+        if a.split("/", 1)[0] != recipe:
+            continue
+        st = events.get("started") or {}
+        if not st or st.get("malformed"):
+            # unreadable start: only an exact pin12 match is ours, and then it is malformed
+            if role == "candidate" and a.endswith("-" + pin[:12]):
+                mine.append(a)
+            continue
+        if pin in role_pins(st, events.get("evidence"), role):
+            mine.append(a)
+    if not mine:
+        return None, None, None
+    for a in reversed(mine):
+        events = attempts[a]
+        res = interpret(events, now, a, later_start=later.get(a))
+        evd = events.get("evidence")
+        if res["state"] == "complete" and evidence_matches(evd, events.get("started"), recipe, pin, role):
+            return "complete", a, evd
+    newest = mine[-1]
+    res = interpret(attempts[newest], now, newest, later_start=later.get(newest))
+    state = res["state"]
+    if state == "complete":  # final evidence present but not for this role/pin: never ready
+        state = "malformed"
+    return state, newest, None
+
+
+def investigation_owner(investigation):
+    """(claim card id, slug or None) of an investigation id; the claim is the text before `--`."""
+    if not isinstance(investigation, str) or not INVESTIGATION.fullmatch(investigation):
+        raise LifecycleError(f"bad investigation id {investigation!r}")
+    head, sep, slug = investigation.partition("--")
+    return head, (slug if sep else None)

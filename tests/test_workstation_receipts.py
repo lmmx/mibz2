@@ -126,6 +126,49 @@ class Receipts(unittest.TestCase):
         self.put(b, "ended", {"attempt": b, "exit": 0})
         self.assertEqual(self.rows(now)[b]["state"], "ended without evidence")
 
+    def test_cooperative_batches_yield_suspend_and_complete(self):
+        now = dt.datetime(2026, 12, 3, 12, tzinfo=UTC)
+        a = "bench-g/20261203T100000Z-" + PIN[:12]
+        reg = "c" * 64
+        st = {"attempt": a, "pin": PIN, "started_at": "2026-12-03T10:00:00Z", "cooperative": True,
+              "registration": reg, "batches": 2, "batch_seconds": 300,
+              "roles": {"candidate": PIN}}
+        self.put(a, "started", st)
+        b0 = {"attempt": a, "index": 0, "registration": reg, "completeness": "partial",
+              "effort_seconds": 200, "active_started_at": "2026-12-03T11:00:00Z",
+              "active_ended_at": "2026-12-03T11:03:20Z"}
+        self.put(a, "batch-0000", b0)
+        later = "bench-h/20261203T110500Z-" + PIN[:12]
+        self.put(later, "started", {"attempt": later, "pin": PIN, "eta": "", "overdue_at": ""})
+        rows = self.rows(now)
+        self.assertEqual((rows[a]["state"], rows[a]["batches_done"]), ("yielded", 1))
+        self.assertTrue(any("yielded" in line for line in wr.brief_lines([rows[a]])))
+        # a partial batch is never evidence; three hours without progress is a stall, not overrun
+        self.assertEqual(self.rows(now + dt.timedelta(hours=3))[a]["state"], "stalled")
+        self.put(a, "suspended", {"attempt": a, "reason": "held", "note": "hold/bench-g"})
+        self.assertEqual(self.rows(now)[a]["state"], "suspended")
+
+    def test_cooperative_final_evidence_and_recovery(self):
+        now = dt.datetime(2026, 12, 3, 12, tzinfo=UTC)
+        reg = "d" * 64
+        def coop(a):
+            self.put(a, "started", {"attempt": a, "pin": PIN, "started_at": "2026-12-03T10:00:00Z",
+                                    "cooperative": True, "registration": reg, "batches": 1,
+                                    "batch_seconds": 300})
+            self.put(a, "batch-0000", {"attempt": a, "index": 0, "registration": reg,
+                                       "completeness": "final", "effort_seconds": 10})
+        done = "bench-i/20261203T100000Z-" + PIN[:12]
+        coop(done)
+        self.put(done, "evidence", {"attempt": done, "completeness": "final", "run": "bench-i/x"})
+        self.assertEqual(self.rows(now)[done]["state"], "evidenced")
+        lost = "bench-j/20261203T100000Z-" + PIN[:12]
+        coop(lost)
+        self.put(lost, "ended", {"attempt": lost, "exit": 1, "log": "/l"})
+        row = self.rows(now)[lost]
+        self.assertEqual(row["state"], "recovery-required")
+        self.assertIn("never rerun", row["detail"])
+        self.assertTrue(wr.brief_lines([row]))
+
     def test_window_and_unknown(self):
         now = dt.datetime(2026, 12, 2, 12, tzinfo=UTC)
         a = "bench-f/20261101T100000Z-" + PIN[:12]
