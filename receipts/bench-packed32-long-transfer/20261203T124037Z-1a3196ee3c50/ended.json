@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-packed32-long-transfer/20261203T124037Z-1a3196ee3c50",
+ "ended_at": "2026-12-03T12:55:16Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-packed32-long-transfer-20261203T124032Z.log",
+ "outcome": "failed",
+ "pin": "1a3196ee3c5019f46bbd77bc61e0f8daea785802",
+ "recipe": "bench-packed32-long-transfer",
+ "schema": 1,
+ "started_at": "2026-12-03T12:40:37Z"
+}
