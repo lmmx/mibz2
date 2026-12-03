@@ -1,0 +1,10 @@
+id = "dense-anchor-crossover"
+holder = "codex"
+instance = "ce1b5a7235f6f38f"
+session = "9e63030455fd"
+claimed_at = "2026-12-03T08:59:01+00:00"
+expires = "2026-12-03T12:59:01+00:00"
+owned_paths = ["src/parallel.rs", "src/open/dense_anchor.rs", "examples/ab.rs", "bench/composition-transfer/", ".just/bench.just"]
+mechanisms = ["dense-anchor-architecture-crossover"]
+base = "f1305143b45f7908dfe1228e57b6df4bf294ed36"
+released = false
