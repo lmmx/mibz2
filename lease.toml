@@ -1,0 +1,10 @@
+id = "openlf-rescue-i9-transfer"
+holder = "codex-peer5"
+instance = "ce83762487d48b6f"
+session = "fdd3c40547fb"
+claimed_at = "2026-12-03T11:47:03+00:00"
+expires = "2026-12-03T19:47:03+00:00"
+owned_paths = ["bench/openlf-rescue-transfer/", "docs/journal/2026-12-03-openlf-rescue-transfer/"]
+mechanisms = ["openlf-rescue-physical-transfer"]
+base = "afe34f05c8ab09468f70a4f1aac83824d0b38ccd"
+released = false
