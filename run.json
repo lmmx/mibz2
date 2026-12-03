@@ -5,11 +5,11 @@
   "custodian": "633231effc86d6f9",
   "custody_deadline": "2026-12-03T02:08:05Z",
   "mode": "swarm",
-  "reason": "Six peers started, no refill. Peer5 terminal with independently verified departure audit, no lease acquired and no process remaining; exact #2405 admission/tool-hold obstruction persisted on swarm/incidents. Native archives 0; verified terminal retirements 1; outstanding custody 5. Other peers continue independently toward physical i9 screens and queue readiness; bounded join active.",
+  "reason": "Custody checkpoint: native archives 0; verified terminal retirements 1 (peer5 preserved exact A6a admission obstruction); outstanding custody 5. Active contributions include executable #2414/#2416 and sole A6a root recipe; duplicate conceptual scopes withdrawn before queue/tag publication. Peers independently validating and integrating, no refill. Queue and admission constraints respected; no physical result inferred from smoke.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T00:08:05Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T00:18:34Z"
+  "updated_at": "2026-12-03T00:26:55Z"
 }
