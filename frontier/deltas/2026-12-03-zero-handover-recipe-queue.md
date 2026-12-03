@@ -11,7 +11,7 @@ Wire the frozen safe adapter into the existing just recipes and add one prospect
 queue row, expect=20m. Publish ready only after exact-head applicable CI passes;
 verify the tag before merging the live queue row. The reviewed source, complete
 primary/guard grid, decision rule and one-attempt 900-second budget are unchanged.
-All twelve source-tree pins match. Nine focused/native tests, full multistream
+All twelve source-tree pins match. Ten focused/native tests, full multistream
 parity and the archived local smoke pass; no physical gain is claimed.
 
 Ordinary O1/O2 review applies to this diagnostic: no new unsafe, C6 adoption
@@ -20,3 +20,7 @@ full paid lifecycle, distinct total-budget accounting, complete raw/parity recor
 fail-closed validity and safe shell logger finalisation. Any returned bundle must
 be digest-verified and scored at its frozen pin before a port/rescue/defer decision.
 No automatic retry, silent re-score, or production release follows from queueing.
+
+Pre-physical audit repaired warmup timeout accounting: warmup and timed calls now
+share the exact remaining 900-second budget. The old independent 120s warmup
+limit could overrun it. Focused deadline tests pass; frozen rules are unchanged.
