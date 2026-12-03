@@ -5,11 +5,11 @@
   "custodian": "aaaab5c586f75032",
   "custody_deadline": "2026-12-03T10:45:59Z",
   "mode": "swarm",
-  "reason": "pref swarm 6 active on hosted Antigravity devbox from master b05c773c (owner cap 6, 6 started, 0 refused, no refill). Peer 6 independently verified (idle, depart --repo exit 0, 0 clone procs, origin hold released=true, merged PR #2434 89016dc5->f8365ed9) and individually physically retired via kill (clone retained intact). Peers 1-5 active. native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=5; bounded reactive join active until 2026-12-03T10:45:59Z.",
+  "reason": "pref swarm 6 active on hosted Antigravity devbox from master b05c773c (owner cap 6, 6 started, 0 refused, no refill). 2/6 independently verified (idle, depart --repo exit 0, 0 clone procs, origin holds released=true) and individually physically retired via kill (clones retained intact): Peer 1 durable exact-head B5 handoff PR #2438 (d71ac2c5), Peer 6 merged PR #2434 (89016dc5->f8365ed9). Peers 2-5 active. native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=4; bounded reactive join active until 2026-12-03T10:45:59Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T08:45:59Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T10:17:00Z"
+  "updated_at": "2026-12-03T10:29:32Z"
 }
