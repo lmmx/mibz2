@@ -1,0 +1,11 @@
+id = "workstation-rd-cadence"
+holder = "codex"
+instance = "d92198710de2f1dc"
+session = "78ae7d7633db"
+claimed_at = "2026-12-03T14:25:24+00:00"
+expires = "2026-12-03T22:25:24+00:00"
+owned_paths = []
+mechanisms = []
+base = "2ca88eaa55738cdad44358a4891d18982acc2343"
+released = false
+purpose = "consolidation"
