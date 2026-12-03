@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0068d06da733ad27",
   "custody_deadline": "2026-12-03T18:47:52Z",
   "mode": "swarm",
-  "reason": "Owner-requested pref swarm 4, shared preference: the cooperative experimental lifecycle migration (bench/cooperative/LIFECYCLE.md, merged #2467). Four native siblings created, each told the identical preference brief; no assignment, no refill. Admission ceiling respected: 2 of 4 work packages open, others at idea. Custody active; 2-hour bound 18:48Z.",
+  "reason": "Peer 2 completed without work (both open packages acquired by peers first; remaining packages at idea under the 12-claim ceiling), nothing held, departure passed, unpushed_work false: natively archived. Incident 2026-12-03T165800Z-c00f25 (#2253 take-review refused by #2291's parked reservation) published by it. Native archives 1; outstanding custody 3; no refill. Custody bound 18:48Z.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-03T16:47:52Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-03T16:48:20Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-03T16:54:50Z"
 }
