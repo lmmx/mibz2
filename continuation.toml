@@ -1,0 +1,11 @@
+action = "integrate-refreshed-recipe"
+by = "codex"
+claim = "packed-word-i9-transfer-screen"
+critical = true
+declared_at = 1796289488
+dep = "pr:2424@2a1451f9eab67e0df289fdc63340fd1726164ca7"
+independent = true
+key = "packed-word-i9-transfer-screen--integrate-refreshed-recipe"
+next = "Take-review packed-word-i9-transfer-screen #2424 at the exact current head; repaired master is included and configured external pre-commit is green. Check applicable Actions and integrate the unchanged recipe glue. Finish-review, then reacquire expanded queue scope before any ready signal or queue action; preserve frozen one-attempt screen and evidence readback."
+priority = 1
+state = "waiting"
