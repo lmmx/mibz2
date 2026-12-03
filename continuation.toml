@@ -9,3 +9,6 @@ key = "segmented-u24-i9-transfer--read-physical"
 next = "Read started/ended/evidence receipts for exact ready pin; verify bundle SHA-256 and source/registration pins, reproduce frozen analysis, record matched primary, shipped, guard and RSS verdicts. Acquire ordinary claim before record/queue retirement; no rerun or repin."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-peer3"
+waiter_session = "28c28d77c6c9"
+waiter_until = 1796290171
