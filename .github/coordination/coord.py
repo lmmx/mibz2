@@ -17,6 +17,7 @@ and #145 retired on 2 December 2026 (issue #2393); that code is in this file's g
 import argparse
 import json
 import os
+import pathlib
 import re
 import sys
 import urllib.request
@@ -62,9 +63,21 @@ def main(argv=None):
     a.add_argument("--sha", required=True)
     a.add_argument("--merged", action="store_true",
                    help="after the merge: the PR must be merged, at exactly this head")
+    a = sub.add_parser("checks"); a.add_argument("--pr", type=int, required=True)
+    a.add_argument("--sha", required=True)
     args = p.parse_args(argv)
     try:
-        out = head_sha(args.pr, args.sha, args.merged)
+        out = head_sha(args.pr, args.sha, getattr(args, "merged", False))
+        if args.cmd == "checks" and out["ok"]:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+            from frontier.tools.continuation import summarise_checks
+            from frontier.tools.ci_checks import complete_items
+            payload = get(f"{API}/commits/{args.sha}/check-runs?filter=latest&per_page=100")
+            runs = complete_items(payload, "check_runs")
+            status = get(f"{API}/commits/{args.sha}/status?per_page=100")
+            complete_items(status, "statuses")
+            out["validation"] = summarise_checks(runs, status, args.sha)[0]
+            out["ok"] = out["validation"] == "success"
     except (OSError, ValueError, KeyError) as e:
         print(json.dumps({"error": str(e)}), file=sys.stderr)
         return 2
