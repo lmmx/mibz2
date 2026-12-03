@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 2 (u24 and A6a); outstanding custody 2. A6a terminal verified: exact2437 merge04ddb900, closed consumed2417, both remote leases released, parent depart exit0 clean single checkout, no active peer processes. All four physical results verified: u24 VOID, PackedWord16 TRANSFERS, A6a VOID, Slot4 REGRESSES. Packed cleanup and Slot4 final disposition active under serial queue ownership. Original10:43:44 custody checkpoint; no refill.",
+  "reason": "Native archives 0; verified terminal retirements 3 (u24,A6a,PackedWord16); outstanding custody 1 (Slot4 final disposition). Packed terminal native turn, independent depart exit0, exact2439 merge, remote release and no active peer process verified. All four actual physical verdicts verified. Original10:43:44 checkpoint; no refill.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-03T10:34:10Z"
+  "updated_at": "2026-12-03T10:35:49Z"
 }
