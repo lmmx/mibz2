@@ -1,0 +1,11 @@
+action = "physical-readback"
+by = "codex-peer3"
+claim = "packed32-long-i9-transfer"
+critical = false
+declared_at = 1796301480
+dep = "evidence:bench-packed32-long-transfer@1a3196ee3c5019f46bbd77bc61e0f8daea785802"
+independent = false
+key = "packed32-long-i9-transfer--physical-readback"
+next = "Acquire run claim, verify bundle SHA256 at receipt evidence commit, score at frozen ready pin, record both verdicts and all costs, then minimal eligible port or defer; never rerun automatically"
+priority = 1
+state = "waiting"
