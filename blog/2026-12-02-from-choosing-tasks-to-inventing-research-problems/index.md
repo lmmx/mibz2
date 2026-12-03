@@ -168,6 +168,8 @@ If the first three fail, or the fourth ever slips, the record will show it and w
 
 ---
 
+[Physical experimentation and the conditions of research autonomy →](<https://lmmx.github.io/mibz2/blog/2026-12-03-physical-experimentation-and-research-autonomy/index.md>)
+
 **Sources:**
 
 - **Owner direction and journal sequence (2 December 2026):** [verbatim owner direction](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-problem-formation-blog-direction.md>); [adaptive rhizome and capability research](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-adaptive-rhizome-capability-research.md>); [rhizome and transversal research](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-rhizome-transversal-research.md>); [rhizome, horizon and sensate backpressure](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-rhizome-horizon-and-sensate-backpressure.md>); [rhizomorphous research assemblage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-rhizomorphous-research-assemblage.md>); [intensification and intellectual effervescence](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-intensification-and-intellectual-effervescence.md>); [becoming-intense and molecular swarms](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-becoming-intense-molecular-swarms.md>); [transport compressibility](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-transport-compressibility.md>).
