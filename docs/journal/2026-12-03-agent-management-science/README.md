@@ -10,3 +10,13 @@ The original response, in order:
 - [Sections 11–14: case study, substantive opportunities, further reading and assessment](04-case-study-and-assessment.md)
 
 The response's prose is transcribed verbatim. Interactive charts and diagrams are represented by their labels, values and captions in Markdown; chat citation widgets are represented by source links.
+
+
+## Subsequent reading and editorial direction
+
+- [Analytical précis](analytical-precis.md) — the structure and argument of the original response, section by section.
+- [Compressed exposition](compressed-exposition.md) — a short abridgement of its substantive argument.
+- [Owner critique of the narrative](05-owner-critique-of-narrative.md) — the verbatim prompt clarifying that the article should focus on AMS's empirical findings and their applicability to mibz2.
+- [Empirical findings and practical lessons](06-empirical-findings-and-practical-lessons.md) — the subsequent response, preserved as the next stage in the discussion.
+
+The [revised blog commission](../../../frontier/blog/agent-management-science.toml) records the changed editorial emphasis. The original four chapters remain unchanged.
