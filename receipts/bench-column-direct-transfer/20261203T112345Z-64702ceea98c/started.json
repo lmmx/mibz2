@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-column-direct-transfer/20261203T112345Z-64702ceea98c",
+ "branch": "bench/column-direct-recipe",
+ "eta": "2026-12-03T11:38:45Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-column-direct-transfer-20261203T112340Z.log",
+ "overdue_at": "2026-12-03T11:53:45Z",
+ "overrun_factor": 2,
+ "pin": "64702ceea98cc99e9d9116c3ed947e8b225f805c",
+ "recipe": "bench-column-direct-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-03T11:23:45Z"
+}
