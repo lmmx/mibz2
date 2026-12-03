@@ -1,7 +1,8 @@
 //! Paid whole-output wall adapter; no precomputed stream boundaries or output oracle.
 #![forbid(unsafe_code)]
 use blockpair_fused_open_scan::pipeline::{self, Arm, MagicFinder};
-use fused_scan_mtf::corpora::sha256_hex;
+use std::io::Write;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 use wide_overlaid_pipelined_open::pipeline::{self as base, BlockEngine};
@@ -116,6 +117,29 @@ fn paid(
     }
 }
 
+// Hash after wall/RSS capture with the system implementation: the research helper
+// copies its entire argument and uses scalar SHA-256, which would dominate the
+// bounded screen's verification cost for every 839 MB Wikidata x4 output.
+fn output_sha256(bytes: &[u8]) -> String {
+    let mut child = Command::new("sha256sum")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("sha256sum");
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(bytes)
+        .expect("hash output");
+    let result = child.wait_with_output().expect("wait sha256sum");
+    assert!(result.status.success());
+    let text = String::from_utf8(result.stdout).unwrap();
+    let hash = text.split_whitespace().next().unwrap();
+    assert!(hash.len() == 64 && hash.bytes().all(|c| c.is_ascii_hexdigit()));
+    hash.to_string()
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     assert_eq!(
@@ -147,13 +171,26 @@ fn main() {
                 .map(|v| v.split_whitespace().next().unwrap().parse::<u64>().unwrap())
         })
         .unwrap();
-    println!("{{\"wall_ns\":{wall_ns},\"rss_kib\":{rss},\"bytes\":{},\"sha256\":\"{}\",\"streams\":{streams},\"workers\":{workers},\"fallback\":{fallback}}}", out.len(), sha256_hex(&out));
+    println!("{{\"wall_ns\":{wall_ns},\"rss_kib\":{rss},\"bytes\":{},\"sha256\":\"{}\",\"streams\":{streams},\"workers\":{workers},\"fallback\":{fallback}}}", out.len(), output_sha256(&out));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use fused_scan_mtf::corpora::{build_malformed_cases, build_multistream_fixture};
+    #[test]
+    fn post_clock_hash_matches_reference() {
+        for input in [
+            vec![],
+            b"abc".to_vec(),
+            (0..1_000_000).map(|i| (i % 251) as u8).collect(),
+        ] {
+            assert_eq!(
+                output_sha256(&input),
+                fused_scan_mtf::corpora::sha256_hex(&input)
+            );
+        }
+    }
     #[test]
     fn multistream_and_malformed_at_representative_counts() {
         let (raw, bz) = build_multistream_fixture();
