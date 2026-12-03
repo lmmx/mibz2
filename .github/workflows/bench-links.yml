@@ -24,6 +24,7 @@ on:
       - "!bench/await-submit.sh"
       - "!bench/run_requests.py"
       - "!bench/submit.sh"
+      - "!bench/receipt.sh"
       - "!bench/workstation-queue.txt"
       - "!bench/test_workstation_queue.py"
       - "!bench/test_run_queue_multi.py"
