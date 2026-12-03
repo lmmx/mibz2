@@ -1,0 +1,11 @@
+action = "scope-free"
+by = "codex"
+claim = "forward-slot4-i9-transfer-run"
+critical = true
+declared_at = 1796289029
+dep = "hold-free:segmented-u24-i9-transfer"
+independent = false
+key = "forward-slot4-i9-transfer-run--scope-free"
+next = "Admission #2423 is merged. Ordinary acquisition refused on Justfile and bench/workstation-queue.txt held by segmented-u24-i9-transfer. After release, independently reacquire full forward-slot4-i9-transfer-run scope and verify; wire prepared root recipe, retain frozen one-attempt contract, review exact green head, signal and queue once, then read immutable physical evidence. No queue or source edits under the refused acquisition."
+priority = 1
+state = "waiting"
