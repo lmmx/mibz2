@@ -11,4 +11,4 @@ question = "Can a 4 KiB/table L1d-resident RLE2-collapsing multi-symbol Huffman 
 draws_on = ["751d69dac94c33e12ef3c9896687599262cd2848:docs/journal/2026-12-03-composition-transfer/results.md", "751d69dac94c33e12ef3c9896687599262cd2848:research/composition-probes/denser-anchor-quadspell-cycle-pool", "751d69dac94c33e12ef3c9896687599262cd2848:research/composition-probes/packed-word-direct-slab-open"]
 checkpoint = "research/rle2-collapsed-huff-mtf-compose"
 base = "751d69dac94c33e12ef3c9896687599262cd2848"
-released = false
+released = true
