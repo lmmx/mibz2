@@ -9,6 +9,7 @@ mibz2 = { path = "../../..", features = ["moonshot"] }
 rle-certified-packed-direct-out = { path = "../rle-certified-packed-direct-out" }
 
 [profile.release]
+lto = "fat"
 opt-level = 3
 codegen-units = 1
 debug = "line-tables-only"

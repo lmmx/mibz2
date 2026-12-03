@@ -16,7 +16,7 @@ this. Passing identifies a minimal production-port candidate under ordinary gate
 helpers at master `afe34f05c8ab09468f70a4f1aac83824d0b38ccd`. Pins are verified as
 `HEAD:path` objects and do not require ancestor history in shallow workstation clones.
 The adapter, registration and executable hashes are archived. Rust 1.99.1, ordinary
-release codegen, no RUSTFLAGS, unrestricted unpinned i9-10900K: 10 cores / 20 CPUs.
+release codegen (fat LTO, one codegen unit, matching root release), no RUSTFLAGS, unrestricted unpinned i9-10900K: 10 cores / 20 CPUs.
 An explicit unlimited cpu_quota object is required; unavailable telemetry is unknown.
 
 All research arms call the unchanged #2434 library and its same overlapping pool:
@@ -97,3 +97,9 @@ in addition to its scanner and consumer. The first smoke exercised byte correctn
 but its inherited ship API parameter did not bound total threads and its timings have
 no comparative interpretation. Preserve it unchanged; the corrected adapter and a
 second wiring smoke validate the explicit resource ledger above before queueing.
+
+Pre-data build correction: the standalone adapter explicitly matches root release
+fat LTO, rather than inheriting the research crate's no-LTO default. All six arms
+share this profile in one executable. The root dependency enables `moonshot` to
+expose the unchanged research APIs; ship still invokes the default BzReader route.
+Earlier no-LTO smokes remain wiring evidence only; final build validation uses fat LTO.
