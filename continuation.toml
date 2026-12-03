@@ -1,0 +1,11 @@
+action = "recover-new-card"
+by = "codex-peer5"
+claim = "openlf-rescue-i9-transfer"
+critical = true
+declared_at = 1796300527
+dep = "manual:restore legitimate integration eligibility for PR2453 at 0ff7b640c45fded97a080d470c2910e4b99b39c1"
+independent = false
+key = "openlf-rescue-i9-transfer--recover-new-card"
+next = "Producer hold released before new card reached master; ordinary claim refuses pending PR and take-review refuses absent trunk card. Read immutable incident 2026-12-03T122100Z-2bb951.md on swarm/incidents. Use independently eligible existing recovery path, never force a hold/merge. Recipe exact pin is unchanged; no ready tag, queue entry or physical attempt exists. After legitimate ownership and applicable green checks, exact-head integrate then acquire queue scope."
+priority = 1
+state = "waiting"
