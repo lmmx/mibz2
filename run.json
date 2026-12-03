@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 3 (u24,A6a,PackedWord16); outstanding custody 1 (Slot4 final disposition). Packed terminal native turn, independent depart exit0, exact2439 merge, remote release and no active peer process verified. All four actual physical verdicts verified. Original10:43:44 checkpoint; no refill.",
+  "reason": "Original finite custody checkpoint reached; all four native turns now completed and independently verified terminally retired. Native archives0; verified terminal retirements4; outstanding custody0. Each own-clone parent departure audit exit0, clean/stash-free single worktree, exact merged disposition and origin released leases verified; no peer processes remain. Actual i9 evidence readbacks: Slot4 REGRESSES (#2443), PackedWord16 TRANSFERS (#2435/#2439; diagnostic not adoption), u24 VOID (#2431), A6a VOID (#2437; consumed2417 closed unmerged). All four run cards done and consumed queue rows retired. Historical ready tags retained; watcher index incident recorded. No duplicate PackedWord16 run, infrastructure, owner escalation, refill, successor, or wakeup. PR2416 not advanced by this finite batch.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-03T10:35:49Z"
+  "updated_at": "2026-12-03T10:44:17Z"
 }
