@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "All four peers active in independent clones. Existing continuation PRs 2413 and 2414 exact-head integrated; ordinary admission, review evidence and recipe wiring in progress. Peers honour shared Justfile ownership and no duplicate PackedWord16 experiment. Native archives 0; verified terminal retirements 0; outstanding custody 4. Bounded join remains active; no refill.",
+  "reason": "All peers active; PRs 2413/2414 integrated. Shared precommit obstruction reproduced as CRLF CSV and repaired in exact-head merged PR 2425, with hosted precommit green. Existing physical continuations being refreshed; no physical execution yet confirmed. Native archives 0; verified terminal retirements 0; outstanding custody 4. Bounded join, no refill or successor.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-03T08:56:43Z"
+  "updated_at": "2026-12-03T09:06:57Z"
 }
