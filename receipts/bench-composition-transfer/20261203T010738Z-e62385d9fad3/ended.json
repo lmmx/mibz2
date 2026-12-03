@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-composition-transfer/20261203T010738Z-e62385d9fad3",
+ "ended_at": "2026-12-03T01:17:59Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-composition-transfer-20261203T010732Z.log",
+ "outcome": "passed",
+ "pin": "e62385d9fad31e92b713fea80b89ea12656dbe40",
+ "recipe": "bench-composition-transfer",
+ "schema": 1,
+ "started_at": "2026-12-03T01:07:38Z"
+}
