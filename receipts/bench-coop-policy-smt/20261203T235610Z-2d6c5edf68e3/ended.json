@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-coop-policy-smt/20261203T235610Z-2d6c5edf68e3",
+ "ended_at": "2026-12-03T23:58:03Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-coop-policy-smt-20261203T235716Z.log",
+ "outcome": "passed",
+ "pin": "2d6c5edf68e312069625abea55c502510827c6ba",
+ "recipe": "bench-coop-policy-smt",
+ "schema": 1,
+ "started_at": "2026-12-03T23:56:10Z"
+}
