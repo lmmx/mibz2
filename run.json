@@ -5,11 +5,11 @@
   "custodian": "f243f3eabcae7ff3",
   "custody_deadline": "2026-12-03T13:40:00Z",
   "mode": "swarm",
-  "reason": "All six owner-bound peers admitted after first independent clone, live API push permission, fresh checkpoint and atomic ownership path verified. Same production-adoption/physical-validation preference brief; #2438 excluded; no assignments or refill. Native archives=0; verified terminal retirements=0; outstanding custody=6. Finite resident bounded join active; independent departure/hold/process audits required.",
+  "reason": "Native archives=0; verified terminal retirements=1; outstanding custody=5. Peer1 terminal; independent depart audit passed, #2448 merged afe34f05 and origin hold released=true; no remaining peer process. Others active under bounded join; no refill. Production adoption/physical validation preference and #2438 exclusion maintained.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T11:40:00Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T11:43:27Z"
+  "updated_at": "2026-12-03T11:48:24Z"
 }
