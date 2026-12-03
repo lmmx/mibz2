@@ -1,0 +1,543 @@
+{
+  "verdicts": {
+    "long16": "SMOKE-NOT-EVIDENCE",
+    "packed32": "SMOKE-NOT-EVIDENCE"
+  },
+  "assessments": {
+    "long16/dense": "INCONCLUSIVE",
+    "long16/packed-a": "INCONCLUSIVE",
+    "long16/ship": "INCONCLUSIVE",
+    "packed32/dense": "INCONCLUSIVE",
+    "packed32/packed-a": "GAIN",
+    "packed32/ship": "INCONCLUSIVE"
+  },
+  "comparisons": {
+    "aa": {
+      "wikidata/1": {
+        "wall": [
+          1.4701963932749091,
+          0.06181248658792908,
+          34.968297735827555
+        ],
+        "base_wall_s": 0.0024992095000000002,
+        "candidate_wall_s": 0.003862758,
+        "rss_ratio": 1.0167307020607752,
+        "base_rss_kib": 4904.0,
+        "candidate_rss_kib": 4986.0
+      },
+      "wikidata/4": {
+        "wall": [
+          0.9121440391451763,
+          0.1414667112755752,
+          5.881289956103802
+        ],
+        "base_wall_s": 0.0038726965,
+        "candidate_wall_s": 0.0035090905,
+        "rss_ratio": 0.9813172286718868,
+        "base_rss_kib": 5372.0,
+        "candidate_rss_kib": 5270.0
+      },
+      "text/4": {
+        "wall": [
+          0.8584217683060329,
+          0.2138448269266704,
+          3.4459002019924614
+        ],
+        "base_wall_s": 0.0493681105,
+        "candidate_wall_s": 0.041875815499999997,
+        "rss_ratio": 0.9965870635451276,
+        "base_rss_kib": 25230.0,
+        "candidate_rss_kib": 25120.0
+      },
+      "runs/4": {
+        "wall": [
+          0.725619286450954,
+          2.319389824130532e-06,
+          227009.4243717606
+        ],
+        "base_wall_s": 0.024517184,
+        "candidate_wall_s": 0.009391498,
+        "rss_ratio": 1.000183936488055,
+        "base_rss_kib": 5214.0,
+        "candidate_rss_kib": 5214.0
+      }
+    },
+    "long16/dense": {
+      "wikidata/1": {
+        "wall": [
+          1.1104587679860503,
+          0.4598974887760737,
+          2.681290299450858
+        ],
+        "base_wall_s": 0.002538353,
+        "candidate_wall_s": 0.0028080045,
+        "rss_ratio": 1.0133912942000234,
+        "base_rss_kib": 4968.0,
+        "candidate_rss_kib": 5034.0
+      },
+      "wikidata/4": {
+        "wall": [
+          1.140391037201463,
+          0.016681750565149863,
+          77.95894757270305
+        ],
+        "base_wall_s": 0.003304413,
+        "candidate_wall_s": 0.003948162,
+        "rss_ratio": 1.0118000497251305,
+        "base_rss_kib": 5382.0,
+        "candidate_rss_kib": 5444.0
+      },
+      "text/4": {
+        "wall": [
+          1.00911222824977,
+          0.11872872451799106,
+          8.576757590358103
+        ],
+        "base_wall_s": 0.041727442000000003,
+        "candidate_wall_s": 0.041534851,
+        "rss_ratio": 1.0683525091129664,
+        "base_rss_kib": 25280.0,
+        "candidate_rss_kib": 27010.0
+      },
+      "runs/4": {
+        "wall": [
+          1.0267704635255854,
+          1.2874709089247631e-06,
+          818859.3446736694
+        ],
+        "base_wall_s": 0.0120070525,
+        "candidate_wall_s": 0.009190048,
+        "rss_ratio": 1.0137078756283746,
+        "base_rss_kib": 5244.0,
+        "candidate_rss_kib": 5316.0
+      }
+    },
+    "long16/packed-a": {
+      "wikidata/1": {
+        "wall": [
+          1.1268851099624677,
+          0.31635968519590524,
+          4.014007190166339
+        ],
+        "base_wall_s": 0.0024992095000000002,
+        "candidate_wall_s": 0.0028080045,
+        "rss_ratio": 1.02651065316102,
+        "base_rss_kib": 4904.0,
+        "candidate_rss_kib": 5034.0
+      },
+      "wikidata/4": {
+        "wall": [
+          0.9796338018032754,
+          0.0876398722805481,
+          10.950294205854776
+        ],
+        "base_wall_s": 0.0038726965,
+        "candidate_wall_s": 0.003948162,
+        "rss_ratio": 1.013481914970892,
+        "base_rss_kib": 5372.0,
+        "candidate_rss_kib": 5444.0
+      },
+      "text/4": {
+        "wall": [
+          0.8527167002628732,
+          0.10231949852830619,
+          7.10642430197258
+        ],
+        "base_wall_s": 0.0493681105,
+        "candidate_wall_s": 0.041534851,
+        "rss_ratio": 1.0716398043202322,
+        "base_rss_kib": 25230.0,
+        "candidate_rss_kib": 27010.0
+      },
+      "runs/4": {
+        "wall": [
+          0.7266626895288602,
+          2.3789679943645677e-09,
+          221961230.9220493
+        ],
+        "base_wall_s": 0.024517184,
+        "candidate_wall_s": 0.009190048,
+        "rss_ratio": 1.0199434240792582,
+        "base_rss_kib": 5214.0,
+        "candidate_rss_kib": 5316.0
+      }
+    },
+    "long16/ship": {
+      "wikidata/1": {
+        "wall": [
+          0.7684302067739868,
+          0.03951660500921493,
+          14.942705289207309
+        ],
+        "base_wall_s": 0.0037718724999999996,
+        "candidate_wall_s": 0.0028080045,
+        "rss_ratio": 0.8715370947204857,
+        "base_rss_kib": 5776.0,
+        "candidate_rss_kib": 5034.0
+      },
+      "wikidata/4": {
+        "wall": [
+          0.8431867115471108,
+          0.019774696547556817,
+          35.95321065078347
+        ],
+        "base_wall_s": 0.0044682735,
+        "candidate_wall_s": 0.003948162,
+        "rss_ratio": 0.9158856242301283,
+        "base_rss_kib": 5944.0,
+        "candidate_rss_kib": 5444.0
+      },
+      "text/4": {
+        "wall": [
+          0.8250382949740603,
+          0.04369384155047838,
+          15.578584167000345
+        ],
+        "base_wall_s": 0.051724445499999994,
+        "candidate_wall_s": 0.041534851,
+        "rss_ratio": 1.5778760322636305,
+        "base_rss_kib": 17118.0,
+        "candidate_rss_kib": 27010.0
+      },
+      "runs/4": {
+        "wall": [
+          0.9464366999055882,
+          0.07779512736012112,
+          11.514119936865749
+        ],
+        "base_wall_s": 0.009469338,
+        "candidate_wall_s": 0.009190048,
+        "rss_ratio": 0.8822997154524782,
+        "base_rss_kib": 6024.0,
+        "candidate_rss_kib": 5316.0
+      }
+    },
+    "packed32/dense": {
+      "wikidata/1": {
+        "wall": [
+          0.8997875687723746,
+          0.10375570501443822,
+          7.803114718411267
+        ],
+        "base_wall_s": 0.002538353,
+        "candidate_wall_s": 0.0022821405,
+        "rss_ratio": 0.9892111098144474,
+        "base_rss_kib": 4968.0,
+        "candidate_rss_kib": 4914.0
+      },
+      "wikidata/4": {
+        "wall": [
+          1.6656096067970108,
+          0.17813401962394373,
+          15.573978334465165
+        ],
+        "base_wall_s": 0.003304413,
+        "candidate_wall_s": 0.005566079,
+        "rss_ratio": 0.9902000055250145,
+        "base_rss_kib": 5382.0,
+        "candidate_rss_kib": 5330.0
+      },
+      "text/4": {
+        "wall": [
+          1.0129611247043524,
+          0.07654315851583278,
+          13.405381487491956
+        ],
+        "base_wall_s": 0.041727442000000003,
+        "candidate_wall_s": 0.041722239499999994,
+        "rss_ratio": 1.0288661436699087,
+        "base_rss_kib": 25280.0,
+        "candidate_rss_kib": 25990.0
+      },
+      "runs/4": {
+        "wall": [
+          1.08315304224346,
+          4.434076856310847e-09,
+          264591830.71025488
+        ],
+        "base_wall_s": 0.0120070525,
+        "candidate_wall_s": 0.0117041035,
+        "rss_ratio": 1.000370624650903,
+        "base_rss_kib": 5244.0,
+        "candidate_rss_kib": 5246.0
+      }
+    },
+    "packed32/packed-a": {
+      "wikidata/1": {
+        "wall": [
+          0.9130975796767778,
+          0.9055847359747524,
+          0.9206727508653971
+        ],
+        "base_wall_s": 0.0024992095000000002,
+        "candidate_wall_s": 0.0022821405,
+        "rss_ratio": 1.002038820418143,
+        "base_rss_kib": 4904.0,
+        "candidate_rss_kib": 4914.0
+      },
+      "wikidata/4": {
+        "wall": [
+          1.430814008702489,
+          0.9358515863003998,
+          2.187557041594996
+        ],
+        "base_wall_s": 0.0038726965,
+        "candidate_wall_s": 0.005566079,
+        "rss_ratio": 0.9925418072996635,
+        "base_rss_kib": 5372.0,
+        "candidate_rss_kib": 5330.0
+      },
+      "text/4": {
+        "wall": [
+          0.8559690821016083,
+          0.06596430330493358,
+          11.107266094009843
+        ],
+        "base_wall_s": 0.0493681105,
+        "candidate_wall_s": 0.041722239499999994,
+        "rss_ratio": 1.0303480373128977,
+        "base_rss_kib": 25230.0,
+        "candidate_rss_kib": 25990.0
+      },
+      "runs/4": {
+        "wall": [
+          0.766565586767472,
+          8.193215747706338e-12,
+          71720654857.72906
+        ],
+        "base_wall_s": 0.024517184,
+        "candidate_wall_s": 0.0117041035,
+        "rss_ratio": 1.006373325736511,
+        "base_rss_kib": 5214.0,
+        "candidate_rss_kib": 5246.0
+      }
+    },
+    "packed32/ship": {
+      "wikidata/1": {
+        "wall": [
+          0.6226471143799411,
+          0.008915189390182824,
+          43.48639295005678
+        ],
+        "base_wall_s": 0.0037718724999999996,
+        "candidate_wall_s": 0.0022821405,
+        "rss_ratio": 0.8507629002438691,
+        "base_rss_kib": 5776.0,
+        "candidate_rss_kib": 4914.0
+      },
+      "wikidata/4": {
+        "wall": [
+          1.2315248377634707,
+          0.21116166250675328,
+          7.182427946549425
+        ],
+        "base_wall_s": 0.0044682735,
+        "candidate_wall_s": 0.005566079,
+        "rss_ratio": 0.8968054851097746,
+        "base_rss_kib": 5944.0,
+        "candidate_rss_kib": 5330.0
+      },
+      "text/4": {
+        "wall": [
+          0.8281851074687699,
+          0.06829301265278431,
+          10.043349174245199
+        ],
+        "base_wall_s": 0.051724445499999994,
+        "candidate_wall_s": 0.041722239499999994,
+        "rss_ratio": 1.5182828604377387,
+        "base_rss_kib": 17118.0,
+        "candidate_rss_kib": 25990.0
+      },
+      "runs/4": {
+        "wall": [
+          0.9984079472578766,
+          0.00026792805287488255,
+          3720.4705459237002
+        ],
+        "base_wall_s": 0.009469338,
+        "candidate_wall_s": 0.0117041035,
+        "rss_ratio": 0.8708073556394249,
+        "base_rss_kib": 6024.0,
+        "candidate_rss_kib": 5246.0
+      }
+    }
+  },
+  "costs_requiring_assessment": {
+    "long16/dense": {},
+    "long16/packed-a": {},
+    "long16/ship": {
+      "text/4": {
+        "wall": [
+          0.8250382949740603,
+          0.04369384155047838,
+          15.578584167000345
+        ],
+        "base_wall_s": 0.051724445499999994,
+        "candidate_wall_s": 0.041534851,
+        "rss_ratio": 1.5778760322636305,
+        "base_rss_kib": 17118.0,
+        "candidate_rss_kib": 27010.0
+      }
+    },
+    "packed32/dense": {
+      "runs/4": {
+        "wall": [
+          1.08315304224346,
+          4.434076856310847e-09,
+          264591830.71025488
+        ],
+        "base_wall_s": 0.0120070525,
+        "candidate_wall_s": 0.0117041035,
+        "rss_ratio": 1.000370624650903,
+        "base_rss_kib": 5244.0,
+        "candidate_rss_kib": 5246.0
+      }
+    },
+    "packed32/packed-a": {},
+    "packed32/ship": {
+      "text/4": {
+        "wall": [
+          0.8281851074687699,
+          0.06829301265278431,
+          10.043349174245199
+        ],
+        "base_wall_s": 0.051724445499999994,
+        "candidate_wall_s": 0.041722239499999994,
+        "rss_ratio": 1.5182828604377387,
+        "base_rss_kib": 17118.0,
+        "candidate_rss_kib": 25990.0
+      }
+    }
+  },
+  "worker_plans": {
+    "wikidata/1": {
+      "ship": {
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1
+      },
+      "dense": {
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1
+      },
+      "packed-a": {
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1
+      },
+      "packed-b": {
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1
+      },
+      "long16": {
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1
+      },
+      "packed32": {
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1
+      }
+    },
+    "wikidata/4": {
+      "ship": {
+        "workers": 1,
+        "requested_workers": 1,
+        "total_threads": 4
+      },
+      "dense": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed-a": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed-b": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "long16": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed32": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      }
+    },
+    "text/4": {
+      "ship": {
+        "workers": 1,
+        "requested_workers": 1,
+        "total_threads": 4
+      },
+      "dense": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed-a": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed-b": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "long16": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed32": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      }
+    },
+    "runs/4": {
+      "ship": {
+        "workers": 1,
+        "requested_workers": 1,
+        "total_threads": 4
+      },
+      "dense": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed-a": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed-b": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "long16": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      },
+      "packed32": {
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4
+      }
+    }
+  }
+}
