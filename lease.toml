@@ -11,4 +11,4 @@ question = "Dissect why #2391's zero-handover overlapping pool beats shipped BzR
 draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/denser-anchor-quadspell-cycle-pool@f1305143b45f7908dfe1228e57b6df4bf294ed36"]
 checkpoint = "research/zero-handover-high-concurrency-pipeline"
 base = "f1305143b45f7908dfe1228e57b6df4bf294ed36"
-released = false
+released = true
