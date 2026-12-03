@@ -234,6 +234,11 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
    release's tag commit, set and checked as in §5.1) beside the release scaling. It runs the
    shipped decoder against one block a thread (`mibz2-workers-w`) and teams of 2 and 3
    (`mibz2-team2`, `mibz2-team3`) at 4 to 10, 12, 16 and 20 threads, every arm with the default window.
+   The same recipe also revisits the dense-anchor architecture contrast at 1–8, 10 and
+   12 requested threads, with the primary/guard and pinned/unpinned panel registered in
+   [the architecture crossover](journal/2026-12-03-dense-anchor-crossover.md). Read its
+   full curve and observed effective workers; the research arm is not an adopted route.
+   It uses the existing composition-transfer estimator and does not install a threshold.
 3. **The rule** (the one judged on 15 November, #145 LOG 6896455773, kept for every run):
    - **sanity:** where an arm runs the same plan as the shipped decoder, their interval should
      span 1. A near miss is noise to weigh, not a veto: judge the run as a whole, and repeat
@@ -295,7 +300,11 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
 2. **The run:** a worker-count sweep on the i9 at master's head, the release candidate, in both placement
    modes. Pinned, one CPU on each of exactly T cores; and unpinned. The counts are those the trims
    cover (4, 6, 8 and 10 threads, and 12–20 unpinned), against the shipped trim at each. Its rule
-   is frozen before the data (in the release claim or a registration file), and a change of trim
+   is frozen before the data (in the release claim or a registration file). When the candidate
+   contains a guarded architecture choice, include its forced alternatives in this same sweep
+   and record architecture, effective workers, window and placement together; revisit the
+   choice when either decoder's cost changes. Do not maintain a separate thread threshold
+   or calibration lifecycle. A change of trim
    is an adoption registration (C6), with one independent review by a different agent (RULES O2).
 3. **Model first:** the contention model (MONODROMY's records 45–55) gives each count's predicted
    best from the new kernel's measured traffic. Record the prediction beside the sweep, so the

@@ -1,0 +1,16 @@
+id = "dense-anchor-crossover"
+title = "Calibrate guarded dense-anchor composition through the existing decoder crossover lifecycle"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/composition-transfer/", ".just/bench.just"]
+mechanisms = ["dense-anchor-architecture-crossover"]
+needs_louis = ""
+question = """Can the #2391 composition's physical Wikidata wall gains at 1T (17.9%) and 4T (6.9%) be retained by a minimal guarded production port, selected through existing plan/crossover calibration while preserving the shipped high-concurrency route? Determine 2/3/5/6/7T crossover, corpus guards, effective worker semantics and pinned/unpinned scope; integrate the architecture into recurring release recalibration rather than a separate threshold."""
+why = """#2422 transfers against research controls but loses to shipped decoding at 8/10/12T. The missing crossover and real-port physical validation are the shortest dependency to useful low-thread adoption, explicitly requested by the owner."""
+stop_test = """Preserve #2422 and all historical verdicts. Before physical data freeze exact port/base, corpora, 1..8/10/12T grid, placement, paid output/parity, validity and standing-policy decisions. Reuse existing crossover and §5c calibration, with no default activation on absent/inconclusive evidence and no corpus-name dispatch. No new unsafe without B5. C6 independent review before adoption data; §2c screen before production merge, then §1–2 and release gates. Initial bounded implementation effort four hours; unavailable physical evidence or overlapping ownership gets an exact durable handoff, not a pass."""
+done_when = """The minimal candidate and reproducible existing-harness comparison are validated, exact physical evidence is read and dispositioned, and eligible adoption/release steps completed; otherwise preserve exact pending inputs and next action through the existing lifecycle."""
+premises = ["docs/journal/2026-12-03-composition-transfer/results.md", "docs/team/PERFORMANCE-POLICY.md", "docs/RELEASING.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2391", "https://github.com/lmmx/mibz2/pull/2422"]
