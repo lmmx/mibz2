@@ -279,7 +279,7 @@ def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root
         verify(bundle, plan, identity)
         (bundle / "roles.json").write_text(json.dumps(roles(plan, identity["pin"]), sort_keys=True))
     occupancy = time.monotonic() - prepared_at
-    (bundle / "batch-receipt.json").write_text(
+    (bundle / "batch_receipt.json").write_text(
         json.dumps(batch_receipt(row, plan, attempt, occupancy), sort_keys=True)
     )
     subprocess.run(["bash", str(HERE / "bundle.sh"), str(bundle)], check=True)
@@ -355,6 +355,13 @@ def step(plan_path, state, pin, publish=True, attempt=None):
         resume = json.loads((state.parent / "resumable").read_text())
         if resume != {"pin": pin, "next": len(rows)}:
             raise ValueError("missing or reset progress")
+    if publish:
+        archived = archived_batches(attempt)
+        if archived != len(rows):
+            raise ValueError(
+                f"{archived} batch(es) of {attempt} are archived but {len(rows)} are local: "
+                "recover (--recover) or publish them; never measure again"
+            )
     (state.parent / "resumable").unlink(missing_ok=True)
     index = len(rows)
     save(state / "inflight", {"index": index, "identity": identity})
@@ -406,6 +413,32 @@ def step(plan_path, state, pin, publish=True, attempt=None):
 
 
 # ---------------------------------------------------------------- recovery
+
+
+def archived_batches(attempt, ref="refs/remotes/origin/evidence"):
+    """How many batch receipts origin's evidence branch holds for `attempt` (read now).
+
+    Unreadable is an error (progress unknown), never zero; a remote without an evidence
+    branch yet holds none."""
+    remote = os.environ.get("EVIDENCE_REMOTE", "origin")
+    head = subprocess.run(
+        ["git", "ls-remote", remote, "refs/heads/evidence"], capture_output=True, text=True, check=False
+    )
+    if head.returncode:
+        raise ValueError(f"cannot read {remote}'s evidence branch; archived progress unknown")
+    if not head.stdout.strip():
+        return 0
+    fetched = subprocess.run(
+        ["git", "fetch", "-q", remote, f"+refs/heads/evidence:{ref}"], capture_output=True, check=False
+    )
+    if fetched.returncode:
+        raise ValueError(f"cannot fetch {remote}'s evidence branch; archived progress unknown")
+    p = subprocess.run(
+        ["git", "ls-tree", "--name-only", ref, f"receipts/{attempt}/"], capture_output=True, text=True, check=False
+    )
+    if p.returncode:
+        raise ValueError(f"cannot list {ref}; archived progress unknown")
+    return sum(1 for n in p.stdout.split() if Path(n).name.startswith("batch-"))
 
 
 def _git(*args, binary=False):

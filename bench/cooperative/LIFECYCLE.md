@@ -16,12 +16,15 @@ consumer calls it rather than re-deriving a state.
 
 | identity | form | meaning |
 |---|---|---|
-| investigation | a claim id, or `PROGRAMME--SLUG` (an investigation lease) | the continuing question and its cumulative budget |
+| investigation | a claim id, or `PROGRAMME--SLUG` (an investigation lease); parts never contain `--` | the continuing question and its cumulative budget |
 | experiment | `<recipe>@<pin>#<registration sha256, 16 hex>` | one frozen comparison: plan, roles, inputs, grid, budget |
 | attempt | `<recipe>/<UTC start>-<pin12>` (unchanged) | one authorised execution of the experiment |
 | batch | `<attempt>/batch-NNNN` | one independently valid balanced unit of the attempt |
 
 A ready tag is a mutable publication signal for an experiment's pin; it is not the experiment.
+A continuation key is `<investigation>--<action>`; its claim is the text before the last `--`
+(`continuation.split_key`), so `PROGRAMME--SLUG--readback` keys round-trip and one-`--` keys are
+unchanged; `hold-free:PROGRAMME--SLUG` waits on the investigation lease.
 Exact-pin once semantics are per attempt, not per batch: a cooperative attempt has one
 `started.json`, any number of `batch-NNNN.json`, and at most one `evidence.json`/`ended.json`.
 
@@ -56,7 +59,12 @@ definition of green. Release preflight and recalibration remain atomic and claim
 
 Receipts stay append-only under `receipts/<attempt>/` on `evidence` (`bench/receipt.sh` accepts
 `batch-NNNN` and `suspended`). `started.json` of a cooperative attempt adds `cooperative: true`,
-`registration`, `investigation`, `purpose`, `roles`, `batches`, `batch_seconds`, `budget_seconds`.
+`registration`, `investigation`, `purpose`, `roles`, `batches`, `batch_seconds`, `budget_seconds`;
+`receipt.sh start` derives them itself from `bench/cooperative/<recipe>.json` at the checkout (the
+ready pin), so no caller passes them. `batch-NNNN.json` carries `index`, `registration`,
+`completeness`, `effort_seconds`, `active_started_at`/`active_ended_at`, `occupancy_seconds`,
+`overran`, and the archived `run`, `bundle`, `sha256` and `evidence_commit`
+(`workstation_receipts.py` classifies cooperative attempts through `interpret`).
 
 ```text
 (ready, not attempted) -> running -> [batch k archived] -> yielded -> running -> ... -> complete
@@ -86,9 +94,17 @@ batch record and their digests. Bundles archive under `<recipe>/<attempt stamp>-
 Legacy archive discovery remains a historical fallback and excludes any bundle whose
 `completeness.json` is partial and anything under `cooperative/`.
 
-Evidence matching is role-aware (`evidence_matches`, `bundle_roles`): receipt `roles` first;
-historical receipts only identify their dispatched pin as candidate; an unlabelled or baseline
-SHA never satisfies a candidate dependency.
+Evidence matching is role-aware (`evidence_matches`, `role_pins`, `bundle_roles`): receipt
+`roles` first; historical receipts only identify their dispatched pin as candidate; an
+unlabelled or baseline SHA never satisfies a candidate dependency. A plan cannot name the
+commit it is frozen in, so the dispatched ready pin also speaks as candidate unless that SHA is
+registered in another role. `evidence_state(attempts, recipe, pin, now)` is the one receipts-first
+reading of `evidence:<recipe>@<pin>`: complete (final evidence) -> ready; running, yielded,
+stalled or suspended -> waiting; recovery-required -> failed; malformed -> unknown; no receipt
+naming the pin -> historical archive fallback, never a partial bundle or `cooperative/`.
+Bundle members besides the records: `completeness.json`, `batch_receipt.json` (the batch
+receipt's own fields) and, in the final bundle, `roles.json`; `commits.txt` labels the
+dispatched pin `head` and each other registered role by name.
 
 ## 6. Recovery, clocks and budgets
 
@@ -96,7 +112,9 @@ SHA never satisfies a candidate dependency.
   Lost local progress is reconstructed from archived batch bundles verified against their
   `batch-NNNN.json` digests, without repeating a batch or resetting the budget, only when the
   recorded host regime and registration re-establish exactly; otherwise the attempt stays
-  `recovery-required`.
+  `recovery-required`. `cooperative.py PLAN STATE PIN --recover ATTEMPT` does this and writes the
+  runner's `resumable`/`receipt` markers; `cooperative.py` refuses to measure while the evidence
+  branch holds more archived batches of the attempt than its local state (or cannot be read).
 - Clocks (`clocks`): queue delay (ready to first start), active execution (sum of batch active
   windows), yielded waiting (gaps between batches), feedback latency (ready to final evidence).
   Overrun applies to active execution against `batch_seconds`; a long yielded wait is `stalled`,

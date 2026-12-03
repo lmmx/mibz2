@@ -7,6 +7,22 @@ The waiter retains one exact-pin attempt and start receipt across invocations. E
 archives a digest-bearing bundle on the existing evidence branch before exit 75 permits
 resumption. Only the last complete grid publishes the attempt's evidence receipt and end.
 
+Since the lifecycle migration ([LIFECYCLE.md](LIFECYCLE.md)) the same runner also takes
+schema-2 plans: an owning `investigation`, a cooperative `purpose`, exact `roles`, a per-batch
+`batch_seconds` bound and either `commands` or a `measure` plan executed by
+`bench/coop_measure.py`. `bench/receipt.sh start` records the plan's registration in
+`started.json`. Every batch archives `target/<recipe>/<attempt stamp>-batch-NNNN` with
+`completeness.json`: a partial bundle holds only its own batch, the final bundle the plan,
+identity and every record. `bench/submit.sh` reads that file on every path (the runner or
+`just submit-bundle`): partial publishes `receipts/<attempt>/batch-NNNN.json` only; final
+publishes its last batch receipt and, once `cooperative.py --verify-bundle` accepts the grid,
+`evidence.json` with `completeness`, `roles` and `registration`. A batch that runs past
+`batch_seconds` is archived as partial evidence and ends the attempt (exit 3). The runner
+refuses to measure when the evidence branch holds more archived batches than the local state;
+`python3 bench/cooperative.py PLAN STATE PIN --recover ATTEMPT` then rebuilds the local
+progress from those bundles, checked against their batch receipts' digests and the current
+host regime, and the same attempt resumes at the next batch with its cumulative effort.
+
 The frozen demonstration asks whether three batches of complete, correctness-checked
 bzip2 round trips can resume without missing or duplicating measurements. Each batch has
 one ABBA warmup and two measured ABBA rounds. Both arms execute the identical pinned

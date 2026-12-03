@@ -141,7 +141,7 @@ if attempt_env and attempt_env != attempt:
     sys.exit(f"WORKSTATION_ATTEMPT={attempt_env} but the bundle belongs to {attempt}")
 b = json.loads(batch) if batch else {}
 if b.get("index") != index or b.get("registration") != c.get("registration") or b.get("attempt") not in (None, attempt):
-    sys.exit("batch-receipt.json does not name this batch, registration and attempt")
+    sys.exit("batch_receipt.json does not name this batch, registration and attempt")
 when = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 common = dict(schema=1, attempt=attempt, run=run, bundle=path, evidence_commit=commit, sha256=digest,
               size=int(size), outcome=outcome, head=head, repo=repo, published_at=when)
@@ -157,7 +157,7 @@ if kind == "final":
            "registration": v["registration"], "batches": total}
     json.dump(evd, open(f"{out}/evidence.json", "w"), indent=1, sort_keys=True)
 print(f"{attempt} batch-{index:04d}")
-' "$recdir" "$completeness" "$(member batch-receipt.json)" "$verified" "${WORKSTATION_ATTEMPT:-}" \
+' "$recdir" "$completeness" "$(member batch_receipt.json)" "$verified" "${WORKSTATION_ATTEMPT:-}" \
     "$run" "$path" "$commit" "$digest" "$size" "$(head -1 <<<"$outcome")" "$head" "$repo" \
     "$submit_started" > "$recdir/which" \
     || { rm -rf "$recdir"; die "the cooperative bundle is archived at $commit, but its receipts are malformed"; }

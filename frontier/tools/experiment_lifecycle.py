@@ -173,7 +173,8 @@ def bundle_roles(commits_txt):
     """{role: sha} from a bundle's commits.txt; only labelled lines carry a role.
 
     `head` (the dispatched ready pin) and `candidate` are the candidate role. A bare SHA, or
-    one under an unknown label, is kept as `unlabelled` and never matches as a candidate."""
+    one under an unknown label, is kept as `unlabelled` and never matches as a candidate.
+    """
     roles = {}
     for line in (commits_txt or "").splitlines():
         parts = line.strip().lower().split()
@@ -242,7 +243,8 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
 
     `events` maps event name -> receipt dict (or {"malformed": reason}). `later_start` is the id
     of a later attempt started on the same machine: it supersedes only an *atomic* unended
-    attempt, never a cooperative one, which legitimately yields to later work."""
+    attempt, never a cooperative one, which legitimately yields to later work.
+    """
     st, evd, end = (events.get(k) or {} for k in ("started", "evidence", "ended"))
     out = {"attempt": attempt, "cooperative": bool(st.get("cooperative")), "batches_done": 0}
     bad = [k for k, v in events.items() if isinstance(v, dict) and v.get("malformed")]
@@ -325,7 +327,8 @@ def evidence_matches(evidence, started, recipe, pin, role="candidate"):
 
     Final only: a cooperative evidence receipt must say completeness = final. The role comes
     from the receipt's `roles`, else (historical receipts) the attempt's dispatched pin is the
-    candidate and no other role can be inferred."""
+    candidate and no other role can be inferred.
+    """
     if not evidence or not started or started.get("recipe") != recipe:
         return False
     if started.get("cooperative") and evidence.get("completeness") != "final":
@@ -339,7 +342,8 @@ def role_pins(started, evidence=None, role="candidate"):
     A registered plan cannot name the commit it is frozen in, so the dispatched ready pin
     (started.pin, the source the runner measured from) also speaks as candidate, unless that
     SHA is registered in another role. A baseline, reference or recovery-base SHA never
-    speaks as candidate."""
+    speaks as candidate.
+    """
     started = started or {}
     roles = (evidence or {}).get("roles") or started.get("roles")
     roles = roles if isinstance(roles, dict) else {}
@@ -382,7 +386,8 @@ def investigation_spend(attempts, investigation):
     """Physical effort (seconds) charged to `investigation` across all its attempts.
 
     `attempts` maps attempt id -> events. Cooperative attempts are charged their batch receipts'
-    effort_seconds; atomic attempts registered to the investigation their start-to-end span."""
+    effort_seconds; atomic attempts registered to the investigation their start-to-end span.
+    """
     total = 0.0
     for events in attempts.values():
         st = events.get("started") or {}
@@ -421,7 +426,8 @@ def evidence_state(attempts, recipe, pin, now, role="candidate"):
     recipe is `recipe` and its candidate is `pin` (a baseline or reference role never is). Any
     attempt whose final evidence `evidence_matches` makes the state `complete`; otherwise the
     newest such attempt's `interpret` state decides; (None, None, None) when none was started
-    (the caller may then consult historical archives, excluding partial bundles)."""
+    (the caller may then consult historical archives, excluding partial bundles).
+    """
     order = sorted(
         (a for a in attempts if _attempt_start(a) is not None), key=lambda a: (_attempt_start(a), a)
     )

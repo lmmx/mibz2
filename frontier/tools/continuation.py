@@ -188,7 +188,8 @@ def make_key(claim, action):
     """The continuation key `<claim>--<action>`, validated.
 
     `claim` is a claim id or an investigation id PROGRAMME--SLUG (its lease is
-    hold/PROGRAMME--SLUG); `action` never contains "--", so split_key recovers both."""
+    hold/PROGRAMME--SLUG); `action` never contains "--", so split_key recovers both.
+    """
     key = f"{claim}--{action}"
     if (
         not isinstance(claim, str)
@@ -889,7 +890,8 @@ def evidence_probe_from(list_bundles, list_attempts=None, now=None):
     cooperative evidence receipt does without archive discovery, and an attempt that ended
     without final evidence is `failed` (recover its publication, never rerun). Only a pin no
     receipt names falls back to `list_bundles(recipe)`, whose rows the reader has already
-    restricted to final bundles naming the pin as candidate (never partial or cooperative/)."""
+    restricted to final bundles naming the pin as candidate (never partial or cooperative/).
+    """
 
     def probe(dep):
         _, a = dep
@@ -1044,7 +1046,8 @@ def _bundle_identity(ev_sha, rel):
 
     The candidate is the labelled `head`/`candidate` line of commit(s).txt
     (experiment_lifecycle.bundle_roles): a baseline, reference or unlabelled SHA never is. A
-    bundle whose completeness.json says partial (or is malformed) is never final evidence."""
+    bundle whose completeness.json says partial (or is malformed) is never final evidence.
+    """
     lc = _lifecycle()
     rc = subprocess.run(
         ["git", "-C", str(REPO), "cat-file", "blob", f"{ev_sha}:{rel}"], capture_output=True
@@ -1076,7 +1079,8 @@ def _bundle_identity(ev_sha, rel):
 def _live_bundles(recipe):
     """Historical archive fallback: final bundles of `recipe` with their candidate pin.
 
-    Never cooperative/ (the retired shared directory) and never a partial bundle."""
+    Never cooperative/ (the retired shared directory) and never a partial bundle.
+    """
     fr = _frontier()
     qs = fr.read_workstation_queue_state(fetch=True)
     if qs.get("state") == "unknown":
