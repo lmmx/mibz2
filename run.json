@@ -5,11 +5,11 @@
   "custodian": "f243f3eabcae7ff3",
   "custody_deadline": "2026-12-03T13:40:00Z",
   "mode": "swarm",
-  "reason": "Native archives=0; verified terminal retirements=4; outstanding custody=2 (peers3,5 active). Peer6 independent departure audit passed, both origin holds released, no remaining process; #2454 merged d196d302, #2456 exact fd3bc244 handoff with integrate-bounded-recipe continuation. Earlier #2448/#2426/#2452 preserved and retired. No physical ready tag/run claimed by this batch yet; no refill; #2438 excluded.",
+  "reason": "Native archives=0; verified terminal retirements=5; outstanding custody=1 (peer3 active). Peer5 independent departure audit passed; origin hold released; no process; #2453 exact0ff7b640 preserved with recover-new-card continuation and incident2026-12-03T122100Z-2bb951.md. Ownership obstruction remains explicit, no bypass or ready signal. Peer6 #2454 merged/#2456 handoff; #2448/#2426/#2452 merged and verified. No refill; #2438 excluded.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T11:40:00Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T12:21:26Z"
+  "updated_at": "2026-12-03T12:24:18Z"
 }
