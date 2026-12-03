@@ -11,4 +11,4 @@ question = "Does the #2436 L3-bounded zero-handover pool preserve its memory and
 draws_on = ["research/composition-probes/zero-handover-high-concurrency-pipeline@afe34f05c8ab09468f70a4f1aac83824d0b38ccd"]
 checkpoint = "research/zero-handover-i9-transfer"
 base = "afe34f05c8ab09468f70a4f1aac83824d0b38ccd"
-released = false
+released = true
