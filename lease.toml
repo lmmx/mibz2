@@ -7,4 +7,4 @@ expires = "2026-12-03T23:22:11+00:00"
 owned_paths = ["bench/run-queue.sh", "bench/await-submit.sh", "bench/test_run_queue_multi.py", "bench/test_workstation_queue.py", "bench/receipt.sh", "bench/release_preflight.py", ".just/release-preflight.just", "docs/team/PERFORMANCE-POLICY.md", "frontier/CAPABILITIES.md", "frontier/OPERATIONS.md"]
 mechanisms = ["workstation-physical-rd-cadence"]
 base = "7f6e53fc08b33634d87aa611b137b2e047f639ff"
-released = false
+released = true
