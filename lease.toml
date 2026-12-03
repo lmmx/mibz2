@@ -7,4 +7,4 @@ expires = "2026-12-03T18:04:06+00:00"
 owned_paths = ["research/composition-probes/forward-slot4-i9-transfer/", "Justfile", "bench/workstation-queue.txt"]
 mechanisms = ["forward-slot4-physical-transfer-dispatch", "workstation-queue"]
 base = "279760bdb67b40d8f5aaad494d77958fb33da811"
-released = false
+released = true
