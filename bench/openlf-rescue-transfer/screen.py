@@ -59,6 +59,9 @@ def analyse(rows, cells=CELLS, rounds=ROUNDS, *, enforce_aa=True):
             not isinstance(row["workers"], int)
             or row["workers"] < 0
             or row["workers"] > row["threads"]
+            or type(row["requested_workers"]) is not int
+            or type(row["total_threads"]) is not int
+            or row["total_threads"] > row["threads"]
             or type(row["bytes"]) is not int
             or type(row["repeats"]) is not int
             or row["repeats"] > 64
@@ -79,10 +82,18 @@ def analyse(rows, cells=CELLS, rounds=ROUNDS, *, enforce_aa=True):
                 raise ValueError("unmatched output or repetition contract")
         expected_workers = 0 if t == 1 else t - 1
         for a in ARMS:
+            expected_requested = 0 if t == 1 else t - (3 if a == "ship" else 1)
+            for row in arms[a]:
+                total = 1 if t == 1 else row["workers"] + (3 if a == "ship" else 1)
+                if row["requested_workers"] != expected_requested or row["total_threads"] != total:
+                    raise ValueError("unmatched total process thread plan")
             counts = {row["workers"] for row in arms[a]}
             if len(counts) != 1 or (a != "ship" and counts != {expected_workers}):
                 raise ValueError("unmatched or varying worker plan")
-        plans[f"{c}/{t}"] = {a: arms[a][0]["workers"] for a in ARMS}
+        plans[f"{c}/{t}"] = {
+            a: {k: arms[a][0][k] for k in ("workers", "requested_workers", "total_threads")}
+            for a in ARMS
+        }
         for name, numerator, denominator in (
             ("aa", "v4-b", "v4-a"),
             ("matched", "rescue", "v4-a"),

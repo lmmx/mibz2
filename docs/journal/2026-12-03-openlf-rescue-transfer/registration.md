@@ -10,7 +10,8 @@ Does #2442 `M2_lf_w8inl_dual2inl` remove the measured V4 obstruction and establi
 useful physical wall performance against the dense-anchor control and shipped reader?
 The source and transitive local dependency trees are frozen in
 `bench/openlf-rescue-transfer/physical-source-pins.json`; the ready commit freezes
-this registration, driver and scorer together. Rust 1.99.1, default release flags,
+this registration, driver and scorer together. Rust 1.99.1, the shipped release
+profile (optimization level 3, one codegen unit, fat LTO, line-table debug info),
 no `target-cpu=native` or JCC override. Do not replace a source after data.
 
 Five arms: shipped BzReader; #2442 `C2_v2_dual2inl` (`dense`);
@@ -24,8 +25,11 @@ process's `/proc/self/status` VmHWM, including input and delivered output.
 
 Budgets are 1/4/8/10/12 total requested threads. At 1, all paths are sequential.
 At larger budgets, each research barrier pool receives `budget - 1` workers,
-reserving the calling/discovery/output thread; the shipped reader receives its
-public total-thread budget unchanged. Record shipped effective block workers via
+reserving the calling/discovery/output thread. The shipped reader receives
+`budget - 3` in its public parallel argument, reserving its feeder, scanner and
+calling/output threads; its public argument is not itself a total-thread cap.
+Record requested worker limits, effective block workers and constructed total
+threads; reject any plan exceeding the registered budget. Record shipped block workers via
 `parallel_decoder().threads()` and research configured worker limits. Research
 pools may spawn fewer workers for small batches. Do not equate a worker limit with
 observed simultaneous runnable threads. This is the #2442 paid barrier comparison;
@@ -60,7 +64,8 @@ fixed plans, and all A/A paired median ratios within [0.97, 1.03]. Any failed
 prerequisite or incomplete/duplicate grid makes the attempt VOID. Keep every row.
 
 Use the existing deterministic paired bootstrap (`bench/mtf_fold.py`) for median
-wall ratios and 95% intervals. Report each rescue contrast against V4-a, dense and
+wall ratios and 95% intervals. This budget-normalized comparison does not reproduce the historical public-argument
+scaling grid or imply a production dispatch threshold. Report each rescue contrast against V4-a, dense and
 ship, all primary and guard cells and their absolute median wall and RSS ratio.
 For each contrast, REGRESSES if any primary lower CI exceeds 1; otherwise GAIN if
 any primary upper CI is below 1; otherwise INCONCLUSIVE. Overall REGRESSES if any

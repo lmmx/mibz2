@@ -11,18 +11,22 @@ fn decode(
     arm: &str,
     budget: usize,
     out: &mut Vec<u8>,
-) -> Result<usize, Box<dyn std::error::Error>> {
+) -> Result<(usize, usize, usize), Box<dyn std::error::Error>> {
     out.clear();
     if arm == "ship" {
         let input = io::Cursor::new(Arc::clone(data));
         let mut reader = if budget == 1 {
             mibz2::BzReader::new(input)
         } else {
-            mibz2::BzReader::parallel(input, budget)
+            mibz2::BzReader::parallel(input, budget - 3)
         };
         let workers = reader.parallel_decoder().map_or(0, |d| d.threads());
         reader.read_to_end(out)?;
-        return Ok(workers);
+        let total = if budget == 1 { 1 } else { workers + 3 };
+        if total > budget {
+            return Err("shipped decoder exceeds thread budget".into());
+        }
+        return Ok((workers, if budget == 1 { 0 } else { budget - 3 }, total));
     }
     let name = match arm {
         "v4-a" | "v4-b" => "V4_orig_openlf",
@@ -38,7 +42,7 @@ fn decode(
         out,
     )
     .map_err(|e| format!("decode: {e:?}"))?;
-    Ok(workers)
+    Ok((workers, workers, if budget == 1 { 1 } else { workers + 1 }))
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -62,9 +66,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let data: Arc<[u8]> = std::fs::read(&args[2])?.into();
     let mut out = Vec::new();
     let start = Instant::now();
-    let mut workers = 0;
+    let mut plan = (0, 0, 1);
     for _ in 0..repeats {
-        workers = decode(&data, &args[1], budget, &mut out)?;
+        plan = decode(&data, &args[1], budget, &mut out)?;
         black_box(out.as_slice());
     }
     let wall = start.elapsed().as_secs_f64() / repeats as f64;
@@ -81,8 +85,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .ok_or("bad VmHWM")?
             .parse()?;
         let bytes = out.len();
+        let (workers, requested_workers, total_threads) = plan;
         println!(
-            "{{\"wall\":{wall:.9},\"bytes\":{bytes},\"workers\":{workers},\"rss_kib\":{rss}}}"
+            "{{\"wall\":{wall:.9},\"bytes\":{bytes},\"workers\":{workers},\"rss_kib\":{rss},\"requested_workers\":{requested_workers},\"total_threads\":{total_threads}}}"
         );
     }
     Ok(())

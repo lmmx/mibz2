@@ -24,7 +24,9 @@ class PhysicalTests(unittest.TestCase):
                 rss_kib=100,
                 bytes=1000,
                 repeats=1,
-                workers=0 if t == 1 else t - 1,
+                workers=0 if t == 1 else t - (3 if a == "ship" else 1),
+                requested_workers=0 if t == 1 else t - (3 if a == "ship" else 1),
+                total_threads=t,
             )
             for c, t in (("wikidata", 1), ("text", 4))
             for r in range(9)
@@ -77,6 +79,8 @@ class PhysicalTests(unittest.TestCase):
             ("wall", True),
             ("rss_kib", float("inf")),
             ("workers", 8),
+            ("requested_workers", 8),
+            ("total_threads", 8),
             ("repeats", 2),
         ):
             rows = self.rows()
@@ -145,6 +149,10 @@ class PhysicalTests(unittest.TestCase):
                     self.assertEqual(got, one + two)
                     row = json.loads(subprocess.check_output(cmd + ["time"], timeout=30))
                     self.assertEqual(row["bytes"], len(one + two))
+                    self.assertLessEqual(row["total_threads"], t)
+                    self.assertEqual(
+                        row["requested_workers"], 0 if t == 1 else t - (3 if arm == "ship" else 1)
+                    )
                     if arm != "ship":
                         self.assertEqual(row["workers"], 0 if t == 1 else t - 1)
             for data in (b"", b"BZh0bad", compressed[:-8], compressed + b"garbage"):
