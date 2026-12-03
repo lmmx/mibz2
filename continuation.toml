@@ -1,0 +1,11 @@
+action = "review-screen-final"
+by = "codex"
+claim = "segmented-u24-i9-transfer"
+critical = true
+declared_at = 1796257605
+dep = "pr:2415@154cecc106048dd3900f94d97f7e2a148aaaf211"
+independent = true
+key = "segmented-u24-i9-transfer--review-screen-final"
+next = "Independently review the exact #2415 diagnostic recipe, acquire take-review and verify, then integrate under exact-head gates. Queue is separately held by retire-coordinator-channel: after legitimate release acquire queue scope, set ready/bench-segmented-u24-transfer to the reviewed green exact recipe pin and add queue row, then verify the returned bundle digest and record wall-time disposition. Earlier review-screen and review-screen-exact are superseded."
+priority = 1
+state = "waiting"
