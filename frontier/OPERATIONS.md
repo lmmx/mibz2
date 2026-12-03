@@ -135,6 +135,15 @@ Every `just` recipe the maintainer runs on their own machine and sends results b
   claim reads the bundle from the `evidence` branch at the commit its evidence receipt names,
   and checks its SHA-256.
 
+**Responsive dispatch and cooperative demonstrations.** New runner instances default to a
+60-second idle interval (`RUN_QUEUE_POLL`), refresh after every attempt and rotate repository
+turns. Standalone waiters use `AWAIT_SUBMIT_POLL` (also 60 seconds). A pinned
+`bench/cooperative/<recipe>.json` opts into the balanced demonstration driver described in
+[the batch contract](../bench/cooperative/README.md). It yields only after archiving a complete
+batch; at most one fresh recipe runs between resumed batch turns, with pending long jobs rotating. Missing publication is
+recovery, never retry authority. No running copied runner is updated by a repository merge.
+Legacy experiments and release qualification retain their complete atomic execution.
+
 **Workstation receipts: how a run is observed.** Nothing is posted to an issue and nothing is
 addressed to anyone. Each attempt publishes small immutable JSON receipts beside the bundles on
 the `evidence` branch, under `receipts/<recipe>/<UTC start>-<pin12>/` (`bench/receipt.sh`,

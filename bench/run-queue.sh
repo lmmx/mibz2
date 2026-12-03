@@ -127,7 +127,7 @@ indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3;
 # Per repository i: its checkout, name, state directory, origin's default branch, waiter
 # (a copy of its bench/await-submit.sh from that branch), queue entries, and this pass's to-do.
 R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=()
-summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=()
+summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=() pending=() allowance=()
 label() { ((multi)) && printf '[%s] ' "${R_NAME[$1]}"; return 0; }
 refuse_repo() { say "REFUSED: $1"; summary+=("$1"); }
 
@@ -195,7 +195,7 @@ new_entries() {
     [[ -z "$recipe" ]] && continue
     ready=$(ready_of "$recipe" "$i")
     [[ -n "$ready" ]] || continue
-    if [[ -e ${R_STATE[i]}/ran/$recipe-$ready ]]; then
+    if [[ -e ${R_STATE[i]}/ran/$recipe-$ready && ! -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
       echo "$(label "$i")$recipe@$ready attempted; preserve missing publication for recovery, never retry" >&2
       continue
     fi
@@ -216,7 +216,18 @@ run_one() {
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
   WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
+  if ((rc == 75)) && [[ -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
+    unset 'tried[$i $recipe-$ready]'
+    previous=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]:-}" || true)
+    pending[$i]="${previous:+$previous$'\n'}$recipe $branch $args $ready"
+    allowance[$i]=1
+    ran=1
+  elif [[ -n ${pending[$i]:-} ]]; then
+    allowance[$i]=0
+    pending[$i]=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]}" || true)
+  fi
   case $rc in
+    75) what="yielded: archived balanced batch" ;;
     0) what="ran: passed" ;; 1) what="ran: failed" ;; 3) what="on hold: not run" ;;
     4) what="not ready: not run" ;; 5) what="refused: not run" ;; *) what="exit $rc" ;;
   esac
@@ -236,6 +247,17 @@ run_pass() {
       i=$(( (cursor + offset) % ${#R_DIR[@]} ))
       [[ -n ${R_TODO[i]} ]] || continue
       line=${R_TODO[i]%%$'\n'*}
+      # At most one other recipe between a long job's batches. Only choose the
+      # pending pin if it is still freshly eligible (holds/removal always win).
+      eligible_pending=$(grep -Fx -f <(printf '%s\n' "${R_TODO[i]}") <<<"${pending[$i]:-}" | head -1)
+      if [[ -n $eligible_pending ]]; then
+        if [[ ${allowance[$i]:-0} == 0 ]]; then
+          line=$eligible_pending
+        else
+          other=$(grep -Fxv -f <(printf '%s\n' "${pending[$i]}") <<<"${R_TODO[i]}" | head -1)
+          line=${other:-$eligible_pending}
+        fi
+      fi
       run_one "$i" "$line" || true
       cursor=$(( (i + 1) % ${#R_DIR[@]} ))
       found=1

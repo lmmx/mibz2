@@ -19,6 +19,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_cooperative import Cooperative as Cooperative
+
 HERE = Path(__file__).resolve().parent
 SCRIPTS = ("run-queue.sh", "await-submit.sh", "submit.sh", "bundle.sh")
 
@@ -172,7 +174,7 @@ class MultiRepo(unittest.TestCase):
         self.a.ready("first", "removed", "last")
         hook = self.tmp / "change.sh"
         hook.write_text(
-            f'if [[ $1 == first ]]; then\ncd {self.a.dev}\n'
+            f"if [[ $1 == first ]]; then\ncd {self.a.dev}\n"
             "sed -i '/^removed /d' bench/workstation-queue.txt\n"
             "git add . && git commit -qm removal && git push -q origin HEAD:master\nfi\n"
         )
@@ -207,8 +209,11 @@ class MultiRepo(unittest.TestCase):
         self.a.ready("a1")
         r = subprocess.run(
             ["bash", str(HERE / "await-submit.sh"), "a1", "master", "--no-suspend", "--hours", "0"],
-            cwd=self.a.ws, env={**self.env, "WORKSTATION_EXPECTED_PIN": "f" * 40},
-            capture_output=True, text=True, timeout=20,
+            cwd=self.a.ws,
+            env={**self.env, "WORKSTATION_EXPECTED_PIN": "f" * 40},
+            capture_output=True,
+            text=True,
+            timeout=20,
         )
         self.assertEqual(r.returncode, 5, r.stdout + r.stderr)
         self.assertEqual(self.runs(), [])
@@ -218,7 +223,7 @@ class MultiRepo(unittest.TestCase):
         self.a.ready("first", "held", "last")
         hook = self.tmp / "arrive.sh"
         hook.write_text(
-            f'if [[ $1 == first ]]; then\ncd {self.a.dev}\n'
+            f"if [[ $1 == first ]]; then\ncd {self.a.dev}\n"
             "sed -i '/^last /i new master new measurement' bench/workstation-queue.txt\n"
             "git add . && git commit -qm arrival && git push -q origin HEAD:master\n"
             "git tag ready/new && git tag hold/held && git push -q origin --tags\nfi\n"
@@ -226,6 +231,50 @@ class MultiRepo(unittest.TestCase):
         r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(hook))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.runs(), [("alpha", "first"), ("alpha", "new"), ("alpha", "last")])
+
+    def test_cooperative_demo_yields_and_resumes_with_bounded_short_allowance(self):
+        for name in ("cooperative.py", "cooperative_probe.py", "receipt.sh"):
+            shutil.copy(HERE / name, self.a.dev / "bench" / name)
+        plans = self.a.dev / "bench" / "cooperative"
+        plans.mkdir()
+        shutil.copy(HERE / "cooperative/bench-cooperative-demo.json", plans)
+        (self.a.dev / ".gitignore").write_text("target/\n")
+        (self.a.dev / "bench/workstation-queue.txt").write_text(
+            "# repo: lmmx/alpha\n# receipts: evidence\n"
+            "bench-cooperative-demo master balanced demo\n"
+            "short1 master short\nshort2 master short\n"
+        )
+        self.a.head = self.a.commit("registered balanced demo")
+        self.a.ready("bench-cooperative-demo", "short1", "short2")
+        r = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        dispatches = [
+            line.split("] == ", 1)[1].split()[1]
+            for line in r.stdout.splitlines()
+            if "] == " in line
+        ]
+        self.assertEqual(
+            dispatches,
+            [
+                "bench-cooperative-demo",
+                "short1",
+                "bench-cooperative-demo",
+                "short2",
+                "bench-cooperative-demo",
+            ],
+        )
+        state = (
+            self.state
+            / "alpha/workstation/ran"
+            / f"bench-cooperative-demo-{self.a.head}"
+            / "batches"
+        )
+        self.assertTrue((state / "complete").exists(), r.stdout + r.stderr)
+        self.assertEqual(len(list(state.glob("batch-*.json"))), 3)
+        before = list(state.glob("batch-*.json"))
+        again = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(list(state.glob("batch-*.json")), before)
 
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")
