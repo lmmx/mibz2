@@ -1,22 +1,17 @@
-# Agent Management Science and mibz2: from organising agents to cultivating autonomous research
+# Agent Management Science and mibz2
 
-*A comparative critical reading — 3 December 2026*
+3 December 2026 — journal of the first reading and its subsequent reconsideration.
 
-The original response, in order:
+## First attempt
 
-- [Sections 1–3: central distinction, intellectual foundations and empirical findings](01-foundations-and-empirical-findings.md)
-- [Sections 4–6: Letting go, problem formation and Shepherd](02-methodology-and-shepherd.md)
-- [Sections 7–10: practical resources, physical experimentation, divergences and contributions](03-resources-and-contributions.md)
-- [Sections 11–14: case study, substantive opportunities, further reading and assessment](04-case-study-and-assessment.md)
+The original comparative response, précis, compressed exposition, owner's critique and revised evidence-first response are preserved in [first-attempt/](first-attempt/README.md). The relocation changes link paths only, not the original prose. The original four chapters are also preserved in the [historical commit](https://github.com/lmmx/mibz2/tree/e548eb8/docs/journal/2026-12-03-agent-management-science).
 
-The response's prose is transcribed verbatim. Interactive charts and diagrams are represented by their labels, values and captions in Markdown; chat citation widgets are represented by source links.
+## Revisited
 
+The follow-up responses reconsider the interpretation in light of the project's recent close readings of Deleuze and Guattari, particularly acentrism, encounter, alliance and problem formation. They are preparatory critiques, not a new primary-source verification of AMS.
 
-## Subsequent reading and editorial direction
+- [01 — Revisiting the rhizomatic context](revisited/01-rhizomatic-context.md)
+- [02 — Critical rereading of the first attempt](revisited/02-critical-rereading.md)
+- [Revisited journal index](revisited/README.md)
 
-- [Analytical précis](analytical-precis.md) — the structure and argument of the original response, section by section.
-- [Compressed exposition](compressed-exposition.md) — a short abridgement of its substantive argument.
-- [Owner critique of the narrative](05-owner-critique-of-narrative.md) — the verbatim prompt clarifying that the article should focus on AMS's empirical findings and their applicability to mibz2.
-- [Empirical findings and practical lessons](06-empirical-findings-and-practical-lessons.md) — the subsequent response, preserved as the next stage in the discussion.
-
-The [revised blog commission](../../../frontier/blog/agent-management-science.toml) records the changed editorial emphasis. The original four chapters remain unchanged.
+The [revised blog commission](../../../frontier/blog/agent-management-science.toml) remains the editorial commission; its evidence paths have been updated for this reorganisation without altering its substantive instructions.

@@ -13,10 +13,10 @@ news = "Empirical findings about agent communication, task-dependent organisatio
 
 evidence = [
   "docs/journal/2026-12-03-agent-management-science/README.md",
-  "docs/journal/2026-12-03-agent-management-science/01-foundations-and-empirical-findings.md",
-  "docs/journal/2026-12-03-agent-management-science/02-methodology-and-shepherd.md",
-  "docs/journal/2026-12-03-agent-management-science/03-resources-and-contributions.md",
-  "docs/journal/2026-12-03-agent-management-science/04-case-study-and-assessment.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/01-foundations-and-empirical-findings.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/02-methodology-and-shepherd.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/03-resources-and-contributions.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/04-case-study-and-assessment.md",
 ]
 use = [
   "frontier/CAPABILITIES.md",
@@ -51,10 +51,10 @@ One coherent standalone article grounded in the owner's journal discussion is pu
 """
 premises = [
   "docs/journal/2026-12-03-agent-management-science/README.md",
-  "docs/journal/2026-12-03-agent-management-science/01-foundations-and-empirical-findings.md",
-  "docs/journal/2026-12-03-agent-management-science/02-methodology-and-shepherd.md",
-  "docs/journal/2026-12-03-agent-management-science/03-resources-and-contributions.md",
-  "docs/journal/2026-12-03-agent-management-science/04-case-study-and-assessment.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/01-foundations-and-empirical-findings.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/02-methodology-and-shepherd.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/03-resources-and-contributions.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/04-case-study-and-assessment.md",
 ]
 links = [
   "https://agent-sciences.org/blog/ams/",

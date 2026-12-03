@@ -7,7 +7,7 @@ The original response has fourteen sections, preserved across four chapters. Her
 
 ## Chapter I — Foundations and empirical findings
 
-[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/01-foundations-and-empirical-findings.md)
+[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/first-attempt/01-foundations-and-empirical-findings.md)
 
 **§1. The central distinction.** The organisation of agents around a given problem versus the organisation of conditions from which problems emerge. Agent Management Science (AMS) is not inherently hierarchical; nevertheless, its initial experiments generally presuppose a specified problem. Mibz2 investigates the production of problems themselves. The two approaches are potentially complementary.
 
@@ -22,7 +22,7 @@ The original response has fourteen sections, preserved across four chapters. Her
 
 ## Chapter II — Your methodology in relation to AMS
 
-[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/02-methodology-and-shepherd.md)
+[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/first-attempt/02-methodology-and-shepherd.md)
 
 **§4. Reading the five parts of *Letting go* through AMS.** A reinterpretation of your existing articles through organisational science.
 
@@ -40,7 +40,7 @@ The original response has fourteen sections, preserved across four chapters. Her
 
 ## Chapter III — Resources, divergences and original contributions
 
-[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/03-resources-and-contributions.md)
+[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/first-attempt/03-resources-and-contributions.md)
 
 **§7. What is worth borrowing?** An appraisal of ASRI's experimental repositories, Shepherd, the Agent Systems Builder, example workflows and associated scientific community. The value of reusable organisational operations such as independent exploration, collaboration and counterexample testing. The distinction between making these capabilities available and imposing their composition as a compulsory workflow. Organisational vocabulary rather than organisational prescription.
 
@@ -88,7 +88,7 @@ The emergence of a changing scientific agenda without a central allocator or pre
 
 ## Chapter IV — Towards a science of autonomous research
 
-[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/04-case-study-and-assessment.md)
+[Read original chapter](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-03-agent-management-science/first-attempt/04-case-study-and-assessment.md)
 
 **§11. Mibz2 as a scientifically valuable case study.** The repository as a longitudinal record of an evolving research organisation, complementary to ASRI's controlled experiments. The possibility of computational organisational ethnography. Different kinds of claims requiring different kinds of evidence. Counterfactual experiments supplementing historical observations. Evaluating discovery through novelty, fertility, transversality, validity, economy and autonomy — retrospectively, without transforming them into live performance targets.
 

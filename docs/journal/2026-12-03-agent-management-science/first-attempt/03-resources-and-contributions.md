@@ -67,7 +67,7 @@ The difference resembles that between a programming language and a prescribed pr
 
 This is also how I would understand transferable agent skills: **available capabilities rather than prescribed occupations**.
 
-Your existing capability documentation already establishes an important version of this distinction. A participant can draw on another programme's materials without acquiring ownership of that programme or accepting its research direction. Provenance, intellectual access and write authority are deliberately separate. ([Frontier capabilities](../../../frontier/CAPABILITIES.md))
+Your existing capability documentation already establishes an important version of this distinction. A participant can draw on another programme's materials without acquiring ownership of that programme or accepting its research direction. Provenance, intellectual access and write authority are deliberately separate. ([Frontier capabilities](../../../../frontier/CAPABILITIES.md))
 
 ---
 
@@ -104,7 +104,7 @@ This has several implications for AMS.
 
 **Experimental capacity is itself an organisational variable.** The system must maintain a useful supply of experiments without treating continuous hardware utilisation as an end in itself.
 
-The workstation replenishment sensor is a small but instructive example. It responds to a verified shortage of repository-local experimental work, not an instruction to keep the machine busy regardless of scientific value. ([Sensate backpressure](../../../frontier/sensate-backpressure.md))
+The workstation replenishment sensor is a small but instructive example. It responds to a verified shortage of repository-local experimental work, not an instruction to keep the machine busy regardless of scientific value. ([Sensate backpressure](../../../../frontier/sensate-backpressure.md))
 
 This brings your research closer to the organisation of a scientific laboratory than to a software company populated by artificial employees.
 
@@ -142,7 +142,7 @@ It necessarily selects, compresses and arranges the available material.
 
 That makes it an instrument of attention allocation even where it does not issue instructions.
 
-The capability guide acknowledges that the research-conditions surface is based on structured records and uses bounded rotation of older material. It cannot automatically expose every potentially important relation buried in prose. ([Frontier capabilities](../../../frontier/CAPABILITIES.md))
+The capability guide acknowledges that the research-conditions surface is based on structured records and uses bounded rotation of older material. It cannot automatically expose every potentially important relation buried in prose. ([Frontier capabilities](../../../../frontier/CAPABILITIES.md))
 
 This produces a kind of agenda-setting power without an agenda-setting agent.
 

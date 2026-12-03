@@ -161,7 +161,7 @@ But the most scientifically important qualification is your own: **the original 
 
 The subsequent investigation demonstrates the fertility of the connection, not that an autonomous swarm can yet originate it.
 
-As reported on 2 December, the generative mechanisms had been implemented and sandbox-tested, but their intended collective behaviour had not yet been observed in extended undirected operation. ([From choosing tasks to inventing research problems](https://lmmx.github.io/mibz2/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems/); [Transport compressibility](../2026-12-02-transport-compressibility.md))
+As reported on 2 December, the generative mechanisms had been implemented and sandbox-tested, but their intended collective behaviour had not yet been observed in extended undirected operation. ([From choosing tasks to inventing research problems](https://lmmx.github.io/mibz2/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems/); [Transport compressibility](../../2026-12-02-transport-compressibility.md))
 
 That boundary between the demonstrated and the conjectured must remain central to any serious comparison with AMS.
 
