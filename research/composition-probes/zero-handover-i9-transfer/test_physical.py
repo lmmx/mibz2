@@ -116,6 +116,33 @@ class PhysicalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source changed"):
                 physical.validate_sources()
 
+    def test_source_pins_validate_from_a_real_depth_one_clone(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source"
+            source.mkdir()
+
+            def git(*args, cwd=source):
+                return subprocess.check_output(
+                    ["git", *args], cwd=cwd, text=True, stderr=subprocess.DEVNULL
+                ).strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Louis Maddox")
+            git("config", "user.email", "louismmx@gmail.com")
+            (source / "src").mkdir()
+            (source / "src/lib.rs").write_text("// fixture\n")
+            git("add", ".")
+            git("commit", "-qm", "fixture")
+            pins = {"src": git("rev-parse", "HEAD:src")}
+            (source / "physical-source-pins.json").write_text(json.dumps(pins))
+            git("add", ".")
+            git("commit", "-qm", "pins")
+            clone = Path(directory) / "clone"
+            git("clone", "--depth", "1", source.as_uri(), str(clone))
+            self.assertEqual(git("rev-list", "--count", "HEAD", cwd=clone), "1")
+            with patch.object(physical, "ROOT", clone), patch.object(physical, "HERE", clone):
+                self.assertEqual(physical.validate_sources(), pins)
+
     def test_native_multistream_bytes_budget_and_invalid_streams(self):
         driver = physical.ROOT / "target/zero-handover-physical-build/release/physical"
         if not driver.exists():

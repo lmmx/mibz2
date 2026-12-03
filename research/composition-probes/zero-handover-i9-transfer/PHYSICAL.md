@@ -81,3 +81,12 @@ One physical attempt, no automatic rerun. Integrate reviewed green recipe and
 acquire ordinary run/queue scope before ready signalling. The investigation itself
 owns no root recipe, queue or production path. A queued run is a handoff: verify
 the returned bundle digest, score at its exact frozen pin and record disposition.
+
+## Pre-physical source refresh (3 December 2026)
+
+After the local smoke, master telemetry repair #2448 and CI repair #2426 landed.
+The `examples` pin is refreshed to the merged current tree for `ab env --facts`;
+no decoder or research dependency source changed, and no physical data exists.
+The original registration/smoke remains at 2edce4d8. All protocol, budgets and
+decision rules above are unchanged. This prospective refresh avoids knowingly
+queueing an obsolete telemetry producer.

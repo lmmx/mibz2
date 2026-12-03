@@ -16,7 +16,7 @@ bypass. All construction, CRC and ordered consumption is paid. Nine paired round
 cover Wikidata x4 and text at 1/4/8/10/12 plus all guards at 1/8. Full byte parity,
 source/input hashes, explicit quota/topology, finite duration and raw rows bind.
 
-Rust 1.99.1 clippy is clean; all eight Python/native tests passed, including
+Rust 1.99.1 clippy is clean; all nine Python/native tests passed, including
 multistream byte parity at all budgets and invalid-input rejection. One local
 smoke completed (32 paired rows, 16 full-output parity checks); archived under
 `smoke/20261203T115340Z`, explicitly SMOKE-NOT-EVIDENCE.
@@ -25,8 +25,8 @@ The scorer fails closed on incomplete grids, invalid A/A, mismatched worker plan
 and unknown quota. It reports matched/shipped wall, process CPU and RSS costs.
 PHYSICAL.md keeps historical verdicts and ordinary production gates distinct.
 
-Run claim retained at idea (open-claim capacity full): `zero-handover-i9-transfer`. After harness review and
-exact-head green integration and ordinary admission, acquire that scope before wiring the existing just
+Next ordinary run claim: `zero-handover-i9-transfer`. After harness review and
+exact-head green integration, acquire that scope before wiring the existing just
 hook and queue; set one ready pin, then read its archived bundle and record the
 port/rescue/defer disposition. Investigation ownership itself grants no queue or
 production authority. No new coordination mechanism or owner decision is needed.
