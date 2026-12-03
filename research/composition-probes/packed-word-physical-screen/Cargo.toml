@@ -7,7 +7,6 @@ publish = false
 [dependencies]
 packed-word-direct-slab-open = { path = "../packed-word-direct-slab-open" }
 fused-scan-mtf = { path = "../../fused-scan-mtf" }
-mibz2 = { path = "../../..", features = ["moonshot"] }
 
 [profile.release]
 opt-level = 3

@@ -27,7 +27,6 @@ name = "packed-word-physical-screen"
 version = "0.1.0"
 dependencies = [
  "fused-scan-mtf",
- "mibz2",
  "packed-word-direct-slab-open",
 ]
 
