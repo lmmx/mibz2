@@ -1,0 +1,31 @@
+{
+  "head": "c70915b1bb9dd27d294d0d3f9f11f757908f8f00",
+  "driver_sha256": "8ff4d6f3cc7ea0f53ac00676dfcc70091592305b192d3519477c04d69c8054d3",
+  "registration_sha256": "cf3ef17a8e01372fa3846af80f7be21b46c676b4374e81f926a5fd5661fd82ea",
+  "smoke": true,
+  "cells": [
+    [
+      "wikidata",
+      1
+    ],
+    [
+      "wikidata",
+      2
+    ],
+    [
+      "text",
+      2
+    ],
+    [
+      "runs",
+      2
+    ]
+  ],
+  "rounds": 2,
+  "source_sha256": {
+    "research/composition-probes/forward-slot4-i9-transfer/src/main.rs": "0230415b4f71e4a65fb2b3befffa913f1a3e1e9f85e3d13ddc24eb5763b8ca5b",
+    "research/composition-probes/forward-slot4-i9-transfer/screen.py": "042b33a30c93c4e8a7d3afc549e8f5fd4634ed0d65df0ca8441f7421a9e8eeaa",
+    "src/read.rs": "0dc37f81e50c5bef0205bb5a7a3aa5e63616d340076f4cbbda1da0947d48e590",
+    "src/parallel.rs": "f631635016b75df7532729c20417c7a4b73c6372f26e6773176392c50ea75840"
+  }
+}
