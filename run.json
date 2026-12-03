@@ -5,11 +5,11 @@
   "custodian": "aaaab5c586f75032",
   "custody_deadline": "2026-12-03T10:45:59Z",
   "mode": "swarm",
-  "reason": "pref swarm 6 active on hosted Antigravity devbox from master b05c773c (owner cap 6, 6 started, 0 refused, no refill). 4/6 independently verified (idle, depart --repo exit 0, 0 clone procs, origin holds released=true) and individually physically retired via kill (clones retained intact): Peer 1 durable exact-head B5 handoff PR #2438 (d71ac2c5), Peer 2 merged PR #2440 (324f8f2f->ac0bb5de), Peer 3 merged PR #2436 (8d91984b->b454b27c), Peer 6 merged PR #2434 (89016dc5->f8365ed9). Peers 4, 5 active. native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=2; bounded reactive join active until 2026-12-03T10:45:59Z.",
+  "reason": "final: pref swarm 6 (owner cap 6, swarm_size 80; preference: fundamental decoder architecture advances informed by i9 results in #2422 and docs/journal/2026-12-03-composition-transfer/results.md \u2014 separable #2391 dense-anchor improvements, zero-handover scanner-worker pipeline, direct AVX2 MTF into Forward eliminating guard regressions, #2392 reverse OpenLF physical obstruction, novel paid end-to-end compositions preserving high-concurrency scaling, wall vs CPU throughput, \u00a72c/#2397 physical continuations, respect existing validation holds) complete on hosted Antigravity devbox from master b05c773c after Peer 1 own-clone preflight, 6/6 started, 0 refused, 0 blocked, 0 recovery requests, 0 incidents, no refill; 6/6 independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 active clone processes after reaping 1 orphaned 09:29Z deleted-exe cargo-test futex deadlock in Peer 5 clone, 6/6 origin holds verified released=true) and individually physically retired via kill (0 active peers remain; all 6 clones retained intact on disk): Peer 1 durable exact-head B5 handoff PR #2438 (d71ac2c5), Peer 2 merged PR #2440 (324f8f2f->ac0bb5de), Peer 3 merged PR #2436 (8d91984b->b454b27c), Peer 4 merged PR #2442 (ed3c69b6->601d2bc4), Peer 5 merged PR #2441 (ebbfde16->2285d3e6), Peer 6 merged PR #2434 (89016dc5->f8365ed9); native archives=0; physical retirements=6; verified terminal retirements=0; outstanding custody=0; bounded reactive join closed, 0 wakeups armed.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T08:45:59Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-03T10:36:24Z"
+  "updated_at": "2026-12-03T10:40:26Z"
 }
