@@ -257,6 +257,16 @@ class EvidenceState(unittest.TestCase):
         st, _, _ = el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW, role="baseline")
         self.assertEqual(st, "complete")
 
+    def test_dispatched_pin_speaks_as_candidate_unless_registered_otherwise(self):
+        src = "e" * 40  # the ready pin the plan is frozen in cannot name itself
+        ev = {"started": started(pin=src), **{f"batch-{i:04d}": batch(i, 30 - 10 * i) for i in range(3)},
+              "evidence": self.final()}
+        for pin in (src, PIN):
+            self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", pin, NOW)[0], "complete")
+        self.assertEqual(el.evidence_state({ATTEMPT: ev}, "bench-x", BASE, NOW)[0], None)
+        odd = {**ev, "started": started(pin=BASE)}  # dispatched at the baseline: never candidate
+        self.assertEqual(el.evidence_state({ATTEMPT: odd}, "bench-x", BASE, NOW)[0], None)
+
     def test_failed_attempt_is_recovery_until_a_newer_one(self):
         failed = {"started": started(cooperative=False, roles=None), "ended": {"exit": 1}}
         st, _, _ = el.evidence_state({ATTEMPT: failed}, "bench-x", PIN, NOW)

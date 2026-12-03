@@ -3,7 +3,9 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -30,6 +32,8 @@ class Cooperative(unittest.TestCase):
         self.plan["stdout_sha256"] = hashlib.sha256(b"fixture\n").hexdigest()
         self.pin = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         self.write_plan()
+
+    attempt = "plan/20261203T170000Z-000000000000"
 
     def write_plan(self):
         self.plan_path.write_text(json.dumps(self.plan))
@@ -103,16 +107,29 @@ class Cooperative(unittest.TestCase):
         real_run = subprocess.run
 
         def fail_publication(command, **kwargs):
-            if command[:2] == ["bash", "bench/submit.sh"]:
+            if command[0] == "bash" and command[1].endswith("submit.sh"):
                 raise subprocess.CalledProcessError(1, command)
             return real_run(command, **kwargs)
 
         with patch.object(batch.subprocess, "run", side_effect=fail_publication):
             with self.assertRaises(subprocess.CalledProcessError):
-                batch.step(self.plan_path, self.state, self.pin)
+                batch.step(self.plan_path, self.state, self.pin, attempt=self.attempt)
         with self.assertRaisesRegex(ValueError, "interrupted"):
             self.step()
         self.assertFalse((self.state.parent / "resumable").exists())
+        shutil.rmtree(HERE.parent / "target" / "plan", ignore_errors=True)
+
+    def test_publication_needs_the_attempt(self):
+        with self.assertRaisesRegex(ValueError, "WORKSTATION_ATTEMPT"):
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("WORKSTATION_ATTEMPT", None)
+                batch.step(self.plan_path, self.state, self.pin)
+        self.assertFalse(self.state.exists())
+
+    def test_completeness_record_is_the_shared_one(self):
+        lc = batch.lifecycle()
+        for i in range(3):
+            self.assertEqual(batch.completeness("a/b", "c" * 64, i, 3), lc.completeness_record("a/b", "c" * 64, i, 3))
 
 
 if __name__ == "__main__":

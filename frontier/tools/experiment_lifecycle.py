@@ -211,7 +211,9 @@ def bundle_is_final(completeness):
     ):
         raise LifecycleError("malformed completeness.json")
     final = completeness["completeness"] == "final"
-    if final != (completeness.get("batch", -1) + 1 == completeness.get("batches")):
+    last = completeness.get("batch", -1) + 1 == completeness.get("batches")
+    # an overrun last batch is archived partial: the attempt ends without final evidence
+    if final != last and not (last and not final and completeness.get("overran") is True):
         raise LifecycleError("completeness.json contradicts its batch position")
     return final
 
@@ -266,10 +268,16 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
             return {**out, "state": "malformed", "detail": f"final evidence but exit {end.get('exit')}"}
         return {**out, "state": "complete", "detail": f"{len(done)}/{total} batches; final {evd.get('run')}"}
     if end:
+        over = [r.get("index") for r in done if r.get("overran")]
+        why = (
+            f"; batch {over[0]:04d} overran batch_seconds (partial evidence for a redesigned experiment)"
+            if over
+            else ""
+        )
         return {
             **out,
             "state": "recovery-required",
-            "detail": f"ended exit {end.get('exit')} after {len(done)}/{total} batches without final evidence",
+            "detail": f"ended exit {end.get('exit')} after {len(done)}/{total} batches without final evidence{why}",
         }
     sus = events.get("suspended")
     if sus:
@@ -322,10 +330,27 @@ def evidence_matches(evidence, started, recipe, pin, role="candidate"):
         return False
     if started.get("cooperative") and evidence.get("completeness") != "final":
         return False
-    roles = evidence.get("roles") or started.get("roles")
-    if isinstance(roles, dict) and roles:
-        return roles.get(role) == pin
-    return role == "candidate" and started.get("pin") == pin
+    return pin in role_pins(started, evidence, role)
+
+
+def role_pins(started, evidence=None, role="candidate"):
+    """The pins an attempt's final evidence speaks for in `role`.
+
+    A registered plan cannot name the commit it is frozen in, so the dispatched ready pin
+    (started.pin, the source the runner measured from) also speaks as candidate, unless that
+    SHA is registered in another role. A baseline, reference or recovery-base SHA never
+    speaks as candidate."""
+    started = started or {}
+    roles = (evidence or {}).get("roles") or started.get("roles")
+    roles = roles if isinstance(roles, dict) else {}
+    out = set()
+    if SHA.fullmatch(str(roles.get(role, ""))):
+        out.add(roles[role])
+    dispatched = started.get("pin")
+    others = {v for k, v in roles.items() if k != "candidate"}
+    if role == "candidate" and SHA.fullmatch(str(dispatched or "")) and dispatched not in others:
+        out.add(dispatched)
+    return out
 
 
 def clocks(events, ready_at=None):
@@ -388,17 +413,6 @@ def _attempt_start(attempt):
     return dt.datetime.strptime(m["stamp"], "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
 
 
-def attempt_candidate(attempt, events):
-    """The candidate pin an attempt was dispatched for: started roles first, then its pin."""
-    st = events.get("started") or {}
-    roles = st.get("roles")
-    if isinstance(roles, dict) and SHA.fullmatch(str(roles.get("candidate", ""))):
-        return roles["candidate"]
-    if SHA.fullmatch(str(st.get("pin", ""))):
-        return st["pin"]
-    return None
-
-
 def evidence_state(attempts, recipe, pin, now, role="candidate"):
     """(state, attempt, evidence receipt) for evidence:<recipe>@<pin>, receipts only.
 
@@ -418,20 +432,13 @@ def evidence_state(attempts, recipe, pin, now, role="candidate"):
         if a.split("/", 1)[0] != recipe:
             continue
         st = events.get("started") or {}
-        cand = attempt_candidate(a, events)
-        if role != "candidate":
-            roles = st.get("roles") if isinstance(st.get("roles"), dict) else {}
-            ev_roles = (events.get("evidence") or {}).get("roles")
-            roles = ev_roles if isinstance(ev_roles, dict) and ev_roles else roles
-            if roles.get(role) != pin:
-                continue
-        elif cand is None:
+        if not st or st.get("malformed"):
             # unreadable start: only an exact pin12 match is ours, and then it is malformed
-            if not a.endswith("-" + pin[:12]):
-                continue
-        elif cand != pin:
+            if role == "candidate" and a.endswith("-" + pin[:12]):
+                mine.append(a)
             continue
-        mine.append(a)
+        if pin in role_pins(st, events.get("evidence"), role):
+            mine.append(a)
     if not mine:
         return None, None, None
     for a in reversed(mine):
