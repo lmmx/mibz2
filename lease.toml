@@ -1,0 +1,14 @@
+id = "decoder-composition--a6a-v2-wall-screen"
+holder = "codex"
+instance = "435fb3ab4901a252"
+session = "99ca3caa870c"
+claimed_at = "2026-12-03T00:18:06+00:00"
+expires = "2026-12-03T02:18:06+00:00"
+owned_paths = ["research/composition-probes/a6a-v2-wall-screen/"]
+mechanisms = ["a6a-v2-physical-diagnostic"]
+programmes = ["decoder-composition"]
+question = "Prepare the bounded branch-only elapsed-wall physical screen of preserved A6a V2 6908d990 versus its unchanged matched base without production edits or admission; exact parity, primary scaling and guards, existing paired harness, separate queue authority."
+draws_on = ["default-a5a6a-fast-build@e3e80e46325f05fa8dde51500664c81578632fe9"]
+checkpoint = "bench/a6a-v2-wall-screen"
+base = "e3e80e46325f05fa8dde51500664c81578632fe9"
+released = false
