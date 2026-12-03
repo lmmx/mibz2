@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0068d06da733ad27",
   "custody_deadline": "2026-12-03T18:47:52Z",
   "mode": "swarm",
-  "reason": "Peer 1: PR #2469 (coop-scientific-execution) CI running, frontier check job red at c62787c9; peer resumes on its own notifications. Peer 4 running coop-lifecycle-evidence. Native archives 2; outstanding custody 2; no refill. Bound 18:48Z.",
+  "reason": "Peer 4 merged #2470 (coop-lifecycle-evidence) and released its hold; unpushed_work false: archived. Peer 1 holds coop-scientific-execution, PR #2469 open. Native archives 3; outstanding custody 1; no refill. Bound 18:48Z.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-03T16:47:52Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-03T17:07:47Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-03T17:36:42Z"
 }
