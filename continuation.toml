@@ -9,3 +9,6 @@ key = "packed-word-i9-transfer-screen--retire-completed-row"
 next = "Readback #2435 merged c44c388e16 with TRANSFERS and verified exact2a145 bundle. Ordinary acquire expanded packed-word card, verify queue ownership, retire only its completed row, close card, exact merge/release. Existing safe ready-tag retire workflow is absent: preserve hold and ready tags, report limitation; no new experiment."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "438e2844e3f7"
+waiter_until = 1796294041
