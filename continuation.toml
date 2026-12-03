@@ -1,0 +1,11 @@
+action = "integrate-admission"
+by = "codex"
+claim = "workstation-rd-cadence"
+critical = false
+declared_at = 1796308052
+dep = "pr:2464@816ba210f3e0f4fb29edf545938961c99ec5a710"
+independent = true
+key = "workstation-rd-cadence--integrate-admission"
+next = "Acquire ordinary take-review for admission #2464 at 816ba210f3e0f4fb29edf545938961c99ec5a710, verify and integrate. Recheck #2253 ownership after the parked #2291 reservation clears. Reconcile the receipt-based runner before cadence implementation."
+priority = 1
+state = "waiting"
