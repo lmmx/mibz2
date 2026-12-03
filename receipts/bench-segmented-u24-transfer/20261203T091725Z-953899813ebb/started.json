@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-segmented-u24-transfer/20261203T091725Z-953899813ebb",
+ "branch": "bench/segmented-u24-screen",
+ "eta": "2026-12-03T09:32:25Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-segmented-u24-transfer-20261203T091719Z.log",
+ "overdue_at": "2026-12-03T09:47:25Z",
+ "overrun_factor": 2,
+ "pin": "953899813ebb0ff71750d8c6656870874d172696",
+ "recipe": "bench-segmented-u24-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-03T09:17:25Z"
+}
