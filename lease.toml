@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "On the i9, run as cooperative batches paired by global round on Wikidata, does the default decoder policy (mibz2) beat Plan::Workers and teams of two at 4, 10 and 20 threads, and does the comparison survive yielding to other experiments and a runner restart with a complete, valid grid?"
 checkpoint = "claude/cooperative-rd-lifecycle-ic4alk"
 base = "f208b7c3c74ba780f6518cca3d3ab9a85ac61579"
-released = false
+released = true
