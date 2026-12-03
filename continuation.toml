@@ -1,0 +1,11 @@
+action = "repaired-recipe"
+by = "codex"
+claim = "forward-slot4-i9-transfer-run"
+critical = true
+declared_at = 1796291750
+dep = "pr:2430@3b188862a4106b2733180c6dc066abcecd75e383"
+independent = false
+key = "forward-slot4-i9-transfer-run--repaired-recipe"
+next = "Wait for independent correction, review new exact head, then green integration/release followed by ordinary ready+queue+physical readback; current original head has Class A fixture import failure and is not runnable."
+priority = 1
+state = "waiting"
