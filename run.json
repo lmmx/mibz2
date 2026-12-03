@@ -5,11 +5,11 @@
   "custodian": "633231effc86d6f9",
   "custody_deadline": "2026-12-03T02:08:05Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 5; outstanding custody 1 (peer2). Peer1 preserved #2414 d6ca5408afe0e347a62c216a867086c3e16c9fdf and exact fallback continuation, hold release independently verified, clean departure audit. Three executable screens prepared, no new queue-ready tag asserted; required Actions pending and queue ownership remains live. No refill; bounded join for final peer.",
+  "reason": "Finite owner-requested six-peer preference batch complete. Native archives 0; verified terminal retirements 6; outstanding custody 0. All eight retained peer checkouts independently audited preserved with zero changes/stashes, every acquired hold released on origin, native turns completed, no peer processes. Source #2384 merged e3e80e46325f05fa8dde51500664c81578632fe9. Executable diagnostic screens preserved: #2414 d6ca5408afe0e347a62c216a867086c3e16c9fdf (#2396); #2416 00105f97b6477b77894d88c7f3a349a6ee65a47a (#2384); #2417 df5608c24a6eae300f07c24b71a89df0f0918086 (A6a V2). Independent receipts #2418/#2419. No new queue row or verified ready tag: required Actions queued and publication ownership/admission constraints recorded. Exact integration/publication/evidence-readback continuations preserved; incidents persisted for A6a acquisition cycle and tool failures. Existing #2378/#2380 holders respected; #2408 not duplicated; #2398 deferred. No refill, successor, native archive or wakeup claimed.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T00:08:05Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-03T00:39:23Z"
+  "updated_at": "2026-12-03T00:44:29Z"
 }
