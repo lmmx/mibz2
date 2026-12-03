@@ -5,11 +5,11 @@
   "custodian": "6f2b84653404a0b6",
   "custody_deadline": "2026-12-03T02:01:55Z",
   "mode": "swarm",
-  "reason": "Four owner-requested preference peers launched; first own-clone independence, GitHub push access and CAS ownership path verified. Prefer existing decoder research to physical i9 wall-time screens under PERFORMANCE-POLICY 2c; no assignments/refill. Native archives 0, terminal retirements 0, outstanding custody 4.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 3. Completed review peer preserved clean independent clone, no active processes or acquired holds, exact review handoff PR 2411 head 8a0fb17b59377b8c43a911c1d16d40a8f40a514d. Three peers continue; no refill.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-03T00:01:55Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-03T00:06:09Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-03T00:11:26Z"
 }
