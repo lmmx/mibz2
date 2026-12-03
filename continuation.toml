@@ -9,3 +9,6 @@ key = "packed32-long-i9-transfer--merge-readback"
 next = "Merge exact-head readback and consumed queue retirement after applicable checks, release run hold, then clean departure. No candidate adoption or repeat from VOID."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-peer3"
+waiter_session = "ec4f6a177ba2"
+waiter_until = 1796304108
