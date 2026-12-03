@@ -2280,9 +2280,13 @@ bench-a6a-v2-screen *args:
     set -euo pipefail
     parent="$PWD/target/a6a-v2-screen"
     mkdir -p "$parent"
-    out="$parent/run-$(date -u +%Y%m%dT%H%M%SZ)"
-    # The Python runner creates the unique output directory and refuses reuse.
-    console="$parent/console-$(date -u +%Y%m%dT%H%M%SZ).log"
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    out="$parent/run-$stamp"
+    # Reserve this timestamp before installing a trap that can write an outcome.
+    # Python owns creation of out; the exclusive console prevents same-second retries.
+    console="$parent/console-$stamp.log"
+    [[ ! -e "$out" ]] || { echo "refusing existing attempt: $out"; exit 1; }
+    ( set -o noclobber; : > "$console" ) || { echo "refusing existing attempt console"; exit 1; }
     exec 3>&1 4>&2
     exec > >(tee -a "$console") 2>&1
     logger=$!
