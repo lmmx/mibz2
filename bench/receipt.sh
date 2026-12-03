@@ -23,7 +23,8 @@
 #
 # An attempt id is "<recipe>/<UTC start, YYYYMMDDTHHMMSSZ>-<first 12 hex of the exact pin>",
 # so receipts/<recipe>/ lists a recipe's attempts in time order and each names its exact pin
-# (the full 40-hex pin is inside every receipt). Events: started, evidence, ended.
+# (the full 40-hex pin is inside every receipt). Events: started, evidence, ended; cooperative
+# attempts add batch-NNNN (archived partial progress) and suspended (bench/cooperative/LIFECYCLE.md).
 #
 # Publishing is append-only and idempotent: the same bytes already published are a no-op, and
 # different bytes under the same path are refused (a receipt is written once). Each publish is
@@ -127,7 +128,7 @@ publish)
   event=${3:?usage: receipt.sh publish <attempt> <event> <file.json>}
   file=${4:?usage: receipt.sh publish <attempt> <event> <file.json>}
   [[ $attempt =~ ^[A-Za-z0-9._-]+/[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$ ]] || die "bad attempt id: $attempt"
-  [[ $event =~ ^(started|evidence|ended)$ ]] || die "bad event: $event"
+  [[ $event =~ ^(started|evidence|ended|suspended|batch-[0-9]{4})$ ]] || die "bad event: $event"
   [ -f "$file" ] || die "no receipt file $file"
   python3 -I -c 'import json, sys; json.load(open(sys.argv[1]))' "$file" 2>/dev/null \
     || die "$file is not JSON"

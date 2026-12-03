@@ -1,0 +1,24 @@
+id = "coop-scientific-execution"
+title = "Cooperative lifecycle: resumable ab paired comparisons with global rounds, complete-grid and regime verification"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/coop_measure.py", "bench/test_coop_measure.py", "examples/ab.rs", ".github/workflows/test.yml", ".github/workflows/bench.yml", ".github/workflows/bench-links.yml"]
+mechanisms = ["cooperative-paired-measurement"]
+needs_louis = ""
+question = """
+Implement section 7 of bench/cooperative/LIFECYCLE.md so a researcher registers a real mibz2 decoder comparison as a schema-2 `measure` plan without writing a driver. (a) examples/ab.rs run --round-start N: global round ids and the existing rotate-and-reverse arm order continue across invocations; default 0 is byte-identical to today. (b) bench/coop_measure.py measure_batch(plan, index, remaining_seconds): build-artifact digests checked, registered settling/warmup per batch, global rounds, wall/CPU/peak RSS/hash per cell, required telemetry and machine regime facts (existing ab env/settle/telemetry-check machinery) recorded per batch; verify_grid(plan, batches): every registered (round, arm, threads, file) exactly once in the registered global order, one output hash, regime comparable to batch 0 under the plan's registered rules, effort within budget. Reuse prepared builds and corpora keyed by digest; never substitute. (c) CI: run bench/test_cooperative.py and bench/test_coop_measure.py in the existing submission job and classify the cooperative files in the workstation-only path filters. Scoring stays with existing statistical machinery; no new verdict here.
+"""
+why = """
+The cooperative demo runs the same Python bz2 program in both arms; it has no corpus/thread cells, RSS, throttling telemetry or ab integration. ab run restarts its round loop at zero and appends, so naive concatenation repeats round ids and restarts balance. bench/test_cooperative.py is not invoked by CI and the cooperative files are outside the workstation-only scope filters.
+"""
+stop_test = """
+Hermetic: --round-start N reproduces exactly rounds N.. of a single long invocation's arm order; verify_grid rejects missing, duplicated, reordered, mixed-hash and incomparable-regime batches and accepts a complete grid; a fixture plan executes through cooperative.py's hook with fake ab; CI runs the cooperative suites on relevant changes. Default ab behaviour byte-identical (existing ab tests). No relaxed validity rule; B5 review if any unsafe code changes (none expected).
+"""
+done_when = """
+Integrated under exact-head gates, including rust CI for ab.rs; a representative schema-2 measure plan for a real decoder comparison prepared (not queued here) for the acceptance demonstration. Interface changes amend bench/cooperative/LIFECYCLE.md in the same PR.
+"""
+premises = ["bench/cooperative/LIFECYCLE.md", "examples/ab.rs", "bench/coop_decoder.py", "bench/cooperative.py"]
+links = []
