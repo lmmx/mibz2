@@ -11,4 +11,4 @@ question = "Root-cause #2392's physical i9 Wikidata regression (+4.3..+6.5% 1T/4
 draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/denser-anchor-quadspell-cycle-pool@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/direct-mtf-openlf-reverse-simd@f1305143b45f7908dfe1228e57b6df4bf294ed36"]
 checkpoint = "research/openlf-obstruction-dmtf-v2-compose"
 base = "f1305143b45f7908dfe1228e57b6df4bf294ed36"
-released = false
+released = true
