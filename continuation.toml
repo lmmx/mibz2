@@ -1,7 +1,7 @@
-acquired_at = 1796292806
+acquired_at = 1796293726
 acquired_by = "codex"
 acquired_session = "20261203T084344Z-5c1a90-4"
-acquired_until = 1796294606
+acquired_until = 1796294626
 action = "read-screen"
 by = "codex"
 claim = "a6a-v2-i9-screen"
@@ -16,4 +16,4 @@ next = "Verify immutable bundle SHA-256, exact recipe/source/toolchain/host/inpu
 priority = 1
 ready_authoritative = 1796292680
 ready_observed = 1796292806
-state = "ready"
+state = "acquired"
