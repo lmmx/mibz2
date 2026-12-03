@@ -1,0 +1,11 @@
+action = "physical-evidence"
+by = "codex"
+claim = "forward-slot4-i9-transfer-run"
+critical = true
+declared_at = 1796292318
+dep = "evidence:bench-forward-slot4-transfer@bfa9fd7b1281eaa2b27779917dec54ffbe05372a"
+independent = false
+key = "forward-slot4-i9-transfer-run--physical-evidence"
+next = "Finish verified ready signal and queue-only publication under current ordinary ownership; exact gates, release, then one physical attempt and immutable bundle readback with SHA, pin, frozen score and queue retirement. A dispatched workflow or queue row alone is not completion."
+priority = 1
+state = "waiting"
