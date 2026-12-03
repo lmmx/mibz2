@@ -30,3 +30,4 @@ The reading is recorded here as a finding (`findings.tsv`), citing the attempt's
 ## Record (append-only)
 - 2026-12-03: registered and frozen. Not yet run.
 - 2026-12-03: question and arm description revised before any data or ready tag, after independent review found the first wording misdescribed what the arms build on the i9 (#2473). The text above is the frozen version.
+- 2026-12-03: ready tag set at 2fceb669 and queued (#2476). Not yet run. Next: read back through `evidence:bench-coop-workers-knee@2fceb669` once the workstation has run it.
