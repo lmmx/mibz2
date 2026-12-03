@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-coop-policy-paired/20261203T200108Z-2fceb6690fcb",
+ "batch_seconds": 600,
+ "batches": 4,
+ "branch": "master",
+ "budget_seconds": 2400,
+ "cooperative": true,
+ "eta": "2026-12-03T20:21:08Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "explore--coop-policy-paired",
+ "investigation_budget_seconds": 4800,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-coop-policy-paired-20261203T200103Z.log",
+ "overdue_at": "2026-12-03T20:41:08Z",
+ "overrun_factor": 2,
+ "pin": "2fceb6690fcb89e128d815e7789464fede10ce3e",
+ "purpose": "comparative-development",
+ "recipe": "bench-coop-policy-paired",
+ "registration": "25e246d521b5f2911ff53c01ea85a5f66399078627856ffc85a64ff50a2b4851",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "c8dd780cc5d5223c67225e22de292e533c26f818"
+ },
+ "schema": 1,
+ "started_at": "2026-12-03T20:01:08Z"
+}
