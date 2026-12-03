@@ -5,11 +5,11 @@
   "custodian": "633231effc86d6f9",
   "custody_deadline": "2026-12-03T02:08:05Z",
   "mode": "swarm",
-  "reason": "All six owner-requested preference peers admitted; first separate full clone and own GitHub reads verified, live permission includes push, existing atomic hold machinery available. Shared preference implementation, integration and exact physical i9 ready pins for #2396/#2380/#2378/#2384/#2405 under policy 2c and #2404 safety; preserve existing holds, avoid #2408 duplication, defer obstructed #2398. Native archives 0; verified terminal retirements 0; outstanding custody 6. Bounded join active; no assignments/refill.",
+  "reason": "Six peers started, no refill. Peer5 terminal with independently verified departure audit, no lease acquired and no process remaining; exact #2405 admission/tool-hold obstruction persisted on swarm/incidents. Native archives 0; verified terminal retirements 1; outstanding custody 5. Other peers continue independently toward physical i9 screens and queue readiness; bounded join active.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-03T00:08:05Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-03T00:10:46Z"
+  "updated_at": "2026-12-03T00:18:34Z"
 }
