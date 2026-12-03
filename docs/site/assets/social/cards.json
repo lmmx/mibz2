@@ -468,6 +468,13 @@
     "section": " · Research blog",
     "title": "From choosing tasks to inventing research problems"
   },
+  "assets/social/blog-2026-12-03-physical-experimentation-and-research-autonomy.png": {
+    "description": "Sharing one desktop machine in fair batches lets independent agents test ideas on real hardware as they build, turning a late gate into a shared instrument.",
+    "foot": "lmmx.github.io/mibz2 · 3 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Physical experimentation and the conditions of research autonomy"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
