@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Advance preserved #2384 ColumnDirect text bailout into a byte-exact arbitrary-worker wall-time adapter and bounded physical i9 screen; retain the paired-Huffman obstruction and historical frozen verdicts."
 checkpoint = "bench/blockpair-transfer"
 base = "c3e4b65ed1cccba3ecba34ef5eb9b8479f2582fd"
-released = false
+released = true
