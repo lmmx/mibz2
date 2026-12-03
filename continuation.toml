@@ -9,6 +9,3 @@ key = "outq-init-i9-transfer--merge-void-readback"
 next = "Merge exact reviewed green VOID readback and consumed queue retirement, then release reservation; existing mismatched evidence-directory projection is stale, never retry"
 priority = 1
 state = "waiting"
-waiter_holder = "codex-peer3"
-waiter_session = "48c1090bb31d"
-waiter_until = 1796302815
