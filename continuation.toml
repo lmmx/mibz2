@@ -9,3 +9,6 @@ key = "decoder-composition--column-direct-wall-merge"
 next = "Resume investigation decoder-composition--blockpair-fused-open-scan; integrate #2416 exact head under ordinary gates, preserve review #2418 and source 287341f5. Then admit column-direct-i9-transfer only when an ordinary open slot exists, acquire its .just/bench.just scope, add the existing transfer.sh recipe hook, obtain separate queue ownership and publish reviewed/green exact ready pin. No physical result exists; after publication declare exact evidence readback gate and verify SHA-256. Programme key used because continuation CLI refuses investigation IDs containing double hyphens."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "552d8631a63c"
+waiter_until = 1796258770
