@@ -25,6 +25,7 @@ import ".just/composition-transfer.just"
 import ".just/packed-word-transfer.just"
 
 import ".just/segmented-u24-transfer.just"
+import "research/composition-probes/forward-slot4-i9-transfer/recipe.just"
 
 default: clippy
 

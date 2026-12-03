@@ -6,6 +6,7 @@ needs = ["shell", "rust", "repo-write"]
 priority = 1
 status = "open"
 pr = 0
+recipe = "bench-forward-slot4-transfer"
 owned_paths = [
   "research/composition-probes/forward-slot4-i9-transfer/",
   "Justfile",
