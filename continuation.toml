@@ -1,11 +1,18 @@
+acquired_at = 1796291186
+acquired_by = "codex"
+acquired_session = "20261203T084344Z-5c1a90-4"
+acquired_until = 1796294786
 action = "queue-screen"
 by = "codex"
 claim = "a6a-v2-i9-screen"
 critical = true
 declared_at = 1796289436
 dep = "manual:ordinary-admission-slot-and-free-queue"
+first_acquired_at = 1796291186
 independent = false
 key = "a6a-v2-i9-screen--queue-screen"
+last_detail = "resumed manually by codex"
 next = "After a legitimate ordinary slot frees and queue ownership is available, acquire narrow a6a-v2-screen-queue (draft in peer4 clone), verify #2417 df5608c24a6eae300f07c24b71a89df0f0918086 still reviewed/green and unevidenced with no ready/hold tags, set ready/bench-a6a-v2-screen to this exact pin, publish expect=15m queue row (hard20m cap), release queue, then watch exact evidence and read frozen verdict. Preserve separate #2417 producer-base ancestry/live-path integration blocker, #2405 admission, and historical CPU-target STOP; no duplicate screen."
 priority = 1
-state = "waiting"
+ready_observed = 1796291186
+state = "acquired"
