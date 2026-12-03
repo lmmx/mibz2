@@ -1,0 +1,11 @@
+action = "read-knee"
+by = "claude-code"
+claim = "cooperative-rd-lifecycle"
+critical = false
+declared_at = 1796340740
+dep = "evidence:bench-coop-workers-knee@2fceb6690fcb89e128d815e7789464fede10ce3e"
+independent = false
+key = "cooperative-rd-lifecycle--read-knee"
+next = "read the knee's final grid and record its finding in findings.tsv"
+priority = 1
+state = "waiting"
