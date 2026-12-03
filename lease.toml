@@ -1,0 +1,10 @@
+id = "outq-init-i9-transfer"
+holder = "codex-peer3"
+instance = "2c9ca4ee3bd73059"
+session = "35f8531b3a16"
+claimed_at = "2026-12-03T11:17:15+00:00"
+expires = "2026-12-03T19:17:15+00:00"
+owned_paths = ["research/composition-probes/zero-outq-forward-dense-anchor/", ".just/bench.just", "bench/workstation-queue.txt"]
+mechanisms = ["outq-init-physical-transfer"]
+base = "8e5051b391342d6419f44957ec6cf1843396a5a1"
+released = false
