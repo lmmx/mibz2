@@ -6,7 +6,7 @@ version = "0.1.0"
 
 [dependencies]
 maxruns-fused-segmented = { path = "../../../research/composition-probes/maxruns-fused-segmented" }
-mibz2 = { path = "../../..", features = ["moonshot"] }
+mibz2 = { features = ["moonshot"], path = "../../.." }
 
 [profile.release]
 debug = "line-tables-only"
