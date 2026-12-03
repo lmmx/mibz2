@@ -32,9 +32,11 @@ All research arms call the unchanged #2434 library and its same overlapping pool
 These local controls are the #2434 matched implementations, not a claim that their
 source is byte-identical to historical #2391 or #2396. At budget 1 every arm decodes
 sequentially. At budgets 4/8/10/12 each research pool uses budget minus two workers,
-plus its scanner and calling consumer. Ship uses BzReader::parallel(budget), reporting
-its actual constructed workers. Equal total requested budgets can have different
-worker counts. No decoding, discovery, construction or output work is precomputed.
+plus its scanner and calling consumer. Ship uses BzReader::parallel(budget - 3), reserving its scanner, input feeder
+(`src/read.rs::BzReader::on`) and calling consumer. Record the API worker request,
+actual constructed workers and total threads. The adapter refuses total > budget;
+research total is workers + 2, shipped total is workers + 3, and sequential total is 1.
+The default ship plan may trim workers, so totals can be below the bound. No decoding, discovery, construction or output work is precomputed.
 
 Compressed input is loaded before the timer. Each fresh process measures decoder
 construction, complete decoding, ordered output consumption and teardown; repeats
@@ -89,3 +91,9 @@ Before physical data: source pins include #2448 complete-throttling telemetry re
 The earlier Rust-1.90 smoke and its exact registration/scorer snapshots remain under
 `smoke/20261203T115021Z`; they are not physical measurements. The A/A quantity is
 explicitly named geometric mean ratio, matching the unchanged statistical helper.
+
+Pre-data resource correction: direct inspection found BzReader's separate input feeder
+in addition to its scanner and consumer. The first smoke exercised byte correctness,
+but its inherited ship API parameter did not bound total threads and its timings have
+no comparative interpretation. Preserve it unchanged; the corrected adapter and a
+second wiring smoke validate the explicit resource ledger above before queueing.

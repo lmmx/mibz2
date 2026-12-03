@@ -32,7 +32,7 @@ fn decode(
             let mut reader = if budget == 1 {
                 mibz2::BzReader::new(input)
             } else {
-                mibz2::BzReader::parallel(input, budget)
+                mibz2::BzReader::parallel(input, budget - 3)
             };
             workers = reader.parallel_decoder().map_or(0, |d| d.threads());
             let mut buf = vec![0; 1 << 20];
@@ -67,6 +67,14 @@ fn decode(
     }
     if let Some(error) = failure {
         return Err(error.into());
+    }
+    let total = if budget == 1 {
+        1
+    } else {
+        workers + if arm == "ship" { 3 } else { 2 }
+    };
+    if total > budget {
+        return Err("constructed decoder exceeds total thread budget".into());
     }
     Ok((bytes, workers))
 }
@@ -107,8 +115,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .ok_or("bad VmHWM")?
             .parse()?;
         let (bytes, workers) = result;
+        let ancillary = if args[1] == "ship" { 3 } else { 2 };
+        let requested_workers = if budget == 1 { 0 } else { budget - ancillary };
+        let total_threads = if budget == 1 { 1 } else { workers + ancillary };
         println!(
-            "{{\"wall\":{wall:.9},\"bytes\":{bytes},\"workers\":{workers},\"rss_kib\":{rss}}}"
+            "{{\"wall\":{wall:.9},\"bytes\":{bytes},\"workers\":{workers},\"requested_workers\":{requested_workers},\"total_threads\":{total_threads},\"rss_kib\":{rss}}}"
         );
     }
     Ok(())

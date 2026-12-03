@@ -64,9 +64,12 @@ def analyse(rows, cells=CELLS, rounds=ROUNDS, *, enforce_aa=True):
         ):
             raise ValueError(f"invalid measurement {key}")
         if (
-            not isinstance(row["workers"], int)
+            type(row["workers"]) is not int
             or row["workers"] < 0
             or row["workers"] > row["threads"]
+            or type(row["requested_workers"]) is not int
+            or type(row["total_threads"]) is not int
+            or row["total_threads"] > row["threads"]
             or type(row["bytes"]) is not int
             or type(row["repeats"]) is not int
             or row["repeats"] > 64
@@ -85,12 +88,23 @@ def analyse(rows, cells=CELLS, rounds=ROUNDS, *, enforce_aa=True):
                 or len({arms[a][r]["repeats"] for a in ARMS}) != 1
             ):
                 raise ValueError("unmatched output or repetition contract")
-        expected_workers = 0 if t == 1 else t - 2
         for a in ARMS:
+            ancillary = 3 if a == "ship" else 2
+            requested = 0 if t == 1 else t - ancillary
+            expected_workers = 0 if t == 1 else t - 2
+            if any(
+                row["requested_workers"] != requested
+                or row["total_threads"] != (1 if t == 1 else row["workers"] + ancillary)
+                for row in arms[a]
+            ):
+                raise ValueError("incorrect total-thread accounting")
             counts = {row["workers"] for row in arms[a]}
             if len(counts) != 1 or (a != "ship" and counts != {expected_workers}):
                 raise ValueError("unmatched or varying worker plan")
-        plans[f"{c}/{t}"] = {a: arms[a][0]["workers"] for a in ARMS}
+        plans[f"{c}/{t}"] = {
+            a: {k: arms[a][0][k] for k in ("workers", "requested_workers", "total_threads")}
+            for a in ARMS
+        }
         for name, (numerator, denominator) in PAIRS.items():
             n, b = arms[numerator], arms[denominator]
             comparisons[name][f"{c}/{t}"] = {
@@ -286,7 +300,12 @@ def run(out, smoke):
     warmups = []
     with (out / "rows.jsonl").open("w") as raw:
         for corpus, threads in cells:
-            warm = [call(driver, a, files[corpus], threads) for a in ARMS]
+            warm = []
+            for arm in ARMS:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise ValueError("finite measurement deadline exhausted during warmup")
+                warm.append(call(driver, arm, files[corpus], threads, timeout=min(120, remaining)))
             warmups.append({"corpus": corpus, "threads": threads, "arms": dict(zip(ARMS, warm))})
             save(out / "warmups.json", warmups)
             repeats = 1 if smoke else min(64, max(1, math.ceil(0.2 / min(r["wall"] for r in warm))))

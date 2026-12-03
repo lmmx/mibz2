@@ -25,10 +25,14 @@ Entry recovery #2253 was attempted first and refused by the existing bootstrap
 hold's real path overlap. ColumnDirect was independently held; its queue scope
 also blocked OutQ acquisition. No competing recovery or physical attempt was made.
 
-Next: integrate this frozen safe adapter, then use an ordinary run claim to acquire
+Next: integrate this frozen safe adapter and the ordinary `packed32-long-i9-transfer`
+run admission, then acquire
 recipe/queue paths, check exact green inputs and publish one ready pin. Read the
 returned immutable bundle, preserve both candidate verdicts and all guards/RSS,
 and pursue the smallest eligible production port only through ordinary adoption.
-A prepared script or queued run is an unfinished handoff, not a pass.
-
-Utility: 2 | turns #2434's explicit target-transfer gap into an executable bounded screen.
+Pre-data source audit corrected inherited thread accounting: BzReader also creates
+an input feeder, so ship reserves three ancillary threads and research two. Native
+output tests cover all five budgets, and the scorer/runtime reject excess totals.
+Both smoke runs are preserved; the corrected 24-parity/48-row smoke reproduces
+SMOKE-NOT-EVIDENCE with explicit budgets. No physical attempt has run.
+All ten dependency pins also passed in an actual depth-one checkout.

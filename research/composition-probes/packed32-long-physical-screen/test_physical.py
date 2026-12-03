@@ -24,7 +24,9 @@ class PhysicalTests(unittest.TestCase):
                 rss_kib=100,
                 bytes=1000,
                 repeats=1,
-                workers=0 if t == 1 else t - 2,
+                workers=0 if t == 1 else t - (3 if a == "ship" else 2),
+                requested_workers=0 if t == 1 else t - (3 if a == "ship" else 2),
+                total_threads=1 if t == 1 else t,
             )
             for c, t in (("wikidata", 1), ("text", 4))
             for r in range(9)
@@ -69,6 +71,8 @@ class PhysicalTests(unittest.TestCase):
             ("wall", float("nan")),
             ("rss_kib", float("inf")),
             ("workers", 8),
+            ("total_threads", 9),
+            ("requested_workers", 4),
             ("repeats", 2),
         ):
             rows = self.rows()
@@ -155,7 +159,9 @@ class PhysicalTests(unittest.TestCase):
                     rss_kib=100,
                     bytes=1000,
                     repeats=1,
-                    workers=0 if t == 1 else t - 2,
+                    workers=0 if t == 1 else t - (3 if a == "ship" else 2),
+                    requested_workers=0 if t == 1 else t - (3 if a == "ship" else 2),
+                    total_threads=1 if t == 1 else t,
                 )
                 for c, t in physical.CELLS
                 for r in range(physical.ROUNDS)
@@ -198,6 +204,10 @@ class PhysicalTests(unittest.TestCase):
                     self.assertEqual(got, one + two)
                     row = json.loads(subprocess.check_output(cmd + ["time"], timeout=30))
                     self.assertEqual(row["bytes"], len(one + two))
+                    self.assertLessEqual(row["total_threads"], t)
+                    self.assertEqual(
+                        row["requested_workers"], 0 if t == 1 else t - (3 if arm == "ship" else 2)
+                    )
                     if arm != "ship":
                         self.assertEqual(row["workers"], 0 if t == 1 else t - 2)
             for data in (b"", b"BZh0bad", compressed[:-8], compressed + b"garbage"):
