@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-segmented-u24-transfer/20261203T091725Z-953899813ebb",
+ "ended_at": "2026-12-03T09:31:09Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-segmented-u24-transfer-20261203T091719Z.log",
+ "outcome": "failed",
+ "pin": "953899813ebb0ff71750d8c6656870874d172696",
+ "recipe": "bench-segmented-u24-transfer",
+ "schema": 1,
+ "started_at": "2026-12-03T09:17:25Z"
+}
