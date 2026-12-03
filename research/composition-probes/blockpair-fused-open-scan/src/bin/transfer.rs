@@ -6,10 +6,15 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 use wide_overlaid_pipelined_open::pipeline::{self as base, BlockEngine};
 
-fn decode(data: &[u8], candidate: bool, threads: usize) -> Result<Vec<u8>, mibz2::ErrorKind> {
+fn decode(
+    data: &[u8],
+    candidate: bool,
+    threads: usize,
+) -> Result<(Vec<u8>, usize), mibz2::ErrorKind> {
     let mut out = Vec::new();
+    let workers;
     if candidate {
-        pipeline::decode_parallel_sink(
+        let stats = pipeline::decode_parallel_sink(
             data,
             threads,
             Arm::A1StreamFix,
@@ -17,17 +22,30 @@ fn decode(data: &[u8], candidate: bool, threads: usize) -> Result<Vec<u8>, mibz2
             MagicFinder::SafeF4,
             |b| out.extend_from_slice(b),
         )?;
+        workers = if threads == 1 || data.len() < 8192 || stats.real_blocks < 2 {
+            1
+        } else {
+            threads.min(stats.real_blocks.div_ceil(2))
+        };
     } else {
         let cfg = wide_overlaid_pipelined_open::find_arm("V2b_L16_S8_E2a_W4").unwrap();
-        base::decode_parallel_sink(
-            data,
-            threads,
-            BlockEngine::FusedStream(cfg),
-            base::MagicFinder::SafeF4,
-            |b| out.extend_from_slice(b),
-        )?;
+        if threads == 1 {
+            base::decode_seq_sink(data, BlockEngine::FusedStream(cfg), |b| {
+                out.extend_from_slice(b)
+            })?;
+            workers = 1;
+        } else {
+            let stats = base::decode_parallel_sink(
+                data,
+                threads,
+                BlockEngine::FusedStream(cfg),
+                base::MagicFinder::SafeF4,
+                |b| out.extend_from_slice(b),
+            )?;
+            workers = threads.min(stats.real_blocks.max(1));
+        }
     }
-    Ok(out)
+    Ok((out, workers))
 }
 
 // Same validated-candidate pattern as examples/stream_split_oracle.rs. Any false head
@@ -53,7 +71,7 @@ fn paid(
 ) -> Result<(Vec<u8>, usize, usize, bool), mibz2::ErrorKind> {
     let starts = heads(data);
     if threads == 1 || starts.len() < 2 || starts[0] != 0 {
-        return decode(data, candidate, threads).map(|v| (v, starts.len(), threads, false));
+        return decode(data, candidate, threads).map(|(v, w)| (v, starts.len(), w, false));
     }
     let workers = threads.min(starts.len());
     let next = AtomicUsize::new(0);
@@ -82,7 +100,7 @@ fn paid(
         let mut out = Vec::new();
         let mut want = 0;
         for (i, result) in rx {
-            pending.insert(i, result?);
+            pending.insert(i, result?.0);
             while let Some(piece) = pending.remove(&want) {
                 out.extend_from_slice(&piece);
                 want += 1;
@@ -93,7 +111,7 @@ fn paid(
     match result {
         Ok(out) => Ok((out, starts.len(), workers, false)),
         Err::<Vec<u8>, mibz2::ErrorKind>(_) => {
-            decode(data, candidate, threads).map(|v| (v, starts.len(), threads, true))
+            decode(data, candidate, threads).map(|(v, w)| (v, starts.len(), w, true))
         }
     }
 }
