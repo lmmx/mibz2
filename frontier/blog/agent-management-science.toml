@@ -1,5 +1,5 @@
 id = "agent-management-science"
-title = "A scientific approach to managing agent swarms"
+title = "From managing agents to cultivating autonomous research"
 kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
@@ -9,12 +9,28 @@ owned_paths = []
 needs_louis = ""
 stage = "idea"
 news_kind = "methodology"
-news = "Treat the management of autonomous research agents as a subject of evidence-led inquiry, using good scientific practices to improve the framework rather than assuming that more orchestration is necessarily better."
+news = "Research organisations can reduce the need for explicit management by shaping the conditions of independent investigation, a hypothesis that can be studied scientifically alongside the empirical findings of Agent Management Science."
+
+evidence = [
+  "docs/journal/2026-12-03-agent-management-science/README.md",
+  "docs/journal/2026-12-03-agent-management-science/01-foundations-and-empirical-findings.md",
+  "docs/journal/2026-12-03-agent-management-science/02-methodology-and-shepherd.md",
+  "docs/journal/2026-12-03-agent-management-science/03-resources-and-contributions.md",
+  "docs/journal/2026-12-03-agent-management-science/04-case-study-and-assessment.md",
+]
+use = [
+  "frontier/CAPABILITIES.md",
+  "frontier/sensate-backpressure.md",
+  "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
+  "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md",
+]
 
 question = """
-Explicit owner commission, 3 December 2026: turn the substantial response from the owner's separate conversation on agent management science into one standalone reader-facing blog article. The owner reports having committed that response directly to master as a new directory under docs/journal. Locate and read the complete directory, including the original question and any source notes, on fresh origin/master before admission or drafting. The precise source path and commit were not yet visible to the commissioning client; do not substitute the earlier physical experimentation journal, guess the contents or invent a citation. Record the actual source paths and concrete use/evidence in this card before moving beyond idea. If the source is not yet present, retain the commission at idea until it is available.
+Explicit owner commission, 3 December 2026: write one standalone reader-facing article from the complete verbatim response preserved in docs/journal/2026-12-03-agent-management-science/ at commit e548eb8af7d708e07c15b14e509d7ecb31435052. Read the README and all four chapters in order. The prose is verbatim; only interactive figures and citation widgets were converted to repository-compatible equivalents. This is the authoritative narrative brief. Preserve the original journal unchanged.
 
-The intellectual brief is the journal response itself, not a generic essay about agents. The owner's motivation is to apply good scientific practices to the development of the framework for managing agent swarms, prompted by a Stanford paper discussed in that conversation. Identify and verify the actual paper and its claims from the journal; distinguish the paper's findings from their application to this repository. Preserve the substance and nuance that made the response valuable to the owner. Explain the methodological implications through concrete examples from the existing frontier where supported; distinguish observed behaviour, implemented practices, recommendations and hypotheses still to be tested. Do not turn the article into an implementation mandate, a new governance system or a claim of validated improvement. Check overlap with the Letting go series and the separately commissioned physical experimentation and research autonomy article, and link where useful without repeating their arguments.
+The central distinction is between organising agents around specified problems and cultivating the conditions from which new research problems emerge. Treat the Agent Sciences Research Initiative (ASRI) as a productive scientific interlocutor, not an opponent or a system to import. Carry forward the comparative argument: selective exposure and groupthink, contingency and endogenous decomposability through experimental abstraction, superstitious learning versus genuinely uneconomic local improvements, and the relation of independent exploration to coupled proving. Explain Shepherd's reversible traces versus durable research artefacts and the possibility of retrospective scientific study without permanent supervision. Address genuine challenges to mibz2, including the possibility that tightly coupled collaboration helps, shared environmental biases, lost tacit knowledge, autonomous rationalisation and excessive restorative pressure. The four potential contributions and longitudinal case-study methodology should inform the conclusion, particularly the distinction between observed mechanisms and the still-unproven emergence of autonomous problem formation. Preserve the original critical qualifications and intellectual references; do not flatten the response into generic advice or a list of proposed tools.
+
+The intellectual brief is the journal response itself, not a generic essay about agents. The owner's motivation is to apply good scientific practices to the development of the framework for managing agent swarms, prompted by ASRI’s Agent Management Science research programme. Verify the primary AMS article, experimental repository and Shepherd paper (arXiv:2605.10913), including reported numbers, limitations and bibliographic details; distinguish the paper's findings from their application to this repository. Preserve the substance and nuance that made the response valuable to the owner. Explain the methodological implications through concrete examples from the existing frontier where supported; distinguish observed behaviour, implemented practices, recommendations and hypotheses still to be tested. Do not turn the article into an implementation mandate, a new governance system or a claim of validated improvement. Check overlap with the Letting go series and the separately commissioned physical experimentation and research autonomy article, and link where useful without repeating their arguments.
 
 Write for an external reader in the restrained, thoughtful voice of the existing blog. Follow the ordinary one-in-progress blog rule and existing site, source, prose and publication procedures. This is a writing commission, not an instruction to change swarm management, queue policy, implementation, spending or the active cooperative R&D work. No parallel coverage assessment or extra approval gate.
 """
@@ -22,12 +38,22 @@ why = """
 The owner explicitly requested an article based on a substantial discussion they found valuable enough to preserve in the journal. A durable exposition of evidence-led agent management would make the intellectual approach readable independently of the chat while keeping it separate from the physical experimentation work.
 """
 stop_test = """
-Read and identify the actual journal source and primary paper before admission; record verified evidence and concrete use in the card, distinguish demonstrated practice from proposals, avoid overlap with existing articles, and satisfy applicable exact-head site, render, prose and frontier checks. Respect the existing one-in-progress limit.
+Read all four chapters and verify the primary research before drafting; use the recorded evidence and concrete application paths, distinguish demonstrated practice from proposals, avoid overlap with existing articles, and satisfy applicable exact-head site, render, prose and frontier checks. Respect the existing one-in-progress limit.
 """
 done_when = """
 One coherent standalone article grounded in the owner's journal discussion is published on master under ordinary publishing authority, with verified references and relevant links. Record its publication in this card and release ordinary ownership. No additional framework implementation is implied.
 """
+premises = [
+  "docs/journal/2026-12-03-agent-management-science/README.md",
+  "docs/journal/2026-12-03-agent-management-science/01-foundations-and-empirical-findings.md",
+  "docs/journal/2026-12-03-agent-management-science/02-methodology-and-shepherd.md",
+  "docs/journal/2026-12-03-agent-management-science/03-resources-and-contributions.md",
+  "docs/journal/2026-12-03-agent-management-science/04-case-study-and-assessment.md",
+]
 links = [
+  "https://agent-sciences.org/blog/ams/",
+  "https://github.com/agent-sciences/agent-management-science-results",
+  "https://arxiv.org/abs/2605.10913",
   "frontier/EDITORIAL.md",
   "frontier/blog/physical-experimentation-and-research-autonomy.toml",
   "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
