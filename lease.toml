@@ -1,7 +1,7 @@
 id = "precommit-actions"
 holder = "codex"
 instance = "0201afea97d99394"
-session = "7c4b8eb18e14"
+session = "3805ae63188c"
 claimed_at = "2026-12-03T09:06:52+00:00"
 expires = "2026-12-03T19:04:42+00:00"
 owned_paths = [".github/workflows/test.yml", ".github/coordination/coord.py", "frontier/tools/ci_checks.py", "frontier/tools/continuation.py", "tests/test_ci_checks.py"]
@@ -9,7 +9,7 @@ mechanisms = ["precommit-equivalent-validation"]
 base = "c6cc263557b84b3f36c4556d7ed4752499cdf890"
 released = false
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2426
 pr_head = "2394d395d17d921cfbfb6924c64be6d52f408507"
 producer_instance = "9395d716d7ebe1e1"
