@@ -72,6 +72,12 @@ class EquivalentValidation(unittest.TestCase):
     def test_unexplained_aggregate_without_contexts_is_not_erased(self):
         self.assertEqual(self.judge(status={"state": "failure", "statuses": []}), "failure")
 
+    def test_unexplained_aggregate_without_external_context_is_preserved(self):
+        status = dict(state="failure", total_count=1,
+                      statuses=[dict(context="other", state="success")])
+        self.assertEqual(self.judge(status=status), "failure")
+        self.assertEqual(effective_status([self.run], status, HEAD), status)
+
     def test_does_not_relabel_external_failure_as_service_outage(self):
         original = copy.deepcopy(self.status)
         effective_status([self.run], self.status, HEAD)

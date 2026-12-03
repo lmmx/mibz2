@@ -61,7 +61,9 @@ def effective_status(runs, status, head):
     if any(s.get("state") not in {"success", "failure", "error", "pending"}
            for s in status.get("statuses", [])):
         return status
-    if not status.get("statuses") or not equivalent_precommit(runs, head):
+    if not any(s.get("context") in EXTERNAL for s in status.get("statuses", [])):
+        return status
+    if not equivalent_precommit(runs, head):
         return status
     remaining = [s for s in status.get("statuses", []) if s.get("context") not in EXTERNAL]
     states = {s.get("state") for s in remaining}
