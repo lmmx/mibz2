@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "All peers active; PRs 2413/2414 integrated. Shared precommit obstruction reproduced as CRLF CSV and repaired in exact-head merged PR 2425, with hosted precommit green. Existing physical continuations being refreshed; no physical execution yet confirmed. Native archives 0; verified terminal retirements 0; outstanding custody 4. Bounded join, no refill or successor.",
+  "reason": "Four active peers; exact-head integrations include 2413, 2414, 2419, admission 2423, shared lint repair 2425. Serial queue and recipe ownership respected; frozen physical publication is progressing. No execution/evidence yet confirmed. Native archives 0; verified terminal retirements 0; outstanding custody 4. Original bounded join and no-refill limit unchanged.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-03T09:06:57Z"
+  "updated_at": "2026-12-03T09:13:52Z"
 }
