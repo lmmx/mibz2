@@ -401,6 +401,33 @@ def verify_grid(plan, batches):
         self.assertEqual(rows[0]["machine"], {"governor": "performance"})
         self.assertEqual(batch.roles(self.plan, self.pin), self.plan["roles"])
 
+    def test_failed_prepare_leaves_the_batch_resumable_at_batch_0_and_later(self):
+        fixture = Path(os.environ["COOP_MEASURE_MODULE"])
+        flag = self.tmp / "broken"
+        fixture.write_text(self.FIXTURE + f"""
+class MeasureError(Exception):
+    pass
+
+def prepare_batch(plan):
+    if __import__("os").path.exists({str(flag)!r}):
+        raise MeasureError("prepare failed (101): broken")
+""")
+        sys.modules.pop("coop_measure", None)
+        for index in (0, 1):
+            flag.touch()
+            with self.assertRaisesRegex(Exception, "prepare failed"):
+                batch.step(self.plan_path, self.state, self.pin, publish=False)
+            self.assertFalse((self.state / "inflight").exists())
+            self.assertFalse((self.state / f"batch-{index:04d}.json").exists())
+            self.assertEqual(
+                json.loads((self.state.parent / "resumable").read_text()),
+                {"pin": self.pin, "next": index},
+            )
+            flag.unlink()
+            self.assertEqual(
+                batch.step(self.plan_path, self.state, self.pin, publish=False), 75 if index == 0 else 0
+            )
+
     def test_registration_refused_before_measurement(self):
         for bad in ({"purpose": "adoption-qualification"}, {"batch_seconds": 3600},
                     {"investigation": "a--b--c"}, {"roles": {"baseline": "b" * 40}},

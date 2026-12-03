@@ -309,6 +309,99 @@ class PreparedPlan(unittest.TestCase):
             self.assertEqual(cells[0][0], plan["rounds_per_batch"])  # global ids
 
 
+class Prepare(unittest.TestCase):
+    """A harness under target/ is built at the dispatched pin before every batch, never taken
+    from whatever an earlier recipe left there."""
+
+    def plan(self, **measure):
+        m = {"arms": ["mibz2", "workers"], "threads": [4], "files": {"c.bz2": "0" * 64}}
+        m.update(measure)
+        return {"measure": m}
+
+    def test_unpinned_target_build_needs_a_registered_prepare(self):
+        errs = cm.validate_measure(self.plan())
+        self.assertTrue(any("measure.prepare: required" in e for e in errs), errs)
+        self.assertEqual(cm.validate_measure(self.plan(prepare=cm.PREPARE + ["--locked"])), [])
+        pinned = self.plan(builds={"target/release/examples/ab": "1" * 64})
+        self.assertEqual(cm.validate_measure(pinned), [])  # a pinned build is never rebuilt
+        self.assertEqual(cm.validate_measure(self.plan(ab="/opt/ab")), [])
+
+    def test_only_the_registrable_build_runs(self):
+        for bad in (["cargo", "build"], cm.PREPARE + ["--target-dir", "/tmp"],
+                    ["sh", "-c", "true"], cm.PREPARE + ["--features"]):
+            self.assertTrue(cm.validate_measure(self.plan(prepare=bad)), bad)
+            with self.assertRaises(cm.MeasureError):
+                cm.prepare_batch(self.plan(prepare=bad))
+
+    def test_failed_build_raises_before_measurement(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake = Path(d) / "cargo"
+            fake.write_text("#!/bin/sh\necho broken >&2\nexit 101\n")
+            fake.chmod(0o755)
+            path = os.environ["PATH"]
+            os.environ["PATH"] = f"{d}:{path}"
+            try:
+                with self.assertRaisesRegex(cm.MeasureError, "prepare failed"):
+                    cm.prepare_batch(self.plan(prepare=cm.PREPARE))
+            finally:
+                os.environ["PATH"] = path
+
+    def fake_cargo(self, d, executable):
+        """A cargo that records its arguments and environment and reports `executable`."""
+        record = Path(d) / "artifact.json"
+        record.write_text(json.dumps(
+            {"reason": "compiler-artifact", "target": {"name": "ab"}, "executable": str(executable)}
+        ))
+        fake = Path(d) / "cargo"
+        fake.write_text(
+            "#!/bin/sh\n"
+            f'printf "%s\\n" "$@" > {d}/args\n'
+            f"env > {d}/env\n"
+            "echo '   Compiling ab' >&2\n"
+            f"cat {record}; echo\n"
+        )
+        fake.chmod(0o755)
+        return fake
+
+    def run_prepare(self, d, executable, **env):
+        path = os.environ["PATH"]
+        saved = {k: os.environ.get(k) for k in env}
+        os.environ["PATH"] = f"{d}:{path}"
+        os.environ.update(env)
+        self.fake_cargo(d, executable)
+        try:
+            cm.prepare_batch(self.plan(prepare=cm.PREPARE))
+        finally:
+            os.environ["PATH"] = path
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_redirected_target_dir_is_forced_back_to_the_measured_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            want = Path(cm.AB).resolve()
+            self.run_prepare(d, want, CARGO_TARGET_DIR=f"{d}/elsewhere",
+                             CARGO_BUILD_TARGET_DIR=f"{d}/elsewhere")
+            args = (Path(d) / "args").read_text().split()
+            self.assertEqual(args[-3:], ["--target-dir", "target", "--message-format=json"])
+            env = (Path(d) / "env").read_text()
+            self.assertNotIn("CARGO_TARGET_DIR=", env)
+            self.assertNotIn("CARGO_BUILD_TARGET_DIR=", env)
+
+    def test_an_artifact_other_than_the_measured_harness_is_refused(self):
+        # e.g. a user config's build.target-dir that --target-dir somehow did not override
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(cm.MeasureError, "not the measured"):
+                self.run_prepare(d, f"{d}/elsewhere/release/examples/ab")
+
+    def test_features_must_be_a_feature_list(self):
+        for bad in ("-x", "--target-dir=/tmp", "a b", ""):
+            self.assertFalse(cm._prepare_ok(cm.PREPARE + ["--features", bad]), bad)
+        self.assertTrue(cm._prepare_ok(cm.PREPARE + ["--locked", "--features", "a,b/c"]))
+
+
 AB_BIN = ROOT / "target" / "release" / "examples" / "ab"
 
 

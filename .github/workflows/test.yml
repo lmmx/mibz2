@@ -307,6 +307,11 @@ jobs:
         run: |
           python3 bench/test_cooperative.py
           python3 bench/test_coop_measure.py
+      # the whole lifecycle end to end: the real runner, waiter, batch driver, submission and
+      # receipts on a scratch origin, two investigations, a yield, a runner restart, and the
+      # same final evidence read by continuations, the frontier and research conditions
+      - name: The cooperative lifecycle end to end
+        run: python3 bench/test_cooperative_acceptance.py
       # bench/run_requests.py against a scratch origin and a fake GitHub API: run requests on
       # refs become ready/hold tags only when eligible; receipts, withdrawal, replay, malformed
       - name: Run requests reconciled into ready signals
