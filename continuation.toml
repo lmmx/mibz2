@@ -1,0 +1,11 @@
+action = "review-screen"
+by = "codex"
+claim = "segmented-u24-i9-transfer"
+critical = true
+declared_at = 1796257342
+dep = "pr:2415@18937459e80a0f106bd4653c12cc765fcb78c61a"
+independent = true
+key = "segmented-u24-i9-transfer--review-screen"
+next = "Independently review exact #2415 registered diagnostic recipe, acquire take-review ownership and verify, then integrate under exact-head checks. Respect separate live queue hold; after review/green, set exact ready pin, acquire queue scope and register the run, then read back the returned bundle."
+priority = 1
+state = "waiting"
