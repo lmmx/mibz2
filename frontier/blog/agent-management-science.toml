@@ -1,0 +1,35 @@
+id = "agent-management-science"
+title = "A scientific approach to managing agent swarms"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "methodology"
+news = "Treat the management of autonomous research agents as a subject of evidence-led inquiry, using good scientific practices to improve the framework rather than assuming that more orchestration is necessarily better."
+
+question = """
+Explicit owner commission, 3 December 2026: turn the substantial response from the owner's separate conversation on agent management science into one standalone reader-facing blog article. The owner reports having committed that response directly to master as a new directory under docs/journal. Locate and read the complete directory, including the original question and any source notes, on fresh origin/master before admission or drafting. The precise source path and commit were not yet visible to the commissioning client; do not substitute the earlier physical experimentation journal, guess the contents or invent a citation. Record the actual source paths and concrete use/evidence in this card before moving beyond idea. If the source is not yet present, retain the commission at idea until it is available.
+
+The intellectual brief is the journal response itself, not a generic essay about agents. The owner's motivation is to apply good scientific practices to the development of the framework for managing agent swarms, prompted by a Stanford paper discussed in that conversation. Identify and verify the actual paper and its claims from the journal; distinguish the paper's findings from their application to this repository. Preserve the substance and nuance that made the response valuable to the owner. Explain the methodological implications through concrete examples from the existing frontier where supported; distinguish observed behaviour, implemented practices, recommendations and hypotheses still to be tested. Do not turn the article into an implementation mandate, a new governance system or a claim of validated improvement. Check overlap with the Letting go series and the separately commissioned physical experimentation and research autonomy article, and link where useful without repeating their arguments.
+
+Write for an external reader in the restrained, thoughtful voice of the existing blog. Follow the ordinary one-in-progress blog rule and existing site, source, prose and publication procedures. This is a writing commission, not an instruction to change swarm management, queue policy, implementation, spending or the active cooperative R&D work. No parallel coverage assessment or extra approval gate.
+"""
+why = """
+The owner explicitly requested an article based on a substantial discussion they found valuable enough to preserve in the journal. A durable exposition of evidence-led agent management would make the intellectual approach readable independently of the chat while keeping it separate from the physical experimentation work.
+"""
+stop_test = """
+Read and identify the actual journal source and primary paper before admission; record verified evidence and concrete use in the card, distinguish demonstrated practice from proposals, avoid overlap with existing articles, and satisfy applicable exact-head site, render, prose and frontier checks. Respect the existing one-in-progress limit.
+"""
+done_when = """
+One coherent standalone article grounded in the owner's journal discussion is published on master under ordinary publishing authority, with verified references and relevant links. Record its publication in this card and release ordinary ownership. No additional framework implementation is implied.
+"""
+links = [
+  "frontier/EDITORIAL.md",
+  "frontier/blog/physical-experimentation-and-research-autonomy.toml",
+  "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
+  "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md",
+]
