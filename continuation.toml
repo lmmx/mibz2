@@ -1,0 +1,11 @@
+action = "merge-recipe"
+by = "codex-peer5"
+claim = "column-direct-i9-transfer"
+critical = true
+declared_at = 1796295867
+dep = "pr:2445@64702ceea98cc99e9d9116c3ed947e8b225f805c"
+independent = false
+key = "column-direct-i9-transfer--merge-recipe"
+next = "Integrate #2445 under exact-head rules, release current narrow lease, reacquire integrated expanded column-direct-i9-transfer queue scope; verify no evidence or ready/hold tag, signal reviewed pin, publish expect=15m queue row, read exact evidence under frozen scorer."
+priority = 1
+state = "waiting"
