@@ -1,0 +1,11 @@
+action = "recipe-checks"
+by = "codex-peer3"
+claim = "packed32-long-i9-transfer"
+critical = false
+declared_at = 1796300905
+dep = "pr:2459@1a3196ee3c5019f46bbd77bc61e0f8daea785802"
+independent = false
+key = "packed32-long-i9-transfer--recipe-checks"
+next = "Verify applicable exact-head checks and input-equivalent heavy jobs, merge recipe, set and verify ready signal, then queue once"
+priority = 1
+state = "waiting"
