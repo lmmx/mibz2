@@ -1,7 +1,7 @@
-acquired_at = 1796290469
+acquired_at = 1796291214
 acquired_by = "codex-peer3"
 acquired_session = "peer3-readback-20261203"
-acquired_until = 1796292269
+acquired_until = 1796293014
 action = "read-physical"
 by = "codex-peer3"
 claim = "segmented-u24-i9-transfer"
@@ -16,4 +16,4 @@ next = "Read started/ended/evidence receipts for exact ready pin; verify bundle 
 priority = 1
 ready_authoritative = 1796290260
 ready_observed = 1796290469
-state = "ready"
+state = "acquired"
