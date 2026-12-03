@@ -1,0 +1,16 @@
+id = "a6a-v2-screen-queue"
+title = "Publish and read the sole reviewed guarded A6a V2 physical screen"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = "Publish the existing frozen bench-a6a-v2-screen recipe at df5608c24a6eae300f07c24b71a89df0f0918086 under ordinary queue ownership, then verify and interpret its exact returned bundle under the unchanged registration. This is the sole A6a physical experiment, not a new or repeated screen."
+why = "Independent method/code review #2419 is integrated at 751d69dac94c33e12ef3c9896687599262cd2848 and the exact #2417 implementation is green. Implementation integration is separately blocked by its released producer base ancestry and a live .just/bench.just holder. An immutable reviewed branch run requires no mutation of those paths; existing workstation authorisation permits queue publication before merge."
+stop_test = "Before signalling verify exact #2417 head and applicable green Actions/statuses, integrated independent review, absence of existing evidence or ready/hold tag, and exclusive queue ownership. Set ready/bench-a6a-v2-screen to df5608c24a6eae300f07c24b71a89df0f0918086 and publish one row with expect=15m, preserving the frozen 20-minute cap. Release the queue path after publication. Verify returned bundle SHA-256, recipe and source pins, host, inputs and full parity, then recompute the frozen verdict; no automatic repeat, threshold change or adoption inference. Preserve the earlier CPU-target STOP and separate production-admission/integration blockers."
+done_when = "The exact queue and ready pin are confirmed, the queue hold is released, and returned evidence is read with a scoped frozen verdict or an exact durable evidence continuation."
+premises = ["frontier/claims/a6a-v2-i9-screen.toml", "frontier/OPERATIONS.md", "bench/workstation-queue.txt"]
+links = ["https://github.com/lmmx/mibz2/pull/2417", "https://github.com/lmmx/mibz2/pull/2419"]
