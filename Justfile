@@ -22,6 +22,9 @@ import ".just/block-size-route.just"
 import ".just/forward-adopt-rescue.just"
 import ".just/pinned-trim-cliffs.just"
 import ".just/composition-transfer.just"
+import ".just/packed-word-transfer.just"
+
+import ".just/segmented-u24-transfer.just"
 
 default: clippy
 
@@ -76,3 +79,8 @@ frontier-brief *args:
 
 frontier-status:
     python3 frontier/tools/frontier.py status && python3 frontier/tools/frontier.py check
+
+# Same frozen invocation as research/composition-probes/forward-slot4-i9-transfer/recipe.just.
+# Keep this entry inline for existing fixtures that copy Justfile and .just without research/.
+bench-forward-slot4-transfer *args:
+    bash research/composition-probes/forward-slot4-i9-transfer/run.sh {{args}}

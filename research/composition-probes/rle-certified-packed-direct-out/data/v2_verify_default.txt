@@ -1,0 +1,17 @@
+OK	keyed_r08	10800033 bytes	16 checks
+OK	keyed_r13	10800112 bytes	16 checks
+OK	onebyte_guard	3600000 bytes	16 checks
+OK	open_dense_rn	10801657 bytes	16 checks
+OK	open_low_rn	14400420 bytes	16 checks
+OK	open_low_rn_runts	14400778 bytes	16 checks
+OK	open_mid_rn	14400821 bytes	16 checks
+OK	pattern_guard	2662400 bytes	16 checks
+OK	random_guard	3600000 bytes	16 checks
+OK	records_guard	2520000 bytes	16 checks
+OK	repo_docs_md	9000000 bytes	16 checks
+OK	repo_frontier	1432106 bytes	16 checks
+OK	repo_src_rs	7200000 bytes	16 checks
+OK	rle_dense_open	2453801 bytes	16 checks
+OK	runs_guard	5400000 bytes	16 checks
+OK	text_guard	7200062 bytes	16 checks
+VERIFY_PASS	total_checks=256	mismatches=0
