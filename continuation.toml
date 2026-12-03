@@ -1,0 +1,11 @@
+action = "packed-scope-free"
+by = "codex"
+claim = "forward-slot4-i9-transfer-run"
+critical = true
+declared_at = 1796289315
+dep = "hold-free:packed-word-i9-transfer-screen"
+independent = false
+key = "forward-slot4-i9-transfer-run--packed-scope-free"
+next = "Ordinary forward Slot4 admission is merged (#2423). Wait for packed-word integration/execution scope to release, then independently acquire forward-slot4-i9-transfer-run; verify before root recipe wiring, reviewed green exact ready signal and one queue entry, followed by physical bundle readback. No source or queue mutations under refused acquisition."
+priority = 1
+state = "waiting"
