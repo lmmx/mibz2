@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "Owner-bound four-peer preference swarm launched after first-peer separate clone, single worktree, own live GitHub read, atomic acquisition path and observable bounded lifecycle verified. Identical shared physical-validation preference, independently selected work. Native archives 0; verified terminal retirements 0; outstanding custody 4. Bounded join through original two-hour custody deadline; no refill or successor.",
+  "reason": "All four peers active in independent clones. Existing continuation PRs 2413 and 2414 exact-head integrated; ordinary admission, review evidence and recipe wiring in progress. Peers honour shared Justfile ownership and no duplicate PackedWord16 experiment. Native archives 0; verified terminal retirements 0; outstanding custody 4. Bounded join remains active; no refill.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-03T08:46:54Z"
+  "updated_at": "2026-12-03T08:56:43Z"
 }
