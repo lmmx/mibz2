@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-packed32-long-transfer/20261203T124037Z-1a3196ee3c50",
+ "branch": "research/packed32-long-physical-run",
+ "eta": "2026-12-03T13:05:37Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-packed32-long-transfer-20261203T124032Z.log",
+ "overdue_at": "2026-12-03T13:30:37Z",
+ "overrun_factor": 2,
+ "pin": "1a3196ee3c5019f46bbd77bc61e0f8daea785802",
+ "recipe": "bench-packed32-long-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-03T12:40:37Z"
+}
