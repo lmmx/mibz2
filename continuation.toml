@@ -1,11 +1,18 @@
+acquired_at = 1796296541
+acquired_by = "codex-peer5"
+acquired_session = "f24de12f3db2"
+acquired_until = 1796298341
 action = "ready-tag"
 by = "codex-peer5"
 claim = "column-direct-i9-transfer"
 critical = true
 declared_at = 1796296296
 dep = "ref:refs/tags/ready/bench-column-direct-transfer@64702ceea98cc99e9d9116c3ed947e8b225f805c"
+first_acquired_at = 1796296541
 independent = false
 key = "column-direct-i9-transfer--ready-tag"
+last_detail = "refs/tags/ready/bench-column-direct-transfer at pin (set time not authoritative)"
 next = "Verify exact ready tag and no hold, then publish queue-only bench-column-direct-transfer bench/column-direct-recipe expect=15m row under current ordinary queue reservation; verify origin row and release, declare exact evidence readback continuation."
 priority = 1
-state = "waiting"
+ready_observed = 1796296541
+state = "acquired"
