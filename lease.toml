@@ -11,4 +11,4 @@ question = "Expose the reviewed #2396 P1/C2 paid decoders as a safe elapsed-time
 draws_on = ["research/composition-probes/packed-word-transfer-review@c70915b1bb9dd27d294d0d3f9f11f757908f8f00"]
 checkpoint = "build/packed-word-wall-adapter"
 base = "c70915b1bb9dd27d294d0d3f9f11f757908f8f00"
-released = false
+released = true
