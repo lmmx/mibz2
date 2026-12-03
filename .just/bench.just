@@ -2280,3 +2280,7 @@ bench-column-direct-transfer:
 # Frozen C1a deferred-OutQ physical comparison; source pins and shipped control included.
 bench-outq-init-transfer:
     bash research/composition-probes/zero-outq-forward-dense-anchor/physical.sh
+
+# Physical i9 wall screen for the L3-bounded zero-handover pool (#2436).
+bench-zero-handover-transfer:
+    bash research/composition-probes/zero-handover-i9-transfer/physical.sh
