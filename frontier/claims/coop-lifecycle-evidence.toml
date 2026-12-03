@@ -1,0 +1,24 @@
+id = "coop-lifecycle-evidence"
+title = "Cooperative lifecycle: receipts, completeness-aware submission, recovery and exact continuations"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/cooperative.py", "bench/test_cooperative.py", "bench/cooperative/bench-cooperative-demo.json", "bench/cooperative/README.md", "bench/receipt.sh", "bench/submit.sh", "bench/test_submit.py", "frontier/tools/experiment_lifecycle.py", "frontier/tools/workstation_receipts.py", "frontier/tools/continuation.py", "tests/test_experiment_lifecycle.py", "tests/test_workstation_receipts.py", "tests/test_continuation.py"]
+mechanisms = ["cooperative-attempt-lifecycle"]
+needs_louis = ""
+question = """
+Implement bench/cooperative/LIFECYCLE.md sections 1 and 4-6 on the evidence side, consuming frontier/tools/experiment_lifecycle.py. (a) cooperative.py: schema-2 plans validated by validate_registration; completeness.json in every bundle; partial bundles hold only their own batch, the final bundle all records; archive under <recipe>/<attempt stamp>-batch-NNNN; keep WORKSTATION_ATTEMPT for every batch; batch_seconds overrun archived and terminal; occupancy recorded apart from effort; the coop_measure hook (section 7) when a plan has `measure`; recovery of lost local progress from archived batch bundles verified against batch receipts without rerun or budget reset. (b) submit.sh: completeness decides batch-NNNN.json versus evidence.json (final adds completeness, roles, registration) on every submission path, including just submit-bundle recovery. (c) workstation_receipts.py: read batch-NNNN and suspended events and classify through interpret (no yielded attempt superseded by a later start). (d) continuation.py: investigation ids (PROGRAMME--SLUG) in keys without ambiguity (claim = text before the last --) and their hold-free/verify reservations; evidence:<recipe>@<sha> receipts-first through interpret/evidence_matches (complete -> ready, running/yielded/suspended -> waiting, recovery-required -> failed, malformed -> unknown), legacy archive discovery only as a fallback that excludes partial bundles and cooperative/.
+"""
+why = """
+Source-confirmed defects: the continuation probe accepts the earliest matching bundle (a partial batch prematurely satisfies a final wait), searches <recipe>/ while cooperative bundles go to cooperative/, never terminates on a failed attempt, rejects investigation ids containing --; workstation_receipts marks a yielded attempt superseded when another starts; submit.sh decides partial versus final from an environment variable; local progress loss cannot be recovered from durable archives.
+"""
+stop_test = """
+Regressions first, then code: partial bundle never ready for evidence:<recipe>@<pin> by either probe or any submission path; final bundle ready via receipts without archive discovery; baseline SHA never matches a candidate dependency; failed or ended-without-final attempt yields failed (recovery), not waiting; yielded attempt not superseded; PROGRAMME--SLUG--action keys round-trip and old keys unchanged; recovery from archived batches resumes at the next batch with the original cumulative effort, refuses changed regime/registration or digest mismatch; schema-1 demo and atomic legacy behaviour unchanged (existing suites pass). No physical spend.
+"""
+done_when = """
+Integrated under exact-head gates with tests/test_experiment_lifecycle.py, tests/test_workstation_receipts.py, tests/test_continuation.py, bench/test_cooperative.py and bench/test_submit.py green. Interface changes amend bench/cooperative/LIFECYCLE.md in the same PR. Hand the exact continuation to coop-scientific-execution if its measure module is not yet merged (the hook is tested with a fixture module).
+"""
+premises = ["bench/cooperative/LIFECYCLE.md", "frontier/tools/experiment_lifecycle.py", "docs/journal/2026-12-03-cooperative-queue-frontier-integration.md"]
+links = []

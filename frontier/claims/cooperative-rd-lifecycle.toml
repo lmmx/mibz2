@@ -1,0 +1,24 @@
+id = "cooperative-rd-lifecycle"
+title = "One cooperative experimental lifecycle: contract and end-to-end acceptance"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/cooperative/LIFECYCLE.md", "bench/test_cooperative_acceptance.py"]
+mechanisms = ["cooperative-lifecycle-contract"]
+needs_louis = ""
+question = """
+Owner direction, 3 December: migrate workstation experimentation to one cooperative lifecycle (investigation, experiment, attempt, batch) consumed consistently by the runner, receipts, continuations and frontier. The contract is bench/cooperative/LIFECYCLE.md with the executable shared semantics in frontier/tools/experiment_lifecycle.py. Four work packages implement it on disjoint paths: coop-lifecycle-evidence, coop-responsive-scheduling, coop-scientific-execution, coop-frontier-integration. This claim owns the contract and the end-to-end acceptance once those are integrated.
+"""
+why = """
+Five assessments (docs/journal/2026-12-03-cooperative-queue-frontier-integration.md) found the runner can yield but receipts, evidence matching, continuations, replenishment, scheduling fairness, measurement and research disposition still assume one indivisible terminal run. Without one shared meaning, partial bundles satisfy final waits, yielded attempts read as superseded, failures keep waiters alive and fresh cooperative arrivals can starve pending work.
+"""
+stop_test = """
+Hermetic acceptance (bench/test_cooperative_acceptance.py) drives two investigations through the integrated runner with local bare remotes: a longer measure-plan comparison yields to a shorter experiment, resumes after a runner restart, both attempts produce final evidence recognised by exact-pin continuations without archive discovery, partial bundles never satisfy them, investigation budgets are preserved, and the result disposition follows the registered purpose. Then the physical demonstration on the authorised workstation after ordinary deployment, under ordinary frozen/green registration and standing spend. No relaxed frozen rule, retrospective rescoring or unchanged retry.
+"""
+done_when = """
+All four packages integrated under exact-head gates; hermetic acceptance merged; the physical demonstration performed with complete valid evidence read back through continuations, one subsequent evidence-informed variant and one finding circulating through research conditions. If the workstation is genuinely unavailable, an exact continuation (queued pins, recipes, plans and next action) is preserved instead; hermetic tests, merged code or queued runs are not reported as the live demonstration. No permanent migration role or new administrative process.
+"""
+premises = ["docs/journal/2026-12-03-cooperative-queue-frontier-integration.md", "docs/journal/2026-12-03-physical-rd-workstation-cadence.md", "bench/cooperative/LIFECYCLE.md", "frontier/tools/experiment_lifecycle.py"]
+links = ["https://github.com/lmmx/mibz2/pull/2466", "https://github.com/lmmx/mibz2/pull/2253"]

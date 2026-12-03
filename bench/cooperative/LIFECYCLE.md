@@ -1,0 +1,151 @@
+# The cooperative experimental lifecycle: implementation contract
+
+Owner direction, 3 December 2026: migrate the workstation from "one experiment starts once, runs
+uninterrupted and finishes once" to one lifecycle in which an experiment may be divisible,
+resumable and intermediate to a continuing investigation. Source: the five assessments in
+[the cooperative queue journal](../../docs/journal/2026-12-03-cooperative-queue-frontier-integration.md)
+and the [physical R&D cadence journal](../../docs/journal/2026-12-03-physical-rd-workstation-cadence.md).
+This is the shared contract the four work packages implement. It reuses the runner, receipts,
+continuations and frontier; it adds no service, scheduler, queue, lock, role or coordinator.
+The executable statement of the shared semantics is
+[`frontier/tools/experiment_lifecycle.py`](../../frontier/tools/experiment_lifecycle.py) and its
+tests ([`tests/test_experiment_lifecycle.py`](../../tests/test_experiment_lifecycle.py)); every
+consumer calls it rather than re-deriving a state.
+
+## 1. Identities
+
+| identity | form | meaning |
+|---|---|---|
+| investigation | a claim id, or `PROGRAMME--SLUG` (an investigation lease) | the continuing question and its cumulative budget |
+| experiment | `<recipe>@<pin>#<registration sha256, 16 hex>` | one frozen comparison: plan, roles, inputs, grid, budget |
+| attempt | `<recipe>/<UTC start>-<pin12>` (unchanged) | one authorised execution of the experiment |
+| batch | `<attempt>/batch-NNNN` | one independently valid balanced unit of the attempt |
+
+A ready tag is a mutable publication signal for an experiment's pin; it is not the experiment.
+Exact-pin once semantics are per attempt, not per batch: a cooperative attempt has one
+`started.json`, any number of `batch-NNNN.json`, and at most one `evidence.json`/`ended.json`.
+
+## 2. Immutable registration
+
+A cooperative recipe is `bench/cooperative/<recipe>.json` at the ready pin plus its queue row.
+Schema 1 (the historical `bench-cooperative-demo`) stays valid and unchanged. New plans are
+schema 2 and add, frozen before any batch (`validate_registration`):
+
+- `investigation`: the owning investigation id; `purpose`: one of `mechanism`,
+  `comparative-development`, `transfer-confirmation` (cooperative), or
+  `adoption-qualification`/`release-validation` (atomic only, refused here);
+- `roles`: `{candidate, baseline?, reference?, recovery_base?}` exact 40-hex pins;
+- `batch_seconds`: the registered bound on one uninterrupted batch (at most 1800), alongside the
+  cumulative `budget_seconds`; optional `investigation_budget_seconds` (constant across the
+  investigation's experiments);
+- either schema-1 `commands`/`stdout_sha256`, or `measure` (§7) for real decoder comparisons.
+
+The registration digest is sha256 of the canonical JSON. Any change is a new experiment.
+
+## 3. Execution authority
+
+Unchanged checks bind every ready signal: reviewed exact head, exact-head CI, live lease of the
+requesting session, no open flag, no hold, the row on the default branch, finite budget. New:
+an investigation lease (`hold/PROGRAMME--SLUG`) may request its own cooperative recipe without
+a separate run claim when the plan at the reviewed head declares that `investigation` and the
+remaining investigation budget (`investigation_spend` over receipts) covers `budget_seconds`.
+Run-request CI uses `ci_checks.effective_status` (the #2426 equivalence), not a second
+definition of green. Release preflight and recalibration remain atomic and claim-authorised.
+
+## 4. Lifecycle transitions and receipts
+
+Receipts stay append-only under `receipts/<attempt>/` on `evidence` (`bench/receipt.sh` accepts
+`batch-NNNN` and `suspended`). `started.json` of a cooperative attempt adds `cooperative: true`,
+`registration`, `investigation`, `purpose`, `roles`, `batches`, `batch_seconds`, `budget_seconds`.
+
+```text
+(ready, not attempted) -> running -> [batch k archived] -> yielded -> running -> ... -> complete
+                              |                              |\-> suspended (held/removed/moved) -> yielded (same pin only)
+                              |                              |\-> superseded (successor or abandoned; terminal, history kept)
+                              \-> recovery-required (ended without final evidence; recover, never rerun)
+```
+
+`interpret(events, now, attempt, later_start)` returns exactly one of `running`, `overdue`,
+`unended`, `yielded`, `stalled`, `complete`, `recovery-required`, `suspended`, `superseded`,
+`malformed`. A later start supersedes only an *atomic* unended attempt. Suspension and
+supersession are explicit `suspended.json` receipts with a `reason` (`held`, `removed`, `moved`
+are resumable suspensions; `superseded`, `abandoned` are terminal) published by the runner at
+the boundary where it observes them, or by the investigation owner. A batch that exceeds
+`batch_seconds` is not interrupted: it is archived with `overran: true` and the attempt ends
+(its cooperative label was false); its data stay partial evidence for a redesigned experiment.
+
+## 5. Partial versus final evidence
+
+Completeness is intrinsic to the bundle, not to how it is submitted. Every cooperative bundle
+carries `completeness.json` (`completeness_record`): `partial` for batches 0..n-2, `final` for
+the last. `submit.sh` publishes `batch-NNNN.json` (never `evidence.json`) for a partial bundle,
+whichever path submits it, and `evidence.json` with `completeness: "final"`, `roles` and
+`registration` only for a final bundle whose grid verifies. Partial bundles hold only their own
+batch record (no quadratic re-archiving); the final bundle holds the plan, identity, every
+batch record and their digests. Bundles archive under `<recipe>/<attempt stamp>-batch-NNNN`.
+Legacy archive discovery remains a historical fallback and excludes any bundle whose
+`completeness.json` is partial and anything under `cooperative/`.
+
+Evidence matching is role-aware (`evidence_matches`, `bundle_roles`): receipt `roles` first;
+historical receipts only identify their dispatched pin as candidate; an unlabelled or baseline
+SHA never satisfies a candidate dependency.
+
+## 6. Recovery, clocks and budgets
+
+- Recovery: a retained bundle is resubmitted (`just submit-bundle`) and keeps its completeness.
+  Lost local progress is reconstructed from archived batch bundles verified against their
+  `batch-NNNN.json` digests, without repeating a batch or resetting the budget, only when the
+  recorded host regime and registration re-establish exactly; otherwise the attempt stays
+  `recovery-required`.
+- Clocks (`clocks`): queue delay (ready to first start), active execution (sum of batch active
+  windows), yielded waiting (gaps between batches), feedback latency (ready to final evidence).
+  Overrun applies to active execution against `batch_seconds`; a long yielded wait is `stalled`,
+  a scheduling observation, never an overrun.
+- Budgets: per-batch `batch_seconds`, per-experiment `budget_seconds` (measurement effort,
+  enforced by `cooperative.py`), per-investigation spend (`investigation_spend` over all its
+  attempts, checked at registration). Occupancy (bundling, publication, refresh) is recorded
+  separately in each batch receipt (`occupancy_seconds`) and is not charged to measurement.
+
+## 7. Scientific measurement interface (for `measure` plans)
+
+`bench/coop_measure.py` exposes `measure_batch(plan, index, remaining_seconds) -> dict` with
+`samples` (each `{round, position, arm, threads, file, wall, cpu, rss_kb, hash}` using
+*global* round ids `index * rounds_per_batch + r` and the registered arm order) and `machine`
+(regime facts), and `verify_grid(plan, batch_records)` which raises unless every registered
+(round, arm, threads, file) cell appears exactly once, in the registered global order, with one
+output hash, and each batch's regime is comparable to batch 0 under the plan's registered
+`regime` rules. `examples/ab.rs run` gains `--round-start N`, so a resumed batch continues the
+global rotate-and-reverse order. `cooperative.py` calls these when `measure` is present and
+keeps its schema-1 `commands` runner otherwise.
+
+## 8. Work packages (claims), owned paths and interfaces
+
+| claim | owns | provides | consumes |
+|---|---|---|---|
+| [coop-lifecycle-evidence](../../frontier/claims/coop-lifecycle-evidence.toml) | `bench/cooperative.py`, `bench/test_cooperative.py`, `bench/cooperative/*.json`, `bench/cooperative/README.md`, `bench/receipt.sh`, `bench/submit.sh`, `bench/test_submit.py`, `frontier/tools/experiment_lifecycle.py`, `frontier/tools/workstation_receipts.py`, `frontier/tools/continuation.py`, their `tests/` | §1, §4-§6: receipts, completeness, submission, recovery, continuation keys and evidence probe | `coop_measure` (§7) |
+| [coop-responsive-scheduling](../../frontier/claims/coop-responsive-scheduling.toml) | `bench/run-queue.sh`, `bench/await-submit.sh`, `bench/test_run_queue_multi.py`, `bench/test_workstation_queue.py` | fair selection, short-job preference, restart reconstruction, boundary suspension | `receipt.sh` events, `interpret` |
+| [coop-scientific-execution](../../frontier/claims/coop-scientific-execution.toml) | `bench/coop_measure.py`, `bench/test_coop_measure.py`, `examples/ab.rs` (round-start only), `.github/workflows/test.yml`, `bench.yml`, `bench-links.yml` (cooperative coverage) | §7, CI coverage | `cooperative.py` hook |
+| [coop-frontier-integration](../../frontier/claims/coop-frontier-integration.toml) | `frontier/tools/frontier.py`, `tests/test_frontier.py`, `bench/run_requests.py`, `bench/test_run_requests.py`, `frontier/tools/research_conditions.py`, `frontier/README.md`, `frontier/OPERATIONS.md`, `frontier/CAPABILITIES.md`, `frontier/CONTINUATIONS.md` | §3, receipts-first readiness, cooperative-aware replenishment, purpose-aware disposition, returned-evidence attraction | `interpret`, `evidence_matches`, `investigation_spend`, `disposition` |
+
+The parent [cooperative-rd-lifecycle](../../frontier/claims/cooperative-rd-lifecycle.toml) owns
+this contract and the end-to-end acceptance. The existing `max_open_claims` ceiling admits two
+packages now: lifecycle/evidence and scientific execution (the critical path) are `open`;
+scheduling, frontier integration and the acceptance stay `idea` and are admitted in the ordinary
+way as slots free (any participant, within the ceiling). The ceiling is not raised. Interfaces change only by amending this file and
+the shared module in the owning package's PR, with the other packages' tests still passing.
+`bench/workstation-queue.txt` keeps its ordinary queue ownership. #2253 overlaps the runner and
+frontier paths; reuse its applicable pieces selectively, it is not a prerequisite.
+
+## 9. Acceptance
+
+Hermetic regressions in each package exercise the source-derived counterexamples: premature
+completion from a partial bundle, baseline/candidate identity confusion, starvation under
+continuing fresh *cooperative* arrivals and across a runner restart, publication recovery of
+partial and final bundles, budget preservation across resumption and across experiments of
+one investigation, and the investigation-id continuation key. The migration is complete only
+with the journal's end-to-end demonstration on the authorised workstation after ordinary
+deployment: two investigations, a real decoder comparison yielding to a shorter experiment and
+resuming across a runner restart, complete valid evidence recognised by exact-pin
+continuations, a subsequent evidence-informed variant, and the other result circulating
+through research conditions. Hermetic tests, merged code or queued experiments are not that
+demonstration.
