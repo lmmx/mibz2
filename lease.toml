@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "At 10 and 20 threads on Wikidata, is Plan::Workers' advantage over the default policy a property of the worker plan itself or of the thread count at which the default policy switches plans? One balanced cooperative batch, mechanism only."
 checkpoint = "claude/cooperative-rd-lifecycle-ic4alk"
 base = "f208b7c3c74ba780f6518cca3d3ab9a85ac61579"
-released = false
+released = true
