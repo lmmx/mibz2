@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Regression checks for frozen A6a screen coverage and fail-closed decisions."""
+
+import copy
+import unittest
+
+import a6a_v2_screen as screen
+
+
+def fixture():
+    rows = []
+    refs = {c: {"hash": "0123456789abcdef", "out": 1000} for c in screen.PRIMARY + screen.GUARDS}
+    for corpus, threads in screen.cells():
+        for r in range(screen.ROUNDS):
+            for arm, wall in (("mibz2", 0.9), ("mibz2@base", 1.0)):
+                rows.append(
+                    {
+                        "corpus": corpus,
+                        "threads": threads,
+                        "round": r,
+                        "arm": arm,
+                        "wall": wall,
+                        "cpu": 1.0,
+                        "rss_kb": 1000,
+                        "out": 1000,
+                        "hash": "0123456789abcdef",
+                        "err": "",
+                    }
+                )
+    return rows, refs
+
+
+class ScreenTest(unittest.TestCase):
+    def test_complete_physical_transfer(self):
+        result = screen.judge(*fixture())
+        self.assertEqual(result["verdict"], "TRANSFERS", result)
+
+    def test_primary_harm_vetoes_other_wins(self):
+        rows, refs = fixture()
+        for row in rows:
+            if row["corpus"] == "text" and row["threads"] == 12 and row["arm"] == "mibz2":
+                row["wall"] = 1.1
+        self.assertEqual(screen.judge(rows, refs)["verdict"], "REGRESSES")
+
+    def test_no_gain_is_inconclusive(self):
+        rows, refs = fixture()
+        for row in rows:
+            row["wall"] = 1.0
+        self.assertEqual(screen.judge(rows, refs)["verdict"], "INCONCLUSIVE")
+
+    def test_missing_guard_or_knee_is_void(self):
+        rows, refs = fixture()
+        for corpus, threads in (("random", 8), ("wikidata", 12)):
+            kept = [r for r in rows if (r["corpus"], r["threads"]) != (corpus, threads)]
+            self.assertEqual(screen.judge(kept, refs)["verdict"], "VOID")
+
+    def test_same_wrong_output_in_both_arms_is_void(self):
+        rows, refs = fixture()
+        for row in rows:
+            row["hash"] = "wrong-in-both"
+        self.assertEqual(screen.judge(rows, refs)["verdict"], "VOID")
+
+    def test_excess_round_is_void(self):
+        rows, refs = fixture()
+        rows.append(copy.deepcopy(rows[0]))
+        self.assertEqual(screen.judge(rows, refs)["verdict"], "VOID")
+
+    def test_guard_over_ten_percent_blocks_transfer(self):
+        rows, refs = fixture()
+        for row in rows:
+            if row["corpus"] == "random" and row["arm"] == "mibz2":
+                row["wall"] = 1.11
+        self.assertEqual(screen.judge(rows, refs)["verdict"], "GUARD-HOLD")
+
+
+if __name__ == "__main__":
+    unittest.main()

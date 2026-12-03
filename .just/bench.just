@@ -2272,3 +2272,30 @@ bench-ideal-screen:
     }
     trap finish EXIT
     python3 bench/ideal_screen.py run "$out"
+
+# C1a diagnostic; preserved guarded A6a V2, no production-admission or release decision.
+# Frozen protocol: docs/journal/2026-12-03-a6a-v2-screen/registration.md.
+bench-a6a-v2-screen *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    parent="$PWD/target/a6a-v2-screen"
+    mkdir -p "$parent"
+    out="$parent/run-$(date -u +%Y%m%dT%H%M%SZ)"
+    # The Python runner creates the unique output directory and refuses reuse.
+    console="$parent/console-$(date -u +%Y%m%dT%H%M%SZ).log"
+    exec 3>&1 4>&2
+    exec > >(tee -a "$console") 2>&1
+    logger=$!
+    finish() {
+      rc=$?
+      exec 1>&3 2>&4
+      wait "$logger" || rc=1
+      if [[ -d "$out" ]]; then
+        cp "$console" "$out/console.log"
+        [[ -s "$out/outcome.txt" ]] || echo "INCOMPLETE (exit $rc)" > "$out/outcome.txt"
+        bash bench/bundle.sh "$out" || rc=1
+      fi
+      exit "$rc"
+    }
+    trap finish EXIT
+    timeout --signal=TERM 20m python3 bench/a6a_v2_screen.py run "$out" {{args}}

@@ -1,0 +1,16 @@
+id = "a6a-v2-i9-screen"
+title = "Physical elapsed wall-time screen of preserved guarded A6a V2"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["docs/journal/2026-12-03-a6a-v2-screen/", "bench/a6a_v2_screen.py", "bench/test_a6a_v2_screen.py", ".just/bench.just"]
+mechanisms = ["a6a-v2-physical-elapsed-screen"]
+needs_louis = ""
+question = "Does preserved guarded A6a V2 6908d990 retain an elapsed wall-time benefit without primary harm on the physical i9 at representative concurrency against its matched baseline 59065a5b? Reuse existing preflight statistics, corpus and submission helpers; this diagnostic does not adopt V2 or replace final release qualification."
+why = "PERFORMANCE-POLICY sections 2b–2c authorize physical validation after the preserved CPU-target STOP. Production admission PR #2405 has a reservation-base lineage obstruction; a matched diagnostic using existing immutable revisions needs no production source edit."
+stop_test = "Freeze pins, paired protocol, primary/guard coverage, validity, decision and duration before target data. Preserve the earlier CPU-target STOP. Use a shallow physical recipe with existing paired measurement and statistics, queue once under ordinary queue ownership, and read the exact returned bundle. Primary wall harm blocks adoption; invalid or inconclusive evidence is not a pass."
+done_when = "The registered physical bundle is verified and read, its scoped verdict is recorded, and the next production-admission or repair action is explicit. Pending queue publication or evidence gets an exact continuation."
+premises = ["docs/team/PERFORMANCE-POLICY.md", "frontier/claims/default-a5a6a-fast-build.toml", "bench/release_preflight.py", ".just/release-preflight.just"]
+links = ["https://github.com/lmmx/mibz2/pull/2405", "docs/journal/2026-12-03-a6a-v2-screen/registration.md"]
