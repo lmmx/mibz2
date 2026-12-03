@@ -8,11 +8,15 @@ claim = "a6a-v2-i9-screen"
 critical = true
 declared_at = 1796289436
 dep = "manual:ordinary-admission-slot-and-free-queue"
+disposed_at = 1796291633
+disposition = "Queue PR #2432 merged at exact verified head 4d17b4c021839297c39ccf292ddac9ef69819504, merge 6252377649c564aaa94508048403077074076c2a. Master contains the single expect=15m row; remote ready/bench-a6a-v2-screen is df5608c24a6eae300f07c24b71a89df0f0918086 and no hold tag exists. Applicable Actions/statuses all green; queue lease released and remote released=true verified. No physical result or production acceptance claimed; #2417 lineage/source integration blockers remain separate."
 first_acquired_at = 1796291186
 independent = false
 key = "a6a-v2-i9-screen--queue-screen"
 last_detail = "resumed manually by codex"
 next = "After a legitimate ordinary slot frees and queue ownership is available, acquire narrow a6a-v2-screen-queue (draft in peer4 clone), verify #2417 df5608c24a6eae300f07c24b71a89df0f0918086 still reviewed/green and unevidenced with no ready/hold tags, set ready/bench-a6a-v2-screen to this exact pin, publish expect=15m queue row (hard20m cap), release queue, then watch exact evidence and read frozen verdict. Preserve separate #2417 producer-base ancestry/live-path integration blocker, #2405 admission, and historical CPU-target STOP; no duplicate screen."
+next_key = "a6a-v2-i9-screen--read-screen"
+next_started_at = 1796291633
 priority = 1
 ready_observed = 1796291186
-state = "acquired"
+state = "done"
