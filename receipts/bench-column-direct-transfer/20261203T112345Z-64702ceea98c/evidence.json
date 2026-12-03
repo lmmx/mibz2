@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-column-direct-transfer/20261203T112345Z-64702ceea98c",
+ "bundle": "column-direct-transfer/run-20261203T112350Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "d36fe8a50120e21c7ddb828a5064a0dda09423c4",
+ "head": "",
+ "outcome": "VOID: text A/A geometric mean outside [0.97,1.03]",
+ "repo": "lmmx/mibz2",
+ "run": "column-direct-transfer/run-20261203T112350Z",
+ "schema": 1,
+ "sha256": "09b17112fc98d6a633d0eb0eba17fc2a66f221024626572c7fcbb44708a1097e",
+ "size": 100582797
+}
