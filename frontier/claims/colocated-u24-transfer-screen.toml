@@ -1,0 +1,24 @@
+id = "colocated-u24-transfer-screen"
+title = "Physical wall-time transfer of the colocated u24 Segmented research decoder"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/colocated_u24_transfer.py", "bench/test_colocated_u24_transfer.py", ".just/colocated-u24-transfer.just", "docs/journal/2026-12-03-colocated-u24-transfer/", "research/composition-probes/maxruns-fused-segmented/src/bin/transfer.rs"]
+mechanisms = ["colocated-u24-transfer-screen"]
+needs_louis = ""
+question = """
+Does #2378's colocated u24 LF representation preserve useful paid elapsed wall time on the physical i9 at 1/4/8/12 threads compared with the same fused scanner and u32 Segmented arena, with shipped decoding as a reference? Reuse the preserved library with the #2404 shared allocation repair, charge complete decoding and output, retain known secondary costs, and follow PERFORMANCE-POLICY section 2c before production porting. The existing composition-i9-transfer-screen owns a separate #2391/#2392 comparison; this is not a duplicate. This claim does not own the held workstation queue: acquire that path through its ordinary free ownership route before queueing, or publish an exact handoff to its holder.
+"""
+why = """
+The VM's component gains and lower LF footprint do not establish many-worker physical elapsed gains. An isolated paired u24/u32 full decoder comparison can decide whether a production port deserves further work without adapting production sources.
+"""
+stop_test = """
+Freeze exact sources, primary and guard inputs, threads, paired wall-time protocol, parity, validity, diagnostic decision and bounded duration before physical data. Implement only a shallow adapter and recipe using existing submit/bundle/run-signal automation. No default adoption and no repeat to chase a pass. Verify safety prerequisites and exact-head checks before signalling; preserve all original frozen research verdicts.
+"""
+done_when = """
+Reviewed green recipe and exact ready pin are queued through existing authorised ownership; returned bundle digest and physical wall-time evidence are read and dispositioned, or the exact unavailable dependency and resumable next action are durably handed off. No queued-only success claim.
+"""
+premises = ["docs/team/PERFORMANCE-POLICY.md", "research/composition-probes/maxruns-fused-segmented/RESULTS.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2378", "https://github.com/lmmx/mibz2/pull/2404"]
