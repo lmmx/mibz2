@@ -558,7 +558,9 @@ impl StreamDecoder {
     ///   eager one (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, at 4 from 0.5.8, at 5 and 7 from
     ///   §76).
     ///
-    /// A forced plan is never replaced by them either.
+    /// Default requests for two or three workers use `OpenCells`, without changing
+    /// one-worker plans or the higher-thread trims above.
+    /// A forced plan is never replaced by these defaults either.
     pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
         let threads = threads.max(1);
         let forced = FORCED.with(|c| c.get()).is_some();
@@ -588,6 +590,8 @@ impl StreamDecoder {
             };
             if let Some((n, lazy)) = cell {
                 Self::workers(n, window(Plan::Workers(n), threads, slots, true), k, lazy)
+            } else if !forced && (2..=3).contains(&threads) && plan == Plan::Workers(threads) {
+                Self::workers(threads, window(plan, threads, slots, false), k, true)
             } else {
                 Self::defaulted(plan, window(plan, threads, slots, false), k)
             }
@@ -722,7 +726,9 @@ impl StreamDecoder {
         match plan {
             // (the service core and the pipelined teams are never a plan of workers, so
             // `new` would take `planned` here: `workers(n, slots, k, true)`)
-            Plan::Workers(n) if plan.lazy() => {
+            Plan::Workers(n)
+                if plan.lazy() || (!forced && n == threads && (2..=3).contains(&threads)) =>
+            {
                 let w = window(plan, threads, slots, false);
                 let mut dec = Self::workers_with::<I>(n, w, k);
                 dec.threads = plan.threads();
@@ -3957,6 +3963,27 @@ mod service_tests {
         (z, (at[s] as u64 + 4) * 8)
     }
 
+    #[test]
+    fn two_three_worker_default_preserves_bytes_and_malformed_errors() {
+        let mut cases = vec![
+            Z.to_vec(),
+            Z[..Z.len() / 2].to_vec(),
+            Z[..Z.len() - 3].to_vec(),
+        ];
+        cases.extend((0..4).map(|i| flipped(i).0));
+        for k in [Kernels::scalar(), Kernels::detect()] {
+            for (case, z) in cases.iter().enumerate() {
+                for t in [2, 3] {
+                    let eager = StreamDecoder::workers(t, 4 * t, k, false);
+                    let want = run(&eager, z);
+                    let candidate = StreamDecoder::new(t, 4 * t, k);
+                    assert!(candidate.is_lazy());
+                    assert_eq!(run(&candidate, z), want, "case {case}, {t} workers, {k:?}");
+                }
+            }
+        }
+    }
+
     /// A hub as `service_with_fault` makes it, with no threads: `lookahead` blocks of
     /// lookahead and `fronts` front sets
     fn hub(lookahead: usize, fronts: usize) -> Hub {
@@ -5222,7 +5249,8 @@ mod plan_tests {
 
     /// Off the admitted cells, nothing changes: on every other profile and thread count,
     /// the default decoder is exactly master's (`masters`: its kernel, threads, window, and
-    /// whether pipelined or the service core). That is the i9 at 1 to 9 threads (8 and 9
+    /// whether pipelined or the service core), excluding the 2/3-worker rescue. The i9
+    /// counts below 10 outside the older admitted cells remain unchanged (8 and 9
     /// included), the i9 at 10 or more on the scalar kernels or either kernel alone, the
     /// i9 but for one fact (`near_misses`: another model, vendor or name, 9 or 11 cores, no
     /// SMT, another L3, unread, a cpu.max quota of any size, an unknown quota) at every
@@ -5237,7 +5265,7 @@ mod plan_tests {
             clmul: true,
         };
         let i9 = Machine::service_target();
-        let counts = [1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
+        let counts = [1, 4, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
         let same = |what: &str, m: &Machine, t: usize, k: Kernels| {
             for slots in [4 * t, 40] {
                 let got = with_machine(m.clone(), || StreamDecoder::new(t, slots, k));
@@ -5252,7 +5280,9 @@ mod plan_tests {
         // `pinned_or_unpinned_on_the_i9`; at 4 to 7, the plan's own workers take the lazy
         // kernel, `UNPINNED_LAZY_FROM`: 6 from 0.5.7, 4 from 0.5.8, 5 and 7 from journal §76,
         // so 4 to 7 are not master's plan there)
-        for t in (1..=9).filter(|t| !(UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(t)) {
+        for t in (1..=9).filter(|t| {
+            !(2..=3).contains(t) && !(UNPINNED_LAZY_FROM..LAZY_FROM_THREADS).contains(t)
+        }) {
             same("the i9", &i9, t, both);
         }
         // the plan's workers there, by name: workers as asked, lazy from 4 (journal §76: before
@@ -5266,8 +5296,8 @@ mod plan_tests {
             (6, true),
             (5, true),
             (4, true),
-            (3, false),
-            (2, false),
+            (3, true),
+            (2, true),
             (1, false),
         ] {
             let dec = with_machine(i9.clone(), || StreamDecoder::new(t, 4 * t, both));
@@ -6011,6 +6041,34 @@ mod plan_tests {
         assert!(!whole_machine(&Machine::default()));
         assert!(!unpinned_trims(6) && !unpinned_trims(8) && !unpinned_trims(9));
         assert!(unpinned_trims(10) && unpinned_trims(64));
+    }
+
+    /// The rescue changes default 2/3-worker requests only: explicit plans and
+    /// one-worker requests retain Cells, including unknown or quota-limited hosts.
+    #[test]
+    fn default_two_three_workers_keep_explicit_and_one_worker_routes() {
+        let k = Kernels::detect();
+        let cells = std::any::type_name::<crate::bwt::Cells>();
+        let open = std::any::type_name::<crate::bwt::OpenCells>();
+        let i9 = Machine::service_target();
+        let mut machines = vec![("i9", i9.clone())];
+        machines.extend(near_misses());
+        for (what, m) in machines {
+            for t in [1, 2, 3] {
+                let dec = with_machine(m.clone(), || StreamDecoder::new(t, 4 * t, k));
+                assert_eq!(dec.kernel, if t == 1 { cells } else { open }, "{what}/{t}");
+                assert_eq!((dec.threads(), dec.window()), (t, 4 * t as u64));
+                dec.close();
+                let explicit = StreamDecoder::planned(Plan::Workers(t), 4 * t, k);
+                assert_eq!(explicit.kernel, cells);
+                explicit.close();
+                let forced = with_machine(m.clone(), || {
+                    with_plan(Plan::Workers(t), || StreamDecoder::new(t, 4 * t, k))
+                });
+                assert_eq!(forced.kernel, cells, "forced {what}/{t}");
+                forced.close();
+            }
+        }
     }
 
     /// Workers invert with lazy letters exactly from `LAZY_FROM_THREADS` of them: by the
