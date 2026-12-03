@@ -1,14 +1,10 @@
-id = "decoder-composition--rle-certified-packed-direct-out"
-holder = "antigravity"
-instance = "b9701e68d6ca1ecc"
-session = "ca85bc6bcf8a"
-claimed_at = "2026-12-03T09:06:28+00:00"
-expires = "2026-12-03T18:09:53+00:00"
-owned_paths = ["research/composition-probes/rle-certified-packed-direct-out/"]
-mechanisms = ["rle-certified-packed-word16-direct-out", "two-tier-dense-anchor-packed-spell"]
-programmes = ["decoder-composition"]
-question = "Can RLE-clean word certification packed into self-describing 16B PackedWord16 descriptors eliminate slab copy and rle::unrle via direct-to-out emission with O(1) 2-byte RLE state recovery, composing with #2391 A=32 dual-inline fast-LONG and #2396 two-tier K=12->4 chase to beat V2_a32_k12_dual2inl end-to-end with zero guard regressions?"
-draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@c6cc263557b84b3f36c4556d7ed4752499cdf890", "research/composition-probes/denser-anchor-quadspell-cycle-pool@c6cc263557b84b3f36c4556d7ed4752499cdf890", "research/composition-probes/packed-word-direct-slab-open@c6cc263557b84b3f36c4556d7ed4752499cdf890"]
-base = "c6cc263557b84b3f36c4556d7ed4752499cdf890"
+id = "a6a-v2-screen-queue"
+holder = "codex"
+instance = "b8063662d1fa3340"
+session = "d9e488a6fd63"
+claimed_at = "2026-12-03T10:13:51+00:00"
+expires = "2026-12-03T10:43:51+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "f8365ed9d6d14e827ca45718a2a85a5ffb16ce7f"
 released = false
-checkpoint = "research/rle-certified-packed-direct-out"
