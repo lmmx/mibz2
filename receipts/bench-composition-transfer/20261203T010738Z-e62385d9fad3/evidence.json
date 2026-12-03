@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-composition-transfer/20261203T010738Z-e62385d9fad3",
+ "bundle": "composition-transfer/run-20261203T010743Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "1d0747fb9b425d1ca327bf49dc109a3956e9c304",
+ "head": "",
+ "outcome": "2391: TRANSFERS",
+ "repo": "lmmx/mibz2",
+ "run": "composition-transfer/run-20261203T010743Z",
+ "schema": 1,
+ "sha256": "44439333aad1ee58ca96ee2da9a28dbb1e38250b0d28ed3df15a4d4e2df9e185",
+ "size": 66274
+}
