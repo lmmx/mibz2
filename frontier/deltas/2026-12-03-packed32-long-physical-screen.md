@@ -33,6 +33,8 @@ and pursue the smallest eligible production port only through ordinary adoption.
 Pre-data source audit corrected inherited thread accounting: BzReader also creates
 an input feeder, so ship reserves three ancillary threads and research two. Native
 output tests cover all five budgets, and the scorer/runtime reject excess totals.
-Both smoke runs are preserved; the corrected 24-parity/48-row smoke reproduces
+All three smoke runs are preserved; the final 24-parity/48-row smoke reproduces
 SMOKE-NOT-EVIDENCE with explicit budgets. No physical attempt has run.
 All ten dependency pins also passed in an actual depth-one checkout.
+The final adapter explicitly matches root fat LTO; earlier no-LTO smoke profiles
+remain preserved. Native budget/malformed tests pass again under this profile.
