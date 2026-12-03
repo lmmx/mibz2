@@ -1,10 +1,10 @@
 id = "openlf-rescue-i9-transfer"
 holder = "codex-peer5"
 instance = "ce83762487d48b6f"
-session = "fdd3c40547fb"
-claimed_at = "2026-12-03T11:47:03+00:00"
-expires = "2026-12-03T19:47:03+00:00"
-owned_paths = ["bench/openlf-rescue-transfer/", "docs/journal/2026-12-03-openlf-rescue-transfer/"]
+session = "ab555d7df60f"
+claimed_at = "2026-12-03T11:52:34+00:00"
+expires = "2026-12-03T19:52:34+00:00"
+owned_paths = ["bench/openlf-rescue-transfer/", "docs/journal/2026-12-03-openlf-rescue-transfer/", "Justfile", ".just/openlf-rescue-transfer.just"]
 mechanisms = ["openlf-rescue-physical-transfer"]
-base = "afe34f05c8ab09468f70a4f1aac83824d0b38ccd"
-released = true
+base = "df855ddadc43408c48ed96f46b5f9739ed41ad00"
+released = false
