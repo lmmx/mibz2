@@ -9,6 +9,3 @@ key = "a6a-v2-i9-screen--publish-screen"
 next = "Verify independent review #2419 covers this exact head and applicable CI/statuses; integrate #2417 under exact-head gates, set ready/bench-a6a-v2-screen to this exact reviewed implementation head through run-signal.yml, verify remote tag. After hold-free:retire-coordinator-channel, acquire ordinary queue-only scope and publish bench-a6a-v2-screen bench/a6a-v2-screen with 10\u201315 minute estimate / 20-minute cap. Declare evidence:bench-a6a-v2-screen@df5608c24a6eae300f07c24b71a89df0f0918086, verify bundle pins/digest and score under frozen registration. Preserve CPU-target STOP and separate #2405 admission obstruction."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "755697fe6b47"
-waiter_until = 1796258697
