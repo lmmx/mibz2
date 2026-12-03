@@ -1,0 +1,37 @@
+id = "column-direct-i9-transfer"
+title = "Physical wall transfer of the paid ColumnDirect text bailout"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [".just/bench.just", "bench/column-direct-transfer/", "docs/journal/2026-12-03-column-direct-transfer/"]
+mechanisms = ["column-direct-physical-transfer"]
+needs_louis = ""
+question = """
+Does #2384's A1_stream_fix ColumnDirect bailout retain a primary elapsed wall gain
+against matched C0_v2b on physical i9 at 1/4/8/12 workers? Use the paid multistream
+wall adapter, retain shipped decoder context and every guard, and preserve the old
+paired-Huffman obstruction. Exact pins must include #2404's shared capacity fix.
+"""
+why = """
+The original source is integrated but VM CPU evidence does not establish physical
+wall transfer. The native parallel functions fall back to sequential on multistream
+Wikidata; the paid adapter must expose actual stream-worker concurrency and charge
+head discovery and output stitching equally to both compared research arms.
+"""
+stop_test = """
+Freeze one 10–15 minute C1a architectural screen before data: exact sources, paired
+elapsed wall time, byte parity against libbzip2, Wikidata/text at representative
+concurrency, all five secondary guards, validity and immutable port/repair/defer
+rules. Use existing reviewed, green workstation machinery and acquire queue ownership
+separately. Never duplicate #2408 or turn this diagnostic into production acceptance.
+"""
+done_when = """
+Recipe integrated, exact ready tag and queue row confirmed, then returned bundle
+digest verified and wall verdict recorded. If asynchronous, preserve an exact-pin
+continuation with executable readback; queued is a handoff, not a pass.
+"""
+premises = ["docs/team/PERFORMANCE-POLICY.md", "research/composition-probes/blockpair-fused-open-scan/REPORT.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2384", "https://github.com/lmmx/mibz2/pull/2404"]
