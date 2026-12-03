@@ -5,11 +5,11 @@
   "custodian": "6f2b84653404a0b6",
   "custody_deadline": "2026-12-03T02:01:55Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 2; outstanding custody 2. Review receipt PR 2411 and packed-word adapter PR 2412 exact handoffs preserved, independent departure checks clean, no active processes; adapter hold released at 6fa02cd1. No refill.",
+  "reason": "Native archives 0; verified terminal retirements 3; outstanding custody 1. PR 2413 exact handoff 314faf2eb29319472cc4df33141817e57fe9b8a4 verified, clean preservation check and fresh origin hold released. Remaining u24 peer active. No refill.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-03T00:01:55Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-03T00:18:42Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-03T00:24:38Z"
 }
