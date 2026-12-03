@@ -299,6 +299,14 @@ jobs:
       # repository, the machine lock, one repository's failure not stopping the other
       - name: The workstation queue, several repositories
         run: python3 bench/test_run_queue_multi.py
+      # bench/cooperative.py (the cooperative lifecycle's batch runner: balanced resumable
+      # batches, crash, integrity and cumulative budget) and bench/coop_measure.py (its real
+      # decoder comparisons through examples/ab.rs, against a stand-in ab: global rounds,
+      # complete-grid and regime verification); bench/cooperative/LIFECYCLE.md
+      - name: The cooperative lifecycle's batches and measurement
+        run: |
+          python3 bench/test_cooperative.py
+          python3 bench/test_coop_measure.py
       # bench/run_requests.py against a scratch origin and a fake GitHub API: run requests on
       # refs become ready/hold tags only when eligible; receipts, withdrawal, replay, malformed
       - name: Run requests reconciled into ready signals
