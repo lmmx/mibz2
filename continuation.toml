@@ -1,0 +1,11 @@
+action = "merge-screen"
+by = "codex-peer5"
+claim = "openlf-rescue-i9-transfer"
+critical = true
+declared_at = 1796299665
+dep = "pr:2453@8433a7ed191a7500e0b4883cc0be89f84f83f240"
+independent = false
+key = "openlf-rescue-i9-transfer--merge-screen"
+next = "Review the prospective physical registration and exact total-thread accounting; satisfy exact-head gates, integrate #2453, then acquire queue scope and set/verify the exact ready signal before reading physical evidence."
+priority = 1
+state = "waiting"
