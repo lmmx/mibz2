@@ -8,11 +8,15 @@ claim = "column-direct-i9-transfer"
 critical = true
 declared_at = 1796296296
 dep = "ref:refs/tags/ready/bench-column-direct-transfer@64702ceea98cc99e9d9116c3ed947e8b225f805c"
+disposed_at = 1796296580
+disposition = "Verified ready tag 64702ceea98cc99e9d9116c3ed947e8b225f805c and no hold; queue-only #2450 integrated at exact 60b3e453da0e63bc0893ac5af1d36dd9f83edb54 with eight queue tests and pre/post gates. Origin queue row confirms expect=15m. Queue lease release initiated. One physical attempt, unchanged frozen decision rules, no result yet."
 first_acquired_at = 1796296541
 independent = false
 key = "column-direct-i9-transfer--ready-tag"
 last_detail = "refs/tags/ready/bench-column-direct-transfer at pin (set time not authoritative)"
 next = "Verify exact ready tag and no hold, then publish queue-only bench-column-direct-transfer bench/column-direct-recipe expect=15m row under current ordinary queue reservation; verify origin row and release, declare exact evidence readback continuation."
+next_key = "column-direct-i9-transfer--read-physical"
+next_started_at = 1796296580
 priority = 1
 ready_observed = 1796296541
-state = "acquired"
+state = "done"
