@@ -1,0 +1,11 @@
+id = "coop-responsive-scheduling"
+holder = "claude-code"
+instance = "0068d06da733ad27"
+session = "ca1281791e97"
+claimed_at = "2026-12-03T17:53:14+00:00"
+expires = "2026-12-03T21:53:14+00:00"
+owned_paths = []
+mechanisms = []
+base = "99f81d2dae28088d88507c5463065ebd7886a3ea"
+released = false
+purpose = "consolidation"
