@@ -907,19 +907,18 @@ def _live_read_pr(n):
     return _gh_json(f"repos/{_repo_name()}/pulls/{n}")
 
 
-def summarise_checks(runs, status):
+def summarise_checks(runs, status, head=None):
     """Judge a head from its check runs and combined status: (success|failure|pending, time).
 
     A re-run leaves its earlier attempt listed at the same head, so only the latest run of
     each check name (by start time, then id) counts.
     """
-    latest = {}
-    for r in runs:
-        k = (r.get("app", {}) or {}).get("id"), r.get("name")
-        order = (r.get("started_at") or "", r.get("id") or 0)
-        if k not in latest or order > latest[k][0]:
-            latest[k] = (order, r)
-    runs = [r for _, r in latest.values()]
+    # Also importable by file path in the hermetic continuation tests.
+    sys.path.insert(0, str(REPO / "frontier" / "tools"))
+    from ci_checks import effective_status, latest_runs
+
+    runs = latest_runs(runs)
+    status = effective_status(runs, status, head)
     times = [_parse_time(r.get("completed_at")) for r in runs]
     times += [_parse_time(x.get("updated_at")) for x in status.get("statuses", [])]
     at = max([x for x in times if x is not None], default=None)
@@ -928,6 +927,12 @@ def summarise_checks(runs, status):
     bad = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
     if any(r.get("conclusion") in bad for r in runs) or status.get("state") in ("failure", "error"):
         return "failure", at
+    if any(r.get("conclusion") not in {"success", "neutral", "skipped"} for r in runs):
+        return "pending", None
+    if status.get("state") not in {"success", "pending"}:
+        return "pending", None
+    if any(s.get("state") != "success" for s in status.get("statuses", [])):
+        return "pending", None
     if status.get("statuses") and status.get("state") == "pending":
         return "pending", None
     if not runs and not status.get("statuses"):
@@ -937,8 +942,16 @@ def summarise_checks(runs, status):
 
 def _live_read_checks(sha):
     repo = _repo_name()
-    runs = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?per_page=100").get("check_runs", [])
-    return summarise_checks(runs, _gh_json(f"repos/{repo}/commits/{sha}/status"))
+    payload = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?filter=latest&per_page=100")
+    sys.path.insert(0, str(REPO / "frontier" / "tools"))
+    from ci_checks import complete_items
+    try:
+        runs = complete_items(payload, "check_runs")
+        status = _gh_json(f"repos/{repo}/commits/{sha}/status?per_page=100")
+        complete_items(status, "statuses")
+    except ValueError as exc:
+        raise ContinuationError(str(exc)) from exc
+    return summarise_checks(runs, status, sha)
 
 
 def _live_bundles(recipe):

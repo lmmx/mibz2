@@ -39,6 +39,22 @@ log shows it.
 - **which checks ran and passed, and which did not run at all.** A job that never reached its
   build tested nothing. List it as *not run*, never as passed.
 
+## External pre-commit availability
+
+The Test workflow runs `pre-commit (all files)` at the candidate head using the
+repository configuration and its pinned bundled tools. It retains all configured
+pre-commit-stage hooks except `ci.skip` (currently ty, covered by Test/typing),
+all-files scope, and nonzero exits for hook failures or modifications. Commit-message
+validation remains a separate existing check. No external result is required when
+this equivalent check succeeds at the exact head; use `coord.py checks` and the
+ordinary exact-head merge gates. This applies equally to PRs and master.
+
+An external error, timeout or unreadable failure log does not prove a hook failure
+or a service outage. Keep its classification (D when unexplained) in the evidence;
+do not escalate merely to obtain permission to use equivalent successful validation.
+A failed repository hook check still blocks and must be diagnosed and fixed. A
+skipped, pending, stale or unavailable fallback is not successful validation.
+
 ## 2. Recover, in proportion
 
 **Class A:** fix the change, and push the fix. Don't re-run a check that the change failed.
