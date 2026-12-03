@@ -83,7 +83,12 @@ existing random exception) and memory rule. This is an already-reviewed test;
 no new test or weighting is introduced. Require exactly eight pairs and the
 complete registered cell set. A missing guard, duplicate/extra timed record,
 parity failure, decoder error, wrong host/build/input, incomplete attempt or
-invalid source record is **VOID**. Check the bundle's digest and all pins before
+invalid source record is **VOID**. During each timed decode, require finite
+nonnegative `others_busy <= 1.5`, `steal_pct <= 1.0`, and `throttled_ms == 0`;
+missing, nonfinite or exceeded fields make the whole screen VOID. These existing
+`ab` measurements reject interference arising after the pre-run settle gate.
+This prospective validity correction follows independent counterexample review
+before any physical data; it is not a performance threshold adjustment. Check the bundle's digest and all pins before
 reading any ratios.
 
 Apply these rules in order:

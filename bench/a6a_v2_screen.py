@@ -4,6 +4,7 @@
 import argparse
 import bz2
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -61,6 +62,16 @@ def judge(rows, refs, smoke=False):
     if len(rows) != len(expected) * 2 * (2 if smoke else ROUNDS):
         problems.append("timed row count differs from frozen round count")
     for row in rows:
+        if not smoke:
+            for field, maximum in (("others_busy", 1.5), ("steal_pct", 1.0), ("throttled_ms", 0.0)):
+                value = row.get(field)
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(value)
+                    or not 0 <= value <= maximum
+                ):
+                    problems.append(f"invalid or contaminated timed {field}: {value!r}")
         ref = refs.get(row.get("corpus"), {})
         if row.get("hash") != ref.get("hash") or row.get("out") != ref.get("out"):
             problems.append("timed output differs from untimed libbzip2-verified output")

@@ -1,0 +1,78 @@
+{
+  "scope": "orchestration only; no performance evidence",
+  "outcome": "SMOKE-ONLY",
+  "builds": {
+    "candidate": {
+      "commit": "6908d990ae94ec0648a7902d3aacd31633771e2e",
+      "toolchain": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+      "sha256": "79f074fcb0c2b997634f6fdb54b964aac6c6a119ba4372cb0e43376cbcb3c227"
+    },
+    "base": {
+      "commit": "59065a5b73c5406e8c035a0e6b5136df929b39c8",
+      "toolchain": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+      "sha256": "192f4ca7986898a6612dace5989661446e229971b44d99be09ec429e22ac5bab"
+    }
+  },
+  "parity_rows": 28,
+  "timed_smoke_rows": 56,
+  "smoke_cells": [
+    [
+      "wikidata",
+      1
+    ],
+    [
+      "wikidata",
+      2
+    ],
+    [
+      "text",
+      1
+    ],
+    [
+      "text",
+      2
+    ],
+    [
+      "records",
+      1
+    ],
+    [
+      "records",
+      2
+    ],
+    [
+      "random",
+      1
+    ],
+    [
+      "random",
+      2
+    ],
+    [
+      "runs",
+      1
+    ],
+    [
+      "runs",
+      2
+    ],
+    [
+      "pattern",
+      1
+    ],
+    [
+      "pattern",
+      2
+    ],
+    [
+      "onebyte",
+      1
+    ],
+    [
+      "onebyte",
+      2
+    ]
+  ],
+  "machine": "cloud VM; synthetic smoke inputs; Rust 1.90.0 override permitted only by --smoke",
+  "physical_requirement": "i9-10900K, 10 cores /20 CPUs, no quota, Rust1.99.1, frozen real corpora"
+}

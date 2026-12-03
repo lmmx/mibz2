@@ -25,6 +25,9 @@ def fixture():
                         "out": 1000,
                         "hash": "0123456789abcdef",
                         "err": "",
+                        "others_busy": 0.0,
+                        "steal_pct": 0.0,
+                        "throttled_ms": 0.0,
                     }
                 )
     return rows, refs
@@ -59,6 +62,27 @@ class ScreenTest(unittest.TestCase):
         for row in rows:
             row["hash"] = "wrong-in-both"
         self.assertEqual(screen.judge(rows, refs)["verdict"], "VOID")
+
+    def test_during_decode_contamination_is_void(self):
+        for field, value in (("others_busy", 19.0), ("steal_pct", 25.0), ("throttled_ms", 900.0)):
+            rows, refs = fixture()
+            rows[0][field] = value
+            self.assertEqual(screen.judge(rows, refs)["verdict"], "VOID")
+
+    def test_missing_or_nonfinite_machine_fields_are_void(self):
+        for field in ("others_busy", "steal_pct", "throttled_ms"):
+            rows, refs = fixture()
+            del rows[0][field]
+            self.assertEqual(screen.judge(rows, refs)["verdict"], "VOID")
+            rows[0][field] = float("nan")
+            self.assertEqual(screen.judge(rows, refs)["verdict"], "VOID")
+
+    def test_small_primary_harm_still_vetoes(self):
+        rows, refs = fixture()
+        for row in rows:
+            if row["corpus"] == "text" and row["threads"] == 12 and row["arm"] == "mibz2":
+                row["wall"] = 1.005
+        self.assertEqual(screen.judge(rows, refs)["verdict"], "REGRESSES")
 
     def test_excess_round_is_void(self):
         rows, refs = fixture()
