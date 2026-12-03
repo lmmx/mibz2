@@ -9,6 +9,3 @@ key = "packed32-long-i9-transfer--physical-readback"
 next = "Acquire run claim, verify bundle SHA256 at receipt evidence commit, score at frozen ready pin, record both verdicts and all costs, then minimal eligible port or defer; never rerun automatically"
 priority = 1
 state = "waiting"
-waiter_holder = "codex-peer3"
-waiter_session = "eef2ffdc15e6"
-waiter_until = 1796302743
