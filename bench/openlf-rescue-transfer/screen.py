@@ -314,13 +314,18 @@ def run(out, smoke):
 
 def score(out):
     """Reproduce a verdict only from complete parity and raw evidence."""
-    if (out / "outcome.txt").read_text().startswith("VOID"):
-        raise ValueError("the attempt recorded VOID; preserve its disposition")
+    outcome = (out / "outcome.txt").read_text().strip()
+    if outcome not in ("TRANSFERS", "REGRESSES", "INCONCLUSIVE", "SMOKE-NOT-EVIDENCE"):
+        raise ValueError("the attempt was VOID or incomplete; preserve its disposition")
     provenance = json.loads((out / "provenance.json").read_text())
     smoke = provenance["smoke"]
     cells = tuple(tuple(c) for c in provenance["cells"])
     rounds = provenance["rounds"]
     if not smoke:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        if provenance["head"] != head:
+            raise ValueError("read back at the exact ready pin")
+        validate_sources()
         if provenance["source_pins"] != json.loads(
             (HERE / "physical-source-pins.json").read_text()
         ):

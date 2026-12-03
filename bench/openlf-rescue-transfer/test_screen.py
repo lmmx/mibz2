@@ -120,6 +120,14 @@ class PhysicalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source changed"):
                 physical.validate_sources()
 
+    def test_incomplete_outcome_cannot_be_rescored_as_a_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            for outcome in ("INCOMPLETE (exit 124)", "VOID: parity failure"):
+                (path / "outcome.txt").write_text(outcome)
+                with self.assertRaisesRegex(ValueError, "incomplete"):
+                    physical.score(path)
+
     def test_native_multistream_bytes_budget_and_invalid_streams(self):
         driver = physical.HERE / "target/release/openlf-rescue-physical"
         if not driver.exists():

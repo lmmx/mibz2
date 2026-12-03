@@ -20,7 +20,7 @@ physical i9 topology prevent missing evidence from becoming a pass. Peak RSS and
 all secondary losses are preserved for trade-off assessment.
 
 Validation: adapter release build and clippy with warnings denied on available
-Rust 1.90.0; nine Python scorer/adapter tests including complete multistream bytes
+Rust 1.90.0; ten Python scorer/adapter tests including complete multistream bytes
 at all five budgets and malformed-input rejection; #2442's existing release tests
 include exact malformed ErrorKind parity; Rust formatting, Ruff and shell syntax.
 The complete recipe smoke produced 20 full-output parity receipts and 40 timed
