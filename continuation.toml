@@ -9,3 +9,6 @@ key = "packed-word-i9-transfer-screen--resume-recipe-integration"
 next = "Reacquire packed-word-i9-transfer-screen; merge repaired master c6cc263557 into #2424, recheck review and exact-head CI, integrate recipe then reacquire expanded queue scope for one frozen attempt and evidence readback."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "60cc933bf95f"
+waiter_until = 1796289650
