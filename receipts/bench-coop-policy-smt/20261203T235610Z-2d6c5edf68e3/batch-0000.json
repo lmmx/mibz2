@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-03T23:56:59Z",
+ "active_started_at": "2026-12-03T23:56:17Z",
+ "attempt": "bench-coop-policy-smt/20261203T235610Z-2d6c5edf68e3",
+ "batch_seconds": 600,
+ "bundle": "bench-coop-policy-smt/20261203T235610Z-2d6c5edf68e3-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 42.02442326582968,
+ "event": "batch-0000",
+ "evidence_commit": "109f3b22b1bce6c740cc21b2a6b65b03c7de72f5",
+ "head": "2d6c5edf68e312069625abea55c502510827c6ba",
+ "index": 0,
+ "occupancy_seconds": 4.477,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-03T23:57:04Z",
+ "registration": "132afd0f68c010253bf5e9893b373799a8041f2a4a3f09fd13d87ad2328386a2",
+ "repo": "lmmx/mibz2",
+ "run": "bench-coop-policy-smt/20261203T235610Z-2d6c5edf68e3-batch-0000",
+ "schema": 1,
+ "sha256": "86b10f2c855952076381c5af670e3380c87dad830f6b72ef9cdfa6c2edbbfa24",
+ "size": 3264
+}
