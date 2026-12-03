@@ -346,6 +346,61 @@ class Prepare(unittest.TestCase):
             finally:
                 os.environ["PATH"] = path
 
+    def fake_cargo(self, d, executable):
+        """A cargo that records its arguments and environment and reports `executable`."""
+        record = Path(d) / "artifact.json"
+        record.write_text(json.dumps(
+            {"reason": "compiler-artifact", "target": {"name": "ab"}, "executable": str(executable)}
+        ))
+        fake = Path(d) / "cargo"
+        fake.write_text(
+            "#!/bin/sh\n"
+            f'printf "%s\\n" "$@" > {d}/args\n'
+            f"env > {d}/env\n"
+            "echo '   Compiling ab' >&2\n"
+            f"cat {record}; echo\n"
+        )
+        fake.chmod(0o755)
+        return fake
+
+    def run_prepare(self, d, executable, **env):
+        path = os.environ["PATH"]
+        saved = {k: os.environ.get(k) for k in env}
+        os.environ["PATH"] = f"{d}:{path}"
+        os.environ.update(env)
+        self.fake_cargo(d, executable)
+        try:
+            cm.prepare_batch(self.plan(prepare=cm.PREPARE))
+        finally:
+            os.environ["PATH"] = path
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_redirected_target_dir_is_forced_back_to_the_measured_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            want = Path(cm.AB).resolve()
+            self.run_prepare(d, want, CARGO_TARGET_DIR=f"{d}/elsewhere",
+                             CARGO_BUILD_TARGET_DIR=f"{d}/elsewhere")
+            args = (Path(d) / "args").read_text().split()
+            self.assertEqual(args[-3:], ["--target-dir", "target", "--message-format=json"])
+            env = (Path(d) / "env").read_text()
+            self.assertNotIn("CARGO_TARGET_DIR=", env)
+            self.assertNotIn("CARGO_BUILD_TARGET_DIR=", env)
+
+    def test_an_artifact_other_than_the_measured_harness_is_refused(self):
+        # e.g. a user config's build.target-dir that --target-dir somehow did not override
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(cm.MeasureError, "not the measured"):
+                self.run_prepare(d, f"{d}/elsewhere/release/examples/ab")
+
+    def test_features_must_be_a_feature_list(self):
+        for bad in ("-x", "--target-dir=/tmp", "a b", ""):
+            self.assertFalse(cm._prepare_ok(cm.PREPARE + ["--features", bad]), bad)
+        self.assertTrue(cm._prepare_ok(cm.PREPARE + ["--locked", "--features", "a,b/c"]))
+
 
 AB_BIN = ROOT / "target" / "release" / "examples" / "ab"
 

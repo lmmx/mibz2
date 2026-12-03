@@ -39,6 +39,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from pathlib import Path
 import platform
 import subprocess
@@ -168,6 +169,9 @@ def validate_measure(plan):
 PREPARE = ["cargo", "build", "--release", "--example", "ab"]
 
 
+_FEATURES = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_,/-]*$")
+
+
 def _prepare_ok(prepare):
     if not isinstance(prepare, list) or prepare[: len(PREPARE)] != PREPARE:
         return False
@@ -175,28 +179,64 @@ def _prepare_ok(prepare):
     while rest:
         if rest[0] == "--locked":
             rest = rest[1:]
-        elif rest[0] == "--features" and len(rest) > 1 and isinstance(rest[1], str) and rest[1]:
+        elif (
+            rest[0] == "--features"
+            and len(rest) > 1
+            and isinstance(rest[1], str)
+            and _FEATURES.match(rest[1])
+        ):
             rest = rest[2:]
         else:
             return False
     return True
 
 
+# cargo's target directory may be redirected by the environment or a user config; the build
+# is forced into ./target and its artifact must be the measured path
+_TARGET_ENV = ("CARGO_TARGET_DIR", "CARGO_BUILD_TARGET_DIR")
+
+
 def prepare_batch(plan, timeout=3600):
     """Build the registered harness at the checked-out (dispatched) pin before a batch.
 
-    Cargo rebuilds nothing when the sources are unchanged, so a resumed batch measures the same
-    build; its digest is still checked against batch 0's by measure_batch. A failed build raises
-    MeasureError before anything is measured, and is never retried here.
+    The build is forced into ./target (`--target-dir target`, redirecting variables removed),
+    and cargo's own artifact record for the `ab` example must name `measure.ab`, so a stale
+    binary left by another pin can never be measured under this one. Cargo rebuilds nothing
+    when the sources are unchanged, so a resumed batch measures the same build; verify_grid
+    checks every batch's digest against batch 0's. A failed build raises MeasureError before
+    anything is measured.
     """
-    prepare = (plan.get("measure") or {}).get("prepare")
+    m = plan.get("measure") or {}
+    prepare = m.get("prepare")
     if prepare is None:
         return
     if not _prepare_ok(prepare):
         raise MeasureError("unregistrable measure.prepare")
-    out = subprocess.run(prepare, capture_output=True, text=True, timeout=timeout)
+    env = {k: v for k, v in os.environ.items() if k not in _TARGET_ENV}
+    cmd = list(prepare) + ["--target-dir", "target", "--message-format=json"]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        raise MeasureError(f"prepare timed out after {timeout} s") from None
     if out.returncode:
         raise MeasureError(f"prepare failed ({out.returncode}): {out.stderr.strip()[-300:]}")
+    want = Path(m.get("ab", AB)).resolve()
+    built = set()
+    for line in out.stdout.splitlines():
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if (
+            isinstance(rec, dict)
+            and rec.get("reason") == "compiler-artifact"
+            and (rec.get("target") or {}).get("name") == "ab"
+            and rec.get("executable")
+        ):
+            built.add(Path(rec["executable"]).resolve())
+    if want not in built:
+        names = ", ".join(sorted(map(str, built))) or "none"
+        raise MeasureError(f"prepare built {names}, not the measured {want}")
 
 
 def arm_order(round_, n):

@@ -177,8 +177,12 @@ rounds from 0, identical on every resume) and then its `rounds_per_batch` global
 does not pin by digest must register `prepare` (`cargo build --release --example ab`, optionally
 `--locked` or `--features F`). `cooperative.py` runs it in the dispatched checkout before every
 batch, ahead of the batch being in flight, so a binary another recipe left there is never measured
-as this pin. Cargo rebuilds nothing unchanged on resume, and the digest is still checked against
-batch 0's. `verify_grid` returns the ordered
+as this pin. The build is forced into `./target` (`--target-dir target`, with `CARGO_TARGET_DIR`
+and `CARGO_BUILD_TARGET_DIR` removed), and cargo's own artifact record for `ab` must name
+`measure.ab`, or the step refuses. A failed or timed-out build leaves the batch resumable, at batch
+0 as at any later batch, with nothing measured. The build's time is not charged to the batch or the
+budget. Cargo rebuilds nothing unchanged on resume; a changed digest across batches is caught by
+`verify_grid` at the end, not per batch. `verify_grid` returns the ordered
 samples for the existing paired-ratio scoring; it gives no verdict. Prepared plans that are not
 yet recipes live under `bench/cooperative/plans/` (validated by `bench/test_coop_measure.py`);
 `make_fake_ab` there is the stand-in harness for `cooperative.py`'s hook fixture.
@@ -218,18 +222,21 @@ demonstration.
 The hermetic acceptance is `bench/test_cooperative_acceptance.py`. It runs the real runner,
 waiter, batch driver, bundling, submission and receipts against a scratch origin, with only the
 measurement a fixture. The comparison archives a batch and yields to the shorter experiment, the
-runner is SIGKILLed mid-experiment, and a new runner rebuilds and finishes the same attempt.
-Continuations then read final evidence for both exact pins without archive discovery, and partial
-progress was never ready. Budgets are charged once per batch, purposes decide the dispositions,
-a variant is admitted against the remaining ceiling and run, and a receipt-cited finding
-circulates.
+runner is SIGKILLed during the shorter experiment's batch, which is still between the
+comparison's batches, and a new runner rebuilds and finishes the same attempt. Continuations then
+read final evidence for both exact pins without archive discovery, and partial progress was never
+ready. Budgets are charged once per batch, purposes decide the dispositions, a variant within the
+remaining ceiling is registered (by a direct `ready/` tag, so `run_requests.py`'s admission check
+is covered by its own tests, not here) and run, and a receipt-cited finding circulates.
 
 The physical demonstration uses `bench/cooperative/bench-coop-policy-paired.json` (investigation
 `explore--coop-policy-paired`) and `bench-coop-workers-knee.json` (`explore--coop-workers-knee`).
 Their questions and decision rules are in `research/explorations/<slug>/README.md`. Its remaining
 steps:
 1. Set `ready/<recipe>` for both at the merged pin (`run-signal.yml`, standing authorisation),
-   then add the two queue rows, comparison first.
+   then add the two queue rows, comparison first. Each recipe's `roles.candidate` names the
+   decoder source; dispatch only where `git diff --quiet <candidate> <pin> -- src Cargo.toml
+   Cargo.lock` holds.
 2. Run them on a runner started from origin's default branch, so that #2471's scheduler is
    deployed. A runner restart between the comparison's batches is part of the demonstration.
 3. Read both through `evidence:<recipe>@<pin>` continuations.

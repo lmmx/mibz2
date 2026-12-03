@@ -3,7 +3,7 @@
   "purpose": "comparative-development",
   "investigation": "explore--coop-policy-paired",
   "investigation_budget_seconds": 4800,
-  "note": "Prepared, not queued: the acceptance demonstration's longer real decoder comparison (LIFECYCLE.md section 9), under its own investigation lease (its ceiling leaves room for one evidence-informed variant). The default decoder (mibz2, the cooperative policy) against Plan::Workers and teams of 2 on the Wikidata corpus, paired by global round. To register, copy to bench/cooperative/<recipe>.json with roles.candidate the exact pin it is dispatched at; any change is a new experiment. Scoring is the existing paired-ratio machinery (ab summary, bench/coop_decoder.py), applied only after verify_grid.",
+  "note": "Prepared, not queued: the acceptance demonstration's longer real decoder comparison (LIFECYCLE.md section 9), under its own investigation lease (its ceiling leaves room for one evidence-informed variant). The default decoder as it builds on the i9 unpinned (mibz2: lazy Workers(4) at 4 threads; 8 trimmed lazy workers at 10 and 20, window 4 blocks a worker) against untuned explicit plans with 2 blocks a worker or a team: Plan::Workers(t) and teams of 2, on the Wikidata corpus, paired by global round. roles.candidate names the decoder source: dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds; any change is a new experiment. Scoring is the existing paired-ratio machinery (ab summary, bench/coop_decoder.py), applied only after verify_grid.",
   "roles": {"candidate": "c8dd780cc5d5223c67225e22de292e533c26f818"},
   "batches": 4,
   "rounds_per_batch": 4,
