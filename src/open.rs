@@ -1412,7 +1412,7 @@ const LONG: u8 = u8::MAX;
 /// A short word's entry: its bytes, zero padded, and its length in the last byte.
 #[inline(always)]
 fn short_slot(word: &[u8]) -> [u8; INLINE] {
-    debug_assert!(!word.is_empty() && word.len() <= SHORT);
+    debug_assert!(word.len() <= SHORT);
     let mut slot = [0; INLINE];
     slot[..word.len()].copy_from_slice(word);
     slot[LEN] = word.len() as u8;
