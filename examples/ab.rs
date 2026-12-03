@@ -1803,7 +1803,7 @@ fn spread_list(cores: &[Vec<usize>], t: usize) -> Option<String> {
 
 /// The cgroup's CPU throttling so far: (periods throttled, time throttled in µs), from
 /// cpu.stat (cgroup v2's `throttled_usec`, or v1's cpu controller's `throttled_time` in
-/// ns); None where neither can be read
+/// ns); None where neither complete counter pair can be read
 fn throttled() -> Option<(u64, u64)> {
     let cg = std::fs::read_to_string("/proc/self/cgroup").ok()?;
     let mut paths = Vec::new();
@@ -1820,16 +1820,22 @@ fn throttled() -> Option<(u64, u64)> {
         let Ok(st) = std::fs::read_to_string(&p) else {
             continue;
         };
-        let get = |k: &str| {
-            st.lines()
-                .find_map(|l| l.strip_prefix(k)?.trim().parse::<u64>().ok())
-        };
-        if let Some(n) = get("nr_throttled ") {
-            let t = get("throttled_usec ").or_else(|| get("throttled_time ").map(|ns| ns / per_us));
-            return Some((n, t.unwrap_or(0)));
+        if let Some(counters) = parse_throttled_stat(&st, per_us) {
+            return Some(counters);
         }
     }
     None
+}
+
+/// Both fields must be observed: an absent or malformed time is not measured zero.
+fn parse_throttled_stat(st: &str, per_us: u64) -> Option<(u64, u64)> {
+    let get = |k: &str| {
+        st.lines()
+            .find_map(|l| l.strip_prefix(k)?.trim().parse::<u64>().ok())
+    };
+    let count = get("nr_throttled ")?;
+    let time = get("throttled_usec ").or_else(|| get("throttled_time ").map(|ns| ns / per_us))?;
+    Some((count, time))
 }
 
 /// The CPU pressure stall time so far (µs: some task runnable and waiting for a CPU,
@@ -5232,6 +5238,45 @@ mod machine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn throttling_requires_complete_numeric_counters() {
+        for stat in [
+            "nr_throttled 0\n",
+            "nr_throttled 2\n",
+            "nr_throttled 0\nthrottled_usec invalid\n",
+            "nr_throttled 0\nthrottled_usec 18446744073709551616\n",
+            "nr_throttled 0\nthrottled_time invalid\n",
+            "nr_throttled 0\nthrottled_time 18446744073709551616\n",
+            "throttled_usec 0\n",
+            "nr_throttled invalid\nthrottled_usec 0\n",
+            "nr_throttled 18446744073709551616\nthrottled_usec 0\n",
+            "usage_usec 15\n",
+        ] {
+            assert_eq!(parse_throttled_stat(stat, 1), None, "{stat:?}");
+            assert_eq!(parse_throttled_stat(stat, 1000), None, "{stat:?}");
+        }
+    }
+
+    #[test]
+    fn throttling_keeps_real_zero_and_v1_v2_units() {
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 0\nthrottled_usec 0\n", 1),
+            Some((0, 0))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 2\nthrottled_usec 1500\n", 1),
+            Some((2, 1500))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 2\nthrottled_time 1500999\n", 1000),
+            Some((2, 1500))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 0\nthrottled_time 0\n", 1000),
+            Some((0, 0))
+        );
+    }
 
     #[test]
     fn unpinned_names_every_online_cpu_and_refuses_other_placements() {

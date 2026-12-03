@@ -7,11 +7,14 @@ The common execution contract is [README.md](README.md). This runbook retains th
 - **Before any merge:** `python3 .github/coordination/coord.py head-sha --pr <n> --sha <sha>` (from the repository root) must pass, and its SHA is the
   merge's expected head. It passes only for the PR's exact 40-character head, never a prefix.
 - **A failed gate stops the merge.** Check the command's exit status directly; never hide failure behind a successful `tail`, `tee` or other pipe stage. If piping output, enable shell `pipefail` first and verify the complete gate succeeds. This applies to both head checks (incident `2026-12-02T033000Z-e41953.md`).
-- **Green means both kinds of check:** the Actions check runs *and* the legacy commit
-  statuses (`gh api repos/lmmx/mibz2/commits/<sha>/status`: pre-commit.ci posts one). A status
-  in `error` or `pending` on the head is not green, whatever the check runs say. (#351 was
-  merged at 16:2x on 10 November with pre-commit.ci's class B error still on its head; the
-  re-run passed minutes later.)
+- **Green means equivalent validation at the exact head.** Check Actions and legacy
+  commit statuses with `python3 .github/coordination/coord.py checks --pr N --sha SHA`.
+  A successful GitHub Actions `pre-commit (all files)` check at that exact head satisfies
+  the pre-commit contract independently of the external `pre-commit.ci - pr` / `- push`
+  status. It runs the pinned configured hooks over all files; the configured `ty` exclusion
+  retains the separate typing job. A missing, skipped, pending, stale or failed fallback
+  never substitutes. Other statuses and actual Actions failures still block. An unexplained
+  external failure remains unexplained; equivalent validation is not an outage diagnosis.
 - **Run only relevant heavy checks.** The Test and CI workflows classify the complete Git diff using `.github/ci_scope.py`. A prose/frontier-data-only change keeps applicable lightweight checks and site checks but skips the decoder suite and packaging matrix. A change confined to frontier operational tooling (`frontier/tools/*.py`) and its dedicated tests, plus prose, runs frontier.yml's regression suites and skips the same; one confined to the workstation queue and submission tooling runs only Test's `submit` job, and the benchmark workflows ignore it. Unknown or mixed-scope changes, decoder/packaging/fixture, classifier and workflow changes, manual runs and release tags retain the full applicable suites. This is automated scope, not an agent-by-agent waiver.
 
 - **When not to wait for CI** (Louis, 17 November 2026; the third case 18 November 2026). In these
@@ -52,7 +55,7 @@ The common execution contract is [README.md](README.md). This runbook retains th
   macOS runners! … it's never worth holding back for that").
   - *What it covers:* a macOS job that is queued, waiting for a runner, cancelled, timed out or
     failed in setup, before any project step ran. The PR merges once every other check run and
-    pre-commit.ci's status are green on the head.
+    equivalent pre-commit validation are green on the head.
   - *No waiting and no re-run:* don't wait for such a job or re-run it. Name it in the merge's
     squash message.
   - *Real failures still count:* a macOS job whose project steps ran and failed (class A or D,
