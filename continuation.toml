@@ -1,0 +1,11 @@
+action = "recipe-integration"
+by = "codex-peer5"
+claim = "column-direct-i9-transfer"
+critical = true
+declared_at = 1796295718
+dep = "manual:recipe-hook"
+independent = false
+key = "column-direct-i9-transfer--recipe-integration"
+next = "Existing reviewed #2416 merged at 6eace30b. Acquire column-direct-i9-transfer, add .just/bench.just hook, green exact-head integration, then separate ordinary queue ownership and one reviewed physical attempt."
+priority = 1
+state = "waiting"
