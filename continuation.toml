@@ -9,3 +9,6 @@ key = "openlf-rescue-i9-transfer--merge-final"
 next = "Exact final #2453 recipe head: inspect all relevant CI and legacy status, integrate with expected head, acquire queue scope and publish exact ready pin before physical readback. Supersedes merge-screen after compact delta repair."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-peer5"
+waiter_session = "ab3ceb0941b2"
+waiter_until = 1796300658
