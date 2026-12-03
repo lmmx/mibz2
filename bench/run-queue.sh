@@ -23,14 +23,11 @@
 # already run), then the next repository has its turn, until every repository's list for the
 # pass is done. So a busy repository can't starve another.
 #
-# Work added while the queue runs is run too. After each pass, every repository's queue and
-# ready tags are read again from its origin. Another pass runs every entry whose ready commit
-# has not yet run on this machine, such as a rerun queued after an earlier bundle was read.
-# The queue suspends only after a pass where no repository has anything new (at most 10
-# passes in all).
+# After every attempt, reread queues and bulk ready/hold tags before fresh selection.
+# Exact attempted pins are skipped from the first scan onward.
 #
 # --wait H keeps the queue open for new work: once nothing is left to run, it checks every
-# origin every 5 minutes and runs any entry that becomes ready, until H hours pass with nothing
+# origin every minute and runs any entry that becomes ready, until H hours pass with nothing
 # new (H may be fractional, such as 1.5). Each run restarts that clock. An empty queue waits
 # too, so it can be started before an entry is admitted. An entry refused at one commit (a
 # dirty checkout, say) is not retried at that commit. Without --wait, nothing waits.
@@ -63,7 +60,7 @@ if [[ "${RUN_QUEUE_COPY:-}" != 1 ]]; then
 fi
 
 suspend=1; hours=0; wait=0; repo_args=()
-poll=${RUN_QUEUE_POLL:-300}  # seconds between checks under --wait
+poll=${RUN_QUEUE_POLL:-60}  # seconds between checks under --wait
 while (($#)); do
   case $1 in
     --no-suspend) suspend=0 ;;
@@ -74,6 +71,7 @@ while (($#)); do
   esac
   shift
 done
+[[ $poll =~ ^[1-9][0-9]*$ ]] || { echo "RUN_QUEUE_POLL must be positive seconds"; exit 2; }
 wait_secs=$(awk -v h="$wait" 'BEGIN { if (h !~ /^[0-9]*\.?[0-9]+$/) exit 1; printf "%d", h * 3600 }') \
   || { echo "--wait takes a number of hours, such as 2 or 1.5"; exit 2; }
 
@@ -128,7 +126,7 @@ indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3;
 
 # Per repository i: its checkout, name, state directory, origin's default branch, waiter
 # (a copy of its bench/await-submit.sh from that branch), queue entries, and this pass's to-do.
-R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=()
+R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=()
 summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=()
 label() { ((multi)) && printf '[%s] ' "${R_NAME[$1]}"; return 0; }
 refuse_repo() { say "REFUSED: $1"; summary+=("$1"); }
@@ -168,25 +166,24 @@ done
 read_queue() {
   local i=$1 queue
   cd "${R_DIR[i]}" || { say "$(label "$i")could not enter ${R_DIR[i]}"; return 1; }
-  git fetch --quiet origin "${R_BRANCH[i]}" || { say "$(label "$i")could not fetch ${R_BRANCH[i]}"; return 1; }
+  timeout 60 git fetch --quiet origin "${R_BRANCH[i]}" || { say "$(label "$i")could not fetch ${R_BRANCH[i]}"; return 1; }
   queue=$(git show "origin/${R_BRANCH[i]}:bench/workstation-queue.txt") \
     || { say "$(label "$i")no queue on ${R_BRANCH[i]}"; return 1; }
   git show "origin/${R_BRANCH[i]}:bench/await-submit.sh" > "${R_WAITER[i]}" \
     || { say "$(label "$i")no bench/await-submit.sh on ${R_BRANCH[i]}"; return 1; }
   # grep exits 1 on a queue of comments only; that is an empty queue, not a failure
   # each entry as "recipe branch args", args being - when the line has no args= column
+  R_TAGS[i]=$(timeout 60 git ls-remote --tags origin 'refs/tags/ready/*' 'refs/tags/hold/*') \
+    || { say "$(label "$i")unknown tag state; left out"; return 1; }
   R_ENTRIES[i]=$( { grep -v '^[[:space:]]*#' <<<"$queue" || true; } \
-    | awk 'NF>=2 {a = ($3 ~ /^args=./) ? substr($3, 6) : "-"; print $1, $2, a}')
+    | awk 'NF>=2 {a = "-"; for (k=3; k<=4 && k<=NF; k++) if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}')
 }
 # The commit ready/<recipe> names, or nothing when it is unset or hold/<recipe> is set
 # (run in the repository's checkout).
 ready_of() {
-  local refs
-  refs=$(git ls-remote --tags origin "refs/tags/ready/$1" "refs/tags/ready/$1^{}" \
-           "refs/tags/hold/$1" 2>/dev/null) || return 0
-  grep -q "refs/tags/hold/$1\$" <<<"$refs" && return 0
-  awk -v p="refs/tags/ready/$1^{}" -v r="refs/tags/ready/$1" \
-      '$2==p {pk=$1} $2==r {pl=$1} END {print (pk ? pk : pl)}' <<<"$refs"
+  awk -v h="refs/tags/hold/$1" -v p="refs/tags/ready/$1^{}" -v r="refs/tags/ready/$1" \
+      '$2==h {held=1} $2==p {pk=$1} $2==r {pl=$1}
+       END {if (!held) print (pk ? pk : pl)}' <<<"${R_TAGS[$2]}"
 }
 # Repository i's entries whose ready tag is set, with no hold, at a commit not yet run on this
 # machine (no marker in its ran/, which the waiter makes just before a run), and not already
@@ -196,8 +193,12 @@ new_entries() {
   cd "${R_DIR[i]}" || return 0
   while read -r recipe branch args; do
     [[ -z "$recipe" ]] && continue
-    ready=$(ready_of "$recipe")
-    [[ -n "$ready" && ! -e ${R_STATE[i]}/ran/$recipe-$ready ]] || continue
+    ready=$(ready_of "$recipe" "$i")
+    [[ -n "$ready" ]] || continue
+    if [[ -e ${R_STATE[i]}/ran/$recipe-$ready ]]; then
+      echo "$(label "$i")$recipe@$ready attempted; preserve missing publication for recovery, never retry" >&2
+      continue
+    fi
     [[ -n "${tried[$i $recipe-$ready]:-}" ]] && continue
     echo "$recipe $branch $args $ready"
   done <<<"${R_ENTRIES[i]}"
@@ -209,11 +210,11 @@ run_one() {
   [[ -n $args && $args != - ]] && with=(--args "$args")
   [[ -z "$recipe" ]] && return 1
   cd "${R_DIR[i]}" || { summary+=("$(label "$i")$recipe: refused: could not enter ${R_DIR[i]}"); return 1; }
-  [[ -z "$ready" ]] && ready=$(ready_of "$recipe")
+  [[ -z "$ready" ]] && ready=$(ready_of "$recipe" "$i")
   [[ -n "$ready" ]] && tried[$i $recipe-$ready]=1
   say "== $(label "$i")$recipe ($branch)"
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
-  AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours "$hours" "${with[@]}" </dev/null
+  WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
   case $rc in
     0) what="ran: passed" ;; 1) what="ran: failed" ;; 3) what="on hold: not run" ;;
@@ -224,20 +225,24 @@ run_one() {
   (( rc == 0 || rc == 1 )) || return 1
   ran=1
 }
-# One pass over every repository's R_TODO: in turn, each runs entries until one runs (or its
-# list is done), then the next has its turn; round after round until every list is empty.
+# A single fresh dispatch per turn. Advance the cursor after refusals too, and
+# refresh every repository before selecting again; no network activity during a run.
+cursor=0
 run_pass() {
-  local i line left=1
-  while ((left)); do
-    left=0
-    for i in "${!R_DIR[@]}"; do
-      while [[ -n ${R_TODO[i]} ]]; do
-        line=${R_TODO[i]%%$'\n'*}
-        if [[ ${R_TODO[i]} == *$'\n'* ]]; then R_TODO[i]=${R_TODO[i]#*$'\n'}; else R_TODO[i]=""; fi
-        run_one "$i" "$line" && break
-      done
-      [[ -n ${R_TODO[i]} ]] && left=1
+  local offset i line found
+  while :; do
+    found=0
+    for ((offset=0; offset<${#R_DIR[@]}; offset++)); do
+      i=$(( (cursor + offset) % ${#R_DIR[@]} ))
+      [[ -n ${R_TODO[i]} ]] || continue
+      line=${R_TODO[i]%%$'\n'*}
+      run_one "$i" "$line" || true
+      cursor=$(( (i + 1) % ${#R_DIR[@]} ))
+      found=1
+      break
     done
+    ((found)) || break
+    gather_new "after attempt:" || break
   done
 }
 # Read every repository afresh; set each R_TODO to its new entries. 0 if any has something new.
@@ -267,7 +272,7 @@ for i in "${!R_DIR[@]}"; do
   else
     say "$(label "$i")queue:"; indent <<<"${R_ENTRIES[i]}"
   fi
-  R_TODO[i]=${R_ENTRIES[i]}
+  R_TODO[i]=$(new_entries "$i")
 done
 if ! ((served)); then
   say "no repository could be served: nothing was run"
@@ -276,20 +281,18 @@ if ! ((served)); then
 fi
 run_pass
 
-# Later passes: whatever was queued or re-tagged meanwhile, until a pass finds nothing new.
-pass=1
-while (( ran && pass < 10 )); do
-  ran=0; pass=$((pass + 1))
-  gather_new "pass $pass:" || { say "pass $pass: nothing new on origin"; break; }
-  run_pass
-done
-
+# Preserve --hours as a shared readiness window, without sleeping on absent
+# entries ahead of runnable work. --wait remains an idle window reset by progress.
+hours_secs=$(awk -v h="$hours" 'BEGIN {if (h !~ /^[0-9]*\.?[0-9]+$/) exit 1; printf "%d", h*3600}') || exit 2
+(( hours_secs > wait_secs )) && wait_secs=$hours_secs
 # --wait: keep checking every origin until H hours pass with nothing new to run.
 if (( wait_secs > 0 )); then
   deadline=$(( $(date +%s) + wait_secs ))
   say "waiting up to $wait h for new work (checking origin every $(( poll / 60 )) min)"
-  while (( $(date +%s) + poll <= deadline )); do
-    sleep "$poll"
+  while (( $(date +%s) < deadline )); do
+    remaining=$((deadline - $(date +%s)))
+    delay=$poll; ((delay > remaining)) && delay=$remaining
+    sleep "$delay"
     gather_new "" || continue
     run_pass
     deadline=$(( $(date +%s) + wait_secs ))
