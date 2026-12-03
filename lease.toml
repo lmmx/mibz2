@@ -1,14 +1,14 @@
-id = "decoder-composition--direct-mtf-fwd-dense-anchor-pool"
+id = "decoder-composition--zero-outq-forward-dense-anchor"
 holder = "antigravity"
-instance = "883dc3b4bb7be83c"
-session = "43f6e91e8da6"
-claimed_at = "2026-12-03T09:00:49+00:00"
-expires = "2026-12-03T11:00:49+00:00"
-owned_paths = ["research/composition-probes/direct-mtf-fwd-dense-anchor-pool/"]
-mechanisms = ["guard-clean-direct-mtf-fwd-zeroreplay", "dense-anchor-dual2inl-direct-mtf-composition", "bounded-lifo-zero-handover-pool"]
+instance = "db398960c1b007a4"
+session = "cc9fc2df500f"
+claimed_at = "2026-12-03T09:03:25+00:00"
+expires = "2026-12-03T12:03:25+00:00"
+owned_paths = ["research/composition-probes/zero-outq-forward-dense-anchor/"]
+mechanisms = ["zero-outq16-forward-seq-tape-wiring", "l1-buffered-forward-edge-scatter"]
 programmes = ["decoder-composition"]
-question = "Can guard-clean Direct AVX2-MTF->Forward (deferred OutQ16 init, V2MaximalSink ColumnDirect delegation, O(pos) zero-replay OutQ16->ll fallback) composed with #2391 dense-anchor CO-L1RC (A=32,K=12,InlLong/Dual2Inl), LazyCells fallback, and a bounded-LIFO zero-handover pool (and separable StreamDecoder::new_lazy_as adapter) eliminate #2392's guard regressions, explain #2392 OpenLF's physical Wikidata regression, and reduce paid end-to-end cost while preserving high-concurrency scaling?"
+question = "Can Zero-OutQ16 Forward Sequential-Tape construction (Pass 1 sequential L2-hot u16 thin-run tape + thick strips, zero OutQ16 and zero cold out-buffer pre-touch; Pass 2 direct / L1-buffered / 16-radix Forward OverlaidSoa wiring with zero-replay chimeric bailout; reusing u16_buf for Phase-A tape) composed with #2391 Forward Dense-Anchor V2 (A=32/adaptive, K=12, InlLong/Dual2Inl) capture BOTH #2391 V2's 1T Forward speed and #2392 V4's zero-OutQ16 L3-traffic savings (10T/12T i9 win) without Reverse OpenLF's +4.3..+6.5% Wikidata 1T/4T penalty or guard regressions?"
 draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/denser-anchor-quadspell-cycle-pool@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/direct-mtf-openlf-reverse-simd@f1305143b45f7908dfe1228e57b6df4bf294ed36"]
-checkpoint = "research/direct-mtf-fwd-dense-anchor-pool"
+checkpoint = "research/zero-outq-forward-dense-anchor"
 base = "f1305143b45f7908dfe1228e57b6df4bf294ed36"
 released = false
