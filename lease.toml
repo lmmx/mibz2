@@ -1,10 +1,10 @@
 id = "a6a-v2-i9-screen"
 holder = "codex"
 instance = "e611e775f54589fe"
-session = "f086c8820b3c"
-claimed_at = "2026-12-03T00:15:58+00:00"
-expires = "2026-12-03T02:15:58+00:00"
-owned_paths = ["docs/journal/2026-12-03-a6a-v2-screen/"]
+session = "884a62c53bea"
+claimed_at = "2026-12-03T00:17:57+00:00"
+expires = "2026-12-03T02:17:57+00:00"
+owned_paths = ["docs/journal/2026-12-03-a6a-v2-screen/", "bench/a6a_v2_screen.py", "bench/test_a6a_v2_screen.py", ".just/bench.just"]
 mechanisms = ["a6a-v2-physical-elapsed-screen"]
 base = "e3e80e46325f05fa8dde51500664c81578632fe9"
-released = true
+released = false
