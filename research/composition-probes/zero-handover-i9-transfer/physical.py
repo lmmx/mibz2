@@ -145,7 +145,9 @@ def call(driver, arm, path, threads, repeats=1, timeout=120):
     )
     after = resource.getrusage(resource.RUSAGE_CHILDREN)
     row = json.loads(text)
-    row["process_cpu_s"] = (after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime) / repeats
+    row["process_cpu_s"] = (
+        after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime
+    ) / repeats
     return row
 
 

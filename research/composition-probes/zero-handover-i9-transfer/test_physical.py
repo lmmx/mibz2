@@ -58,6 +58,7 @@ class PhysicalTests(unittest.TestCase):
             ("wall", float("nan")),
             ("rss_kib", float("inf")),
             ("workers", 8),
+            ("process_cpu_s", float("nan")),
             ("repeats", 2),
         ):
             rows = self.rows()
