@@ -1,0 +1,11 @@
+action = "admission-green"
+by = "codex"
+claim = "forward-slot4-i9-transfer-run"
+critical = true
+declared_at = 1796288280
+dep = "pr:2423@ba56312664272f64a638c635fe83bff7a3590f3f"
+independent = false
+key = "forward-slot4-i9-transfer-run--admission-green"
+next = "Pre-commit.ci failed at this exact card-only admission head; all Actions pass. Read and fix the actual failure, preserve exact-head gates and recheck open-claim count below 12. Integrate #2423, release consolidation, acquire ordinary full run scope, add existing recipe import, review and green exact head, publish one ready signal and queue row after checking prior evidence/holds, then read the immutable physical bundle. #2413 already merged at 3e4b20c4; no physical attempt or benefit claimed."
+priority = 1
+state = "waiting"
