@@ -9,5 +9,5 @@ mechanisms = ["packed-word-physical-wall-screen"]
 programmes = ["decoder-composition"]
 question = "Does the repaired #2396 P1 retain its elapsed wall advantage over C2 at representative physical i9 concurrency?"
 base = "c70915b1bb9dd27d294d0d3f9f11f757908f8f00"
-released = false
+released = true
 checkpoint = "bench/packed-word-physical-screen"
