@@ -8,6 +8,8 @@ claim = "column-direct-i9-transfer"
 critical = true
 declared_at = 1796295867
 dep = "pr:2445@64702ceea98cc99e9d9116c3ed947e8b225f805c"
+disposed_at = 1796296362
+disposition = "Recipe #2445 merged at reviewed head 64702ceea98cc99e9d9116c3ed947e8b225f805c under exact pre/post gates. Current expanded queue lease is acquired. Existing successor column-direct-i9-transfer--ready-tag records dispatched signal 47093457690; no prior evidence or ready/hold tag. Verify tag, publish queue-only expect=15m row, then preserve exact evidence readback. First done attempt created successor but parent CAS refused; re-read preserved ownership before this parent-only completion."
 first_acquired_at = 1796296254
 independent = false
 key = "column-direct-i9-transfer--merge-recipe"
@@ -16,4 +18,4 @@ next = "Integrate #2445 under exact-head rules, release current narrow lease, re
 priority = 1
 ready_authoritative = 1796296223
 ready_observed = 1796296254
-state = "acquired"
+state = "done"
