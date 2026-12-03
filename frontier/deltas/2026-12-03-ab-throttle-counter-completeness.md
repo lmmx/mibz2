@@ -1,6 +1,6 @@
 claim: ab-throttle-counter-completeness
 by: codex
-outcome: review
+outcome: partial
 evidence: examples/ab.rs; research/explorations/prospective-throttle-evidence/REPORT.md
 
 Carried #2447's counterexample through ordinary sequential ownership into the ab
