@@ -19,6 +19,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_cooperative import Cooperative as Cooperative
+
 HERE = Path(__file__).resolve().parent
 SCRIPTS = ("run-queue.sh", "await-submit.sh", "submit.sh", "bundle.sh")
 
@@ -172,7 +174,7 @@ class MultiRepo(unittest.TestCase):
         self.a.ready("first", "removed", "last")
         hook = self.tmp / "change.sh"
         hook.write_text(
-            f'if [[ $1 == first ]]; then\ncd {self.a.dev}\n'
+            f"if [[ $1 == first ]]; then\ncd {self.a.dev}\n"
             "sed -i '/^removed /d' bench/workstation-queue.txt\n"
             "git add . && git commit -qm removal && git push -q origin HEAD:master\nfi\n"
         )
@@ -207,8 +209,11 @@ class MultiRepo(unittest.TestCase):
         self.a.ready("a1")
         r = subprocess.run(
             ["bash", str(HERE / "await-submit.sh"), "a1", "master", "--no-suspend", "--hours", "0"],
-            cwd=self.a.ws, env={**self.env, "WORKSTATION_EXPECTED_PIN": "f" * 40},
-            capture_output=True, text=True, timeout=20,
+            cwd=self.a.ws,
+            env={**self.env, "WORKSTATION_EXPECTED_PIN": "f" * 40},
+            capture_output=True,
+            text=True,
+            timeout=20,
         )
         self.assertEqual(r.returncode, 5, r.stdout + r.stderr)
         self.assertEqual(self.runs(), [])
@@ -218,7 +223,7 @@ class MultiRepo(unittest.TestCase):
         self.a.ready("first", "held", "last")
         hook = self.tmp / "arrive.sh"
         hook.write_text(
-            f'if [[ $1 == first ]]; then\ncd {self.a.dev}\n'
+            f"if [[ $1 == first ]]; then\ncd {self.a.dev}\n"
             "sed -i '/^last /i new master new measurement' bench/workstation-queue.txt\n"
             "git add . && git commit -qm arrival && git push -q origin HEAD:master\n"
             "git tag ready/new && git tag hold/held && git push -q origin --tags\nfi\n"
@@ -226,6 +231,114 @@ class MultiRepo(unittest.TestCase):
         r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(hook))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.runs(), [("alpha", "first"), ("alpha", "new"), ("alpha", "last")])
+
+    def test_cooperative_demo_yields_and_resumes_with_bounded_short_allowance(self):
+        for name in ("cooperative.py", "cooperative_probe.py", "receipt.sh"):
+            shutil.copy(HERE / name, self.a.dev / "bench" / name)
+        plans = self.a.dev / "bench" / "cooperative"
+        plans.mkdir()
+        shutil.copy(HERE / "cooperative/bench-cooperative-demo.json", plans)
+        (self.a.dev / ".gitignore").write_text("target/\n")
+        (self.a.dev / "bench/workstation-queue.txt").write_text(
+            "# repo: lmmx/alpha\n# receipts: evidence\n"
+            "bench-cooperative-demo master balanced demo\n"
+            "short1 master short\nshort2 master short\n"
+        )
+        self.a.head = self.a.commit("registered balanced demo")
+        self.a.ready("bench-cooperative-demo", "short1", "short2")
+        r = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        dispatches = [
+            line.split("] == ", 1)[1].split()[1]
+            for line in r.stdout.splitlines()
+            if "] == " in line
+        ]
+        self.assertEqual(
+            dispatches,
+            [
+                "bench-cooperative-demo",
+                "short1",
+                "bench-cooperative-demo",
+                "short2",
+                "bench-cooperative-demo",
+            ],
+        )
+        state = (
+            self.state
+            / "alpha/workstation/ran"
+            / f"bench-cooperative-demo-{self.a.head}"
+            / "batches"
+        )
+        self.assertTrue((state / "complete").exists(), r.stdout + r.stderr)
+        self.assertEqual(len(list(state.glob("batch-*.json"))), 3)
+        before = list(state.glob("batch-*.json"))
+        again = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(list(state.glob("batch-*.json")), before)
+        evidence_paths = git(self.a.origin, "ls-tree", "-r", "--name-only", "evidence").splitlines()
+        demo_receipts = [
+            name for name in evidence_paths if name.startswith("receipts/bench-cooperative-demo/")
+        ]
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("started.json")]), 1)
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("evidence.json")]), 1)
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("ended.json")]), 1)
+        self.assertEqual(len([name for name in evidence_paths if name.endswith(".tar.gz")]), 3)
+        # Loss of local markers is not permission to repeat a remote attempted pin.
+        shutil.rmtree(state.parent)
+        recovered = self.run_queue("--repo", str(self.a.ws))
+        self.assertNotIn("] == ", recovered.stdout)
+        self.assertIn("attempted remotely", recovered.stdout)
+
+    def test_pending_long_jobs_progress_under_new_short_arrivals(self):
+        waiter = r"""#!/bin/bash
+recipe=$1
+mark="$XDG_STATE_HOME/alpha/workstation/ran/$recipe-$WORKSTATION_EXPECTED_PIN"
+mkdir -p "$mark"
+echo "$recipe" >> "$BATCH_LOG"
+if [[ $recipe == long-* ]]; then
+  n=$(cat "$mark/count" 2>/dev/null || echo 0)
+  n=$((n+1)); echo "$n" > "$mark/count"
+  if ((n<3)); then touch "$mark/resumable"; exit 75; fi
+  rm -f "$mark/resumable"
+else
+  n=${recipe#short}; n=$((n+1))
+  if ((n<=6)); then
+    cd "$QUEUE_DEV" || exit 1
+    sed -i "1i short$n master new arrival" bench/workstation-queue.txt
+    git add . && git commit -qm arrival && git push -q origin HEAD:master
+    git tag "ready/short$n" && git push -q origin "ready/short$n"
+  fi
+fi
+exit 0
+"""
+        (self.a.dev / "bench/await-submit.sh").write_text(waiter)
+        self.a.set_queue("long-a", "long-b", "short0")
+        self.a.ready("long-a", "long-b", "short0")
+        log = self.tmp / "batch-turns"
+        result = self.run_queue(
+            "--repo", str(self.a.ws), BATCH_LOG=str(log), QUEUE_DEV=str(self.a.dev)
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        turns = log.read_text().splitlines()
+        self.assertEqual(
+            turns[:9],
+            [
+                "long-a",
+                "long-b",
+                "short0",
+                "long-a",
+                "short1",
+                "long-b",
+                "short2",
+                "long-a",
+                "long-b",
+            ],
+        )
+        self.assertEqual(turns.count("long-a"), 3)
+        self.assertEqual(turns.count("long-b"), 3)
+        self.assertLess(
+            max(i for i, name in enumerate(turns) if name == "long-b"), turns.index("short6")
+        )
 
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")

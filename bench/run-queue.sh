@@ -126,8 +126,8 @@ indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3;
 
 # Per repository i: its checkout, name, state directory, origin's default branch, waiter
 # (a copy of its bench/await-submit.sh from that branch), queue entries, and this pass's to-do.
-R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=()
-summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=()
+R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=(); R_ATTEMPTED=()
+summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=() pending=() allowance=()
 label() { ((multi)) && printf '[%s] ' "${R_NAME[$1]}"; return 0; }
 refuse_repo() { say "REFUSED: $1"; summary+=("$1"); }
 
@@ -164,7 +164,7 @@ done
 
 # Read repository i's queue and waiter afresh from its origin's default branch.
 read_queue() {
-  local i=$1 queue
+  local i=$1 queue evidence attempts rc
   cd "${R_DIR[i]}" || { say "$(label "$i")could not enter ${R_DIR[i]}"; return 1; }
   timeout 60 git fetch --quiet origin "${R_BRANCH[i]}" || { say "$(label "$i")could not fetch ${R_BRANCH[i]}"; return 1; }
   queue=$(git show "origin/${R_BRANCH[i]}:bench/workstation-queue.txt") \
@@ -173,8 +173,22 @@ read_queue() {
     || { say "$(label "$i")no bench/await-submit.sh on ${R_BRANCH[i]}"; return 1; }
   # grep exits 1 on a queue of comments only; that is an empty queue, not a failure
   # each entry as "recipe branch args", args being - when the line has no args= column
-  R_TAGS[i]=$(timeout 60 git ls-remote --tags origin 'refs/tags/ready/*' 'refs/tags/hold/*') \
+  R_TAGS[i]=$(timeout 60 git ls-remote origin 'refs/tags/ready/*' 'refs/tags/hold/*' refs/heads/evidence) \
     || { say "$(label "$i")unknown tag state; left out"; return 1; }
+  R_ATTEMPTED[i]=""
+  evidence=$(awk '$2=="refs/heads/evidence" {print $1}' <<<"${R_TAGS[i]}")
+  if [[ -n $evidence ]]; then
+    timeout 60 git fetch --quiet --no-tags origin "$evidence" || return 1
+    attempts=$(git grep -h '' "$evidence" -- 'receipts/*/*/started.json'); rc=$?
+    ((rc <= 1)) || return 1
+    R_ATTEMPTED[i]=$(python3 -c 'import json,re,sys
+data=sys.stdin.read().strip()
+while data:
+ r,n=json.JSONDecoder().raw_decode(data)
+ if r["event"] != "started" or not re.fullmatch(r"[0-9a-f]{40}", r["pin"]) or not re.fullmatch(r"[A-Za-z0-9_.-]+", r["recipe"]): raise ValueError("malformed started receipt")
+ print(r["recipe"],r["pin"])
+ data=data[n:].strip()' <<<"$attempts") || return 1
+  fi
   R_ENTRIES[i]=$( { grep -v '^[[:space:]]*#' <<<"$queue" || true; } \
     | awk 'NF>=2 {a = "-"; for (k=3; k<=4 && k<=NF; k++) if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}')
 }
@@ -195,7 +209,11 @@ new_entries() {
     [[ -z "$recipe" ]] && continue
     ready=$(ready_of "$recipe" "$i")
     [[ -n "$ready" ]] || continue
-    if [[ -e ${R_STATE[i]}/ran/$recipe-$ready ]]; then
+    if grep -Fxq "$recipe $ready" <<<"${R_ATTEMPTED[i]}" && [[ ! -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
+      echo "$(label "$i")$recipe@$ready attempted remotely; inspect receipts/publication, never retry" >&2
+      continue
+    fi
+    if [[ -e ${R_STATE[i]}/ran/$recipe-$ready && ! -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
       echo "$(label "$i")$recipe@$ready attempted; preserve missing publication for recovery, never retry" >&2
       continue
     fi
@@ -216,7 +234,18 @@ run_one() {
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
   WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
+  if ((rc == 75)) && [[ -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
+    unset 'tried[$i $recipe-$ready]'
+    previous=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]:-}" || true)
+    pending[$i]="${previous:+$previous$'\n'}$recipe $branch $args $ready"
+    allowance[$i]=1
+    ran=1
+  elif [[ -n ${pending[$i]:-} ]]; then
+    allowance[$i]=0
+    pending[$i]=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]}" || true)
+  fi
   case $rc in
+    75) what="yielded: archived balanced batch" ;;
     0) what="ran: passed" ;; 1) what="ran: failed" ;; 3) what="on hold: not run" ;;
     4) what="not ready: not run" ;; 5) what="refused: not run" ;; *) what="exit $rc" ;;
   esac
@@ -236,6 +265,17 @@ run_pass() {
       i=$(( (cursor + offset) % ${#R_DIR[@]} ))
       [[ -n ${R_TODO[i]} ]] || continue
       line=${R_TODO[i]%%$'\n'*}
+      # At most one other recipe between a long job's batches. Only choose the
+      # pending pin if it is still freshly eligible (holds/removal always win).
+      eligible_pending=$(grep -Fx -f <(printf '%s\n' "${R_TODO[i]}") <<<"${pending[$i]:-}" | head -1)
+      if [[ -n $eligible_pending ]]; then
+        if [[ ${allowance[$i]:-0} == 0 ]]; then
+          line=$eligible_pending
+        else
+          other=$(grep -Fxv -f <(printf '%s\n' "${pending[$i]}") <<<"${R_TODO[i]}" | head -1)
+          line=${other:-$eligible_pending}
+        fi
+      fi
       run_one "$i" "$line" || true
       cursor=$(( (i + 1) % ${#R_DIR[@]} ))
       found=1

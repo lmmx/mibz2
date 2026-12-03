@@ -220,17 +220,30 @@ if ! { [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && flock -n "$WORKSTATION_LOCK
 fi
 # At most once per recipe and commit on this machine (mkdir is atomic).
 mark=$state/ran/$recipe-$ready
+cooperative=0
+plan=bench/cooperative/$recipe.json
+[[ -f $plan && -f bench/cooperative.py ]] && cooperative=1
+resuming=0
 if ! mkdir "$mark" 2>/dev/null; then
-  finish "REFUSED: $recipe at $ready already ran on this machine ($mark); nothing was run" 5
+  if ((cooperative)) && [[ -f $mark/resumable ]]; then
+    resuming=1
+  else
+    finish "REFUSED: $recipe at $ready already ran on this machine ($mark); nothing was run" 5
+  fi
 fi
 
 # ---- receipts ----
 attempt=""
 started_at=""
 legacy_dir=""
-if [[ $receipts == evidence ]]; then
+if ((resuming)); then
+  [[ -f $mark/receipt ]] || finish "REFUSED: missing original attempt receipt; recover publication" 5
+  read -r attempt started_at < "$mark/receipt"
+  export WORKSTATION_ATTEMPT=$attempt WORKSTATION_RECEIPT_SH=$receipt_sh
+elif [[ $receipts == evidence ]]; then
   if out=$(timeout 120 bash "$receipt_sh" start "$recipe" "$ready" "$branch" "$log" "${args[@]}" 2>&1); then
     read -r attempt started_at <<<"$(tail -1 <<<"$out")"
+    printf '%s %s\n' "$attempt" "$started_at" > "$mark/receipt"
     say "receipt: published receipts/$attempt/started.json"
     export WORKSTATION_ATTEMPT=$attempt WORKSTATION_RECEIPT_SH=$receipt_sh
   else
@@ -306,6 +319,18 @@ end_receipt() {  # <exit status>
     | sed 's/^/  /'
   [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the ended receipt was not published"
 }
+
+if ((cooperative)); then
+  [[ -n $attempt && $receipts == evidence ]] || finish "REFUSED: cooperative execution needs durable start receipt" 5
+  ((${#args[@]} == 0)) || finish "REFUSED: cooperative arguments belong in the immutable plan" 5
+  python3 bench/cooperative.py "$plan" "$mark/batches" "$ready"
+  rc=$?
+  if ((rc == 75)) && [[ -f $mark/resumable ]]; then
+    finish "YIELDED: complete archived balanced batch; same exact attempt resumes" 75
+  fi
+  end_receipt "$rc"
+  finish "cooperative demonstration ended with $rc" "$rc"
+fi
 
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
