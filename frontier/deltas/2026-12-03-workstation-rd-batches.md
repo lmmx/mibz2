@@ -1,6 +1,6 @@
 claim: workstation-rd-cadence
 by: codex
-outcome: implemented
+outcome: done
 evidence: #2465 at 4ed704b90bb4bd0783cc1ce715f720eb7d112ae2; bench/test_cooperative.py; bench/test_run_queue_multi.py; bench/cooperative/bench-cooperative-demo.json
 
 The dispatch increment merged as 7d25e087, exact head verified before and after.
@@ -16,7 +16,7 @@ Machine-wide exclusion and all legacy/release qualification remain unchanged.
 
 The representative local-remotes test completed three batches interleaved with
 two short jobs, archived all batches, and refused duplicate execution on restart.
-Seven integrity/budget fixtures plus thirteen queue/fairness fixtures pass; eight
+Seven integrity/budget fixtures plus fourteen queue/fairness fixtures pass; eight
 legacy queue tests pass. These are hermetic protocol results, not i9 performance.
 No physical pilot, ready signal, queue entry or running-runner deployment was made.
 Before using a different physical comparison, prospectively review its regime and

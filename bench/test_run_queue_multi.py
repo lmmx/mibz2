@@ -289,6 +289,57 @@ class MultiRepo(unittest.TestCase):
         self.assertNotIn("] == ", recovered.stdout)
         self.assertIn("attempted remotely", recovered.stdout)
 
+    def test_pending_long_jobs_progress_under_new_short_arrivals(self):
+        waiter = r"""#!/bin/bash
+recipe=$1
+mark="$XDG_STATE_HOME/alpha/workstation/ran/$recipe-$WORKSTATION_EXPECTED_PIN"
+mkdir -p "$mark"
+echo "$recipe" >> "$BATCH_LOG"
+if [[ $recipe == long-* ]]; then
+  n=$(cat "$mark/count" 2>/dev/null || echo 0)
+  n=$((n+1)); echo "$n" > "$mark/count"
+  if ((n<3)); then touch "$mark/resumable"; exit 75; fi
+  rm -f "$mark/resumable"
+else
+  n=${recipe#short}; n=$((n+1))
+  if ((n<=6)); then
+    cd "$QUEUE_DEV" || exit 1
+    sed -i "1i short$n master new arrival" bench/workstation-queue.txt
+    git add . && git commit -qm arrival && git push -q origin HEAD:master
+    git tag "ready/short$n" && git push -q origin "ready/short$n"
+  fi
+fi
+exit 0
+"""
+        (self.a.dev / "bench/await-submit.sh").write_text(waiter)
+        self.a.set_queue("long-a", "long-b", "short0")
+        self.a.ready("long-a", "long-b", "short0")
+        log = self.tmp / "batch-turns"
+        result = self.run_queue(
+            "--repo", str(self.a.ws), BATCH_LOG=str(log), QUEUE_DEV=str(self.a.dev)
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        turns = log.read_text().splitlines()
+        self.assertEqual(
+            turns[:9],
+            [
+                "long-a",
+                "long-b",
+                "short0",
+                "long-a",
+                "short1",
+                "long-b",
+                "short2",
+                "long-a",
+                "long-b",
+            ],
+        )
+        self.assertEqual(turns.count("long-a"), 3)
+        self.assertEqual(turns.count("long-b"), 3)
+        self.assertLess(
+            max(i for i, name in enumerate(turns) if name == "long-b"), turns.index("short6")
+        )
+
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")
         self.a.ready("a1", "a2", "a3")

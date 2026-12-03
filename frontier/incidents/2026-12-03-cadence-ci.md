@@ -14,3 +14,7 @@ queue submission tests were still running at diagnosis.
 The CLI log download was denied by the network proxy at the Actions results
 host. The connected GitHub job-log tool supplied the log; no denied command was
 retried or network policy changed.
+
+At head 53697100, check job 144375917365 rejected the delta outcome `implemented`
+(the schema accepts done/partial/blocked/dropped). Class A; corrected to `done`.
+Local plain check had not validated the PR-only delta schema; use PR-event validation.
