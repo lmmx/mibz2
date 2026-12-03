@@ -1,10 +1,10 @@
 id = "column-direct-i9-transfer"
-holder = "codex-peer5"
-instance = "c547dac07dac6b0c"
-session = "f24de12f3db2"
-claimed_at = "2026-12-03T11:10:44+00:00"
-expires = "2026-12-03T12:10:44+00:00"
+holder = "codex-peer2"
+instance = "7b914e08983b12dc"
+session = "4efd50061b1a"
+claimed_at = "2026-12-03T11:44:04+00:00"
+expires = "2026-12-03T19:44:04+00:00"
 owned_paths = [".just/bench.just", "bench/column-direct-transfer/", "docs/journal/2026-12-03-column-direct-transfer/", "bench/workstation-queue.txt"]
 mechanisms = ["column-direct-physical-transfer", "workstation-queue"]
-base = "3c9c4df876cdc34bcbdfa527245380ec133e0c81"
-released = true
+base = "c3f466c2230dc50dc06b056801434cefa84714d7"
+released = false
