@@ -1,0 +1,16 @@
+id = "packed-word-i9-transfer-screen"
+title = "Execute and read the #2396 repaired packed-word physical wall-time screen"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["research/composition-probes/packed-word-physical-screen/", ".just/packed-word-transfer.just", "Justfile"]
+mechanisms = ["packed-word-physical-wall-screen"]
+needs_louis = ""
+question = "Does the repaired #2396 P1 retain its paired elapsed wall benefit over its own C2 at 1/4/8/12 threads on physical i9 Wikidata and text, with complete guards and RSS?"
+why = "PERFORMANCE-POLICY §2c requires physical transfer evidence before a substantial production port; historical VM CPU gains do not establish it. The existing #2408 run covers different compositions."
+stop_test = "Use the frozen registration and executable under research/composition-probes/packed-word-physical-screen. One 10–15 minute attempt, 20-minute cap, no automatic repeat. Preserve every primary/guard result. Queue only under legitimate queue ownership, after reviewed green exact ready pin."
+done_when = "Read the archived bundle and verify its digest, exact pins, parity, validity and wall verdict; record guard/RSS costs and the next port, repair or defer action. A queued run is a handoff, not completion."
+premises = ["docs/team/PERFORMANCE-POLICY.md", "research/composition-probes/packed-word-transfer-review/REPORT.md", "research/composition-probes/packed-word-physical-screen/registration.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2396", "https://github.com/lmmx/mibz2/pull/2404"]
