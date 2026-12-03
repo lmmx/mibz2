@@ -5,11 +5,11 @@
   "custodian": "a49e15ebe341864e",
   "custody_deadline": "2026-12-03T10:43:44Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 3. U24 readback VOID integrated and peer preserved. Packed-word physical exact bundle digest verified, frozen TRANSFERS verdict reproduced (not adoption); readback publication active. A6a actual i9 start10:05:38 atdf5608c2. Slot4 exact readybfa9fd7b plus queue2433 verified, awaiting start. All watches scope-free; original custody checkpoint10:43:44, no refill or budget extension.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 3. Three exact physical readbacks: u24 VOID integrated, PackedWord16 TRANSFERS integrated2435 (not adoption), A6a VOID missing throttling telemetry with disposition2437 pending. Slot4 started actual i9 at10:18:03 exactbfa9fd7b, ETA10:33:03. Queue retirement respects exclusive live holds. Original custody checkpoint10:43:44; no refill or new infrastructure.",
   "requested": 49,
   "started": 4,
   "started_at": "2026-12-03T08:43:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-03T10:11:49Z"
+  "updated_at": "2026-12-03T10:26:05Z"
 }
