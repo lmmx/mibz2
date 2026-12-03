@@ -1,0 +1,14 @@
+{
+  "src": "c55bd0c1df6ce827f7cdc763061b7fe99a8dada2",
+  "Cargo.toml": "68f7d0221a5c2fb5e0f973af0a10bed42490bf2a",
+  "Cargo.lock": "e2a2ec8d232ab6d644f056cd64621d26f260bfdc",
+  "examples": "778d54b152cda0720801c94b17b87e8c471a2f85",
+  "bench/forward_adopt.py": "4f9e59f392eca9c175046ff37a6c5b58db23509e",
+  "bench/mtf_fold.py": "85a50c50c18a2d3aa0b4edc9ad95b4742fdf410f",
+  "bench/wikidata.json": "8360bb5a60cb1b18da5c42b6c06822dd766c8b97",
+  "bench/wikidata.py": "1e4898462209873f03c78b1d6233635f4d5b768c",
+  "research/composition-probes/denser-anchor-quadspell-cycle-pool": "673503277dc58301517e4727214f255aa5bbbb03",
+  "research/fused-scan-mtf": "c47bd63d5934006c70431aeb7a3d91b4b2aa65cf",
+  "research/parallel-bitstream-scan": "2da4cb95bf51c4ed67ec860a33582ffc87b9a11a",
+  "research/composition-probes/zero-handover-high-concurrency-pipeline": "352fa18c8ba60a54aedc904df1b860c1b0b4a267"
+}
