@@ -4,8 +4,8 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "open"
-pr = 0
+status = "review"
+pr = 2408
 owned_paths = [
   "bench/composition-transfer/",
   ".just/composition-transfer.just",
