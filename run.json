@@ -5,11 +5,11 @@
   "custodian": "98cc2c9c86d77b38",
   "custody_deadline": "2026-12-03T01:24:58Z",
   "mode": "swarm",
-  "reason": "checkpoint 00:37Z: peer 2 running, screen-registration PR open (head advanced), CI pending; 1 remains",
+  "reason": "checkpoint 00:44Z: peer 2 running, screen-registration PR CI pending; 1 remains",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-02T23:24:58Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-03T00:37:13Z"
+  "updated_at": "2026-12-03T00:44:46Z"
 }
