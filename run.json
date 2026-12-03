@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "0068d06da733ad27",
   "custody_deadline": "2026-12-03T18:47:52Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner-requested pref swarm 4, shared preference: the cooperative experimental lifecycle migration (bench/cooperative/LIFECYCLE.md, merged #2467). Four native siblings created, each told the identical preference brief; no assignment, no refill. Admission ceiling respected: 2 of 4 work packages open, others at idea. Custody active; 2-hour bound 18:48Z.",
   "requested": 4,
-  "started": null,
+  "started": 4,
   "started_at": "2026-12-03T16:47:52Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-03T16:47:52Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-03T16:48:20Z"
 }
