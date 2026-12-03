@@ -1,0 +1,11 @@
+action = "outq-init-screen"
+by = "codex-peer3"
+claim = "decoder-composition"
+critical = true
+declared_at = 1796296402
+dep = "pr:2449@3fa3a0ae427f3cb7c62e67cf9847a94170fdd39a"
+independent = false
+key = "decoder-composition--outq-init-screen"
+next = "Reacquire decoder-composition--zero-outq-forward-dense-anchor, integrate prepared diagnostic screen; release investigation and acquire admitted outq-init-i9-transfer for recipe and exact ready queue publication, then read one immutable bundle."
+priority = 1
+state = "waiting"
