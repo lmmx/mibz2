@@ -1,14 +1,14 @@
-id = "decoder-composition--zero-handover-high-concurrency-pipeline"
+id = "decoder-composition--direct-mtf-fwd-dense-anchor-pool"
 holder = "antigravity"
-instance = "3f5110c5e022e0f9"
-session = "3e8fba6b20ff"
-claimed_at = "2026-12-03T09:00:24+00:00"
-expires = "2026-12-03T12:00:24+00:00"
-owned_paths = ["research/composition-probes/zero-handover-high-concurrency-pipeline/"]
-mechanisms = ["zero-handover-l3-bounded-pool", "fused-nonopen-fallback-and-guard-routing"]
+instance = "883dc3b4bb7be83c"
+session = "43f6e91e8da6"
+claimed_at = "2026-12-03T09:00:49+00:00"
+expires = "2026-12-03T11:00:49+00:00"
+owned_paths = ["research/composition-probes/direct-mtf-fwd-dense-anchor-pool/"]
+mechanisms = ["guard-clean-direct-mtf-fwd-zeroreplay", "dense-anchor-dual2inl-direct-mtf-composition", "bounded-lifo-zero-handover-pool"]
 programmes = ["decoder-composition"]
-question = "Dissect why #2391's zero-handover overlapping pool beats shipped BzReader at 1T (0.821x) and 4T (0.931x) yet regresses at 8T-12T (1.079-1.227x) and trails shipped +47% on text 1T, and design/benchmark a production-compatible L3-bounded zero-handover streaming architecture (combining #2391 V2 dense-anchor InlLong/Dual2Inl, fast non-Open fallback eliminating the text/46%-Wikidata penalty, L3-bounded worker/slot/Segmented concurrency control, and guard-clean small-stream routing) on real pinned Wikidata, text, guards, and probe corpora, preparing a §2c physical i9 validation handoff if gains survive."
-draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/denser-anchor-quadspell-cycle-pool@f1305143b45f7908dfe1228e57b6df4bf294ed36"]
-checkpoint = "research/zero-handover-high-concurrency-pipeline"
+question = "Can guard-clean Direct AVX2-MTF->Forward (deferred OutQ16 init, V2MaximalSink ColumnDirect delegation, O(pos) zero-replay OutQ16->ll fallback) composed with #2391 dense-anchor CO-L1RC (A=32,K=12,InlLong/Dual2Inl), LazyCells fallback, and a bounded-LIFO zero-handover pool (and separable StreamDecoder::new_lazy_as adapter) eliminate #2392's guard regressions, explain #2392 OpenLF's physical Wikidata regression, and reduce paid end-to-end cost while preserving high-concurrency scaling?"
+draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/denser-anchor-quadspell-cycle-pool@f1305143b45f7908dfe1228e57b6df4bf294ed36", "research/composition-probes/direct-mtf-openlf-reverse-simd@f1305143b45f7908dfe1228e57b6df4bf294ed36"]
+checkpoint = "research/direct-mtf-fwd-dense-anchor-pool"
 base = "f1305143b45f7908dfe1228e57b6df4bf294ed36"
 released = false
