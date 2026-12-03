@@ -13,7 +13,7 @@ this. Passing identifies a minimal production-port candidate under ordinary gate
 ## Exact inputs and paid contract
 
 `physical-source-pins.json` freezes all decoder/dependency trees and input/statistical
-helpers at master `c3f466c2230dc50dc06b056801434cefa84714d7`. Pins are verified as
+helpers at master `afe34f05c8ab09468f70a4f1aac83824d0b38ccd`. Pins are verified as
 `HEAD:path` objects and do not require ancestor history in shallow workstation clones.
 The adapter, registration and executable hashes are archived. Rust 1.99.1, ordinary
 release codegen, no RUSTFLAGS, unrestricted unpinned i9-10900K: 10 cores / 20 CPUs.
@@ -84,3 +84,8 @@ Read the archived bundle at its receipt's evidence commit, verify SHA-256, and e
 `python3 research/composition-probes/packed32-long-physical-screen/physical.py BUNDLE_DIR --score`
 from the exact ready pin. Record all costs and the smallest production-port, repair or
 defer disposition; a queued run is a handoff, not completion.
+
+Before physical data: source pins include #2448 complete-throttling telemetry repair.
+The earlier Rust-1.90 smoke and its exact registration/scorer snapshots remain under
+`smoke/20261203T115021Z`; they are not physical measurements. The A/A quantity is
+explicitly named geometric mean ratio, matching the unchanged statistical helper.
