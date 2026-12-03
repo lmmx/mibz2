@@ -4,8 +4,9 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "open"
-pr = 0
+status = "done"
+pr = 2430
+recipe = "bench-forward-slot4-transfer"
 owned_paths = [
   "research/composition-probes/forward-slot4-i9-transfer/",
   "Justfile",
@@ -13,6 +14,7 @@ owned_paths = [
 ]
 mechanisms = ["forward-slot4-physical-transfer-dispatch", "workstation-queue"]
 needs_louis = ""
+notes = "Completed physical attempt at bfa9fd7b1281eaa2b27779917dec54ffbe05372a: immutable 735109389224c454a3ebe566de422e03c6218422 archive SHA256 a2e2cd6ccbff626426c40a4d60aebd85a010a63edc39825b385a77c974e23e75 verified. Frozen scorer reproduces REGRESSES over all 18 cells / 324 timed rows; 36 full-output parity checks pass. All four text confidence intervals show primary harm, vetoing a port despite Wikidata gains. Full costs and pins in research/composition-probes/forward-slot4-i9-transfer/READBACK.md and physical-results.tsv. Completed row retired under ordinary ownership; no repeat. Historical ready tag retained because deployed workflow lacks guarded expected-pin retirement."
 question = """
 Does #2380's safe forward Slot4 + OverlaidAos6 + denser decoupled K8/S32 walk
 retain an end-to-end elapsed wall gain at physical i9 concurrency under shipped
