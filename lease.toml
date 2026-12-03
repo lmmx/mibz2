@@ -10,5 +10,5 @@ programmes = ["decoder-composition"]
 question = "Does the #2380 denser decoupled forward Slot4 composition retain its paid end-to-end advantage at physical i9 4/8/12-thread concurrency against its matched research baseline, before production porting?"
 draws_on = ["research/composition-probes/openlf-decoupled-overlaid@c70915b1bb9dd27d294d0d3f9f11f757908f8f00"]
 base = "c70915b1bb9dd27d294d0d3f9f11f757908f8f00"
-released = false
+released = true
 checkpoint = "research/forward-slot4-i9-transfer"
