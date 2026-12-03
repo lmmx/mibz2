@@ -1,10 +1,10 @@
-id = "packed32-long-i9-transfer"
+id = "outq-init-i9-transfer"
 holder = "codex-peer3"
 instance = "fa565323290adef5"
-session = "acaaf41060ba"
-claimed_at = "2026-12-03T12:26:12+00:00"
-expires = "2026-12-03T20:26:12+00:00"
-owned_paths = ["research/composition-probes/packed32-long-physical-screen/", ".just/bench.just", "bench/workstation-queue.txt"]
-mechanisms = ["packed32-inline-long-physical-transfer"]
-base = "69e463faac688fc2080ba801f526961457325597"
+session = "e9fee515bcdd"
+claimed_at = "2026-12-03T12:38:30+00:00"
+expires = "2026-12-03T20:38:30+00:00"
+owned_paths = ["research/composition-probes/zero-outq-forward-dense-anchor/", ".just/bench.just", "bench/workstation-queue.txt"]
+mechanisms = ["outq-init-physical-transfer"]
+base = "ba267d7ebc12f8e18aea89615eff28aea51b623c"
 released = false
