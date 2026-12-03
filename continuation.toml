@@ -1,0 +1,11 @@
+action = "merge-integrated-ci"
+by = "codex-peer5"
+claim = "openlf-rescue-i9-transfer"
+critical = true
+declared_at = 1796300036
+dep = "pr:2453@0ff7b640c45fded97a080d470c2910e4b99b39c1"
+independent = false
+key = "openlf-rescue-i9-transfer--merge-integrated-ci"
+next = "Exact recipe includes master CI integration; source pins unchanged. Inspect applicable check runs and legacy status, exact-head merge, then acquire queue scope before ready tag and queue row."
+priority = 1
+state = "waiting"
