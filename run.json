@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "030583a967c158e3",
   "custody_deadline": "2026-12-03T13:41:45Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner-bound preference swarm of two: production engineering/adoption of physically validated decoder research (PackedWord16 per #2435; separable dense-anchor from #2391/#2422), respecting Codex reservations and #2428. Native siblings; no refill. native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 13:42Z.",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-03T11:41:45Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-03T11:41:45Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-03T11:42:06Z"
 }
