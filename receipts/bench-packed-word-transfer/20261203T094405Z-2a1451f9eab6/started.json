@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-packed-word-transfer/20261203T094405Z-2a1451f9eab6",
+ "branch": "bench/packed-word-transfer-run",
+ "eta": "2026-12-03T09:59:05Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-packed-word-transfer-20261203T094359Z.log",
+ "overdue_at": "2026-12-03T10:14:05Z",
+ "overrun_factor": 2,
+ "pin": "2a1451f9eab67e0df289fdc63340fd1726164ca7",
+ "recipe": "bench-packed-word-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-03T09:44:05Z"
+}
