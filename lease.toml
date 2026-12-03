@@ -10,5 +10,5 @@ programmes = ["decoder-composition"]
 question = "Does the separable inline LONG and PackedWord32 representation from #2434 improve paid physical i9 elapsed wall time over matched PackedWord16 and dense-anchor controls without primary harm versus shipped decoding at equal thread budgets?"
 draws_on = ["research/composition-probes/rle-certified-packed-direct-out/@afe34f05c8ab09468f70a4f1aac83824d0b38ccd", "research/composition-probes/zero-outq-forward-dense-anchor/@afe34f05c8ab09468f70a4f1aac83824d0b38ccd"]
 base = "afe34f05c8ab09468f70a4f1aac83824d0b38ccd"
-released = false
+released = true
 checkpoint = "research/packed32-long-physical-screen"
