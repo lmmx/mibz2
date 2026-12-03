@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-packed32-long-transfer/20261203T124037Z-1a3196ee3c50",
+ "bundle": "packed32-long-transfer/20261203T124042Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "e0bd104117479668ec0b5b9a8650a69994c1c979",
+ "head": "",
+ "outcome": "VOID: A/A geometric mean ratio differs by more than 3%; preserve all rows",
+ "repo": "lmmx/mibz2",
+ "run": "packed32-long-transfer/20261203T124042Z",
+ "schema": 1,
+ "sha256": "92fba938130bf05ee000892d5e9949e0d536138d8123c553bd7d0b7ce097dc39",
+ "size": 66504468
+}
