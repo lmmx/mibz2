@@ -21,4 +21,18 @@ has been made and no physical benefit is claimed.
 
 **Utility:** 2 | carries a prepared physical comparison through exact integration
 and its ordinary admission dependency.
-**Incidents:** none.
+**Further functional validation:** discovered the already installed shared Rust
+1.90 toolchain and built the unchanged standalone driver in release mode. All
+seven tests now pass, including concatenated complete output and malformed-input
+error parity. This is functional validation only; the frozen physical toolchain
+remains Rust 1.99.1.
+
+**Integration obstruction:** #2423's first head passed all applicable Actions but
+pre-commit.ci failed. Hosted logs were denied by the environment's HTTP proxy
+(incident 2026-12-03T085730Z-c47131.md). Independent exact CI-mode reproduction
+found the newly merged triage catalogue's 740 CRLF lines as the only whitespace
+failure. The separate minimal repair #2425 preserves every non-newline byte and
+has hosted pre-commit success. Its repaired master must be incorporated before
+this admission proceeds; no failed gate was waived or retried without a repair.
+
+**Incidents:** persisted 2026-12-03T085730Z-c47131.md on swarm/incidents.
