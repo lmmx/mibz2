@@ -139,6 +139,20 @@ dispatched pin `head` and each other registered role by name.
   `hold/` tag appeared or whose ready tag moved publishes `suspended.json` (reason `removed`,
   `held` or `moved`) once and stops being pending; it resumes only at the same pin.
 
+- Frontier reading (`frontier.py`, `bench/run_requests.py`): queue supply and `pin_has_evidence`
+  read receipts first through `evidence_state` and fall back to final archives only (a partial
+  bundle or a SHA recorded only as `base`/`baseline`/`reference` never counts). A pin whose newest
+  attempt is `recovery-required`, `superseded` or `malformed` is *consumed*: listed apart, neither
+  supply nor occupied capacity. Replenishment: nothing runnable is the existing pressure; only
+  started cooperative attempts pending attracts at most one short experiment; fresh supply beside
+  them, or an atomic pending run, attracts none; unknown attracts none. A run request may name an
+  investigation `PROGRAMME--SLUG` holding its own lease when the plan at the reviewed head
+  registers that investigation and its budget fits the investigation's receipt-charged spend.
+  A returned result names its registered purpose and investigation; only transfer confirmation
+  (or an unregistered historical run) points to C6 adoption. Findings rows citing
+  `receipts/<attempt>/` circulate in research conditions with that provenance; a batch receipt
+  alone stays partial, and receipts are never turned into findings automatically.
+
 ## 7. Scientific measurement interface (for `measure` plans)
 
 `bench/coop_measure.py` exposes `measure_batch(plan, index, remaining_seconds) -> dict` with

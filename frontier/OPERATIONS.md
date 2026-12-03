@@ -140,7 +140,9 @@ Every `just` recipe the maintainer runs on their own machine and sends results b
 turns. Standalone waiters use `AWAIT_SUBMIT_POLL` (also 60 seconds). A pinned
 `bench/cooperative/<recipe>.json` opts into the balanced demonstration driver described in
 [the batch contract](../bench/cooperative/README.md). It yields only after archiving a complete
-batch; at most one fresh recipe runs between resumed batch turns, with pending long jobs rotating. Missing publication is
+batch. A fresh recipe's first turn is admission and a pending attempt's turn is advancement, so fresh
+arrivals cannot starve pending work; between batches the shortest declared estimate goes first, with a
+pass-over bound, and pending attempts are rebuilt from their markers on restart (LIFECYCLE.md §6). Missing publication is
 recovery, never retry authority. No running copied runner is updated by a repository merge.
 Legacy experiments and release qualification retain their complete atomic execution.
 

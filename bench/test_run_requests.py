@@ -501,6 +501,150 @@ class Refusal(Fixture):
         self.refused("expired")
 
 
+class Investigation(Fixture):
+    """An investigation lease requests its own registered cooperative experiment (LIFECYCLE.md
+    section 3); every ordinary check still applies."""
+
+    INV = "demo-prog--paired"
+
+    def setUp(self):
+        super().setUp()
+        w = self.work
+        (w / "frontier" / "claims" / "demo-prog.toml").write_text(
+            'id = "demo-prog"\nstatus = "open"\nprogramme = true\n'
+        )
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "programme")
+        git(w, "push", "-q", "origin", "master")
+        self.set_lease(claim=self.INV)
+
+    def with_plan(self, **over):
+        plan = json.loads((HERE / "cooperative/plans/coop-policy-paired.json").read_text())
+        plan.update(investigation=self.INV, roles={"candidate": "c" * 40})
+        plan.update(over)
+        w = self.work
+        git(w, "checkout", "-q", BRANCH)
+        (w / "bench" / "cooperative").mkdir(exist_ok=True)
+        (w / "bench" / "cooperative" / f"{RECIPE}.json").write_text(json.dumps(plan))
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "register")
+        self.sha = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", BRANCH)
+        git(w, "checkout", "-q", "master")
+        self.api.prs[7]["head"]["sha"] = self.sha
+        self.api.reviews[7][0]["commit_id"] = self.sha
+        self.make_green(self.sha)
+
+    def spend(self, seconds):
+        """A cooperative attempt of the investigation with `seconds` of archived batch effort."""
+        w = self.work
+        attempt = f"receipts/{RECIPE}/20261126T100000Z-{'d' * 12}"
+        started = {"recipe": RECIPE, "pin": "d" * 40, "cooperative": True,
+                   "investigation": self.INV, "registration": "r", "batches": 4,
+                   "started_at": "2026-11-26T10:00:00Z"}
+        batch = {"index": 0, "registration": "r", "completeness": "partial",
+                 "effort_seconds": seconds}
+        tree = git(w, "mktree", input="".join(
+            f"100644 blob {git(w, 'hash-object', '-w', '--stdin', input=json.dumps(rec))}\t{name}\n"
+            for name, rec in (("started.json", started), ("batch-0000.json", batch))
+        ))
+        for part in reversed(attempt.split("/")):
+            tree = git(w, "mktree", input=f"040000 tree {tree}\t{part}\n")
+        commit = git(w, "commit-tree", tree, "-m", "receipts")
+        git(w, "push", "-qf", "origin", f"{commit}:refs/heads/evidence")
+
+    def outcome(self):
+        return [d for d in self.reconcile() if d.recipe == RECIPE][0]
+
+    def test_investigation_requests_its_own_registered_plan(self):
+        self.with_plan()
+        self.publish(claim=self.INV)
+        d = self.outcome()
+        self.assertEqual(d.outcome, "activated", d.reason)
+        self.assertEqual(self.tag(f"ready/{RECIPE}"), self.sha)
+
+    def test_plan_of_another_investigation_is_refused(self):
+        self.with_plan(investigation="demo-prog--other")
+        self.publish(claim=self.INV)
+        self.assertIn("registers", self.outcome().reason)
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_missing_or_inadmissible_plan_is_refused(self):
+        self.publish(claim=self.INV)
+        self.assertIn("no bench/cooperative", self.outcome().reason)
+        self.with_plan(purpose="adoption-qualification")
+        self.publish(claim=self.INV)
+        self.assertIn("stays atomic", self.outcome().reason)
+
+    def test_exhausted_investigation_budget_is_refused(self):
+        self.with_plan(investigation_budget_seconds=3000)
+        self.spend(1000)  # 1000 + 2400 > 3000
+        self.publish(claim=self.INV)
+        self.assertIn("does not fit", self.outcome().reason)
+        self.spend(500)  # 500 + 2400 <= 3000
+        self.assertEqual(self.outcome().outcome, "activated")
+
+    def test_investigation_of_a_non_programme_is_refused(self):
+        (self.work / "frontier" / "claims" / "demo-prog.toml").write_text(
+            'id = "demo-prog"\nstatus = "open"\n'
+        )
+        git(self.work, "commit", "-qam", "not a programme")
+        git(self.work, "push", "-q", "origin", "master")
+        self.with_plan()
+        self.publish(claim=self.INV)
+        self.assertIn("not a programme", self.outcome().reason)
+
+    def test_investigation_lease_of_another_session_is_refused(self):
+        self.with_plan()
+        self.set_lease(claim=self.INV, session="feedface0000")
+        self.publish(claim=self.INV)
+        self.assertIn("no live lease", self.outcome().reason)
+
+
+class ExactHeadEquivalence(Fixture):
+    """frontier/tools/ci_checks.py: the repository's own all-files pre-commit check at the
+    exact head stands in for pre-commit.ci, and for nothing else (#2426)."""
+
+    def equivalent(self, head=None):
+        runs = self.api.checks[self.sha]
+        runs["check_runs"].append({
+            "id": 50, "name": "pre-commit (all files)", "head_sha": head or self.sha,
+            "app": {"slug": "github-actions"}, "status": "completed", "conclusion": "success",
+            "check_suite": {"id": 1},
+        })
+        runs["total_count"] = len(runs["check_runs"])
+
+    def outcome(self):
+        return [d for d in self.reconcile() if d.recipe == RECIPE][0]
+
+    def test_equivalent_precommit_replaces_an_absent_external_status(self):
+        self.api.statuses[self.sha] = {"state": "pending", "total_count": 0, "statuses": []}
+        self.equivalent()
+        self.publish()
+        self.assertEqual(self.outcome().outcome, "activated")
+
+    def test_equivalent_precommit_replaces_a_failed_external_status(self):
+        self.api.statuses[self.sha] = {"state": "failure", "total_count": 1, "statuses": [
+            {"context": "pre-commit.ci - pr", "state": "failure"}]}
+        self.equivalent()
+        self.publish()
+        self.assertEqual(self.outcome().outcome, "activated")
+
+    def test_other_failed_status_still_refuses(self):
+        self.api.statuses[self.sha] = {"state": "failure", "total_count": 2, "statuses": [
+            {"context": "pre-commit.ci - pr", "state": "failure"},
+            {"context": "other", "state": "error"}]}
+        self.equivalent()
+        self.publish()
+        self.assertIn("commit status is failure", self.outcome().reason)
+
+    def test_equivalence_at_another_head_does_not_count(self):
+        self.api.statuses[self.sha] = {"state": "pending", "total_count": 0, "statuses": []}
+        self.equivalent(head="e" * 40)
+        self.publish()
+        self.assertIn("pre-commit.ci", self.outcome().reason)
+
+
 class Malformed(Fixture):
     def raw_request(self, text, recipe=RECIPE, name="0123456789ab"):
         blob = git(self.work, "hash-object", "-w", "--stdin", input=text)

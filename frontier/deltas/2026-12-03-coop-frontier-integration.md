@@ -1,0 +1,11 @@
+claim: coop-frontier-integration
+by: claude-code
+outcome: done
+evidence: frontier/tools/frontier.py, bench/run_requests.py, frontier/tools/research_conditions.py, tests/test_frontier.py (TestCooperativeLifecycleIntegration), bench/test_run_requests.py (Investigation, ExactHeadEquivalence), bench/cooperative/LIFECYCLE.md section 6
+
+**What was asked:** make the frontier consume the cooperative lifecycle: investigation-owned run requests, the exact-head CI equivalence, receipts-first evidence and supply, the five replenishment cases, purpose-based disposition, circulation of physical findings, and concise loop text.
+**What I found:** queue supply and `pin_has_evidence` read archives only and pooled every SHA in a bundle, so a `base` pin matched as a candidate and a partial batch bundle would count as evidence. The failed ColumnDirect attempt counted as outstanding supply. Run requests required a queue-owning claim and the external pre-commit status even when the exact-head all-files check had passed. A diagnostic PASS always pointed to C6 adoption.
+**What changed:** receipts are read first through `experiment_lifecycle.evidence_state`; archives are a final-only, role-aware fallback. A recovery-required, superseded or malformed attempt is *consumed*: listed apart as neither supply nor occupied capacity. A new queue state, `cooperative`, means only started cooperative attempts are pending; it attracts at most one short experiment. An investigation lease may request a ready signal for its own registered plan, within its receipt-charged budget, under every other existing check. `check_ci` uses `ci_checks.effective_status`. Returned results name their registered purpose and investigation, and only transfer confirmation or unregistered history points to C6. Findings that cite `receipts/<attempt>/` circulate with that provenance; a batch receipt alone stays partial.
+**What's next:** the acceptance claim cooperative-rd-lifecycle: a hermetic end-to-end test, then the physical demonstration on the workstation.
+**Caveats:** live `frontier.py workstation` now reads ColumnDirect as recovery-required rather than outstanding. No physical run. The run-request authority change and CI-gate change carry one independent review round (O2).
+**Incidents:** none
