@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-column-direct-transfer/20261203T112345Z-64702ceea98c",
+ "ended_at": "2026-12-03T11:31:50Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-column-direct-transfer-20261203T112340Z.log",
+ "outcome": "failed",
+ "pin": "64702ceea98cc99e9d9116c3ed947e8b225f805c",
+ "recipe": "bench-column-direct-transfer",
+ "schema": 1,
+ "started_at": "2026-12-03T11:23:45Z"
+}
