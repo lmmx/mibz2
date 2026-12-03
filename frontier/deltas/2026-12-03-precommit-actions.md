@@ -1,8 +1,9 @@
-# Equivalent pre-commit validation
-
 claim: precommit-actions
 by: codex
 outcome: partial
+evidence: tests/test_ci_checks.py
+
+# Equivalent pre-commit validation
 
 **What changed:** Test runs the configured all-files pre-commit-stage hooks on the actual candidate head, preserving pinned hook/tool bundles and ci.skip=ty. Existing typing and commit-message checks remain. Shared interpretation accepts only successful exact-head Actions equivalence for the named external pre-commit contexts; ordinary merge checks and continuations use it.
 **Evidence:** Seven regression cases cover outage/unexplained external status, genuine fallback failure, stale/untrusted/skipped/pending fallback, reruns and unrelated failures. The 38 continuation tests and four exact-head tests pass locally.

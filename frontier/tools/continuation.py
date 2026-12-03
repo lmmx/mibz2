@@ -927,6 +927,12 @@ def summarise_checks(runs, status, head=None):
     bad = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
     if any(r.get("conclusion") in bad for r in runs) or status.get("state") in ("failure", "error"):
         return "failure", at
+    if any(r.get("conclusion") not in {"success", "neutral", "skipped"} for r in runs):
+        return "pending", None
+    if status.get("state") not in {"success", "pending"}:
+        return "pending", None
+    if any(s.get("state") != "success" for s in status.get("statuses", [])):
+        return "pending", None
     if status.get("statuses") and status.get("state") == "pending":
         return "pending", None
     if not runs and not status.get("statuses"):
@@ -937,10 +943,15 @@ def summarise_checks(runs, status, head=None):
 def _live_read_checks(sha):
     repo = _repo_name()
     payload = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?filter=latest&per_page=100")
-    runs = payload["check_runs"]
-    if payload["total_count"] != len(runs):
-        raise ContinuationError("incomplete check metadata")
-    return summarise_checks(runs, _gh_json(f"repos/{repo}/commits/{sha}/status"), sha)
+    sys.path.insert(0, str(REPO / "frontier" / "tools"))
+    from ci_checks import complete_items
+    try:
+        runs = complete_items(payload, "check_runs")
+        status = _gh_json(f"repos/{repo}/commits/{sha}/status?per_page=100")
+        complete_items(status, "statuses")
+    except ValueError as exc:
+        raise ContinuationError(str(exc)) from exc
+    return summarise_checks(runs, status, sha)
 
 
 def _live_bundles(recipe):

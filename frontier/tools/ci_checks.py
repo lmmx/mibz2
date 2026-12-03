@@ -8,14 +8,31 @@ PRECOMMIT = "pre-commit (all files)"
 EXTERNAL = {"pre-commit.ci - pr", "pre-commit.ci - push"}
 
 
+def complete_items(payload, key):
+    """Refuse truncated or malformed GitHub collection metadata before judging it."""
+    if not isinstance(payload, dict):
+        raise ValueError(f"incomplete {key} metadata")
+    items = payload.get(key)
+    count = payload.get("total_count")
+    if (not isinstance(items, list) or type(count) is not int
+            or count != len(items) or not all(isinstance(item, dict) for item in items)):
+        raise ValueError(f"incomplete {key} metadata")
+    return items
+
+
 def latest_runs(runs):
     latest = {}
+    ambiguous = []
     for run in runs:
         key = (run.get("app") or {}).get("id"), run.get("name")
-        order = (run.get("started_at") or "", run.get("id") or 0)
-        if key not in latest or order > latest[key][0]:
+        order = run.get("id")
+        # GitHub IDs order creation; a newer queued attempt has no started_at.
+        # Without an ID retain every observation instead of hiding a blocker.
+        if type(order) is not int or order <= 0:
+            ambiguous.append(run)
+        elif key not in latest or order > latest[key][0]:
             latest[key] = order, run
-    return [run for _, run in latest.values()]
+    return [run for _, run in latest.values()] + ambiguous
 
 
 def equivalent_precommit(runs, head):
@@ -35,10 +52,19 @@ def effective_status(runs, status, head):
     Preserve all other statuses, including errors and unknown states. Do not turn
     a missing, stale, pending, skipped or failed fallback into a pass.
     """
+    # In-memory callers may omit transport metadata; whenever supplied it must
+    # agree. Live readers require total_count before reaching this function.
+    if "total_count" in status:
+        complete_items(status, "statuses")
+    if status.get("state") not in {"success", "failure", "error", "pending"}:
+        return status
+    if any(s.get("state") not in {"success", "failure", "error", "pending"}
+           for s in status.get("statuses", [])):
+        return status
     if not status.get("statuses") or not equivalent_precommit(runs, head):
         return status
     remaining = [s for s in status.get("statuses", []) if s.get("context") not in EXTERNAL]
     states = {s.get("state") for s in remaining}
     state = ("failure" if states & {"failure", "error"} else
              "pending" if states - {"success"} else "success")
-    return {**status, "statuses": remaining, "state": state}
+    return {**status, "statuses": remaining, "total_count": len(remaining), "state": state}

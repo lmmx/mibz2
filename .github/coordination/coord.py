@@ -71,11 +71,11 @@ def main(argv=None):
         if args.cmd == "checks" and out["ok"]:
             sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
             from frontier.tools.continuation import summarise_checks
+            from frontier.tools.ci_checks import complete_items
             payload = get(f"{API}/commits/{args.sha}/check-runs?filter=latest&per_page=100")
-            runs = payload["check_runs"]
-            if payload["total_count"] != len(runs):
-                raise ValueError("incomplete check metadata")
-            status = get(f"{API}/commits/{args.sha}/status")
+            runs = complete_items(payload, "check_runs")
+            status = get(f"{API}/commits/{args.sha}/status?per_page=100")
+            complete_items(status, "statuses")
             out["validation"] = summarise_checks(runs, status, args.sha)[0]
             out["ok"] = out["validation"] == "success"
     except (OSError, ValueError, KeyError) as e:
