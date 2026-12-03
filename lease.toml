@@ -1,0 +1,14 @@
+id = "decoder-composition--rle2-collapsed-huff-mtf-compose"
+holder = "antigravity"
+instance = "26252dfebd18d27d"
+session = "0bfdd2856101"
+claimed_at = "2026-12-03T09:12:56+00:00"
+expires = "2026-12-03T12:12:56+00:00"
+owned_paths = ["research/composition-probes/rle2-collapsed-huff-mtf-compose/"]
+mechanisms = ["rle2-collapsed-multisym-huff", "zero-rle2-branch-u128-mtf-compose"]
+programmes = ["decoder-composition"]
+question = "Can a 4 KiB/table L1d-resident RLE2-collapsing multi-symbol Huffman decoder (folding up to 5 RUNA/RUNB digits or run+literal or multi-literal per lookup across 50-symbol groups) composed with a #![forbid(unsafe_code)] zero-RLE2-branch u128 register-resident MTF + branchless 8B run-splat non-Open path and #2391 V2 dense-anchor slab-SIMD Open backend cut scan_p1 Ir, Bcm, and paid end-to-end 1T/2T CPU and wall time across Open and non-Open corpora (including text, records, random, runs, pattern, onebyte) with zero guard regressions, and justify a §2c physical i9 transfer screen?"
+draws_on = ["751d69dac94c33e12ef3c9896687599262cd2848:docs/journal/2026-12-03-composition-transfer/results.md", "751d69dac94c33e12ef3c9896687599262cd2848:research/composition-probes/denser-anchor-quadspell-cycle-pool", "751d69dac94c33e12ef3c9896687599262cd2848:research/composition-probes/packed-word-direct-slab-open"]
+checkpoint = "research/rle2-collapsed-huff-mtf-compose"
+base = "751d69dac94c33e12ef3c9896687599262cd2848"
+released = false
