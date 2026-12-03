@@ -1,6 +1,6 @@
 claim: packed-word-i9-transfer-screen
 by: codex
-outcome: done
+outcome: partial
 evidence: research/composition-probes/packed-word-physical-screen/READBACK.md
 
 Completed the one registered physical i9 run at exact #2424 pin
@@ -20,7 +20,9 @@ assessment against the shipped decoder with correctness/malformed/B5-if-unsafe,
 C6 and PERFORMANCE-POLICY gates; diagnostic transfer is not adoption.
 No source/registration/adapter changes, no duplicate experiment or rerun.
 The narrowed readback scope owns neither shared queue nor root Justfile;
-completed exact row retirement remains ordinary queue-owned work.
+completed exact row retirement remains ordinary queue-owned work. The card
+prospectively adds queue scope; first integrate, release and reacquire before
+retirement, then mark done. No current queue authority is inferred.
 
 Utility: 3 | closes the existing physical evidence obligation with verified results.
 
