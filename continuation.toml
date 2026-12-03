@@ -1,0 +1,11 @@
+action = "resume-recipe-integration"
+by = "codex"
+claim = "packed-word-i9-transfer-screen"
+critical = true
+declared_at = 1796288734
+dep = "hold-free:segmented-u24-i9-transfer"
+independent = false
+key = "packed-word-i9-transfer-screen--resume-recipe-integration"
+next = "Reacquire packed-word-i9-transfer-screen; merge repaired master c6cc263557 into #2424, recheck review and exact-head CI, integrate recipe then reacquire expanded queue scope for one frozen attempt and evidence readback."
+priority = 1
+state = "waiting"
