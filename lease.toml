@@ -1,7 +1,7 @@
 id = "packed-word-i9-transfer-screen"
 holder = "codex"
 instance = "9395d716d7ebe1e1"
-session = "58035a63bf0f"
+session = "53ac3c8575c1"
 claimed_at = "2026-12-03T08:52:41+00:00"
 expires = "2026-12-03T17:14:06+00:00"
 owned_paths = ["research/composition-probes/packed-word-physical-screen/", ".just/packed-word-transfer.just", "Justfile", "bench/workstation-queue.txt"]
@@ -9,7 +9,7 @@ mechanisms = ["packed-word-physical-wall-screen", "workstation-queue"]
 base = "f1305143b45f7908dfe1228e57b6df4bf294ed36"
 released = false
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2424
 pr_head = "b12027b0ab6c4e0a1722be7b5f6cdf2c0d91787f"
 provenance = "unattested"
