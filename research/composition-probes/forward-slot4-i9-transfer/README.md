@@ -14,7 +14,7 @@ python3 -m unittest discover -s research/composition-probes/forward-slot4-i9-tra
 
 Physical dispatch must use the existing workstation queue after the ordinary
 `forward-slot4-i9-transfer-run` claim is acquired and the shallow root recipe is
-integrated. `run.sh` makes one new result directory and bundles it through the
+integrated. The only root recipe wiring is `import "research/composition-probes/forward-slot4-i9-transfer/recipe.just"`. `run.sh` makes one new result directory and bundles it through the
 existing `bench/bundle.sh`; `screen.py OUT --score` reproduces a returned verdict.
 No manual workstation action or new runner is needed. Read `registration.md`.
 

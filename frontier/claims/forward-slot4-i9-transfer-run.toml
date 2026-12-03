@@ -8,7 +8,6 @@ status = "open"
 pr = 0
 owned_paths = [
   "research/composition-probes/forward-slot4-i9-transfer/",
-  ".just/forward-slot4-transfer.just",
   "Justfile",
   "bench/workstation-queue.txt",
 ]
@@ -30,7 +29,7 @@ compares the kernels alone, leaving the exact scheduling knee observable.
 """
 stop_test = """
 Freeze and review the existing registration and final code/input pins before data.
-Add the shallow Justfile import and recipe (bash the prepared run.sh), run existing
+Add the root Justfile import of the prepared recipe.just, run existing
 queue tests, and acquire legitimate queue ownership after overlapping holds release.
 Set ready/bench-forward-slot4-transfer at the exact reviewed green head through
 run-signal.yml; verify the remote tag and queue row. Read the one returned immutable
