@@ -22,6 +22,8 @@ import ".just/block-size-route.just"
 import ".just/forward-adopt-rescue.just"
 import ".just/pinned-trim-cliffs.just"
 
+import ".just/segmented-u24-transfer.just"
+
 default: clippy
 
 ci_opt := if env("PRE_COMMIT_HOME", "") != "" { "-ci" } else { "" }
