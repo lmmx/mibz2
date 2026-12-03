@@ -1,7 +1,7 @@
 claim: decoder-composition--a6a-v2-wall-screen
 by: codex
 outcome: done
-evidence: research/composition-probes/a6a-v2-wall-screen/REVIEW.md; authoritative recipe 2297850eaae62a8b5f2dd4482576d7299d5b40c6; withdrawn draft 79dfbb54f966e6177a35dd4c39546840e8f54fc9
+evidence: research/composition-probes/a6a-v2-wall-screen/REVIEW.md; authoritative recipe df5608c24a6eae300f07c24b71a89df0f0918086; withdrawn draft 79dfbb54f966e6177a35dd4c39546840e8f54fc9
 
 **Finding:** A6a V2 physical elapsed benefit remains unknown. The sole forward
 experiment is ordinary `a6a-v2-i9-screen`. Its source pins, primary/guard coverage,
@@ -11,9 +11,11 @@ full-byte parity, paid elapsed outcome and primary-harm veto are appropriate;
 **Resolved before readiness:** initial exact-head counterexamples showed heavy
 during-decode interference could produce valid TRANSFERS. The ordinary holder
 corrected machine-fact validation prospectively at 2297850e. Independent recheck:
-10 screen tests pass; original contamination cases and missing text/12 are VOID;
+12 final screen tests pass; contamination cases and missing text/12 are VOID;
 0.5% supported primary harm remains REGRESSES. Method/code review PROCEED for
-this one diagnostic after exact-head green checks and legitimate queue access.
+this one diagnostic at df5608c2 after exact-head green checks and queue access.
+The final Python and real-shell reuse tests also preserve prior outcome/console
+bytes and produce no replacement bundle; no measurement rule changed.
 
 **Duplication contained:** the ordinary run's expanded hold precedes this
 programme hold by nine seconds. Equivalent questions used different mechanism

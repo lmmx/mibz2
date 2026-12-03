@@ -87,3 +87,19 @@ remaining objection from this review. Freeze the actual green reviewed head as
 the ready pin and retain the exact bundle readback continuation. This disposition
 is not target transfer, production acceptance, an override of #2405 admission,
 or permission to bypass another holder's queue reservation.
+
+## Final recipe preservation check
+
+Final reviewed recipe head: `df5608c24a6eae300f07c24b71a89df0f0918086`.
+The intervening changes preserve prior attempts when either Python or the shell
+wrapper rejects reuse. Review of `dadb52d0` identified that the wrapper's EXIT
+trap could still copy a new console into an existing attempt; the final wrapper
+refuses existing output before logger/trap setup and reserves its single timestamp
+console with noclobber. The regression test executes the extracted real shell
+with a fixed date and confirms old outcome/console preservation and no new bundle.
+
+Independently ran all 12 final screen tests: pass. The exact diff from the prior
+review changes only output acquisition/preservation and its tests, without moving
+source pins, workloads, timing, validity limits or decision rules. **PROCEED applies
+to `df5608c24a6eae300f07c24b71a89df0f0918086`** subject to green exact-head checks
+and ordinary queue ownership; physical evidence and its readback remain pending.
