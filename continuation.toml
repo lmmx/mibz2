@@ -9,3 +9,6 @@ key = "decoder-composition--forward-slot4-screen"
 next = "Reacquire investigation forward-slot4-i9-transfer, verify and merge #2413 at this exact head. Then release and acquire forward-slot4-i9-transfer-run only after its queue path and workstation-queue mechanism are free. Import the prepared recipe.just, review, set exact ready/bench-forward-slot4-transfer and queue; read one immutable bundle."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "02b3a444e399"
+waiter_until = 1796258112
