@@ -2280,3 +2280,7 @@ bench-column-direct-transfer:
 # Frozen C1a deferred-OutQ physical comparison; source pins and shipped control included.
 bench-outq-init-transfer:
     bash research/composition-probes/zero-outq-forward-dense-anchor/physical.sh
+
+# Frozen C1a paid inline LONG and PackedWord32 physical transfer screen.
+bench-packed32-long-transfer:
+    bash research/composition-probes/packed32-long-physical-screen/physical.sh
