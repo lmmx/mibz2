@@ -7,4 +7,4 @@ expires = "2026-12-03T13:10:57+00:00"
 owned_paths = ["examples/ab.rs"]
 mechanisms = ["ab-throttle-counter-completeness"]
 base = "d1c2ab0c8d9d14f79607f5cf080a6cf3cfd9fc86"
-released = false
+released = true
