@@ -1,10 +1,10 @@
 id = "a6a-v2-screen-queue"
 holder = "codex"
 instance = "b8063662d1fa3340"
-session = "57ea35564cd4"
-claimed_at = "2026-12-03T09:46:41+00:00"
-expires = "2026-12-03T10:46:41+00:00"
+session = "d9e488a6fd63"
+claimed_at = "2026-12-03T10:13:51+00:00"
+expires = "2026-12-03T10:43:51+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "b51bedce0025f4c7bb798a8cf0acf475d92be39a"
-released = true
+base = "f8365ed9d6d14e827ca45718a2a85a5ffb16ce7f"
+released = false
