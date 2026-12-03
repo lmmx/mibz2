@@ -1,0 +1,11 @@
+action = "merge-packed-word-wall-adapter"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796256958
+dep = "pr:2412@bacabb34ee63c38cb1b9b6e1c3d249b4de00a7b3"
+independent = false
+key = "decoder-composition--merge-packed-word-wall-adapter"
+next = "Acquire investigation decoder-composition--packed-word-wall-adapter; review exact #2412 head and green checks, integrate under head-sha gates, then preserve the #2408 physical-screen handoff. No ready/queue action under this investigation."
+priority = 1
+state = "waiting"
