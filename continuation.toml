@@ -9,3 +9,6 @@ key = "outq-init-i9-transfer--read-evidence"
 next = "Acquire outq-init-i9-transfer, verify the immutable bundle digest and exact ready/source/input pins, reproduce physical.py --score at the frozen pin, record all matched/shipped primary, guard and RSS costs, then carry eligible port/adoption or frozen regression disposition through existing gates. Never rerun the consumed attempt."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-peer3"
+waiter_session = "peer3-outq-readback"
+waiter_until = 1796298420
