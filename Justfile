@@ -24,6 +24,8 @@ import ".just/pinned-trim-cliffs.just"
 import ".just/composition-transfer.just"
 import ".just/packed-word-transfer.just"
 
+import ".just/segmented-u24-transfer.just"
+
 default: clippy
 
 ci_opt := if env("PRE_COMMIT_HOME", "") != "" { "-ci" } else { "" }
