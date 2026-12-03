@@ -1,0 +1,13 @@
+id = "decoder-composition--column-direct-i9-screen"
+holder = "codex"
+instance = "7dae0649f961cd4a"
+session = "cb6cf86f34c0"
+claimed_at = "2026-12-03T00:12:21+00:00"
+expires = "2026-12-03T03:12:21+00:00"
+owned_paths = ["research/composition-probes/column-direct-i9-screen/"]
+mechanisms = ["column-direct-physical-wall-screen"]
+programmes = ["decoder-composition"]
+question = "Does the #2384 ColumnDirect text bailout retain paid end-to-end elapsed wall-time benefit on the physical i9 at 4/8/12 workers with primary and guard byte parity?"
+draws_on = ["c779fd72a3912ce81cb6998c4bbf37548521ce94:research/composition-probes/blockpair-fused-open-scan"]
+base = "c3e4b65ed1cccba3ecba34ef5eb9b8479f2582fd"
+released = false
