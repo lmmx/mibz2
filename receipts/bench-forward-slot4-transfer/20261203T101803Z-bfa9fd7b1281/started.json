@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-forward-slot4-transfer/20261203T101803Z-bfa9fd7b1281",
+ "branch": "bench/forward-slot4-transfer-run",
+ "eta": "2026-12-03T10:33:03Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-forward-slot4-transfer-20261203T101757Z.log",
+ "overdue_at": "2026-12-03T10:48:03Z",
+ "overrun_factor": 2,
+ "pin": "bfa9fd7b1281eaa2b27779917dec54ffbe05372a",
+ "recipe": "bench-forward-slot4-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-03T10:18:03Z"
+}
