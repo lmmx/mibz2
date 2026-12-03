@@ -8,11 +8,15 @@ claim = "packed32-long-i9-transfer"
 critical = false
 declared_at = 1796301236
 dep = "ref:refs/tags/ready/bench-packed32-long-transfer@1a3196ee3c5019f46bbd77bc61e0f8daea785802"
+disposed_at = 1796301480
+disposition = "#2459 recipe merged and exact ready tag verified at1a3196ee3c5019f46bbd77bc61e0f8daea785802; queue-only #2460 merged after eight queue tests and exact-head gates; first physical attempt queued with expect=25m"
 first_acquired_at = 1796301477
 independent = false
 key = "packed32-long-i9-transfer--ready-signal"
 last_detail = "refs/tags/ready/bench-packed32-long-transfer at pin (set time not authoritative)"
 next = "Verify ready tag, add queue-only row with expect=25m, then release hold while waiting for evidence"
+next_key = "packed32-long-i9-transfer--physical-readback"
+next_started_at = 1796301480
 priority = 1
 ready_observed = 1796301423
-state = "acquired"
+state = "done"
