@@ -9,3 +9,6 @@ key = "packed32-long-i9-transfer--ready-signal"
 next = "Verify ready tag, add queue-only row with expect=25m, then release hold while waiting for evidence"
 priority = 1
 state = "waiting"
+waiter_holder = "codex-peer3"
+waiter_session = "d21c8476a14e"
+waiter_until = 1796302149
