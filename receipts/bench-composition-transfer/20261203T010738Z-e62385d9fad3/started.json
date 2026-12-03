@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-composition-transfer/20261203T010738Z-e62385d9fad3",
+ "branch": "bench/composition-transfer",
+ "eta": "2026-12-03T01:32:38Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-composition-transfer-20261203T010732Z.log",
+ "overdue_at": "2026-12-03T01:57:38Z",
+ "overrun_factor": 2,
+ "pin": "e62385d9fad31e92b713fea80b89ea12656dbe40",
+ "recipe": "bench-composition-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-03T01:07:38Z"
+}
