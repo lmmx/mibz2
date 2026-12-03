@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-a6a-v2-screen/20261203T100538Z-df5608c24a6e",
+ "ended_at": "2026-12-03T10:11:29Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6a-v2-screen-20261203T100532Z.log",
+ "outcome": "failed",
+ "pin": "df5608c24a6eae300f07c24b71a89df0f0918086",
+ "recipe": "bench-a6a-v2-screen",
+ "schema": 1,
+ "started_at": "2026-12-03T10:05:38Z"
+}
