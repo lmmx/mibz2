@@ -1,7 +1,7 @@
 claim: dense-anchor-crossover
 by: codex
 outcome: partial
-evidence: docs/journal/2026-12-03-dense-anchor-crossover.md; #2391; #2422
+evidence: #2428; 8d9d17cd7e7e2fdf525b03bf6c52ebd9c6eefb0a; docs/journal/2026-12-03-dense-anchor-crossover.md; #2391; #2422
 
 **What was asked:** favour guarded low-thread adoption through existing crossover, dispatch calibration and release machinery.
 **What I found:** #2422's shipped-relative ratios are 0.821/0.931 at 1/4T and 1.079/1.180/1.227 at 8/10/12T. Intermediate counts and port performance remain unknown. Research T means T workers plus scanner and caller; production trims depend on placement. The research pool requires whole input, so directly wrapping it in BzReader would not preserve streaming/memory contracts.
