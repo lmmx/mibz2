@@ -1,0 +1,11 @@
+action = "publish-physical"
+by = "codex-peer3"
+claim = "segmented-u24-i9-transfer"
+critical = true
+declared_at = 1796289050
+dep = "merged:2415@953899813ebb0ff71750d8c6656870874d172696"
+independent = false
+key = "segmented-u24-i9-transfer--publish-physical"
+next = "Acquire the admitted claim queue/readback paths, verify no duplicate ready signal or evidence, publish ready/bench-segmented-u24-transfer at 953899813ebb0ff71750d8c6656870874d172696 and queue bench/segmented-u24-screen; read and digest-verify physical returned bundle under frozen registration."
+priority = 1
+state = "waiting"
