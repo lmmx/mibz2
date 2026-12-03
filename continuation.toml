@@ -1,0 +1,11 @@
+action = "integrate-zero-handover-adapter"
+by = "codex-peer6"
+claim = "decoder-composition"
+critical = true
+declared_at = 1796299381
+dep = "pr:2454@27cd26ac86737b8e56d1658409b8d0e3123fcbb9"
+independent = false
+key = "decoder-composition--integrate-zero-handover-adapter"
+next = "Reacquire or verify decoder-composition investigation zero-handover-i9-transfer (mechanism zero-handover-physical-transfer); check exact PR head and applicable checks, integrate safe diagnostic adapter under O1/O2, release investigation. Then acquire ordinary zero-handover-i9-transfer run scope before just hook, exact ready tag, queue and bundle readback."
+priority = 1
+state = "waiting"
