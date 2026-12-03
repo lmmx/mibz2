@@ -1,0 +1,11 @@
+action = "merge-packed-word-wall-adapter-exact"
+by = "codex"
+claim = "decoder-composition"
+critical = false
+declared_at = 1796256982
+dep = "pr:2412@bacabb344eeaa1f390b09ca6112b6b475bcb0ec5"
+independent = false
+key = "decoder-composition--merge-packed-word-wall-adapter-exact"
+next = "Acquire investigation decoder-composition--packed-word-wall-adapter; review exact #2412 head and green checks, integrate under head-sha gates, then preserve the #2408 physical-screen handoff. Corrects the superseded mistyped dependency on merge-packed-word-wall-adapter. No ready/queue action under this investigation."
+priority = 1
+state = "waiting"
