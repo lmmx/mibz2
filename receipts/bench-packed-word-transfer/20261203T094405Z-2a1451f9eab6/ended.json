@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-packed-word-transfer/20261203T094405Z-2a1451f9eab6",
+ "ended_at": "2026-12-03T09:59:06Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-packed-word-transfer-20261203T094359Z.log",
+ "outcome": "passed",
+ "pin": "2a1451f9eab67e0df289fdc63340fd1726164ca7",
+ "recipe": "bench-packed-word-transfer",
+ "schema": 1,
+ "started_at": "2026-12-03T09:44:05Z"
+}
