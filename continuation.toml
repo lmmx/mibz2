@@ -9,6 +9,3 @@ key = "decoder-composition--column-direct-admission"
 next = "Resume decoder-composition--blockpair-fused-open-scan, integrate exact #2416 after head checks, recheck ordinary admission count. Timed source287341f5 is reviewed via #2418 and Rust1.99.1 validated. Acquire admitted column-direct-i9-transfer; append .just/bench.just hook for existing transfer.sh; acquire queue ownership once composition-i9-transfer-screen releases; publish reviewed/green exact ready tag and expect=15m row, then exact evidence receipt/readback continuation. No target data yet."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "33c24bcddea7"
-waiter_until = 1796259016
