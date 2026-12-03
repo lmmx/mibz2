@@ -13,7 +13,7 @@
 #                   be on <branch>, checks it out (detached), then runs
 #                   `just submit <recipe>` once. So the branch may move on meanwhile.
 #   hold/<recipe>   stop without running anything.
-# It polls every 5 minutes, for at most --hours (default 8; 0 looks once and doesn't wait). Whatever the outcome (run passed,
+# It polls every minute, for at most --hours (default 8; 0 looks once and doesn't wait). Whatever the outcome (run passed,
 # run failed, hold, timeout or a refusal), it suspends afterwards, unless --no-suspend.
 # Nothing is written to the home directory itself. The waiter's state goes where the XDG
 # Base Directory spec puts state, under ${XDG_STATE_HOME:-~/.local/state}/<repo>/workstation/,
@@ -67,6 +67,8 @@ branch=${2:?$usage}
 shift 2
 suspend=1
 hours=8
+poll=${AWAIT_SUBMIT_POLL:-60}
+[[ $poll =~ ^[1-9][0-9]*$ ]] || { echo "AWAIT_SUBMIT_POLL must be positive seconds"; exit 2; }
 args=()
 while (($#)); do
   case $1 in
@@ -162,7 +164,7 @@ ready_commit() {  # the peeled commit if the tag is annotated, else the tag's ow
   echo "${peeled:-$plain}"
 }
 
-say "waiting for ready/$recipe or hold/$recipe on origin (every 5 min, up to ${hours} h); log $log"
+say "waiting for ready/$recipe or hold/$recipe on origin (every ${poll} s, up to ${hours} h); log $log"
 
 deadline=$(( $(date +%s) + hours * 3600 ))
 ready=""
@@ -174,10 +176,12 @@ while :; do
     ready=$(ready_commit "$refs")
   fi
   [[ -n "$ready" ]] && break
-  (( $(date +%s) + 300 <= deadline )) || break
-  sleep 300
+  (( $(date +%s) + poll <= deadline )) || break
+  sleep "$poll"
 done
 [[ -z "$ready" ]] && finish "TIMEOUT: no ready/$recipe after ${hours} h; nothing was run" 4
+[[ -z ${WORKSTATION_EXPECTED_PIN:-} || $ready == "$WORKSTATION_EXPECTED_PIN" ]] \
+  || finish "REFUSED: selected ready pin moved" 5
 say "ready/$recipe -> $ready"
 
 if [[ -n "$(git status --porcelain)" ]]; then
@@ -192,8 +196,16 @@ head=$(git rev-parse HEAD)
 [[ "$head" == "$ready" ]] || finish "REFUSED: HEAD is $head, not the ready commit $ready; nothing was run" 5
 
 # HOLD once more, just before the run.
-if refs=$(query) && grep -q "refs/tags/hold/$recipe\$" <<<"$refs"; then
+refs=$(query) || finish "REFUSED: unknown origin state before dispatch" 5
+[[ $(ready_commit "$refs") == "$ready" ]] || finish "REFUSED: ready pin moved before dispatch" 5
+if grep -q "refs/tags/hold/$recipe\$" <<<"$refs"; then
   finish "HOLD: hold/$recipe was set before the run started; nothing was run" 3
+fi
+if [[ -n ${WORKSTATION_EXPECTED_PIN:-} ]]; then
+  timeout 60 git fetch -q origin "${def_branch#origin/}" || finish "REFUSED: queue refresh failed" 5
+  git show "$def_branch:bench/workstation-queue.txt" | awk -v r="$recipe" -v b="$branch" -v expected="${WORKSTATION_QUEUE_ARGS:--}" \
+    '$1==r && $2==b {a="-"; for(k=3;k<=4 && k<=NF;k++) if($k ~ /^args=./) a=substr($k,6); if(a==expected) found=1} END {exit !found}'  \
+    || finish "REFUSED: selected queue row removed" 5
 fi
 # One run at a time on the machine: keep the lock a queue runner passed down (flock on the same
 # open file succeeds), else take it, held on fd 9 until this waiter exits.

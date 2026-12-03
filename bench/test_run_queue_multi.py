@@ -25,7 +25,7 @@ SCRIPTS = ("run-queue.sh", "await-submit.sh", "submit.sh", "bundle.sh")
 # just's stand-in: logs its arguments, its checkout and whether the machine lock was free to a
 # newcomer (it must not be: the runner holds it); exits 3 in a checkout under FAKE_JUST_FAIL
 FAKE_JUST = r"""#!/usr/bin/env python3
-import fcntl, json, os, sys
+import fcntl, json, os, sys, subprocess
 lock = os.path.join(os.environ["XDG_STATE_HOME"], "workstation", "queue.lock")
 with open(lock, "a") as f:
     try:
@@ -36,6 +36,9 @@ with open(lock, "a") as f:
 with open(os.environ["FAKE_LOG"], "a") as f:
     f.write(json.dumps({"call": "just", "args": sys.argv[1:], "cwd": os.getcwd(),
                         "lock_free": free}) + "\n")
+hook = os.environ.get("FAKE_AFTER_RUN")
+if hook:
+    subprocess.run(["bash", hook, sys.argv[2]], check=True)
 fail = os.environ.get("FAKE_JUST_FAIL")
 sys.exit(3 if fail and os.getcwd().startswith(fail) else 0)
 """
@@ -164,6 +167,66 @@ class MultiRepo(unittest.TestCase):
     def ran(self, repo, recipe):
         return (self.state / repo.name / "workstation" / "ran" / f"{recipe}-{repo.head}").is_dir()
 
+    def test_refresh_after_execution_removes_stale_work(self):
+        self.a.set_queue("first", "removed", "last")
+        self.a.ready("first", "removed", "last")
+        hook = self.tmp / "change.sh"
+        hook.write_text(
+            f'if [[ $1 == first ]]; then\ncd {self.a.dev}\n'
+            "sed -i '/^removed /d' bench/workstation-queue.txt\n"
+            "git add . && git commit -qm removal && git push -q origin HEAD:master\nfi\n"
+        )
+        r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(hook))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "first"), ("alpha", "last")])
+
+    def test_idle_poll_default_override_and_finite_wait(self):
+        clock = self.tmp / "clock"
+        clock.write_text("0")
+        fake = self.tmp / "bin"
+        real_date = shutil.which("date")
+        (fake / "date").write_text(
+            f'#!/bin/bash\nif [[ $1 == +%s ]]; then cat {clock}; else exec {real_date} "$@"; fi\n'
+        )
+        (fake / "sleep").write_text(
+            f'#!/bin/bash\necho "$1" >> {self.tmp}/sleeps\necho $(( $(cat {clock}) + $1 )) > {clock}\n'
+        )
+        for name in ("date", "sleep"):
+            (fake / name).chmod(0o755)
+        for override, expected in ((None, [60, 12]), (30, [30, 30, 12])):
+            clock.write_text("0")
+            sleeps = self.tmp / "sleeps"
+            sleeps.unlink(missing_ok=True)
+            extra = {} if override is None else {"RUN_QUEUE_POLL": str(override)}
+            r = self.run_queue("--repo", str(self.a.ws), "--wait", "0.02", **extra)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(list(map(int, sleeps.read_text().split())), expected)
+
+    def test_selected_pin_movement_refused_by_waiter(self):
+        self.a.set_queue("a1")
+        self.a.ready("a1")
+        r = subprocess.run(
+            ["bash", str(HERE / "await-submit.sh"), "a1", "master", "--no-suspend", "--hours", "0"],
+            cwd=self.a.ws, env={**self.env, "WORKSTATION_EXPECTED_PIN": "f" * 40},
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assertEqual(r.returncode, 5, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [])
+
+    def test_new_work_and_hold_observed_at_next_boundary(self):
+        self.a.set_queue("first", "held", "last")
+        self.a.ready("first", "held", "last")
+        hook = self.tmp / "arrive.sh"
+        hook.write_text(
+            f'if [[ $1 == first ]]; then\ncd {self.a.dev}\n'
+            "sed -i '/^last /i new master new measurement' bench/workstation-queue.txt\n"
+            "git add . && git commit -qm arrival && git push -q origin HEAD:master\n"
+            "git tag ready/new && git tag hold/held && git push -q origin --tags\nfi\n"
+        )
+        r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(hook))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "first"), ("alpha", "new"), ("alpha", "last")])
+
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")
         self.a.ready("a1", "a2", "a3")
@@ -220,8 +283,8 @@ class MultiRepo(unittest.TestCase):
         r = self.run_queue()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(len(self.calls("just")), 2)
-        self.assertIn("[alpha] bench-x: refused: not run", r.stdout)
-        self.assertIn("[beta] bench-x: refused: not run", r.stdout)
+        self.assertNotIn("bench-x: refused", r.stdout)
+        self.assertIn("attempted", r.stdout)
         # beta's tag moves: only beta runs again
         self.b.set_queue("bench-x")
         self.b.ready("bench-x")
