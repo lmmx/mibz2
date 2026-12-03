@@ -1,0 +1,11 @@
+action = "persist-readback"
+by = "codex-peer3"
+claim = "segmented-u24-i9-transfer"
+critical = true
+declared_at = 1796290682
+dep = "hold-free:forward-slot4-i9-transfer-run"
+independent = false
+key = "segmented-u24-i9-transfer--persist-readback"
+next = "Exact physical bundle already read: VOID from six A/A control failures; preserve verdict and all descriptive contrasts, retire only completed u24 queue row. Freshly acquire segmented-u24-i9-transfer when queue paths are free; never preempt a holder or repeat the run."
+priority = 1
+state = "waiting"
