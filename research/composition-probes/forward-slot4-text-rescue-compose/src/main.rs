@@ -56,6 +56,7 @@ fn bzip2_compress(raw: &[u8]) -> Vec<u8> {
     out.stdout
 }
 
+#[allow(clippy::write_with_newline)]
 fn cmd_gen_open(out_dir: &Path) {
     fs::create_dir_all(out_dir).expect("create out_dir");
 

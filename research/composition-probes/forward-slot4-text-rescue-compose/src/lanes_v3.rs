@@ -5,7 +5,7 @@
 //!    copy (`0 B` extra word-table heap, `+256 B` slab guard pad across 8 slabs).
 //! 2. `V2` (`walk_fwd_packed32`): `PackedWord32` (`[u8; 32]`, byte 31 = len in `1..=31` or `LONG32`)
 //!    + zero-`memcpy` inline 32-byte chunk `LONG` copy (zero `lens` array, single 32B `vmovdqu` for
-//!    `1..=31 B` words).
+//!      `1..=31 B` words).
 
 use crate::endpoint_p32::{long_bounds32, long_word32, INLINE32, LONG32};
 use openlf_decoupled_overlaid::endpoint_overlay::{long_word, INLINE, LONG};
@@ -30,6 +30,7 @@ pub fn fits(wide: bool, words: usize, m: u32, bits: u32, anchors: usize) -> bool
 
 #[derive(Default)]
 pub struct ArenaPadded {
+    #[allow(clippy::vec_box)]
     slabs: Vec<Box<[u8; SLAB_BUF]>>,
     chunk_seg: Vec<u8>,
     tails: Vec<u8>,
