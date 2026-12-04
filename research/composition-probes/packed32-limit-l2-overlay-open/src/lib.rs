@@ -233,7 +233,8 @@ mod tests {
             let expected = ship_decode(&c.bz2).expect("shipped decode");
             let exp_sha = sha256_hex(&expected);
             for &cfg in &arms {
-                let got1 = decode_vec_seq(&c.bz2, cfg).expect("seq decode");
+                let got1 = decode_vec_seq(&c.bz2, cfg)
+                    .unwrap_or_else(|e| panic!("seq decode corpus={} arm={}: {e:?}", c.name, cfg.label()));
                 assert_eq!(
                     sha256_hex(&got1),
                     exp_sha,
@@ -241,7 +242,9 @@ mod tests {
                     c.name,
                     cfg.label()
                 );
-                let got16 = decode_vec_cold16(&c.bz2, cfg).expect("cold16 decode");
+                let got16 = decode_vec_cold16(&c.bz2, cfg).unwrap_or_else(|e| {
+                    panic!("cold16 decode corpus={} arm={}: {e:?}", c.name, cfg.label())
+                });
                 assert_eq!(
                     sha256_hex(&got16),
                     exp_sha,
@@ -249,7 +252,9 @@ mod tests {
                     c.name,
                     cfg.label()
                 );
-                let got2 = decode_vec_pool(&c.bz2, 2, cfg).expect("pool 2T decode");
+                let got2 = decode_vec_pool(&c.bz2, 2, cfg).unwrap_or_else(|e| {
+                    panic!("pool 2T decode corpus={} arm={}: {e:?}", c.name, cfg.label())
+                });
                 assert_eq!(
                     sha256_hex(&got2),
                     exp_sha,
@@ -265,27 +270,27 @@ mod tests {
     fn adversarial_and_chimeric_fixtures_exact_parity() {
         let fixtures: Vec<(&str, Vec<u8>, Vec<u8>)> = vec![
             {
-                let (c, r) = build_alpha258_fixture();
+                let (r, c) = build_alpha258_fixture();
                 ("alpha258", c, r)
             },
             {
-                let (c, r) = build_cross_chunk_run_fixture();
+                let (r, c) = build_cross_chunk_run_fixture();
                 ("cross_chunk_run", c, r)
             },
             {
-                let (c, r) = build_multistream_fixture();
+                let (r, c) = build_multistream_fixture();
                 ("multistream", c, r)
             },
             {
-                let (c, r) = build_false_magic_stream();
+                let (r, c) = build_false_magic_stream();
                 ("false_magic", c, r)
             },
             {
-                let (c, r) = build_chimeric_open_to_random();
+                let (r, c) = build_chimeric_open_to_random();
                 ("chimeric_random", c, r)
             },
             {
-                let (c, r) = build_chimeric_open_to_text();
+                let (r, c) = build_chimeric_open_to_text();
                 ("chimeric_text", c, r)
             },
         ];
@@ -299,9 +304,11 @@ mod tests {
         for (name, comp, raw) in &fixtures {
             let exp = sha256_hex(raw);
             for &cfg in &arms {
-                let s = decode_vec_seq(comp, cfg).expect(name);
+                let s = decode_vec_seq(comp, cfg)
+                    .unwrap_or_else(|e| panic!("seq fixture {name} {}: {e:?}", cfg.label()));
                 assert_eq!(sha256_hex(&s), exp, "seq fixture {name} {}", cfg.label());
-                let p = decode_vec_pool(comp, 2, cfg).expect(name);
+                let p = decode_vec_pool(comp, 2, cfg)
+                    .unwrap_or_else(|e| panic!("pool fixture {name} {}: {e:?}", cfg.label()));
                 assert_eq!(sha256_hex(&p), exp, "pool fixture {name} {}", cfg.label());
             }
         }

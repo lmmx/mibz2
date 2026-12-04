@@ -674,7 +674,7 @@ fn spell_p32_cycle<const SLAB: usize, const DUAL2: bool>(
 ) -> Result<u32, PhaseBErr> {
     out.clear();
     let mut state = RleState::clean();
-    let mut crc = 0u32;
+    let mut crc = !0u32;
     let mut fill = 0usize;
     let mut flushed_bwt = 0usize;
     let slab = &mut meta.slab[..SLAB + SLAB_PAD];
@@ -766,7 +766,7 @@ fn spell_p32_cycle<const SLAB: usize, const DUAL2: bool>(
         if flushed_bwt != n {
             return Err(PhaseBErr::CorruptLen);
         }
-        return Ok(crc);
+        return Ok(!crc);
     }
 
     for &seg in cycle_segs {
@@ -837,7 +837,7 @@ fn spell_p32_cycle<const SLAB: usize, const DUAL2: bool>(
     if flushed_bwt != n {
         return Err(PhaseBErr::CorruptLen);
     }
-    Ok(crc)
+    Ok(!crc)
 }
 
 #[cold]
@@ -857,7 +857,7 @@ fn fallback_emit_p32_rle_crc(
     out.clear();
     let mask = (1u32 << bits) - 1;
     let mut state = RleState::clean();
-    let mut crc = 0u32;
+    let mut crc = !0u32;
     let mut fill = 0usize;
     let mut flushed_bwt = 0usize;
     let need_slab = MAX_SLAB_BYTES + SLAB_PAD;
@@ -910,7 +910,7 @@ fn fallback_emit_p32_rle_crc(
         kernels,
         true,
     ) {
-        Ok(()) => Ok(crc),
+        Ok(()) => Ok(!crc),
         Err(PhaseBErr::Rle(err)) => Err(err),
         Err(PhaseBErr::CorruptLen) => Ok(u32::MAX),
     }
