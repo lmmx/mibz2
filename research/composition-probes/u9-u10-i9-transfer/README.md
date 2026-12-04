@@ -1,0 +1,44 @@
+# decoder-composition--u9-u10-i9-transfer
+
+**Question (frozen 4 December 2026, before physical data; [PROTOCOL.md](PROTOCOL.md)):** on the
+physical i9-10900K, does #2499's U10 complete decoder (and U9) beat shipped default decoding in
+elapsed wall at equal total-thread budgets from 1 to 20 threads, with full-output parity, an A/A
+control, text and runs guards and peak RSS, and at which budget does its VM 1T/par2 gain stop
+transferring? Comparative development only: no default, port or adoption follows from it.
+
+Owner direction of 4 December 2026 (decisions, #2500): physical experimentation on the existing
+native cooperative runner does not wait for Podman housing.
+
+**Registration (one ready pin, three single-corpus recipes):** candidate source `9edca8f6` on
+`bench/u9-u10-transfer` (#2506: examples/ab.rs arms, the investigation's repaired probe copy in
+`probe/` and the in-tree guard corpora, all branch-only); recipes `bench/cooperative/bench-u9u10-wiki.json`,
+`-text.json`, `-runs.json` at the ready pin; scorer [score.py](score.py), frozen with the rule.
+
+## Record (append-only)
+
+- 2026-12-04: registered at ready pin `f3c93916` (#2506); queue rows on master. Not yet run.
+- 2026-12-04: **pre-physical validation on a 4-vCPU VM** (Rust 1.99.1, the pinned toolchain).
+  - *Exactness.* `AB_SHA256=1`, untimed: every arm (`mibz2-b3`, `zmcd-u10-b1`, `zmcd-u9-b1`,
+    `mibz2`, `zmcd-u10`) at 1, 4, 8, 10 and 20 threads gives the registered full SHA-256 on
+    Wikidata (`3f075e30…`, 209,700,196 B), text (`d28ec633…`) and runs (`6969ab7d…`)
+    ([data/vm_parity_sha256.txt](data/vm_parity_sha256.txt)). The timed harness also hashes
+    every byte of every run.
+  - *Liveness defect found and repaired.* #2499's pool loses a wakeup at termination when it
+    has more workers than in-flight slots (8): U10 hung at 12, 14, 16, 17 and 19 workers
+    ([data/vm_hang_before_repair.txt](data/vm_hang_before_repair.txt)); on the i9 it would hang
+    a batch at T >= 10 and stall the runner. The probe copy in `probe/` adds one `notify_all`
+    when the last job is taken; nothing else changes. After it, 1,080 decodes at 12, 16 and 20
+    threads of all three probe arms on all three corpora finish
+    ([data/vm_liveness_stress.txt](data/vm_liveness_stress.txt)).
+  - *Error-path defect found, scoped, not repaired.* On a truncated or bit-flipped Wikidata,
+    every arm reports the error (`Truncated`; `BlockCrc` with the same stored and computed
+    CRCs), and sequential U9/U10 emit exactly the shipped decoder's prefix. The parallel U9/U10
+    path, however, falls back by re-decoding sequentially *from the start* into a sink that has
+    already received the parallel prefix, so it emits 102-172 MB where shipped emits 52-86 MB.
+    The same fallback is taken for a false block magic in valid data (a worker error poisons
+    the pool), so U9/U10's parallel output contract is not byte-exact outside inputs like the
+    registered corpora. It cannot affect this experiment (full-output hashes are checked every
+    run), but any port must emit only past the already-delivered prefix. Recorded so it is not
+    mistaken for a measured property.
+  - The A/A and budget arms, recipe validation (`cooperative.validate`, `validate_measure`)
+    and the scorer on a synthetic complete grid pass. VM timings are interface checks only.
