@@ -1,0 +1,11 @@
+action = "ready-pin-green-ed523be4"
+by = "claude-code"
+claim = "decoder-composition--forward-slot4-parity-rescue-i9"
+critical = false
+declared_at = 1796413376
+dep = "pr:2502@ed523be4788e9b1ccb42374e09308ee2b9ce4257"
+independent = false
+key = "decoder-composition--forward-slot4-parity-rescue-i9--ready-pin-green-ed523be4"
+next = "review exact head, queue four rows on master, request ready/bench-fwd-slot4-parity-* at ed523be4"
+priority = 2
+state = "waiting"
