@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 8,
   "custodian": "087ec568685ccb01",
   "custody_deadline": "2026-12-04T02:46:10Z",
   "mode": "swarm",
-  "reason": "preference swarm 8 (shared preference: decoder research informed by early physical experimentation; verified hosted Antigravity devbox concurrent Rust headroom 8 of swarm_size 80; master 15b8d1b3) active after Peer 1 own-clone preflight; 8 requested, 8 started, 0 refused, no refill; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=8; bounded reactive join active, 0 wakeups armed",
+  "reason": "final: preference swarm 8 (shared preference: decoder research informed by early physical experimentation; master 15b8d1b3) interrupted at ~01:17Z (~30m after launch) by simultaneous hosted agent-runtime restart across all 8 peers (VM uptime 2:57, 6.5 GiB free RAM, 4 KiB swap; incident swarm/incidents:2026-12-04T011730Z-7d3f3f.md). 8 requested, 8 started, 0 refused, no refill or successor; 0 peer processes remain. All 8 peers reported native state unspecified with swarm.py depart --repo exit 1 (untracked crate/source files in 8/8 clones; local protocol commit b5453cef in Peer 1; pushed protocol commits 1a291753, 89096afa, eaf6655b in Peers 4, 6, 7) and 8 live non-overlapping decoder-composition leases left untouched on origin to expire 03:00Z-09:10Z UTC (packed32-limit-l2-overlay-open, zero-handover-header-routed-nonopen, packed-word-emitter-interaction, avx2-rle2-collapsed-huff-mtf-open, a6b-selective-intern-and-overlay-compose, l2-tiled-frontend-outq-compose, aos4-packed32-direct-tape-open, forward-slot4-text-rescue-compose). 0 peers killed/retired; all 8 clones preserved intact on disk. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=8; bounded reactive join closed, 0 wakeups armed",
   "requested": 49,
   "started": 8,
   "started_at": "2026-12-04T00:46:10Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 8,
-  "updated_at": "2026-12-04T00:47:42Z"
+  "updated_at": "2026-12-04T01:21:08Z"
 }
