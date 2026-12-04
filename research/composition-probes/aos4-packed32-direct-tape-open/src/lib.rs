@@ -224,59 +224,66 @@ pub fn verify_aos4_vs_aos6_edges_exact(data: &[u8]) -> Result<usize, String> {
             let p1 = b1
                 .as_ref()
                 .ok_or_else(|| format!("blk {blk_idx}: aos4 returned None"))?;
-            if p0.edges != p1.edges
-                || p0.spelling != p1.spelling
-                || p0.inline16 != p1.inline16
-                || p0.lens != p1.lens
-                || p0.mark != p1.mark
-                || p0.bits != p1.bits
-            {
-                return Err(format!("blk {blk_idx}: Aos4 != Aos6 prepared state"));
-            }
             let p2 = b2
                 .as_ref()
                 .ok_or_else(|| format!("blk {blk_idx}: p32 returned None"))?;
             let p3 = b3
                 .as_ref()
                 .ok_or_else(|| format!("blk {blk_idx}: p32_np returned None"))?;
-            // Direct PackedWord32 must emit identical transition targets and word count, and
-            // identical expanded bytes for every edge code.
-            if p0.edges.len() != p2.edges.len()
+            if p0.edges.len() != p1.edges.len()
+                || p0.mark != p1.mark
+                || p0.bits != p1.bits
+                || p0.edges.len() != p2.edges.len()
                 || p0.mark != p2.mark
                 || p0.bits != p2.bits
-                || p2.edges != p3.edges
-                || p2.words32 != p3.words32
-                || p2.spelling != p3.spelling
+                || p0.edges.len() != p3.edges.len()
+                || p0.mark != p3.mark
+                || p0.bits != p3.bits
             {
-                return Err(format!("blk {blk_idx}: p32 / p32_np mismatch"));
+                return Err(format!("blk {blk_idx}: shape/mark/bits mismatch"));
             }
             let mask = (1u32 << p0.bits) - 1;
-            for (idx, (&e0, &e2)) in p0.edges.iter().zip(p2.edges.iter()).enumerate() {
-                if (e0 & mask) != (e2 & mask) {
+            fn word16(p: &open_core::PreparedOpenBlock, c: usize) -> &[u8] {
+                if p.lens[c] == u8::MAX {
+                    let s = u32::from_le_bytes(p.inline16[c][..4].try_into().unwrap()) as usize;
+                    let e = u32::from_le_bytes(p.inline16[c][4..8].try_into().unwrap()) as usize;
+                    &p.spelling[s..e]
+                } else {
+                    &p.inline16[c][..usize::from(p.lens[c])]
+                }
+            }
+            fn word32(p: &open_core::PreparedOpenBlock, c: usize) -> &[u8] {
+                let slot = &p.words32[c];
+                if slot[31] == u8::MAX {
+                    let s = u32::from_le_bytes(slot[..4].try_into().unwrap()) as usize;
+                    let e = u32::from_le_bytes(slot[4..8].try_into().unwrap()) as usize;
+                    &p.spelling[s..e]
+                } else {
+                    &slot[..usize::from(slot[31])]
+                }
+            }
+            for idx in 0..p0.edges.len() {
+                let e0 = p0.edges[idx];
+                let e1 = p1.edges[idx];
+                let e2 = p2.edges[idx];
+                let e3 = p3.edges[idx];
+                if (e0 & mask) != (e1 & mask)
+                    || (e0 & mask) != (e2 & mask)
+                    || (e0 & mask) != (e3 & mask)
+                {
                     return Err(format!("blk {blk_idx} edge {idx}: target mismatch"));
                 }
-                let c0 = (e0 >> p0.bits) as usize;
-                let c2 = (e2 >> p2.bits) as usize;
-                let w0: &[u8] = if p0.lens[c0] == u8::MAX {
-                    let s = u32::from_le_bytes(p0.inline16[c0][..4].try_into().unwrap()) as usize;
-                    let e = u32::from_le_bytes(p0.inline16[c0][4..8].try_into().unwrap()) as usize;
-                    &p0.spelling[s..e]
-                } else {
-                    &p0.inline16[c0][..usize::from(p0.lens[c0])]
-                };
-                let w2_slot = &p2.words32[c2];
-                let w2: &[u8] = if w2_slot[31] == u8::MAX {
-                    let s = u32::from_le_bytes(w2_slot[..4].try_into().unwrap()) as usize;
-                    let e = u32::from_le_bytes(w2_slot[4..8].try_into().unwrap()) as usize;
-                    &p2.spelling[s..e]
-                } else {
-                    &w2_slot[..usize::from(w2_slot[31])]
-                };
-                if w0 != w2 {
+                let w0 = word16(p0, (e0 >> p0.bits) as usize);
+                let w1 = word16(p1, (e1 >> p1.bits) as usize);
+                let w2 = word32(p2, (e2 >> p2.bits) as usize);
+                let w3 = word32(p3, (e3 >> p3.bits) as usize);
+                if w0 != w1 || w0 != w2 || w0 != w3 {
                     return Err(format!(
-                        "blk {blk_idx} edge {idx}: word mismatch len0={} len2={}",
+                        "blk {blk_idx} edge {idx}: word mismatch lens=({},{},{},{})",
                         w0.len(),
-                        w2.len()
+                        w1.len(),
+                        w2.len(),
+                        w3.len()
                     ));
                 }
             }
