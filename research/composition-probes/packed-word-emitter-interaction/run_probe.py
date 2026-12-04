@@ -176,6 +176,7 @@ def parse_callgrind(cg_file: Path) -> tuple[dict[str, int], dict[str, dict[str, 
             return "construct_wire"
         return "other"
 
+    skip_call_cost = False
     with cg_file.open("r", encoding="utf-8", errors="replace") as f:
         for line in f:
             if line.startswith("events:"):
@@ -184,6 +185,7 @@ def parse_callgrind(cg_file: Path) -> tuple[dict[str, int], dict[str, dict[str, 
                 vals = [int(x) for x in line.split(":", 1)[1].strip().split()]
                 totals = dict(zip(events, vals))
             elif line.startswith("fn="):
+                skip_call_cost = False
                 rest = line[3:].strip()
                 m = re.match(r"\((\d+)\)\s*(.*)", rest)
                 if m:
@@ -193,7 +195,17 @@ def parse_callgrind(cg_file: Path) -> tuple[dict[str, int], dict[str, dict[str, 
                     cur_fn = fn_map.get(fid, "")
                 else:
                     cur_fn = rest
-            elif line and line[0].isdigit() or line.startswith("+") or line.startswith("-") or line.startswith("*"):
+            elif line.startswith("cfn="):
+                rest = line[4:].strip()
+                m = re.match(r"\((\d+)\)\s*(.*)", rest)
+                if m and m.group(2):
+                    fn_map[m.group(1)] = m.group(2)
+            elif line.startswith("calls="):
+                skip_call_cost = True
+            elif line and (line[0].isdigit() or line.startswith("+") or line.startswith("-") or line.startswith("*")):
+                if skip_call_cost:
+                    skip_call_cost = False
+                    continue
                 parts = line.split()
                 if len(parts) >= 2 and events:
                     b = bucket(cur_fn)
