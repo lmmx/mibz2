@@ -19,9 +19,10 @@ use mibz2::block::Symbols;
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{mtf, Kernels};
 
-/// One chain's list: bytes 0..16 in `head` (byte 0 the front), 16..256 in `tail[16..]`
+/// One chain's list (v2): bytes 0..8 in `head` (byte 0 the front), 8..256 in `tail[8..]`
+/// (v1, at f915fc8bb9, kept 16 bytes in a `u128`)
 struct List {
-    head: u128,
+    head: u64,
     tail: [u8; 256],
 }
 
@@ -31,9 +32,9 @@ impl List {
         for (i, t) in tail.iter_mut().enumerate() {
             *t = i as u8;
         }
-        let mut head = 0u128;
-        for i in 0..16u32 {
-            head |= (i as u128) << (8 * i);
+        let mut head = 0u64;
+        for i in 0..8u32 {
+            head |= (i as u64) << (8 * i);
         }
         List { head, tail }
     }
@@ -46,25 +47,25 @@ impl List {
     /// move index `nn` to the front, returning its byte
     #[inline(always)]
     fn take(&mut self, nn: usize) -> u8 {
-        if nn < 16 {
+        if nn < 8 {
             let sh = 8 * nn as u32;
             let v = (self.head >> sh) as u8;
-            let low = (1u128 << sh) - 1;
-            let hi = ((!0u128) << sh) << 8;
-            self.head = (self.head & hi) | ((self.head & low) << 8) | v as u128;
+            let low = (1u64 << sh) - 1;
+            let hi = ((!0u64) << sh) << 8;
+            self.head = (self.head & hi) | ((self.head & low) << 8) | v as u64;
             v
         } else {
             let v = self.tail[nn];
-            self.tail.copy_within(16..nn, 17);
-            self.tail[16] = (self.head >> 120) as u8;
-            self.head = (self.head << 8) | v as u128;
+            self.tail.copy_within(8..nn, 9);
+            self.tail[8] = (self.head >> 56) as u8;
+            self.head = (self.head << 8) | v as u64;
             v
         }
     }
 
     fn bytes(&self) -> [u8; 256] {
         let mut out = self.tail;
-        for (i, o) in out.iter_mut().enumerate().take(16) {
+        for (i, o) in out.iter_mut().enumerate().take(8) {
             *o = (self.head >> (8 * i)) as u8;
         }
         out
@@ -80,6 +81,8 @@ struct Chain {
     run: u32,
     weight: u32,
     done: bool,
+    /// deferred runs (output offset, length, slot), the symbolic chain's only
+    runs: Vec<(u32, u32, u8)>,
 }
 
 impl Chain {
@@ -92,12 +95,31 @@ impl Chain {
             run: 0,
             weight: 1,
             done: i >= end,
+            runs: Vec::new(),
         }
+    }
+
+    #[inline(always)]
+    fn flush<const DEFER: bool>(
+        &mut self,
+        map: &[u8; 256],
+        out: &mut [u8],
+        counts: &mut [u32; 256],
+    ) {
+        let c = map[self.list.front() as usize];
+        let r = self.run as usize;
+        if DEFER {
+            self.runs.push((self.p as u32, self.run, c));
+        } else {
+            out[self.p..self.p + r].fill(c);
+        }
+        counts[c as usize] += self.run;
+        self.p += r;
     }
 
     /// one symbol; `map` names a list byte's output byte (identity for a symbolic chain)
     #[inline(always)]
-    fn step(
+    fn step<const DEFER: bool>(
         &mut self,
         syms: &[u16],
         eob: u16,
@@ -112,11 +134,7 @@ impl Chain {
             self.weight <<= 1;
         } else {
             if self.run != 0 {
-                let c = map[self.list.front() as usize];
-                let r = self.run as usize;
-                out[self.p..self.p + r].fill(c);
-                counts[c as usize] += self.run;
-                self.p += r;
+                self.flush::<DEFER>(map, out, counts);
                 self.run = 0;
                 self.weight = 1;
             }
@@ -134,11 +152,7 @@ impl Chain {
             // a chain ending on a run flushes it (the first chain never does: it ends on a
             // literal by the split rule)
             if self.run != 0 {
-                let c = map[self.list.front() as usize];
-                let r = self.run as usize;
-                out[self.p..self.p + r].fill(c);
-                counts[c as usize] += self.run;
-                self.p += r;
+                self.flush::<DEFER>(map, out, counts);
                 self.run = 0;
             }
             self.done = true;
@@ -196,12 +210,17 @@ fn one(b: &Symbols, ll: &mut Vec<u8>, counts: &mut [u32; 256]) -> usize {
     ll.resize(total, 0);
     let mut a = Chain::new(0, syms.len());
     while !a.done {
-        a.step(syms, b.eob, &b.seq_to_unseq, ll, counts);
+        a.step::<false>(syms, b.eob, &b.seq_to_unseq, ll, counts);
     }
     a.p
 }
 
-fn two(b: &Symbols, ll: &mut Vec<u8>, counts: &mut [u32; 256], fallbacks: &mut usize) -> usize {
+fn two<const INTERLEAVE: bool>(
+    b: &Symbols,
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+    fallbacks: &mut usize,
+) -> usize {
     let syms = &b.syms[..];
     *counts = [0; 256];
     let (h, len_a) = plan(syms, b.eob);
@@ -212,7 +231,7 @@ fn two(b: &Symbols, ll: &mut Vec<u8>, counts: &mut [u32; 256], fallbacks: &mut u
         *fallbacks += 1;
         let mut a = Chain::new(0, syms.len());
         while !a.done {
-            a.step(syms, b.eob, &b.seq_to_unseq, ll, counts);
+            a.step::<false>(syms, b.eob, &b.seq_to_unseq, ll, counts);
         }
         return a.p;
     }
@@ -221,15 +240,15 @@ fn two(b: &Symbols, ll: &mut Vec<u8>, counts: &mut [u32; 256], fallbacks: &mut u
     let mut a = Chain::new(0, h);
     let mut c = Chain::new(h, syms.len());
     // interleaved: both chains while both run, then the longer one alone
-    while !a.done && !c.done {
-        a.step(syms, b.eob, &b.seq_to_unseq, out_a, counts);
-        c.step(syms, b.eob, &IDENT, out_b, &mut counts_b);
+    while INTERLEAVE && !a.done && !c.done {
+        a.step::<false>(syms, b.eob, &b.seq_to_unseq, out_a, counts);
+        c.step::<true>(syms, b.eob, &IDENT, out_b, &mut counts_b);
     }
     while !a.done {
-        a.step(syms, b.eob, &b.seq_to_unseq, out_a, counts);
+        a.step::<false>(syms, b.eob, &b.seq_to_unseq, out_a, counts);
     }
     while !c.done {
-        c.step(syms, b.eob, &IDENT, out_b, &mut counts_b);
+        c.step::<true>(syms, b.eob, &IDENT, out_b, &mut counts_b);
     }
     // the rename: slot -> the first chain's final list -> the block's byte
     let fin = a.list.bytes();
@@ -237,7 +256,18 @@ fn two(b: &Symbols, ll: &mut Vec<u8>, counts: &mut [u32; 256], fallbacks: &mut u
     for (m, &f) in map.iter_mut().zip(fin.iter()) {
         *m = b.seq_to_unseq[f as usize];
     }
-    for x in out_b[..c.p].iter_mut() {
+    // literals between deferred runs renamed in place; each run filled with its renamed slot
+    let mut at = 0usize;
+    for &(off, len, slot) in &c.runs {
+        let off = off as usize;
+        for x in out_b[at..off].iter_mut() {
+            *x = map[*x as usize];
+        }
+        let e = off + len as usize;
+        out_b[off..e].fill(map[slot as usize]);
+        at = e;
+    }
+    for x in out_b[at..c.p].iter_mut() {
         *x = map[*x as usize];
     }
     for (s, &n) in counts_b.iter().enumerate() {
@@ -259,11 +289,8 @@ fn main() {
 
     let mut blocks = Vec::new();
     let mut sc = Scanner::new(SliceSource(&data));
-    loop {
-        match sc.next(Vec::new()).expect("scan") {
-            Event::Block { symbols, .. } => blocks.push(symbols),
-            Event::Done => break,
-        }
+    while let Event::Block { symbols, .. } = sc.next(Vec::new()).expect("scan") {
+        blocks.push(symbols);
     }
     let nsyms: usize = blocks.iter().map(|b| b.syms.len()).sum();
 
@@ -274,12 +301,33 @@ fn main() {
     let mut chunk_b_bytes = 0usize;
     let mut chunk_b_syms = 0usize;
     let mut exact = 0usize;
+    let (mut lit, mut lt8, mut lt16, mut lt32) = (0usize, 0usize, 0usize, 0usize);
+    for b in &blocks {
+        for &s in &b.syms {
+            if s >= 2 && s != b.eob {
+                let nn = (s - 1) as usize;
+                lit += 1;
+                lt8 += (nn < 8) as usize;
+                lt16 += (nn < 16) as usize;
+                lt32 += (nn < 32) as usize;
+            }
+        }
+    }
+    println!(
+        "literal indices {} share <8 {:.4} <16 {:.4} <32 {:.4}",
+        lit,
+        lt8 as f64 / lit as f64,
+        lt16 as f64 / lit as f64,
+        lt32 as f64 / lit as f64
+    );
     for b in &blocks {
         let n0 = mtf::mtf(b, &mut ll0, &mut c0, k).expect("ship");
         let n1 = one(b, &mut ll1, &mut c1);
         assert!(n0 == n1 && ll0 == ll1 && c0 == c1, "one differs");
-        let n2 = two(b, &mut ll1, &mut c1, &mut fallbacks);
+        let n2 = two::<true>(b, &mut ll1, &mut c1, &mut fallbacks);
         assert!(n0 == n2 && ll0 == ll1 && c0 == c1, "two differs");
+        let n3 = two::<false>(b, &mut ll1, &mut c1, &mut 0);
+        assert!(n0 == n3 && ll0 == ll1 && c0 == c1, "two-seq differs");
         let (h, la) = plan(&b.syms, b.eob);
         out_bytes += n0;
         chunk_b_bytes += n0 - la;
@@ -287,19 +335,20 @@ fn main() {
         exact += 1;
     }
 
-    let names = ["ship", "one", "two"];
-    let mut t = vec![Vec::new(); 3];
+    let names = ["ship", "one", "two", "twoseq"];
+    let mut t = vec![Vec::new(); 4];
     let mut fb = 0usize;
     for r in 0..rounds {
-        for a in 0..3 {
-            let arm = (a + r) % 3;
+        for a in 0..4 {
+            let arm = (a + r) % 4;
             let mut sum = 0.0;
             for b in &blocks {
                 let st = Instant::now();
                 let n = match arm {
                     0 => mtf::mtf(b, &mut ll0, &mut c0, k).unwrap(),
                     1 => one(b, &mut ll0, &mut c0),
-                    _ => two(b, &mut ll0, &mut c0, &mut fb),
+                    2 => two::<true>(b, &mut ll0, &mut c0, &mut fb),
+                    _ => two::<false>(b, &mut ll0, &mut c0, &mut 0),
                 };
                 sum += st.elapsed().as_secs_f64();
                 std::hint::black_box((n, &ll0, &c0));
@@ -307,7 +356,10 @@ fn main() {
             t[arm].push(sum * 1e3);
         }
     }
-    let mins: Vec<f64> = t.iter().map(|v| v.iter().cloned().fold(f64::MAX, f64::min)).collect();
+    let mins: Vec<f64> = t
+        .iter()
+        .map(|v| v.iter().cloned().fold(f64::MAX, f64::min))
+        .collect();
     let meds: Vec<f64> = t.iter_mut().map(|v| median(v)).collect();
     println!(
         "blocks {} symbols {} out {} exact {} fallbacks {} chunk2 bytes {:.3} syms {:.3}",
@@ -319,8 +371,11 @@ fn main() {
         chunk_b_bytes as f64 / out_bytes as f64,
         chunk_b_syms as f64 / nsyms as f64
     );
-    for i in 0..3 {
-        println!("{:5} median {:9.3} ms  min {:9.3} ms", names[i], meds[i], mins[i]);
+    for i in 0..4 {
+        println!(
+            "{:5} median {:9.3} ms  min {:9.3} ms",
+            names[i], meds[i], mins[i]
+        );
     }
     println!(
         "two/one median {:.4}  two/ship median {:.4}  one/ship median {:.4}",
@@ -328,20 +383,28 @@ fn main() {
         meds[2] / meds[0],
         meds[1] / meds[0]
     );
+    println!(
+        "twoseq/one median {:.4}  two/twoseq median {:.4}",
+        meds[3] / meds[1],
+        meds[2] / meds[3]
+    );
     if let Some(path) = args.get(3) {
-        let rows: Vec<String> = (0..3)
+        let rows: Vec<String> = (0..4)
             .map(|i| {
                 format!(
                     "\"{}\": {{\"median_ms\": {:.4}, \"min_ms\": {:.4}, \"rounds_ms\": [{}]}}",
                     names[i],
                     meds[i],
                     mins[i],
-                    t[i].iter().map(|x| format!("{x:.4}")).collect::<Vec<_>>().join(", ")
+                    t[i].iter()
+                        .map(|x| format!("{x:.4}"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
                 )
             })
             .collect();
         let json = format!(
-            "{{\"file\": \"{}\", \"blocks\": {}, \"symbols\": {}, \"out_bytes\": {}, \"exact_blocks\": {}, \"fallbacks\": {}, \"chunk2_byte_share\": {:.5}, \"chunk2_sym_share\": {:.5}, \"rounds\": {}, \"avx2\": {}, {}}}\n",
+            "{{\"file\": \"{}\", \"blocks\": {}, \"symbols\": {}, \"out_bytes\": {}, \"exact_blocks\": {}, \"fallbacks\": {}, \"chunk2_byte_share\": {:.5}, \"chunk2_sym_share\": {:.5}, \"rounds\": {}, \"avx2\": {}, \"version\": \"v2\", \"literal_indices\": {}, \"share_lt8\": {:.5}, \"share_lt16\": {:.5}, \"share_lt32\": {:.5}, {}}}\n",
             args[1],
             blocks.len(),
             nsyms,
@@ -352,6 +415,10 @@ fn main() {
             chunk_b_syms as f64 / nsyms as f64,
             rounds,
             k.avx2(),
+            lit,
+            lt8 as f64 / lit as f64,
+            lt16 as f64 / lit as f64,
+            lt32 as f64 / lit as f64,
             rows.join(", ")
         );
         std::fs::write(path, json).unwrap();
