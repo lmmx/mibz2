@@ -11,4 +11,4 @@ question = "Does phase-decoupling Huffman LUT decoding (16-24 KiB) from AVX2 MTF
 draws_on = ["cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-outq-forward-dense-anchor", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/denser-anchor-quadspell-cycle-pool", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-handover-high-concurrency-pipeline", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/fused-scan-mtf", "cf19d5d62a0558e5f946f142367d1971f27d6026:docs/journal/2026-12-03-composition-transfer/results.md"]
 checkpoint = "research/l2-tiled-frontend-outq-compose"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
-released = false
+released = true
