@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "fcb2b49a2541781b",
   "custody_deadline": "2026-12-04T21:24:49Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 requested by owner; target 6 (owner bound, below configured 49). Shared preference: early physical i9-10900K transfer experiments of 4 Dec Antigravity compositions (#2483-#2490, #2499: U9/U10, cycle-tape emission, Forward Slot4 route-parity rescue) via bounded schema-2 cooperative recipes on the existing native runner; Podman deployment not a prerequisite (owner direction, decisions PR #2500). No refill or successor.",
+  "reason": "Preference swarm 6: all 6 native siblings started, no refusal. Shared preference: early physical i9 transfer of 4 Dec compositions on existing native runner (Podman not prerequisite; decisions PR #2500). Native archives=0; verified terminal retirements=0; outstanding custody=6. No refill.",
   "requested": 6,
-  "started": null,
+  "started": 6,
   "started_at": "2026-12-04T19:24:49Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-04T19:24:55Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-04T19:25:42Z"
 }
