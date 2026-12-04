@@ -64,7 +64,7 @@ arm/`cte-s0` with its two-sided 95% t-interval; median CPU-seconds and peak-RSS 
 ratios.
 
 - **A/A validity:** a cell is valid iff `cte-s0b/cte-s0`'s interval contains 1 and its mean is
-  within ±2.0%. An invalid primary cell voids every candidate's verdict (no repeat of an
+  within ±3.0% (the bound the earlier i9 transfer screens used). An invalid primary cell voids every candidate's verdict (no repeat of an
   unchanged grid; the next step would be a redesigned experiment).
 - **Cell class:** WIN if the upper bound < 0.99; HARM if the lower bound > 1.01; else NEUTRAL.
 - **Verdict per candidate**, on the four Wikidata cells:
