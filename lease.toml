@@ -11,4 +11,4 @@ question = "Does a native two-chain interleaved symbolic MTF/RLE2 decode of one 
 draws_on = ["decoder-composition--mtf-symbolic-chunks@d53b92441864e8d89f37721c444718e632a31003"]
 checkpoint = "work"
 base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
-released = false
+released = true
