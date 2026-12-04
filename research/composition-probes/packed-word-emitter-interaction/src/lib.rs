@@ -37,11 +37,12 @@ fn decode_with<I: InverseBwt + 'static>(
     out_sink: &mut dyn FnMut(&[u8]),
 ) -> io::Result<(usize, usize)> {
     let input = io::Cursor::new(Arc::clone(data));
-    let mut reader = if threads == 1 {
-        BzReader::parallel_workers_with::<I>(input, 1, 4, Kernels::detect())
-    } else {
-        BzReader::parallel_lazy_as::<I>(input, threads)
-    };
+    let mut reader = BzReader::parallel_workers_with::<I>(
+        input,
+        threads,
+        4 * threads.max(1),
+        Kernels::detect(),
+    );
     let workers = reader.parallel_decoder().unwrap().threads();
     let mut buf = vec![0u8; 1 << 20];
     let mut total = 0usize;
