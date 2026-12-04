@@ -11,4 +11,4 @@ question = "Isolate the exact emitter x word-representation interaction behind P
 draws_on = ["cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/packed-word-physical-screen/READBACK.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:frontier/deltas/2026-12-03-packed-word16-production-port-stop.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/rle-certified-packed-direct-out/findings.tsv", "cf19d5d62a0558e5f946f142367d1971f27d6026:src/open/lanes.rs"]
 checkpoint = "exp/packed-word-emitter-interaction"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
-released = false
+released = true
