@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-a6b-aos6fp-ship-i9-v1/20261204T203251Z-e77fb2fdce55",
+ "batch_seconds": 600,
+ "batches": 4,
+ "branch": "master",
+ "budget_seconds": 900,
+ "cooperative": true,
+ "eta": "2026-12-04T20:42:51Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--a6b-aos6fp-ship-i9",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6b-aos6fp-ship-i9-v1-20261204T203244Z.log",
+ "overdue_at": "2026-12-04T20:52:51Z",
+ "overrun_factor": 2,
+ "pin": "e77fb2fdce554ea14c62718e7154f195135557be",
+ "purpose": "comparative-development",
+ "recipe": "bench-a6b-aos6fp-ship-i9-v1",
+ "registration": "544be221032181d66d55db3cef762da7967075607fc29c8a0a56712ad464cbaa",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+ },
+ "schema": 1,
+ "started_at": "2026-12-04T20:32:51Z"
+}
