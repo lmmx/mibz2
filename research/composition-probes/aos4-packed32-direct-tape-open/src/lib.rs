@@ -115,15 +115,16 @@ pub fn decode_arm_seq_sink<F: FnMut(&[u8])>(
 
 pub fn decode_arm_par_sink<F: FnMut(&[u8])>(
     kind: ArmKind,
-    data: &[u8],
+    data: &std::sync::Arc<[u8]>,
     threads: usize,
     mut sink: F,
 ) -> Result<Option<PipelineStats>, ErrorKind> {
     match kind {
         ArmKind::Ship => {
-            use std::io::Read;
+            use std::io::{Cursor, Read};
             let mut out = Vec::new();
-            let mut r = mibz2::BzReader::parallel(data, threads);
+            let mut r =
+                mibz2::BzReader::parallel(Cursor::new(std::sync::Arc::clone(data)), threads);
             r.read_to_end(&mut out).map_err(io_to_errorkind)?;
             sink(&out);
             Ok(None)
@@ -320,6 +321,7 @@ mod tests {
             total_open += n_open;
 
             let expected = ref_decode(&c.bz2).expect("ref decode");
+            let bz2_arc: std::sync::Arc<[u8]> = std::sync::Arc::from(c.bz2.as_slice());
             for &(name, kind) in ARMS {
                 if kind == ArmKind::Ship {
                     continue;
@@ -335,7 +337,7 @@ mod tests {
                 assert_eq!(got16, expected, "cold16 mismatch {name} on {}", c.name);
 
                 let mut got2 = Vec::new();
-                decode_arm_par_sink(kind, &c.bz2, 2, |ch| got2.extend_from_slice(ch))
+                decode_arm_par_sink(kind, &bz2_arc, 2, |ch| got2.extend_from_slice(ch))
                     .unwrap_or_else(|e| panic!("par2 {name} on {} failed: {e:?}", c.name));
                 assert_eq!(got2, expected, "par2 mismatch {name} on {}", c.name);
             }
@@ -351,6 +353,7 @@ mod tests {
             concat.extend_from_slice(&c.bz2);
         }
         let expected = ref_decode(&concat).expect("ref concat");
+        let concat_arc: std::sync::Arc<[u8]> = std::sync::Arc::from(concat.as_slice());
         for &name in PROTOCOL_ARMS {
             let kind = find_arm(name).unwrap();
             let mut got_seq = Vec::new();
@@ -359,7 +362,7 @@ mod tests {
             assert_eq!(got_seq, expected, "concat seq mismatch {name}");
 
             let mut got_par = Vec::new();
-            decode_arm_par_sink(kind, &concat, 2, |ch| got_par.extend_from_slice(ch))
+            decode_arm_par_sink(kind, &concat_arc, 2, |ch| got_par.extend_from_slice(ch))
                 .unwrap_or_else(|e| panic!("concat par2 {name}: {e:?}"));
             assert_eq!(got_par, expected, "concat par2 mismatch {name}");
         }
@@ -398,6 +401,7 @@ mod tests {
 
         for (label, data) in &cases {
             let want = ref_decode(data).expect_err(label);
+            let data_arc: std::sync::Arc<[u8]> = std::sync::Arc::from(data.as_slice());
             for &name in PROTOCOL_ARMS {
                 if name == "C0_ship" {
                     continue;
@@ -406,7 +410,7 @@ mod tests {
                 let got_seq = decode_arm_seq_sink(kind, data, false, |_| {}).expect_err(label);
                 assert_eq!(got_seq, want, "seq ErrorKind mismatch {name} on {label}");
 
-                let got_par = decode_arm_par_sink(kind, data, 2, |_| {}).expect_err(label);
+                let got_par = decode_arm_par_sink(kind, &data_arc, 2, |_| {}).expect_err(label);
                 assert_eq!(got_par, want, "par2 ErrorKind mismatch {name} on {label}");
             }
         }

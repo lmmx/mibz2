@@ -114,7 +114,7 @@ fn iqr_ratio(vals: &[f64]) -> f64 {
 fn bootstrap_ci_median_ratio(cand: &[f64], base: &[f64]) -> (f64, f64, f64, usize) {
     let n = cand.len().min(base.len());
     assert!(n > 0);
-    let mut ratios: Vec<f64> = (0..n).map(|i| cand[i] / base[i]).collect();
+    let ratios: Vec<f64> = (0..n).map(|i| cand[i] / base[i]).collect();
     let wins = ratios.iter().filter(|&&r| r < 1.0).count();
     let med = median(&mut ratios.clone());
     let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
@@ -138,7 +138,7 @@ fn bootstrap_ci_median_ratio(cand: &[f64], base: &[f64]) -> (f64, f64, f64, usiz
 }
 
 fn cmd_verify(path: &Path, check_edges: bool) {
-    let bz2 = fs::read(path).expect("read bz2");
+    let bz2: std::sync::Arc<[u8]> = std::sync::Arc::from(fs::read(path).expect("read bz2"));
     let mut ref_out = Vec::new();
     decode_arm_seq_sink(ArmKind::Ship, &bz2, false, |c| ref_out.extend_from_slice(c))
         .expect("ship decode");
@@ -190,7 +190,7 @@ fn cmd_verify(path: &Path, check_edges: bool) {
 
 fn cmd_one(arm: &str, path: &Path, threads: usize, cold16: bool, print_sha: bool) {
     let kind = find_arm(arm).unwrap_or_else(|| panic!("unknown arm {arm}"));
-    let bz2 = fs::read(path).expect("read bz2");
+    let bz2: std::sync::Arc<[u8]> = std::sync::Arc::from(fs::read(path).expect("read bz2"));
     let mut total_bytes = 0usize;
     let mut full_out = Vec::new();
     let t0 = Instant::now();
@@ -352,7 +352,7 @@ fn cmd_bench_1t(path: &Path, rounds: usize, cold16: bool, arm_names: &[String]) 
 }
 
 fn cmd_bench_par(path: &Path, threads: usize, rounds: usize, arm_names: &[String]) {
-    let bz2 = fs::read(path).expect("read bz2");
+    let bz2: std::sync::Arc<[u8]> = std::sync::Arc::from(fs::read(path).expect("read bz2"));
     let arms: Vec<(&str, ArmKind)> = arm_names
         .iter()
         .map(|n| {

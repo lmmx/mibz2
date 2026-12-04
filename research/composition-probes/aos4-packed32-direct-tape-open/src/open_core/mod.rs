@@ -1128,7 +1128,7 @@ impl Kernel {
         if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
             return Ok(None);
         }
-        let mut outq_buf = std::mem::take(&mut self.outq_buf);
+        let outq_buf = std::mem::take(&mut self.outq_buf);
         let (retained, mark, bits) = self.finish_induced(
             &done.f,
             done.ns,
@@ -1427,7 +1427,7 @@ impl Kernel {
         if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
             return Ok(None);
         }
-        let mut outq_buf = std::mem::take(&mut self.outq_buf);
+        let outq_buf = std::mem::take(&mut self.outq_buf);
         let (retained, mark, bits) = self.finish_induced(
             &done.f,
             done.ns,

@@ -398,9 +398,9 @@ impl FusedWorker {
 
 pub fn parse_stream_header(data: &[u8], byte_pos: usize) -> Result<u32, ErrorKind> {
     let err = if byte_pos == 0 {
-        ErrorKind::BadHeader
+        ErrorKind::NotBz2
     } else {
-        ErrorKind::TrailingGarbage
+        ErrorKind::TrailingData
     };
     if byte_pos + 4 > data.len() {
         return Err(err);

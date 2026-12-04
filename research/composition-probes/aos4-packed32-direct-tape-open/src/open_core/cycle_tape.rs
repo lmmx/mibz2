@@ -148,6 +148,10 @@ impl TapeArena {
             + self.spelling_padded.capacity()
     }
 
+    pub(super) fn tape_bytes(&self) -> usize {
+        self.tape.capacity() * 2
+    }
+
     fn reset_bufcopy(&mut self, m: usize, anchors: usize) {
         self.tape.clear();
         if self.tape.capacity() < m {
@@ -769,7 +773,6 @@ fn spell_p32_dual2_leaf(
     let mut f = *fill;
     let mut i = 0usize;
     let clen = codes.len();
-    let sp_len = spelling.len();
     while i + 2 <= clen && f < SLAB {
         let w0 = &words32[usize::from(codes[i])];
         let w1 = &words32[usize::from(codes[i + 1])];
@@ -839,7 +842,7 @@ fn spell_cycle_dual2inl(
     kernels: Kernels,
 ) -> Result<u32, PhaseBErr> {
     let mut state = RleState::clean();
-    let mut crc = crc::INIT;
+    let mut crc = !0u32;
     let mut fill = 0usize;
     let mut flushed_bwt = 0usize;
     let slab = &mut arena.slab[..];
@@ -926,7 +929,7 @@ fn spell_cycle_p32<const DUAL2: bool>(
     kernels: Kernels,
 ) -> Result<u32, PhaseBErr> {
     let mut state = RleState::clean();
-    let mut crc = crc::INIT;
+    let mut crc = !0u32;
     let mut fill = 0usize;
     let mut flushed_bwt = 0usize;
     out.clear();
