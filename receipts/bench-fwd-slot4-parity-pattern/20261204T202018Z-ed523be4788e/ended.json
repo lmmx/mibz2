@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-fwd-slot4-parity-pattern/20261204T202018Z-ed523be4788e",
+ "ended_at": "2026-12-04T20:27:12Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-fwd-slot4-parity-pattern-20261204T202532Z.log",
+ "outcome": "passed",
+ "pin": "ed523be4788e9b1ccb42374e09308ee2b9ce4257",
+ "recipe": "bench-fwd-slot4-parity-pattern",
+ "schema": 1,
+ "started_at": "2026-12-04T20:20:18Z"
+}
