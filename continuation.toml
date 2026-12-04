@@ -9,3 +9,6 @@ key = "decoder-composition--forward-slot4-parity-rescue-i9--ready-pin-green-ed52
 next = "review exact head, queue four rows on master, request ready/bench-fwd-slot4-parity-* at ed523be4"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "919ea381ad6e"
+waiter_until = 1796414281
