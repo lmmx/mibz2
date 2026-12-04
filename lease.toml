@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent B5 adversarial memory-safety review and exact-head integration of PR #2490 (decoder-composition--avx2-rle2-collapsed-huff-mtf-open): audit every unsafe block, target_feature/bounds/aliasing/FFI invariant, Miri/differential/fuzz/mutation evidence, and integrate or remediate under RULES B5/O2."
 checkpoint = "research/avx2-rle2-collapsed-huff-mtf-open"
 base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
-released = false
+released = true
