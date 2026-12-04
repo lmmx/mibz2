@@ -126,6 +126,7 @@ def score(samples):
             verdicts[arm] = f"VOID (invalid A/A on the primary at {bad}T)"
             continue
         guard_harm = [r["threads"] for r in guard if r["class"] == "HARM"]
+        guard_bad = [r["threads"] for r in guard if r["class"] == "INVALID"]
         rss_over = [t for t in (8, 10) if t in prim and prim[t]["rss"] > RSS_LIMIT]
         wins = [t for t in sorted(prim) if prim[t]["class"] == "WIN"]
         lost = [t for t in sorted(prim) if prim[t]["class"] != "WIN"]
@@ -137,11 +138,13 @@ def score(samples):
             v = f"L3-CROSSOVER (WIN through {wins[-1]}T, not at {lost[0]}T)"
         else:
             v = "MIXED"
-        if v == "TRANSFERS" and (guard_harm or rss_over):
+        if v == "TRANSFERS" and (guard_harm or guard_bad or rss_over):
             v = "TRANSFERS-VETOED"
         notes = []
         if guard_harm:
             notes.append(f"text HARM at {guard_harm}")
+        if guard_bad:
+            notes.append(f"guard unreadable (invalid A/A) at {guard_bad}")
         if rss_over:
             notes.append(f"peak RSS > {RSS_LIMIT} at {rss_over}")
         verdicts[arm] = v + (f" [{'; '.join(notes)}]" if notes else "")
