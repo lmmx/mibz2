@@ -1,14 +1,14 @@
-id = "decoder-composition--forward-slot4-text-rescue-compose"
+id = "decoder-composition--packed-word-emitter-interaction"
 holder = "antigravity"
-instance = "e5b20a6b532aebaf"
-session = "3176e2400667"
-claimed_at = "2026-12-04T10:00:35+00:00"
-expires = "2026-12-04T13:00:35+00:00"
-owned_paths = ["research/composition-probes/forward-slot4-text-rescue-compose/"]
-mechanisms = ["forward-slot4-route-parity-rescue", "forward-slot4-chunklong-packed32-compose"]
+instance = "c4aba3a830f648e6"
+session = "10b19dfdc6c8"
+claimed_at = "2026-12-04T10:01:53+00:00"
+expires = "2026-12-04T13:01:53+00:00"
+owned_paths = ["research/composition-probes/packed-word-emitter-interaction/"]
+mechanisms = ["packed-word-emitter-interaction-factorial", "decoupled-packed-leaf-dropin-emitter"]
 programmes = ["decoder-composition"]
-question = "Physical i9 bench-forward-slot4-transfer (73510938) showed OpenFwdSotaCells cutting shipped-pipeline Wikidata wall -9.20% (1W), -9.35% (4W), -5.73% (8W, 5.32 GB/s, -0.56% RSS) but vetoed by text (+6.91% 1T, +1.33..+2.44% 4/8/12T), runs (+8%) and records RSS (+8.85%). Can exact OpenCells adapter parity (invert_in_place, within_cap, deferred out.resize, r/n floor) eliminate all text/runs/records regressions while retaining Wikidata gains, and how much additional shipped-pipeline Wikidata speedup do zero-unsafe inline 32B-chunk LONG, PackedWord32, and low-memset OutQ16 add at <= 1.01x RSS?"
-draws_on = ["research/composition-probes/forward-slot4-i9-transfer/READBACK.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/openlf-decoupled-overlaid/src/open_fwd.rs@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/rle-certified-packed-direct-out/REPORT.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/zero-outq-forward-dense-anchor/REPORT.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "src/open.rs@0df55a4b21ce9760421a171f39be8afa5337efe1", "54fd20405d28ffed8e28f36616069bdebd7cbe48:research/composition-probes/forward-slot4-text-rescue-compose/PROTOCOL.md"]
-checkpoint = "research/forward-slot4-text-rescue-compose"
+question = "Isolate the exact emitter x word-representation interaction behind PackedWord16's physical i9 transfer (#2424, +7.8% 1T/+2.6% 8T) vs shipped OpenCells STOP (#2457, 0.0%) via a 2x3 factorial (coupled lanes.rs vs decoupled cycle-tape pure-leaf x {Split inline16+lens, PackedWord16, PackedWord32+inline32B-LONG}) inside the exact shipped OpenCells InverseBwt contract (#![forbid(unsafe_code)], exact OpenCells::cap/within_cap/invert_in_place parity), measuring paid Wikidata + text + guard CPU/wall/Callgrind/RSS and preparing a bounded cooperative physical i9 plan if a composed emitter wins."
+draws_on = ["cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/packed-word-physical-screen/READBACK.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:frontier/deltas/2026-12-03-packed-word16-production-port-stop.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/rle-certified-packed-direct-out/findings.tsv", "cf19d5d62a0558e5f946f142367d1971f27d6026:src/open/lanes.rs"]
+checkpoint = "exp/packed-word-emitter-interaction"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
 released = false
