@@ -166,6 +166,11 @@ bzip2 = { features = ["static"], version = "0.4" }
 # The A/B harness's comparison only (examples/ab.rs): pbz2 0.2.0 (Soof Golan, MIT), never
 # a dependency of the library
 pbz2 = { default-features = false, features = ["simd"], version = "=0.2.0" }
+# Research branch pin only, never on master: the Forward Slot4 route-parity rescue kernels
+# (#2488) as examples/ab.rs arms for the cooperative physical transfer of investigation
+# decoder-composition--forward-slot4-parity-rescue-i9
+forward-slot4-text-rescue-compose = { path = "research/composition-probes/forward-slot4-text-rescue-compose" }
+openlf-decoupled-overlaid = { path = "research/composition-probes/openlf-decoupled-overlaid" }
 
 [[bench]]
 harness = false

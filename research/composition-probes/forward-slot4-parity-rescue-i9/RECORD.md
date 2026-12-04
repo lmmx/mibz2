@@ -1,0 +1,26 @@
+# Investigation record (append-only)
+
+`decoder-composition--forward-slot4-parity-rescue-i9`, acquired 2026-12-04 19:28Z by
+claude-code (session `22bd96205012`), drawing on
+`decoder-composition--forward-slot4-text-rescue-compose@5953fec9` (#2488) and
+`forward-slot4-i9-transfer-run@948f3983` (the REGRESSES physical screen). Owner direction of
+4 December 2026 (decisions PR #2500): physical experimentation on the existing native runner
+does not wait for Podman housing.
+
+## 2026-12-04 — attempt 1: registration and VM functional smoke
+
+- Frozen before data: [REGISTRATION.md](REGISTRATION.md); four schema-2 plans
+  `bench/cooperative/bench-fwd-slot4-parity-{text,wikidata,runs,pattern}.json`;
+  `roles.candidate = 948f39835d8b012445a9f9bf18f9cb52df514702` (master; `src/` and both
+  research kernel directories unchanged at the pin).
+- Why a research-branch `ab`: the schema-2 `measure` path runs only `examples/ab.rs` arms built
+  by `cargo build --release --example ab`; the rescue kernels live in a research crate that
+  depends on `mibz2`, so they enter `ab` as dev-dependencies (a dev-dependency cycle cargo
+  permits) at a pin that is never merged. Why four plans: `verify_grid` admits one output hash
+  per plan. Why committed corpora: only `corpora/wikidata.bz2` persists on the workstation and
+  the cooperative path has no corpus-preparation step; `ab gen DIR 4` output (2.4 MB for
+  text, runs, pattern) is byte-identical to the original screen's frozen manifest.
+- VM smoke (4 vCPU shared VM; **not evidence**): text plan with 2 batches × 6 rounds and a 3 s
+  settle ran through `prepare_batch`, `measure_batch`, `verify_grid` (192 samples, one output
+  hash including libbzip2's) and `score.py`; every cell INVALID on the A/A rule (VM noise, A/A
+  intervals 0.92–1.11), as the rule intends. Scorer unit tests: 7 pass.

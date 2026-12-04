@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--forward-slot4-parity-rescue-i9",
+  "investigation_budget_seconds": 7200,
+  "note": "Forward Slot4 route-parity rescue physical transfer, wikidata cell set (registration: research/composition-probes/forward-slot4-parity-rescue-i9/REGISTRATION.md, frozen before data). One ab build at the dispatched research-branch pin carries the five kernels as arms that differ in the kernel alone: fs4-ship (shipped OpenCells, reference), fs4-ship-aa (the same kernel, A/A control), fs4-fwd-orig (the vetoed original, positive harm control), fs4-parity (R1_parity) and fs4-parity-floor (R2_parity_pat); equal requested threads in every arm, one forced lazy worker at 1 thread. Every sample's full-output hash must agree across the five kernels (verify_grid). roles.candidate is the master commit whose src and research kernel sources the pin measures byte-identically. Scoring: score.py after verify_grid; diagnostic only, no adoption.",
+  "roles": {
+    "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+  },
+  "batches": 3,
+  "rounds_per_batch": 10,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1500,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "fs4-ship",
+      "fs4-ship-aa",
+      "fs4-fwd-orig",
+      "fs4-parity",
+      "fs4-parity-floor"
+    ],
+    "threads": [
+      1,
+      4,
+      8,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
