@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "20a51946ec3de52e",
   "custody_deadline": "2026-12-04T17:56:48Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 8 (owner bound 8, Claude ceiling 49, master 1f1083a0). Shared preference: substantive mathematical/computational decoder research drawing on spin-arb/knuth-fascicles as a read-only mathematical resource; no forced application; record precise deficiencies where the inventory is insufficiently operative; all work in mibz2; existing evidence, spending and experimentation authority stand. 8 requested, 8 started, 0 refused; no refill or successor. native archives=0; verified terminal retirements=0; outstanding custody=8. Custody deadline 17:56:48Z.",
   "requested": 8,
-  "started": null,
+  "started": 8,
   "started_at": "2026-12-04T15:56:48Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-04T15:56:48Z"
+  "state": "active",
+  "unarchived": 8,
+  "updated_at": "2026-12-04T15:57:50Z"
 }
