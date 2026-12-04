@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-cycle-tape-emitter-i9-rep/20261204T204722Z-84f49486232e",
+ "batch_seconds": 400,
+ "batches": 8,
+ "branch": "master",
+ "budget_seconds": 1500,
+ "cooperative": true,
+ "eta": "2026-12-04T20:59:22Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 720,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--cycle-tape-emitter-i9",
+ "investigation_budget_seconds": 2400,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cycle-tape-emitter-i9-rep-20261204T204715Z.log",
+ "overdue_at": "2026-12-04T21:11:22Z",
+ "overrun_factor": 2,
+ "pin": "84f49486232e1b491080bc06850bac469bda5877",
+ "purpose": "comparative-development",
+ "recipe": "bench-cycle-tape-emitter-i9-rep",
+ "registration": "f5e3c731c1d51592f80bbb25abb973fd20483a104f4179a38fd08b4201ae5c88",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+ },
+ "schema": 1,
+ "started_at": "2026-12-04T20:47:22Z"
+}
