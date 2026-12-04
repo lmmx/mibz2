@@ -128,7 +128,16 @@ fn lcg(state: &mut u64) -> u64 {
 /// `id_every = 64` -> `r/n ~ 0.08` (OpenCells outright band),
 /// `id_every = 1` -> `r/n ~ 0.13` (OpenCells dense-capped band).
 fn gen_keyed_records(target_bytes: usize, id_every: u64) -> Vec<u8> {
-    let kinds = ["human", "settlement", "river", "book", "species", "taxon", "film", "album"];
+    let kinds = [
+        "human",
+        "settlement",
+        "river",
+        "book",
+        "species",
+        "taxon",
+        "film",
+        "album",
+    ];
     let langs = ["en", "de", "fr", "es", "it", "nl", "pl", "sv"];
     let mut out = Vec::with_capacity(target_bytes + 512);
     let mut i = 0u64;
@@ -150,12 +159,52 @@ fn gen_keyed_records(target_bytes: usize, id_every: u64) -> Vec<u8> {
 
 fn gen_text(target_bytes: usize) -> Vec<u8> {
     let words = [
-        "the", "decoder", "reads", "compressed", "blocks", "parallel", "workers", "memory",
-        "locality", "bandwidth", "cache", "register", "stream", "huffman", "table", "symbol",
-        "frontier", "capability", "exact", "bytes", "transform", "inverse", "permutation",
-        "interval", "boundary", "throughput", "latency", "pipeline", "buffer", "chunk",
-        "verify", "output", "checksum", "header", "selector", "length", "prefix", "vector",
-        "aligned", "branch", "schedule", "queue", "window", "credit", "recycle", "signal",
+        "the",
+        "decoder",
+        "reads",
+        "compressed",
+        "blocks",
+        "parallel",
+        "workers",
+        "memory",
+        "locality",
+        "bandwidth",
+        "cache",
+        "register",
+        "stream",
+        "huffman",
+        "table",
+        "symbol",
+        "frontier",
+        "capability",
+        "exact",
+        "bytes",
+        "transform",
+        "inverse",
+        "permutation",
+        "interval",
+        "boundary",
+        "throughput",
+        "latency",
+        "pipeline",
+        "buffer",
+        "chunk",
+        "verify",
+        "output",
+        "checksum",
+        "header",
+        "selector",
+        "length",
+        "prefix",
+        "vector",
+        "aligned",
+        "branch",
+        "schedule",
+        "queue",
+        "window",
+        "credit",
+        "recycle",
+        "signal",
     ];
     let mut rng = 0x2026_1202_0001u64;
     let mut out = Vec::with_capacity(target_bytes + 128);
@@ -368,7 +417,8 @@ pub fn build_false_magic_stream() -> (Vec<u8>, Vec<u8>) {
             // Embed a 7-byte (56-bit) window where bits `[s .. s+48)` equal `magic`, surrounded by
             // `0x55` nibbles so no byte is `0x00`, `0x01`, `0xFE`, or `0xFF`!
             // Actually `magic` shifted might happen to have a 0x00/0x01/0xFE/0xFF byte? Let's check:
-            let w: u64 = (0x55u64 << (64 - s).min(63)) & if s == 0 { 0 } else { u64::MAX << (64 - s) }
+            let w: u64 = (0x55u64 << (64 - s).min(63))
+                & if s == 0 { 0 } else { u64::MAX << (64 - s) }
                 | (magic << (16 - s))
                 | (0x5555u64 >> s);
             let bytes = w.to_be_bytes();
@@ -418,7 +468,7 @@ pub fn build_false_magic_stream() -> (Vec<u8>, Vec<u8>) {
     bit_writer.put_bits(block_crc as u64, 32);
     bit_writer.put_bits(0, 1); // not randomised
     bit_writer.put_bits(0, 24); // orig_ptr = 0
-    // All 256 bytes in use: in_use16 = 0xFFFF, 16 * 0xFFFF
+                                // All 256 bytes in use: in_use16 = 0xFFFF, 16 * 0xFFFF
     bit_writer.put_bits(0xFFFF, 16);
     for _ in 0..16 {
         bit_writer.put_bits(0xFFFF, 16);
@@ -505,14 +555,20 @@ impl BitWriter {
 
 /// Build a suite of named malformed / corrupt bzip2 streams to verify exact error parity.
 pub fn build_malformed_cases() -> Vec<(&'static str, Vec<u8>)> {
-    let valid = bzip2_compress(b"hello world! this is a test block for corruption checks.", 1);
+    let valid = bzip2_compress(
+        b"hello world! this is a test block for corruption checks.",
+        1,
+    );
     let mut cases: Vec<(&'static str, Vec<u8>)> = vec![
         ("empty_input", vec![]),
         ("truncated_header", b"BZh".to_vec()),
         ("bad_stream_magic", b"XZX9123456".to_vec()),
         ("bad_level_0", b"BZh0123456".to_vec()),
         ("truncated_mid_block", valid[..valid.len() / 2].to_vec()),
-        ("truncated_before_end_crc", valid[..valid.len() - 2].to_vec()),
+        (
+            "truncated_before_end_crc",
+            valid[..valid.len() - 2].to_vec(),
+        ),
     ];
 
     let mut bad_blk_magic = valid.clone();

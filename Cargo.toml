@@ -166,6 +166,11 @@ bzip2 = { features = ["static"], version = "0.4" }
 # The A/B harness's comparison only (examples/ab.rs): pbz2 0.2.0 (Soof Golan, MIT), never
 # a dependency of the library
 pbz2 = { default-features = false, features = ["simd"], version = "=0.2.0" }
+# Branch-only research (decoder-composition--u9-u10-i9-transfer): #2499's U9/U10 complete
+# decoders (the investigation's copy of #2499's probe, with a pool termination-wakeup repair) as
+# examples/ab.rs arms (`zmcd-*`) for the cooperative i9 transfer screen. Never on
+# master; it unifies the `moonshot` visibility feature (nothing else) into the harness build
+u9-u10-probe = { path = "research/composition-probes/u9-u10-i9-transfer/probe" }
 
 [[bench]]
 harness = false

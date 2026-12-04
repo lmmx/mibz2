@@ -5,10 +5,12 @@
 //! MTF/run emission, adaptive routing, magic finding + chain verification, inversion, RLE1+CRC.
 
 use fused_scan_mtf::corpora::{
-    build_alpha258_fixture, build_corpora, build_cross_chunk_run_fixture,
-    build_false_magic_stream, build_malformed_cases, build_multistream_fixture, sha256_hex, Corpus,
+    build_alpha258_fixture, build_corpora, build_cross_chunk_run_fixture, build_false_magic_stream,
+    build_malformed_cases, build_multistream_fixture, sha256_hex, Corpus,
 };
-use fused_scan_mtf::fused_huff::{read_item_fused, ChunkSink, FusedItem, FusedScanScratch, CHUNK_LEN};
+use fused_scan_mtf::fused_huff::{
+    read_item_fused, ChunkSink, FusedItem, FusedScanScratch, CHUNK_LEN,
+};
 use fused_scan_mtf::fused_mtf::{BlockRoute, RouteMode, V1RunsSink, V2MaximalSink};
 use fused_scan_mtf::l2_fused::{read_item_v4_l2_with_scan, V4L2Scratch};
 use fused_scan_mtf::magic::{find_magics, find_magics_scalar, MagicKind};
@@ -329,13 +331,12 @@ fn verify_stream(name: &str, raw: &[u8], bz2: &[u8], single_stream: bool) {
                 FusedItem::Block(m) => m,
                 _ => panic!("{name}: unexpected end in v2"),
             };
-            let m4 =
-                match read_item_v4_l2_with_scan(bz2, bit, level, &mut f_scratch, &mut v4_avx2)
-                    .expect("v4 avx2")
-                {
-                    FusedItem::Block(m) => m,
-                    _ => panic!("{name}: unexpected end in v4_avx2"),
-                };
+            let m4 = match read_item_v4_l2_with_scan(bz2, bit, level, &mut f_scratch, &mut v4_avx2)
+                .expect("v4 avx2")
+            {
+                FusedItem::Block(m) => m,
+                _ => panic!("{name}: unexpected end in v4_avx2"),
+            };
             let m4s =
                 match read_item_v4_l2_with_scan(bz2, bit, level, &mut f_scratch, &mut v4_scalar)
                     .expect("v4 scalar")
@@ -356,7 +357,11 @@ fn verify_stream(name: &str, raw: &[u8], bz2: &[u8], single_stream: bool) {
                 _ => panic!("{name}: unexpected end in v4_max"),
             };
 
-            assert_eq!(m1.end_bit, br.bit_pos(), "{name} blk {blk_idx}: end_bit mismatch");
+            assert_eq!(
+                m1.end_bit,
+                br.bit_pos(),
+                "{name} blk {blk_idx}: end_bit mismatch"
+            );
             assert_eq!(m1s.end_bit, m1.end_bit);
             assert_eq!(m1c.end_bit, m1.end_bit);
             assert_eq!(m2.end_bit, m1.end_bit);
@@ -422,11 +427,23 @@ fn verify_stream(name: &str, raw: &[u8], bz2: &[u8], single_stream: bool) {
 
     // 3. V3 parallel pool at t=1 and t=2 + matched-BWT control
     let (v3_1, st1) = decode_v3_parallel(bz2, 1).expect("v3 t=1");
-    assert_eq!(sha256_hex(&v3_1), expected_sha, "{name}: v3 t=1 sha256 mismatch");
+    assert_eq!(
+        sha256_hex(&v3_1),
+        expected_sha,
+        "{name}: v3 t=1 sha256 mismatch"
+    );
     let (v3_2, st2) = decode_v3_parallel(bz2, 2).expect("v3 t=2");
-    assert_eq!(sha256_hex(&v3_2), expected_sha, "{name}: v3 t=2 sha256 mismatch");
+    assert_eq!(
+        sha256_hex(&v3_2),
+        expected_sha,
+        "{name}: v3 t=2 sha256 mismatch"
+    );
     let ctrl2 = decode_serial_scan_parallel_seg(bz2, 2).expect("ctrl_seg t=2");
-    assert_eq!(sha256_hex(&ctrl2), expected_sha, "{name}: ctrl_seg t=2 sha256 mismatch");
+    assert_eq!(
+        sha256_hex(&ctrl2),
+        expected_sha,
+        "{name}: ctrl_seg t=2 sha256 mismatch"
+    );
 
     println!(
         "PASS verify {:16} raw={:>9} B bz2={:>8} B blocks={:>3} streams={} false_magics_rej={} sha={}",
@@ -460,7 +477,10 @@ fn run_verify(corpora: &[Corpus]) {
     // Crafted 8-alignment false BLOCK_MAGIC & END_MAGIC inside valid payload
     let (fm_raw, fm_bz2) = build_false_magic_stream();
     let fm_hits = find_magics(&fm_bz2);
-    let blk_hits = fm_hits.iter().filter(|h| h.kind == MagicKind::Block).count();
+    let blk_hits = fm_hits
+        .iter()
+        .filter(|h| h.kind == MagicKind::Block)
+        .count();
     let end_hits = fm_hits.iter().filter(|h| h.kind == MagicKind::End).count();
     assert!(
         blk_hits >= 9 && end_hits >= 9,
@@ -544,12 +564,18 @@ fn run_bench(corpora: &[Corpus], repeats: usize, label: &str) {
     for c in corpora {
         println!(
             "CORPUS\t{}\traw_bytes={}\tbz2_bytes={}\traw_sha256={}\tbz2_sha256={}",
-            c.name, c.raw.len(), c.bz2.len(), c.raw_sha256, c.bz2_sha256
+            c.name,
+            c.raw.len(),
+            c.bz2.len(),
+            c.raw_sha256,
+            c.bz2_sha256
         );
     }
 
     // ---- Part 1: Paid S + M (C0_shipped vs V1_4K vs V2_4K_max vs V4_64K vs V4_64K_max), steal-free thread CPU ----
-    println!("\n# PART1_SM_SUMMARY (steal-free CLOCK_THREAD_CPUTIME_ID, paired rotating n={repeats})");
+    println!(
+        "\n# PART1_SM_SUMMARY (steal-free CLOCK_THREAD_CPUTIME_ID, paired rotating n={repeats})"
+    );
     println!("build\tregime\tcorpus\tc0_med_ms\tv1_med_ms\tv1_ratio_gm\tv1_ci_lo\tv1_ci_hi\tv2_med_ms\tv2_ratio_gm\tv2_ci_lo\tv2_ci_hi\tv4r_med_ms\tv4r_ratio_gm\tv4r_ci_lo\tv4r_ci_hi\tv4m_med_ms\tv4m_ratio_gm\tv4m_ci_lo\tv4m_ci_hi\tc0_peak_kb\tv1_peak_kb\tv4r_peak_kb");
 
     let mut raw_sm_rows = Vec::new();
@@ -808,10 +834,7 @@ fn main() {
     match mode {
         "--verify" => run_verify(&corpora),
         "--bench" => {
-            let repeats: usize = args
-                .get(2)
-                .and_then(|s| s.parse().ok())
-                .unwrap_or(11);
+            let repeats: usize = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(11);
             let label = args.get(3).map(String::as_str).unwrap_or("default");
             run_verify(&corpora);
             println!();
