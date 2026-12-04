@@ -1,15 +1,15 @@
 {
-  "archived": 6,
+  "archived": 7,
   "attempts": 0,
   "blocked": 0,
   "custodian": "20a51946ec3de52e",
   "custody_deadline": "2026-12-04T17:56:48Z",
   "mode": "swarm",
-  "reason": "16:50Z checkpoint: 6 peers natively archived (5 PRs merged; PR #2495 durably handed off at exact head 3d5ea436 via yield-review after its CI failed to trigger, incident 2026-12-04T170500Z-48a9f4; all holds released; unpushed_work=false). 2 peers still active with own open PRs (#2497, #2498) and live holds. native archives=6; verified terminal retirements=0; outstanding custody=2. Custody deadline 17:56:48Z; no refill.",
+  "reason": "16:55Z checkpoint: 7 peers natively archived (6 PRs merged, #2495 durably handed off; holds released; unpushed_work=false). 1 peer idle mid-integration: own PR #2497 at 9ed7e30f awaiting CI (0 check runs at head), hold live. native archives=7; verified terminal retirements=0; outstanding custody=1. Custody deadline 17:56:48Z; no refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-04T15:56:48Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-04T16:48:53Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-04T16:55:00Z"
 }
