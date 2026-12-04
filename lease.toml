@@ -1,14 +1,14 @@
-id = "decoder-composition--zero-memset-clamped-direct-open"
-holder = "antigravity"
-instance = "7c0519b8f2122191"
-session = "75d70d7017c5"
-claimed_at = "2026-12-04T15:47:34+00:00"
-expires = "2026-12-04T23:47:34+00:00"
-owned_paths = ["research/composition-probes/zero-memset-clamped-direct-open/"]
-mechanisms = ["monotonic-outbuf-swar-unrle-outq", "strided-direct-clamped-chase", "unified-u128-directp32-header-routed-open"]
-programmes = ["decoder-composition"]
-question = "Under #![forbid(unsafe_code)], can a MonotonicOutBuf + safe SWAR u64 slice-cursor unrle_into_slice (zero recycled-slot OutQ16 memset at 0 B extra worker heap), compile-time-BITS stride-256 direct-into-tape branchless-clamped K-lane chase (eliminating both #2485's +1.0..1.5 MiB pow2 edges padding and chase_buf copy), and unified composition of #2484 1 KiB u128 PerChFull + #2487 DirectPacked32NoPairs (Aos6 vs Aos4) + #2486 open_cap sandwich + #2483 pre-Huffman header-routed dual-route L3-bounded pool simultaneously beat #2485/#2487/#2483 on Wikidata CPU, cure #2485's 8-12T VmHWM gap (<=1.01x #2436 v_pool), and retain #2483's -30% text cure with zero guard regressions?"
-draws_on = ["research/composition-probes/zero-handover-header-routed-nonopen@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/packed32-limit-l2-overlay-open@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/aos4-packed32-direct-tape-open@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/a6b-selective-intern-and-overlay-compose@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/l2-tiled-frontend-outq-compose@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/packed-word-emitter-interaction@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
-checkpoint = "research/zero-memset-clamped-direct-open"
+id = "explore--knuth-decoder-operative-map"
+holder = "claude-code"
+instance = "aa79155aa209f576"
+session = "1a45bb47daca"
+claimed_at = "2026-12-04T16:04:47+00:00"
+expires = "2026-12-04T19:04:47+00:00"
+owned_paths = ["research/explorations/knuth-decoder-operative-map/"]
+mechanisms = ["knuth-inventory-decoder-operative-map", "crc32-bzip2-mxor-octabyte"]
+programmes = ["explore"]
+question = "Which concepts, formulas and algorithms in the read-only spin-arb/knuth-fascicles inventory (pinned ad101d65) are operative on mibz2's decoder stations (scanner S; workers A5 MTF/RLE2, A6 Open construction, A7 emission, A8, A9 RLE1/CRC), which are already independently realised in mibz2 with recorded evidence, which untested residue remains, and precisely what mathematical substance is missing where the inventory is not operative? Test one untested residue: Knuth's pf1a eq. (182)-(183) MXOR octabyte CRC generalised to CRC-32/BZIP2, verified exactly and priced against the shipped PCLMUL path."
+draws_on = ["src/crc.rs@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "src/open/endpoint.rs@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
+checkpoint = "research/knuth-decoder-operative-map"
 base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
 released = false
