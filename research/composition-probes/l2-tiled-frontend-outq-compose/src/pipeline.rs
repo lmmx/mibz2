@@ -20,7 +20,7 @@ use parallel_bitstream_scan::finder::{
     find_range, FinderVariant, MagicHit as SafeHit, MagicKind as SafeKind,
 };
 use zero_outq_forward_dense_anchor::open_core::{
-    self, BuildMode, CycleWalkMode, HeapBreakdown, OpenConfig,
+    self, BuildMode, CycleWalkMode, HeapBreakdown, OpenConfig, PreparedOpenBlock, StreamPass,
 };
 use zero_outq_forward_dense_anchor::stream_open::{
     expand_maxruns_to_ll, open_cap, peek_orig_ptr, RouteStats,
@@ -43,8 +43,8 @@ impl TiledConfig {
     pub fn open_config(self) -> OpenConfig {
         let build = match self.outq {
             OutqStorage::DeferredOut => BuildMode::Slot4OutqDeferred,
-            OutqStorage::PrivateHotOutq => BuildMode::Slot4PrivateHotOutq,
-            OutqStorage::RecycledNoMemset => BuildMode::Slot4OutqNoMemset,
+            OutqStorage::PrivateHotOutq => BuildMode::PrivateHotOutq,
+            OutqStorage::RecycledNoMemset => BuildMode::Slot4OutqNoClear,
         };
         OpenConfig::with_cycle_walk(self.walk, build)
     }
@@ -71,14 +71,40 @@ impl WorkerHeapStats {
     }
 
     pub fn merge_max(&mut self, other: Self) {
-        self.open_core.edges = self.open_core.edges.max(other.open_core.edges);
-        self.open_core.outq_buf = self.open_core.outq_buf.max(other.open_core.outq_buf);
-        self.open_core.words = self.open_core.words.max(other.open_core.words);
-        self.open_core.spelling = self.open_core.spelling.max(other.open_core.spelling);
-        self.open_core.endpoints = self.open_core.endpoints.max(other.open_core.endpoints);
-        self.open_core.walk_tape = self.open_core.walk_tape.max(other.open_core.walk_tape);
-        self.open_core.walk_slab = self.open_core.walk_slab.max(other.open_core.walk_slab);
-        self.open_core.bwt_out = self.open_core.bwt_out.max(other.open_core.bwt_out);
+        self.open_core.edges_bytes = self.open_core.edges_bytes.max(other.open_core.edges_bytes);
+        self.open_core.bands_bytes = self.open_core.bands_bytes.max(other.open_core.bands_bytes);
+        self.open_core.spelling_bytes = self
+            .open_core
+            .spelling_bytes
+            .max(other.open_core.spelling_bytes);
+        self.open_core.inline_bytes = self
+            .open_core
+            .inline_bytes
+            .max(other.open_core.inline_bytes);
+        self.open_core.extra_bytes = self.open_core.extra_bytes.max(other.open_core.extra_bytes);
+        self.open_core.spill_bytes = self.open_core.spill_bytes.max(other.open_core.spill_bytes);
+        self.open_core.outq_buf_bytes = self
+            .open_core
+            .outq_buf_bytes
+            .max(other.open_core.outq_buf_bytes);
+        self.open_core.radix_bytes = self.open_core.radix_bytes.max(other.open_core.radix_bytes);
+        self.open_core.endpoint_bytes = self
+            .open_core
+            .endpoint_bytes
+            .max(other.open_core.endpoint_bytes);
+        self.open_core.lanes_bytes = self.open_core.lanes_bytes.max(other.open_core.lanes_bytes);
+        self.open_core.tape_arena_bytes = self
+            .open_core
+            .tape_arena_bytes
+            .max(other.open_core.tape_arena_bytes);
+        self.open_core.tape_only_bytes = self
+            .open_core
+            .tape_only_bytes
+            .max(other.open_core.tape_only_bytes);
+        self.open_core.bwt_out_bytes = self
+            .open_core
+            .bwt_out_bytes
+            .max(other.open_core.bwt_out_bytes);
         self.tile_arena_bytes = self.tile_arena_bytes.max(other.tile_arena_bytes);
         self.v2_maximal_bytes = self.v2_maximal_bytes.max(other.v2_maximal_bytes);
         self.v4_scratch_bytes = self.v4_scratch_bytes.max(other.v4_scratch_bytes);
@@ -155,6 +181,7 @@ impl TiledWorker {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn decode_block(
         &mut self,
         data: &[u8],
@@ -328,6 +355,7 @@ impl TiledWorker {
         })
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn decode_block_v4l2(
         &mut self,
         data: &[u8],
@@ -515,31 +543,41 @@ impl TiledWorker {
 }
 
 fn parse_stream_header(data: &[u8], byte_pos: usize) -> Result<u32, ErrorKind> {
+    let err = if byte_pos == 0 {
+        ErrorKind::NotBz2
+    } else {
+        ErrorKind::TrailingData
+    };
     if byte_pos + 4 > data.len() {
-        return Err(ErrorKind::Truncated);
+        return Err(err);
     }
     if &data[byte_pos..byte_pos + 3] != b"BZh" {
-        return Err(ErrorKind::BadMagic);
+        return Err(err);
     }
     let lv = data[byte_pos + 3];
     if !(b'1'..=b'9').contains(&lv) {
-        return Err(ErrorKind::BadLevel(lv));
+        return Err(err);
     }
-    Ok((lv - b'0') as u32)
+    Ok(u32::from(lv - b'0'))
 }
 
 fn read_u64_at_bit(data: &[u8], bit: u64, nbits: u32) -> Result<u64, ErrorKind> {
     let total_bits = (data.len() as u64) * 8;
-    if bit + nbits as u64 > total_bits {
+    if bit + u64::from(nbits) > total_bits {
         return Err(ErrorKind::Truncated);
     }
-    let byte = (bit >> 3) as usize;
-    let rem = (bit & 7) as u32;
-    let mut b = Bits::new(&data[byte..]);
-    if rem > 0 {
-        b.skip(rem);
+    let mut b = Bits::at(data, bit);
+    let mut rem = nbits;
+    let mut acc = 0u64;
+    while rem > 0 {
+        let take = rem.min(24);
+        acc = (acc << take) | u64::from(b.bits(take));
+        if b.overran() {
+            return Err(ErrorKind::Truncated);
+        }
+        rem -= take;
     }
-    b.read(nbits)
+    Ok(acc)
 }
 
 /// Sequential end-to-end decoder (single stream or multistream) matching `mibz2::BzReader`.
@@ -556,7 +594,7 @@ pub fn decode_stream_seq(
     out.clear();
 
     if data.is_empty() {
-        return Err(ErrorKind::Truncated);
+        return Err(ErrorKind::Empty);
     }
 
     while pos < data.len() {
@@ -602,7 +640,150 @@ pub fn decode_stream_seq(
     Ok(stats)
 }
 
-/// Exact per-block Open `edges` and `counts` oracle comparing `cand` vs `Coupled4K` (`C2_defoutq`).
+impl TiledWorker {
+    fn prepare_open_block_oracle(
+        &mut self,
+        data: &[u8],
+        start_bit: u64,
+        level: u32,
+        tcfg: TiledConfig,
+        out_scratch: &mut Vec<u8>,
+    ) -> Result<([u32; 256], Option<PreparedOpenBlock>), ErrorKind> {
+        let cfg = tcfg.open_config();
+        let bound = 100_000 * level as usize;
+        if tcfg.schedule == TileSchedule::V4L2Whole {
+            let v4 = self
+                .v4
+                .get_or_insert_with(|| V4L2Scratch::new(RouteMode::Adaptive, true));
+            v4.mode = RouteMode::Adaptive;
+            v4.emit_maximal = true;
+            let item = read_item_v4_l2_with_scan(data, start_bit, level, &mut self.scan, v4)?;
+            let meta = match item {
+                FusedItem::Block(m) => m,
+                FusedItem::End { .. } => return Err(ErrorKind::BadBlockMagic),
+            };
+            let counts = v4.counts;
+            if v4.route == BlockRoute::Column || v4.total_rows == 0 {
+                return Ok((counts, None));
+            }
+            let n = v4.total_rows;
+            let mut cap127 = v4.maximal.len();
+            for &packed in &v4.maximal {
+                let w = (packed & 0x00FF_FFFF) as usize;
+                if w > 127 {
+                    cap127 += (w - 1) / 127;
+                }
+            }
+            if open_cap(cap127, n, meta.orig_ptr, cfg.limit).is_none() {
+                return Ok((counts, None));
+            }
+            let cap_strips = n / (cfg.limit as usize + 1) + 2;
+            let done = {
+                let parts = if cfg.build.is_private_hot_outq() {
+                    self.open.deferred_private_outq_parts(bound).materialize()
+                } else {
+                    self.open
+                        .deferred_stream_parts(out_scratch, bound)
+                        .materialize()
+                };
+                let mut pass =
+                    StreamPass::from_parts(parts, meta.orig_ptr, n as u32, cap_strips, cfg);
+                let inj = cfg!(target_arch = "x86_64");
+                for sub in v4.maximal.chunks(512) {
+                    pass.push_batch(sub, inj, None);
+                }
+                pass.finish()
+            };
+            let prep = if cfg.build.is_private_hot_outq() {
+                self.open
+                    .prepare_private_outq_block(done, n, meta.orig_ptr, cap127, cfg, meta.crc)
+            } else {
+                self.open.prepare_stream_block(
+                    done,
+                    n,
+                    meta.orig_ptr,
+                    cap127,
+                    cfg,
+                    out_scratch,
+                    meta.crc,
+                )
+            };
+            return Ok((counts, prep));
+        }
+
+        let peek_p = peek_orig_ptr(data, start_bit);
+        let (meta, finished) = {
+            let parts = if cfg.build.is_private_hot_outq() {
+                self.open.deferred_private_outq_parts(bound)
+            } else {
+                self.open.deferred_stream_parts(out_scratch, bound)
+            };
+            let mut sink = TiledOpenSink::new(
+                &mut self.v2,
+                &mut self.tile,
+                parts,
+                peek_p,
+                cfg,
+                tcfg.schedule,
+                tcfg.col_direct_pct,
+            );
+            let item = read_item_fused(data, start_bit, level, &mut self.scan, &mut sink)?;
+            let meta = match item {
+                FusedItem::Block(m) => m,
+                FusedItem::End { .. } => return Err(ErrorKind::BadBlockMagic),
+            };
+            (meta, sink.finish())
+        };
+        let counts = self.v2.counts;
+        let n = self.v2.total_rows;
+        let done = match finished {
+            TiledFinished::Slot4Done(d) => d,
+            TiledFinished::MaxRunsReady => {
+                if open_cap(self.v2.cap_127_recs, n, meta.orig_ptr, cfg.limit).is_none() {
+                    return Ok((counts, None));
+                }
+                let cap_strips = n / (cfg.limit as usize + 1) + 2;
+                let parts = if cfg.build.is_private_hot_outq() {
+                    self.open.deferred_private_outq_parts(bound).materialize()
+                } else {
+                    self.open
+                        .deferred_stream_parts(out_scratch, bound)
+                        .materialize()
+                };
+                let mut pass =
+                    StreamPass::from_parts(parts, meta.orig_ptr, n as u32, cap_strips, cfg);
+                for sub in self.v2.maximal.chunks(512) {
+                    pass.push_batch(sub, self.v2.injective, None);
+                }
+                pass.finish()
+            }
+            TiledFinished::ColumnReady => return Ok((counts, None)),
+        };
+        let prep = if cfg.build.is_private_hot_outq() {
+            self.open.prepare_private_outq_block(
+                done,
+                n,
+                meta.orig_ptr,
+                self.v2.cap_127_recs,
+                cfg,
+                meta.crc,
+            )
+        } else {
+            self.open.prepare_stream_block(
+                done,
+                n,
+                meta.orig_ptr,
+                self.v2.cap_127_recs,
+                cfg,
+                out_scratch,
+                meta.crc,
+            )
+        };
+        Ok((counts, prep))
+    }
+}
+
+/// Exact per-block Open `edges[..m]` and `counts` oracle comparing `cand` vs `Coupled4K` (`C2_defoutq`).
 pub fn verify_open_edges_parity(data: &[u8], tcfg: TiledConfig) -> Result<usize, String> {
     let base_cfg = TiledConfig {
         schedule: TileSchedule::Coupled4K,
@@ -660,9 +841,39 @@ pub fn verify_open_edges_parity(data: &[u8], tcfg: TiledConfig) -> Result<usize,
                         "block {blk_idx} Open route mismatch: base_open={now_open} cand_open={cand_open}"
                     ));
                 }
-                if tcfg.schedule != TileSchedule::V4L2Whole && w_base.v2.counts != w_cand.v2.counts
-                {
+                let mut sb = Vec::new();
+                let mut sc = Vec::new();
+                let (cb, pb) = w_base
+                    .prepare_open_block_oracle(data, bit, level, base_cfg, &mut sb)
+                    .map_err(|e| format!("base prep block {blk_idx}: {e:?}"))?;
+                let (cc, pc) = w_cand
+                    .prepare_open_block_oracle(data, bit, level, tcfg, &mut sc)
+                    .map_err(|e| format!("cand prep block {blk_idx}: {e:?}"))?;
+                if cb != cc {
                     return Err(format!("block {blk_idx} counts mismatch"));
+                }
+                match (pb, pc) {
+                    (Some(b), Some(c)) => {
+                        if b.edges != c.edges {
+                            return Err(format!(
+                                "block {blk_idx} edges[..m] mismatch: base_len={} cand_len={}",
+                                b.edges.len(),
+                                c.edges.len()
+                            ));
+                        }
+                        if b.spelling != c.spelling || b.inline16 != c.inline16 || b.lens != c.lens
+                        {
+                            return Err(format!("block {blk_idx} word table mismatch"));
+                        }
+                    }
+                    (None, None) => {}
+                    (b, c) => {
+                        return Err(format!(
+                            "block {blk_idx} prepare_open_block parity mismatch: base={} cand={}",
+                            b.is_some(),
+                            c.is_some()
+                        ));
+                    }
                 }
                 open_checked += 1;
             }
@@ -702,41 +913,6 @@ struct PoolShared {
     fatal: Option<ErrorKind>,
 }
 
-fn find_stream_end(data: &[u8], stream_start: usize, hits: &[SafeHit]) -> Result<usize, ErrorKind> {
-    let mut scan_from = stream_start + 4;
-    let total_bits = (data.len() as u64) * 8;
-    for h in hits {
-        if h.kind == SafeKind::End && h.bit_pos >= ((stream_start + 4) as u64) * 8 {
-            let end_bit = h.bit_pos + 80;
-            if end_bit <= total_bits {
-                return Ok(end_bit.div_ceil(8) as usize);
-            }
-        }
-    }
-    let mut extra = Vec::new();
-    while scan_from < data.len() {
-        let win_end = (scan_from + SCAN_WINDOW_BYTES).min(data.len());
-        extra.clear();
-        find_range(
-            data,
-            scan_from,
-            win_end,
-            FinderVariant::SafeSwar,
-            &mut extra,
-        );
-        for h in &extra {
-            if h.kind == SafeKind::End && h.bit_pos + 80 <= total_bits {
-                return Ok((h.bit_pos + 80).div_ceil(8) as usize);
-            }
-        }
-        if win_end == data.len() {
-            break;
-        }
-        scan_from = win_end.saturating_sub(6);
-    }
-    Err(ErrorKind::Truncated)
-}
-
 /// L3-bounded overlapping zero-handover parallel decoder (`workers` worker threads + caller).
 pub fn decode_stream_l3_pool(
     data: &[u8],
@@ -745,7 +921,7 @@ pub fn decode_stream_l3_pool(
     out: &mut Vec<u8>,
 ) -> Result<PipelineStats, ErrorKind> {
     if data.is_empty() {
-        return Err(ErrorKind::Truncated);
+        return Err(ErrorKind::Empty);
     }
     let workers = workers.max(1);
     if workers == 1 || data.len() <= SMALL_STREAM_BYTES {
@@ -904,14 +1080,14 @@ pub fn decode_stream_l3_pool(
                             let win_end = (scan_byte + SCAN_WINDOW_BYTES).min(data.len());
                             hits_buf.clear();
                             find_range(
+                                FinderVariant::Chunks32Nospill8K,
                                 data,
                                 scan_byte,
                                 win_end,
-                                FinderVariant::SafeSwar,
                                 &mut hits_buf,
                             );
                             for &h in &hits_buf {
-                                if h.bit_pos >= expected_bit {
+                                if h.bit >= expected_bit {
                                     pending_hits.push_back(h);
                                 }
                             }
@@ -929,13 +1105,13 @@ pub fn decode_stream_l3_pool(
                             scan_eof = true;
                             break;
                         }
-                        if h.bit_pos <= expected_bit || dispatched.contains(&h.bit_pos) {
+                        if h.bit <= expected_bit || dispatched.contains(&h.bit) {
                             continue;
                         }
                         let mut g = shared.lock().expect("pool mutex");
-                        dispatched.insert(h.bit_pos);
+                        dispatched.insert(h.bit);
                         g.queue.push_back(Job {
-                            start_bit: h.bit_pos,
+                            start_bit: h.bit,
                             level,
                         });
                         g.in_flight += 1;
@@ -1007,7 +1183,8 @@ pub fn decode_stream_l3_pool(
                 // Drain any remaining speculative jobs from this stream before advancing to next stream.
                 let mut g = shared.lock().expect("pool mutex");
                 g.queue.clear();
-                for (_, r) in g.results.drain() {
+                let drained: Vec<_> = g.results.drain().collect();
+                for (_, r) in drained {
                     if let SlotResult::Block { mut buf, .. } = r {
                         g.ready_bytes = g.ready_bytes.saturating_sub(buf.len());
                         if !skip_clear {
@@ -1020,15 +1197,14 @@ pub fn decode_stream_l3_pool(
                     total_stats.false_magics_rejected += 1;
                 }
                 g.in_flight = 0;
-                let _ = find_stream_end;
             }
             Ok(())
         })();
 
         {
             let mut g = shared.lock().expect("pool mutex");
-            if let Err(e) = main_res {
-                g.fatal = Some(e);
+            if let Err(ref e) = main_res {
+                g.fatal = Some(e.clone());
             }
             g.closed = true;
             g.queue.clear();

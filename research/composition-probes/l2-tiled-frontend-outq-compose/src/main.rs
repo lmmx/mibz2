@@ -163,14 +163,17 @@ fn cmd_verify(args: &[String]) {
         "M2_t64_3ph_nomem",
         "M2_v4l2_3ph_nomem",
     ];
-    let mut files: Vec<(String, Vec<u8>)> = Vec::new();
+    let mut files: Vec<(String, std::sync::Arc<[u8]>)> = Vec::new();
     files.push((
         "wikidata".to_string(),
-        fs::read(wiki_path).expect("read wikidata.bz2"),
+        std::sync::Arc::from(fs::read(wiki_path).expect("read wikidata.bz2")),
     ));
     for g in ["text", "records", "random", "runs", "pattern", "onebyte"] {
         let p = Path::new(guards_dir).join(format!("{g}.bz2"));
-        files.push((g.to_string(), fs::read(&p).expect("read guard bz2")));
+        files.push((
+            g.to_string(),
+            std::sync::Arc::from(fs::read(&p).expect("read guard bz2")),
+        ));
     }
 
     let mut total_checks = 0usize;
@@ -248,7 +251,7 @@ fn cmd_heap(args: &[String]) {
             st.frontend.tiles_flushed,
             st.frontend.chunks_staged,
             h.open_core.total() as f64 / 1024.0,
-            h.open_core.outq_buf as f64 / 1024.0,
+            h.open_core.outq_buf_bytes as f64 / 1024.0,
             h.tile_arena_bytes as f64 / 1024.0,
             h.v2_maximal_bytes as f64 / 1024.0,
             h.v4_scratch_bytes as f64 / 1024.0,
@@ -289,7 +292,8 @@ fn cmd_bench(args: &[String]) {
         pin_cpu0();
     }
 
-    let data = fs::read(file_path).expect("read corpus");
+    let data: std::sync::Arc<[u8]> =
+        std::sync::Arc::from(fs::read(file_path).expect("read corpus"));
     let mut ref_out = Vec::new();
     decode_ship_1t(&data, &mut ref_out).expect("ref");
     let ref_len = ref_out.len();

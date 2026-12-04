@@ -203,16 +203,20 @@ pub fn decode_ship_1t(data: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKind> {
     Ok(())
 }
 
-pub fn decode_ship_par(data: &[u8], workers: usize, out: &mut Vec<u8>) -> Result<(), ErrorKind> {
+pub fn decode_ship_par(
+    data: &std::sync::Arc<[u8]>,
+    workers: usize,
+    out: &mut Vec<u8>,
+) -> Result<(), ErrorKind> {
     out.clear();
-    let mut r = BzReader::parallel(data, workers);
+    let mut r = BzReader::parallel(std::io::Cursor::new(std::sync::Arc::clone(data)), workers);
     r.read_to_end(out).map_err(io_to_kind)?;
     Ok(())
 }
 
 fn io_to_kind(e: std::io::Error) -> ErrorKind {
     if let Some(inner) = e.get_ref().and_then(|r| r.downcast_ref::<mibz2::Error>()) {
-        return *inner.kind();
+        return inner.kind.clone();
     }
     ErrorKind::Truncated
 }
@@ -229,16 +233,14 @@ pub fn decode_arm_1t(
             Ok(PipelineStats::default())
         }
         ArmKind::Orig2391 => {
-            let mut orig_w = denser_anchor_quadspell_cycle_pool::pipeline::FusedWorker::default();
             let cfg = denser_anchor_quadspell_cycle_pool::open_core::OpenConfig::with_cycle_walk(
                 denser_anchor_quadspell_cycle_pool::open_core::CycleWalkMode::COMP_A32_K12_DUAL2INL,
             );
-            denser_anchor_quadspell_cycle_pool::pipeline::decode_stream_seq(
+            let (decoded, _st) = denser_anchor_quadspell_cycle_pool::pipeline::decode_seq(
                 data,
-                cfg,
-                &mut orig_w,
-                out,
+                denser_anchor_quadspell_cycle_pool::pipeline::BlockEngine::FusedStream(cfg),
             )?;
+            *out = decoded;
             Ok(PipelineStats::default())
         }
         ArmKind::Tiled(tcfg) => decode_stream_seq(data, tcfg, worker, out),
@@ -247,7 +249,7 @@ pub fn decode_arm_1t(
 
 pub fn decode_arm_par(
     arm: ArmKind,
-    data: &[u8],
+    data: &std::sync::Arc<[u8]>,
     workers: usize,
     out: &mut Vec<u8>,
 ) -> Result<PipelineStats, ErrorKind> {
@@ -260,19 +262,22 @@ pub fn decode_arm_par(
             let cfg = denser_anchor_quadspell_cycle_pool::open_core::OpenConfig::with_cycle_walk(
                 denser_anchor_quadspell_cycle_pool::open_core::CycleWalkMode::COMP_A32_K12_DUAL2INL,
             );
-            denser_anchor_quadspell_cycle_pool::pool::decode_stream_overlapping(
-                data, workers, cfg, out,
+            let (decoded, _st) = denser_anchor_quadspell_cycle_pool::pool::decode_overlapping_vec(
+                data.as_ref(),
+                workers,
+                cfg,
             )?;
+            *out = decoded;
             Ok(PipelineStats::default())
         }
-        ArmKind::Tiled(tcfg) => decode_stream_l3_pool(data, workers, tcfg, out),
+        ArmKind::Tiled(tcfg) => decode_stream_l3_pool(data.as_ref(), workers, tcfg, out),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fused_scan_mtf::corpora::{build_all_corpora, build_malformed_cases};
+    use fused_scan_mtf::corpora::{build_corpora, build_malformed_cases};
     use pipeline::verify_open_edges_parity;
 
     fn test_arms() -> &'static [&'static str] {
@@ -295,11 +300,12 @@ mod tests {
 
     #[test]
     fn exact_synthetic_and_edge_corpora_seq_and_par() {
-        let corpora = build_all_corpora();
+        let corpora = build_corpora();
         let mut worker = TiledWorker::default();
         let mut ref_out = Vec::new();
         let mut cand_out = Vec::new();
         for c in &corpora {
+            let bz_arc: std::sync::Arc<[u8]> = std::sync::Arc::from(c.bz2.as_slice());
             decode_ship_1t(&c.bz2, &mut ref_out).expect("ship decode");
             assert_eq!(ref_out, c.raw, "ship mismatch on {}", c.name);
             for &name in test_arms() {
@@ -308,7 +314,7 @@ mod tests {
                     .unwrap_or_else(|e| panic!("1T {name} on {}: {e:?}", c.name));
                 assert_eq!(cand_out, ref_out, "1T mismatch {name} on {}", c.name);
 
-                decode_arm_par(arm, &c.bz2, 2, &mut cand_out)
+                decode_arm_par(arm, &bz_arc, 2, &mut cand_out)
                     .unwrap_or_else(|e| panic!("par2 {name} on {}: {e:?}", c.name));
                 assert_eq!(cand_out, ref_out, "par2 mismatch {name} on {}", c.name);
 
@@ -331,8 +337,9 @@ mod tests {
         let mut worker = TiledWorker::default();
         let mut out_ref = Vec::new();
         let mut out_cand = Vec::new();
-        for case in &cases {
-            let expected = decode_ship_1t(&case.bz2, &mut out_ref).unwrap_err();
+        for (cname, cbz2) in &cases {
+            let bz_arc: std::sync::Arc<[u8]> = std::sync::Arc::from(cbz2.as_slice());
+            let expected = decode_ship_1t(cbz2, &mut out_ref).unwrap_err();
             for &name in &[
                 "C2_defoutq",
                 "M1_t64_sub",
@@ -342,17 +349,15 @@ mod tests {
                 "M2_t64_3ph_nomem",
             ] {
                 let arm = find_arm(name).unwrap();
-                let got_1t = decode_arm_1t(arm, &case.bz2, &mut worker, &mut out_cand).unwrap_err();
+                let got_1t = decode_arm_1t(arm, cbz2, &mut worker, &mut out_cand).unwrap_err();
                 assert_eq!(
                     got_1t, expected,
-                    "1T malformed ErrorKind mismatch on {} for {name}",
-                    case.name
+                    "1T malformed ErrorKind mismatch on {cname} for {name}"
                 );
-                let got_par = decode_arm_par(arm, &case.bz2, 2, &mut out_cand).unwrap_err();
+                let got_par = decode_arm_par(arm, &bz_arc, 2, &mut out_cand).unwrap_err();
                 assert_eq!(
                     got_par, expected,
-                    "par2 malformed ErrorKind mismatch on {} for {name}",
-                    case.name
+                    "par2 malformed ErrorKind mismatch on {cname} for {name}"
                 );
             }
         }

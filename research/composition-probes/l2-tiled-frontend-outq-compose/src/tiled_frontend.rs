@@ -147,6 +147,7 @@ pub enum TiledStreamMode {
     KeepMaxRuns,
 }
 
+#[allow(clippy::large_enum_variant)]
 pub enum TiledFinished {
     Slot4Done(StreamPassDone),
     ColumnReady,
