@@ -14,7 +14,10 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use denser_anchor_quadspell_cycle_pool::open_core::open_cap;
-use denser_anchor_quadspell_cycle_pool::pool::{decode_overlapping_pool_sink, decode_seq_fused_sink};
+use denser_anchor_quadspell_cycle_pool::pipeline::{
+    decode_seq_sink as da_decode_seq_sink, BlockEngine,
+};
+use denser_anchor_quadspell_cycle_pool::pool::decode_overlapping_sink;
 use mibz2::bits::Bits;
 use mibz2::block::{self, Item, ScanScratch};
 use mibz2::bwt::OpenCells;
@@ -56,8 +59,8 @@ impl Sha256 {
     fn new() -> Self {
         Self {
             h: [
-                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c,
-                0x1f83d9ab, 0x5be0cd19,
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+                0x5be0cd19,
             ],
             buf: [0u8; 64],
             buf_len: 0,
@@ -84,14 +87,14 @@ impl Sha256 {
                 .wrapping_add(s1);
         }
         let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = self.h;
-        for i in 0..64 {
+        for (i, &wi) in w.iter().enumerate() {
             let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
             let ch = (e & f) ^ ((!e) & g);
             let t1 = h
                 .wrapping_add(s1)
                 .wrapping_add(ch)
                 .wrapping_add(Self::K[i])
-                .wrapping_add(w[i]);
+                .wrapping_add(wi);
             let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
             let maj = (a & b) ^ (a & c) ^ (b & c);
             let t2 = s0.wrapping_add(maj);
@@ -308,7 +311,8 @@ fn run_arm_1t(
         }
         "C1_2391" => {
             let cfg = denser_anchor_quadspell_cycle_pool::find_arm("V2_a32_k12_inllong").unwrap();
-            decode_seq_fused_sink(data, cfg, |c| {
+            let eng = BlockEngine::FusedStream(cfg);
+            da_decode_seq_sink(data, eng, |c| {
                 total += c.len();
                 sink(c);
             })
@@ -322,10 +326,15 @@ fn run_arm_1t(
             .expect("C2_2436");
         }
         "V1_hdr_runs" => {
-            decode_seq_sink(data, DualWorkerConfig::v1_hdr_runs_inllong(policy), false, |c| {
-                total += c.len();
-                sink(c);
-            })
+            decode_seq_sink(
+                data,
+                DualWorkerConfig::v1_hdr_runs_inllong(policy),
+                false,
+                |c| {
+                    total += c.len();
+                    sink(c);
+                },
+            )
             .expect("V1_hdr_runs");
         }
         "V2_hdr_inllong_nm" => {
@@ -373,7 +382,8 @@ fn run_arm_par(
         }
         "C1_2391" => {
             let cfg = denser_anchor_quadspell_cycle_pool::find_arm("V2_a32_k12_inllong").unwrap();
-            let _ = decode_overlapping_pool_sink(data, threads, cfg, |c| {
+            let eng = BlockEngine::FusedStream(cfg);
+            let _ = decode_overlapping_sink(data, threads, eng, |c| {
                 total += c.len();
                 sink(c);
             })
@@ -595,7 +605,10 @@ fn cmd_anatomy(args: &[String], policy: RoutePolicy) {
         for (arm_name, wcfg) in [
             ("ctrl_no_hdr", DualWorkerConfig::ctrl_no_hdr_inllong()),
             ("V1_hdr_runs", DualWorkerConfig::v1_hdr_runs_inllong(policy)),
-            ("V2_hdr_dual_nm", DualWorkerConfig::v2_hdr_dual_nomemset(policy)),
+            (
+                "V2_hdr_dual_nm",
+                DualWorkerConfig::v2_hdr_dual_nomemset(policy),
+            ),
         ] {
             let st = decode_seq_sink(&data, wcfg, true, |c| {
                 black_box(c);

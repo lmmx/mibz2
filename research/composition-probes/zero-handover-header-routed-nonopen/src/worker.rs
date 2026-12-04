@@ -375,10 +375,7 @@ impl DualRouteWorker {
         } else {
             0
         };
-        let runs_buf_bytes = self
-            .runs_buf
-            .as_ref()
-            .map_or(0, |r| r.buffers().iter().map(|b| b.bytes).sum());
+        let runs_buf_bytes = self.runs_buf.as_ref().map_or(0, |r| r.records().len() * 2);
         DualHeapStats {
             open_bytes,
             v2_maximal_bytes,
@@ -412,25 +409,12 @@ impl DualRouteWorker {
 
         if hdr_route == HeaderRoute::NonOpenRuns {
             return self.decode_block_nonopen_direct(
-                data,
-                start_bit,
-                level,
-                out,
-                routes,
-                seg_gate,
-                anatomy,
+                data, start_bit, level, out, routes, seg_gate, anatomy,
             );
         }
 
         self.decode_block_open_candidate(
-            data,
-            start_bit,
-            level,
-            wcfg,
-            out,
-            routes,
-            seg_gate,
-            anatomy,
+            data, start_bit, level, wcfg, out, routes, seg_gate, anatomy,
         )
     }
 
@@ -508,17 +492,19 @@ impl DualRouteWorker {
                 for &b in &self.nonopen_ll {
                     counts[usize::from(b)] += 1;
                 }
-                small_lf_invert(&self.nonopen_ll, &counts, orig_ptr, out);
-                rle::unrle_in_place(out, self.kernels)?;
+                let mut raw = Vec::with_capacity(n);
+                small_lf_invert(&self.nonopen_ll, &counts, orig_ptr, &mut raw);
+                rle::unrle(&raw, out, self.kernels)?;
                 if let Some(a) = anatomy.as_deref_mut() {
                     a.blocks_hdr_nonopen_small += 1;
                 }
             } else {
                 let _permit = seg_gate.map(|g| g.acquire());
                 let seg = self.seg.get_or_insert_with(Segmented::default);
-                let ok = seg.invert_runs(runs_buf, n, orig_ptr, out, self.kernels);
+                self.nonopen_ll.clear();
+                let ok = seg.invert_runs(runs_buf, n, orig_ptr, &mut self.nonopen_ll, self.kernels);
                 debug_assert!(ok, "Segmented::invert_runs must accept valid Runs");
-                rle::unrle_in_place(out, self.kernels)?;
+                rle::unrle(&self.nonopen_ll, out, self.kernels)?;
                 if let Some(a) = anatomy.as_deref_mut() {
                     a.blocks_hdr_nonopen_runs += 1;
                 }
@@ -553,8 +539,9 @@ impl DualRouteWorker {
                 return Err(ErrorKind::BadOrigPtr);
             }
             if n < MIN_SEG {
-                small_lf_invert(&self.nonopen_ll, &counts, orig_ptr, out);
-                rle::unrle_in_place(out, self.kernels)?;
+                let mut raw = Vec::with_capacity(n);
+                small_lf_invert(&self.nonopen_ll, &counts, orig_ptr, &mut raw);
+                rle::unrle(&raw, out, self.kernels)?;
                 if let Some(a) = anatomy.as_deref_mut() {
                     a.blocks_hdr_nonopen_small += 1;
                 }
@@ -572,7 +559,7 @@ impl DualRouteWorker {
         }
 
         let actual = crc::crc32(out, self.kernels);
-        if let (Some(a), Some(ts)) = (anatomy.as_deref_mut(), t1) {
+        if let (Some(a), Some(ts)) = (anatomy, t1) {
             a.ns_nonopen_invert_rle_crc += ts.elapsed().as_nanos() as u64;
         }
         if actual != stored_crc {
@@ -602,7 +589,10 @@ impl DualRouteWorker {
         let bound = 100_000 * level as usize;
         let peek_p = peek_orig_ptr(data, start_bit);
         let cfg = wcfg.open_cfg;
-        debug_assert!(cfg.is_cycle_fused(), "DualRouteWorker targets cycle-fused CO-L1RC Open");
+        debug_assert!(
+            cfg.is_cycle_fused(),
+            "DualRouteWorker targets cycle-fused CO-L1RC Open"
+        );
 
         let t0 = anatomy.as_ref().map(|_| Instant::now());
         let scan = self
@@ -681,13 +671,7 @@ impl DualRouteWorker {
                         }
                         if wcfg.chimeric_via_runs {
                             return self.decode_block_nonopen_direct(
-                                data,
-                                start_bit,
-                                level,
-                                out,
-                                routes,
-                                seg_gate,
-                                anatomy,
+                                data, start_bit, level, out, routes, seg_gate, anatomy,
                             );
                         }
                         self.cold_chimeric_v2_fallback(
@@ -751,7 +735,7 @@ impl DualRouteWorker {
         }
 
         let actual = precomputed_crc.unwrap_or_else(|| crc::crc32(out, self.kernels));
-        if let (Some(a), Some(ts)) = (anatomy.as_deref_mut(), t1) {
+        if let (Some(a), Some(ts)) = (anatomy, t1) {
             a.ns_open_finish += ts.elapsed().as_nanos() as u64;
         }
         if actual != meta.crc {
@@ -775,8 +759,9 @@ impl DualRouteWorker {
         let v2 = self.v2.as_mut().expect("v2 initialized");
         let n = v2.ll.len();
         if n < MIN_SEG {
-            small_lf_invert(&v2.ll, &v2.counts, orig_ptr, out);
-            rle::unrle_in_place(out, self.kernels)?;
+            let mut raw = Vec::with_capacity(n);
+            small_lf_invert(&v2.ll, &v2.counts, orig_ptr, &mut raw);
+            rle::unrle(&raw, out, self.kernels)?;
             return Ok(());
         }
         let _permit = seg_gate.map(|g| g.acquire());
@@ -797,8 +782,9 @@ impl DualRouteWorker {
         let v2 = self.v2.as_mut().expect("v2 initialized");
         expand_maxruns_to_ll(&v2.maximal, n, &mut v2.ll);
         if n < MIN_SEG {
-            small_lf_invert(&v2.ll, &v2.counts, orig_ptr, out);
-            rle::unrle_in_place(out, self.kernels)?;
+            let mut raw = Vec::with_capacity(n);
+            small_lf_invert(&v2.ll, &v2.counts, orig_ptr, &mut raw);
+            rle::unrle(&raw, out, self.kernels)?;
             return Ok(());
         }
         let _permit = seg_gate.map(|g| g.acquire());
@@ -825,7 +811,7 @@ impl DualRouteWorker {
             .get_or_insert_with(|| Box::new(FusedScanScratch::default()));
         let v2 = self
             .v2
-            .get_or_insert_with(|| Box::new(V2MaximalSink::new(RouteMode::Column)));
+            .get_or_insert_with(|| Box::new(V2MaximalSink::new(RouteMode::ForceColumn)));
         v2.route = BlockRoute::Column;
         let _ = read_item_fused(data, start_bit, level, scan, v2.as_mut())?;
         self.finish_v2_column(orig_ptr, out, seg_gate)

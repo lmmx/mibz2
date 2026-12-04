@@ -6,7 +6,7 @@
 //! - `orig_ptr`, `n_in_use`, `n_groups`, `n_sel`
 //! - `est_syms = n_sel * 50`
 //! - `p_run_q16`: selector-weighted Q16 Huffman probability mass of `RUNA` (sym 0) + `RUNB` (sym 1):
-//!     `E_g[2^{-L_g(0)} + 2^{-L_g(1)}] * 65536`
+//!   `E_g[2^{-L_g(0)} + 2^{-L_g(1)}] * 65536`
 //! - `est_runs`: predicted non-zero MTF symbol count `est_syms * (1 - p_run)` (1-to-1 with
 //!   maximal BWT runs `r`).
 //!
@@ -155,14 +155,15 @@ pub fn classify_block_header(
         return HeaderRoute::OpenCandidate;
     }
 
-    let Some(feat) = finish_header_features(&mut br, orig_ptr, max_len, n_in_use, alpha, n_groups, n_sel) else {
+    let Some(feat) =
+        finish_header_features(&mut br, orig_ptr, max_len, n_in_use, alpha, n_groups, n_sel)
+    else {
         return HeaderRoute::Uncertain;
     };
-    if feat.est_rn_permille >= policy.rn_permille_thresh {
-        HeaderRoute::NonOpenRuns
-    } else if policy.max_prun_q16 > 0
-        && feat.p_run_q16 <= policy.max_prun_q16
-        && est_syms * 100 >= max_len * policy.min_syms_pct_for_prun
+    if feat.est_rn_permille >= policy.rn_permille_thresh
+        || (policy.max_prun_q16 > 0
+            && feat.p_run_q16 <= policy.max_prun_q16
+            && est_syms * 100 >= max_len * policy.min_syms_pct_for_prun)
     {
         HeaderRoute::NonOpenRuns
     } else {

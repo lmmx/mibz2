@@ -16,7 +16,9 @@ mod tests {
     use mibz2::{BzReader, ErrorKind};
     use zero_handover_high_concurrency_pipeline::stream_pool::PoolConfig;
 
-    use crate::header_route::{classify_block_header, peek_header_features, HeaderRoute, RoutePolicy};
+    use crate::header_route::{
+        classify_block_header, peek_header_features, HeaderRoute, RoutePolicy,
+    };
     use crate::pool::{decode_dual_pool_sink, decode_seq_sink};
     use crate::worker::DualWorkerConfig;
 
@@ -50,7 +52,7 @@ mod tests {
                 let inner = e
                     .into_inner()
                     .and_then(|b| b.downcast::<mibz2::Error>().ok())
-                    .map(|e| e.kind())
+                    .map(|e| e.kind)
                     .unwrap_or(ErrorKind::Truncated);
                 Err(inner)
             }
@@ -63,7 +65,11 @@ mod tests {
         // concatenated across multiple streams and block sizes.
         let mut low_rn = Vec::with_capacity(200_000);
         for i in 0..200_000usize {
-            low_rn.push(if i % 64 < 58 { b'a' } else { b'0' + (i % 10) as u8 });
+            low_rn.push(if i % 64 < 58 {
+                b'a'
+            } else {
+                b'0' + (i % 10) as u8
+            });
         }
         let mut high_rn = Vec::with_capacity(250_000);
         let mut x = 0x9E37_79B9_7F4A_7C15u64;
@@ -75,8 +81,21 @@ mod tests {
         }
         let mut text_like = Vec::with_capacity(220_000);
         let words = [
-            "the ", "quick ", "brown ", "fox ", "jumps ", "over ", "lazy ", "dog ", "decoder ",
-            "composition ", "header ", "routing ", "bzip2 ", "block ", "\n",
+            "the ",
+            "quick ",
+            "brown ",
+            "fox ",
+            "jumps ",
+            "over ",
+            "lazy ",
+            "dog ",
+            "decoder ",
+            "composition ",
+            "header ",
+            "routing ",
+            "bzip2 ",
+            "block ",
+            "\n",
         ];
         let mut s = 12345u64;
         while text_like.len() < 220_000 {
@@ -174,15 +193,16 @@ mod tests {
         let good_high = compress_bzip2_level(&raw, 1);
         let good_low = compress_bzip2_level(&vec![b'x'; 50_000], 9);
 
-        let mut cases: Vec<(&str, Vec<u8>)> = Vec::new();
-        // 1. Empty
-        cases.push(("empty", vec![]));
-        // 2. Bad header
-        cases.push(("not_bz2", b"NOTBZ2DATA".to_vec()));
-        // 3. Bad level
-        cases.push(("bad_level", b"BZh0hello".to_vec()));
-        // 4. Truncated header
-        cases.push(("trunc_hdr", b"BZh".to_vec()));
+        let mut cases: Vec<(&str, Vec<u8>)> = vec![
+            // 1. Empty
+            ("empty", vec![]),
+            // 2. Bad header
+            ("not_bz2", b"NOTBZ2DATA".to_vec()),
+            // 3. Bad level
+            ("bad_level", b"BZh0hello".to_vec()),
+            // 4. Truncated header
+            ("trunc_hdr", b"BZh".to_vec()),
+        ];
         // 5. Bad block magic
         let mut bad_magic = good_low.clone();
         bad_magic[4] ^= 0xFF;
@@ -202,7 +222,7 @@ mod tests {
         // 9. Bad stream CRC (end)
         let mut bad_stream_crc = good_low.clone();
         let len = bad_stream_crc.len();
-        bad_stream_crc[len - 1] ^= 0x01;
+        bad_stream_crc[len - 2] ^= 0x01;
         cases.push(("bad_stream_crc", bad_stream_crc));
         // 10. Trailing garbage after valid stream
         let mut trailing = good_low.clone();

@@ -472,8 +472,7 @@ pub fn decode_dual_pool_sink<F: FnMut(&[u8])>(
 
                         let need_scan = scanner.pending.is_empty()
                             && !scanner.done
-                            && ((st.live_slots < max_inflight
-                                && st.ready_bytes < ready_bytes_cap)
+                            && ((st.live_slots < max_inflight && st.ready_bytes < ready_bytes_cap)
                                 || (!st.done.contains_key(&cur_bit)
                                     && !st.inflight.contains(&cur_bit)
                                     && scanner.scanned_up_to_bit <= cur_bit));
@@ -491,13 +490,7 @@ pub fn decode_dual_pool_sink<F: FnMut(&[u8])>(
                             continue;
                         }
 
-                        scanner.refill(
-                            &mut st,
-                            cur_bit,
-                            max_inflight,
-                            ready_bytes_cap,
-                            cv_job_ref,
-                        );
+                        scanner.refill(&mut st, cur_bit, max_inflight, ready_bytes_cap, cv_job_ref);
 
                         if let Some(slot) = st.done.remove(&cur_bit) {
                             st.ready_bytes = st.ready_bytes.saturating_sub(slot.buf.len());
