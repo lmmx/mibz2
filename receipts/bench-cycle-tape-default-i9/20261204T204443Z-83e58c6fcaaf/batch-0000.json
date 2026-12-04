@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-04T20:47:00Z",
+ "active_started_at": "2026-12-04T20:45:20Z",
+ "attempt": "bench-cycle-tape-default-i9/20261204T204443Z-83e58c6fcaaf",
+ "batch_seconds": 300,
+ "bundle": "bench-cycle-tape-default-i9/20261204T204443Z-83e58c6fcaaf-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 99.33495680708438,
+ "event": "batch-0000",
+ "evidence_commit": "594db237dc6b7998eb41dd02fe8591e8cc3bc63c",
+ "head": "83e58c6fcaafb47ca96ceb7523206593832fb9a0",
+ "index": 0,
+ "occupancy_seconds": 4.319,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-04T20:47:04Z",
+ "registration": "b98aa0463d77afff010f4b9cccd95ac18dc5b580112327a9ed336558ff89fd88",
+ "repo": "lmmx/mibz2",
+ "run": "bench-cycle-tape-default-i9/20261204T204443Z-83e58c6fcaaf-batch-0000",
+ "schema": 1,
+ "sha256": "ce6cdb9755423923a8c0a71ec4d0435a41b61fcf862d9c4a355a3c1a31ce7b59",
+ "size": 4874
+}
