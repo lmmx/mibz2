@@ -417,7 +417,14 @@ fn main() {
             }
         }
     }
-    let arms = [Arm::Canon, Arm::Lut1, Arm::Lut2, Arm::Bw, Arm::Bws, Arm::Hyb];
+    let arms = [
+        Arm::Canon,
+        Arm::Lut1,
+        Arm::Lut2,
+        Arm::Bw,
+        Arm::Bws,
+        Arm::Hyb,
+    ];
     let mut out: Vec<u16> = Vec::with_capacity(total + 64);
     // exactness first: every arm, every block, every symbol
     for &arm in &arms {
@@ -434,7 +441,10 @@ fn main() {
         }
         assert_eq!(i, out.len());
     }
-    println!("codes past 10 bits: {long} ({:.4}%)", 100.0 * long as f64 / total as f64);
+    println!(
+        "codes past 10 bits: {long} ({:.4}%)",
+        100.0 * long as f64 / total as f64
+    );
     println!(
         "blocks {} symbols {} file {} bytes; exact: {} arms x {} blocks symbol for symbol",
         blocks.len(),
