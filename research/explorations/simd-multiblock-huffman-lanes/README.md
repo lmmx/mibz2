@@ -125,3 +125,10 @@ the remaining lever on that axis: wider windows raise symbols a lookup (2.08 -> 
 `B = 12`), but at 16 KiB a `u32` root that is the L1d trap the two-lane study already met.
 Not a new claim; recorded so the next scanner question starts from the Ir-per-symbol budget
 (11.9 shipped) rather than from latency.
+
+## Reproducing
+
+`corpora/wikidata.bz2` was rebuilt from the `bench-data` branch's windows with
+`bench/wikidata.py build` (SHA-256 checked); this VM had no `lbzip2`, so its oracle check ran
+through `bzip2 -dc` instead. Then, from `probe/`: `cargo run --release -- ../../../../corpora/wikidata.bz2 11`
+(`CENSUS=1` prints the packing census; `cargo run --release --bin lat` the latency chains).
