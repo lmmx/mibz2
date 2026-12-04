@@ -1,0 +1,14 @@
+id = "decoder-composition--u9-u10-i9-transfer"
+holder = "claude-code"
+instance = "2a698fa27f4c3587"
+session = "aa92aaf7c7d6"
+claimed_at = "2026-12-04T19:30:12+00:00"
+expires = "2026-12-05T01:30:12+00:00"
+owned_paths = ["research/composition-probes/u9-u10-i9-transfer/"]
+mechanisms = ["u9-u10-complete-decoder-i9-wall"]
+programmes = ["decoder-composition"]
+question = "On the physical i9-10900K, does #2499's U10_ovl_clamped_aos4_L16 (and U9 Aos6) complete-decoder composition (header-routed L3-bounded pool, zero-memset overlay OutQ16, clamped stride-256 chase) beat shipped default decoding in elapsed wall at equal total-thread budgets across 1-20 threads on Wikidata, with an A/A control, full-output parity, text/guard workloads and peak RSS; and at which thread count does its VM 1T/par2 gain stop transferring?"
+draws_on = ["decoder-composition--zero-memset-clamped-direct-open"]
+checkpoint = "research/u9-u10-i9-transfer"
+base = "948f39835d8b012445a9f9bf18f9cb52df514702"
+released = false
