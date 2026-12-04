@@ -1,0 +1,14 @@
+id = "decoder-composition--forward-slot4-text-rescue-compose"
+holder = "antigravity"
+instance = "e88cdb6226f65521"
+session = "88efe90858ab"
+claimed_at = "2026-12-04T01:00:17+00:00"
+expires = "2026-12-04T03:00:17+00:00"
+owned_paths = ["research/composition-probes/forward-slot4-text-rescue-compose/"]
+mechanisms = ["forward-slot4-route-parity-rescue", "forward-slot4-chunklong-packed32-compose"]
+programmes = ["decoder-composition"]
+question = "Physical i9 bench-forward-slot4-transfer (73510938) showed OpenFwdSotaCells cutting shipped-pipeline Wikidata wall -9.20% (1W), -9.35% (4W), -5.73% (8W, 5.32 GB/s, -0.56% RSS) but vetoed by text (+6.91% 1T, +1.33..+2.44% 4/8/12T), runs (+8%) and records RSS (+8.85%). Can exact OpenCells adapter parity (invert_in_place, within_cap, deferred out.resize, r/n floor) eliminate all text/runs/records regressions while retaining Wikidata gains, and how much additional shipped-pipeline Wikidata speedup do zero-unsafe inline 32B-chunk LONG, PackedWord32, and low-memset OutQ16 add at <= 1.01x RSS?"
+draws_on = ["research/composition-probes/forward-slot4-i9-transfer/READBACK.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/openlf-decoupled-overlaid/src/open_fwd.rs@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/rle-certified-packed-direct-out/REPORT.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-outq-forward-dense-anchor/REPORT.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "src/open.rs@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+checkpoint = "research/forward-slot4-text-rescue-compose"
+base = "cf19d5d62a0558e5f946f142367d1971f27d6026"
+released = false
