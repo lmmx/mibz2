@@ -1,0 +1,14 @@
+id = "decoder-composition--avx2-rle2-collapsed-huff-mtf-open"
+holder = "antigravity"
+instance = "e38f73937ac5b298"
+session = "b7d436772f9a"
+claimed_at = "2026-12-04T01:09:13+00:00"
+expires = "2026-12-04T05:09:13+00:00"
+owned_paths = ["research/composition-probes/avx2-rle2-collapsed-huff-mtf-open/"]
+mechanisms = ["bmi2-rle2-collapsed-huff-avx2-mtf", "adaptive-lut-bijective-avx2-mtf-direct-outq"]
+programmes = ["decoder-composition"]
+question = "Can BMI2 RLE2-collapsing multi-symbol Huffman (adaptive 10/12-bit LUT, zero-Patches bijective mtf_idx = s - 1) composed with zero-vzeroupper AVX2 k<32 MTF and direct L1d-batched OutQ16 Pass 1 cut front-end scan_p1 Ir/Bcm and paid 1T/2T CPU/wall on real Wikidata and guards atop #2391's physical-i9-validated dense-anchor zero-handover decoder, without the safe-scalar Ir/Bcm obstruction of rle2-collapsed-huff-mtf-compose?"
+draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/denser-anchor-quadspell-cycle-pool@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/rle2-collapsed-huff-mtf-compose@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/rle2-bitmap-huff-scanner@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-outq-forward-dense-anchor@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-handover-high-concurrency-pipeline@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+checkpoint = "research/avx2-rle2-collapsed-huff-mtf-open"
+base = "cf19d5d62a0558e5f946f142367d1971f27d6026"
+released = false
