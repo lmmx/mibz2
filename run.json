@@ -5,11 +5,11 @@
   "custodian": "96588cf203923450",
   "custody_deadline": "2026-12-04T11:53:00Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 1. Shared preference: independent safety and authority review of workstation-podman-housing PR #2482 through to integration. Peer created; native archives=0; verified terminal retirements=0; outstanding custody=1; one ~5 min wakeup armed; no refill.",
+  "reason": "Preference swarm, owner bound 1 (PR #2482 independent safety/authority review preference). 09:59Z check: peer running. native archives=0; verified terminal retirements=0; outstanding custody=1; next ~5 min wakeup armed; no refill.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-04T09:53:00Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-04T09:53:12Z"
+  "updated_at": "2026-12-04T09:59:37Z"
 }
