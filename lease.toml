@@ -11,4 +11,4 @@ question = "Physical i9 bench-forward-slot4-transfer (73510938) showed OpenFwdSo
 draws_on = ["research/composition-probes/forward-slot4-i9-transfer/READBACK.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/openlf-decoupled-overlaid/src/open_fwd.rs@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/rle-certified-packed-direct-out/REPORT.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/zero-outq-forward-dense-anchor/REPORT.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "src/open.rs@0df55a4b21ce9760421a171f39be8afa5337efe1", "54fd20405d28ffed8e28f36616069bdebd7cbe48:research/composition-probes/forward-slot4-text-rescue-compose/PROTOCOL.md"]
 checkpoint = "research/forward-slot4-text-rescue-compose"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
-released = false
+released = true
