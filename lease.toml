@@ -7,4 +7,4 @@ expires = "2026-12-04T10:42:34+00:00"
 owned_paths = ["bench/podman/", "bench/run-queue.sh", "bench/await-submit.sh", "bench/submit.sh", "bench/cooperative.py", "bench/coop_measure.py", "bench/cooperative/LIFECYCLE.md", "bench/test_cooperative_acceptance.py", "bench/test_run_queue_multi.py", "bench/test_workstation_queue.py", ".just/submit.just", "frontier/OPERATIONS.md"]
 mechanisms = ["workstation-podman-execution-boundary"]
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
-released = false
+released = true
