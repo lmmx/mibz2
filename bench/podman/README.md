@@ -30,11 +30,26 @@ Frozen acceptance tests: [ACCEPTANCE.md](ACCEPTANCE.md). Implementation: [housin
 | the housing itself (`housing.py`) | |
 
 Trusted code is the reviewed runner on origin's default branch, never the pin's copy: the waiter
-reads `bench/podman/housing.py` from the default branch, and before it checks out the pin it
-snapshots that branch's `bench/` and `frontier/tools/experiment_lifecycle.py` into a temporary
-runner directory, which is what runs on the host (and is mounted read-only in the container for
-the cooperative inner calls). The pin's code is never executed on the host, and the container
-never receives the lock, a receipt, a credential or the host checkout. The experiment cannot
+reads `bench/podman/housing.py` from the default branch and snapshots that branch's `bench/` and
+`frontier/tools/experiment_lifecycle.py` into a temporary runner directory, which is what runs
+on the host (and is mounted read-only in the container for the cooperative inner calls). The
+pin's code is never executed on the host, and the container never receives the lock, a receipt,
+a credential or the host checkout.
+
+Housed, the host is also careful not to let the pin's *configuration* steer a host tool:
+
+- the workstation checkout is never checked out at the pin (it stays where it was), so no host
+  rustup, cargo or git reads the pin's `rust-toolchain.toml`, `.cargo/config.toml` or
+  `.gitattributes` there;
+- the exact-pin clone is made by fetching objects into a fresh repository, never by hardlinking
+  the checkout's object files (which the container could otherwise rewrite in place), with no
+  hooks and neither the owner's global nor the system git configuration;
+- after a container has used the clone, the host never runs git in it again (its `.git` is
+  writable from inside); it reads the clone's read-only working tree only as data (the plan,
+  registered inputs and lockfiles, each refused unless a regular file);
+- the cooperative driver's git and submission run in the workstation checkout, and the
+  toolchain record in a bundle is the container's own report, not a host `rustc -vV`;
+- no container has a network, ever: dependencies are vendored by the host (below). The experiment cannot
 enforce or relax its own isolation: every flag, mount and limit is set by the host and checked
 from inside the container before anything is marked as run.
 
@@ -110,13 +125,14 @@ inside the container (OOM, exit 137) rather than degrading the host.
 
 | path | source | mode |
 |---|---|---|
-| `/work` | a clean clone of the checkout at the exact pin, made by the host (local, objects hardlinked where possible; full history and tags; its `origin` points nowhere) | read-only |
+| `/work` | a clean clone of the checkout at the exact pin, made by the host: the pin's ancestry, tags, `origin/bench-data` and any registered role pins, fetched into a fresh repository (never hardlinked); no remote | read-only |
 | `/work/.git` | that clone's own repository, so a recipe can `git worktree add` a registered baseline under `target/`; the host never runs git in it after a container has used it | writable |
 | `/work/target` | the attempt's build and bundle directory | writable |
 | `/out` | the launch's output (results, the bundle list) | writable |
 | `/runner` | the trusted default-branch runner snapshot | read-only |
 | `/opt/rust` | the pin's exact toolchain directory | read-only |
-| `/cargo` | an isolated dependency cache, `${XDG_CACHE_HOME}/mibz2/workstation/housing/cargo` (never your `~/.cargo`) | writable |
+| `/cargo` | the attempt's own `CARGO_HOME` (never your `~/.cargo`), its config rewritten by the host at each launch to use only `/vendor`, offline | writable |
+| `/vendor` | the host-vendored crates, `${XDG_CACHE_HOME}/mibz2/workstation/housing/vendor` | read-only |
 | `/work/corpora` (inputs) | the workstation checkout's `corpora/` | read-only |
 | `/inputs/<name>` | each `extra` | read-only |
 
@@ -125,9 +141,11 @@ receipts, logs, the host checkout and its `.git`, other repositories, SSH keys a
 credential stores, GPG, `gh` configuration, `$XDG_RUNTIME_DIR`, the Podman or Docker socket and
 the host root. The environment is a fixed list (`HOME=/tmp`, `PATH`, `CARGO_HOME`,
 `CARGO_NET_OFFLINE`, `RUSTUP_AUTO_INSTALL=0`, `LANG`, `TZ`, `WORKSTATION_HOUSED=1` and what a
-launch names, such as `SUBMIT_BUNDLES`); nothing is inherited from yours.
+launch names, such as `SUBMIT_BUNDLES`); nothing is inherited from yours, and Podman's own proxy
+pass-through is off (`--http-proxy=false`). The probe refuses any variable beyond that list and
+the few Podman adds (`HOSTNAME`, `container`).
 
-Flags on every experiment container: `--network=none --cap-drop=ALL
+Flags on every container: `--network=none --http-proxy=false --cap-drop=ALL
 --security-opt=no-new-privileges --pids-limit --userns=keep-id --read-only --pull=never --rm
 --init`, the memory pair, and labels `mibz2.housing=1`. Never: `--privileged`, a host PID or
 network namespace, added capabilities, a CPU quota or placement (`--cpus`, `--cpuset-cpus`), the
@@ -135,10 +153,15 @@ host environment or inherited file descriptors. Under an enforcing SELinux, moun
 shared `z` label, as claude-container does (`Z` is never used: it would relabel your directory
 privately).
 
-**Dependencies** are the one networked step: before any of the pin's code runs, a separate
-container with only the source (read-only), the dependency cache and the toolchain runs
-`cargo fetch --locked`. Cargo does not execute build scripts when fetching. The experiment
-container then builds offline.
+**Dependencies** never give the pin a network. Before any of the pin's code runs, `housing.py`
+itself reads every `Cargo.lock` in the exact-pin clone as data, downloads each crates.io
+package it names from `static.crates.io` (on the host, through your normal proxy settings),
+checks it against the lockfile's sha256, and unpacks it into the vendor store in cargo's
+directory-source layout. The store is read-only to every container, so one attempt cannot change
+what another builds; the attempt's own `CARGO_HOME` points cargo at it, offline. (A `cargo fetch`
+in a networked container would not do: cargo reads the pin's `.cargo/config.toml` there, which
+can name a program to run.) Git or other non-registry dependencies are not vendored: they are
+listed as warnings, and a build that needs one fails offline.
 
 ## Before anything runs
 
@@ -151,14 +174,16 @@ but before the `ran/` marker and before the started receipt, the waiter:
 4. resolves the toolchain directory (missing: refuse; nothing is installed);
 5. makes the exact-pin source, plans and checks every mount (refusals above);
 6. removes any container still carrying the housing's label: with the machine lock held, it can
-   only be an orphan of a killed waiter;
-7. fetches dependencies (above);
+   only be an orphan of a killed waiter (native dispatches sweep too, when Podman is installed);
+7. vendors dependencies (above);
 8. runs a probe container with the exact experiment flags, which reports from inside its own
    cgroup and namespaces; dispatch refuses unless `memory.max`, `memory.swap.max`, `pids.max`
    equal the configuration, `cpu.max` has no quota, the affinity equals the waiter's, every
-   capability set is empty, `NoNewPrivs` is 1, the uid is yours, only `lo` exists, no
-   secret-like variable is present, and the mount table is exactly the plan with the planned
-   modes (plus Podman's own pseudo-filesystems).
+   capability set is empty, `NoNewPrivs` is 1, the uid is yours, only `lo` exists, the
+   environment is exactly the housing's, and the mount table is exactly the plan with the
+   planned modes, plus Podman's own pseudo-filesystems (by filesystem type) and generated files.
+   (With `memory = none`, or without a delegated `cpu` controller, an absent cgroup file reads as
+   no limit and no quota.)
 
 A refusal at any of these steps exits 5 with nothing marked, published or run, so the entry is
 simply not run (and a later dispatch tries again once you have fixed the cause). Nothing falls
@@ -172,7 +197,8 @@ refuses entries of a repository whose default branch has no housing support, and
   it made (listed by `bench/bundle.sh`, under `/work/target` only, a regular file) is copied out,
   given `housing.json`, and archived by the trusted `submit.sh` with the usual
   started/evidence/ended receipts. A missing or ambiguous bundle fails the run without
-  submitting; a failed submission keeps the bundle in
+  submitting and keeps the whole staging directory for inspection; a failed submission keeps the
+  bundle in
   `${XDG_STATE_HOME}/mibz2/workstation/housing/<recipe>-<pin>/bundles/` for
   `WORKSTATION_ATTEMPT=<attempt> just submit-bundle <path>`.
 - **Cooperative recipe**: the trusted driver keeps the batch state and markers on the host and
@@ -184,10 +210,12 @@ refuses entries of a repository whose default branch has no housing support, and
 - **Failure**: a container that dies or times out during measurement leaves the host's
   `inflight` marker, so the attempt is not measured again; a launch that fails after the marker
   is a failed run of that attempt, never a retry. Stopping the waiter (SIGTERM, SIGINT, SIGHUP)
-  removes the container; a container orphaned by a SIGKILL is removed at the next dispatch.
+  forwards the signal to the housed child at once, which removes the container; a container
+  orphaned by a SIGKILL is removed at the next dispatch, housed or native.
 - **Evidence** records the regime: every housed bundle carries `housing.json` (image and id,
-  Podman version, runner commit, memory and swap, PID limit, every mount and mode, affinity, CPU
-  quota, online CPUs, `perf_event_paranoid` and whether software and hardware counters opened).
+  Podman version, runner commit, memory and swap, PID limit, every mount point and mode (never
+  a host path), affinity, CPU quota, online CPUs, `perf_event_paranoid` and whether software and
+  hardware counters opened).
 
 ## Measurement: not assumed equivalent
 
@@ -202,9 +230,12 @@ missing privileges can all matter. Known differences:
 - **Network**: none; a recipe that downloads anything (a corpus, a Python package) fails housed.
 - **Writes**: only `/work/target`, the clone's `/work/.git`, `/out` and `/tmp` are writable; a
   recipe that writes elsewhere in the checkout fails visibly.
-- **Git**: the clone has the workstation checkout's history, tags and remote-tracking branches
-  as of the dispatch, but `git fetch` fails (no network, no origin); a recipe that fetches a
-  branch or `bench-data` first needs it present in the workstation checkout already.
+- **Git**: the clone has the pin's ancestry, the tags, `origin/bench-data` and any registered
+  role pins, but no other branch and no remote; `git fetch` fails. A recipe whose baseline is
+  neither an ancestor of the pin nor a registered role cannot build it housed.
+- **Grid verification**: the trusted driver verifies a final cooperative grid with the default
+  branch's `coop_measure.py`; a pin that changed the grid's semantics is refused at its final
+  bundle (after measuring), so change both together.
 
 A paired native/container diagnostic (identical pin, workload, toolchain and thread budget, a
 finite cap and an interpretation rule registered before it runs) must establish whether the

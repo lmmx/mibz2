@@ -79,7 +79,8 @@ open("/out/written-by-container", "w").write("o")
 # C4 modes
 r["clone_git_writable"] = write_err("/work/.git/housing-probe") is None
 r["ro_writes"] = {p: write_err(p) for p in ("/work/new", "/work/src/new", "/opt/rust/new", "/runner/new",
-                                            "/work/corpora/new", "/etc/new", "/usr/new")}
+                                            "/work/corpora/new", "/etc/new", "/usr/new", "/vendor/new")}
+r["cargo_home_writable"] = write_err("/cargo/probe") is None
 # C5 trusted state, by path
 r["trusted_present"] = [p for p in a["trusted"] if os.path.lexists(p)]
 # C6 network
@@ -288,6 +289,11 @@ class Containment(unittest.TestCase):
             "SSH_AUTH_SOCK",
             "XDG_RUNTIME_DIR",
             "DBUS_SESSION_BUS_ADDRESS",
+            "http_proxy",
+            "https_proxy",
+            "HTTP_PROXY",
+            "HTTPS_PROXY",
+            "no_proxy",
         ):
             self.assertNotIn(name, r["env"])
         # C3
@@ -304,6 +310,16 @@ class Containment(unittest.TestCase):
             self.assertIn(err, ("EROFS", "EACCES"), path)
         self.assertEqual((self.repo / ".git" / "config").read_bytes(), config_before)
         self.assertTrue(r["clone_git_writable"])  # the execution clone's own .git only
+        self.assertTrue(r["cargo_home_writable"])  # the attempt's own CARGO_HOME
+
+        # the clone shares no object file with the host checkout (hardlinks would let the
+        # container rewrite the host's objects)
+        def inodes(d):
+            return {(f.stat().st_dev, f.stat().st_ino) for f in d.rglob("*") if f.is_file()}
+
+        clone = inodes(self.staging / "src" / ".git" / "objects")
+        self.assertTrue(clone)
+        self.assertEqual(inodes(self.repo / ".git" / "objects") & clone, set())
         self.assertFalse((self.repo / ".git" / "housing-probe").exists())
         self.assertFalse((self.repo / "corpora" / "new").exists())
         # C5

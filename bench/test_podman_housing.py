@@ -17,6 +17,8 @@ import shutil
 import signal
 import subprocess
 import sys
+import hashlib
+import io
 import tarfile
 import tempfile
 import time
@@ -58,6 +60,7 @@ RECIPE = r"""set -eu
 d=target/bench-housed/20261204T000000Z
 mkdir -p "$d"
 echo "VALID PASS" > "$d/outcome.txt"
+echo "vendor=$(grep -c housing-vendor "$CARGO_HOME/config.toml")" > "$d/cargo.txt"
 { echo "housed=${WORKSTATION_HOUSED:-}"; echo "token=${GH_TOKEN:-absent}"; echo "home=$HOME";
   echo "offline=${CARGO_NET_OFFLINE:-}"; echo "cargo_home=${CARGO_HOME:-}"; } > "$d/env.txt"
 echo "${1:-noarg}" > "$d/arg.txt"
@@ -70,6 +73,25 @@ exec bash "recipes/$r.sh" "$@"
 STUB = """#!/usr/bin/env bash
 echo "{name} 1.99.1 (stub)"
 """
+# The host's own rustc, cargo and rustup: under the housing nothing on the host may run them
+# (they would read the pin's toolchain file), so each leaves a mark if it ever runs.
+HOST_TOOL = """#!/usr/bin/env bash
+echo "$0 $*" >> "{mark}"
+echo "host {name} (must not run under the housing)"
+"""
+
+
+def crate(name, version, files):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for rel, text in files.items():
+            data = text.encode()
+            info = tarfile.TarInfo(f"{name}-{version}/{rel}")
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
+
 MEASURE = r"""
 import json, os
 
@@ -175,14 +197,14 @@ class Units(unittest.TestCase):
             git(repo, "init", "-q")
             git(repo, "remote", "add", "origin", "https://github.com/lmmx/mibz2.git")
         staging = self.tmp / "state" / "mibz2" / "workstation" / "housing" / "r-x"
-        for d in ("src/.git", "target", "out"):
+        for d in ("src/.git", "target", "out", "cargo-home"):
             (staging / d).mkdir(parents=True, exist_ok=True)
-        runner, tool, cargo = (
+        runner, tool, vendor = (
             self.tmp / "runner",
             self.home / ".rustup" / "tc",
-            self.tmp / "cache" / "cargo",
+            self.tmp / "cache" / "vendor",
         )
-        for d in (runner, tool, cargo):
+        for d in (runner, tool, vendor):
             d.mkdir(parents=True, exist_ok=True)
         c = {
             "backend": "podman",
@@ -195,7 +217,7 @@ class Units(unittest.TestCase):
         c.update(cfg)
         env = {**self.env, "XDG_STATE_HOME": str(self.tmp / "state")}
         return housing.plan_mounts(
-            c, env, repo=repo, staging=staging, runner=runner, toolchain=tool, cargo=cargo
+            c, env, repo=repo, staging=staging, runner=runner, toolchain=tool, vendor=vendor
         )
 
     def test_mount_plan(self):
@@ -210,6 +232,7 @@ class Units(unittest.TestCase):
                 ("/runner", "ro"),
                 ("/opt/rust", "ro"),
                 ("/cargo", "rw"),
+                ("/vendor", "ro"),
                 ("/work/corpora", "ro"),
             ],
         )
@@ -265,6 +288,7 @@ class Units(unittest.TestCase):
             f"--memory-swap={8 << 30}",
             "--label=mibz2.housing=1",
             "--env=CARGO_NET_OFFLINE=true",
+            "--http-proxy=false",
         ):
             self.assertIn(flag, a)
         self.assertEqual(a[-3:], ["a" * 64, "just", "x"])
@@ -289,11 +313,10 @@ class Units(unittest.TestCase):
             mounts,
             env={},
             name="n",
-            role="fetch",
-            argv=["cargo", "fetch"],
-            network=True,
+            role="run",
+            argv=["x"],
         )
-        self.assertNotIn("--network=none", a)
+        self.assertIn("--network=none", a)  # (no container ever has a network)
         self.assertFalse(any(x.startswith("--memory") for x in a))
 
     def test_probe_verification(self):
@@ -311,17 +334,25 @@ class Units(unittest.TestCase):
             "cpu_max": "max 100000",
             "affinity": [0, 1],
             "interfaces": ["lo"],
-            "env": ["HOME", "PATH"],
+            "env": ["HOME", "PATH", "HOSTNAME", "container"],
             "mounts": [
-                ["/", "ro"],
-                ["/proc", "rw"],
-                ["/dev/shm", "rw"],
-                ["/etc/hosts", "rw"],
-                ["/run/.containerenv", "ro"],
+                ["/", "ro", "overlay"],
+                ["/proc", "rw", "proc"],
+                ["/proc/kcore", "rw", "devtmpfs"],
+                ["/dev/shm", "rw", "tmpfs"],
+                ["/dev/null", "rw", "devtmpfs"],
+                ["/etc/hosts", "rw", "ext4"],
+                ["/run/.containerenv", "ro", "tmpfs"],
+                ["/run/podman-init", "ro", "btrfs"],
             ]
-            + [[t, m] for _, t, m in mounts],
+            + [[t, m, "ext4"] for _, t, m in mounts],
         }
         self.assertEqual(housing.verify_probe(cfg, mounts, good, 1000, [0, 1]), [])
+        # no memory limit: unlimited or (no delegated controller) absent; no cpu controller: no quota
+        nolimit = {**cfg, "memory": None, "swap": None}
+        for mem in ("max", None):
+            loose = {**good, "memory_max": mem, "swap_max": mem, "cpu_max": None}
+            self.assertEqual(housing.verify_probe(nolimit, mounts, loose, 1000, [0, 1]), [])
         for change in (
             {"memory_max": "max"},
             {"swap_max": "max"},
@@ -332,8 +363,12 @@ class Units(unittest.TestCase):
             {"uid": 0},
             {"interfaces": ["eth0", "lo"]},
             {"env": ["HOME", "GH_TOKEN"]},
+            {"env": ["HOME", "https_proxy"]},  # (Podman's proxy pass-through, C5)
+            {"mounts": good["mounts"] + [["/run/user/1000/podman/podman.sock", "rw", "tmpfs2"]]},
+            {"mounts": good["mounts"] + [["/run/docker.sock", "rw", "ext4"]]},
+            {"mounts": good["mounts"] + [["/tmp/host", "rw", "ext4"]]},
             {"cap": {**good["cap"], "CapBnd": "00000000a80425fb"}},
-            {"mounts": good["mounts"] + [["/home/louis", "rw"]]},
+            {"mounts": good["mounts"] + [["/home/louis", "rw", "ext4"]]},
             {"mounts": [m if m[0] != "/work" else ["/work", "rw"] for m in good["mounts"]]},
             {"mounts": [m for m in good["mounts"] if m[0] != "/cargo"]},
             {"mounts": [m if m[0] != "/" else ["/", "rw"] for m in good["mounts"]]},
@@ -389,6 +424,18 @@ class Lifecycle(unittest.TestCase):
             (tc / n).write_text(STUB.format(name=n))
             (tc / n).chmod(0o755)
         (t / "measure.py").write_text(MEASURE)
+        self.host_marks = t / "host-tools-ran"
+        (t / "hostbin").mkdir()
+        for n in ("rustc", "cargo", "rustup"):
+            (t / "hostbin" / n).write_text(HOST_TOOL.format(mark=self.host_marks, name=n))
+            (t / "hostbin" / n).chmod(0o755)
+        (t / "crates").mkdir()
+        data = crate(
+            "demo", "1.0.0", {"Cargo.toml": '[package]\nname = "demo"\n', "src/lib.rs": "//\n"}
+        )
+        (t / "crates" / "demo-1.0.0.crate").write_bytes(data)
+        (t / "crates" / "bad-demo-1.0.0.crate").write_bytes(data + b"tampered")
+        self.demo_sum = hashlib.sha256(data).hexdigest()
         self.config = t / "config" / "workstation" / "housing"
         self.config.write_text("backend = podman\nmemory = 8g\n")
         self.log, self.alog = t / "podman.log", t / "accept.log"
@@ -397,12 +444,15 @@ class Lifecycle(unittest.TestCase):
             "HOME": str(t / "home"),
             "XDG_STATE_HOME": str(t / "state"),
             "XDG_CONFIG_HOME": str(t / "config"),
-            "PATH": f"{t / 'bin'}:{os.environ['PATH']}",
+            "PATH": f"{t / 'hostbin'}:{t / 'bin'}:{os.environ['PATH']}",
+            "FAKE_PODMAN_HOST_ONLY": str(t / "hostbin"),
             "WORKSTATION_PODMAN": str(fake),
             "FAKE_PODMAN_LOG": str(self.log),
             "FAKE_PODMAN_STATE": str(t / "fakestate"),
             "AWAIT_SUBMIT_NOTICES": "1",
             "GH_TOKEN": "sentinel-not-a-token",
+            "https_proxy": "http://user:pw@proxy.invalid:3128",
+            "WORKSTATION_HOUSING_CRATES": f"file://{t}/crates/{{name}}-{{version}}.crate",
             "ACCEPT_LOG": str(self.alog),
             "COOP_MEASURE_MODULE": str(t / "measure.py"),
             "FAKE_PODMAN_PASS": "COOP_MEASURE_MODULE,ACCEPT_LOG,ACCEPT_DIE_AT",
@@ -444,7 +494,17 @@ class Lifecycle(unittest.TestCase):
             ROOT / "frontier" / "tools" / "experiment_lifecycle.py", self.dev / "frontier" / "tools"
         )
         (self.dev / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.99.1"\n')
-        (self.dev / "Cargo.lock").write_text("# stand-in\n")
+        lock = (
+            'version = 4\n\n[[package]]\nname = "demo"\nversion = "1.0.0"\n'
+            'source = "registry+https://github.com/rust-lang/crates.io-index"\n'
+            f'checksum = "{self.demo_sum}"\n\n[[package]]\nname = "mibz2"\nversion = "0.1.0"\n'
+        )
+        (self.dev / "Cargo.lock").write_text(lock)
+        (self.dev / "tools" / "x").mkdir(parents=True)
+        (self.dev / "tools" / "x" / "Cargo.lock").write_text(
+            'version = 4\n\n[[package]]\nname = "g"\nversion = "0.1.0"\n'
+            'source = "git+https://example.invalid/g#abc"\n'
+        )
         (self.dev / "recipes" / f"{ATOMIC}.sh").write_text(RECIPE)
         (self.dev / ".gitignore").write_text("target/\n__pycache__/\ncorpora/\n")
         self.variant = self.commit("the implementation")
@@ -473,9 +533,9 @@ class Lifecycle(unittest.TestCase):
             git(self.dev, "push", "-q", "-f", "origin", f"refs/tags/ready/{recipe}", env=self.env)
         return pin
 
-    def waiter(self, recipe, **env):
+    def waiter(self, recipe, at="origin/master", **env):
         git(self.ws, "fetch", "-q", "origin", env=self.env)
-        git(self.ws, "checkout", "-q", "origin/master", env=self.env)
+        git(self.ws, "checkout", "-q", "--detach", at, env=self.env)
         return subprocess.run(
             [
                 "bash",
@@ -539,21 +599,37 @@ class Lifecycle(unittest.TestCase):
 
     def test_atomic_housed_run(self):
         pin = self.register([ATOMIC])
-        r = self.waiter(ATOMIC)
+        r = self.waiter(ATOMIC, at=self.variant)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("housing: podman", r.stdout)
-        # (H5) the probe and the dependency fetch precede the run, and only the fetch has network
+        # (H5) only the probe precedes the run; no container has a network
         roles = [c["role"] for c in self.calls() if c["call"] == "run"]
-        self.assertEqual(roles, ["fetch", "probe", "run"])
-        fetch, _, run = [c for c in self.calls() if c["call"] == "run"]
-        self.assertNotIn("--network=none", fetch["flags"])
-        self.assertEqual(
-            sorted(v.split(":")[1] for v in fetch["flags"] if v.startswith("--volume=")),
-            ["/cargo", "/opt/rust", "/work"],
-        )
+        self.assertEqual(roles, ["probe", "run"])
+        _, run = [c for c in self.calls() if c["call"] == "run"]
         self.assertEqual(run["cmd"], ["just", ATOMIC])
-        for flag in ("--network=none", "--cap-drop=ALL", "--read-only", f"--memory={8 << 30}"):
+        for flag in (
+            "--network=none",
+            "--http-proxy=false",
+            "--cap-drop=ALL",
+            "--read-only",
+            f"--memory={8 << 30}",
+        ):
             self.assertIn(flag, run["flags"])
+        # dependencies vendored on the host from the lockfile, checked, mounted read-only
+        vendor = self.tmp / "home" / ".cache" / "mibz2" / "workstation" / "housing" / "vendor"
+        self.assertEqual(
+            json.loads((vendor / "demo-1.0.0" / ".cargo-checksum.json").read_text()),
+            {"files": {}, "package": self.demo_sum},
+        )
+        self.assertTrue((vendor / "demo-1.0.0" / "src" / "lib.rs").is_file())
+        self.assertIn(f"--volume={vendor}:/vendor:ro", run["flags"])
+        self.assertIn("not vendored", r.stdout)  # the git dependency is named, not fetched
+        # (C1/C2) the host checkout never moves to the pin, and no host toolchain tool ran
+        self.assertEqual(git(self.ws, "rev-parse", "HEAD", env=self.env), self.variant)
+        self.assertFalse(
+            self.host_marks.exists(),
+            self.host_marks.read_text() if self.host_marks.exists() else "",
+        )
         # (H6) receipts as a native run; the bundle carries housing.json; the host checkout untouched
         self.assertEqual(
             self.receipts(ATOMIC)[-3:], ["ended.json", "evidence.json", "started.json"]
@@ -567,14 +643,17 @@ class Lifecycle(unittest.TestCase):
         self.assertIn("housed=1", files["env.txt"])
         self.assertIn("token=absent", files["env.txt"])  # the host's GH_TOKEN never reaches it
         self.assertIn("offline=true", files["env.txt"])
+        self.assertIn("vendor=2", files["cargo.txt"])  # (replace-with and its source)
+        self.assertNotIn("proxy", files["env.txt"])
+        self.assertNotIn("/home", files["housing.json"])  # no host paths are published
         self.assertEqual(files["commit.txt"].strip(), pin)
         self.assertFalse((self.ws / "target").exists())
         self.assertEqual(git(self.ws, "status", "--porcelain", env=self.env), "")
         # one attempt only: a second dispatch refuses before anything (nothing re-prepared)
-        before = len(self.calls())
+        before = len(self.calls("run"))
         again = self.waiter(ATOMIC)
         self.assertEqual(again.returncode, 5, again.stdout)
-        self.assertEqual(len(self.calls()), before)
+        self.assertEqual(len(self.calls("run")), before)
         # the staging keeps the collected bundle, not the source or build tree
         staging = self.state / "housing" / f"{ATOMIC}-{pin}"
         self.assertFalse((staging / "src").exists())
@@ -608,11 +687,19 @@ class Lifecycle(unittest.TestCase):
                     }
                 )
             },
-            {"FAKE_PODMAN_FETCH_RC": "1"},
+            {
+                "WORKSTATION_HOUSING_CRATES": f"file://{self.tmp}/crates/bad-{{name}}-{{version}}.crate"
+            },
+            {"WORKSTATION_HOUSING_CRATES": f"file://{self.tmp}/crates/absent-{{name}}.crate"},
+            {"FAKE_PODMAN_PROBE": json.dumps({"env": ["HOME", "PATH", "http_proxy"]})},
             {"FAKE_PODMAN_PROBE": json.dumps({"memory_max": "max"})},
             {"FAKE_PODMAN_PROBE": json.dumps({"interfaces": ["eth0", "lo"]})},
             {"FAKE_PODMAN_PROBE": json.dumps({"cpu_max": "200000 100000"})},
-            {"FAKE_PODMAN_PROBE": json.dumps({"mounts": [["/", "ro"], ["/home", "rw"]]})},
+            {
+                "FAKE_PODMAN_PROBE": json.dumps(
+                    {"mounts": [["/", "ro", "overlay"], ["/home", "rw", "ext4"]]}
+                )
+            },
         ]
         for env in cases:
             with self.subTest(env=env):
@@ -638,7 +725,8 @@ class Lifecycle(unittest.TestCase):
         r = self.waiter(ATOMIC)
         # native: `just submit` (the fake just has no such recipe file) runs on the host; no podman
         self.assertNotIn("housing:", r.stdout)
-        self.assertEqual(self.calls(), [])
+        # (only the orphan sweep asks Podman anything; no container runs)
+        self.assertEqual({c["call"] for c in self.calls()}, {"ps"})
         self.assertIn("running: just submit", r.stdout)
 
     def test_launch_failure_after_marker_is_a_failed_run(self):
@@ -697,6 +785,9 @@ class Lifecycle(unittest.TestCase):
         )
         final = self.bundle(attempt["bundle"])
         self.assertEqual(json.loads(final["housing.json"])["identity"]["memory_bytes"], 8 << 30)
+        # (C2) the toolchain record is the container's; no host rustc, cargo or rustup ran
+        self.assertIn("rustc 1.99.1 (stub)", final["toolchain.txt"])
+        self.assertFalse(self.host_marks.exists())
         for v in ("measure", "facts", "prepare"):  # mount-scoped results, never host state
             self.assertFalse((mark / f"{v}.json").exists())
 
@@ -739,7 +830,7 @@ class Lifecycle(unittest.TestCase):
         staging = self.tmp / "state" / "mibz2" / "workstation" / "housing" / "x"
         hp = runner / "bench" / "podman" / "housing.py"
         # an orphan from a killed waiter, and an unrelated host process
-        orphan = subprocess.Popen(["sleep", "300"])
+        orphan = subprocess.Popen(["sleep", "300"], start_new_session=True)
         unrelated = subprocess.Popen(["sleep", "300"])
         self.addCleanup(lambda: [p.kill() for p in (orphan, unrelated)])
         (self.tmp / "fakestate" / "housing-mibz2-orphan").write_text(str(orphan.pid))
@@ -765,6 +856,20 @@ class Lifecycle(unittest.TestCase):
         )
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("removed 1 orphaned", p.stdout)
+        # (C1) the execution clone shares no object file with the host checkout, and has no remote
+        host_objects = {
+            (st.st_dev, st.st_ino)
+            for st in (f.stat() for f in (self.ws / ".git" / "objects").rglob("*") if f.is_file())
+        }
+        clone = staging / "src" / ".git"
+        clone_objects = {
+            (st.st_dev, st.st_ino)
+            for st in (f.stat() for f in (clone / "objects").rglob("*") if f.is_file())
+        }
+        self.assertTrue(clone_objects)
+        self.assertEqual(host_objects & clone_objects, set())
+        self.assertNotIn("[remote", (clone / "config").read_text())
+        self.assertFalse((clone / "hooks").exists())
         self.assertIsNotNone(orphan.wait(timeout=10))
         self.assertIsNone(unrelated.poll())
         run = subprocess.Popen(
@@ -801,6 +906,40 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(t.returncode, 124)
         self.assertEqual(list((self.tmp / "fakestate").iterdir()), [])
 
+    def test_waiter_sigterm_reaches_the_container(self):
+        (self.dev / "recipes" / "bench-sleep.sh").write_text("sleep 300\n")
+        pin = self.register(["bench-sleep"])
+        git(self.ws, "fetch", "-q", "origin", env=self.env)
+        git(self.ws, "checkout", "-q", "--detach", "origin/master", env=self.env)
+        w = subprocess.Popen(
+            [
+                "bash",
+                str(self.ws / "bench" / "await-submit.sh"),
+                "bench-sleep",
+                "master",
+                "--no-suspend",
+                "--hours",
+                "0",
+            ],
+            cwd=self.ws,
+            env=self.env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        for _ in range(400):
+            if any((self.tmp / "fakestate").iterdir()):
+                break
+            time.sleep(0.05)
+        self.assertTrue(any((self.tmp / "fakestate").iterdir()))
+        w.send_signal(signal.SIGTERM)
+        out, _ = w.communicate(timeout=60)
+        self.assertEqual(list((self.tmp / "fakestate").iterdir()), [], out)
+        self.assertIn("RUN FAILED", out)
+        self.assertTrue(
+            (self.state / "ran" / f"bench-sleep-{pin}").exists()
+        )  # consumed, not retried
+
     def test_collect_refuses_unsafe_bundles(self):
         pin = self.register([ATOMIC])
         r = self.waiter(ATOMIC, FAKE_PODMAN_RUN_RC="0")  # ran nothing: no bundle
@@ -810,7 +949,9 @@ class Lifecycle(unittest.TestCase):
         out, target = staging / "out", staging / "target"
         for d in (out, target / "r"):
             d.mkdir(parents=True, exist_ok=True)
-        (staging / "spec.json").write_text(json.dumps({"regime": {}, "recipe": ATOMIC, "pin": pin}))
+        (staging / "spec.json").write_text(
+            json.dumps({"regime": {}, "recipe": ATOMIC, "pin": pin, "staging": str(staging)})
+        )
         secret = self.tmp / "secret.tar.gz"
         secret.write_text("x")
         (target / "r" / "a.tar.gz").symlink_to(secret)

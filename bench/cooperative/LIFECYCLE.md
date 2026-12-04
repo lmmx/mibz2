@@ -191,7 +191,8 @@ yet recipes live under `bench/cooperative/plans/` (validated by `bench/test_coop
 
 Under the owner's Podman housing ([bench/podman/README.md](../podman/README.md)) the driver that
 runs is the trusted default-branch snapshot, on the host, with `WORKSTATION_HOUSING_STAGING`
-set. Only `prepare_batch`, `measure_batch` (or the registered commands) and the identity facts
+set, in the exact-pin clone's read-only working tree (read only as data); its git operations and
+submission run in the workstation checkout, which is never checked out at the pin. Only `prepare_batch`, `measure_batch` (or the registered commands) and the identity facts
 (affinity, executable digests) run inside the container, through `bench/podman/coop_inner.py`,
 which uses the pin's `bench/coop_measure.py` as the measurement procedure exactly as a native run
 would. Every state transition of §4-§6 (batch records, `inflight`, `resumable`, `complete`,

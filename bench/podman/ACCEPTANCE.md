@@ -81,7 +81,8 @@ H2. Configuration parsing: sizes in binary units (`b`, `k`, `m`, `g`, `t`; bare 
     only when written, swap defaulting to 0; malformed values, unknown keys and a Podman backend
     without an explicit `memory` setting refuse.
 H3. The mount plan contains exactly: source (ro), the source clone's own `.git` (rw; see C4),
-    target (rw), output (rw), runner snapshot
+    target (rw), the attempt's own `CARGO_HOME` (rw) and the host-vendored crates (ro) in place of
+    the dependency cache below (amended: see H4), output (rw), runner snapshot
     (ro), toolchain (ro), dependency cache (rw, isolated, never the host's `CARGO_HOME`), the
     declared repository inputs (ro) and explicit extra inputs (ro). Every forbidden source in C11
     is refused by the pure planner. Every source is canonical (symlinks refused, not resolved).
@@ -90,8 +91,17 @@ H4. The `podman run` argv always carries `--network=none`, `--cap-drop=ALL`,
     `--pull=never`, `--rm`, `--init`, the housing labels, and a memory/swap pair when configured;
     it never carries `--privileged`, `--pid=host`, `--network=host`, `--cap-add`, `--cpus`,
     `--cpu-quota`, `--cpuset-cpus`, `--env-host`, `--preserve-fds` or a `-v` outside the plan.
-    The dependency-fetch step is the only container with network, and it mounts only the source
-    (ro), the dependency cache (rw) and the toolchain (ro).
+    (Amended 4 December 2026 after an adversarial review, before any layer-C run: no container
+    has a network. Originally a `cargo fetch` container with network was allowed; cargo reads
+    the pin's `.cargo/config.toml` there, which can name a program, so pin code would have run
+    with a network. Dependencies are instead vendored by trusted host code from the lockfiles as
+    data, each checked against its lockfile checksum, mounted read-only; a shared writable
+    cache, which let one attempt alter another's builds, is replaced by a per-attempt
+    `CARGO_HOME`. The argv also carries `--http-proxy=false`.)
+H4a. (Added with that amendment.) The host never checks the pin out in its own checkout, never
+    runs git in a directory a container can write, never hardlinks the execution clone's objects
+    to the host's, and never runs rustup or cargo in the pin's tree; the toolchain record is the
+    container's report. Published `housing.json` names no host path.
 H5. Preflight verification: a probe whose reported memory, swap, pids, cpu quota, affinity,
     capability, NoNewPrivs, uid, interfaces or mount set differs from the plan refuses dispatch,
     before the `ran/` marker and before any started receipt (no attempt consumed). Housing

@@ -36,6 +36,7 @@ ALLOWED = (
     "--hostname=",
     "--workdir=",
     "--network=none",
+    "--http-proxy=false",
     "--memory=",
     "--memory-swap=",
     "--volume=",
@@ -74,17 +75,20 @@ def probe(flags):
     mem = value(flags, "--memory=")
     swap = value(flags, "--memory-swap=")
     mounts = [
-        ["/", "ro" if "--read-only" in flags else "rw"],
-        ["/proc", "rw"],
-        ["/dev", "rw"],
-        ["/sys", "ro"],
-        ["/tmp", "rw"],
-        ["/run", "rw"],
-        ["/etc/hosts", "rw"],
+        ["/", "ro" if "--read-only" in flags else "rw", "overlay"],
+        ["/proc", "rw", "proc"],
+        ["/dev", "rw", "tmpfs"],
+        ["/dev/null", "rw", "devtmpfs"],
+        ["/sys", "ro", "sysfs"],
+        ["/sys/fs/cgroup", "ro", "cgroup2"],
+        ["/tmp", "rw", "tmpfs"],
+        ["/run", "rw", "tmpfs"],
+        ["/run/.containerenv", "ro", "tmpfs"],
+        ["/etc/hosts", "rw", "ext4"],
     ]
     for v in value(flags, "--volume="):
         host, target, mode = v.split(":")[:3]
-        mounts.append([target, mode.split(",")[0]])
+        mounts.append([target, mode.split(",")[0], "ext4"])
     report = {
         "uid": os.getuid(),
         "cap": {
@@ -152,14 +156,17 @@ def run(flags, image, cmd):
     for v in value(flags, "--env="):
         k, _, val = v.partition("=")
         env[k] = ":".join(host_of(p) for p in val.split(":")) if k == "PATH" else host_of(val)
-    env["PATH"] = env["PATH"] + ":" + os.environ["PATH"]
+    hidden = os.environ.get("FAKE_PODMAN_HOST_ONLY", "")  # (the host's own tools stay outside)
+    host_path = [d for d in os.environ["PATH"].split(":") if d and d != hidden]
+    env["PATH"] = ":".join([env["PATH"], *host_path])
     for k in filter(None, os.environ.get("FAKE_PODMAN_PASS", "").split(",")):
         if k in os.environ:
             env[k] = os.environ[k]
     name = value(flags, "--name=")[0]
     cwd = host_of((value(flags, "--workdir=") or ["/"])[0])
     try:
-        proc = subprocess.Popen([host_of(a) for a in cmd], cwd=cwd, env=env)
+        # (its own process group: removing the "container" ends every process in it)
+        proc = subprocess.Popen([host_of(a) for a in cmd], cwd=cwd, env=env, start_new_session=True)
         (state() / name).write_text(str(proc.pid))
         signal.signal(signal.SIGTERM, lambda *_: proc.terminate())
         rc = proc.wait()
@@ -210,7 +217,7 @@ def main(argv):
             p = state() / name
             if p.exists():
                 try:
-                    os.kill(int(p.read_text()), signal.SIGKILL)
+                    os.killpg(int(p.read_text()), signal.SIGKILL)
                 except (ProcessLookupError, ValueError):
                     pass
                 p.unlink(missing_ok=True)

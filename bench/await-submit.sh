@@ -226,9 +226,13 @@ fi
 git fetch origin "$branch" || finish "REFUSED: could not fetch $branch" 5
 git merge-base --is-ancestor "$ready" "origin/$branch" 2>/dev/null \
   || finish "REFUSED: the ready commit $ready is not on $branch; nothing was run" 5
-git checkout --quiet --detach "$ready" || finish "REFUSED: could not check out $ready" 5
-head=$(git rev-parse HEAD)
-[[ "$head" == "$ready" ]] || finish "REFUSED: HEAD is $head, not the ready commit $ready; nothing was run" 5
+# Housed, the pin is never checked out here: the host checkout stays as it is (no host tool can
+# then read the pin's configuration), and the housing makes its own exact-pin clone.
+if [[ $housing == native ]]; then
+  git checkout --quiet --detach "$ready" || finish "REFUSED: could not check out $ready" 5
+  head=$(git rev-parse HEAD)
+  [[ "$head" == "$ready" ]] || finish "REFUSED: HEAD is $head, not the ready commit $ready; nothing was run" 5
+fi
 
 # HOLD once more, just before the run.
 refs=$(query) || finish "REFUSED: unknown origin state before dispatch" 5
@@ -253,11 +257,32 @@ if ! { [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && flock -n "$WORKSTATION_LOCK
   echo "pid $$, await-submit.sh $recipe, since $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$lock"
   export WORKSTATION_LOCK_FD=9
 fi
+# A housing container still present while the machine lock is held is an orphan of a killed
+# waiter: remove it before anything else uses the machine, natively or housed (best effort).
+if [[ -n $housing_py ]] && command -v "${WORKSTATION_PODMAN:-podman}" > /dev/null 2>&1; then
+  python3 -I "$housing_py" orphans || true
+fi
 # At most once per recipe and commit on this machine (mkdir is atomic).
 mark=$state/ran/$recipe-$ready
 cooperative=0
 plan=bench/cooperative/$recipe.json
-[[ -f $plan && -f bench/cooperative.py ]] && cooperative=1
+if [[ $housing == native ]]; then
+  [[ -f $plan && -f bench/cooperative.py ]] && cooperative=1
+else
+  git cat-file -e "$ready:$plan" 2>/dev/null && git cat-file -e "$ready:bench/cooperative.py" 2>/dev/null \
+    && cooperative=1
+fi
+# Housed children run in the background and are waited for, so a SIGTERM, SIGINT or SIGHUP to
+# this waiter reaches them now (and removes their container), not once they have finished.
+housed() {
+  "$@" &
+  local pid=$! rc
+  trap 'kill -TERM "$pid" 2>/dev/null' TERM INT HUP
+  wait "$pid"; rc=$?
+  while kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done
+  trap - TERM INT HUP
+  return "$rc"
+}
 # Housed: establish and verify the container before anything is marked or published, so a
 # refusal here consumes nothing (and is retried at a later dispatch, like an unready entry).
 staging=""
@@ -370,7 +395,9 @@ if ((cooperative)); then
   [[ -n $attempt && $receipts == evidence ]] || finish "REFUSED: cooperative execution needs durable start receipt" 5
   ((${#args[@]} == 0)) || finish "REFUSED: cooperative arguments belong in the immutable plan" 5
   if [[ $housing == podman ]]; then
-    WORKSTATION_HOUSING_STAGING=$staging python3 "$runner_dir/bench/cooperative.py" "$plan" "$mark/batches" "$ready"
+    # the trusted driver, in the exact-pin clone's read-only working tree (data only)
+    housed env -C "$staging/src" WORKSTATION_HOUSING_STAGING="$staging" \
+      python3 "$runner_dir/bench/cooperative.py" "$plan" "$mark/batches" "$ready"
   else
     python3 bench/cooperative.py "$plan" "$mark/batches" "$ready"
   fi
@@ -388,21 +415,24 @@ if [[ $housing == podman ]]; then
   # housing.json, and archived by the trusted submit.sh (as `just submit` would at the pin).
   say "running housed: just $recipe${args[*]:+ ${args[*]}}"
   before=$(mktemp); ls "$staging"/target/*/*.tar.gz > "$before" 2>/dev/null
-  python3 -I "$runner_dir/bench/podman/housing.py" run --staging "$staging" \
+  housed python3 -I "$runner_dir/bench/podman/housing.py" run --staging "$staging" \
     --env SUBMIT_BUNDLES=/out/submit-bundles -- just "$recipe" "${args[@]}"
   status=$?
+  submitted=0
   if bundle=$(python3 -I "$runner_dir/bench/podman/housing.py" collect --staging "$staging" --before "$before"); then
-    if ! WORKSTATION_RECEIPT_SH=${receipt_sh:-} bash "$runner_dir/bench/submit.sh" "$bundle"; then
+    if WORKSTATION_RECEIPT_SH=${receipt_sh:-} bash "$runner_dir/bench/submit.sh" "$bundle"; then
+      submitted=1
+    else
       say "not fully submitted (the bundle is kept; it may already be archived). Retry with: ${attempt:+WORKSTATION_ATTEMPT=$attempt }just submit-bundle $bundle"
       ((status)) || status=1
     fi
   else
-    say "the housed recipe's bundle could not be collected (above); nothing was submitted"
+    say "the housed recipe's bundle could not be collected (above); nothing was submitted; $staging is kept"
     ((status)) || status=1
   fi
   rm -f "$before"
   end_receipt "$status"
-  python3 -I "$runner_dir/bench/podman/housing.py" cleanup --staging "$staging"
+  ((submitted == 0)) || python3 -I "$runner_dir/bench/podman/housing.py" cleanup --staging "$staging"
   ((status == 0)) && finish "RUN DONE: housed just $recipe exited 0" 0
   finish "RUN FAILED: housed just $recipe exited $status" 1
 fi

@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import time
 
@@ -43,7 +44,13 @@ def main(argv):
     # the pin's measurement procedure (a fixture may name another)
     os.environ.setdefault("COOP_MEASURE_MODULE", str(Path.cwd() / "bench" / "coop_measure.py"))
     if verb == "facts":
-        result = {"affinity": sorted(os.sched_getaffinity(0))}
+        tools = []
+        for cmd in (["rustc", "-vV"], ["cargo", "-V"]):
+            try:
+                tools.append(subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout)
+            except (OSError, subprocess.SubprocessError) as exc:
+                tools.append(f"{cmd[0]}: {exc}\n")
+        result = {"affinity": sorted(os.sched_getaffinity(0)), "toolchain": "".join(tools)}
         if "commands" in plan:
             result["executables"] = {
                 arm: digest(Path(shutil.which(command[0]) or command[0]).read_bytes())
