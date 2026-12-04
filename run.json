@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "678c6395dde4f2fa",
   "custody_deadline": "2026-12-04T17:28:56Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2, master 1f1083a0): Peer 1 independently verified (idle, depart --repo exit 0, single clean worktree, 0 stashes, 0 active processes after reaping 2 orphaned 16:19Z/16:38Z miri processes, PR #2490 remediation durable at 39c9f00f, hold decoder-composition--avx2-rle2-collapsed-huff-mtf-open verified released on origin) and individually physically retired via kill (clone retained intact). Peer 2 still running (hold decoder-composition--zero-memset-clamped-direct-open). native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=1; bounded reactive join active until 17:28:56Z deadline; no refill.",
+  "reason": "custody deadline 17:28:56Z reached: pref swarm 2 (owner bound 2, swarm_size 80, master 1f1083a0; shared preference: independent substantive decoder research building on today's completed composition investigations, including independent B5 review of PR #2490 where eligible; respect Podman deployment boundary and physical experimentation authority; no discretionary harness infrastructure development). 2 requested, 2 started after Peer 1 own-clone preflight, 0 refused, 0 recovery requests, 0 incidents, no refill or successor. 1/2 independently verified (idle, depart --repo exit 0, single clean worktree, 0 stashes, 0 active clone processes after reaping 2 orphaned 16:19Z/16:38Z miri processes, PR #2490 B5 remediation durable at 39c9f00f1342, hold decoder-composition--avx2-rle2-collapsed-huff-mtf-open verified released on origin) and individually physically retired via kill (clone retained intact): Peer 1. 1/2 still active at 17:28:56Z deadline and left unkilled with clone intact: Peer 2 (state waiting_for_dependents, branch research/zero-memset-clamped-direct-open at e93bd009b604 with untracked probe crate/data, live hold decoder-composition--zero-memset-clamped-direct-open until 23:47:34Z). native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=1; bounded reactive join closed, 0 wakeups armed.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-04T15:28:56Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-04T17:25:21Z"
+  "updated_at": "2026-12-04T17:29:43Z"
 }
