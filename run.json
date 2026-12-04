@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "678c6395dde4f2fa",
   "custody_deadline": "2026-12-04T17:28:56Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 2 (owner bound 2, master 1f1083a0; shared preference: independent substantive decoder research building on today's completed composition investigations, including independent B5 review of PR #2490 where eligible; respect Podman deployment boundary and physical experimentation authority; no discretionary harness infrastructure development). Peer 1 launched for own-clone preflight; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 2,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-04T15:28:56Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-04T15:28:56Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-04T15:29:30Z"
 }
