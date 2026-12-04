@@ -48,6 +48,10 @@ pub enum DictPolicy {
 pub enum A6bEngine {
     Aos6Hot(DictPolicy),
     Aos8Inline7(DictPolicy),
+    /// Stage 1.5 rescue: const-generic specialized 24B Aos6 + 2-way direct-replace elim +
+    /// zero-unpack u128 PerChFull (1 KiB) + optional L1d-resident u64 pair pre-check
+    /// (`0` = none, `1` = 512 B LONG-only pair cache, `2` = 1 KiB rule pair cache).
+    Aos6FastPerCh(u8),
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -674,6 +678,147 @@ impl<'a> Aos6HotElim<'a> {
         done
     }
 
+    /// 2-way top-branch (`aw <= bw`) elimination with direct-replace on `aw == bw` inside
+    /// the `<=` branch, avoiding the extra 3-way branch mispredicts of `if aw == bw` first.
+    #[inline(never)]
+    fn eliminate_2way<const SPIRALS: bool>(&mut self, remaining: &mut u32) -> bool {
+        let mut left = *remaining;
+        let room = if SPIRALS { SPIRAL_RULES_AOS6 } else { 1 };
+        let sent = self.nodes[0];
+        let mut x = sent[P0];
+        let mut y = sent[P1];
+        let (mut aw, mut xwr, mut bw, mut ywr) = if left > 0 {
+            let nx = self.nodes[x as usize];
+            let ny = self.nodes[y as usize];
+            (nx[WD], nx[WR], ny[WD], ny[WR])
+        } else {
+            (0, 0, 0, 0)
+        };
+        let done = loop {
+            if left == 0 {
+                break true;
+            }
+            if self.top + room > self.rules.len() {
+                break false;
+            }
+            let xi = x as usize;
+            let yi = y as usize;
+            if SPIRALS && x != y {
+                if aw > bw && self.nodes[yi][P1] == x && (aw - 1) / bw >= 2 {
+                    let q = (aw - 1) / bw;
+                    let head = self.power(xwr, q);
+                    let wd = self.join(head, ywr);
+                    ywr = wd;
+                    self.nodes[yi][WR] = wd;
+                    aw -= q * bw;
+                    self.nodes[xi][WD] = aw;
+                    left -= q * bw;
+                    continue;
+                }
+                if aw < bw && self.nodes[xi][P0] == y && (bw - 1) / aw >= 2 {
+                    let q = (bw - 1) / aw;
+                    let tail = self.power(ywr, q);
+                    let wd = self.join(xwr, tail);
+                    xwr = wd;
+                    self.nodes[xi][WR] = wd;
+                    bw -= q * aw;
+                    self.nodes[yi][WD] = bw;
+                    left -= q * aw;
+                    continue;
+                }
+            }
+            if x == y {
+                left -= aw;
+                let px = self.nodes[xi][P0];
+                let py = self.nodes[xi][P1];
+                self.nodes[px as usize][N0] = 0;
+                self.nodes[0][P0] = px;
+                self.nodes[py as usize][N1] = 0;
+                self.nodes[0][P1] = py;
+                x = px;
+                y = py;
+                let nx = self.nodes[x as usize];
+                let ny = self.nodes[y as usize];
+                aw = nx[WD];
+                xwr = nx[WR];
+                bw = ny[WD];
+                ywr = ny[WR];
+                continue;
+            }
+            let wd = if xwr == 0 {
+                ywr
+            } else if ywr == 0 {
+                xwr
+            } else {
+                self.join_nonempty(xwr, ywr)
+            };
+            if aw <= bw {
+                left -= aw;
+                let px = self.nodes[xi][P0];
+                self.nodes[px as usize][N0] = 0;
+                self.nodes[0][P0] = px;
+
+                let ny = self.nodes[yi];
+                let ny0 = ny[N0];
+                if aw == bw {
+                    let py0 = ny[P0];
+                    let py1 = ny[P1];
+                    self.nodes[py0 as usize][N0] = x;
+                    self.nodes[ny0 as usize][P0] = x;
+                    let nx_mut = &mut self.nodes[xi];
+                    nx_mut[P0] = py0;
+                    nx_mut[N0] = ny0;
+                    nx_mut[WR] = wd;
+                    self.nodes[py1 as usize][N1] = 0;
+                    self.nodes[0][P1] = py1;
+                    x = self.nodes[0][P0];
+                    y = py1;
+                    let nx_next = self.nodes[x as usize];
+                    let ny_next = self.nodes[y as usize];
+                    aw = nx_next[WD];
+                    xwr = nx_next[WR];
+                    bw = ny_next[WD];
+                    ywr = ny_next[WR];
+                } else {
+                    self.nodes[yi][N0] = x;
+                    let nx_mut = &mut self.nodes[xi];
+                    nx_mut[P0] = y;
+                    nx_mut[N0] = ny0;
+                    nx_mut[WR] = wd;
+                    self.nodes[ny0 as usize][P0] = x;
+                    bw -= aw;
+                    self.nodes[yi][WD] = bw;
+                    x = self.nodes[0][P0];
+                    let nx_next = self.nodes[x as usize];
+                    aw = nx_next[WD];
+                    xwr = nx_next[WR];
+                }
+            } else {
+                left -= bw;
+                let py = self.nodes[yi][P1];
+                self.nodes[py as usize][N1] = 0;
+                self.nodes[0][P1] = py;
+
+                let nx1 = self.nodes[xi][N1];
+                self.nodes[xi][N1] = y;
+                let ny_mut = &mut self.nodes[yi];
+                ny_mut[P1] = x;
+                ny_mut[N1] = nx1;
+                ny_mut[WR] = wd;
+                self.nodes[nx1 as usize][P1] = y;
+
+                aw -= bw;
+                self.nodes[xi][WD] = aw;
+                y = self.nodes[0][P1];
+                let ny_next = self.nodes[y as usize];
+                bw = ny_next[WD];
+                ywr = ny_next[WR];
+            }
+        };
+        *remaining = left;
+        done
+    }
+
     fn assign_bottom(&mut self, rows: u32) {
         let sent = self.nodes[0];
         let mut first = sent[N1] as usize;
@@ -1260,7 +1405,279 @@ impl Kernel {
         match engine {
             A6bEngine::Aos6Hot(policy) => self.induced_aos6_hot(policy, ns, n, m, thin),
             A6bEngine::Aos8Inline7(policy) => self.induced_aos8_inline7(policy, ns, n, m, thin),
+            A6bEngine::Aos6FastPerCh(0) => self.induced_aos6_fast_perch::<0>(ns, n, m, thin),
+            A6bEngine::Aos6FastPerCh(1) => self.induced_aos6_fast_perch::<1>(ns, n, m, thin),
+            A6bEngine::Aos6FastPerCh(_) => self.induced_aos6_fast_perch::<2>(ns, n, m, thin),
         }
+    }
+
+    #[inline(never)]
+    fn induced_aos6_fast_perch<const PAIR_MODE: u8>(
+        &mut self,
+        ns: usize,
+        n: u32,
+        m: u32,
+        thin: &[u32; 256],
+    ) -> [usize; 256] {
+        let most = 3 * ns + 3;
+        let nodes_words = 6 * most;
+        let Kernel {
+            endpoint,
+            bands,
+            spelling,
+            edges,
+            inline16,
+            lens,
+            ..
+        } = self;
+        assert!(edges.len() >= 4 * ns + nodes_words);
+        let (hdr, arena) = edges.split_at_mut(4 * ns);
+        let (strips_raw, image_order) = hdr.split_at_mut(3 * ns);
+        let mut e = Aos6HotElim::from_arena(arena, most, 0, 0);
+        e.node(0, 0);
+        let mut widest = 0u32;
+        for sw in strips_raw.chunks_exact(3) {
+            let w = sw[2] >> 8;
+            let byte = (sw[2] & 0xFF) as u8;
+            e.node(w, literal(byte));
+            widest = widest.max(w);
+        }
+        let (mut term0, mut term1) = ((0u32, 0u32), (0u32, 0u32));
+        let (mut ord0, mut ord1) = ((0u32, 0u32), (0u32, 0u32));
+        let mut x = 0u32;
+        for (i, sw) in strips_raw.chunks_exact(3).enumerate() {
+            let from = sw[0];
+            let width = sw[2] >> 8;
+            if x < from {
+                let gap = from - x;
+                widest = widest.max(gap);
+                let id = e.node(gap, 0);
+                e.append0(&mut ord0, id);
+                e.append1(&mut term1, id);
+            }
+            e.append0(&mut ord0, i as u32 + 1);
+            x = from + width;
+        }
+        if x < n {
+            widest = widest.max(n - x);
+            let id = e.node(n - x, 0);
+            e.append0(&mut ord0, id);
+            e.append1(&mut term1, id);
+        }
+        x = 0;
+        for &i in image_order.iter() {
+            let idx = i as usize;
+            let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
+            if x < s.to {
+                let gap = s.to - x;
+                widest = widest.max(gap);
+                let id = e.node(gap, 0);
+                e.append1(&mut ord1, id);
+                e.append0(&mut term0, id);
+            }
+            e.append1(&mut ord1, i + 1);
+            x = s.to + s.width;
+        }
+        if x < n {
+            widest = widest.max(n - x);
+            let id = e.node(n - x, 0);
+            e.append1(&mut ord1, id);
+            e.append0(&mut term0, id);
+        }
+        e.close0(term0, ord0);
+        e.close1(term1, ord1);
+
+        let mut remaining = n;
+        let spirals = widest > CERTIFIED_WIDTH;
+        while !if spirals {
+            e.eliminate_2way::<true>(&mut remaining)
+        } else {
+            e.eliminate_2way::<false>(&mut remaining)
+        } {
+            let (top, len) = (e.top, e.len);
+            let need_rules = if spirals { SPIRAL_RULES_AOS6 } else { 1 };
+            grow_edges(edges, 4 * ns + nodes_words + (top + need_rules) * RULE);
+            e = Aos6HotElim::from_arena(&mut edges[4 * ns..], most, top, len);
+        }
+
+        // Inline two-ended bottom assignment (zero call overhead)
+        {
+            let sent = e.nodes[0];
+            let mut first = sent[N1] as usize;
+            let mut last = sent[P1] as usize;
+            let (mut lo, mut hi) = (0u32, m);
+            while first != last {
+                let nf = e.nodes[first];
+                let nl = e.nodes[last];
+                let next = nf[N1] as usize;
+                let prev = nl[P1] as usize;
+                let wf = nf[WD];
+                hi -= nl[WD];
+                e.nodes[first][P1] = lo;
+                e.nodes[last][P1] = hi;
+                lo += wf;
+                if next == last {
+                    debug_assert_eq!(lo, hi);
+                    first = 0;
+                    break;
+                }
+                first = next;
+                last = prev;
+            }
+            if first != 0 {
+                e.nodes[first][P1] = lo;
+            }
+        }
+
+        let (top, len) = (e.top, e.len);
+        let live_len = nodes_words + top * RULE;
+        let live = &mut edges[4 * ns..4 * ns + live_len];
+        let mut e = Aos6HotElim::from_arena(live, most, top, len);
+        begin_inline_persistent(if n >= 65_536 { 1536 } else { 256 }, inline16, lens);
+
+        // Pure L1d-resident stack tables: 1 KiB per_ch (+ 512 B or 1 KiB u64 pair cache).
+        let mut per_ch = [0u32; 256];
+        let mut lpair = [0u64; 64];
+        let mut apair = [0u64; 128];
+
+        let mut cursors = [0usize; 256];
+        let mut id = e.nodes[0][N0] as usize;
+        let mut in_node = 0u32;
+        let mut k = 0u32;
+        for (a, &thin_a) in thin.iter().enumerate() {
+            cursors[a] = bands.len();
+            let end = k + thin_a;
+            let tag = (a as u32 + 1) << 23;
+            let pkey_hi = (a as u64 + 1) << 22;
+            while k < end {
+                let nd = e.nodes[id];
+                let node_width = nd[WD];
+                let node_word = nd[WR];
+                let width = (end - k).min(node_width - in_node);
+                let dst = nd[P1] + in_node;
+                let code = if node_word == 0 {
+                    a as u32
+                } else {
+                    let wid = node_word & ID_MASK;
+                    let height = (node_word >> ID_BITS) as usize;
+                    if PAIR_MODE == 2 && wid > 256 {
+                        let pkey = pkey_hi | u64::from(wid);
+                        let pslot = (wid.wrapping_mul(0x9e37_79b9) >> 25) as usize;
+                        let pe = apair[pslot];
+                        if (pe >> 24) == pkey {
+                            let c = (pe & 0x00FF_FFFF) as u32;
+                            bands.push(Band::new(k + width, dst, c));
+                            in_node += width;
+                            k += width;
+                            if in_node == node_width {
+                                id = nd[N0] as usize;
+                                in_node = 0;
+                            }
+                            continue;
+                        }
+                    }
+                    if height < INLINE {
+                        // Direct u128 register assembly + zero-unpack hash!
+                        let w_u128 = e.short_payload(wid) | (u128::from(a as u8) << (8 * height));
+                        let wlen = (height + 1) as u8;
+                        let lo = w_u128 as u64;
+                        let hi = (w_u128 >> 64) as u64;
+                        let x = lo ^ hi.rotate_left(29) ^ (u64::from(wlen) << 56);
+                        let idx = ((x.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 56) as usize) & 255;
+                        let slot = per_ch[idx];
+                        let c = if (slot & !CODE_MASK) == tag {
+                            let old = (slot & CODE_MASK) as usize;
+                            if lens[old] == wlen && u128::from_ne_bytes(inline16[old]) == w_u128 {
+                                old as u32
+                            } else {
+                                let c = lens.len() as u32;
+                                inline16.push(w_u128.to_ne_bytes());
+                                lens.push(wlen);
+                                per_ch[idx] = tag | c;
+                                c
+                            }
+                        } else {
+                            let c = lens.len() as u32;
+                            inline16.push(w_u128.to_ne_bytes());
+                            lens.push(wlen);
+                            per_ch[idx] = tag | c;
+                            c
+                        };
+                        if PAIR_MODE == 2 && wid > 256 {
+                            let pkey = pkey_hi | u64::from(wid);
+                            let pslot = (wid.wrapping_mul(0x9e37_79b9) >> 25) as usize;
+                            apair[pslot] = (pkey << 24) | u64::from(c);
+                        }
+                        c
+                    } else {
+                        // LONG word (>= 16 B): check tiny L1d pair cache BEFORE append()!
+                        let pkey = pkey_hi | u64::from(wid);
+                        if PAIR_MODE == 1 {
+                            let pslot = (wid.wrapping_mul(0x9e37_79b9) >> 26) as usize;
+                            let pe = lpair[pslot];
+                            if (pe >> 24) == pkey {
+                                let c = (pe & 0x00FF_FFFF) as u32;
+                                bands.push(Band::new(k + width, dst, c));
+                                in_node += width;
+                                k += width;
+                                if in_node == node_width {
+                                    id = nd[N0] as usize;
+                                    in_node = 0;
+                                }
+                                continue;
+                            }
+                        }
+                        let spell_start = spelling.len();
+                        let memoized = e.rules[(wid - 257) as usize][3] != u32::MAX;
+                        e.append(wid, &mut endpoint.stack, spelling);
+                        spelling.push(a as u8);
+                        let bytes = &spelling[spell_start..];
+                        let idx = (hash_long_fast(bytes) as usize) & 255;
+                        let slot = per_ch[idx];
+                        let c = if (slot & !CODE_MASK) == tag {
+                            let old = (slot & CODE_MASK) as usize;
+                            if lens[old] == LONG && long_word(&inline16[old], spelling) == bytes {
+                                if memoized {
+                                    spelling.truncate(spell_start);
+                                } else {
+                                    spelling.pop();
+                                }
+                                old as u32
+                            } else {
+                                let c = lens.len() as u32;
+                                inline16.push(long_slot(spell_start as u32, spelling.len() as u32));
+                                lens.push(LONG);
+                                per_ch[idx] = tag | c;
+                                c
+                            }
+                        } else {
+                            let c = lens.len() as u32;
+                            inline16.push(long_slot(spell_start as u32, spelling.len() as u32));
+                            lens.push(LONG);
+                            per_ch[idx] = tag | c;
+                            c
+                        };
+                        if PAIR_MODE == 1 {
+                            let pslot = (wid.wrapping_mul(0x9e37_79b9) >> 26) as usize;
+                            lpair[pslot] = (pkey << 24) | u64::from(c);
+                        } else if PAIR_MODE == 2 {
+                            let pslot = (wid.wrapping_mul(0x9e37_79b9) >> 25) as usize;
+                            apair[pslot] = (pkey << 24) | u64::from(c);
+                        }
+                        c
+                    }
+                };
+                bands.push(Band::new(k + width, dst, code));
+                in_node += width;
+                k += width;
+                if in_node == node_width {
+                    id = nd[N0] as usize;
+                    in_node = 0;
+                }
+            }
+        }
+        debug_assert_eq!(id, 0);
+        cursors
     }
 
     #[inline(never)]

@@ -309,6 +309,67 @@ pub const ARMS: &[(&str, ArmKind)] = &[
         "S1_ship_aos8i7_digram_short",
         ArmKind::ShipOptOpen1W(soa::SHIP_AOS8I7_DIGRAM_SHORT),
     ),
+    // === Stage 1.5 / Stage 2 Rescue Arms (Const-Generic Aos6FastPerCh) ===
+    (
+        "M5c_aos6fp_u128",
+        ArmKind::Local(OpenConfig::with_endpoint(
+            CM_DUAL2INL,
+            BuildMode::PrivateHotOutq,
+            EndpointMode::Exp(A6bEngine::Aos6FastPerCh(0)),
+        )),
+    ),
+    (
+        "M5a_aos6fp_lpair",
+        ArmKind::Local(OpenConfig::with_endpoint(
+            CM_DUAL2INL,
+            BuildMode::PrivateHotOutq,
+            EndpointMode::Exp(A6bEngine::Aos6FastPerCh(1)),
+        )),
+    ),
+    (
+        "M5b_aos6fp_allpair",
+        ArmKind::Local(OpenConfig::with_endpoint(
+            CM_DUAL2INL,
+            BuildMode::PrivateHotOutq,
+            EndpointMode::Exp(A6bEngine::Aos6FastPerCh(2)),
+        )),
+    ),
+    (
+        "V6c_aos6fp_u128",
+        ArmKind::Local(OpenConfig::with_endpoint(
+            CM_DUAL2INL,
+            BuildMode::Slot4OutqNoClear,
+            EndpointMode::Exp(A6bEngine::Aos6FastPerCh(0)),
+        )),
+    ),
+    (
+        "V6c_aos6fp_lpair",
+        ArmKind::Local(OpenConfig::with_endpoint(
+            CM_DUAL2INL,
+            BuildMode::Slot4OutqNoClear,
+            EndpointMode::Exp(A6bEngine::Aos6FastPerCh(1)),
+        )),
+    ),
+    (
+        "V6c_aos6fp_allpair",
+        ArmKind::Local(OpenConfig::with_endpoint(
+            CM_DUAL2INL,
+            BuildMode::Slot4OutqNoClear,
+            EndpointMode::Exp(A6bEngine::Aos6FastPerCh(2)),
+        )),
+    ),
+    (
+        "S1_ship_aos6fp_u128",
+        ArmKind::ShipOptOpen1W(soa::SHIP_AOS6FP_U128),
+    ),
+    (
+        "S1_ship_aos6fp_lpair",
+        ArmKind::ShipOptOpen1W(soa::SHIP_AOS6FP_LPAIR),
+    ),
+    (
+        "S1_ship_aos6fp_allpair",
+        ArmKind::ShipOptOpen1W(soa::SHIP_AOS6FP_ALLPAIR),
+    ),
 ];
 
 pub fn find_arm(name: &str) -> Option<ArmKind> {
@@ -365,6 +426,9 @@ pub fn decode_ship_opt_open(
         soa::SHIP_AOS8I7_DIGRAM_SHORT => {
             run::<{ soa::SHIP_AOS8I7_DIGRAM_SHORT }>(bz2, workers, out)
         }
+        soa::SHIP_AOS6FP_U128 => run::<{ soa::SHIP_AOS6FP_U128 }>(bz2, workers, out),
+        soa::SHIP_AOS6FP_LPAIR => run::<{ soa::SHIP_AOS6FP_LPAIR }>(bz2, workers, out),
+        soa::SHIP_AOS6FP_ALLPAIR => run::<{ soa::SHIP_AOS6FP_ALLPAIR }>(bz2, workers, out),
         _ => panic!("unknown OptOpenCells tag {tag}"),
     }
 }

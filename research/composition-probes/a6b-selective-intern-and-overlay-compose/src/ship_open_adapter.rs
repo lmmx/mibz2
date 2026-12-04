@@ -23,6 +23,9 @@ pub const SHIP_AOS8I7_PERCH_FULL: u8 = 9;
 pub const SHIP_AOS8I7_PERCH_SHORT: u8 = 10;
 pub const SHIP_AOS8I7_DIGRAM: u8 = 11;
 pub const SHIP_AOS8I7_DIGRAM_SHORT: u8 = 12;
+pub const SHIP_AOS6FP_U128: u8 = 13;
+pub const SHIP_AOS6FP_LPAIR: u8 = 14;
+pub const SHIP_AOS6FP_ALLPAIR: u8 = 15;
 
 #[inline(always)]
 pub const fn endpoint_for_tag(tag: u8) -> EndpointMode {
@@ -46,6 +49,9 @@ pub const fn endpoint_for_tag(tag: u8) -> EndpointMode {
         SHIP_AOS8I7_DIGRAM_SHORT => {
             EndpointMode::Exp(A6bEngine::Aos8Inline7(DictPolicy::DigramPlusPerChShort))
         }
+        SHIP_AOS6FP_U128 => EndpointMode::Exp(A6bEngine::Aos6FastPerCh(0)),
+        SHIP_AOS6FP_LPAIR => EndpointMode::Exp(A6bEngine::Aos6FastPerCh(1)),
+        SHIP_AOS6FP_ALLPAIR => EndpointMode::Exp(A6bEngine::Aos6FastPerCh(2)),
         _ => EndpointMode::OverlaidAos6,
     }
 }

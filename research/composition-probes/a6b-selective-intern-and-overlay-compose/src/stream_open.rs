@@ -52,6 +52,7 @@ pub enum StreamPartsKind<'a> {
     ZeroOutq(ZeroOutqParts<'a>),
 }
 
+#[allow(clippy::large_enum_variant)]
 enum ActivePass<'a> {
     Slot4(StreamPass<'a>),
     ZeroOutq(ZeroOutqPass<'a>),

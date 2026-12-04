@@ -11,6 +11,7 @@
 pub mod cycle_tape;
 #[allow(dead_code)]
 mod endpoint;
+#[allow(clippy::chunks_exact_to_as_chunks)]
 pub mod endpoint_exp;
 pub mod lanes;
 #[allow(
@@ -19,6 +20,7 @@ pub mod lanes;
     clippy::manual_is_multiple_of
 )]
 mod outq;
+#[allow(clippy::explicit_counter_loop)]
 pub mod seq_fwd;
 
 pub use cycle_tape::{AnchorDiag, CycleWalkMode, SpellMode};
@@ -124,6 +126,7 @@ impl EndpointMode {
             EndpointMode::OverlaidAos6 => "E2a",
             EndpointMode::Exp(A6bEngine::Aos6Hot(_)) => "E_aos6h",
             EndpointMode::Exp(A6bEngine::Aos8Inline7(_)) => "E_aos8i7",
+            EndpointMode::Exp(A6bEngine::Aos6FastPerCh(_)) => "E_aos6fp",
             EndpointMode::Census => "E_census",
         }
     }
@@ -1369,6 +1372,7 @@ impl Kernel {
             EndpointMode::OverlaidSoa
             | EndpointMode::OverlaidAos6
             | EndpointMode::Exp(A6bEngine::Aos6Hot(_))
+            | EndpointMode::Exp(A6bEngine::Aos6FastPerCh(_))
             | EndpointMode::Census => self.arena_words_soa(ns, m as usize),
             EndpointMode::Exp(A6bEngine::Aos8Inline7(_)) => {
                 endpoint_exp::arena_words_aos8(ns, m as usize)
@@ -1968,6 +1972,7 @@ impl Kernel {
             EndpointMode::OverlaidSoa
             | EndpointMode::OverlaidAos6
             | EndpointMode::Exp(A6bEngine::Aos6Hot(_))
+            | EndpointMode::Exp(A6bEngine::Aos6FastPerCh(_))
             | EndpointMode::Census => self.arena_words_soa(ns, m as usize),
             EndpointMode::Exp(A6bEngine::Aos8Inline7(_)) => {
                 endpoint_exp::arena_words_aos8(ns, m as usize)
