@@ -1511,8 +1511,57 @@ fn decode(
         // emission differs (claim decoder-composition--cycle-tape-emitter-i9)
         #[cfg(feature = "moonshot")]
         a if a.starts_with("cells-workers-") => cycle_tape::decode(a, open()?, threads, h, last),
+        // research only, decoder-composition--u9-u10-i9-transfer: the shipped reader at a
+        // total-thread budget of THREADS (its feeder, scanner and caller reserved, so the
+        // public argument is THREADS - 3; sequential below 4), and its A/A twin
+        "mibz2-b3" | "mibz2-b3-aa" if threads < 4 => drain(mibz2::BzReader::new(open()?), h, last),
+        "mibz2-b3" | "mibz2-b3-aa" => {
+            drain(mibz2::BzReader::parallel(open()?, threads - 3), h, last)
+        }
+        a if a.starts_with("zmcd-") => zmcd(a, threads, path, h, last),
         _ => Err(format!("unknown arm {arm} (in this build of the harness)")),
     }
+}
+
+/// Research only (decoder-composition--u9-u10-i9-transfer, branch-only): #2499's U10
+/// (`zmcd-u10*`, Aos4 endpoint) and U9 (`zmcd-u9*`, Aos6) complete decoders, under
+/// `#![forbid(unsafe_code)]`, from the investigation's copy of #2499's probe
+/// (research/composition-probes/u9-u10-i9-transfer/probe: unchanged but for a pool
+/// termination-wakeup repair, PROTOCOL.md). The file is read whole (charged), then
+/// decoded by the probe's header-routed L3-bounded pool: the calling thread reads, scans the
+/// block magics and emits in order while W workers decode. `-b1` arms hold a total-thread
+/// budget of THREADS (W = THREADS - 1, the caller reserved); the bare arms take W = THREADS
+/// (the probe's own par2 accounting). At W = 1 the probe decodes sequentially.
+fn zmcd(
+    arm: &str,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    use u9_u10_probe as z;
+    let (name, budget) = match arm {
+        "zmcd-u10" => ("U10_ovl_clamped_aos4_L16", false),
+        "zmcd-u10-b1" => ("U10_ovl_clamped_aos4_L16", true),
+        "zmcd-u9" => ("U9_ovl_clamped_aos6_L16", false),
+        "zmcd-u9-b1" => ("U9_ovl_clamped_aos6_L16", true),
+        _ => {
+            return Err(format!(
+                "unknown arm {arm} (zmcd-u10, zmcd-u10-b1, zmcd-u9, zmcd-u9-b1)"
+            ))
+        }
+    };
+    let spec = z::find_arm(name).ok_or_else(|| format!("{name} missing from the probe"))?;
+    let workers = if budget {
+        threads.saturating_sub(1).max(1)
+    } else {
+        threads.max(1)
+    };
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    z::decode_arm_sink(spec, &data, workers, false, |s| h.update(s))
+        .map_err(|e| format!("{e:?}"))?;
+    last();
+    Ok(())
 }
 
 /// A program's run: the result, the wall time, its busy threads, and the CPU it spent

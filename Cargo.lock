@@ -54,6 +54,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
+name = "fused-scan-mtf"
+version = "0.1.0"
+dependencies = [
+ "mibz2",
+]
+
+[[package]]
 name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -78,6 +85,7 @@ dependencies = [
  "bzip2",
  "pbz2",
  "pyo3",
+ "u9-u10-probe",
 ]
 
 [[package]]
@@ -85,6 +93,13 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+
+[[package]]
+name = "parallel-bitstream-scan"
+version = "0.1.0"
+dependencies = [
+ "mibz2",
+]
 
 [[package]]
 name = "pbz2"
@@ -247,6 +262,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.9",
+]
+
+[[package]]
+name = "u9-u10-probe"
+version = "0.1.0"
+dependencies = [
+ "fused-scan-mtf",
+ "mibz2",
+ "parallel-bitstream-scan",
 ]
 
 [[package]]
