@@ -1112,6 +1112,74 @@ impl Census {
 
 /// Every byte of `r` through `h`; `last` runs after the last byte, while `r` (and a
 /// decoder's threads) still lives
+// research only (`moonshot`): the vendored #2489 emitters, at this crate's root because their
+// modules name each other as `crate::emitters` and `crate::ship_open` (forbid(unsafe_code))
+#[cfg(feature = "moonshot")]
+#[forbid(unsafe_code)]
+#[allow(dead_code, unused_imports, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/cycle-tape-emitter-i9/src/emitters.rs"]
+mod emitters;
+#[cfg(feature = "moonshot")]
+#[forbid(unsafe_code)]
+#[allow(dead_code, unused_imports, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/cycle-tape-emitter-i9/src/ship_open/mod.rs"]
+mod ship_open;
+
+/// The cycle-tape transfer arms (`cells-workers-*`): one plan, five inverse BWTs
+#[cfg(feature = "moonshot")]
+mod cycle_tape {
+    use super::{drain, Hash};
+    use crate::emitters::{EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8_V2, MODE_PACKED16, MODE_SPLIT16};
+    use crate::ship_open::FactorCells;
+    use mibz2::bwt::{InverseBwt, OpenCells};
+    use mibz2::{BzReader, Kernels};
+
+    fn run<I: InverseBwt + 'static>(
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        let t = threads.max(1);
+        drain(
+            BzReader::parallel_workers_with::<I>(f, t, 4 * t, Kernels::detect()),
+            h,
+            last,
+        )
+    }
+
+    pub(super) fn decode(
+        arm: &str,
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        match arm {
+            // the shipped OpenCells, twice: the A/A control
+            "cells-workers-shipped-a" | "cells-workers-shipped-b" => {
+                run::<OpenCells>(f, threads, h, last)
+            }
+            // the probe's own copy of the shipped coupled four-lane emitter (E0_W0): the
+            // vendoring control
+            "cells-workers-coupled4-copy" => {
+                run::<FactorCells<EMIT_COUPLED4, MODE_SPLIT16>>(f, threads, h, last)
+            }
+            // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
+            "cells-workers-chunk8-split16" => {
+                run::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, threads, h, last)
+            }
+            // cycle-tape decoupled direct-to-out emission with packed 16-byte words (E2v2_W1)
+            "cells-workers-cycletape-packed16" => {
+                run::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, threads, h, last)
+            }
+            _ => Err(format!("unknown arm {arm} (cells-workers-*)")),
+        }
+    }
+}
+
 fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
     // (`AB_READ_BUF=BYTES`, untimed checks only: read-buffer variants of an exact-error
     // check; unset, the 4 MiB every run has always read with)
@@ -1452,55 +1520,13 @@ fn decode(
                 last,
             )
         }
-        // cycle-tape emitter transfer arms (research only; see `mod ship_open` above): every
-        // arm is the shipped worker pipeline with `threads` workers and the shipped slots,
-        // differing only in the inverse-BWT kernel; `cte-s0`/`cte-s0b` are both the shipped
-        // `OpenCells`, an A/A pair under two names
+        // research only (`moonshot`): the decoupled Open emitters of the emitter-interaction
+        // probe (#2489), vendored unchanged under research/composition-probes/cycle-tape-emitter-i9/
+        // and swapped in as the parallel workers' inverse BWT, every arm with the same plan
+        // (`threads` eager workers, 4 blocks a worker in flight), so that only the Open kernel's
+        // emission differs (claim decoder-composition--cycle-tape-emitter-i9)
         #[cfg(feature = "moonshot")]
-        a if a.starts_with("cte-") => {
-            use emitters::{
-                EMIT_CHUNK8, EMIT_TAPE8_V2, MODE_PACKED16, MODE_PACKED16_CL, MODE_PACKED32_CL,
-                MODE_SPLIT16,
-            };
-            use ship_open::FactorCells;
-            fn with<I: mibz2::bwt::InverseBwt + 'static>(
-                f: std::fs::File,
-                threads: usize,
-            ) -> mibz2::BzReader<std::fs::File> {
-                mibz2::BzReader::parallel_workers_with::<I>(
-                    f,
-                    threads,
-                    mibz2::parallel::SLOTS_PER_THREAD * threads.max(1),
-                    mibz2::Kernels::detect(),
-                )
-            }
-            let f = open()?;
-            let r = match a {
-                "cte-s0" | "cte-s0b" => with::<mibz2::bwt::OpenCells>(f, threads),
-                "cte-e1w0" => with::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, threads),
-                "cte-e2v2w0" => with::<FactorCells<EMIT_TAPE8_V2, MODE_SPLIT16>>(f, threads),
-                "cte-e2v2w1" => with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, threads),
-                "cte-e2v2w2" => with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16_CL>>(f, threads),
-                "cte-e2v2w3" => with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED32_CL>>(f, threads),
-                _ => {
-                    return Err(format!(
-                        "unknown arm {a} (cte-s0, cte-s0b, cte-e1w0, cte-e2v2w0..3)"
-                    ))
-                }
-            };
-            let result = drain(r, h, last);
-            // (untimed route checks only: the probe's block counters, after the last byte)
-            if std::env::var_os("AB_CTE_ROUTE").is_some() {
-                use std::sync::atomic::Ordering::Relaxed;
-                eprintln!(
-                    "cte-route arm={a} open={} fallback={} peak_scratch={}",
-                    ship_open::STAT_OPEN_BLOCKS.load(Relaxed),
-                    ship_open::STAT_FALLBACK_BLOCKS.load(Relaxed),
-                    ship_open::STAT_PEAK_SCRATCH_BYTES.load(Relaxed)
-                );
-            }
-            result
-        }
+        a if a.starts_with("cells-workers-") => cycle_tape::decode(a, open()?, threads, h, last),
         _ => Err(format!("unknown arm {arm} (in this build of the harness)")),
     }
 }
