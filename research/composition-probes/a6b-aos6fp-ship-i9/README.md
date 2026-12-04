@@ -109,3 +109,54 @@ gap: either more rounds at that thread count, or the sibling endpoints `AOS6FP_L
 ## Record (append-only)
 
 - 2026-12-04: registered and frozen. Not yet run.
+- 2026-12-04: ready tags set at `7de3aeb71af3db4ecbb5f66d3b34f892c614ba99` (#2504; dispatch condition
+  held). Both plans were taken within a minute.
+- 2026-12-04: **run and read back.** Wikidata attempt `bench-a6b-aos6fp-ship-i9/20261204T200023Z-7de3aeb71af3`:
+  2 batches (20:00:30-20:02:41Z, then to 20:04:40Z), final evidence `edf9d0ed`, bundle sha256
+  `b8b3e474...5eff36` (checked). Text attempt `bench-a6b-aos6fp-ship-i9-text/20261204T200508Z-7de3aeb71af3`:
+  final evidence `45849d70`, bundle sha256 `8a209088...7d284b` (checked). Both bundles pass
+  `cooperative.verify_bundle` and `verify_grid`: 400 runs, one hash `a8830caee5c511a6`, effort 218.6 s;
+  and 200 runs, one hash `fc777964fd9417b8`. Every child run therefore invoked its kernel.
+  Scored by `score.py` (walls over `ship-open`, paired by global round, `geo_ci`; below 1 is faster):
+
+  | Wikidata T | A/A | narrow/ship | **aos6fp/ship** | aos6fp/narrow | mibz2/ship | median wall ship, aos6fp (ms) | RSS aos6fp/ship |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 0.995 [0.986, 1.004] | 0.980 [0.970, 0.990] | **0.958 [0.948, 0.969]** 19/20 | 0.978 [0.969, 0.987] 17/20 | 1.166 (other shape) | 285.5, 274.2 | 1.013 |
+  | 4 | 0.979 [0.952, 1.007] invalid | 0.962 [0.934, 0.991] | 0.957 [0.914, 1.001] 18/20 | 0.995 [0.958, 1.032] | 0.990 [0.965, 1.017] | 81.9, 78.1 | 1.012 |
+  | 10 | 1.013 [0.980, 1.047] | 0.999 [0.980, 1.020] | 0.981 [0.955, 1.008] 14/20 | 0.982 [0.954, 1.010] 15/20 | 1.029 [1.003, 1.057] | 48.2, 47.0 | 1.005 |
+  | 20 | 1.002 [0.970, 1.035] | 0.998 [0.974, 1.023] | 0.982 [0.959, 1.006] 14/20 | 0.984 [0.952, 1.016] | 1.021 [0.991, 1.051] | 48.0, 47.4 | 1.014 |
+
+  Text guard (10 rounds): `aos6fp/ship` 0.996, 1.010, 0.987, 1.004 at 1/4/10/20, every interval's
+  low end below 1; RSS ratio 0.999-1.002. (The text A/A at 10 threads, 0.976 [0.957, 0.994], excludes
+  1 on 16.8 ms decodes; the frozen A/A rule binds Wikidata cells only, and it is reported.)
+
+  **Frozen verdict: INCONCLUSIVE.** A/A-valid shipped-shaped cells are 10 and 20 (4 fails the 1.5%
+  A/A bound at 0.979). No cell regresses and the text guard and RSS pass. But the candidate's interval
+  stays below 1 in neither valid cell (-1.9% and -1.8%, 14/20 rounds each).
+  **Reading.** As a kernel the endpoint transfers clearly: one lazy worker is 4.2% faster than shipped
+  `OpenCells` on the i9 (the VM had 0.9687 [0.9216, 0.9907] JCC-32B), and RSS stays within 1.4%.
+  About half of that is #2484's reimplementation of the adapter: `opt-narrow` is already 2.0% faster
+  than shipped at 1 worker. The endpoint's matched effect is the other 2.2% (`aos6fp/narrow` 0.978).
+  Under shipped scheduling at 10 and 20 threads, the 8 trimmed workers decode Wikidata x1 in about
+  48 ms. There the point effect is -1.8 to -1.9%, within 20 rounds' noise. The cross-executable reference
+  is close to process-shape parity at 4 and 20 threads (0.990, 1.021). At 10 threads `ab`'s own
+  child is 2.9% slower than this child [1.003, 1.057], just under the 3% flag.
+  That is a caution for any `ARM@EXE` screen that compares a probe child with `ab`'s native arm:
+  compare probe arms with each other, inside one child.
+- 2026-12-04: **evidence-informed variant, frozen before its data**:
+  `bench/cooperative/bench-a6b-aos6fp-ship-i9-v1.json`. By the pre-registered rule, the largest consistent
+  matched gap (`aos6fp/narrow`) is at 1 thread (0.978, 17/20). There more rounds add nothing, so the
+  rule's other option applies: #2484's sibling endpoints `AOS6FP_LPAIR` and `AOS6FP_ALLPAIR`
+  (`Aos6FastPerCh(1)`, `(2)`) join at 1 thread. The verdict was decided by the unresolved shipped-shaped
+  cell. Its largest matched gap is at 10 threads (0.982, 15/20), so 10 threads runs in the same plan for more rounds.
+  Arms: `mibz2` plus the six child arms; threads 1 and 10; Wikidata; 4 batches of 14 balanced
+  global rounds (56 rounds); `budget_seconds` 900 (investigation spent about 330 s of 3600). Same
+  child, dispatch condition, arguments and regime.
+  **Variant rule.**
+  - 10 threads: the original A/A validity bound applies. If valid, `opt-aos6fp/ship-open` with
+    interval high end below 1 reads **SHIPPED-SHAPE GAIN CONFIRMED at 10 threads**. Low end above
+    1 reads REGRESSES. Otherwise the reading is **NO SHIPPED-SHAPE GAIN RESOLVED**, with its
+    interval reported as the bound.
+  - 1 thread: the endpoints are ranked by `X/opt-narrow`. An endpoint beats `opt-aos6fp` only if
+    `X/opt-aos6fp` has interval high end below 1.
+  - Diagnostic only. The original INCONCLUSIVE verdict stays frozen; the variant gives its own reading.

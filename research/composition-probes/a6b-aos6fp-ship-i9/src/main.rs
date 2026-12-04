@@ -16,7 +16,9 @@
 //!   A/A control: identical code under another name);
 //! - `opt-narrow`: #2484's matched reimplementation, `OptOpenCells<SHIP_ORIG_NARROW>`;
 //! - `opt-aos6fp`: #2484's candidate, `OptOpenCells<SHIP_AOS6FP_U128>` (Aos6Hot +
-//!   1 KiB u128 PerChFull).
+//!   1 KiB u128 PerChFull);
+//! - `opt-aos6fp-lpair`, `opt-aos6fp-allpair`: #2484's sibling endpoints `Aos6FastPerCh(1)` and
+//!   `Aos6FastPerCh(2)` (the variant's arms, README record).
 //!
 //! `check FILE..` decodes every file with every arm at 1, 4 and 10 threads and compares the
 //! output hash and length with libbzip2-independent `mibz2::decode`'s (untimed).
@@ -26,7 +28,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use a6b_selective_intern_and_overlay_compose::ship_open_adapter::{
-    OptOpenCells, SHIP_AOS6FP_U128, SHIP_ORIG_NARROW,
+    OptOpenCells, SHIP_AOS6FP_ALLPAIR, SHIP_AOS6FP_LPAIR, SHIP_AOS6FP_U128, SHIP_ORIG_NARROW,
 };
 use mibz2::bwt::{InverseBwt, OpenCells};
 use mibz2::runs::Runs;
@@ -78,7 +80,14 @@ impl<K: InverseBwt> InverseBwt for Counted<K> {
     }
 }
 
-const ARMS: [&str; 4] = ["ship-open", "ship-open-aa", "opt-narrow", "opt-aos6fp"];
+const ARMS: [&str; 6] = [
+    "ship-open",
+    "ship-open-aa",
+    "opt-narrow",
+    "opt-aos6fp",
+    "opt-aos6fp-lpair",
+    "opt-aos6fp-allpair",
+];
 
 /// `ab`'s output hash (examples/ab.rs `Hash`, without its optional SHA-256): 4 lanes of a
 /// multiply-rotate over 8-byte words, the same however the bytes are cut into reads
@@ -179,6 +188,8 @@ fn decode(arm: &str, threads: usize, path: &str, h: &mut Hash) -> Result<(), Str
         "ship-open" | "ship-open-aa" => run::<OpenCells>(threads, path, h),
         "opt-narrow" => run::<OptOpenCells<SHIP_ORIG_NARROW>>(threads, path, h),
         "opt-aos6fp" => run::<OptOpenCells<SHIP_AOS6FP_U128>>(threads, path, h),
+        "opt-aos6fp-lpair" => run::<OptOpenCells<SHIP_AOS6FP_LPAIR>>(threads, path, h),
+        "opt-aos6fp-allpair" => run::<OptOpenCells<SHIP_AOS6FP_ALLPAIR>>(threads, path, h),
         _ => Err(format!("unknown arm {arm}")),
     }
 }
