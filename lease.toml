@@ -1,0 +1,14 @@
+id = "explore--knuth-decoder-operability"
+holder = "claude-code"
+instance = "0326c2020c032748"
+session = "e73bfe9d0b65"
+claimed_at = "2026-12-04T16:09:44+00:00"
+expires = "2026-12-04T20:09:44+00:00"
+owned_paths = ["research/explorations/knuth-decoder-operability/"]
+mechanisms = ["knuth-inventory-decoder-operability-map"]
+programmes = ["explore"]
+question = "Which mathematical operations of mibz2's decoder stations (Huffman scan, MTF/RLE2, Open construction and IET elimination, emission walk/spelling, RLE1/CRC, delivery) does the read-only spin-arb/knuth-fascicles inventory cover operatively; which of those are already absorbed in mibz2 (code pins), which are operative but untested, and which lack the needed mathematical substance (precise deficiency and why it matters)? Executed checks: generalise Knuth's MXOR CRC (pf1a eqs. 179-183) bit-exactly to CRC-32/BZIP2 and price its mapping on the pinned i9 instruction set against the shipped PCLMUL fold; verify inventory formulas mibz2 relies on; no production change."
+draws_on = ["frontier/DECODER.md@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "frontier/dead-ends.tsv@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
+checkpoint = "research/knuth-decoder-operability"
+base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
+released = false
