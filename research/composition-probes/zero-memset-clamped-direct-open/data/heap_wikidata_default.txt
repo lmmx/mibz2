@@ -1,0 +1,11 @@
+arm=C1_2391 t=1 cold16=false bytes=209700196 wall_ms=981.80 vmhwm_kib=24392 open_heap_kib=2178.1 edges_kib=912.0 own_tape_kib=452.3 shared_u16_kib=0.0 hdr_nonopen=0
+arm=C3_2485_m3_ovl t=1 cold16=false bytes=209700196 wall_ms=959.24 vmhwm_kib=24512 open_heap_kib=1843.8 edges_kib=1024.0 own_tape_kib=0.0 shared_u16_kib=560.0 hdr_nonopen=0
+arm=C4_2487_v7_smart t=1 cold16=false bytes=209700196 wall_ms=1034.16 vmhwm_kib=24520 open_heap_kib=2136.2 edges_kib=912.0 own_tape_kib=452.3 shared_u16_kib=0.0 hdr_nonopen=0
+arm=A2c_stride_pow2_k8 t=1 cold16=false bytes=209700196 wall_ms=990.74 vmhwm_kib=24520 open_heap_kib=2244.2 edges_kib=1024.0 own_tape_kib=456.3 shared_u16_kib=0.0 hdr_nonopen=0
+arm=U1_unified_smart_L16 t=1 cold16=false bytes=209700196 wall_ms=885.41 vmhwm_kib=24584 open_heap_kib=2132.2 edges_kib=912.0 own_tape_kib=456.3 shared_u16_kib=0.0 hdr_nonopen=0
+arm=U5_unified_aos4_mono_L16 t=1 cold16=false bytes=209700196 wall_ms=1181.59 vmhwm_kib=24392 open_heap_kib=2132.2 edges_kib=912.0 own_tape_kib=456.3 shared_u16_kib=0.0 hdr_nonopen=0
+arm=U6_unified_aos4_smart_L16 t=1 cold16=false bytes=209700196 wall_ms=991.98 vmhwm_kib=24456 open_heap_kib=2132.2 edges_kib=912.0 own_tape_kib=456.3 shared_u16_kib=0.0 hdr_nonopen=0
+arm=U9_ovl_clamped_aos6_L16 t=1 cold16=false bytes=209700196 wall_ms=647.29 vmhwm_kib=24516 open_heap_kib=1725.8 edges_kib=912.0 own_tape_kib=0.0 shared_u16_kib=560.0 hdr_nonopen=0
+arm=U9_ovl_clamped_aos6_L16 t=1 cold16=false bytes=15875364 wall_ms=123.89 vmhwm_kib=17088 open_heap_kib=892.0 edges_kib=64.0 own_tape_kib=0.0 shared_u16_kib=560.0 hdr_nonopen=14
+arm=U10_ovl_clamped_aos4_L16 t=1 cold16=false bytes=209700196 wall_ms=572.64 vmhwm_kib=24456 open_heap_kib=1725.8 edges_kib=912.0 own_tape_kib=0.0 shared_u16_kib=560.0 hdr_nonopen=0
+arm=U10_ovl_clamped_aos4_L16 t=1 cold16=false bytes=15875364 wall_ms=115.17 vmhwm_kib=17084 open_heap_kib=892.0 edges_kib=64.0 own_tape_kib=0.0 shared_u16_kib=560.0 hdr_nonopen=14
