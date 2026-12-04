@@ -1,6 +1,8 @@
 """Frozen scorer for bench-cycle-tape-emitter-i9 (README.md, "Decision rule").
 
-    python3 score.py BATCH_JSON...      the final bundle's batch-NNNN.json records, in order
+    python3 score.py [--plan PLAN] BATCH_JSON...   the final bundle's batch-NNNN.json records,
+                                                   in order (PLAN: bench-cycle-tape-emitter-i9.json,
+                                                   or a variant registered with the same arms)
 
 verify_grid (bench/coop_measure.py) must accept the complete grid before anything is scored.
 Prints one JSON object: per-thread A/A, control and candidate intervals, RSS and CPU ratios,
@@ -108,7 +110,10 @@ def score(plan, records):
 
 
 def main(argv):
-    plan = json.loads(PLAN.read_text())
+    plan_path = PLAN
+    if argv[:1] == ["--plan"]:
+        plan_path, argv = Path(argv[1]), argv[2:]
+    plan = json.loads(plan_path.read_text())
     records = [json.loads(Path(p).read_text()) for p in argv]
     print(json.dumps(score(plan, records), indent=1, sort_keys=True))
 
