@@ -62,3 +62,25 @@ Decision (on medians, both builds must agree):
 - **INCONCLUSIVE** otherwise: name the cost that ate the gain.
 
 Budget: one session, this VM only, no hardware queue, no production change.
+
+## v1 verdict (frozen, 4 Dec 2026, before any v2 code)
+
+`v1-default.json`, `v1-jcc.json`: exact on 431/431 blocks (bytes, counts, length), one fallback
+block. `two/one` median **1.2739** (default) and **1.2368** (JCC-32B), both above 0.95:
+**SCOPED STOP** for the v1 shape. Census: the second chunk holds 50.0% of the symbols but
+66.8% of the output bytes, so the per-byte rename touches ~140 M bytes; `two - one`
+(~55-62 ms) matches a byte-gather over them. `one/ship` is 2.31x / 2.42x: the u128 head's
+variable shifts are far slower than the shipped register shuffles.
+
+## v2 amendment (registered after v1 data, before v2 data): one rescue, named cost
+
+- The second chain emits literals as slot ids in place and records each run as
+  (output offset, length, slot) without filling it; the fix-up renames the literal bytes
+  between runs and fills each run with the renamed byte. Rename work then scales with the
+  second chunk's symbols (12.5 M), not its bytes (140 M). The first chain and `one` fill
+  runs directly as before.
+- Both probe arms use an 8-byte head (`u64`, branch-free move for index < 8, single-word
+  shifts), the rest in memory. This changes `one` and `two` alike.
+- An index census (share of literal indices < 8, < 16, < 32) is reported.
+- Same exactness contract, rounds, builds and decision thresholds as v1. v1's verdict
+  stands whatever v2 shows.
