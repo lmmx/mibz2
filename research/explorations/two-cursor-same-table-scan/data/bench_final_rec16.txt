@@ -1,0 +1,60 @@
+== wikidata.bz2
+   --> src/huff/two_cursor_probe.rs:224:21
+   --> src/huff/two_cursor_probe.rs:223:21
+blocks 431 symbols 24979299
+exact: 431 blocks, every arm; met 43939/44954 tried
+  validation passes, two-cursor runs: run symbols 22260650 | A decoded 11999227 | B decoded 12149730, kept 10113882 (B waste 0.091 of run symbols) | balance A/(A+B kept) 0.543
+one cursor: median 54.27 ms (2.173 ns/sym)
+two cursors, runs >= 200 syms: median 52.28 ms, ratio of medians 0.9632, paired ratios min 0.9316 med 0.9655 max 1.2387
+two cursors, runs >= 400 syms: median 52.49 ms, ratio of medians 0.9672, paired ratios min 0.9304 med 0.9756 max 1.1326
+IDEAL split, runs >= 200 syms: median 47.83 ms, ratio of medians 0.8814, paired ratios min 0.8458 med 0.8786 max 1.1262
+IDEAL split, runs >= 400 syms: median 50.18 ms, ratio of medians 0.9247, paired ratios min 0.8882 med 0.9235 max 0.9624
+test huff::two_cursor_probe::two_cursor ... ok
+== wikidata.bz2
+   --> src/huff/two_cursor_probe.rs:224:21
+   --> src/huff/two_cursor_probe.rs:223:21
+blocks 431 symbols 24979299
+exact: 431 blocks, every arm; met 43939/44954 tried
+  validation passes, two-cursor runs: run symbols 22260650 | A decoded 11999227 | B decoded 12149730, kept 10113882 (B waste 0.091 of run symbols) | balance A/(A+B kept) 0.543
+one cursor: median 53.76 ms (2.152 ns/sym)
+two cursors, runs >= 200 syms: median 51.82 ms, ratio of medians 0.9639, paired ratios min 0.7945 med 0.9801 max 1.2174
+two cursors, runs >= 400 syms: median 51.48 ms, ratio of medians 0.9576, paired ratios min 0.7935 med 0.9728 max 1.0089
+IDEAL split, runs >= 200 syms: median 47.04 ms, ratio of medians 0.8750, paired ratios min 0.7939 med 0.8741 max 0.9050
+IDEAL split, runs >= 400 syms: median 49.05 ms, ratio of medians 0.9124, paired ratios min 0.8923 med 0.9280 max 1.0914
+test huff::two_cursor_probe::two_cursor ... ok
+== wikidata.bz2
+   --> src/huff/two_cursor_probe.rs:224:21
+   --> src/huff/two_cursor_probe.rs:223:21
+blocks 431 symbols 24979299
+exact: 431 blocks, every arm; met 43939/44954 tried
+  validation passes, two-cursor runs: run symbols 22260650 | A decoded 11999227 | B decoded 12149730, kept 10113882 (B waste 0.091 of run symbols) | balance A/(A+B kept) 0.543
+one cursor: median 53.16 ms (2.128 ns/sym)
+two cursors, runs >= 200 syms: median 52.60 ms, ratio of medians 0.9894, paired ratios min 0.7984 med 0.9719 max 1.1217
+two cursors, runs >= 400 syms: median 52.56 ms, ratio of medians 0.9888, paired ratios min 0.7832 med 0.9745 max 1.0740
+IDEAL split, runs >= 200 syms: median 47.30 ms, ratio of medians 0.8897, paired ratios min 0.6957 med 0.8794 max 0.9981
+IDEAL split, runs >= 400 syms: median 50.23 ms, ratio of medians 0.9449, paired ratios min 0.7519 med 0.9283 max 0.9828
+test huff::two_cursor_probe::two_cursor ... ok
+== ab/text.bz2
+   --> src/huff/two_cursor_probe.rs:224:21
+   --> src/huff/two_cursor_probe.rs:223:21
+blocks 30 symbols 10536739
+exact: 30 blocks, every arm; met 11320/11421 tried
+  validation passes, two-cursor runs: run symbols 4168300 | A decoded 2198830 | B decoded 2306739, kept 1921447 (B waste 0.092 of run symbols) | balance A/(A+B kept) 0.534
+one cursor: median 22.11 ms (2.099 ns/sym)
+two cursors, runs >= 200 syms: median 22.20 ms, ratio of medians 1.0038, paired ratios min 0.8649 med 1.0065 max 1.1769
+two cursors, runs >= 400 syms: median 21.88 ms, ratio of medians 0.9895, paired ratios min 0.7931 med 0.9806 max 1.1399
+IDEAL split, runs >= 200 syms: median 21.41 ms, ratio of medians 0.9683, paired ratios min 0.7333 med 0.9582 max 1.2364
+IDEAL split, runs >= 400 syms: median 21.80 ms, ratio of medians 0.9860, paired ratios min 0.7343 med 0.9875 max 1.2528
+test huff::two_cursor_probe::two_cursor ... ok
+== ab/text.bz2
+   --> src/huff/two_cursor_probe.rs:224:21
+   --> src/huff/two_cursor_probe.rs:223:21
+blocks 30 symbols 10536739
+exact: 30 blocks, every arm; met 11320/11421 tried
+  validation passes, two-cursor runs: run symbols 4168300 | A decoded 2198830 | B decoded 2306739, kept 1921447 (B waste 0.092 of run symbols) | balance A/(A+B kept) 0.534
+one cursor: median 22.16 ms (2.103 ns/sym)
+two cursors, runs >= 200 syms: median 22.32 ms, ratio of medians 1.0074, paired ratios min 0.7970 med 0.9992 max 1.0933
+two cursors, runs >= 400 syms: median 22.13 ms, ratio of medians 0.9988, paired ratios min 0.7702 med 0.9929 max 1.1468
+IDEAL split, runs >= 200 syms: median 21.53 ms, ratio of medians 0.9719, paired ratios min 0.7854 med 0.9702 max 1.0054
+IDEAL split, runs >= 400 syms: median 21.67 ms, ratio of medians 0.9782, paired ratios min 0.7629 med 0.9866 max 1.0286
+test huff::two_cursor_probe::two_cursor ... ok

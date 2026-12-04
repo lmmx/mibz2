@@ -1,0 +1,30 @@
+exact: 431 blocks, every arm; met 117997/127848 tried
+one cursor: median 50.81 ms (2.034 ns/sym)
+two cursors, runs >= 100 syms: median 53.14 ms, ratio of medians 1.0459, paired ratios min 0.9218 med 1.0475 max 1.2311
+two cursors, runs >= 200 syms: median 51.56 ms, ratio of medians 1.0149, paired ratios min 0.8970 med 1.0171 max 1.3817
+two cursors, runs >= 400 syms: median 51.56 ms, ratio of medians 1.0149, paired ratios min 0.8649 med 1.0063 max 1.4050
+IDEAL split, runs >= 100 syms: median 41.96 ms, ratio of medians 0.8260, paired ratios min 0.7165 med 0.8052 max 0.9893
+IDEAL split, runs >= 200 syms: median 44.77 ms, ratio of medians 0.8812, paired ratios min 0.7177 med 0.8777 max 0.9538
+IDEAL split, runs >= 400 syms: median 47.34 ms, ratio of medians 0.9318, paired ratios min 0.7990 med 0.9374 max 1.0911
+test huff::two_cursor_probe::two_cursor ... ok
+---
+exact: 431 blocks, every arm; met 117997/127848 tried
+one cursor: median 52.84 ms (2.116 ns/sym)
+two cursors, runs >= 100 syms: median 55.65 ms, ratio of medians 1.0530, paired ratios min 0.9090 med 1.0476 max 1.0951
+two cursors, runs >= 200 syms: median 53.56 ms, ratio of medians 1.0136, paired ratios min 0.8755 med 1.0155 max 1.2517
+two cursors, runs >= 400 syms: median 52.87 ms, ratio of medians 1.0005, paired ratios min 0.8706 med 1.0002 max 1.2861
+IDEAL split, runs >= 100 syms: median 43.12 ms, ratio of medians 0.8160, paired ratios min 0.7147 med 0.8160 max 1.1043
+IDEAL split, runs >= 200 syms: median 47.09 ms, ratio of medians 0.8912, paired ratios min 0.7835 med 0.8908 max 1.1368
+IDEAL split, runs >= 400 syms: median 49.82 ms, ratio of medians 0.9427, paired ratios min 0.8876 med 0.9387 max 1.1263
+test huff::two_cursor_probe::two_cursor ... ok
+---
+exact: 431 blocks, every arm; met 117997/127848 tried
+one cursor: median 52.61 ms (2.106 ns/sym)
+two cursors, runs >= 100 syms: median 55.45 ms, ratio of medians 1.0539, paired ratios min 1.0366 med 1.0610 max 1.4037
+two cursors, runs >= 200 syms: median 52.69 ms, ratio of medians 1.0014, paired ratios min 0.9507 med 1.0095 max 1.1142
+two cursors, runs >= 400 syms: median 52.55 ms, ratio of medians 0.9989, paired ratios min 0.9713 med 0.9997 max 1.1597
+IDEAL split, runs >= 100 syms: median 43.34 ms, ratio of medians 0.8239, paired ratios min 0.7990 med 0.8161 max 0.9705
+IDEAL split, runs >= 200 syms: median 46.82 ms, ratio of medians 0.8899, paired ratios min 0.8489 med 0.8922 max 0.9405
+IDEAL split, runs >= 400 syms: median 49.35 ms, ratio of medians 0.9380, paired ratios min 0.9055 med 0.9388 max 1.0957
+test huff::two_cursor_probe::two_cursor ... ok
+---
