@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "20a51946ec3de52e",
   "custody_deadline": "2026-12-04T17:56:48Z",
   "mode": "swarm",
-  "reason": "16:36Z checkpoint: 3 peers natively archived (PRs merged; holds released; unpushed_work=false); 2 running; 3 idle with own open PRs and live holds (mid-integration, not archived). native archives=3; verified terminal retirements=0; outstanding custody=5. Custody deadline 17:56:48Z; no refill.",
+  "reason": "16:43Z checkpoint: 4 peers natively archived (PRs merged; holds released; unpushed_work=false); 1 running; 3 idle with own open PRs and live holds (mid-integration, not archived). native archives=4; verified terminal retirements=0; outstanding custody=4. Custody deadline 17:56:48Z; no refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-04T15:56:48Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-04T16:35:43Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-04T16:42:17Z"
 }
