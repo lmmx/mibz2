@@ -11,4 +11,4 @@ question = "Is Knuth's canonical-sharing machinery (TAOCP 7.1.4 unique table vs 
 draws_on = ["src/open/endpoint.rs@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
 checkpoint = "research/knuth-dictionary-canonicity"
 base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
-released = false
+released = true
