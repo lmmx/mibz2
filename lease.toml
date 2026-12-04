@@ -11,4 +11,4 @@ question = "Informed by physical i9 transfer (#2422, 1950f77f, #2457, bench-coop
 draws_on = ["cf19d5d62a0558e5f946f142367d1971f27d6026:docs/journal/2026-12-03-composition-transfer/results.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/denser-anchor-quadspell-cycle-pool/REPORT.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/rle-certified-packed-direct-out/REPORT.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-outq-forward-dense-anchor/REPORT.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-handover-high-concurrency-pipeline/REPORT.md"]
 checkpoint = "research/packed32-limit-l2-overlay-open"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
-released = false
+released = true
