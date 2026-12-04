@@ -5,11 +5,11 @@
   "custodian": "226ea86a9293b06a",
   "custody_deadline": "2026-12-04T11:53:50Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner cap 2, swarm_size 80; preference: recover and substantively continue the eight interrupted decoder investigations from run 20261204T004610Z-7d3f3f under preserve/20261204T004610Z-7d3f3f-*, remote checkpoints before lengthy builds, respect Podman deployment status and physical experimentation authority; no refill): Peer 1 launched for own-clone preflight; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 2 (owner cap 2, swarm_size 80; preference: recover and substantively continue the eight interrupted decoder investigations from run 20261204T004610Z-7d3f3f under preserve/20261204T004610Z-7d3f3f-*, remote checkpoints before lengthy builds, respect Podman deployment status and physical experimentation authority; no refill): Peer 1 own-clone preflight verified (independent clone, single worktree at 0df55a4b, distinct frontier-instance, live GitHub brief); Peer 2 admitted concurrently; 2/2 started, 0 refused; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=2; bounded reactive join active",
   "requested": 2,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-04T09:53:50Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-04T09:54:20Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-04T09:58:01Z"
 }
