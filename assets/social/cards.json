@@ -475,6 +475,13 @@
     "section": " · Research blog",
     "title": "Physical experimentation and the conditions of research autonomy"
   },
+  "assets/social/blog-2026-12-04-from-independence-to-encounter.png": {
+    "description": "Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming.",
+    "foot": "lmmx.github.io/mibz2 · 4 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "From independence to encounter"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",

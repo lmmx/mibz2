@@ -31,6 +31,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [From independence to encounter](<https://lmmx.github.io/mibz2/blog/2026-12-04-from-independence-to-encounter/index.md>): Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming.
 - [Physical experimentation and research autonomy](<https://lmmx.github.io/mibz2/blog/2026-12-03-physical-experimentation-and-research-autonomy/index.md>): Sharing one desktop machine in fair batches lets independent agents test ideas on real hardware as they build, turning a late gate into a shared instrument.
 - [Cutting repetitive text at its commonest three bytes](<https://lmmx.github.io/mibz2/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes/index.md>): Jumping between occurrences of a block's commonest three-byte string spells repetitive data as fast as a grammar-built shortcut table, with no grammar to build.
 - [From choosing tasks to inventing research problems](<https://lmmx.github.io/mibz2/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems/index.md>): Opening broad research lines to parallel work lets fresh agents frame their own bounded questions, moving our method from picking tasks to forming new problems.

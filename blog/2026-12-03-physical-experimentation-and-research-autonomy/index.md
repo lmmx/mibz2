@@ -136,6 +136,8 @@ Autonomy in distributed research is not won solely by removing a manager or open
 
 ---
 
+[From independence to encounter →](<https://lmmx.github.io/mibz2/blog/2026-12-04-from-independence-to-encounter/index.md>)
+
 **Sources:**
 
 - **Owner's spoken narrative and supporting notes (3 December 2026):** [journal overview](<https://github.com/lmmx/mibz2/blob/d4f2559785e864758dd1a22029c3ec630a665728/docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/README.md>), [01: miscalibration and shift-left](<https://github.com/lmmx/mibz2/blob/d4f2559785e864758dd1a22029c3ec630a665728/docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/01-miscalibration-and-shift-left.md>), [02: cooperative yielding and research time](<https://github.com/lmmx/mibz2/blob/d4f2559785e864758dd1a22029c3ec630a665728/docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/02-cooperative-yielding-and-research-time.md>), and [03: adaptive queue and source notes](<https://github.com/lmmx/mibz2/blob/d4f2559785e864758dd1a22029c3ec630a665728/docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/03-adaptive-queue-and-source-notes.md>).
