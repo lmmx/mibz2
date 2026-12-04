@@ -273,6 +273,7 @@ impl ProbeWorker {
         Ok(())
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn decode_block(
         &mut self,
         data: &[u8],

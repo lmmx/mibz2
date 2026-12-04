@@ -1,6 +1,6 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 //! Mechanism 1 MTF + Open/Column consumer (`bmi2-rle2-collapsed-huff-avx2-mtf`, Stage 2):
-//! - Zero-`vzeroupper` SSE4.1+BMI2 `k < 32` bijective MTF (`mtf_idx = s - 1` in `1..=255`, zero
+//! - Zero-`vzeroupper` AVX1+BMI2 `k < 32` bijective MTF (`mtf_idx = s - 1` in `1..=255`, zero
 //!   `RUNA`/`RUNB` branches, zero bitmap prescan, zero `Patches`).
 //! - Wraps `StreamPass::push_batch` as `#[inline(never)]` and uses `MaybeUninit<[u32; 512]>` for
 //!   the L1d stack batch (0 `vzeroupper`s, 0 stack batch zeroing, ~190 insns vs Stage 1's 2,076).
@@ -92,12 +92,12 @@ fn push_batch_ol(pass: &mut StreamPass<'_>, batch: &[u32], injective: bool) {
     pass.push_batch(batch, injective, None);
 }
 
-/// Zero-`vzeroupper` 128-bit XMM tail shift (`sse4.1` only -> guaranteed 0 `vzeroupper`s).
+/// Zero-`vzeroupper` 128-bit XMM tail shift (`avx` (VEX-128) only -> guaranteed 0 `vzeroupper`s).
 ///
 /// # Safety
-/// Caller guarantees SSE4.1, `tail` is 16B-aligned with 224 initialized bytes, and `t < 224`.
+/// Caller guarantees AVX1, `tail` is 16B-aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "sse4.1")]
+#[target_feature(enable = "avx")]
 #[cold]
 #[inline(never)]
 unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m128i) -> u8 {
@@ -469,12 +469,12 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` SSE4.1+BMI2 `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
+    /// Zero-`vzeroupper` AVX1+BMI2 `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
     ///
     /// # Safety
-    /// Caller guarantees SSE4.1+BMI2 and `self.scratch.ll.len() >= self.max_len + 16`.
+    /// Caller guarantees AVX1+BMI2 and `self.scratch.ll.len() >= self.max_len + 16`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "sse4.1,bmi2")]
+    #[target_feature(enable = "avx,bmi2")]
     #[inline(never)]
     unsafe fn flush_to_column_runs_xmm(
         &mut self,
@@ -770,12 +770,12 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` SSE4.1+BMI2 maximal-vec consumer (`M1_rle2_avx2_vec` & `ProbePrefix`).
+    /// Zero-`vzeroupper` AVX1+BMI2 maximal-vec consumer (`M1_rle2_avx2_vec` & `ProbePrefix`).
     ///
     /// # Safety
-    /// Caller guarantees SSE4.1+BMI2.
+    /// Caller guarantees AVX1+BMI2.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "sse4.1,bmi2")]
+    #[target_feature(enable = "avx,bmi2")]
     #[inline(never)]
     unsafe fn flush_to_maximal_xmm(
         &mut self,
@@ -983,13 +983,13 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` SSE4.1+BMI2 direct L1d `[MaybeUninit<u32>; 512]` -> `StreamPass`
+    /// Zero-`vzeroupper` AVX1+BMI2 direct L1d `[MaybeUninit<u32>; 512]` -> `StreamPass`
     /// (`M1_rle2_avx2_direct`: guaranteed `0` `vzeroupper`s and `0` stack batch zeroing).
     ///
     /// # Safety
-    /// Caller guarantees SSE4.1+BMI2.
+    /// Caller guarantees AVX1+BMI2.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "sse4.1,bmi2")]
+    #[target_feature(enable = "avx,bmi2")]
     #[inline(never)]
     unsafe fn flush_direct_open_xmm(
         &mut self,
@@ -1175,7 +1175,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
             self.started_column = true;
             self.bailed_early = true;
             self.scratch.ensure_ll_len(max_len);
-        } else if !self.direct_col_nonopen && est_syms * 100 >= max_len * 32 {
+        } else if est_syms * 100 >= max_len * 32 {
             self.mode = StreamMode::KeepMaxRuns;
             self.started_column = false;
             self.bailed_early = true;
@@ -1209,7 +1209,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                                 self.flush_to_column_wide_avx2(lits, runs, big_runs, has_runs)?;
                             }
                         } else {
-                            // SAFETY: `simd` verified SSE4.1+BMI2; `ll.len() >= max_len + 16`.
+                            // SAFETY: `simd` verified AVX1+BMI2; `ll.len() >= max_len + 16`.
                             unsafe {
                                 self.flush_to_column_runs_xmm(lits, runs, big_runs)?;
                             }
@@ -1225,7 +1225,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
             StreamMode::KeepMaxRuns => {
                 if simd {
                     #[cfg(target_arch = "x86_64")]
-                    // SAFETY: `simd` verified SSE4.1+BMI2.
+                    // SAFETY: `simd` verified AVX1+BMI2.
                     unsafe {
                         self.flush_to_maximal_xmm(lits, runs, big_runs, has_runs)?;
                     }
@@ -1240,7 +1240,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                 if self.emit_mode == M1EmitMode::DirectL1Batch {
                     if simd {
                         #[cfg(target_arch = "x86_64")]
-                        // SAFETY: `simd` verified SSE4.1+BMI2.
+                        // SAFETY: `simd` verified AVX1+BMI2.
                         unsafe {
                             self.flush_direct_open_xmm(lits, runs, big_runs, has_runs)?;
                         }
@@ -1253,7 +1253,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                     debug_assert!(self.scratch.maximal.is_empty());
                     if simd {
                         #[cfg(target_arch = "x86_64")]
-                        // SAFETY: `simd` verified SSE4.1+BMI2.
+                        // SAFETY: `simd` verified AVX1+BMI2.
                         unsafe {
                             self.flush_to_maximal_xmm(lits, runs, big_runs, has_runs)?;
                         }
@@ -1280,7 +1280,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                 let prev_rows = self.scratch.total_rows;
                 if simd {
                     #[cfg(target_arch = "x86_64")]
-                    // SAFETY: `simd` verified SSE4.1+BMI2.
+                    // SAFETY: `simd` verified AVX1+BMI2.
                     unsafe {
                         self.flush_to_maximal_xmm(lits, runs, big_runs, has_runs)?;
                     }
@@ -1296,7 +1296,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                 }
                 if self.prefix_rows > 0 {
                     let cap127 = self.scratch.cap_127_recs;
-                    if cap127 * 100 >= self.prefix_rows * 26 {
+                    if cap127 * 100 >= self.prefix_rows * 28 {
                         self.mode = StreamMode::KeepMaxRuns;
                         self.bailed_early = true;
                     } else {

@@ -4,7 +4,7 @@
 //! - Isolates `prescan_u8_avx2_isolated` (`#[inline(never)]`) so YMM registers never enter the
 //!   MTF loop.
 //! - Annotates all XMM-only MTF loops (`flush_open_direct_xmm`, `flush_maximal_xmm`,
-//!   `flush_col_runs_xmm`, `mtf_tail_ge32_xmm`) with `#[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]`
+//!   `flush_col_runs_xmm`, `mtf_tail_ge32_xmm`) with `#[target_feature(enable = "avx,bmi1,bmi2,lzcnt,popcnt")]`
 //!   (no `"avx2"`), guaranteeing **0 `vzeroupper` instructions** and **0 YMM spills** in `objdump`.
 //! - Wraps `StreamPass::push_batch` and `emit_single_record` as `#[inline(never)]` and uses
 //!   `MaybeUninit<[u32; 512]>` for the stack L1d batch (eliminating 2 KiB stack zeroing and
@@ -169,12 +169,12 @@ unsafe fn prescan_u8_avx2_isolated(
     n_words
 }
 
-/// Zero-`vzeroupper` 128-bit XMM tail shift (`sse4.1` only -> mathematically 0 `vzeroupper`s).
+/// Zero-`vzeroupper` 128-bit XMM tail shift (`avx` (VEX-128) only -> mathematically 0 `vzeroupper`s).
 ///
 /// # Safety
-/// Caller guarantees SSE4.1, `tail` is 16B-aligned with 224 initialized bytes, and `t < 224`.
+/// Caller guarantees AVX1, `tail` is 16B-aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "sse4.1")]
+#[target_feature(enable = "avx")]
 #[cold]
 #[inline(never)]
 unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m128i) -> u8 {
@@ -611,13 +611,13 @@ impl<'a> ZvuOpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` SSE4.1+BMI2 direct L1d `[MaybeUninit<u32>; 512]` -> `StreamPass` consumer
+    /// Zero-`vzeroupper` AVX1+BMI2 direct L1d `[MaybeUninit<u32>; 512]` -> `StreamPass` consumer
     /// (guaranteed `0` `vzeroupper`s and `0` stack batch zeroing).
     ///
     /// # Safety
-    /// Caller guarantees SSE4.1+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+    /// Caller guarantees AVX1+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,bmi1,bmi2,lzcnt,popcnt")]
     #[inline(never)]
     unsafe fn flush_open_direct_xmm(
         &mut self,
@@ -849,12 +849,12 @@ impl<'a> ZvuOpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` SSE4.1+BMI2 maximal-vec consumer (`ProbePrefix` / `KeepMaxRuns`).
+    /// Zero-`vzeroupper` AVX1+BMI2 maximal-vec consumer (`ProbePrefix` / `KeepMaxRuns`).
     ///
     /// # Safety
-    /// Caller guarantees SSE4.1+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+    /// Caller guarantees AVX1+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,bmi1,bmi2,lzcnt,popcnt")]
     #[inline(never)]
     unsafe fn flush_maximal_xmm(
         &mut self,
@@ -1087,13 +1087,13 @@ impl<'a> ZvuOpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` SSE4.1+BMI2 `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
+    /// Zero-`vzeroupper` AVX1+BMI2 `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
     ///
     /// # Safety
-    /// Caller guarantees SSE4.1+BMI1+BMI2+LZCNT+POPCNT, `len <= CHUNK_LEN - 64`, and
+    /// Caller guarantees AVX1+BMI1+BMI2+LZCNT+POPCNT, `len <= CHUNK_LEN - 64`, and
     /// `self.scratch.ll.len() >= self.max_len + 16`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,bmi1,bmi2,lzcnt,popcnt")]
     #[inline(never)]
     unsafe fn flush_col_runs_xmm(
         &mut self,
@@ -1618,10 +1618,13 @@ impl ChunkSink for ZvuOpenSink<'_> {
             self.started_column = true;
             self.bailed_early = true;
             self.scratch.ensure_ll_len(max_len);
+        } else if est_syms * 100 >= max_len * 32 {
+            // Chimeric dense blocks (e.g. text blocks with 32%..42% estimated symbol density):
+            // avoid promoting to DirectOpenPass1 and suffering a full Huffman replay.
+            self.mode = StreamMode::KeepMaxRuns;
+            self.started_column = false;
+            self.bailed_early = true;
         } else {
-            // Direct ProbePrefix for all `< 42%` blocks (eliminates the old `[32%, 42%)`
-            // KeepMaxRuns trap so open_low_rn 14/14, open_mid_rn 14/14, and wikidata 233/233
-            // all stream directly into OutQ16 with zero `maximal` heap bloat).
             self.mode = StreamMode::ProbePrefix;
             self.started_column = false;
         }
@@ -1643,7 +1646,7 @@ impl ChunkSink for ZvuOpenSink<'_> {
                 if is_final {
                     self.mode = StreamMode::KeepMaxRuns;
                 } else if self.prefix_rows > 0 {
-                    if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 26 {
+                    if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 28 {
                         self.mode = StreamMode::KeepMaxRuns;
                         self.bailed_early = true;
                     } else {
@@ -1674,23 +1677,23 @@ impl ChunkSink for ZvuOpenSink<'_> {
                             self.flush_col_wide_avx2(chunk, len, n_words, &lit, &one, is_final)
                         }
                     } else {
-                        // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT; `ll.len() >= max_len + 16`.
+                        // SAFETY: `simd` verified AVX+BMI1+BMI2+LZCNT+POPCNT; `ll.len() >= max_len + 16`.
                         unsafe {
                             self.flush_col_runs_xmm(chunk, len, n_words, &lit, &one, is_final)
                         }
                     }
                 }
                 StreamMode::DirectOpenPass1 => {
-                    // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT.
+                    // SAFETY: `simd` verified AVX+BMI1+BMI2+LZCNT+POPCNT.
                     unsafe { self.flush_open_direct_xmm(chunk, len, n_words, &lit, &one, is_final) }
                 }
                 StreamMode::KeepMaxRuns => {
-                    // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT.
+                    // SAFETY: `simd` verified AVX+BMI1+BMI2+LZCNT+POPCNT.
                     unsafe { self.flush_maximal_xmm(chunk, len, n_words, &lit, &one, is_final) }
                 }
                 StreamMode::ProbePrefix => {
                     let prev_rows = self.scratch.total_rows;
-                    // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT.
+                    // SAFETY: `simd` verified AVX+BMI1+BMI2+LZCNT+POPCNT.
                     unsafe {
                         self.flush_maximal_xmm(chunk, len, n_words, &lit, &one, is_final)?;
                     }
@@ -1700,7 +1703,7 @@ impl ChunkSink for ZvuOpenSink<'_> {
                         return Ok(());
                     }
                     if self.prefix_rows > 0 {
-                        if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 26 {
+                        if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 28 {
                             self.mode = StreamMode::KeepMaxRuns;
                             self.bailed_early = true;
                         } else {
