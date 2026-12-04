@@ -1,14 +1,14 @@
-id = "explore--simd-multiblock-huffman-lanes"
+id = "decoder-composition--forward-slot4-parity-rescue-i9"
 holder = "claude-code"
-instance = "a22543b3ef489c4d"
-session = "147768f97a02"
-claimed_at = "2026-12-04T16:09:58+00:00"
-expires = "2026-12-04T19:52:39+00:00"
-owned_paths = ["research/explorations/simd-multiblock-huffman-lanes/"]
-mechanisms = ["simd-multiblock-huffman-lanes"]
-programmes = ["explore"]
-question = "Knuth pf1a 7.1.3 broadword/SWAR computing (several independent small computations in one word) lifted to vector lanes: can the serial scanner decode the Huffman symbols of 4-8 independent bzip2 blocks at once in one thread, with each block's bit buffer, position, group count and table base resident in YMM lanes (vpsrlvq/vpsllvq variable shifts, AVX2 gather or emulated per-lane LUT loads), at materially fewer cycles per symbol than the shipped single-chain K=3 decode_runs on real Wikidata blocks? Which obstruction binds (gather/GDS microcode, L1d/L2 LUT footprint, port-5 extract/insert, irregular K-symbol stores, selector switching), and what does the inventory lack that would have mattered?"
-draws_on = ["1f1083a072e01fb0acadbf7d3b203788c9e55ca4:src/huff.rs", "scanner-two-lane-interleave@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
-checkpoint = "explore/simd-multiblock-huffman"
-base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
+instance = "76768f13220a203b"
+session = "22bd96205012"
+claimed_at = "2026-12-04T19:28:46+00:00"
+expires = "2026-12-05T01:28:46+00:00"
+owned_paths = ["research/composition-probes/forward-slot4-parity-rescue-i9/"]
+mechanisms = ["forward-slot4-parity-rescue-physical"]
+programmes = ["decoder-composition"]
+question = "On the physical i9-10900K, does the #2488 route-parity rescue (R1_parity, and R2_parity_pat with the MinRecsFloor(1024) low-density gate) inside the shipped BzReader pipeline remove the text/runs wall harm that vetoed the original Forward Slot4 transfer (bfa9fd7b, REGRESSES) while retaining its Wikidata x4 gain over shipped OpenCells, at equal total-thread budgets, with an A/A control, full-output parity, workload guards and RSS?"
+draws_on = ["decoder-composition--forward-slot4-text-rescue-compose@5953fec9ca1744674c828925c42bc4f66fe6ed0a", "forward-slot4-i9-transfer-run@948f39835d8b012445a9f9bf18f9cb52df514702"]
+checkpoint = "research/forward-slot4-parity-rescue-i9"
+base = "948f39835d8b012445a9f9bf18f9cb52df514702"
 released = false
