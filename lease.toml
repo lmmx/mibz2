@@ -1,14 +1,14 @@
-id = "decoder-composition--a6b-selective-intern-and-overlay-compose"
+id = "decoder-composition--l2-tiled-frontend-outq-compose"
 holder = "antigravity"
-instance = "975214cc86adb38c"
-session = "ae8e80f27d52"
-claimed_at = "2026-12-04T10:02:35+00:00"
-expires = "2026-12-04T13:02:35+00:00"
-owned_paths = ["research/composition-probes/a6b-selective-intern-and-overlay-compose/"]
-mechanisms = ["a6b-selective-intern-zero-hash-overlay"]
+instance = "e82f406add9c011b"
+session = "5e6cda4c2b42"
+claimed_at = "2026-12-04T10:03:01+00:00"
+expires = "2026-12-04T13:03:01+00:00"
+owned_paths = ["research/composition-probes/l2-tiled-frontend-outq-compose/"]
+mechanisms = ["l2-tiled-huff-mtf-outq-phase-decouple", "tile-batched-mtf-outq-scatter"]
 programmes = ["decoder-composition"]
-question = "Can replacing A6b full hash-table word interning and Narrow/Wide induction inside zero-handover Forward Dense-Anchor (#2391/#2440) and shipped OpenCells with OverlaidAos6 plus length-selective or zero-hash word emission and empty-join fast paths cut paid A6b+A6c+A7 CPU and cache misses on real pinned Wikidata without hurting A7 L1d/L2 locality, RSS (<=1.01x), or non-Open guards under #![forbid(unsafe_code)]?"
-draws_on = ["research/composition-probes/zero-outq-forward-dense-anchor/REPORT.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "docs/journal/2026-12-03-composition-transfer/results.md@0df55a4b21ce9760421a171f39be8afa5337efe1", "frontier/claims/a6b-overlay-dict-route-scoped-rescue.toml@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/openlf-decoupled-overlaid/src/endpoint_overlay.rs@0df55a4b21ce9760421a171f39be8afa5337efe1"]
-checkpoint = "research/a6b-selective-intern-and-overlay-compose"
+question = "Does phase-decoupling Huffman LUT decoding (16-24 KiB) from AVX2 MTF and 256-way Slot4 OutQ16 scatter (20 KiB) at L2-tile granularity (16/32/64/128 KiB and whole-block u8 staging) eliminate 32 KiB L1d thrashing and vzeroupper/context-switch overhead in the #2391 zero-handover front-end (~50% of 1T physical i9 Wikidata CPU) while preserving L3-bounded parallel footprint and zero-replay ColumnDirect text guards?"
+draws_on = ["cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-outq-forward-dense-anchor", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/denser-anchor-quadspell-cycle-pool", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-handover-high-concurrency-pipeline", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/fused-scan-mtf", "cf19d5d62a0558e5f946f142367d1971f27d6026:docs/journal/2026-12-03-composition-transfer/results.md"]
+checkpoint = "research/l2-tiled-frontend-outq-compose"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
 released = false
