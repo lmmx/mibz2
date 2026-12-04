@@ -5,11 +5,11 @@
   "custodian": "76fbf75e5bc49878",
   "custody_deadline": "2026-12-04T11:54:48Z",
   "mode": "swarm",
-  "reason": "Peer 2 completed and physically retired after independent checks: PR #2488 (decoder-composition--forward-slot4-text-rescue-compose) merged on origin/master c678c9164f0b77ef0069d888c2d43cea18b2df35, hold released on origin 9163495a44e4c65dc52a4b516dd8363d5befb716, swarm.py depart --repo exited 0, no active processes; clone preserved on disk. Peer 1 still active; no refill. native archives=0; verified terminal retirements=1; outstanding custody=1; bounded join active.",
+  "reason": "Finite preference swarm complete (owner bound 2; no refill or successor). Both peers completed, merged on origin/master, released holds, passed independent swarm.py depart --repo (exit 0) with zero active processes, and were individually physically retired (clones preserved on disk): Peer 1 PR #2489 (decoder-composition--packed-word-emitter-interaction) merged 1f1083a072e01fb0acadbf7d3b203788c9e55ca4, hold released 7e7b1937d4b7ed98f7a4e320588633e8c9565196; Peer 2 PR #2488 (decoder-composition--forward-slot4-text-rescue-compose) merged c678c9164f0b77ef0069d888c2d43cea18b2df35, hold released 9163495a44e4c65dc52a4b516dd8363d5befb716. native archives=0; verified terminal retirements=2; outstanding custody=0.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-04T09:54:48Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-04T11:32:03Z"
+  "updated_at": "2026-12-04T11:37:45Z"
 }
