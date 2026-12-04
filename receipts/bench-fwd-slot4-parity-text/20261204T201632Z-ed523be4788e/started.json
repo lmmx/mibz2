@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-fwd-slot4-parity-text/20261204T201632Z-ed523be4788e",
+ "batch_seconds": 300,
+ "batches": 4,
+ "branch": "research/forward-slot4-parity-rescue-i9",
+ "budget_seconds": 1200,
+ "cooperative": true,
+ "eta": "2026-12-04T20:28:32Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 720,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--forward-slot4-parity-rescue-i9",
+ "investigation_budget_seconds": 7200,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-fwd-slot4-parity-text-20261204T201624Z.log",
+ "overdue_at": "2026-12-04T20:40:32Z",
+ "overrun_factor": 2,
+ "pin": "ed523be4788e9b1ccb42374e09308ee2b9ce4257",
+ "purpose": "comparative-development",
+ "recipe": "bench-fwd-slot4-parity-text",
+ "registration": "740facbedc3de31cdfe405e0115b65b3340d6373697931195d6f8cb8de6cf4b3",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+ },
+ "schema": 1,
+ "started_at": "2026-12-04T20:16:32Z"
+}
