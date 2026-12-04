@@ -190,6 +190,63 @@ pub const ARMS: &[(&str, ArmKind)] = &[
             col_direct_pct: 42,
         }),
     ),
+    // Stage-2 Callgrind-driven refinements:
+    // R1: Compose M1 (lowest L2/L3 traffic + largest D1mr win) with PrivateHotOutq / RecycledNoMemset.
+    (
+        "M1_t32_sub_priv",
+        ArmKind::Tiled(TiledConfig {
+            schedule: TileSchedule::TwoPhaseSub { max_slots: 8 },
+            outq: OutqStorage::PrivateHotOutq,
+            walk: CycleWalkMode::COMP_A32_K12_DUAL2INL,
+            col_direct_pct: 42,
+        }),
+    ),
+    (
+        "M1_t64_sub_priv",
+        ArmKind::Tiled(TiledConfig {
+            schedule: TileSchedule::TwoPhaseSub { max_slots: 16 },
+            outq: OutqStorage::PrivateHotOutq,
+            walk: CycleWalkMode::COMP_A32_K12_DUAL2INL,
+            col_direct_pct: 42,
+        }),
+    ),
+    (
+        "M1_t32_sub_nomem",
+        ArmKind::Tiled(TiledConfig {
+            schedule: TileSchedule::TwoPhaseSub { max_slots: 8 },
+            outq: OutqStorage::RecycledNoMemset,
+            walk: CycleWalkMode::COMP_A32_K12_DUAL2INL,
+            col_direct_pct: 42,
+        }),
+    ),
+    // R2: V4L2Opt (exact lo..=hi open_cap sandwich eliminating 6.55M Ir cap127 scan + header n_sel col42).
+    (
+        "M2_v4l2_opt_3ph",
+        ArmKind::Tiled(TiledConfig {
+            schedule: TileSchedule::V4L2Opt,
+            outq: OutqStorage::DeferredOut,
+            walk: CycleWalkMode::COMP_A32_K12_DUAL2INL,
+            col_direct_pct: 42,
+        }),
+    ),
+    (
+        "M2_v4l2_opt_priv",
+        ArmKind::Tiled(TiledConfig {
+            schedule: TileSchedule::V4L2Opt,
+            outq: OutqStorage::PrivateHotOutq,
+            walk: CycleWalkMode::COMP_A32_K12_DUAL2INL,
+            col_direct_pct: 42,
+        }),
+    ),
+    (
+        "M2_v4l2_opt_nomem",
+        ArmKind::Tiled(TiledConfig {
+            schedule: TileSchedule::V4L2Opt,
+            outq: OutqStorage::RecycledNoMemset,
+            walk: CycleWalkMode::COMP_A32_K12_DUAL2INL,
+            col_direct_pct: 42,
+        }),
+    ),
 ];
 
 pub fn find_arm(name: &str) -> Option<ArmKind> {
@@ -233,14 +290,15 @@ pub fn decode_arm_1t(
             Ok(PipelineStats::default())
         }
         ArmKind::Orig2391 => {
+            out.clear();
             let cfg = denser_anchor_quadspell_cycle_pool::open_core::OpenConfig::with_cycle_walk(
                 denser_anchor_quadspell_cycle_pool::open_core::CycleWalkMode::COMP_A32_K12_DUAL2INL,
             );
-            let (decoded, _st) = denser_anchor_quadspell_cycle_pool::pipeline::decode_seq(
+            let _st = denser_anchor_quadspell_cycle_pool::pipeline::decode_seq_sink(
                 data,
                 denser_anchor_quadspell_cycle_pool::pipeline::BlockEngine::FusedStream(cfg),
+                |chunk| out.extend_from_slice(chunk),
             )?;
-            *out = decoded;
             Ok(PipelineStats::default())
         }
         ArmKind::Tiled(tcfg) => decode_stream_seq(data, tcfg, worker, out),
@@ -259,15 +317,16 @@ pub fn decode_arm_par(
             Ok(PipelineStats::default())
         }
         ArmKind::Orig2391 => {
+            out.clear();
             let cfg = denser_anchor_quadspell_cycle_pool::open_core::OpenConfig::with_cycle_walk(
                 denser_anchor_quadspell_cycle_pool::open_core::CycleWalkMode::COMP_A32_K12_DUAL2INL,
             );
-            let (decoded, _st) = denser_anchor_quadspell_cycle_pool::pool::decode_overlapping_vec(
+            let _st = denser_anchor_quadspell_cycle_pool::pool::decode_overlapping_sink(
                 data.as_ref(),
                 workers,
-                cfg,
+                denser_anchor_quadspell_cycle_pool::pipeline::BlockEngine::FusedStream(cfg),
+                |chunk| out.extend_from_slice(chunk),
             )?;
-            *out = decoded;
             Ok(PipelineStats::default())
         }
         ArmKind::Tiled(tcfg) => decode_stream_l3_pool(data.as_ref(), workers, tcfg, out),
@@ -295,6 +354,12 @@ mod tests {
             "M2_t64_3ph_priv",
             "M2_v4l2_3ph_priv",
             "M2_t64_3ph_nomem",
+            "M1_t32_sub_priv",
+            "M1_t64_sub_priv",
+            "M1_t32_sub_nomem",
+            "M2_v4l2_opt_3ph",
+            "M2_v4l2_opt_priv",
+            "M2_v4l2_opt_nomem",
         ]
     }
 
@@ -347,6 +412,9 @@ mod tests {
                 "M2_v4l2_3ph",
                 "M2_t64_3ph_priv",
                 "M2_t64_3ph_nomem",
+                "M1_t32_sub_priv",
+                "M2_v4l2_opt_3ph",
+                "M2_v4l2_opt_priv",
             ] {
                 let arm = find_arm(name).unwrap();
                 let got_1t = decode_arm_1t(arm, cbz2, &mut worker, &mut out_cand).unwrap_err();

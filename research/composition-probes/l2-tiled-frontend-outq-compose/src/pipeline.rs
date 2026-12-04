@@ -192,7 +192,10 @@ impl TiledWorker {
         routes: &mut RouteStats,
         fstats: &mut FrontendStats,
     ) -> Result<DecodedMeta, ErrorKind> {
-        if tcfg.schedule == TileSchedule::V4L2Whole {
+        if matches!(
+            tcfg.schedule,
+            TileSchedule::V4L2Whole | TileSchedule::V4L2Opt
+        ) {
             return self.decode_block_v4l2(data, start_bit, level, tcfg, out, routes, fstats);
         }
 
@@ -367,10 +370,29 @@ impl TiledWorker {
         fstats: &mut FrontendStats,
     ) -> Result<DecodedMeta, ErrorKind> {
         let cfg = tcfg.open_config();
+        let is_opt = tcfg.schedule == TileSchedule::V4L2Opt;
+        let bound = 100_000 * level as usize;
         let v4 = self
             .v4
             .get_or_insert_with(|| V4L2Scratch::new(RouteMode::Adaptive, true));
-        v4.mode = RouteMode::Adaptive;
+        v4.mode = if is_opt && tcfg.col_direct_pct > 0 {
+            if let Some(n_sel) = peek_n_selectors(data, start_bit) {
+                let est_syms = n_sel.saturating_mul(50);
+                if bound > 900_000
+                    || bound >= (1 << 24)
+                    || 4 * est_syms > 3 * bound
+                    || est_syms * 100 >= bound * tcfg.col_direct_pct
+                {
+                    RouteMode::ForceColumn
+                } else {
+                    RouteMode::Adaptive
+                }
+            } else {
+                RouteMode::Adaptive
+            }
+        } else {
+            RouteMode::Adaptive
+        };
         v4.emit_maximal = true;
 
         let item = read_item_v4_l2_with_scan(data, start_bit, level, &mut self.scan, v4)?;
@@ -417,13 +439,36 @@ impl TiledWorker {
                 rle::unrle(&bwt_tmp, out, self.kernels)?;
             }
         } else {
-            let mut cap127 = v4.maximal.len();
-            for &packed in &v4.maximal {
-                let w = (packed & 0x00FF_FFFF) as usize;
-                if w > 127 {
-                    cap127 += (w - 1) / 127;
+            let cap127 = if is_opt {
+                // Exact mathematical sandwich: lo <= cap127 <= lo + (n - lo) / 127.
+                // When open_cap(lo) == open_cap(hi), the admission decision and Cap are
+                // provably identical without scanning v4.maximal (~99% of blocks).
+                let lo = v4.maximal.len();
+                let hi = lo + n.saturating_sub(lo) / 127;
+                if open_cap(lo, n, meta.orig_ptr, cfg.limit)
+                    == open_cap(hi, n, meta.orig_ptr, cfg.limit)
+                {
+                    lo
+                } else {
+                    let mut c = lo;
+                    for &packed in &v4.maximal {
+                        let w = (packed & 0x00FF_FFFF) as usize;
+                        if w > 127 {
+                            c += (w - 1) / 127;
+                        }
+                    }
+                    c
                 }
-            }
+            } else {
+                let mut c = v4.maximal.len();
+                for &packed in &v4.maximal {
+                    let w = (packed & 0x00FF_FFFF) as usize;
+                    if w > 127 {
+                        c += (w - 1) / 127;
+                    }
+                }
+                c
+            };
             let inj = cfg!(target_arch = "x86_64");
             let opened_crc = if open_cap(cap127, n, meta.orig_ptr, cfg.limit).is_some() {
                 if cfg.build.is_private_hot_outq() {
@@ -580,6 +625,28 @@ fn read_u64_at_bit(data: &[u8], bit: u64, nbits: u32) -> Result<u64, ErrorKind> 
     Ok(acc)
 }
 
+/// Safe pre-Huffman peek of the 15-bit `n_selectors` field in a bzip2 block header.
+/// Returns `None` if the block header is truncated/malformed so the main decoder handles errors.
+#[inline]
+fn peek_n_selectors(data: &[u8], start_bit: u64) -> Option<usize> {
+    // 48 magic + 32 crc + 1 randomised + 24 orig_ptr = 105 bits.
+    let mut b = Bits::at(data, start_bit.checked_add(105)?);
+    let in_use_16 = b.bits(16);
+    if b.overran() {
+        return None;
+    }
+    let groups16 = in_use_16.count_ones();
+    // Skip 16 * groups16 bits of in_use bitmap + 3 bits of n_groups.
+    let skip_bits = groups16 * 16 + 3;
+    let next_bit = start_bit.checked_add(105 + 16 + u64::from(skip_bits))?;
+    let mut b2 = Bits::at(data, next_bit);
+    let n_sel = b2.bits(15) as usize;
+    if b2.overran() {
+        return None;
+    }
+    Some(n_sel)
+}
+
 /// Sequential end-to-end decoder (single stream or multistream) matching `mibz2::BzReader`.
 pub fn decode_stream_seq(
     data: &[u8],
@@ -651,7 +718,10 @@ impl TiledWorker {
     ) -> Result<([u32; 256], Option<PreparedOpenBlock>), ErrorKind> {
         let cfg = tcfg.open_config();
         let bound = 100_000 * level as usize;
-        if tcfg.schedule == TileSchedule::V4L2Whole {
+        if matches!(
+            tcfg.schedule,
+            TileSchedule::V4L2Whole | TileSchedule::V4L2Opt
+        ) {
             let v4 = self
                 .v4
                 .get_or_insert_with(|| V4L2Scratch::new(RouteMode::Adaptive, true));

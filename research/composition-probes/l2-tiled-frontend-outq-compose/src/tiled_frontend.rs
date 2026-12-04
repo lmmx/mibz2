@@ -108,6 +108,10 @@ pub enum TileSchedule {
     ThreePhaseBatch { max_slots: usize },
     /// M2_v4l2_3ph: direct `V4L2Scratch` (register-pinned 16x4 KiB tile AVX2 MTF) -> OutQ16.
     V4L2Whole,
+    /// Stage-2 Callgrind-driven refinement: `V4L2Scratch` with exact `lo..=hi` `open_cap` sandwich
+    /// (eliminating the `v4.maximal` post-scan on ~99% of blocks) + header `n_selectors` peek for
+    /// upfront `col_direct_pct` zero-replay `ColumnDirect` routing.
+    V4L2Opt,
 }
 
 impl TileSchedule {
@@ -125,6 +129,7 @@ impl TileSchedule {
             Self::ThreePhaseBatch { max_slots: 32 } => "m2_t128_3ph",
             Self::ThreePhaseBatch { .. } => "m2_whole_3ph",
             Self::V4L2Whole => "m2_v4l2_3ph",
+            Self::V4L2Opt => "m2_v4l2_opt",
         }
     }
 }
@@ -430,8 +435,8 @@ impl ChunkSink for TiledOpenSink<'_> {
                     }
                     Ok(())
                 }
-                TileSchedule::V4L2Whole => {
-                    unreachable!("V4L2Whole uses read_item_v4_l2_with_scan directly")
+                TileSchedule::V4L2Whole | TileSchedule::V4L2Opt => {
+                    unreachable!("V4L2Whole/V4L2Opt uses read_item_v4_l2_with_scan directly")
                 }
             },
             TiledStreamMode::ProbePrefix => {

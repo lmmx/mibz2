@@ -162,6 +162,12 @@ fn cmd_verify(args: &[String]) {
         "M2_v4l2_3ph_priv",
         "M2_t64_3ph_nomem",
         "M2_v4l2_3ph_nomem",
+        "M1_t32_sub_priv",
+        "M1_t64_sub_priv",
+        "M1_t32_sub_nomem",
+        "M2_v4l2_opt_3ph",
+        "M2_v4l2_opt_priv",
+        "M2_v4l2_opt_nomem",
     ];
     let mut files: Vec<(String, std::sync::Arc<[u8]>)> = Vec::new();
     files.push((
