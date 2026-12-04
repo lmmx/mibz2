@@ -1,14 +1,14 @@
 id = "decoder-composition--aos4-packed32-direct-tape-open"
 holder = "antigravity"
-instance = "c5eecf555cf1ffcf"
-session = "1160f6f3dfa6"
-claimed_at = "2026-12-04T01:05:37+00:00"
-expires = "2026-12-04T03:05:37+00:00"
+instance = "fc1c558ca6e0d573"
+session = "d01bc3679b67"
+claimed_at = "2026-12-04T10:03:54+00:00"
+expires = "2026-12-04T13:03:54+00:00"
 owned_paths = ["research/composition-probes/aos4-packed32-direct-tape-open/"]
 mechanisms = ["aos4-u16link-overlay-endpoint", "direct-packed32-dict-emit", "direct-tape-zero-copy-chase"]
 programmes = ["decoder-composition"]
 question = "Under #![forbid(unsafe_code)], do (M1) 16-byte cache-line-aligned Aos4 ([u32; 4] packed u16-link) endpoint elimination with direct PackedWord32 emission inside induced_aos4_packed32 (replacing 24B Aos6 + inline16/lens + post-pass packing + 1%-hit pairs cache) and (M2) zero-copy direct-to-tape K-lane chase (eliminating chase_buf and ~53M extend_from_slice ops), composed with V6c zero-memset OutQ16, inline-32B-LONG PackedWord32 spelling, and L3-bounded zero-handover pooling, beat both #2391 (physical i9 anchor) and prior-best (#2391+V6c+V3B) on real pinned wikidata.bz2 with <=1.00x worker heap and 0 guard regressions?"
-draws_on = ["research/composition-probes/denser-anchor-quadspell-cycle-pool@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/rle-certified-packed-direct-out@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-outq-forward-dense-anchor@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-handover-high-concurrency-pipeline@cf19d5d62a0558e5f946f142367d1971f27d6026", "docs/journal/2026-12-03-composition-transfer/results.md@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+draws_on = ["research/composition-probes/denser-anchor-quadspell-cycle-pool@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/rle-certified-packed-direct-out@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/zero-outq-forward-dense-anchor@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/zero-handover-high-concurrency-pipeline@0df55a4b21ce9760421a171f39be8afa5337efe1", "docs/journal/2026-12-03-composition-transfer/results.md@0df55a4b21ce9760421a171f39be8afa5337efe1"]
 checkpoint = "research/aos4-packed32-direct-tape-open"
-base = "cf19d5d62a0558e5f946f142367d1971f27d6026"
+base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
 released = false
