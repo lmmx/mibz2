@@ -1,7 +1,7 @@
 # Two symbolic MTF chains in one thread do not pay at probe-kernel shapes
 
 **Verdict: SCOPED STOP, twice (v1 and the registered v2 rescue), exact throughout.**
-Investigation `decoder-composition--mtf-symbolic-two-chain-native`. Protocol frozen before
+Investigation `decoder-composition--mtf-symbolic-two-chain-native` (PR #2495). Protocol frozen before
 data in [PROTOCOL.md](PROTOCOL.md) (commit `ca9a44d2f5`); v1 verdict and the v2 amendment
 frozen before v2 code (`f915fc8bb9`). Probe: [`examples/mtf_two_chain_probe.rs`](../../../examples/mtf_two_chain_probe.rs)
 (v1 kernel at `f915fc8bb9`, v2 at this record's commit). No `unsafe`, no production change.
