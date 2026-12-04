@@ -1,0 +1,11 @@
+action = "v1-pin-green"
+by = "claude-code"
+claim = "decoder-composition--forward-slot4-parity-rescue-i9"
+critical = false
+declared_at = 1796416476
+dep = "pr:2502@0edc948c86a6c7da03a6b0db46f5d644872a9da3"
+independent = false
+key = "decoder-composition--forward-slot4-parity-rescue-i9--v1-pin-green"
+next = "review exact head, queue wikidata4/text14 rows, signal ready at 0edc948c, read V1"
+priority = 2
+state = "waiting"
