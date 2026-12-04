@@ -39,9 +39,13 @@ exactly as the original screen's driver did: `parallel_workers_with::<I>(r, 1, 4
 The kernel sources are included byte-identically from
 `research/composition-probes/forward-slot4-text-rescue-compose` and
 `research/composition-probes/openlf-decoupled-overlaid` as `ab` dev-dependencies at the pin
+(CI's `cargo fmt --all --check` reaches path dependencies, so the pin carries `cargo fmt` of
+three openlf files: `lanes_lf_decoupled.rs` and `open_lf.rs`, the library modules linked into
+`ab`, differ from master only in whitespace and trailing commas; the crate's own binary
+`main.rs`, not linked into `ab`, also gained braces around one closure body)
 (that crate enables `mibz2`'s visibility-only `moonshot` feature, for every arm alike, as in the
-original screen). `roles.candidate` is the master commit whose `src/` and those two research
-directories the pin carries unchanged; only `Cargo.toml` (two dev-dependency lines),
+original screen). `roles.candidate` is the master commit whose `src/` (byte-identical) and those two research
+directories (identical up to that layout) the pin carries; only `Cargo.toml` (two dev-dependency lines),
 `Cargo.lock`, `examples/ab.rs` (the arms) and this directory differ. This pin is never merged.
 
 ## 3. Grid, inputs and budget (four schema-2 cooperative recipes)

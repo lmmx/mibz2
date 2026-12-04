@@ -321,13 +321,7 @@ impl OpenLfKernel {
     /// Pass 1 over `records`: zero `OutQ16`, zero `out` writes, two-phase `p`-hoisted loop
     /// (once `pos > p`, the inner loop never checks `p` again).
     #[inline(never)]
-    fn pass1_fast(
-        &mut self,
-        records: &[u16],
-        p: u32,
-        limit: u32,
-        cap: Cap,
-    ) -> Option<FirstPass> {
+    fn pass1_fast(&mut self, records: &[u16], p: u32, limit: u32, cap: Cap) -> Option<FirstPass> {
         let mut f = FirstPass::default();
         let cap_strips = cap.strips;
         let edges = &mut self.edges;
@@ -594,56 +588,157 @@ impl OpenLfKernel {
             let tel = Some(&mut self.telemetry);
             match cfg.walk {
                 LfWalkKind::Coupled4 => {
-                    walk_coupled4(e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_4k, out, tel);
+                    walk_coupled4(
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_4k,
+                        out,
+                        tel,
+                    );
                 }
                 LfWalkKind::BackRaK4S16B128 => {
                     walk_decoupled::<4, 16, 4096, 128, false, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_4k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_4k,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::BackRaK8S16B128 => {
                     walk_decoupled::<8, 16, 2048, 128, false, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_2k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_2k,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::BackRaK8S32B64 => {
                     walk_decoupled::<8, 32, 2048, 64, false, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_2k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_2k,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::BackRaK8S32B128 => {
                     walk_decoupled::<8, 32, 2048, 128, false, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_2k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_2k,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::BackRaK8S32B128Lit => {
                     walk_decoupled::<8, 32, 2048, 128, true, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_2k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_2k,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::BackRaK8S48B128 => {
                     walk_decoupled::<8, 48, 1024, 128, false, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_1k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_1k,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::BackRaK10S32B128 => {
                     walk_decoupled::<10, 32, 1536, 128, false, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_1536, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_1536,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::BackRaK12S32B128 => {
                     walk_decoupled::<12, 32, 1536, 128, false, false, true>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_1536, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_1536,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::RevFwdK8S32B128 => {
                     walk_decoupled::<8, 32, 2048, 128, false, true, false>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_2k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_2k,
+                        out,
+                        tel,
                     );
                 }
                 LfWalkKind::RevFwdK8S32B128Lit => {
                     walk_decoupled::<8, 32, 2048, 128, true, true, false>(
-                        e, sp, inl, lns, n as usize, mark, bits, &mut self.arena_2k, out, tel,
+                        e,
+                        sp,
+                        inl,
+                        lns,
+                        n as usize,
+                        mark,
+                        bits,
+                        &mut self.arena_2k,
+                        out,
+                        tel,
                     );
                 }
             }

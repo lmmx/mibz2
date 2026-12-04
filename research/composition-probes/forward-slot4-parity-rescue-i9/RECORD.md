@@ -24,3 +24,9 @@ does not wait for Podman housing.
   settle ran through `prepare_batch`, `measure_batch`, `verify_grid` (192 samples, one output
   hash including libbzip2's) and `score.py`; every cell INVALID on the A/A rule (VM noise, A/A
   intervals 0.92–1.11), as the rule intends. Scorer unit tests: 7 pass.
+- First pin 2d0ef098 failed CI's `cargo fmt --all --check` (it formats path dev-dependencies;
+  three pre-existing openlf files were not rustfmt-clean). Superseded before any data by a pin
+  carrying `cargo fmt` of those files; checked: with whitespace and trailing commas removed,
+  `lanes_lf_decoupled.rs` and `open_lf.rs` hash equal to master's; `main.rs` (the openlf binary,
+  not linked into `ab`) differs only by braces around one closure body. Plans' notes and the
+  registration were corrected accordingly, before data. 2d0ef098 is never signalled.
