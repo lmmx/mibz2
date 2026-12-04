@@ -1,0 +1,14 @@
+id = "decoder-composition--a6b-selective-intern-and-overlay-compose"
+holder = "antigravity"
+instance = "a96123f0afc41912"
+session = "139b6d12321f"
+claimed_at = "2026-12-04T01:06:53+00:00"
+expires = "2026-12-04T05:06:53+00:00"
+owned_paths = ["research/composition-probes/a6b-selective-intern-and-overlay-compose/"]
+mechanisms = ["a6b-selective-intern-zero-hash-overlay"]
+programmes = ["decoder-composition"]
+question = "Can replacing A6b full hash-table word interning and Narrow/Wide induction inside zero-handover Forward Dense-Anchor (#2391/#2440) and shipped OpenCells with OverlaidAos6 plus length-selective or zero-hash word emission and empty-join fast paths cut paid A6b+A6c+A7 CPU and cache misses on real pinned Wikidata without hurting A7 L1d/L2 locality, RSS (<=1.01x), or non-Open guards under #![forbid(unsafe_code)]?"
+draws_on = ["research/composition-probes/zero-outq-forward-dense-anchor/REPORT.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "docs/journal/2026-12-03-composition-transfer/results.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "frontier/claims/a6b-overlay-dict-route-scoped-rescue.toml@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/openlf-decoupled-overlaid/src/endpoint_overlay.rs@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+checkpoint = "research/a6b-selective-intern-and-overlay-compose"
+base = "cf19d5d62a0558e5f946f142367d1971f27d6026"
+released = false
