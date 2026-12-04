@@ -812,8 +812,11 @@ impl DualRouteWorker {
         let v2 = self
             .v2
             .get_or_insert_with(|| Box::new(V2MaximalSink::new(RouteMode::ForceColumn)));
-        v2.route = BlockRoute::Column;
-        let _ = read_item_fused(data, start_bit, level, scan, v2.as_mut())?;
+        let prev_mode = v2.mode;
+        v2.mode = RouteMode::ForceColumn;
+        let res = read_item_fused(data, start_bit, level, scan, v2.as_mut());
+        v2.mode = prev_mode;
+        let _ = res?;
         self.finish_v2_column(orig_ptr, out, seg_gate)
     }
 }
