@@ -22,6 +22,7 @@ use crate::ship_open::{long_word, long_word32, repeat, INLINE, LONG};
 pub const EMIT_COUPLED4: u8 = 0;
 pub const EMIT_CHUNK8: u8 = 1;
 pub const EMIT_TAPE8: u8 = 2;
+pub const EMIT_TAPE8_V2: u8 = 3;
 
 pub const MODE_SPLIT16: u8 = 0;
 pub const MODE_PACKED16: u8 = 1;
@@ -1690,6 +1691,469 @@ pub fn walk_tape8<const WORD_MODE: u8>(
             }
         }
     }
+    if at == 0 || at > n {
+        emit_fallback::<WORD_MODE>(edges, &[], words, n, mark, bits, out);
+        return;
+    }
+    out.truncate(at);
+    repeat(n, out);
+}
+
+// ============================================================================
+// Variant V2: E2_V2 — Zero-spill bit-OR K=8->4->1 tape chase + once-per-block
+//             bounds-elided zero-memcpy direct-to-`out` leaf + exact tape reserve
+// ============================================================================
+
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn chase_tape_k_v2<const K: usize, const B: usize>(
+    edges: &[u32],
+    j: &mut [u32; 8],
+    seg: &[u8; 8],
+    bits: u32,
+    mask: u32,
+    lim: usize,
+    tape: &mut [u16],
+    tape_pos: &mut usize,
+    seg_runs: &mut [Vec<(u32, u16)>; TAPE_ANCHORS],
+) -> (usize, bool) {
+    let base = *tape_pos;
+    let mut jl: [u32; K] = std::array::from_fn(|i| j[i]);
+    let mut t = 0usize;
+    let mut hit = false;
+
+    if lim == B {
+        let dst = &mut tape[base..base + K * B];
+        while t < B {
+            let e: [u32; K] = std::array::from_fn(|i| edges[jl[i] as usize]);
+            if (e.iter().fold(0u32, |a, &b| a | b) as i32) < 0 {
+                hit = true;
+                break;
+            }
+            for i in 0..K {
+                jl[i] = e[i] & mask;
+                dst[i * B + t] = (e[i] >> bits) as u16;
+            }
+            t += 1;
+        }
+        for i in 0..K {
+            j[i] = jl[i];
+            if t > 0 {
+                seg_runs[usize::from(seg[i])].push(((base + i * B) as u32, t as u16));
+            }
+        }
+        if t > 0 {
+            *tape_pos = base + K * B;
+        }
+    } else {
+        let dst = &mut tape[base..base + K * lim];
+        while t < lim {
+            let e: [u32; K] = std::array::from_fn(|i| edges[jl[i] as usize]);
+            if (e.iter().fold(0u32, |a, &b| a | b) as i32) < 0 {
+                hit = true;
+                break;
+            }
+            for i in 0..K {
+                jl[i] = e[i] & mask;
+                dst[i * lim + t] = (e[i] >> bits) as u16;
+            }
+            t += 1;
+        }
+        for i in 0..K {
+            j[i] = jl[i];
+            if t > 0 {
+                seg_runs[usize::from(seg[i])].push(((base + i * lim) as u32, t as u16));
+            }
+        }
+        if t > 0 {
+            *tape_pos = base + K * lim;
+        }
+    }
+    (t, hit)
+}
+
+#[inline(never)]
+fn spell_cycle_leaf_v2<const WORD_MODE: u8>(
+    cycle: &[usize],
+    seg_runs: &[Vec<(u32, u16)>; TAPE_ANCHORS],
+    tape: &[u16],
+    words: WordsView<'_>,
+    out: &mut [u8],
+    n: usize,
+) -> Result<usize, ()> {
+    let out = out.get_mut(..n + SLAB_PAD).ok_or(())?;
+    let mut o = 0usize;
+    let sp = words.spelling;
+    let sp_len = sp.len();
+
+    if WORD_MODE == MODE_SPLIT16 {
+        let nw = words.lens.len().min(words.inline16.len());
+        let lens = &words.lens[..nw];
+        let inline = &words.inline16[..nw];
+        for &s in cycle {
+            for &(start, len) in &seg_runs[s] {
+                let st = start as usize;
+                let codes = &tape[st..st + usize::from(len)];
+                for &c16 in codes {
+                    if o >= n {
+                        return Err(());
+                    }
+                    let c = usize::from(c16);
+                    let len = lens[c];
+                    if len != LONG {
+                        out[o..o + INLINE].copy_from_slice(&inline[c]);
+                        o += usize::from(len);
+                    } else {
+                        let w = long_word(&inline[c], sp);
+                        let wl = w.len();
+                        if o + wl > n {
+                            return Err(());
+                        }
+                        out[o..o + wl].copy_from_slice(w);
+                        o += wl;
+                    }
+                }
+            }
+        }
+    } else if WORD_MODE == MODE_PACKED16 {
+        let inline = words.inline16;
+        for &s in cycle {
+            for &(start, len) in &seg_runs[s] {
+                let st = start as usize;
+                let codes = &tape[st..st + usize::from(len)];
+                for &c16 in codes {
+                    if o >= n {
+                        return Err(());
+                    }
+                    let w = &inline[usize::from(c16)];
+                    let wl = w[15];
+                    if wl < 16 {
+                        out[o..o + INLINE].copy_from_slice(w);
+                        o += usize::from(wl);
+                    } else {
+                        let long = long_word(w, sp);
+                        let l = long.len();
+                        if o + l > n {
+                            return Err(());
+                        }
+                        out[o..o + l].copy_from_slice(long);
+                        o += l;
+                    }
+                }
+            }
+        }
+    } else if WORD_MODE == MODE_PACKED16_CL {
+        let inline = words.inline16;
+        for &s in cycle {
+            for &(start, len) in &seg_runs[s] {
+                let st = start as usize;
+                let codes = &tape[st..st + usize::from(len)];
+                for &c16 in codes {
+                    if o >= n {
+                        return Err(());
+                    }
+                    let w = &inline[usize::from(c16)];
+                    let wl = w[15];
+                    if wl < 16 {
+                        out[o..o + INLINE].copy_from_slice(w);
+                        o += usize::from(wl);
+                    } else {
+                        let wstart = u32::from_le_bytes(w[..4].try_into().unwrap()) as usize;
+                        let wend = u32::from_le_bytes(w[4..8].try_into().unwrap()) as usize;
+                        if wend < wstart || wend + 32 > sp_len {
+                            return Err(());
+                        }
+                        let wlen = wend - wstart;
+                        if o + wlen > n {
+                            return Err(());
+                        }
+                        let sp_chunk = &sp[wstart..wend + 32];
+                        let mut k = 0usize;
+                        while k < wlen {
+                            out[o + k..o + k + 32].copy_from_slice(&sp_chunk[k..k + 32]);
+                            k += 32;
+                        }
+                        o += wlen;
+                    }
+                }
+            }
+        }
+    } else {
+        debug_assert_eq!(WORD_MODE, MODE_PACKED32_CL);
+        let words32 = words.words32;
+        for &s in cycle {
+            for &(start, len) in &seg_runs[s] {
+                let st = start as usize;
+                let codes = &tape[st..st + usize::from(len)];
+                for &c16 in codes {
+                    if o >= n {
+                        return Err(());
+                    }
+                    let w = &words32[usize::from(c16)];
+                    let wl = w[31];
+                    if wl < 32 {
+                        out[o..o + 32].copy_from_slice(w);
+                        o += usize::from(wl);
+                    } else {
+                        let wstart = u32::from_le_bytes(w[..4].try_into().unwrap()) as usize;
+                        let wend = u32::from_le_bytes(w[4..8].try_into().unwrap()) as usize;
+                        if wend < wstart || wend + 32 > sp_len {
+                            return Err(());
+                        }
+                        let wlen = wend - wstart;
+                        if o + wlen > n {
+                            return Err(());
+                        }
+                        let sp_chunk = &sp[wstart..wend + 32];
+                        let mut k = 0usize;
+                        while k < wlen {
+                            out[o + k..o + k + 32].copy_from_slice(&sp_chunk[k..k + 32]);
+                            k += 32;
+                        }
+                        o += wlen;
+                    }
+                }
+            }
+        }
+    }
+    if o > n {
+        return Err(());
+    }
+    Ok(o)
+}
+
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+pub fn walk_tape8_v2<const WORD_MODE: u8>(
+    edges: &mut [u32],
+    words: WordsView<'_>,
+    n: usize,
+    mark: u32,
+    bits: u32,
+    arena: &mut TapeArena,
+    out: &mut Vec<u8>,
+) {
+    const B: usize = 128;
+    let m = edges.len();
+    let mask = (1u32 << bits) - 1;
+    let anchors: [u32; TAPE_ANCHORS] = std::array::from_fn(|k| {
+        let a = mark as u64 + (k as u64 * m as u64) / (TAPE_ANCHORS as u64);
+        (a % m as u64) as u32
+    });
+    for &a in &anchors {
+        edges[a as usize] |= TAG;
+    }
+
+    for sr in &mut arena.seg_runs {
+        sr.clear();
+    }
+    let max_tape = m + TAPE_ANCHORS * 8 * B + TAPE_ANCHORS;
+    if arena.tape.len() < max_tape {
+        let add = max_tape - arena.tape.len();
+        arena.tape.reserve_exact(add);
+        arena.tape.resize(max_tape, 0);
+    }
+
+    let mut tape_pos = 0usize;
+    let mut ends = [0u32; TAPE_ANCHORS];
+    let mut j = [0u32; 8];
+    let mut seg = [0u8; 8];
+    let mut next_anchor = 0usize;
+    let mut steps = 0usize;
+    let mut bad = false;
+
+    let start_lane = |slot: usize,
+                      next_anchor: &mut usize,
+                      steps: &mut usize,
+                      bad: &mut bool,
+                      tape: &mut [u16],
+                      tape_pos: &mut usize,
+                      seg_runs: &mut [Vec<(u32, u16)>; TAPE_ANCHORS],
+                      ends: &mut [u32; TAPE_ANCHORS],
+                      j: &mut [u32; 8],
+                      seg: &mut [u8; 8]|
+     -> bool {
+        loop {
+            if *next_anchor == TAPE_ANCHORS || *bad || *steps >= m {
+                *bad |= *next_anchor < TAPE_ANCHORS;
+                return false;
+            }
+            let s = *next_anchor;
+            *next_anchor += 1;
+            let e = edges[anchors[s] as usize] & !TAG;
+            let code = (e >> bits) as u16;
+            let nxt = e & mask;
+            let p = *tape_pos;
+            tape[p] = code;
+            *tape_pos = p + 1;
+            seg_runs[s].push((p as u32, 1));
+            *steps += 1;
+            if edges[nxt as usize] & TAG != 0 {
+                ends[s] = nxt;
+                continue;
+            }
+            j[slot] = nxt;
+            seg[slot] = s as u8;
+            return true;
+        }
+    };
+
+    let mut alive = 0usize;
+    while alive < 8 {
+        if start_lane(
+            alive,
+            &mut next_anchor,
+            &mut steps,
+            &mut bad,
+            &mut arena.tape,
+            &mut tape_pos,
+            &mut arena.seg_runs,
+            &mut ends,
+            &mut j,
+            &mut seg,
+        ) {
+            alive += 1;
+        } else {
+            break;
+        }
+    }
+
+    while alive > 0 && !bad {
+        let active_k = if alive == 8 {
+            8
+        } else if alive >= 4 {
+            4
+        } else {
+            1
+        };
+        let iters = (m.saturating_sub(steps)) / active_k;
+        if iters == 0 {
+            if !(0..active_k).any(|i| edges[j[i] as usize] & TAG != 0) {
+                bad = true;
+                break;
+            }
+        } else {
+            let mut rem_iters = iters;
+            let mut hit = false;
+            while rem_iters > 0 && !hit {
+                let lim = B.min(rem_iters);
+                let (t, h) = match active_k {
+                    8 => chase_tape_k_v2::<8, B>(
+                        edges,
+                        &mut j,
+                        &seg,
+                        bits,
+                        mask,
+                        lim,
+                        &mut arena.tape,
+                        &mut tape_pos,
+                        &mut arena.seg_runs,
+                    ),
+                    4 => chase_tape_k_v2::<4, B>(
+                        edges,
+                        &mut j,
+                        &seg,
+                        bits,
+                        mask,
+                        lim,
+                        &mut arena.tape,
+                        &mut tape_pos,
+                        &mut arena.seg_runs,
+                    ),
+                    _ => chase_tape_k_v2::<1, B>(
+                        edges,
+                        &mut j,
+                        &seg,
+                        bits,
+                        mask,
+                        lim,
+                        &mut arena.tape,
+                        &mut tape_pos,
+                        &mut arena.seg_runs,
+                    ),
+                };
+                steps += active_k * t;
+                rem_iters -= t;
+                hit = h;
+            }
+            if !hit && !(0..active_k).any(|i| edges[j[i] as usize] & TAG != 0) {
+                bad = true;
+                break;
+            }
+        }
+
+        let mut i = 0usize;
+        while i < active_k && i < alive {
+            if edges[j[i] as usize] & TAG != 0 {
+                ends[usize::from(seg[i])] = j[i];
+                if !start_lane(
+                    i,
+                    &mut next_anchor,
+                    &mut steps,
+                    &mut bad,
+                    &mut arena.tape,
+                    &mut tape_pos,
+                    &mut arena.seg_runs,
+                    &mut ends,
+                    &mut j,
+                    &mut seg,
+                ) {
+                    alive -= 1;
+                    j[i] = j[alive];
+                    seg[i] = seg[alive];
+                    continue;
+                }
+            }
+            i += 1;
+        }
+    }
+
+    for &a in &anchors {
+        edges[a as usize] &= !TAG;
+    }
+
+    if bad || next_anchor != TAPE_ANCHORS || steps > m {
+        emit_fallback::<WORD_MODE>(edges, &[], words, n, mark, bits, out);
+        return;
+    }
+
+    let mut cycle = [0usize; TAPE_ANCHORS];
+    let mut cycle_len = 0usize;
+    let mut seen = 0u64;
+    let mut cur = 0usize;
+    loop {
+        if seen & (1u64 << cur) != 0 {
+            emit_fallback::<WORD_MODE>(edges, &[], words, n, mark, bits, out);
+            return;
+        }
+        seen |= 1u64 << cur;
+        cycle[cycle_len] = cur;
+        cycle_len += 1;
+        let end = ends[cur];
+        if end == anchors[0] {
+            break;
+        }
+        let Some(nxt) = anchors.iter().position(|&a| a == end) else {
+            emit_fallback::<WORD_MODE>(edges, &[], words, n, mark, bits, out);
+            return;
+        };
+        cur = nxt;
+    }
+
+    if out.len() < n + SLAB_PAD {
+        out.resize(n + SLAB_PAD, 0);
+    }
+    let Ok(at) = spell_cycle_leaf_v2::<WORD_MODE>(
+        &cycle[..cycle_len],
+        &arena.seg_runs,
+        &arena.tape,
+        words,
+        out,
+        n,
+    ) else {
+        emit_fallback::<WORD_MODE>(edges, &[], words, n, mark, bits, out);
+        return;
+    };
     if at == 0 || at > n {
         emit_fallback::<WORD_MODE>(edges, &[], words, n, mark, bits, out);
         return;

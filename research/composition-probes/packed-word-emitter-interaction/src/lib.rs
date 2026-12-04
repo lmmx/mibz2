@@ -6,8 +6,8 @@ pub mod emitters;
 pub mod ship_open;
 
 use emitters::{
-    EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8, MODE_PACKED16, MODE_PACKED16_CL, MODE_PACKED32_CL,
-    MODE_SPLIT16,
+    EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8, EMIT_TAPE8_V2, MODE_PACKED16, MODE_PACKED16_CL,
+    MODE_PACKED32_CL, MODE_SPLIT16,
 };
 use mibz2::bwt::{InverseBwt, OpenCells};
 use mibz2::{BzReader, Kernels};
@@ -29,6 +29,13 @@ pub const ALL_ARMS: &[&str] = &[
     "E2_W1_tape8_packed16",
     "E2_W2_tape8_packed16_cl",
     "E2_W3_tape8_packed32_cl",
+];
+
+pub const V2_ARMS: &[&str] = &[
+    "E2v2_W0_tape8_split16",
+    "E2v2_W1_tape8_packed16",
+    "E2v2_W2_tape8_packed16_cl",
+    "E2v2_W3_tape8_packed32_cl",
 ];
 
 fn decode_with<I: InverseBwt + 'static>(
@@ -57,7 +64,7 @@ fn decode_with<I: InverseBwt + 'static>(
     Ok((total, workers))
 }
 
-/// Dispatch decode for any of the 13 named arms (`S0_shipped` + 3×4 factorial).
+/// Dispatch decode for any of the 13 frozen factorial arms plus the 4 Variant V2 arms.
 pub fn decode_arm(
     arm: &str,
     data: &Arc<[u8]>,
@@ -101,6 +108,18 @@ pub fn decode_arm(
         }
         "E2_W3_tape8_packed32_cl" => {
             decode_with::<FactorCells<EMIT_TAPE8, MODE_PACKED32_CL>>(data, threads, out_sink)
+        }
+        "E2v2_W0_tape8_split16" => {
+            decode_with::<FactorCells<EMIT_TAPE8_V2, MODE_SPLIT16>>(data, threads, out_sink)
+        }
+        "E2v2_W1_tape8_packed16" => {
+            decode_with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(data, threads, out_sink)
+        }
+        "E2v2_W2_tape8_packed16_cl" => {
+            decode_with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16_CL>>(data, threads, out_sink)
+        }
+        "E2v2_W3_tape8_packed32_cl" => {
+            decode_with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED32_CL>>(data, threads, out_sink)
         }
         other => Err(io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -182,7 +201,7 @@ mod tests {
         multi_expected.extend_from_slice(&periodic_raw);
         multi_expected.extend_from_slice(&tiny_raw);
 
-        for &arm in ALL_ARMS {
+        for &arm in ALL_ARMS.iter().chain(V2_ARMS.iter()) {
             for &threads in &[1usize, 2usize] {
                 ship_open::reset_stats();
                 let mut got = Vec::with_capacity(multi_expected.len());
@@ -227,7 +246,7 @@ mod tests {
             let mut ship_out = Vec::new();
             let ship_err = decode_arm("S0_shipped", &arc, 1, &mut |c| ship_out.extend_from_slice(c))
                 .expect_err(&format!("{name}: shipped should error"));
-            for &arm in &ALL_ARMS[1..] {
+            for &arm in ALL_ARMS[1..].iter().chain(V2_ARMS.iter()) {
                 let mut out = Vec::new();
                 let err = decode_arm(arm, &arc, 1, &mut |c| out.extend_from_slice(c))
                     .expect_err(&format!("{name} / {arm}: should error"));

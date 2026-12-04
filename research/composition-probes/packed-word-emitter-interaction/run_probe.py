@@ -91,7 +91,14 @@ def libbzip2_ref(path: Path) -> tuple[int, str]:
     return n, h.hexdigest()
 
 
-def run_verify(exe: Path, corpora: dict[str, Path], out_tsv: Path, threads_list: list[int]) -> None:
+def run_verify(
+    exe: Path,
+    corpora: dict[str, Path],
+    out_tsv: Path,
+    threads_list: list[int],
+    arms: list[str] | None = None,
+) -> None:
+    verify_arms = arms if arms else ALL_ARMS
     refs = {name: libbzip2_ref(p) for name, p in corpora.items()}
     rows = [
         "corpus\tthreads\tarm\tbytes\tsha256_ok\topen_blocks\tfallback_blocks\tpeak_scratch_bytes"
@@ -101,7 +108,7 @@ def run_verify(exe: Path, corpora: dict[str, Path], out_tsv: Path, threads_list:
     for cname, cpath in corpora.items():
         ref_len, ref_sha = refs[cname]
         for threads in threads_list:
-            for arm in ALL_ARMS:
+            for arm in verify_arms:
                 proc = subprocess.Popen(
                     [str(exe), "verify", arm, str(cpath), str(threads)],
                     stdout=subprocess.PIPE,
@@ -142,8 +149,8 @@ def run_verify(exe: Path, corpora: dict[str, Path], out_tsv: Path, threads_list:
                 rows.append(f"{cname}\t{threads}\t{arm}\t{got_len}\tOK\t{open_b}\t{fb_b}\t{sb}")
                 total_checks += 1
             print(
-                f"VERIFIED {cname} t={threads}: {len(ALL_ARMS)}/{len(ALL_ARMS)} arms exact "
-                f"({ref_len} B, open/fb={expected_routes[(cname, threads)]})",
+                f"VERIFIED {cname} t={threads}: {len(verify_arms)}/{len(verify_arms)} arms exact "
+                f"({ref_len} B, open/fb={expected_routes.get((cname, threads))})",
                 flush=True,
             )
     out_tsv.write_text("\n".join(rows) + "\n", encoding="utf-8")
@@ -162,7 +169,7 @@ def parse_callgrind(cg_file: Path) -> tuple[dict[str, int], dict[str, dict[str, 
             return "walk_coupled"
         if "chase_batch" in fn or "chase_tape_k" in fn:
             return "walk_chase"
-        if "spell_slab_leaf" in fn or "spell_direct_out_leaf" in fn:
+        if "spell_slab_leaf" in fn or "spell_direct_out_leaf" in fn or "spell_cycle_leaf" in fn:
             return "walk_spell"
         if "assemble_slabs" in fn:
             return "walk_assemble"
@@ -297,6 +304,7 @@ def run_objdump_audit(exe: Path, out_tsv: Path) -> None:
         "CoupledWalk",
         "spell_slab_leaf",
         "spell_direct_out_leaf",
+        "spell_cycle_leaf",
         "chase_batch",
         "chase_tape_k",
         "assemble_slabs",
@@ -468,7 +476,7 @@ def main() -> None:
         all_corpora[g] = guards_dir / f"{g}.bz2"
 
     if args.mode == "verify":
-        run_verify(args.exe, all_corpora, args.out_dir / f"verify_{args.tag}.tsv", [1, 2])
+        run_verify(args.exe, all_corpora, args.out_dir / f"verify_{args.tag}.tsv", [1, 2], arms=arms)
     elif args.mode == "callgrind":
         run_callgrind(args.exe, wiki3, args.ll, args.out_dir / f"callgrind_{args.tag}.tsv", arms, jobs=args.jobs)
     elif args.mode == "objdump":

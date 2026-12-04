@@ -9,9 +9,9 @@ pub mod endpoint;
 pub mod outq;
 
 use crate::emitters::{
-    emit_fallback, fits_emitter, walk_chunk8, walk_coupled4, walk_tape8, EmitterArenas, WordsView,
-    EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8, MODE_PACKED16, MODE_PACKED16_CL, MODE_PACKED32_CL,
-    MODE_SPLIT16,
+    emit_fallback, fits_emitter, walk_chunk8, walk_coupled4, walk_tape8, walk_tape8_v2,
+    EmitterArenas, WordsView, EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8, EMIT_TAPE8_V2,
+    MODE_PACKED16, MODE_PACKED16_CL, MODE_PACKED32_CL, MODE_SPLIT16,
 };
 use mibz2::bwt::{InverseBwt, Segmented};
 use mibz2::runs::Runs;
@@ -631,6 +631,15 @@ impl Kernel {
                     out,
                 ),
                 EMIT_TAPE8 => walk_tape8::<WORD_MODE>(
+                    &mut self.edges[..m as usize],
+                    words,
+                    n,
+                    mark,
+                    bits,
+                    &mut self.arenas.tape,
+                    out,
+                ),
+                EMIT_TAPE8_V2 => walk_tape8_v2::<WORD_MODE>(
                     &mut self.edges[..m as usize],
                     words,
                     n,
