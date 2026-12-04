@@ -9,14 +9,14 @@ transferring? Comparative development only: no default, port or adoption follows
 Owner direction of 4 December 2026 (decisions, #2500): physical experimentation on the existing
 native cooperative runner does not wait for Podman housing.
 
-**Registration (one ready pin, three single-corpus recipes):** candidate source `0bfdd3d5` (`9edca8f6` plus a format-only rustfmt of research/fused-scan-mtf, which `cargo fmt --check --all` reaches through the path dependency) on
+**Registration (one ready pin, three single-corpus recipes):** candidate source `b540b5cb` (the arms and probe copy on master `e77fb2fd`, plus a format-only rustfmt of research/fused-scan-mtf, which `cargo fmt --check --all` reaches through the path dependency) on
 `bench/u9-u10-transfer` (#2506, branch-only: examples/ab.rs arms, the investigation's repaired probe copy in
 `probe/`, and the in-tree guard corpora); recipes `bench/cooperative/bench-u9u10-wiki.json`,
 `-text.json`, `-runs.json` at the ready pin; scorer [score.py](score.py), frozen with the rule.
 
 ## Record (append-only)
 
-- 2026-12-04: registered at ready pin `8e478af4` (#2506); queue rows on master. Not yet run.
+- 2026-12-04: registered at ready pin `79c87a32` (#2506); queue rows on master. Not yet run.
 - 2026-12-04: independent pre-data review of the ready pin: no blocker. Acted on before any data: the shipped reader at `parallel(T-3)` decodes on 1/3/5/7/9 workers at T = 4..12 against the probe's 3..11, so the worker-matched public-argument pair `zmcd-u10 / mibz2` is now co-primary and a T transfers only when both accountings agree; crossover wording made exact; the scorer prints the verdict and treats a wholly invalid guard panel as GUARD-UNKNOWN; probe per-thread CPU marked unreliable (last sample after join). Re-registered (digests changed) before data.
 - 2026-12-04: **pre-physical validation on a 4-vCPU VM** (Rust 1.99.1, the pinned toolchain).
   - *Exactness.* `AB_SHA256=1`, untimed: every arm (`mibz2-b3`, `zmcd-u10-b1`, `zmcd-u9-b1`,
