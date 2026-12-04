@@ -25,12 +25,17 @@ fn cold_flush(mb: usize) {
     }
     let len = mb * 1024 * 1024;
     let mut buf = vec![0u8; len];
-    let mut acc = 0u64;
     let mut i = 0usize;
     while i < len {
         buf[i] = (i as u8).wrapping_add(1);
-        acc = acc.wrapping_add(u64::from(buf[i]));
         i += 64;
+    }
+    black_box(&mut buf);
+    let mut acc = 0u64;
+    let mut j = 0usize;
+    while j < len {
+        acc = acc.wrapping_add(u64::from(buf[j]));
+        j += 64;
     }
     black_box(acc);
     drop(buf);
@@ -41,6 +46,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if args.len() < 2 {
         eprintln!("usage:");
         eprintln!("  bench_factorial list");
+        eprintln!("  bench_factorial flush COLD_MB");
         eprintln!("  bench_factorial verify ARM INPUT THREADS");
         eprintln!("  bench_factorial time ARM INPUT THREADS COLD_MB REPEATS");
         eprintln!("  bench_factorial callgrind ARM INPUT");
@@ -51,6 +57,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             for arm in ALL_ARMS {
                 println!("{arm}");
             }
+        }
+        "flush" => {
+            if args.len() != 3 {
+                return Err("flush requires: COLD_MB".into());
+            }
+            let mb: usize = args[2].parse()?;
+            cold_flush(mb);
         }
         "verify" => {
             if args.len() != 5 {

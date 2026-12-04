@@ -206,7 +206,16 @@ def parse_callgrind(cg_file: Path) -> tuple[dict[str, int], dict[str, dict[str, 
     return totals, phase_sums
 
 
-def run_callgrind(exe: Path, input_bz2: Path, ll_spec: str, out_tsv: Path, arms: list[str]) -> None:
+def run_callgrind(
+    exe: Path,
+    input_bz2: Path,
+    ll_spec: str,
+    out_tsv: Path,
+    arms: list[str],
+    jobs: int = 1,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
     cols = ["Ir", "Dr", "Dw", "D1mr", "D1mw", "DLmr", "DLmw", "Bc", "Bcm", "Bi"]
     header = (
         ["arm"]
@@ -214,10 +223,11 @@ def run_callgrind(exe: Path, input_bz2: Path, ll_spec: str, out_tsv: Path, arms:
         + [f"walk_{c}" for c in ["Ir", "D1mr", "DLmr", "DLmw", "Bc", "Bcm", "Bi"]]
         + ["chase_Ir", "spell_Ir", "assemble_Ir", "endpoint_Ir", "pass1_Ir", "wire_Ir"]
     )
-    rows = ["\t".join(header)]
     with tempfile.TemporaryDirectory() as td:
-        for arm in arms:
-            cg_out = Path(td) / f"{arm}.cg"
+        td_path = Path(td)
+
+        def one_arm(arm: str) -> str:
+            cg_out = td_path / f"{arm}.cg"
             cmd = [
                 "valgrind",
                 "--tool=callgrind",
@@ -232,7 +242,7 @@ def run_callgrind(exe: Path, input_bz2: Path, ll_spec: str, out_tsv: Path, arms:
                 arm,
                 str(input_bz2),
             ]
-            r = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            subprocess.run(cmd, capture_output=True, text=True, check=True)
             totals, phases = parse_callgrind(cg_out)
             walk_buckets = ["walk_coupled", "walk_chase", "walk_spell", "walk_assemble", "walk_other"]
             walk_sum = {
@@ -252,7 +262,6 @@ def run_callgrind(exe: Path, input_bz2: Path, ll_spec: str, out_tsv: Path, arms:
                     str(phases.get("construct_wire", {}).get("Ir", 0)),
                 ]
             )
-            rows.append("\t".join(row))
             print(
                 f"CG [{ll_spec}] {arm}: tot_Ir={totals.get('Ir',0)/1e6:.2f}M "
                 f"walk_Ir={walk_sum['Ir']/1e6:.2f}M Bcm={totals.get('Bcm',0)/1e3:.1f}k "
@@ -260,7 +269,14 @@ def run_callgrind(exe: Path, input_bz2: Path, ll_spec: str, out_tsv: Path, arms:
                 f"DLmw={totals.get('DLmw',0)/1e3:.1f}k",
                 flush=True,
             )
-    out_tsv.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            return "\t".join(row)
+
+        if jobs > 1:
+            with ThreadPoolExecutor(max_workers=jobs) as ex:
+                body = list(ex.map(one_arm, arms))
+        else:
+            body = [one_arm(arm) for arm in arms]
+    out_tsv.write_text("\n".join(["\t".join(header)] + body) + "\n", encoding="utf-8")
 
 
 def run_objdump_audit(exe: Path, out_tsv: Path) -> None:
@@ -306,7 +322,12 @@ def run_objdump_audit(exe: Path, out_tsv: Path) -> None:
 
 
 def run_one_timed(exe: Path, arm: str, corpus: Path, threads: int, cold_mb: int, repeats: int, pin_cpu0: bool) -> dict:
-    cmd = [str(exe), "time", arm, str(corpus), str(threads), str(cold_mb), str(repeats)]
+    if cold_mb > 0:
+        flush_cmd = [str(exe), "flush", str(cold_mb)]
+        if pin_cpu0 and threads == 1:
+            flush_cmd = ["taskset", "-c", "0"] + flush_cmd
+        subprocess.run(flush_cmd, check=True)
+    cmd = [str(exe), "time", arm, str(corpus), str(threads), "0", str(repeats)]
     if pin_cpu0 and threads == 1:
         cmd = ["taskset", "-c", "0"] + cmd
     # Fork/wait4 to get exact kernel ru_utime + ru_stime across all threads in child.
@@ -420,6 +441,7 @@ def main() -> None:
     p.add_argument("--panel", choices=["wikidata", "guards", "all"], default="wikidata")
     p.add_argument("--arms", default="")
     p.add_argument("--ll", default="262144,8,64")
+    p.add_argument("--jobs", type=int, default=1)
     args = p.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -436,7 +458,7 @@ def main() -> None:
     if args.mode == "verify":
         run_verify(args.exe, all_corpora, args.out_dir / f"verify_{args.tag}.tsv", [1, 2])
     elif args.mode == "callgrind":
-        run_callgrind(args.exe, wiki3, args.ll, args.out_dir / f"callgrind_{args.tag}.tsv", arms)
+        run_callgrind(args.exe, wiki3, args.ll, args.out_dir / f"callgrind_{args.tag}.tsv", arms, jobs=args.jobs)
     elif args.mode == "objdump":
         run_objdump_audit(args.exe, args.out_dir / f"objdump_{args.tag}.tsv")
     elif args.mode == "bench":
