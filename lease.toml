@@ -1,13 +1,14 @@
-id = "decoder-composition--zero-handover-header-routed-nonopen"
+id = "decoder-composition--avx2-rle2-collapsed-huff-mtf-open"
 holder = "antigravity"
-instance = "6dec33e0c4356b4f"
-session = "ef408a6d3ec6"
-claimed_at = "2026-12-04T01:08:23+00:00"
-expires = "2026-12-04T09:08:23+00:00"
-owned_paths = ["research/composition-probes/zero-handover-header-routed-nonopen/"]
-mechanisms = ["header-mass-prehuff-nonopen-route", "zero-handover-seggate-dual-route-pool"]
+instance = "e38f73937ac5b298"
+session = "b7d436772f9a"
+claimed_at = "2026-12-04T01:09:13+00:00"
+expires = "2026-12-04T05:09:13+00:00"
+owned_paths = ["research/composition-probes/avx2-rle2-collapsed-huff-mtf-open/"]
+mechanisms = ["bmi2-rle2-collapsed-huff-avx2-mtf", "adaptive-lut-bijective-avx2-mtf-direct-outq"]
 programmes = ["decoder-composition"]
-question = "Informed by physical i9 #2422 (zero-handover #2391 beat shipped Wikidata -17.9% 1T and broke the 140ms serial scan ceiling yet suffered a +47% 1T / +11..+22% 4-12T text veto) and #2436 (M1 remained +41% slower than shipped text at 1T): does pre-Huffman bzip2 header routing (n_selectors + selector-weighted RUNA/RUNB code-length mass) dispatching Non-Open blocks inside zero-handover workers directly to read_item_with_scratch + runs::front + Segmented::invert_runs (zero ll, zero maximal, zero serial scanner) cure the text/records/random/keyed_r13 regression to <=1.00x shipped at 1T and beat shipped at multi-thread while preserving 233/233 Wikidata Open gains and L3-bounded cap8+SegGate RSS?"
-draws_on = ["research/composition-probes/denser-anchor-quadspell-cycle-pool@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-handover-high-concurrency-pipeline@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-outq-forward-dense-anchor@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+question = "Can BMI2 RLE2-collapsing multi-symbol Huffman (adaptive 10/12-bit LUT, zero-Patches bijective mtf_idx = s - 1) composed with zero-vzeroupper AVX2 k<32 MTF and direct L1d-batched OutQ16 Pass 1 cut front-end scan_p1 Ir/Bcm and paid 1T/2T CPU/wall on real Wikidata and guards atop #2391's physical-i9-validated dense-anchor zero-handover decoder, without the safe-scalar Ir/Bcm obstruction of rle2-collapsed-huff-mtf-compose?"
+draws_on = ["docs/journal/2026-12-03-composition-transfer/results.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/denser-anchor-quadspell-cycle-pool@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/rle2-collapsed-huff-mtf-compose@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/rle2-bitmap-huff-scanner@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-outq-forward-dense-anchor@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-handover-high-concurrency-pipeline@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+checkpoint = "research/avx2-rle2-collapsed-huff-mtf-open"
 base = "cf19d5d62a0558e5f946f142367d1971f27d6026"
 released = false
