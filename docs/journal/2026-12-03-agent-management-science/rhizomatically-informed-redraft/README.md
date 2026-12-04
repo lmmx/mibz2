@@ -8,6 +8,8 @@
 4. [Assistant brief — from independence to encounter](04-assistant-brief.md)
 5. [Owner prompt — specific philosophical sources](05-owner-philosophical-reading-prompt.md)
 6. [Assistant response — philosophical reading map](06-assistant-philosophical-reading-map.md)
+7. [Owner interventions — philosophical sources and collaboration](07-owner-interventions.md)
+8. [Assistant response — from communication to temporary coupling](08-assistant-temporary-coupling.md)
 
 The prompts are verbatim, including dictation artefacts; the assistant's prose is preserved, and chart content is rendered as static SVGs. These are conversation records, not a finished draft, a revised blog commission, or an implementation mandate. In particular, the owner response is a critique of the preceding response, not assent to its proposed narrative distinction.
 
