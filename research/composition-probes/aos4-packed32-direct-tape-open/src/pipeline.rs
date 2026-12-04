@@ -676,6 +676,10 @@ pub fn decode_overlapping_2391_sink<F: FnMut(&[u8])>(
                         si += 1;
                     }
                     let mut st = shared_ref.lock().unwrap();
+                    if h.bit > st.scanned_up_to_bit {
+                        st.scanned_up_to_bit = h.bit;
+                        cv_done_ref.notify_one();
+                    }
                     while st.live_slots >= max_inflight && !st.aborted {
                         st = cv_space_ref.wait(st).unwrap();
                     }

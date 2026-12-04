@@ -170,9 +170,13 @@ impl TapeArena {
     }
 
     fn reset_direct(&mut self, m: usize, anchors: usize, max_lanes: usize) {
-        // Pre-size once monotonically so steady-state blocks incur zero `memset` and zero `push`.
+        // Pre-size once monotonically with reserve_exact (no geometric doubling) so steady-state
+        // blocks incur zero `memset` and zero `push` at exact `m + K*CHASE_BATCH` capacity.
         let need = m + max_lanes * CHASE_BATCH + 16;
         if self.tape.len() < need {
+            if self.tape.capacity() < need {
+                self.tape.reserve_exact(need - self.tape.len());
+            }
             self.tape.resize(need, 0);
         }
         self.run_pool.clear();
