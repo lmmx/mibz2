@@ -1,8 +1,8 @@
-"""Frozen scorer for bench-cycle-tape-l3 (README.md, "Decision rule"): paired wall ratios.
+"""Frozen scorer for bench-cycle-tape-default-i9 (README.md, "Decision rule"): paired wall ratios.
 
 Input: the verified samples of a cooperative bundle (every batch-NNNN.json's `samples`, after
 bench/cooperative.py --verify-bundle / coop_measure.verify_grid accepted the grid), or a JSON
-list of samples. Output: one row per (file, threads, arm) against cte-s0, the A/A validity of
+list of samples. Output: one row per (file, threads, arm) against mibz2, the A/A validity of
 each cell, peak-RSS ratios, a class per cell and a verdict per candidate.
 
     python3 score.py BUNDLE_DIR_OR_SAMPLES.json [--tsv OUT.tsv]
@@ -16,15 +16,16 @@ import statistics
 import sys
 from pathlib import Path
 
-BASE = "cte-s0"
-AA = "cte-s0b"
-CANDIDATES = ["cte-e1w0", "cte-e2v2w0", "cte-e2v2w1", "cte-e2v2w2"]
+BASE = "mibz2"
+AA = "cells-default-open"
+CANDIDATES = ["cells-default-chunk8-split16", "cells-default-cycletape-packed16"]
 PRIMARY = "wikidata"
 GUARD = "text"
 AA_DRIFT = 0.03  # |GM - 1| bound for a valid A/A cell
 WIN_HI = 0.99  # WIN: 95% upper bound below this
 HARM_LO = 1.01  # HARM: 95% lower bound above this
-RSS_LIMIT = 1.05  # peak-RSS median ratio bound at 8 and 10 threads
+RSS_LIMIT = 1.05  # peak-RSS median ratio bound at RSS_THREADS
+RSS_THREADS = (10, 20)  # the default's 8 trimmed workers
 T975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179,
         2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064,
         2.060, 2.056, 2.052, 2.048, 2.045, 2.042]  # fmt: skip
@@ -127,7 +128,7 @@ def score(samples):
             continue
         guard_harm = [r["threads"] for r in guard if r["class"] == "HARM"]
         guard_bad = [r["threads"] for r in guard if r["class"] == "INVALID"]
-        rss_over = [t for t in (8, 10) if t in prim and prim[t]["rss"] > RSS_LIMIT]
+        rss_over = [t for t in RSS_THREADS if t in prim and prim[t]["rss"] > RSS_LIMIT]
         wins = [t for t in sorted(prim) if prim[t]["class"] == "WIN"]
         lost = [t for t in sorted(prim) if prim[t]["class"] != "WIN"]
         if not wins:

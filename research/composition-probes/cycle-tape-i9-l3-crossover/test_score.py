@@ -6,13 +6,15 @@ import unittest
 import score
 
 ARMS = [score.BASE, score.AA] + score.CANDIDATES
+E1, E2 = score.CANDIDATES
+THREADS = (4, 6, 8, 10, 20)
 
 
-def make(factor, rounds=16, threads=(1, 4, 8, 10), rss=None, jitter=0.002, seed=1):
+def make(factor, rounds=24, rss=None, jitter=0.002, seed=1, files=(("corpora/wikidata.bz2", "w"),)):
     rng = random.Random(seed)
     out = []
-    for f, h in (("corpora/wikidata.bz2", "w"), ("x/text.bz2", "t")):
-        for t in threads:
+    for f, h in files:
+        for t in THREADS:
             for r in range(rounds):
                 base = 0.1 * (1 + rng.uniform(-0.05, 0.05))
                 for arm in ARMS:
@@ -24,27 +26,23 @@ def make(factor, rounds=16, threads=(1, 4, 8, 10), rss=None, jitter=0.002, seed=
 
 
 class Score(unittest.TestCase):
-    def test_transfers_and_crossover(self):
-        def factor(arm, f, t):
-            if "text" in f:
-                return 1.0
-            if arm == "cte-e2v2w0":
-                return 0.95
-            if arm == "cte-e2v2w1":
-                return 0.95 if t <= 4 else 1.03
-            return 1.0
-        _, v = score.score(make(factor))
-        self.assertEqual(v["cte-e2v2w0"], "TRANSFERS")
-        self.assertTrue(v["cte-e2v2w1"].startswith("L3-CROSSOVER (WIN through 4T, not at 8T)"))
-        self.assertEqual(v["cte-e1w0"], "STOP")
+    def test_transfers_crossover_stop(self):
+        _, v = score.score(make(lambda a, f, t: 0.95 if a == E2 else 1.0))
+        self.assertEqual(v[E2], "TRANSFERS")
+        self.assertEqual(v[E1], "STOP")
+        _, v = score.score(make(lambda a, f, t: (0.95 if t <= 6 else 1.03) if a == E2 else 0.95))
+        self.assertTrue(v[E2].startswith("L3-CROSSOVER (WIN through 6T, not at 8T)"))
+        self.assertEqual(v[E1], "TRANSFERS")
 
-    def test_rss_and_guard_veto(self):
-        def factor(arm, f, t):
-            return 1.03 if "text" in f and arm == "cte-e2v2w0" else 0.95
-        _, v = score.score(make(factor, rss={"cte-e2v2w1": 1.10}))
-        self.assertTrue(v["cte-e2v2w0"].startswith("TRANSFERS-VETOED [text HARM"))
-        self.assertTrue(v["cte-e2v2w1"].startswith("TRANSFERS-VETOED [peak RSS"))
-        self.assertEqual(v["cte-e1w0"], "TRANSFERS")
+    def test_rss_veto(self):
+        _, v = score.score(make(lambda a, f, t: 0.95, rss={E2: 1.10}))
+        self.assertTrue(v[E2].startswith("TRANSFERS-VETOED [peak RSS > 1.05 at [10, 20]"))
+        self.assertEqual(v[E1], "TRANSFERS")
+
+    def test_guard_handling_when_registered(self):
+        files = (("corpora/wikidata.bz2", "w"), ("x/text.bz2", "t"))
+        _, v = score.score(make(lambda a, f, t: 1.03 if "text" in f and a == E2 else 0.95, files=files))
+        self.assertTrue(v[E2].startswith("TRANSFERS-VETOED [text HARM"))
 
     def test_parity_and_aa(self):
         s = make(lambda a, f, t: 1.0)
@@ -53,7 +51,7 @@ class Score(unittest.TestCase):
             score.score(s)
         bad = make(lambda a, f, t: 1.0)
         for x in bad:
-            if x["arm"] == score.AA and x["threads"] == 8 and "wiki" in x["file"]:
+            if x["arm"] == score.AA and x["threads"] == 8:
                 x["wall"] *= 1.05
         _, v = score.score(bad)
         self.assertTrue(all(s.startswith("VOID (invalid A/A on the primary at [8]T)") for s in v.values()))

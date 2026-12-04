@@ -193,22 +193,6 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-// Research only (decoder-composition--cycle-tape-i9-l3-crossover): #2489's emitter probe,
-// compiled into this harness unchanged so its `FactorCells` kernels run as `cte-*` arms
-// inside the shipped streaming pipeline. Its modules name each other through the crate root
-// (`crate::emitters`, `crate::ship_open`), which these two declarations provide. Behind
-// `moonshot`, the research visibility feature the probe needs; never on a production path.
-#[cfg(feature = "moonshot")]
-#[allow(dead_code, clippy::all)]
-#[rustfmt::skip]
-#[path = "../research/composition-probes/packed-word-emitter-interaction/src/emitters.rs"]
-mod emitters;
-#[cfg(feature = "moonshot")]
-#[allow(dead_code, clippy::all)]
-#[rustfmt::skip]
-#[path = "../research/composition-probes/packed-word-emitter-interaction/src/ship_open/mod.rs"]
-mod ship_open;
-
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
@@ -1178,6 +1162,40 @@ mod cycle_tape {
             _ => Err(format!("unknown arm {arm} (cells-workers-*)")),
         }
     }
+
+    /// The default-plan arms (`cells-default-*`, claim
+    /// decoder-composition--cycle-tape-i9-l3-crossover): production's own decoder at
+    /// `threads` (`BzReader::parallel_lazy_as`: `Plan::for_threads`, its window and, on the
+    /// measured i9, its trimmed lazy workers), with the lazy kernel replaced by the emitter.
+    /// Where production's decoder is not lazy workers, `parallel_lazy_as` builds production's
+    /// own decoder, so such a cell compares nothing.
+    pub(super) fn decode_default(
+        arm: &str,
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        let t = threads.max(1);
+        match arm {
+            // the shipped lazy kernel by this route: production's decoder rebuilt, the
+            // identity control against the `mibz2` arm
+            "cells-default-open" => drain(BzReader::parallel_lazy_as::<OpenCells>(f, t), h, last),
+            // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
+            "cells-default-chunk8-split16" => drain(
+                BzReader::parallel_lazy_as::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, t),
+                h,
+                last,
+            ),
+            // cycle-tape V2 with packed 16-byte words (E2v2_W1)
+            "cells-default-cycletape-packed16" => drain(
+                BzReader::parallel_lazy_as::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, t),
+                h,
+                last,
+            ),
+            _ => Err(format!("unknown arm {arm} (cells-default-*)")),
+        }
+    }
 }
 
 fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
@@ -1527,6 +1545,10 @@ fn decode(
         // emission differs (claim decoder-composition--cycle-tape-emitter-i9)
         #[cfg(feature = "moonshot")]
         a if a.starts_with("cells-workers-") => cycle_tape::decode(a, open()?, threads, h, last),
+        #[cfg(feature = "moonshot")]
+        a if a.starts_with("cells-default-") => {
+            cycle_tape::decode_default(a, open()?, threads, h, last)
+        }
         _ => Err(format!("unknown arm {arm} (in this build of the harness)")),
     }
 }
