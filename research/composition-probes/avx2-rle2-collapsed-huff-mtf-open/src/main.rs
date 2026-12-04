@@ -17,42 +17,43 @@ use avx2_rle2_collapsed_huff_mtf_open::pool::decode_parallel_sink;
 use fused_scan_mtf::corpora::{build_corpora, sha256_hex};
 use mibz2::BzReader;
 
-#[cfg(target_os = "linux")]
-fn clock_ns(clk_id: i32) -> u64 {
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+fn clock_ns(clk_id: std::ffi::c_int) -> u64 {
     #[repr(C)]
     struct Timespec {
-        tv_sec: i64,
-        tv_nsec: i64,
+        tv_sec: std::ffi::c_long,
+        tv_nsec: std::ffi::c_long,
     }
     extern "C" {
-        fn clock_gettime(clk_id: i32, tp: *mut Timespec) -> i32;
+        fn clock_gettime(clk_id: std::ffi::c_int, tp: *mut Timespec) -> std::ffi::c_int;
     }
     let mut ts = Timespec {
         tv_sec: 0,
         tv_nsec: 0,
     };
-    // SAFETY: `ts` is a valid aligned `Timespec` stack slot passed to POSIX `clock_gettime`.
+    // SAFETY: `ts` is a valid aligned `Timespec` stack slot matching 64-bit Linux
+    // `struct timespec` ABI passed to POSIX `clock_gettime`.
     let rc = unsafe { clock_gettime(clk_id, &mut ts) };
     assert_eq!(rc, 0, "clock_gettime failed");
     (ts.tv_sec as u64) * 1_000_000_000 + (ts.tv_nsec as u64)
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 fn thread_cpu_ns() -> u64 {
     clock_ns(3) // CLOCK_THREAD_CPUTIME_ID
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 fn process_cpu_ns() -> u64 {
     clock_ns(2) // CLOCK_PROCESS_CPUTIME_ID
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
 fn thread_cpu_ns() -> u64 {
     0
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
 fn process_cpu_ns() -> u64 {
     0
 }

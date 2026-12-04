@@ -142,7 +142,8 @@ unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m1
 /// # Safety
 /// Caller guarantees AVX2, `tail` is 32B-aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
-#[inline(always)]
+#[target_feature(enable = "avx2")]
+#[inline]
 unsafe fn mtf_tail_ge32_ymm(
     tail: *mut u8,
     t: usize,
@@ -486,7 +487,20 @@ impl<'a> Rle2Avx2OpenSink<'a> {
 
         let mut pos = self.scratch.total_rows;
         let max_len = self.max_len;
-        debug_assert!(self.scratch.ll.len() >= max_len + 16);
+        let n = lits.len();
+        assert!(
+            pos <= max_len && self.scratch.ll.len() >= max_len.saturating_add(16),
+            "ColumnDirect invariant violated: ll.len()={} < max_len+16 ({}) or total_rows={} > max_len ({})",
+            self.scratch.ll.len(),
+            max_len.saturating_add(16),
+            pos,
+            max_len,
+        );
+        assert!(
+            runs.len() >= n,
+            "runs.len() ({}) < lits.len() ({n})",
+            runs.len()
+        );
         let ll_ptr = self.scratch.ll.as_mut_ptr();
         let counts = &mut self.scratch.counts;
         let mtf = &mut self.scratch.mtf;
@@ -498,7 +512,6 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         let mut f1 = unsafe { _mm_load_si128(mtf.front.as_ptr().add(16) as *const __m128i) };
 
         let mut big_i = 0usize;
-        let n = lits.len();
         let lp = lits.as_ptr();
         let rp = runs.as_ptr();
 
@@ -518,7 +531,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn` is `32..=255`, so `nn - 32 < 224`; `tail_ptr` is 64B-aligned, 224 B.
+                // SAFETY: `nn` is `32..=255`, so `nn - 32 < 224`; `tail_ptr` is 32B-aligned (offset 32 of align(64)), 224 B.
                 unsafe {
                     let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -587,6 +600,21 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         let mut pos = self.scratch.total_rows;
         let max_len = self.max_len;
         let n = lits.len();
+        assert!(
+            pos <= max_len && self.scratch.ll.len() >= max_len.saturating_add(16),
+            "ColumnDirect invariant violated: ll.len()={} < max_len+16 ({}) or total_rows={} > max_len ({})",
+            self.scratch.ll.len(),
+            max_len.saturating_add(16),
+            pos,
+            max_len,
+        );
+        if has_runs {
+            assert!(
+                runs.len() >= n,
+                "runs.len() ({}) < lits.len() ({n})",
+                runs.len()
+            );
+        }
         let ll_ptr = self.scratch.ll.as_mut_ptr();
         let counts = &mut self.scratch.counts;
         let mtf = &mut self.scratch.mtf;
@@ -603,7 +631,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         let lp = lits.as_ptr();
 
         if !has_runs {
-            if pos + n > max_len {
+            if pos.saturating_add(n) > max_len {
                 return Err(ErrorKind::BlockTooLong);
             }
             for i in 0..n {
@@ -622,7 +650,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                         f0 = nf0;
                     }
                 } else {
-                    // SAFETY: `nn - 32 < 224` and `tail_ptr` is 64B-aligned with 224 bytes.
+                    // SAFETY: `nn - 32 < 224` and `tail_ptr` is 32B-aligned (offset 32 of align(64)) with 224 bytes.
                     unsafe {
                         let v = mtf_tail_ge32_ymm(tail_ptr, nn - 32, f1, idx);
                         f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -656,7 +684,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                         f0 = nf0;
                     }
                 } else {
-                    // SAFETY: `nn - 32 < 224` and `tail_ptr` is 64B-aligned with 224 bytes.
+                    // SAFETY: `nn - 32 < 224` and `tail_ptr` is 32B-aligned (offset 32 of align(64)) with 224 bytes.
                     unsafe {
                         let v = mtf_tail_ge32_ymm(tail_ptr, nn - 32, f1, idx);
                         f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -811,7 +839,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         let lp = lits.as_ptr();
 
         if !has_runs {
-            if total_rows + n > max_len {
+            if total_rows.saturating_add(n) > max_len {
                 return Err(ErrorKind::BlockTooLong);
             }
             for i in 0..n {
@@ -830,7 +858,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                         f0 = nf0;
                     }
                 } else {
-                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 64B-aligned, 224 bytes.
+                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 32B-aligned (offset 32 of align(64)), 224 bytes.
                     unsafe {
                         let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                         f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -848,6 +876,11 @@ impl<'a> Rle2Avx2OpenSink<'a> {
             total_rows += n;
             cap_127 += n;
         } else {
+            assert!(
+                runs.len() >= n,
+                "runs.len() ({}) < lits.len() ({n})",
+                runs.len()
+            );
             let rp = runs.as_ptr();
             let mut big_i = 0usize;
             for i in 0..n {
@@ -866,7 +899,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                         f0 = nf0;
                     }
                 } else {
-                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 64B-aligned, 224 bytes.
+                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 32B-aligned (offset 32 of align(64)), 224 bytes.
                     unsafe {
                         let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                         f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1022,7 +1055,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         let lp = lits.as_ptr();
 
         if !has_runs {
-            if total_rows + n > max_len {
+            if total_rows.saturating_add(n) > max_len {
                 return Err(ErrorKind::BlockTooLong);
             }
             for i in 0..n {
@@ -1041,7 +1074,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                         f0 = nf0;
                     }
                 } else {
-                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 64B-aligned, 224 bytes.
+                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 32B-aligned (offset 32 of align(64)), 224 bytes.
                     unsafe {
                         let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                         f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1063,6 +1096,11 @@ impl<'a> Rle2Avx2OpenSink<'a> {
             total_rows += n;
             cap_127 += n;
         } else {
+            assert!(
+                runs.len() >= n,
+                "runs.len() ({}) < lits.len() ({n})",
+                runs.len()
+            );
             let rp = runs.as_ptr();
             let mut big_i = 0usize;
             for i in 0..n {
@@ -1081,7 +1119,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                         f0 = nf0;
                     }
                 } else {
-                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 64B-aligned, 224 bytes.
+                    // SAFETY: `nn - 32 < 224`, `tail_ptr` is 32B-aligned (offset 32 of align(64)), 224 bytes.
                     unsafe {
                         let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                         f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1165,17 +1203,19 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
         self.injective = inj;
 
         let est_syms = n_sel.saturating_mul(50);
-        self.wide_column = 4 * est_syms > 3 * max_len;
+        self.wide_column = 4usize.saturating_mul(est_syms) > 3usize.saturating_mul(max_len);
         if self.force_column || max_len > 900_000 || self.wide_column {
             self.mode = StreamMode::ColumnDirect;
             self.started_column = true;
             self.scratch.ensure_ll_len(max_len);
-        } else if self.direct_col_nonopen && est_syms * 100 >= max_len * 42 {
+        } else if self.direct_col_nonopen
+            && est_syms.saturating_mul(100) >= max_len.saturating_mul(42)
+        {
             self.mode = StreamMode::ColumnDirect;
             self.started_column = true;
             self.bailed_early = true;
             self.scratch.ensure_ll_len(max_len);
-        } else if est_syms * 100 >= max_len * 32 {
+        } else if est_syms.saturating_mul(100) >= max_len.saturating_mul(32) {
             self.mode = StreamMode::KeepMaxRuns;
             self.started_column = false;
             self.bailed_early = true;

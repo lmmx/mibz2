@@ -25,6 +25,7 @@ use zero_outq_forward_dense_anchor::stream_open::{StreamFinished, StreamMode};
 const CAP: usize = 127;
 const MAX_RUN_SYMS: usize = 21;
 const BM_WORDS: usize = CHUNK_LEN / 64 + 2;
+const _: () = assert!(CHUNK_LEN.is_multiple_of(64) && CHUNK_LEN >= 128);
 
 #[cfg(target_arch = "x86_64")]
 #[derive(Clone, Copy)]
@@ -107,7 +108,8 @@ fn push_batch_ol(pass: &mut StreamPass<'_>, batch: &[u32], injective: bool) {
 /// Isolated `#[inline(never)]` AVX2 bitmap prescan (keeps YMM registers out of the MTF loop).
 ///
 /// # Safety
-/// Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+/// Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`. Uses unaligned `_mm256_loadu_si256`
+/// loads so any alignment of `chunk: &[u8; CHUNK_LEN]` is sound.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
 #[inline(never)]
@@ -120,6 +122,12 @@ unsafe fn prescan_u8_avx2_isolated(
 ) -> usize {
     use std::arch::x86_64::*;
 
+    assert!(
+        len <= CHUNK_LEN - 64,
+        "prescan_u8_avx2_isolated len ({len}) exceeds CHUNK_LEN - 64 ({})",
+        CHUNK_LEN - 64
+    );
+
     let v0 = _mm256_setzero_si256();
     let v_not1 = _mm256_set1_epi8(!1u8 as i8);
     let ptr = chunk.as_ptr();
@@ -127,11 +135,12 @@ unsafe fn prescan_u8_avx2_isolated(
 
     let mut wi = 0usize;
     while wi < n_words {
-        // SAFETY: `wi < ceil(len/64)` and `len <= 4160`, so `wi * 64 + 64 <= CHUNK_LEN`.
+        // SAFETY: `wi < ceil(len/64)` and `len <= CHUNK_LEN - 64`, so `wi * 64 + 64 <= CHUNK_LEN`.
+        // `_mm256_loadu_si256` permits 1-byte alignment of `chunk: &[u8; CHUNK_LEN]`.
         let (l64, o64) = unsafe {
             let p = ptr.add(wi * 64);
-            let x0 = _mm256_load_si256(p as *const __m256i);
-            let x1 = _mm256_load_si256(p.add(32) as *const __m256i);
+            let x0 = _mm256_loadu_si256(p as *const __m256i);
+            let x1 = _mm256_loadu_si256(p.add(32) as *const __m256i);
 
             let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_and_si256(x0, v_not1), v0))
                 as u32 as u64;
@@ -161,6 +170,10 @@ unsafe fn prescan_u8_avx2_isolated(
 
     for &p in patches {
         let idx = p as usize;
+        assert!(
+            idx < len,
+            "patch index ({idx}) out of bounds for chunk len ({len})"
+        );
         let w = idx >> 6;
         let b = 1u64 << (idx & 63);
         lit[w] |= b;
@@ -219,7 +232,8 @@ unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m1
 /// # Safety
 /// Caller guarantees AVX2, `tail` is 32B-aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
-#[inline(always)]
+#[target_feature(enable = "avx2")]
+#[inline]
 unsafe fn mtf_tail_ge32_ymm(
     tail: *mut u8,
     t: usize,
@@ -731,7 +745,7 @@ impl<'a> ZvuOpenSink<'a> {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn - 32 < 224`, `tail_ptr` 64B-aligned with 224 bytes.
+                // SAFETY: `nn - 32 < 224`, `tail_ptr` 32B-aligned (offset 32 of align(64)) with 224 bytes.
                 unsafe {
                     let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -971,7 +985,7 @@ impl<'a> ZvuOpenSink<'a> {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn - 32 < 224`, `tail_ptr` 64B-aligned with 224 bytes.
+                // SAFETY: `nn - 32 < 224`, `tail_ptr` 32B-aligned (offset 32 of align(64)) with 224 bytes.
                 unsafe {
                     let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1163,6 +1177,14 @@ impl<'a> ZvuOpenSink<'a> {
 
         let mut pos = self.scratch.total_rows;
         let max_len = self.max_len;
+        assert!(
+            pos <= max_len && self.scratch.ll.len() >= max_len.saturating_add(16),
+            "ColumnDirect invariant violated: ll.len()={} < max_len+16 ({}) or total_rows={} > max_len ({})",
+            self.scratch.ll.len(),
+            max_len.saturating_add(16),
+            pos,
+            max_len,
+        );
         let ll_ptr = self.scratch.ll.as_mut_ptr();
         let counts = &mut self.scratch.counts;
         let mtf = &mut self.scratch.mtf;
@@ -1201,7 +1223,7 @@ impl<'a> ZvuOpenSink<'a> {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn - 32 < 224`, `tail_ptr` 64B-aligned with 224 bytes.
+                // SAFETY: `nn - 32 < 224`, `tail_ptr` 32B-aligned (offset 32 of align(64)) with 224 bytes.
                 unsafe {
                     let v = mtf_tail_ge32_xmm(tail_ptr, nn - 32, f1);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1386,8 +1408,17 @@ impl<'a> ZvuOpenSink<'a> {
         self.scratch.mtf.carry_bits = 0;
 
         let max_len = self.max_len;
+        assert!(
+            self.scratch.total_rows <= max_len
+                && self.scratch.ll.len() >= max_len.saturating_add(16),
+            "ColumnDirect invariant violated: ll.len()={} < max_len+16 ({}) or total_rows={} > max_len ({})",
+            self.scratch.ll.len(),
+            max_len.saturating_add(16),
+            self.scratch.total_rows,
+            max_len,
+        );
         let ll0 = self.scratch.ll.as_mut_ptr();
-        // SAFETY: `self.scratch.total_rows <= max_len < self.scratch.ll.len()`.
+        // SAFETY: asserted `self.scratch.total_rows <= max_len < max_len + 16 <= self.scratch.ll.len()`.
         let mut ll_ptr = unsafe { ll0.add(self.scratch.total_rows) };
         let ll_end = unsafe { ll0.add(max_len) };
         let counts = &mut self.scratch.counts;
@@ -1431,7 +1462,7 @@ impl<'a> ZvuOpenSink<'a> {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn - 32 < 224`, `tail_ptr` 64B-aligned with 224 bytes.
+                // SAFETY: `nn - 32 < 224`, `tail_ptr` 32B-aligned (offset 32 of align(64)) with 224 bytes.
                 unsafe {
                     let v = mtf_tail_ge32_ymm(tail_ptr, nn - 32, f1, idx);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1465,7 +1496,7 @@ impl<'a> ZvuOpenSink<'a> {
                     let total = (_bzhi_u64(after, t2 as u32) >> tz) as usize;
                     // SAFETY: `ll_ptr >= ll0`.
                     let cur = unsafe { ll_ptr.offset_from(ll0) as usize };
-                    if cur + total > max_len {
+                    if cur.saturating_add(total) > max_len {
                         self.scratch.total_rows = cur;
                         return Err(ErrorKind::BlockTooLong);
                     }
@@ -1525,7 +1556,7 @@ impl<'a> ZvuOpenSink<'a> {
                             let total = _bzhi_u64(bits, span as u32) as usize;
                             // SAFETY: `ll_ptr >= ll0`.
                             let cur = unsafe { ll_ptr.offset_from(ll0) as usize };
-                            if cur + total > max_len {
+                            if cur.saturating_add(total) > max_len {
                                 self.scratch.total_rows = cur;
                                 return Err(ErrorKind::BlockTooLong);
                             }
@@ -1606,19 +1637,19 @@ impl ChunkSink for ZvuOpenSink<'_> {
         self.injective = inj;
 
         let est_syms = n_sel.saturating_mul(50);
-        self.wide_column = 4 * est_syms > 3 * max_len;
+        self.wide_column = 4usize.saturating_mul(est_syms) > 3usize.saturating_mul(max_len);
         if self.force_column || max_len > 900_000 || self.wide_column {
             self.mode = StreamMode::ColumnDirect;
             self.started_column = true;
             self.scratch.ensure_ll_len(max_len);
-        } else if est_syms * 100 >= max_len * 42 {
+        } else if est_syms.saturating_mul(100) >= max_len.saturating_mul(42) {
             // #2436 calibrated upfront ColumnDirect threshold: eliminates maximal+expand on text
             // while preserving 233/233 Open blocks on Wikidata.
             self.mode = StreamMode::ColumnDirect;
             self.started_column = true;
             self.bailed_early = true;
             self.scratch.ensure_ll_len(max_len);
-        } else if est_syms * 100 >= max_len * 32 {
+        } else if est_syms.saturating_mul(100) >= max_len.saturating_mul(32) {
             // Chimeric dense blocks (e.g. text blocks with 32%..42% estimated symbol density):
             // avoid promoting to DirectOpenPass1 and suffering a full Huffman replay.
             self.mode = StreamMode::KeepMaxRuns;
