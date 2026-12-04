@@ -91,3 +91,41 @@ geometric mean with a Student-t 95% interval on the logs.
   `bench/cooperative/bench-cycle-tape-emitter-i9.json`, registration digest
   `a01dfa1030afed27…`). Local 4-vCPU smoke (two rounds at 1 and 4 threads) only checked that
   the arms build, run and agree on the output hash: SMOKE-NOT-EVIDENCE. Not yet run.
+- 2026-12-04: **run and read back: VOID by the frozen rule.** Attempt
+  `bench-cycle-tape-emitter-i9/20261204T200814Z-1ecb9659e8e8` at `1ecb9659` (dispatch condition
+  held: no `src`/`Cargo.*` change from `948f3983`) ran 20:08:14Z-20:15:08Z, exit 0, 4 batches.
+  Final evidence `63a4d883` (bundle sha256 `cace687f…`, checked; `cooperative.py --verify-bundle`
+  accepts). `verify_grid` accepts 500 cells, one output hash `a8830caee5c511a6` (every arm decodes
+  the whole corpus byte-identically). Regime: powersave/EPP balance_performance, turbo on, no
+  throttling, quota unlimited, every batch settled (package 36 °C at batch 0). Effort 285 s of the
+  600 s budget. Scored by `score.py` (`score-20261204T200814Z-1ecb9659e8e8.json`).
+
+  The A/A ratio shipped-b / shipped-a is 1.006, **0.962**, 0.999, 1.010 and 1.004 at 1, 4, 8, 10
+  and 20 threads. 4 threads is outside [0.97, 1.03], so by rule 1 every speed verdict is VOID. The
+  cause is visible in the raw cells: three single-cell spikes of shipped-a at 4 threads (98, 115
+  and 129 ms against about 81 ms, rounds 2, 5 and 8) and two of shipped-b (93, 92 ms); the other
+  rounds agree within about 3%. The vendoring control is inside the band at every thread count.
+
+  Recorded descriptively only, **not a verdict** (paired wall ratio against the mean shipped
+  baseline, 95% interval, rounds faster of 20):
+
+  | threads | chunk8-split16 (E1_W0) | cycletape-packed16 (E2v2_W1) | cycletape RSS ratio | median wall, shipped-a |
+  |---|---|---|---|---|
+  | 1 | 0.957 [0.951, 0.964], 20/20 | 0.899 [0.893, 0.906], 20/20 | 1.022 | 277.9 ms |
+  | 4 | 0.921 [0.886, 0.956], 17/20 | 0.883 [0.847, 0.920], 19/20 | 1.051 | 81.6 ms |
+  | 8 | 0.995 [0.942, 1.051], 11/20 | 0.952 [0.914, 0.993], 16/20 | 1.073 | 46.5 ms |
+  | 10 | 0.995 [0.963, 1.028], 14/20 | 0.998 [0.970, 1.026], 10/20 | 1.072 | 48.3 ms |
+  | 20 | 0.980 [0.968, 0.993], 16/20 | 1.049 [1.038, 1.061], 0/20 | 1.183 | 55.5 ms |
+
+  The shape is what the question anticipated. Cycle-tape's single-worker gain on the i9 (about
+  10%) exceeds the VM's 6%, then shrinks as workers multiply, and turns into a loss at 20 threads.
+  Its peak RSS grows with the worker count (+2% to +18%). The chunk emitter's smaller gain fades by
+  8 threads but stays slightly positive at 20 on less CPU (0.938). None of this is evidence until a
+  valid A/A holds.
+
+  **Variant (c)**, as pre-declared for a VOID A/A: `bench/cooperative/bench-cycle-tape-emitter-i9-rep.json`
+  (registration `f5e3c731c1d51592…`). Identical arms, threads, corpus, arguments, regime and
+  decision rule, with twice the rounds (8 batches of 5, 40 a cell) and a 120 s settle before
+  each batch. `budget_seconds` is 1500; the investigation has spent 285 s of its 2400 s.
+  `score.py` gained `--plan` to read the variant's plan; the rule is unchanged and
+  `test_score.py` still passes. Frozen before its ready tag.
