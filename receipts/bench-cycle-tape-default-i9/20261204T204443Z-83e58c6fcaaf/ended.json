@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-cycle-tape-default-i9/20261204T204443Z-83e58c6fcaaf",
+ "ended_at": "2026-12-04T20:57:14Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cycle-tape-default-i9-20261204T205547Z.log",
+ "outcome": "passed",
+ "pin": "83e58c6fcaafb47ca96ceb7523206593832fb9a0",
+ "recipe": "bench-cycle-tape-default-i9",
+ "schema": 1,
+ "started_at": "2026-12-04T20:44:43Z"
+}
