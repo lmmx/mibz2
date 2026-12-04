@@ -1,0 +1,74 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--u9-u10-i9-transfer",
+  "investigation_budget_seconds": 7200,
+  "note": "Primary panel: pinned Wikidata (12 streams, 431 blocks, 209,700,196 B decoded). decoder-composition--u9-u10-i9-transfer (frozen rule: research/composition-probes/u9-u10-i9-transfer/PROTOCOL.md at this pin). Question: does #2499's U10 (and U9) complete decoder beat shipped decoding in elapsed wall on the i9 at equal total-thread budgets T, and at which T does its VM 1T/par2 gain stop transferring? Arms at ab threads T: mibz2-b3 shipped BzReader::parallel(T-3) (feeder, scanner, caller reserved; sequential below 4) = primary baseline; mibz2-b3-aa its A/A twin; zmcd-u10-b1 / zmcd-u9-b1 the probe's header-routed L3-bounded pool with T-1 workers plus the caller (file read whole and magic scan charged; sequential at 1); mibz2 (parallel(T)) and zmcd-u10 (T workers) the co-primary worker-matched public-argument pair (a T transfers only when both accountings agree). Every run hashes its full output; ab records wall, CPU and peak RSS. roles.candidate is the decoder+harness source: dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples research/fused-scan-mtf research/parallel-bitstream-scan research/composition-probes/u9-u10-i9-transfer/probe research/composition-probes/u9-u10-i9-transfer/corpora holds. Any change is a new experiment.",
+  "roles": {
+    "candidate": "b540b5cb84226201b43f7c66f263f2f08b066e42",
+    "baseline": "e77fb2fdce554ea14c62718e7154f195135557be"
+  },
+  "batches": 3,
+  "rounds_per_batch": 4,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2-b3",
+      "mibz2-b3-aa",
+      "zmcd-u10-b1",
+      "zmcd-u9-b1",
+      "mibz2",
+      "zmcd-u10"
+    ],
+    "threads": [
+      1,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
