@@ -51,6 +51,11 @@
 # logs/workstation-queue-<stamp>.log there when one repository is served, and under
 # ${XDG_STATE_HOME:-~/.local/state}/workstation/logs/ when a list of repositories is.
 #
+# Housing: where ${XDG_CONFIG_HOME:-~/.config}/workstation/housing (or WORKSTATION_HOUSING) selects
+# a container backend, each repository's waiter runs its experiments in it (bench/podman/README.md).
+# A repository whose default branch has no bench/podman/housing.py cannot honour that, so its
+# entries are refused, never run natively instead.
+#
 # Nothing here names a repository: the file is the same in every repository that uses it.
 set -uo pipefail
 
@@ -81,6 +86,10 @@ state_home=${XDG_STATE_HOME:-}
 config_home=${XDG_CONFIG_HOME:-}
 [[ $config_home == /* ]] || config_home=$HOME/.config
 config=$config_home/workstation/repos
+# The housing backend the owner selected (bench/podman/README.md); native when unset.
+housing=${WORKSTATION_HOUSING:-$(sed -n 's/^[[:space:]]*backend[[:space:]]*=[[:space:]]*\([A-Za-z]*\).*/\1/p' \
+  "$config_home/workstation/housing" 2>/dev/null | tail -1)}
+housing=${housing:-native}
 
 # The machine-wide lock, held (fd 9) until this runner exits; its children inherit it.
 lock=$state_home/workstation/queue.lock
@@ -165,6 +174,7 @@ for path in "${repos[@]}"; do
   R_WAITER[i]=$(mktemp /tmp/await-submit.XXXXXX.sh); R_ENTRIES[i]=""; R_TODO[i]=""
 done
 ((multi)) && say "serving ${#R_DIR[@]} of ${#repos[@]} repositories (machine lock $lock)"
+[[ $housing == native ]] || say "housing: $housing (each repository's waiter runs its experiments housed)"
 
 # Read repository i's queue and waiter afresh from its origin's default branch.
 read_queue() {
@@ -239,6 +249,11 @@ run_one() {
   [[ -n ${pending[$i]:-} ]] && had_pending=1
   grep -Fxq "$entry" <<<"${pending[$i]:-}" && was_pending=1
   say "== $(label "$i")$recipe ($branch)"
+  if [[ $housing != native ]] && ! git -C "${R_DIR[i]}" cat-file -e "origin/${R_BRANCH[i]}:bench/podman/housing.py" 2>/dev/null; then
+    say "$(label "$i")REFUSED: housing '$housing' is selected but ${R_NAME[i]}'s ${R_BRANCH[i]} has no bench/podman/housing.py; not run natively"
+    summary+=("$(label "$i")$recipe: refused: housing unsupported")
+    return 1
+  fi
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
   WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?

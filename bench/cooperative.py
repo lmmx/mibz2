@@ -13,6 +13,13 @@ plan, identity and every batch record. bench/submit.sh decides batch-NNNN.json v
 evidence.json from that file, on every submission path. Lost local progress is reconstructed
 from the archived batch bundles (`--recover`), never by measuring again.
 This runner produces no production acceptance or release verdict.
+
+Housed mode (WORKSTATION_HOUSING_STAGING, set by bench/await-submit.sh under the Podman
+housing, bench/podman/README.md): this driver is the trusted default-branch copy running on the
+host; preparation and measurement run inside the housing container (bench/podman/coop_inner.py)
+and everything else (batch state, inflight/resumable/complete markers, bundles, submission)
+stays here. The housing regime joins the attempt's identity, so a resumed attempt under another
+regime is refused rather than pooled.
 """
 
 import argparse
@@ -83,6 +90,25 @@ def measure_module():
         raise ValueError(f"measure plans need bench/coop_measure.py: {exc}") from None
 
 
+def housing():
+    """The housing container link in housed mode, else None."""
+    staging = os.environ.get("WORKSTATION_HOUSING_STAGING")
+    if not staging:
+        return None
+    return _load("housing", HERE / "podman" / "housing.py").Housed(staging)
+
+
+# Where git and submission run: the current checkout natively; under the housing the trusted host
+# checkout (never the exact-pin clone, whose .git the container can write).
+GIT_CWD = None
+
+
+def relative_plan(plan_path):
+    """The plan's path inside the source checkout (the container sees the same tree)."""
+    p = Path(plan_path)
+    return str(p.resolve().relative_to(Path.cwd().resolve()) if p.is_absolute() else p)
+
+
 def registration_digest(plan):
     return digest(json.dumps(plan, sort_keys=True).encode())
 
@@ -123,7 +149,16 @@ def _validate_commands(plan, legacy):
         raise ValueError("commands plans register their stdout_sha256")
 
 
-def validate(plan):
+def pin_bytes(name, housed):
+    """A registered input's bytes; under the housing only a regular file inside the source."""
+    p = Path(name)
+    if housed is not None:
+        if p.is_absolute() or ".." in p.parts or p.is_symlink() or not p.is_file():
+            raise ValueError(f"registered input {name} is not a regular file of the pin")
+    return p.read_bytes()
+
+
+def validate(plan, housed=None):
     if schema(plan) == 1:
         if plan["purpose"] not in ("protocol-demo", "diagnostic"):
             raise ValueError("only prospectively balanced diagnostics are supported")
@@ -142,7 +177,7 @@ def validate(plan):
         else:
             measure_module()
     for name, expected in plan.get("files", {}).items():
-        if digest(Path(name).read_bytes()) != expected:
+        if digest(pin_bytes(name, housed)) != expected:
             raise ValueError(f"changed input/build: {name}")
 
 
@@ -197,7 +232,7 @@ def verify(state, plan, identity):
     return rows
 
 
-def host_identity(plan, pin):
+def host_identity(plan, pin, housed=None, plan_path=None):
     identity = {
         "pin": pin,
         "registration": registration_digest(plan),
@@ -207,6 +242,14 @@ def host_identity(plan, pin):
         "affinity": sorted(os.sched_getaffinity(0)),
         "python": sys.version,
     }
+    if housed is not None:
+        # the container's view: its affinity and executables, and the housing regime itself
+        facts = housed.facts(relative_plan(plan_path), registration_digest(plan))
+        identity["affinity"] = facts["affinity"]
+        identity["housing"] = housed.regime_identity()
+        if "commands" in plan:
+            identity["executables"] = facts["executables"]
+        return identity
     if "commands" in plan:
         identity["executables"] = {
             arm: digest(Path(shutil.which(command[0]) or command[0]).read_bytes())
@@ -245,7 +288,9 @@ def batch_receipt(row, plan, attempt, occupancy):
     return rec
 
 
-def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root=Path("target")):
+def publish_batch(
+    state, plan, identity, row, attempt, recipe, prepared_at, root=Path("target"), housed=None
+):
     """Archive one bundle (partial: its own batch; final: everything) and submit it."""
     index = row["index"]
     final = index + 1 == plan["batches"] and not row.get("overran")
@@ -275,6 +320,8 @@ def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root
         else ("OVERRAN batch_seconds; partial evidence only" if row.get("overran") else "PARTIAL balanced batch")
     )
     (bundle / "outcome.txt").write_text(f"{outcome}; no acceptance verdict\n")
+    if housed is not None:
+        (bundle / "housing.json").write_text(json.dumps(housed.regime(), indent=1, sort_keys=True))
     if final:
         verify(bundle, plan, identity)
         (bundle / "roles.json").write_text(json.dumps(roles(plan, identity["pin"]), sort_keys=True))
@@ -282,13 +329,24 @@ def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root
     (bundle / "batch_receipt.json").write_text(
         json.dumps(batch_receipt(row, plan, attempt, occupancy), sort_keys=True)
     )
+    if housed is not None:
+        # the toolchain as the container saw it, so bundle.sh never runs rustup or cargo here
+        # (they would read the pin's toolchain file); commits.txt is already written
+        (bundle / "toolchain.txt").write_text(housed.toolchain_record())
     subprocess.run(["bash", str(HERE / "bundle.sh"), str(bundle)], check=True)
     env = {**os.environ, "WORKSTATION_ATTEMPT": attempt}
-    subprocess.run(["bash", str(HERE / "submit.sh"), f"{bundle}.tar.gz"], env=env, check=True)
+    subprocess.run(
+        ["bash", str(HERE / "submit.sh"), f"{bundle.resolve()}.tar.gz"], env=env, check=True, cwd=GIT_CWD
+    )
 
 
-def measure(plan, index, spent, started):
+def measure(plan, index, spent, started, housed=None, plan_path=None):
     """One registered batch's samples (and regime facts for measure plans)."""
+    if housed is not None:
+        remaining = plan["budget_seconds"] - spent - (time.monotonic() - started)
+        if remaining <= 0:
+            raise ValueError("cumulative budget exhausted")
+        return housed.measure(relative_plan(plan_path), registration_digest(plan), index, remaining)
     if "measure" in plan:
         remaining = plan["budget_seconds"] - spent - (time.monotonic() - started)
         if remaining <= 0:
@@ -318,9 +376,19 @@ def measure(plan, index, spent, started):
     return [run(arm) for arm in plan["order"] * plan["rounds_per_batch"]], None
 
 
+def load_plan(plan_path, housed):
+    if housed is not None and (plan_path.is_symlink() or not plan_path.is_file()):
+        raise ValueError(f"{plan_path} is not a regular file of the pin")
+    return json.loads(plan_path.read_text())
+
+
 def step(plan_path, state, pin, publish=True, attempt=None):
-    plan = json.loads(plan_path.read_text())
-    validate(plan)
+    global GIT_CWD
+    housed = housing()
+    if housed is not None:
+        GIT_CWD = housed.repo
+    plan = load_plan(plan_path, housed)
+    validate(plan, housed)
     attempt = attempt or os.environ.get("WORKSTATION_ATTEMPT")
     recipe = plan_path.stem
     if publish:
@@ -328,10 +396,14 @@ def step(plan_path, state, pin, publish=True, attempt=None):
             raise ValueError("cooperative publication needs the attempt (WORKSTATION_ATTEMPT)")
         if attempt_stamp(attempt)[0] != recipe:
             raise ValueError(f"attempt {attempt} is not of recipe {recipe}")
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    if housed is not None:
+        # (the exact-pin clone the host made; no git in a .git the container can write)
+        head = housed.spec["pin"]
+    else:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     if head != pin:
         raise ValueError("source pin changed")
-    identity = host_identity(plan, pin)
+    identity = host_identity(plan, pin, housed, plan_path)
     state.mkdir(parents=True, exist_ok=True)
     registration = state / "identity.json"
     fresh = not registration.exists()
@@ -370,6 +442,8 @@ def step(plan_path, state, pin, publish=True, attempt=None):
         # the batch stays resumable (at batch 0 as at any later batch): a transient build
         # failure is retried by a later step, never measured as anything
         prepare = getattr(measure_module(), "prepare_batch", None)  # (a fixture may have none)
+        if housed is not None:  # the pin's own procedure decides, inside the container
+            prepare = lambda plan: housed.prepare(relative_plan(plan_path), registration_digest(plan))  # noqa: E731
         if prepare is not None:
             try:
                 prepare(plan)
@@ -383,7 +457,7 @@ def step(plan_path, state, pin, publish=True, attempt=None):
     spent = sum(r["effort_seconds"] for r in rows)
     active_started_at = utc()
     started = time.monotonic()
-    samples, machine = measure(plan, index, spent, started)
+    samples, machine = measure(plan, index, spent, started, housed, plan_path)
     effort = time.monotonic() - started
     if spent + effort > plan["budget_seconds"]:
         raise ValueError("cumulative budget exhausted")
@@ -411,7 +485,8 @@ def step(plan_path, state, pin, publish=True, attempt=None):
     # Archive before permitting another batch. A lost publication is recovery,
     # never a fresh run. Partial bundles carry no final evidence receipt.
     if publish:
-        publish_batch(state, plan, identity, row, attempt, recipe, prepared_at)
+        root = Path(housed.staging) / "published" if housed is not None else Path("target")
+        publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root, housed=housed)
     (state / "inflight").unlink()
     if row.get("overran"):
         print(f"cooperative: batch {index:04d} overran batch_seconds; attempt ended", file=sys.stderr)
@@ -437,19 +512,22 @@ def archived_batches(attempt, ref="refs/remotes/origin/evidence"):
     branch yet holds none."""
     remote = os.environ.get("EVIDENCE_REMOTE", "origin")
     head = subprocess.run(
-        ["git", "ls-remote", remote, "refs/heads/evidence"], capture_output=True, text=True, check=False
+        ["git", "ls-remote", remote, "refs/heads/evidence"],
+        capture_output=True, text=True, check=False, cwd=GIT_CWD,
     )
     if head.returncode:
         raise ValueError(f"cannot read {remote}'s evidence branch; archived progress unknown")
     if not head.stdout.strip():
         return 0
     fetched = subprocess.run(
-        ["git", "fetch", "-q", remote, f"+refs/heads/evidence:{ref}"], capture_output=True, check=False
+        ["git", "fetch", "-q", remote, f"+refs/heads/evidence:{ref}"],
+        capture_output=True, check=False, cwd=GIT_CWD,
     )
     if fetched.returncode:
         raise ValueError(f"cannot fetch {remote}'s evidence branch; archived progress unknown")
     p = subprocess.run(
-        ["git", "ls-tree", "--name-only", ref, f"receipts/{attempt}/"], capture_output=True, text=True, check=False
+        ["git", "ls-tree", "--name-only", ref, f"receipts/{attempt}/"],
+        capture_output=True, text=True, check=False, cwd=GIT_CWD,
     )
     if p.returncode:
         raise ValueError(f"cannot list {ref}; archived progress unknown")
@@ -457,7 +535,7 @@ def archived_batches(attempt, ref="refs/remotes/origin/evidence"):
 
 
 def _git(*args, binary=False):
-    p = subprocess.run(["git", *args], capture_output=True, check=False)
+    p = subprocess.run(["git", *args], capture_output=True, check=False, cwd=GIT_CWD)
     if p.returncode:
         raise ValueError(f"git {' '.join(args[:2])} failed: {p.stderr.decode(errors='replace').strip()[:200]}")
     return p.stdout if binary else p.stdout.decode()
@@ -471,12 +549,17 @@ def recover(plan_path, state, pin, attempt, ref="refs/remotes/origin/evidence", 
     recorded host regime must be this machine's now. Batches resume at the next index with the
     original cumulative effort; anything that does not re-establish exactly is refused (the
     attempt stays recovery-required)."""
-    plan = json.loads(plan_path.read_text())
-    validate(plan)
-    identity = host_identity(plan, pin)
+    global GIT_CWD
+    housed = housing()
+    if housed is not None:
+        GIT_CWD = housed.repo
+    plan = load_plan(plan_path, housed)
+    validate(plan, housed)
+    identity = host_identity(plan, pin, housed, plan_path)
     if fetch:
         subprocess.run(
-            ["git", "fetch", "-q", "origin", f"+refs/heads/evidence:{ref}"], capture_output=True, check=False
+            ["git", "fetch", "-q", "origin", f"+refs/heads/evidence:{ref}"],
+            capture_output=True, check=False, cwd=GIT_CWD,
         )
     base = f"receipts/{attempt}"
     names = _git("ls-tree", "--name-only", f"{ref}:{base}").split()

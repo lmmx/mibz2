@@ -187,6 +187,21 @@ samples for the existing paired-ratio scoring; it gives no verdict. Prepared pla
 yet recipes live under `bench/cooperative/plans/` (validated by `bench/test_coop_measure.py`);
 `make_fake_ab` there is the stand-in harness for `cooperative.py`'s hook fixture.
 
+## 7a. Housed execution (optional)
+
+Under the owner's Podman housing ([bench/podman/README.md](../podman/README.md)) the driver that
+runs is the trusted default-branch snapshot, on the host, with `WORKSTATION_HOUSING_STAGING`
+set, in the exact-pin clone's read-only working tree (read only as data); its git operations and
+submission run in the workstation checkout, which is never checked out at the pin. Only `prepare_batch`, `measure_batch` (or the registered commands) and the identity facts
+(affinity, executable digests) run inside the container, through `bench/podman/coop_inner.py`,
+which uses the pin's `bench/coop_measure.py` as the measurement procedure exactly as a native run
+would. Every state transition of §4-§6 (batch records, `inflight`, `resumable`, `complete`,
+bundles, receipts, recovery) is the host driver's and is unchanged. The identity gains a
+`housing` object (backend, image id, memory and swap bytes, PID limit, mount targets and modes),
+so a resumed or recovered attempt under another regime is refused (§6), and every housed bundle
+carries `housing.json`. The runner commit is recorded per batch but is not identity: the default
+branch may advance between batches.
+
 ## 8. Work packages (claims), owned paths and interfaces
 
 | claim | owns | provides | consumes |

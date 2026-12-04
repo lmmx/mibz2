@@ -48,6 +48,14 @@
 # may still try to post its notice on a retired issue: the waiter gives it a stand-in for gh
 # that captures that post instead, and turns it into the attempt's evidence.json, checked
 # against the bundle's digest on the evidence branch.
+# Housing (bench/podman/README.md): where the owner's ${XDG_CONFIG_HOME:-~/.config}/workstation/
+# housing selects `backend = podman`, the exact pin's code runs only inside a rootless Podman
+# container (bench/podman/housing.py, read from origin's default branch with the rest of the
+# trusted runner, never from the pin): atomic recipes as `just <recipe>` in the container, then
+# the trusted submit.sh archives the one bundle; cooperative recipes through the trusted driver,
+# whose preparation and measurement alone run in the container. The housing is prepared and
+# verified before the ran/ marker and before any receipt, so a refusal consumes nothing; it never
+# falls back to native execution. Unset (or WORKSTATION_HOUSING=native), runs are native as before.
 # A repository that still declares "# channel: N" (an issue for notices) also gets a short
 # start and failure notice there, as before; mibz2 declares none. AWAIT_SUBMIT_NOTICES=0 turns
 # notices and receipts off.
@@ -108,7 +116,8 @@ repo=${EVIDENCE_REPO:-$(queue_meta repo)}
 channel=${EVIDENCE_CHANNEL:-$(queue_meta channel)}
 receipts=$(queue_meta receipts)
 [[ ${AWAIT_SUBMIT_NOTICES:-1} == 1 ]] || receipts=""
-cleanup_tmp() { rm -f "${receipt_sh:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"; }
+cleanup_tmp() { rm -f "${receipt_sh:-}" "${housing_py:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"
+  [[ -z ${runner_dir:-} ]] || rm -rf "$runner_dir"; }
 trap cleanup_tmp EXIT
 # bench/receipt.sh from origin's default branch (else this checkout's), copied now, before the
 # ready commit is checked out
@@ -118,6 +127,32 @@ if [[ $receipts == evidence ]]; then
   git show "$def_branch:bench/receipt.sh" > "$receipt_sh" 2>/dev/null \
     || cp bench/receipt.sh "$receipt_sh" 2>/dev/null \
     || { say "no bench/receipt.sh on $def_branch or here: receipts are off for this run"; receipts=""; }
+fi
+
+# The housing backend, decided now by origin's default branch's housing.py (never the pin's).
+# The trusted runner snapshot (that branch's bench/ and lifecycle module) is taken now too, so
+# nothing the pin's checkout brings is run on the host under the housing.
+housing=native; housing_py=""; runner_dir=""; runner_commit=""
+housing_conf=${XDG_CONFIG_HOME:-}; [[ $housing_conf == /* ]] || housing_conf=$HOME/.config
+housing_conf=$housing_conf/workstation/housing
+if git cat-file -e "$def_branch:bench/podman/housing.py" 2>/dev/null; then
+  housing_py=$(mktemp /tmp/housing.XXXXXX.py)
+  git show "$def_branch:bench/podman/housing.py" > "$housing_py" \
+    && housing=$(python3 -I "$housing_py" mode) \
+    || { echo "REFUSED: the workstation housing configuration is unreadable or malformed; nothing was run"; exit 5; }
+else
+  # (a default branch without housing support: refuse rather than run natively when the owner
+  # asked for a container)
+  b=${WORKSTATION_HOUSING:-$(sed -n 's/^[[:space:]]*backend[[:space:]]*=[[:space:]]*\([A-Za-z]*\).*/\1/p' "$housing_conf" 2>/dev/null | tail -1)}
+  [[ ${b:-native} == native ]] \
+    || { echo "REFUSED: the housing selects '$b', which $def_branch's await-submit.sh cannot provide; nothing was run natively"; exit 5; }
+fi
+if [[ $housing == podman ]]; then
+  runner_dir=$(mktemp -d /tmp/housing-runner.XXXXXX)
+  runner_commit=$(git rev-parse "$def_branch")
+  git archive "$def_branch" bench frontier/tools/experiment_lifecycle.py | tar -x -C "$runner_dir" \
+    || { echo "REFUSED: could not snapshot the trusted runner at $def_branch; nothing was run"; exit 5; }
+  say "housing: podman; trusted runner $def_branch at ${runner_commit:0:12}"
 fi
 
 # Post a notice on a repository's declared notice issue (only where it still declares one; best
@@ -191,9 +226,13 @@ fi
 git fetch origin "$branch" || finish "REFUSED: could not fetch $branch" 5
 git merge-base --is-ancestor "$ready" "origin/$branch" 2>/dev/null \
   || finish "REFUSED: the ready commit $ready is not on $branch; nothing was run" 5
-git checkout --quiet --detach "$ready" || finish "REFUSED: could not check out $ready" 5
-head=$(git rev-parse HEAD)
-[[ "$head" == "$ready" ]] || finish "REFUSED: HEAD is $head, not the ready commit $ready; nothing was run" 5
+# Housed, the pin is never checked out here: the host checkout stays as it is (no host tool can
+# then read the pin's configuration), and the housing makes its own exact-pin clone.
+if [[ $housing == native ]]; then
+  git checkout --quiet --detach "$ready" || finish "REFUSED: could not check out $ready" 5
+  head=$(git rev-parse HEAD)
+  [[ "$head" == "$ready" ]] || finish "REFUSED: HEAD is $head, not the ready commit $ready; nothing was run" 5
+fi
 
 # HOLD once more, just before the run.
 refs=$(query) || finish "REFUSED: unknown origin state before dispatch" 5
@@ -218,11 +257,43 @@ if ! { [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && flock -n "$WORKSTATION_LOCK
   echo "pid $$, await-submit.sh $recipe, since $(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$lock"
   export WORKSTATION_LOCK_FD=9
 fi
+# A housing container still present while the machine lock is held is an orphan of a killed
+# waiter: remove it before anything else uses the machine, natively or housed (best effort).
+if [[ -n $housing_py ]] && command -v "${WORKSTATION_PODMAN:-podman}" > /dev/null 2>&1; then
+  python3 -I "$housing_py" orphans || true
+fi
 # At most once per recipe and commit on this machine (mkdir is atomic).
 mark=$state/ran/$recipe-$ready
 cooperative=0
 plan=bench/cooperative/$recipe.json
-[[ -f $plan && -f bench/cooperative.py ]] && cooperative=1
+if [[ $housing == native ]]; then
+  [[ -f $plan && -f bench/cooperative.py ]] && cooperative=1
+else
+  git cat-file -e "$ready:$plan" 2>/dev/null && git cat-file -e "$ready:bench/cooperative.py" 2>/dev/null \
+    && cooperative=1
+fi
+# Housed children run in the background and are waited for, so a SIGTERM, SIGINT or SIGHUP to
+# this waiter reaches them now (and removes their container), not once they have finished.
+housed() {
+  "$@" &
+  local pid=$! rc
+  trap 'kill -TERM "$pid" 2>/dev/null' TERM INT HUP
+  wait "$pid"; rc=$?
+  while kill -0 "$pid" 2>/dev/null; do wait "$pid"; rc=$?; done
+  trap - TERM INT HUP
+  return "$rc"
+}
+# Housed: establish and verify the container before anything is marked or published, so a
+# refusal here consumes nothing (and is retried at a later dispatch, like an unready entry).
+staging=""
+if [[ $housing == podman ]]; then
+  [[ -e $mark && ! -f $mark/resumable ]] \
+    && finish "REFUSED: $recipe at $ready already ran on this machine ($mark); nothing was run" 5
+  staging=$state/housing/$recipe-$ready
+  python3 -I "$runner_dir/bench/podman/housing.py" prepare --repo "$PWD" --recipe "$recipe" \
+      --pin "$ready" --runner "$runner_dir" --runner-commit "$runner_commit" --staging "$staging" \
+    || finish "REFUSED: the podman housing could not be established (above); nothing was run" 5
+fi
 resuming=0
 if ! mkdir "$mark" 2>/dev/null; then
   if ((cooperative)) && [[ -f $mark/resumable ]]; then
@@ -323,13 +394,47 @@ end_receipt() {  # <exit status>
 if ((cooperative)); then
   [[ -n $attempt && $receipts == evidence ]] || finish "REFUSED: cooperative execution needs durable start receipt" 5
   ((${#args[@]} == 0)) || finish "REFUSED: cooperative arguments belong in the immutable plan" 5
-  python3 bench/cooperative.py "$plan" "$mark/batches" "$ready"
+  if [[ $housing == podman ]]; then
+    # the trusted driver, in the exact-pin clone's read-only working tree (data only)
+    housed env -C "$staging/src" WORKSTATION_HOUSING_STAGING="$staging" \
+      python3 "$runner_dir/bench/cooperative.py" "$plan" "$mark/batches" "$ready"
+  else
+    python3 bench/cooperative.py "$plan" "$mark/batches" "$ready"
+  fi
   rc=$?
   if ((rc == 75)) && [[ -f $mark/resumable ]]; then
     finish "YIELDED: complete archived balanced batch; same exact attempt resumes" 75
   fi
   end_receipt "$rc"
+  [[ -z $staging ]] || python3 -I "$runner_dir/bench/podman/housing.py" cleanup --staging "$staging"
   finish "cooperative demonstration ended with $rc" "$rc"
+fi
+
+if [[ $housing == podman ]]; then
+  # The recipe in the container; its one bundle collected from the target mount, given
+  # housing.json, and archived by the trusted submit.sh (as `just submit` would at the pin).
+  say "running housed: just $recipe${args[*]:+ ${args[*]}}"
+  before=$(mktemp); ls "$staging"/target/*/*.tar.gz > "$before" 2>/dev/null
+  housed python3 -I "$runner_dir/bench/podman/housing.py" run --staging "$staging" \
+    --env SUBMIT_BUNDLES=/out/submit-bundles -- just "$recipe" "${args[@]}"
+  status=$?
+  submitted=0
+  if bundle=$(python3 -I "$runner_dir/bench/podman/housing.py" collect --staging "$staging" --before "$before"); then
+    if WORKSTATION_RECEIPT_SH=${receipt_sh:-} bash "$runner_dir/bench/submit.sh" "$bundle"; then
+      submitted=1
+    else
+      say "not fully submitted (the bundle is kept; it may already be archived). Retry with: ${attempt:+WORKSTATION_ATTEMPT=$attempt }just submit-bundle $bundle"
+      ((status)) || status=1
+    fi
+  else
+    say "the housed recipe's bundle could not be collected (above); nothing was submitted; $staging is kept"
+    ((status)) || status=1
+  fi
+  rm -f "$before"
+  end_receipt "$status"
+  ((submitted == 0)) || python3 -I "$runner_dir/bench/podman/housing.py" cleanup --staging "$staging"
+  ((status == 0)) && finish "RUN DONE: housed just $recipe exited 0" 0
+  finish "RUN FAILED: housed just $recipe exited $status" 1
 fi
 
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
