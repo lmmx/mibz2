@@ -1,0 +1,264 @@
+diff --git a/src/open.rs b/src/open.rs
+index 98fad145f6..c7f1f33443 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -1672,6 +1672,9 @@ mod outq;
+ #[cfg(test)]
+ mod checks;
+ 
++#[cfg(test)]
++mod dict_census;
++
+ #[cfg(test)]
+ mod b5;
+ 
+diff --git a/src/open/endpoint.rs b/src/open/endpoint.rs
+index ecd1457c45..1855708df8 100644
+--- a/src/open/endpoint.rs
++++ b/src/open/endpoint.rs
+@@ -338,6 +338,21 @@ impl<L: Links> Elim<'_, L> {
+             return left;
+         }
+         let id = ((self.top - self.base) / RULE) as u32 + 257;
++        #[cfg(test)]
++        JOIN_TALLY.with(|t| {
++            let mut t = t.borrow_mut();
++            let key = (u64::from(left & ID_MASK) << 32) | u64::from(right & ID_MASK);
++            t.0[0] += 1;
++            if !t.1.insert(key) {
++                t.0[1] += 1;
++                if (left >> ID_BITS) + (right >> ID_BITS) >= INLINE as u32 {
++                    t.0[2] += 1;
++                }
++            }
++            if (left >> ID_BITS) + (right >> ID_BITS) >= INLINE as u32 {
++                t.0[3] += 1;
++            }
++        });
+         let (left_len, right_len) = (left >> ID_BITS, right >> ID_BITS);
+         let (left, right) = (left & ID_MASK, right & ID_MASK);
+         let len = if left_len < SATURATED && right_len < SATURATED {
+@@ -510,6 +525,38 @@ impl<L: Links> Elim<'_, L> {
+     }
+ }
+ 
++/// (test only) the dictionary's tallies: 0 pair hits, 1 pair misses, 2 of them long,
++/// 3 contents hits, 4 long hits memoized, 5 long hits kept (orphan expansions), 6 their bytes,
++/// 7 orphans whose (rule, byte) key was seen before in the block, 8 their bytes, 9 new codes
++/// whose key was seen before
++#[cfg(test)]
++#[derive(Default)]
++pub(super) struct DictTally {
++    pub(super) v: [u64; 10],
++    pub(super) keys: std::collections::HashSet<u32>,
++}
++#[cfg(test)]
++impl std::ops::Index<usize> for DictTally {
++    type Output = u64;
++    fn index(&self, i: usize) -> &u64 {
++        &self.v[i]
++    }
++}
++#[cfg(test)]
++impl std::ops::IndexMut<usize> for DictTally {
++    fn index_mut(&mut self, i: usize) -> &mut u64 {
++        &mut self.v[i]
++    }
++}
++#[cfg(test)]
++thread_local! {
++    /// (test only) joins: 0 all, 1 repeating an earlier (left, right) pair of the block, 2 of
++    /// them long, 3 long joins
++    pub(super) static JOIN_TALLY: std::cell::RefCell<([u64; 4], std::collections::HashSet<u64>)> =
++        std::cell::RefCell::new(Default::default());
++    pub(super) static DICT_TALLY: std::cell::RefCell<DictTally> = std::cell::RefCell::new(DictTally::default());
++}
++
+ /// Two direct-mapped tables in the dead edge arena. The first compares both
+ /// the rule id and the retained byte. The second compares the word itself.
+ struct Dictionary<'a> {
+@@ -530,11 +577,22 @@ impl Dictionary<'_> {
+         let key = (id << 8) | u32::from(byte);
+         let slot = 2 * (key.wrapping_mul(0x9e37_79b9) >> 22) as usize;
+         if !self.pairs.is_empty() && self.pairs[slot] == key {
++            #[cfg(test)]
++            DICT_TALLY.with(|t| t.borrow_mut()[0] += 1);
+             return self.pairs[slot + 1];
+         }
+ 
+         let start = self.spelling.len();
+         let memoized = handle >> ID_BITS >= INLINE as u32 && e.a[e.rule(id) + 3] != u32::MAX;
++        #[cfg(test)]
++        let seen_key = DICT_TALLY.with(|t| {
++            let mut t = t.borrow_mut();
++            t[1] += 1;
++            if handle >> ID_BITS >= INLINE as u32 {
++                t[2] += 1;
++            }
++            !t.keys.insert(key)
++        });
+         let (entry, len) = e.inline_word(handle, byte, self.stack, self.spelling);
+         if self.contents.is_empty() {
+             return self.insert(entry, len);
+@@ -553,6 +611,28 @@ impl Dictionary<'_> {
+             } else {
+                 self.inline16[old] == entry
+             };
++        #[cfg(test)]
++        DICT_TALLY.with(|t| {
++            let mut t = t.borrow_mut();
++            let spelled = (self.spelling.len() - start) as u64;
++            if same {
++                t[3] += 1;
++                if len == LONG {
++                    if memoized {
++                        t[4] += 1;
++                    } else {
++                        t[5] += 1;
++                        t[6] += spelled - 1;
++                        if seen_key {
++                            t[7] += 1;
++                            t[8] += spelled - 1;
++                        }
++                    }
++                }
++            } else if seen_key {
++                t[9] += 1;
++            }
++        });
+         let code = if same {
+             // Fresh child memo entries may point into this expansion. Preserve
+             // those bytes until the arena is retired.
+diff --git a/src/open/dict_census.rs b/src/open/dict_census.rs
+new file mode 100644
+index 0000000000..69e3823c32
+--- /dev/null
++++ b/src/open/dict_census.rs
+@@ -0,0 +1,127 @@
++//! Research only (test, ignored): the open kernel's A6b word dictionary against an exact
++//! unique table. `Dictionary` (src/open/endpoint.rs) dedups words through a 4096-slot
++//! direct-mapped `contents` table, so a collision mints a duplicate code; Knuth's unique
++//! table (TAOCP 7.1.4) is exact and only the memo cache may forget. This census measures, on
++//! real blocks, how many codes are duplicates of an earlier code's word, and how many
++//! table and spelling bytes an exact table would save.
++//!
++//! `MIBZ2_DICT_CENSUS=corpora/wikidata.bz2 cargo test --release --lib dict_census -- --ignored --nocapture`
++use super::*;
++use crate::stream::{Event, Scanner, SliceSource};
++use crate::{mtf, Kernels};
++use std::collections::HashMap;
++
++#[test]
++#[ignore]
++fn dict_census() {
++    let Ok(path) = std::env::var("MIBZ2_DICT_CENSUS") else {
++        return;
++    };
++    let data = std::fs::read(&path).unwrap();
++    let k = Kernels::detect();
++    let mut sc = Scanner::new(SliceSource(&data));
++    let (mut syms, mut ll, mut counts) = (Vec::new(), Vec::new(), [0u32; 256]);
++    let mut kernel = Kernel::default();
++    let mut out = Vec::new();
++    println!(
++        "blk\tn\twords\tcodes\tdistinct\tdup\tdup_long\tlong_codes\tlong_bytes\tlong_bytes_exact\tspelling\tbands\tband_refs_dup\tinline_hist"
++    );
++    let (mut blk, mut opened) = (0usize, 0usize);
++    let mut tot = [0u64; 10];
++    while let Event::Block { symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
++        mtf::mtf(&b, &mut ll, &mut counts, k).unwrap();
++        let n = ll.len();
++        let p = b.orig_ptr;
++        let r = crate::runs::Runs::of_column(&ll);
++        let recs = r.records();
++        blk += 1;
++        syms = b.syms;
++        let Some(cap) = OpenCellsOf::<false>::cap(recs.len(), n, p) else {
++            continue;
++        };
++        if cap.m != u32::MAX
++            && !crate::cells::lazy_counts_admit(recs.len(), n)
++            && !within_cap(recs, p, LIMIT, cap)
++        {
++            continue;
++        }
++        out.clear();
++        super::endpoint::DICT_TALLY.with(|t| t.borrow_mut().keys.clear());
++        super::endpoint::JOIN_TALLY.with(|t| t.borrow_mut().1.clear());
++        let Some(stats) = kernel.try_run::<true, true>(recs, n, p, LIMIT, cap, &mut out) else {
++            continue;
++        };
++        opened += 1;
++        // exact unique table over the codes minted this block (256.. are words)
++        let mut first: HashMap<&[u8], u32> = HashMap::new();
++        let (mut dup, mut dup_long, mut long_codes, mut long_bytes, mut long_exact) =
++            (0u64, 0u64, 0u64, 0u64, 0u64);
++        let mut is_dup = vec![false; kernel.lens.len()];
++        for c in 256..kernel.lens.len() {
++            let len = kernel.lens[c];
++            let w: &[u8] = if len == LONG {
++                long_word(&kernel.inline16[c], &kernel.spelling)
++            } else {
++                &kernel.inline16[c][..len as usize]
++            };
++            if len == LONG {
++                long_codes += 1;
++                long_bytes += w.len() as u64;
++            }
++            if first.contains_key(w) {
++                dup += 1;
++                is_dup[c] = true;
++                if len == LONG {
++                    dup_long += 1;
++                }
++            } else {
++                first.insert(w, c as u32);
++                if len == LONG {
++                    long_exact += w.len() as u64;
++                }
++            }
++        }
++        let codes = (kernel.lens.len() - 256) as u64;
++        let distinct = codes - dup;
++        // band references to duplicate codes
++        let mut refs_dup = 0u64;
++        for band in &kernel.bands {
++            let c = band.code() as usize;
++            if c < is_dup.len() && is_dup[c] {
++                refs_dup += 1;
++            }
++        }
++        println!(
++            "{blk}\t{n}\t{}\t{codes}\t{distinct}\t{dup}\t{dup_long}\t{long_codes}\t{long_bytes}\t{long_exact}\t{}\t{}\t{refs_dup}",
++            stats.words,
++            kernel.spelling.len(),
++            kernel.bands.len()
++        );
++        for (t, v) in tot.iter_mut().zip([
++            codes,
++            distinct,
++            dup,
++            dup_long,
++            long_codes,
++            long_bytes,
++            long_exact,
++            kernel.spelling.len() as u64,
++            kernel.bands.len() as u64,
++            refs_dup,
++        ]) {
++            *t += v;
++        }
++    }
++    println!("# blocks {blk} opened {opened}");
++    super::endpoint::JOIN_TALLY.with(|t| {
++        let t = t.borrow();
++        println!("# joins all {} repeated_pair {} repeated_long {} long {}", t.0[0], t.0[1], t.0[2], t.0[3]);
++    });
++    super::endpoint::DICT_TALLY.with(|t| {
++        let t = t.borrow();
++        println!("# tally pair_hits {} pair_misses {} misses_long {} contents_hits {} long_hits_memoized {} orphans {} orphan_bytes {} orphans_seen_key {} orphan_bytes_seen_key {} new_codes_seen_key {}",
++            t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9]);
++    });
++    println!("# totals codes {} distinct {} dup {} dup_long {} long_codes {} long_bytes {} long_bytes_exact {} spelling {} bands {} band_refs_dup {}",
++        tot[0], tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7], tot[8], tot[9]);
++}
