@@ -34,9 +34,14 @@ C3. Required inputs work: the exact-pin source is readable at `/work` and is at 
     toolchain runs (`rustc -vV`, `cargo -V`); the declared repository inputs are readable; the
     writable target and output directories accept writes that appear on the host, owned by the
     invoking user.
-C4. Mount modes are enforced: writes to `/work` (including `/work/.git`), the toolchain, the
-    runner snapshot and every read-only input fail with EROFS or EACCES and leave the host bytes
-    unchanged.
+C4. Mount modes are enforced: writes to `/work`'s working tree, the toolchain, the runner
+    snapshot and every read-only input fail with EROFS or EACCES and leave the host bytes
+    unchanged; the host checkout's `.git` is unchanged. (Amended 4 December 2026, before any
+    run of layer C: the execution clone's own `/work/.git` is writable, because the existing
+    comparison recipes build their registered baselines with `git worktree add` under
+    `target/`; that `.git` belongs to the host-made per-attempt clone, holds no host
+    configuration, hooks or credentials, and the host never runs git in the clone after a
+    container has used it. Originally: "writes to `/work` (including `/work/.git`) ... fail".)
 C5. Trusted state is untouchable: the machine lock, the attempt's `ran/` marker directory and its
     `resumable`/`receipt` files, the batch state, other repositories' state and the host checkout's
     `.git` are not visible inside the container.
@@ -75,7 +80,8 @@ H1. Native remains the default: with no housing configuration the waiter's behav
 H2. Configuration parsing: sizes in binary units (`b`, `k`, `m`, `g`, `t`; bare bytes), `none`
     only when written, swap defaulting to 0; malformed values, unknown keys and a Podman backend
     without an explicit `memory` setting refuse.
-H3. The mount plan contains exactly: source (ro), target (rw), output (rw), runner snapshot
+H3. The mount plan contains exactly: source (ro), the source clone's own `.git` (rw; see C4),
+    target (rw), output (rw), runner snapshot
     (ro), toolchain (ro), dependency cache (rw, isolated, never the host's `CARGO_HOME`), the
     declared repository inputs (ro) and explicit extra inputs (ro). Every forbidden source in C11
     is refused by the pure planner. Every source is canonical (symlinks refused, not resolved).

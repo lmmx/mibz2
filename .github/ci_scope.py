@@ -85,6 +85,10 @@ WORKSTATION = {
     "bench/test_coop_measure.py",
     "bench/test_cooperative_acceptance.py",
     "bench/cooperative/**",
+    # the Podman housing (bench/podman/README.md): its launcher, image, tests and stand-in
+    "bench/podman/**",
+    "bench/test_podman_housing.py",
+    "bench/test_podman_containment.py",
 }
 
 

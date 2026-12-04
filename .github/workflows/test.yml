@@ -312,6 +312,12 @@ jobs:
       # same final evidence read by continuations, the frontier and research conditions
       - name: The cooperative lifecycle end to end
         run: python3 bench/test_cooperative_acceptance.py
+      # the Podman housing (bench/podman/ACCEPTANCE.md layer H): configuration, mount plan,
+      # flags, probe verification and the housed atomic and cooperative lifecycles through the
+      # real waiter and runner, with a recorded-argv stand-in for podman (containment itself is
+      # layer C, run on the workstation: `just housing-acceptance`)
+      - name: The Podman housing's lifecycle
+        run: python3 bench/test_podman_housing.py
       # bench/run_requests.py against a scratch origin and a fake GitHub API: run requests on
       # refs become ready/hold tags only when eligible; receipts, withdrawal, replay, malformed
       - name: Run requests reconciled into ready signals

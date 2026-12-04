@@ -13,6 +13,13 @@ plan, identity and every batch record. bench/submit.sh decides batch-NNNN.json v
 evidence.json from that file, on every submission path. Lost local progress is reconstructed
 from the archived batch bundles (`--recover`), never by measuring again.
 This runner produces no production acceptance or release verdict.
+
+Housed mode (WORKSTATION_HOUSING_STAGING, set by bench/await-submit.sh under the Podman
+housing, bench/podman/README.md): this driver is the trusted default-branch copy running on the
+host; preparation and measurement run inside the housing container (bench/podman/coop_inner.py)
+and everything else (batch state, inflight/resumable/complete markers, bundles, submission)
+stays here. The housing regime joins the attempt's identity, so a resumed attempt under another
+regime is refused rather than pooled.
 """
 
 import argparse
@@ -81,6 +88,20 @@ def measure_module():
         return _load("coop_measure", path)
     except ValueError as exc:
         raise ValueError(f"measure plans need bench/coop_measure.py: {exc}") from None
+
+
+def housing():
+    """The housing container link in housed mode, else None."""
+    staging = os.environ.get("WORKSTATION_HOUSING_STAGING")
+    if not staging:
+        return None
+    return _load("housing", HERE / "podman" / "housing.py").Housed(staging)
+
+
+def relative_plan(plan_path):
+    """The plan's path inside the source checkout (the container sees the same tree)."""
+    p = Path(plan_path)
+    return str(p.resolve().relative_to(Path.cwd().resolve()) if p.is_absolute() else p)
 
 
 def registration_digest(plan):
@@ -197,7 +218,7 @@ def verify(state, plan, identity):
     return rows
 
 
-def host_identity(plan, pin):
+def host_identity(plan, pin, housed=None, plan_path=None):
     identity = {
         "pin": pin,
         "registration": registration_digest(plan),
@@ -207,6 +228,14 @@ def host_identity(plan, pin):
         "affinity": sorted(os.sched_getaffinity(0)),
         "python": sys.version,
     }
+    if housed is not None:
+        # the container's view: its affinity and executables, and the housing regime itself
+        facts = housed.facts(relative_plan(plan_path), registration_digest(plan))
+        identity["affinity"] = facts["affinity"]
+        identity["housing"] = housed.regime_identity()
+        if "commands" in plan:
+            identity["executables"] = facts["executables"]
+        return identity
     if "commands" in plan:
         identity["executables"] = {
             arm: digest(Path(shutil.which(command[0]) or command[0]).read_bytes())
@@ -245,7 +274,7 @@ def batch_receipt(row, plan, attempt, occupancy):
     return rec
 
 
-def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root=Path("target")):
+def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root=Path("target"), housed=None):
     """Archive one bundle (partial: its own batch; final: everything) and submit it."""
     index = row["index"]
     final = index + 1 == plan["batches"] and not row.get("overran")
@@ -275,6 +304,8 @@ def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root
         else ("OVERRAN batch_seconds; partial evidence only" if row.get("overran") else "PARTIAL balanced batch")
     )
     (bundle / "outcome.txt").write_text(f"{outcome}; no acceptance verdict\n")
+    if housed is not None:
+        (bundle / "housing.json").write_text(json.dumps(housed.regime(), indent=1, sort_keys=True))
     if final:
         verify(bundle, plan, identity)
         (bundle / "roles.json").write_text(json.dumps(roles(plan, identity["pin"]), sort_keys=True))
@@ -287,8 +318,13 @@ def publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, root
     subprocess.run(["bash", str(HERE / "submit.sh"), f"{bundle}.tar.gz"], env=env, check=True)
 
 
-def measure(plan, index, spent, started):
+def measure(plan, index, spent, started, housed=None, plan_path=None):
     """One registered batch's samples (and regime facts for measure plans)."""
+    if housed is not None:
+        remaining = plan["budget_seconds"] - spent - (time.monotonic() - started)
+        if remaining <= 0:
+            raise ValueError("cumulative budget exhausted")
+        return housed.measure(relative_plan(plan_path), registration_digest(plan), index, remaining)
     if "measure" in plan:
         remaining = plan["budget_seconds"] - spent - (time.monotonic() - started)
         if remaining <= 0:
@@ -331,7 +367,8 @@ def step(plan_path, state, pin, publish=True, attempt=None):
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     if head != pin:
         raise ValueError("source pin changed")
-    identity = host_identity(plan, pin)
+    housed = housing()
+    identity = host_identity(plan, pin, housed, plan_path)
     state.mkdir(parents=True, exist_ok=True)
     registration = state / "identity.json"
     fresh = not registration.exists()
@@ -370,6 +407,8 @@ def step(plan_path, state, pin, publish=True, attempt=None):
         # the batch stays resumable (at batch 0 as at any later batch): a transient build
         # failure is retried by a later step, never measured as anything
         prepare = getattr(measure_module(), "prepare_batch", None)  # (a fixture may have none)
+        if housed is not None:  # the pin's own procedure decides, inside the container
+            prepare = lambda plan: housed.prepare(relative_plan(plan_path), registration_digest(plan))  # noqa: E731
         if prepare is not None:
             try:
                 prepare(plan)
@@ -383,7 +422,7 @@ def step(plan_path, state, pin, publish=True, attempt=None):
     spent = sum(r["effort_seconds"] for r in rows)
     active_started_at = utc()
     started = time.monotonic()
-    samples, machine = measure(plan, index, spent, started)
+    samples, machine = measure(plan, index, spent, started, housed, plan_path)
     effort = time.monotonic() - started
     if spent + effort > plan["budget_seconds"]:
         raise ValueError("cumulative budget exhausted")
@@ -411,7 +450,7 @@ def step(plan_path, state, pin, publish=True, attempt=None):
     # Archive before permitting another batch. A lost publication is recovery,
     # never a fresh run. Partial bundles carry no final evidence receipt.
     if publish:
-        publish_batch(state, plan, identity, row, attempt, recipe, prepared_at)
+        publish_batch(state, plan, identity, row, attempt, recipe, prepared_at, housed=housed)
     (state / "inflight").unlink()
     if row.get("overran"):
         print(f"cooperative: batch {index:04d} overran batch_seconds; attempt ended", file=sys.stderr)
@@ -473,7 +512,7 @@ def recover(plan_path, state, pin, attempt, ref="refs/remotes/origin/evidence", 
     attempt stays recovery-required)."""
     plan = json.loads(plan_path.read_text())
     validate(plan)
-    identity = host_identity(plan, pin)
+    identity = host_identity(plan, pin, housing(), plan_path)
     if fetch:
         subprocess.run(
             ["git", "fetch", "-q", "origin", f"+refs/heads/evidence:{ref}"], capture_output=True, check=False
