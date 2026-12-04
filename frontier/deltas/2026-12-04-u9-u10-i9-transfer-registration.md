@@ -1,6 +1,6 @@
 claim: decoder-composition--u9-u10-i9-transfer
 by: claude-code
-outcome: progress
+outcome: partial
 evidence: research/composition-probes/u9-u10-i9-transfer/{PROTOCOL.md,README.md,score.py,data/}; ready-pin branch bench/u9-u10-transfer at 79c87a32 (#2506), candidate source b540b5cb
 
 **What was asked:** take one, preferring early physical i9 work on the existing native cooperative runner (Podman not a prerequisite, #2500), drawing on today's composition results.
