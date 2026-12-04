@@ -588,7 +588,8 @@ impl Chase<'_> {
                 self.arena.tape.resize(need, 0);
             }
             let dst = &mut self.arena.tape[base..need];
-            let (p, h) = chase_batch_direct::<K>(self.edges, &mut j, dst, self.bits, self.mask, batch);
+            let (p, h) =
+                chase_batch_direct::<K>(self.edges, &mut j, dst, self.bits, self.mask, batch);
             hit = h;
             if p == CHASE_BATCH {
                 // Full batch (~93%): ZERO copy, record direct offsets straight into `tape`.
@@ -596,8 +597,11 @@ impl Chase<'_> {
                 self.tape_pos = base + K * CHASE_BATCH;
                 for (i, lane) in lanes.iter().enumerate() {
                     let s = usize::from(lane.seg);
-                    self.arena
-                        .append_seg_run(s, (base + i * CHASE_BATCH) as u32, CHASE_BATCH as u16);
+                    self.arena.append_seg_run(
+                        s,
+                        (base + i * CHASE_BATCH) as u32,
+                        CHASE_BATCH as u16,
+                    );
                     self.seg_steps[s] += CHASE_BATCH;
                 }
             } else if p > 0 {
@@ -932,7 +936,8 @@ fn spell_cycle_p32<const DUAL2: bool>(
             let mut ridx = seg_head[usize::from(seg)];
             while ridx != RUN_NONE {
                 let run = run_pool[ridx as usize];
-                let mut codes = &tape[run.start as usize..run.start as usize + usize::from(run.len)];
+                let mut codes =
+                    &tape[run.start as usize..run.start as usize + usize::from(run.len)];
                 while !codes.is_empty() {
                     let adv = if DUAL2 {
                         spell_p32_dual2_leaf(codes, words32, spelling, slab, &mut fill)

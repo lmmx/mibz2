@@ -874,25 +874,27 @@ pub struct Kernel {
     endpoint: endpoint::Endpoint,
     predecessor: Option<u32>,
     spill: outq::Spill,
+    outq_buf: Vec<u8>,
     bands: Vec<Band>,
     spelling: Vec<u8>,
     edges: Vec<u32>,
     extra: Vec<u32>,
     inline16: Vec<[u8; INLINE]>,
     lens: Vec<u8>,
+    words32: Vec<[u8; 32]>,
     lanes: lanes::Arena,
     tape: cycle_tape::TapeArena,
 }
 
 /// Frozen snapshot of a single Open-admitted block after `Pass1 + Induced + Wire`,
-/// used exclusively by Track A to isolate Walk + RLE1 + CRC32 across all backend arms
-/// with identical edges/inline/lens/spelling.
+/// used exclusively by Track A / bit-exact unit checks to isolate Walk + RLE1 + CRC32.
 #[derive(Clone)]
 pub struct PreparedOpenBlock {
     pub edges: Vec<u32>,
     pub spelling: Vec<u8>,
     pub inline16: Vec<[u8; INLINE]>,
     pub lens: Vec<u8>,
+    pub words32: Vec<[u8; 32]>,
     pub n: usize,
     pub mark: u32,
     pub bits: u32,
@@ -905,8 +907,10 @@ pub struct HeapBreakdown {
     pub bands_bytes: usize,
     pub spelling_bytes: usize,
     pub inline_bytes: usize,
+    pub words32_bytes: usize,
     pub extra_bytes: usize,
     pub spill_bytes: usize,
+    pub outq_buf_bytes: usize,
     pub endpoint_bytes: usize,
     pub lanes_bytes: usize,
     pub tape_arena_bytes: usize,
@@ -920,8 +924,10 @@ impl HeapBreakdown {
             + self.bands_bytes
             + self.spelling_bytes
             + self.inline_bytes
+            + self.words32_bytes
             + self.extra_bytes
             + self.spill_bytes
+            + self.outq_buf_bytes
             + self.endpoint_bytes
             + self.lanes_bytes
             + self.tape_arena_bytes
@@ -939,6 +945,35 @@ pub struct StreamParts<'a> {
     edges: &'a mut Vec<u32>,
 }
 
+/// Deferred `Slot4 OutQ16` parts: does NOT touch/resize `out` until promoted to Open.
+/// When backed by retained `NoClearOutq` slots or persistent worker-private `Kernel.outq_buf`,
+/// `len >= bound + INLINE` already holds after the first Open block, eliminating per-block
+/// `memset(0)` completely.
+pub struct DeferredStreamParts<'a> {
+    out: &'a mut Vec<u8>,
+    bound: usize,
+    spill: &'a mut outq::Spill,
+    edges: &'a mut Vec<u32>,
+}
+
+impl<'a> DeferredStreamParts<'a> {
+    pub fn materialize(self) -> StreamParts<'a> {
+        let need = self.bound + INLINE;
+        if self.out.len() < need {
+            let room = self.bound + self.bound / 16 + 64;
+            if self.out.capacity() < room {
+                self.out.reserve_exact(room - self.out.len());
+            }
+            self.out.resize(need, 0);
+        }
+        StreamParts {
+            out: &mut self.out[..need],
+            spill: self.spill,
+            edges: self.edges,
+        }
+    }
+}
+
 impl Kernel {
     pub fn heap_breakdown(&self, bwt_out_bytes: usize) -> HeapBreakdown {
         HeapBreakdown {
@@ -946,8 +981,10 @@ impl Kernel {
             bands_bytes: self.bands.capacity() * 8,
             spelling_bytes: self.spelling.capacity(),
             inline_bytes: self.inline16.capacity() * INLINE + self.lens.capacity(),
+            words32_bytes: self.words32.capacity() * 32,
             extra_bytes: self.extra.capacity() * 4,
             spill_bytes: self.spill.scratch_bytes(),
+            outq_buf_bytes: self.outq_buf.capacity(),
             endpoint_bytes: self.endpoint.scratch_bytes(),
             lanes_bytes: self.lanes.scratch_bytes(),
             tape_arena_bytes: self.tape.scratch_bytes(),
@@ -969,6 +1006,29 @@ impl Kernel {
         }
     }
 
+    pub fn deferred_stream_parts<'a>(
+        &'a mut self,
+        out: &'a mut Vec<u8>,
+        bound: usize,
+    ) -> DeferredStreamParts<'a> {
+        DeferredStreamParts {
+            out,
+            bound,
+            spill: &mut self.spill,
+            edges: &mut self.edges,
+        }
+    }
+
+    /// Persistent worker-private zero-memset `OutQ16` parts: never borrows or touches caller `out`.
+    pub fn deferred_private_outq_parts(&mut self, bound: usize) -> DeferredStreamParts<'_> {
+        DeferredStreamParts {
+            out: &mut self.outq_buf,
+            bound,
+            spill: &mut self.spill,
+            edges: &mut self.edges,
+        }
+    }
+
     pub fn begin_stream<'a>(
         &'a mut self,
         out: &'a mut Vec<u8>,
@@ -978,7 +1038,11 @@ impl Kernel {
         cap_strips: usize,
         cfg: OpenConfig,
     ) -> StreamPass<'a> {
-        let parts = self.stream_parts(out, bound);
+        let parts = if cfg.build.is_deferred() {
+            self.deferred_stream_parts(out, bound).materialize()
+        } else {
+            self.stream_parts(out, bound)
+        };
         StreamPass::from_parts(parts, p, max_m, cap_strips, cfg)
     }
 
@@ -1010,10 +1074,8 @@ impl Kernel {
         true
     }
 
-    /// Zero-`bwt_out` fused completion: reads `OutQ16` from `out`, builds `edges`/`inline`/`lens`,
-    /// then runs `CO-L1RC` directly into `out` (writing final expanded bytes once and computing
-    /// PCLMULQDQ CRC32 while each slab is L1d/L2-hot). Returns `Ok(Some(crc))` on Open completion
-    /// or `Ok(None)` if cap-rejected (caller triggers chimeric fallback).
+    /// Zero-`bwt_out` fused completion: reads `OutQ16` from `out`, builds `edges` + word table,
+    /// then runs cycle-ordered walk + RLE1 + PCLMULQDQ CRC32 directly into `out`.
     #[allow(clippy::too_many_arguments)]
     pub fn finish_stream_rle_crc(
         &mut self,
@@ -1043,12 +1105,74 @@ impl Kernel {
         let cm = cfg
             .cycle_walk
             .expect("finish_stream_rle_crc requires CycleWalkMode");
-        let crc = self.walk_rle_crc(cm, n, retained, mark, bits, out, kernels)?;
+        let crc = self.walk_rle_crc(cfg, cm, n, retained, mark, bits, out, kernels)?;
         Ok(Some(crc))
     }
 
-    /// Track A helper: runs `finish_induced` and captures a `PreparedOpenBlock` if it fits
-    /// both `lanes::fits` and `cycle_tape::fits`.
+    /// Persistent worker-private `OutQ16` completion: reads `OutQ16` from `self.outq_buf`,
+    /// builds `edges` + word table, then runs cycle-ordered walk + RLE1 + CRC32 into `out`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn finish_private_outq_rle_crc(
+        &mut self,
+        done: StreamPassDone,
+        n: usize,
+        p: u32,
+        cap127_recs: usize,
+        cfg: OpenConfig,
+        out: &mut Vec<u8>,
+        kernels: mibz2::Kernels,
+    ) -> Result<Option<u32>, mibz2::ErrorKind> {
+        let Some(cap) = open_cap(cap127_recs, n, p, cfg.limit) else {
+            return Ok(None);
+        };
+        if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
+            return Ok(None);
+        }
+        let mut outq_buf = std::mem::take(&mut self.outq_buf);
+        let (retained, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            &outq_buf[..],
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
+        self.outq_buf = outq_buf;
+        let cm = cfg
+            .cycle_walk
+            .expect("finish_private_outq_rle_crc requires CycleWalkMode");
+        let crc = self.walk_rle_crc(cfg, cm, n, retained, mark, bits, out, kernels)?;
+        Ok(Some(crc))
+    }
+
+    /// Rare fallback helper when `most > NARROW_NODES` (`65_535`) inside `induced_aos4_packed32`:
+    /// converts `inline16` + `lens` + `spelling` emitted by `Aos6` into `words32` + padded `spelling`.
+    pub(super) fn pack_inline16_to_words32(&mut self) {
+        self.words32.clear();
+        self.words32.reserve(self.lens.len());
+        for (i, &l) in self.lens.iter().enumerate() {
+            let mut w = [0u8; 32];
+            if l == LONG {
+                let s = long_word(&self.inline16[i], &self.spelling);
+                if s.len() < 32 {
+                    w[..s.len()].copy_from_slice(s);
+                    w[31] = s.len() as u8;
+                } else {
+                    w[..8].copy_from_slice(&self.inline16[i][..8]);
+                    w[31] = LONG;
+                }
+            } else {
+                w[..INLINE].copy_from_slice(&self.inline16[i]);
+                w[31] = l;
+            }
+            self.words32.push(w);
+        }
+        self.spelling.extend_from_slice(&[0u8; 32]);
+    }
+
+    /// Track A / unit-test helper: runs `finish_induced` and captures a `PreparedOpenBlock` if it fits
+    /// `cycle_tape::fits`.
     #[allow(clippy::too_many_arguments)]
     pub fn prepare_stream_block(
         &mut self,
@@ -1074,10 +1198,12 @@ impl Kernel {
             cfg,
         );
         let wide = !self.extra.is_empty();
-        if self.predecessor.is_some()
-            || !lanes::fits(wide, self.lens.len(), m as u32, bits)
-            || !cycle_tape::fits(wide, self.lens.len(), m as u32, bits)
-        {
+        let num_words = if cfg.endpoint.is_direct_p32() {
+            self.words32.len()
+        } else {
+            self.lens.len()
+        };
+        if self.predecessor.is_some() || !cycle_tape::fits(wide, num_words, m as u32, bits) {
             return None;
         }
         Some(PreparedOpenBlock {
@@ -1085,6 +1211,7 @@ impl Kernel {
             spelling: self.spelling.clone(),
             inline16: self.inline16.clone(),
             lens: self.lens.clone(),
+            words32: self.words32.clone(),
             n,
             mark,
             bits,
@@ -1092,7 +1219,7 @@ impl Kernel {
         })
     }
 
-    /// Track A runner: executes the selected backend arm on an already-prepared Open block.
+    /// Track A / unit-test runner: executes the selected backend arm on an already-prepared Open block.
     pub fn run_prepared_ablation(
         &mut self,
         blk: &mut PreparedOpenBlock,
@@ -1125,6 +1252,7 @@ impl Kernel {
                 &blk.spelling,
                 &blk.inline16,
                 &blk.lens,
+                &blk.words32,
                 blk.n,
                 blk.mark,
                 blk.bits,
@@ -1133,31 +1261,6 @@ impl Kernel {
                 kernels,
             ),
         }
-    }
-
-    /// Diagnostic runner capturing exact anchor-straggler and quad/dual-chunk statistics.
-    pub fn run_prepared_diag(
-        &mut self,
-        blk: &mut PreparedOpenBlock,
-        cm: CycleWalkMode,
-        out: &mut Vec<u8>,
-        kernels: mibz2::Kernels,
-        diag: &mut AnchorDiag,
-    ) -> Result<u32, mibz2::ErrorKind> {
-        cycle_tape::walk_cycle_rle_crc_diag(
-            cm,
-            &mut blk.edges,
-            &blk.spelling,
-            &blk.inline16,
-            &blk.lens,
-            blk.n,
-            blk.mark,
-            blk.bits,
-            &mut self.tape,
-            out,
-            kernels,
-            diag,
-        )
     }
 
     #[inline]
@@ -1200,7 +1303,11 @@ impl Kernel {
         }
         let cap_strips = cap.strips.min(n / (cfg.limit as usize + 1) + 2);
         let max_m = cap.m.min(n as u32);
-        let chunk_sz = if cfg.limit > 16 { 256 } else { 512 };
+        let chunk_sz = if cfg.limit > 16 || cfg.slot8 {
+            256
+        } else {
+            512
+        };
         let done = {
             let mut pass = self.begin_stream(out, n, p, max_m, cap_strips, cfg);
             for chunk in runs.chunks(chunk_sz) {
@@ -1247,7 +1354,11 @@ impl Kernel {
         }
         let cap_strips = cap.strips.min(n / (cfg.limit as usize + 1) + 2);
         let max_m = cap.m.min(n as u32);
-        let chunk_sz = if cfg.limit > 16 { 256 } else { 512 };
+        let chunk_sz = if cfg.limit > 16 || cfg.slot8 {
+            256
+        } else {
+            512
+        };
         let done = {
             let mut pass = self.begin_stream(out, n, p, max_m, cap_strips, cfg);
             for chunk in runs.chunks(chunk_sz) {
@@ -1273,7 +1384,64 @@ impl Kernel {
         let cm = cfg
             .cycle_walk
             .expect("run_from_maxruns_rle_crc requires CycleWalkMode");
-        let crc = self.walk_rle_crc(cm, n, retained, mark, bits, out, kernels)?;
+        let crc = self.walk_rle_crc(cfg, cm, n, retained, mark, bits, out, kernels)?;
+        Ok(Some(crc))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn run_from_maxruns_private_outq_rle_crc(
+        &mut self,
+        runs: &[u32],
+        injective: bool,
+        cap127_recs: usize,
+        n: usize,
+        p: u32,
+        cfg: OpenConfig,
+        out: &mut Vec<u8>,
+        kernels: mibz2::Kernels,
+    ) -> Result<Option<u32>, mibz2::ErrorKind> {
+        let Some(cap) = open_cap(cap127_recs, n, p, cfg.limit) else {
+            return Ok(None);
+        };
+        if cap.m != u32::MAX && injective && !Self::within_cap_maxruns(runs, p, cap, cfg.limit) {
+            return Ok(None);
+        }
+        let cap_strips = cap.strips.min(n / (cfg.limit as usize + 1) + 2);
+        let max_m = cap.m.min(n as u32);
+        let chunk_sz = if cfg.limit > 16 || cfg.slot8 {
+            256
+        } else {
+            512
+        };
+        let done = {
+            let parts = self.deferred_private_outq_parts(n).materialize();
+            let mut pass = StreamPass::from_parts(parts, p, max_m, cap_strips, cfg);
+            for chunk in runs.chunks(chunk_sz) {
+                pass.push_batch(chunk, injective, None);
+                if pass.over() {
+                    return Ok(None);
+                }
+            }
+            pass.finish()
+        };
+        if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
+            return Ok(None);
+        }
+        let mut outq_buf = std::mem::take(&mut self.outq_buf);
+        let (retained, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            &outq_buf[..],
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
+        self.outq_buf = outq_buf;
+        let cm = cfg
+            .cycle_walk
+            .expect("run_from_maxruns_private_outq_rle_crc requires CycleWalkMode");
+        let crc = self.walk_rle_crc(cfg, cm, n, retained, mark, bits, out, kernels)?;
         Ok(Some(crc))
     }
 
@@ -1306,6 +1474,9 @@ impl Kernel {
             EndpointMode::OverlaidSoa | EndpointMode::OverlaidAos6 => {
                 self.arena_words_soa(ns, m as usize)
             }
+            EndpointMode::OverlaidAos4Inline16
+            | EndpointMode::OverlaidAos4Packed32
+            | EndpointMode::OverlaidAos4Packed32NoPairs => self.arena_words_aos4(ns, m as usize),
         };
         if self.edges.len() < need {
             let add = need - self.edges.len();
@@ -1342,9 +1513,21 @@ impl Kernel {
             }
             EndpointMode::OverlaidSoa => self.induced_soa_overlay(ns, n, m, &thin),
             EndpointMode::OverlaidAos6 => self.induced_aos6_overlay(ns, n, m, &thin),
+            EndpointMode::OverlaidAos4Inline16 => self.induced_aos4_overlay(ns, n, m, &thin),
+            EndpointMode::OverlaidAos4Packed32 => {
+                self.induced_aos4_packed32::<true>(ns, n, m, &thin)
+            }
+            EndpointMode::OverlaidAos4Packed32NoPairs => {
+                self.induced_aos4_packed32::<false>(ns, n, m, &thin)
+            }
+        };
+        let num_words = if cfg.endpoint.is_direct_p32() {
+            self.words32.len()
+        } else {
+            self.lens.len()
         };
         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
-        let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
+        let wide = num_words - 1 > (u32::MAX >> bits) as usize;
         if self.edges.len() < m as usize {
             self.edges.resize(m as usize, 0);
         }
@@ -1353,7 +1536,7 @@ impl Kernel {
             self.extra.resize(m as usize, 0);
         }
         self.predecessor = None;
-        let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+        let xor = !lanes::fits(wide, num_words, m, bits);
         if !wide && m >= 65_536 && xor {
             self.predecessor = Some(if wide_q {
                 wire_xor_edges::<{ outq::WIDE_CHUNK }, { outq::WIDE_STRIDE }>(
@@ -1420,6 +1603,33 @@ impl Kernel {
         out: &mut Vec<u8>,
     ) {
         let wide = !self.extra.is_empty();
+        let direct_p32 = cfg.endpoint.is_direct_p32();
+        if direct_p32 {
+            if let Some(before) = self.predecessor {
+                emit_bidirectional_words32(
+                    &self.edges[..m],
+                    &self.spelling,
+                    &self.words32,
+                    n,
+                    mark,
+                    before,
+                    bits,
+                    out,
+                );
+            } else {
+                emit_words32(
+                    &self.edges[..m],
+                    &self.extra,
+                    &self.spelling,
+                    &self.words32,
+                    n,
+                    mark,
+                    bits,
+                    out,
+                );
+            }
+            return;
+        }
         let use_lanes =
             self.predecessor.is_none() && lanes::fits(wide, self.lens.len(), m as u32, bits);
         if use_lanes {
@@ -1465,6 +1675,7 @@ impl Kernel {
     #[allow(clippy::too_many_arguments)]
     fn walk_rle_crc(
         &mut self,
+        cfg: OpenConfig,
         mode: CycleWalkMode,
         n: usize,
         m: usize,
@@ -1474,13 +1685,20 @@ impl Kernel {
         kernels: mibz2::Kernels,
     ) -> Result<u32, mibz2::ErrorKind> {
         let wide = !self.extra.is_empty();
-        if self.predecessor.is_none() && cycle_tape::fits(wide, self.lens.len(), m as u32, bits) {
+        let direct_p32 = cfg.endpoint.is_direct_p32();
+        let num_words = if direct_p32 {
+            self.words32.len()
+        } else {
+            self.lens.len()
+        };
+        if self.predecessor.is_none() && cycle_tape::fits(wide, num_words, m as u32, bits) {
             return cycle_tape::walk_cycle_rle_crc(
                 mode,
                 &mut self.edges[..m],
                 &self.spelling,
                 &self.inline16,
                 &self.lens,
+                &self.words32,
                 n,
                 mark,
                 bits,
@@ -1491,7 +1709,31 @@ impl Kernel {
         }
         // Non-fitting block (e.g. m < 256 runt or wide words > 65536): fallback safely via temp buffer.
         let mut raw = Vec::new();
-        if let Some(before) = self.predecessor {
+        if direct_p32 {
+            if let Some(before) = self.predecessor {
+                emit_bidirectional_words32(
+                    &self.edges[..m],
+                    &self.spelling,
+                    &self.words32,
+                    n,
+                    mark,
+                    before,
+                    bits,
+                    &mut raw,
+                );
+            } else {
+                emit_words32(
+                    &self.edges[..m],
+                    &self.extra,
+                    &self.spelling,
+                    &self.words32,
+                    n,
+                    mark,
+                    bits,
+                    &mut raw,
+                );
+            }
+        } else if let Some(before) = self.predecessor {
             emit_bidirectional(
                 &self.edges[..m],
                 &self.spelling,
@@ -1611,6 +1853,22 @@ fn long_word<'a>(slot: &[u8; INLINE], spelling: &'a [u8]) -> &'a [u8] {
     &spelling[start..end]
 }
 
+#[inline(always)]
+fn long_slot32(start: u32, end: u32) -> [u8; 32] {
+    let mut slot = [0u8; 32];
+    slot[..4].copy_from_slice(&start.to_le_bytes());
+    slot[4..8].copy_from_slice(&end.to_le_bytes());
+    slot[31] = LONG;
+    slot
+}
+
+#[inline(always)]
+fn long_word32<'a>(slot: &[u8; 32], spelling: &'a [u8]) -> &'a [u8] {
+    let start = u32::from_le_bytes(slot[..4].try_into().unwrap()) as usize;
+    let end = u32::from_le_bytes(slot[4..8].try_into().unwrap()) as usize;
+    &spelling[start..end]
+}
+
 fn begin_inline(words: usize, inline16: &mut Vec<[u8; INLINE]>, lens: &mut Vec<u8>) {
     if inline16.len() < 256 {
         inline16.clear();
@@ -1626,6 +1884,20 @@ fn begin_inline(words: usize, inline16: &mut Vec<[u8; INLINE]>, lens: &mut Vec<u
     lens.truncate(256);
     inline16.reserve_exact(words);
     lens.reserve_exact(words);
+}
+
+fn begin_packed32(words: usize, words32: &mut Vec<[u8; 32]>) {
+    if words32.len() < 256 {
+        words32.clear();
+        words32.extend((0..=255u8).map(|c| {
+            let mut v = [0u8; 32];
+            v[0] = c;
+            v[31] = 1;
+            v
+        }));
+    }
+    words32.truncate(256);
+    words32.reserve_exact(words);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1658,6 +1930,48 @@ fn emit(
             at += usize::from(len);
         } else {
             let word = long_word(&inline16[code], spelling);
+            let take = word.len().min(n - at);
+            out[at..at + take].copy_from_slice(&word[..take]);
+            at += take;
+        }
+        if j == mark || at >= n {
+            break;
+        }
+    }
+    out.truncate(at.min(n));
+    repeat(n, out);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn emit_words32(
+    edges: &[u32],
+    extra: &[u32],
+    spelling: &[u8],
+    words32: &[[u8; 32]],
+    n: usize,
+    mark: u32,
+    bits: u32,
+    out: &mut Vec<u8>,
+) {
+    out.resize(n + 32, 0);
+    let mut at = 0;
+    let mask = (1 << bits) - 1;
+    let mut j = mark;
+    for _ in 0..edges.len() {
+        let edge = edges[j as usize];
+        let code = if extra.is_empty() {
+            edge >> bits
+        } else {
+            extra[j as usize]
+        } as usize;
+        j = edge & mask;
+        let w = &words32[code];
+        let len = w[31];
+        if len != LONG {
+            out[at..at + 32].copy_from_slice(w);
+            at += usize::from(len);
+        } else {
+            let word = long_word32(w, spelling);
             let take = word.len().min(n - at);
             out[at..at + take].copy_from_slice(&word[..take]);
             at += take;
@@ -1728,6 +2042,71 @@ fn emit_bidirectional(
             out[hi - take..hi].copy_from_slice(&word[word.len() - take..]);
             hi -= take;
         }
+        (prev, front) = (front, (ef & mask) ^ prev);
+        (next, back) = (back, (eb & mask) ^ next);
+    }
+    if lo < hi {
+        out.copy_within(hi..n, lo);
+        out.truncate(lo + (n - hi));
+        repeat(n, out);
+    } else {
+        out.truncate(n);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn emit_bidirectional_words32(
+    edges: &[u32],
+    spelling: &[u8],
+    words32: &[[u8; 32]],
+    n: usize,
+    mark: u32,
+    before: u32,
+    bits: u32,
+    out: &mut Vec<u8>,
+) {
+    out.resize(n + 32, 0);
+    let mask = (1 << bits) - 1;
+    let (mut prev, mut front) = (before, mark);
+    let (mut back, mut next) = (before, mark);
+    let (mut lo, mut hi) = (0, n);
+    for pair in 0..=edges.len() / 2 {
+        if lo == hi || (pair != 0 && front == next) {
+            break;
+        }
+        let ef = edges[front as usize];
+        let cf = (ef >> bits) as usize;
+        let single = front == back;
+        let wf = &words32[cf];
+        let lf = wf[31];
+        if lf != LONG && hi - lo >= 32 {
+            out[lo..lo + 32].copy_from_slice(wf);
+            lo += usize::from(lf);
+        } else {
+            let word = if lf == LONG {
+                long_word32(wf, spelling)
+            } else {
+                &wf[..usize::from(lf)]
+            };
+            let take = word.len().min(hi - lo);
+            out[lo..lo + take].copy_from_slice(&word[..take]);
+            lo += take;
+        }
+        if single {
+            break;
+        }
+        let eb = edges[back as usize];
+        let cb = (eb >> bits) as usize;
+        let wb = &words32[cb];
+        let lb = wb[31];
+        let word = if lb == LONG {
+            long_word32(wb, spelling)
+        } else {
+            &wb[..usize::from(lb)]
+        };
+        let take = word.len().min(hi - lo);
+        out[hi - take..hi].copy_from_slice(&word[word.len() - take..]);
+        hi -= take;
         (prev, front) = (front, (ef & mask) ^ prev);
         (next, back) = (back, (eb & mask) ^ next);
     }

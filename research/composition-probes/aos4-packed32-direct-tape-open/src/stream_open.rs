@@ -1,11 +1,11 @@
 #![forbid(unsafe_code)]
-//! Prefix-probed streaming `Huffman -> MTF -> Open Pass 1` supporting both:
-//! - Deferred `Slot4 OutQ16` (`C2_2391_defoutq`: `out` is untouched unless Open promotion fires)
-//! - Zero-`OutQ16` Forward `SeqTape` / `Radix16` (`V1..V4`: `out` is NEVER touched in Pass 1).
+//! Prefix-probed streaming `Huffman -> MTF -> Open Pass 1` supporting:
+//! - `Eager` (`C1_2391`): exact `#2391` eager `out.resize(bound + 16, 0)` before Huffman/MTF;
+//! - `Deferred` (`DeferredOutq`, `NoClearOutq`, `PrivHotOutq`): deferred Open-only `Slot4 OutQ16`
+//!   so Non-Open blocks never touch `out`, and recycled/private buffers skip per-block `memset(0)`.
 
 use crate::open_core::{
-    self, DeferredStreamParts, OpenConfig, StreamPass, StreamPassDone, ZeroOutqDone, ZeroOutqParts,
-    ZeroOutqPass,
+    self, DeferredStreamParts, OpenConfig, StreamParts, StreamPass, StreamPassDone,
 };
 use fused_scan_mtf::fused_huff::{ChunkSink, CHUNK_LEN};
 use fused_scan_mtf::fused_mtf::{BlockRoute, V2MaximalSink};
@@ -43,24 +43,17 @@ pub struct RouteStats {
     pub blocks_col_initial: usize,
     pub blocks_col_early_bailout: usize,
     pub blocks_sparse_segmented: usize,
-    pub blocks_chimeric_zero_replay: usize,
     pub blocks_chimeric_replay: usize,
 }
 
 pub enum StreamPartsKind<'a> {
-    DeferredSlot4(DeferredStreamParts<'a>),
-    ZeroOutq(ZeroOutqParts<'a>),
-}
-
-enum ActivePass<'a> {
-    Slot4(StreamPass<'a>),
-    ZeroOutq(ZeroOutqPass<'a>),
+    Eager(StreamParts<'a>),
+    Deferred(DeferredStreamParts<'a>),
 }
 
 #[allow(clippy::large_enum_variant)]
 pub enum StreamFinished {
     Slot4Done(StreamPassDone),
-    ZeroOutqDone(ZeroOutqDone),
     ColumnReady,
     MaxRunsReady,
 }
@@ -68,7 +61,7 @@ pub enum StreamFinished {
 pub struct StreamOpenSink<'a> {
     pub v2: &'a mut V2MaximalSink,
     parts: Option<StreamPartsKind<'a>>,
-    pass: Option<ActivePass<'a>>,
+    pass: Option<StreamPass<'a>>,
     cfg: OpenConfig,
     orig_ptr: u32,
     max_len: usize,
@@ -103,8 +96,7 @@ impl<'a> StreamOpenSink<'a> {
 
     pub fn finish(mut self) -> StreamFinished {
         match self.pass.take() {
-            Some(ActivePass::Slot4(p)) => StreamFinished::Slot4Done(p.finish()),
-            Some(ActivePass::ZeroOutq(p)) => StreamFinished::ZeroOutqDone(p.finish()),
+            Some(p) => StreamFinished::Slot4Done(p.finish()),
             None if self.mode == StreamMode::ColumnDirect => StreamFinished::ColumnReady,
             None => StreamFinished::MaxRunsReady,
         }
@@ -114,42 +106,27 @@ impl<'a> StreamOpenSink<'a> {
     fn promote_prefix_to_open_stream(&mut self) {
         let parts = self.parts.take().expect("StreamParts available once");
         let cap_strips = self.max_len / (self.cfg.limit as usize + 1) + 2;
-        match parts {
-            StreamPartsKind::DeferredSlot4(def) => {
-                let mat = def.materialize();
-                let mut pass = StreamPass::from_parts(
-                    mat,
-                    self.orig_ptr,
-                    self.max_len as u32,
-                    cap_strips,
-                    self.cfg,
-                );
-                let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 {
-                    256
-                } else {
-                    512
-                };
-                for sub in self.v2.maximal.chunks(chunk_sz) {
-                    pass.push_batch(sub, self.injective, None);
-                }
-                self.v2.maximal.clear();
-                self.pass = Some(ActivePass::Slot4(pass));
-            }
-            StreamPartsKind::ZeroOutq(zp) => {
-                let mut pass = ZeroOutqPass::from_parts(
-                    zp,
-                    self.orig_ptr,
-                    self.max_len as u32,
-                    cap_strips,
-                    self.cfg.build,
-                );
-                for sub in self.v2.maximal.chunks(256) {
-                    pass.push_batch(sub, self.injective);
-                }
-                self.v2.maximal.clear();
-                self.pass = Some(ActivePass::ZeroOutq(pass));
-            }
+        let mat = match parts {
+            StreamPartsKind::Eager(p) => p,
+            StreamPartsKind::Deferred(def) => def.materialize(),
+        };
+        let mut pass = StreamPass::from_parts(
+            mat,
+            self.orig_ptr,
+            self.max_len as u32,
+            cap_strips,
+            self.cfg,
+        );
+        let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 {
+            256
+        } else {
+            512
+        };
+        for sub in self.v2.maximal.chunks(chunk_sz) {
+            pass.push_batch(sub, self.injective, None);
         }
+        self.v2.maximal.clear();
+        self.pass = Some(pass);
         self.mode = StreamMode::DirectOpenPass1;
     }
 }
@@ -210,23 +187,15 @@ impl ChunkSink for StreamOpenSink<'_> {
             StreamMode::DirectOpenPass1 => {
                 debug_assert!(self.v2.maximal.is_empty());
                 self.v2.flush_chunk(chunk, len, patches, is_final)?;
-                match self.pass.as_mut() {
-                    Some(ActivePass::Slot4(pass)) => {
-                        let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 {
-                            256
-                        } else {
-                            512
-                        };
-                        for sub in self.v2.maximal.chunks(chunk_sz) {
-                            pass.push_batch(sub, self.injective, None);
-                        }
+                if let Some(pass) = self.pass.as_mut() {
+                    let chunk_sz = if self.cfg.limit > 16 || self.cfg.slot8 {
+                        256
+                    } else {
+                        512
+                    };
+                    for sub in self.v2.maximal.chunks(chunk_sz) {
+                        pass.push_batch(sub, self.injective, None);
                     }
-                    Some(ActivePass::ZeroOutq(pass)) => {
-                        for sub in self.v2.maximal.chunks(256) {
-                            pass.push_batch(sub, self.injective);
-                        }
-                    }
-                    None => {}
                 }
                 self.v2.maximal.clear();
                 Ok(())

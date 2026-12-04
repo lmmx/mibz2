@@ -630,6 +630,18 @@ impl Kernel {
         (4 * ns + (6 + RULE) * Self::nodes_most(ns)).max(m)
     }
 
+    /// Arena words for 16B cache-line-aligned `Aos4` (`[u32; 4]` packed `u16` links) overlay inside
+    /// `edges`: `4 * ns` header + `(4 + RULE) * most`, falling back to `arena_words_soa` when
+    /// `most > NARROW_NODES` (`65_535`).
+    pub(super) fn arena_words_aos4(&self, ns: usize, m: usize) -> usize {
+        let most = Self::nodes_most(ns);
+        if most > NARROW_NODES {
+            self.arena_words_soa(ns, m)
+        } else {
+            (4 * ns + (4 + RULE) * most).max(m)
+        }
+    }
+
     pub(super) fn induced(
         &mut self,
         ns: usize,
