@@ -1,0 +1,22 @@
+VERIFY	onebyte.bz2	raw=20000000	blks=1	open=1	wide=0	sha=aded0ea9b4d06589	OK
+VERIFY	pattern.bz2	raw=19600000	blks=22	open=22	wide=0	sha=b23397674d9cede1	OK
+VERIFY	random.bz2	raw=8000000	blks=9	open=0	wide=0	sha=00e14e00981a3970	OK
+VERIFY	records.bz2	raw=9600000	blks=11	open=0	wide=0	sha=ff2de2d9a8112fa2	OK
+VERIFY	runs.bz2	raw=10000235	blks=1	open=0	wide=0	sha=6969ab7dedc57f79	OK
+VERIFY	text.bz2	raw=15875364	blks=15	open=0	wide=0	sha=d28ec6335b295c0d	OK
+WIKI_INV	C1_zh_aos6_priv	open_blks=233	wide_blks=0	mean_words=1058.7	max_words=1712	heap_kib=2532.1	OK
+WIKI_INV	C1_zh_aos6_noclear	open_blks=233	wide_blks=0	mean_words=1058.7	max_words=1712	heap_kib=1598.2	OK
+WIKI_INV	M3_aos6h_orig24k	open_blks=233	wide_blks=0	mean_words=1058.7	max_words=1712	heap_kib=2532.1	OK
+WIKI_INV	M1_aos6h_zerohash	open_blks=233	wide_blks=0	mean_words=1839.1	max_words=3891	heap_kib=2604.3	OK
+WIKI_INV	M2a_aos6h_perch_full	open_blks=233	wide_blks=0	mean_words=1063.4	max_words=1726	heap_kib=2553.3	OK
+WIKI_INV	M2b_aos6h_perch_short	open_blks=233	wide_blks=0	mean_words=1244.1	max_words=2069	heap_kib=2553.3	OK
+WIKI_INV	M2c_aos6h_digram	open_blks=233	wide_blks=0	mean_words=1661.3	max_words=3466	heap_kib=2604.3	OK
+WIKI_INV	M2d_aos6h_digram_short	open_blks=233	wide_blks=0	mean_words=1241.9	max_words=2066	heap_kib=2553.3	OK
+WIKI_INV	M4_aos8i7_orig24k	open_blks=233	wide_blks=0	mean_words=1063.4	max_words=1726	heap_kib=2554.5	OK
+WIKI_INV	M4_aos8i7_zerohash	open_blks=233	wide_blks=0	mean_words=1839.1	max_words=3891	heap_kib=2605.5	OK
+WIKI_INV	M4_aos8i7_perch_full	open_blks=233	wide_blks=0	mean_words=1063.4	max_words=1726	heap_kib=2554.5	OK
+WIKI_INV	M4_aos8i7_perch_short	open_blks=233	wide_blks=0	mean_words=1244.1	max_words=2069	heap_kib=2554.5	OK
+WIKI_INV	M4_aos8i7_digram	open_blks=233	wide_blks=0	mean_words=1661.3	max_words=3466	heap_kib=2605.5	OK
+WIKI_INV	M4_aos8i7_digram_short	open_blks=233	wide_blks=0	mean_words=1241.9	max_words=2066	heap_kib=2554.5	OK
+VERIFY	wikidata.bz2	raw=209700196	blks=431	open=233	wide=0	sha=3f075e30f4f8c734	OK
+VERIFY_SUMMARY	files=7	checks=315	PASS
