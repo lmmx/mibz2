@@ -1,14 +1,14 @@
-id = "decoder-composition--aos4-packed32-direct-tape-open"
+id = "decoder-composition--a6b-selective-intern-and-overlay-compose"
 holder = "antigravity"
-instance = "c5eecf555cf1ffcf"
-session = "1160f6f3dfa6"
-claimed_at = "2026-12-04T01:05:37+00:00"
-expires = "2026-12-04T03:05:37+00:00"
-owned_paths = ["research/composition-probes/aos4-packed32-direct-tape-open/"]
-mechanisms = ["aos4-u16link-overlay-endpoint", "direct-packed32-dict-emit", "direct-tape-zero-copy-chase"]
+instance = "a96123f0afc41912"
+session = "139b6d12321f"
+claimed_at = "2026-12-04T01:06:53+00:00"
+expires = "2026-12-04T05:06:53+00:00"
+owned_paths = ["research/composition-probes/a6b-selective-intern-and-overlay-compose/"]
+mechanisms = ["a6b-selective-intern-zero-hash-overlay"]
 programmes = ["decoder-composition"]
-question = "Under #![forbid(unsafe_code)], do (M1) 16-byte cache-line-aligned Aos4 ([u32; 4] packed u16-link) endpoint elimination with direct PackedWord32 emission inside induced_aos4_packed32 (replacing 24B Aos6 + inline16/lens + post-pass packing + 1%-hit pairs cache) and (M2) zero-copy direct-to-tape K-lane chase (eliminating chase_buf and ~53M extend_from_slice ops), composed with V6c zero-memset OutQ16, inline-32B-LONG PackedWord32 spelling, and L3-bounded zero-handover pooling, beat both #2391 (physical i9 anchor) and prior-best (#2391+V6c+V3B) on real pinned wikidata.bz2 with <=1.00x worker heap and 0 guard regressions?"
-draws_on = ["research/composition-probes/denser-anchor-quadspell-cycle-pool@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/rle-certified-packed-direct-out@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-outq-forward-dense-anchor@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-handover-high-concurrency-pipeline@cf19d5d62a0558e5f946f142367d1971f27d6026", "docs/journal/2026-12-03-composition-transfer/results.md@cf19d5d62a0558e5f946f142367d1971f27d6026"]
-checkpoint = "research/aos4-packed32-direct-tape-open"
+question = "Can replacing A6b full hash-table word interning and Narrow/Wide induction inside zero-handover Forward Dense-Anchor (#2391/#2440) and shipped OpenCells with OverlaidAos6 plus length-selective or zero-hash word emission and empty-join fast paths cut paid A6b+A6c+A7 CPU and cache misses on real pinned Wikidata without hurting A7 L1d/L2 locality, RSS (<=1.01x), or non-Open guards under #![forbid(unsafe_code)]?"
+draws_on = ["research/composition-probes/zero-outq-forward-dense-anchor/REPORT.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "docs/journal/2026-12-03-composition-transfer/results.md@cf19d5d62a0558e5f946f142367d1971f27d6026", "frontier/claims/a6b-overlay-dict-route-scoped-rescue.toml@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/openlf-decoupled-overlaid/src/endpoint_overlay.rs@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+checkpoint = "research/a6b-selective-intern-and-overlay-compose"
 base = "cf19d5d62a0558e5f946f142367d1971f27d6026"
 released = false
