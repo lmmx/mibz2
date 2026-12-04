@@ -1,0 +1,20 @@
+blocks 431  symbols 24979299  data bits 93636008  runs 189117  lookups 11937977  symbols/lookup 2.092
+run bits: p50 230 p90 1008 p99 3989 max 19438; groups/run mean 2.64
+  share of data bits in runs >=   256 bits: 0.784  (83001 runs)
+  share of data bits in runs >=   512 bits: 0.622  (43782 runs)
+  share of data bits in runs >=  1024 bits: 0.429  (18616 runs)
+  share of data bits in runs >=  2048 bits: 0.237  (5845 runs)
+  share of data bits in runs >=  4096 bits: 0.119  (1791 runs)
+  share of data bits in runs >=  8192 bits: 0.024  (214 runs)
+[oracle] second cursor at m
+  runs >=    0 bits: chain links 11937977 -> 6816881 (0.571x on them), whole corpus 0.571x; synced 177081/189079; B pre-sync lookups 872818 (0.0731 of their links)
+  runs >=  512 bits: chain links 7361098 -> 3986886 (0.542x on them), whole corpus 0.717x; synced 42867/43782; B pre-sync lookups 310698 (0.0422 of their links)
+  runs >= 1024 bits: chain links 5041648 -> 2688933 (0.533x on them), whole corpus 0.803x; synced 18342/18616; B pre-sync lookups 169861 (0.0337 of their links)
+  runs >= 2048 bits: chain links 2763805 -> 1458251 (0.528x on them), whole corpus 0.891x; synced 5786/5845; B pre-sync lookups 76956 (0.0278 of their links)
+  runs >= 4096 bits: chain links 1363908 -> 715219 (0.524x on them), whole corpus 0.946x; synced 1779/1791; B pre-sync lookups 33528 (0.0246 of their links)
+[prior] second cursor at m
+  runs >=    0 bits: chain links 11937977 -> 7213702 (0.604x on them), whole corpus 0.604x; synced 174130/189078; B pre-sync lookups 969359 (0.0812 of their links)
+  runs >=  512 bits: chain links 7361098 -> 4255673 (0.578x on them), whole corpus 0.740x; synced 42201/43782; B pre-sync lookups 399993 (0.0543 of their links)
+  runs >= 1024 bits: chain links 5041648 -> 2871768 (0.570x on them), whole corpus 0.818x; synced 18100/18616; B pre-sync lookups 240572 (0.0477 of their links)
+  runs >= 2048 bits: chain links 2763805 -> 1551259 (0.561x on them), whole corpus 0.898x; synced 5713/5845; B pre-sync lookups 118449 (0.0429 of their links)
+  runs >= 4096 bits: chain links 1363908 -> 751553 (0.551x on them), whole corpus 0.949x; synced 1774/1791; B pre-sync lookups 51678 (0.0379 of their links)

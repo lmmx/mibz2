@@ -1,0 +1,34 @@
+blocks 431 symbols 24979299 tables 1796 complete(Kraft=1) 1606 incomplete 190
+tables referenced by no selector 190; referenced tables with Kraft sum != 1: 0
+Kraft deficit of incomplete tables: mean 1 min 1 max 1
+mean code length 3.748544 bits/sym; order-0 per-table entropy 3.717166; redundancy D(P||Q) 0.031378 bits/sym
+phase experiment: dmax 400 (801 hypotheses), starts 360, kmax 5000, premature-EOB kills 14837 over 1364423502 wrong-hypothesis steps
+invalid-codeword kills 0; wrong-hypothesis steps aligned with the true path (same bit position and symbol) 44473787 (0.0326), differing 1319949715
+order-0 oracle:
+  k      evaluated  d0-strictly-best  frac    weakly-best  mean-margin-bits
+  10     359        1                 0.0028  0.1003       -1.129
+  25     357        1                 0.0028  0.0728       -1.695
+  50     357        2                 0.0056  0.0616       -2.187
+  100    357        8                 0.0224  0.0672       -2.964
+  200    353        7                 0.0198  0.0538       -3.653
+  500    351        29                0.0826  0.1026       -4.373
+  1000   351        51                0.1453  0.1538       -4.099
+  2000   349        86                0.2464  0.2493       -2.946
+  5000   345        126               0.3652  0.3652       -1.309
+  stays-best-from: 10:0 25:0 50:0 100:2 200:2 500:13 1000:20 2000:34 5000:55 never:234
+order-1 oracle:
+  k      evaluated  d0-strictly-best  frac    weakly-best  mean-margin-bits
+  10     359        1                 0.0028  0.1922       -1.521
+  25     357        3                 0.0084  0.1345       -2.097
+  50     357        9                 0.0252  0.1261       -2.322
+  100    357        29                0.0812  0.1849       -2.567
+  200    353        61                0.1728  0.2521       -2.467
+  500    351        138               0.3932  0.4217       -1.067
+  1000   351        184               0.5242  0.5413       0.296
+  2000   349        236               0.6762  0.6791       2.461
+  5000   345        243               0.7043  0.7043       4.274
+  stays-best-from: 10:0 25:1 50:5 100:16 200:29 500:71 1000:49 2000:51 5000:26 never:112
+
+real	0m35.273s
+user	0m34.833s
+sys	0m0.016s
