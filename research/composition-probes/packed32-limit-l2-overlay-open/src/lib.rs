@@ -59,8 +59,44 @@ pub fn resolve_arm(name: &str) -> Option<OpenConfig> {
         "M3_ovl512_L10_msk" => Some(m1_cfg(10, OutqMode::OverlayU16Chunk512, true)),
         "M3_ovl512_L8_msk" => Some(m1_cfg(8, OutqMode::OverlayU16Chunk512, true)),
         "M3_ovl512_L20_msk" => Some(m1_cfg(20, OutqMode::OverlayU16Chunk512, true)),
+        "M3_ovl512_L24_msk" => Some(m1_cfg(24, OutqMode::OverlayU16Chunk512, true)),
+        "M3_ovl512_L32_msk" => Some(m1_cfg(32, OutqMode::OverlayU16Chunk512, true)),
+        "M3_ovl512_L24_k8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                lanes: 8,
+                masked_chase: true,
+                ..CycleConfig::DEFAULT_A32_K12_S16
+            },
+            ..m1_cfg(24, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L24_a64" => Some(OpenConfig {
+            cycle: CycleConfig {
+                anchors: 64,
+                masked_chase: true,
+                ..CycleConfig::DEFAULT_A32_K12_S16
+            },
+            ..m1_cfg(24, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L24_s8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                slab_bytes: 8 * 1024,
+                masked_chase: true,
+                ..CycleConfig::DEFAULT_A32_K12_S16
+            },
+            ..m1_cfg(24, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L24_d2" => Some(OpenConfig {
+            cycle: CycleConfig {
+                leaf: SpellLeaf::P32Dual2,
+                masked_chase: true,
+                ..CycleConfig::DEFAULT_A32_K12_S16
+            },
+            ..m1_cfg(24, OutqMode::OverlayU16Chunk512, true)
+        }),
         "M3_ovl1024_L16_msk" => Some(m1_cfg(16, OutqMode::OverlayU16Chunk1024, true)),
+        "M3_ovl1024_L24_msk" => Some(m1_cfg(24, OutqMode::OverlayU16Chunk1024, true)),
         "M3_noclear_L16_msk" => Some(m1_cfg(16, OutqMode::Slot4OutqNoClear, true)),
+        "M3_noclear_L24_msk" => Some(m1_cfg(24, OutqMode::Slot4OutqNoClear, true)),
         "M3_noclear_L12_msk" => Some(m1_cfg(12, OutqMode::Slot4OutqNoClear, true)),
         "M3_ovl512_L16_k8" => Some(OpenConfig {
             cycle: CycleConfig {
@@ -233,8 +269,9 @@ mod tests {
             let expected = ship_decode(&c.bz2).expect("shipped decode");
             let exp_sha = sha256_hex(&expected);
             for &cfg in &arms {
-                let got1 = decode_vec_seq(&c.bz2, cfg)
-                    .unwrap_or_else(|e| panic!("seq decode corpus={} arm={}: {e:?}", c.name, cfg.label()));
+                let got1 = decode_vec_seq(&c.bz2, cfg).unwrap_or_else(|e| {
+                    panic!("seq decode corpus={} arm={}: {e:?}", c.name, cfg.label())
+                });
                 assert_eq!(
                     sha256_hex(&got1),
                     exp_sha,
@@ -253,7 +290,11 @@ mod tests {
                     cfg.label()
                 );
                 let got2 = decode_vec_pool(&c.bz2, 2, cfg).unwrap_or_else(|e| {
-                    panic!("pool 2T decode corpus={} arm={}: {e:?}", c.name, cfg.label())
+                    panic!(
+                        "pool 2T decode corpus={} arm={}: {e:?}",
+                        c.name,
+                        cfg.label()
+                    )
                 });
                 assert_eq!(
                     sha256_hex(&got2),

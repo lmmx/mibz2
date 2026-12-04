@@ -348,13 +348,47 @@ fn chase_batch_plain<const K: usize>(
     (p, hit)
 }
 
-/// M3: Bounds-check-free `K`-lane chase leaf under `#![forbid(unsafe_code)]`.
+/// M3: Compile-time-`BITS` bounds-check-free `K`-lane chase leaf under `#![forbid(unsafe_code)]`.
 ///
-/// Asserts `edges.len() > mask as usize` ONCE before the loop and indexes
-/// `edges[(jj[i] & mask) as usize]`, letting LLVM statically eliminate all `K` per-step
-/// bounds checks on `edges` (and `buf[i][p]` is proved in-bounds by `batch <= CHASE_BATCH`).
+/// With `const BITS: u32`, `const MASK: u32 = (1u32 << BITS) - 1` is a compile-time power-of-2
+/// mask: `assert!(edges.len() > MASK as usize)` proves `(jj[i] & MASK) as usize < edges.len()`
+/// for all `K` lanes, eliminating all `K` per-step bounds checks, replacing variable `shr %cl`
+/// (3 uops + `%cl` reload) with 1-uop immediate `shr $BITS`, and freeing the mask register.
 #[inline(never)]
-pub fn chase_batch_masked<const K: usize>(
+pub fn chase_batch_const<const K: usize, const BITS: u32>(
+    edges: &[u32],
+    j: &mut [u32; K],
+    buf: &mut [[u16; CHASE_BATCH]],
+    batch: usize,
+) -> (usize, bool) {
+    const {
+        assert!(BITS >= 1 && BITS <= 20);
+    }
+    let mask: u32 = (1u32 << BITS) - 1;
+    let table: &[u32] = &edges[..=(mask as usize)];
+    let batch = batch.min(CHASE_BATCH);
+    let buf = &mut buf[..K];
+    let mut jj = *j;
+    let mut p = 0usize;
+    let mut hit = false;
+    while p < batch {
+        let e: [u32; K] = std::array::from_fn(|i| table[(jj[i] & mask) as usize]);
+        if (e.iter().fold(0u32, |a, &b| a | b) as i32) < 0 {
+            hit = true;
+            break;
+        }
+        for i in 0..K {
+            buf[i][p] = (e[i] >> BITS) as u16;
+            jj[i] = e[i] & mask;
+        }
+        p += 1;
+    }
+    *j = jj;
+    (p, hit)
+}
+
+#[inline(always)]
+fn chase_batch_masked<const K: usize>(
     edges: &[u32],
     j: &mut [u32; K],
     buf: &mut [[u16; CHASE_BATCH]],
@@ -362,26 +396,14 @@ pub fn chase_batch_masked<const K: usize>(
     mask: u32,
     batch: usize,
 ) -> (usize, bool) {
-    assert!(edges.len() > mask as usize);
-    let batch = batch.min(CHASE_BATCH);
-    let buf = &mut buf[..K];
-    let mut jj = *j;
-    let mut p = 0usize;
-    let mut hit = false;
-    while p < batch {
-        let e: [u32; K] = std::array::from_fn(|i| edges[(jj[i] & mask) as usize]);
-        if (e.iter().fold(0u32, |a, &b| a | b) as i32) < 0 {
-            hit = true;
-            break;
-        }
-        for i in 0..K {
-            buf[i][p] = (e[i] >> bits) as u16;
-            jj[i] = e[i] & mask;
-        }
-        p += 1;
+    match bits {
+        15 => chase_batch_const::<K, 15>(edges, j, buf, batch),
+        16 => chase_batch_const::<K, 16>(edges, j, buf, batch),
+        17 => chase_batch_const::<K, 17>(edges, j, buf, batch),
+        18 => chase_batch_const::<K, 18>(edges, j, buf, batch),
+        19 => chase_batch_const::<K, 19>(edges, j, buf, batch),
+        _ => chase_batch_plain::<K>(edges, j, buf, bits, mask, batch),
     }
-    *j = jj;
-    (p, hit)
 }
 
 #[derive(Clone, Copy)]
@@ -943,7 +965,11 @@ pub(super) fn walk_p32_cycle_rle_crc(
     let mask = (1u32 << bits) - 1;
     let masked = cfg.masked_chase;
     if masked && edges.len() <= mask as usize {
-        edges.resize(mask as usize + 1, 0);
+        let need = mask as usize + 1;
+        if edges.capacity() < need {
+            edges.reserve_exact(need - edges.len());
+        }
+        edges.resize(need, 0);
     }
 
     let num_anchors = usize::from(cfg.anchors).clamp(1, MAX_ANCHORS);

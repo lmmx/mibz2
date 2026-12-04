@@ -428,23 +428,23 @@ fn shared_u16_target_len(mode: OutqMode, limit: u32) -> usize {
     match mode {
         OutqMode::OverlayU16Chunk512 => {
             if limit <= 8 {
+                // 576 chunks * 512 u16 = 294,912 u16 = 576 KiB
+                576 * outq_u16::S512
+            } else if limit <= 16 {
                 // 640 chunks * 512 u16 = 327,680 u16 = 640 KiB
                 640 * outq_u16::S512
-            } else if limit <= 16 {
-                // 768 chunks * 512 u16 = 393,216 u16 = 768 KiB
-                768 * outq_u16::S512
             } else {
-                // 896 chunks * 512 u16 = 458,752 u16 = 896 KiB
-                896 * outq_u16::S512
+                // 704 chunks * 512 u16 = 360,448 u16 = 704 KiB
+                704 * outq_u16::S512
             }
         }
         OutqMode::OverlayU16Chunk1024 => {
             if limit <= 16 {
+                // 448 chunks * 1024 u16 = 458,752 u16 = 896 KiB
+                448 * outq_u16::S1024
+            } else {
                 // 480 chunks * 1024 u16 = 491,520 u16 = 960 KiB
                 480 * outq_u16::S1024
-            } else {
-                // 512 chunks * 1024 u16 = 524,288 u16 = 1024 KiB
-                512 * outq_u16::S1024
             }
         }
         _ => 0,
@@ -524,6 +524,10 @@ impl<'a> DeferredStreamParts<'a> {
             }
             OutqMode::PrivateHotOutq => {
                 if self.outq_buf.len() < PRIV_HOT_OUTQ_BYTES {
+                    if self.outq_buf.capacity() < PRIV_HOT_OUTQ_BYTES {
+                        self.outq_buf
+                            .reserve_exact(PRIV_HOT_OUTQ_BYTES - self.outq_buf.len());
+                    }
                     self.outq_buf.resize(PRIV_HOT_OUTQ_BYTES, 0);
                 }
                 if limit <= 16 {
@@ -551,6 +555,10 @@ impl<'a> DeferredStreamParts<'a> {
             OutqMode::OverlayU16Chunk512 => {
                 let target = shared_u16_target_len(mode, limit);
                 if self.shared_u16.len() < target {
+                    if self.shared_u16.capacity() < target {
+                        self.shared_u16
+                            .reserve_exact(target - self.shared_u16.len());
+                    }
                     self.shared_u16.resize(target, 0);
                 }
                 if limit <= 8 {
@@ -588,6 +596,10 @@ impl<'a> DeferredStreamParts<'a> {
             OutqMode::OverlayU16Chunk1024 => {
                 let target = shared_u16_target_len(mode, limit);
                 if self.shared_u16.len() < target {
+                    if self.shared_u16.capacity() < target {
+                        self.shared_u16
+                            .reserve_exact(target - self.shared_u16.len());
+                    }
                     self.shared_u16.resize(target, 0);
                 }
                 if limit <= 16 {
@@ -1469,7 +1481,11 @@ impl Kernel {
         let mut cursor = starts(f.thick);
         let arena_need = Self::arena_words_aos6(ns, m as usize);
         if self.edges.len() < arena_need {
-            self.edges.resize(arena_need, 0);
+            let to = (arena_need + 16_383) & !16_383;
+            if self.edges.capacity() < to {
+                self.edges.reserve_exact(to - self.edges.len());
+            }
+            self.edges.resize(to, 0);
         }
         let (strips_raw, rest) = self.edges.split_at_mut(3 * ns);
         let image_order = &mut rest[..ns];

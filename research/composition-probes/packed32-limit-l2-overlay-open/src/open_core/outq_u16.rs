@@ -314,12 +314,15 @@ fn fill_fwd_u16_overlap(dst: &mut [u32], src: &[u16], hi: u32) {
     }
 }
 
-/// Forward reader draining `&[u16]` directly into `&mut [u32]` (`edges`) via 8-wide SIMD.
+/// Forward reader draining `&[u16]` directly into `&mut [u32]` (`edges`) via 8-wide SIMD,
+/// holding a pre-capped hot slice `cur` (up to next chunk or epoch boundary) so the hot band
+/// loop executes a single `dst.len() <= self.cur.len()` check with zero per-band chunk/epoch math.
 pub(super) struct ReaderU16<'a, const C: usize, const STRIDE: usize> {
     buf: &'a [u16],
     spill: &'a SpillU16,
     in_buf: u32,
     byte: usize,
+    cur: &'a [u16],
     chunk: u32,
     at: usize,
     seen: u32,
@@ -328,6 +331,7 @@ pub(super) struct ReaderU16<'a, const C: usize, const STRIDE: usize> {
 }
 
 impl<'a, const C: usize, const STRIDE: usize> ReaderU16<'a, C, STRIDE> {
+    #[inline(always)]
     pub(super) fn new(buf: &'a [u16], spill: &'a SpillU16, heads: &HeadsU16, byte: usize) -> Self {
         let mut epoch = 0;
         while epoch < spill.cuts.len() && spill.cuts[epoch][byte] == 0 {
@@ -338,17 +342,23 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderU16<'a, C, STRIDE> {
         } else {
             u32::MAX
         };
-        Self {
+        let chunk = heads.heads[byte];
+        let mut r = Self {
             buf,
             spill,
             in_buf: heads.in_buf,
             byte,
-            chunk: heads.heads[byte],
+            cur: &[],
+            chunk,
             at: 0,
             seen: 0,
             epoch,
             next_cut,
+        };
+        if chunk != NONE {
+            r.refill_cur();
         }
+        r
     }
 
     #[inline(always)]
@@ -363,17 +373,45 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderU16<'a, C, STRIDE> {
     }
 
     #[inline(always)]
-    pub(super) fn wire(&mut self, mut dst: &mut [u32], pack: u32) {
+    fn refill_cur(&mut self) {
+        let in_chunk = C - self.at;
+        let in_epoch = (self.next_cut - self.seen) as usize;
+        let avail = in_chunk.min(in_epoch);
+        self.cur = &self.chunk_slice(self.chunk)[self.at..self.at + avail];
+    }
+
+    #[inline(always)]
+    pub(super) fn wire(&mut self, dst: &mut [u32], pack: u32) {
+        let n = dst.len();
+        if n <= self.cur.len() {
+            let (src, rest) = self.cur.split_at(n);
+            self.cur = rest;
+            fill_fwd_u16_overlap(dst, src, pack | ((self.epoch as u32) << 16));
+        } else {
+            self.wire_slow(dst, pack);
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn wire_slow(&mut self, mut dst: &mut [u32], pack: u32) {
         while !dst.is_empty() {
+            if !self.cur.is_empty() {
+                let take = dst.len().min(self.cur.len());
+                let (src, rest) = self.cur.split_at(take);
+                self.cur = rest;
+                fill_fwd_u16_overlap(&mut dst[..take], src, pack | ((self.epoch as u32) << 16));
+                dst = &mut dst[take..];
+                if dst.is_empty() {
+                    return;
+                }
+            }
+            // `self.cur` is now exhausted: advance `at` and `seen` by the consumed span.
             let in_chunk = C - self.at;
             let in_epoch = (self.next_cut - self.seen) as usize;
-            let take = dst.len().min(in_chunk).min(in_epoch);
-            let hi = pack | ((self.epoch as u32) << 16);
-            let src = &self.chunk_slice(self.chunk)[self.at..self.at + take];
-            fill_fwd_u16_overlap(&mut dst[..take], src, hi);
-            dst = &mut dst[take..];
-            self.at += take;
-            self.seen += take as u32;
+            let span = in_chunk.min(in_epoch);
+            self.at += span;
+            self.seen += span as u32;
             if self.at == C {
                 self.chunk = self.spill.next[self.chunk as usize];
                 self.at = 0;
@@ -391,6 +429,7 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderU16<'a, C, STRIDE> {
                     u32::MAX
                 };
             }
+            self.refill_cur();
         }
     }
 }

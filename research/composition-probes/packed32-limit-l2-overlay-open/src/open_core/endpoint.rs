@@ -47,7 +47,10 @@ impl Endpoint {
 
 #[cold]
 fn grow(a: &mut Vec<u32>, need: usize) {
-    let to = (a.len() * 3 / 2).max(need);
+    let to = (need + 16_383) & !16_383;
+    if a.capacity() < to {
+        a.reserve_exact(to - a.len());
+    }
     a.resize(to, 0);
 }
 
