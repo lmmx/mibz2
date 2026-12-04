@@ -134,8 +134,104 @@ fn cmd_gen_open(out_dir: &Path) {
     }
     fs::write(out_dir.join("open_dense_rn.bz2"), bzip2_compress(&dense_rn)).unwrap();
 
+    // 4. open_text_mix: alternating ~900 KiB Open blocks and non-Open high-diversity prose blocks
+    //    (~10.8 MiB raw -> ~12 blocks alternating Open <-> fallback Segmented)
+    let prose_vocab = [
+        "however", "therefore", "although", "meanwhile", "consequently", "furthermore",
+        "observation", "experiment", "measurement", "hypothesis", "algorithm", "throughput",
+        "bandwidth", "latency", "locality", "prediction", "structure", "distribution",
+        "regression", "validation", "benchmark", "architecture", "compression", "transform",
+        "permutation", "interval", "boundary", "sequence", "register", "pipeline", "buffer",
+        "memory", "cache", "worker", "thread", "stream", "block", "header", "footer", "checksum",
+        "verified", "recorded", "observed", "measured", "computed", "derived", "bounded", "exact",
+        "different", "separate", "parallel", "serial", "compact", "sparse", "dense", "uniform",
+        "random", "periodic", "monotonic", "symmetric", "canonical", "minimal", "maximal", "optimal",
+    ];
+    let mut mix = Vec::with_capacity(11_000_000);
+    let mut m_rng = 0x4242_1337_abcd_ef01u64;
+    let mut m_idx = 0u32;
+    for chunk in 0..12 {
+        let target = mix.len() + 900_000;
+        if chunk % 2 == 0 {
+            while mix.len() < target {
+                m_rng ^= m_rng << 13;
+                m_rng ^= m_rng >> 7;
+                m_rng ^= m_rng << 17;
+                let qid = 3_000_000 + (m_idx % 8192);
+                let p1 = preds[(m_rng as usize) % preds.len()];
+                let l1 = langs[((m_rng >> 8) as usize) % langs.len()];
+                let val = (m_rng >> 16) % 4096;
+                let _ = write!(
+                    mix,
+                    "{{\"type\":\"item\",\"id\":\"Q{qid}\",\"labels\":{{\"{l1}\":{{\"language\":\"{l1}\",\"value\":\"Mix {val}\"}}}},\"claims\":{{\"{p1}\":[{{\"mainsnak\":{{\"snaktype\":\"value\",\"property\":\"{p1}\",\"datavalue\":{{\"value\":\"v-{}\",\"type\":\"string\"}}}}}}]}}}}\n",
+                    val % 512
+                );
+                m_idx += 1;
+            }
+        } else {
+            while mix.len() < target {
+                for w_i in 0..14 {
+                    m_rng ^= m_rng << 13;
+                    m_rng ^= m_rng >> 7;
+                    m_rng ^= m_rng << 17;
+                    let w = prose_vocab[(m_rng as usize) % prose_vocab.len()];
+                    if w_i > 0 {
+                        mix.push(b' ');
+                    }
+                    mix.extend_from_slice(w.as_bytes());
+                    if (m_rng >> 20) & 7 == 0 {
+                        let _ = write!(mix, "-{:x}", (m_rng >> 24) & 0xFFFF);
+                    }
+                }
+                mix.extend_from_slice(b".\n");
+            }
+        }
+    }
+    fs::write(out_dir.join("open_text_mix.bz2"), bzip2_compress(&mix)).unwrap();
+
+    // 5. rle_dense_open: Open-route structured JSON/log records with frequent RLE1 runs and
+    //    longer 16..48-byte repeated tokens to stress V1_chunklong and V2_packed32 (~10.8 MiB raw)
+    let long_tokens = [
+        "https://www.wikidata.org/entity/Q",
+        "http://creativecommons.org/publicdomain/zero/1.0/",
+        "application/vnd.wikibase.entity+json;charset=utf-8",
+        "\"datavalue\":{\"type\":\"wikibase-entityid\",\"value\":",
+        "\"snaktype\":\"value\",\"datatype\":\"external-id\"",
+        "\"references\":[{\"hash\":\"0000000000000000\",\"snaks\":",
+        "\"qualifiers-order\":[\"P580\",\"P582\",\"P585\"]",
+        "\"descriptions\":{\"en\":{\"language\":\"en\",\"value\":",
+    ];
+    let mut rle_open = Vec::with_capacity(11_000_000);
+    let mut r_rng = 0xfeed_face_c0de_1234u64;
+    let mut r_i = 0u32;
+    while rle_open.len() < 10_800_000 {
+        r_rng ^= r_rng << 13;
+        r_rng ^= r_rng >> 7;
+        r_rng ^= r_rng << 17;
+        let t1 = long_tokens[(r_rng as usize) % long_tokens.len()];
+        let t2 = long_tokens[((r_rng >> 8) as usize) % long_tokens.len()];
+        let pad_len = 4 + ((r_rng >> 16) as usize % 12);
+        let pad_ch = b"0 _-="[(r_rng >> 24) as usize % 5];
+        let id = 500_000 + (r_i % 6000);
+        let _ = write!(rle_open, "{{{t1}{id},\"pad\":\"");
+        for _ in 0..pad_len {
+            rle_open.push(pad_ch);
+        }
+        let _ = write!(
+            rle_open,
+            "\",\"meta\":{{{t2}\"item-{}\"}}}}\n",
+            (r_rng >> 32) % 2048
+        );
+        r_i += 1;
+    }
+    fs::write(
+        out_dir.join("rle_dense_open.bz2"),
+        bzip2_compress(&rle_open),
+    )
+    .unwrap();
+
     eprintln!(
-        "generated open_low_rn.bz2, open_mid_rn.bz2, open_dense_rn.bz2 in {}",
+        "generated open_low_rn.bz2, open_mid_rn.bz2, open_dense_rn.bz2, open_text_mix.bz2, rle_dense_open.bz2 in {}",
         out_dir.display()
     );
 }
@@ -176,16 +272,18 @@ struct CensusAdapter {
     lens: Vec<u8>,
 }
 
-std::thread_local! {
-    static CENSUS_STATS: std::cell::RefCell<Option<Arc<std::sync::Mutex<BlockCensus>>>> =
-        const { std::cell::RefCell::new(None) };
-}
+static CENSUS_STATS: std::sync::Mutex<Option<Arc<std::sync::Mutex<BlockCensus>>>> =
+    std::sync::Mutex::new(None);
 
 struct TlCensusAdapter(CensusAdapter);
 
 impl Default for TlCensusAdapter {
     fn default() -> Self {
-        let stats = CENSUS_STATS.with(|c| c.borrow().clone().expect("census stats set"));
+        let stats = CENSUS_STATS
+            .lock()
+            .unwrap()
+            .clone()
+            .expect("census stats set");
         TlCensusAdapter(CensusAdapter {
             stats,
             fallback: mibz2::bwt::Segmented::default(),
@@ -442,7 +540,7 @@ fn cmd_census(paths: &[String]) {
     for p in paths {
         let data: Arc<[u8]> = fs::read(p).expect("read corpus").into();
         let stats = Arc::new(std::sync::Mutex::new(BlockCensus::default()));
-        CENSUS_STATS.with(|c| *c.borrow_mut() = Some(Arc::clone(&stats)));
+        *CENSUS_STATS.lock().unwrap() = Some(Arc::clone(&stats));
         let input = std::io::Cursor::new(Arc::clone(&data));
         let mut reader = mibz2::BzReader::parallel_workers_with::<TlCensusAdapter>(
             input,
@@ -571,10 +669,101 @@ fn cmd_callgrind(args: &[String]) {
     eprintln!("callgrind {arm} t={threads} workers={workers} bytes={bytes}");
 }
 
+fn measure_scratch_arm<S: forward_slot4_text_rescue_compose::kernel::ArmSpec>(
+    data: &Arc<[u8]>,
+) -> usize {
+    static GLOBAL_SCRATCH: std::sync::atomic::AtomicUsize =
+        std::sync::atomic::AtomicUsize::new(0);
+    struct GlobalProbe<S: forward_slot4_text_rescue_compose::kernel::ArmSpec>(
+        forward_slot4_text_rescue_compose::kernel::RescuedFwdCells<S>,
+    );
+    impl<S: forward_slot4_text_rescue_compose::kernel::ArmSpec> Default for GlobalProbe<S> {
+        fn default() -> Self {
+            Self(Default::default())
+        }
+    }
+    impl<S: forward_slot4_text_rescue_compose::kernel::ArmSpec> InverseBwt for GlobalProbe<S> {
+        fn invert(&mut self, ll: &[u8], counts: &[u32; 256], orig_ptr: u32, out: &mut Vec<u8>) {
+            self.0.invert(ll, counts, orig_ptr, out);
+        }
+        fn invert_in_place(
+            &mut self,
+            ll: &mut Vec<u8>,
+            counts: &[u32; 256],
+            orig_ptr: u32,
+        ) -> bool {
+            self.0.invert_in_place(ll, counts, orig_ptr)
+        }
+        fn wants_checkpoints(&self) -> bool {
+            self.0.wants_checkpoints()
+        }
+        fn invert_checkpointed(
+            &mut self,
+            ll: &[u8],
+            counts: &[u32; 256],
+            checkpoints: &[[u32; 256]],
+            orig_ptr: u32,
+            out: &mut Vec<u8>,
+        ) {
+            self.0
+                .invert_checkpointed(ll, counts, checkpoints, orig_ptr, out);
+        }
+        fn reads_runs(&self) -> bool {
+            self.0.reads_runs()
+        }
+        fn invert_runs(
+            &mut self,
+            r: &mibz2::runs::Runs,
+            n: usize,
+            orig_ptr: u32,
+            out: &mut Vec<u8>,
+            k: mibz2::Kernels,
+        ) -> bool {
+            let res = self.0.invert_runs(r, n, orig_ptr, out, k);
+            GLOBAL_SCRATCH.fetch_max(
+                self.0.kernel.scratch_bytes(),
+                std::sync::atomic::Ordering::Relaxed,
+            );
+            res
+        }
+    }
+    GLOBAL_SCRATCH.store(0, std::sync::atomic::Ordering::SeqCst);
+    let mut buf = vec![0u8; 1 << 20];
+    let mut reader = mibz2::BzReader::parallel_workers_with::<GlobalProbe<S>>(
+        std::io::Cursor::new(Arc::clone(data)),
+        1,
+        4,
+        mibz2::Kernels::detect(),
+    );
+    while std::io::Read::read(&mut reader, &mut buf).unwrap() > 0 {}
+    GLOBAL_SCRATCH.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+fn cmd_scratch(paths: &[String]) {
+    use forward_slot4_text_rescue_compose::kernel::*;
+    println!("corpus\tR1_parity\tV1_chunklong\tV2_packed32\tV3_cl_privoutq\tV4_p32_privoutq");
+    for p in paths {
+        let data: Arc<[u8]> = fs::read(p).expect("read corpus").into();
+        let label = Path::new(p)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or(p);
+        println!(
+            "{}\t{}\t{}\t{}\t{}\t{}",
+            label,
+            measure_scratch_arm::<R1ParitySpec>(&data),
+            measure_scratch_arm::<V1ChunkLongSpec>(&data),
+            measure_scratch_arm::<V2Packed32Spec>(&data),
+            measure_scratch_arm::<V3ClPrivOutqSpec>(&data),
+            measure_scratch_arm::<V4P32PrivOutqSpec>(&data),
+        );
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: forward-slot4-text-rescue-compose <gen-open|census|verify|time|callgrind> ...");
+        eprintln!("usage: forward-slot4-text-rescue-compose <gen-open|census|verify|time|callgrind|scratch> ...");
         std::process::exit(2);
     }
     match args[1].as_str() {
@@ -583,6 +772,7 @@ fn main() {
         "verify" => cmd_verify(&args[2..]),
         "time" => cmd_time(&args[2..]),
         "callgrind" => cmd_callgrind(&args[2..]),
+        "scratch" => cmd_scratch(&args[2..]),
         other => {
             eprintln!("unknown subcommand: {other}");
             std::process::exit(2);
