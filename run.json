@@ -5,11 +5,11 @@
   "custodian": "7ca4d2615431709a",
   "custody_deadline": "2026-12-04T11:54:03Z",
   "mode": "swarm",
-  "reason": "Owner bound 2 reached; no refill or successor. Shared preference: recover and substantively continue the eight interrupted decoder investigations from 20261204T004610Z-7d3f3f (preserve/20261204T004610Z-7d3f3f-*), preserving protocols, implementation and frozen rules, checkpointing remotely, atomic ownership, respecting Podman status and physical authority. Peer 1 own-clone preflight verified (independent full-history single-worktree origin clone, no alternates) before admitting Peer 2. Native archives=0; verified terminal retirements=0; outstanding custody=2; bounded join active.",
+  "reason": "Peer 1 completed and retired individually after independent audit (depart --repo exit 0, PR #2484 merged e0717858af6f, hold decoder-composition--a6b-selective-intern-and-overlay-compose released on origin, no active processes; clone preserved on disk). Native archives=0; verified terminal retirements=1 (own-clone physical retirement); outstanding custody=1 (peer 2 running); bounded join active; no refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-04T09:54:03Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-04T09:56:20Z"
+  "updated_at": "2026-12-04T11:05:44Z"
 }
