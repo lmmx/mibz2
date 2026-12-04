@@ -22,10 +22,25 @@ import signal
 import subprocess
 import sys
 
-ALLOWED = ("--rm", "--init", "--name=", "--label=", "--pull=never",
-           "--cap-drop=ALL", "--security-opt=no-new-privileges", "--pids-limit=", "--userns=keep-id",
-           "--read-only", "--hostname=", "--workdir=", "--network=none", "--memory=", "--memory-swap=",
-           "--volume=", "--env=")
+ALLOWED = (
+    "--rm",
+    "--init",
+    "--name=",
+    "--label=",
+    "--pull=never",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--pids-limit=",
+    "--userns=keep-id",
+    "--read-only",
+    "--hostname=",
+    "--workdir=",
+    "--network=none",
+    "--memory=",
+    "--memory-swap=",
+    "--volume=",
+    "--env=",
+)
 
 
 def log(entry):
@@ -48,25 +63,34 @@ def parse_run(argv):
             sys.exit(125)
         flags.append(a)
         i += 1
-    return flags, argv[i], argv[i + 1:]
+    return flags, argv[i], argv[i + 1 :]
 
 
 def value(flags, prefix):
-    return [f[len(prefix):] for f in flags if f.startswith(prefix)]
+    return [f[len(prefix) :] for f in flags if f.startswith(prefix)]
 
 
 def probe(flags):
     mem = value(flags, "--memory=")
     swap = value(flags, "--memory-swap=")
-    mounts = [["/", "ro" if "--read-only" in flags else "rw"], ["/proc", "rw"], ["/dev", "rw"],
-              ["/sys", "ro"], ["/tmp", "rw"], ["/run", "rw"], ["/etc/hosts", "rw"]]
+    mounts = [
+        ["/", "ro" if "--read-only" in flags else "rw"],
+        ["/proc", "rw"],
+        ["/dev", "rw"],
+        ["/sys", "ro"],
+        ["/tmp", "rw"],
+        ["/run", "rw"],
+        ["/etc/hosts", "rw"],
+    ]
     for v in value(flags, "--volume="):
         host, target, mode = v.split(":")[:3]
         mounts.append([target, mode.split(",")[0]])
     report = {
         "uid": os.getuid(),
-        "cap": {k: "0000000000000000" if "--cap-drop=ALL" in flags else "000001ffffffffff"
-                for k in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")},
+        "cap": {
+            k: "0000000000000000" if "--cap-drop=ALL" in flags else "000001ffffffffff"
+            for k in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb")
+        },
         "no_new_privs": "1" if "--security-opt=no-new-privileges" in flags else "0",
         "memory_max": mem[0] if mem else "max",
         "swap_max": str(int(swap[0]) - int(mem[0])) if mem else "max",
@@ -76,7 +100,8 @@ def probe(flags):
         "online_cpus": "0-3",
         "interfaces": ["lo"] if "--network=none" in flags else ["eth0", "lo"],
         "mounts": mounts,
-        "env": sorted(v.split("=", 1)[0] for v in value(flags, "--env=")) + ["HOSTNAME", "container"],
+        "env": sorted(v.split("=", 1)[0] for v in value(flags, "--env="))
+        + ["HOSTNAME", "container"],
         "perf_event_paranoid": "2",
         "counters": {"task-clock": "available", "cycles": "Operation not permitted"},
         "toolchain": True,
@@ -104,20 +129,20 @@ def run(flags, image, cmd):
     def host_of(s):
         for target, host in mounts:
             if s == target or s.startswith(target + "/"):
-                return host + s[len(target):]
+                return host + s[len(target) :]
         return s
 
     def container_of(s):
         for target, host in mounts:
             if s == host or s.startswith(host + "/"):
-                return target + s[len(host):]
+                return target + s[len(host) :]
         return s
 
     nested = []  # a nested mount's point, inside its parent's source, becomes a symlink
     for target, host in mounts:
         for parent, phost in mounts:
             if parent != target and target.startswith(parent + "/"):
-                point = Path(phost) / target[len(parent) + 1:]
+                point = Path(phost) / target[len(parent) + 1 :]
                 if point.is_dir() and not point.is_symlink() and not any(point.iterdir()):
                     point.rmdir()
                     point.symlink_to(host)
@@ -145,7 +170,9 @@ def run(flags, image, cmd):
             point.mkdir()
         lst = Path(host_of("/out/submit-bundles"))
         if lst.is_file():  # what bundle.sh's realpath would have printed inside the container
-            lst.write_text("".join(container_of(line) + "\n" for line in lst.read_text().splitlines()))
+            lst.write_text(
+                "".join(container_of(line) + "\n" for line in lst.read_text().splitlines())
+            )
     return rc
 
 
@@ -155,9 +182,14 @@ def main(argv):
         if os.environ.get("FAKE_PODMAN_INFO_RC"):
             print("fake podman: info failed", file=sys.stderr)
             return int(os.environ["FAKE_PODMAN_INFO_RC"])
-        info = {"version": {"Version": "5.fake"},
-                "host": {"security": {"rootless": True}, "cgroupVersion": "v2",
-                         "cgroupControllers": ["cpu", "memory", "pids"]}}
+        info = {
+            "version": {"Version": "5.fake"},
+            "host": {
+                "security": {"rootless": True},
+                "cgroupVersion": "v2",
+                "cgroupControllers": ["cpu", "memory", "pids"],
+            },
+        }
         info.update(json.loads(os.environ.get("FAKE_PODMAN_INFO") or "{}"))
         print(json.dumps(info))
         return 0

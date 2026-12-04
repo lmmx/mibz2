@@ -50,7 +50,9 @@ def main(argv):
                 for arm, command in plan["commands"].items()
             }
     elif verb == "prepare":
-        prepare = getattr(coop.measure_module(), "prepare_batch", None) if "measure" in plan else None
+        prepare = (
+            getattr(coop.measure_module(), "prepare_batch", None) if "measure" in plan else None
+        )
         if prepare is not None:
             prepare(plan)
         result = {"prepared": prepare is not None}

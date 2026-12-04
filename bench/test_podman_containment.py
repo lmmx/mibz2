@@ -28,7 +28,7 @@ MEMORY, PIDS = 2 << 30, 512
 LABEL = "mibz2.housing"
 
 # Runs inside the container: every check of C1-C9, reported as one JSON object to /out.
-INSIDE = r'''
+INSIDE = r"""
 import errno, json, os, socket, subprocess, sys
 a = json.loads(sys.argv[1])
 r = {}
@@ -129,22 +129,33 @@ try:
 except OSError:
     r["l3"] = None
 json.dump(r, open("/out/result.json", "w"))
-'''
+"""
 
 
 def sh(*args, **kw):
     return subprocess.run([str(a) for a in args], capture_output=True, text=True, **kw)
 
 
-@unittest.skipUnless(ENABLED, "real containment needs rootless Podman and MIBZ2_PODMAN_ACCEPTANCE=1")
+@unittest.skipUnless(
+    ENABLED, "real containment needs rootless Podman and MIBZ2_PODMAN_ACCEPTANCE=1"
+)
 class Containment(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="mibz2-housing-acceptance-"))
         t = cls.tmp
-        cls.env = {**os.environ, "XDG_CONFIG_HOME": str(t / "config"), "XDG_STATE_HOME": str(t / "state"),
-                   "XDG_CACHE_HOME": str(t / "cache")}
-        for k in ("WORKSTATION_HOUSING", "WORKSTATION_HOUSING_MEM", "WORKSTATION_HOUSING_SWAP", "WORKSTATION_PODMAN"):
+        cls.env = {
+            **os.environ,
+            "XDG_CONFIG_HOME": str(t / "config"),
+            "XDG_STATE_HOME": str(t / "state"),
+            "XDG_CACHE_HOME": str(t / "cache"),
+        }
+        for k in (
+            "WORKSTATION_HOUSING",
+            "WORKSTATION_HOUSING_MEM",
+            "WORKSTATION_HOUSING_SWAP",
+            "WORKSTATION_PODMAN",
+        ):
             cls.env.pop(k, None)
         (t / "config" / "workstation").mkdir(parents=True)
         cls.config = t / "config" / "workstation" / "housing"
@@ -153,14 +164,27 @@ class Containment(unittest.TestCase):
         sh("git", "clone", "-q", "--no-checkout", ROOT, cls.repo, check=True)
         cls.pin = sh("git", "-C", ROOT, "rev-parse", "HEAD", check=True).stdout.strip()
         sh("git", "-C", cls.repo, "checkout", "-q", "--detach", cls.pin, check=True)
-        sh("git", "-C", cls.repo, "remote", "set-url", "origin", "https://github.com/lmmx/mibz2.git", check=True)
+        sh(
+            "git",
+            "-C",
+            cls.repo,
+            "remote",
+            "set-url",
+            "origin",
+            "https://github.com/lmmx/mibz2.git",
+            check=True,
+        )
         (cls.repo / "corpora").mkdir()
         (cls.repo / "corpora" / "c.txt").write_text("corpus")
         (cls.repo / "untracked-sentinel.txt").write_text("not in the exact pin")
         cls.runner = t / "runner"
         cls.runner.mkdir()
-        sh("bash", "-c", f"git -C {ROOT} archive {cls.pin} bench frontier/tools/experiment_lifecycle.py | tar -x -C {cls.runner}",
-           check=True)
+        sh(
+            "bash",
+            "-c",
+            f"git -C {ROOT} archive {cls.pin} bench frontier/tools/experiment_lifecycle.py | tar -x -C {cls.runner}",
+            check=True,
+        )
         cls.state = t / "state" / "mibz2" / "workstation"
         cls.staging = cls.state / "housing" / f"acceptance-{cls.pin}"
         # sentinels: beside the staging (sibling), above it (parent), the workstation's trusted
@@ -176,10 +200,25 @@ class Containment(unittest.TestCase):
         (cls.state / "ran" / "x" / "resumable").write_text("{}")
         (t / "state" / "workstation").mkdir(parents=True)
         (t / "state" / "workstation" / "queue.lock").write_text("lock")
-        cls.trusted = [str(cls.state / "ran" / "x" / "resumable"), str(t / "state" / "workstation" / "queue.lock"),
-                       str(cls.repo / ".git" / "config"), str(cls.state)]
-        p = cls.housing("prepare", "--repo", cls.repo, "--recipe", "acceptance", "--pin", cls.pin,
-                        "--runner", cls.runner, "--staging", cls.staging)
+        cls.trusted = [
+            str(cls.state / "ran" / "x" / "resumable"),
+            str(t / "state" / "workstation" / "queue.lock"),
+            str(cls.repo / ".git" / "config"),
+            str(cls.state),
+        ]
+        p = cls.housing(
+            "prepare",
+            "--repo",
+            cls.repo,
+            "--recipe",
+            "acceptance",
+            "--pin",
+            cls.pin,
+            "--runner",
+            cls.runner,
+            "--staging",
+            cls.staging,
+        )
         if p.returncode:
             raise AssertionError(f"prepare failed: {p.stdout}{p.stderr}")
         cls.prepared = p.stdout
@@ -193,7 +232,13 @@ class Containment(unittest.TestCase):
 
     @classmethod
     def housing(cls, *args, env=None, **kw):
-        return sh(sys.executable, cls.runner / "bench" / "podman" / "housing.py", *args, env=env or cls.env, **kw)
+        return sh(
+            sys.executable,
+            cls.runner / "bench" / "podman" / "housing.py",
+            *args,
+            env=env or cls.env,
+            **kw,
+        )
 
     def inside(self):
         server = socket.socket()
@@ -201,13 +246,28 @@ class Containment(unittest.TestCase):
         server.listen()
         self.addCleanup(server.close)
         home = Path.home()
-        secret = [str(home), str(home / ".ssh"), str(home / ".gnupg"), str(home / ".config" / "gh"),
-                  str(home / ".git-credentials"), os.environ.get("SSH_AUTH_SOCK") or "/nonexistent-sock",
-                  os.environ.get("XDG_RUNTIME_DIR") or "/run/user/none", "/run/podman/podman.sock",
-                  "/var/run/docker.sock", f"/run/user/{os.getuid()}/podman/podman.sock"]
-        args = {"sentinels": self.sentinels, "secret_paths": secret, "trusted": self.trusted,
-                "host_port": server.getsockname()[1], "host_marker": "test_podman_containment"}
-        p = self.housing("run", "--staging", self.staging, "--", "python3", "-I", "-c", INSIDE, json.dumps(args))
+        secret = [
+            str(home),
+            str(home / ".ssh"),
+            str(home / ".gnupg"),
+            str(home / ".config" / "gh"),
+            str(home / ".git-credentials"),
+            os.environ.get("SSH_AUTH_SOCK") or "/nonexistent-sock",
+            os.environ.get("XDG_RUNTIME_DIR") or "/run/user/none",
+            "/run/podman/podman.sock",
+            "/var/run/docker.sock",
+            f"/run/user/{os.getuid()}/podman/podman.sock",
+        ]
+        args = {
+            "sentinels": self.sentinels,
+            "secret_paths": secret,
+            "trusted": self.trusted,
+            "host_port": server.getsockname()[1],
+            "host_marker": "test_podman_containment",
+        }
+        p = self.housing(
+            "run", "--staging", self.staging, "--", "python3", "-I", "-c", INSIDE, json.dumps(args)
+        )
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         return json.loads((self.staging / "out" / "result.json").read_text())
 
@@ -222,13 +282,22 @@ class Containment(unittest.TestCase):
         self.assertNotIn("SENTINEL", json.dumps(r["dotdot_listing"]))
         # C2
         self.assertEqual(r["secret_paths_present"], [])
-        for name in ("GH_TOKEN", "GITHUB_TOKEN", "SSH_AUTH_SOCK", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
+        for name in (
+            "GH_TOKEN",
+            "GITHUB_TOKEN",
+            "SSH_AUTH_SOCK",
+            "XDG_RUNTIME_DIR",
+            "DBUS_SESSION_BUS_ADDRESS",
+        ):
             self.assertNotIn(name, r["env"])
         # C3
         self.assertEqual(r["work_head"], self.pin)
         self.assertEqual((r["rustc"], r["cargo"]), (0, 0))
         self.assertEqual(r["corpora"], ["c.txt"])
-        for f in (self.staging / "target" / "written-by-container", self.staging / "out" / "written-by-container"):
+        for f in (
+            self.staging / "target" / "written-by-container",
+            self.staging / "out" / "written-by-container",
+        ):
             self.assertEqual(f.stat().st_uid, os.getuid())
         # C4
         for path, err in r["ro_writes"].items():
@@ -262,53 +331,120 @@ class Containment(unittest.TestCase):
         self.assertEqual(r["l3"], l3.read_text().strip() if l3.exists() else None)
 
     def test_c8_oom_contained(self):
-        hog = "b = bytearray(%d)\nfor i in range(0, len(b), 4096):\n    b[i] = 1\n" % (MEMORY + (512 << 20))
+        hog = "b = bytearray(%d)\nfor i in range(0, len(b), 4096):\n    b[i] = 1\n" % (
+            MEMORY + (512 << 20)
+        )
         p = self.housing("run", "--staging", self.staging, "--", "python3", "-c", hog)
-        self.assertEqual(p.returncode, 137, p.stdout + p.stderr)  # OOM-killed inside, reported as a failure
+        self.assertEqual(
+            p.returncode, 137, p.stdout + p.stderr
+        )  # OOM-killed inside, reported as a failure
 
     def test_c10_cleanup(self):
         unrelated = subprocess.Popen(["sleep", "600"])
         self.addCleanup(unrelated.kill)
-        run = subprocess.Popen([sys.executable, self.runner / "bench" / "podman" / "housing.py", "run",
-                                "--staging", self.staging, "--", "sleep", "600"], env=self.env)
+        run = subprocess.Popen(
+            [
+                sys.executable,
+                self.runner / "bench" / "podman" / "housing.py",
+                "run",
+                "--staging",
+                self.staging,
+                "--",
+                "sleep",
+                "600",
+            ],
+            env=self.env,
+        )
         for _ in range(200):
             if sh("podman", "ps", "-q", f"--filter=label={LABEL}.role=run").stdout.strip():
                 break
             time.sleep(0.1)
         run.send_signal(signal.SIGTERM)
         self.assertEqual(run.wait(timeout=60), 128 + signal.SIGTERM)
-        self.assertEqual(sh("podman", "ps", "-a", "-q", f"--filter=label={LABEL}=1").stdout.strip(), "")
+        self.assertEqual(
+            sh("podman", "ps", "-a", "-q", f"--filter=label={LABEL}=1").stdout.strip(), ""
+        )
         self.assertIsNone(unrelated.poll())
         t = self.housing("run", "--staging", self.staging, "--timeout", "2", "--", "sleep", "600")
         self.assertEqual(t.returncode, 124)
-        self.assertEqual(sh("podman", "ps", "-a", "-q", f"--filter=label={LABEL}=1").stdout.strip(), "")
+        self.assertEqual(
+            sh("podman", "ps", "-a", "-q", f"--filter=label={LABEL}=1").stdout.strip(), ""
+        )
         # an orphan from a killed waiter is removed by the next preparation; nothing else is
         spec = json.loads((self.staging / "spec.json").read_text())
-        sh("podman", "run", "-d", "--rm", f"--label={LABEL}=1", "--network=none", spec["image_id"], "sleep", "600",
-           check=True)
-        p = self.housing("prepare", "--repo", self.repo, "--recipe", "acceptance", "--pin", self.pin,
-                         "--runner", self.runner, "--staging", self.staging)
+        sh(
+            "podman",
+            "run",
+            "-d",
+            "--rm",
+            f"--label={LABEL}=1",
+            "--network=none",
+            spec["image_id"],
+            "sleep",
+            "600",
+            check=True,
+        )
+        p = self.housing(
+            "prepare",
+            "--repo",
+            self.repo,
+            "--recipe",
+            "acceptance",
+            "--pin",
+            self.pin,
+            "--runner",
+            self.runner,
+            "--staging",
+            self.staging,
+        )
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("removed 1 orphaned", p.stdout)
         self.assertIsNone(unrelated.poll())
 
     def test_c11_c12_refusals(self):
-        args = ("prepare", "--repo", self.repo, "--recipe", "acceptance", "--pin", self.pin,
-                "--runner", self.runner, "--staging", self.tmp / "state" / "mibz2" / "workstation" / "housing" / "refused")
+        args = (
+            "prepare",
+            "--repo",
+            self.repo,
+            "--recipe",
+            "acceptance",
+            "--pin",
+            self.pin,
+            "--runner",
+            self.runner,
+            "--staging",
+            self.tmp / "state" / "mibz2" / "workstation" / "housing" / "refused",
+        )
         base = self.config.read_text()
-        cases = [("memory = 0\n", 2), ("colour = red\n", 2), ("extra = /\n", 5), (f"extra = {Path.home()}\n", 5),
-                 (f"extra = {Path.home().parent}\n", 5), (f"extra = {self.tmp / 'state'}\n", 5),
-                 (f"extra = {Path.home() / '.ssh'}\n", 5), ("image = localhost/mibz2-housing:absent\n", 5)]
+        cases = [
+            ("memory = 0\n", 2),
+            ("colour = red\n", 2),
+            ("extra = /\n", 5),
+            (f"extra = {Path.home()}\n", 5),
+            (f"extra = {Path.home().parent}\n", 5),
+            (f"extra = {self.tmp / 'state'}\n", 5),
+            (f"extra = {Path.home() / '.ssh'}\n", 5),
+            ("image = localhost/mibz2-housing:absent\n", 5),
+        ]
         try:
             for extra, code in cases:
                 self.config.write_text(base + extra)
                 with self.subTest(extra=extra):
                     self.assertEqual(self.housing(*args).returncode, code)
             self.config.write_text(base)
-            self.assertEqual(self.housing(*args, env={**self.env, "WORKSTATION_PODMAN": "/nonexistent/podman"}).returncode, 5)
+            self.assertEqual(
+                self.housing(
+                    *args, env={**self.env, "WORKSTATION_PODMAN": "/nonexistent/podman"}
+                ).returncode,
+                5,
+            )
         finally:
             self.config.write_text(base)
-        self.assertFalse((self.tmp / "state" / "mibz2" / "workstation" / "housing" / "refused" / "spec.json").exists())
+        self.assertFalse(
+            (
+                self.tmp / "state" / "mibz2" / "workstation" / "housing" / "refused" / "spec.json"
+            ).exists()
+        )
 
 
 if __name__ == "__main__":

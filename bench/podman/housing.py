@@ -48,7 +48,13 @@ import uuid
 import io
 
 WORK, TARGET, OUT, RUNNER, TOOLCHAIN, CARGO, INPUTS = (
-    "/work", "/work/target", "/out", "/runner", "/opt/rust", "/cargo", "/inputs",
+    "/work",
+    "/work/target",
+    "/out",
+    "/runner",
+    "/opt/rust",
+    "/cargo",
+    "/inputs",
 )
 KEYS = {"backend", "memory", "swap", "pids", "image", "toolchain", "inputs", "extra"}
 LABEL = "mibz2.housing"
@@ -64,14 +70,29 @@ BASE_ENV = {
     "TZ": "UTC",
     "WORKSTATION_HOUSED": "1",
 }
-SECRETISH = re.compile(r"TOKEN|SECRET|PASSW|CREDENTIAL|SSH_AUTH|^GH_|^GITHUB_|^AWS_|DBUS|XDG_RUNTIME|^SUDO_")
+SECRETISH = re.compile(
+    r"TOKEN|SECRET|PASSW|CREDENTIAL|SSH_AUTH|^GH_|^GITHUB_|^AWS_|DBUS|XDG_RUNTIME|^SUDO_"
+)
 # Mount points a rootless container has of its own (pseudo-filesystems, tmpfs and podman's
 # generated files); anything else must be in the plan.
 STANDARD_MOUNTS = ("/proc", "/dev", "/sys", "/tmp", "/var/tmp", "/run")
 STANDARD_FILES = {"/etc/hosts", "/etc/hostname", "/etc/resolv.conf", "/etc/passwd", "/etc/group"}
-CREDENTIAL_DIRS = (".ssh", ".gnupg", ".config/gh", ".git-credentials", ".docker", ".netrc",
-                   ".local/share/containers", ".config/containers", ".password-store", ".aws",
-                   ".kube", ".cargo/credentials", ".cargo/credentials.toml", ".pypirc")
+CREDENTIAL_DIRS = (
+    ".ssh",
+    ".gnupg",
+    ".config/gh",
+    ".git-credentials",
+    ".docker",
+    ".netrc",
+    ".local/share/containers",
+    ".config/containers",
+    ".password-store",
+    ".aws",
+    ".kube",
+    ".cargo/credentials",
+    ".cargo/credentials.toml",
+    ".pypirc",
+)
 SYSTEM_DIRS = ("/proc", "/sys", "/dev", "/run", "/var/run", "/etc", "/boot", "/root")
 MiB = 1 << 20
 
@@ -118,15 +139,20 @@ def load_config(env):
                 continue
             key, sep, value = (s.strip() for s in line.partition("="))
             if not sep or key not in KEYS or not value:
-                raise Malformed(f"{path}:{n}: expected one of {sorted(KEYS)} = <value>, got {line!r}")
+                raise Malformed(
+                    f"{path}:{n}: expected one of {sorted(KEYS)} = <value>, got {line!r}"
+                )
             if key == "extra":
                 extra.append(value)
             elif key in raw:
                 raise Malformed(f"{path}:{n}: {key} is set twice")
             else:
                 raw[key] = value
-    for key, var in (("backend", "WORKSTATION_HOUSING"), ("memory", "WORKSTATION_HOUSING_MEM"),
-                     ("swap", "WORKSTATION_HOUSING_SWAP")):
+    for key, var in (
+        ("backend", "WORKSTATION_HOUSING"),
+        ("memory", "WORKSTATION_HOUSING_MEM"),
+        ("swap", "WORKSTATION_HOUSING_SWAP"),
+    ):
         if env.get(var):
             raw[key] = env[var]
     cfg = {"backend": raw.get("backend", "native"), "file": str(path)}
@@ -152,14 +178,17 @@ def load_config(env):
         raise Malformed(f"pids {pids!r} is not a count from 64 to 1000000")
     cfg["pids"] = int(pids)
     cfg["image"] = raw.get("image")
-    if cfg["image"] is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/:@-]*", cfg["image"]):
+    if cfg["image"] is not None and not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9._/:@-]*", cfg["image"]
+    ):
         raise Malformed(f"image {cfg['image']!r} is not an image reference")
     cfg["toolchain"] = raw.get("toolchain")
     inputs = raw.get("inputs", "corpora")
     names = [] if inputs == "none" else [s.strip() for s in inputs.split(",") if s.strip()]
     for name in names:
-        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*", name) \
-                or name.split("/")[0] in (".git", "target"):
+        if not re.fullmatch(
+            r"[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*", name
+        ) or name.split("/")[0] in (".git", "target"):
             raise Malformed(f"input {name!r} is not a plain repository-relative directory")
     cfg["inputs"] = names
     for e in extra:
@@ -188,8 +217,13 @@ def protected_paths(env, repo):
     state = Path(os.path.realpath(xdg(env, "XDG_STATE_HOME", ".local/state")))
     config = Path(os.path.realpath(xdg(env, "XDG_CONFIG_HOME", ".config")))
     name = repo_name(repo)
-    inside = [state / "workstation", config / "workstation", Path(os.path.realpath(repo)) / ".git",
-              state / name / "workstation" / "ran", state / name / "workstation" / "logs"]
+    inside = [
+        state / "workstation",
+        config / "workstation",
+        Path(os.path.realpath(repo)) / ".git",
+        state / name / "workstation" / "ran",
+        state / name / "workstation" / "logs",
+    ]
     inside += [home / c for c in CREDENTIAL_DIRS] + [Path(p) for p in SYSTEM_DIRS]
     runtime = env.get("XDG_RUNTIME_DIR")
     if runtime:
@@ -206,8 +240,10 @@ def check_source(host, prot, kind):
     if any(c in host for c in ":,\n"):
         raise Refusal(f"{kind} {host}: a path with ':', ',' or a newline cannot be mounted safely")
     if os.path.realpath(p) != os.path.normpath(p):
-        raise Refusal(f"{kind} {host}: not canonical (a symlink, or one in its path); name "
-                      f"{os.path.realpath(p)} explicitly instead")
+        raise Refusal(
+            f"{kind} {host}: not canonical (a symlink, or one in its path); name "
+            f"{os.path.realpath(p)} explicitly instead"
+        )
     if not p.exists():
         raise Refusal(f"{kind} {host}: does not exist")
     if p == Path("/"):
@@ -222,8 +258,9 @@ def check_source(host, prot, kind):
 
 
 def repo_name(repo):
-    url = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "origin"],
-                         capture_output=True, text=True).stdout.strip()
+    url = subprocess.run(
+        ["git", "-C", str(repo), "remote", "get-url", "origin"], capture_output=True, text=True
+    ).stdout.strip()
     name = url.rstrip("/").removesuffix(".git").rsplit("/", 1)[-1].rsplit(":", 1)[-1]
     if not re.fullmatch(r"[A-Za-z0-9._-]+", name or ""):
         raise Refusal(f"{repo}: cannot name its origin repository")
@@ -249,7 +286,9 @@ def plan_mounts(cfg, env, *, repo, staging, runner, toolchain, cargo):
         if host.is_symlink() or not host.exists():
             # (a symlinked input is refused, never followed to its target's parent)
             if host.is_symlink():
-                raise Refusal(f"input {name}: {host} is a symlink; configure its target as an extra")
+                raise Refusal(
+                    f"input {name}: {host} is a symlink; configure its target as an extra"
+                )
             continue  # an absent input is simply not mounted
         if not host.is_dir():
             raise Refusal(f"input {name}: {host} is not a directory")
@@ -300,13 +339,28 @@ def selinux_opt():
     return ",z" if out.strip() == "Enforcing" else ""
 
 
-def run_argv(cfg, spec, mounts, *, env, name, role, argv, env_extra=(), network=False, workdir=WORK):
+def run_argv(
+    cfg, spec, mounts, *, env, name, role, argv, env_extra=(), network=False, workdir=WORK
+):
     """The one `podman run` command line the housing uses."""
-    a = [podman(env), "run", "--rm", "--init", f"--name={name}",
-         f"--label={LABEL}=1", f"--label={LABEL}.repo={spec['repo_name']}", f"--label={LABEL}.role={role}",
-         "--pull=never", "--cap-drop=ALL", "--security-opt=no-new-privileges",
-         f"--pids-limit={cfg['pids']}", "--userns=keep-id", "--read-only", "--hostname=housing",
-         f"--workdir={workdir}"]
+    a = [
+        podman(env),
+        "run",
+        "--rm",
+        "--init",
+        f"--name={name}",
+        f"--label={LABEL}=1",
+        f"--label={LABEL}.repo={spec['repo_name']}",
+        f"--label={LABEL}.role={role}",
+        "--pull=never",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        f"--pids-limit={cfg['pids']}",
+        "--userns=keep-id",
+        "--read-only",
+        "--hostname=housing",
+        f"--workdir={workdir}",
+    ]
     if not network:
         a.append("--network=none")
     if cfg["memory"] is not None:
@@ -325,7 +379,7 @@ def run_argv(cfg, spec, mounts, *, env, name, role, argv, env_extra=(), network=
     return a + [spec["image_id"], *argv]
 
 
-PROBE = r'''
+PROBE = r"""
 import ctypes, json, os, struct
 def r(p):
     try:
@@ -367,7 +421,7 @@ print(json.dumps({
     "counters": {"task-clock": perf(1, 1), "cycles": perf(0, 0)},
     "toolchain": os.path.exists("/opt/rust/bin/cargo"),
 }))
-'''
+"""
 
 ZERO_CAPS = "0000000000000000"
 
@@ -430,8 +484,13 @@ def verify_probe(cfg, mounts, probe, host_uid, host_affinity):
 def podman_facts(env):
     """`podman info` as JSON; Refusal when Podman is missing or broken."""
     try:
-        p = subprocess.run([podman(env), "info", "--format", "json"], capture_output=True,
-                           text=True, timeout=120, env=env)
+        p = subprocess.run(
+            [podman(env), "info", "--format", "json"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            env=env,
+        )
     except (OSError, subprocess.SubprocessError) as exc:
         raise Refusal(f"podman is unavailable: {exc}") from None
     if p.returncode:
@@ -477,21 +536,35 @@ def resolve_toolchain(cfg, env, repo):
 
 
 def image_id(env, image):
-    p = subprocess.run([podman(env), "image", "inspect", "--format", "{{.Id}}", image],
-                       capture_output=True, text=True, timeout=120, env=env)
+    p = subprocess.run(
+        [podman(env), "image", "inspect", "--format", "{{.Id}}", image],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=env,
+    )
     if p.returncode or not re.fullmatch(r"[0-9a-f]{64}", p.stdout.strip()):
-        raise Refusal(f"image {image} is not built here (owner: just housing-image); nothing pulls it")
+        raise Refusal(
+            f"image {image} is not built here (owner: just housing-image); nothing pulls it"
+        )
     return p.stdout.strip()
 
 
 def remove_orphans(env):
     """Containers of this housing still present while the machine lock is held are orphans
     (a killed waiter's); only containers carrying the housing's label are touched."""
-    p = subprocess.run([podman(env), "ps", "-a", "-q", f"--filter=label={LABEL}=1"],
-                       capture_output=True, text=True, timeout=120, env=env)
+    p = subprocess.run(
+        [podman(env), "ps", "-a", "-q", f"--filter=label={LABEL}=1"],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=env,
+    )
     ids = p.stdout.split()
     if ids:
-        subprocess.run([podman(env), "rm", "-f", "-t", "5", *ids], capture_output=True, timeout=300, env=env)
+        subprocess.run(
+            [podman(env), "rm", "-f", "-t", "5", *ids], capture_output=True, timeout=300, env=env
+        )
     return ids
 
 
@@ -510,13 +583,27 @@ def make_source(repo, pin, src):
         return
     if src.exists():
         shutil.rmtree(src)
-    for cmd in (["git", "clone", "-q", "--local", "--no-checkout", str(repo), str(src)],
-                ["git", "-C", str(src), "checkout", "-q", "--detach", pin],
-                ["git", "-C", str(src), "remote", "set-url", "origin", "/nonexistent/offline-in-the-housing"]):
+    for cmd in (
+        ["git", "clone", "-q", "--local", "--no-checkout", str(repo), str(src)],
+        ["git", "-C", str(src), "checkout", "-q", "--detach", pin],
+        [
+            "git",
+            "-C",
+            str(src),
+            "remote",
+            "set-url",
+            "origin",
+            "/nonexistent/offline-in-the-housing",
+        ],
+    ):
         p = subprocess.run(cmd, capture_output=True, text=True)
         if p.returncode:
-            raise Refusal(f"could not make the exact-pin source: {' '.join(cmd[:4])}: {p.stderr.strip()[:200]}")
-    head = subprocess.run(["git", "-C", str(src), "rev-parse", "HEAD"], capture_output=True, text=True)
+            raise Refusal(
+                f"could not make the exact-pin source: {' '.join(cmd[:4])}: {p.stderr.strip()[:200]}"
+            )
+    head = subprocess.run(
+        ["git", "-C", str(src), "rev-parse", "HEAD"], capture_output=True, text=True
+    )
     if head.stdout.strip() != pin:
         raise Refusal(f"{src} is not at {pin}")
 
@@ -542,13 +629,28 @@ def prepare(args, env):
     check_host(cfg, info)
     runner = Path(os.path.realpath(args.runner))
     image = cfg["image"] or default_image(runner)
-    spec = {"repo": str(repo), "repo_name": repo_name(repo), "recipe": args.recipe, "pin": args.pin,
-            "staging": str(staging), "image": image, "image_id": image_id(env, image),
-            "selinux": selinux_opt(), "config": {k: v for k, v in cfg.items() if k != "file"},
-            "podman_version": info.get("version", {}).get("Version"),
-            "runner": str(runner), "runner_commit": args.runner_commit}
+    spec = {
+        "repo": str(repo),
+        "repo_name": repo_name(repo),
+        "recipe": args.recipe,
+        "pin": args.pin,
+        "staging": str(staging),
+        "image": image,
+        "image_id": image_id(env, image),
+        "selinux": selinux_opt(),
+        "config": {k: v for k, v in cfg.items() if k != "file"},
+        "podman_version": info.get("version", {}).get("Version"),
+        "runner": str(runner),
+        "runner_commit": args.runner_commit,
+    }
     toolchain = resolve_toolchain(cfg, env, repo)
-    cache = xdg(env, "XDG_CACHE_HOME", ".cache") / spec["repo_name"] / "workstation" / "housing" / "cargo"
+    cache = (
+        xdg(env, "XDG_CACHE_HOME", ".cache")
+        / spec["repo_name"]
+        / "workstation"
+        / "housing"
+        / "cargo"
+    )
     staging.mkdir(parents=True, exist_ok=True)
     cache.mkdir(parents=True, exist_ok=True)
     make_source(repo, args.pin, staging / "src")
@@ -557,10 +659,19 @@ def prepare(args, env):
     for name in cfg["inputs"]:  # mount points inside the read-only source
         (staging / "src" / name).mkdir(parents=True, exist_ok=True)
     (staging / "src" / "target").mkdir(exist_ok=True)
-    mounts = plan_mounts(cfg, env, repo=repo, staging=staging, runner=runner, toolchain=toolchain,
-                         cargo=Path(os.path.realpath(cache)))
+    mounts = plan_mounts(
+        cfg,
+        env,
+        repo=repo,
+        staging=staging,
+        runner=runner,
+        toolchain=toolchain,
+        cargo=Path(os.path.realpath(cache)),
+    )
     spec["mounts"] = mounts
-    spec["dangling"] = {t: dangling(h) for h, t, m in mounts if t.startswith(WORK + "/") and m == "ro"}
+    spec["dangling"] = {
+        t: dangling(h) for h, t, m in mounts if t.startswith(WORK + "/") and m == "ro"
+    }
     removed = remove_orphans(env)
     if removed:
         print(f"housing: removed {len(removed)} orphaned housing container(s): {' '.join(removed)}")
@@ -568,14 +679,35 @@ def prepare(args, env):
     # the source (read-only), the isolated cache and the toolchain, and runs only cargo.
     if (staging / "src" / "Cargo.lock").exists():
         fetch_mounts = [m for m in mounts if m[1] in (WORK, TOOLCHAIN, CARGO)]
-        argv = run_argv(cfg, spec, fetch_mounts, name=f"housing-fetch-{uuid.uuid4().hex[:12]}",
-                        role="fetch", argv=["cargo", "fetch", "--locked"], network=True, env=env)
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=1800, env=env, stdin=subprocess.DEVNULL)
+        argv = run_argv(
+            cfg,
+            spec,
+            fetch_mounts,
+            name=f"housing-fetch-{uuid.uuid4().hex[:12]}",
+            role="fetch",
+            argv=["cargo", "fetch", "--locked"],
+            network=True,
+            env=env,
+        )
+        p = subprocess.run(
+            argv, capture_output=True, text=True, timeout=1800, env=env, stdin=subprocess.DEVNULL
+        )
         if p.returncode:
-            raise Refusal(f"dependency preparation (cargo fetch --locked) failed: {(p.stderr or p.stdout).strip()[-400:]}")
-    argv = run_argv(cfg, spec, mounts, name=f"housing-probe-{uuid.uuid4().hex[:12]}", role="probe",
-                    argv=["python3", "-I", "-c", PROBE], env=env)
-    p = subprocess.run(argv, capture_output=True, text=True, timeout=300, env=env, stdin=subprocess.DEVNULL)
+            raise Refusal(
+                f"dependency preparation (cargo fetch --locked) failed: {(p.stderr or p.stdout).strip()[-400:]}"
+            )
+    argv = run_argv(
+        cfg,
+        spec,
+        mounts,
+        name=f"housing-probe-{uuid.uuid4().hex[:12]}",
+        role="probe",
+        argv=["python3", "-I", "-c", PROBE],
+        env=env,
+    )
+    p = subprocess.run(
+        argv, capture_output=True, text=True, timeout=300, env=env, stdin=subprocess.DEVNULL
+    )
     if p.returncode:
         raise Refusal(f"the probe container did not run: {(p.stderr or p.stdout).strip()[-400:]}")
     try:
@@ -589,8 +721,10 @@ def prepare(args, env):
     tmp = staging / "spec.json.tmp"
     tmp.write_text(json.dumps(spec, indent=1, sort_keys=True))
     tmp.replace(staging / "spec.json")
-    print(f"housing: podman {spec['podman_version']}, image {image} ({spec['image_id'][:12]}), "
-          f"memory {fmt(cfg['memory'])} + swap {fmt(cfg['swap'])}, pids {cfg['pids']}, network none")
+    print(
+        f"housing: podman {spec['podman_version']}, image {image} ({spec['image_id'][:12]}), "
+        f"memory {fmt(cfg['memory'])} + swap {fmt(cfg['swap'])}, pids {cfg['pids']}, network none"
+    )
     for host, target, mode in mounts:
         print(f"housing:   {target:<14} {mode}  {host}")
     for target, links in spec["dangling"].items():
@@ -613,17 +747,27 @@ def regime(spec, probe):
     resumed cooperative attempt must match exactly."""
     cfg = spec["config"]
     identity = {
-        "backend": "podman", "image_id": spec["image_id"], "memory_bytes": cfg["memory"],
-        "swap_bytes": cfg["swap"], "pids": cfg["pids"],
+        "backend": "podman",
+        "image_id": spec["image_id"],
+        "memory_bytes": cfg["memory"],
+        "swap_bytes": cfg["swap"],
+        "pids": cfg["pids"],
         "mounts": [[t, m] for _, t, m in spec["mounts"]],
     }
     return {
-        "identity": identity, "image": spec["image"], "podman_version": spec["podman_version"],
-        "runner_commit": spec.get("runner_commit"), "mounts": spec["mounts"],
-        "cpu_max": probe.get("cpu_max"), "affinity": probe.get("affinity"),
-        "online_cpus": probe.get("online_cpus"), "perf_event_paranoid": probe.get("perf_event_paranoid"),
-        "counters": probe.get("counters"), "network": "none",
-        "memory_max": probe.get("memory_max"), "swap_max": probe.get("swap_max"),
+        "identity": identity,
+        "image": spec["image"],
+        "podman_version": spec["podman_version"],
+        "runner_commit": spec.get("runner_commit"),
+        "mounts": spec["mounts"],
+        "cpu_max": probe.get("cpu_max"),
+        "affinity": probe.get("affinity"),
+        "online_cpus": probe.get("online_cpus"),
+        "perf_event_paranoid": probe.get("perf_event_paranoid"),
+        "counters": probe.get("counters"),
+        "network": "none",
+        "memory_max": probe.get("memory_max"),
+        "swap_max": probe.get("swap_max"),
     }
 
 
@@ -645,9 +789,15 @@ def run(staging, argv, env, *, timeout=None, env_extra=(), keep_out=False):
     if not keep_out:
         reset_dir(Path(staging) / "out")
     name = f"housing-{spec['repo_name']}-{uuid.uuid4().hex[:12]}"
-    a = run_argv(cfg, spec, spec["mounts"], name=name, role="run", argv=argv, env_extra=env_extra, env=env)
-    kill = lambda: subprocess.run([podman(env), "rm", "-f", "-t", "5", name],  # noqa: E731
-                                  capture_output=True, timeout=300, env=env)
+    a = run_argv(
+        cfg, spec, spec["mounts"], name=name, role="run", argv=argv, env_extra=env_extra, env=env
+    )
+    kill = lambda: subprocess.run(
+        [podman(env), "rm", "-f", "-t", "5", name],  # noqa: E731
+        capture_output=True,
+        timeout=300,
+        env=env,
+    )
     stopped = []
 
     def stop(signum, _frame):
@@ -663,7 +813,10 @@ def run(staging, argv, env, *, timeout=None, env_extra=(), keep_out=False):
         except subprocess.TimeoutExpired:
             kill()
             proc.wait()
-            print(f"housing: {' '.join(argv[:3])} timed out after {timeout} s; container removed", file=sys.stderr)
+            print(
+                f"housing: {' '.join(argv[:3])} timed out after {timeout} s; container removed",
+                file=sys.stderr,
+            )
             return 124
     finally:
         for s, h in old.items():
@@ -692,7 +845,7 @@ def collect(staging, *, before=None):
                 continue
             if not line.startswith(TARGET + "/"):
                 raise Refusal(f"the recipe listed a bundle outside {TARGET}: {line!r}")
-            listed.append(target / line[len(TARGET) + 1:])
+            listed.append(target / line[len(TARGET) + 1 :])
     if not listed:  # a recipe that never ran bundle.sh: the new target/*/*.tar.gz, as just submit
         old = set(before or [])
         listed = [p for p in sorted(target.glob("*/*.tar.gz")) if str(p) not in old]
@@ -700,10 +853,16 @@ def collect(staging, *, before=None):
     if len(listed) != 1:
         raise Refusal(f"the recipe made {len(listed)} bundles, not one")
     bundle = listed[0]
-    if bundle.is_symlink() or not bundle.is_file() or os.path.realpath(bundle) != str(bundle) \
-            or bundle.parent.parent != target:
+    if (
+        bundle.is_symlink()
+        or not bundle.is_file()
+        or os.path.realpath(bundle) != str(bundle)
+        or bundle.parent.parent != target
+    ):
         raise Refusal(f"{bundle} is not a regular file directly under target/<dir>/")
-    if not re.fullmatch(r"[A-Za-z0-9._-]+", bundle.parent.name) or not re.fullmatch(r"[A-Za-z0-9._-]+\.tar\.gz", bundle.name):
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", bundle.parent.name) or not re.fullmatch(
+        r"[A-Za-z0-9._-]+\.tar\.gz", bundle.name
+    ):
         raise Refusal(f"{bundle}: cannot name a run from it")
     if bundle.stat().st_size > 95 * MiB:
         raise Refusal(f"{bundle} is over 95 MB")
@@ -722,8 +881,16 @@ def collect(staging, *, before=None):
             if m.name == f"{stamp}/housing.json":
                 raise Refusal("the recipe wrote its own housing.json")
             out.addfile(m, src.extractfile(m) if m.isfile() else None)
-        data = json.dumps({**spec["regime"], "container_bundle_sha256": original,
-                           "recipe": spec["recipe"], "pin": spec["pin"]}, indent=1, sort_keys=True).encode()
+        data = json.dumps(
+            {
+                **spec["regime"],
+                "container_bundle_sha256": original,
+                "recipe": spec["recipe"],
+                "pin": spec["pin"],
+            },
+            indent=1,
+            sort_keys=True,
+        ).encode()
         info = tarfile.TarInfo(f"{stamp}/housing.json")
         info.size, info.mtime, info.mode = len(data), int(time.time()), 0o644
         out.addfile(info, io.BytesIO(data))
@@ -764,8 +931,16 @@ class Housed:
     def _inner(self, verb, plan_path, plan_digest, *rest, timeout=None):
         out = self.staging / "out"
         result = f"{verb}.json"
-        argv = ["python3", "-I", f"{RUNNER}/bench/podman/coop_inner.py", verb,
-                f"{WORK}/{plan_path}", plan_digest, f"{OUT}/{result}", *map(str, rest)]
+        argv = [
+            "python3",
+            "-I",
+            f"{RUNNER}/bench/podman/coop_inner.py",
+            verb,
+            f"{WORK}/{plan_path}",
+            plan_digest,
+            f"{OUT}/{result}",
+            *map(str, rest),
+        ]
         rc = run(self.staging, argv, self.env, timeout=timeout)
         if rc:
             raise ValueError(f"housed {verb} failed with status {rc}")
@@ -784,8 +959,9 @@ class Housed:
         return self._inner("prepare", plan_path, plan_digest, timeout=timeout)
 
     def measure(self, plan_path, plan_digest, index, remaining):
-        out = self._inner("measure", plan_path, plan_digest, index, remaining,
-                          timeout=max(1, int(remaining)) + 60)
+        out = self._inner(
+            "measure", plan_path, plan_digest, index, remaining, timeout=max(1, int(remaining)) + 60
+        )
         if not isinstance(out, dict) or not isinstance(out.get("samples"), list):
             raise ValueError("housed measure returned no samples")
         return out["samples"], out.get("machine")
@@ -795,7 +971,9 @@ class Housed:
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("mode")
     sub.add_parser("image", help="the default image tag for this checkout's Containerfile")
@@ -810,7 +988,9 @@ def main(argv=None):
     r.add_argument("argv", nargs=argparse.REMAINDER)
     c = sub.add_parser("collect")
     c.add_argument("--staging", required=True)
-    c.add_argument("--before", default=None, help="a file listing target bundles present before the run")
+    c.add_argument(
+        "--before", default=None, help="a file listing target bundles present before the run"
+    )
     k = sub.add_parser("cleanup")
     k.add_argument("--staging", required=True)
     args = ap.parse_args(argv)
@@ -829,7 +1009,9 @@ def main(argv=None):
             if not cmd:
                 raise Malformed("run needs a command after --")
             for kv in args.env:
-                if not re.fullmatch(r"[A-Z_][A-Z0-9_]*=[^\n]*", kv) or SECRETISH.search(kv.split("=")[0]):
+                if not re.fullmatch(r"[A-Z_][A-Z0-9_]*=[^\n]*", kv) or SECRETISH.search(
+                    kv.split("=")[0]
+                ):
                     raise Malformed(f"--env {kv!r} is not an allowed NAME=value")
             return run(args.staging, cmd, env, timeout=args.timeout, env_extra=args.env)
         if args.cmd == "collect":
