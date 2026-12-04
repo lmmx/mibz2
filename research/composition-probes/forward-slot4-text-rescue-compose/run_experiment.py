@@ -134,10 +134,16 @@ def run_callgrind(probe_bin: Path, corpora_dir: Path, out_dir: Path):
     print(f"Wrote {tsv_path}", flush=True)
 
 
-def run_bench(probe_bin: Path, build_label: str, corpora_dir: Path, out_dir: Path, rounds: int):
+def run_bench(
+    probe_bin: Path,
+    build_label: str,
+    corpora_dir: Path,
+    out_dir: Path,
+    rounds: int,
+    only: list[str] | None = None,
+    resume: bool = False,
+):
     out_dir.mkdir(parents=True, exist_ok=True)
-    # Corpora and arms tailored to Q1 ablation + Q2 composition + all 6 guards
-    # (10 corpora: 4 Open-route + 6 ab gen guards)
     corpus_plan = [
         ("text", ["C0_ship", "C1_fwd_orig", "A1_inplace", "A2_inplace_cap", "R1_parity", "R2_parity_pat", "V1_chunklong", "V2_packed32", "V3_cl_privoutq", "V4_p32_privoutq"], 1),
         ("runs", ["C0_ship", "C1_fwd_orig", "R1_parity", "R2_parity_pat", "V1_chunklong", "V2_packed32", "V3_cl_privoutq", "V4_p32_privoutq"], 3),
@@ -159,52 +165,86 @@ def run_bench(probe_bin: Path, build_label: str, corpora_dir: Path, out_dir: Pat
     raw_path = out_dir / f"bench_{build_label}_raw.jsonl"
     summary_path = out_dir / f"bench_{build_label}_summary.tsv"
 
-    raw_rows = []
-    summary_rows = []
+    # Load any existing complete (corpus, mode) cells when resuming
+    existing: dict[tuple[str, str], dict[str, list[dict]]] = {}
+    if resume and raw_path.exists():
+        for line in raw_path.read_text().splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            key = (rec["corpus"], rec["mode"])
+            existing.setdefault(key, {}).setdefault(rec["arm"], []).append(rec)
 
-    with raw_path.open("w") as raw_f:
-        for corpus, arms, base_rep in corpus_plan:
-            bz2 = corpora_dir / f"{corpus}.bz2"
-            for mode_name, threads, cold_mib, prefix in modes:
-                repeats = base_rep if cold_mib == 0 else max(1, base_rep - 1)
-                wall_by_arm = {a: [] for a in arms}
-                rss_by_arm = {a: [] for a in arms}
-                t0 = time.monotonic()
+    only_set = set(only) if only else None
+    complete_records: dict[tuple[str, str], dict[str, list[dict]]] = {}
+
+    for corpus, arms, base_rep in corpus_plan:
+        bz2 = corpora_dir / f"{corpus}.bz2"
+        for mode_name, threads, cold_mib, prefix in modes:
+            key = (corpus, mode_name)
+            prev = existing.get(key, {})
+            if all(len(prev.get(a, [])) >= rounds for a in arms):
+                complete_records[key] = {a: prev[a][:rounds] for a in arms}
+                continue
+            if only_set is not None and corpus not in only_set:
+                continue
+            repeats = base_rep if cold_mib == 0 else max(1, base_rep - 1)
+            cell_recs = {a: [] for a in arms}
+            t0 = time.monotonic()
+            for r in range(rounds):
+                shift = r % len(arms)
+                order = arms[shift:] + arms[:shift]
+                if r % 2 == 1:
+                    order = list(reversed(order))
+                for arm in order:
+                    cmd = prefix + [
+                        str(probe_bin),
+                        "time",
+                        arm,
+                        str(bz2),
+                        str(threads),
+                        str(repeats),
+                        str(cold_mib),
+                    ]
+                    proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
+                    rec = json.loads(proc.stdout.strip())
+                    rec["build"] = build_label
+                    rec["corpus"] = corpus
+                    rec["mode"] = mode_name
+                    rec["round"] = r
+                    cell_recs[arm].append(rec)
+            complete_records[key] = cell_recs
+            # Append completed cell atomically to raw_path
+            with raw_path.open("a") as rf:
                 for r in range(rounds):
-                    # Cyclic + alternating reversal order across rounds to cancel drift
-                    shift = r % len(arms)
-                    order = arms[shift:] + arms[:shift]
-                    if r % 2 == 1:
-                        order = list(reversed(order))
-                    for arm in order:
-                        cmd = prefix + [
-                            str(probe_bin),
-                            "time",
-                            arm,
-                            str(bz2),
-                            str(threads),
-                            str(repeats),
-                            str(cold_mib),
-                        ]
-                        proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
-                        rec = json.loads(proc.stdout.strip())
-                        rec["build"] = build_label
-                        rec["corpus"] = corpus
-                        rec["mode"] = mode_name
-                        rec["round"] = r
-                        raw_f.write(json.dumps(rec) + "\n")
-                        wall_by_arm[arm].append(rec["wall"])
-                        rss_by_arm[arm].append(rec["rss_kib"])
-                raw_f.flush()
-                dt = time.monotonic() - t0
-                print(f"[{build_label}] {corpus:15s} {mode_name:10s} ({len(arms)} arms x {rounds}r) in {dt:.1f}s", flush=True)
+                    for arm in arms:
+                        rf.write(json.dumps(cell_recs[arm][r]) + "\n")
+                rf.flush()
+            dt = time.monotonic() - t0
+            print(f"[{build_label}] {corpus:15s} {mode_name:10s} ({len(arms)} arms x {rounds}r) in {dt:.1f}s", flush=True)
 
-                c0_w = wall_by_arm["C0_ship"]
-                c0_r = rss_by_arm["C0_ship"]
-                r1_w = wall_by_arm["R1_parity"]
+    # Rewrite clean deduplicated raw jsonl & summary tsv from all complete cells
+    summary_rows = []
+    with raw_path.open("w") as rf:
+        for corpus, arms, _ in corpus_plan:
+            for mode_name, _, _, _ in modes:
+                key = (corpus, mode_name)
+                if key not in complete_records:
+                    continue
+                cell_recs = complete_records[key]
+                for r in range(rounds):
+                    for arm in arms:
+                        rf.write(json.dumps(cell_recs[arm][r]) + "\n")
+                c0_w = [x["wall"] for x in cell_recs["C0_ship"]]
+                c0_r = [x["rss_kib"] for x in cell_recs["C0_ship"]]
+                r1_w = [x["wall"] for x in cell_recs["R1_parity"]]
                 for arm in arms:
-                    w = wall_by_arm[arm]
-                    rss = rss_by_arm[arm]
+                    w = [x["wall"] for x in cell_recs[arm]]
+                    rss = [x["rss_kib"] for x in cell_recs[arm]]
                     med_ms = median(w) * 1000.0
                     med_rss = median(rss)
                     if arm == "C0_ship":
@@ -246,7 +286,7 @@ def run_bench(probe_bin: Path, build_label: str, corpora_dir: Path, out_dir: Pat
         f.write("\t".join(cols) + "\n")
         for r in summary_rows:
             f.write("\t".join(r[c] for c in cols) + "\n")
-    print(f"Wrote {summary_path}", flush=True)
+    print(f"Wrote {summary_path} ({len(summary_rows)} rows)", flush=True)
 
 
 def main():
@@ -257,11 +297,13 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--build", default="default")
     ap.add_argument("--rounds", type=int, default=11)
+    ap.add_argument("--only", nargs="*", default=None)
+    ap.add_argument("--resume", action="store_true")
     args = ap.parse_args()
     if args.stage == "callgrind":
         run_callgrind(args.probe, args.corpora, args.out)
     else:
-        run_bench(args.probe, args.build, args.corpora, args.out, args.rounds)
+        run_bench(args.probe, args.build, args.corpora, args.out, args.rounds, args.only, args.resume)
 
 
 if __name__ == "__main__":
