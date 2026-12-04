@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-a6b-aos6fp-ship-i9-text/20261204T200508Z-7de3aeb71af3",
+ "ended_at": "2026-12-04T20:06:50Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6b-aos6fp-ship-i9-text-20261204T200502Z.log",
+ "outcome": "passed",
+ "pin": "7de3aeb71af3db4ecbb5f66d3b34f892c614ba99",
+ "recipe": "bench-a6b-aos6fp-ship-i9-text",
+ "schema": 1,
+ "started_at": "2026-12-04T20:05:08Z"
+}
