@@ -1,10 +1,14 @@
-id = "workstation-podman-housing"
-holder = "claude-code"
-instance = "f00b42e3cd891d44"
-session = "aab8a362ceb7"
-claimed_at = "2026-12-04T02:42:34+00:00"
-expires = "2026-12-04T10:42:34+00:00"
-owned_paths = ["bench/podman/", "bench/run-queue.sh", "bench/await-submit.sh", "bench/submit.sh", "bench/cooperative.py", "bench/coop_measure.py", "bench/cooperative/LIFECYCLE.md", "bench/test_cooperative_acceptance.py", "bench/test_run_queue_multi.py", "bench/test_workstation_queue.py", ".just/submit.just", "frontier/OPERATIONS.md"]
-mechanisms = ["workstation-podman-execution-boundary"]
+id = "decoder-composition--zero-handover-header-routed-nonopen"
+holder = "antigravity"
+instance = "77b63b1aa1afd0bf"
+session = "50fa304e3e85"
+claimed_at = "2026-12-04T10:00:16+00:00"
+expires = "2026-12-04T13:00:16+00:00"
+owned_paths = ["research/composition-probes/zero-handover-header-routed-nonopen/"]
+mechanisms = ["header-mass-prehuff-nonopen-route", "zero-handover-seggate-dual-route-pool"]
+programmes = ["decoder-composition"]
+question = "Informed by physical i9 #2422 (zero-handover #2391 beat shipped Wikidata -17.9% 1T and broke the 140ms serial scan ceiling yet suffered a +47% 1T / +11..+22% 4-12T text veto) and #2436 (M1 remained +41% slower than shipped text at 1T): does pre-Huffman bzip2 header routing (n_selectors + selector-weighted RUNA/RUNB code-length mass) dispatching Non-Open blocks inside zero-handover workers directly to read_item_with_scratch + runs::front + Segmented::invert_runs (zero ll, zero maximal, zero serial scanner) cure the text/records/random/keyed_r13 regression to <=1.00x shipped at 1T and beat shipped at multi-thread while preserving 233/233 Wikidata Open gains and L3-bounded cap8+SegGate RSS?"
+draws_on = ["cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/denser-anchor-quadspell-cycle-pool", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-handover-high-concurrency-pipeline", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-outq-forward-dense-anchor"]
+checkpoint = "research/zero-handover-header-routed-nonopen"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
 released = false
