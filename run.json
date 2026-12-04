@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "20a51946ec3de52e",
   "custody_deadline": "2026-12-04T17:56:48Z",
   "mode": "swarm",
-  "reason": "16:16Z checkpoint: 6 peers running; 2 idle between turns waiting on CI for their own PRs (unpushed_work=false, not complete, not archived). native archives=0; verified terminal retirements=0; outstanding custody=8. Custody deadline 17:56:48Z; no refill.",
+  "reason": "16:23Z checkpoint: 1 peer natively archived after its PR merged (0b25c35f), hold released and unpushed_work=false; 4 running; 3 idle mid-integration (own PRs awaiting CI). native archives=1; verified terminal retirements=0; outstanding custody=7. Custody deadline 17:56:48Z; no refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-04T15:56:48Z",
   "state": "active",
-  "unarchived": 8,
-  "updated_at": "2026-12-04T16:16:41Z"
+  "unarchived": 7,
+  "updated_at": "2026-12-04T16:22:57Z"
 }
