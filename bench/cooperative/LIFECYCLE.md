@@ -242,3 +242,11 @@ steps:
 3. Read both through `evidence:<recipe>@<pin>` continuations.
 4. Register the comparison's evidence-informed variant within its 4800 s ceiling.
 5. Record the knee's finding in its `findings.tsv`, citing the receipts.
+
+**Performed 3 December 2026.** Both recipes ran at 2fceb669 on the owner's runner. The comparison
+archived batch 0, yielded to the knee and was resumed by a restarted runner for batches 1 to 3.
+Both were read through their exact-pin continuations and accepted by `verify_grid`. The
+comparison's frozen rule chose `bench-coop-policy-smt`, which the live runner took at 2d6c5edf
+and returned complete. The knee's finding circulates through `findings.tsv`. The readings and
+receipts are in `research/explorations/coop-policy-paired/` and `coop-workers-knee/`, and the
+delta is `frontier/deltas/2026-12-03-cooperative-rd-demonstration.md`. The migration is complete.
