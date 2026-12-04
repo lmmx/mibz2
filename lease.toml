@@ -1,13 +1,13 @@
-id = "decoder-composition--l2-tiled-frontend-outq-compose"
+id = "decoder-composition--zero-handover-header-routed-nonopen"
 holder = "antigravity"
-instance = "cbb247fb5e800b63"
-session = "4ca9c4e052a9"
-claimed_at = "2026-12-04T01:07:26+00:00"
-expires = "2026-12-04T09:07:26+00:00"
-owned_paths = ["research/composition-probes/l2-tiled-frontend-outq-compose/"]
-mechanisms = ["l2-tiled-huff-mtf-outq-phase-decouple", "tile-batched-mtf-outq-scatter"]
+instance = "6dec33e0c4356b4f"
+session = "ef408a6d3ec6"
+claimed_at = "2026-12-04T01:08:23+00:00"
+expires = "2026-12-04T09:08:23+00:00"
+owned_paths = ["research/composition-probes/zero-handover-header-routed-nonopen/"]
+mechanisms = ["header-mass-prehuff-nonopen-route", "zero-handover-seggate-dual-route-pool"]
 programmes = ["decoder-composition"]
-question = "Does phase-decoupling Huffman LUT decoding (16-24 KiB) from AVX2 MTF and 256-way Slot4 OutQ16 scatter (20 KiB) at L2-tile granularity (16/32/64/128 KiB and whole-block u8 staging) eliminate 32 KiB L1d thrashing and vzeroupper/context-switch overhead in the #2391 zero-handover front-end (~50% of 1T physical i9 Wikidata CPU) while preserving L3-bounded parallel footprint and zero-replay ColumnDirect text guards?"
-draws_on = ["research/composition-probes/zero-outq-forward-dense-anchor@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/denser-anchor-quadspell-cycle-pool@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-handover-high-concurrency-pipeline@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/fused-scan-mtf@cf19d5d62a0558e5f946f142367d1971f27d6026", "docs/journal/2026-12-03-composition-transfer/results.md@cf19d5d62a0558e5f946f142367d1971f27d6026"]
+question = "Informed by physical i9 #2422 (zero-handover #2391 beat shipped Wikidata -17.9% 1T and broke the 140ms serial scan ceiling yet suffered a +47% 1T / +11..+22% 4-12T text veto) and #2436 (M1 remained +41% slower than shipped text at 1T): does pre-Huffman bzip2 header routing (n_selectors + selector-weighted RUNA/RUNB code-length mass) dispatching Non-Open blocks inside zero-handover workers directly to read_item_with_scratch + runs::front + Segmented::invert_runs (zero ll, zero maximal, zero serial scanner) cure the text/records/random/keyed_r13 regression to <=1.00x shipped at 1T and beat shipped at multi-thread while preserving 233/233 Wikidata Open gains and L3-bounded cap8+SegGate RSS?"
+draws_on = ["research/composition-probes/denser-anchor-quadspell-cycle-pool@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-handover-high-concurrency-pipeline@cf19d5d62a0558e5f946f142367d1971f27d6026", "research/composition-probes/zero-outq-forward-dense-anchor@cf19d5d62a0558e5f946f142367d1971f27d6026"]
 base = "cf19d5d62a0558e5f946f142367d1971f27d6026"
 released = false
