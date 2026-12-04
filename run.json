@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "7ca4d2615431709a",
   "custody_deadline": "2026-12-04T11:54:03Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm (owner bound 2; no refill): recovering and continuing preserved 20261204T004610Z-7d3f3f decoder investigations. Peer 1 launched for own-clone preflight; native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 2,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-04T09:54:03Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-04T09:54:03Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-04T09:54:32Z"
 }
