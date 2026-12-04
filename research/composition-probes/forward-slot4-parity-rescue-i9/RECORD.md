@@ -30,3 +30,16 @@ does not wait for Podman housing.
   `lanes_lf_decoupled.rs` and `open_lf.rs` hash equal to master's; `main.rs` (the openlf binary,
   not linked into `ab`) differs only by braces around one closure body. Plans' notes and the
   registration were corrected accordingly, before data. 2d0ef098 is never signalled.
+- Signalled at ed523be4 (green, exact-head review 6196095352; queue rows #2509; ready tags via
+  run-signal dispatch under the standing authorisation). The native runner started text at
+  20:16Z and interleaved all four; final evidence for every plan by about 20:40Z.
+
+## 2026-12-04 — attempt 1 readback; variant V1 registered
+
+- Frozen verdict **INVALID** for both candidates (wikidata/4 A/A [0.9675, 1.0815]); all
+  digests, plans and grids verified; full readings in [READBACK.md](READBACK.md). Original
+  harm reproduced on text and runs; R2 text-neutral, R1 ~1% residual at 1/4T; Wikidata gain
+  kept at 1/8/10T by both; pattern win kept by R2 only. Effort 540 s of 3900 s.
+- V1 registered before its data (REGISTRATION.md §7): `bench-fwd-slot4-parity-wikidata4`
+  (4T, 3 × 40 rounds) and `bench-fwd-slot4-parity-text14` (1/4T, 3 × 50 rounds), 1200 s,
+  same ab build, original arm dropped. Cumulative registered 5100 s of the 7200 s ceiling.

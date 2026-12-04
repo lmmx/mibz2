@@ -103,3 +103,32 @@ Only after reading all four final bundles: a variant is registered as a new reci
 digest), stating which observed cell motivated it, e.g. more rounds for an INVALID or
 borderline cell, the 12-thread production shape, or an orig-free grid once sensitivity is
 shown. No unchanged repeat of a registered experiment.
+
+## 7. Variant V1 (registered 2026-12-04 after attempt 1's readback, before any V1 data)
+
+Attempt 1's frozen verdict is **INVALID** for both candidates and stays so (see
+[READBACK.md](READBACK.md)): the Wikidata 4-thread A/A interval was [0.9675, 1.0815]
+(about 5% of samples 25–80% slow from placement events; the bodies were tight). Every other
+primary cell was valid. Two plans, the same pin's `ab` build and arms without `fs4-fwd-orig`
+(its text harm was reproduced), more rounds on exactly the undecided cells:
+
+| recipe | corpus | threads | arms | batches × rounds | budget |
+|---|---|---|---|---|---|
+| `bench-fwd-slot4-parity-wikidata4` | `corpora/wikidata.bz2` | 4 | ship, ship-aa, parity, parity-floor | 3 × 40 | 600 s |
+| `bench-fwd-slot4-parity-text14` | committed text | 1, 4 | the same plus `libbzip2` | 3 × 50 | 600 s |
+
+Statistics and validity are §4 and §5's (paired log-ratio t-interval; a cell is valid iff its
+A/A interval contains 1 and `hi/lo ≤ 1.06`). Per candidate:
+
+- **V1-INVALID** if any V1 cell is invalid (no further variant of the same design follows).
+- wikidata/4: **GAIN** if upper bound `< 1`, **HARM** if lower bound `> 1`, else NEUTRAL.
+- text/1, text/4: **HARM** if lower bound `> 1.000`; a harm whose upper bound is `≤ 1.02` is
+  also reported as **bounded below 2%**.
+
+Composite reading of the investigation (registered now): a candidate **TRANSFERS on the
+original screen's terms** iff attempt 1's valid cells outside text/1, text/4 and wikidata/4
+show no primary harm, no guard or RSS repair and a Wikidata gain at 8 or 10 threads (true for
+both candidates in attempt 1), and V1 shows no text HARM and no wikidata/4 HARM. If V1 shows
+text HARM bounded below 2% and nothing else fails, the reading is **TRANSFERS WITH A BOUNDED
+TEXT COST**, which a port assessment would have to price; an unbounded text HARM is
+**STILL-HARMS**. None of these is adoption.
