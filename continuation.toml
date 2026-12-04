@@ -1,0 +1,11 @@
+action = "readback-wikidata"
+by = "claude-code"
+claim = "decoder-composition--forward-slot4-parity-rescue-i9"
+critical = false
+declared_at = 1796415499
+dep = "evidence:bench-fwd-slot4-parity-wikidata@ed523be4788e9b1ccb42374e09308ee2b9ce4257"
+independent = false
+key = "decoder-composition--forward-slot4-parity-rescue-i9--readback-wikidata"
+next = "verify bundle digest, score.py with the other three final bundles, record verdict in RECORD.md"
+priority = 2
+state = "waiting"
