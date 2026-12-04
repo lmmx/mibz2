@@ -697,7 +697,11 @@ impl V4L2Scratch {
     /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-    unsafe fn flush_l2_maximal_avx2(&mut self, len: usize, is_final: bool) -> Result<(), ErrorKind> {
+    unsafe fn flush_l2_maximal_avx2(
+        &mut self,
+        len: usize,
+        is_final: bool,
+    ) -> Result<(), ErrorKind> {
         use std::arch::x86_64::*;
 
         if self.total_syms >= (1 << 24) {

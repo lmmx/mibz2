@@ -371,7 +371,12 @@ pub fn decode_one_block_fused(
     } else {
         // Runs route: build LF table directly from `V1RunsSink::runs` -> 32-lane backward walk
         fill_lf_from_runs(&ws.sink.runs, &ws.sink.counts, n, &mut ws.lf_buf);
-        walk_lf_back_segmented(&mut ws.lf_buf, meta.orig_ptr, &mut ws.seg_bufs, &mut ws.rle_buf);
+        walk_lf_back_segmented(
+            &mut ws.lf_buf,
+            meta.orig_ptr,
+            &mut ws.seg_bufs,
+            &mut ws.rle_buf,
+        );
         rle::unrle(&ws.rle_buf, &mut out, kernels)?;
     }
 
@@ -472,10 +477,7 @@ fn assign_candidate_levels(data: &[u8], hits: &[MagicHit]) -> Result<Vec<(u64, u
 /// 3. Walks the exact bit-end chain from bit 32 across all streams, rejecting any false magics
 ///    whose `start_bit < cur_bit`, verifying every block's exact bit-end and every stream's
 ///    combined CRC, and failing with exact libbzip2 error semantics on malformed streams.
-pub fn decode_v3_parallel(
-    data: &[u8],
-    threads: usize,
-) -> Result<(Vec<u8>, V3Stats), ErrorKind> {
+pub fn decode_v3_parallel(data: &[u8], threads: usize) -> Result<(Vec<u8>, V3Stats), ErrorKind> {
     let t0 = Instant::now();
     let mut stats = V3Stats::default();
     let kernels = Kernels::detect();
@@ -624,10 +626,7 @@ pub fn decode_v3_parallel(
 /// followed by parallel `Segmented` workers (`runs::front` / `mtf::mtf` -> `Segmented::invert_runs`
 /// or `invert_in_place` -> `rle::unrle` -> `crc::crc32`), isolating parallel fused scan+MTF from
 /// `OpenCells` vs `Segmented`.
-pub fn decode_serial_scan_parallel_seg(
-    data: &[u8],
-    threads: usize,
-) -> Result<Vec<u8>, ErrorKind> {
+pub fn decode_serial_scan_parallel_seg(data: &[u8], threads: usize) -> Result<Vec<u8>, ErrorKind> {
     let kernels = Kernels::detect();
     let mut scan_scratch = ScanScratch::default();
     let mut blocks = Vec::new();
@@ -750,13 +749,8 @@ pub fn decode_serial_scan_parallel_seg(
                         if idx >= flat_ref.len() {
                             break;
                         }
-                        let res = decode_sym(
-                            &flat_ref[idx],
-                            &mut runs,
-                            &mut seg,
-                            &mut ll,
-                            &mut rle_buf,
-                        );
+                        let res =
+                            decode_sym(&flat_ref[idx], &mut runs, &mut seg, &mut ll, &mut rle_buf);
                         *slots_ref[idx].lock().unwrap() = Some(res);
                     }
                 });
