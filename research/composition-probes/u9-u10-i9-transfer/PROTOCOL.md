@@ -50,14 +50,12 @@ last byte, with CPU (`getrusage`) and peak RSS. At ab thread count T:
 | `zmcd-u10-b1` | U10, the probe's header-routed L3-bounded pool, `T - 1` workers; sequential at 1 | `T` (workers + caller) |
 | `zmcd-u9-b1` | U9, likewise | `T` |
 | `mibz2` | shipped `BzReader::parallel(T)` (the public argument) | `T + 3` |
-| `zmcd-u10` | U10 with `T` workers (#2499's own accounting) | `T + 1` |
+| `zmcd-u10` | U10 with `T` workers (#2499's own accounting); sequential at 1 | `T + 1` (1 at T = 1) |
 
 The equal-total-thread accounting is #2453's registered convention (the research pool
 reserves its calling/output thread, the shipped reader its feeder, scanner and caller). The
 probe arms pay reading the file whole, the serial magic scan, header routing, construction,
-fallback, every CRC, ordered emission and worker lifecycle. `mibz2`/`zmcd-u10` are context
-only: they show the comparison at public arguments, where U10 holds two fewer threads than
-shipped.
+fallback, every CRC, ordered emission and worker lifecycle. `mibz2`/`zmcd-u10` are the co-primary worker-matched accounting (Scoring).
 
 ## Panels (three single-corpus cooperative recipes, one ready pin)
 
@@ -85,27 +83,42 @@ round; the geometric mean (GM) and its 95% interval over the 12 rounds (t on log
 most 20%. A T that fails is INVALID and gives no verdict; if Wikidata fails at more than two
 T values, the whole panel is INVALID.
 
-**Primary (Wikidata, `zmcd-u10-b1 / mibz2-b3`, each valid T):**
-- `TRANSFERS(T)`: interval upper bound below 0.98;
-- `HARM(T)`: interval lower bound above 1.02;
-- otherwise `NEUTRAL(T)`.
+**Two accountings, both primary (Wikidata, each valid T).** The thread-budget pair
+`zmcd-u10-b1 / mibz2-b3` counts constructed threads. Unpinned on the i9, however, the shipped
+reader's scanner and feeder are mostly idle: at T = 4, 6, 8, 10 and 12 it decodes on 1, 3, 5, 7 and 9
+workers (eager to 6, lazy from 8; `plan_with`, `unpinned_cell`), against the probe's 3, 5, 7, 9 and
+11. At 16 and 20 it decodes on 8 trimmed workers, against the probe's 15 and 19, which its 8-slot
+in-flight cap reduces to at most 8 active. So the budget pair alone can favour the probe by two
+workers. The public-argument pair `zmcd-u10 / mibz2` matches decode workers wherever the shipped
+policy does not trim (T < 10), and shows the shipped policy's own choice where it does. A cell
+counts only when both accountings agree:
+- `TRANSFERS(T)`: both pairs' interval upper bounds below 0.98;
+- `HARM(T)`: both pairs' interval lower bounds above 1.02;
+- otherwise `NEUTRAL(T)`. Each pair's statistics are reported regardless. At T = 1 the two pairs
+  are the same comparison: sequential against sequential.
 
-**Guards (text and runs, `zmcd-u10-b1 / mibz2-b3`, each valid T):** `GUARD-HARM(T)` when the
-interval lower bound is above 1.03.
+**Guards (text and runs, each valid T):** `GUARD-HARM(T)` when either pair's interval lower
+bound is above 1.03. A guard panel with more than two invalid T is `GUARD-UNKNOWN`.
 
-**Memory:** `RSS-HARM(T)` when the Wikidata peak RSS ratio is above 1.05 at T >= 8.
+**Memory:** `RSS-HARM(T)` when the Wikidata peak-RSS ratio of the budget pair is above 1.05 at
+T >= 8. The probe arms' RSS includes the whole compressed file (about 12 MB), as charged.
 
 **Verdict (U10):**
-- `TRANSFERS-BROAD`: TRANSFERS at 1, 8 and 10, no GUARD-HARM at any T, no RSS-HARM;
-- `TRANSFERS-SCOPED`: TRANSFERS at one or more T without meeting the above; the record names
-  every TRANSFERS T, the crossover (the smallest T >= 4 after which no larger T transfers),
-  each GUARD-HARM and RSS-HARM;
-- `DOES-NOT-TRANSFER`: no T transfers;
+- `TRANSFERS-BROAD`: TRANSFERS at 1, 8 and 10; no GUARD-HARM and no GUARD-UNKNOWN; no RSS-HARM.
+- `TRANSFERS-SCOPED`: TRANSFERS at one or more T, but not BROAD. The record names every
+  TRANSFERS T and the crossover: the smallest T >= 4 such that neither it nor any larger T
+  transfers (an INVALID T counts as not transferring; none if 20 transfers). It also names each
+  GUARD-HARM, GUARD-UNKNOWN and RSS-HARM.
+- `DOES-NOT-TRANSFER`: no T transfers.
 - `INVALID`: as above.
 
-**Descriptive only (no verdict):** U9 against U10 and against `mibz2-b3`; the public-argument
-pair `zmcd-u10 / mibz2`; CPU-seconds ratios; per-thread CPU and observed threads; the
-shipped decoder's plan at each T.
+Only bundles that `bench/cooperative.py verify` accepted are scored: registration identity,
+complete grid, no overrun, then `verify_grid`.
+
+**Descriptive only (no verdict):** U9 against U10 and against `mibz2-b3`; CPU-seconds
+ratios; the shipped decoder's plan at each T. The probe arms' per-thread CPU and observed
+thread counts are unreliable, because the harness takes its last sample after the probe's
+workers have joined. Process CPU (`getrusage`) is exact.
 
 ## Variants (evidence-informed, within the 7,200 s ceiling)
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Frozen scorer for decoder-composition--u9-u10-i9-transfer (PROTOCOL.md "Scoring").
 
-    python3 score.py PLAN.json BATCH.json [BATCH.json ...]
+    python3 score.py WIKI_PLAN 'WIKI_BATCHES*' [GUARD_PLAN 'GUARD_BATCHES*' ...]
 
-PLAN is the registered bench/cooperative/bench-u9u10-*.json at the ready pin; each BATCH is
-one batch record from the final evidence bundle (in batch order). The grid must pass
+Each PLAN is a registered bench/cooperative/bench-u9u10-*.json at the ready pin; each glob
+names the batch records of a final evidence bundle that bench/cooperative.py verify accepted. The grid must pass
 bench/coop_measure.verify_grid first; nothing partial is scored. Prints one JSON object:
 per-T pair statistics, validity, the primary and guard flags, and the panel's verdict
 inputs. Written and frozen before any physical data.
@@ -27,6 +27,8 @@ import coop_measure  # noqa: E402
 REF = "mibz2-b3"
 AA = "mibz2-b3-aa"
 PRIMARY = "zmcd-u10-b1"
+# the co-primary, worker-matched accounting (PROTOCOL.md "Two accountings")
+CO = ("zmcd-u10", "mibz2")
 PAIRS = [
     (AA, REF),
     (PRIMARY, REF),
@@ -83,24 +85,26 @@ def score(plan, records):
             and cell["ref_wall_iqr_over_median"] <= 0.20
         )
         p = cell[f"{PRIMARY}/{REF}"]
+        c = cell[f"{CO[0]}/{CO[1]}"]
         if not cell["valid"]:
             cell["primary"] = "INVALID"
-        elif p["hi"] < 0.98:
+        elif p["hi"] < 0.98 and c["hi"] < 0.98:
             cell["primary"] = "TRANSFERS"
-        elif p["lo"] > 1.02:
+        elif p["lo"] > 1.02 and c["lo"] > 1.02:
             cell["primary"] = "HARM"
         else:
             cell["primary"] = "NEUTRAL"
-        cell["guard_harm"] = cell["valid"] and p["lo"] > 1.03
+        cell["guard_harm"] = cell["valid"] and (p["lo"] > 1.03 or c["lo"] > 1.03)
         cell["rss_harm"] = t >= 8 and p["rss_ratio"] > 1.05
         out["cells"][str(t)] = cell
-    invalid = [t for t, c in out["cells"].items() if not c["valid"]]
+    invalid = [int(t) for t, c in out["cells"].items() if not c["valid"]]
     out["invalid_threads"] = invalid
     out["transfers"] = [int(t) for t, c in out["cells"].items() if c["primary"] == "TRANSFERS"]
     out["harm"] = [int(t) for t, c in out["cells"].items() if c["primary"] == "HARM"]
     out["guard_harm"] = [int(t) for t, c in out["cells"].items() if c["guard_harm"]]
     out["rss_harm"] = [int(t) for t, c in out["cells"].items() if c["rss_harm"]]
-    # crossover: the smallest T >= 4 after which no larger T transfers
+    # crossover: the smallest T >= 4 such that neither it nor any larger T transfers (an
+    # INVALID T counts as not transferring); None when the largest T transfers
     later = [t for t in threads if t >= 4]
     out["crossover"] = next(
         (t for t in later if all(u not in out["transfers"] for u in later if u >= t)), None
@@ -114,8 +118,9 @@ def verdict(wiki, guards):
     if wiki["panel_invalid"]:
         return "INVALID"
     gh = any(g["guard_harm"] for g in guards)
+    gu = any(g["panel_invalid"] for g in guards)
     t = set(wiki["transfers"])
-    if {1, 8, 10} <= t and not gh and not wiki["rss_harm"]:
+    if {1, 8, 10} <= t and not gh and not gu and not wiki["rss_harm"]:
         return "TRANSFERS-BROAD"
     if t:
         return "TRANSFERS-SCOPED"
@@ -123,10 +128,20 @@ def verdict(wiki, guards):
 
 
 def main(argv):
-    """Score PLAN against its batch records and print the JSON."""
-    plan = json.loads(Path(argv[1]).read_text())
-    records = [json.loads(Path(p).read_text()) for p in argv[2:]]
-    json.dump(score(plan, records), sys.stdout, indent=1, sort_keys=True, default=str)
+    """Score panels and print the JSON with the verdict.
+
+    Usage: score.py WIKI_PLAN WIKI_BATCHES_GLOB [GUARD_PLAN GUARD_BATCHES_GLOB ...], where each
+    glob names one cooperative.verify-accepted bundle's batch records in batch order.
+    """
+    import glob
+
+    panels = []
+    for plan_path, pattern in zip(argv[1::2], argv[2::2]):
+        plan = json.loads(Path(plan_path).read_text())
+        records = [json.loads(Path(p).read_text()) for p in sorted(glob.glob(pattern))]
+        panels.append(score(plan, records))
+    result = {"panels": panels, "verdict": verdict(panels[0], panels[1:])}
+    json.dump(result, sys.stdout, indent=1, sort_keys=True, default=str)
     print()
 
 
