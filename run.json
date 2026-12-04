@@ -5,11 +5,11 @@
   "custodian": "96588cf203923450",
   "custody_deadline": "2026-12-04T11:53:00Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 1 (PR #2482 review preference). 11:48Z: peer unchanged, idle awaiting owner decisions (integration reserved by card needs_louis; fix-branch push refused; patch unpreserved, incident 2026-12-04T101500Z-2de0e7.md). native archives=0; verified terminal retirements=0; outstanding custody=1 (blocked on owner); final deadline check armed 11:53Z; no refill.",
+  "reason": "Preference swarm, owner bound 1 (PR #2482 review preference). Closed at 11:53Z custody deadline with one unresolved exception: the peer completed its review at 10:06Z (two defects found, fixes in a local patch) but is idle awaiting owner decisions. Integration was refused as owner-reserved (card needs_louis) and its fix-branch push was refused by the permission classifier, so the patch is not on origin (incident 2026-12-04T101500Z-2de0e7.md). PR #2482 open, unmerged, head 801d0878. Peer left unarchived to preserve the work. native archives=0; verified terminal retirements=0; outstanding custody=1 (exception, blocked on owner). No refill, successor or wakeup.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-04T09:53:00Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-04T11:48:37Z"
+  "updated_at": "2026-12-04T11:53:41Z"
 }
