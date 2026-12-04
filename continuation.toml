@@ -1,0 +1,11 @@
+action = "readback"
+by = "claude-code"
+claim = "decoder-composition--cycle-tape-emitter-i9"
+critical = false
+declared_at = 1796414885
+dep = "evidence:bench-cycle-tape-emitter-i9@1ecb9659e8e883c2821cf344e268765ff2b0af70"
+independent = false
+key = "decoder-composition--cycle-tape-emitter-i9--readback"
+next = "score the final bundle with research/composition-probes/cycle-tape-emitter-i9/score.py, record verdict, register the variant it selects"
+priority = 2
+state = "waiting"
