@@ -1,0 +1,14 @@
+id = "decoder-composition--mtf-symbolic-two-chain-native"
+holder = "claude-code"
+instance = "0eebdfcdb3183c79"
+session = "1e1ee6fa6790"
+claimed_at = "2026-12-04T16:08:54+00:00"
+expires = "2026-12-04T19:08:54+00:00"
+owned_paths = ["research/composition-probes/mtf-symbolic-two-chain-native/"]
+mechanisms = ["mtf-intra-block-chains"]
+programmes = ["decoder-composition"]
+question = "Does a native two-chain interleaved symbolic MTF/RLE2 decode of one block (second chain decoded on identity slot ids from the first symbol whose predecessor closes any run, then remapped through the first chain's final list; Knuth 7.1.3 MOR byte-permutation framing, S_256 action) beat one chain of the same kernel on the primary corpus once its planning pass and fix-up are paid, exactly?"
+draws_on = ["decoder-composition--mtf-symbolic-chunks@d53b92441864e8d89f37721c444718e632a31003"]
+checkpoint = "work"
+base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
+released = false
