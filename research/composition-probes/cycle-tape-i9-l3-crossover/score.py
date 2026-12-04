@@ -20,25 +20,29 @@ BASE = "mibz2"
 AA = "cells-default-open"
 CANDIDATES = ["cells-default-chunk8-split16", "cells-default-cycletape-packed16"]
 PRIMARY = "wikidata"
-GUARD = "text"
 AA_DRIFT = 0.03  # |GM - 1| bound for a valid A/A cell
 WIN_HI = 0.99  # WIN: 95% upper bound below this
 HARM_LO = 1.01  # HARM: 95% lower bound above this
 RSS_LIMIT = 1.05  # peak-RSS median ratio bound at RSS_THREADS
-RSS_THREADS = (10, 20)  # the default's 8 trimmed workers
+RSS_THREADS = (8, 9, 10)  # 8+ workers: the default's ceiling
+# Student's t, 99.5% quantile, df 1-30 (the A/A's Bonferroni-style 99% interval)
+T995 = [63.657, 9.925, 5.841, 4.604, 4.032, 3.707, 3.499, 3.355, 3.250, 3.169, 3.106, 3.055,
+        3.012, 2.977, 2.947, 2.921, 2.898, 2.878, 2.861, 2.845, 2.831, 2.819, 2.807, 2.797,
+        2.787, 2.779, 2.771, 2.763, 2.756, 2.750]  # fmt: skip
 T975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179,
         2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064,
         2.060, 2.056, 2.052, 2.048, 2.045, 2.042]  # fmt: skip
 
 
-def geo_ci(ratios):
-    """Geometric mean of `ratios` and its two-sided 95% t-interval."""
+def geo_ci(ratios, table=None):
+    """Geometric mean of `ratios` and its two-sided t-interval (95%, or `table`'s level)."""
     logs = [math.log(r) for r in ratios]
     n = len(logs)
     m = statistics.fmean(logs)
     if n < 2:
         return math.exp(m), float("nan"), float("nan")
-    half = T975[min(n - 1, len(T975)) - 1] * statistics.stdev(logs) / math.sqrt(n)
+    table = table or T975
+    half = table[min(n - 1, len(table)) - 1] * statistics.stdev(logs) / math.sqrt(n)
     return math.exp(m), math.exp(m - half), math.exp(m + half)
 
 
@@ -74,13 +78,13 @@ def cells(samples):
     return out
 
 
-def compare(cell, arm, field="wall"):
+def compare(cell, arm, field="wall", table=None):
     base = cell[BASE]
     rounds = sorted(set(base) & set(cell[arm]))
     if rounds != sorted(base) or rounds != sorted(cell[arm]):
         raise ValueError("unpaired rounds")
     ratios = [cell[arm][r][field] / base[r][field] for r in rounds]
-    gm, lo, hi = geo_ci(ratios)
+    gm, lo, hi = geo_ci(ratios, table)
     return {
         "gm": gm,
         "lo": lo,
@@ -110,7 +114,7 @@ def score(samples):
     rows = []
     valid = {}
     for (f, t), cell in sorted(table.items()):
-        aa = compare(cell, AA)
+        aa = compare(cell, AA, table=T995)
         ok = aa["lo"] <= 1.0 <= aa["hi"] and abs(aa["gm"] - 1) <= AA_DRIFT
         valid[(f, t)] = ok
         rows.append({"file": f, "threads": t, "arm": AA, **aa, "class": "AA-OK" if ok else "AA-FAIL"})
@@ -121,13 +125,10 @@ def score(samples):
     verdicts = {}
     for arm in CANDIDATES:
         prim = {r["threads"]: r for r in rows if r["arm"] == arm and r["file"] == PRIMARY}
-        guard = [r for r in rows if r["arm"] == arm and r["file"] == GUARD]
         bad = [t for t in sorted(prim) if prim[t]["class"] == "INVALID"]
         if bad:
             verdicts[arm] = f"VOID (invalid A/A on the primary at {bad}T)"
             continue
-        guard_harm = [r["threads"] for r in guard if r["class"] == "HARM"]
-        guard_bad = [r["threads"] for r in guard if r["class"] == "INVALID"]
         rss_over = [t for t in RSS_THREADS if t in prim and prim[t]["rss"] > RSS_LIMIT]
         wins = [t for t in sorted(prim) if prim[t]["class"] == "WIN"]
         lost = [t for t in sorted(prim) if prim[t]["class"] != "WIN"]
@@ -139,22 +140,35 @@ def score(samples):
             v = f"L3-CROSSOVER (WIN through {wins[-1]}T, not at {lost[0]}T)"
         else:
             v = "MIXED"
-        if v == "TRANSFERS" and (guard_harm or guard_bad or rss_over):
+        if v == "TRANSFERS" and rss_over:
             v = "TRANSFERS-VETOED"
         notes = []
-        if guard_harm:
-            notes.append(f"text HARM at {guard_harm}")
-        if guard_bad:
-            notes.append(f"guard unreadable (invalid A/A) at {guard_bad}")
         if rss_over:
             notes.append(f"peak RSS > {RSS_LIMIT} at {rss_over}")
         verdicts[arm] = v + (f" [{'; '.join(notes)}]" if notes else "")
     return rows, verdicts
 
 
+def operating_point(machine):
+    """Whether batch 0 ran where the default builds its measured-i9 cells (`trimmed_here`):
+    the whole 10-core, 20-CPU machine with no CPU quota. Otherwise 4-7 compare the default
+    with itself and 10 runs 10 workers, and every verdict is VOID."""
+    env = (machine or {}).get("env") or {}
+    return (
+        env.get("cores") == 10
+        and len(env.get("cpus_allowed") or []) == 20
+        and (env.get("cpu_quota") or {}).get("state") == "unlimited"
+    )
+
+
 def main(argv):
     samples = load(argv[1])
     rows, verdicts = score(samples)
+    p = Path(argv[1])
+    if p.is_dir():
+        machine = json.loads((p / "batch-0000.json").read_text()).get("machine")
+        if not operating_point(machine):
+            verdicts = {a: "VOID (not the measured i9 operating point)" for a in verdicts}
     cols = ["file", "threads", "arm", "n", "gm", "lo", "hi", "below1", "med_base_ms", "med_ms",
             "cpu", "rss", "med_rss_kb", "class"]
     lines = ["\t".join(cols)]

@@ -3,7 +3,7 @@
   "purpose": "comparative-development",
   "investigation": "decoder-composition--cycle-tape-i9-l3-crossover",
   "investigation_budget_seconds": 3600,
-  "note": "Does #2489's decoupled Open emission help the default decoder at its own i9 operating points? research/composition-probes/cycle-tape-i9-l3-crossover/README.md, frozen before data. mibz2 is the default decoder (BzReader::parallel); cells-default-open rebuilds it through BzReader::parallel_lazy_as::<OpenCells> (identity control); cells-default-chunk8-split16 (E1_W0) and cells-default-cycletape-packed16 (E2v2_W1) are the same decoder with the lazy kernel replaced: Plan::for_threads, its window and, on the i9 unpinned, its lazy workers (4-7 threads: the plan's own; from 10: 8 trimmed workers on a scaled window). Complements bench-cycle-tape-emitter-i9 (#2501, untuned Plan::Workers(t)). roles.candidate names the decoder source: dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock research/composition-probes/cycle-tape-emitter-i9/src holds. Scored by score.py there only after verify_grid. Diagnostic, no production adoption.",
+  "note": "Does #2489's decoupled Open emission help the default decoder at its own i9 operating points? research/composition-probes/cycle-tape-i9-l3-crossover/README.md, frozen before data. mibz2 is the default decoder (BzReader::parallel); cells-default-open rebuilds it through BzReader::parallel_lazy_as::<OpenCells> (identity control); cells-default-chunk8-split16 (E1_W0) and cells-default-cycletape-packed16 (E2v2_W1) are the same decoder with the lazy kernel replaced: Plan::for_threads, its window and, on the i9 unpinned, its lazy workers (4-9 threads: the plan's own workers; at 10: 8 trimmed workers on a scaled window; 20 builds the identical decoder to 10 and is not registered). Complements bench-cycle-tape-emitter-i9 (#2501, untuned Plan::Workers(t)). roles.candidate names the decoder source: dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock research/composition-probes/cycle-tape-emitter-i9/src holds. Scored by score.py there only after verify_grid. Diagnostic, no production adoption.",
   "roles": {
     "candidate": "1ecb9659e8e883c2821cf344e268765ff2b0af70"
   },
@@ -31,10 +31,12 @@
     ],
     "threads": [
       4,
+      5,
       6,
+      7,
       8,
-      10,
-      20
+      9,
+      10
     ],
     "files": {
       "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"

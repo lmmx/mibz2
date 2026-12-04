@@ -7,7 +7,7 @@ import score
 
 ARMS = [score.BASE, score.AA] + score.CANDIDATES
 E1, E2 = score.CANDIDATES
-THREADS = (4, 6, 8, 10, 20)
+THREADS = (4, 5, 6, 7, 8, 9, 10)
 
 
 def make(factor, rounds=24, rss=None, jitter=0.002, seed=1, files=(("corpora/wikidata.bz2", "w"),)):
@@ -31,18 +31,25 @@ class Score(unittest.TestCase):
         self.assertEqual(v[E2], "TRANSFERS")
         self.assertEqual(v[E1], "STOP")
         _, v = score.score(make(lambda a, f, t: (0.95 if t <= 6 else 1.03) if a == E2 else 0.95))
-        self.assertTrue(v[E2].startswith("L3-CROSSOVER (WIN through 6T, not at 8T)"))
+        self.assertTrue(v[E2].startswith("L3-CROSSOVER (WIN through 6T, not at 7T)"))
         self.assertEqual(v[E1], "TRANSFERS")
 
     def test_rss_veto(self):
         _, v = score.score(make(lambda a, f, t: 0.95, rss={E2: 1.10}))
-        self.assertTrue(v[E2].startswith("TRANSFERS-VETOED [peak RSS > 1.05 at [10, 20]"))
+        self.assertTrue(v[E2].startswith("TRANSFERS-VETOED [peak RSS > 1.05 at [8, 9, 10]"))
         self.assertEqual(v[E1], "TRANSFERS")
 
-    def test_guard_handling_when_registered(self):
-        files = (("corpora/wikidata.bz2", "w"), ("x/text.bz2", "t"))
-        _, v = score.score(make(lambda a, f, t: 1.03 if "text" in f and a == E2 else 0.95, files=files))
-        self.assertTrue(v[E2].startswith("TRANSFERS-VETOED [text HARM"))
+    def test_aa_false_void_rate_under_null(self):
+        voids = 0
+        for seed in range(200):
+            _, v = score.score(make(lambda a, f, t: 1.0, jitter=0.03, seed=seed))
+            voids += v[E1].startswith("VOID")
+        self.assertLess(voids / 200, 0.12)
+
+    def test_operating_point(self):
+        good = {"env": {"cores": 10, "cpus_allowed": list(range(20)), "cpu_quota": {"state": "unlimited"}}}
+        self.assertTrue(score.operating_point(good))
+        self.assertFalse(score.operating_point({"env": {"cores": 4, "cpus_allowed": [0, 1, 2, 3], "cpu_quota": {"state": "unlimited"}}}))
 
     def test_parity_and_aa(self):
         s = make(lambda a, f, t: 1.0)
