@@ -1,14 +1,14 @@
-id = "decoder-composition--aos4-packed32-direct-tape-open"
+id = "decoder-composition--avx2-rle2-collapsed-huff-mtf-open"
 holder = "antigravity"
-instance = "fc1c558ca6e0d573"
-session = "d01bc3679b67"
-claimed_at = "2026-12-04T10:03:54+00:00"
-expires = "2026-12-04T13:03:54+00:00"
-owned_paths = ["research/composition-probes/aos4-packed32-direct-tape-open/"]
-mechanisms = ["aos4-u16link-overlay-endpoint", "direct-packed32-dict-emit", "direct-tape-zero-copy-chase"]
+instance = "341c993d2cfad13b"
+session = "6997264df769"
+claimed_at = "2026-12-04T10:04:44+00:00"
+expires = "2026-12-04T13:04:44+00:00"
+owned_paths = ["research/composition-probes/avx2-rle2-collapsed-huff-mtf-open/"]
+mechanisms = ["bmi2-rle2-collapsed-huff-avx2-mtf", "adaptive-lut-bijective-avx2-mtf-direct-outq"]
 programmes = ["decoder-composition"]
-question = "Under #![forbid(unsafe_code)], do (M1) 16-byte cache-line-aligned Aos4 ([u32; 4] packed u16-link) endpoint elimination with direct PackedWord32 emission inside induced_aos4_packed32 (replacing 24B Aos6 + inline16/lens + post-pass packing + 1%-hit pairs cache) and (M2) zero-copy direct-to-tape K-lane chase (eliminating chase_buf and ~53M extend_from_slice ops), composed with V6c zero-memset OutQ16, inline-32B-LONG PackedWord32 spelling, and L3-bounded zero-handover pooling, beat both #2391 (physical i9 anchor) and prior-best (#2391+V6c+V3B) on real pinned wikidata.bz2 with <=1.00x worker heap and 0 guard regressions?"
-draws_on = ["research/composition-probes/denser-anchor-quadspell-cycle-pool@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/rle-certified-packed-direct-out@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/zero-outq-forward-dense-anchor@0df55a4b21ce9760421a171f39be8afa5337efe1", "research/composition-probes/zero-handover-high-concurrency-pipeline@0df55a4b21ce9760421a171f39be8afa5337efe1", "docs/journal/2026-12-03-composition-transfer/results.md@0df55a4b21ce9760421a171f39be8afa5337efe1"]
-checkpoint = "research/aos4-packed32-direct-tape-open"
+question = "Can BMI2 RLE2-collapsing multi-symbol Huffman (adaptive 10/12-bit LUT, zero-Patches bijective mtf_idx = s - 1) composed with zero-vzeroupper AVX2 k<32 MTF and direct L1d-batched OutQ16 Pass 1 cut front-end scan_p1 Ir/Bcm and paid 1T/2T CPU/wall on real Wikidata and guards atop #2391's physical-i9-validated dense-anchor zero-handover decoder, without the safe-scalar Ir/Bcm obstruction of rle2-collapsed-huff-mtf-compose?"
+draws_on = ["cf19d5d62a0558e5f946f142367d1971f27d6026:docs/journal/2026-12-03-composition-transfer/results.md", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/denser-anchor-quadspell-cycle-pool", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/rle2-collapsed-huff-mtf-compose", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/rle2-bitmap-huff-scanner", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-outq-forward-dense-anchor", "cf19d5d62a0558e5f946f142367d1971f27d6026:research/composition-probes/zero-handover-high-concurrency-pipeline"]
+checkpoint = "research/avx2-rle2-collapsed-huff-mtf-open"
 base = "0df55a4b21ce9760421a171f39be8afa5337efe1"
 released = false
