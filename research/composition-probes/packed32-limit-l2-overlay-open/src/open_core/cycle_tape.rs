@@ -14,8 +14,6 @@ use std::time::Instant;
 
 use mibz2::{crc, rle, ErrorKind, Kernels};
 
-use super::LONG;
-
 const TAG: u32 = 1 << 31;
 const MIN_ROWS: u32 = 512;
 const MAX_ANCHORS: usize = 64;
@@ -108,9 +106,8 @@ impl TapeMeta {
     }
 
     fn reset(&mut self, tape: &mut Vec<u16>, m: usize, anchors: usize) {
-        tape.clear();
-        if tape.capacity() < m {
-            tape.reserve(m - tape.capacity());
+        if tape.len() < m {
+            tape.resize(m, 0);
         }
         self.run_pool.clear();
         let est_runs = m / CHASE_BATCH + anchors * 3 + 16;
@@ -407,15 +404,17 @@ struct Chase<'a> {
     bad: bool,
     masked: bool,
     meta: &'a mut TapeMeta,
-    tape: &'a mut Vec<u16>,
+    tape: &'a mut [u16],
+    tape_len: usize,
 }
 
 impl Chase<'_> {
     #[inline(always)]
     fn push_seg_code(&mut self, seg: u16, code: u16) {
         let s = usize::from(seg);
-        let start = self.tape.len() as u32;
-        self.tape.push(code);
+        let start = self.tape_len as u32;
+        self.tape[self.tape_len] = code;
+        self.tape_len += 1;
         self.meta.append_seg_run(s, start, 1);
         self.seg_steps[s] += 1;
     }
@@ -485,9 +484,10 @@ impl Chase<'_> {
                 self.steps += K * p;
                 for (i, lane) in lanes.iter().enumerate() {
                     let s = usize::from(lane.seg);
-                    let start = self.tape.len() as u32;
-                    self.tape.extend_from_slice(&self.meta.chase_buf[i][..p]);
-                    self.meta.append_seg_run(s, start, p as u16);
+                    let start = self.tape_len;
+                    self.tape[start..start + p].copy_from_slice(&self.meta.chase_buf[i][..p]);
+                    self.tape_len = start + p;
+                    self.meta.append_seg_run(s, start as u32, p as u16);
                     self.seg_steps[s] += p;
                 }
             }
@@ -752,7 +752,17 @@ fn spell_p32_cycle<const SLAB: usize, const DUAL2: bool>(
                 }
             }
         }
-        flush_slab_simd(slab, &mut fill, &mut flushed_bwt, n, &mut state, out, &mut crc, kernels, true)?;
+        flush_slab_simd(
+            slab,
+            &mut fill,
+            &mut flushed_bwt,
+            n,
+            &mut state,
+            out,
+            &mut crc,
+            kernels,
+            true,
+        )?;
         if flushed_bwt != n {
             return Err(PhaseBErr::CorruptLen);
         }
@@ -813,7 +823,17 @@ fn spell_p32_cycle<const SLAB: usize, const DUAL2: bool>(
             ridx = run.next;
         }
     }
-    flush_slab_simd(slab, &mut fill, &mut flushed_bwt, n, &mut state, out, &mut crc, kernels, true)?;
+    flush_slab_simd(
+        slab,
+        &mut fill,
+        &mut flushed_bwt,
+        n,
+        &mut state,
+        out,
+        &mut crc,
+        kernels,
+        true,
+    )?;
     if flushed_bwt != n {
         return Err(PhaseBErr::CorruptLen);
     }
@@ -879,7 +899,17 @@ fn fallback_emit_p32_rle_crc(
         }
         total += take;
     }
-    match flush_slab_simd(slab, &mut fill, &mut flushed_bwt, n, &mut state, out, &mut crc, kernels, true) {
+    match flush_slab_simd(
+        slab,
+        &mut fill,
+        &mut flushed_bwt,
+        n,
+        &mut state,
+        out,
+        &mut crc,
+        kernels,
+        true,
+    ) {
         Ok(()) => Ok(crc),
         Err(PhaseBErr::Rle(err)) => Err(err),
         Err(PhaseBErr::CorruptLen) => Ok(u32::MAX),
@@ -953,7 +983,8 @@ pub(super) fn walk_p32_cycle_rle_crc(
             bad: false,
             masked,
             meta,
-            tape,
+            tape: &mut tape[..m],
+            tape_len: 0,
         };
         let mut lanes: Vec<ChaseLane> = Vec::with_capacity(max_lanes);
         for _ in 0..max_lanes {

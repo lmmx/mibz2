@@ -8,7 +8,10 @@
 
 #![forbid(unsafe_code)]
 
-use super::{begin_inline, begin_words32, long_slot, long_slot_8, long_word, Band, Kernel, Strip, INLINE, LONG};
+use super::{
+    begin_inline, begin_words32, long_slot, long_slot_8, long_word, Band, Kernel, Strip, INLINE,
+    LONG,
+};
 
 const RULE: usize = 4;
 const ID_BITS: u32 = 22;
@@ -351,7 +354,13 @@ impl<'a> AosElim<'a> {
     /// Expand a `16..=30 B` rule directly into a `[u8; 32]` slot with ZERO `spelling` writes
     /// and ZERO mutation of `rule[3]` (while still reading any previously memoized child).
     #[inline]
-    fn append_small(&self, word: u32, stack: &mut Vec<u32>, spelling: &[u8], dst: &mut [u8; 32]) -> usize {
+    fn append_small(
+        &self,
+        word: u32,
+        stack: &mut Vec<u32>,
+        spelling: &[u8],
+        dst: &mut [u8; 32],
+    ) -> usize {
         stack.clear();
         stack.push(word);
         let mut pos = 0usize;
@@ -532,8 +541,7 @@ impl AosDictionaryP32<'_> {
             return self.pairs[slot_idx + 1];
         }
         let start = self.spelling.len();
-        let memoized =
-            handle >> ID_BITS >= 31 && e.rules[(id - 257) as usize][3] != u32::MAX;
+        let memoized = handle >> ID_BITS >= 31 && e.rules[(id - 257) as usize][3] != u32::MAX;
         let entry = e.inline_word_p32(handle, byte, self.stack, self.spelling);
         let len = entry[31];
         if self.contents.is_empty() {

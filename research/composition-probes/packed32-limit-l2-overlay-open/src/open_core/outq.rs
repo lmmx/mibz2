@@ -75,10 +75,9 @@ impl Spill {
         self.scratch_bytes()
     }
 
-    /// (test only) the overflow chunks the last block took
-    #[cfg(test)]
+    /// Overflow chunks the last block took (each fold/wide chunk is 2048 bytes)
     pub(super) fn overflow(&self) -> usize {
-        self.ovf_chunks
+        self.ovf.len() / 2048
     }
 }
 
