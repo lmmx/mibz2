@@ -105,21 +105,28 @@ impl TapeMeta {
             + std::mem::size_of_val(&self.chase_buf)
     }
 
-    fn reset(&mut self, tape: &mut Vec<u16>, m: usize, anchors: usize) {
+    fn reset(&mut self, tape: &mut Vec<u16>, m: usize, anchors: usize, slab_bytes: usize) {
         if tape.len() < m {
+            if tape.capacity() < m {
+                tape.reserve_exact(m - tape.len());
+            }
             tape.resize(m, 0);
         }
         self.run_pool.clear();
         let est_runs = m / CHASE_BATCH + anchors * 3 + 16;
         if self.run_pool.capacity() < est_runs {
-            self.run_pool.reserve(est_runs - self.run_pool.capacity());
+            self.run_pool
+                .reserve_exact(est_runs - self.run_pool.capacity());
         }
         for s in 0..anchors {
             self.seg_head[s] = NONE_RUN;
             self.seg_tail[s] = NONE_RUN;
         }
-        let need_slab = MAX_SLAB_BYTES + SLAB_PAD;
+        let need_slab = slab_bytes.min(MAX_SLAB_BYTES) + SLAB_PAD;
         if self.slab.len() < need_slab {
+            if self.slab.capacity() < need_slab {
+                self.slab.reserve_exact(need_slab - self.slab.len());
+            }
             self.slab.resize(need_slab, 0);
         }
     }
@@ -982,7 +989,7 @@ pub(super) fn walk_p32_cycle_rle_crc(
     for &a in anchors_slice {
         edges[a as usize] |= TAG;
     }
-    meta.reset(tape, m, num_anchors);
+    meta.reset(tape, m, num_anchors, cfg.slab_bytes);
 
     let max_lanes = usize::from(cfg.lanes).clamp(1, MAX_LANES).min(num_anchors);
     let mut ends = [u32::MAX; MAX_ANCHORS];

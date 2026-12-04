@@ -428,14 +428,14 @@ fn shared_u16_target_len(mode: OutqMode, limit: u32) -> usize {
     match mode {
         OutqMode::OverlayU16Chunk512 => {
             if limit <= 8 {
-                // 576 chunks * 512 u16 = 294,912 u16 = 576 KiB
-                576 * outq_u16::S512
+                // 512 chunks * 512 u16 = 262,144 u16 = 512 KiB
+                512 * outq_u16::S512
             } else if limit <= 16 {
-                // 640 chunks * 512 u16 = 327,680 u16 = 640 KiB
-                640 * outq_u16::S512
+                // 560 chunks * 512 u16 = 286,720 u16 = 560 KiB
+                560 * outq_u16::S512
             } else {
-                // 704 chunks * 512 u16 = 360,448 u16 = 704 KiB
-                704 * outq_u16::S512
+                // 608 chunks * 512 u16 = 311,296 u16 = 608 KiB
+                608 * outq_u16::S512
             }
         }
         OutqMode::OverlayU16Chunk1024 => {

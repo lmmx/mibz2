@@ -93,6 +93,66 @@ pub fn resolve_arm(name: &str) -> Option<OpenConfig> {
             },
             ..m1_cfg(24, OutqMode::OverlayU16Chunk512, true)
         }),
+        "M3_ovl512_L16_k8_s8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                anchors: 32,
+                lanes: 8,
+                slab_bytes: 8 * 1024,
+                leaf: SpellLeaf::P32Single,
+                masked_chase: true,
+            },
+            ..m1_cfg(16, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L24_k8_s8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                anchors: 32,
+                lanes: 8,
+                slab_bytes: 8 * 1024,
+                leaf: SpellLeaf::P32Single,
+                masked_chase: true,
+            },
+            ..m1_cfg(24, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L32_k8_s8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                anchors: 32,
+                lanes: 8,
+                slab_bytes: 8 * 1024,
+                leaf: SpellLeaf::P32Single,
+                masked_chase: true,
+            },
+            ..m1_cfg(32, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L32_k8_a64_s8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                anchors: 64,
+                lanes: 8,
+                slab_bytes: 8 * 1024,
+                leaf: SpellLeaf::P32Single,
+                masked_chase: true,
+            },
+            ..m1_cfg(32, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L24_k8_a64_s8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                anchors: 64,
+                lanes: 8,
+                slab_bytes: 8 * 1024,
+                leaf: SpellLeaf::P32Single,
+                masked_chase: true,
+            },
+            ..m1_cfg(24, OutqMode::OverlayU16Chunk512, true)
+        }),
+        "M3_ovl512_L32_s8" => Some(OpenConfig {
+            cycle: CycleConfig {
+                anchors: 32,
+                lanes: 12,
+                slab_bytes: 8 * 1024,
+                leaf: SpellLeaf::P32Single,
+                masked_chase: true,
+            },
+            ..m1_cfg(32, OutqMode::OverlayU16Chunk512, true)
+        }),
         "M3_ovl1024_L16_msk" => Some(m1_cfg(16, OutqMode::OverlayU16Chunk1024, true)),
         "M3_ovl1024_L24_msk" => Some(m1_cfg(24, OutqMode::OverlayU16Chunk1024, true)),
         "M3_noclear_L16_msk" => Some(m1_cfg(16, OutqMode::Slot4OutqNoClear, true)),
