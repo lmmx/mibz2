@@ -318,20 +318,21 @@ pub fn find_arm(name: &str) -> Option<ArmKind> {
 /// Dispatch `BzReader::parallel_workers_with::<OptOpenCells<TAG>>(..., workers, 4, Kernels::detect())`.
 pub fn decode_ship_opt_open(
     tag: u8,
-    bz2: &[u8],
+    bz2: &std::sync::Arc<[u8]>,
     workers: usize,
     out: &mut Vec<u8>,
 ) -> Result<(), mibz2::ErrorKind> {
     use mibz2::{BzReader, Kernels};
     use std::io::{Cursor, Read};
+    use std::sync::Arc;
 
     fn run<const T: u8>(
-        bz2: &[u8],
+        bz2: &Arc<[u8]>,
         workers: usize,
         out: &mut Vec<u8>,
     ) -> Result<(), mibz2::ErrorKind> {
         let mut r = BzReader::parallel_workers_with::<soa::OptOpenCells<T>>(
-            Cursor::new(bz2),
+            Cursor::new(Arc::clone(bz2)),
             workers,
             4,
             Kernels::detect(),
@@ -438,7 +439,8 @@ mod tests {
                     }
                     ArmKind::ShipOptOpen1W(tag) => {
                         let mut got = Vec::new();
-                        decode_ship_opt_open(tag, &c.bz2, 1, &mut got)
+                        let arc: std::sync::Arc<[u8]> = std::sync::Arc::from(c.bz2.as_slice());
+                        decode_ship_opt_open(tag, &arc, 1, &mut got)
                             .unwrap_or_else(|e| panic!("shipopt {name} on {} failed: {e:?}", c.name));
                         assert_eq!(got, expected, "shipopt mismatch {name} on {}", c.name);
                     }
@@ -529,9 +531,10 @@ mod tests {
                     pipeline::decode_overlapping_sink(data, 2, cfg, |_| {}).expect_err(label);
                 assert_eq!(got_par, want, "par2 ErrorKind mismatch {arm_name} on {label}");
             }
+            let arc: std::sync::Arc<[u8]> = std::sync::Arc::from(data.as_slice());
             for tag in [soa::SHIP_AOS6H_PERCH_SHORT, soa::SHIP_AOS8I7_PERCH_SHORT] {
                 let mut out = Vec::new();
-                let got_ship = decode_ship_opt_open(tag, data, 1, &mut out).expect_err(label);
+                let got_ship = decode_ship_opt_open(tag, &arc, 1, &mut out).expect_err(label);
                 assert_eq!(
                     got_ship, want,
                     "shipopt tag={tag} ErrorKind mismatch on {label}"

@@ -109,7 +109,7 @@ const SPIRAL_RULES: usize = 2 * 20 + 1;
 /// The elimination's scratch kept outside `edges`: the stack of `append`
 #[derive(Default)]
 pub(super) struct Endpoint {
-    stack: Vec<u32>,
+    pub(super) stack: Vec<u32>,
     /// (test only) make every elimination take `Wide` links
     #[cfg(test)]
     pub(super) force_wide: bool,
