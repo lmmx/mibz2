@@ -8,9 +8,7 @@
 //! - `V3_cl_privoutq` / `V4_p32_privoutq`: lazy persistent worker-private `outq_buf` eliminating
 //!   `900 KiB` `memset(0)` on every recycled Open block (`0 B` extra heap on non-Open workers).
 
-use crate::endpoint_p32::{
-    arena_words_p32, induced_aos6_packed32, INLINE32, SPELLING_PAD,
-};
+use crate::endpoint_p32::{arena_words_p32, induced_aos6_packed32, INLINE32, SPELLING_PAD};
 use crate::lanes_v3::{
     emit_fwd_p32, fits as fits_v3, walk_fwd_chunklong, walk_fwd_packed32, ArenaPadded,
 };
@@ -308,8 +306,7 @@ impl RescuedFwdKernel {
                     qlen
                 };
                 if self.outq_buf.capacity() < target {
-                    self.outq_buf
-                        .reserve_exact(target - self.outq_buf.len());
+                    self.outq_buf.reserve_exact(target - self.outq_buf.len());
                 }
                 self.outq_buf.resize(target, 0);
             }

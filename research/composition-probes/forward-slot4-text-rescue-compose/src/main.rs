@@ -91,10 +91,38 @@ fn cmd_gen_open(out_dir: &Path) {
     // 2. open_mid_rn (~9-12% r/n, Wikidata-like JSON with higher lexical diversity, ~14.4 MiB raw)
     let mut mid_rn = Vec::with_capacity(14_500_000);
     let words = [
-        "municipality", "province", "district", "category", "biography", "species", "astronomy",
-        "settlement", "river", "mountain", "university", "museum", "station", "airport", "church",
-        "building", "company", "album", "film", "novel", "journal", "article", "theorem", "matrix",
-        "protein", "enzyme", "mineral", "island", "bridge", "railway", "highway", "stadium",
+        "municipality",
+        "province",
+        "district",
+        "category",
+        "biography",
+        "species",
+        "astronomy",
+        "settlement",
+        "river",
+        "mountain",
+        "university",
+        "museum",
+        "station",
+        "airport",
+        "church",
+        "building",
+        "company",
+        "album",
+        "film",
+        "novel",
+        "journal",
+        "article",
+        "theorem",
+        "matrix",
+        "protein",
+        "enzyme",
+        "mineral",
+        "island",
+        "bridge",
+        "railway",
+        "highway",
+        "stadium",
     ];
     let mut y = 0x9e37_79b9_7f4a_7c15u64;
     let mut j = 0u32;
@@ -144,15 +172,70 @@ fn cmd_gen_open(out_dir: &Path) {
     // 4. open_text_mix: alternating ~900 KiB Open blocks and non-Open high-diversity prose blocks
     //    (~10.8 MiB raw -> ~12 blocks alternating Open <-> fallback Segmented)
     let prose_vocab = [
-        "however", "therefore", "although", "meanwhile", "consequently", "furthermore",
-        "observation", "experiment", "measurement", "hypothesis", "algorithm", "throughput",
-        "bandwidth", "latency", "locality", "prediction", "structure", "distribution",
-        "regression", "validation", "benchmark", "architecture", "compression", "transform",
-        "permutation", "interval", "boundary", "sequence", "register", "pipeline", "buffer",
-        "memory", "cache", "worker", "thread", "stream", "block", "header", "footer", "checksum",
-        "verified", "recorded", "observed", "measured", "computed", "derived", "bounded", "exact",
-        "different", "separate", "parallel", "serial", "compact", "sparse", "dense", "uniform",
-        "random", "periodic", "monotonic", "symmetric", "canonical", "minimal", "maximal", "optimal",
+        "however",
+        "therefore",
+        "although",
+        "meanwhile",
+        "consequently",
+        "furthermore",
+        "observation",
+        "experiment",
+        "measurement",
+        "hypothesis",
+        "algorithm",
+        "throughput",
+        "bandwidth",
+        "latency",
+        "locality",
+        "prediction",
+        "structure",
+        "distribution",
+        "regression",
+        "validation",
+        "benchmark",
+        "architecture",
+        "compression",
+        "transform",
+        "permutation",
+        "interval",
+        "boundary",
+        "sequence",
+        "register",
+        "pipeline",
+        "buffer",
+        "memory",
+        "cache",
+        "worker",
+        "thread",
+        "stream",
+        "block",
+        "header",
+        "footer",
+        "checksum",
+        "verified",
+        "recorded",
+        "observed",
+        "measured",
+        "computed",
+        "derived",
+        "bounded",
+        "exact",
+        "different",
+        "separate",
+        "parallel",
+        "serial",
+        "compact",
+        "sparse",
+        "dense",
+        "uniform",
+        "random",
+        "periodic",
+        "monotonic",
+        "symmetric",
+        "canonical",
+        "minimal",
+        "maximal",
+        "optimal",
     ];
     let mut mix = Vec::with_capacity(11_000_000);
     let mut m_rng = 0x4242_1337_abcd_ef01u64;
@@ -364,7 +447,9 @@ impl InverseBwt for TlCensusAdapter {
 
         let orig_passes = orig_cap.is_some_and(|c| within_cap(recs, orig_ptr, 16, c));
         let ship_pre_rej = ship_cap.is_some_and(|c| {
-            c.m != u32::MAX && !(recs.len() * 20 < n * 3 && !below_floor) && !within_cap(recs, orig_ptr, 16, c)
+            c.m != u32::MAX
+                && !(recs.len() * 20 < n * 3 && !below_floor)
+                && !within_cap(recs, orig_ptr, 16, c)
         });
         let ship_passes = ship_cap.is_some_and(|c| within_cap(recs, orig_ptr, 16, c));
 
@@ -595,8 +680,8 @@ fn cmd_verify(paths: &[String]) {
     for p in paths {
         let data: Arc<[u8]> = fs::read(p).expect("read corpus").into();
         let mut ref_out = Vec::new();
-        let (ref_bytes, _) = decode_arm("C0_ship", &data, 1, &mut buf, Some(&mut ref_out))
-            .expect("C0_ship decode");
+        let (ref_bytes, _) =
+            decode_arm("C0_ship", &data, 1, &mut buf, Some(&mut ref_out)).expect("C0_ship decode");
         let ref_hash = fnv1a64(&ref_out);
         for &arm in ALL_ARMS {
             for threads in [1, 2] {
@@ -679,8 +764,7 @@ fn cmd_callgrind(args: &[String]) {
 fn measure_scratch_arm<S: forward_slot4_text_rescue_compose::kernel::ArmSpec>(
     data: &Arc<[u8]>,
 ) -> usize {
-    static GLOBAL_SCRATCH: std::sync::atomic::AtomicUsize =
-        std::sync::atomic::AtomicUsize::new(0);
+    static GLOBAL_SCRATCH: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     struct GlobalProbe<S: forward_slot4_text_rescue_compose::kernel::ArmSpec>(
         forward_slot4_text_rescue_compose::kernel::RescuedFwdCells<S>,
     );

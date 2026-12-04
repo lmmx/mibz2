@@ -296,15 +296,11 @@ mod tests {
         for (idx, bad) in malformed.into_iter().enumerate() {
             let arc: Arc<[u8]> = bad.into();
             for threads in [1, 2] {
-                let expected = decode_arm("C0_ship", &arc, threads, &mut buf, None)
-                    .map_err(|e| e.kind());
+                let expected =
+                    decode_arm("C0_ship", &arc, threads, &mut buf, None).map_err(|e| e.kind());
                 for &arm in ALL_ARMS {
-                    let got =
-                        decode_arm(arm, &arc, threads, &mut buf, None).map_err(|e| e.kind());
-                    assert_eq!(
-                        got, expected,
-                        "malformed case {idx} t={threads} arm={arm}"
-                    );
+                    let got = decode_arm(arm, &arc, threads, &mut buf, None).map_err(|e| e.kind());
+                    assert_eq!(got, expected, "malformed case {idx} t={threads} arm={arm}");
                 }
             }
         }

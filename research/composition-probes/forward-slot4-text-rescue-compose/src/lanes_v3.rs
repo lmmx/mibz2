@@ -505,11 +505,9 @@ impl<const ANCHORS: usize> WalkCore<'_, ANCHORS> {
                         t
                     };
                     if cnt > 0
-                        && !dict.spell_batch(
-                            &mut lanes[i],
-                            &codes[i * B..i * B + cnt],
-                            &mut |ln| Self::flush_full_chunk(out, chunk_seg, n, bad, ln),
-                        )
+                        && !dict.spell_batch(&mut lanes[i], &codes[i * B..i * B + cnt], &mut |ln| {
+                            Self::flush_full_chunk(out, chunk_seg, n, bad, ln)
+                        })
                     {
                         break;
                     }
@@ -787,7 +785,15 @@ pub fn walk_fwd_chunklong(
     };
     if !walk_core::<8, 32, 128, _>(&dict, edges, n, mark, bits, arena, out) {
         openlf_decoupled_overlaid::lanes_fwd_decoupled::emit_fwd(
-            edges, &[], spelling, inline, lens, n, mark, bits, out,
+            edges,
+            &[],
+            spelling,
+            inline,
+            lens,
+            n,
+            mark,
+            bits,
+            out,
         );
     }
 }
