@@ -81,23 +81,39 @@ impl RoutePolicy {
         min_syms_pct_for_prun: usize::MAX,
     };
 
-    /// Frozen Stage 0 closed-form rule directly aligned to Open's `OPEN_BAND = 21/100` admission
-    /// ceiling (zero corpus-tuned constants):
-    /// - `est_syms < 21%` of `max_len` -> mathematically guarantees `est_rn < 0.21` even at
-    ///   `p_run = 0`, so `OpenCandidate` without reading selectors/code lengths (~30 ns; skips
-    ///   header parsing on 229/233 = 98.3% of real Wikidata full blocks).
-    /// - `est_syms >= 65%` of `max_len` -> strictly `NonOpenRuns` without reading selectors/code
-    ///   lengths (~30 ns).
-    /// - In `[21%, 65%)`, read exact selector-weighted `p_run_q16` and route `NonOpenRuns` iff
-    ///   predicted `est_rn_permille >= 210` (`r_hat / max_len >= 0.210`).
-    ///
-    /// Stage 0 census across 622 blocks / 13 corpora: `0/233` false Non-Open on real `wikidata.bz2`
-    /// (`max est_rn = 201`), `0` false Non-Open on `open_low_rn`/`open_mid_rn`/`keyed_r08`/`runs`/
-    /// `pattern`/`onebyte`/`repo_src_rs`, and `77/78` (`98.7%`) Non-Open captured (`15/16 = 93.8%`
-    /// on `text`, `22/22` `records`, `18/18` `random`, `12/12` `keyed_r13`, `10/10` `repo_docs_md`).
-    pub const CALIBRATED_DEFAULT: Self = Self {
+    /// Stage 0 pre-timing closed-form rule aligned solely to `OPEN_BAND = 21/100`:
+    /// `est_syms < 21%` -> `OpenCandidate` (~30 ns), `est_syms >= 65%` -> `NonOpenRuns` (~30 ns),
+    /// else `est_rn_permille >= 210` -> `NonOpenRuns`.
+    /// Stage 1 ablation showed this cured `keyed_r13` (`0.673x` vs `C2`, `0.939x` vs `C0_ship`)
+    /// and `repo_docs_md` (`0.833x` vs `C2`, `0.952x` vs `C0_ship`), while exposing that 100% of
+    /// `est_syms >= 32%` prose/code blocks (`12` `text`, `6` `repo_src_rs`) overflow `Cap::dense`
+    /// inside the Open kernel after paying `KeepMaxRuns` + Open graph construction.
+    pub const STAGE0_210: Self = Self {
         enabled: true,
         fast_nonopen_est_syms_pct: 65,
+        fast_open_est_syms_pct: 21,
+        rn_permille_thresh: 210,
+        max_prun_q16: 0,
+        min_syms_pct_for_prun: usize::MAX,
+    };
+
+    /// Stage 1 `V3_rescue` closed-form rule unifying two existing structural boundaries (zero
+    /// corpus-tuned constants):
+    /// - `est_syms < 21%` of `max_len` (`OPEN_BAND = 21/100`) -> mathematically guarantees
+    ///   `est_rn < 0.21` even at `p_run = 0`, so `OpenCandidate` in ~30 ns (`229/233 = 98.3%`
+    ///   of real Wikidata full blocks, `100%` of `open_low_rn`/`open_mid_rn`/`keyed_r08`/`runs`/
+    ///   `pattern`/`onebyte`).
+    /// - `est_syms >= 32%` of `max_len` (`#2391`/`#2436`'s existing `KeepMaxRuns` ceiling, where
+    ///   high short-run `RUNA`/`RUNB` density `run_syms >= 15%` causes `Cap::dense` rejection on
+    ///   100% of prose/source-code blocks while 100% of true Open blocks have `est_syms <= 22%`)
+    ///   -> `NonOpenRuns` directly in ~30 ns (`29/30` `text`, `6/7` `repo_src_rs`, `10/10`
+    ///   `repo_docs_md`, `22/22` `records`, `18/18` `random`).
+    /// - In `[21%, 32%)`, read selector-weighted `p_run_q16` and route `NonOpenRuns` iff
+    ///   `est_rn_permille >= 210` (preserves `233/233` real Wikidata Open blocks, `max = 201`,
+    ///   while routing `12/12` `keyed_r13` Non-Open blocks directly to `NonOpenRuns`).
+    pub const CALIBRATED_DEFAULT: Self = Self {
+        enabled: true,
+        fast_nonopen_est_syms_pct: 32,
         fast_open_est_syms_pct: 21,
         rn_permille_thresh: 210,
         max_prun_q16: 0,
