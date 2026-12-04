@@ -5,11 +5,11 @@
   "custodian": "7ca4d2615431709a",
   "custody_deadline": "2026-12-04T11:54:03Z",
   "mode": "swarm",
-  "reason": "Peer 1 completed and retired individually after independent audit (depart --repo exit 0, PR #2484 merged e0717858af6f, hold decoder-composition--a6b-selective-intern-and-overlay-compose released on origin, no active processes; clone preserved on disk). Native archives=0; verified terminal retirements=1 (own-clone physical retirement); outstanding custody=1 (peer 2 running); bounded join active; no refill.",
+  "reason": "Finite preference swarm complete (owner bound 2; 0 refused; no refill or successor). Both own-clone peers completed, merged exact heads to origin/master, released all holds on origin, had zero active processes, passed independent custodian swarm.py depart --repo (exit 0), and were retired individually via native kill; clones preserved intact on disk. Merged PR #2484 (e0717858af6f, decoder-composition--a6b-selective-intern-and-overlay-compose) and PR #2487 (9e0007a091ac, decoder-composition--aos4-packed32-direct-tape-open). Native archives=0; verified terminal retirements=2 (own-clone physical retirement); outstanding custody=0.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-04T09:54:03Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-04T11:05:44Z"
+  "updated_at": "2026-12-04T11:13:58Z"
 }
