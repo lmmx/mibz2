@@ -184,6 +184,19 @@ impl OpenConfig {
         }
     }
 
+    /// Matched shipped `OpenCells` configuration (`LIMIT=16`, `Slot4 OutQ16`, `W4` lanes,
+    /// non-cycle walk) parameterized by `EndpointMode` for Stage 2 shipped-pipeline validation.
+    pub const fn for_ship_open(endpoint: EndpointMode) -> Self {
+        Self {
+            limit: 16,
+            slot8: false,
+            endpoint,
+            walk: WalkMode::W4,
+            cycle_walk: None,
+            build: BuildMode::Slot4OutqDeferred,
+        }
+    }
+
     #[inline]
     pub fn use_wide_q(self) -> bool {
         self.limit > 16
@@ -878,6 +891,10 @@ pub struct Kernel {
     lanes: lanes::Arena,
     tape: cycle_tape::TapeArena,
     pub census: A6bCensus,
+    pub open_blocks: u64,
+    pub wide_blocks: u64,
+    pub total_words: u64,
+    pub max_words: usize,
 }
 
 /// Frozen snapshot of a single Open-admitted block after `Pass1 + Induced + Wire`,
@@ -1402,6 +1419,15 @@ impl Kernel {
         };
         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
         let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
+        self.open_blocks += 1;
+        if wide {
+            self.wide_blocks += 1;
+        }
+        let nw = self.lens.len();
+        self.total_words += nw as u64;
+        if nw > self.max_words {
+            self.max_words = nw;
+        }
         if self.edges.len() < m as usize {
             self.edges.resize(m as usize, 0);
         }
@@ -1716,6 +1742,107 @@ impl Kernel {
         true
     }
 
+    /// Exact shipped `OpenCells` entry point from cap-127 run records (`Runs::records()`):
+    /// matches `mibz2::bwt::OpenCells` admission (`1/64 <= r/n < 0.10` outright,
+    /// `0.10 <= r/n < 0.15` dense without pre-scan, `0.15 <= r/n < 0.21` dense with
+    /// `within_cap` pre-scan), `Slot4 OutQ16` Pass 1, selected `EndpointMode`, and `W4` walk.
+    pub fn try_run_records(
+        &mut self,
+        records: &[u16],
+        n: usize,
+        p: u32,
+        cfg: OpenConfig,
+        out: &mut Vec<u8>,
+    ) -> bool {
+        let recs = records.len();
+        if n == 0 || n > 900_000 || (p as usize) >= n || recs * 64 < n {
+            return false;
+        }
+        let cap = if recs * OPEN_OUTRIGHT.1 < n * OPEN_OUTRIGHT.0 {
+            Cap::NONE
+        } else if recs * OPEN_BAND.1 < n * OPEN_BAND.0 {
+            Cap::dense(n, cfg.limit)
+        } else {
+            return false;
+        };
+        // Exact `lazy_counts_admit` boundary (`r/n < 0.15`): skip scalar `within_cap`
+        // pre-scan when `recs * 20 < n * 3` (identical to shipped `src/open.rs`).
+        if cap.m != u32::MAX && recs * 20 >= n * 3 {
+            let (mut pos, mut m, mut ns) = (0u32, 0u32, 0usize);
+            let mut i = 0usize;
+            while i < recs {
+                let rec = records[i];
+                let c = rec >> 8;
+                let mut width = u32::from(rec & 0xFF);
+                i += 1;
+                while i < recs && (records[i] >> 8) == c {
+                    width += u32::from(records[i] & 0xFF);
+                    i += 1;
+                }
+                if width <= cfg.limit {
+                    m += width;
+                } else if p.wrapping_sub(pos) >= width {
+                    ns += 1;
+                } else {
+                    m += 1;
+                    ns += usize::from(pos < p) + usize::from(p + 1 < pos + width);
+                }
+                if m > cap.m || ns > cap.strips {
+                    return false;
+                }
+                pos += width;
+            }
+        }
+        let cap_strips = cap.strips.min(n / (cfg.limit as usize + 1) + 2);
+        let max_m = cap.m.min(n as u32);
+        let done = {
+            let mut pass = self.begin_stream(out, n, p, max_m, cap_strips, cfg);
+            let mut batch = [0u32; 512];
+            let mut bi = 0usize;
+            let mut i = 0usize;
+            while i < recs {
+                let rec = records[i];
+                let c = (rec >> 8) as u32;
+                let mut width = u32::from(rec & 0xFF);
+                i += 1;
+                while i < recs && u32::from(records[i] >> 8) == c {
+                    width += u32::from(records[i] & 0xFF);
+                    i += 1;
+                }
+                batch[bi] = (c << 24) | width;
+                bi += 1;
+                if bi == batch.len() {
+                    pass.push_batch(&batch[..bi], true, None);
+                    bi = 0;
+                    if pass.over() {
+                        return false;
+                    }
+                }
+            }
+            if bi > 0 {
+                pass.push_batch(&batch[..bi], true, None);
+                if pass.over() {
+                    return false;
+                }
+            }
+            pass.finish()
+        };
+        if done.over || done.f.m == 0 || done.f.m > cap.m || done.ns > cap.strips {
+            return false;
+        }
+        let (retained, mark, bits) = self.finish_induced(
+            &done.f,
+            done.ns,
+            n as u32,
+            &out[..],
+            &done.heads,
+            done.wide_q,
+            cfg,
+        );
+        self.walk(cfg, n, retained, mark, bits, out);
+        true
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn run_from_maxruns(
         &mut self,
@@ -1891,6 +2018,15 @@ impl Kernel {
         };
         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
         let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
+        self.open_blocks += 1;
+        if wide {
+            self.wide_blocks += 1;
+        }
+        let nw = self.lens.len();
+        self.total_words += nw as u64;
+        if nw > self.max_words {
+            self.max_words = nw;
+        }
         if self.edges.len() < m as usize {
             self.edges.resize(m as usize, 0);
         }

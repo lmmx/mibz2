@@ -34,6 +34,11 @@ pub struct PipelineStats {
     pub streams: usize,
     pub routes: RouteStats,
     pub peak_heap: HeapBreakdown,
+    pub census: open_core::A6bCensus,
+    pub open_blocks: u64,
+    pub wide_blocks: u64,
+    pub total_words: u64,
+    pub max_words: usize,
 }
 
 impl PipelineStats {
@@ -514,6 +519,11 @@ pub fn decode_seq_sink<F: FnMut(&[u8])>(
     }
 
     stats.peak_heap = fw.heap_breakdown();
+    stats.census = fw.open.census;
+    stats.open_blocks = fw.open.open_blocks;
+    stats.wide_blocks = fw.open.wide_blocks;
+    stats.total_words = fw.open.total_words;
+    stats.max_words = fw.open.max_words;
     Ok(stats)
 }
 
@@ -565,6 +575,11 @@ pub fn decode_seq_cold16_sink<F: FnMut(&[u8])>(
     }
 
     stats.peak_heap = fw.heap_breakdown();
+    stats.census = fw.open.census;
+    stats.open_blocks = fw.open.open_blocks;
+    stats.wide_blocks = fw.open.wide_blocks;
+    stats.total_words = fw.open.total_words;
+    stats.max_words = fw.open.max_words;
     Ok(stats)
 }
 
