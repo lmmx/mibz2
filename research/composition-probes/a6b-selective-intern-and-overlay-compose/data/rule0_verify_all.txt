@@ -19,4 +19,5 @@ WIKI_INV	M4_aos8i7_perch_short	open_blks=233	wide_blks=0	mean_words=1244.1	max_w
 WIKI_INV	M4_aos8i7_digram	open_blks=233	wide_blks=0	mean_words=1661.3	max_words=3466	heap_kib=2605.5	OK
 WIKI_INV	M4_aos8i7_digram_short	open_blks=233	wide_blks=0	mean_words=1241.9	max_words=2066	heap_kib=2554.5	OK
 VERIFY	wikidata.bz2	raw=209700196	blks=431	open=233	wide=0	sha=3f075e30f4f8c734	OK
-VERIFY_SUMMARY	files=7	checks=315	PASS
+VERIFY	wikidata_w00_02.bz2	raw=52200030	blks=105	open=58	wide=0	sha=e3e0919bc69128fa	OK
+VERIFY_SUMMARY	files=8	checks=432	PASS

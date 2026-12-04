@@ -251,7 +251,9 @@ impl<'a> FastDict<'a> {
                 }
                 self.intern_per_ch_full(tag, entry, len, spell_start, memoized)
             }
-            DictPolicy::PerChFull => self.intern_per_ch_full(tag, entry, len, spell_start, memoized),
+            DictPolicy::PerChFull => {
+                self.intern_per_ch_full(tag, entry, len, spell_start, memoized)
+            }
             DictPolicy::PerChShortOnly => {
                 if len != LONG {
                     self.intern_per_ch_inline(tag, entry, len)
@@ -1198,7 +1200,8 @@ impl<'a> Aos8Inline7Elim<'a> {
         let height = (word >> ID_BITS) as usize;
         if id == 0 {
             // Inline-7 directly in-node! Zero rules lookup!
-            let val = u64::from(nd[PL0]) | (u64::from(nd[PL1]) << 32) | (u64::from(byte) << (8 * height));
+            let val =
+                u64::from(nd[PL0]) | (u64::from(nd[PL1]) << 32) | (u64::from(byte) << (8 * height));
             let lo = val.to_le_bytes();
             let mut bytes = [0u8; INLINE];
             bytes[0..8].copy_from_slice(&lo);
@@ -1660,12 +1663,8 @@ impl Kernel {
                     let wid = node_word & ID_MASK;
                     let memoized = node_word >> ID_BITS >= INLINE as u32
                         && e.rules[(wid - 257) as usize][3] != u32::MAX;
-                    let (entry, wlen) = e.inline_word(
-                        node_word,
-                        a as u8,
-                        &mut endpoint.stack,
-                        dict.spelling,
-                    );
+                    let (entry, wlen) =
+                        e.inline_word(node_word, a as u8, &mut endpoint.stack, dict.spelling);
                     dict.intern_word(a, entry, wlen, spell_start, memoized)
                 };
                 bands.push(Band::new(k + width, dst, code));
@@ -2058,7 +2057,8 @@ impl Kernel {
                         out_stats.pairs_hits += 1;
                     }
                     let spell_start = spelling.len();
-                    let (entry, wlen) = e.inline_word(node_word, a as u8, &mut endpoint.stack, spelling);
+                    let (entry, wlen) =
+                        e.inline_word(node_word, a as u8, &mut endpoint.stack, spelling);
                     let bytes: Vec<u8> = if wlen == LONG {
                         spelling[spell_start..].to_vec()
                     } else {

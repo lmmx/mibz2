@@ -250,8 +250,10 @@ fn run_census(file: &Path) {
             100.0 * (num as f64) / (den as f64)
         }
     };
-    let total_contents_hits =
-        c.contents_hits_len2 + c.contents_hits_len3_7 + c.contents_hits_len8_15 + c.contents_hits_long;
+    let total_contents_hits = c.contents_hits_len2
+        + c.contents_hits_len3_7
+        + c.contents_hits_len8_15
+        + c.contents_hits_long;
     println!("=== STAGE 0 A6b CENSUS: {} ===", file.display());
     println!(
         "RAW_BYTES\t{}\tSHA256\t{}\tREAL_BLOCKS\t{}\tOPEN_BLOCKS\t{}",
@@ -364,7 +366,11 @@ fn verify_dir(dir: &Path) {
                 continue;
             }
             let st = run_arm_1t(kind, &bz2, &mut out, false);
-            assert_eq!(out.len(), expected.len(), "len mismatch {arm_name} on {name}");
+            assert_eq!(
+                out.len(),
+                expected.len(),
+                "len mismatch {arm_name} on {name}"
+            );
             assert_eq!(
                 sha256_hex(&out),
                 want_sha,
@@ -434,8 +440,12 @@ fn main() {
         eprintln!("Usage:");
         eprintln!("  --census <file>");
         eprintln!("  --verify <corpora_dir>");
-        eprintln!("  --bench-1t <file> --rounds N [--cold64m] [--cold16] [--base ARM] --arms a,b,c");
-        eprintln!("  --bench-par <file> --threads T --rounds N [--cold64m] [--base ARM] --arms a,b,c");
+        eprintln!(
+            "  --bench-1t <file> --rounds N [--cold64m] [--cold16] [--base ARM] --arms a,b,c"
+        );
+        eprintln!(
+            "  --bench-par <file> --threads T --rounds N [--cold64m] [--base ARM] --arms a,b,c"
+        );
         eprintln!("  --single <file> --arm <name> [--cold16] [--no-sha]");
         std::process::exit(1);
     }
@@ -554,23 +564,23 @@ fn main() {
                 flush_llc(&mut llc_buf);
             }
             let w0 = Instant::now();
-            let c0 = if is_par || matches!(arms[ai], ArmKind::ShipOpen1W | ArmKind::ShipOptOpen1W(_))
-            {
-                process_cpu_ns()
-            } else {
-                thread_cpu_ns()
-            };
+            let c0 =
+                if is_par || matches!(arms[ai], ArmKind::ShipOpen1W | ArmKind::ShipOptOpen1W(_)) {
+                    process_cpu_ns()
+                } else {
+                    thread_cpu_ns()
+                };
             if is_par {
                 run_arm_par(arms[ai], threads, &bz2, &mut out);
             } else {
                 run_arm_1t(arms[ai], &bz2, &mut out, cold16);
             }
-            let c1 = if is_par || matches!(arms[ai], ArmKind::ShipOpen1W | ArmKind::ShipOptOpen1W(_))
-            {
-                process_cpu_ns()
-            } else {
-                thread_cpu_ns()
-            };
+            let c1 =
+                if is_par || matches!(arms[ai], ArmKind::ShipOpen1W | ArmKind::ShipOptOpen1W(_)) {
+                    process_cpu_ns()
+                } else {
+                    thread_cpu_ns()
+                };
             let w1 = w0.elapsed().as_nanos();
             black_box(out.as_slice());
             assert_eq!(out.len(), want_len);
@@ -587,7 +597,9 @@ fn main() {
     } else {
         arm_names
             .iter()
-            .position(|a| a == "C1_zh_aos6_priv" || a == "C1_zh_aos6_noclear" || a == "C1_ship_open")
+            .position(|a| {
+                a == "C1_zh_aos6_priv" || a == "C1_zh_aos6_noclear" || a == "C1_ship_open"
+            })
             .unwrap_or(0)
     };
     let corpus_label = Path::new(file).file_stem().unwrap().to_string_lossy();

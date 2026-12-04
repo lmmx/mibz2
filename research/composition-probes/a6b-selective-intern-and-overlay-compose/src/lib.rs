@@ -263,8 +263,14 @@ pub const ARMS: &[(&str, ArmKind)] = &[
         )),
     ),
     // === Stage 2 Shipped OpenCells Adapter Arms (BzReader::parallel_workers_with 1W) ===
-    ("S1_ship_narrow", ArmKind::ShipOptOpen1W(soa::SHIP_ORIG_NARROW)),
-    ("S1_ship_aos6", ArmKind::ShipOptOpen1W(soa::SHIP_AOS6_ORIG24K)),
+    (
+        "S1_ship_narrow",
+        ArmKind::ShipOptOpen1W(soa::SHIP_ORIG_NARROW),
+    ),
+    (
+        "S1_ship_aos6",
+        ArmKind::ShipOptOpen1W(soa::SHIP_AOS6_ORIG24K),
+    ),
     (
         "S1_ship_aos6h_orig24k",
         ArmKind::ShipOptOpen1W(soa::SHIP_AOS6H_ORIG24K),
@@ -474,10 +480,11 @@ mod tests {
                 match *kind {
                     ArmKind::Local(cfg) => {
                         let mut got = Vec::new();
-                        let st = pipeline::decode_seq_sink(&c.bz2, cfg, |ch| {
-                            got.extend_from_slice(ch)
-                        })
-                        .unwrap_or_else(|e| panic!("seq {name} on {} failed: {e:?}", c.name));
+                        let st =
+                            pipeline::decode_seq_sink(&c.bz2, cfg, |ch| got.extend_from_slice(ch))
+                                .unwrap_or_else(|e| {
+                                    panic!("seq {name} on {} failed: {e:?}", c.name)
+                                });
                         assert_eq!(got, expected, "seq mismatch {name} on {}", c.name);
                         assert_eq!(
                             st.wide_blocks, ctrl_st.wide_blocks,
@@ -504,8 +511,9 @@ mod tests {
                     ArmKind::ShipOptOpen1W(tag) => {
                         let mut got = Vec::new();
                         let arc: std::sync::Arc<[u8]> = std::sync::Arc::from(c.bz2.as_slice());
-                        decode_ship_opt_open(tag, &arc, 1, &mut got)
-                            .unwrap_or_else(|e| panic!("shipopt {name} on {} failed: {e:?}", c.name));
+                        decode_ship_opt_open(tag, &arc, 1, &mut got).unwrap_or_else(|e| {
+                            panic!("shipopt {name} on {} failed: {e:?}", c.name)
+                        });
                         assert_eq!(got, expected, "shipopt mismatch {name} on {}", c.name);
                     }
                     _ => {}
@@ -590,10 +598,16 @@ mod tests {
                     unreachable!()
                 };
                 let got_seq = pipeline::decode_seq_sink(data, cfg, |_| {}).expect_err(label);
-                assert_eq!(got_seq, want, "seq ErrorKind mismatch {arm_name} on {label}");
+                assert_eq!(
+                    got_seq, want,
+                    "seq ErrorKind mismatch {arm_name} on {label}"
+                );
                 let got_par =
                     pipeline::decode_overlapping_sink(data, 2, cfg, |_| {}).expect_err(label);
-                assert_eq!(got_par, want, "par2 ErrorKind mismatch {arm_name} on {label}");
+                assert_eq!(
+                    got_par, want,
+                    "par2 ErrorKind mismatch {arm_name} on {label}"
+                );
             }
             let arc: std::sync::Arc<[u8]> = std::sync::Arc::from(data.as_slice());
             for tag in [soa::SHIP_AOS6H_PERCH_SHORT, soa::SHIP_AOS8I7_PERCH_SHORT] {

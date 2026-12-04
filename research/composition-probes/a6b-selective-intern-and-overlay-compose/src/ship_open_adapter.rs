@@ -98,7 +98,6 @@ impl<const TAG: u8> InverseBwt for OptOpenCells<TAG> {
         p: u32,
         out: &mut Vec<u8>,
     ) {
-        self.fallback
-            .invert_checkpointed(l, c, checkpoints, p, out);
+        self.fallback.invert_checkpointed(l, c, checkpoints, p, out);
     }
 }
