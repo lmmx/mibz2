@@ -1,0 +1,8 @@
+schema = 1
+participant = "antigravity"
+instance = "627d99c542945e5b"
+state = "active"
+claim = ""
+capabilities = ["gh", "long-context", "math", "python", "repo-write", "rust", "shell"]
+started = "2026-12-04T15:47:15+00:00"
+last_seen = "2026-12-04T15:47:15+00:00"
