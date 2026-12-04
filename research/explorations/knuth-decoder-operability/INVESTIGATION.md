@@ -59,3 +59,8 @@ shipped 12 and the dissection's best 10 port-5 uops per 64 bytes), so the i9 arm
 priori and measures 0.34x here. More stripes would raise ILP, not lower the uop count; the
 obstruction is the 8-bit granularity of the matrix product, not scheduling.
 Scope: this 2.1 GHz KVM Xeon with GFNI/VPCLMULQDQ, warm, one thread; no i9 run.
+
+## 2026-12-04 16:55Z — housekeeping
+
+`rustfmt` was applied to `mxor-bench/src/main.rs` after the E1 measurement (layout only; the
+measured binary d2a07415 was built from the commit ba6257a6 source). Report and findings frozen.

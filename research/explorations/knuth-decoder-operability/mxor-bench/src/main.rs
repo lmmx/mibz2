@@ -91,7 +91,13 @@ impl Mxor {
                 hi[i][n] = tab[i][n << 4];
             }
         }
-        Mxor { gf: tab.map(|t| gfni_matrix(&t)), tab, lo, hi, cache: (0, 0).into() }
+        Mxor {
+            gf: tab.map(|t| gfni_matrix(&t)),
+            tab,
+            lo,
+            hi,
+            cache: (0, 0).into(),
+        }
     }
 
     #[inline(always)]
@@ -102,8 +108,10 @@ impl Mxor {
 
     #[inline(always)]
     unsafe fn aff_pshufb(&self, x: __m256i, i: usize) -> __m256i {
-        let lo = _mm256_broadcastsi128_si256(_mm_loadu_si128(self.lo[i].as_ptr() as *const __m128i));
-        let hi = _mm256_broadcastsi128_si256(_mm_loadu_si128(self.hi[i].as_ptr() as *const __m128i));
+        let lo =
+            _mm256_broadcastsi128_si256(_mm_loadu_si128(self.lo[i].as_ptr() as *const __m128i));
+        let hi =
+            _mm256_broadcastsi128_si256(_mm_loadu_si128(self.hi[i].as_ptr() as *const __m128i));
         let nib = _mm256_set1_epi8(0x0f);
         let l = _mm256_shuffle_epi8(lo, _mm256_and_si256(x, nib));
         let h = _mm256_shuffle_epi8(hi, _mm256_and_si256(_mm256_srli_epi16::<4>(x), nib));
@@ -141,7 +149,13 @@ impl Mxor {
         let gather = |g: usize, off: usize| {
             _mm256_i64gather_epi64::<1>(p.add(g * 4 * l + off) as *const i64, idx)
         };
-        let aff = |x: __m256i, i: usize| if GFNI { self.aff_gfni(x, i) } else { self.aff_pshufb(x, i) };
+        let aff = |x: __m256i, i: usize| {
+            if GFNI {
+                self.aff_gfni(x, i)
+            } else {
+                self.aff_pshufb(x, i)
+            }
+        };
         let mut t = [gather(0, 0), gather(1, 0), gather(2, 0), gather(3, 0)];
         let mut c = [_mm256_setzero_si256(); 4];
         let mut off = 8;
@@ -219,12 +233,17 @@ fn main() {
             checked += 1;
         }
     }
-    println!("exact: {checked} buffers (lengths 0..=4096, 64 KiB, 900 KB; 2 alignments), gfni={gfni}");
+    println!(
+        "exact: {checked} buffers (lengths 0..=4096, 64 KiB, 900 KB; 2 alignments), gfni={gfni}"
+    );
     for &n in &[65_536usize, 900_000] {
         let d = &big[..n];
         let reps = (64 << 20) / n;
-        let mut res: Vec<(&str, Vec<f64>)> =
-            vec![("shipped", vec![]), ("mxor_pshufb", vec![]), ("mxor_gfni", vec![])];
+        let mut res: Vec<(&str, Vec<f64>)> = vec![
+            ("shipped", vec![]),
+            ("mxor_pshufb", vec![]),
+            ("mxor_gfni", vec![]),
+        ];
         for _ in 0..rounds {
             for (name, v) in res.iter_mut() {
                 if *name == "mxor_gfni" && !gfni {
@@ -248,9 +267,18 @@ fn main() {
             if v.is_empty() {
                 continue;
             }
-            let raw = v.iter().map(|x| format!("{x:.3}")).collect::<Vec<_>>().join(",");
+            let raw = v
+                .iter()
+                .map(|x| format!("{x:.3}"))
+                .collect::<Vec<_>>()
+                .join(",");
             v.sort_by(|a, b| a.partial_cmp(b).unwrap());
-            println!("n={n} {name}: median {:.3} GB/s min {:.3} max {:.3} raw [{raw}]", v[v.len() / 2], v[0], v[v.len() - 1]);
+            println!(
+                "n={n} {name}: median {:.3} GB/s min {:.3} max {:.3} raw [{raw}]",
+                v[v.len() / 2],
+                v[0],
+                v[v.len() - 1]
+            );
         }
     }
 }
