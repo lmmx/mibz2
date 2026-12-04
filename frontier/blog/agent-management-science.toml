@@ -4,10 +4,10 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = []
 needs_louis = ""
-stage = "idea"
+stage = "review"
 news_kind = "methodology"
 news = "Empirical findings about agent communication, task-dependent organisation, misleading feedback and exploratory search offer concrete hypotheses for improving the management of autonomous research, with important limits on what transfers to mibz2."
 
@@ -24,6 +24,10 @@ use = [
   "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
   "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md",
 ]
+
+post = "docs/site/blog/2026-12-04-from-independence-to-encounter.md"
+drafted_by = "claude-code"
+reviewed_by = ""
 
 question = """
 Revised explicit owner commission, 3 December 2026: the article is a critical, evidence-first reading of ASRI's Agent Management Science publication and accompanying experimental repository, asking what the research actually found, which learnings can be applied to mibz2's existing framework, and how findings that do not transfer directly should be interpreted. This supersedes the previous framing about cultivating autonomous research or positioning mibz2 as a contribution to the field. Do not make that framing the narrative destination. The original verbatim response at e548eb8af7d708e07c15b14e509d7ecb31435052, under docs/journal/2026-12-03-agent-management-science/, remains source material, not an obligatory outline; read all four chapters but prune repetition and philosophical digressions. The owner's clarification takes precedence over the earlier commission.
