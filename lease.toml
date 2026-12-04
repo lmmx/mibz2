@@ -1,0 +1,14 @@
+id = "explore--knuth-dictionary-canonicity"
+holder = "claude-code"
+instance = "da7a12f9a418e89b"
+session = "0024fe6997a5"
+claimed_at = "2026-12-04T16:13:00+00:00"
+expires = "2026-12-04T19:13:00+00:00"
+owned_paths = ["research/explorations/knuth-dictionary-canonicity/"]
+mechanisms = ["a6b-dictionary-canonicity-census"]
+programmes = ["explore"]
+question = "Is Knuth's canonical-sharing machinery (TAOCP 7.1.4 unique table vs lossy memo cache; BDD hash-consing) operative on OpenCells' A6b word dictionary and its join() grammar: how much duplicate coding, redundant spelling and repeated joining does the shipped lossy, non-canonical design incur on real Wikidata blocks, and what mathematical substance would be needed to remove the rest?"
+draws_on = ["src/open/endpoint.rs@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
+checkpoint = "research/knuth-dictionary-canonicity"
+base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
+released = false
