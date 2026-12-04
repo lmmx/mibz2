@@ -1,15 +1,15 @@
 {
   "archived": 7,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "20a51946ec3de52e",
   "custody_deadline": "2026-12-04T17:56:48Z",
   "mode": "swarm",
-  "reason": "17:47Z checkpoint: unchanged; 1 peer idle with own background CI watch on conflicted PR #2497 (incident 2026-12-04T170330Z-bf8f40); hold live. native archives=7; verified terminal retirements=0; outstanding custody=1. Custody deadline 17:56:48Z; no refill.",
+  "reason": "Custody deadline 17:56:48Z reached; run closed. 8 requested, 8 started, 0 refused; no refill or successor. native archives=7 (6 PRs merged: #2491 #2492 #2493 #2494 #2496 #2498; #2495 durably handed off at 3d5ea436 via yield-review, still open); verified terminal retirements=0; outstanding custody=1, explicit exception: one peer still active on its own PR #2497 (rebased at 17:52Z to 3c0cc36d after the dead-ends.tsv conflict; CI now running: 25 completed, 1 in progress), hold renewed to 19:52:39Z, unpushed_work=false; not archived because its integration is not complete. Incidents: 2026-12-04T170500Z-48a9f4 (peer), 2026-12-04T170330Z-bf8f40 (conflict blocks pull_request CI; confirmed by the rebase). Custodian held no work.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-04T15:56:48Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-04T17:46:42Z"
+  "updated_at": "2026-12-04T17:58:01Z"
 }
