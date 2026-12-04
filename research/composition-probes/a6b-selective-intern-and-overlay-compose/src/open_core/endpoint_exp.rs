@@ -678,147 +678,6 @@ impl<'a> Aos6HotElim<'a> {
         done
     }
 
-    /// 2-way top-branch (`aw <= bw`) elimination with direct-replace on `aw == bw` inside
-    /// the `<=` branch, avoiding the extra 3-way branch mispredicts of `if aw == bw` first.
-    #[inline(never)]
-    fn eliminate_2way<const SPIRALS: bool>(&mut self, remaining: &mut u32) -> bool {
-        let mut left = *remaining;
-        let room = if SPIRALS { SPIRAL_RULES_AOS6 } else { 1 };
-        let sent = self.nodes[0];
-        let mut x = sent[P0];
-        let mut y = sent[P1];
-        let (mut aw, mut xwr, mut bw, mut ywr) = if left > 0 {
-            let nx = self.nodes[x as usize];
-            let ny = self.nodes[y as usize];
-            (nx[WD], nx[WR], ny[WD], ny[WR])
-        } else {
-            (0, 0, 0, 0)
-        };
-        let done = loop {
-            if left == 0 {
-                break true;
-            }
-            if self.top + room > self.rules.len() {
-                break false;
-            }
-            let xi = x as usize;
-            let yi = y as usize;
-            if SPIRALS && x != y {
-                if aw > bw && self.nodes[yi][P1] == x && (aw - 1) / bw >= 2 {
-                    let q = (aw - 1) / bw;
-                    let head = self.power(xwr, q);
-                    let wd = self.join(head, ywr);
-                    ywr = wd;
-                    self.nodes[yi][WR] = wd;
-                    aw -= q * bw;
-                    self.nodes[xi][WD] = aw;
-                    left -= q * bw;
-                    continue;
-                }
-                if aw < bw && self.nodes[xi][P0] == y && (bw - 1) / aw >= 2 {
-                    let q = (bw - 1) / aw;
-                    let tail = self.power(ywr, q);
-                    let wd = self.join(xwr, tail);
-                    xwr = wd;
-                    self.nodes[xi][WR] = wd;
-                    bw -= q * aw;
-                    self.nodes[yi][WD] = bw;
-                    left -= q * aw;
-                    continue;
-                }
-            }
-            if x == y {
-                left -= aw;
-                let px = self.nodes[xi][P0];
-                let py = self.nodes[xi][P1];
-                self.nodes[px as usize][N0] = 0;
-                self.nodes[0][P0] = px;
-                self.nodes[py as usize][N1] = 0;
-                self.nodes[0][P1] = py;
-                x = px;
-                y = py;
-                let nx = self.nodes[x as usize];
-                let ny = self.nodes[y as usize];
-                aw = nx[WD];
-                xwr = nx[WR];
-                bw = ny[WD];
-                ywr = ny[WR];
-                continue;
-            }
-            let wd = if xwr == 0 {
-                ywr
-            } else if ywr == 0 {
-                xwr
-            } else {
-                self.join_nonempty(xwr, ywr)
-            };
-            if aw <= bw {
-                left -= aw;
-                let px = self.nodes[xi][P0];
-                self.nodes[px as usize][N0] = 0;
-                self.nodes[0][P0] = px;
-
-                let ny = self.nodes[yi];
-                let ny0 = ny[N0];
-                if aw == bw {
-                    let py0 = ny[P0];
-                    let py1 = ny[P1];
-                    self.nodes[py0 as usize][N0] = x;
-                    self.nodes[ny0 as usize][P0] = x;
-                    let nx_mut = &mut self.nodes[xi];
-                    nx_mut[P0] = py0;
-                    nx_mut[N0] = ny0;
-                    nx_mut[WR] = wd;
-                    self.nodes[py1 as usize][N1] = 0;
-                    self.nodes[0][P1] = py1;
-                    x = self.nodes[0][P0];
-                    y = py1;
-                    let nx_next = self.nodes[x as usize];
-                    let ny_next = self.nodes[y as usize];
-                    aw = nx_next[WD];
-                    xwr = nx_next[WR];
-                    bw = ny_next[WD];
-                    ywr = ny_next[WR];
-                } else {
-                    self.nodes[yi][N0] = x;
-                    let nx_mut = &mut self.nodes[xi];
-                    nx_mut[P0] = y;
-                    nx_mut[N0] = ny0;
-                    nx_mut[WR] = wd;
-                    self.nodes[ny0 as usize][P0] = x;
-                    bw -= aw;
-                    self.nodes[yi][WD] = bw;
-                    x = self.nodes[0][P0];
-                    let nx_next = self.nodes[x as usize];
-                    aw = nx_next[WD];
-                    xwr = nx_next[WR];
-                }
-            } else {
-                left -= bw;
-                let py = self.nodes[yi][P1];
-                self.nodes[py as usize][N1] = 0;
-                self.nodes[0][P1] = py;
-
-                let nx1 = self.nodes[xi][N1];
-                self.nodes[xi][N1] = y;
-                let ny_mut = &mut self.nodes[yi];
-                ny_mut[P1] = x;
-                ny_mut[N1] = nx1;
-                ny_mut[WR] = wd;
-                self.nodes[nx1 as usize][P1] = y;
-
-                aw -= bw;
-                self.nodes[xi][WD] = aw;
-                y = self.nodes[0][P1];
-                let ny_next = self.nodes[y as usize];
-                bw = ny_next[WD];
-                ywr = ny_next[WR];
-            }
-        };
-        *remaining = left;
-        done
-    }
-
     fn assign_bottom(&mut self, rows: u32) {
         let sent = self.nodes[0];
         let mut first = sent[N1] as usize;
@@ -1490,9 +1349,9 @@ impl Kernel {
         let mut remaining = n;
         let spirals = widest > CERTIFIED_WIDTH;
         while !if spirals {
-            e.eliminate_2way::<true>(&mut remaining)
+            e.eliminate::<true>(&mut remaining)
         } else {
-            e.eliminate_2way::<false>(&mut remaining)
+            e.eliminate::<false>(&mut remaining)
         } {
             let (top, len) = (e.top, e.len);
             let need_rules = if spirals { SPIRAL_RULES_AOS6 } else { 1 };
