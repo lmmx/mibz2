@@ -1,0 +1,14 @@
+id = "explore--two-cursor-same-table-scan"
+holder = "claude-code"
+instance = "51e5eefa4399b622"
+session = "94bbde917cc5"
+claimed_at = "2026-12-04T16:06:13+00:00"
+expires = "2026-12-04T20:06:13+00:00"
+owned_paths = ["research/explorations/two-cursor-same-table-scan/"]
+mechanisms = ["huffman-intrarun-two-cursor"]
+programmes = ["explore"]
+question = "Can one scanner thread decode a coalesced same-table selector run with two interleaved Huffman cursors (the second started speculatively mid-run, its symbol index learned exactly when the first cursor reaches a shared lookup boundary), and do wikidata/text runs carry enough bits, with short enough synchronisation (transfer-matrix prediction vs measurement; Knuth commafree/transfer-matrix material from spin-arb/knuth-fascicles@ad101d65, read-only), to shorten the serial scanner's dependency chain?"
+draws_on = ["docs/journal/2026-11-27-explore/huffman-self-sync.md@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "frontier/dead-ends.tsv@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
+checkpoint = "research/two-cursor-same-table-scan"
+base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
+released = false
