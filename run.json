@@ -5,11 +5,11 @@
   "custodian": "9c9ba25dcabce975",
   "custody_deadline": "2026-12-04T11:54:16Z",
   "mode": "swarm",
-  "reason": "Preference swarm (owner bound 2 reached; no refill or successor): recovering and substantively continuing the eight interrupted decoder investigations from preserve/20261204T004610Z-7d3f3f-*. Peer 1 own-clone preflight verified (independent non-shallow clone, 1 worktree, no alternates, observable lifecycle, clean shared checkout) before Peer 2 admission. Bounded reactive join active; custody deadline 2026-12-04T11:54:16Z. Native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "Preference swarm (owner bound 2, no refill): Peer 2 independently audited (swarm.py depart --repo exit 0, 0 processes, PR #2485 merged 42f7029a62305bf875c87cf288951b58f2c367c0, hold decoder-composition--packed32-limit-l2-overlay-open released=true on origin) and physically retired (clone left intact). Peer 1 active; bounded reactive join continuing (custody deadline 2026-12-04T11:54:16Z). Native archives=0; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-04T09:54:16Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-04T09:56:53Z"
+  "updated_at": "2026-12-04T11:17:12Z"
 }
