@@ -138,11 +138,7 @@ fn collect_bz2_files(dir: &Path, filter: Option<&[String]>) -> Vec<(String, Path
             for entry in rd.flatten() {
                 let p = entry.path();
                 if p.extension().and_then(|s| s.to_str()) == Some("bz2") {
-                    let stem = p
-                        .file_stem()
-                        .unwrap()
-                        .to_string_lossy()
-                        .to_string();
+                    let stem = p.file_stem().unwrap().to_string_lossy().to_string();
                     files.push((stem, p));
                 }
             }
@@ -180,7 +176,11 @@ fn cmd_gen_regime(out_dir: &Path) {
 
 fn cmd_verify(dir: &Path, filter: Option<&[String]>) {
     let files = collect_bz2_files(dir, filter);
-    assert!(!files.is_empty(), "no .bz2 files found in {}", dir.display());
+    assert!(
+        !files.is_empty(),
+        "no .bz2 files found in {}",
+        dir.display()
+    );
     println!(
         "corpus\tarm\tthreads\tmode\tbytes\tsha256_ok\topen_str\topen_max\tcol_init\tcol_bail\tchimeric\topen_heap_kib\tfront_heap_kib"
     );
@@ -223,7 +223,7 @@ fn cmd_verify(dir: &Path, filter: Option<&[String]>) {
                     st.routes.blocks_col_initial,
                     st.routes.blocks_col_early_bailout,
                     st.routes.blocks_chimeric_replay,
-                    st.open_heap.total_bytes() as f64 / 1024.0,
+                    st.open_heap.total() as f64 / 1024.0,
                     st.front_heap_bytes as f64 / 1024.0
                 );
             }
@@ -248,10 +248,19 @@ fn cmd_bench(
 ) {
     let arms: Vec<(String, ArmKind)> = arm_names
         .iter()
-        .map(|n| (n.clone(), find_arm(n).unwrap_or_else(|| panic!("unknown arm {n}"))))
+        .map(|n| {
+            (
+                n.clone(),
+                find_arm(n).unwrap_or_else(|| panic!("unknown arm {n}")),
+            )
+        })
         .collect();
     let files = collect_bz2_files(dir, filter);
-    assert!(!files.is_empty(), "no .bz2 files found in {}", dir.display());
+    assert!(
+        !files.is_empty(),
+        "no .bz2 files found in {}",
+        dir.display()
+    );
 
     let mut llc_buf = if cold {
         vec![0u8; 64 * 1024 * 1024]
@@ -292,7 +301,10 @@ fn cmd_bench(
                 .unwrap_or_else(|e| panic!("warmup {cname}/{aname}: {e:?}"));
             }
             if let Some(rl) = ref_len {
-                assert_eq!(nbytes, rl, "byte count mismatch in bench warmup for {cname}/{aname}");
+                assert_eq!(
+                    nbytes, rl,
+                    "byte count mismatch in bench warmup for {cname}/{aname}"
+                );
             } else {
                 ref_len = Some(nbytes);
             }
@@ -404,7 +416,7 @@ fn cmd_callgrind(file: &Path, arm_name: &str) {
         st.routes.blocks_open_streamed,
         st.routes.blocks_col_initial,
         st.routes.blocks_col_early_bailout,
-        st.open_heap.total_bytes() as f64 / 1024.0,
+        st.open_heap.total() as f64 / 1024.0,
         st.front_heap_bytes as f64 / 1024.0
     );
 }
@@ -481,7 +493,9 @@ fn main() {
             let rounds: usize = get_arg("--rounds")
                 .and_then(|s| s.parse().ok())
                 .unwrap_or(9);
-            let cold: bool = get_arg("--cold").map(|s| s == "1" || s == "true").unwrap_or(true);
+            let cold: bool = get_arg("--cold")
+                .map(|s| s == "1" || s == "true")
+                .unwrap_or(true);
             let threads: usize = get_arg("--threads")
                 .and_then(|s| s.parse().ok())
                 .unwrap_or(1);

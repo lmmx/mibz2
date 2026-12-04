@@ -15,11 +15,10 @@ use denser_anchor_quadspell_cycle_pool as da2391;
 use fused_scan_mtf::fused_huff::FusedItem;
 use mibz2::bits::Bits;
 use mibz2::block::END_MAGIC;
-use mibz2::bwt::Segmented;
+use mibz2::bwt::{InverseBwt, Segmented};
 use mibz2::crc;
 use mibz2::rle;
-use mibz2::simd::Kernels;
-use mibz2::{BzReader, ErrorKind};
+use mibz2::{BzReader, ErrorKind, Kernels};
 use zero_outq_forward_dense_anchor::open_core::{
     self, open_cap, BuildMode, CycleWalkMode, HeapBreakdown, OpenConfig,
 };
@@ -82,9 +81,12 @@ pub fn find_arm(name: &str) -> Option<ArmKind> {
 impl ArmKind {
     pub fn open_cfg(self) -> OpenConfig {
         let build = match self {
-            ArmKind::M1Rle2Avx2Direct | ArmKind::M2K3ZvuDirect0b | ArmKind::M3HybridL3Pool
+            ArmKind::M1Rle2Avx2Direct
+            | ArmKind::M2K3ZvuDirect0b
+            | ArmKind::M3HybridL3Pool
             | ArmKind::M3HybridL3PoolM1 => BuildMode::Slot4OutqNoClear,
-            ArmKind::M1Rle2Avx2DirectHot | ArmKind::M2K3ZvuDirectHot
+            ArmKind::M1Rle2Avx2DirectHot
+            | ArmKind::M2K3ZvuDirectHot
             | ArmKind::M3HybridL3PoolM2Hot => BuildMode::PrivateHotOutq,
             _ => BuildMode::Slot4OutqDeferred,
         };
@@ -388,11 +390,20 @@ impl ProbeWorker {
                     None => {
                         out.clear();
                         routes.blocks_chimeric_replay += 1;
-                        self.cold_chimeric_m1(data, start_bit, level, meta.orig_ptr, out, seg_gate)?;
+                        self.cold_chimeric_m1(
+                            data,
+                            start_bit,
+                            level,
+                            meta.orig_ptr,
+                            out,
+                            seg_gate,
+                        )?;
                     }
                 }
             }
-            StreamFinished::ZeroOutqDone(_) => unreachable!("M1 uses Slot4 Deferred/NoClear/PrivHot"),
+            StreamFinished::ZeroOutqDone(_) => {
+                unreachable!("M1 uses Slot4 Deferred/NoClear/PrivHot")
+            }
             StreamFinished::ColumnReady => {
                 out.clear();
                 if bailed_early {
@@ -402,13 +413,19 @@ impl ProbeWorker {
                 }
                 let mut ll = std::mem::take(&mut self.rle2_mtf.ll);
                 let counts = self.rle2_mtf.counts;
-                let res = self.finish_column_into_out(&mut ll, &counts, meta.orig_ptr, out, seg_gate);
+                let res =
+                    self.finish_column_into_out(&mut ll, &counts, meta.orig_ptr, out, seg_gate);
                 self.rle2_mtf.ll = ll;
                 res?;
             }
             StreamFinished::MaxRunsReady => {
-                let opened_crc = if open_cap(self.rle2_mtf.cap_127_recs, n, meta.orig_ptr, cfg.limit)
-                    .is_some()
+                let opened_crc = if open_cap(
+                    self.rle2_mtf.cap_127_recs,
+                    n,
+                    meta.orig_ptr,
+                    cfg.limit,
+                )
+                .is_some()
                 {
                     if cfg.build.is_private_hot_outq() {
                         self.open.run_from_maxruns_private_outq_rle_crc(
@@ -525,7 +542,8 @@ impl ProbeWorker {
                 self.open.deferred_stream_parts(out, bound)
             };
             let mut sink = ZvuOpenSink::new(&mut self.zvu_mtf, Some(parts), peek_p, cfg, false);
-            let item = read_item_compact(data, start_bit, level, &mut self.compact_scan, &mut sink)?;
+            let item =
+                read_item_compact(data, start_bit, level, &mut self.compact_scan, &mut sink)?;
             let meta = match item {
                 FusedItem::Block(m) => m,
                 FusedItem::End { .. } => return Err(ErrorKind::BadBlockMagic),
@@ -589,7 +607,14 @@ impl ProbeWorker {
                     None => {
                         out.clear();
                         routes.blocks_chimeric_replay += 1;
-                        self.cold_chimeric_m2(data, start_bit, level, meta.orig_ptr, out, seg_gate)?;
+                        self.cold_chimeric_m2(
+                            data,
+                            start_bit,
+                            level,
+                            meta.orig_ptr,
+                            out,
+                            seg_gate,
+                        )?;
                     }
                 }
             }
@@ -603,7 +628,8 @@ impl ProbeWorker {
                 }
                 let mut ll = std::mem::take(&mut self.zvu_mtf.ll);
                 let counts = self.zvu_mtf.counts;
-                let res = self.finish_column_into_out(&mut ll, &counts, meta.orig_ptr, out, seg_gate);
+                let res =
+                    self.finish_column_into_out(&mut ll, &counts, meta.orig_ptr, out, seg_gate);
                 self.zvu_mtf.ll = ll;
                 res?;
             }
@@ -790,7 +816,7 @@ pub fn decode_seq_sink<F: FnMut(&[u8])>(
                 real_blocks: st.real_blocks,
                 streams: st.streams,
                 routes: st.routes,
-                open_heap: st.heap,
+                open_heap: st.peak_heap,
                 ..Default::default()
             });
         }

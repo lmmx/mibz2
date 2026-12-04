@@ -1,19 +1,16 @@
 #![deny(unsafe_op_in_unsafe_fn)]
-//! Mechanism 1 MTF + Open/Column consumer (`bmi2-rle2-collapsed-huff-avx2-mtf`):
-//! Zero-`vzeroupper` XMM `k < 32` bijective MTF (`mtf_idx = s - 1` in `1..=255`, zero `RUNA`/`RUNB`
-//! branches, zero bitmap prescan, zero `Patches`) composed with:
-//! - `M1EmitMode::VecBuffered` (`M1_rle2_avx2_vec`): writes maximal runs into `maximal: Vec<u32>`
-//!   then drains into `C2_defoutq` `StreamPass`, isolating M1 Huffman+MTF vs `C2_defoutq_base`.
-//! - `M1EmitMode::DirectL1Batch` (`M1_rle2_avx2_direct` / `M1_rle2_avx2_direct_hot`): drains a
-//!   stack-resident L1d `[u32; 512]` maximal batch straight into `StreamPass::push_batch` (zero
-//!   `maximal` heap traffic on Open blocks), paired with zero-replay `ColumnDirect` non-Open
-//!   routing (`est_syms >= 42%` of `max_len`, preserving 233/233 Open on Wikidata) and branchless
-//!   8-byte run-splat on `text`.
-//!
-//! Safety (B5): `#![deny(unsafe_op_in_unsafe_fn)]` across the entire file. Every `unsafe` block
-//! has an explicit `// SAFETY:` proof. Runtime `std::is_x86_feature_detected!("avx2")` and
-//! `std::is_x86_feature_detected!("bmi2")` gate SIMD dispatch, and `force_scalar` runs a 100% safe
-//! portable fallback verified bit-for-bit identical in unit tests.
+//! Mechanism 1 MTF + Open/Column consumer (`bmi2-rle2-collapsed-huff-avx2-mtf`, Stage 2):
+//! - Zero-`vzeroupper` SSE4.1+BMI2 `k < 32` bijective MTF (`mtf_idx = s - 1` in `1..=255`, zero
+//!   `RUNA`/`RUNB` branches, zero bitmap prescan, zero `Patches`).
+//! - Wraps `StreamPass::push_batch` as `#[inline(never)]` and uses `MaybeUninit<[u32; 512]>` for
+//!   the L1d stack batch (0 `vzeroupper`s, 0 stack batch zeroing, ~190 insns vs Stage 1's 2,076).
+//! - Routes `wide_column` (`4 * est_syms > 3 * max_len`, `records`/`random`) to
+//!   `flush_to_column_wide_avx2` (inlined 7-row YMM `mtf_tail_ge32_ymm` handling both runs and
+//!   literals), eliminating Stage 1's ~1.2B-Ir `mtf_tail_ge32_xmm` call penalty on `records`.
+//! - Routes `< 42%` blocks to `ProbePrefix` when `direct_col_nonopen` is true so `open_low_rn`,
+//!   `open_mid_rn`, and `wikidata` all direct-stream into `OutQ16`.
+
+use std::mem::MaybeUninit;
 
 use crate::bmi2_rle2_huff::{TokenSink, RUN_BIG};
 use mibz2::ErrorKind;
@@ -23,6 +20,7 @@ use zero_outq_forward_dense_anchor::stream_open::{StreamFinished, StreamMode};
 const CAP: usize = 127;
 
 #[cfg(target_arch = "x86_64")]
+#[derive(Clone, Copy)]
 #[repr(C, align(64))]
 struct Step {
     a: [u8; 16],
@@ -89,20 +87,22 @@ pub fn detect_avx2_bmi2() -> bool {
     }
 }
 
-/// Zero-`vzeroupper` 128-bit XMM tail shift for `nn >= 32` (`t = nn - 32` in `0..224`).
-/// Never touches 256-bit YMM registers, so callers using XMM-only `k < 32` emit 0 `vzeroupper`s.
+#[inline(never)]
+fn push_batch_ol(pass: &mut StreamPass<'_>, batch: &[u32], injective: bool) {
+    pass.push_batch(batch, injective, None);
+}
+
+/// Zero-`vzeroupper` 128-bit XMM tail shift (`sse4.1` only -> guaranteed 0 `vzeroupper`s).
 ///
 /// # Safety
-/// - Caller guarantees AVX2 is available (for VEX-128 `vpalignr`/`vpblendvb`/`vpminub`).
-/// - `tail` must point to 224 initialized, 16-byte-aligned bytes.
-/// - `t < 224`.
+/// Caller guarantees SSE4.1, `tail` is 16B-aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "sse4.1")]
 #[cold]
 #[inline(never)]
 unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m128i) -> u8 {
     use std::arch::x86_64::*;
-    // SAFETY: Caller guarantees `tail` is 16-byte aligned with 224 initialized bytes and `t < 224`.
+    // SAFETY: Caller guarantees `tail` is 16B-aligned with 224 initialized bytes and `t < 224`.
     unsafe {
         let v = *tail.add(t);
         let idx = _mm_setr_epi8(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
@@ -127,20 +127,20 @@ unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m1
                 let m = _mm_cmpeq_epi8(_mm_min_epu8(p, tv), p);
                 let below = if j == 0 { f1 } else { r[j - 1] };
                 let s = _mm_alignr_epi8::<15>(r[j], below);
-                _mm_store_si128(tail.add(16 * j) as *mut __m128i, _mm_blendv_epi8(r[j], s, m));
+                _mm_store_si128(
+                    tail.add(16 * j) as *mut __m128i,
+                    _mm_blendv_epi8(r[j], s, m),
+                );
             }
         }
         v
     }
 }
 
-/// Branchless 256-bit AVX2 tail shift for wide-alphabet high-entropy blocks (`records`/`random`)
-/// inside the dedicated `flush_col_noruns_avx2` path (1 `vzeroupper` per 2,040-token chunk).
+/// Branchless 256-bit AVX2 tail shift for wide-alphabet high-entropy blocks (`records`/`random`).
 ///
 /// # Safety
-/// - Caller guarantees AVX2 is available.
-/// - `tail` must point to 224 initialized, 32-byte-aligned bytes.
-/// - `t < 224`.
+/// Caller guarantees AVX2, `tail` is 32B-aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
 #[inline(always)]
 unsafe fn mtf_tail_ge32_ymm(
@@ -150,7 +150,7 @@ unsafe fn mtf_tail_ge32_ymm(
     idx: std::arch::x86_64::__m256i,
 ) -> u8 {
     use std::arch::x86_64::*;
-    // SAFETY: Caller guarantees `tail` is 32-byte aligned with 224 initialized bytes and `t < 224`.
+    // SAFETY: Caller guarantees `tail` is 32B-aligned with 224 initialized bytes and `t < 224`.
     unsafe {
         let v = *tail.add(t);
         let row = |j: usize| _mm256_load_si256(tail.add(32 * j) as *const __m256i);
@@ -232,7 +232,7 @@ impl MtfState {
 pub enum M1EmitMode {
     /// Writes maximal runs into `maximal: Vec<u32>` then drains to `StreamPass` (`M1_rle2_avx2_vec`).
     VecBuffered,
-    /// Drains an L1d stack `[u32; 512]` batch directly to `StreamPass` (`M1_rle2_avx2_direct`).
+    /// Drains an L1d stack `[MaybeUninit<u32>; 512]` batch directly to `StreamPass`.
     DirectL1Batch,
 }
 
@@ -293,6 +293,7 @@ pub struct Rle2Avx2OpenSink<'a> {
     orig_ptr: u32,
     max_len: usize,
     injective: bool,
+    wide_column: bool,
     pub mode: StreamMode,
     pub bailed_early: bool,
     pub started_column: bool,
@@ -321,6 +322,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
             orig_ptr,
             max_len: 0,
             injective: true,
+            wide_column: false,
             mode: if force_column {
                 StreamMode::ColumnDirect
             } else {
@@ -365,7 +367,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
             512
         };
         for sub in self.scratch.maximal.chunks(chunk_sz) {
-            pass.push_batch(sub, self.injective, None);
+            push_batch_ol(&mut pass, sub, self.injective);
         }
         self.scratch.maximal.clear();
         self.pass = Some(pass);
@@ -377,6 +379,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         !self.scratch.force_scalar && detect_avx2_bmi2()
     }
 
+    #[cold]
     #[inline(never)]
     fn emit_lead_run(&mut self, lead_run: u64) -> Result<(), ErrorKind> {
         if lead_run == 0 {
@@ -400,7 +403,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                 self.scratch.total_rows += total;
                 let rec = ((c as u32) << 24) | (total as u32);
                 if let Some(pass) = self.pass.as_mut() {
-                    pass.push_batch(&[rec], self.injective, None);
+                    push_batch_ol(pass, &[rec], self.injective);
                 }
             }
             StreamMode::ProbePrefix | StreamMode::KeepMaxRuns => {
@@ -466,12 +469,12 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` XMM `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
+    /// Zero-`vzeroupper` SSE4.1+BMI2 `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI2 and `self.scratch.ll.len() >= self.max_len + 16`.
+    /// Caller guarantees SSE4.1+BMI2 and `self.scratch.ll.len() >= self.max_len + 16`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2,bmi2")]
+    #[target_feature(enable = "sse4.1,bmi2")]
     #[inline(never)]
     unsafe fn flush_to_column_runs_xmm(
         &mut self,
@@ -540,14 +543,12 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                 return Err(ErrorKind::BlockTooLong);
             }
             if total <= 8 {
-                // Branchless 8-byte run-splat: eliminates `total == 1` vs `2..=8` branch mispredict.
-                // SAFETY: `pos + total <= max_len` and `total >= 1` => `pos < max_len`, so
-                // `pos + 8 <= max_len + 7 < max_len + 16 <= self.scratch.ll.len()`.
+                // SAFETY: `pos < max_len`, so `pos + 8 <= max_len + 7 < max_len + 16 <= ll.len()`.
                 unsafe {
                     (ll_ptr.add(pos) as *mut u64).write_unaligned(u64::from_ne_bytes([c; 8]));
                 }
             } else {
-                // SAFETY: `pos + total <= max_len < self.scratch.ll.len()`.
+                // SAFETY: `pos + total <= max_len < ll.len()`.
                 unsafe {
                     std::ptr::write_bytes(ll_ptr.add(pos), c, total);
                 }
@@ -565,23 +566,27 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         Ok(())
     }
 
-    /// Dedicated wide-alphabet zero-run `ColumnDirect` consumer (`records`/`random`):
-    /// Inlined 7-row YMM `mtf_tail_ge32_ymm`, zero function calls in loop (1 `vzeroupper` per
-    /// 2,040-token chunk at function exit only).
+    /// Dedicated wide-alphabet `ColumnDirect` consumer (`records`/`random`) handling BOTH
+    /// `has_runs == false` and `has_runs == true` with inlined 7-row YMM `mtf_tail_ge32_ymm`
+    /// (`1` `vzeroupper` at chunk exit only).
     ///
     /// # Safety
     /// Caller guarantees AVX2+BMI2 and `self.scratch.ll.len() >= self.max_len + 16`.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi2")]
     #[inline(never)]
-    unsafe fn flush_to_column_noruns_avx2(&mut self, lits: &[u8]) -> Result<(), ErrorKind> {
+    unsafe fn flush_to_column_wide_avx2(
+        &mut self,
+        lits: &[u8],
+        runs: &[u8],
+        big_runs: &[u32],
+        has_runs: bool,
+    ) -> Result<(), ErrorKind> {
         use std::arch::x86_64::*;
 
-        let pos = self.scratch.total_rows;
+        let mut pos = self.scratch.total_rows;
+        let max_len = self.max_len;
         let n = lits.len();
-        if pos + n > self.max_len {
-            return Err(ErrorKind::BlockTooLong);
-        }
         let ll_ptr = self.scratch.ll.as_mut_ptr();
         let counts = &mut self.scratch.counts;
         let mtf = &mut self.scratch.mtf;
@@ -597,35 +602,109 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         let mut f1 = unsafe { _mm_load_si128(mtf.front.as_ptr().add(16) as *const __m128i) };
         let lp = lits.as_ptr();
 
-        for i in 0..n {
-            // SAFETY: `i < n == lits.len()`.
-            let nn = unsafe { *lp.add(i) as usize };
-            if nn < 32 {
-                // SAFETY: `nn < 32` is within `STEPS[0..32]`.
-                unsafe {
-                    let t = steps.add(nn);
-                    let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
-                    let b = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
-                    let c_m = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
-                    let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
-                    let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, b));
-                    f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c_m), _mm_shuffle_epi8(f0, d));
-                    f0 = nf0;
+        if !has_runs {
+            if pos + n > max_len {
+                return Err(ErrorKind::BlockTooLong);
+            }
+            for i in 0..n {
+                // SAFETY: `i < n == lits.len()`.
+                let nn = unsafe { *lp.add(i) as usize };
+                if nn < 32 {
+                    // SAFETY: `nn < 32` is within `STEPS[0..32]`.
+                    unsafe {
+                        let t = steps.add(nn);
+                        let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+                        let b = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+                        let c_m = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
+                        let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+                        let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, b));
+                        f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c_m), _mm_shuffle_epi8(f0, d));
+                        f0 = nf0;
+                    }
+                } else {
+                    // SAFETY: `nn - 32 < 224` and `tail_ptr` is 64B-aligned with 224 bytes.
+                    unsafe {
+                        let v = mtf_tail_ge32_ymm(tail_ptr, nn - 32, f1, idx);
+                        f1 = _mm_alignr_epi8::<15>(f1, f0);
+                        f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+                    }
                 }
-            } else {
-                // SAFETY: `nn - 32 < 224` and `tail_ptr` is 64B-aligned with 224 initialized bytes.
+                let c = _mm_cvtsi128_si32(f0) as u8;
+                // SAFETY: `pos + n <= max_len < ll.len()`.
                 unsafe {
-                    let v = mtf_tail_ge32_ymm(tail_ptr, nn - 32, f1, idx);
-                    f1 = _mm_alignr_epi8::<15>(f1, f0);
-                    f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+                    *ll_ptr.add(pos + i) = c;
+                }
+                counts[c as usize] += 1;
+            }
+            pos += n;
+        } else {
+            let rp = runs.as_ptr();
+            let mut big_i = 0usize;
+            for i in 0..n {
+                // SAFETY: `i < n == lits.len() == runs.len()`.
+                let (nn, r) = unsafe { (*lp.add(i) as usize, *rp.add(i)) };
+                if nn < 32 {
+                    // SAFETY: `nn < 32` is within `STEPS[0..32]`.
+                    unsafe {
+                        let t = steps.add(nn);
+                        let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+                        let b = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+                        let c_m = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
+                        let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+                        let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, b));
+                        f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c_m), _mm_shuffle_epi8(f0, d));
+                        f0 = nf0;
+                    }
+                } else {
+                    // SAFETY: `nn - 32 < 224` and `tail_ptr` is 64B-aligned with 224 bytes.
+                    unsafe {
+                        let v = mtf_tail_ge32_ymm(tail_ptr, nn - 32, f1, idx);
+                        f1 = _mm_alignr_epi8::<15>(f1, f0);
+                        f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+                    }
+                }
+                let c = _mm_cvtsi128_si32(f0) as u8;
+                if r == 0 {
+                    if pos >= max_len {
+                        // SAFETY: `mtf.front` 64B-aligned.
+                        unsafe {
+                            _mm_store_si128(mtf.front.as_mut_ptr() as *mut __m128i, f0);
+                            _mm_store_si128(mtf.front.as_mut_ptr().add(16) as *mut __m128i, f1);
+                        }
+                        self.scratch.total_rows = pos;
+                        return Err(ErrorKind::BlockTooLong);
+                    }
+                    // SAFETY: `pos < max_len < ll.len()`.
+                    unsafe {
+                        *ll_ptr.add(pos) = c;
+                    }
+                    pos += 1;
+                    counts[c as usize] += 1;
+                } else {
+                    let total = if r != RUN_BIG {
+                        1usize + (r as usize)
+                    } else {
+                        let v = big_runs[big_i] as usize;
+                        big_i += 1;
+                        1usize.saturating_add(v)
+                    };
+                    if pos.saturating_add(total) > max_len {
+                        // SAFETY: `mtf.front` 64B-aligned.
+                        unsafe {
+                            _mm_store_si128(mtf.front.as_mut_ptr() as *mut __m128i, f0);
+                            _mm_store_si128(mtf.front.as_mut_ptr().add(16) as *mut __m128i, f1);
+                        }
+                        self.scratch.total_rows = pos;
+                        return Err(ErrorKind::BlockTooLong);
+                    }
+                    // SAFETY: `pos + total <= max_len < ll.len()`.
+                    unsafe {
+                        std::ptr::write_bytes(ll_ptr.add(pos), c, total);
+                    }
+                    pos += total;
+                    counts[c as usize] += total as u32;
                 }
             }
-            let c = _mm_cvtsi128_si32(f0) as u8;
-            // SAFETY: `pos + n <= self.max_len < self.scratch.ll.len()`.
-            unsafe {
-                *ll_ptr.add(pos + i) = c;
-            }
-            counts[c as usize] += 1;
         }
 
         // SAFETY: `mtf.front` is 64B-aligned with 32 bytes.
@@ -633,7 +712,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
             _mm_store_si128(mtf.front.as_mut_ptr() as *mut __m128i, f0);
             _mm_store_si128(mtf.front.as_mut_ptr().add(16) as *mut __m128i, f1);
         }
-        self.scratch.total_rows = pos + n;
+        self.scratch.total_rows = pos;
         Ok(())
     }
 
@@ -691,12 +770,12 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` XMM maximal-vec consumer (`M1_rle2_avx2_vec` & `ProbePrefix`/`KeepMaxRuns`).
+    /// Zero-`vzeroupper` SSE4.1+BMI2 maximal-vec consumer (`M1_rle2_avx2_vec` & `ProbePrefix`).
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI2.
+    /// Caller guarantees SSE4.1+BMI2.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2,bmi2")]
+    #[target_feature(enable = "sse4.1,bmi2")]
     #[inline(never)]
     unsafe fn flush_to_maximal_xmm(
         &mut self,
@@ -863,7 +942,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                 blen += 1;
                 counts[c as usize] += 1;
                 if blen == 512 {
-                    pass.push_batch(&batch, injective, None);
+                    push_batch_ol(pass, &batch, injective);
                     blen = 0;
                 }
             }
@@ -891,26 +970,26 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                 blen += 1;
                 counts[c as usize] += total as u32;
                 if blen == 512 {
-                    pass.push_batch(&batch, injective, None);
+                    push_batch_ol(pass, &batch, injective);
                     blen = 0;
                 }
             }
         }
         if blen > 0 {
-            pass.push_batch(&batch[..blen], injective, None);
+            push_batch_ol(pass, &batch[..blen], injective);
         }
         self.scratch.total_rows = total_rows;
         self.scratch.cap_127_recs = cap_127;
         Ok(())
     }
 
-    /// Zero-`vzeroupper` XMM direct L1d `[u32; 512]` -> `StreamPass::push_batch` consumer
-    /// (`M1_rle2_avx2_direct`, zero `maximal` heap traffic on Open blocks).
+    /// Zero-`vzeroupper` SSE4.1+BMI2 direct L1d `[MaybeUninit<u32>; 512]` -> `StreamPass`
+    /// (`M1_rle2_avx2_direct`: guaranteed `0` `vzeroupper`s and `0` stack batch zeroing).
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI2.
+    /// Caller guarantees SSE4.1+BMI2.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2,bmi2")]
+    #[target_feature(enable = "sse4.1,bmi2")]
     #[inline(never)]
     unsafe fn flush_direct_open_xmm(
         &mut self,
@@ -925,7 +1004,7 @@ impl<'a> Rle2Avx2OpenSink<'a> {
         if n == 0 {
             return Ok(());
         }
-        let mut batch = [0u32; 512];
+        let mut batch: [MaybeUninit<u32>; 512] = [MaybeUninit::uninit(); 512];
         let mut blen = 0usize;
         let mut total_rows = self.scratch.total_rows;
         let max_len = self.max_len;
@@ -970,11 +1049,14 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                     }
                 }
                 let c = _mm_cvtsi128_si32(f0) as u8;
-                batch[blen] = ((c as u32) << 24) | 1;
+                batch[blen].write(((c as u32) << 24) | 1);
                 blen += 1;
                 counts[c as usize] += 1;
                 if blen == 512 {
-                    pass.push_batch(&batch, injective, None);
+                    // SAFETY: all 512 elements of `batch` were initialized above.
+                    let slice =
+                        unsafe { std::slice::from_raw_parts(batch.as_ptr() as *const u32, 512) };
+                    push_batch_ol(pass, slice, injective);
                     blen = 0;
                 }
             }
@@ -1026,17 +1108,22 @@ impl<'a> Rle2Avx2OpenSink<'a> {
                 }
                 total_rows += total;
                 cap_127 += if total <= CAP { 1 } else { total.div_ceil(CAP) };
-                batch[blen] = ((c as u32) << 24) | (total as u32);
+                batch[blen].write(((c as u32) << 24) | (total as u32));
                 blen += 1;
                 counts[c as usize] += total as u32;
                 if blen == 512 {
-                    pass.push_batch(&batch, injective, None);
+                    // SAFETY: all 512 elements of `batch` were initialized above.
+                    let slice =
+                        unsafe { std::slice::from_raw_parts(batch.as_ptr() as *const u32, 512) };
+                    push_batch_ol(pass, slice, injective);
                     blen = 0;
                 }
             }
         }
         if blen > 0 {
-            pass.push_batch(&batch[..blen], injective, None);
+            // SAFETY: elements `0..blen` of `batch` were initialized above.
+            let slice = unsafe { std::slice::from_raw_parts(batch.as_ptr() as *const u32, blen) };
+            push_batch_ol(pass, slice, injective);
         }
         // SAFETY: `mtf.front` is 64B-aligned with 32 bytes.
         unsafe {
@@ -1078,18 +1165,17 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
         self.injective = inj;
 
         let est_syms = n_sel.saturating_mul(50);
-        if self.force_column || max_len > 900_000 || 4 * est_syms > 3 * max_len {
+        self.wide_column = 4 * est_syms > 3 * max_len;
+        if self.force_column || max_len > 900_000 || self.wide_column {
             self.mode = StreamMode::ColumnDirect;
             self.started_column = true;
             self.scratch.ensure_ll_len(max_len);
         } else if self.direct_col_nonopen && est_syms * 100 >= max_len * 42 {
-            // #2436 calibrated upfront ColumnDirect threshold: routes dense non-Open (text)
-            // directly into `ll` without touching `maximal` while keeping 233/233 Wikidata Open.
             self.mode = StreamMode::ColumnDirect;
             self.started_column = true;
             self.bailed_early = true;
             self.scratch.ensure_ll_len(max_len);
-        } else if est_syms * 100 >= max_len * 32 {
+        } else if !self.direct_col_nonopen && est_syms * 100 >= max_len * 32 {
             self.mode = StreamMode::KeepMaxRuns;
             self.started_column = false;
             self.bailed_early = true;
@@ -1117,14 +1203,16 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                 if simd {
                     #[cfg(target_arch = "x86_64")]
                     {
-                        if !has_runs {
-                            // SAFETY: `simd` verified AVX2+BMI2; `ensure_ll_len(max_len)` ensured
-                            // `ll.len() >= max_len + 16`.
-                            unsafe { self.flush_to_column_noruns_avx2(lits)?; }
+                        if self.wide_column || !has_runs {
+                            // SAFETY: `simd` verified AVX2+BMI2; `ll.len() >= max_len + 16`.
+                            unsafe {
+                                self.flush_to_column_wide_avx2(lits, runs, big_runs, has_runs)?;
+                            }
                         } else {
-                            // SAFETY: `simd` verified AVX2+BMI2; `ensure_ll_len(max_len)` ensured
-                            // `ll.len() >= max_len + 16`.
-                            unsafe { self.flush_to_column_runs_xmm(lits, runs, big_runs)?; }
+                            // SAFETY: `simd` verified SSE4.1+BMI2; `ll.len() >= max_len + 16`.
+                            unsafe {
+                                self.flush_to_column_runs_xmm(lits, runs, big_runs)?;
+                            }
                         }
                     }
                     #[cfg(not(target_arch = "x86_64"))]
@@ -1137,7 +1225,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
             StreamMode::KeepMaxRuns => {
                 if simd {
                     #[cfg(target_arch = "x86_64")]
-                    // SAFETY: `simd` verified AVX2+BMI2.
+                    // SAFETY: `simd` verified SSE4.1+BMI2.
                     unsafe {
                         self.flush_to_maximal_xmm(lits, runs, big_runs, has_runs)?;
                     }
@@ -1152,7 +1240,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                 if self.emit_mode == M1EmitMode::DirectL1Batch {
                     if simd {
                         #[cfg(target_arch = "x86_64")]
-                        // SAFETY: `simd` verified AVX2+BMI2.
+                        // SAFETY: `simd` verified SSE4.1+BMI2.
                         unsafe {
                             self.flush_direct_open_xmm(lits, runs, big_runs, has_runs)?;
                         }
@@ -1165,7 +1253,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                     debug_assert!(self.scratch.maximal.is_empty());
                     if simd {
                         #[cfg(target_arch = "x86_64")]
-                        // SAFETY: `simd` verified AVX2+BMI2.
+                        // SAFETY: `simd` verified SSE4.1+BMI2.
                         unsafe {
                             self.flush_to_maximal_xmm(lits, runs, big_runs, has_runs)?;
                         }
@@ -1181,7 +1269,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                             512
                         };
                         for sub in self.scratch.maximal.chunks(chunk_sz) {
-                            pass.push_batch(sub, self.injective, None);
+                            push_batch_ol(pass, sub, self.injective);
                         }
                     }
                     self.scratch.maximal.clear();
@@ -1192,7 +1280,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                 let prev_rows = self.scratch.total_rows;
                 if simd {
                     #[cfg(target_arch = "x86_64")]
-                    // SAFETY: `simd` verified AVX2+BMI2.
+                    // SAFETY: `simd` verified SSE4.1+BMI2.
                     unsafe {
                         self.flush_to_maximal_xmm(lits, runs, big_runs, has_runs)?;
                     }
@@ -1208,7 +1296,7 @@ impl TokenSink for Rle2Avx2OpenSink<'_> {
                 }
                 if self.prefix_rows > 0 {
                     let cap127 = self.scratch.cap_127_recs;
-                    if cap127 * 100 >= self.prefix_rows * 28 {
+                    if cap127 * 100 >= self.prefix_rows * 26 {
                         self.mode = StreamMode::KeepMaxRuns;
                         self.bailed_early = true;
                     } else {

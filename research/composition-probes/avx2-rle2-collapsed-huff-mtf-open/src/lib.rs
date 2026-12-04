@@ -76,10 +76,10 @@ mod tests {
 
     #[test]
     fn exact_alpha258_and_cross_chunk_runs() {
-        let (bz2_a, raw_a) = build_alpha258_fixture();
+        let (raw_a, bz2_a) = build_alpha258_fixture();
         verify_all_arms(&bz2_a, &raw_a);
 
-        let (bz2_r, raw_r) = build_cross_chunk_run_fixture();
+        let (raw_r, bz2_r) = build_cross_chunk_run_fixture();
         verify_all_arms(&bz2_r, &raw_r);
     }
 
@@ -107,25 +107,30 @@ mod tests {
 
     #[test]
     fn exact_multistream_and_planted_false_magic() {
-        let (bz2_m, raw_m) = build_multistream_fixture();
+        let (raw_m, bz2_m) = build_multistream_fixture();
         verify_all_arms(&bz2_m, &raw_m);
 
-        let (bz2_f, raw_f) = build_false_magic_stream();
+        let (raw_f, bz2_f) = build_false_magic_stream();
         verify_all_arms(&bz2_f, &raw_f);
     }
 
     #[test]
     fn exact_avx2_bmi2_vs_portable_scalar_differential_parity() {
-        let (bz2_a, raw_a) = build_alpha258_fixture();
-        let (bz2_r, raw_r) = build_cross_chunk_run_fixture();
-        let (bz2_m, raw_m) = build_multistream_fixture();
+        let (raw_a, bz2_a) = build_alpha258_fixture();
+        let (raw_r, bz2_r) = build_cross_chunk_run_fixture();
+        let (raw_m, bz2_m) = build_multistream_fixture();
 
         // Also build an Open-regime stream and a high-entropy all-256-byte stream to exercise
         // both `nn < 32`, `32 <= nn < 48`, `48 <= nn < 64`, `nn >= 64`, and `nn == 255`.
         let mut open_raw = Vec::with_capacity(250_000);
         for i in 0..4000usize {
             open_raw.extend_from_slice(
-                format!("{{\"id\":\"Q{:06}\",\"label\":\"entity_{:03}\"}}\n", i, i % 53).as_bytes(),
+                format!(
+                    "{{\"id\":\"Q{:06}\",\"label\":\"entity_{:03}\"}}\n",
+                    i,
+                    i % 53
+                )
+                .as_bytes(),
             );
         }
         let open_bz2 = bzip2_compress(&open_raw, 9);
@@ -156,15 +161,28 @@ mod tests {
                     .unwrap_or_else(|e| panic!("Scalar {aname} on {fname}: {e:?}"));
 
                 assert_eq!(simd_out, expected, "SIMD {aname} != expected on {fname}");
-                assert_eq!(scalar_out, expected, "Scalar {aname} != expected on {fname}");
-                assert_eq!(simd_out, scalar_out, "SIMD != Scalar for {aname} on {fname}");
+                assert_eq!(
+                    scalar_out, expected,
+                    "Scalar {aname} != expected on {fname}"
+                );
+                assert_eq!(
+                    simd_out, scalar_out,
+                    "SIMD != Scalar for {aname} on {fname}"
+                );
             }
         }
     }
 
     #[test]
     fn exact_malformed_input_errorkind_parity() {
-        let cases = build_malformed_cases();
+        let mut cases = build_malformed_cases();
+        let valid = bzip2_compress(&b"hello world! ".repeat(500), 1);
+        let mut bad_huff = valid.clone();
+        let mid = (bad_huff.len() * 2) / 3;
+        for b in &mut bad_huff[mid..mid + 8] {
+            *b ^= 0xAA;
+        }
+        cases.push(("corrupted_huffman_body", bad_huff));
         assert!(cases.len() >= 14, "expected >= 14 malformed cases");
         for (label, bad) in cases {
             let want = decode_reference(&bad);

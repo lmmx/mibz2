@@ -270,7 +270,7 @@ pub fn decode_parallel_sink<F: FnMut(&[u8])>(
                 real_blocks: st.real_blocks,
                 streams: st.streams,
                 routes: st.routes,
-                open_heap: st.heap,
+                open_heap: st.peak_heap,
                 ..Default::default()
             });
         }

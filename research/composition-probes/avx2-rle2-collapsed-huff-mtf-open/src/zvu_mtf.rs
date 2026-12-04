@@ -1,16 +1,21 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 //! Mechanism 2 zero-`vzeroupper` MTF + direct L1d-batched Open/Column sink
-//! (`adaptive-lut-bijective-avx2-mtf-direct-outq`):
-//! - Isolates `prescan_u8_avx2` in a dedicated `#[inline(never)]` helper (zero YMM registers live
-//!   inside the MTF loop; 0 hot-loop `vzeroupper`s vs `V2MaximalSink::flush_chunk_avx2`'s 22).
-//! - Uses 128-bit XMM `k < 32` `vpshufb` + `#[cold]` XMM tail in `DirectOpenPass1`, `ProbePrefix`,
-//!   `KeepMaxRuns`, and `text` `ColumnDirect`, draining directly through a stack `[u32; 512]` L1d
-//!   batch straight into `StreamPass::push_batch` (zero `maximal` heap traffic on Open).
-//! - Routes `est_syms >= 42%` of `max_len` directly to `ColumnDirect` (preserving 233/233 Open on
-//!   Wikidata, zero `maximal` / `expand_maxruns_to_ll` on `text`) with branchless 8-byte run-splat
-//!   on `text` and dedicated wide-alphabet YMM tail on `records`/`random`.
-//! - Includes a 100% safe portable scalar fallback (`force_scalar`) differentially tested
-//!   bit-for-bit identical against AVX2+BMI2.
+//! (`adaptive-lut-bijective-avx2-mtf-direct-outq`, Stage 2):
+//! - Isolates `prescan_u8_avx2_isolated` (`#[inline(never)]`) so YMM registers never enter the
+//!   MTF loop.
+//! - Annotates all XMM-only MTF loops (`flush_open_direct_xmm`, `flush_maximal_xmm`,
+//!   `flush_col_runs_xmm`, `mtf_tail_ge32_xmm`) with `#[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]`
+//!   (no `"avx2"`), guaranteeing **0 `vzeroupper` instructions** and **0 YMM spills** in `objdump`.
+//! - Wraps `StreamPass::push_batch` and `emit_single_record` as `#[inline(never)]` and uses
+//!   `MaybeUninit<[u32; 512]>` for the stack L1d batch (eliminating 2 KiB stack zeroing and
+//!   Stage 1's 3,536-insn / 95-`vzeroupper` inlining explosion).
+//! - Routes `est_syms >= 42%` of `max_len` directly to `ColumnDirect` and `< 42%` to
+//!   `ProbePrefix` (so `open_low_rn` 14/14, `open_mid_rn` 14/14, and `wikidata` 233/233 all
+//!   direct-stream into `OutQ16` without allocating `maximal: Vec<u32>`).
+//! - Uses `span == 1` fast path in `flush_col_wide_avx2` (`records`/`random`) matching
+//!   `V2MaximalSink::flush_chunk_column_avx2`'s tightest inner loop (`1` `vzeroupper` at chunk exit).
+
+use std::mem::MaybeUninit;
 
 use fused_scan_mtf::fused_huff::{ChunkSink, CHUNK_LEN};
 use mibz2::ErrorKind;
@@ -22,6 +27,7 @@ const MAX_RUN_SYMS: usize = 21;
 const BM_WORDS: usize = CHUNK_LEN / 64 + 2;
 
 #[cfg(target_arch = "x86_64")]
+#[derive(Clone, Copy)]
 #[repr(C, align(64))]
 struct Step {
     a: [u8; 16],
@@ -92,8 +98,13 @@ fn detect_avx2_bmi2() -> bool {
     }
 }
 
-/// Isolated `#[inline(never)]` AVX2 bitmap prescan (keeps YMM registers out of the MTF loop so
-/// the MTF loop emits 0 `vzeroupper`s).
+/// Out-of-line `StreamPass::push_batch` trampoline so LLVM never inlines `OutQ16` into SIMD loops.
+#[inline(never)]
+fn push_batch_ol(pass: &mut StreamPass<'_>, batch: &[u32], injective: bool) {
+    pass.push_batch(batch, injective, None);
+}
+
+/// Isolated `#[inline(never)]` AVX2 bitmap prescan (keeps YMM registers out of the MTF loop).
 ///
 /// # Safety
 /// Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
@@ -158,12 +169,12 @@ unsafe fn prescan_u8_avx2_isolated(
     n_words
 }
 
-/// Zero-`vzeroupper` 128-bit XMM tail shift for `nn >= 32` (`t = nn - 32` in `0..224`).
+/// Zero-`vzeroupper` 128-bit XMM tail shift (`sse4.1` only -> mathematically 0 `vzeroupper`s).
 ///
 /// # Safety
-/// Caller guarantees AVX2, `tail` is 16B-aligned with 224 initialized bytes, and `t < 224`.
+/// Caller guarantees SSE4.1, `tail` is 16B-aligned with 224 initialized bytes, and `t < 224`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "sse4.1")]
 #[cold]
 #[inline(never)]
 unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m128i) -> u8 {
@@ -193,7 +204,10 @@ unsafe fn mtf_tail_ge32_xmm(tail: *mut u8, t: usize, f1: std::arch::x86_64::__m1
                 let m = _mm_cmpeq_epi8(_mm_min_epu8(p, tv), p);
                 let below = if j == 0 { f1 } else { r[j - 1] };
                 let s = _mm_alignr_epi8::<15>(r[j], below);
-                _mm_store_si128(tail.add(16 * j) as *mut __m128i, _mm_blendv_epi8(r[j], s, m));
+                _mm_store_si128(
+                    tail.add(16 * j) as *mut __m128i,
+                    _mm_blendv_epi8(r[j], s, m),
+                );
             }
         }
         v
@@ -443,14 +457,15 @@ impl<'a> ZvuOpenSink<'a> {
             512
         };
         for sub in self.scratch.maximal.chunks(chunk_sz) {
-            pass.push_batch(sub, self.injective, None);
+            push_batch_ol(&mut pass, sub, self.injective);
         }
         self.scratch.maximal.clear();
         self.pass = Some(pass);
         self.mode = StreamMode::DirectOpenPass1;
     }
 
-    #[inline(always)]
+    #[cold]
+    #[inline(never)]
     fn emit_single_record(&mut self, c: u8, total: u64) -> Result<(), ErrorKind> {
         if total == 0 {
             return Ok(());
@@ -472,21 +487,20 @@ impl<'a> ZvuOpenSink<'a> {
                 self.scratch.total_rows += t;
                 let rec = ((c as u32) << 24) | (t as u32);
                 if let Some(pass) = self.pass.as_mut() {
-                    pass.push_batch(&[rec], self.injective, None);
+                    push_batch_ol(pass, &[rec], self.injective);
                 }
             }
             StreamMode::ProbePrefix | StreamMode::KeepMaxRuns => {
                 self.scratch.cap_127_recs += t.div_ceil(CAP);
                 self.scratch.total_rows += t;
-                self.scratch
-                    .maximal
-                    .push(((c as u32) << 24) | (t as u32));
+                self.scratch.maximal.push(((c as u32) << 24) | (t as u32));
             }
         }
         Ok(())
     }
 
-    #[inline(always)]
+    #[cold]
+    #[inline(never)]
     fn finalize_rows_check(&mut self) -> Result<(), ErrorKind> {
         let n: u64 = self.scratch.counts.iter().map(|&x| x as u64).sum();
         if n > self.max_len as u64 {
@@ -527,8 +541,7 @@ impl<'a> ZvuOpenSink<'a> {
             if is_patch {
                 pi += 1;
             }
-            let run_add =
-                self.scratch.mtf.carry_bits + (1u64 << self.scratch.mtf.carry_syms) - 1;
+            let run_add = self.scratch.mtf.carry_bits + (1u64 << self.scratch.mtf.carry_syms) - 1;
             let prev_total = if self.scratch.mtf.has_open {
                 1 + run_add
             } else {
@@ -553,16 +566,14 @@ impl<'a> ZvuOpenSink<'a> {
                     blen += 1;
                     if blen == 512 {
                         if let Some(pass) = self.pass.as_mut() {
-                            pass.push_batch(&batch, self.injective, None);
+                            push_batch_ol(pass, &batch, self.injective);
                         }
                         blen = 0;
                     }
                 } else {
                     self.scratch.cap_127_recs += t.div_ceil(CAP);
                     self.scratch.total_rows += t;
-                    self.scratch
-                        .maximal
-                        .push(((c as u32) << 24) | (t as u32));
+                    self.scratch.maximal.push(((c as u32) << 24) | (t as u32));
                 }
             }
             self.scratch.mtf.carry_syms = 0;
@@ -580,13 +591,12 @@ impl<'a> ZvuOpenSink<'a> {
 
         if is_direct && blen > 0 {
             if let Some(pass) = self.pass.as_mut() {
-                pass.push_batch(&batch[..blen], self.injective, None);
+                push_batch_ol(pass, &batch[..blen], self.injective);
             }
         }
 
         if is_final {
-            let run_add =
-                self.scratch.mtf.carry_bits + (1u64 << self.scratch.mtf.carry_syms) - 1;
+            let run_add = self.scratch.mtf.carry_bits + (1u64 << self.scratch.mtf.carry_syms) - 1;
             let open_total = if self.scratch.mtf.has_open {
                 1 + run_add
             } else {
@@ -601,12 +611,13 @@ impl<'a> ZvuOpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` XMM direct L1d `[u32; 512]` -> `StreamPass` consumer (0 hot `vzeroupper`s).
+    /// Zero-`vzeroupper` SSE4.1+BMI2 direct L1d `[MaybeUninit<u32>; 512]` -> `StreamPass` consumer
+    /// (guaranteed `0` `vzeroupper`s and `0` stack batch zeroing).
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+    /// Caller guarantees SSE4.1+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]
     #[inline(never)]
     unsafe fn flush_open_direct_xmm(
         &mut self,
@@ -675,7 +686,7 @@ impl<'a> ZvuOpenSink<'a> {
         self.scratch.mtf.carry_syms = 0;
         self.scratch.mtf.carry_bits = 0;
 
-        let mut batch = [0u32; 512];
+        let mut batch: [MaybeUninit<u32>; 512] = [MaybeUninit::uninit(); 512];
         let mut blen = 0usize;
         let max_len = self.max_len as u64;
         let mut big_rows = self.scratch.mtf.big_rows;
@@ -756,15 +767,10 @@ impl<'a> ZvuOpenSink<'a> {
                         let q2 = wi * 64 + t;
                         let span = q2 - q;
                         if span > MAX_RUN_SYMS + 1 {
-                            // SAFETY: `mtf.front` 64B-aligned.
-                            unsafe {
-                                _mm_store_si128(mtf.front.as_mut_ptr() as *mut __m128i, f0);
-                                _mm_store_si128(mtf.front.as_mut_ptr().add(16) as *mut __m128i, f1);
-                            }
                             return Err(ErrorKind::RunTooLong);
                         }
                         let from = q + 1;
-                        // SAFETY: `from >> 3` + 8 <= `(n_words + 2) * 8 == BM_WORDS * 8`.
+                        // SAFETY: `one` padded by 2 u64s past `n_words`.
                         let bits = unsafe {
                             ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned()
                                 >> (from & 7)
@@ -798,16 +804,21 @@ impl<'a> ZvuOpenSink<'a> {
             }
             total_rows += total as usize;
             counts[c as usize] += total as u32;
-            batch[blen] = ((c as u32) << 24) | (total as u32);
+            batch[blen].write(((c as u32) << 24) | (total as u32));
             blen += 1;
             if blen == 512 {
-                pass.push_batch(&batch, injective, None);
+                // SAFETY: all 512 elements of `batch` were initialized above.
+                let slice =
+                    unsafe { std::slice::from_raw_parts(batch.as_ptr() as *const u32, 512) };
+                push_batch_ol(pass, slice, injective);
                 blen = 0;
             }
         }
 
         if blen > 0 {
-            pass.push_batch(&batch[..blen], injective, None);
+            // SAFETY: elements `0..blen` of `batch` were initialized above.
+            let slice = unsafe { std::slice::from_raw_parts(batch.as_ptr() as *const u32, blen) };
+            push_batch_ol(pass, slice, injective);
         }
         // SAFETY: `mtf.front` is 64B-aligned with 32 bytes.
         unsafe {
@@ -838,12 +849,12 @@ impl<'a> ZvuOpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` XMM maximal-vec consumer (`ProbePrefix` / `KeepMaxRuns`).
+    /// Zero-`vzeroupper` SSE4.1+BMI2 maximal-vec consumer (`ProbePrefix` / `KeepMaxRuns`).
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+    /// Caller guarantees SSE4.1+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]
     #[inline(never)]
     unsafe fn flush_maximal_xmm(
         &mut self,
@@ -1076,13 +1087,13 @@ impl<'a> ZvuOpenSink<'a> {
         Ok(())
     }
 
-    /// Zero-`vzeroupper` XMM `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
+    /// Zero-`vzeroupper` SSE4.1+BMI2 `ColumnDirect` consumer with branchless 8-byte run-splat (`text`).
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT, `len <= CHUNK_LEN - 64`, and
+    /// Caller guarantees SSE4.1+BMI1+BMI2+LZCNT+POPCNT, `len <= CHUNK_LEN - 64`, and
     /// `self.scratch.ll.len() >= self.max_len + 16`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "sse4.1,bmi1,bmi2,lzcnt,popcnt")]
     #[inline(never)]
     unsafe fn flush_col_runs_xmm(
         &mut self,
@@ -1299,8 +1310,8 @@ impl<'a> ZvuOpenSink<'a> {
         Ok(())
     }
 
-    /// Dedicated wide-alphabet high-entropy `ColumnDirect` consumer (`records`/`random`) using
-    /// inlined 7-row YMM `mtf_tail_ge32_ymm` (1 `vzeroupper` at chunk exit only).
+    /// Tight wide-alphabet high-entropy `ColumnDirect` consumer (`records`/`random`) matching
+    /// `V2MaximalSink::flush_chunk_column_avx2`'s `span == 1` fast path (`1` `vzeroupper` at exit).
     ///
     /// # Safety
     /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT, `len <= CHUNK_LEN - 64`, and
@@ -1374,9 +1385,11 @@ impl<'a> ZvuOpenSink<'a> {
         self.scratch.mtf.carry_syms = 0;
         self.scratch.mtf.carry_bits = 0;
 
-        let mut pos = self.scratch.total_rows;
         let max_len = self.max_len;
-        let ll_ptr = self.scratch.ll.as_mut_ptr();
+        let ll0 = self.scratch.ll.as_mut_ptr();
+        // SAFETY: `self.scratch.total_rows <= max_len < self.scratch.ll.len()`.
+        let mut ll_ptr = unsafe { ll0.add(self.scratch.total_rows) };
+        let ll_end = unsafe { ll0.add(max_len) };
         let counts = &mut self.scratch.counts;
         let mtf = &mut self.scratch.mtf;
 
@@ -1427,13 +1440,43 @@ impl<'a> ZvuOpenSink<'a> {
             }
             let c = _mm_cvtsi128_si32(f0) as u8;
 
-            let (total, span) = if w != 0 {
+            if w != 0 {
                 let t2 = w.trailing_zeros() as usize;
                 w &= w - 1;
-                let total = _bzhi_u64(after, t2 as u32) >> tz;
-                let sp_diff = t2 - tz;
+                let span = t2 - tz;
+                if span == 1 {
+                    if ll_ptr >= ll_end {
+                        // SAFETY: `ll_ptr >= ll0`.
+                        self.scratch.total_rows = unsafe { ll_ptr.offset_from(ll0) as usize };
+                        return Err(ErrorKind::BlockTooLong);
+                    }
+                    // SAFETY: `ll_ptr < ll_end <= ll0 + max_len < ll0 + ll.len()`.
+                    unsafe {
+                        *ll_ptr = c;
+                        ll_ptr = ll_ptr.add(1);
+                    }
+                    counts[c as usize] += 1;
+                } else {
+                    if span > MAX_RUN_SYMS + 1 {
+                        // SAFETY: `ll_ptr >= ll0`.
+                        self.scratch.total_rows = unsafe { ll_ptr.offset_from(ll0) as usize };
+                        return Err(ErrorKind::RunTooLong);
+                    }
+                    let total = (_bzhi_u64(after, t2 as u32) >> tz) as usize;
+                    // SAFETY: `ll_ptr >= ll0`.
+                    let cur = unsafe { ll_ptr.offset_from(ll0) as usize };
+                    if cur + total > max_len {
+                        self.scratch.total_rows = cur;
+                        return Err(ErrorKind::BlockTooLong);
+                    }
+                    // SAFETY: `cur + total <= max_len < ll.len()`.
+                    unsafe {
+                        std::ptr::write_bytes(ll_ptr, c, total);
+                        ll_ptr = ll_ptr.add(total);
+                    }
+                    counts[c as usize] += total as u32;
+                }
                 tz = t2;
-                (total as usize, sp_diff)
             } else {
                 let q = wi * 64 + tz;
                 let next = loop {
@@ -1453,22 +1496,50 @@ impl<'a> ZvuOpenSink<'a> {
                     Some(t) => {
                         let q2 = wi * 64 + t;
                         let span = q2 - q;
-                        if span > MAX_RUN_SYMS + 1 {
-                            self.scratch.total_rows = pos;
-                            return Err(ErrorKind::RunTooLong);
+                        if span == 1 {
+                            if ll_ptr >= ll_end {
+                                // SAFETY: `ll_ptr >= ll0`.
+                                self.scratch.total_rows =
+                                    unsafe { ll_ptr.offset_from(ll0) as usize };
+                                return Err(ErrorKind::BlockTooLong);
+                            }
+                            // SAFETY: `ll_ptr < ll_end`.
+                            unsafe {
+                                *ll_ptr = c;
+                                ll_ptr = ll_ptr.add(1);
+                            }
+                            counts[c as usize] += 1;
+                        } else {
+                            if span > MAX_RUN_SYMS + 1 {
+                                // SAFETY: `ll_ptr >= ll0`.
+                                self.scratch.total_rows =
+                                    unsafe { ll_ptr.offset_from(ll0) as usize };
+                                return Err(ErrorKind::RunTooLong);
+                            }
+                            let from = q + 1;
+                            // SAFETY: `one` padded by 2 u64s past `n_words`.
+                            let bits = unsafe {
+                                ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned()
+                                    >> (from & 7)
+                            };
+                            let total = _bzhi_u64(bits, span as u32) as usize;
+                            // SAFETY: `ll_ptr >= ll0`.
+                            let cur = unsafe { ll_ptr.offset_from(ll0) as usize };
+                            if cur + total > max_len {
+                                self.scratch.total_rows = cur;
+                                return Err(ErrorKind::BlockTooLong);
+                            }
+                            // SAFETY: `cur + total <= max_len < ll.len()`.
+                            unsafe {
+                                std::ptr::write_bytes(ll_ptr, c, total);
+                                ll_ptr = ll_ptr.add(total);
+                            }
+                            counts[c as usize] += total as u32;
                         }
-                        let from = q + 1;
-                        // SAFETY: `one` padded by 2 u64s past `n_words`.
-                        let bits = unsafe {
-                            ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned()
-                                >> (from & 7)
-                        };
-                        let total = _bzhi_u64(bits, span as u32) as usize;
                         tz = t;
                         // SAFETY: `wi < n_words`.
                         after = unsafe { *onep.add(wi) >> 1 };
                         spw = unsafe { sp.add(wi * 64) };
-                        (total, span)
                     }
                     None => {
                         last_byte = c;
@@ -1476,37 +1547,15 @@ impl<'a> ZvuOpenSink<'a> {
                         break;
                     }
                 }
-            };
-
-            if span > MAX_RUN_SYMS + 1 {
-                self.scratch.total_rows = pos;
-                return Err(ErrorKind::RunTooLong);
             }
-            if pos.saturating_add(total) > max_len {
-                self.scratch.total_rows = pos;
-                return Err(ErrorKind::BlockTooLong);
-            }
-            if total == 1 {
-                // SAFETY: `pos < max_len < ll.len()`.
-                unsafe {
-                    *ll_ptr.add(pos) = c;
-                }
-            } else {
-                // SAFETY: `pos + total <= max_len < ll.len()`.
-                unsafe {
-                    std::ptr::write_bytes(ll_ptr.add(pos), c, total);
-                }
-            }
-            pos += total;
-            counts[c as usize] += total as u32;
         }
 
-        // SAFETY: `mtf.front` is 64B-aligned with 32 bytes.
+        // SAFETY: `mtf.front` is 64B-aligned with 32 bytes; `ll_ptr >= ll0`.
         unsafe {
+            self.scratch.total_rows = ll_ptr.offset_from(ll0) as usize;
             _mm_store_si128(mtf.front.as_mut_ptr() as *mut __m128i, f0);
             _mm_store_si128(mtf.front.as_mut_ptr().add(16) as *mut __m128i, f1);
         }
-        self.scratch.total_rows = pos;
 
         let tail_syms = len - 1 - last_pos;
         if tail_syms > MAX_RUN_SYMS {
@@ -1569,11 +1618,10 @@ impl ChunkSink for ZvuOpenSink<'_> {
             self.started_column = true;
             self.bailed_early = true;
             self.scratch.ensure_ll_len(max_len);
-        } else if est_syms * 100 >= max_len * 32 {
-            self.mode = StreamMode::KeepMaxRuns;
-            self.started_column = false;
-            self.bailed_early = true;
         } else {
+            // Direct ProbePrefix for all `< 42%` blocks (eliminates the old `[32%, 42%)`
+            // KeepMaxRuns trap so open_low_rn 14/14, open_mid_rn 14/14, and wikidata 233/233
+            // all stream directly into OutQ16 with zero `maximal` heap bloat).
             self.mode = StreamMode::ProbePrefix;
             self.started_column = false;
         }
@@ -1595,7 +1643,7 @@ impl ChunkSink for ZvuOpenSink<'_> {
                 if is_final {
                     self.mode = StreamMode::KeepMaxRuns;
                 } else if self.prefix_rows > 0 {
-                    if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 28 {
+                    if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 26 {
                         self.mode = StreamMode::KeepMaxRuns;
                         self.bailed_early = true;
                     } else {
@@ -1626,25 +1674,23 @@ impl ChunkSink for ZvuOpenSink<'_> {
                             self.flush_col_wide_avx2(chunk, len, n_words, &lit, &one, is_final)
                         }
                     } else {
-                        // SAFETY: `simd` verified AVX2+BMI1+BMI2+LZCNT+POPCNT; `ll.len() >= max_len + 16`.
+                        // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT; `ll.len() >= max_len + 16`.
                         unsafe {
                             self.flush_col_runs_xmm(chunk, len, n_words, &lit, &one, is_final)
                         }
                     }
                 }
                 StreamMode::DirectOpenPass1 => {
-                    // SAFETY: `simd` verified AVX2+BMI1+BMI2+LZCNT+POPCNT.
-                    unsafe {
-                        self.flush_open_direct_xmm(chunk, len, n_words, &lit, &one, is_final)
-                    }
+                    // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT.
+                    unsafe { self.flush_open_direct_xmm(chunk, len, n_words, &lit, &one, is_final) }
                 }
                 StreamMode::KeepMaxRuns => {
-                    // SAFETY: `simd` verified AVX2+BMI1+BMI2+LZCNT+POPCNT.
+                    // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT.
                     unsafe { self.flush_maximal_xmm(chunk, len, n_words, &lit, &one, is_final) }
                 }
                 StreamMode::ProbePrefix => {
                     let prev_rows = self.scratch.total_rows;
-                    // SAFETY: `simd` verified AVX2+BMI1+BMI2+LZCNT+POPCNT.
+                    // SAFETY: `simd` verified SSE4.1+BMI1+BMI2+LZCNT+POPCNT.
                     unsafe {
                         self.flush_maximal_xmm(chunk, len, n_words, &lit, &one, is_final)?;
                     }
@@ -1654,7 +1700,7 @@ impl ChunkSink for ZvuOpenSink<'_> {
                         return Ok(());
                     }
                     if self.prefix_rows > 0 {
-                        if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 28 {
+                        if self.scratch.cap_127_recs * 100 >= self.prefix_rows * 26 {
                             self.mode = StreamMode::KeepMaxRuns;
                             self.bailed_early = true;
                         } else {

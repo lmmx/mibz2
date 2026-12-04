@@ -1,9 +1,13 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 //! Mechanism 2 Huffman front-end (`adaptive-lut-bijective-avx2-mtf-direct-outq`):
-//! Compact BMI2 `B=10 K=3` (`4 KiB/table`) branchless 3-symbol Huffman decoder fixing
-//! `fused_huff::decode_runs_bmi2`'s `3,064 insns / 1,150 %rsp` spill bloat by keeping
+//! Compact BMI2 adaptive `B=10 K=3` (`4 KiB/table`, L1d-resident multi-symbol) / `B=12 K=1`
+//! (`16 KiB/table`, lazily allocated single-symbol LUT for wide-alphabet `!multi` blocks such as
+//! `records`/`random`, `0 B` extra heap on Open/Wikidata/text).
+//!
+//! Fixes `fused_huff::decode_runs_bmi2`'s `3,064 insns / 1,152 %rsp` spill bloat by keeping
 //! `decode_run_multi_bmi2` / `decode_run_single_bmi2` as separate `#[inline(never)]` kernels
-//! and isolating every `ChunkSink::flush_chunk` call inside `#[cold] #[inline(never)]` wrappers.
+//! and isolating every slow/flush path in `#[cold] #[inline(never)]` helpers, while using
+//! `&mut [u8; 20]` batch windows (`bk & 15`) for zero-bounds-check register-clean hot loops.
 //!
 //! Safety (B5): `#![deny(unsafe_op_in_unsafe_fn)]`. The only `unsafe` blocks are runtime-gated
 //! calls to `#[target_feature(enable = "bmi2")]` entry points after
@@ -22,6 +26,8 @@ const PAIR_GATE_SEL: usize = 64;
 const TRIPLE_GATE_SEL: usize = 1024;
 
 const LUT_LEN: usize = 1 << LUT_BITS;
+const LUT12_BITS: u32 = 12;
+const LUT12_LEN: usize = 1 << LUT12_BITS;
 const SUB_CAP: usize = 1024;
 const SUB_BAD_U16: u16 = 0xffff;
 
@@ -206,6 +212,7 @@ struct CompactHuff {
     sym_len: [u8; 256],
     min_len: u32,
     multi: bool,
+    use_lut12: bool,
     alpha: i32,
     eob: u16,
 }
@@ -221,6 +228,7 @@ impl Default for CompactHuff {
             sym_len: [0; 256],
             min_len: 1,
             multi: false,
+            use_lut12: false,
             alpha: 0,
             eob: 0,
         }
@@ -228,7 +236,14 @@ impl Default for CompactHuff {
 }
 
 impl CompactHuff {
-    fn build_into(&mut self, lens: &[u8], build_pairs: bool, build_triples: bool) {
+    fn build_into(
+        &mut self,
+        lens: &[u8],
+        build_pairs: bool,
+        build_triples: bool,
+        allow_lut12: bool,
+        lut12_slot: &mut Option<Box<[u32; LUT12_LEN]>>,
+    ) {
         let alpha = lens.len();
         let eob = (alpha - 1) as u16;
         let n = alpha.min(256);
@@ -277,9 +292,54 @@ impl CompactHuff {
         self.eob = eob;
 
         self.multi = build_pairs && 2 * min_l <= LUT_BITS as usize;
-        self.fill_lut(min_l as u32, max_l, build_pairs);
-        if build_pairs && build_triples {
-            self.fill_triples(min_l as u32);
+        // Adaptive B=12 single-symbol LUT only on wide-alphabet `!multi` blocks (`records`/`random`)
+        // where codes > 10 bits are hot, keeping 0 B extra heap on Open/Wikidata/text.
+        self.use_lut12 = !self.multi && allow_lut12 && max_l > LUT_BITS as usize;
+        if self.use_lut12 {
+            let tbl = lut12_slot.get_or_insert_with(|| Box::new([0u32; LUT12_LEN]));
+            self.fill_lut12(min_l as u32, max_l, tbl);
+        } else {
+            self.fill_lut(min_l as u32, max_l, build_pairs);
+            if build_pairs && build_triples {
+                self.fill_triples(min_l as u32);
+            }
+        }
+    }
+
+    fn fill_lut12(&mut self, min_len: u32, max_l: usize, tbl: &mut [u32; LUT12_LEN]) {
+        let alpha = self.alpha;
+        let eob = self.eob;
+        let mut a = 0i64;
+        let mut filled_to = 0usize;
+        let hi_zn = (max_l as u32).min(LUT12_BITS);
+        for zn in min_len..=hi_zn {
+            let top = (1i64 << zn) - 1;
+            let hi = (self.limit[zn as usize] as i64).min(top);
+            if hi >= a {
+                let sh = (LUT12_BITS - zn) as usize;
+                let span = 1usize << sh;
+                let base_zn = self.base[zn as usize];
+                for p in a..=hi {
+                    let off = (p as usize) << sh;
+                    let idx = (p as i32) - base_zn;
+                    let e = match (0..alpha).contains(&idx).then(|| self.perm[idx as usize]) {
+                        Some(s) if s == eob => EOB_FAST | zn,
+                        Some(256) => SYM256 | zn,
+                        Some(s) => (1u32 << CNT_SH) | ((s as u32) << SYM1) | zn,
+                        None => BAD,
+                    };
+                    tbl[off..off + span].fill(e);
+                }
+                filled_to = ((hi + 1) << sh) as usize;
+            }
+            a = 2 * a.max(hi + 1);
+        }
+        if filled_to < LUT12_LEN {
+            if max_l <= LUT12_BITS as usize {
+                tbl[filled_to..].fill(BAD);
+            } else {
+                tbl[filled_to..].fill(0);
+            }
         }
     }
 
@@ -580,7 +640,10 @@ impl CompactHuff {
     ) -> Result<bool, ErrorKind> {
         if (e & SYM256) != 0 {
             r.skip_short(e & 63);
-            patches.push(at);
+            if let Some(slot) = patches.pos.get_mut(patches.len) {
+                *slot = at as u16;
+                patches.len += 1;
+            }
             chunk.bytes[at] = 0;
             return Ok(false);
         }
@@ -592,7 +655,10 @@ impl CompactHuff {
             return Ok(true);
         }
         if s > 255 {
-            patches.push(at);
+            if let Some(slot) = patches.pos.get_mut(patches.len) {
+                *slot = at as u16;
+                patches.len += 1;
+            }
         }
         chunk.bytes[at] = s as u8;
         Ok(false)
@@ -620,36 +686,76 @@ impl CompactHuff {
             let stop_ck = (ck + (rem_syms - BATCH_SYMS)).min(CHUNK_STOP);
             let before_ck = ck;
             while ck <= stop_ck {
-                let mut bk = 0usize;
-                macro_rules! mstep {
-                    ($refill:expr) => {{
-                        let e = lut[r.peek_live(LUT_BITS) as usize];
-                        if $refill {
+                let batch: &mut [u8; 20] = (&mut chunk.bytes[ck..ck + 20]).try_into().unwrap();
+                let mut bk;
+                // Fast path handles all 4 lookups with ZERO bounds checks; slow path exits batch.
+                let e0 = lut[r.peek_live(LUT_BITS) as usize];
+                let c0 = (e0 >> CNT_SH) as usize;
+                if c0 != 0 {
+                    r.skip_short_low4(e0);
+                    batch[0..4].copy_from_slice(&(e0 >> SYM1).to_le_bytes());
+                    bk = c0;
+                    let e1 = lut[r.peek_live(LUT_BITS) as usize];
+                    let c1 = (e1 >> CNT_SH) as usize;
+                    if c1 != 0 {
+                        r.skip_short_low4(e1);
+                        let i1 = bk & 15;
+                        batch[i1..i1 + 4].copy_from_slice(&(e1 >> SYM1).to_le_bytes());
+                        bk += c1;
+                        let e2 = lut[r.peek_live(LUT_BITS) as usize];
+                        let c2 = (e2 >> CNT_SH) as usize;
+                        if c2 != 0 {
+                            r.skip_short_low4(e2);
+                            let i2 = bk & 15;
+                            batch[i2..i2 + 4].copy_from_slice(&(e2 >> SYM1).to_le_bytes());
+                            bk += c2;
+                            let e3 = lut[r.peek_live(LUT_BITS) as usize];
                             r.refill(data);
-                        }
-                        let c = (e >> CNT_SH) as usize;
-                        if c != 0 {
-                            r.skip_short_low4(e);
-                            let idx = ck + bk;
-                            chunk.bytes[idx..idx + 4].copy_from_slice(&(e >> SYM1).to_le_bytes());
-                            bk += c;
-                        } else {
+                            let c3 = (e3 >> CNT_SH) as usize;
+                            if c3 != 0 {
+                                r.skip_short_low4(e3);
+                                let i3 = bk & 15;
+                                batch[i3..i3 + 4].copy_from_slice(&(e3 >> SYM1).to_le_bytes());
+                                ck += bk + c3;
+                                continue;
+                            }
+                            ck += bk;
                             cold_hint();
-                            if self.handle_slow_sym(e, &mut r, data, chunk, patches, ck + bk, sink)?
-                            {
+                            if self.handle_slow_sym(e3, &mut r, data, chunk, patches, ck, sink)? {
                                 *ck_out = 0;
                                 *r_out = r;
                                 return Ok(true);
                             }
-                            bk += 1;
+                            ck += 1;
+                            continue;
                         }
-                    }};
+                        ck += bk;
+                        cold_hint();
+                        if self.handle_slow_sym(e2, &mut r, data, chunk, patches, ck, sink)? {
+                            *ck_out = 0;
+                            *r_out = r;
+                            return Ok(true);
+                        }
+                        ck += 1;
+                        continue;
+                    }
+                    ck += bk;
+                    cold_hint();
+                    if self.handle_slow_sym(e1, &mut r, data, chunk, patches, ck, sink)? {
+                        *ck_out = 0;
+                        *r_out = r;
+                        return Ok(true);
+                    }
+                    ck += 1;
+                    continue;
                 }
-                mstep!(false);
-                mstep!(false);
-                mstep!(false);
-                mstep!(true);
-                ck += bk;
+                cold_hint();
+                if self.handle_slow_sym(e0, &mut r, data, chunk, patches, ck, sink)? {
+                    *ck_out = 0;
+                    *r_out = r;
+                    return Ok(true);
+                }
+                ck += 1;
             }
             rem_syms -= ck - before_ck;
             if ck > CHUNK_STOP {
@@ -695,35 +801,64 @@ impl CompactHuff {
             let stop_ck = (ck + (rem_syms - SINGLE_STEPS)).min(CHUNK_STOP);
             let before_ck = ck;
             while ck <= stop_ck {
-                let mut bk = 0usize;
-                macro_rules! sstep {
-                    ($refill:expr) => {{
-                        let e = lut[r.peek_live(LUT_BITS) as usize];
-                        if $refill {
+                let batch: &mut [u8; 4] = (&mut chunk.bytes[ck..ck + 4]).try_into().unwrap();
+                let e0 = lut[r.peek_live(LUT_BITS) as usize];
+                if (e0 >> CNT_SH) != 0 {
+                    r.skip_short_low4(e0);
+                    batch[0] = (e0 >> SYM1) as u8;
+                    let e1 = lut[r.peek_live(LUT_BITS) as usize];
+                    if (e1 >> CNT_SH) != 0 {
+                        r.skip_short_low4(e1);
+                        batch[1] = (e1 >> SYM1) as u8;
+                        let e2 = lut[r.peek_live(LUT_BITS) as usize];
+                        if (e2 >> CNT_SH) != 0 {
+                            r.skip_short_low4(e2);
+                            batch[2] = (e2 >> SYM1) as u8;
+                            let e3 = lut[r.peek_live(LUT_BITS) as usize];
                             r.refill(data);
-                        }
-                        let c = (e >> CNT_SH) as usize;
-                        if c != 0 {
-                            r.skip_short_low4(e);
-                            chunk.bytes[ck + bk] = (e >> SYM1) as u8;
-                            bk += 1;
-                        } else {
+                            if (e3 >> CNT_SH) != 0 {
+                                r.skip_short_low4(e3);
+                                batch[3] = (e3 >> SYM1) as u8;
+                                ck += 4;
+                                continue;
+                            }
+                            ck += 3;
                             cold_hint();
-                            if self.handle_slow_sym(e, &mut r, data, chunk, patches, ck + bk, sink)?
-                            {
+                            if self.handle_slow_sym(e3, &mut r, data, chunk, patches, ck, sink)? {
                                 *ck_out = 0;
                                 *r_out = r;
                                 return Ok(true);
                             }
-                            bk += 1;
+                            ck += 1;
+                            continue;
                         }
-                    }};
+                        ck += 2;
+                        cold_hint();
+                        if self.handle_slow_sym(e2, &mut r, data, chunk, patches, ck, sink)? {
+                            *ck_out = 0;
+                            *r_out = r;
+                            return Ok(true);
+                        }
+                        ck += 1;
+                        continue;
+                    }
+                    ck += 1;
+                    cold_hint();
+                    if self.handle_slow_sym(e1, &mut r, data, chunk, patches, ck, sink)? {
+                        *ck_out = 0;
+                        *r_out = r;
+                        return Ok(true);
+                    }
+                    ck += 1;
+                    continue;
                 }
-                sstep!(false);
-                sstep!(false);
-                sstep!(false);
-                sstep!(true);
-                ck += bk;
+                cold_hint();
+                if self.handle_slow_sym(e0, &mut r, data, chunk, patches, ck, sink)? {
+                    *ck_out = 0;
+                    *r_out = r;
+                    return Ok(true);
+                }
+                ck += 1;
             }
             rem_syms -= ck - before_ck;
             if ck > CHUNK_STOP {
@@ -736,13 +871,127 @@ impl CompactHuff {
             }
         }
 
-        self.decode_run_tail(
-            &mut r, data, chunk, patches, &mut ck, sink, rem_syms, false,
-        )?;
+        self.decode_run_tail(&mut r, data, chunk, patches, &mut ck, sink, rem_syms, false)?;
         if ck == usize::MAX {
             *ck_out = 0;
             *r_out = r;
             return Ok(true);
+        }
+        *ck_out = ck;
+        *r_out = r;
+        Ok(false)
+    }
+
+    /// Adaptive `B=12` 4-step single-symbol loop for wide-alphabet `!multi` blocks
+    /// (`records`/`random`): eliminates ~90% of `decode_entry_slow` calls (4 * 12 = 48 <= 56 live bits!).
+    #[inline(always)]
+    #[allow(clippy::too_many_arguments)]
+    fn decode_run_single12_inner<S: ChunkSink>(
+        &self,
+        lut12: &[u32; LUT12_LEN],
+        r_out: &mut Reg,
+        data: &[u8],
+        chunk: &mut AlignedChunk,
+        patches: &mut Patches,
+        ck_out: &mut usize,
+        sink: &mut S,
+        target: usize,
+    ) -> Result<bool, ErrorKind> {
+        let mut r = *r_out;
+        let mut ck = *ck_out;
+        let mut rem_syms = target;
+
+        r.refill(data);
+        while rem_syms >= SINGLE_STEPS {
+            let stop_ck = (ck + (rem_syms - SINGLE_STEPS)).min(CHUNK_STOP);
+            let before_ck = ck;
+            while ck <= stop_ck {
+                let batch: &mut [u8; 4] = (&mut chunk.bytes[ck..ck + 4]).try_into().unwrap();
+                let e0 = lut12[r.peek_live(LUT12_BITS) as usize];
+                if (e0 >> CNT_SH) != 0 {
+                    r.skip_short_low4(e0);
+                    batch[0] = (e0 >> SYM1) as u8;
+                    let e1 = lut12[r.peek_live(LUT12_BITS) as usize];
+                    if (e1 >> CNT_SH) != 0 {
+                        r.skip_short_low4(e1);
+                        batch[1] = (e1 >> SYM1) as u8;
+                        let e2 = lut12[r.peek_live(LUT12_BITS) as usize];
+                        if (e2 >> CNT_SH) != 0 {
+                            r.skip_short_low4(e2);
+                            batch[2] = (e2 >> SYM1) as u8;
+                            let e3 = lut12[r.peek_live(LUT12_BITS) as usize];
+                            r.refill(data);
+                            if (e3 >> CNT_SH) != 0 {
+                                r.skip_short_low4(e3);
+                                batch[3] = (e3 >> SYM1) as u8;
+                                ck += 4;
+                                continue;
+                            }
+                            ck += 3;
+                            cold_hint();
+                            if self.handle_slow_sym(e3, &mut r, data, chunk, patches, ck, sink)? {
+                                *ck_out = 0;
+                                *r_out = r;
+                                return Ok(true);
+                            }
+                            ck += 1;
+                            continue;
+                        }
+                        ck += 2;
+                        cold_hint();
+                        if self.handle_slow_sym(e2, &mut r, data, chunk, patches, ck, sink)? {
+                            *ck_out = 0;
+                            *r_out = r;
+                            return Ok(true);
+                        }
+                        ck += 1;
+                        continue;
+                    }
+                    ck += 1;
+                    cold_hint();
+                    if self.handle_slow_sym(e1, &mut r, data, chunk, patches, ck, sink)? {
+                        *ck_out = 0;
+                        *r_out = r;
+                        return Ok(true);
+                    }
+                    ck += 1;
+                    continue;
+                }
+                cold_hint();
+                if self.handle_slow_sym(e0, &mut r, data, chunk, patches, ck, sink)? {
+                    *ck_out = 0;
+                    *r_out = r;
+                    return Ok(true);
+                }
+                ck += 1;
+            }
+            rem_syms -= ck - before_ck;
+            if ck > CHUNK_STOP {
+                if let Err(err) = flush_sink_partial(sink, chunk, ck, patches) {
+                    *r_out = r;
+                    *ck_out = 0;
+                    return Err(err);
+                }
+                ck = 0;
+            }
+        }
+
+        while rem_syms > 0 {
+            let e = lut12[r.peek(data, LUT12_BITS) as usize];
+            if (e >> CNT_SH) != 0 {
+                r.skip_short_low4(e);
+                chunk.bytes[ck & CHUNK_MASK] = (e >> SYM1) as u8;
+            } else if self.handle_slow_sym(e, &mut r, data, chunk, patches, ck, sink)? {
+                *ck_out = 0;
+                *r_out = r;
+                return Ok(true);
+            }
+            ck += 1;
+            rem_syms -= 1;
+        }
+        if ck > CHUNK_STOP {
+            flush_sink_partial(sink, chunk, ck, patches)?;
+            ck = 0;
         }
         *ck_out = ck;
         *r_out = r;
@@ -839,6 +1088,24 @@ impl CompactHuff {
         self.decode_run_single_inner(r_out, data, chunk, patches, ck_out, sink, target)
     }
 
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "bmi2")]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    unsafe fn decode_run_single12_bmi2<S: ChunkSink>(
+        &self,
+        lut12: &[u32; LUT12_LEN],
+        r_out: &mut Reg,
+        data: &[u8],
+        chunk: &mut AlignedChunk,
+        patches: &mut Patches,
+        ck_out: &mut usize,
+        sink: &mut S,
+        target: usize,
+    ) -> Result<bool, ErrorKind> {
+        self.decode_run_single12_inner(lut12, r_out, data, chunk, patches, ck_out, sink, target)
+    }
+
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
     fn decode_run_multi_scalar<S: ChunkSink>(
@@ -867,6 +1134,22 @@ impl CompactHuff {
         target: usize,
     ) -> Result<bool, ErrorKind> {
         self.decode_run_single_inner(r_out, data, chunk, patches, ck_out, sink, target)
+    }
+
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn decode_run_single12_scalar<S: ChunkSink>(
+        &self,
+        lut12: &[u32; LUT12_LEN],
+        r_out: &mut Reg,
+        data: &[u8],
+        chunk: &mut AlignedChunk,
+        patches: &mut Patches,
+        ck_out: &mut usize,
+        sink: &mut S,
+        target: usize,
+    ) -> Result<bool, ErrorKind> {
+        self.decode_run_single12_inner(lut12, r_out, data, chunk, patches, ck_out, sink, target)
     }
 }
 
@@ -1098,6 +1381,7 @@ fn read_lengths(r: &mut Reg, data: &[u8], lens: &mut [u8]) -> Result<(), ErrorKi
 pub struct CompactScanScratch {
     runs: Box<[(u8, u16); MAX_SELECTORS]>,
     tables: Box<[CompactHuff; MAX_GROUPS]>,
+    lut12s: [Option<Box<[u32; LUT12_LEN]>>; MAX_GROUPS],
     chunk: Box<AlignedChunk>,
     patches: Box<Patches>,
     pub force_scalar: bool,
@@ -1108,6 +1392,7 @@ impl Default for CompactScanScratch {
         Self {
             runs: Box::new([(0u8, 0u16); MAX_SELECTORS]),
             tables: Box::new(std::array::from_fn(|_| CompactHuff::default())),
+            lut12s: std::array::from_fn(|_| None),
             chunk: Box::default(),
             patches: Box::default(),
             force_scalar: false,
@@ -1178,11 +1463,18 @@ pub fn read_item_compact<S: ChunkSink>(
 
     let build_pairs = n_sel >= PAIR_GATE_SEL;
     let build_triples = n_sel >= TRIPLE_GATE_SEL;
+    let allow_lut12 = n_sel >= TRIPLE_GATE_SEL;
     let mut lens = [0u8; MAX_ALPHA];
     for g in 0..n_groups {
         read_lengths(&mut r, data, &mut lens[..alpha])?;
         if (used_mask & (1u8 << g)) != 0 {
-            scratch.tables[g].build_into(&lens[..alpha], build_pairs, build_triples);
+            scratch.tables[g].build_into(
+                &lens[..alpha],
+                build_pairs,
+                build_triples,
+                allow_lut12,
+                &mut scratch.lut12s[g],
+            );
         }
     }
 
@@ -1204,12 +1496,14 @@ pub fn read_item_compact<S: ChunkSink>(
     let data_len = data.len();
     let runs = &scratch.runs[..n_runs];
     let tables = &scratch.tables;
+    let lut12s = &scratch.lut12s;
     let chunk = &mut scratch.chunk;
     let patches = &mut scratch.patches;
 
     for &(g, n) in runs {
         let mut rem = n as usize;
         let t = &tables[g as usize];
+        let lut12_opt = lut12s[g as usize].as_deref();
         while rem > 0 {
             let need = rem * 125 + 16;
             let (take, check_overran) = if r.pos.saturating_add(need) <= data_len {
@@ -1239,6 +1533,22 @@ pub fn read_item_compact<S: ChunkSink>(
                                 take * GROUP,
                             )
                         }
+                    } else if t.use_lut12 {
+                        let lut12 = lut12_opt.expect("lut12 built");
+                        // SAFETY: `use_bmi2` checked `std::is_x86_feature_detected!("bmi2")`;
+                        // `decode_run_single12_bmi2` executes safe Rust only.
+                        unsafe {
+                            t.decode_run_single12_bmi2(
+                                lut12,
+                                &mut r,
+                                data,
+                                chunk,
+                                patches,
+                                &mut ck,
+                                sink,
+                                take * GROUP,
+                            )
+                        }
                     } else {
                         // SAFETY: `use_bmi2` checked `std::is_x86_feature_detected!("bmi2")`;
                         // `decode_run_single_bmi2` executes safe Rust only.
@@ -1258,7 +1568,11 @@ pub fn read_item_compact<S: ChunkSink>(
                 #[cfg(not(target_arch = "x86_64"))]
                 unreachable!()
             } else if t.multi {
-                t.decode_run_multi_scalar(
+                t.decode_run_multi_scalar(&mut r, data, chunk, patches, &mut ck, sink, take * GROUP)
+            } else if t.use_lut12 {
+                let lut12 = lut12_opt.expect("lut12 built");
+                t.decode_run_single12_scalar(
+                    lut12,
                     &mut r,
                     data,
                     chunk,

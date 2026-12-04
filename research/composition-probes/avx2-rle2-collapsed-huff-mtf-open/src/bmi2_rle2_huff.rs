@@ -1312,7 +1312,14 @@ pub fn read_item_rle2_bmi2<S: TokenSink>(
                         // SAFETY: `use_bmi2` checks `std::is_x86_feature_detected!("bmi2")`
                         // before dispatch; `decode_run_multi_bmi2` executes safe Rust only.
                         unsafe {
-                            t.decode_run_multi_bmi2(&mut r, data, tc, &mut carry, sink, take * GROUP)
+                            t.decode_run_multi_bmi2(
+                                &mut r,
+                                data,
+                                tc,
+                                &mut carry,
+                                sink,
+                                take * GROUP,
+                            )
                         }
                     } else {
                         // SAFETY: `use_bmi2` checks `std::is_x86_feature_detected!("bmi2")`
