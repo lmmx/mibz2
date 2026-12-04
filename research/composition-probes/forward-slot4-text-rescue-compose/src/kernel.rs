@@ -302,7 +302,16 @@ impl RescuedFwdKernel {
         let qlen = n + INLINE;
         let pass1_res = if cfg.priv_outq {
             if self.outq_buf.len() < qlen {
-                self.outq_buf.resize(qlen, 0);
+                let target = if n >= 65_536 {
+                    (900_000 + INLINE).max(qlen)
+                } else {
+                    qlen
+                };
+                if self.outq_buf.capacity() < target {
+                    self.outq_buf
+                        .reserve_exact(target - self.outq_buf.len());
+                }
+                self.outq_buf.resize(target, 0);
             }
             let mut qbuf = std::mem::take(&mut self.outq_buf);
             let res = self.pass1_slot4(records, p, cap, &mut qbuf[..qlen]);
