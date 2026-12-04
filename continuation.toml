@@ -9,3 +9,6 @@ key = "decoder-composition--cycle-tape-emitter-i9--readback"
 next = "score the final bundle with research/composition-probes/cycle-tape-emitter-i9/score.py, record verdict, register the variant it selects"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "b2d37728bf82"
+waiter_until = 1796415792
