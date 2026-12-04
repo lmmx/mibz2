@@ -1,0 +1,11 @@
+id = "agent-management-science"
+holder = "claude-code"
+instance = "2ed16f503a2c0fe7"
+session = "35042d9193ee"
+claimed_at = "2026-12-04T00:33:44+00:00"
+expires = "2026-12-04T06:33:44+00:00"
+owned_paths = []
+mechanisms = []
+base = "ee6831ba1ef9f00985d172127456bb6e6536efea"
+released = false
+purpose = "consolidation"
