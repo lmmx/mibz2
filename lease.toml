@@ -11,4 +11,4 @@ question = "Which constructions in the spin-arb/knuth-fascicles inventory (read-
 draws_on = ["src/huff.rs@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "frontier/surface.tsv@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
 checkpoint = "explore/knuth-fascicle-operativity"
 base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
-released = false
+released = true
