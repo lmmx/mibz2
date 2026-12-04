@@ -193,6 +193,22 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
+// Research only (decoder-composition--cycle-tape-i9-l3-crossover): #2489's emitter probe,
+// compiled into this harness unchanged so its `FactorCells` kernels run as `cte-*` arms
+// inside the shipped streaming pipeline. Its modules name each other through the crate root
+// (`crate::emitters`, `crate::ship_open`), which these two declarations provide. Behind
+// `moonshot`, the research visibility feature the probe needs; never on a production path.
+#[cfg(feature = "moonshot")]
+#[allow(dead_code, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/packed-word-emitter-interaction/src/emitters.rs"]
+mod emitters;
+#[cfg(feature = "moonshot")]
+#[allow(dead_code, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/packed-word-emitter-interaction/src/ship_open/mod.rs"]
+mod ship_open;
+
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
@@ -1435,6 +1451,55 @@ fn decode(
                 h,
                 last,
             )
+        }
+        // cycle-tape emitter transfer arms (research only; see `mod ship_open` above): every
+        // arm is the shipped worker pipeline with `threads` workers and the shipped slots,
+        // differing only in the inverse-BWT kernel; `cte-s0`/`cte-s0b` are both the shipped
+        // `OpenCells`, an A/A pair under two names
+        #[cfg(feature = "moonshot")]
+        a if a.starts_with("cte-") => {
+            use emitters::{
+                EMIT_CHUNK8, EMIT_TAPE8_V2, MODE_PACKED16, MODE_PACKED16_CL, MODE_PACKED32_CL,
+                MODE_SPLIT16,
+            };
+            use ship_open::FactorCells;
+            fn with<I: mibz2::bwt::InverseBwt + 'static>(
+                f: std::fs::File,
+                threads: usize,
+            ) -> mibz2::BzReader<std::fs::File> {
+                mibz2::BzReader::parallel_workers_with::<I>(
+                    f,
+                    threads,
+                    mibz2::parallel::SLOTS_PER_THREAD * threads.max(1),
+                    mibz2::Kernels::detect(),
+                )
+            }
+            let f = open()?;
+            let r = match a {
+                "cte-s0" | "cte-s0b" => with::<mibz2::bwt::OpenCells>(f, threads),
+                "cte-e1w0" => with::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, threads),
+                "cte-e2v2w0" => with::<FactorCells<EMIT_TAPE8_V2, MODE_SPLIT16>>(f, threads),
+                "cte-e2v2w1" => with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, threads),
+                "cte-e2v2w2" => with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16_CL>>(f, threads),
+                "cte-e2v2w3" => with::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED32_CL>>(f, threads),
+                _ => {
+                    return Err(format!(
+                        "unknown arm {a} (cte-s0, cte-s0b, cte-e1w0, cte-e2v2w0..3)"
+                    ))
+                }
+            };
+            let result = drain(r, h, last);
+            // (untimed route checks only: the probe's block counters, after the last byte)
+            if std::env::var_os("AB_CTE_ROUTE").is_some() {
+                use std::sync::atomic::Ordering::Relaxed;
+                eprintln!(
+                    "cte-route arm={a} open={} fallback={} peak_scratch={}",
+                    ship_open::STAT_OPEN_BLOCKS.load(Relaxed),
+                    ship_open::STAT_FALLBACK_BLOCKS.load(Relaxed),
+                    ship_open::STAT_PEAK_SCRATCH_BYTES.load(Relaxed)
+                );
+            }
+            result
         }
         _ => Err(format!("unknown arm {arm} (in this build of the harness)")),
     }

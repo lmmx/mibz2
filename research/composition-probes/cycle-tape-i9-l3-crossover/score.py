@@ -1,0 +1,168 @@
+"""Frozen scorer for bench-cycle-tape-l3 (README.md, "Decision rule"): paired wall ratios.
+
+Input: the verified samples of a cooperative bundle (every batch-NNNN.json's `samples`, after
+bench/cooperative.py --verify-bundle / coop_measure.verify_grid accepted the grid), or a JSON
+list of samples. Output: one row per (file, threads, arm) against cte-s0, the A/A validity of
+each cell, peak-RSS ratios, a class per cell and a verdict per candidate.
+
+    python3 score.py BUNDLE_DIR_OR_SAMPLES.json [--tsv OUT.tsv]
+
+No adoption verdict: the classes are this investigation's diagnostic reading only.
+"""
+
+import json
+import math
+import statistics
+import sys
+from pathlib import Path
+
+BASE = "cte-s0"
+AA = "cte-s0b"
+CANDIDATES = ["cte-e1w0", "cte-e2v2w0", "cte-e2v2w1", "cte-e2v2w2"]
+PRIMARY = "wikidata"
+GUARD = "text"
+AA_DRIFT = 0.02  # |GM - 1| bound for a valid A/A cell
+WIN_HI = 0.99  # WIN: 95% upper bound below this
+HARM_LO = 1.01  # HARM: 95% lower bound above this
+RSS_LIMIT = 1.05  # peak-RSS median ratio bound at 8 and 10 threads
+T975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179,
+        2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064,
+        2.060, 2.056, 2.052, 2.048, 2.045, 2.042]  # fmt: skip
+
+
+def geo_ci(ratios):
+    """Geometric mean of `ratios` and its two-sided 95% t-interval."""
+    logs = [math.log(r) for r in ratios]
+    n = len(logs)
+    m = statistics.fmean(logs)
+    if n < 2:
+        return math.exp(m), float("nan"), float("nan")
+    half = T975[min(n - 1, len(T975)) - 1] * statistics.stdev(logs) / math.sqrt(n)
+    return math.exp(m), math.exp(m - half), math.exp(m + half)
+
+
+def stem(f):
+    return Path(f).name.split(".")[0]
+
+
+def load(path):
+    p = Path(path)
+    if p.is_dir():
+        samples = []
+        for b in sorted(p.glob("batch-*.json")):
+            samples += json.loads(b.read_text())["samples"]
+        return samples
+    data = json.loads(p.read_text())
+    return data["samples"] if isinstance(data, dict) else data
+
+
+def cells(samples):
+    """{(file, threads): {arm: {round: sample}}}; refuses duplicates and mixed hashes."""
+    out = {}
+    hashes = {}
+    for s in samples:
+        key = (stem(s["file"]), s["threads"])
+        by_round = out.setdefault(key, {}).setdefault(s["arm"], {})
+        if s["round"] in by_round:
+            raise ValueError(f"duplicate sample {key} {s['arm']} round {s['round']}")
+        by_round[s["round"]] = s
+        hashes.setdefault(key[0], set()).add(s["hash"])
+    for f, hs in hashes.items():
+        if len(hs) != 1:
+            raise ValueError(f"{f}: {len(hs)} distinct output hashes (full-output parity fails)")
+    return out
+
+
+def compare(cell, arm, field="wall"):
+    base = cell[BASE]
+    rounds = sorted(set(base) & set(cell[arm]))
+    if rounds != sorted(base) or rounds != sorted(cell[arm]):
+        raise ValueError("unpaired rounds")
+    ratios = [cell[arm][r][field] / base[r][field] for r in rounds]
+    gm, lo, hi = geo_ci(ratios)
+    return {
+        "gm": gm,
+        "lo": lo,
+        "hi": hi,
+        "n": len(ratios),
+        "below1": sum(r < 1 for r in ratios),
+        "med_base_ms": 1000 * statistics.median(base[r]["wall"] for r in rounds),
+        "med_ms": 1000 * statistics.median(cell[arm][r]["wall"] for r in rounds),
+        "rss": statistics.median(cell[arm][r]["rss_kb"] for r in rounds)
+        / statistics.median(base[r]["rss_kb"] for r in rounds),
+        "med_rss_kb": statistics.median(cell[arm][r]["rss_kb"] for r in rounds),
+        "cpu": statistics.median(cell[arm][r]["cpu"] for r in rounds)
+        / statistics.median(base[r]["cpu"] for r in rounds),
+    }
+
+
+def classify(c):
+    if c["hi"] < WIN_HI:
+        return "WIN"
+    if c["lo"] > HARM_LO:
+        return "HARM"
+    return "NEUTRAL"
+
+
+def score(samples):
+    table = cells(samples)
+    rows = []
+    valid = {}
+    for (f, t), cell in sorted(table.items()):
+        aa = compare(cell, AA)
+        ok = aa["lo"] <= 1.0 <= aa["hi"] and abs(aa["gm"] - 1) <= AA_DRIFT
+        valid[(f, t)] = ok
+        rows.append({"file": f, "threads": t, "arm": AA, **aa, "class": "AA-OK" if ok else "AA-FAIL"})
+        for arm in CANDIDATES:
+            c = compare(cell, arm)
+            rows.append({"file": f, "threads": t, "arm": arm, **c,
+                         "class": classify(c) if ok else "INVALID"})
+    verdicts = {}
+    for arm in CANDIDATES:
+        prim = {r["threads"]: r for r in rows if r["arm"] == arm and r["file"] == PRIMARY}
+        guard = [r for r in rows if r["arm"] == arm and r["file"] == GUARD]
+        bad = [t for t in sorted(prim) if prim[t]["class"] == "INVALID"]
+        if bad:
+            verdicts[arm] = f"VOID (invalid A/A on the primary at {bad}T)"
+            continue
+        guard_harm = [r["threads"] for r in guard if r["class"] == "HARM"]
+        rss_over = [t for t in (8, 10) if t in prim and prim[t]["rss"] > RSS_LIMIT]
+        wins = [t for t in sorted(prim) if prim[t]["class"] == "WIN"]
+        lost = [t for t in sorted(prim) if prim[t]["class"] != "WIN"]
+        if not wins:
+            v = "STOP"
+        elif not lost:
+            v = "TRANSFERS"
+        elif wins == sorted(prim)[: len(wins)]:
+            v = f"L3-CROSSOVER (WIN through {wins[-1]}T, not at {lost[0]}T)"
+        else:
+            v = "MIXED"
+        if v == "TRANSFERS" and (guard_harm or rss_over):
+            v = "TRANSFERS-VETOED"
+        notes = []
+        if guard_harm:
+            notes.append(f"text HARM at {guard_harm}")
+        if rss_over:
+            notes.append(f"peak RSS > {RSS_LIMIT} at {rss_over}")
+        verdicts[arm] = v + (f" [{'; '.join(notes)}]" if notes else "")
+    return rows, verdicts
+
+
+def main(argv):
+    samples = load(argv[1])
+    rows, verdicts = score(samples)
+    cols = ["file", "threads", "arm", "n", "gm", "lo", "hi", "below1", "med_base_ms", "med_ms",
+            "cpu", "rss", "med_rss_kb", "class"]
+    lines = ["\t".join(cols)]
+    for r in rows:
+        lines.append("\t".join(f"{r[c]:.4f}" if isinstance(r[c], float) else str(r[c]) for c in cols))
+    text = "\n".join(lines) + "\n"
+    if "--tsv" in argv:
+        Path(argv[argv.index("--tsv") + 1]).write_text(text)
+    print(text, end="")
+    for arm, v in verdicts.items():
+        print(f"verdict\t{arm}\t{v}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)
