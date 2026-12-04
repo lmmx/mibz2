@@ -11,4 +11,4 @@ question = "Under #![forbid(unsafe_code)], can a MonotonicOutBuf + safe SWAR u64
 draws_on = ["research/composition-probes/zero-handover-header-routed-nonopen@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/packed32-limit-l2-overlay-open@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/aos4-packed32-direct-tape-open@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/a6b-selective-intern-and-overlay-compose@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/l2-tiled-frontend-outq-compose@1f1083a072e01fb0acadbf7d3b203788c9e55ca4", "research/composition-probes/packed-word-emitter-interaction@1f1083a072e01fb0acadbf7d3b203788c9e55ca4"]
 checkpoint = "research/zero-memset-clamped-direct-open"
 base = "1f1083a072e01fb0acadbf7d3b203788c9e55ca4"
-released = false
+released = true
