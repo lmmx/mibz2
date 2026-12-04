@@ -450,16 +450,16 @@ fn wire_fwd_edges(
 
 #[derive(Default)]
 pub struct Kernel {
-    pub(super) endpoint: endpoint::Endpoint,
-    pub(super) spill: outq::Spill,
-    pub(super) bands: Vec<Band>,
-    pub(super) spelling: Vec<u8>,
-    pub(super) edges: Vec<u32>,
-    pub(super) extra: Vec<u32>,
-    pub(super) inline16: Vec<[u8; INLINE]>,
-    pub(super) lens: Vec<u8>,
-    pub(super) words32: Vec<[u8; 32]>,
-    pub(super) arenas: EmitterArenas,
+    endpoint: endpoint::Endpoint,
+    spill: outq::Spill,
+    bands: Vec<Band>,
+    spelling: Vec<u8>,
+    edges: Vec<u32>,
+    extra: Vec<u32>,
+    inline16: Vec<[u8; INLINE]>,
+    lens: Vec<u8>,
+    words32: Vec<[u8; 32]>,
+    arenas: EmitterArenas,
 }
 
 impl Kernel {

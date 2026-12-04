@@ -146,8 +146,8 @@ pub fn fits_emitter(
 
 #[derive(Default)]
 pub struct EmitterArenas {
-    pub coupled: SlabArena<4096>,
-    pub chunk: ChunkArena<2048>,
+    pub coupled: SlabArena<4096, 4128>,
+    pub chunk: ChunkArena<2048, 2080>,
     pub tape: TapeArena,
 }
 
@@ -157,15 +157,15 @@ impl EmitterArenas {
     }
 }
 
-pub struct SlabArena<const SLAB: usize> {
-    slabs: Vec<Box<[u8; SLAB + SLAB_PAD]>>,
+pub struct SlabArena<const SLAB: usize, const SLAB_BUF: usize> {
+    slabs: Vec<Box<[u8; SLAB_BUF]>>,
     chunk_seg: Vec<u8>,
     tails: Vec<u8>,
     order: Vec<u16>,
     visited: Vec<bool>,
 }
 
-impl<const SLAB: usize> Default for SlabArena<SLAB> {
+impl<const SLAB: usize, const SLAB_BUF: usize> Default for SlabArena<SLAB, SLAB_BUF> {
     fn default() -> Self {
         Self {
             slabs: Vec::new(),
@@ -177,10 +177,10 @@ impl<const SLAB: usize> Default for SlabArena<SLAB> {
     }
 }
 
-impl<const SLAB: usize> SlabArena<SLAB> {
+impl<const SLAB: usize, const SLAB_BUF: usize> SlabArena<SLAB, SLAB_BUF> {
     pub fn scratch_bytes(&self) -> usize {
-        self.slabs.len() * (SLAB + SLAB_PAD)
-            + self.slabs.capacity() * std::mem::size_of::<Box<[u8; SLAB + SLAB_PAD]>>()
+        self.slabs.len() * SLAB_BUF
+            + self.slabs.capacity() * std::mem::size_of::<Box<[u8; SLAB_BUF]>>()
             + self.chunk_seg.capacity()
             + self.tails.capacity()
             + self.order.capacity() * 2
@@ -194,14 +194,15 @@ impl<const SLAB: usize> SlabArena<SLAB> {
         self.visited.clear();
     }
 
-    fn take_slab(&mut self) -> Box<[u8; SLAB + SLAB_PAD]> {
+    fn take_slab(&mut self) -> Box<[u8; SLAB_BUF]> {
+        debug_assert!(SLAB_BUF >= SLAB + SLAB_PAD);
         match self.slabs.pop() {
             Some(b) => b,
-            None => vec![0u8; SLAB + SLAB_PAD].into_boxed_slice().try_into().unwrap(),
+            None => vec![0u8; SLAB_BUF].into_boxed_slice().try_into().unwrap(),
         }
     }
 
-    fn return_slab(&mut self, slab: Box<[u8; SLAB + SLAB_PAD]>) {
+    fn return_slab(&mut self, slab: Box<[u8; SLAB_BUF]>) {
         self.slabs.push(slab);
     }
 
@@ -226,12 +227,12 @@ impl<const SLAB: usize> SlabArena<SLAB> {
     }
 }
 
-pub struct ChunkArena<const SLAB: usize> {
-    slab_arena: SlabArena<SLAB>,
+pub struct ChunkArena<const SLAB: usize, const SLAB_BUF: usize> {
+    slab_arena: SlabArena<SLAB, SLAB_BUF>,
     codes: Vec<u16>,
 }
 
-impl<const SLAB: usize> Default for ChunkArena<SLAB> {
+impl<const SLAB: usize, const SLAB_BUF: usize> Default for ChunkArena<SLAB, SLAB_BUF> {
     fn default() -> Self {
         Self {
             slab_arena: SlabArena::default(),
@@ -240,7 +241,7 @@ impl<const SLAB: usize> Default for ChunkArena<SLAB> {
     }
 }
 
-impl<const SLAB: usize> ChunkArena<SLAB> {
+impl<const SLAB: usize, const SLAB_BUF: usize> ChunkArena<SLAB, SLAB_BUF> {
     pub fn scratch_bytes(&self) -> usize {
         self.slab_arena.scratch_bytes() + self.codes.capacity() * 2
     }
@@ -279,8 +280,8 @@ impl TapeArena {
 
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-fn assemble_slabs<const ANCHORS: usize, const SLAB: usize>(
-    arena: &mut SlabArena<SLAB>,
+fn assemble_slabs<const ANCHORS: usize, const SLAB: usize, const SLAB_BUF: usize>(
+    arena: &mut SlabArena<SLAB, SLAB_BUF>,
     anchors: &[u32; ANCHORS],
     ends: &[u32; ANCHORS],
     tail_span: &[(u32, u16); ANCHORS],
@@ -400,8 +401,8 @@ fn assemble_slabs<const ANCHORS: usize, const SLAB: usize>(
 // E0: Coupled 4-lane forward walk (exact mirror of src/open/lanes.rs)
 // ============================================================================
 
-struct SlabLane<const SLAB: usize> {
-    slab: Box<[u8; SLAB + SLAB_PAD]>,
+struct SlabLane<const SLAB_BUF: usize> {
+    slab: Box<[u8; SLAB_BUF]>,
     j: u32,
     off: u16,
     seg: u8,
@@ -412,7 +413,7 @@ struct CoupledWalk<'a, const WORD_MODE: u8> {
     words: WordsView<'a>,
     bits: u32,
     mask: u32,
-    arena: &'a mut SlabArena<4096>,
+    arena: &'a mut SlabArena<4096, 4128>,
     out: &'a mut Vec<u8>,
     n: usize,
     steps: usize,
@@ -430,7 +431,7 @@ impl<const WORD_MODE: u8> CoupledWalk<'_, WORD_MODE> {
 
     #[cold]
     #[inline(never)]
-    fn flush_full_chunk(&mut self, lane: &mut SlabLane<4096>) -> bool {
+    fn flush_full_chunk(&mut self, lane: &mut SlabLane<4128>) -> bool {
         if self.out.len() + Self::SLAB > self.n || self.arena.chunk_seg.len() >= u16::MAX as usize
         {
             self.bad = true;
@@ -445,7 +446,7 @@ impl<const WORD_MODE: u8> CoupledWalk<'_, WORD_MODE> {
 
     #[cold]
     #[inline(never)]
-    fn spill_word(&mut self, lane: &mut SlabLane<4096>, code: usize) {
+    fn spill_word(&mut self, lane: &mut SlabLane<4128>, code: usize) {
         let mut word = self.words.word_slice(WORD_MODE, code);
         loop {
             let o = usize::from(lane.off);
@@ -464,7 +465,7 @@ impl<const WORD_MODE: u8> CoupledWalk<'_, WORD_MODE> {
     }
 
     #[inline(always)]
-    fn word(&mut self, lane: &mut SlabLane<4096>, edge: u32) {
+    fn word(&mut self, lane: &mut SlabLane<4128>, edge: u32) {
         let code = (edge >> self.bits) as usize;
         lane.j = edge & self.mask;
         let o = usize::from(lane.off);
@@ -495,7 +496,7 @@ impl<const WORD_MODE: u8> CoupledWalk<'_, WORD_MODE> {
         self.spill_word(lane, code);
     }
 
-    fn start(&mut self, lane: &mut SlabLane<4096>) -> bool {
+    fn start(&mut self, lane: &mut SlabLane<4128>) -> bool {
         loop {
             if self.next == Self::ANCHORS || self.bad || self.steps >= self.m {
                 self.bad |= self.next < Self::ANCHORS;
@@ -514,7 +515,7 @@ impl<const WORD_MODE: u8> CoupledWalk<'_, WORD_MODE> {
     }
 
     #[inline(always)]
-    fn hit(&mut self, lane: &mut SlabLane<4096>) -> bool {
+    fn hit(&mut self, lane: &mut SlabLane<4128>) -> bool {
         if self.edges[lane.j as usize] & TAG == 0 {
             return false;
         }
@@ -534,7 +535,7 @@ impl<const WORD_MODE: u8> CoupledWalk<'_, WORD_MODE> {
     }
 
     #[inline(never)]
-    fn run<const K: usize>(&mut self, lanes: &mut [SlabLane<4096>]) -> bool {
+    fn run<const K: usize>(&mut self, lanes: &mut [SlabLane<4128>]) -> bool {
         let lanes = &mut lanes[..K];
         let edges = self.edges;
         let spelling = self.words.spelling;
@@ -731,7 +732,7 @@ pub fn walk_coupled4<const WORD_MODE: u8>(
     n: usize,
     mark: u32,
     bits: u32,
-    arena: &mut SlabArena<4096>,
+    arena: &mut SlabArena<4096, 4128>,
     out: &mut Vec<u8>,
 ) {
     let m = edges.len();
@@ -744,7 +745,7 @@ pub fn walk_coupled4<const WORD_MODE: u8>(
     }
     arena.reset();
     out.clear();
-    let mut active: Vec<SlabLane<4096>> = Vec::with_capacity(4);
+    let mut active: Vec<SlabLane<4128>> = Vec::with_capacity(4);
     for _ in 0..4 {
         active.push(SlabLane {
             slab: arena.take_slab(),
@@ -812,7 +813,7 @@ pub fn walk_coupled4<const WORD_MODE: u8>(
         arena.return_slab(lane.slab);
     }
 
-    let assembled = ok && assemble_slabs::<16, 4096>(arena, &anchors, &ends, &tail_span, n, out);
+    let assembled = ok && assemble_slabs::<16, 4096, 4128>(arena, &anchors, &ends, &tail_span, n, out);
     for &a in &anchors {
         edges[a as usize] &= !TAG;
     }
@@ -953,7 +954,7 @@ struct ChunkWalk<'a, const WORD_MODE: u8> {
     words: WordsView<'a>,
     bits: u32,
     mask: u32,
-    arena: &'a mut SlabArena<2048>,
+    arena: &'a mut SlabArena<2048, 2080>,
     out: &'a mut Vec<u8>,
     n: usize,
     steps: usize,
@@ -971,7 +972,7 @@ impl<const WORD_MODE: u8> ChunkWalk<'_, WORD_MODE> {
 
     #[cold]
     #[inline(never)]
-    fn flush_full_chunk(&mut self, lane: &mut SlabLane<2048>) -> bool {
+    fn flush_full_chunk(&mut self, lane: &mut SlabLane<2080>) -> bool {
         if self.out.len() + Self::SLAB > self.n || self.arena.chunk_seg.len() >= u16::MAX as usize
         {
             self.bad = true;
@@ -986,7 +987,7 @@ impl<const WORD_MODE: u8> ChunkWalk<'_, WORD_MODE> {
 
     #[cold]
     #[inline(never)]
-    fn spill_word(&mut self, lane: &mut SlabLane<2048>, code: usize) {
+    fn spill_word(&mut self, lane: &mut SlabLane<2080>, code: usize) {
         let mut word = self.words.word_slice(WORD_MODE, code);
         loop {
             let o = usize::from(lane.off);
@@ -1005,7 +1006,7 @@ impl<const WORD_MODE: u8> ChunkWalk<'_, WORD_MODE> {
     }
 
     #[inline(always)]
-    fn spell_batch(&mut self, lane: &mut SlabLane<2048>, mut rem: &[u16]) {
+    fn spell_batch(&mut self, lane: &mut SlabLane<2080>, mut rem: &[u16]) {
         let mut o = usize::from(lane.off);
         while !rem.is_empty() {
             let done = spell_slab_leaf::<WORD_MODE, 2048>(rem, self.words, &mut *lane.slab, &mut o);
@@ -1032,7 +1033,7 @@ impl<const WORD_MODE: u8> ChunkWalk<'_, WORD_MODE> {
         }
     }
 
-    fn start(&mut self, lane: &mut SlabLane<2048>) -> bool {
+    fn start(&mut self, lane: &mut SlabLane<2080>) -> bool {
         loop {
             if self.next == Self::ANCHORS || self.bad || self.steps >= self.m {
                 self.bad |= self.next < Self::ANCHORS;
@@ -1053,7 +1054,7 @@ impl<const WORD_MODE: u8> ChunkWalk<'_, WORD_MODE> {
     }
 
     #[inline(always)]
-    fn hit(&mut self, lane: &mut SlabLane<2048>) -> bool {
+    fn hit(&mut self, lane: &mut SlabLane<2080>) -> bool {
         if self.edges[lane.j as usize] & TAG == 0 {
             return false;
         }
@@ -1099,7 +1100,7 @@ impl<const WORD_MODE: u8> ChunkWalk<'_, WORD_MODE> {
     #[inline(never)]
     fn run_decoupled<const K: usize, const B: usize>(
         &mut self,
-        lanes: &mut [SlabLane<2048>],
+        lanes: &mut [SlabLane<2080>],
         codes_buf: &mut [u16],
     ) -> bool {
         let lanes = &mut lanes[..K];
@@ -1161,7 +1162,7 @@ pub fn walk_chunk8<const WORD_MODE: u8>(
     n: usize,
     mark: u32,
     bits: u32,
-    arena: &mut ChunkArena<2048>,
+    arena: &mut ChunkArena<2048, 2080>,
     out: &mut Vec<u8>,
 ) {
     const K_MAX: usize = 8;
@@ -1179,7 +1180,7 @@ pub fn walk_chunk8<const WORD_MODE: u8>(
         arena.codes.resize(K_MAX * B, 0);
     }
     out.clear();
-    let mut active: Vec<SlabLane<2048>> = Vec::with_capacity(K_MAX);
+    let mut active: Vec<SlabLane<2080>> = Vec::with_capacity(K_MAX);
     for _ in 0..K_MAX {
         active.push(SlabLane {
             slab: arena.slab_arena.take_slab(),
@@ -1252,7 +1253,7 @@ pub fn walk_chunk8<const WORD_MODE: u8>(
     }
 
     let assembled = ok
-        && assemble_slabs::<32, 2048>(&mut arena.slab_arena, &anchors, &ends, &tail_span, n, out);
+        && assemble_slabs::<32, 2048, 2080>(&mut arena.slab_arena, &anchors, &ends, &tail_span, n, out);
     for &a in &anchors {
         edges[a as usize] &= !TAG;
     }

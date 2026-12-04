@@ -204,13 +204,14 @@ mod tests {
         let raw = synthetic_boundary_payload();
         let valid = bzip2_compress(&raw);
 
-        let mut cases: Vec<(&str, Vec<u8>)> = Vec::new();
-        cases.push(("empty", Vec::new()));
-        cases.push(("bad_magic", b"NOT_BZIP2_DATA".to_vec()));
-        cases.push(("bad_level", b"BZh0".to_vec()));
-        cases.push(("truncated_hdr", valid[..10].to_vec()));
-        cases.push(("truncated_mid", valid[..valid.len() / 2].to_vec()));
-        cases.push(("truncated_end", valid[..valid.len() - 4].to_vec()));
+        let mut cases: Vec<(&str, Vec<u8>)> = vec![
+            ("empty", Vec::new()),
+            ("bad_magic", b"NOT_BZIP2_DATA".to_vec()),
+            ("bad_level", b"BZh0".to_vec()),
+            ("truncated_hdr", valid[..10].to_vec()),
+            ("truncated_mid", valid[..valid.len() / 2].to_vec()),
+            ("truncated_end", valid[..valid.len() - 4].to_vec()),
+        ];
         let mut corrupt_crc = valid.clone();
         let last = corrupt_crc.len() - 1;
         corrupt_crc[last] ^= 0xFF;

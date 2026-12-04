@@ -21,6 +21,7 @@
 //! arrays and `std::cell::Cell`).
 
 #![forbid(unsafe_code)]
+#![allow(clippy::chunks_exact_to_as_chunks, clippy::manual_is_multiple_of)]
 
 use std::cell::Cell;
 
@@ -28,14 +29,6 @@ use std::cell::Cell;
 pub(super) const CHUNK: usize = 512;
 /// Power-of-2 chunk stride (ranks) on the shipped path
 pub(super) const STRIDE: usize = 512;
-/// Usable ranks per chunk on the `mtf-fold` path: leaves 16 guard ranks (32 B) at the end of each
-/// `2 * FOLD_STRIDE` byte chunk so any `w <= 16` thin run with `f + w <= FOLD_CHUNK` writes 32 B
-/// safely inside the chunk without hitting `push_slow` (0 overflow chunks on Wikidata)
-#[cfg(feature = "mtf-fold")]
-pub(super) const FOLD_CHUNK: usize = 1008;
-/// Power-of-2 chunk stride (ranks) on the `mtf-fold` path
-#[cfg(feature = "mtf-fold")]
-pub(super) const FOLD_STRIDE: usize = 1024;
 /// No chunk
 const NONE: u32 = u32::MAX;
 /// Ranks an epoch holds
@@ -60,8 +53,7 @@ pub(super) struct Spill {
 }
 
 impl Spill {
-    /// (test only) the scratch it keeps, in bytes
-    #[cfg(test)]
+    /// The scratch it keeps, in bytes
     pub(super) fn scratch(&self) -> usize {
         4 * self.next.capacity() + self.ovf.capacity() + 1024 * self.cuts.capacity()
     }
@@ -187,36 +179,6 @@ impl<'a, const C: usize, const STRIDE: usize> QueuesOf<'a, C, STRIDE> {
         }
     }
 
-    /// Guard-zone `push` for thin runs (`1 <= w <= 16`) inside `mtf-fold`'s batch flush loop.
-    /// Because `OVF_BIT` is set in `fill[a]` before the first chunk and on overflow chunks,
-    /// `f.wrapping_add(w) <= C` proves `f < C < OVF_BIT`, `tails[a] < in_out`, and `f + 16 <= STRIDE`
-    /// in a single unsigned compare. When `NO_EPOCH` is true, the caller proved the entire batch
-    /// cannot reach an epoch boundary, eliminating the epoch check as well.
-    #[cfg(feature = "mtf-fold")]
-    #[inline(always)]
-    pub(super) fn push_thin_fast<const NO_EPOCH: bool>(
-        &mut self,
-        a: usize,
-        m: u32,
-        w: u32,
-        thin: &[u32; 256],
-    ) {
-        debug_assert!(Self::HAS_GUARD && w <= 16);
-        let f = self.fill[a];
-        let next_f = f.wrapping_add(w);
-        let epoch_ok = NO_EPOCH || ((m & (EPOCH - 1)) + w < EPOCH);
-        if next_f <= C as u32 && epoch_ok {
-            let at = self.tails[a] as usize * Self::BYTES + 2 * (f as usize);
-            let lo = m as u16;
-            let iota: [u16; 16] = std::array::from_fn(|i| lo.wrapping_add(i as u16));
-            for (d, v) in self.out[at..at + 32].chunks_exact_mut(2).zip(iota) {
-                d.copy_from_slice(&v.to_le_bytes());
-            }
-            self.fill[a] = next_f;
-        } else {
-            self.push_slow(a, m, w, thin);
-        }
-    }
 
     /// `push` across a chunk's end or an epoch's, into an overflow chunk, or of more than 16
     /// ranks (a limit above 16, in the tests): rank by rank. Past the queues' `limit` it sets
@@ -830,7 +792,6 @@ pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
 }
 
 /// Shipped reader (`CHUNK` usable ranks per `2 * STRIDE` byte chunk)
-#[cfg(test)]
 pub(super) type Reader<'a> = ReaderOf<'a, CHUNK, STRIDE>;
 
 impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {

@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-mibz2 = { path = "../../.." }
+mibz2 = { path = "../../..", features = ["moonshot"] }
 
 [profile.release]
 codegen-units = 1
