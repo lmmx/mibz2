@@ -70,6 +70,18 @@ pub const ARMS: &[(&str, ArmKind)] = &[
         "V5_composed_privoutq",
         ArmKind::LocalL3(OpenConfig::V5_COMPOSED_PRIVOUTQ),
     ),
+    (
+        "V6_aos6_p32_dt",
+        ArmKind::LocalL3(OpenConfig::V6_AOS6_P32_DT),
+    ),
+    (
+        "V7_aos6_p32_dt_smartoutq",
+        ArmKind::LocalL3(OpenConfig::V7_AOS6_P32_DT_SMARTOUTQ),
+    ),
+    (
+        "V8_aos4_p32_dt_smartoutq",
+        ArmKind::LocalL3(OpenConfig::V8_AOS4_P32_DT_SMARTOUTQ),
+    ),
 ];
 
 pub const PROTOCOL_ARMS: &[&str] = &[

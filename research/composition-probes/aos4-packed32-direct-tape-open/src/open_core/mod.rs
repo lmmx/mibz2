@@ -37,8 +37,12 @@ pub enum BuildMode {
     Eager2391,
     /// Deferred Open-only `OutQ16` init (`C2_defoutq`), clearing `out` on pool recycle.
     DeferredOutq,
-    /// Zero-extra-heap recycled-slot `out` retention (`V6c_out_nomemset`): skips per-block `memset(0)`.
+    /// Zero-extra-heap recycled-slot `out` retention (`V6c_out_nomemset`): skips `.clear()` on recycle.
     NoClearOutq,
+    /// Stage-2 refinement (`0 B` extra heap): `NoClearOutq` with `460 KiB` resize floor (eliminates
+    /// per-block `memset(0)` on `460..900 KiB` tail when recycled `out` already covers typical Open
+    /// `OutQ16` demand, spilling only rare oversized chunks into persistent `self.spill`).
+    NoClearOutqSmart,
     /// Worker-private persistent zero-memset `outq_buf` (`V6_priv_hot_outq`).
     PrivHotOutq,
 }
@@ -56,7 +60,12 @@ impl BuildMode {
 
     #[inline]
     pub const fn skips_slot_clear(self) -> bool {
-        matches!(self, BuildMode::NoClearOutq)
+        matches!(self, BuildMode::NoClearOutq | BuildMode::NoClearOutqSmart)
+    }
+
+    #[inline]
+    pub const fn is_smart_outq_floor(self) -> bool {
+        matches!(self, BuildMode::NoClearOutqSmart)
     }
 }
 
@@ -65,6 +74,8 @@ pub enum EndpointMode {
     PackedNarrow,
     OverlaidSoa,
     OverlaidAos6,
+    /// Stage-2 refinement: 24B `Aos6` (zero bit-packing Ir tax) direct `PackedWord32`, no `pairs` cache.
+    OverlaidAos6Packed32NoPairs,
     /// M1a only: 16B cache-line-aligned `Aos4` (`[u32; 4]`) emitting `inline16` + `lens`.
     OverlaidAos4Inline16,
     /// M1a + M1b: 16B `Aos4` emitting `PackedWord32` (`[u8; 32]`) directly (with `pairs` cache).
@@ -79,6 +90,7 @@ impl EndpointMode {
             EndpointMode::PackedNarrow => "E0",
             EndpointMode::OverlaidSoa => "E2",
             EndpointMode::OverlaidAos6 => "Aos6",
+            EndpointMode::OverlaidAos6Packed32NoPairs => "Aos6P32NoP",
             EndpointMode::OverlaidAos4Inline16 => "Aos4Inl16",
             EndpointMode::OverlaidAos4Packed32 => "Aos4P32",
             EndpointMode::OverlaidAos4Packed32NoPairs => "Aos4P32NoP",
@@ -89,7 +101,9 @@ impl EndpointMode {
     pub const fn is_direct_p32(self) -> bool {
         matches!(
             self,
-            EndpointMode::OverlaidAos4Packed32 | EndpointMode::OverlaidAos4Packed32NoPairs
+            EndpointMode::OverlaidAos6Packed32NoPairs
+                | EndpointMode::OverlaidAos4Packed32
+                | EndpointMode::OverlaidAos4Packed32NoPairs
         )
     }
 }
@@ -190,6 +204,36 @@ impl OpenConfig {
         limit: 16,
         slot8: true,
         build: BuildMode::PrivHotOutq,
+        endpoint: EndpointMode::OverlaidAos4Packed32NoPairs,
+        walk: WalkMode::W4,
+        cycle_walk: Some(CycleWalkMode::DIRECT_TAPE_DIRECT_P32),
+    };
+
+    /// Stage-2 refinement A: `Aos6` direct `PackedWord32` NoPairs + `DirectTapeChase` + `NoClearOutq`.
+    pub const V6_AOS6_P32_DT: Self = Self {
+        limit: 16,
+        slot8: true,
+        build: BuildMode::NoClearOutq,
+        endpoint: EndpointMode::OverlaidAos6Packed32NoPairs,
+        walk: WalkMode::W4,
+        cycle_walk: Some(CycleWalkMode::DIRECT_TAPE_DIRECT_P32),
+    };
+
+    /// Stage-2 refinement B1: `Aos6` direct `PackedWord32` NoPairs + `DirectTapeChase` + `NoClearOutqSmart` (`460 KiB` floor, `0 B` extra heap).
+    pub const V7_AOS6_P32_DT_SMARTOUTQ: Self = Self {
+        limit: 16,
+        slot8: true,
+        build: BuildMode::NoClearOutqSmart,
+        endpoint: EndpointMode::OverlaidAos6Packed32NoPairs,
+        walk: WalkMode::W4,
+        cycle_walk: Some(CycleWalkMode::DIRECT_TAPE_DIRECT_P32),
+    };
+
+    /// Stage-2 refinement B2: `Aos4` direct `PackedWord32` NoPairs + `DirectTapeChase` + `NoClearOutqSmart` (`460 KiB` floor, `0 B` extra heap).
+    pub const V8_AOS4_P32_DT_SMARTOUTQ: Self = Self {
+        limit: 16,
+        slot8: true,
+        build: BuildMode::NoClearOutqSmart,
         endpoint: EndpointMode::OverlaidAos4Packed32NoPairs,
         walk: WalkMode::W4,
         cycle_walk: Some(CycleWalkMode::DIRECT_TAPE_DIRECT_P32),
@@ -947,27 +991,35 @@ pub struct StreamParts<'a> {
 
 /// Deferred `Slot4 OutQ16` parts: does NOT touch/resize `out` until promoted to Open.
 /// When backed by retained `NoClearOutq` slots or persistent worker-private `Kernel.outq_buf`,
-/// `len >= bound + INLINE` already holds after the first Open block, eliminating per-block
-/// `memset(0)` completely.
+/// `len >= min_need` already holds after the first Open block, eliminating per-block `memset(0)`.
 pub struct DeferredStreamParts<'a> {
     out: &'a mut Vec<u8>,
     bound: usize,
+    smart_cap: bool,
     spill: &'a mut outq::Spill,
     edges: &'a mut Vec<u32>,
 }
 
+const SMART_OUTQ_FLOOR: usize = 460 * 1024;
+
 impl<'a> DeferredStreamParts<'a> {
     pub fn materialize(self) -> StreamParts<'a> {
-        let need = self.bound + INLINE;
-        if self.out.len() < need {
+        let full = self.bound + INLINE;
+        let min_need = if self.smart_cap {
+            full.min(SMART_OUTQ_FLOOR)
+        } else {
+            full
+        };
+        if self.out.len() < min_need {
             let room = self.bound + self.bound / 16 + 64;
             if self.out.capacity() < room {
                 self.out.reserve_exact(room - self.out.len());
             }
-            self.out.resize(need, 0);
+            self.out.resize(min_need, 0);
         }
+        let slice_len = self.out.len().min(full);
         StreamParts {
-            out: &mut self.out[..need],
+            out: &mut self.out[..slice_len],
             spill: self.spill,
             edges: self.edges,
         }
@@ -1010,10 +1062,12 @@ impl Kernel {
         &'a mut self,
         out: &'a mut Vec<u8>,
         bound: usize,
+        smart_cap: bool,
     ) -> DeferredStreamParts<'a> {
         DeferredStreamParts {
             out,
             bound,
+            smart_cap,
             spill: &mut self.spill,
             edges: &mut self.edges,
         }
@@ -1024,6 +1078,7 @@ impl Kernel {
         DeferredStreamParts {
             out: &mut self.outq_buf,
             bound,
+            smart_cap: false,
             spill: &mut self.spill,
             edges: &mut self.edges,
         }
@@ -1039,7 +1094,8 @@ impl Kernel {
         cfg: OpenConfig,
     ) -> StreamPass<'a> {
         let parts = if cfg.build.is_deferred() {
-            self.deferred_stream_parts(out, bound).materialize()
+            self.deferred_stream_parts(out, bound, cfg.build.is_smart_outq_floor())
+                .materialize()
         } else {
             self.stream_parts(out, bound)
         };
@@ -1471,9 +1527,9 @@ impl Kernel {
         let mut write = starts(thick);
         let need = match cfg.endpoint {
             EndpointMode::PackedNarrow => self.arena_words(ns, m as usize),
-            EndpointMode::OverlaidSoa | EndpointMode::OverlaidAos6 => {
-                self.arena_words_soa(ns, m as usize)
-            }
+            EndpointMode::OverlaidSoa
+            | EndpointMode::OverlaidAos6
+            | EndpointMode::OverlaidAos6Packed32NoPairs => self.arena_words_soa(ns, m as usize),
             EndpointMode::OverlaidAos4Inline16
             | EndpointMode::OverlaidAos4Packed32
             | EndpointMode::OverlaidAos4Packed32NoPairs => self.arena_words_aos4(ns, m as usize),
@@ -1513,6 +1569,9 @@ impl Kernel {
             }
             EndpointMode::OverlaidSoa => self.induced_soa_overlay(ns, n, m, &thin),
             EndpointMode::OverlaidAos6 => self.induced_aos6_overlay(ns, n, m, &thin),
+            EndpointMode::OverlaidAos6Packed32NoPairs => {
+                self.induced_aos6_packed32_nopairs(ns, n, m, &thin)
+            }
             EndpointMode::OverlaidAos4Inline16 => self.induced_aos4_overlay(ns, n, m, &thin),
             EndpointMode::OverlaidAos4Packed32 => {
                 self.induced_aos4_packed32::<true>(ns, n, m, &thin)

@@ -133,7 +133,11 @@ impl FusedWorker {
             let parts = if cfg.build.is_priv_outq() {
                 StreamPartsKind::Deferred(self.open.deferred_private_outq_parts(bound))
             } else if cfg.build.is_deferred() {
-                StreamPartsKind::Deferred(self.open.deferred_stream_parts(out, bound))
+                StreamPartsKind::Deferred(self.open.deferred_stream_parts(
+                    out,
+                    bound,
+                    cfg.build.is_smart_outq_floor(),
+                ))
             } else {
                 StreamPartsKind::Eager(self.open.stream_parts(out, bound))
             };
@@ -364,7 +368,8 @@ impl FusedWorker {
         let bound = 100_000 * level as usize;
         let peek_p = peek_orig_ptr(data, start_bit);
         let (meta, finished) = {
-            let parts = StreamPartsKind::Deferred(self.open.deferred_stream_parts(out, bound));
+            let parts =
+                StreamPartsKind::Deferred(self.open.deferred_stream_parts(out, bound, false));
             let mut sink = StreamOpenSink::new(&mut self.v2, parts, peek_p, cfg);
             let item = read_item_fused(data, start_bit, level, &mut self.scan, &mut sink)?;
             let meta = match item {

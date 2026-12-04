@@ -1898,7 +1898,290 @@ mod aos6_overlay {
         }
     }
 
+    impl AosElim<'_> {
+        #[inline(always)]
+        fn expand_short31(&self, word: u32, stack: &mut Vec<u32>, dst: &mut [u8; 32]) -> usize {
+            stack.clear();
+            stack.push(word);
+            let mut pos = 0usize;
+            while let Some(id) = stack.pop() {
+                if id <= 256 {
+                    dst[pos] = (id - 1) as u8;
+                    pos += 1;
+                } else {
+                    let rule = self.rules[(id - 257) as usize];
+                    let tag = rule[3];
+                    if tag >> 28 == 0 {
+                        let bytes = (u128::from(rule[0])
+                            | (u128::from(rule[1]) << 32)
+                            | (u128::from(rule[2]) << 64)
+                            | (u128::from(tag & 0x00ff_ffff) << 96))
+                            .to_le_bytes();
+                        let rlen = (tag >> 24) as usize;
+                        dst[pos..pos + rlen].copy_from_slice(&bytes[..rlen]);
+                        pos += rlen;
+                    } else {
+                        stack.push(rule[1]);
+                        stack.push(rule[0]);
+                    }
+                }
+            }
+            pos
+        }
+
+        #[inline(always)]
+        fn inline_word32(
+            &mut self,
+            word: u32,
+            byte: u8,
+            stack: &mut Vec<u32>,
+            spelling: &mut Vec<u8>,
+        ) -> [u8; 32] {
+            let id = word & ID_MASK;
+            let height = (word >> ID_BITS) as usize;
+            if height < INLINE {
+                let mut entry = [0u8; 32];
+                entry[..16].copy_from_slice(&self.short_payload(id).to_le_bytes());
+                entry[height] = byte;
+                entry[31] = (height + 1) as u8;
+                entry
+            } else if height < 31 {
+                let mut entry = [0u8; 32];
+                let pos = self.expand_short31(id, stack, &mut entry);
+                debug_assert_eq!(pos, height);
+                entry[pos] = byte;
+                entry[31] = (pos + 1) as u8;
+                entry
+            } else {
+                let start = spelling.len() as u32;
+                self.append(id, stack, spelling);
+                spelling.push(byte);
+                super::super::long_slot32(start, spelling.len() as u32)
+            }
+        }
+    }
+
+    #[inline(always)]
+    fn spelling_hash32_aos6(entry: &[u8; 32], len: u8, bytes: &[u8]) -> u64 {
+        let (low, high, middle) = if len == LONG {
+            let part = |i: usize| u64::from_le_bytes(bytes[i..i + 8].try_into().unwrap());
+            (part(0), part(bytes.len() - 8), part(bytes.len() / 2 - 4))
+        } else if len <= 16 {
+            let low = u64::from_le_bytes(entry[0..8].try_into().unwrap());
+            let high = u64::from_le_bytes(entry[8..16].try_into().unwrap());
+            (low, high, 0)
+        } else {
+            let low = u64::from_le_bytes(entry[0..8].try_into().unwrap());
+            let mid = u64::from_le_bytes(entry[8..16].try_into().unwrap())
+                ^ u64::from_le_bytes(entry[16..24].try_into().unwrap());
+            let high = u64::from_le_bytes(entry[24..32].try_into().unwrap());
+            (low, high, mid)
+        };
+        let h = low.wrapping_mul(0xBF58_476D_1CE4_E5B9)
+            ^ high.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
+            ^ middle.wrapping_mul(0xD6E8_FEB8_6659_FD93)
+            ^ (bytes.len() as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        h ^ (h >> 30)
+    }
+
+    struct Aos6Dict32<'a> {
+        contents: &'a mut [u32],
+        words32: &'a mut Vec<[u8; 32]>,
+        spelling: &'a mut Vec<u8>,
+        stack: &'a mut Vec<u32>,
+    }
+
+    impl Aos6Dict32<'_> {
+        #[inline(always)]
+        fn code(&mut self, e: &mut AosElim<'_>, handle: u32, byte: u8) -> u32 {
+            if handle == 0 {
+                return u32::from(byte);
+            }
+            let id = handle & ID_MASK;
+            let start = self.spelling.len();
+            let is_long = (handle >> ID_BITS) >= 31;
+            let memoized = is_long && e.rules[(id - 257) as usize][3] != u32::MAX;
+            let entry = e.inline_word32(handle, byte, self.stack, self.spelling);
+            let len = entry[31];
+            if self.contents.is_empty() {
+                let code = self.words32.len() as u32;
+                self.words32.push(entry);
+                return code;
+            }
+            let bytes = if len == LONG {
+                &self.spelling[start..]
+            } else {
+                &entry[..len as usize]
+            };
+            let index =
+                spelling_hash32_aos6(&entry, len, bytes) as usize & (self.contents.len() - 1);
+            let old = self.contents[index] as usize;
+            let same = old != 0
+                && if len == LONG {
+                    self.words32[old][31] == LONG
+                        && super::super::long_word32(&self.words32[old], self.spelling) == bytes
+                } else {
+                    self.words32[old] == entry
+                };
+            if same {
+                if len == LONG {
+                    if memoized {
+                        self.spelling.truncate(start);
+                    } else {
+                        self.spelling.pop();
+                    }
+                }
+                old as u32
+            } else {
+                let code = self.words32.len() as u32;
+                self.words32.push(entry);
+                self.contents[index] = code;
+                code
+            }
+        }
+    }
+
     impl Kernel {
+        /// Stage-2 refinement: `Aos6` (`[u32; 6]`, zero bit-packing Ir tax) with direct
+        /// `PackedWord32` dictionary emission and no 1.06%-hit `pairs` cache.
+        #[inline(never)]
+        pub(in super::super) fn induced_aos6_packed32_nopairs(
+            &mut self,
+            ns: usize,
+            n: u32,
+            m: u32,
+            thin: &[u32; 256],
+        ) -> [usize; 256] {
+            let most = Self::nodes_most(ns);
+            let nodes_words = 6 * most;
+            let Kernel {
+                endpoint,
+                bands,
+                spelling,
+                edges,
+                words32,
+                ..
+            } = self;
+            assert!(edges.len() >= 4 * ns + nodes_words);
+            let (hdr, arena) = edges.split_at_mut(4 * ns);
+            let (strips_raw, image_order) = hdr.split_at_mut(3 * ns);
+            let mut e = AosElim::from_arena(arena, most, 0, 0);
+            e.node(0, 0);
+            let mut widest = 0u32;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                e.node(s.width, literal(s.byte));
+                widest = widest.max(s.width);
+            }
+            let (mut term0, mut term1) = ((0u32, 0u32), (0u32, 0u32));
+            let (mut ord0, mut ord1) = ((0u32, 0u32), (0u32, 0u32));
+            let mut x = 0u32;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                if x < s.from {
+                    widest = widest.max(s.from - x);
+                    let id = e.node(s.from - x, 0);
+                    e.append0(&mut ord0, id);
+                    e.append1(&mut term1, id);
+                }
+                e.append0(&mut ord0, i as u32 + 1);
+                x = s.from + s.width;
+            }
+            if x < n {
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
+                e.append0(&mut ord0, id);
+                e.append1(&mut term1, id);
+            }
+            x = 0;
+            for &i in image_order.iter() {
+                let idx = i as usize;
+                let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
+                if x < s.to {
+                    widest = widest.max(s.to - x);
+                    let id = e.node(s.to - x, 0);
+                    e.append1(&mut ord1, id);
+                    e.append0(&mut term0, id);
+                }
+                e.append1(&mut ord1, i + 1);
+                x = s.to + s.width;
+            }
+            if x < n {
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
+                e.append1(&mut ord1, id);
+                e.append0(&mut term0, id);
+            }
+            e.close0(term0, ord0);
+            e.close1(term1, ord1);
+
+            let mut remaining = n;
+            let spirals = widest > CERTIFIED_WIDTH;
+            while !if spirals {
+                e.eliminate::<true>(&mut remaining)
+            } else {
+                e.eliminate::<false>(&mut remaining)
+            } {
+                let (top, len) = (e.top, e.len);
+                let need_rules = if spirals { SPIRAL_RULES } else { 1 };
+                grow(edges, 4 * ns + nodes_words + (top + need_rules) * RULE);
+                e = AosElim::from_arena(&mut edges[4 * ns..], most, top, len);
+            }
+
+            e.assign_bottom(m);
+            const CONTENT_WORDS: usize = 4096;
+            let (top, len) = (e.top, e.len);
+            let live_len = nodes_words + top * RULE;
+            let (header, arena) = edges.split_at_mut(4 * ns);
+            let (live, tail) = arena.split_at_mut(live_len);
+            let cache = if header.len() >= CONTENT_WORDS {
+                header
+            } else {
+                tail
+            };
+            let contents = if cache.len() >= CONTENT_WORDS {
+                cache[..CONTENT_WORDS].fill(0);
+                &mut cache[..CONTENT_WORDS]
+            } else {
+                &mut [][..]
+            };
+            let mut e = AosElim::from_arena(live, most, top, len);
+            super::super::begin_packed32(if n >= 65_536 { 1536 } else { 0 }, words32);
+            let mut dictionary = Aos6Dict32 {
+                contents,
+                words32,
+                spelling,
+                stack: &mut endpoint.stack,
+            };
+            let mut cursors = [0usize; 256];
+            let mut id = e.nodes[0][N0] as usize;
+            let mut in_node = 0u32;
+            let mut k = 0u32;
+            for (a, &thin_a) in thin.iter().enumerate() {
+                cursors[a] = bands.len();
+                let end = k + thin_a;
+                while k < end {
+                    let nd = e.nodes[id];
+                    let node_width = nd[WD];
+                    let node_word = nd[WR];
+                    let width = (end - k).min(node_width - in_node);
+                    assert!(width > 0);
+                    let dst = nd[P1] + in_node;
+                    let code = dictionary.code(&mut e, node_word, a as u8);
+                    bands.push(Band::new(k + width, dst, code));
+                    in_node += width;
+                    k += width;
+                    if in_node == node_width {
+                        id = nd[N0] as usize;
+                        in_node = 0;
+                    }
+                }
+            }
+            assert_eq!(id, 0);
+            spelling.extend_from_slice(&[0u8; 32]);
+            cursors
+        }
+
         #[inline(never)]
         pub(in super::super) fn induced_aos6_overlay(
             &mut self,
