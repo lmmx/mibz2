@@ -5,11 +5,11 @@
   "custodian": "96588cf203923450",
   "custody_deadline": "2026-12-04T11:53:00Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 1 (PR #2482 review preference). 11:00Z: peer unchanged, idle awaiting owner decisions (integration reserved by card needs_louis; fix-branch push refused; patch unpreserved, incident 2026-12-04T101500Z-2de0e7.md). native archives=0; verified terminal retirements=0; outstanding custody=1 (blocked on owner); next ~5 min wakeup armed; no refill.",
+  "reason": "Preference swarm, owner bound 1 (PR #2482 review preference). 11:06Z: peer unchanged, idle awaiting owner decisions (integration reserved by card needs_louis; fix-branch push refused; patch unpreserved, incident 2026-12-04T101500Z-2de0e7.md). native archives=0; verified terminal retirements=0; outstanding custody=1 (blocked on owner); next ~5 min wakeup armed; no refill.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-04T09:53:00Z",
   "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-04T11:00:46Z"
+  "updated_at": "2026-12-04T11:06:46Z"
 }
