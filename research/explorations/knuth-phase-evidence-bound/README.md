@@ -100,6 +100,16 @@ run-heavy guards, where the shipped `memset` and PCLMULQDQ fold are already chea
 
 ## How operative the Knuth inventory is for this decoder (pinned `ad101d65`)
 
+**Relation to the census in #2492** (`research/explorations/knuth-fascicle-operativity/`,
+merged while this record was in review). That independent census of all 350 concepts reaches
+the same scope deficiency (its D1), the same absence of interval exchanges (D4) and of
+carry-less CRC (D5). It also kills the table-free sideways-addition code-length probe. Read
+that census for the full concept-by-concept map. This record adds two things the census does
+not have. First, a source-coding deficiency (Kraft equality, implied-model likelihood) that
+blocked a concrete theorem until it was derived independently. Second, the exact null for the
+`x^(8m) mod p` RLE1-run composition, which is the operative pf1a CRC material carried one step
+further. The table below is kept as written, as this investigation's own station-level reading.
+
 Operative here means the record holds the formula, algorithm or theorem itself, not only a
 locator.
 
