@@ -5,11 +5,11 @@
   "custodian": "20a51946ec3de52e",
   "custody_deadline": "2026-12-04T17:56:48Z",
   "mode": "swarm",
-  "reason": "17:10Z checkpoint: unchanged. 1 peer idle with its own background CI watch on PR #2497 (9ed7e30f, conflicted on frontier/dead-ends.tsv; incident 2026-12-04T170330Z-bf8f40); hold live. native archives=7; verified terminal retirements=0; outstanding custody=1. Custody deadline 17:56:48Z; no refill.",
+  "reason": "17:16Z checkpoint: unchanged; 1 peer idle with own background CI watch on conflicted PR #2497 (incident 2026-12-04T170330Z-bf8f40); hold live. native archives=7; verified terminal retirements=0; outstanding custody=1. Custody deadline 17:56:48Z; no refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-04T15:56:48Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-04T17:09:30Z"
+  "updated_at": "2026-12-04T17:15:43Z"
 }
