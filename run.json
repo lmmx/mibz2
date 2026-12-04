@@ -5,11 +5,11 @@
   "custodian": "678c6395dde4f2fa",
   "custody_deadline": "2026-12-04T17:28:56Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2, master 1f1083a0; shared preference: independent substantive decoder research building on today's completed composition investigations, including independent B5 review of PR #2490 where eligible; respect Podman deployment boundary and physical experimentation authority; no discretionary harness infrastructure development). Peer 1 launched for own-clone preflight; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "pref swarm 2 (owner bound 2, swarm_size 80, master 1f1083a0; shared preference: independent substantive decoder research building on today's completed composition investigations, including independent B5 review of PR #2490 where eligible; respect Podman deployment boundary and physical experimentation authority; no discretionary harness infrastructure development). Peer 1 own-clone preflight verified (isolated single-worktree clone at 1f1083a0, distinct frontier-instance, observable lifecycle); Peer 2 admitted in its own clone. 2 requested, 2 started, 0 refused; no refill or successor; bounded reactive join active until 17:28:56Z custody deadline. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=2.",
   "requested": 2,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-04T15:28:56Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-04T15:29:30Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-04T15:35:00Z"
 }
