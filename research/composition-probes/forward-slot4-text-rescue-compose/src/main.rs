@@ -43,8 +43,15 @@ fn bzip2_compress(raw: &[u8]) -> Vec<u8> {
         .stdout(Stdio::piped())
         .spawn()
         .expect("spawn bzip2");
-    child.stdin.take().unwrap().write_all(raw).unwrap();
-    let out = child.wait_with_output().unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let out = std::thread::scope(|s| {
+        let writer = s.spawn(move || {
+            stdin.write_all(raw).unwrap();
+        });
+        let out = child.wait_with_output().unwrap();
+        writer.join().unwrap();
+        out
+    });
     assert!(out.status.success(), "bzip2 failed");
     out.stdout
 }
