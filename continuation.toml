@@ -1,0 +1,11 @@
+action = "readback-smt"
+by = "claude-code"
+claim = "decoder-composition--cycle-tape-emitter-i9"
+critical = false
+declared_at = 1796456819
+dep = "evidence:bench-cycle-tape-emitter-i9-smt@77dd7a9e223b85065e47ac9568ad748b54a61261"
+independent = false
+key = "decoder-composition--cycle-tape-emitter-i9--readback-smt"
+next = "score.py --plan bench/cooperative/bench-cycle-tape-emitter-i9-smt.json --rule crossover; record"
+priority = 2
+state = "waiting"
