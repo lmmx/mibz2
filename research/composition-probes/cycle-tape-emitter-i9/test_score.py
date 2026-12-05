@@ -56,7 +56,19 @@ def test_regresses_and_inconclusive():
     assert out["verdicts"]["cells-workers-chunk8-split16"] == "INCONCLUSIVE"
 
 
+def test_guard_and_crossover_rules():
+    assert score.guard_verdict({1: "NEUTRAL", 4: "HARM", 10: "HARM"}, {1: 1.0, 4: 1.06, 10: 1.1}) == "GUARD-HARM at 4 threads"
+    assert score.guard_verdict({1: "WIN", 4: "NEUTRAL"}, {1: 0.95, 4: 1.06}).startswith("GUARD-PASS (point cost")
+    assert score.guard_verdict({1: "WIN"}, {1: 0.95}) == "GUARD-PASS"
+    c = {10: "WIN", 12: "NEUTRAL", 14: "HARM", 16: "HARM", 18: "HARM", 20: "HARM"}
+    assert score.crossover_verdict(c) == "HARM from 14 threads (persistent; last WIN 10)"
+    c[16] = "NEUTRAL"
+    assert "intermittent" in score.crossover_verdict(c)
+    assert score.crossover_verdict({10: "WIN", 20: "NEUTRAL"}) == "NO-HARM (last WIN 10)"
+
+
 if __name__ == "__main__":
+    test_guard_and_crossover_rules()
     test_transfers_and_crossover()
     test_aa_void()
     test_regresses_and_inconclusive()
