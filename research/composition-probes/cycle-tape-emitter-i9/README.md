@@ -184,3 +184,52 @@ geometric mean with a Student-t 95% interval on the logs.
   a thread-count gate or a smaller tape before any production assessment.
 
   Budget: 727 + 400 + 600 = 1727 s of the 2400 s ceiling.
+- 2026-12-05: **variants (e) and (b) run and read back; investigation concluded.**
+  - *Text guard* `bench-cycle-tape-emitter-i9-text/20261205T074850Z-77dd7a9e223b` at `77dd7a9e`
+    (dispatch condition held), 07:48:50Z-08:04:51Z, exit 0. Final evidence `52128b2f` (bundle
+    sha256 `67b6a146…`, checked; `--verify-bundle` accepts). `verify_grid` accepts 400 cells with
+    one output hash `fc777964fd9417b8`. Every batch settled; effort 114.0 s. A/A in band (0.999,
+    1.015, 0.979, 1.011) and vendoring control in band. **Both candidates GUARD-PASS** (`score.py
+    --rule guard`, `score-20261205T074850Z-77dd7a9e223b.json`). chunk8-split16 is 0.991 / 0.984
+    (WIN) / 1.025 / 1.022 at 1/4/10/20 threads; cycletape-packed16 is 0.991 (WIN) / 0.995 / 0.996 /
+    0.994. No interval lies above 1, and no point estimate exceeds 1.05. The walls are short
+    (about 15-24 ms), so this guard is coarse: chunk8's 10- and 20-thread points (+2.5%, +2.2%)
+    have intervals that touch 1 and are visible, not harmful.
+  - *Crossover grid* `bench-cycle-tape-emitter-i9-smt/20261205T075205Z-77dd7a9e223b` at
+    `77dd7a9e`, 07:52:05Z-08:18:16Z, exit 0. Final evidence `4f565441` (bundle sha256
+    `488f2445…`, checked; `--verify-bundle` accepts). `verify_grid` accepts 1200 cells with one
+    output hash `a8830caee5c511a6`. Every batch settled; effort 527.4 s. A/A in band at every
+    count (0.984 to 1.003) and vendoring control in band (`score.py --rule crossover`,
+    `score-20261205T075205Z-77dd7a9e223b.json`):
+
+    | threads | chunk8-split16 wall (class) | CPU | RSS | cycletape-packed16 wall (class) | CPU | RSS |
+    |---|---|---|---|---|---|---|
+    | 10 | 0.985 [0.966, 1.004] NEUTRAL | 0.964 | 0.976 | 1.013 [0.996, 1.031] NEUTRAL | 0.944 | 1.063 |
+    | 12 | 0.985 [0.969, 1.001] NEUTRAL | 0.956 | 0.978 | 1.015 [1.003, 1.027] HARM | 0.963 | 1.078 |
+    | 14 | 0.977 [0.969, 0.986] WIN | 0.961 | 0.983 | 1.034 [1.025, 1.043] HARM | 1.002 | 1.107 |
+    | 16 | 0.969 [0.962, 0.977] WIN | 0.954 | 0.976 | 1.030 [1.021, 1.040] HARM | 1.047 | 1.149 |
+    | 18 | 0.973 [0.967, 0.980] WIN | 0.930 | 0.964 | 1.039 [1.028, 1.050] HARM | 1.002 | 1.157 |
+    | 20 | 0.976 [0.968, 0.983] WIN | 0.946 | 0.978 | 1.035 [1.026, 1.045] HARM | 0.991 | 1.153 |
+
+    By the frozen rule: cycletape-packed16 is **HARM from 12 threads (persistent)**, and
+    chunk8-split16 is **NO-HARM, last WIN 20**. The 20-thread cells reproduce variant (c)'s from a
+    different attempt and pin: cycle-tape 1.035 against 1.026, chunk8 0.976 against 0.973.
+
+  **Conclusion (diagnostic, no adoption).** Inside the shipped parallel pipeline on the physical
+  i9, at equal total-thread budgets:
+  - The cycle-tape emitter's per-worker gain (10.8% at 1 thread) decays monotonically, is neutral
+    by 10 threads and is a persistent 1.5-3.9% loss from 12 threads. In that region its tape
+    raises peak RSS by 8-16% at about equal CPU. The crossover sits where workers begin sharing
+    physical cores and the tapes' footprint approaches half the 20 MiB L3 (inferred; no counters).
+  - The zero-extra-heap decoupled K=8 chunk emitter never harms on Wikidata (1-20 threads) or on
+    text (1-20). It wins 2-5% at most counts on 3-7% less CPU and up to 4% less RSS.
+
+  Implications for whoever takes up a production port (outside this investigation's scope):
+  - The chunk emitter is the transferable mechanism. It would need the ordinary B5/C6 route and the
+    shipped default policy's own grid (lazy trimmed workers), which this screen did not use.
+  - The cycle tape is viable only gated to about 8 or fewer workers, or with a much smaller tape;
+    an ungated port would regress the high-thread configurations.
+
+  Spend: 727 + 114 + 527 = 1368 s of the 2400 s ceiling. Attribution of the cycle tape's
+  single-worker gain (menu item (a)) is not pursued. With the crossover established, its value is
+  in a gated design, which belongs to a production port, not to this transfer question.
