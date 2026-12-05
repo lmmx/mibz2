@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 4,
   "attempts": 0,
   "blocked": 1,
   "custodian": "fcb2b49a2541781b",
   "custody_deadline": "2026-12-04T21:24:49Z",
   "mode": "swarm",
-  "reason": "08:08Z: second peer natively archived after completion (PR #2512 merged 1dc985e3: both lazy-kernel candidates MIXED, E1_W0 ~3.7% faster at no memory cost; C6 confirmation left as next step; hold released=true; unpushed_work=false). One peer still blocked on owner-only ready dispatch bench-u9u10-* at 79c87a32. Native archives=2; verified terminal retirements=0; outstanding custody=4. Custody bound 09:26Z.",
+  "reason": "08:20Z: two more peers natively archived after READY TO ARCHIVE, independently verified (PRs merged; holds released=true; unpushed_work=false). Fwd Slot4 parity rescue #2502: R2 (low-density gate) removes the text veto, Wikidata -9.9/-7.8/-5.7/-5.3% at 1/4/8/10T, diagnostic only. OptOpenCells LPAIR dictionary #2504/#2508/#2511/#2516: CONFIRMED ~-2% at 10/20T, ~-4% one worker, RSS +<1%, diagnostic only. Remaining: one peer awaiting its queued cycle-tape runs; one blocked on owner-only ready dispatch bench-u9u10-* at 79c87a32. Native archives=4; verified terminal retirements=0; outstanding custody=2. Custody bound 09:26Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-04T19:24:49Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-05T08:08:50Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-05T08:21:06Z"
 }
