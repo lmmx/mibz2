@@ -196,3 +196,37 @@ gap: either more rounds at that thread count, or the sibling endpoints `AOS6FP_L
   - `opt-aos6fp/ship-open` and `lpair/aos6fp` are reported, not deciding.
   - Diagnostic only. A confirmation names its next step as a root `OpenCells` endpoint port under
     the ordinary claim, followed by C6 physical adoption; nothing is adopted here.
+- 2026-12-05: v2 ready at `0cd477b7e2513d35eca180f0a653344b9a02de86` (#2511; dispatch condition held).
+- 2026-12-05: **v2 run and read back.** Attempt `bench-a6b-aos6fp-ship-i9-v2/20261205T074116Z-0cd477b7e251`,
+  6 batches interleaved with other investigations' attempts. Final evidence `911ef7d2`, bundle sha256
+  `e9ae8d2f...39ac9ea` (checked). `verify_bundle` and `verify_grid` pass: 768 runs, one hash
+  `a8830caee5c511a6` (`data/readback-v2-0cd477b7.txt`).
+
+  | T | A/A | **lpair/ship** | aos6fp/ship (reported) | lpair/aos6fp | RSS lpair/ship |
+  |---|---|---|---|---|---|
+  | 10 | 1.006 [0.994, 1.018] | **0.982 [0.970, 0.994]** 68/96 | 0.978 [0.968, 0.989] 70/96 | 1.004 [0.991, 1.017] | 1.009 |
+  | 20 | 1.007 [0.994, 1.019] | **0.981 [0.970, 0.993]** 68/96 | 0.978 [0.967, 0.988] 70/96 | 1.004 [0.992, 1.016] | 1.007 |
+
+  **Frozen v2 reading: LPAIR SHIPPED-SHAPE GAIN CONFIRMED** in both A/A-valid cells.
+- 2026-12-05: **disposition.** The investigation spent 1137.9 s of its 3600 s ceiling across
+  4 experiments and 2 + 1 + 4 + 6 = 13 batches.
+  - **The physical answer to the question.** #2484's `Aos6FastPerCh` u128 per-character
+    dictionary in the Open route's A6b endpoint transfers to the i9. As a kernel it is 4.1-4.2%
+    faster than shipped `OpenCells` at one lazy worker (0.958, 0.959 in two attempts). Under
+    shipped scheduling at 10 and 20 threads, the 8 trimmed workers on Wikidata x1, it is about 2%
+    faster with no RSS or text cost. The pre-registered LPAIR form is confirmed at 0.981-0.982. The
+    original AOS6FP form reads 0.978 over the same 96 rounds, but that is reported rather than
+    deciding, because v1 left it unresolved at 0.984 [0.968, 1.0006]. LPAIR and AOS6FP do not
+    differ (1.004 [0.991, 1.017]); ALLPAIR is no better at one worker.
+  - **Attribution.** At one worker, about a third of the probe's kernel gain is #2484's
+    reimplementation of the adapter (`opt-narrow`, -1.3% to -2.0%); the rest is the endpoint (-2.2%
+    to -2.8% matched). A port should therefore change shipped `OpenCells`' own endpoint, and it
+    should check whether the reimplementation's own saving is separable.
+  - **Method finding for every `ARM@EXE` screen.** `ab`'s native child ran 2.0-2.9% slower than a
+    probe child at 10 threads, in two attempts. Compare probe arms inside one child. The child
+    arms' in-executable A/A stayed within 0.8% throughout.
+  - **Next eligible action (outside this investigation, which makes no production edit):** port the
+    `Aos6FastPerCh(0 or 1)` u128 dictionary into root `src/open` (shipped `OpenCells`' endpoint)
+    under its ordinary claim, with B5 if unsafe is touched, then a C6 physical adoption run against
+    its merge base at the operating points above. This record is the evidence for that port's
+    expected effect (about -2% at 10/20 threads, about -4% at one worker) and its frozen arms.
