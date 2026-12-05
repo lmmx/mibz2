@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On the physical i9-10900K, does #2489 E2v2 cycle-tape decoupled Open emission (with its zero-RSS E1_W0 sibling), inside the shipped OpenCells/BzReader pipeline, beat shipped OpenCells at equal total-thread budgets with an A/A control, full-output parity and RSS accounting, or does its +503 KiB/worker tape meet a shared-L3 crossover at 8-20 threads?"
 checkpoint = "research/cycle-tape-emitter-i9-readback2"
 base = "fc562f72be34aae28cb0281831d682803dd8b807"
-released = false
+released = true
