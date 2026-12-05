@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "At the default decoder own unpinned i9 operating points (4-10 threads asked), does replacing its lazy Open kernel with #2489 E1_W0 or E2v2_W1 give a paired wall win, and at what RSS cost? (readback integration of bench-cycle-tape-default-i9)"
 checkpoint = "research/cycle-tape-i9-default-readback"
 base = "b80418f80a66a34ac5a2e1b631511bf79d79efce"
-released = false
+released = true
