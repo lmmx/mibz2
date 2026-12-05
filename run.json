@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "fcb2b49a2541781b",
   "custody_deadline": "2026-12-04T21:24:49Z",
   "mode": "swarm",
-  "reason": "Weekly usage limit interrupted 5 of 6 peers mid-turn 2026-12-04 20:49-21:04Z (native status failed; unpushed_work not yet rechecked); one peer resumed on its own. Owner said peers can continue (2026-12-05 ~07:26Z): one identical continue-your-own-take-one message sent to each of the 5; no new work assigned, no refill. Custody resumed with a 2-hour bound to 09:26Z. Physical evidence so far: cycle-tape-emitter-i9 (+rep), fwd-slot4-parity x4, a6b-aos6fp-ship-i9 (+text, v1). Native archives=0; verified terminal retirements=0; outstanding custody=6.",
+  "reason": "07:56Z: peer 2 natively archived after completion (PR #2503 merged b80418f8; hold released=true on origin; unpushed_work=false; continuation waits on #2507 Wikidata result). One peer blocked on an owner-only ready dispatch for bench-u9u10-{wiki,text,runs} at 79c87a32 (reconciler refuses pull_request_target startup failures). Native archives=1; verified terminal retirements=0; outstanding custody=5. Custody bound 09:26Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-04T19:24:49Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-05T07:26:28Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-05T07:56:46Z"
 }
