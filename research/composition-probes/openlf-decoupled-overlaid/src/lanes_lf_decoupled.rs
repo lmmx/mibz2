@@ -450,7 +450,12 @@ impl<const ANCHORS: usize, const SLAB: usize, const RIGHT_ALIGN: bool>
 
     /// Decoupled `K`-lane chase (`B` steps/batch, `SPEC_BREAK`) + single-lane Phase-B spelling.
     #[inline(never)]
-    fn run_decoupled<const K: usize, const B: usize, const LIT_FAST: bool, const REV_FWD: bool>(
+    fn run_decoupled<
+        const K: usize,
+        const B: usize,
+        const LIT_FAST: bool,
+        const REV_FWD: bool,
+    >(
         &mut self,
         lanes: &mut [Lane<SLAB>],
         codes_buf: &mut [u16],
@@ -912,66 +917,18 @@ pub fn walk_decoupled<
             w.run_one(&mut lanes[0])
         } else {
             match active {
-                12 => w.run_decoupled::<12, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                11 => w.run_decoupled::<11, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                10 => w.run_decoupled::<10, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                9 => w.run_decoupled::<9, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                8 => w.run_decoupled::<8, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                7 => w.run_decoupled::<7, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                6 => w.run_decoupled::<6, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                5 => w.run_decoupled::<5, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                4 => w.run_decoupled::<4, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                3 => w.run_decoupled::<3, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                2 => w.run_decoupled::<2, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
-                _ => w.run_decoupled::<1, B, LIT_FAST, REV_FWD>(
-                    &mut lanes,
-                    &mut codes_buf,
-                    &mut rev_buf,
-                ),
+                12 => w.run_decoupled::<12, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                11 => w.run_decoupled::<11, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                10 => w.run_decoupled::<10, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                9 => w.run_decoupled::<9, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                8 => w.run_decoupled::<8, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                7 => w.run_decoupled::<7, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                6 => w.run_decoupled::<6, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                5 => w.run_decoupled::<5, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                4 => w.run_decoupled::<4, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                3 => w.run_decoupled::<3, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                2 => w.run_decoupled::<2, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
+                _ => w.run_decoupled::<1, B, LIT_FAST, REV_FWD>(&mut lanes, &mut codes_buf, &mut rev_buf),
             }
         };
         if !ok {

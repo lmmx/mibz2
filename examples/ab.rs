@@ -1094,20 +1094,6 @@ impl Census {
     }
 }
 
-/// The forward Slot4 transfer arms' reader (research branch pin only): kernel `I` with one
-/// forced lazy worker at 1 thread, else production's lazy plan, trim and window
-/// (`parallel_lazy_as`), exactly as the original physical screen's driver built both arms
-fn fs4<I: mibz2::bwt::InverseBwt + 'static>(
-    r: impl Read + Send + 'static,
-    threads: usize,
-) -> impl Read {
-    if threads == 1 {
-        mibz2::BzReader::parallel_workers_with::<I>(r, 1, 4, mibz2::Kernels::detect())
-    } else {
-        mibz2::BzReader::parallel_lazy_as::<I>(r, threads)
-    }
-}
-
 /// Every byte of `r` through `h`; `last` runs after the last byte, while `r` (and a
 /// decoder's threads) still lives
 fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
@@ -1307,32 +1293,6 @@ fn decode(
         // with that kernel. Each differs from its reference in the kernel alone
         "mibz2-w12" => drain(
             mibz2::BzReader::parallel_lazy_as::<mibz2::bwt::W12LazyCells>(open()?, threads),
-            h,
-            last,
-        ),
-        // Research branch pin only (investigation
-        // decoder-composition--forward-slot4-parity-rescue-i9): the forward Slot4 open
-        // kernel's route-parity rescue (#2488) against the shipped OpenCells, every arm through
-        // the same construction as the original physical screen's driver (#2430): one forced
-        // lazy worker at 1 thread, production's lazy plan, trim and window otherwise, so the
-        // arms differ in the kernel alone. `fs4-ship` and `fs4-ship-aa` are the same kernel
-        // (the A/A control); `fs4-fwd-orig` is the vetoed original (the harm's positive
-        // control); `fs4-parity` is R1_parity; `fs4-parity-floor` is R2_parity_pat
-        "fs4-ship" | "fs4-ship-aa" => {
-            drain(fs4::<mibz2::bwt::OpenCells>(open()?, threads), h, last)
-        }
-        "fs4-fwd-orig" => drain(
-            fs4::<openlf_decoupled_overlaid::open_fwd::OpenFwdSotaCells>(open()?, threads),
-            h,
-            last,
-        ),
-        "fs4-parity" => drain(
-            fs4::<forward_slot4_text_rescue_compose::kernel::R1ParityCells>(open()?, threads),
-            h,
-            last,
-        ),
-        "fs4-parity-floor" => drain(
-            fs4::<forward_slot4_text_rescue_compose::kernel::R2ParityPatCells>(open()?, threads),
             h,
             last,
         ),

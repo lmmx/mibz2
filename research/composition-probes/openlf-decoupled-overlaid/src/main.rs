@@ -83,13 +83,8 @@ fn read_vm_hwm_kib() -> u64 {
     fs::read_to_string("/proc/self/status")
         .ok()
         .and_then(|text| {
-            text.lines().find_map(|l| {
-                l.strip_prefix("VmHWM:")?
-                    .split_whitespace()
-                    .next()?
-                    .parse()
-                    .ok()
-            })
+            text.lines()
+                .find_map(|l| l.strip_prefix("VmHWM:")?.split_whitespace().next()?.parse().ok())
         })
         .unwrap_or(0)
 }
@@ -284,8 +279,7 @@ fn verify_column_all(
             let res = lf_k.try_run(&recs, l.len(), p, cfg, Cap::NONE, &mut out);
             assert!(res.is_some());
             assert_eq!(
-                out,
-                want,
+                out, want,
                 "OpenLF mismatch walk={walk:?} limit={limit} n={} p={}",
                 l.len(),
                 p
@@ -306,14 +300,7 @@ fn cmd_verify(corpora_dir: &Path) {
         for mask in 0..(1u32 << n) {
             let l: Vec<u8> = (0..n).map(|i| b'a' + ((mask >> i) & 1) as u8).collect();
             for p in 0..n as u32 {
-                verify_column_all(
-                    &mut lf_k,
-                    &mut fwd_k,
-                    &l,
-                    p,
-                    &[1, 2, 3, 4, 16],
-                    &mut bin_checks,
-                );
+                verify_column_all(&mut lf_k, &mut fwd_k, &l, p, &[1, 2, 3, 4, 16], &mut bin_checks);
             }
         }
     }
@@ -377,14 +364,7 @@ fn cmd_verify(corpora_dir: &Path) {
             l.push(b'f');
         }
         for &p in &[0u32, 2750, 5500, 8000, (l.len() - 1) as u32] {
-            verify_column_all(
-                &mut lf_k,
-                &mut fwd_k,
-                &l,
-                p,
-                &[16, 24, 32],
-                &mut edge_checks,
-            );
+            verify_column_all(&mut lf_k, &mut fwd_k, &l, p, &[16, 24, 32], &mut edge_checks);
         }
     }
     // Exact m boundary stress: m = 255, 256, 257, and > 65536 (multi-epoch OutQ16 + large m)
@@ -403,14 +383,7 @@ fn cmd_verify(corpora_dir: &Path) {
             l.extend(std::iter::repeat_n(b, take));
         }
         let p = rng.usize(l.len()) as u32;
-        verify_column_all(
-            &mut lf_k,
-            &mut fwd_k,
-            &l,
-            p,
-            &[16, 24, 32],
-            &mut edge_checks,
-        );
+        verify_column_all(&mut lf_k, &mut fwd_k, &l, p, &[16, 24, 32], &mut edge_checks);
     }
     // 250 seeded random columns
     for _ in 0..250 {
@@ -428,14 +401,7 @@ fn cmd_verify(corpora_dir: &Path) {
             l.extend(std::iter::repeat_n(b, take));
         }
         let p = rng.usize(l.len()) as u32;
-        verify_column_all(
-            &mut lf_k,
-            &mut fwd_k,
-            &l,
-            p,
-            &[16, 24, 32],
-            &mut edge_checks,
-        );
+        verify_column_all(&mut lf_k, &mut fwd_k, &l, p, &[16, 24, 32], &mut edge_checks);
     }
     checks += edge_checks;
     println!("PASS edge & stress suite: {edge_checks} checks");
@@ -632,9 +598,7 @@ fn cmd_census(corpora_dir: &Path) {
             };
             for pb in &prepped {
                 if let Some(cap) = open_cap(pb.runs.records().len(), pb.n, pb.orig_ptr, 16, 21) {
-                    if let Some(f) =
-                        lfk.try_run(pb.runs.records(), pb.n, pb.orig_ptr, cfg, cap, &mut out)
-                    {
+                    if let Some(f) = lfk.try_run(pb.runs.records(), pb.n, pb.orig_ptr, cfg, cap, &mut out) {
                         if ci == 0 {
                             open_blks += 1;
                             total_n += pb.n;
@@ -657,16 +621,8 @@ fn cmd_census(corpora_dir: &Path) {
                 fwdk.try_run(pb.runs.records(), pb.n, pb.orig_ptr, cap, &mut out);
             }
         }
-        let mean_rn = if open_blks > 0 {
-            sum_rn / open_blks as f64
-        } else {
-            0.0
-        };
-        let mean_mn = if open_blks > 0 {
-            sum_mn / open_blks as f64
-        } else {
-            0.0
-        };
+        let mean_rn = if open_blks > 0 { sum_rn / open_blks as f64 } else { 0.0 };
+        let mean_mn = if open_blks > 0 { sum_mn / open_blks as f64 } else { 0.0 };
         println!(
             "{name}\t{}\t{open_blks}\t{total_n}\t{mean_rn:.4}\t{mean_mn:.4}\t{:.3}\t{:.3}\t{:.3}\t{:.3}\t{:.3}\t{:.3}\t{:.1}\t{:.1}\t{:.1}\t{:.1}",
             prepped.len(),
@@ -776,9 +732,7 @@ fn run_open_arm(
             for pb in prepped {
                 out.clear();
                 let mut ok = false;
-                if let Some(cap) =
-                    open_cap(pb.runs.records().len(), pb.n, pb.orig_ptr, 16, max_rn_pct)
-                {
+                if let Some(cap) = open_cap(pb.runs.records().len(), pb.n, pb.orig_ptr, 16, max_rn_pct) {
                     ok = if lit {
                         fwd.try_run_lit(pb.runs.records(), pb.n, pb.orig_ptr, cap, out)
                     } else {
@@ -796,13 +750,9 @@ fn run_open_arm(
             for pb in prepped {
                 out.clear();
                 let mut ok = false;
-                if let Some(cap) = open_cap(
-                    pb.runs.records().len(),
-                    pb.n,
-                    pb.orig_ptr,
-                    cfg.limit,
-                    max_rn_pct,
-                ) {
+                if let Some(cap) =
+                    open_cap(pb.runs.records().len(), pb.n, pb.orig_ptr, cfg.limit, max_rn_pct)
+                {
                     ok = lf
                         .try_run(pb.runs.records(), pb.n, pb.orig_ptr, cfg, cap, out)
                         .is_some();
@@ -870,7 +820,13 @@ fn run_worker_arm(
     black_box(total_bytes)
 }
 
-fn run_bench_arms(corpus_path: &Path, arms: &[Arm], rounds: usize, cold: bool, worker_mode: bool) {
+fn run_bench_arms(
+    corpus_path: &Path,
+    arms: &[Arm],
+    rounds: usize,
+    cold: bool,
+    worker_mode: bool,
+) {
     let k = Kernels::detect();
     let blocks = scan_bz2(corpus_path);
     let prepped = if worker_mode {
@@ -909,29 +865,9 @@ fn run_bench_arms(corpus_path: &Path, arms: &[Arm], rounds: usize, cold: bool, w
     // 1 unmeasured warmup round
     for (ai, &arm) in arms.iter().enumerate() {
         if worker_mode {
-            run_worker_arm(
-                arm,
-                &blocks,
-                k,
-                &mut sc_ship,
-                &mut sc_fwd,
-                &mut sc_fwd_lit,
-                &mut sc_lfs[ai],
-                &mut sc_seg,
-                &mut out,
-            );
+            run_worker_arm(arm, &blocks, k, &mut sc_ship, &mut sc_fwd, &mut sc_fwd_lit, &mut sc_lfs[ai], &mut sc_seg, &mut out);
         } else {
-            run_open_arm(
-                arm,
-                &prepped,
-                k,
-                &mut shipped,
-                &mut fwd,
-                &mut lfs[ai],
-                &mut seg,
-                &mut out,
-                21,
-            );
+            run_open_arm(arm, &prepped, k, &mut shipped, &mut fwd, &mut lfs[ai], &mut seg, &mut out, 21);
         }
     }
 
@@ -957,29 +893,9 @@ fn run_bench_arms(corpus_path: &Path, arms: &[Arm], rounds: usize, cold: bool, w
             let c0 = read_schedstat_cpu_ns();
             let t0 = Instant::now();
             if worker_mode {
-                run_worker_arm(
-                    arm,
-                    &blocks,
-                    k,
-                    &mut sc_ship,
-                    &mut sc_fwd,
-                    &mut sc_fwd_lit,
-                    &mut sc_lfs[ai],
-                    &mut sc_seg,
-                    &mut out,
-                );
+                run_worker_arm(arm, &blocks, k, &mut sc_ship, &mut sc_fwd, &mut sc_fwd_lit, &mut sc_lfs[ai], &mut sc_seg, &mut out);
             } else {
-                run_open_arm(
-                    arm,
-                    &prepped,
-                    k,
-                    &mut shipped,
-                    &mut fwd,
-                    &mut lfs[ai],
-                    &mut seg,
-                    &mut out,
-                    21,
-                );
+                run_open_arm(arm, &prepped, k, &mut shipped, &mut fwd, &mut lfs[ai], &mut seg, &mut out, 21);
             }
             let w_ms = t0.elapsed().as_secs_f64() * 1e3;
             let c1 = read_schedstat_cpu_ns();
@@ -1040,12 +956,7 @@ fn run_bench_arms(corpus_path: &Path, arms: &[Arm], rounds: usize, cold: bool, w
 
 fn cmd_crossover(corpora_dir: &Path, rounds: usize, cold: bool) {
     let k = Kernels::detect();
-    let files = [
-        "open_dense_rn.bz2",
-        "repo_src_rs.bz2",
-        "repo_docs_md.bz2",
-        "repo_frontier.bz2",
-    ];
+    let files = ["open_dense_rn.bz2", "repo_src_rs.bz2", "repo_docs_md.bz2", "repo_frontier.bz2"];
     let mut all_blocks = Vec::new();
     for f in &files {
         let p = corpora_dir.join(f);
@@ -1141,14 +1052,7 @@ fn cmd_crossover(corpora_dir: &Path, rounds: usize, cold: bool) {
             let c0 = read_schedstat_cpu_ns();
             for pb in &subset {
                 out.clear();
-                lf16.try_run(
-                    pb.runs.records(),
-                    pb.n,
-                    pb.orig_ptr,
-                    lf16_cfg,
-                    Cap::NONE,
-                    &mut out,
-                );
+                lf16.try_run(pb.runs.records(), pb.n, pb.orig_ptr, lf16_cfg, Cap::NONE, &mut out);
             }
             let d_lf16 = (read_schedstat_cpu_ns().saturating_sub(c0)) as f64 * 1e-6;
 
@@ -1207,17 +1111,7 @@ fn cmd_profile(arm: Arm, corpus_path: &Path, worker_mode: bool) {
         }
         let mut sc_lf = Scratch::<OpenLfCells>::default();
         let mut sc_seg = Scratch::<Segmented>::default();
-        let n = run_worker_arm(
-            arm,
-            &blocks,
-            k,
-            &mut sc_ship,
-            &mut sc_fwd,
-            &mut sc_fwd_lit,
-            &mut sc_lf,
-            &mut sc_seg,
-            &mut out,
-        );
+        let n = run_worker_arm(arm, &blocks, k, &mut sc_ship, &mut sc_fwd, &mut sc_fwd_lit, &mut sc_lf, &mut sc_seg, &mut out);
         println!("profile_done arm={} mode=worker bytes={n}", arm.name());
     } else {
         let prepped = prepare_runs(&blocks, k);
@@ -1225,9 +1119,7 @@ fn cmd_profile(arm: Arm, corpus_path: &Path, worker_mode: bool) {
         let mut fwd = OpenFwdSotaKernel::default();
         let mut lf = OpenLfKernel::default();
         let mut seg = Segmented::default();
-        let n = run_open_arm(
-            arm, &prepped, k, &mut ship, &mut fwd, &mut lf, &mut seg, &mut out, 21,
-        );
+        let n = run_open_arm(arm, &prepped, k, &mut ship, &mut fwd, &mut lf, &mut seg, &mut out, 21);
         println!("profile_done arm={} mode=open bytes={n}", arm.name());
     }
 }
@@ -1235,9 +1127,7 @@ fn cmd_profile(arm: Arm, corpus_path: &Path, worker_mode: bool) {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        eprintln!(
-            "usage: openlf-decoupled-overlaid <verify|census|sweep|bench|crossover|profile> ..."
-        );
+        eprintln!("usage: openlf-decoupled-overlaid <verify|census|sweep|bench|crossover|profile> ...");
         std::process::exit(1);
     }
     match args[1].as_str() {

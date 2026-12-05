@@ -66,3 +66,35 @@ median paired RSS ratio above 1.008 outside pattern, where R2 and the original c
   walls are tight (shipped 79–86 ms, rescues 72–81 ms) with 1–4 outliers per arm at
   98–145 ms; the paired log statistic cannot absorb them at 30 rounds. Variant V1
   (REGISTRATION.md §7) re-measures exactly that cell and text at 1/4 threads with more rounds.
+
+## Variant V1 (ready pin `0edc948c86a6c7da03a6b0db46f5d644872a9da3`, 5 December 2026)
+
+Registered before its data (REGISTRATION.md §7). Both attempts ran on the native runner,
+interleaved (07:32–07:50Z); digests match the receipts, archived plans equal the pinned
+plans, `verify_grid` passed (one output hash per plan, libbzip2 included on text).
+
+| plan | attempt | evidence commit | archive SHA-256 | registration | effort |
+|---|---|---|---|---|---:|
+| `wikidata4` | `20261205T073205Z-0edc948c86a6` | `dca56350ff83` | `507794d733ddd96bbeab4adeae3b950a48bc5ed501ef839206632d749385d09f` | `e14f2db763aa3e76…` | 235 s |
+| `text14` | `20261205T073355Z-0edc948c86a6` | `250b9ef47f41` | `4d371ea6b846d2e4cb86eae612f875e2c706b043e2b1601eb053b9d942359a5f` | `bdf01dd6a773b18d…` | 412 s |
+
+| cell | A/A | R1 `fs4-parity` | R2 `fs4-parity-floor` |
+|---|---|---|---|
+| wikidata/4 (n=120) | 1.013 [0.990, 1.036] valid | **0.939** [0.914, 0.964] | **0.922** [0.900, 0.945] |
+| text/1 (n=150) | 1.005 [0.995, 1.015] valid | 1.009 [0.999, 1.019] | 1.002 [0.991, 1.013] |
+| text/4 (n=150) | 1.002 [0.997, 1.008] valid | 1.007 [1.001, 1.013] harm | 1.004 [0.998, 1.010] |
+
+RSS ratios 0.993–1.004. `score_v1.py` reproduces [results/v1-score.json](results/v1-score.json).
+
+**Frozen §7 readings.** R2 (`R2_parity_pat`, the route-parity rescue with the
+`MinRecsFloor(1024)` low-density gate): **TRANSFERS on the original screen's terms** —
+no text harm at 1, 4 or 8 threads, runs flat, the Wikidata gain kept at every thread count
+(9.9% at 1, 7.8% at 4, 5.7% at 8, 5.3% at 10), pattern 67–79% faster with 41–54% less RSS.
+R1 (`R1_parity`): **TRANSFERS WITH A BOUNDED TEXT COST** — 0.7% at text/4 (interval
+[1.001, 1.013], bounded below 2%), the same Wikidata gains, and no pattern gain.
+
+The physical-transfer prerequisite that vetoed the original Forward Slot4 kernel is therefore
+met by R2. This is not adoption: a production port remains an ordinary bounded assessment
+with its own correctness, safety (B5 for any unsafe), C6 and adoption gates, and would carry
+the 12-thread production shape and the records/random RSS guards that these plans did not
+measure. Total physical effort 1187 s of the 7200 s ceiling.

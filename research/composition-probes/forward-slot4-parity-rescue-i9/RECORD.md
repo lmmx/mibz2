@@ -43,3 +43,17 @@ does not wait for Podman housing.
 - V1 registered before its data (REGISTRATION.md §7): `bench-fwd-slot4-parity-wikidata4`
   (4T, 3 × 40 rounds) and `bench-fwd-slot4-parity-text14` (1/4T, 3 × 50 rounds), 1200 s,
   same ab build, original arm dropped. Cumulative registered 5100 s of the 7200 s ceiling.
+
+## 2026-12-05 — variant V1 run and read; investigation complete
+
+- Lease lapsed overnight during a usage-limit interruption; re-acquired (session
+  `9555a36c64d5`) before any consequential action. The `check` job's failure at 0edc948c was
+  the PR body's missing `Claim:` line, fixed and re-run green; exact-head review 6201370047;
+  queue #2514 retired the four read rows and queued V1; consumed ready tags cleared.
+- V1 read (READBACK.md): all cells valid. R2 TRANSFERS on the original screen's terms; R1
+  TRANSFERS WITH A BOUNDED TEXT COST (0.7% at text/4). Effort 647 s; total 1187 s of 7200 s.
+- Disposition: the investigation's question is answered; no further variant is justified
+  inside its scope (the open items — 12T shape, records/random RSS — belong to a port
+  assessment, not to this transfer screen). Root harness changes are dropped from the PR;
+  the pins ed523be4 and 0edc948c stay reachable through the evidence receipts and this
+  branch's history.
