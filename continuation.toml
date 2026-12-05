@@ -9,3 +9,6 @@ key = "decoder-composition--cycle-tape-emitter-i9--readback-smt"
 next = "score.py --plan bench/cooperative/bench-cycle-tape-emitter-i9-smt.json --rule crossover; record"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "da0716c85bf9"
+waiter_until = 1796458930
