@@ -160,3 +160,39 @@ gap: either more rounds at that thread count, or the sibling endpoints `AOS6FP_L
   - 1 thread: the endpoints are ranked by `X/opt-narrow`. An endpoint beats `opt-aos6fp` only if
     `X/opt-aos6fp` has interval high end below 1.
   - Diagnostic only. The original INCONCLUSIVE verdict stays frozen; the variant gives its own reading.
+- 2026-12-04: v1 ready at `e77fb2fdce554ea14c62718e7154f195135557be` (#2508; dispatch condition held).
+- 2026-12-04: **v1 run and read back.** Attempt `bench-a6b-aos6fp-ship-i9-v1/20261204T203251Z-e77fb2fdce55`,
+  4 batches, final evidence `bf4a22af`, bundle sha256 `40c45a12...d0e960` (checked); `verify_bundle` and
+  `verify_grid` pass: 784 runs, one hash `a8830caee5c511a6`, effort 432.2 s (`data/readback-v1-e77fb2fd.txt`).
+
+  | T | A/A | narrow/ship | aos6fp/ship | lpair/ship | allpair/ship | aos6fp/narrow | mibz2/ship |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 0.992 [0.986, 0.997] | 0.987 [0.982, 0.992] | 0.959 [0.953, 0.964] 54/56 | 0.958 [0.953, 0.964] 56/56 | 0.964 [0.959, 0.969] | 0.972 [0.966, 0.977] | 1.175 (other shape) |
+  | 10 | 1.000 [0.983, 1.017] | 0.994 [0.978, 1.011] | 0.984 [0.968, 1.0006] 36/56 | 0.977 [0.960, 0.994] 41/56 | 0.988 [0.969, 1.007] | 0.990 [0.974, 1.006] | 1.020 [1.004, 1.036] |
+
+  **Frozen v1 readings.** 10 threads: A/A valid; **NO SHIPPED-SHAPE GAIN RESOLVED**, bound
+  0.984 [0.968, 1.0006]. 1 thread: neither sibling endpoint beats AOS6FP (LPAIR 0.9996 [0.994, 1.006];
+  ALLPAIR 1.0056 [1.0005, 1.0107], slightly worse).
+  **Reading.** The kernel gain replicates across attempts and pins: 0.958 then 0.959 at one lazy
+  worker. With 56 rounds the matched endpoint effect is -2.8% and the reimplementation's -1.3%. At
+  1 thread the in-executable A/A is 0.992 and excludes 1: a residual order or position effect of
+  about 0.8%. That is small beside the 4.1% effect, but it is a limit on reading any sub-1% kernel
+  difference from these child arms. Under shipped scheduling at 10 threads, the original endpoint's
+  gain is no larger than 3.2% and is not resolved. The cross-executable gap replicates
+  (`ab`'s native child 2.0% [0.4, 3.6] slower than the `ARM@EXE` child at 10 threads, after 2.9% in the
+  first attempt): two independent attempts now show it. Screens that compare a probe child with
+  `ab`'s native `mibz2` carry about a 2-3% process-shape bias at 10 threads in the native arm's
+  disfavour, so compare probe arms inside one child. Post hoc, among several comparisons, LPAIR at
+  10 threads reads 0.977 [0.960, 0.994]. That is a hypothesis, not a finding.
+- 2026-12-04: **v2, frozen before its data: a pre-registered confirmation of the LPAIR hypothesis.**
+  `bench/cooperative/bench-a6b-aos6fp-ship-i9-v2.json`: `ship-open`, `ship-open-aa`, `opt-aos6fp`,
+  `opt-aos6fp-lpair` (one child; no cross-executable arm), threads 10 and 20, Wikidata, 6 batches of 16
+  balanced global rounds (96), `budget_seconds` 900. The investigation has spent about 700 s of 3600.
+  **v2 rule.** The A/A validity bound applies per cell (interval contains 1, point within 1.5%).
+  - **LPAIR SHIPPED-SHAPE GAIN CONFIRMED** if `opt-aos6fp-lpair/ship-open` has interval high end
+    below 1 in both valid cells.
+  - **REGRESSES** if either valid cell's interval low end is above 1.
+  - Otherwise **NOT CONFIRMED**, with both intervals reported as bounds.
+  - `opt-aos6fp/ship-open` and `lpair/aos6fp` are reported, not deciding.
+  - Diagnostic only. A confirmation names its next step as a root `OpenCells` endpoint port under
+    the ordinary claim, followed by C6 physical adoption; nothing is adopted here.
