@@ -132,3 +132,61 @@ transfer-confirmation registration.
   - nothing in the bundle showed the swap and trim happened.
   The fixes are the 99% A/A, threads 4 to 10, and the operating-point check.
 - 2026-12-04: registered and frozen as above. Not yet run on the i9.
+- 2026-12-04: **run and read back.** Attempt `bench-cycle-tape-default-i9/20261204T204443Z-83e58c6fcaaf`
+  at `83e58c6f` (#2505; dispatch condition held) ran 20:44:43-20:57:14Z, four batches with no
+  overrun. Effort was 303 s of the 900 s budget (99.3 + 43.4 + 139.4 + 60.7 s, settle included).
+  The investigation has spent 303 s of 3600 s.
+  - Final evidence is at commit `5c8f8212`: bundle sha256 `6aa591b0…`, matching its sidecar
+    and receipt.
+  - `cooperative.py --verify-bundle` accepts the grid: 672 cells, one output hash
+    `a8830caee5c511a6`, and the registration digest `b98aa046…` equals the frozen plan's.
+  - Operating point: batch 0 recorded 10 cores, all 20 CPUs, an unlimited quota, powersave
+    with EPP balance_performance, turbo on and no throttling. The check passes.
+  - Raw samples: `data/i9_samples_20261204T204443Z-83e58c6fcaaf.tsv`.
+  - Frozen scoring: `data/i9_score_20261204T204443Z-83e58c6fcaaf.tsv`.
+
+  **Frozen verdicts.** Every A/A cell is valid: `cells-default-open/mibz2` stays within
+  0.971-1.023 and every 99% interval contains 1. Ratios are arm/`mibz2` wall, geometric mean
+  with 95% interval, 24 paired rounds:
+
+  | threads | E1_W0 (chunk8) | class | E2v2_W1 (tape) | class | E2v2 RSS ratio |
+  |---|---|---|---|---|---|
+  | 4 | 0.990 [0.931, 1.052] | NEUTRAL | 0.904 [0.883, 0.926] | WIN | 1.049 |
+  | 5 | 0.977 [0.944, 1.013] | NEUTRAL | 0.969 [0.903, 1.039] | NEUTRAL | 1.057 |
+  | 6 | 0.940 [0.912, 0.968] | WIN | 0.919 [0.879, 0.960] | WIN | 1.056 |
+  | 7 | 0.952 [0.925, 0.979] | WIN | 0.926 [0.897, 0.956] | WIN | 1.054 |
+  | 8 | 0.961 [0.928, 0.995] | NEUTRAL | 0.964 [0.937, 0.992] | NEUTRAL | 1.071 |
+  | 9 | 0.950 [0.922, 0.979] | WIN | 0.974 [0.946, 1.004] | NEUTRAL | 1.079 |
+  | 10 | 0.940 [0.909, 0.972] | WIN | 0.939 [0.904, 0.976] | WIN | 1.063 |
+
+  `cells-default-chunk8-split16` (E1_W0) is **MIXED**. `cells-default-cycletape-packed16`
+  (E2v2_W1) is **MIXED**, with peak RSS above 1.05 at 8, 9 and 10. Neither `TRANSFERS`, and
+  neither shows the registered prefix-shaped `L3-CROSSOVER`. **By the frozen variant rule, no
+  variant is run.** No cell is HARM, and every candidate geometric mean is below 1.
+
+  **Descriptive reading.** This is not a verdict. It compares against the A/A twin
+  `cells-default-open`, which is the same decoder rebuilt by the swap route, so the route's
+  own 0-3% offset cancels.
+  - **E1_W0** is a steady zero-memory gain: 0.963 [0.949, 0.978] pooled over 168 rounds. Per
+    count it runs 0.943-0.980, and its peak RSS is 0.97-1.00×. Seven of seven geometric
+    means are below 1, but the frozen bar of an upper bound under 0.99 in every cell is not
+    met at 24 rounds.
+  - **E2v2_W1** wins clearly at 4 to 7 workers: 0.884, 0.954, 0.922 and 0.939 against the
+    twin. The intervals at 4, 6 and 7 exclude 1.
+  - At 8 to 10 workers E2v2_W1's gain falls to 0.98, 0.98 and 0.97, and every interval
+    reaches 1. There the 8 tapes add 6-8% peak RSS (+3.4 to +4.1 MiB).
+  - That fade is the shape the question anticipated: the tape pays while few tapes share the
+    L3, and stops paying clearly near the default's 8-worker ceiling.
+  - Throughput at 10 threads asked (8 trimmed workers, Wikidata x1, ~210 MB decoded): the
+    default reaches 4.03 GB/s, the twin 4.30, E1_W0 4.44 and E2v2_W1 4.37.
+
+  **Disposition.** At the default decoder's own i9 operating points, the zero-heap decoupled
+  emitter (E1_W0) is the better production candidate. It gives a ~3.7% wall gain at every
+  count at no memory cost. The cycle tape's larger 1-7 worker gain does not survive to the
+  default's 8-worker ceiling at significance, and it costs 5-8% RSS.
+  - **Next eligible action:** a C6 transfer-confirmation registration of E1_W0 as the default's
+    lazy Open kernel. It is not part of this diagnostic and is outside its scope, so the
+    claim's owner or production review must take it up. That registration would include a
+    workload-guard plan per corpus.
+  - The untuned-plan result is #2501's; read the two together.
+
