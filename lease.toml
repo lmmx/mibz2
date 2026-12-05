@@ -11,4 +11,4 @@ question = "On the physical i9-10900K, does the #2488 route-parity rescue (R1_pa
 draws_on = ["decoder-composition--forward-slot4-text-rescue-compose@5953fec9ca1744674c828925c42bc4f66fe6ed0a", "forward-slot4-i9-transfer-run@fc562f72be34aae28cb0281831d682803dd8b807"]
 checkpoint = "research/forward-slot4-parity-rescue-i9"
 base = "fc562f72be34aae28cb0281831d682803dd8b807"
-released = false
+released = true
