@@ -1,0 +1,20 @@
+{
+ "attempt": "bench-fwd-slot4-parity-wikidata4/20261205T073205Z-0edc948c86a6",
+ "batches": 3,
+ "bundle": "bench-fwd-slot4-parity-wikidata4/20261205T073205Z-0edc948c86a6-batch-0002.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "dca56350ff837ca6e17a77aebb60aa98583073f3",
+ "head": "0edc948c86a6c7da03a6b0db46f5d644872a9da3",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-05T07:45:34Z",
+ "registration": "e14f2db763aa3e765875aa8adbea879ccda830d32bfb282d9396c9ba5b6d42d2",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+ },
+ "run": "bench-fwd-slot4-parity-wikidata4/20261205T073205Z-0edc948c86a6-batch-0002",
+ "schema": 1,
+ "sha256": "507794d733ddd96bbeab4adeae3b950a48bc5ed501ef839206632d749385d09f",
+ "size": 12199
+}
