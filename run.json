@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 1,
   "custodian": "fcb2b49a2541781b",
   "custody_deadline": "2026-12-04T21:24:49Z",
   "mode": "swarm",
-  "reason": "07:56Z: peer 2 natively archived after completion (PR #2503 merged b80418f8; hold released=true on origin; unpushed_work=false; continuation waits on #2507 Wikidata result). One peer blocked on an owner-only ready dispatch for bench-u9u10-{wiki,text,runs} at 79c87a32 (reconciler refuses pull_request_target startup failures). Native archives=1; verified terminal retirements=0; outstanding custody=5. Custody bound 09:26Z.",
+  "reason": "08:08Z: second peer natively archived after completion (PR #2512 merged 1dc985e3: both lazy-kernel candidates MIXED, E1_W0 ~3.7% faster at no memory cost; C6 confirmation left as next step; hold released=true; unpushed_work=false). One peer still blocked on owner-only ready dispatch bench-u9u10-* at 79c87a32. Native archives=2; verified terminal retirements=0; outstanding custody=4. Custody bound 09:26Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-04T19:24:49Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-05T07:56:46Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-05T08:08:50Z"
 }
