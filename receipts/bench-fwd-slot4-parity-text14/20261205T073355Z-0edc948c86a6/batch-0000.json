@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-05T07:36:20Z",
+ "active_started_at": "2026-12-05T07:34:02Z",
+ "attempt": "bench-fwd-slot4-parity-text14/20261205T073355Z-0edc948c86a6",
+ "batch_seconds": 300,
+ "bundle": "bench-fwd-slot4-parity-text14/20261205T073355Z-0edc948c86a6-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 138.19170685112476,
+ "event": "batch-0000",
+ "evidence_commit": "fa039fe7244bd1f9537f6c0d3b07516dddcb6d21",
+ "head": "0edc948c86a6c7da03a6b0db46f5d644872a9da3",
+ "index": 0,
+ "occupancy_seconds": 3.808,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-05T07:36:24Z",
+ "registration": "bdf01dd6a773b18da07d362c80bc0fd73b242c1950ea8d94b18a2c9c53abf60c",
+ "repo": "lmmx/mibz2",
+ "run": "bench-fwd-slot4-parity-text14/20261205T073355Z-0edc948c86a6-batch-0000",
+ "schema": 1,
+ "sha256": "e10d04f37762e5bcf5db7f277c038151cb31b72f8c6ba3b1affcccc7498930c0",
+ "size": 7979
+}
