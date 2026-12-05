@@ -2,6 +2,7 @@
 
     python3 research/composition-probes/a6b-aos6fp-ship-i9/score.py BUNDLE.tar.gz [BUNDLE.tar.gz]
     python3 research/composition-probes/a6b-aos6fp-ship-i9/score.py --variant V1_BUNDLE.tar.gz
+    python3 research/composition-probes/a6b-aos6fp-ship-i9/score.py --v2 V2_BUNDLE.tar.gz
 
 The first bundle is the Wikidata plan's final bundle; the optional second is the text guard's.
 Each bundle is checked by bench/cooperative.py `verify_bundle`, then its batch records by
@@ -160,8 +161,39 @@ def variant(c):
         print(f"1-thread {x} beats opt-aos6fp: {r['hi'] < 1} ({fmt(r)})")
 
 
+def variant2(c):
+    """The v2 rule (README record): LPAIR against shipped at 10 and 20 threads."""
+    print("\n## v2 (bench-a6b-aos6fp-ship-i9-v2)\n")
+    readings = []
+    for t in sorted(c):
+        a = c[t]
+        aa = ratio(a, "ship-open-aa", BASE)
+        lp = ratio(a, "opt-aos6fp-lpair", BASE)
+        valid = aa["lo"] <= 1 <= aa["hi"] and abs(aa["gm"] - 1) <= 0.015
+        print(
+            f"T={t} A/A {fmt(aa)} valid={valid}; lpair/ship {fmt(lp)}; aos6fp/ship"
+            f" {fmt(ratio(a, 'opt-aos6fp', BASE))}; lpair/aos6fp"
+            f" {fmt(ratio(a, 'opt-aos6fp-lpair', 'opt-aos6fp'))};"
+            f" rss lpair/ship {med(a, 'opt-aos6fp-lpair', 'rss_kb') / med(a, BASE, 'rss_kb'):.4f}"
+        )
+        readings.append((t, valid, lp))
+    vals = [(t, lp) for t, v, lp in readings if v]
+    if any(lp["lo"] > 1 for _, lp in vals):
+        r = "REGRESSES"
+    elif len(vals) == len(readings) and all(lp["hi"] < 1 for _, lp in vals):
+        r = "LPAIR SHIPPED-SHAPE GAIN CONFIRMED"
+    else:
+        r = "NOT CONFIRMED"
+    print(f"\nV2 READING (frozen rule): {r}")
+
+
 def main():
     """Score the bundles named on the command line."""
+    if sys.argv[1] == "--v2":
+        _, recs, samples = load(sys.argv[2])
+        print(f"v2: {len(recs)} batches, {len(samples)} runs, hash {samples[0]['hash']}")
+        variant2(cells(samples))
+        return
     if sys.argv[1] == "--variant":
         _, recs, samples = load(sys.argv[2])
         print(
