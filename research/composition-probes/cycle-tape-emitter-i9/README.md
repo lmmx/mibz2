@@ -129,3 +129,58 @@ geometric mean with a Student-t 95% interval on the logs.
   each batch. `budget_seconds` is 1500; the investigation has spent 285 s of its 2400 s.
   `score.py` gained `--plan` to read the variant's plan; the rule is unchanged and
   `test_score.py` still passes. Frozen before its ready tag.
+- 2026-12-05: **variant (c) run and read back: valid; chunk8-split16 TRANSFERS, cycletape-packed16
+  L3-CROSSOVER at 20 threads.** Attempt `bench-cycle-tape-emitter-i9-rep/20261204T204722Z-84f49486232e`
+  at `84f49486` (dispatch condition held) ran 20:47:22Z-21:03:40Z, exit 0, 8 batches. Final
+  evidence `37dc51d4` (bundle sha256 `2c3e0363…`, checked; `--verify-bundle` accepts).
+  `verify_grid` accepts 1000 cells, one output hash `a8830caee5c511a6`. Every batch settled
+  (package 35-38 °C), the regime was equal, and effort was 441.7 s. The investigation has spent
+  727 s of its 2400 s. Scored by `score.py --plan bench/cooperative/bench-cycle-tape-emitter-i9-rep.json`
+  (`score-20261204T204722Z-84f49486232e.json`). A/A shipped-b / shipped-a: 1.001, 0.976,
+  1.010, 0.991, 1.006, all in band. Vendoring control: 1.003, 1.005, 1.012, 1.014, 1.003, all in band.
+
+  | threads | chunk8-split16 wall (class, faster of 40) | CPU | RSS | cycletape-packed16 wall (class, faster of 40) | CPU | RSS |
+  |---|---|---|---|---|---|---|
+  | 1 | 0.955 [0.949, 0.961] WIN 40 | 0.962 | 1.003 | 0.892 [0.886, 0.898] WIN 40 | 0.913 | 1.024 |
+  | 4 | 0.948 [0.927, 0.969] WIN 37 | 0.955 | 1.003 | 0.932 [0.894, 0.971] WIN 35 | 0.944 | 1.053 |
+  | 8 | 0.977 [0.956, 0.999] WIN 28 | 0.969 | 0.999 | 0.967 [0.949, 0.984] WIN 30 | 0.940 | 1.070 |
+  | 10 | 0.983 [0.961, 1.005] NEUTRAL 25 | 0.969 | 0.983 | 0.993 [0.976, 1.011] NEUTRAL 25 | 0.960 | 1.073 |
+  | 20 | 0.973 [0.963, 0.983] WIN 34 | 0.938 | 0.971 | 1.026 [1.018, 1.033] HARM 4 | 1.000 | 1.163 |
+
+  **Reading.**
+  - *The cycle tape transfers, then crosses over.* On the physical i9 the single-worker gain is
+    larger than on the VM (10.8% against about 6%). It declines monotonically as workers are added,
+    is gone by 10 threads and becomes a 2.6% loss at 20, where peak RSS is +16%. Its CPU-seconds
+    stay at or below shipped's at every count, so at 20 threads the loss is wall-clock with no
+    extra work. That points to the shared L3 and memory system, not instruction count: 20 workers
+    × 503 KiB of tape is about 10 MiB of the 20 MiB L3. The mechanism is inferred, not measured;
+    no counters were taken.
+  - *The zero-heap chunk emitter transfers by the frozen rule.* It wins at 1, 4, 8 and 20
+    threads, is neutral at 10, and never harms. It uses 3-6% fewer CPU-seconds everywhere and no
+    extra RSS (−3% at 20).
+  - Both results are inside the shipped pipeline at equal total-thread budgets. They are a
+    diagnostic only, with no adoption.
+
+  Next, by the pre-declared menu (frozen before data, as below): (e) a workload guard for the
+  candidate that earned TRANSFERS, and (b) the crossover's location.
+
+  **Variant (e), text guard** (`bench/cooperative/bench-cycle-tape-emitter-i9-text.json`,
+  registration `3e616c236c4eb60c…`). The same five arms, arguments, settle and regime, at 1, 4, 10
+  and 20 threads, on `ab gen` scale-1 text (`research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2`,
+  committed by #2504, SHA-256 `ef63d469…`; read-only use). 4 batches of 5 rotation-balanced rounds,
+  budget 400 s. Frozen rule (`score.py --rule guard`): the same validity rule (A/A in [0.97, 1.03]
+  at every thread count, else VOID) and per-cell classes. A candidate is GUARD-HARM at the fewest
+  threads whose interval lies wholly above 1; otherwise GUARD-PASS, with any point estimate above
+  1.05 named as a visible cost. A GUARD-HARM blocks treating that candidate's Wikidata TRANSFERS as
+  a production-assessment candidate until a causal rescue exists. A local 4-vCPU smoke found one
+  output hash `fc777964fd9417b8` for all five arms (SMOKE-NOT-EVIDENCE).
+
+  **Variant (b), crossover grid** (`bench/cooperative/bench-cycle-tape-emitter-i9-smt.json`,
+  registration `f2af5d32d36d0629…`). The same five arms, corpus, arguments, settle and regime, at
+  10, 12, 14, 16, 18 and 20 threads, 8 batches of 5 (40 rounds a cell), budget 600 s. Frozen rule
+  (`score.py --rule crossover`): the same validity rule. For each candidate, report the largest
+  thread count still WIN and the fewest HARM, and whether HARM persists at every count above that.
+  A persistent threshold at or below 20 locates the crossover. A cycle-tape design would then need
+  a thread-count gate or a smaller tape before any production assessment.
+
+  Budget: 727 + 400 + 600 = 1727 s of the 2400 s ceiling.

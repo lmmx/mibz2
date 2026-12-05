@@ -1,6 +1,6 @@
 """Frozen scorer for bench-cycle-tape-emitter-i9 (README.md, "Decision rule").
 
-    python3 score.py [--plan PLAN] BATCH_JSON...   the final bundle's batch-NNNN.json records,
+    python3 score.py [--plan PLAN] [--rule transfer|guard|crossover] BATCH_JSON...   the final bundle's batch-NNNN.json records,
                                                    in order (PLAN: bench-cycle-tape-emitter-i9.json,
                                                    or a variant registered with the same arms)
 
@@ -63,7 +63,30 @@ def verdict(classes, rss8):
     return "INCONCLUSIVE"
 
 
-def score(plan, records):
+def guard_verdict(classes, walls):
+    """Frozen guard rule (README, variant (e)): GUARD-HARM at the fewest threads whose interval
+    lies wholly above 1; otherwise GUARD-PASS, naming any point estimate above 1.05 as a cost."""
+    harm = [t for t in sorted(classes) if classes[t] == "HARM"]
+    if harm:
+        return f"GUARD-HARM at {harm[0]} threads"
+    costly = [t for t in sorted(walls) if walls[t] > 1.05]
+    return "GUARD-PASS" + (f" (point cost above 5% at {costly})" if costly else "")
+
+
+def crossover_verdict(classes):
+    """Frozen crossover rule (README, variant (b)): the largest thread count still WIN, the
+    fewest HARM, and whether HARM persists at every count above that fewest."""
+    ts = sorted(classes)
+    win = [t for t in ts if classes[t] == "WIN"]
+    harm = [t for t in ts if classes[t] == "HARM"]
+    if not harm:
+        return f"NO-HARM (last WIN {win[-1] if win else None})"
+    first = harm[0]
+    persists = all(classes[t] == "HARM" for t in ts if t >= first)
+    return f"HARM from {first} threads ({'persistent' if persists else 'intermittent'}; last WIN {win[-1] if win else None})"
+
+
+def score(plan, records, rule="transfer"):
     samples = coop_measure.verify_grid(plan, records)
     cell = {}
     for s in samples:
@@ -105,17 +128,27 @@ def score(plan, records):
             out["verdicts"][arm] = "VOID (A/A outside band)"
             continue
         classes = {t: out["threads"][t][arm]["class"] for t in threads}
-        out["verdicts"][arm] = verdict(classes, out["threads"][8][arm]["rss"][0])
+        if rule == "guard":
+            walls = {t: out["threads"][t][arm]["wall"][0] for t in threads}
+            out["verdicts"][arm] = guard_verdict(classes, walls)
+        elif rule == "crossover":
+            out["verdicts"][arm] = crossover_verdict(classes)
+        else:
+            out["verdicts"][arm] = verdict(classes, out["threads"][8][arm]["rss"][0])
     return out
 
 
 def main(argv):
-    plan_path = PLAN
-    if argv[:1] == ["--plan"]:
-        plan_path, argv = Path(argv[1]), argv[2:]
+    plan_path, rule = PLAN, "transfer"
+    while argv[:1] in (["--plan"], ["--rule"]):
+        if argv[0] == "--plan":
+            plan_path = Path(argv[1])
+        else:
+            rule = argv[1]
+        argv = argv[2:]
     plan = json.loads(plan_path.read_text())
     records = [json.loads(Path(p).read_text()) for p in argv]
-    print(json.dumps(score(plan, records), indent=1, sort_keys=True))
+    print(json.dumps(score(plan, records, rule), indent=1, sort_keys=True))
 
 
 if __name__ == "__main__":
