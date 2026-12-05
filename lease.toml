@@ -11,4 +11,4 @@ question = "Physical i9-10900K transfer of #2499's U9/U10 (OverlayU16Chunk512 + 
 draws_on = ["decoder-composition--zero-memset-clamped-direct-open"]
 checkpoint = "research/zero-memset-u9u10-i9"
 base = "fc562f72be34aae28cb0281831d682803dd8b807"
-released = false
+released = true
