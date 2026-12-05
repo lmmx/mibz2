@@ -11,4 +11,4 @@ question = "On the physical i9-10900K under shipped scheduling (parallel_lazy_as
 draws_on = ["research/composition-probes/a6b-selective-intern-and-overlay-compose/@fc562f72be34aae28cb0281831d682803dd8b807", "research/composition-probes/zero-memset-clamped-direct-open/@fc562f72be34aae28cb0281831d682803dd8b807"]
 checkpoint = "research/a6b-aos6fp-ship-i9-v2"
 base = "fc562f72be34aae28cb0281831d682803dd8b807"
-released = false
+released = true
