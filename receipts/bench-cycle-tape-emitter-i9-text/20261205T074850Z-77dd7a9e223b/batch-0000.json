@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-05T07:49:40Z",
+ "active_started_at": "2026-12-05T07:49:19Z",
+ "attempt": "bench-cycle-tape-emitter-i9-text/20261205T074850Z-77dd7a9e223b",
+ "batch_seconds": 300,
+ "bundle": "bench-cycle-tape-emitter-i9-text/20261205T074850Z-77dd7a9e223b-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 20.951776958070695,
+ "event": "batch-0000",
+ "evidence_commit": "9501234ff4079b4bc6dc2a9e87e165a177c55c14",
+ "head": "77dd7a9e223b85065e47ac9568ad748b54a61261",
+ "index": 0,
+ "occupancy_seconds": 4.195,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-05T07:49:45Z",
+ "registration": "3e616c236c4eb60ccdc69be325eb3cfc2521d3cb268647e46b4aac0119b279c4",
+ "repo": "lmmx/mibz2",
+ "run": "bench-cycle-tape-emitter-i9-text/20261205T074850Z-77dd7a9e223b-batch-0000",
+ "schema": 1,
+ "sha256": "56dbfec5be04d59e547f7544319c1a7f01a04c6541b39d96f2a096d0a1a5c974",
+ "size": 3862
+}
