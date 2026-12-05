@@ -9,3 +9,6 @@ key = "decoder-composition--cycle-tape-emitter-i9--readback-text"
 next = "score.py --plan bench/cooperative/bench-cycle-tape-emitter-i9-text.json --rule guard; record"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "ce3814de9906"
+waiter_until = 1796457721
