@@ -5,11 +5,11 @@
   "custodian": "fcb2b49a2541781b",
   "custody_deadline": "2026-12-04T21:24:49Z",
   "mode": "swarm",
-  "reason": "08:33Z: fifth peer natively archived (cycle-tape emitter i9: PRs #2501/#2510/#2513/#2517 merged; hold released=true; unpushed_work=false). Finding: chunk emitter never harms, -2..-5% wall, -3..-7% CPU at most thread counts; cycle-tape -11% at 1 worker but +1.5..+3.9% slower from 12-20T with +8..16% RSS (L3 crossover inferred, no counters). Diagnostic only. Remaining: one peer blocked on owner-only ready dispatch for bench-u9u10-{wiki,text,runs} at 79c87a32 (reconciler refuses pull_request_target startup failures; auto-mode classifier denied the manual dispatch). Native archives=5; verified terminal retirements=0; outstanding custody=1. Custody bound 09:26Z.",
+  "reason": "Custody bound 09:26Z reached (resumed after weekly-limit interruption); run closed. 6 requested, 6 started, 0 refused; no refill or successor. Native archives=5 (all independently verified: PRs merged, holds released=true, unpushed_work=false); verified terminal retirements=0; outstanding custody=1, explicit exception: U9/U10 i9 transfer peer idle/blocked (need_input), unpushed_work=false, hold decoder-composition--u9-u10-i9-transfer live to 19:26Z, checkpoint research/u9-u10-i9-transfer@c59586df. Its 3 queued recipes bench-u9u10-{wiki,text,runs} at 79c87a32 need an owner-only run-signal ready dispatch: the ready reconciler refuses PR heads whose frontier pull_request_target check failed at startup (repo-wide today) even when the pull_request twin passed, and the auto-mode classifier denied the peer's manual dispatch. Physical evidence returned: cycle-tape emitter (chunk emitter transfers; cycle-tape loses from 12T), cycle-tape L3 crossover (E1_W0 -3.7%), Fwd Slot4 parity rescue (R2 removes text veto), OptOpenCells LPAIR dictionary (CONFIRMED -2% at 10/20T). All diagnostic, nothing adopted. Custodian held no work.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-04T19:24:49Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-05T08:33:48Z"
+  "updated_at": "2026-12-05T09:27:39Z"
 }
