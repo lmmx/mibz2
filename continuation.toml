@@ -1,0 +1,11 @@
+action = "read-u9u10-wiki"
+by = "claude-code"
+claim = "decoder-composition--zero-memset-u9u10-i9"
+critical = false
+declared_at = 1796457216
+dep = "evidence:bench-u9u10-wiki@79c87a3214edadced5a6e0ce80297e36c86ac48f"
+independent = false
+key = "decoder-composition--zero-memset-u9u10-i9--read-u9u10-wiki"
+next = "Read #2507's bench-u9u10-wiki final evidence via its own scorer/readback. If U9 or U10 transfers against shipped at 8 or 10 threads, register research/composition-probes/zero-memset-u9u10-i9/plans/ (C3/C4 attribution, Aos4 vs Aos6) at a fresh pin within this investigation's 4800 s ceiling (re-pin roles.candidate, queue rows, ready signal); otherwise close the investigation with its findings."
+priority = 2
+state = "waiting"
