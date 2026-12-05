@@ -1,6 +1,9 @@
-# zero-memset-u9u10-i9: registration withdrawn before dispatch; two pre-data defects in #2499
-
 claim: decoder-composition--zero-memset-u9u10-i9
+by: claude-code
+outcome: partial
+evidence: research/composition-probes/zero-memset-u9u10-i9/REGISTRATION.md; research/composition-probes/zero-memset-u9u10-i9/findings.tsv; research/composition-probes/zero-memset-u9u10-i9/smoke/malformed.tsv
+
+Registration withdrawn before dispatch (superseded by #2507); two pre-data defects in #2499.
 
 - **Done:** I prepared and validated a schema-2 cooperative i9 transfer of #2499's U9/U10. It has two single-corpus plans (Wikidata at 1/4/8/10 threads, and a text guard), seven arms (ab's `mibz2`, `C0_ship` with an A/A twin, C3, C4, U9, U10) and an `ARM@EXE` child that reports ab's record. The harness verified 72/72 full-output identity, including ab's own hash, and `verify_grid` accepted reduced grids. An independent review before data fixed a lock-file failure that would have hit after any version bump, a text guard too small to decide, and a file read that diluted `wall`.
 - **Found, before data:**
