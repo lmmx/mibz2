@@ -88,11 +88,11 @@ This is exactly the kind of encounter we want.
 
 ## 3. A potential sister project
 
-I would call the repository **`spin-arb/word-calculus`**.
+I would call the repository **`spin-arb/word-algebra`**.
 
 The intellectual remit could be:
 
-> Develop an operative mathematical calculus of words, their factorisations, transformations, symmetries, congruences, representations and computational realisations. Investigate the structural relationships through which words become objects of algebraic construction.
+> Develop an operative mathematical algebra of words, their factorisations, transformations, symmetries, congruences, representations and computational realisations. Investigate the structural relationships through which words become objects of algebraic construction.
 
 In particular, I see several fertile territories.
 
@@ -116,18 +116,18 @@ I would supplement Lothaire with Dominique Perrin and Antonio Restivo's [Enumera
 
 Its contents explicitly connect Lyndon words, necklaces, circular codes, de Bruijn cycles, BWT inversion, the Gessel–Reutenauer bijection and suffix arrays. <!-- Original chat citation: turn371408search32 -->
 
-This could supply the mathematical bridge between species-calculus and word-calculus.
+This could supply the mathematical bridge between species-calculus and word-algebra.
 
 ```mermaid
 flowchart TD
-    S["species-calculus<br/>Structural constructions"] ---|Contexts · Necklaces| W["word-calculus<br/>Algebra of words"]
+    S["species-calculus<br/>Structural constructions"] ---|Contexts · Necklaces| W["word-algebra<br/>Algebra of words"]
     S ---|Quotients · Representations| M["mibz2<br/>Computational realisation"]
     W ---|BWT · LF · Grammars| M
 ```
 
 *Independent research territories with mathematically substantive interfaces.*
 
-I wouldn't subordinate word-calculus to the decompressor. Its mathematical independence would be essential to its fertility.
+I wouldn't subordinate word-algebra to the decompressor. Its mathematical independence would be essential to its fertility.
 
 ## 5. What I would do differently this time
 
@@ -139,7 +139,7 @@ The old author-hosted manuscript URLs remain inaccessible through my browser too
 
 Then I would transfer the swarm infrastructure from a clean, pinned species-calculus revision, preserving the mathematical practices we have developed without importing its domain-specific research state.
 
-**Word-calculus would be the next experiment in condensation through displacement.** Can the intellectual practices we are developing in species-calculus themselves be transported into another mathematical discipline?
+**Word-algebra would be the next experiment in condensation through displacement.** Can the intellectual practices we are developing in species-calculus themselves be transported into another mathematical discipline?
 
 And can the mathematics produced by these two independent communities enter into conjunction, generating constructions that neither would have discovered alone?
 
