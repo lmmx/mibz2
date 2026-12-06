@@ -427,6 +427,8 @@ pub(crate) struct MoveD1P64 {
     pub rule: PrimaryRule,
     pub x0: u32,
     pub rec: Vec<u64>,
+    /// Stage 2: same fields, bounds in source coordinates (`c1 = s + (b1 - t)`).
+    pub rec_src: Vec<u64>,
     pub spans: Vec<u64>,
     pub spelling: Vec<u8>,
     pub breakdown: RoutingBreakdown,
@@ -446,6 +448,7 @@ impl MoveD1P64 {
         let dest = dests(&bands);
         let st = starts_with_sentinels(&bands, dm.k);
         let mut rec = Vec::with_capacity(bands.len());
+        let mut rec_src = Vec::with_capacity(bands.len());
         for (x, b) in bands.iter().enumerate() {
             let d = dest[x] as usize;
             let delta = (b.t.wrapping_sub(b.s)) & 0x7fff;
@@ -463,9 +466,25 @@ impl MoveD1P64 {
                     | (u64::from(b1) << 44)
                     | (u64::from(len1) << 59),
             );
+            let c1 = if b1 >= b.t + b.len {
+                b.s + b.len
+            } else {
+                b.s + (b1 - b.t)
+            };
+            rec_src.push(
+                u64::from(b.code)
+                    | (u64::from(delta) << 14)
+                    | ((d as u64) << 29)
+                    | (u64::from(c1) << 44)
+                    | (u64::from(len1) << 59),
+            );
         }
         verify_rows(dm, &bands, &|r, x| {
             let (r2, x2, _) = p64_step(&rec, r, x as usize);
+            (r2, x2 as u32)
+        });
+        verify_rows(dm, &bands, &|r, x| {
+            let (r2, x2, _) = p64src_step(&rec_src, r, x as usize);
             (r2, x2 as u32)
         });
         let rule = dm.forward_rule(fixture);
@@ -481,6 +500,7 @@ impl MoveD1P64 {
             rule,
             x0,
             rec,
+            rec_src,
             spans: fixture.spans.clone(),
             spelling: fixture.spelling.clone(),
             breakdown,
@@ -508,6 +528,31 @@ pub(crate) fn consume_move_d1_p64(rep: &MoveD1P64, out: &mut Vec<u8>) {
     let rec = &rep.rec;
     move_walk!(rep, out, at, |r: u16, x: usize| {
         let (r2, x2, c) = p64_step(rec, u32::from(r), x);
+        (r2 as u16, x2, c)
+    });
+    out.truncate(at.min(n));
+    repeat(n, out);
+}
+
+#[inline(always)]
+fn p64src_step(rec: &[u64], r: u32, x: usize) -> (u32, usize, usize) {
+    let e = rec[x];
+    let r2 = (r + ((e >> 14) as u32 & 0x7fff)) & 0x7fff;
+    let d = ((e >> 29) & 0x7fff) as usize;
+    let c1 = (e >> 44) as u32 & 0x7fff;
+    let c2 = c1 + (e >> 59) as u32;
+    let x2 = d + usize::from(r >= c1) + usize::from(r >= c2);
+    (r2, x2, (e & 0x3fff) as usize)
+}
+
+#[inline(never)]
+pub(crate) fn consume_move_d1_p64src(rep: &MoveD1P64, out: &mut Vec<u8>) {
+    let n = rep.n;
+    out.resize(n + INLINE32, 0);
+    let mut at = 0usize;
+    let rec = &rep.rec_src;
+    move_walk!(rep, out, at, |r: u16, x: usize| {
+        let (r2, x2, c) = p64src_step(rec, u32::from(r), x);
         (r2 as u16, x2, c)
     });
     out.truncate(at.min(n));

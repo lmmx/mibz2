@@ -3154,6 +3154,7 @@ enum ArmData {
     MoveSoa10(Vec<MoveD1Soa10>),
     MoveBr(Vec<MoveD1Soa10>),
     MoveP64(Vec<MoveD1P64>),
+    MoveP64Src(Vec<MoveD1P64>),
     MoveUnbal(Vec<MoveUnbalLoop>),
 }
 
@@ -3181,7 +3182,7 @@ impl ArmBundle {
             ArmData::DerivedRankRevWm2(v) => v.len(),
             ArmData::CtrlOpen4(v) => v.len(),
             ArmData::MoveSoa10(v) | ArmData::MoveBr(v) => v.len(),
-            ArmData::MoveP64(v) => v.len(),
+            ArmData::MoveP64(v) | ArmData::MoveP64Src(v) => v.len(),
             ArmData::MoveUnbal(v) => v.len(),
         }
     }
@@ -3201,6 +3202,7 @@ impl ArmBundle {
             ArmData::MoveSoa10(v) => consume_move_d1_soa10(&v[idx], out),
             ArmData::MoveBr(v) => consume_move_d1_br(&v[idx], out),
             ArmData::MoveP64(v) => consume_move_d1_p64(&v[idx], out),
+            ArmData::MoveP64Src(v) => consume_move_d1_p64src(&v[idx], out),
             ArmData::MoveUnbal(v) => consume_move_unbal_loop(&v[idx], out),
         }
     }
@@ -3415,6 +3417,7 @@ fn run_synthetic_exactness() {
         check_arm("move_d1_br", &|o| consume_move_d1_br(&mv, o));
         let mp = MoveD1P64::build(&dm, &fixture).expect("p64 constructible on synthetic");
         check_arm("move_d1_p64", &|o| consume_move_d1_p64(&mp, o));
+        check_arm("move_d1_p64src", &|o| consume_move_d1_p64src(&mp, o));
         let mu = MoveUnbalLoop::build(&dm, &fixture);
         check_arm("move_unbal_loop", &|o| consume_move_unbal_loop(&mu, o));
 
@@ -3426,7 +3429,7 @@ fn run_synthetic_exactness() {
     }
     assert!(case_counts[0] >= 1 && case_counts[1] >= 1 && case_counts[2] >= 1);
     eprintln!(
-        "synthetic exactness: {checks}/{checks} PASS ({} fixtures x 14 arms; Inside={}, OutsideMeeting={}, OutsideDisjoint={})",
+        "synthetic exactness: {checks}/{checks} PASS ({} fixtures x 15 arms; Inside={}, OutsideMeeting={}, OutsideDisjoint={})",
         fixtures.len(),
         case_counts[0],
         case_counts[1],
@@ -3595,6 +3598,7 @@ fn main() {
     let mut soa_items = Vec::with_capacity(blocks.len());
     let mut br_items = Vec::with_capacity(blocks.len());
     let mut p64_items: Vec<MoveD1P64> = Vec::with_capacity(blocks.len());
+    let mut p64src_items: Vec<MoveD1P64> = Vec::with_capacity(blocks.len());
     let mut p64_ok = true;
     let mut unbal_items = Vec::with_capacity(blocks.len());
     let mut open4_items = Vec::with_capacity(blocks.len());
@@ -3629,6 +3633,7 @@ fn main() {
         let soa = MoveD1Soa10::build(&dm, &fixture);
         let br = MoveD1Soa10::build(&dm, &fixture);
         let p64 = MoveD1P64::build(&dm, &fixture);
+        let p64src = MoveD1P64::build(&dm, &fixture);
         let unbal = MoveUnbalLoop::build(&dm, &fixture);
         let ff = soa.ff_histogram();
         for i in 0..3 {
@@ -3677,9 +3682,12 @@ fn main() {
         sel_rle_u8_items.push(sel_rle_u8);
         soa_items.push(soa);
         br_items.push(br);
-        match p64 {
-            Some(m) => p64_items.push(m),
-            None => p64_ok = false,
+        match (p64, p64src) {
+            (Some(m), Some(ms)) => {
+                p64_items.push(m);
+                p64src_items.push(ms);
+            }
+            _ => p64_ok = false,
         }
         unbal_items.push(unbal);
         open4_items.push(open4);
@@ -3794,6 +3802,18 @@ fn main() {
                 visits: packed_visits,
                 dep_loads_per_anchor: 1.0,
                 data: ArmData::MoveP64(p64_items),
+            },
+        );
+        arms.insert(
+            5,
+            ArmBundle {
+                name: "move_d1_p64src",
+                routing_bytes: p64_bd.total(),
+                dict_bytes: packed_dict,
+                breakdown: p64_bd,
+                visits: packed_visits,
+                dep_loads_per_anchor: 1.0,
+                data: ArmData::MoveP64Src(p64src_items),
             },
         );
     } else {
