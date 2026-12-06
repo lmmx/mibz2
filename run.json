@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": null,
   "custodian": "f1e0221663f9269d",
   "custody_deadline": "2026-12-06T17:12:37Z",
   "mode": "swarm",
-  "reason": "15:24Z checkpoint. Native archives=2 (peers that found every in-scope action held and departed with unpushed_work false, no holds). Outstanding custody=8: 7 working; 1 blocked: exact-head re-review of #2291 done (R1 open), hold yielded, but its record commit was refused 3x by the harness permission classifier, so unpushed_work true and it stays unretired pending owner approval in that session (incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Custody deadline 2026-12-06T17:12Z. No refill.",
+  "reason": "15:30Z checkpoint. Native archives=3 (two found in-scope actions held and departed clean; one pushed a review delta to #2291 at f3c5f1b6 and parked the integration lease, verified parked on origin, unpushed_work false). Outstanding custody=7: two idle awaiting their own CI rechecks (#2527, perf-tradeoff branch), three working (PRs #2528, #2529, admission CI), one blocked on classifier-refused commit (unpushed_work true, incident 2026-12-06T152400Z-257bbf), one working. Verified terminal retirements=0. Deadline 17:12Z. No refill.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-06T15:12:37Z",
   "state": "active",
-  "unarchived": 8,
-  "updated_at": "2026-12-06T15:22:21Z"
+  "unarchived": 7,
+  "updated_at": "2026-12-06T15:29:02Z"
 }
