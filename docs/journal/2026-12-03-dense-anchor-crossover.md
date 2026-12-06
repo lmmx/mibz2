@@ -7,7 +7,7 @@ Claim: `dense-anchor-crossover`. Motivation: #2391 / #2422; early validation und
 
 The existing `bench-crossover` gains an architecture panel using the existing
 composition-transfer driver and paired bootstrap estimator. Its normal invocation
-revisits this panel automatically; `just bench-crossover 10 4,5,6,7,8,9,10,12,16,20 only-dense-anchor`
+revisits this panel automatically; `just bench-dense-anchor-crossover` (equivalently `just bench-crossover 10 4,5,6,7,8,9,10,12,16,20 only-dense-anchor`)
 runs just the bounded architecture panel. `off` retains the historical plan panel.
 The architecture panel's counts and rounds are frozen here, independent of the two
 historical recipe arguments. Do not confuse those arguments with its actual grid.
@@ -102,3 +102,22 @@ eligible cells as shipped decoding evolves. A newly faster research arm requires
 fresh production evidence; a lost advantage triggers ordinary recalibration, never
 a silent runtime policy rewrite. Existing claim/queue/readback/release authority
 covers these steps without routine owner involvement.
+
+## Independent review corrections (6 December 2026, before any data)
+
+The independent integration review of #2428 found two mechanical defects and corrected them
+without changing the grid, arms, estimator or interpretation above:
+
+- The workstation queue's `args=` column splits on commas, so it cannot pass
+  `bench-crossover`'s THREADS list (and the architecture-only mode ignores it anyway). The
+  physical screen runs as the argument-free recipe `just bench-dense-anchor-crossover`,
+  queued under `ready/bench-dense-anchor-crossover`; `ready/bench-crossover` stays the release
+  recalibration's own tag. Its bundle is `target/dense-anchor-crossover/run-*.tar.gz`, with the
+  panel under `architecture/` and its outcome line copied to the bundle root for the receipt.
+- In `bench-crossover`'s default mode the architecture panel is reported beside the plan panel
+  but no longer sets the recipe's exit status: a noisy research guard cell must not fail §5a's
+  release recalibration. The panel's own `outcome.txt` still records INCOMPLETE.
+
+Measured guide for the queue estimate: #2422's larger arm set on the same driver ran in about
+ten minutes on the i9 (receipt `bench-composition-transfer/20261203T010738Z-e62385d9fad3`);
+this panel has two arms over 118 cells, so the entry declares `expect=20m`.
