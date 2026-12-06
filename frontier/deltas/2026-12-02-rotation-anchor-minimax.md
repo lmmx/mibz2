@@ -1,6 +1,9 @@
-# Exact anchor-component versus return-horizon tradeoff
+claim: permutation-product-discovery--rotation-anchor-minimax
+by: codex
+outcome: done
+evidence: research/permutation-product-probes/rotation-anchor-minimax/; frontier/atlas/products/2026-12-02-rotation-anchor-minimax.md
 
-Claim: permutation-product-discovery--rotation-anchor-minimax
+# Exact anchor-component versus return-horizon tradeoff
 
 **Outcome:** proved and implemented the exact minimax selector for a unit cyclic rotation. With n rows, m<n anchors and c cyclic components, the minimum maximum return is 1+ceil((n-m)/c). The inverse query gives the minimum components for a supplied horizon; balanced gaps also minimise the squared return sum.
 **Counterexample:** balanced/skew anchors match n,m,c, permutation, labels, mean and selector fields but have maxima whose ratio grows proportionally to c. Linear and cyclic components differ at the coordinate seam.
