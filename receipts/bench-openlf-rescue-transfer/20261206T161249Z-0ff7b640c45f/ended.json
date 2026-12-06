@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-openlf-rescue-transfer/20261206T161249Z-0ff7b640c45f",
+ "ended_at": "2026-12-06T16:26:49Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-openlf-rescue-transfer-20261206T161242Z.log",
+ "outcome": "failed",
+ "pin": "0ff7b640c45fded97a080d470c2910e4b99b39c1",
+ "recipe": "bench-openlf-rescue-transfer",
+ "schema": 1,
+ "started_at": "2026-12-06T16:12:49Z"
+}
