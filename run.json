@@ -1,6 +1,6 @@
 {
   "archived": 0,
-  "attempts": 3,
+  "attempts": 4,
   "blocked": null,
   "bounds": {
     "check_minutes": 5,
@@ -13,18 +13,18 @@
   "custody_deadline": "2026-12-06T19:15:16Z",
   "deadline": "2026-12-06T17:45:16Z",
   "flow": {
-    "admitted": 1,
+    "admitted": 2,
     "paused": false,
     "rate": 3,
     "recovery": 0,
     "window": 2
   },
   "mode": "flux",
-  "reason": "charged attempt 3; admitted 1 of rate 3 this window",
+  "reason": "charged attempt 4; admitted 2 of rate 3 this window",
   "requested": null,
   "started": 2,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:25:55Z"
+  "updated_at": "2026-12-06T17:26:09Z"
 }
