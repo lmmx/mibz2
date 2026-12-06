@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "a0951e6d3850ac8b",
   "custody_deadline": "2026-12-06T17:15:28Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound four; shared soft preference: finish and improve existing physical workstation experimental infrastructure. All 4 initial starts refused for a limit at 15:15Z (incident 2026-12-06T151700Z-0053b0.md); single start request each at 15:34Z, all 4 started. Archived after verified completion (unpushed_work false, no live hold): 15:53Z (#2482 independent review at 801d0878, no blockers; integration refused because the PR card carries owner deployment steps in needs_louis, incident 2026-12-06T152942Z-6421ae; note #2542), 16:01Z (second #2482 review, idle-output root cause, #2253 handoff; #2545 merged 7593c09e), 16:07Z (workstation-queue-idle-diagnostics: run-queue.sh --wait now logs state changes, per-reason origin errors and a periodic idle summary; #2540 claim, #2548 merged 85ec29b7, hold released). One peer active (#2541 merged, #2546 CI). Native archives=3; verified terminal retirements=0; outstanding custody=1. Custody deadline 2026-12-06T17:15Z. No refill or successor.",
+  "reason": "Preference swarm, owner bound four; shared soft preference: finish and improve existing physical workstation experimental infrastructure. All 4 initial starts refused for a limit at 15:15Z (incident 2026-12-06T151700Z-0053b0.md); single start request each at 15:34Z, all 4 started. All 4 natively archived after verified completion (unpushed_work false, holds released on origin): two independent #2482 safety reviews at 801d0878 pass (integration blocked only by owner deployment steps in the PR card's needs_louis; incident 2026-12-06T152942Z-6421ae); #2545 handoff of #2253 (blocked by parked #2291 hold until 23:21Z, 17 conflicts); #2548 merged 85ec29b7 (run-queue.sh --wait logs state changes; follow-up: an attempt with an evidence receipt is labelled completed regardless of its ended exit code); #2541/#2558/#2562 (ColumnDirect i9 readback at 64702cee VOID: control 1.104 outside 0.97-1.03). Native archives=4; verified terminal retirements=0; outstanding custody=0. No refill or successor.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-06T15:15:28Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T16:06:52Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T16:31:03Z"
 }
