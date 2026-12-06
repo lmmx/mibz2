@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can five-case RLE1 transfers support exact decoded-byte selection and ranges on a shared encoded-word DAG, including empty emissions and malformed final runs, without expanding earlier words?"
 checkpoint = "research/rle1-dag-output-select"
 base = "f1805cff8d22815067566afd3ba46bfd4bfa1bb5"
-released = false
+released = true
