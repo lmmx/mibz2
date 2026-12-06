@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can equal slab transition matrices, slab sizes, cycle structure and dense bytes still permit an unbounded ratio of exact two-slot LRU misses, and can an explicit permutation generator certify the obstruction?"
 checkpoint = "research/temporal-locality-counterexample"
 base = "23148a226cd13c51be90c71c8ec79d27947e8be9"
-released = false
+released = true
