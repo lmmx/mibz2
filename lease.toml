@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can every finite RLE1 byte word be represented by a five-case exact state-and-output-length action closed under constant-record composition, supplying chunk boundary seeds and distinguishing count-byte hazards?"
 checkpoint = "research/rle1-five-case-summary"
 base = "f1805cff8d22815067566afd3ba46bfd4bfa1bb5"
-released = false
+released = true
