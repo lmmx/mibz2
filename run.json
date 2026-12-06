@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "16:45Z checkpoint: peer 5 natively archived (READY TO ARCHIVE, unpushed_work false; hold prt-startup-failure verified released=true on origin): #2551/#2554 merged, removing the blocked pull_request_target trigger from frontier.yml (root cause of no ready signals since 2026-12-02T22:48Z; older heads still need manual run-signal dispatch). Verified on origin: ready/bench-u9u10-{wiki,text,runs} at 79c87a32 and ready/bench-openlf-rescue-transfer at 0ff7b640. #2456 zero-handover still blocked by dense-anchor-crossover hold on .just/bench.just. Workstation queue runner suspended; owner restart needed. Native archives=3; verified terminal retirements=0; outstanding custody=3. Next check armed 16:50Z; custody deadline 17:48Z.",
+  "reason": "16:51Z checkpoint: peer 4 natively archived (READY TO ARCHIVE, unpushed_work false; hold zero-handover-i9-transfer verified released=true): #2456 zero-handover queued via #2549/#2560, ready/bench-zero-handover-transfer verified at fd3bc244, readback continuation zero-handover-i9-transfer--read-physical. Correction to earlier note: the workstation is awake; it took U9/U10 panels 16:03-16:12Z (732 s of 7200 s). Peer 2 scored them: verdict TRANSFERS-SCOPED (U10 1T Wikidata 0.77x wall, -33% peak RSS; pool harmful >=8T), record #2565 awaiting CI. Runnable queue now: OpenLF rescue #2453, zero-handover #2456. Native archives=4; verified terminal retirements=0; outstanding custody=2. Next check armed 16:56Z; custody deadline 17:48Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-06T16:44:56Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-06T16:51:02Z"
 }
