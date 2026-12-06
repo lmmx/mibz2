@@ -9,5 +9,5 @@ mechanisms = ["depth-one-plus-interval-tree-representation"]
 programmes = ["permutation-product-discovery"]
 question = "On held-out Wikidata blocks, what do depth-one columns plus the interval tree cost as a stored representation (bytes) and to reconstruct a deeper context's derived column on demand (time), against per-context routing tables for the same contexts; does on-demand reconstruction beat building those columns from L?"
 base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
-released = false
+released = true
 checkpoint = "claude/depth-one-interval-tree-storage"
