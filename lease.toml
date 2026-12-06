@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "For each of the 11 ledger rows in state experimental, does frozen physical (i9) evidence qualify the change for default under PERFORMANCE-POLICY, and if not, what exact handoff (recipe, pin, next action) or retirement does it need?"
 checkpoint = "research/experimental-ledger-release-audit"
 base = "c1404883379632a077d1e8ecda2af8314863d4f2"
-released = false
+released = true
