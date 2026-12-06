@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-a6b-aos6-perch/20261206T232556Z-71241b0be0e5",
+ "ended_at": "2026-12-06T23:46:29Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6b-aos6-perch-20261206T232549Z.log",
+ "outcome": "passed",
+ "pin": "71241b0be0e51dccf2a3fc223009be19e0a64ca2",
+ "recipe": "bench-a6b-aos6-perch",
+ "schema": 1,
+ "started_at": "2026-12-06T23:25:56Z"
+}
