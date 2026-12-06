@@ -90,3 +90,9 @@ no decoder or research dependency source changed, and no physical data exists.
 The original registration/smoke remains at 2edce4d8. All protocol, budgets and
 decision rules above are unchanged. This prospective refresh avoids knowingly
 queueing an obsolete telemetry producer.
+
+Pre-physical implementation audit in #2456 tightens enforcement of the unchanged
+900-second measurement cap: every warmup now receives the remaining deadline,
+like every timed call. The old per-warmup 120-second limit could overrun that cap
+near its end. A focused regression test covers remaining-time and expired-time
+behavior. No physical data, retries or decision-rule changes are involved.
