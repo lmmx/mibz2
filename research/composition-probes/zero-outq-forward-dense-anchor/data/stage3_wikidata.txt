@@ -1,0 +1,34 @@
+=== WIKIDATA 1T COLD64M STAGE 3 ===
+HEAP	C2_defoutq	total_kib=1598.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6_priv_hot_outq	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6_priv_hot_outq_inllong	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V5a_seq_b4	total_kib=1592.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t	true	C0_ship	2060.469	0.1730	97.1	785.480	0.0092	1.2607	[1.1708,1.2815]	0/5	1.1994	[1.1648,1.3475]
+ROW	wikidata	1t	true	C1_2391_orig	1788.668	0.2505	111.8	661.832	0.0383	1.0408	[0.9924,1.0992]	1/5	1.0210	[0.9963,1.2072]
+ROW	wikidata	1t	true	C2_defoutq	1729.279	0.0713	115.6	635.463	0.0202	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t	true	V6_priv_hot_outq	1670.194	0.0666	119.7	625.727	0.0117	0.9853	[0.9439,1.0196]	3/5	0.9207	[0.7904,1.1752]
+ROW	wikidata	1t	true	V6_priv_hot_outq_inllong	1665.010	0.0432	120.1	630.646	0.0205	0.9787	[0.9706,1.0698]	3/5	0.9477	[0.7347,1.0941]
+ROW	wikidata	1t	true	V5a_seq_b4	1795.904	0.1279	111.4	709.225	0.0120	1.1383	[1.1009,1.1755]	0/5	1.0952	[0.8351,1.2833]
+=== WIKIDATA 1T COLD16-SLOTS COLD64M STAGE 3 ===
+HEAP	C2_defoutq	total_kib=1598.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6_priv_hot_outq	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6_priv_hot_outq_inllong	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V5a_seq_b4	total_kib=1592.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t_cold16	true	C2_defoutq	1889.178	0.1496	105.9	663.770	0.0231	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t_cold16	true	V6_priv_hot_outq	1720.851	0.2532	116.2	646.084	0.0063	0.9751	[0.9443,0.9871]	5/5	0.9717	[0.8916,0.9947]
+ROW	wikidata	1t_cold16	true	V6_priv_hot_outq_inllong	2124.030	0.0911	94.2	647.246	0.0747	0.9693	[0.9502,1.1142]	3/5	1.0825	[0.9132,1.2078]
+ROW	wikidata	1t_cold16	true	V5a_seq_b4	2258.839	0.1163	88.5	734.312	0.0178	1.0894	[1.0590,1.2321]	0/5	1.0720	[1.0348,1.2218]
+=== WIKIDATA PAR2 OVERLAPPING POOL COLD64M STAGE 3 ===
+HEAP	C2_defoutq	total_kib=1496.7	edges=837.0	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=463.9	tape_only=418.5
+HEAP	V6_priv_hot_outq	total_kib=2470.8	edges=863.8	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=477.3	tape_only=431.9
+HEAP	V6_priv_hot_outq_inllong	total_kib=2536.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=501.7	tape_only=452.3
+HEAP	V5a_seq_b4	total_kib=1583.0	edges=898.6	bands=64.0	spell=96.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=494.6	tape_only=449.3
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	par2	true	C0_ship	1723.335	0.0245	116.0	930.672	0.0529	1.3229	[1.2085,1.4511]	0/5	1.2196	[1.0252,1.4721]
+ROW	wikidata	par2	true	C1_2391_orig	1402.308	0.0398	142.6	727.645	0.0158	1.0569	[0.9769,1.0853]	1/5	0.9823	[0.9508,1.1979]
+ROW	wikidata	par2	true	C2_defoutq	1339.039	0.0931	149.4	696.693	0.0487	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	wikidata	par2	true	V6_priv_hot_outq	1332.443	0.1705	150.1	657.840	0.0181	0.9418	[0.8801,1.0857]	4/5	0.9282	[0.8833,1.1121]
+ROW	wikidata	par2	true	V6_priv_hot_outq_inllong	1338.953	0.0688	149.4	673.203	0.0067	0.9483	[0.9073,1.0741]	3/5	0.9298	[0.9285,1.2237]
+ROW	wikidata	par2	true	V5a_seq_b4	1572.190	0.1467	127.2	772.532	0.0763	1.0968	[1.0739,1.1994]	0/5	1.1104	[0.9524,1.4104]

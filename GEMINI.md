@@ -1,6 +1,6 @@
 # Working in mibz2: Gemini and Antigravity
 
-Read the compact loop in [frontier/README.md](frontier/README.md) from current `origin/master`, then run `python3 frontier/tools/frontier.py brief --can <your execution abilities>` (without a shell, issue #943). There is no coordinator. Execute independently, decide delegated matters from evidence and carry work through without a conversational permission loop. Put genuinely owner-only decisions in `needs_louis` and continue unaffected work.
+From current `origin/master`, run `python3 frontier/tools/frontier.py brief --rules --can <your execution abilities>` at entry; it prints the mandatory compact loop and live state. Do not first read the whole frontier README. Later checkpoints use `brief` without `--rules`. Without a shell, read only the marked loop in [frontier/README.md](frontier/README.md) and compact issue #943. Search prior records with `frontier.py evidence TERM`. There is no coordinator. Execute independently, decide delegated matters from evidence and carry work through without a conversational permission loop. Put genuinely owner-only decisions in `needs_louis` and continue unaffected work.
 
 **Research destination: 10 GB/s.** [CAPABILITIES.md](frontier/CAPABILITIES.md) defines the new research unit: a bounded investigation into a reusable computational capability. `take one` may contain many variants, failures, repairs, confirmation and integration. A note, PR or queued run alone is not completion. Checkpoint before compaction and resume; preserve real budgets, deadlines and exact handoffs.
 

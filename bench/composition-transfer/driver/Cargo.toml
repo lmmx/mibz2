@@ -1,0 +1,21 @@
+[package]
+edition = "2021"
+name = "composition-transfer-driver"
+publish = false
+version = "0.1.0"
+
+# Paired elapsed-wall driver for the composition i9 transfer screen
+# (docs/journal/2026-12-03-composition-transfer/registration.md). It links the two research
+# probes and the shipped decoder unchanged at the ready pin; it adds no decoder code.
+[dependencies]
+denser-anchor-quadspell-cycle-pool = { path = "../../../research/composition-probes/denser-anchor-quadspell-cycle-pool" }
+direct-mtf-openlf-reverse-simd = { path = "../../../research/composition-probes/direct-mtf-openlf-reverse-simd" }
+fused-scan-mtf = { path = "../../../research/fused-scan-mtf" }
+mibz2 = { path = "../../.." }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+opt-level = 3
+
+[workspace]

@@ -1,0 +1,32 @@
+=== STAGE 1A JCC32 COLD64M ===
+HEAP	C1_zh_aos6_priv	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M3_aos6h_orig24k	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M1_aos6h_zerohash	total_kib=2604.3	edges=904.7	bands=64.0	spell=96.0	inl=102.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M2a_aos6h_perch_full	total_kib=2553.3	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M2b_aos6h_perch_short	total_kib=2553.3	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M2c_aos6h_digram	total_kib=2604.3	edges=904.7	bands=64.0	spell=96.0	inl=102.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M2d_aos6h_digram_short	total_kib=2553.3	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t	true	C1_zh_aos6_priv	575.390	0.1371	347.6	571.973	0.0978	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t	true	M3_aos6h_orig24k	593.496	0.1681	337.0	584.695	0.0349	1.0184	[0.9658,1.0523]	3/7	1.0396	[0.9341,1.2085]
+ROW	wikidata	1t	true	M1_aos6h_zerohash	603.529	0.1588	331.4	580.774	0.0599	1.0256	[0.9614,1.0798]	2/7	1.0258	[0.9317,1.1880]
+ROW	wikidata	1t	true	M2a_aos6h_perch_full	601.985	0.0977	332.2	585.168	0.0564	1.0315	[0.9855,1.0577]	2/7	1.0547	[0.9516,1.1040]
+ROW	wikidata	1t	true	M2b_aos6h_perch_short	595.054	0.0387	336.1	587.707	0.0254	1.0181	[0.9593,1.0516]	2/7	1.0152	[0.9166,1.0577]
+ROW	wikidata	1t	true	M2c_aos6h_digram	590.121	0.0594	338.9	574.888	0.0577	1.0038	[0.9667,1.0126]	3/7	1.0044	[0.9450,1.0203]
+ROW	wikidata	1t	true	M2d_aos6h_digram_short	631.215	0.2278	316.8	623.518	0.1089	1.0090	[1.0015,1.1600]	1/7	1.0178	[1.0017,1.2822]
+=== STAGE 1B JCC32 COLD64M ===
+HEAP	C1_zh_aos6_priv	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M4_aos8i7_orig24k	total_kib=2554.5	edges=905.8	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M4_aos8i7_zerohash	total_kib=2605.5	edges=905.8	bands=64.0	spell=96.0	inl=102.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M4_aos8i7_perch_full	total_kib=2554.5	edges=905.8	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M4_aos8i7_perch_short	total_kib=2554.5	edges=905.8	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M4_aos8i7_digram	total_kib=2605.5	edges=905.8	bands=64.0	spell=96.0	inl=102.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M4_aos8i7_digram_short	total_kib=2554.5	edges=905.8	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t	true	C1_zh_aos6_priv	610.984	0.0937	327.3	609.887	0.0782	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t	true	M4_aos8i7_orig24k	622.845	0.0582	321.1	620.964	0.0490	1.0184	[1.0051,1.0246]	1/7	1.0194	[1.0174,1.0377]
+ROW	wikidata	1t	true	M4_aos8i7_zerohash	615.270	0.0502	325.0	614.271	0.0353	1.0002	[0.9695,1.0173]	3/7	1.0008	[0.9589,1.0158]
+ROW	wikidata	1t	true	M4_aos8i7_perch_full	615.615	0.0401	324.9	611.277	0.0302	1.0108	[0.9591,1.0240]	3/7	1.0066	[0.9582,1.0233]
+ROW	wikidata	1t	true	M4_aos8i7_perch_short	614.927	0.0317	325.2	614.474	0.0261	1.0075	[0.9422,1.0422]	3/7	1.0065	[0.9131,1.0445]
+ROW	wikidata	1t	true	M4_aos8i7_digram	625.940	0.0760	319.5	624.472	0.0540	1.0113	[0.9534,1.0821]	3/7	1.0245	[0.9290,1.1037]
+ROW	wikidata	1t	true	M4_aos8i7_digram_short	618.394	0.0354	323.4	614.265	0.0362	0.9949	[0.9659,1.0099]	4/7	0.9940	[0.9394,1.0121]

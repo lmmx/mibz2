@@ -19,13 +19,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_cooperative import Cooperative as Cooperative
+
 HERE = Path(__file__).resolve().parent
 SCRIPTS = ("run-queue.sh", "await-submit.sh", "submit.sh", "bundle.sh")
 
 # just's stand-in: logs its arguments, its checkout and whether the machine lock was free to a
 # newcomer (it must not be: the runner holds it); exits 3 in a checkout under FAKE_JUST_FAIL
 FAKE_JUST = r"""#!/usr/bin/env python3
-import fcntl, json, os, sys
+import fcntl, json, os, sys, subprocess
 lock = os.path.join(os.environ["XDG_STATE_HOME"], "workstation", "queue.lock")
 with open(lock, "a") as f:
     try:
@@ -36,6 +38,9 @@ with open(lock, "a") as f:
 with open(os.environ["FAKE_LOG"], "a") as f:
     f.write(json.dumps({"call": "just", "args": sys.argv[1:], "cwd": os.getcwd(),
                         "lock_free": free}) + "\n")
+hook = os.environ.get("FAKE_AFTER_RUN")
+if hook:
+    subprocess.run(["bash", hook, sys.argv[2]], check=True)
 fail = os.environ.get("FAKE_JUST_FAIL")
 sys.exit(3 if fail and os.getcwd().startswith(fail) else 0)
 """
@@ -164,6 +169,321 @@ class MultiRepo(unittest.TestCase):
     def ran(self, repo, recipe):
         return (self.state / repo.name / "workstation" / "ran" / f"{recipe}-{repo.head}").is_dir()
 
+    def test_refresh_after_execution_removes_stale_work(self):
+        self.a.set_queue("first", "removed", "last")
+        self.a.ready("first", "removed", "last")
+        hook = self.tmp / "change.sh"
+        hook.write_text(
+            f"if [[ $1 == first ]]; then\ncd {self.a.dev}\n"
+            "sed -i '/^removed /d' bench/workstation-queue.txt\n"
+            "git add . && git commit -qm removal && git push -q origin HEAD:master\nfi\n"
+        )
+        r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(hook))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "first"), ("alpha", "last")])
+
+    def test_idle_poll_default_override_and_finite_wait(self):
+        clock = self.tmp / "clock"
+        clock.write_text("0")
+        fake = self.tmp / "bin"
+        real_date = shutil.which("date")
+        (fake / "date").write_text(
+            f'#!/bin/bash\nif [[ $1 == +%s ]]; then cat {clock}; else exec {real_date} "$@"; fi\n'
+        )
+        (fake / "sleep").write_text(
+            f'#!/bin/bash\necho "$1" >> {self.tmp}/sleeps\necho $(( $(cat {clock}) + $1 )) > {clock}\n'
+        )
+        for name in ("date", "sleep"):
+            (fake / name).chmod(0o755)
+        for override, expected in ((None, [60, 12]), (30, [30, 30, 12])):
+            clock.write_text("0")
+            sleeps = self.tmp / "sleeps"
+            sleeps.unlink(missing_ok=True)
+            extra = {} if override is None else {"RUN_QUEUE_POLL": str(override)}
+            r = self.run_queue("--repo", str(self.a.ws), "--wait", "0.02", **extra)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(list(map(int, sleeps.read_text().split())), expected)
+
+    def test_selected_pin_movement_refused_by_waiter(self):
+        self.a.set_queue("a1")
+        self.a.ready("a1")
+        r = subprocess.run(
+            ["bash", str(HERE / "await-submit.sh"), "a1", "master", "--no-suspend", "--hours", "0"],
+            cwd=self.a.ws,
+            env={**self.env, "WORKSTATION_EXPECTED_PIN": "f" * 40},
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        self.assertEqual(r.returncode, 5, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [])
+
+    def test_new_work_and_hold_observed_at_next_boundary(self):
+        self.a.set_queue("first", "held", "last")
+        self.a.ready("first", "held", "last")
+        hook = self.tmp / "arrive.sh"
+        hook.write_text(
+            f"if [[ $1 == first ]]; then\ncd {self.a.dev}\n"
+            "sed -i '/^last /i new master new measurement' bench/workstation-queue.txt\n"
+            "git add . && git commit -qm arrival && git push -q origin HEAD:master\n"
+            "git tag ready/new && git tag hold/held && git push -q origin --tags\nfi\n"
+        )
+        r = self.run_queue("--repo", str(self.a.ws), FAKE_AFTER_RUN=str(hook))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "first"), ("alpha", "new"), ("alpha", "last")])
+
+    def test_cooperative_demo_yields_and_resumes_with_bounded_short_allowance(self):
+        for name in ("cooperative.py", "cooperative_probe.py", "receipt.sh"):
+            shutil.copy(HERE / name, self.a.dev / "bench" / name)
+        plans = self.a.dev / "bench" / "cooperative"
+        plans.mkdir()
+        shutil.copy(HERE / "cooperative/bench-cooperative-demo.json", plans)
+        (self.a.dev / ".gitignore").write_text("target/\n")
+        (self.a.dev / "bench/workstation-queue.txt").write_text(
+            "# repo: lmmx/alpha\n# receipts: evidence\n"
+            "bench-cooperative-demo master balanced demo\n"
+            "short1 master short\nshort2 master short\n"
+        )
+        self.a.head = self.a.commit("registered balanced demo")
+        self.a.ready("bench-cooperative-demo", "short1", "short2")
+        r = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        dispatches = [
+            line.split("] == ", 1)[1].split()[1]
+            for line in r.stdout.splitlines()
+            if "] == " in line
+        ]
+        self.assertEqual(
+            dispatches,
+            [
+                "bench-cooperative-demo",
+                "short1",
+                "bench-cooperative-demo",
+                "short2",
+                "bench-cooperative-demo",
+            ],
+        )
+        state = (
+            self.state
+            / "alpha/workstation/ran"
+            / f"bench-cooperative-demo-{self.a.head}"
+            / "batches"
+        )
+        self.assertTrue((state / "complete").exists(), r.stdout + r.stderr)
+        self.assertEqual(len(list(state.glob("batch-*.json"))), 3)
+        before = list(state.glob("batch-*.json"))
+        again = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(list(state.glob("batch-*.json")), before)
+        evidence_paths = git(self.a.origin, "ls-tree", "-r", "--name-only", "evidence").splitlines()
+        demo_receipts = [
+            name for name in evidence_paths if name.startswith("receipts/bench-cooperative-demo/")
+        ]
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("started.json")]), 1)
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("evidence.json")]), 1)
+        self.assertEqual(len([name for name in demo_receipts if name.endswith("ended.json")]), 1)
+        self.assertEqual(len([name for name in evidence_paths if name.endswith(".tar.gz")]), 3)
+        # Loss of local markers is not permission to repeat a remote attempted pin.
+        shutil.rmtree(state.parent)
+        recovered = self.run_queue("--repo", str(self.a.ws))
+        self.assertNotIn("] == ", recovered.stdout)
+        self.assertIn("attempted remotely", recovered.stdout)
+
+    def test_pending_long_jobs_progress_under_new_short_arrivals(self):
+        waiter = r"""#!/bin/bash
+recipe=$1
+mark="$XDG_STATE_HOME/alpha/workstation/ran/$recipe-$WORKSTATION_EXPECTED_PIN"
+mkdir -p "$mark"
+echo "$recipe" >> "$BATCH_LOG"
+if [[ $recipe == long-* ]]; then
+  n=$(cat "$mark/count" 2>/dev/null || echo 0)
+  n=$((n+1)); echo "$n" > "$mark/count"
+  if ((n<3)); then touch "$mark/resumable"; exit 75; fi
+  rm -f "$mark/resumable"
+else
+  n=${recipe#short}; n=$((n+1))
+  if ((n<=6)); then
+    cd "$QUEUE_DEV" || exit 1
+    sed -i "1i short$n master new arrival" bench/workstation-queue.txt
+    git add . && git commit -qm arrival && git push -q origin HEAD:master
+    git tag "ready/short$n" && git push -q origin "ready/short$n"
+  fi
+fi
+exit 0
+"""
+        (self.a.dev / "bench/await-submit.sh").write_text(waiter)
+        self.a.set_queue("long-a", "long-b", "short0")
+        self.a.ready("long-a", "long-b", "short0")
+        log = self.tmp / "batch-turns"
+        result = self.run_queue(
+            "--repo", str(self.a.ws), BATCH_LOG=str(log), QUEUE_DEV=str(self.a.dev)
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        turns = log.read_text().splitlines()
+        self.assertEqual(
+            turns[:9],
+            # admission versus advancement: A1 B1 A2 C1 B2 D1 A3 E1 B3
+            [
+                "long-a",
+                "long-b",
+                "long-a",
+                "short0",
+                "long-b",
+                "short1",
+                "long-a",
+                "short2",
+                "long-b",
+            ],
+        )
+        self.assertEqual(turns.count("long-a"), 3)
+        self.assertEqual(turns.count("long-b"), 3)
+        self.assertLess(
+            max(i for i, name in enumerate(turns) if name == "long-b"), turns.index("short6")
+        )
+
+    # A waiter stand-in for the cooperative lifecycle: coop-* recipes yield (exit 75, resumable
+    # marker) until their COOP_BATCHES-th turn; FAKE_HOOK runs after every turn with the recipe
+    # and its turn number, to publish arrivals or holds mid-run.
+    COOP_WAITER = r"""#!/bin/bash
+recipe=$1
+mark="$XDG_STATE_HOME/alpha/workstation/ran/$recipe-$WORKSTATION_EXPECTED_PIN"
+mkdir -p "$mark"
+echo "$recipe" >> "$BATCH_LOG"
+n=$(cat "$mark/count" 2>/dev/null || echo 0); n=$((n+1)); echo "$n" > "$mark/count"
+[[ -f $mark/receipt ]] || echo "$recipe/20261203T170000Z-${WORKSTATION_EXPECTED_PIN:0:12} 2026-12-03T17:00:00Z" > "$mark/receipt"
+[[ -n ${FAKE_HOOK:-} ]] && (cd "$QUEUE_DEV" && bash "$FAKE_HOOK" "$recipe" "$n")
+if [[ $recipe == coop-* ]] && ((n < ${COOP_BATCHES:-3})); then touch "$mark/resumable"; exit 75; fi
+rm -f "$mark/resumable"
+exit 0
+"""
+
+    def coop_queue(self, lines, ready, receipts=False):
+        (self.a.dev / "bench/await-submit.sh").write_text(self.COOP_WAITER)
+        meta = "# repo: lmmx/alpha\n" + ("# receipts: evidence\n" if receipts else "")
+        (self.a.dev / "bench/workstation-queue.txt").write_text(meta + "\n".join(lines) + "\n")
+        if receipts:
+            shutil.copy(HERE / "receipt.sh", self.a.dev / "bench" / "receipt.sh")
+        self.a.head = self.a.commit("queue")
+        self.a.ready(*ready)
+
+    def coop_run(self, hook="", **env):
+        log = self.tmp / "turns"
+        log.unlink(missing_ok=True)
+        hook_file = self.tmp / "hook.sh"
+        hook_file.write_text(hook)
+        r = self.run_queue(
+            "--repo", str(self.a.ws), BATCH_LOG=str(log), QUEUE_DEV=str(self.a.dev),
+            FAKE_HOOK=str(hook_file) if hook else "", **env,
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return (log.read_text().splitlines() if log.exists() else []), r.stdout
+
+    ARRIVE = r"""recipe=$1 n=$2
+arrive() {
+  sed -i "\$a $1 master cooperative arrival" bench/workstation-queue.txt
+  git add . && git commit -qm "arrival $1" && git push -q origin HEAD:master
+  git tag "ready/$1" && git push -q origin "ready/$1"
+}
+"""
+
+    def test_fresh_cooperative_arrivals_cannot_starve_pending_work(self):
+        # Fifth-assessment counterexample: each fresh arrival yields. Previously every yield
+        # restored the fresh allowance (A1 F1 F2 F3 F4 ...); now A advances every other turn.
+        hook = self.ARRIVE + r"""
+if ((n == 1)); then
+  case $recipe in
+    coop-a) arrive coop-f1 ;;
+    coop-f[1-3]) arrive "coop-f$(( ${recipe#coop-f} + 1 ))" ;;
+  esac
+fi
+"""
+        self.coop_queue(["coop-a master long cooperative"], ["coop-a"])
+        turns, _ = self.coop_run(hook)
+        self.assertEqual(turns[:7], ["coop-a", "coop-f1", "coop-a", "coop-f2", "coop-f1", "coop-f3", "coop-a"])
+        for name in ("coop-a", "coop-f1", "coop-f2", "coop-f3", "coop-f4"):
+            self.assertEqual(turns.count(name), 3, turns)
+        # between two fresh admissions while work is pending there is always an advancement
+        firsts = [i for i, t in enumerate(turns) if turns[:i].count(t) == 0]
+        for x, y in zip(firsts[1:], firsts[2:]):
+            self.assertGreater(y - x, 1, turns)
+
+    def test_short_estimate_preferred_at_boundary_with_passover_bound(self):
+        lines = [
+            "coop-a master long cooperative",
+            "unknown1 master no estimate",
+            "long1 master expect=60m long atomic",
+            "short1 master expect=2m short",
+        ]
+        ready = ["coop-a", "unknown1", "long1", "short1"]
+        self.coop_queue(lines, ready)
+        turns, _ = self.coop_run()
+        self.assertEqual(turns, ["coop-a", "short1", "coop-a", "long1", "coop-a", "unknown1"])
+        # a lower bound on pass-overs: the unknown (long) estimate goes first once passed over
+        for d in ("alpha",):
+            shutil.rmtree(self.state / d / "workstation" / "ran")
+        self.a.head = self.a.commit("again")
+        self.a.ready(*ready)
+        turns, _ = self.coop_run(RUN_QUEUE_MAX_PASSOVER="1")
+        self.assertEqual(turns, ["coop-a", "short1", "coop-a", "unknown1", "coop-a", "long1"])
+
+    def test_legacy_order_without_pending_cooperative_work(self):
+        self.coop_queue(["long1 master expect=60m a", "short1 master expect=1m b"], ["long1", "short1"])
+        turns, _ = self.coop_run()
+        self.assertEqual(turns, ["long1", "short1"])
+
+    def test_restart_reconstructs_pending_attempts_oldest_first(self):
+        self.coop_queue(
+            ["fresh-x master fresh", "coop-b master cooperative", "coop-a master cooperative"],
+            ["fresh-x", "coop-b", "coop-a"],
+        )
+        ran = self.state / "alpha/workstation/ran"
+        for i, name in enumerate(("coop-a", "coop-b")):  # a yielded before b, then the runner died
+            mark = ran / f"{name}-{self.a.head}"
+            mark.mkdir(parents=True)
+            (mark / "count").write_text("1")
+            (mark / "resumable").touch()
+            os.utime(mark / "resumable", (1_000_000 + i, 1_000_000 + i))
+        turns, out = self.coop_run()
+        self.assertIn("resuming pending cooperative attempt coop-a", out)
+        self.assertEqual(turns, ["coop-a", "fresh-x", "coop-b", "coop-a", "coop-b"])
+
+    def test_hold_between_batches_suspends_once_and_resumes_same_pin(self):
+        hook = r"""recipe=$1
+if [[ $recipe == short1 ]]; then git tag hold/coop-a && git push -q origin hold/coop-a; fi
+"""
+        self.coop_queue(
+            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+        )
+        turns, out = self.coop_run(hook)
+        self.assertEqual(turns, ["coop-a", "short1"])
+        self.assertIn("suspended between batches (held)", out)
+        attempt = f"coop-a/20261203T170000Z-{self.a.head[:12]}"
+        rec = json.loads(git(self.a.origin, "show", f"evidence:receipts/{attempt}/suspended.json"))
+        self.assertEqual((rec["reason"], rec["pin"]), ("held", self.a.head))
+        turns, out = self.coop_run()  # still held: no dispatch, no second receipt
+        self.assertEqual(turns, [])
+        self.assertNotIn("suspended between batches", out)
+        git(self.a.dev, "push", "-q", "origin", ":refs/tags/hold/coop-a", env=self.env)
+        git(self.a.dev, "tag", "-d", "hold/coop-a", env=self.env)
+        turns, out = self.coop_run()  # lifted: the same attempt resumes at the same pin
+        self.assertEqual(turns, ["coop-a", "coop-a"])
+        self.assertIn("resuming pending cooperative attempt coop-a", out)
+
+    def test_moved_ready_pin_suspends_pending_attempt(self):
+        hook = r"""recipe=$1
+if [[ $recipe == short1 ]]; then
+  git commit -q --allow-empty -m newer && git push -q origin HEAD:master
+  git tag -f ready/coop-a && git push -q -f origin ready/coop-a
+fi
+"""
+        self.coop_queue(
+            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+        )
+        turns, out = self.coop_run(hook)
+        self.assertIn("suspended between batches (moved)", out)
+        # the new pin is a new experiment: a fresh attempt, never the old one's batches
+        self.assertEqual(turns, ["coop-a", "short1", "coop-a", "coop-a", "coop-a"])
+
     def test_repositories_take_turns_one_run_each(self):
         self.a.set_queue("a1", "a2", "a3")
         self.a.ready("a1", "a2", "a3")
@@ -220,8 +540,8 @@ class MultiRepo(unittest.TestCase):
         r = self.run_queue()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(len(self.calls("just")), 2)
-        self.assertIn("[alpha] bench-x: refused: not run", r.stdout)
-        self.assertIn("[beta] bench-x: refused: not run", r.stdout)
+        self.assertNotIn("bench-x: refused", r.stdout)
+        self.assertIn("attempted", r.stdout)
         # beta's tag moves: only beta runs again
         self.b.set_queue("bench-x")
         self.b.ready("bench-x")

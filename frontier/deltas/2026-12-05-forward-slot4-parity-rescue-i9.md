@@ -1,0 +1,8 @@
+claim: decoder-composition--forward-slot4-parity-rescue-i9
+by: claude-code
+outcome: done
+evidence: research/composition-probes/forward-slot4-parity-rescue-i9/READBACK.md; research/composition-probes/forward-slot4-parity-rescue-i9/findings.tsv; receipts/bench-fwd-slot4-parity-{text,wikidata,runs,pattern}/*-ed523be4788e and receipts/bench-fwd-slot4-parity-{wikidata4,text14}/*-0edc948c86a6 on evidence
+
+Physical i9 transfer of the Forward Slot4 route-parity rescue (#2488) through six schema-2 cooperative recipes on the native runner (Podman not a prerequisite, decisions #2500). One research-pin `ab` build carried shipped OpenCells, an A/A copy, the vetoed original as positive harm control and R1/R2 as arms differing in the kernel alone, with libbzip2 as full-output oracle on the committed corpora. Attempt 1 (ed523be4) was frozen INVALID on its wikidata/4 A/A width but reproduced the original's text/runs harm; registered variant V1 (0edc948c) re-measured the undecided cells. Result: **R2_parity_pat TRANSFERS on the original screen's terms** (no text/runs harm; Wikidata gain 9.9/7.8/5.7/5.3% at 1/4/8/10T; pattern 67-79% faster, 41-54% less RSS); R1_parity transfers with a bounded 0.7% text cost at 4T. Effort 1187 s of the 7200 s ceiling.
+**Next:** an ordinary bounded production-port assessment of R2 (correctness, B5 if unsafe, C6), adding the 12-thread production shape and records/random RSS guards. Not adoption.
+**Utility:** 4 | turns the original REGRESSES veto into a measured physical transfer for R2 and demonstrates research-crate kernels entering the cooperative lifecycle as research-pin `ab` arms.

@@ -1,0 +1,6 @@
+PASS exhaustive binary n=1..=8: 147026 checks
+PASS exhaustive ternary n=1..=5: 41025 checks
+PASS edge & stress suite: 7129 checks
+PASS real-corpus parity: 12 files, 137 blocks x 16 arms = 2192 block checks
+PASS adversarial malformed & non-injective parity: 12 checks
+VERIFY_PASS: 0 mismatches across 197384 total checks

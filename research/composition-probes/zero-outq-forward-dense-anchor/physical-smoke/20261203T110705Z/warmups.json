@@ -1,0 +1,122 @@
+[
+  {
+    "corpus": "wikidata",
+    "threads": 1,
+    "arms": {
+      "ship": {
+        "wall": 0.005610545,
+        "bytes": 2500444,
+        "workers": 0,
+        "rss_kib": 5852
+      },
+      "orig-a": {
+        "wall": 0.002171382,
+        "bytes": 2500444,
+        "workers": 0,
+        "rss_kib": 5240
+      },
+      "orig-b": {
+        "wall": 0.00205487,
+        "bytes": 2500444,
+        "workers": 0,
+        "rss_kib": 5064
+      },
+      "deferred": {
+        "wall": 0.002394875,
+        "bytes": 2500444,
+        "workers": 0,
+        "rss_kib": 5112
+      }
+    }
+  },
+  {
+    "corpus": "wikidata",
+    "threads": 4,
+    "arms": {
+      "ship": {
+        "wall": 0.031933345,
+        "bytes": 2500444,
+        "workers": 4,
+        "rss_kib": 6032
+      },
+      "orig-a": {
+        "wall": 0.005561405,
+        "bytes": 2500444,
+        "workers": 2,
+        "rss_kib": 5508
+      },
+      "orig-b": {
+        "wall": 0.015809082,
+        "bytes": 2500444,
+        "workers": 2,
+        "rss_kib": 5632
+      },
+      "deferred": {
+        "wall": 0.019159855,
+        "bytes": 2500444,
+        "workers": 2,
+        "rss_kib": 5572
+      }
+    }
+  },
+  {
+    "corpus": "text",
+    "threads": 4,
+    "arms": {
+      "ship": {
+        "wall": 0.05380153,
+        "bytes": 7937675,
+        "workers": 4,
+        "rss_kib": 42592
+      },
+      "orig-a": {
+        "wall": 0.052369208,
+        "bytes": 7937675,
+        "workers": 2,
+        "rss_kib": 26452
+      },
+      "orig-b": {
+        "wall": 0.041493913,
+        "bytes": 7937675,
+        "workers": 2,
+        "rss_kib": 24744
+      },
+      "deferred": {
+        "wall": 0.065776394,
+        "bytes": 7937675,
+        "workers": 2,
+        "rss_kib": 26060
+      }
+    }
+  },
+  {
+    "corpus": "runs",
+    "threads": 4,
+    "arms": {
+      "ship": {
+        "wall": 0.004838577,
+        "bytes": 2500444,
+        "workers": 4,
+        "rss_kib": 6120
+      },
+      "orig-a": {
+        "wall": 0.003218177,
+        "bytes": 2500444,
+        "workers": 2,
+        "rss_kib": 5504
+      },
+      "orig-b": {
+        "wall": 0.0026848,
+        "bytes": 2500444,
+        "workers": 2,
+        "rss_kib": 5528
+      },
+      "deferred": {
+        "wall": 0.003285204,
+        "bytes": 2500444,
+        "workers": 2,
+        "rss_kib": 5684
+      }
+    }
+  }
+]
