@@ -5,11 +5,11 @@
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "19:59Z check: last peer rebased #2589 again (head 2bc372c7) and armed its own gated merge awaiting CI; hold live; not terminal. Native archives 7; outstanding custody 1; next wakeup armed; custody deadline 20:20:45Z. No refill.",
+  "reason": "20:07Z check: last peer idle with gated merge armed for #2589 at 2bc372c7, hold live; not terminal. Native archives 7; outstanding custody 1; one final pre-deadline wakeup armed (deadline 20:20:45Z). No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-06T19:59:48Z"
+  "updated_at": "2026-12-06T20:08:10Z"
 }
