@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 5,
   "attempts": 0,
   "blocked": 0,
   "custodian": "b5560a84878ef05c",
   "custody_deadline": "2026-12-07T00:05:48Z",
   "mode": "swarm",
-  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first). 22:24Z checkpoint: 2 natively archived (PR #2598 merged edff5d89 with incident receipts, no hold; PR #2291 repaired and parked via yield-review pending non-Claude flag resolver). 6 remain: 5 running, 1 idle awaiting CI. Native archives=2; verified terminal retirements=0; outstanding custody=6. Next one-off check ~22:30Z; deadline 00:05:48Z.",
+  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first). 22:33Z checkpoint: 5 natively archived. Peer-reported outcomes: merged #2383, #2602 (re-applied #2295), #2598, #2600, #2603; #2506/#2453 closed as exact-pin run PRs; #2291 repaired and parked (needs non-Claude flag resolver); #2398 ASan-reproduced capacity bug fixed at cd35284c, handed off for independent review; #2287 lineage fixed, blocked behind #2291 hold; all 11 incidents receipted. Peer judgement for review: #2383 merged without independent B5 review (benchmark clock_gettime only; see frontier/deltas/2026-12-06-backlog-obstruction-clearing.md). Remaining 3: 2 running, 1 idle awaiting CI. Native archives=5; verified terminal retirements=0; outstanding custody=3. Next check ~22:39Z; deadline 00:05:48Z.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T22:05:48Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-06T22:26:32Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-06T22:32:54Z"
 }
