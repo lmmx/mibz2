@@ -7,4 +7,4 @@ expires = "2026-12-07T01:20:46+00:00"
 owned_paths = ["research/composition-probes/zero-handover-i9-transfer/", "bench/workstation-queue.txt"]
 mechanisms = ["zero-handover-physical-transfer"]
 base = "b0f25f8c543cd4aae4b435812d11d9f49e2ecf2c"
-released = false
+released = true
