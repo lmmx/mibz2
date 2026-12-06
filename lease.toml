@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Remove the duplicate #1775 ledger row left by the concurrent merges of #2605 and #2608 (ledger.py --check fails on master) and update tests/test_ledger.py's stale #1110 pin; stop when merged with ledger.py --check/--missing and tests/test_ledger.py passing."
 checkpoint = "frontier/ledger-duplicate-1775-repair"
 base = "eba098c1b5a7af9c021be61ab860aa61a81888a5"
-released = false
+released = true
