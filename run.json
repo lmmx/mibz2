@@ -5,11 +5,11 @@
   "custodian": "cd614a889679e0df",
   "custody_deadline": "2026-12-07T00:18:35Z",
   "mode": "swarm",
-  "reason": "pref swarm 1 (preference: information-retention audit lead, decoder-composition); started 1 of 1, refused 0; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "checkpoint",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T22:18:35Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T22:18:47Z"
+  "updated_at": "2026-12-06T22:18:52Z"
 }
