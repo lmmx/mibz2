@@ -7,4 +7,4 @@ expires = "2026-12-06T15:54:31+00:00"
 owned_paths = ["research/permutation-product-probes/derived-column-routing/"]
 mechanisms = ["derived-column-routing"]
 base = "fcc84e6cc9327a0ebe4f73052cdf334fed930989"
-released = false
+released = true
