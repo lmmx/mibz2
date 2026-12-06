@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can exact overlap-packed and DAG-inherited shared contiguous spelling arenas shrink variable-length return-word dictionaries (OpenCells L=16, iterated Open^2, and top-3-gram flat-span maps) and improve paid construction+consumption cache locality and speed while preserving 100% single-copy exact emission?"
 checkpoint = "research/overlap-packed-flat-spelling"
 base = "2c6e22304109676de13231a186702eb2cc798a1d"
-released = false
+released = true
