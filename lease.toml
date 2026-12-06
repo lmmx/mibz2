@@ -1,10 +1,14 @@
-id = "derived-bwt-routing"
+id = "permutation-product-discovery--derived-column-move-structure"
 holder = "claude-code"
-instance = "9ccdf0ae1b592d75"
-session = "a3052bfa433b"
-claimed_at = "2026-12-06T15:38:02+00:00"
-expires = "2026-12-06T23:38:02+00:00"
-owned_paths = ["docs/site/blog/2026-12-06-the-derived-bwt.md"]
-mechanisms = []
-base = "47e459fffca0d3922de8b54babe964de285439f2"
+instance = "27ac558c741437c3"
+session = "6f08405a4690"
+claimed_at = "2026-12-06T15:44:53+00:00"
+expires = "2026-12-06T21:44:53+00:00"
+owned_paths = ["research/permutation-product-probes/derived-column-move-structure/"]
+mechanisms = ["derived-column-move-structure"]
+programmes = ["permutation-product-discovery"]
+question = "On the 116 held-out Wikidata blocks and the fixed trigram return map, does a Nishimoto-Tabei move structure over the derived column's F-bands (band index carried in the walk state, one 8-byte record per band, raw and d-balanced) remove derived_select_rle_u8's second dependent load and close its 1.17-1.21x warm gap to packed_edges at <= 0.75x routing bytes, with balancing and table construction charged?"
+draws_on = ["derived-column-routing@7620a4da7a6439d752ad64c1bb5c77ee784039db"]
+checkpoint = "claude/derived-column-move-structure"
+base = "7620a4da7a6439d752ad64c1bb5c77ee784039db"
 released = false
