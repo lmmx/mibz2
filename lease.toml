@@ -1,0 +1,14 @@
+id = "decoder-composition--a6b-aos6-perch-port-i9"
+holder = "claude-code"
+instance = "ef04045e2473afd7"
+session = "ab94b5461bac"
+claimed_at = "2026-12-06T22:23:59+00:00"
+expires = "2026-12-07T04:23:59+00:00"
+owned_paths = ["research/composition-probes/a6b-aos6-perch-port-i9/"]
+mechanisms = ["a6b-aos6-perch-port-i9-run"]
+programmes = ["decoder-composition"]
+question = "On the physical i9, does #2592's port of the i9-confirmed A6b endpoint into shipped OpenCells (six-word offset-named nodes, 1 KiB per-byte dictionary) pass its frozen, C6-reviewed registration (docs/journal/2026-12-06-a6b-aos6-perch-port/registration.md, recipe bench-a6b-aos6-perch, #1795 speed and RSS bars with the route-scoped guard rule) against its merge base? Supplies the workstation run; the adoption decision returns to claim a6b-overlay-dict-route-scoped-rescue, whose admission waits on max_open_claims."
+draws_on = ["a6b-overlay-dict-route-scoped-rescue@c1404883379632a077d1e8ecda2af8314863d4f2"]
+checkpoint = "work"
+base = "c1404883379632a077d1e8ecda2af8314863d4f2"
+released = false
