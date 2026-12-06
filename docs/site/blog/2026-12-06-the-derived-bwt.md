@@ -297,8 +297,19 @@ The question the theorems leave open is therefore a construction question: can t
 derived column, or just its run boundaries, be obtained without visiting the rows outside the
 anchors? Ten percent of the original column's run boundaries name all the bands, but finding
 which ten percent appears to need global information. The same mathematics applies wherever a
-decoder keeps the rows that share a prefix, at any context length, and to derived texts of
-derived texts, whose returns are the original's returns grouped further.
+decoder keeps the rows that share a prefix, at any context length.
+
+It also composes exactly, which is what makes that construction question the only expensive
+one. Cut the derived text again, at a string of its own letters, and the result is the derived
+BWT of the original block at the corresponding longer string: the same rows, in the same order,
+with the same jumps and words. A longer context can therefore be reached from a shorter one by
+working on the shorter context's anchors alone, so a chain of ever longer contexts costs one
+pass over the block's rows for the first level and only the previous level's anchors for each
+level after it. A string that stops partway through a word still gives a derived BWT inside the
+parent's, provided the parent keeps its dictionary of words, and all of these statements hold
+for bzip2's exact conventions: blocks that repeat a shorter text, sorts of several cycles, and
+the row that marks where the text starts. They were proved and checked exhaustively on small
+alphabets. The first derived column is the one that has to come from the whole block.
 
 ---
 
@@ -308,4 +319,5 @@ derived texts, whose returns are the original's returns grouped further.
 - [Derived-column runs named by run boundaries: receipt](https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md) and [investigation record with proof](https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/research/permutation-product-probes/irreducible-chain-derived-runs/INVESTIGATION.md).
 - [Constructor receipt: the banded table written from band induction](https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md).
 - [The derived-BWT theorem, its proof and the Open counterexample](https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/docs/journal/2026-12-05-algebra-of-computational-structures/context-sections-derived-bwt-experiment.md), in the research journal, with [the discussion that produced it](https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis-reviews.md) and [the note on derived texts of derived texts](https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/docs/journal/2026-12-05-algebra-of-computational-structures/family-of-derived-bwts-discussion.md).
+- Composition, strings cut partway through a word and bzip2's conventions: [the note on composition and branching](https://github.com/lmmx/mibz2/blob/47e459fffca0d3922de8b54babe964de285439f2/docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md) and [the note on extended derived BWTs and the primary index](https://github.com/lmmx/mibz2/blob/47e459fffca0d3922de8b54babe964de285439f2/docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md).
 - [Cutting repetitive text at its commonest three bytes](2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md), the earlier post on the three-byte anchors and their tables.
