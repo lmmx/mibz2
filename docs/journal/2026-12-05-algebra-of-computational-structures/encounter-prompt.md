@@ -231,3 +231,12 @@ It should be usable by someone who arrives from another part of the repository a
 ````
 
 I've committed this response and your message, including Dot's exchange, to the journal as `encounter-prompt.md`.
+
+## Note for reviewing the answer (added 21:26)
+
+The encounter prompt went out before #2595 landed. In the once-used region, hex GUIDs produce
+49% of Open's visits (31% of all of Open's visits) from 4.7% of the bytes, at 1.18 bytes per
+visit. Open is near the run floor there
+([open-residual-run-floor](../../../research/synthesis/open-residual-run-floor/README.md)).
+The running chat cannot be interrupted, so its answer should be checked against this: any
+proposal that claims a saving in the residual must say what it does with random hex.
