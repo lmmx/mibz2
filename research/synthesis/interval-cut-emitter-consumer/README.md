@@ -62,4 +62,32 @@ Three active hours for implementation and development screen. Workstation time r
 
 The correctness run used `harness/`, the source in `src/ideal/construction.rs::set_substitute` and the hook in `src/open.rs::construct_and_record`. The corpus is the pinned `wikidata.bz2`, SHA-256 `82f65ace…9915`, with output SHA-256 `3f075e30…cdaf`. At 8 or 10 requested threads all 233 blocks take the Open route, and the residual arm substitutes 232 of them. Both arms reproduce the reference hash on Record and on untimed Replay, and every replay uses `lanes::walk` with 0 fallbacks. At 1, 2 or 4 requested threads this host routes no block to Open, so those plans are ineligible.
 
-The screen runs on this development host: 4 vCPUs, AMD EPYC, so 8 threads oversubscribe it. It uses 8 requested threads and 9 pairs of processes in alternating AB/BA order, with 3 timed reps per process. Per-process $E$ is the median rep's `replay_walk_ns`. Wall time and edge-copy ns are reported alongside. The decision rule is section 4's. This host only licenses or refuses an i9 registration.
+The screen runs on this development host: 4 vCPUs, Intel Xeon @ 2.30 GHz per `data/env.txt`, so 8 threads oversubscribe it. (Corrected after the screen; this section first said "AMD EPYC" by mistake.) It uses 8 requested threads and 9 pairs of processes in alternating AB/BA order, with 3 timed reps per process. Per-process $E$ is the median rep's `replay_walk_ns`. Wall time and edge-copy ns are reported alongside. The decision rule is section 4's. This host only licenses or refuses an i9 registration.
+
+## Results
+
+### Correctness
+
+The residual tables pass through the shipped consumer unchanged. On the pinned corpus, 233 blocks take the Open route at 8 requested threads, and 232 receive the residual table. One block kept Open's own table under section 2(4). Each arm reproduces the reference output SHA-256 on its untimed Replay pass, after `lanes::walk`, RLE1 and the per-block CRC. All replays took the four-lane walk with 0 fallbacks. Mark transport is paid exactly: when the primary lies outside the cut, the table gains one virtual node that splits the edge word at the block's first byte.
+
+### Development screen (frozen rule, 9 AB/BA pairs; `data/screen-dev.jsonl`, `data/screen-dev-score.txt`)
+
+| Per process, median rep, summed worker time | Open table (A) | Residual table (B) |
+|---|---:|---:|
+| Replay walk $E$ (233 blocks) | 148.74 ms | 142.48 ms |
+| per block | 638.4 µs | 611.5 µs |
+| Edge scratch copy (replay artefact) | 23.44 ms | 7.04 ms |
+| Wall, 8 threads on 4 vCPUs | 99.89 ms | 91.33 ms |
+
+**Verdict: BUDGET g.** B was faster in **7 of 9** pairs, exactly at the threshold. The saving is $g=\operatorname{median}(E_A-E_B)$ = **12.35 ms summed worker, 53 µs per block**, about 8% of the walk. The residual walk takes 3.6× fewer dependent steps, but the walk barely moves. Its cost here is dominated by expanding and placing words: the same 104 MB of output, more of it through `LONG` copies, and a dictionary about 7× larger. Edge chasing is not what dominates. The wall difference (9.31 ms median) also contains the smaller edge copy, which a real constructor writing its own table would not pay. It is not counted in $g$.
+
+### What the budget means (diagnostic, same host; `data/c0-diagnostic-dev.jsonl`)
+
+Open's own construction on the same blocks, timed during Record, gives $C_0$ ≈ **1.12 ms per block** (median of 5 processes) and walk $E_0$ ≈ 0.67 ms per block. In the atlas budget $C_{\max}=C_0+E_0-E$, the interval form must therefore fit **both** its strip-path builder (on held-out, about 76.5k strip visits per block over about 13k independent paths) and Open's construction on $D$ (about 32.6k kept rows per block) into about **1.17 ms per block**. Charging a strip visit and a residual edge at Open's own construction rate (1.12 ms over about 116.6k kept rows, about 9.6 ns each) gives about 0.73 + 0.31 ≈ 1.04 ms. That is break-even within the noise. Against #2597's unoptimised range constructor (about 19 ns per strip visit on its host), it does not fit. **The form survives, on a thin margin**, if a builder exploiting the paths' independence (memory-level parallelism, no row directory) visits strips no slower than Open constructs edges.
+
+### Next step (exact handoff)
+
+1. **i9 replication of this screen.** Same harness and rule, on the pinned i9 10T unpinned cell, registered as a cooperative recipe (`bench/cooperative/`, purpose `mechanism`). This host oversubscribes 8 threads on 4 vCPUs, and 7 of 9 is the bare threshold.
+2. **Builder probe**, only if (1) holds. Price, on the same cell, the strip-path builder for `fixed:GF:1:4` plus Open's construction on $D$, against $C_0+g$ per block. The idea claim is `interval-cut-residual-builder` (status idea).
+
+No decoder improvement is claimed. The hook compiles only under `ideal-construction`.

@@ -89,7 +89,11 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
     }
     let mut run_end = vec![n; n];
     for x in (0..n).rev() {
-        run_end[x] = if x + 1 < n && l[x + 1] == l[x] { run_end[x + 1] } else { x + 1 };
+        run_end[x] = if x + 1 < n && l[x + 1] == l[x] {
+            run_end[x + 1]
+        } else {
+            x + 1
+        };
     }
     // Level 1: bundle induction on I (as cut_census.cpp::induce).
     let mut first = [usize::MAX; 256];
@@ -121,7 +125,11 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
             } else {
                 width = if x0 < lo { stop[c].min(lo) } else { stop[c] } - x0;
                 while !inside(x) {
-                    let e = if x < lo { run_end[x].min(lo) } else { run_end[x] };
+                    let e = if x < lo {
+                        run_end[x].min(lo)
+                    } else {
+                        run_end[x]
+                    };
                     width = width.min(e - x);
                     pool.push(l[x]);
                     x = lf[x];
@@ -181,7 +189,11 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
     }
     let (mut kept_end, mut strip_end) = (vec![k; k], vec![k; k]);
     for x in (0..k).rev() {
-        kept_end[x] = if x + 1 < k && kept[x] && kept[x + 1] { kept_end[x + 1] } else { x + 1 };
+        kept_end[x] = if x + 1 < k && kept[x] && kept[x + 1] {
+            kept_end[x + 1]
+        } else {
+            x + 1
+        };
         strip_end[x] = if x + 1 < k && !kept[x] && !kept[x + 1] && tok[x] == tok[x + 1] {
             strip_end[x + 1]
         } else {
@@ -203,7 +215,12 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
     let mut lens = vec![1u8; 256];
     let mut spelling: Vec<u8> = Vec::new();
     let mut words: Vec<Vec<u8>> = Vec::new(); // code - 256 -> word (for the mark split)
-    let add_word = |w: Vec<u8>, inline16: &mut Vec<[u8; INLINE]>, lens: &mut Vec<u8>, spelling: &mut Vec<u8>, words: &mut Vec<Vec<u8>>| -> u32 {
+    let add_word = |w: Vec<u8>,
+                    inline16: &mut Vec<[u8; INLINE]>,
+                    lens: &mut Vec<u8>,
+                    spelling: &mut Vec<u8>,
+                    words: &mut Vec<Vec<u8>>|
+     -> u32 {
         let mut v = [0u8; INLINE];
         if w.len() <= INLINE {
             v[..w.len()].copy_from_slice(&w);
@@ -251,7 +268,13 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
                         Some(c) => u32::from(c),
                         None => {
                             if token_code[t] == u32::MAX {
-                                token_code[t] = add_word(spell(t as u32).to_vec(), &mut inline16, &mut lens, &mut spelling, &mut words);
+                                token_code[t] = add_word(
+                                    spell(t as u32).to_vec(),
+                                    &mut inline16,
+                                    &mut lens,
+                                    &mut spelling,
+                                    &mut words,
+                                );
                             }
                             token_code[t]
                         }
@@ -280,7 +303,11 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
     }
     // Mark: the walk must begin exactly at p, d forward bytes after the D-mark.
     let word_of = |code: u32, words: &Vec<Vec<u8>>| -> Vec<u8> {
-        if code < 256 { vec![code as u8] } else { words[(code - 256) as usize].clone() }
+        if code < 256 {
+            vec![code as u8]
+        } else {
+            words[(code - 256) as usize].clone()
+        }
     };
     let mut mark = rank[mkd];
     if d > 0 {
@@ -294,8 +321,20 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
                     mark = j;
                 } else {
                     let v = m;
-                    let c1 = add_word(w[..o].to_vec(), &mut inline16, &mut lens, &mut spelling, &mut words);
-                    let c2 = add_word(w[o..].to_vec(), &mut inline16, &mut lens, &mut spelling, &mut words);
+                    let c1 = add_word(
+                        w[..o].to_vec(),
+                        &mut inline16,
+                        &mut lens,
+                        &mut spelling,
+                        &mut words,
+                    );
+                    let c2 = add_word(
+                        w[o..].to_vec(),
+                        &mut inline16,
+                        &mut lens,
+                        &mut spelling,
+                        &mut words,
+                    );
                     next_code[j as usize] = (v, c1);
                     next_code.push((nx, c2));
                     m += 1;
@@ -314,8 +353,19 @@ fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute>
     if m < 256 || inline16.len() - 1 > (((u32::MAX >> 1) >> bits) as usize) {
         return None;
     }
-    let edges = next_code.iter().map(|&(nx, code)| nx | (code << bits)).collect();
-    Some(construction::Substitute { m, mark, bits, edges, spelling, inline16, lens })
+    let edges = next_code
+        .iter()
+        .map(|&(nx, code)| nx | (code << bits))
+        .collect();
+    Some(construction::Substitute {
+        m,
+        mark,
+        bits,
+        edges,
+        spelling,
+        inline16,
+        lens,
+    })
 }
 
 fn decode(data: &'static [u8], threads: usize, sink: &mut impl Write) -> io::Result<u64> {
@@ -337,11 +387,18 @@ fn decode(data: &'static [u8], threads: usize, sink: &mut impl Write) -> io::Res
 }
 
 fn hashed(data: &'static [u8], threads: usize) -> io::Result<String> {
-    let mut child = Command::new("sha256sum").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
+    let mut child = Command::new("sha256sum")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
     let r = decode(data, threads, &mut child.stdin.take().unwrap());
     let out = child.wait_with_output()?;
     r?;
-    Ok(String::from_utf8_lossy(&out.stdout).split_whitespace().next().unwrap_or("").to_string())
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .split_whitespace()
+        .next()
+        .unwrap_or("")
+        .to_string())
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -350,7 +407,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         eprintln!("usage: interval-cut-emitter-consumer ARM(open|residual) CORPUS THREADS REPS EXPECTED_SHA256");
         std::process::exit(2);
     }
-    let (arm, threads, reps, expected) = (a[1].as_str(), a[3].parse()?, a[4].parse::<usize>()?, a[5].clone());
+    let (arm, threads, reps, expected) = (
+        a[1].as_str(),
+        a[3].parse()?,
+        a[4].parse::<usize>()?,
+        a[5].clone(),
+    );
     let data: &'static [u8] = std::fs::read(&a[2])?.leak();
     match arm {
         "open" => construction::set_substitute(None),
@@ -360,12 +422,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     construction::clear_store();
     construction::set_mode(Mode::Record);
     let _ = construction::take_substituted();
-    assert_eq!(hashed(data, threads)?, expected, "record output differs from reference");
+    assert_eq!(
+        hashed(data, threads)?,
+        expected,
+        "record output differs from reference"
+    );
     let substituted = construction::take_substituted();
     let rec = construction::take_phase_stats();
     construction::set_substitute(None);
     construction::set_mode(Mode::Replay);
-    assert_eq!(hashed(data, threads)?, expected, "replayed output differs from reference");
+    assert_eq!(
+        hashed(data, threads)?,
+        expected,
+        "replayed output differs from reference"
+    );
     let check = construction::take_phase_stats();
     for rep in 0..reps {
         construction::reset_phase_stats();
@@ -374,9 +444,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let wall = t.elapsed().as_nanos();
         let s = construction::take_phase_stats();
         println!(
-            "{{\"arm\":\"{arm}\",\"rep\":{rep},\"threads\":{threads},\"wall_ns\":{wall},\"replay_walk_ns\":{},\"replay_edge_copy_ns\":{},\"replay_edge_copy_bytes\":{},\"replay_lanes\":{},\"replay_fallback\":{},\"substituted\":{substituted},\"record_admitted\":{},\"check_replay_lanes\":{},\"check_replay_fallback\":{}}}",
+            "{{\"arm\":\"{arm}\",\"rep\":{rep},\"threads\":{threads},\"wall_ns\":{wall},\"replay_walk_ns\":{},\"replay_edge_copy_ns\":{},\"replay_edge_copy_bytes\":{},\"replay_lanes\":{},\"replay_fallback\":{},\"substituted\":{substituted},\"record_admitted\":{},\"record_construct_admitted_ns\":{},\"record_walk_ns\":{},\"check_replay_lanes\":{},\"check_replay_fallback\":{}}}",
             s.replay_walk_ns, s.replay_edge_copy_ns, s.replay_edge_copy_bytes, s.replay_lanes, s.replay_fallback,
-            rec.construct_admitted, check.replay_lanes, check.replay_fallback
+            rec.construct_admitted, rec.construct_admitted_ns, rec.walk_ns, check.replay_lanes, check.replay_fallback
         );
     }
     Ok(())
