@@ -1,15 +1,15 @@
 {
-  "archived": 6,
+  "archived": 8,
   "attempts": 0,
   "blocked": 0,
   "custodian": "b5560a84878ef05c",
   "custody_deadline": "2026-12-07T00:05:48Z",
   "mode": "swarm",
-  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first). 23:15Z checkpoint: #2386 peer running final suite/clippy; #2438 peer idle, all checks green except long rust CI job. Native archives=6; verified terminal retirements=0; outstanding custody=2. Next check ~23:21Z; deadline 00:05:48Z.",
+  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first), owner bound 8. Closed 23:22Z: all 8 natively archived, each READY TO ARCHIVE with unpushed_work false and holds released or parked on origin. Peer-reported outcomes: merged #2383, #2490 (17d7176d, independent B5 review), #2598, #2600, #2602 (re-applied #2295), #2603; #2506/#2453 closed as exact-pin run PRs; #2291 repaired, parked pending non-Claude flag resolver; #2398 (cd35284c), #2438 (be1129ba) and #2386 (d0470e68) B5 repairs handed off for independent review; #2287 lineage fixed, blocked behind #2291 hold; unreviewed incidents cleared; new incident 2026-12-06T224500Z-b5f53a (V2MaximalSink aligned-load crash on master). For review: #2383 merged without independent B5 review (benchmark clock_gettime only). Native archives=8; verified terminal retirements=0; outstanding custody=0. No refill, no wakeup remaining.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T22:05:48Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T23:15:37Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T23:21:56Z"
 }
