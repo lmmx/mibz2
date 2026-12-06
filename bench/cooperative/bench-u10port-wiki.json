@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--u10-one-thread-port",
+  "investigation_budget_seconds": 3600,
+  "note": "Primary panel: pinned Wikidata (12 streams, 431 blocks, 209,700,196 B decoded). decoder-composition--u10-one-thread-port (frozen rule: research/composition-probes/u10-one-thread-port/PHYSICAL.md at this pin; scorer research/composition-probes/u10-one-thread-port/score.py). Question: does the one-thread routed kernel R_rec_sym (shipped OpenCells on a block whose record share is in its admission range and whose symbols are under 32% of its bound, shipped Cells otherwise) beat shipped Cells in one-thread wall on the i9, with the decoding driver held fixed? Arms at ab threads 1, one binary built with --features moonshot (examples/ab.rs seq_blocks): seq-cells (file read whole, shipped Scanner + decode_block::<Cells>, the reference), seq-cells-aa its A/A twin, seq-routed (the candidate kernel, SeqRouted), seq-open (shipped OpenCells, the STOPped full route's kernel), and mibz2 (shipped BzReader::new, descriptive). Every run hashes its full output; ab records wall, CPU and peak RSS. roles.candidate is the decoder source (master 3446fede, src unchanged): dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Any change is a new experiment.",
+  "roles": {
+    "candidate": "3446fede9e3c0dfb313b4e32cc39ddc9d61e1922"
+  },
+  "batches": 4,
+  "rounds_per_batch": 5,
+  "warmups": 1,
+  "batch_seconds": 300,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked",
+      "--features",
+      "moonshot"
+    ],
+    "arms": [
+      "seq-cells",
+      "seq-cells-aa",
+      "seq-routed",
+      "seq-open",
+      "mibz2"
+    ],
+    "threads": [
+      1
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

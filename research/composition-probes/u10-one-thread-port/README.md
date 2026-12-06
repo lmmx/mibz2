@@ -69,3 +69,14 @@ A physical one-thread i9 panel in one `ab` binary, same file, kernels differing 
 `seq-open`, and shipped `mibz2` at T = 1 as the reference, on the i9 transfer panel's three
 corpora. Only that comparison, frozen with its own independent review, can say whether the
 0.914x instruction ratio becomes one-thread wall.
+
+- 2026-12-06, Stage 2 registered ([PHYSICAL.md](PHYSICAL.md), [score.py](score.py), recipes
+  `bench/cooperative/bench-u10port-{wiki,text,runs}.json`, on `bench/u10-one-thread-port`):
+  five same-binary `ab` arms at one thread (`examples/ab.rs` `seq_blocks`, `SeqRouted`, under
+  `moonshot`), guard corpora in tree. Before registration on this VM: `clippy --example ab
+  --all-features -D warnings` clean; one `ab` round gave equal full-output hashes for all five
+  arms on text and runs ([data/ab_smoke.jsonl](data/ab_smoke.jsonl)); `score.py` ran end to end
+  on four real `measure_batch` batches a panel (local paths, short settle; Wikidata stood in by
+  runs) and scored every panel INVALID by its A/A gate, as VM noise should. Those batches are a
+  scorer check, not data. Awaiting one independent C6 review of the registration at the ready
+  pin, then the ready tags and queue rows.

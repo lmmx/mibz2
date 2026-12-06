@@ -1218,6 +1218,88 @@ fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> 
     }
 }
 
+#[cfg(feature = "moonshot")]
+std::thread_local! {
+    /// `SeqRouted`'s symbol rule for the block about to be decoded, set by `seq_blocks`
+    static SEQ_SYM_OPEN: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// The one-thread port's routed kernel (research/composition-probes/u10-one-thread-port,
+/// `R_rec_sym`): shipped `OpenCells` on a run-route block whose record share is in its own
+/// admission range (`1/64 <= r/n < 0.21`) and whose symbols are under 32% of its bound
+/// (#2483's header rule on the exact count); shipped `Cells` on every other block and on the
+/// column route
+#[cfg(feature = "moonshot")]
+#[derive(Default)]
+struct SeqRouted {
+    open: mibz2::bwt::OpenCells,
+    cells: mibz2::bwt::Cells,
+}
+
+#[cfg(feature = "moonshot")]
+impl mibz2::bwt::InverseBwt for SeqRouted {
+    fn invert(&mut self, ll: &[u8], counts: &[u32; 256], p: u32, out: &mut Vec<u8>) {
+        self.cells.invert(ll, counts, p, out)
+    }
+    fn invert_in_place(&mut self, ll: &mut Vec<u8>, counts: &[u32; 256], p: u32) -> bool {
+        self.cells.invert_in_place(ll, counts, p)
+    }
+    fn reads_runs(&self) -> bool {
+        true
+    }
+    fn invert_runs(
+        &mut self,
+        r: &mibz2::runs::Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        k: mibz2::Kernels,
+    ) -> bool {
+        let rec = r.records().len();
+        let open = n > 0 && n <= 900_000 && rec * 64 >= n && rec * 100 < n * 21;
+        if open && SEQ_SYM_OPEN.with(std::cell::Cell::get) {
+            self.open.invert_runs(r, n, p, out, k)
+        } else {
+            self.cells.invert_runs(r, n, p, out, k)
+        }
+    }
+}
+
+/// The `seq-*` arms: the file read whole, the shipped scanner, `decode_block::<I>` on the
+/// calling thread into one reused buffer, each block's bytes through `h`; with `route`, the
+/// symbol rule set for `SeqRouted` from each block's symbols first
+#[cfg(feature = "moonshot")]
+fn seq_blocks<I: mibz2::bwt::InverseBwt>(
+    path: &str,
+    route: bool,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    use mibz2::stream::{Event, Scanner, SliceSource};
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    let k = mibz2::Kernels::detect();
+    let mut sc = Scanner::new(SliceSource(&data));
+    let mut s = mibz2::Scratch::<I>::default();
+    let (mut out, mut syms) = (Vec::new(), Vec::new());
+    loop {
+        match sc.next(syms).map_err(|e| e.to_string())? {
+            Event::Block { symbols, .. } => {
+                if route {
+                    SEQ_SYM_OPEN.with(|c| c.set(symbols.syms.len() * 100 < symbols.max_len * 32));
+                }
+                out.clear();
+                mibz2::decode_block(&symbols, k, &mut s, &mut out).map_err(|e| e.to_string())?;
+                h.update(&out);
+                syms = symbols.syms;
+            }
+            Event::Done => {
+                last();
+                return Ok(());
+            }
+        }
+    }
+}
+
 /// The read buffer's size: `AB_READ_BUF`'s, where it is a positive number, else 4 MiB
 fn read_buf(v: Option<&str>) -> usize {
     v.and_then(|v| v.parse().ok())
@@ -1368,6 +1450,17 @@ fn decode(
         // kernel-only neighbours, the plan and window `-lazy`'s: `LazyCells` alone, as 0.5.6
         // shipped it (`-lazycells`), and the open kernel on every run-route block, ungated
         // (`-open`, `ForcedOpenCells`)
+        // the one-thread port panel (decoder-composition--u10-one-thread-port, research only,
+        // `moonshot`): the file read whole, the shipped scanner and `decode_block` on the
+        // calling thread with one kernel each, every block's bytes hashed from a reused buffer;
+        // the four differ in the kernel alone. `-cells-aa` is `-cells`' A/A twin, `-routed` the
+        // probe's `R_rec_sym` (`OpenCells` or `Cells` by the block, `SeqRouted`)
+        #[cfg(feature = "moonshot")]
+        "seq-cells" | "seq-cells-aa" => seq_blocks::<mibz2::bwt::Cells>(path, false, h, last),
+        #[cfg(feature = "moonshot")]
+        "seq-open" => seq_blocks::<mibz2::bwt::OpenCells>(path, false, h, last),
+        #[cfg(feature = "moonshot")]
+        "seq-routed" => seq_blocks::<SeqRouted>(path, true, h, last),
         "mibz2-workers-lazycells" => drain(
             mibz2::BzReader::parallel_workers_with::<mibz2::bwt::LazyCells>(
                 open()?,
