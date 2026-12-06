@@ -88,6 +88,10 @@ class ContinuationError(Exception):
     """A refused continuation transition (bad pin, duplicate key, missing disposition...)."""
 
 
+class ContinuationPushError(ContinuationError):
+    """A continuation push failed for a reason other than a compare-and-swap conflict."""
+
+
 @dataclasses.dataclass
 class Observation:
     """What a probe saw: waiting, ready, failed, superseded or unknown."""
@@ -389,7 +393,7 @@ class GitRefStore:
         if rc:
             raise ContinuationError(err)
         ref = WAIT_PREFIX + key
-        rc, _, _ = self._git(
+        rc, out, err = self._git(
             "push",
             "-q",
             "--porcelain",
@@ -397,7 +401,43 @@ class GitRefStore:
             self.remote,
             f"{sha}:{ref}",
         )
-        return (True, sha) if rc == 0 else (False, None)
+        if rc == 0:
+            return True, sha
+        if _lease_rejected(out, ref):
+            return False, None
+        # Anything else (hook, transport, auth, unpack, or no status line at all) is not evidence
+        # of a compare-and-swap loss, and the remote outcome is uncertain: fail closed, keep the
+        # diagnostic, retry nothing.
+        diag = sanitise_push_diagnostic("\n".join(x for x in (err, out) if x)) or f"exit {rc}"
+        raise ContinuationPushError(
+            f"push of {ref} failed for a reason other than a compare-and-swap conflict "
+            f"(remote outcome uncertain; re-read with `show` before acting; nothing retried): "
+            f"{diag}"
+        )
+
+
+PUSH_DIAGNOSTIC_LIMIT = 600
+_URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^/@\s]*@")
+_CONTROL = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def sanitise_push_diagnostic(text):
+    """Bounded, single-line git push output with URL credentials and control sequences removed."""
+    text = _URL_USERINFO.sub(r"\1", _CONTROL.sub("", text or ""))
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    text = " | ".join(line for line in lines if line)
+    if len(text) > PUSH_DIAGNOSTIC_LIMIT:
+        text = text[: PUSH_DIAGNOSTIC_LIMIT - 3] + "..."
+    return text
+
+
+def _lease_rejected(porcelain, ref):
+    """True only for git's lease rejection of exactly `ref` (`!` flag, `[rejected] (stale info)`)."""
+    for line in porcelain.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[0] == "!" and parts[1].rpartition(":")[2] == ref:
+            return parts[2].strip() == "[rejected] (stale info)"
+    return False
 
 
 # ---------------------------------------------------------------- transitions
