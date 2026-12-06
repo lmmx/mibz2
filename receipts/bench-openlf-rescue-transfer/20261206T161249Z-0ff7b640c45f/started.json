@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-openlf-rescue-transfer/20261206T161249Z-0ff7b640c45f",
+ "branch": "bench/openlf-rescue-transfer",
+ "eta": "2026-12-06T16:52:49Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-openlf-rescue-transfer-20261206T161242Z.log",
+ "overdue_at": "2026-12-06T17:32:49Z",
+ "overrun_factor": 2,
+ "pin": "0ff7b640c45fded97a080d470c2910e4b99b39c1",
+ "recipe": "bench-openlf-rescue-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-06T16:12:49Z"
+}
