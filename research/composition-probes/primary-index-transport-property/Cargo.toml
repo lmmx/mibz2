@@ -1,0 +1,18 @@
+[package]
+name = "primary-index-transport-property"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../.." }
+# the oracle and the real encoder: libbzip2 1.0.8, as the root crate's dev-dependency
+bzip2 = { features = ["static"], version = "0.4" }
+
+[profile.release]
+opt-level = 3
+debug-assertions = true
+overflow-checks = true
+
+[profile.test]
+opt-level = 3

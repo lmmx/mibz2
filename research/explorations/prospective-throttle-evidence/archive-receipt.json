@@ -1,0 +1,18 @@
+{
+  "archive_sha256": "2d38859ae7e1385981e1217621ff9e4ec32625793f9accd3dffa0c2f2bb01ffc",
+  "env_sha256": "558e3abd5efdde5acc8edada7dff4d819d311ceaed7217136735a303e14e3acd",
+  "facts_schema": "ab env --facts/1",
+  "quota_state": "unlimited",
+  "quota_hierarchy": "v2",
+  "quota_levels": 7,
+  "throttling_available": false,
+  "rows": 320,
+  "null_throttled_ms": 320,
+  "historical_verdict": "VOID",
+  "preflight_shape_replay": [
+    "required throttling counter unavailable; do not start timed batch",
+    "throttled_n must be measured finite zero; unavailable is not zero",
+    "throttled_ms must be measured finite zero; unavailable is not zero"
+  ],
+  "scope": "counter compatibility replay only; no timed-row validity or historical verdict change"
+}

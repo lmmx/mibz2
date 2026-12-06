@@ -1,0 +1,27 @@
+id = "programme-entry-question-overlap"
+title = "Surface a live near-identical question when a peer enters a research programme"
+kind = "ops"
+zone = "striated"
+needs = ["shell"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+regulates = ["ownership"]
+question = """
+Incident 2026-12-06T175500Z-5d70b8: two peers of one preference swarm entered `permutation-constructor-golf` 8 s apart with near-identical questions under different slugs and mechanism ids (`--derived-column-wavefront-constructor` / `derived-column-fband-wavefront-constructor` and `--wavefront-factored-column-constructor` / `f-band-wavefront-column-constructor`); both grants succeeded and about an hour of parallel construction followed. The same pattern recurred within hours: run 20261206T182045Z-20dde1 records three leads double-claimed under distinct investigation names. On master 4432f60 `frontier.py claim PROGRAMME --investigation` refuses only an exact slug, a shared owned path or an exact shared mechanism id. Free-text ids cannot be made exclusive by string equality. What is the smallest effective guard: printing, at acquisition, every live investigation in the same programme with its question so the acquirer refreshes and confirms distinctness (cheap, advisory), a normalised-token similarity threshold on mechanism ids and questions that refuses above a frozen threshold (exclusive but tunable), or guidance that a shared preference names its own distinct entry points? Price each against the three recorded collisions and against false refusals on the existing live and released investigation set.
+"""
+why = """
+Duplicate investigations under a shared preference cost whole peer-hours and recur once per preference swarm. A guard at the one acquisition point is cheaper than detecting the overlap later through `frontier.py holds`.
+"""
+stop_test = """
+Frozen before data: replay every `permutation-*`, `decoder-composition` and `grothendieckian-synthesis` investigation lease on origin (live and released) through each candidate. PASS for a refusing guard only if it would have refused the later acquisition in each of the three recorded collisions and refuses no pair of investigations that their own records show answered different questions; otherwise adopt the advisory listing alone. Either outcome is recorded with the replay table in the claim's delta.
+"""
+done_when = """
+The chosen guard merged with its replay evidence and tests green at the exact head, or a delta recording why only the advisory listing was adopted, and incident 2026-12-06T175500Z-5d70b8's recurrence pressure carried by this card.
+"""
+premises = [
+  "frontier/tools/frontier.py",
+  "frontier/CAPABILITIES.md",
+]
+links = []

@@ -4,7 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "idea"
+status = "open"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/editorial_pressure.py", "tests/test_frontier.py", "tests/test_editorial_pressure.py"]
 mechanisms = ["admission-read-latency"]
 regulates = ["admission", "ownership"]
@@ -18,6 +18,8 @@ Consolidated and admitted 1 December 2026 (master `0a1c87b3`; delta `2026-12-01-
 Integration reassessment, 2 December 2026 (master `e52cb3e7`): retain this P1 obligation at `idea`. The admission read loops and second reconciliation scan remain present, but master now has 12 open claims at the configured ceiling of 12. The earlier proposed admission is therefore deferred until ordinary consolidation can establish capacity. This changes no frozen test, priority, ownership, or safety requirement; implementation still requires admission and a fresh ordinary claim.
 
 Consolidation, 2 December 2026 (master `41c22e3c`): retain at `idea`, with the first implementation slice narrowed to batched lease-object reads behind `holds()`, preserving its current call positions, inventory completeness, `_read_lease` malformed classifications and the admission epoch ordering. Keep the second post-reconciliation inventory read until a separately justified freshness argument establishes an equivalent replacement; an open PR observed before reconciliation is not proof that the shared hold inventory stayed unchanged. Defer editorial source-read relocation to a distinct later slice of this same investigation after the equivalent-I/O baseline is verified, without splitting the claim or changing its frozen tests. The implementation remains blocked by admission capacity and existing owners of the listed paths; do not repeat this retention solely because unrelated premise files or the backlog age changed.
+
+Admission, 6 December 2026 (master `be83dcec`; regulatory swarm run `20261206T151237Z-c27002`; delta `2026-12-06-admission-read-window-admit.md`): admit to `open`. Master has 11 open claims against `max_open_claims = 12`; open PRs #2253 and #2287 touch `frontier/tools/frontier.py` only outside `holds()`/`_read_lease()`, and no live hold owns the listed paths. Premise unchanged in substance: `holds()` (`665-698`) still calls `_read_lease()` (`736-764`) once per ref, now across 494 `hold/*` refs on origin (275 on 2 December, 255 in the incident), so the per-ref subprocess cost inside every CAS window has roughly doubled. A fresh `swarm.py regulate` on this master failed once with `PR snapshot changed; refresh before projecting`, the same stale-window class this claim addresses. The first slice stays the 2 December narrowing: batched lease-object reads behind `holds()` with identical inventory completeness, `_read_lease` malformed classifications and epoch ordering; the second post-reconciliation scan and editorial source relocation remain later slices. Implementation still requires an ordinary claim after this admission merges.
 
 """
 why = """

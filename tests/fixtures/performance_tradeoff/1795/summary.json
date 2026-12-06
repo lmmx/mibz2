@@ -1,0 +1,1227 @@
+{
+  "verdict": "STOP",
+  "reason": "rule 3: mibz2/runs/8 wall 1.0102 > 1.01; rule 3: mibz2/pattern/1 wall 1.0139 > 1.01; rule 3: mibz2/onebyte/8 wall 1.0106 > 1.01",
+  "findings": [
+    "rule 3: mibz2/runs/8 wall 1.0102 > 1.01",
+    "rule 3: mibz2/pattern/1 wall 1.0139 > 1.01",
+    "rule 3: mibz2/onebyte/8 wall 1.0106 > 1.01"
+  ],
+  "cells": {
+    "mibz2-workers-lazy/wikidata/1": {
+      "arm_mode": "mibz2-workers-lazy",
+      "corpus": "wikidata",
+      "threads": 1,
+      "wall_ratio": 0.9609235640207352,
+      "wall_ci95": [
+        0.9486427448337784,
+        0.9733633666824765
+      ],
+      "wall_base_median": 1.3299,
+      "wall_cand_median": 1.2883499999999999,
+      "wall_paired_median": 0.967782895452288,
+      "wall_boot_ci95": [
+        0.964302615728122,
+        0.9705953700792697
+      ],
+      "cpu_ratio": 0.9609833705468552,
+      "cpu_ci95": [
+        0.9486207819191208,
+        0.9735070705485883
+      ],
+      "cpu_base_median": 1.3304,
+      "cpu_cand_median": 1.2891,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9519229969716335,
+            "ci95": [
+              0.9264002055279766,
+              0.9781489541520739
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9700092327087962,
+            "ci95": [
+              0.9656530089849583,
+              0.9743851080931744
+            ]
+          }
+        },
+        "combined_ratio": 0.9609235640207352,
+        "combined_ci95": [
+          0.949519228933026,
+          0.9724648724891088
+        ]
+      },
+      "rss_ratio": 0.9975961538461539,
+      "rss_gm_ratio": 0.9880075321037121,
+      "rss_gm_ci95": [
+        0.9550099835180098,
+        1.0221452134958326
+      ],
+      "rss_median_delta_kib": -80.0,
+      "rss_base_floor_kib": 33120.0,
+      "rss_cand_floor_kib": 33120.0,
+      "rss_base_median_kib": 34000.0,
+      "rss_cand_median_kib": 34080.0,
+      "rss_delta_per_worker_kib": 80.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2-workers-lazy/wikidata/8": {
+      "arm_mode": "mibz2-workers-lazy",
+      "corpus": "wikidata",
+      "threads": 8,
+      "wall_ratio": 0.9535791147080502,
+      "wall_ci95": [
+        0.923469856164475,
+        0.9846700701029003
+      ],
+      "wall_base_median": 0.17320000000000002,
+      "wall_cand_median": 0.16785,
+      "wall_paired_median": 0.9742818899853017,
+      "wall_boot_ci95": [
+        0.9212392655062364,
+        0.9834613061357247
+      ],
+      "cpu_ratio": 0.9711738214965001,
+      "cpu_ci95": [
+        0.9567695013981323,
+        0.9857950009713353
+      ],
+      "cpu_base_median": 1.5655000000000001,
+      "cpu_cand_median": 1.5226000000000002,
+      "worker_thread_cpu_ratio": 0.9615721800116891,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9445903278731369,
+            "ci95": [
+              0.8936340497460928,
+              0.9984522050888666
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9626534394596448,
+            "ci95": [
+              0.912473870194491,
+              1.0155925279328388
+            ]
+          }
+        },
+        "combined_ratio": 0.9535791147080502,
+        "combined_ci95": [
+          0.9222506626642178,
+          0.9859717805792031
+        ]
+      },
+      "rss_ratio": 1.0012722646310432,
+      "rss_gm_ratio": 0.9953009977093417,
+      "rss_gm_ci95": [
+        0.9826471753049532,
+        1.0081177669225807
+      ],
+      "rss_median_delta_kib": 80.0,
+      "rss_base_floor_kib": 60800.0,
+      "rss_cand_floor_kib": 60160.0,
+      "rss_base_median_kib": 62960.0,
+      "rss_cand_median_kib": 62320.0,
+      "rss_delta_per_worker_kib": -80.0,
+      "base_station_gap_ms": 9.375,
+      "worker_bound": true
+    },
+    "mibz2/wikidata/1": {
+      "arm_mode": "mibz2",
+      "corpus": "wikidata",
+      "threads": 1,
+      "wall_ratio": 1.0089551097021754,
+      "wall_ci95": [
+        1.000984028999964,
+        1.0169896660700521
+      ],
+      "wall_base_median": 1.3423,
+      "wall_cand_median": 1.3525,
+      "wall_paired_median": 1.0057550088257137,
+      "wall_boot_ci95": [
+        0.9974335046283844,
+        1.0208463102579572
+      ],
+      "cpu_ratio": 1.0089733737867845,
+      "cpu_ci95": [
+        1.001034115337702,
+        1.0169755989457478
+      ],
+      "cpu_base_median": 1.34345,
+      "cpu_cand_median": 1.35365,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.0060043094578663,
+            "ci95": [
+              0.9945955437416805,
+              1.017543942375284
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 1.0119145651997472,
+            "ci95": [
+              0.9968549053451726,
+              1.0272017339462574
+            ]
+          }
+        },
+        "combined_ratio": 1.0089551097021754,
+        "combined_ci95": [
+          1.0007508303608046,
+          1.0172266487424335
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 1.0008401546470407,
+      "rss_gm_ci95": [
+        0.9979734975553112,
+        1.0037150461487037
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 29688.0,
+      "rss_cand_floor_kib": 29684.0,
+      "rss_base_median_kib": 29692.0,
+      "rss_cand_median_kib": 29770.0,
+      "rss_delta_per_worker_kib": 78.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/wikidata/4": {
+      "arm_mode": "mibz2",
+      "corpus": "wikidata",
+      "threads": 4,
+      "wall_ratio": 0.9667458734183617,
+      "wall_ci95": [
+        0.959269648377048,
+        0.974280365643426
+      ],
+      "wall_base_median": 0.30755,
+      "wall_cand_median": 0.29864999999999997,
+      "wall_paired_median": 0.9702448161943813,
+      "wall_boot_ci95": [
+        0.9582329066932626,
+        0.9748184864061724
+      ],
+      "cpu_ratio": 0.9703968864811227,
+      "cpu_ci95": [
+        0.9630369827688202,
+        0.9778130374441781
+      ],
+      "cpu_base_median": 1.4391,
+      "cpu_cand_median": 1.4016000000000002,
+      "worker_thread_cpu_ratio": 0.9658119658119659,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9670416841030073,
+            "ci95": [
+              0.9530928645927439,
+              0.9811946490569708
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9664501532199513,
+            "ci95": [
+              0.9546706604100849,
+              0.9783749908661177
+            ]
+          }
+        },
+        "combined_ratio": 0.9667458734183617,
+        "combined_ci95": [
+          0.9588126088352643,
+          0.9747447782385248
+        ]
+      },
+      "rss_ratio": 1.004934210526316,
+      "rss_gm_ratio": 1.0051483479367211,
+      "rss_gm_ci95": [
+        0.9945377869125221,
+        1.0158721113014744
+      ],
+      "rss_median_delta_kib": 240.0,
+      "rss_base_floor_kib": 48480.0,
+      "rss_cand_floor_kib": 48640.0,
+      "rss_base_median_kib": 48960.0,
+      "rss_cand_median_kib": 48960.0,
+      "rss_delta_per_worker_kib": 0.0,
+      "base_station_gap_ms": 152.5,
+      "worker_bound": true
+    },
+    "mibz2/wikidata/6": {
+      "arm_mode": "mibz2",
+      "corpus": "wikidata",
+      "threads": 6,
+      "wall_ratio": 0.9658963722418777,
+      "wall_ci95": [
+        0.9606819745565839,
+        0.9711390726786966
+      ],
+      "wall_base_median": 0.2111,
+      "wall_cand_median": 0.20425,
+      "wall_paired_median": 0.966923808800604,
+      "wall_boot_ci95": [
+        0.9592462304303844,
+        0.9726853205940658
+      ],
+      "cpu_ratio": 0.9664896397738992,
+      "cpu_ci95": [
+        0.9585521598673687,
+        0.9744928475457503
+      ],
+      "cpu_base_median": 1.4631,
+      "cpu_cand_median": 1.419,
+      "worker_thread_cpu_ratio": 0.9700854700854702,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9632865712568901,
+            "ci95": [
+              0.9546984405284943,
+              0.9719519577827995
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9685132438758131,
+            "ci95": [
+              0.960089243581365,
+              0.9770111579042553
+            ]
+          }
+        },
+        "combined_ratio": 0.9658963722418777,
+        "combined_ci95": [
+          0.9606734477573113,
+          0.97114769236935
+        ]
+      },
+      "rss_ratio": 1.0014245014245016,
+      "rss_gm_ratio": 0.9973136220035596,
+      "rss_gm_ci95": [
+        0.9883060394339799,
+        1.0064033011510316
+      ],
+      "rss_median_delta_kib": 80.0,
+      "rss_base_floor_kib": 55680.0,
+      "rss_cand_floor_kib": 56000.0,
+      "rss_base_median_kib": 56480.0,
+      "rss_cand_median_kib": 56640.0,
+      "rss_delta_per_worker_kib": 26.666666666666668,
+      "base_station_gap_ms": 51.66666666666666,
+      "worker_bound": true
+    },
+    "mibz2/wikidata/8": {
+      "arm_mode": "mibz2",
+      "corpus": "wikidata",
+      "threads": 8,
+      "wall_ratio": 0.9789693598095186,
+      "wall_ci95": [
+        0.9627707644926152,
+        0.9954404961090919
+      ],
+      "wall_base_median": 0.17435,
+      "wall_cand_median": 0.17099999999999999,
+      "wall_paired_median": 0.9772530105139164,
+      "wall_boot_ci95": [
+        0.9668709567585972,
+        0.9891500266449327
+      ],
+      "cpu_ratio": 0.9708695802028833,
+      "cpu_ci95": [
+        0.9584383099981947,
+        0.9834620882016896
+      ],
+      "cpu_base_median": 1.5714000000000001,
+      "cpu_cand_median": 1.5303499999999999,
+      "worker_thread_cpu_ratio": 0.9875,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9818107586198475,
+            "ci95": [
+              0.9521508711394978,
+              1.0123945636767198
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9761361841186945,
+            "ci95": [
+              0.9505112181732649,
+              1.0024519771339682
+            ]
+          }
+        },
+        "combined_ratio": 0.9789693598095186,
+        "combined_ci95": [
+          0.9618929505807996,
+          0.9963489251763199
+        ]
+      },
+      "rss_ratio": 0.9988483257380623,
+      "rss_gm_ratio": 0.9991483398171009,
+      "rss_gm_ci95": [
+        0.9812097284852026,
+        1.0174149073108423
+      ],
+      "rss_median_delta_kib": -80.0,
+      "rss_base_floor_kib": 61760.0,
+      "rss_cand_floor_kib": 62080.0,
+      "rss_base_median_kib": 63440.0,
+      "rss_cand_median_kib": 62960.0,
+      "rss_delta_per_worker_kib": -60.0,
+      "base_station_gap_ms": 10.0,
+      "worker_bound": true
+    },
+    "mibz2/wikidata/10": {
+      "arm_mode": "mibz2",
+      "corpus": "wikidata",
+      "threads": 10,
+      "wall_ratio": 0.9817865193769727,
+      "wall_ci95": [
+        0.9661523316482378,
+        0.9976736980864572
+      ],
+      "wall_base_median": 0.1742,
+      "wall_cand_median": 0.17095,
+      "wall_paired_median": 0.9810713275302818,
+      "wall_boot_ci95": [
+        0.9762057410541792,
+        0.9945868945868946
+      ],
+      "cpu_ratio": 0.9775605207633596,
+      "cpu_ci95": [
+        0.9634855839588617,
+        0.991841069202685
+      ],
+      "cpu_base_median": 1.57155,
+      "cpu_cand_median": 1.5345499999999999,
+      "worker_thread_cpu_ratio": 0.9836065573770492,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9800603995933738,
+            "ci95": [
+              0.9481597783642184,
+              1.013034310006512
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9835156792686186,
+            "ci95": [
+              0.9630239500800768,
+              1.004443442228804
+            ]
+          }
+        },
+        "combined_ratio": 0.9817865193769727,
+        "combined_ci95": [
+          0.9652387407345905,
+          0.9986179884333853
+        ]
+      },
+      "rss_ratio": 1.00998984513836,
+      "rss_gm_ratio": 1.004852840136097,
+      "rss_gm_ci95": [
+        0.9807493069130242,
+        1.029548757477864
+      ],
+      "rss_median_delta_kib": 640.0,
+      "rss_base_floor_kib": 61600.0,
+      "rss_cand_floor_kib": 61920.0,
+      "rss_base_median_kib": 63200.0,
+      "rss_cand_median_kib": 63360.0,
+      "rss_delta_per_worker_kib": 16.0,
+      "base_station_gap_ms": 13.125000000000014,
+      "worker_bound": true
+    },
+    "mibz2/text/1": {
+      "arm_mode": "mibz2",
+      "corpus": "text",
+      "threads": 1,
+      "wall_ratio": 1.0028451586998643,
+      "wall_ci95": [
+        0.9830431512421458,
+        1.023046049460783
+      ],
+      "wall_base_median": 0.0448,
+      "wall_cand_median": 0.0447,
+      "wall_paired_median": 0.9977777777777778,
+      "wall_boot_ci95": [
+        0.9859405300581772,
+        1.0114129247667487
+      ],
+      "cpu_ratio": 1.0034957829758147,
+      "cpu_ci95": [
+        0.9835534061598197,
+        1.0238425083412432
+      ],
+      "cpu_base_median": 0.04585,
+      "cpu_cand_median": 0.0458,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.011594986789695,
+            "ci95": [
+              0.9685780745056551,
+              1.0565223849614078
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9941710125703059,
+            "ci95": [
+              0.9771171045555009,
+              1.011522567384273
+            ]
+          }
+        },
+        "combined_ratio": 1.0028451586998643,
+        "combined_ci95": [
+          0.9827212756135552,
+          1.023381132864815
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 1.0007279574947956,
+      "rss_gm_ci95": [
+        0.9962837190087152,
+        1.0051920209116105
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 18080.0,
+      "rss_cand_floor_kib": 17920.0,
+      "rss_base_median_kib": 18080.0,
+      "rss_cand_median_kib": 18080.0,
+      "rss_delta_per_worker_kib": 0.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/text/8": {
+      "arm_mode": "mibz2",
+      "corpus": "text",
+      "threads": 8,
+      "wall_ratio": 0.9873537430026323,
+      "wall_ci95": [
+        0.9753487281057301,
+        0.9995065208262927
+      ],
+      "wall_base_median": 0.023149999999999997,
+      "wall_cand_median": 0.0228,
+      "wall_paired_median": 0.9892148081803255,
+      "wall_boot_ci95": [
+        0.982532751091703,
+        1.0
+      ],
+      "cpu_ratio": 0.9795778861722023,
+      "cpu_ci95": [
+        0.9671808993207589,
+        0.9921337732698178
+      ],
+      "cpu_base_median": 0.12819999999999998,
+      "cpu_cand_median": 0.12595,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.983333772683913,
+            "ci95": [
+              0.9676618848691739,
+              0.9992594764973167
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9913901473764123,
+            "ci95": [
+              0.9674786011014391,
+              1.0158926752447865
+            ]
+          }
+        },
+        "combined_ratio": 0.9873537430026323,
+        "combined_ci95": [
+          0.9749262095892496,
+          0.999939692084013
+        ]
+      },
+      "rss_ratio": 1.0033085380153124,
+      "rss_gm_ratio": 1.0022626960216157,
+      "rss_gm_ci95": [
+        0.9942422636649713,
+        1.0103478282381817
+      ],
+      "rss_median_delta_kib": 286.0,
+      "rss_base_floor_kib": 85208.0,
+      "rss_cand_floor_kib": 86700.0,
+      "rss_base_median_kib": 87072.0,
+      "rss_cand_median_kib": 87272.0,
+      "rss_delta_per_worker_kib": 25.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/records/1": {
+      "arm_mode": "mibz2",
+      "corpus": "records",
+      "threads": 1,
+      "wall_ratio": 0.9846949974861504,
+      "wall_ci95": [
+        0.9700800250790358,
+        0.9995301552521413
+      ],
+      "wall_base_median": 0.10045,
+      "wall_cand_median": 0.09875,
+      "wall_paired_median": 0.9934761901394864,
+      "wall_boot_ci95": [
+        0.9724032693417594,
+        1.0005005005005005
+      ],
+      "cpu_ratio": 0.9839836085638649,
+      "cpu_ci95": [
+        0.9688069414576871,
+        0.9993980229596164
+      ],
+      "cpu_base_median": 0.1016,
+      "cpu_cand_median": 0.09985,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9976128516755749,
+            "ci95": [
+              0.9825302398243431,
+              1.012926993479814
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9719444135524961,
+            "ci95": [
+              0.9472750939917188,
+              0.9972561814700935
+            ]
+          }
+        },
+        "combined_ratio": 0.9846949974861504,
+        "combined_ci95": [
+          0.9720240901646804,
+          0.9975310775579399
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 0.99943133133082,
+      "rss_gm_ci95": [
+        0.9965376341740511,
+        1.002333431063616
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 23360.0,
+      "rss_cand_floor_kib": 23360.0,
+      "rss_base_median_kib": 23520.0,
+      "rss_cand_median_kib": 23440.0,
+      "rss_delta_per_worker_kib": -80.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/records/8": {
+      "arm_mode": "mibz2",
+      "corpus": "records",
+      "threads": 8,
+      "wall_ratio": 1.0063784950905876,
+      "wall_ci95": [
+        0.9966802987209736,
+        1.0161710597475495
+      ],
+      "wall_base_median": 0.03785,
+      "wall_cand_median": 0.03805,
+      "wall_paired_median": 1.0079789491554196,
+      "wall_boot_ci95": [
+        0.9960456880988751,
+        1.01851164939146
+      ],
+      "cpu_ratio": 1.0091687189859226,
+      "cpu_ci95": [
+        0.9954756099054244,
+        1.0230501814870618
+      ],
+      "cpu_base_median": 0.132,
+      "cpu_cand_median": 0.13190000000000002,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.010552212285006,
+            "ci95": [
+              0.9971466723552155,
+              1.0241379749501185
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 1.002222015912184,
+            "ci95": [
+              0.9839333670631205,
+              1.0208506010698644
+            ]
+          }
+        },
+        "combined_ratio": 1.0063784950905876,
+        "combined_ci95": [
+          0.9965051814954405,
+          1.0163496328849042
+        ]
+      },
+      "rss_ratio": 1.0009210597605245,
+      "rss_gm_ratio": 0.9997001523776471,
+      "rss_gm_ci95": [
+        0.9952184276556071,
+        1.004202059459585
+      ],
+      "rss_median_delta_kib": 68.0,
+      "rss_base_floor_kib": 73348.0,
+      "rss_cand_floor_kib": 72548.0,
+      "rss_base_median_kib": 73828.0,
+      "rss_cand_median_kib": 73898.0,
+      "rss_delta_per_worker_kib": 8.75,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/random/1": {
+      "arm_mode": "mibz2",
+      "corpus": "random",
+      "threads": 1,
+      "wall_ratio": 0.9847938580697354,
+      "wall_ci95": [
+        0.9750892450546689,
+        0.9945950566171006
+      ],
+      "wall_base_median": 0.08625,
+      "wall_cand_median": 0.08460000000000001,
+      "wall_paired_median": 0.9867634692674917,
+      "wall_boot_ci95": [
+        0.9751445086705204,
+        0.9929494322677392
+      ],
+      "cpu_ratio": 0.9855605577321918,
+      "cpu_ci95": [
+        0.9753194610212934,
+        0.9959091885035016
+      ],
+      "cpu_base_median": 0.0874,
+      "cpu_cand_median": 0.08574999999999999,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.986012717058121,
+            "ci95": [
+              0.970277979524067,
+              1.0020026206069566
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9835765057731074,
+            "ci95": [
+              0.9659820469393817,
+              1.0014914312062202
+            ]
+          }
+        },
+        "combined_ratio": 0.9847938580697354,
+        "combined_ci95": [
+          0.9745284071576916,
+          0.9951674428049225
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 1.0022935860160682,
+      "rss_gm_ci95": [
+        0.9994468334183356,
+        1.0051484470994971
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 23200.0,
+      "rss_cand_floor_kib": 23200.0,
+      "rss_base_median_kib": 23200.0,
+      "rss_cand_median_kib": 23280.0,
+      "rss_delta_per_worker_kib": 80.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/random/8": {
+      "arm_mode": "mibz2",
+      "corpus": "random",
+      "threads": 8,
+      "wall_ratio": 0.9834780092425656,
+      "wall_ci95": [
+        0.9753009358520648,
+        0.9917236404768823
+      ],
+      "wall_base_median": 0.0339,
+      "wall_cand_median": 0.03345,
+      "wall_paired_median": 0.9866946778711485,
+      "wall_boot_ci95": [
+        0.973644268367977,
+        0.9896928682977615
+      ],
+      "cpu_ratio": 0.9994321009927953,
+      "cpu_ci95": [
+        0.9873759870453646,
+        1.011635423182497
+      ],
+      "cpu_base_median": 0.11365,
+      "cpu_cand_median": 0.1131,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9876550870024843,
+            "ci95": [
+              0.974493255316551,
+              1.0009946867872563
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9793185975472904,
+            "ci95": [
+              0.9658802303264229,
+              0.9929439338228013
+            ]
+          }
+        },
+        "combined_ratio": 0.9834780092425656,
+        "combined_ci95": [
+          0.9753034607721625,
+          0.9917210730473058
+        ]
+      },
+      "rss_ratio": 0.9766664601308649,
+      "rss_gm_ratio": 0.9897961086904647,
+      "rss_gm_ci95": [
+        0.9613316799129096,
+        1.0191033513714438
+      ],
+      "rss_median_delta_kib": -1686.0,
+      "rss_base_floor_kib": 66304.0,
+      "rss_cand_floor_kib": 66484.0,
+      "rss_base_median_kib": 72660.0,
+      "rss_cand_median_kib": 70824.0,
+      "rss_delta_per_worker_kib": -229.5,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/runs/1": {
+      "arm_mode": "mibz2",
+      "corpus": "runs",
+      "threads": 1,
+      "wall_ratio": 0.998595823446711,
+      "wall_ci95": [
+        0.9783336826203534,
+        1.0192776108191917
+      ],
+      "wall_base_median": 0.0067,
+      "wall_cand_median": 0.0067,
+      "wall_paired_median": 1.0,
+      "wall_boot_ci95": [
+        0.9771561771561772,
+        1.0300768882858433
+      ],
+      "cpu_ratio": 1.0061212223148908,
+      "cpu_ci95": [
+        0.9925613252519323,
+        1.019866368191882
+      ],
+      "cpu_base_median": 0.0078,
+      "cpu_cand_median": 0.00785,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.0125762081472773,
+            "ci95": [
+              0.9915920267879745,
+              1.0340044590991386
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9848084623969113,
+            "ci95": [
+              0.9465185285004242,
+              1.0246473559742197
+            ]
+          }
+        },
+        "combined_ratio": 0.998595823446711,
+        "combined_ci95": [
+          0.9793745113320607,
+          1.0181943751516653
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 1.0020597431466876,
+      "rss_gm_ci95": [
+        0.9988078313636191,
+        1.0053222424821489
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 19360.0,
+      "rss_cand_floor_kib": 19360.0,
+      "rss_base_median_kib": 19360.0,
+      "rss_cand_median_kib": 19360.0,
+      "rss_delta_per_worker_kib": 0.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/runs/8": {
+      "arm_mode": "mibz2",
+      "corpus": "runs",
+      "threads": 8,
+      "wall_ratio": 1.0101671279209763,
+      "wall_ci95": [
+        0.9887447928583422,
+        1.0320536034198995
+      ],
+      "wall_base_median": 0.01145,
+      "wall_cand_median": 0.01165,
+      "wall_paired_median": 1.0086581709145428,
+      "wall_boot_ci95": [
+        0.9785924834193073,
+        1.0398230088495577
+      ],
+      "cpu_ratio": 0.9996329647732014,
+      "cpu_ci95": [
+        0.9760084473983646,
+        1.023829319228631
+      ],
+      "cpu_base_median": 0.013000000000000001,
+      "cpu_cand_median": 0.01315,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.0027242632369102,
+            "ci95": [
+              0.9627008157416161,
+              1.044411650684488
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 1.0176652383358344,
+            "ci95": [
+              0.9867165238455472,
+              1.049584670256563
+            ]
+          }
+        },
+        "combined_ratio": 1.0101671279209763,
+        "combined_ci95": [
+          0.988034120522236,
+          1.0327959380519682
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 1.003263130228022,
+      "rss_gm_ci95": [
+        0.997860405224106,
+        1.0086951072568857
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 20160.0,
+      "rss_cand_floor_kib": 20160.0,
+      "rss_base_median_kib": 20320.0,
+      "rss_cand_median_kib": 20320.0,
+      "rss_delta_per_worker_kib": 0.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/pattern/1": {
+      "arm_mode": "mibz2",
+      "corpus": "pattern",
+      "threads": 1,
+      "wall_ratio": 1.0139281346673126,
+      "wall_ci95": [
+        0.9722913544446414,
+        1.057347941612772
+      ],
+      "wall_base_median": 0.0203,
+      "wall_cand_median": 0.02155,
+      "wall_paired_median": 0.9925742574257426,
+      "wall_boot_ci95": [
+        0.959450069485805,
+        1.0744827586206898
+      ],
+      "cpu_ratio": 1.0153214768929366,
+      "cpu_ci95": [
+        0.9746639344090778,
+        1.0576750252537637
+      ],
+      "cpu_base_median": 0.021449999999999997,
+      "cpu_cand_median": 0.0228,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.0269196294864258,
+            "ci95": [
+              0.9591239241376672,
+              1.0995074764428165
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 1.0011009944216136,
+            "ci95": [
+              0.929796835955287,
+              1.0778733184247344
+            ]
+          }
+        },
+        "combined_ratio": 1.0139281346673126,
+        "combined_ci95": [
+          0.9706630883065183,
+          1.059121619699724
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 0.9999859437045036,
+      "rss_gm_ci95": [
+        0.9950382264131792,
+        1.0049582629716567
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 12320.0,
+      "rss_cand_floor_kib": 12160.0,
+      "rss_base_median_kib": 12320.0,
+      "rss_cand_median_kib": 12320.0,
+      "rss_delta_per_worker_kib": 0.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/pattern/8": {
+      "arm_mode": "mibz2",
+      "corpus": "pattern",
+      "threads": 8,
+      "wall_ratio": 0.967109971727117,
+      "wall_ci95": [
+        0.9328491870854466,
+        1.0026290534016982
+      ],
+      "wall_base_median": 0.0163,
+      "wall_cand_median": 0.0155,
+      "wall_paired_median": 0.9537001533742331,
+      "wall_boot_ci95": [
+        0.9190725369902563,
+        1.0032679738562091
+      ],
+      "cpu_ratio": 0.9673019784274722,
+      "cpu_ci95": [
+        0.933725956182935,
+        1.0020853669900396
+      ],
+      "cpu_base_median": 0.10164999999999999,
+      "cpu_cand_median": 0.09875,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 0.9705936193471008,
+            "ci95": [
+              0.9128460630821569,
+              1.0319943438618076
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9636388275900516,
+            "ci95": [
+              0.9045002796149535,
+              1.026644005499296
+            ]
+          }
+        },
+        "combined_ratio": 0.967109971727117,
+        "combined_ci95": [
+          0.9308519747445209,
+          1.0047802688184932
+        ]
+      },
+      "rss_ratio": 0.9988290398126464,
+      "rss_gm_ratio": 1.0008659194718148,
+      "rss_gm_ci95": [
+        0.987326858292633,
+        1.0145906397122022
+      ],
+      "rss_median_delta_kib": -80.0,
+      "rss_base_floor_kib": 64640.0,
+      "rss_cand_floor_kib": 65120.0,
+      "rss_base_median_kib": 67760.0,
+      "rss_cand_median_kib": 67200.0,
+      "rss_delta_per_worker_kib": -70.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/onebyte/1": {
+      "arm_mode": "mibz2",
+      "corpus": "onebyte",
+      "threads": 1,
+      "wall_ratio": 0.9951347717687619,
+      "wall_ci95": [
+        0.9724971758106774,
+        1.0182993211859495
+      ],
+      "wall_base_median": 0.01065,
+      "wall_cand_median": 0.0106,
+      "wall_paired_median": 0.9953271028037384,
+      "wall_boot_ci95": [
+        0.9714259796806967,
+        1.0292689891490576
+      ],
+      "cpu_ratio": 0.9999403809615839,
+      "cpu_ci95": [
+        0.9798654631793493,
+        1.0204265820669962
+      ],
+      "cpu_base_median": 0.0118,
+      "cpu_cand_median": 0.01165,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.0239775615714684,
+            "ci95": [
+              1.002320290992635,
+              1.0461027837353787
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 0.9671044084828302,
+            "ci95": [
+              0.944421625705668,
+              0.9903319782709119
+            ]
+          }
+        },
+        "combined_ratio": 0.9951347717687619,
+        "combined_ci95": [
+          0.9814537900639019,
+          1.0090064596100734
+        ]
+      },
+      "rss_ratio": 1.0,
+      "rss_gm_ratio": 1.0004445442784808,
+      "rss_gm_ci95": [
+        0.9981805962463839,
+        1.0027136271135497
+      ],
+      "rss_median_delta_kib": 0.0,
+      "rss_base_floor_kib": 29920.0,
+      "rss_cand_floor_kib": 29920.0,
+      "rss_base_median_kib": 29920.0,
+      "rss_cand_median_kib": 29920.0,
+      "rss_delta_per_worker_kib": 0.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    },
+    "mibz2/onebyte/8": {
+      "arm_mode": "mibz2",
+      "corpus": "onebyte",
+      "threads": 8,
+      "wall_ratio": 1.0106292297610713,
+      "wall_ci95": [
+        0.9872663582646696,
+        1.0345449649907383
+      ],
+      "wall_base_median": 0.0155,
+      "wall_cand_median": 0.0158,
+      "wall_paired_median": 1.016276207452678,
+      "wall_boot_ci95": [
+        0.9781984744829756,
+        1.0323627984918309
+      ],
+      "cpu_ratio": 1.0162455257222918,
+      "cpu_ci95": [
+        0.9830850381075651,
+        1.0505245513029335
+      ],
+      "cpu_base_median": 0.0172,
+      "cpu_cand_median": 0.017550000000000003,
+      "worker_thread_cpu_ratio": null,
+      "position_stratified": {
+        "strata": {
+          "0": {
+            "n": 6,
+            "ratio": 1.0113671060549014,
+            "ci95": [
+              0.9724316389036851,
+              1.051861521456704
+            ]
+          },
+          "1": {
+            "n": 6,
+            "ratio": 1.0098918918092752,
+            "ci95": [
+              0.9686267770640923,
+              1.0529149692034925
+            ]
+          }
+        },
+        "combined_ratio": 1.0106292297610713,
+        "combined_ci95": [
+          0.9858468295894993,
+          1.0360346144976185
+        ]
+      },
+      "rss_ratio": 1.002659574468085,
+      "rss_gm_ratio": 1.0022200479855887,
+      "rss_gm_ci95": [
+        0.9985573093453877,
+        1.0058962216627385
+      ],
+      "rss_median_delta_kib": 80.0,
+      "rss_base_floor_kib": 29760.0,
+      "rss_cand_floor_kib": 29920.0,
+      "rss_base_median_kib": 30080.0,
+      "rss_cand_median_kib": 30080.0,
+      "rss_delta_per_worker_kib": 0.0,
+      "base_station_gap_ms": null,
+      "worker_bound": true
+    }
+  }
+}

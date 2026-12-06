@@ -1,0 +1,34 @@
+id = "what-taking-a-bwt-apart-forgets"
+title = "Taking a BWT apart is reversible on two letters and lossy on three"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "discovery"
+news = "A BWT's one-letter derived columns, together with the tree of context intervals, determine every deeper derived column; on a two-letter alphabet the two one-letter columns alone determine the original block, periodic blocks included, but on three letters distinct blocks such as aabbcc and aaccbb share their entire derived family, and the local first-return permutations forget strictly more than the columns do."
+evidence = [
+  "docs/journal/2026-12-05-algebra-of-computational-structures/depth-one-columns-and-context-family-reconstruction.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/depth-one-reconstruction-check.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/depth_one_reconstruction_check.py",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/depth-one-reconstruction-independent-verification-and-enrichment.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/binary-reconstruction-and-higher-alphabet-forgetting.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/context-family-fibres-and-interval-tree-conjecture.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/algebra-of-forgetting.md",
+]
+question = """
+For outside readers, the question 'what can a representation afford to forget?' answered for derived BWTs: depth-one reconstruction with the interval tree (checked over 200,153 columns with no mismatch), local first-return permutations as a strictly coarser summary (aacbac against abacac), binary injectivity of the depth-one columns via the multi-necklace assembly theorem (word-algebra library, laws/ebwt-multi-necklace-first-return) and the extended-BWT theorem, the ternary failure and the size of its fibres, and the assembly obstructions (a triple of local cyclic orders compatible in pairs but not together). Keep the decoder consequences explicitly unestablished.
+"""
+why = """
+Two independently developed results combined into one neither was written to deliver; it is the clearest mathematical payoff of the research turn and has no reader-facing account.
+"""
+stop_test = """
+Outside-reader prose with no claim ids, PR numbers, hashes or code-formatted numbers; every statement traced to a proof or check in the evidence; strict build, check_site.py, check_render.py, check_prose.py and frontier.py check clean.
+"""
+done_when = """
+Published on master with social card, index card, navigation and llms.txt entries, linked from and to 'The derived BWT'.
+"""
+links = ["docs/site/blog/2026-12-06-the-derived-bwt.md"]

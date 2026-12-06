@@ -1,0 +1,58 @@
+[
+  {
+    "corpus": "wikidata",
+    "threads": 1,
+    "arm": "base",
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "out": 2500444
+  },
+  {
+    "corpus": "wikidata",
+    "threads": 1,
+    "arm": "cand",
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "out": 2500444
+  },
+  {
+    "corpus": "wikidata",
+    "threads": 2,
+    "arm": "base",
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "out": 2500444
+  },
+  {
+    "corpus": "wikidata",
+    "threads": 2,
+    "arm": "cand",
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "out": 2500444
+  },
+  {
+    "corpus": "text",
+    "threads": 2,
+    "arm": "base",
+    "sha256": "39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3",
+    "out": 7937675
+  },
+  {
+    "corpus": "text",
+    "threads": 2,
+    "arm": "cand",
+    "sha256": "39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3",
+    "out": 7937675
+  },
+  {
+    "corpus": "runs",
+    "threads": 2,
+    "arm": "base",
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "out": 2500444
+  },
+  {
+    "corpus": "runs",
+    "threads": 2,
+    "arm": "cand",
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "out": 2500444
+  }
+]

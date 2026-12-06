@@ -4,7 +4,8 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "open"
+status = "dropped"
+merged_into = "revert-segmented-scratch-arena"
 pr = 0
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
 mechanisms = ["release"]
@@ -15,6 +16,10 @@ Release mibz2 0.5.24 by `docs/RELEASING.md`, step by step. One default-path soft
 - `cc2dfab6` (`src/ideal/construction.rs`, `src/open.rs`) changes only feature-gated research replay and counters; not default-path.
 
 Path classification (`bench/release_preflight.py classify_paths` over `v0.5.23..4806dd53`, run 2 December 2026) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/bwt.rs`, `src/coop.rs`, `src/open.rs`, `src/parallel.rs`, `src/runs.rs` are worker-cost). The candidate is master `4806dd53761e9683208bef209b1a1e68aacb5310` (`src/`, `Cargo.toml`, `Cargo.lock`, `.github/ci_scope.py` byte-identical to `ff7a43d2`). Run the §3.1/§3.2 CI checks, the §5c worker-count recalibration (`bench-recalibrate-0524`, registration `docs/journal/2026-12-02-recalibration-0524-registration.md`, frozen before data), the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.23`), publish `v0.5.24` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
+
+**Blocked (2 December 2026, 22:30Z):** §5c recalibration verdict recorded, no adoption (#2387). §3.5 preflight `release-preflight/20261202T220240Z` (evidence 4550a447, sha256 43dbdf76…817c) is a **VALID FAIL**: text wall 4T 1.0235 [1.0044, 1.0430], 8T 1.0635 [1.0458, 1.0814], 12T 1.0437 [1.0136, 1.0747] against v0.5.23. The 4806dd53 pin is superseded. Next unmet gate: `segmented-arena-text-regression-repair` (P1) repairs or reverts #2341, then §5c and §3.5 on the new pin. Defer unrelated performance-input merges until then.
+
+**Dropped by owner direction (Louis, 2 December 2026, after the §3.5 VALID FAIL):** #2341 is reverted rather than repaired, and the path to 0.5.24 is abandoned. After the revert, `src/` differs from v0.5.23 only by `cc2dfab6`, which is feature-gated research replay with no default-path behaviour change, so nothing is releasable. Evidence (§5c verdict #2387, preflight FAIL #2389, the bundles on origin/evidence) is retained and immutable. Earlier physical validation now follows PERFORMANCE-POLICY §2c (#2390). The next release opens normally from `frontier.py check` when releasable default-path software merges.
 """
 why = """
 P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. #2341 is a memory gain accepted under PERFORMANCE-POLICY §2, which RELEASING §1 lists as worth releasing. Opened 2 December 2026 when `frontier.py check` reported release due: 1 software commit on master since v0.5.23, no live release claim.
@@ -36,4 +41,6 @@ links = [
   "frontier/claims/segmented-scratch-rss-trim-rescue.toml",
   "frontier/claims/release-0-5-23.toml",
   "docs/journal/2026-12-02-recalibration-0524-registration.md",
+  "frontier/claims/segmented-arena-text-regression-repair.toml",
+  "frontier/deltas/2026-12-02-release-0-5-24-preflight-fail.md",
 ]

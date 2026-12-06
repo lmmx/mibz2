@@ -934,7 +934,7 @@ fn fill_scalar(
     lim: &[u32; 256],
     tt: &mut Vec<u32>,
 ) -> bool {
-    crate::bwt::reserve_tt(tt, n as usize);
+    tt.reserve(n as usize);
     let mut q = 0u32;
     for &x in runs {
         let (c, len) = ((x >> 8) as usize, (x & 0xff) as u32);
@@ -973,7 +973,7 @@ unsafe fn fill_avx2(
     tt: &mut Vec<u32>,
 ) -> bool {
     use std::arch::x86_64::*;
-    crate::bwt::reserve_tt(tt, n as usize + 8);
+    tt.reserve(n as usize + 8);
     let out = tt.as_mut_ptr();
     let lanes = _mm256_setr_epi32(0, 256, 512, 768, 1024, 1280, 1536, 1792);
     let step = _mm256_set1_epi32(2048);
@@ -1022,7 +1022,7 @@ unsafe fn fill_avx2(
 #[target_feature(enable = "avx2")]
 unsafe fn fill_avx2_trusted(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>) {
     use std::arch::x86_64::*;
-    crate::bwt::reserve_tt(tt, n as usize + 8);
+    tt.reserve(n as usize + 8);
     let out = tt.as_mut_ptr();
     let lanes = _mm256_setr_epi32(0, 256, 512, 768, 1024, 1280, 1536, 1792);
     let step = _mm256_set1_epi32(2048);

@@ -1,0 +1,55 @@
+id = "composition-i9-transfer-screen"
+title = "Physical i9 wall-time transfer screen for the #2391 dense-anchor and #2392 direct-MTF/OpenLF compositions"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+pr = 2408
+owned_paths = [
+  "bench/composition-transfer/",
+  ".just/composition-transfer.just",
+  "docs/journal/2026-12-03-composition-transfer/",
+]
+mechanisms = ["composition-i9-transfer-screen"]
+needs_louis = ""
+question = """
+PERFORMANCE-POLICY.md §2c and its research-handoff extension (#2397) name #2391
+(denser decoupled anchors + inlined fast-LONG spelling + overlapping zero-handover pool,
+research/composition-probes/denser-anchor-quadspell-cycle-pool at ddcfd1bf) and #2392 (direct
+AVX2 MTF -> zero-OutQ16 OpenLF + dense-anchor reverse-tape SIMD,
+research/composition-probes/direct-mtf-openlf-reverse-simd at 38cf0063) as immediate applications.
+Both report paid end-to-end CPU gains measured on a 2-vCPU VM only (1T and t=2). Do their
+compositions keep a paired elapsed wall-time advantage over their own matched research baselines
+on the physical i9-10900K at 1T and at representative pool concurrency (4/8/12 threads), on
+wikidata x4 and the probes' own primary corpora, and how do they stand against shipped BzReader?
+"""
+why = """
+Neither composition has any physical or many-worker wall evidence. Porting either into production
+(or optimising further on presumed transfer) is the next expensive engineering decision; the
+v0.5.24 failure (#2389) showed VM CPU and RSS gains can invert into i9 wall regressions at 4-12
+threads. One short registered screen settles which architecture, if any, earns a production port.
+"""
+stop_test = """
+Register before data in docs/journal/2026-12-03-composition-transfer/registration.md: exact probe
+pins, arms, corpora, thread grid, paired protocol, parity, validity and a diagnostic (C1a) decision
+rule per composition (TRANSFERS / NO-TRANSFER / REGRESSES / VOID). Add the shallow recipe and its
+tests through an ordinary PR, set the exact ready signal and queue row under the standing
+authorisation, then read the returned bundle and record the verdicts. Invalid evidence is not a
+pass; no repeat to chase one.
+"""
+done_when = """
+The returned immutable bundle is read and its SHA-256 verified, both verdicts are recorded in the
+journal and a delta, and the next engineering step (production port, scoped repair, or dead-end)
+is stated for each composition. A queued but unreturned run is a precise handoff, not completion.
+"""
+premises = [
+  "docs/team/PERFORMANCE-POLICY.md",
+  "research/composition-probes/denser-anchor-quadspell-cycle-pool/REPORT.md",
+  "research/composition-probes/direct-mtf-openlf-reverse-simd/REPORT.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2391",
+  "https://github.com/lmmx/mibz2/pull/2392",
+  "https://github.com/lmmx/mibz2/pull/2397",
+]

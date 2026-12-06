@@ -1,0 +1,485 @@
+
+================ consume_flat_c32_1lane (native) ================
+   39d60:	55                   	push   %rbp
+   39d61:	41 57                	push   %r15
+   39d63:	41 56                	push   %r14
+   39d65:	41 55                	push   %r13
+   39d67:	41 54                	push   %r12
+   39d69:	53                   	push   %rbx
+   39d6a:	48 83 ec 38          	sub    $0x38,%rsp
+   39d6e:	49 89 f1             	mov    %rsi,%r9
+   39d71:	48 8b 6f 60          	mov    0x60(%rdi),%rbp
+   39d75:	48 8d 5d 20          	lea    0x20(%rbp),%rbx
+   39d79:	4c 8b 7e 10          	mov    0x10(%rsi),%r15
+   39d7d:	49 89 dc             	mov    %rbx,%r12
+   39d80:	4d 29 fc             	sub    %r15,%r12
+   39d83:	48 89 74 24 08       	mov    %rsi,0x8(%rsp)
+   39d88:	76 4d                	jbe    39dd7 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x77>
+   39d8a:	49 8b 01             	mov    (%r9),%rax
+   39d8d:	4c 29 f8             	sub    %r15,%rax
+   39d90:	49 39 c4             	cmp    %rax,%r12
+   39d93:	0f 87 ad 04 00 00    	ja     3a246 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x4e6>
+   39d99:	49 8b 59 08          	mov    0x8(%r9),%rbx
+   39d9d:	4a 8d 04 3b          	lea    (%rbx,%r15,1),%rax
+   39da1:	49 83 fc 02          	cmp    $0x2,%r12
+   39da5:	72 27                	jb     39dce <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x6e>
+   39da7:	49 8d 54 24 ff       	lea    -0x1(%r12),%rdx
+   39dac:	49 89 fe             	mov    %rdi,%r14
+   39daf:	48 89 c7             	mov    %rax,%rdi
+   39db2:	31 f6                	xor    %esi,%esi
+   39db4:	ff 15 de de 08 00    	call   *0x8dede(%rip)        # c7c98 <memset@GLIBC_2.2.5>
+   39dba:	4c 8b 4c 24 08       	mov    0x8(%rsp),%r9
+   39dbf:	4c 89 f7             	mov    %r14,%rdi
+   39dc2:	4d 01 e7             	add    %r12,%r15
+   39dc5:	49 ff cf             	dec    %r15
+   39dc8:	4c 01 fb             	add    %r15,%rbx
+   39dcb:	48 89 d8             	mov    %rbx,%rax
+   39dce:	c6 00 00             	movb   $0x0,(%rax)
+   39dd1:	49 ff c7             	inc    %r15
+   39dd4:	4c 89 fb             	mov    %r15,%rbx
+   39dd7:	49 89 59 10          	mov    %rbx,0x10(%r9)
+   39ddb:	8b 4f 7c             	mov    0x7c(%rdi),%ecx
+   39dde:	83 e1 1f             	and    $0x1f,%ecx
+   39de1:	b8 ff ff ff ff       	mov    $0xffffffff,%eax
+   39de6:	c4 e2 71 f7 c0       	shlx   %ecx,%eax,%eax
+   39deb:	89 44 24 1c          	mov    %eax,0x1c(%rsp)
+   39def:	8b 47 78             	mov    0x78(%rdi),%eax
+   39df2:	89 44 24 04          	mov    %eax,0x4(%rsp)
+   39df6:	48 8b 77 10          	mov    0x10(%rdi),%rsi
+   39dfa:	48 8b 47 28          	mov    0x28(%rdi),%rax
+   39dfe:	48 85 c0             	test   %rax,%rax
+   39e01:	0f 84 49 01 00 00    	je     39f50 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x1f0>
+   39e07:	48 85 f6             	test   %rsi,%rsi
+   39e0a:	0f 84 65 02 00 00    	je     3a075 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x315>
+   39e10:	48 8b 4f 08          	mov    0x8(%rdi),%rcx
+   39e14:	48 89 4c 24 28       	mov    %rcx,0x28(%rsp)
+   39e19:	48 8b 4f 20          	mov    0x20(%rdi),%rcx
+   39e1d:	48 89 4c 24 20       	mov    %rcx,0x20(%rsp)
+   39e22:	48 8b 4f 40          	mov    0x40(%rdi),%rcx
+   39e26:	48 89 4c 24 10       	mov    %rcx,0x10(%rsp)
+   39e2b:	48 8b 4f 38          	mov    0x38(%rdi),%rcx
+   39e2f:	48 89 4c 24 30       	mov    %rcx,0x30(%rsp)
+   39e34:	48 8b 4f 50          	mov    0x50(%rdi),%rcx
+   39e38:	48 8b 57 58          	mov    0x58(%rdi),%rdx
+   39e3c:	4d 8b 71 08          	mov    0x8(%r9),%r14
+   39e40:	45 31 c0             	xor    %r8d,%r8d
+   39e43:	45 31 ff             	xor    %r15d,%r15d
+   39e46:	8b 7c 24 04          	mov    0x4(%rsp),%edi
+   39e4a:	4c 8b 64 24 28       	mov    0x28(%rsp),%r12
+   39e4f:	90                   	nop
+   39e50:	41 89 fa             	mov    %edi,%r10d
+   39e53:	4c 39 d6             	cmp    %r10,%rsi
+   39e56:	0f 86 65 04 00 00    	jbe    3a2c1 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x561>
+   39e5c:	4c 39 d0             	cmp    %r10,%rax
+   39e5f:	0f 86 6f 04 00 00    	jbe    3a2d4 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x574>
+   39e65:	48 8b 7c 24 20       	mov    0x20(%rsp),%rdi
+   39e6a:	46 8b 0c 97          	mov    (%rdi,%r10,4),%r9d
+   39e6e:	4c 39 4c 24 10       	cmp    %r9,0x10(%rsp)
+   39e73:	0f 86 71 04 00 00    	jbe    3a2ea <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x58a>
+   39e79:	49 8d 78 20          	lea    0x20(%r8),%rdi
+   39e7d:	49 83 f8 df          	cmp    $0xffffffffffffffdf,%r8
+   39e81:	0f 87 61 03 00 00    	ja     3a1e8 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x488>
+   39e87:	48 39 df             	cmp    %rbx,%rdi
+   39e8a:	0f 87 58 03 00 00    	ja     3a1e8 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x488>
+   39e90:	4c 8b 5c 24 30       	mov    0x30(%rsp),%r11
+   39e95:	4f 8b 2c cb          	mov    (%r11,%r9,8),%r13
+   39e99:	45 89 eb             	mov    %r13d,%r11d
+   39e9c:	4d 8d 4b 20          	lea    0x20(%r11),%r9
+   39ea0:	49 39 d1             	cmp    %rdx,%r9
+   39ea3:	0f 87 71 03 00 00    	ja     3a21a <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x4ba>
+   39ea9:	47 8b 14 94          	mov    (%r12,%r10,4),%r10d
+   39ead:	49 c1 ed 20          	shr    $0x20,%r13
+   39eb1:	4d 01 c5             	add    %r8,%r13
+   39eb4:	c4 a1 7c 10 04 19    	vmovups (%rcx,%r11,1),%ymm0
+   39eba:	c4 81 7c 11 04 06    	vmovups %ymm0,(%r14,%r8,1)
+   39ec0:	4c 39 ef             	cmp    %r13,%rdi
+   39ec3:	73 5b                	jae    39f20 <derived_move_warm_gap_part_a::consume_flat_c32_1lane+0x1c0>
+   39ec5:	49 83 c0 40          	add    $0x40,%r8
+
+================ consume_move_d1_p64 (native) ================
+   6eb20:	55                   	push   %rbp
+   6eb21:	41 57                	push   %r15
+   6eb23:	41 56                	push   %r14
+   6eb25:	41 55                	push   %r13
+   6eb27:	41 54                	push   %r12
+   6eb29:	53                   	push   %rbx
+   6eb2a:	48 83 ec 38          	sub    $0x38,%rsp
+   6eb2e:	49 89 f6             	mov    %rsi,%r14
+   6eb31:	48 8b af 80 00 00 00 	mov    0x80(%rdi),%rbp
+   6eb38:	48 8d 5d 20          	lea    0x20(%rbp),%rbx
+   6eb3c:	4c 8b 7e 10          	mov    0x10(%rsi),%r15
+   6eb40:	49 89 dc             	mov    %rbx,%r12
+   6eb43:	4d 29 fc             	sub    %r15,%r12
+   6eb46:	76 4e                	jbe    6eb96 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x76>
+   6eb48:	49 8b 06             	mov    (%r14),%rax
+   6eb4b:	4c 29 f8             	sub    %r15,%rax
+   6eb4e:	49 39 c4             	cmp    %rax,%r12
+   6eb51:	0f 87 0c 07 00 00    	ja     6f263 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x743>
+   6eb57:	49 8b 5e 08          	mov    0x8(%r14),%rbx
+   6eb5b:	4a 8d 04 3b          	lea    (%rbx,%r15,1),%rax
+   6eb5f:	49 83 fc 02          	cmp    $0x2,%r12
+   6eb63:	72 28                	jb     6eb8d <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x6d>
+   6eb65:	49 8d 54 24 ff       	lea    -0x1(%r12),%rdx
+   6eb6a:	4d 89 f5             	mov    %r14,%r13
+   6eb6d:	49 89 fe             	mov    %rdi,%r14
+   6eb70:	48 89 c7             	mov    %rax,%rdi
+   6eb73:	31 f6                	xor    %esi,%esi
+   6eb75:	ff 15 1d 91 05 00    	call   *0x5911d(%rip)        # c7c98 <memset@GLIBC_2.2.5>
+   6eb7b:	4c 89 f7             	mov    %r14,%rdi
+   6eb7e:	4d 89 ee             	mov    %r13,%r14
+   6eb81:	4d 01 e7             	add    %r12,%r15
+   6eb84:	49 ff cf             	dec    %r15
+   6eb87:	4c 01 fb             	add    %r15,%rbx
+   6eb8a:	48 89 d8             	mov    %rbx,%rax
+   6eb8d:	c6 00 00             	movb   $0x0,(%rax)
+   6eb90:	49 ff c7             	inc    %r15
+   6eb93:	4c 89 fb             	mov    %r15,%rbx
+   6eb96:	49 89 5e 10          	mov    %rbx,0x10(%r14)
+   6eb9a:	8b 47 60             	mov    0x60(%rdi),%eax
+   6eb9d:	85 c0                	test   %eax,%eax
+   6eb9f:	4c 89 74 24 28       	mov    %r14,0x28(%rsp)
+   6eba4:	0f 84 19 02 00 00    	je     6edc3 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x2a3>
+   6ebaa:	83 f8 01             	cmp    $0x1,%eax
+   6ebad:	0f 85 94 03 00 00    	jne    6ef47 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x427>
+   6ebb3:	48 83 fb 1f          	cmp    $0x1f,%rbx
+   6ebb7:	0f 86 63 06 00 00    	jbe    6f220 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x700>
+   6ebbd:	48 8b 4f 78          	mov    0x78(%rdi),%rcx
+   6ebc1:	48 8b 57 58          	mov    0x58(%rdi),%rdx
+   6ebc5:	41 89 c8             	mov    %ecx,%r8d
+   6ebc8:	49 8d 40 20          	lea    0x20(%r8),%rax
+   6ebcc:	48 39 d0             	cmp    %rdx,%rax
+   6ebcf:	0f 87 7b 06 00 00    	ja     6f250 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x730>
+   6ebd5:	8b 77 64             	mov    0x64(%rdi),%esi
+   6ebd8:	89 74 24 10          	mov    %esi,0x10(%rsp)
+   6ebdc:	44 8b 7f 68          	mov    0x68(%rdi),%r15d
+   6ebe0:	48 8b 77 70          	mov    0x70(%rdi),%rsi
+   6ebe4:	48 89 74 24 30       	mov    %rsi,0x30(%rsp)
+   6ebe9:	4c 8b 67 50          	mov    0x50(%rdi),%r12
+   6ebed:	48 89 ce             	mov    %rcx,%rsi
+   6ebf0:	48 c1 ee 20          	shr    $0x20,%rsi
+   6ebf4:	4d 8b 6e 08          	mov    0x8(%r14),%r13
+   6ebf8:	c4 81 7c 10 04 04    	vmovups (%r12,%r8,1),%ymm0
+   6ebfe:	c4 c1 7c 11 45 00    	vmovups %ymm0,0x0(%r13)
+   6ec04:	48 c1 e9 20          	shr    $0x20,%rcx
+   6ec08:	83 f9 21             	cmp    $0x21,%ecx
+   6ec0b:	72 45                	jb     6ec52 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x132>
+   6ec0d:	41 b8 20 00 00 00    	mov    $0x20,%r8d
+   6ec13:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   6ec1a:	84 00 00 00 00 00 
+   6ec20:	49 8d 48 20          	lea    0x20(%r8),%rcx
+   6ec24:	48 39 d9             	cmp    %rbx,%rcx
+   6ec27:	0f 87 55 04 00 00    	ja     6f082 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x562>
+   6ec2d:	4c 8d 48 20          	lea    0x20(%rax),%r9
+   6ec31:	49 39 d1             	cmp    %rdx,%r9
+   6ec34:	0f 87 75 05 00 00    	ja     6f1af <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x68f>
+   6ec3a:	c4 c1 7c 10 04 04    	vmovups (%r12,%rax,1),%ymm0
+   6ec40:	c4 81 7c 11 44 05 00 	vmovups %ymm0,0x0(%r13,%r8,1)
+   6ec47:	4c 89 c8             	mov    %r9,%rax
+   6ec4a:	49 89 c8             	mov    %rcx,%r8
+   6ec4d:	48 39 f1             	cmp    %rsi,%rcx
+   6ec50:	72 ce                	jb     6ec20 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x100>
+   6ec52:	4c 8b b7 88 00 00 00 	mov    0x88(%rdi),%r14
+   6ec59:	4d 85 f6             	test   %r14,%r14
+   6ec5c:	0f 84 7d 03 00 00    	je     6efdf <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x4bf>
+   6ec62:	44 8b 87 c8 00 00 00 	mov    0xc8(%rdi),%r8d
+   6ec69:	48 8b 47 08          	mov    0x8(%rdi),%rax
+   6ec6d:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   6ec72:	48 8b 47 10          	mov    0x10(%rdi),%rax
+   6ec76:	48 89 44 24 08       	mov    %rax,0x8(%rsp)
+   6ec7b:	48 8b 47 40          	mov    0x40(%rdi),%rax
+   6ec7f:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+   6ec84:	48 8b 4f 38          	mov    0x38(%rdi),%rcx
+   6ec88:	31 c0                	xor    %eax,%eax
+   6ec8a:	eb 10                	jmp    6ec9c <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64+0x17c>
+   6ec8c:	0f 1f 40 00          	nopl   0x0(%rax)
+
+================ consume_move_d1_p64src (native) ================
+   6fed0:	55                   	push   %rbp
+   6fed1:	41 57                	push   %r15
+   6fed3:	41 56                	push   %r14
+   6fed5:	41 55                	push   %r13
+   6fed7:	41 54                	push   %r12
+   6fed9:	53                   	push   %rbx
+   6feda:	48 83 ec 38          	sub    $0x38,%rsp
+   6fede:	49 89 f6             	mov    %rsi,%r14
+   6fee1:	48 8b af 80 00 00 00 	mov    0x80(%rdi),%rbp
+   6fee8:	48 8d 5d 20          	lea    0x20(%rbp),%rbx
+   6feec:	4c 8b 7e 10          	mov    0x10(%rsi),%r15
+   6fef0:	49 89 dc             	mov    %rbx,%r12
+   6fef3:	4d 29 fc             	sub    %r15,%r12
+   6fef6:	76 4e                	jbe    6ff46 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x76>
+   6fef8:	49 8b 06             	mov    (%r14),%rax
+   6fefb:	4c 29 f8             	sub    %r15,%rax
+   6fefe:	49 39 c4             	cmp    %rax,%r12
+   6ff01:	0f 87 3c 07 00 00    	ja     70643 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x773>
+   6ff07:	49 8b 5e 08          	mov    0x8(%r14),%rbx
+   6ff0b:	4a 8d 04 3b          	lea    (%rbx,%r15,1),%rax
+   6ff0f:	49 83 fc 02          	cmp    $0x2,%r12
+   6ff13:	72 28                	jb     6ff3d <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x6d>
+   6ff15:	49 8d 54 24 ff       	lea    -0x1(%r12),%rdx
+   6ff1a:	4d 89 f5             	mov    %r14,%r13
+   6ff1d:	49 89 fe             	mov    %rdi,%r14
+   6ff20:	48 89 c7             	mov    %rax,%rdi
+   6ff23:	31 f6                	xor    %esi,%esi
+   6ff25:	ff 15 6d 7d 05 00    	call   *0x57d6d(%rip)        # c7c98 <memset@GLIBC_2.2.5>
+   6ff2b:	4c 89 f7             	mov    %r14,%rdi
+   6ff2e:	4d 89 ee             	mov    %r13,%r14
+   6ff31:	4d 01 e7             	add    %r12,%r15
+   6ff34:	49 ff cf             	dec    %r15
+   6ff37:	4c 01 fb             	add    %r15,%rbx
+   6ff3a:	48 89 d8             	mov    %rbx,%rax
+   6ff3d:	c6 00 00             	movb   $0x0,(%rax)
+   6ff40:	49 ff c7             	inc    %r15
+   6ff43:	4c 89 fb             	mov    %r15,%rbx
+   6ff46:	49 89 5e 10          	mov    %rbx,0x10(%r14)
+   6ff4a:	8b 47 60             	mov    0x60(%rdi),%eax
+   6ff4d:	85 c0                	test   %eax,%eax
+   6ff4f:	4c 89 74 24 28       	mov    %r14,0x28(%rsp)
+   6ff54:	0f 84 39 02 00 00    	je     70193 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x2c3>
+   6ff5a:	83 f8 01             	cmp    $0x1,%eax
+   6ff5d:	0f 85 c4 03 00 00    	jne    70327 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x457>
+   6ff63:	48 83 fb 1f          	cmp    $0x1f,%rbx
+   6ff67:	0f 86 93 06 00 00    	jbe    70600 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x730>
+   6ff6d:	48 8b 4f 78          	mov    0x78(%rdi),%rcx
+   6ff71:	48 8b 57 58          	mov    0x58(%rdi),%rdx
+   6ff75:	41 89 c8             	mov    %ecx,%r8d
+   6ff78:	49 8d 40 20          	lea    0x20(%r8),%rax
+   6ff7c:	48 39 d0             	cmp    %rdx,%rax
+   6ff7f:	0f 87 ab 06 00 00    	ja     70630 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x760>
+   6ff85:	8b 77 64             	mov    0x64(%rdi),%esi
+   6ff88:	89 74 24 08          	mov    %esi,0x8(%rsp)
+   6ff8c:	44 8b 7f 68          	mov    0x68(%rdi),%r15d
+   6ff90:	48 8b 77 70          	mov    0x70(%rdi),%rsi
+   6ff94:	48 89 74 24 30       	mov    %rsi,0x30(%rsp)
+   6ff99:	4c 8b 67 50          	mov    0x50(%rdi),%r12
+   6ff9d:	48 89 ce             	mov    %rcx,%rsi
+   6ffa0:	48 c1 ee 20          	shr    $0x20,%rsi
+   6ffa4:	4d 8b 6e 08          	mov    0x8(%r14),%r13
+   6ffa8:	c4 81 7c 10 04 04    	vmovups (%r12,%r8,1),%ymm0
+   6ffae:	c4 c1 7c 11 45 00    	vmovups %ymm0,0x0(%r13)
+   6ffb4:	48 c1 e9 20          	shr    $0x20,%rcx
+   6ffb8:	83 f9 21             	cmp    $0x21,%ecx
+   6ffbb:	72 45                	jb     70002 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x132>
+   6ffbd:	41 b8 20 00 00 00    	mov    $0x20,%r8d
+   6ffc3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   6ffca:	84 00 00 00 00 00 
+   6ffd0:	49 8d 48 20          	lea    0x20(%r8),%rcx
+   6ffd4:	48 39 d9             	cmp    %rbx,%rcx
+   6ffd7:	0f 87 85 04 00 00    	ja     70462 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x592>
+   6ffdd:	4c 8d 48 20          	lea    0x20(%rax),%r9
+   6ffe1:	49 39 d1             	cmp    %rdx,%r9
+   6ffe4:	0f 87 a5 05 00 00    	ja     7058f <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x6bf>
+   6ffea:	c4 c1 7c 10 04 04    	vmovups (%r12,%rax,1),%ymm0
+   6fff0:	c4 81 7c 11 44 05 00 	vmovups %ymm0,0x0(%r13,%r8,1)
+   6fff7:	4c 89 c8             	mov    %r9,%rax
+   6fffa:	49 89 c8             	mov    %rcx,%r8
+   6fffd:	48 39 f1             	cmp    %rsi,%rcx
+   70000:	72 ce                	jb     6ffd0 <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x100>
+   70002:	4c 8b b7 88 00 00 00 	mov    0x88(%rdi),%r14
+   70009:	4d 85 f6             	test   %r14,%r14
+   7000c:	0f 84 ad 03 00 00    	je     703bf <derived_move_warm_gap_part_a::move_arms::consume_move_d1_p64src+0x4ef>
+   70012:	8b 8f c8 00 00 00    	mov    0xc8(%rdi),%ecx
+   70018:	48 8b 47 20          	mov    0x20(%rdi),%rax
+   7001c:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   70021:	48 8b 47 28          	mov    0x28(%rdi),%rax
+   70025:	48 89 04 24          	mov    %rax,(%rsp)
+   70029:	48 8b 47 40          	mov    0x40(%rdi),%rax
+   7002d:	48 89 44 24 10       	mov    %rax,0x10(%rsp)
+   70032:	48 8b 47 38          	mov    0x38(%rdi),%rax
+   70036:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+   7003b:	31 c0                	xor    %eax,%eax
+   7003d:	45 89 f8             	mov    %r15d,%r8d
+
+================ consume_move_ff1_src (native) ================
+   6c940:	55                   	push   %rbp
+   6c941:	41 57                	push   %r15
+   6c943:	41 56                	push   %r14
+   6c945:	41 55                	push   %r13
+   6c947:	41 54                	push   %r12
+   6c949:	53                   	push   %rbx
+   6c94a:	48 83 ec 38          	sub    $0x38,%rsp
+   6c94e:	49 89 f6             	mov    %rsi,%r14
+   6c951:	48 8b af 98 00 00 00 	mov    0x98(%rdi),%rbp
+   6c958:	48 8d 5d 20          	lea    0x20(%rbp),%rbx
+   6c95c:	4c 8b 7e 10          	mov    0x10(%rsi),%r15
+   6c960:	49 89 dc             	mov    %rbx,%r12
+   6c963:	4d 29 fc             	sub    %r15,%r12
+   6c966:	76 4e                	jbe    6c9b6 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x76>
+   6c968:	49 8b 06             	mov    (%r14),%rax
+   6c96b:	4c 29 f8             	sub    %r15,%rax
+   6c96e:	49 39 c4             	cmp    %rax,%r12
+   6c971:	0f 87 ec 06 00 00    	ja     6d063 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x723>
+   6c977:	49 8b 5e 08          	mov    0x8(%r14),%rbx
+   6c97b:	4a 8d 04 3b          	lea    (%rbx,%r15,1),%rax
+   6c97f:	49 83 fc 02          	cmp    $0x2,%r12
+   6c983:	72 28                	jb     6c9ad <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x6d>
+   6c985:	49 8d 54 24 ff       	lea    -0x1(%r12),%rdx
+   6c98a:	4d 89 f5             	mov    %r14,%r13
+   6c98d:	49 89 fe             	mov    %rdi,%r14
+   6c990:	48 89 c7             	mov    %rax,%rdi
+   6c993:	31 f6                	xor    %esi,%esi
+   6c995:	ff 15 fd b2 05 00    	call   *0x5b2fd(%rip)        # c7c98 <memset@GLIBC_2.2.5>
+   6c99b:	4c 89 f7             	mov    %r14,%rdi
+   6c99e:	4d 89 ee             	mov    %r13,%r14
+   6c9a1:	4d 01 e7             	add    %r12,%r15
+   6c9a4:	49 ff cf             	dec    %r15
+   6c9a7:	4c 01 fb             	add    %r15,%rbx
+   6c9aa:	48 89 d8             	mov    %rbx,%rax
+   6c9ad:	c6 00 00             	movb   $0x0,(%rax)
+   6c9b0:	49 ff c7             	inc    %r15
+   6c9b3:	4c 89 fb             	mov    %r15,%rbx
+   6c9b6:	49 89 5e 10          	mov    %rbx,0x10(%r14)
+   6c9ba:	8b 47 78             	mov    0x78(%rdi),%eax
+   6c9bd:	85 c0                	test   %eax,%eax
+   6c9bf:	4c 89 74 24 28       	mov    %r14,0x28(%rsp)
+   6c9c4:	0f 84 f9 01 00 00    	je     6cbc3 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x283>
+   6c9ca:	83 f8 01             	cmp    $0x1,%eax
+   6c9cd:	0f 85 6d 03 00 00    	jne    6cd40 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x400>
+   6c9d3:	48 83 fb 1f          	cmp    $0x1f,%rbx
+   6c9d7:	0f 86 43 06 00 00    	jbe    6d020 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x6e0>
+   6c9dd:	48 8b 8f 90 00 00 00 	mov    0x90(%rdi),%rcx
+   6c9e4:	48 8b 57 70          	mov    0x70(%rdi),%rdx
+   6c9e8:	41 89 c8             	mov    %ecx,%r8d
+   6c9eb:	49 8d 40 20          	lea    0x20(%r8),%rax
+   6c9ef:	48 39 d0             	cmp    %rdx,%rax
+   6c9f2:	0f 87 58 06 00 00    	ja     6d050 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x710>
+   6c9f8:	8b 77 7c             	mov    0x7c(%rdi),%esi
+   6c9fb:	89 74 24 08          	mov    %esi,0x8(%rsp)
+   6c9ff:	44 8b bf 80 00 00 00 	mov    0x80(%rdi),%r15d
+   6ca06:	48 8b b7 88 00 00 00 	mov    0x88(%rdi),%rsi
+   6ca0d:	48 89 74 24 30       	mov    %rsi,0x30(%rsp)
+   6ca12:	4c 8b 67 68          	mov    0x68(%rdi),%r12
+   6ca16:	48 89 ce             	mov    %rcx,%rsi
+   6ca19:	48 c1 ee 20          	shr    $0x20,%rsi
+   6ca1d:	4d 8b 6e 08          	mov    0x8(%r14),%r13
+   6ca21:	c4 81 7c 10 04 04    	vmovups (%r12,%r8,1),%ymm0
+   6ca27:	c4 c1 7c 11 45 00    	vmovups %ymm0,0x0(%r13)
+   6ca2d:	48 c1 e9 20          	shr    $0x20,%rcx
+   6ca31:	83 f9 21             	cmp    $0x21,%ecx
+   6ca34:	72 3c                	jb     6ca72 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x132>
+   6ca36:	41 b8 20 00 00 00    	mov    $0x20,%r8d
+   6ca3c:	0f 1f 40 00          	nopl   0x0(%rax)
+   6ca40:	49 8d 48 20          	lea    0x20(%r8),%rcx
+   6ca44:	48 39 d9             	cmp    %rbx,%rcx
+   6ca47:	0f 87 35 04 00 00    	ja     6ce82 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x542>
+   6ca4d:	4c 8d 48 20          	lea    0x20(%rax),%r9
+   6ca51:	49 39 d1             	cmp    %rdx,%r9
+   6ca54:	0f 87 55 05 00 00    	ja     6cfaf <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x66f>
+   6ca5a:	c4 c1 7c 10 04 04    	vmovups (%r12,%rax,1),%ymm0
+   6ca60:	c4 81 7c 11 44 05 00 	vmovups %ymm0,0x0(%r13,%r8,1)
+   6ca67:	4c 89 c8             	mov    %r9,%rax
+   6ca6a:	49 89 c8             	mov    %rcx,%r8
+   6ca6d:	48 39 f1             	cmp    %rsi,%rcx
+   6ca70:	72 ce                	jb     6ca40 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x100>
+   6ca72:	4c 8b b7 a0 00 00 00 	mov    0xa0(%rdi),%r14
+   6ca79:	4d 85 f6             	test   %r14,%r14
+   6ca7c:	0f 84 5d 03 00 00    	je     6cddf <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x49f>
+   6ca82:	44 8b 87 e8 00 00 00 	mov    0xe8(%rdi),%r8d
+   6ca89:	48 8b 47 20          	mov    0x20(%rdi),%rax
+   6ca8d:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   6ca92:	48 8b 47 28          	mov    0x28(%rdi),%rax
+   6ca96:	48 89 04 24          	mov    %rax,(%rsp)
+   6ca9a:	48 8b 47 58          	mov    0x58(%rdi),%rax
+   6ca9e:	48 89 44 24 10       	mov    %rax,0x10(%rsp)
+   6caa3:	48 8b 47 50          	mov    0x50(%rdi),%rax
+   6caa7:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+   6caac:	31 c0                	xor    %eax,%eax
+   6caae:	eb 15                	jmp    6cac5 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_src+0x185>
+   6cab0:	48 ff c0             	inc    %rax
+
+================ consume_move_ff1_struct_src (native) ================
+   6d170:	55                   	push   %rbp
+   6d171:	41 57                	push   %r15
+   6d173:	41 56                	push   %r14
+   6d175:	41 55                	push   %r13
+   6d177:	41 54                	push   %r12
+   6d179:	53                   	push   %rbx
+   6d17a:	48 83 ec 38          	sub    $0x38,%rsp
+   6d17e:	49 89 f6             	mov    %rsi,%r14
+   6d181:	48 8b af 98 00 00 00 	mov    0x98(%rdi),%rbp
+   6d188:	48 8d 5d 20          	lea    0x20(%rbp),%rbx
+   6d18c:	4c 8b 7e 10          	mov    0x10(%rsi),%r15
+   6d190:	49 89 dc             	mov    %rbx,%r12
+   6d193:	4d 29 fc             	sub    %r15,%r12
+   6d196:	76 4e                	jbe    6d1e6 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x76>
+   6d198:	49 8b 06             	mov    (%r14),%rax
+   6d19b:	4c 29 f8             	sub    %r15,%rax
+   6d19e:	49 39 c4             	cmp    %rax,%r12
+   6d1a1:	0f 87 1a 07 00 00    	ja     6d8c1 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x751>
+   6d1a7:	49 8b 5e 08          	mov    0x8(%r14),%rbx
+   6d1ab:	4a 8d 04 3b          	lea    (%rbx,%r15,1),%rax
+   6d1af:	49 83 fc 02          	cmp    $0x2,%r12
+   6d1b3:	72 28                	jb     6d1dd <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x6d>
+   6d1b5:	49 8d 54 24 ff       	lea    -0x1(%r12),%rdx
+   6d1ba:	4d 89 f5             	mov    %r14,%r13
+   6d1bd:	49 89 fe             	mov    %rdi,%r14
+   6d1c0:	48 89 c7             	mov    %rax,%rdi
+   6d1c3:	31 f6                	xor    %esi,%esi
+   6d1c5:	ff 15 cd aa 05 00    	call   *0x5aacd(%rip)        # c7c98 <memset@GLIBC_2.2.5>
+   6d1cb:	4c 89 f7             	mov    %r14,%rdi
+   6d1ce:	4d 89 ee             	mov    %r13,%r14
+   6d1d1:	4d 01 e7             	add    %r12,%r15
+   6d1d4:	49 ff cf             	dec    %r15
+   6d1d7:	4c 01 fb             	add    %r15,%rbx
+   6d1da:	48 89 d8             	mov    %rbx,%rax
+   6d1dd:	c6 00 00             	movb   $0x0,(%rax)
+   6d1e0:	49 ff c7             	inc    %r15
+   6d1e3:	4c 89 fb             	mov    %r15,%rbx
+   6d1e6:	49 89 5e 10          	mov    %rbx,0x10(%r14)
+   6d1ea:	8b 47 78             	mov    0x78(%rdi),%eax
+   6d1ed:	85 c0                	test   %eax,%eax
+   6d1ef:	4c 89 74 24 28       	mov    %r14,0x28(%rsp)
+   6d1f4:	0f 84 09 02 00 00    	je     6d403 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x293>
+   6d1fa:	83 f8 01             	cmp    $0x1,%eax
+   6d1fd:	0f 85 5b 03 00 00    	jne    6d55e <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x3ee>
+   6d203:	48 83 fb 1f          	cmp    $0x1f,%rbx
+   6d207:	0f 86 71 06 00 00    	jbe    6d87e <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x70e>
+   6d20d:	48 8b 8f 90 00 00 00 	mov    0x90(%rdi),%rcx
+   6d214:	48 8b 57 70          	mov    0x70(%rdi),%rdx
+   6d218:	41 89 c8             	mov    %ecx,%r8d
+   6d21b:	49 8d 40 20          	lea    0x20(%r8),%rax
+   6d21f:	48 39 d0             	cmp    %rdx,%rax
+   6d222:	0f 87 86 06 00 00    	ja     6d8ae <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x73e>
+   6d228:	8b 77 7c             	mov    0x7c(%rdi),%esi
+   6d22b:	89 34 24             	mov    %esi,(%rsp)
+   6d22e:	44 8b bf 80 00 00 00 	mov    0x80(%rdi),%r15d
+   6d235:	4c 8b 97 88 00 00 00 	mov    0x88(%rdi),%r10
+   6d23c:	4c 8b 67 68          	mov    0x68(%rdi),%r12
+   6d240:	48 89 ce             	mov    %rcx,%rsi
+   6d243:	48 c1 ee 20          	shr    $0x20,%rsi
+   6d247:	4d 8b 6e 08          	mov    0x8(%r14),%r13
+   6d24b:	c4 81 7c 10 04 04    	vmovups (%r12,%r8,1),%ymm0
+   6d251:	c4 c1 7c 11 45 00    	vmovups %ymm0,0x0(%r13)
+   6d257:	48 c1 e9 20          	shr    $0x20,%rcx
+   6d25b:	83 f9 21             	cmp    $0x21,%ecx
+   6d25e:	72 42                	jb     6d2a2 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x132>
+   6d260:	41 b8 20 00 00 00    	mov    $0x20,%r8d
+   6d266:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+   6d26d:	00 00 00 
+   6d270:	49 8d 48 20          	lea    0x20(%r8),%rcx
+   6d274:	48 39 d9             	cmp    %rbx,%rcx
+   6d277:	0f 87 15 04 00 00    	ja     6d692 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x522>
+   6d27d:	4c 8d 48 20          	lea    0x20(%rax),%r9
+   6d281:	49 39 d1             	cmp    %rdx,%r9
+   6d284:	0f 87 6d 05 00 00    	ja     6d7f7 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x687>
+   6d28a:	c4 c1 7c 10 04 04    	vmovups (%r12,%rax,1),%ymm0
+   6d290:	c4 81 7c 11 44 05 00 	vmovups %ymm0,0x0(%r13,%r8,1)
+   6d297:	4c 89 c8             	mov    %r9,%rax
+   6d29a:	49 89 c8             	mov    %rcx,%r8
+   6d29d:	48 39 f1             	cmp    %rsi,%rcx
+   6d2a0:	72 ce                	jb     6d270 <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x100>
+   6d2a2:	4c 89 54 24 30       	mov    %r10,0x30(%rsp)
+   6d2a7:	48 8b 87 a0 00 00 00 	mov    0xa0(%rdi),%rax
+   6d2ae:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+   6d2b3:	48 85 c0             	test   %rax,%rax
+   6d2b6:	0f 84 33 03 00 00    	je     6d5ef <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x47f>
+   6d2bc:	44 8b b7 e8 00 00 00 	mov    0xe8(%rdi),%r14d
+   6d2c3:	48 8b 47 38          	mov    0x38(%rdi),%rax
+   6d2c7:	48 8b 4f 40          	mov    0x40(%rdi),%rcx
+   6d2cb:	48 89 4c 24 10       	mov    %rcx,0x10(%rsp)
+   6d2d0:	48 8b 4f 58          	mov    0x58(%rdi),%rcx
+   6d2d4:	48 89 4c 24 08       	mov    %rcx,0x8(%rsp)
+   6d2d9:	48 8b 4f 50          	mov    0x50(%rdi),%rcx
+   6d2dd:	48 89 4c 24 20       	mov    %rcx,0x20(%rsp)
+   6d2e2:	31 c9                	xor    %ecx,%ecx
+   6d2e4:	eb 18                	jmp    6d2fe <derived_move_warm_gap_part_a::ff1_arms::consume_move_ff1_struct_src+0x18e>

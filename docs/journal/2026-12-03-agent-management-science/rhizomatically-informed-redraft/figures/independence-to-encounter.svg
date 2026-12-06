@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 245" width="680" height="490" font-family="system-ui,sans-serif" color="#252b33">
+  <rect width="340" height="245" fill="white"/>
+  <text x="170" y="17" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">Independent contributions</text>
+  <rect x="23" y="32" width="64" height="64" rx="5" fill="#648bbd" fill-opacity=".08" stroke="#648bbd"/>
+  <line x1="34" y1="48" x2="70" y2="48" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="34" y1="58" x2="70" y2="58" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="34" y1="68" x2="70" y2="68" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="34" y1="78" x2="70" y2="78" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <path d="M55 98 L55 113" stroke="#999" stroke-dasharray="3 3"/>
+  <rect x="138" y="32" width="64" height="64" rx="5" fill="#648bbd" fill-opacity=".08" stroke="#648bbd"/>
+  <line x1="149" y1="48" x2="185" y2="48" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="149" y1="58" x2="185" y2="58" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="149" y1="68" x2="185" y2="68" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="149" y1="78" x2="185" y2="78" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <path d="M170 98 L170 113" stroke="#999" stroke-dasharray="3 3"/>
+  <rect x="253" y="32" width="64" height="64" rx="5" fill="#648bbd" fill-opacity=".08" stroke="#648bbd"/>
+  <line x1="264" y1="48" x2="300" y2="48" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="264" y1="58" x2="300" y2="58" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="264" y1="68" x2="300" y2="68" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <line x1="264" y1="78" x2="300" y2="78" stroke="#648bbd" opacity=".6" stroke-width="1.5"/>
+  <path d="M285 98 L285 113" stroke="#999" stroke-dasharray="3 3"/>
+  <rect x="23" y="113" width="294" height="18" rx="4" fill="#999" opacity=".16"/>
+  <text x="170" y="126" text-anchor="middle" fill="currentColor" font-size="10">Shared repository</text>
+  <line x1="10" y1="144" x2="330" y2="144" stroke="currentColor" opacity=".12"/>
+  <text x="170" y="162" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">Living investigations in encounter</text>
+  <ellipse cx="102" cy="203" rx="66" ry="28" stroke="#648bbd" fill="#648bbd" fill-opacity=".12"/>
+  <ellipse cx="176" cy="211" rx="66" ry="28" stroke="#429b80" fill="#429b80" fill-opacity=".12"/>
+  <ellipse cx="242" cy="194" rx="66" ry="28" stroke="#c08e49" fill="#c08e49" fill-opacity=".12"/>
+  <path d="M54 200 Q103 170 139 210 T216 194 T292 183" stroke="#9670b5" stroke-width="2.5" fill="none"/>
+  <circle cx="139" cy="210" r="5" fill="#9670b5"/>
+  <circle cx="216" cy="194" r="5" fill="#9670b5"/>
+</svg>

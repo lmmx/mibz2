@@ -1,0 +1,122 @@
+=== text 1T COLD64M ===
+HEAP	C2_defoutq	total_kib=99.1	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=1033.0	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=933.9	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=99.1	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V5a_seq_b4	total_kib=601.1	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=537.1	tape_only=512.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	text	1t	true	C0_ship	224.047	0.4373	67.6	97.037	0.1739	0.6859	[0.6734,0.7718]	7/7	0.6515	[0.5675,0.8098]
+ROW	text	1t	true	C1_2391_orig	386.203	0.3586	39.2	141.899	0.0418	0.9955	[0.9842,1.0074]	4/7	1.0901	[0.9629,1.1145]
+ROW	text	1t	true	C2_defoutq	324.408	0.3585	46.7	140.703	0.0333	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	text	1t	true	V6_priv_hot_outq	371.399	0.3765	40.8	143.384	0.0197	1.0085	[1.0056,1.0372]	0/7	1.0483	[0.9574,1.4609]
+ROW	text	1t	true	V6c_out_nomemset	401.384	0.4681	37.7	144.304	0.0500	1.0168	[0.9905,1.0490]	2/7	1.1330	[0.8626,1.3497]
+ROW	text	1t	true	V5a_seq_b4	357.501	0.3812	42.3	143.145	0.0314	1.0170	[0.9994,1.0351]	2/7	1.1774	[0.8657,1.2573]
+=== records 1T COLD64M ===
+HEAP	C2_defoutq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V5a_seq_b4	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	records	1t	true	C0_ship	436.625	0.1588	21.0	218.258	0.0151	1.0344	[1.0100,1.0544]	1/7	1.0181	[0.9408,1.1286]
+ROW	records	1t	true	C1_2391_orig	384.105	0.3370	23.8	210.696	0.0228	1.0017	[0.9550,1.0100]	2/7	0.9251	[0.7020,1.1184]
+ROW	records	1t	true	C2_defoutq	421.460	0.3847	21.7	208.760	0.0400	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	records	1t	true	V6_priv_hot_outq	428.446	0.1566	21.4	211.634	0.0490	1.0116	[0.9673,1.0217]	2/7	1.0166	[0.8065,1.2892]
+ROW	records	1t	true	V6c_out_nomemset	464.651	0.1981	19.7	210.783	0.2063	1.0034	[0.9884,1.0975]	3/7	1.0089	[0.9802,1.2193]
+ROW	records	1t	true	V5a_seq_b4	415.683	0.2477	22.0	212.046	0.0170	1.0081	[0.9773,1.0257]	3/7	1.0172	[0.8389,1.0494]
+=== random 1T COLD64M ===
+HEAP	C2_defoutq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V5a_seq_b4	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	random	1t	true	C0_ship	369.199	0.9126	20.7	188.573	0.0442	1.0260	[1.0193,1.0304]	0/7	1.1000	[0.9545,1.1759]
+ROW	random	1t	true	C1_2391_orig	341.320	0.5722	22.4	183.466	0.0411	0.9997	[0.9982,1.0168]	4/7	1.0468	[0.8556,1.1546]
+ROW	random	1t	true	C2_defoutq	402.314	0.5338	19.0	183.696	0.0303	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	random	1t	true	V6_priv_hot_outq	518.652	0.5827	14.7	185.151	0.0432	1.0003	[0.9919,1.0193]	3/7	1.1711	[1.1112,1.2713]
+ROW	random	1t	true	V6c_out_nomemset	400.945	0.5994	19.0	182.544	0.0215	1.0005	[0.9873,1.0127]	3/7	1.1257	[0.9609,1.3943]
+ROW	random	1t	true	V5a_seq_b4	330.600	0.9323	23.1	182.629	0.0346	1.0019	[0.9877,1.0085]	2/7	1.1143	[0.7473,1.2701]
+=== runs 1T COLD64M ===
+HEAP	C2_defoutq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V5a_seq_b4	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	runs	1t	true	C0_ship	11.585	0.2016	823.2	5.168	0.0531	0.6480	[0.6392,0.6664]	7/7	0.8518	[0.4090,1.4655]
+ROW	runs	1t	true	C1_2391_orig	18.521	0.6098	514.9	8.236	0.0212	1.0418	[0.9974,1.0483]	2/7	1.2043	[0.7872,2.0338]
+ROW	runs	1t	true	C2_defoutq	16.053	0.5292	594.1	8.046	0.0439	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	runs	1t	true	V6_priv_hot_outq	13.405	0.7955	711.4	8.030	0.1240	0.9977	[0.9577,1.0505]	5/7	0.9342	[0.7155,1.6806]
+ROW	runs	1t	true	V6c_out_nomemset	15.021	0.5584	634.9	8.060	0.0627	0.9865	[0.9387,1.0290]	5/7	0.9858	[0.4998,1.8831]
+ROW	runs	1t	true	V5a_seq_b4	20.387	0.6312	467.8	8.101	0.0580	1.0265	[0.9989,1.0573]	2/7	1.0244	[0.7719,1.3296]
+=== pattern 1T COLD64M ===
+HEAP	C2_defoutq	total_kib=1595.0	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=2528.9	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=1595.0	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V5a_seq_b4	total_kib=1603.0	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=33.1	tape_only=8.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	pattern	1t	true	C0_ship	77.912	0.4815	239.9	49.248	0.0883	4.5061	[4.4313,4.6266]	0/7	5.3976	[4.8819,6.1531]
+ROW	pattern	1t	true	C1_2391_orig	11.005	0.2140	1698.5	10.947	0.0384	1.0085	[0.9739,1.0332]	3/7	0.9142	[0.6247,1.2085]
+ROW	pattern	1t	true	C2_defoutq	13.023	0.5666	1435.3	10.853	0.0385	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	pattern	1t	true	V6_priv_hot_outq	19.020	0.6825	982.8	10.914	0.0388	0.9948	[0.9850,1.0222]	4/7	1.2666	[0.8302,1.5870]
+ROW	pattern	1t	true	V6c_out_nomemset	24.724	0.3532	756.0	10.917	0.0669	1.0111	[0.9956,1.0285]	2/7	1.5668	[1.4413,2.3274]
+ROW	pattern	1t	true	V5a_seq_b4	20.140	0.3852	928.1	10.952	0.0248	0.9999	[0.9928,1.0169]	4/7	1.4722	[0.9742,1.9776]
+=== onebyte 1T COLD64M ===
+HEAP	C2_defoutq	total_kib=443.0	edges=4.0	bands=0.0	spell=384.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=850.0	edges=4.0	bands=0.0	spell=384.0	inl=29.8	spill=0.0	outq_buf=407.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=443.0	edges=4.0	bands=0.0	spell=384.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V5a_seq_b4	total_kib=451.0	edges=4.0	bands=0.0	spell=384.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=33.1	tape_only=8.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	onebyte	1t	true	C0_ship	11.726	0.2011	1626.6	7.764	0.0283	0.6970	[0.6941,0.7298]	7/7	0.5128	[0.4815,0.9206]
+ROW	onebyte	1t	true	C1_2391_orig	23.820	0.6495	800.7	11.222	0.0446	1.0185	[1.0022,1.0426]	1/7	1.0074	[0.8516,1.3863]
+ROW	onebyte	1t	true	C2_defoutq	23.177	0.3838	822.9	10.936	0.0217	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	onebyte	1t	true	V6_priv_hot_outq	23.657	0.2788	806.2	11.532	0.0345	1.0464	[1.0386,1.0864]	0/7	1.2767	[0.8716,2.0231]
+ROW	onebyte	1t	true	V6c_out_nomemset	28.517	0.2057	668.8	10.933	0.0091	1.0010	[0.9834,1.0148]	3/7	1.2603	[0.8104,1.9449]
+ROW	onebyte	1t	true	V5a_seq_b4	29.250	0.6898	652.1	11.363	0.0327	1.0403	[1.0221,1.0495]	0/7	1.2618	[1.0004,1.4130]
+=== text PAR2 COLD64M ===
+HEAP	C2_defoutq	total_kib=0.0	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=0.0	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=99.1	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	text	par2	true	C0_ship	129.712	0.1855	116.7	123.597	0.0519	0.8208	[0.7768,0.8744]	5/5	0.7917	[0.7055,1.0056]
+ROW	text	par2	true	C1_2391_orig	176.698	0.1163	85.7	147.770	0.0253	1.0033	[0.9892,1.0390]	2/5	0.9959	[0.9515,1.1972]
+ROW	text	par2	true	C2_defoutq	166.537	0.0644	90.9	148.330	0.0240	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	text	par2	true	V6_priv_hot_outq	162.958	0.1131	92.9	149.358	0.0245	1.0262	[0.9660,1.0452]	2/5	1.0303	[0.8246,1.1758]
+ROW	text	par2	true	V6c_out_nomemset	178.765	0.0411	84.7	149.855	0.0370	0.9994	[0.9672,1.0454]	3/5	1.0911	[0.8793,1.1319]
+=== records PAR2 COLD64M ===
+HEAP	C2_defoutq	total_kib=0.0	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=0.0	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	records	par2	true	C0_ship	267.956	0.1426	34.2	226.942	0.0106	1.0299	[1.0048,1.0582]	0/5	1.0719	[0.9330,1.1066]
+ROW	records	par2	true	C1_2391_orig	275.707	0.2798	33.2	217.759	0.0116	0.9910	[0.9851,1.0041]	4/5	1.0332	[0.9047,1.3361]
+ROW	records	par2	true	C2_defoutq	262.714	0.2125	34.8	220.592	0.0091	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	records	par2	true	V6_priv_hot_outq	272.928	0.0806	33.5	217.082	0.0143	0.9789	[0.9652,1.0361]	4/5	0.9763	[0.8956,1.0761]
+ROW	records	par2	true	V6c_out_nomemset	279.929	0.1351	32.7	218.675	0.0217	0.9927	[0.9738,1.0196]	3/5	1.0655	[0.9982,1.1383]
+=== random PAR2 COLD64M ===
+HEAP	C2_defoutq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=0.0	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=0.0	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	random	par2	true	C0_ship	233.844	0.1268	32.6	195.055	0.0307	1.0415	[1.0241,1.0781]	0/5	0.9249	[0.8842,1.1490]
+ROW	random	par2	true	C1_2391_orig	260.843	0.0472	29.2	188.431	0.0124	1.0057	[0.9960,1.0228]	1/5	1.0940	[0.9290,1.2540]
+ROW	random	par2	true	C2_defoutq	252.821	0.1067	30.2	186.900	0.0042	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	random	par2	true	V6_priv_hot_outq	254.435	0.0675	30.0	188.807	0.0052	1.0101	[1.0009,1.0124]	0/5	1.0750	[0.9681,1.0832]
+ROW	random	par2	true	V6c_out_nomemset	242.934	0.2027	31.4	188.506	0.0183	0.9964	[0.9922,1.0201]	3/5	1.0395	[0.8876,1.1628]
+=== runs PAR2 COLD64M ===
+HEAP	C2_defoutq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	runs	par2	true	C0_ship	21.126	0.2275	451.4	9.348	0.0232	1.1758	[0.6387,1.3987]	1/5	0.8479	[0.5186,1.3643]
+ROW	runs	par2	true	C1_2391_orig	16.697	0.5038	571.2	8.159	0.0597	1.0521	[0.5524,1.1132]	2/5	0.9836	[0.2255,1.2418]
+ROW	runs	par2	true	C2_defoutq	20.078	0.8446	475.0	8.113	0.3666	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	runs	par2	true	V6_priv_hot_outq	16.843	0.2526	566.2	7.965	0.0224	0.9696	[0.5546,1.0634]	3/5	0.7697	[0.4760,1.3742]
+ROW	runs	par2	true	V6c_out_nomemset	13.785	0.1956	691.9	7.740	0.0086	0.9265	[0.5336,1.0213]	4/5	0.6865	[0.4337,0.8251]
+=== pattern PAR2 COLD64M ===
+HEAP	C2_defoutq	total_kib=0.0	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=0.0	tape_only=0.0
+HEAP	V6_priv_hot_outq	total_kib=2528.9	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_out_nomemset	total_kib=1595.0	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	pattern	par2	true	C0_ship	93.146	0.2438	200.7	75.595	0.0667	4.9067	[4.4455,5.5055]	0/5	5.1394	[3.4965,6.2725]
+ROW	pattern	par2	true	C1_2391_orig	21.919	0.7177	852.8	14.476	0.0196	0.9573	[0.9054,1.0137]	4/5	1.0134	[0.8693,2.1690]
+ROW	pattern	par2	true	C2_defoutq	18.957	0.5381	986.0	15.085	0.0614	1.0000	[1.0000,1.0000]	0/5	1.0000	[1.0000,1.0000]
+ROW	pattern	par2	true	V6_priv_hot_outq	28.072	0.6042	665.9	14.638	0.0811	0.9336	[0.8488,0.9997]	5/5	0.9667	[0.7834,2.1422]
+ROW	pattern	par2	true	V6c_out_nomemset	24.309	0.5180	768.9	13.796	0.1003	0.9341	[0.7921,1.0968]	4/5	1.1157	[0.4357,1.8047]
