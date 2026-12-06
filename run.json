@@ -5,11 +5,11 @@
   "custodian": "799bfef76589b73e",
   "custody_deadline": "2026-12-06T23:56:27Z",
   "mode": "swarm",
-  "reason": "22:14Z checkpoint: peer running (held-out census phase). Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:20Z; deadline 23:56:27Z.",
+  "reason": "22:20Z checkpoint: peer running (held-out census phase). Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:26Z; deadline 23:56:27Z.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T21:56:27Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T22:14:46Z"
+  "updated_at": "2026-12-06T22:20:47Z"
 }
