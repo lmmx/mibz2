@@ -1,7 +1,7 @@
 {
   "archived": 5,
   "attempts": 6,
-  "blocked": null,
+  "blocked": 0,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "Drain 18:57Z: sibling 5 pushed claude/a6b-aos6-perch-port (3efbc6e3) and opened PR #2592; still running (adapting harness tests). Work is now preserved on origin. Native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Flux stopped at the 19:15:16Z custody deadline. Attempts 6, started 6, all connected; recruitment closed at 17:45:16Z with no refusals; rate never congested. Outcomes: zero-handover readback VOID/defer, queue row retired (#2571); OpenLF rescue readback VOID/defer (#2572); tool-unavailable incident backlog reviewed (#2573); decoder-model staleness scoped to non-harness changes (#2575); U10 one-thread attribution by instruction counts (#2579). Exceptions: one sibling's gh api PR creation was refused by its permission classifier, resolved when #2579 was opened from its preserved branch; one sibling still running at the deadline with PR #2592 open at 97225f0e (claim a6b-overlay-dict-route-scoped-rescue, hold live, work preserved on origin), left unarchived and not retired. Native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": null,
   "started": 6,
   "started_at": "2026-12-06T17:15:16Z",
-  "state": "draining",
-  "unarchived": null,
-  "updated_at": "2026-12-06T18:57:49Z"
+  "state": "stopped",
+  "unarchived": 1,
+  "updated_at": "2026-12-06T19:15:37Z"
 }
