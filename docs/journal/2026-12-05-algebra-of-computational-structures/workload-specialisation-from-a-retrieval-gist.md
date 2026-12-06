@@ -45,3 +45,12 @@ each from features of that block, with the choice rule frozen on training blocks
 **What I'd do with it.** I'd add a lead to the decoder-composition programme: a census of what a hex-aware path could cover, given only the block histogram to detect it. It would count how many GUID visits it reaches, at what detection cost, and how often it misfires on blocks that aren't hex-heavy. Then an oracle arm: supply the GUID spellings and boundaries for free and measure what an exact hex path saves on the i9, before anyone writes the kernel. If the oracle doesn't move the clock, the kernel isn't worth writing.
 
 Shall I add that lead?
+
+## Correction (22:59, after Dot)
+
+Two statements above went too far.
+
+- "No permutation mathematics can help there" is not established. What failed was one attempt to turn readable GUID phase into a cheap exact transfer. The later pairing result separated spelling from attachment, but found no cheap producer of the spellings and boundaries.
+- The hex-kernel census would rest on the block histogram. A histogram can say a block is hex-heavy, and so whether to try a path. It cannot say which rows belong to a GUID or where those bytes go: two texts with identical counts can cluster hex into fields or scatter it.
+
+The lead recorded instead is one question under the GUID work: given exact GUID pieces and boundaries for free, how much time is left to save once placement is still paid? The principle kept is: specialise the consumer, and keep the fallback exact.

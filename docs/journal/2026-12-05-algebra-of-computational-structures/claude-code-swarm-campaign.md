@@ -63,6 +63,6 @@ Re-running a lane is a fresh decision: there is no automatic refill or successor
 
 ## Added 22:57: workload specialisation
 
-New leads in the decoder-composition programme: a hex-aware path (census first, then a free-spelling oracle arm on the i9), per-block factorisation choice from features already paid for, and a library of exact specialised kernels.
+New leads in the decoder-composition programme: the GUID ceiling (an oracle arm: exact GUID pieces and boundaries supplied, placement still paid), per-block factorisation choice from features already paid for, and dictionary-keyed RLE1 and CRC summaries. The hex-kernel census and kernel library were withdrawn at 22:59: a histogram is a hint, not a certificate of a path's inputs.
 
-Prompt for a lane: `pref swarm 2: the workload-specialisation leads in the decoder-composition programme: the hex-aware census first, frozen on training blocks`
+Prompt for a lane: `pref swarm 2: the GUID-ceiling oracle and the dictionary-keyed RLE1/CRC census in the decoder-composition programme`
