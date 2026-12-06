@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "90031a51bafa7a2c",
   "custody_deadline": "2026-12-06T16:57:37Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: compact arithmetic and sequential reconstruction laws on real columns beyond existing repeat absorption (context-readable clocks in fixed-width/interior numeric contexts with exact endpoint/emission rules, or fixed-budget linear sequential generators for genuinely nonperiodic residual output, recovering unfinished directions from standardisation-and-first-return-induction-synthesis.md s7 and compatible-cuts-and-equivariant-clocks-synthesis.md s12 under permutation-product-discovery). First peer own-clone preflight verified before second admission. Native archives=0; verified terminal retirements=0; own-clone physical retirements=0; outstanding custody=2; bounded join active.",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-06T14:57:37Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T14:57:37Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-06T14:59:50Z"
 }
