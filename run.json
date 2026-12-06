@@ -5,11 +5,11 @@
   "custodian": "fad4b395f20049d9",
   "custody_deadline": "2026-12-06T19:18:21Z",
   "mode": "swarm",
-  "reason": "18:12Z check: peer A running (PR #2578). Peer B turn ended blocked: PR #2576 ready tag set at b10d680b, CI green, readback continuation declared; queue-only row push refused by session permission policy (local branch unpushed, unpushed_work true). Needs queue row on master or workstation submit. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
+  "reason": "18:18Z check: peer A running (PR #2578, CI at new head before ready tag). Peer B terminal/disconnected, unpushed_work true, still holds its investigation lease (to 23:21Z); once-only custody recovery request sent. Workstation timing for #2576 (ready tag b10d680b) needs a queue row on master or a workstation submit. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T17:18:21Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T18:12:47Z"
+  "updated_at": "2026-12-06T18:18:50Z"
 }
