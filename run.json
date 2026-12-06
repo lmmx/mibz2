@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4b714b886b6b3bd2",
   "custody_deadline": "2026-12-06T16:58:24Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: band/derived-run correspondence over top-trigram context sections and upstream supply of the first derived column without a full LF walk, under permutation-product-discovery. 15:17Z: both peers awaiting CI on their own PRs (#2523 section-slice-projection, #2525 irreducible-chain-derived-runs) with holds still held and own checkpoints armed. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:58Z.",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: band/derived-run correspondence over top-trigram context sections and upstream supply of the first derived column without a full LF walk, under permutation-product-discovery. 15:36Z: peer 1 natively archived after #2525 (irreducible-chain-derived-runs) merged 8b92d63a, hold release verified on origin, unpushed_work false. Peer 2 active on #2523 (section-slice-projection), hold held; brief shows a claim-registration/PR-lineage obstruction on it for the holder to reconcile. Native archives=1; verified terminal retirements=0; outstanding custody=1. Custody deadline 2026-12-06T16:58Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:58:24Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T15:17:59Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-06T15:37:42Z"
 }
