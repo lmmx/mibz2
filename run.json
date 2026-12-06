@@ -1,6 +1,6 @@
 {
   "archived": 0,
-  "attempts": 4,
+  "attempts": 5,
   "blocked": null,
   "bounds": {
     "check_minutes": 5,
@@ -13,18 +13,18 @@
   "custody_deadline": "2026-12-06T19:15:16Z",
   "deadline": "2026-12-06T17:45:16Z",
   "flow": {
-    "admitted": 2,
+    "admitted": 1,
     "paused": false,
-    "rate": 3,
+    "rate": 4,
     "recovery": 0,
-    "window": 2
+    "window": 3
   },
   "mode": "flux",
-  "reason": "Window 2 (17:26Z): sibling 1 has its zero-handover readback PR open and is waiting on CI; sibling 2 is reading back the OpenLF evidence; pending 0, spare about 3, no duplicate-work incidents. Rate 3; charged and created 2 more siblings told only take one. Native archives=0; verified terminal retirements=0; outstanding custody=4",
+  "reason": "charged attempt 5; admitted 1 of rate 4 this window",
   "requested": null,
   "started": 4,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:26:22Z"
+  "updated_at": "2026-12-06T17:32:44Z"
 }
