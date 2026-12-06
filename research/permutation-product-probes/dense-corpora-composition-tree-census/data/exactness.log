@@ -1,0 +1,7 @@
+SYNTHETIC EXACTNESS: 15 fixtures, 624 exact cross-checks PASS (0 mismatches)
+CORPUS docs_md: 13 blocks processed, 0 non-primitive skipped
+CORPUS src_rs: 10 blocks processed, 0 non-primitive skipped
+CORPUS repo_json: 11 blocks processed, 0 non-primitive skipped
+CORPUS wikidata_all: 234 blocks processed, 0 non-primitive skipped
+CONTINUITY wikidata_heldout_116 top_3gram: blks=116 n=104398845 k_i=2831933 k_anchor=2832044 sigma=422682 r_d=741399 u1/n=16.9743% derived_routing_B=5847585 csr32_total_B=35136640
+CONTINUITY CHECK wikidata_heldout_116 top_3gram: EXACT MATCH (0 bytes discrepancy)
