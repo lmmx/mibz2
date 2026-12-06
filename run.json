@@ -5,11 +5,11 @@
   "custodian": "fad4b395f20049d9",
   "custody_deadline": "2026-12-06T19:18:21Z",
   "mode": "swarm",
-  "reason": "19:00Z check: peer A rebased readback PR #2582 past a dead-ends.tsv conflict, CI rerunning, hold live. Peer B unpushed_work false, hold live pending readback of unqueued #2576 run. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
+  "reason": "19:08Z check: peer A idle awaiting CI (rust, python 3.13/3.15) on rebased readback PR #2582, hold live. Peer B unpushed_work false, hold live pending readback of unqueued #2576 run. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T17:18:21Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T19:00:32Z"
+  "updated_at": "2026-12-06T19:08:33Z"
 }
