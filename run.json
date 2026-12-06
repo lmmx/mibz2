@@ -5,11 +5,11 @@
   "custodian": "fc506fdf3af38adc",
   "custody_deadline": "2026-12-06T17:15:37Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two; no refill or successor. Shared soft preference: move structures / balanced representations of the derived run-coded column (derived_select_rle_u8 1.17-1.21x warm gap) or last-column acquisition of return-boundary links/LCP/CST without full inversion, under permutation-product-discovery; respect #2519 STOP. Created 2: started 1, start refused 1 for a limit (incident 2026-12-06T151600Z-2249f5.md); launching stopped. Native archives=0; verified terminal retirements=0; outstanding custody=2 (1 running, 1 refused/pending). Custody deadline 2026-12-06T17:15Z.",
+  "reason": "checkpoint",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T15:15:37Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:16:09Z"
+  "updated_at": "2026-12-06T15:16:13Z"
 }
