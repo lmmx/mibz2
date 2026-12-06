@@ -1,0 +1,13 @@
+id = "permutation-product-discovery--long-chain-global-certificate"
+holder = "claude-code"
+instance = "101f6c590ede95c1"
+session = "54b9742dc4cf"
+claimed_at = "2026-12-06T18:28:28+00:00"
+expires = "2026-12-07T02:28:28+00:00"
+owned_paths = ["research/permutation-product-probes/long-chain-global-certificate/"]
+mechanisms = ["phi-phrase-chain-certificate"]
+programmes = ["permutation-product-discovery"]
+question = "Is there a cheap global certificate that identifies the ~10% of L-run boundaries whose Λ^-1 chain reaches a routed context (chains = text-order runs of constant Φ offset, i.e. r-index phrases), and even with a free exact certificate does chain-seeded acquisition with shared word spelling come under the frozen 0.25 n on held-out Wikidata?"
+draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b"]
+base = "45d083191ea4b7a9f378251ff1863f4bd48c8c2b"
+released = false
