@@ -1561,7 +1561,7 @@ bench-cells-imc REPS="10" THREADS="1,2,3,4,6,8,10" LOOPS="auto" PAIR="3":
 # `Plan::Workers`, Cells inverting, with the default's window of 4 blocks a thread), on this machine, at master. Set on 28 October from the
 # workstation scaling (Workers at its peak at 4); the Workers path has since gained Cells and
 # two slot layouts. Decision rule: #145 LOG on the queue entry, posted before the data.
-bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20":
+bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20" ARCHITECTURES="dense-anchor":
     #!/usr/bin/env bash
     set -euo pipefail
     W=$PWD/target/crossover
@@ -1569,6 +1569,19 @@ bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20":
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
     exec > >(tee -a "$O/console.log") 2>&1
+    case "{{ARCHITECTURES}}" in
+      dense-anchor|only-dense-anchor|off) ;;
+      *) echo "unknown architecture panel: {{ARCHITECTURES}}"; exit 2 ;;
+    esac
+    # The same architecture panel is revisited after decoder changes. No dispatch
+    # threshold is inferred here; exact-head production adoption remains separate.
+    if [ "{{ARCHITECTURES}}" = only-dense-anchor ]; then
+      mkdir "$O/architecture"
+      rc=0
+      python3 bench/composition-transfer/screen.py "$O/architecture" --crossover || rc=$?
+      bash bench/bundle.sh "$O"
+      exit "$rc"
+    fi
     echo "bench-crossover (the team threshold, RELEASING.md 5a): mibz2 (shipped plan) against mibz2-workers-w (one block a thread), mibz2-team2 and mibz2-team3 (teams), each with the default window, at $(git rev-parse HEAD)"
     cargo build -q --release --example ab --example windows
     AB=$PWD/target/release/examples/ab
@@ -1587,7 +1600,34 @@ bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20":
       --threads "{{THREADS}}" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2"
     "$AB" summary "$O/runs.jsonl" --ref mibz2 | tee "$O/summary.txt"
     git rev-parse HEAD > "$O/commit.txt"
+    if [ "{{ARCHITECTURES}}" = dense-anchor ]; then
+      # Reported beside the plan panel, never gating it: a noisy or incomplete research cell
+      # is recorded in architecture/outcome.txt and does not fail the release recalibration.
+      mkdir "$O/architecture"
+      python3 bench/composition-transfer/screen.py "$O/architecture" --crossover \
+        || echo "architecture panel exit $? (reported only; the plan panel stands)"
+    fi
     bash bench/bundle.sh "$O"
+
+# The dense-anchor architecture panel alone, as one argument-free queueable recipe
+# (docs/journal/2026-12-03-dense-anchor-crossover.md; claim dense-anchor-crossover). The queue's
+# args= column splits on commas, so it cannot pass bench-crossover's THREADS list; this recipe
+# runs exactly the registered grid. Diagnostic only: it decides no production default.
+bench-dense-anchor-crossover:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    W=$PWD/target/dense-anchor-crossover
+    mkdir -p "$W"
+    O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    git rev-parse HEAD > "$O/commit.txt"
+    rc=0
+    python3 bench/composition-transfer/screen.py "$O/architecture" --crossover || rc=$?
+    cp "$O/architecture/outcome.txt" "$O/outcome.txt" 2>/dev/null \
+      || echo "INCOMPLETE (screen exit $rc before an outcome)" > "$O/outcome.txt"
+    bash bench/bundle.sh "$O"
+    exit "$rc"
 
 # The lazy crossover (#145 QUEUED 6903395401, whose adoption rule is frozen there before the
 # data; the memory dose is 6903426694's): from how many threads should a worker invert with
