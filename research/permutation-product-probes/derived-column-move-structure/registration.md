@@ -133,3 +133,17 @@ Five active work hours, this container only, no workstation queue or spending, a
 timed runs per build. Research-only: no `src/`, root `Cargo.*`, `bench/`, workflow or catalogue
 changes. Outputs: source-pinned product receipt, raw per-repeat TSVs, census, SHA-256 manifest,
 delta, and a dead-ends row if FAIL.
+
+## Addendum A (frozen after attempt 1's timing, before this census was computed)
+
+**Question:** does the **image-aligned refinement** of the derived bands — repeatedly split any
+band whose image `J_j` contains an input-band start strictly inside it, at that start (the
+`d = 0` limit of the balancing rule, so fast-forward is identically zero and every step is one
+record load) — fit the byte gate? It terminates because every split adds a start and starts are
+bounded by `k`.
+
+**Census only, no timing.** Count `B_align` per block, check `ff_max = 0` and a byte-exact decode
+with the branchy consumer on every held-out block, and price `8 · (B_align + 1)` plus the same
+40-byte per-block metadata. **Decision:** if total routing bytes exceed `0.75×` packed
+(`8,496,132 B`, i.e. `ΣB_align > 1,061,284`), the zero-fast-forward move layout is closed on this
+map; otherwise it is a justified timing question for a separate registration (not run here).
