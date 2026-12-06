@@ -2,8 +2,13 @@
 
 6 December 2026, 20:01. This revises [the follow-up prompt](assembly-followup-prompt.md) on owner
 instruction: "It shouldn't have to think about that at all." Every length limit is removed,
-including the one on the chat summary. Owner standing preference: prompts written for Pro-effort
-reasoning carry no length limits. The prompt is preserved verbatim.
+including the one on the chat summary.
+
+At 20:02 the owner also removed the output instructions: "You don't need to tell it to use
+Markdown. In fact, I don't want you to do that ... you don't need to tell it to respond. It will
+just respond." The owner's standing preference for prompts written for Pro-effort reasoning is
+no length limits and no instructions on output format or on how to reply. The prompt is preserved
+verbatim.
 
 ````text
 Good grounding, honest answer to D. Now go further. Five things, in this order, at the same standard (full proofs, explicit standing, small cases worked, checkers you actually run).
@@ -24,6 +29,4 @@ Good grounding, honest answer to D. Now go further. Five things, in this order, 
    Check it on synthetic blocks you generate. If you can obtain real blocks, use the bench data described in the mibz2 RESULTS.md and the bench-data branch. Otherwise say exactly which census would decide it, and which existing Open counters it needs.
 
 5. Then, only then, say what this means for the programme. Is "the residual is choice information" the organising idea for the next phase? If not, what is?
-
-Update assembly.md with all of this, then output the complete final assembly.md in one fenced block at the end of your reply. Your sandbox cannot push. I will have it committed from that text, as Louis Maddox with no AI attribution. Then tell me what was classical, what is new, the answer to 4, and the answer to 5.
 ````
