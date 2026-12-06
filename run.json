@@ -1,7 +1,7 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "bounds": {
     "check_minutes": 5,
     "claude_ceiling": 49,
@@ -13,11 +13,11 @@
   "custody_deadline": "2026-12-06T17:47:56Z",
   "deadline": "2026-12-06T16:17:56Z",
   "mode": "flux",
-  "reason": "started",
+  "reason": "Stopped before any charge: owner interrupted flux at 15:52Z to run pref swarm 6 (workstation replenishment) first, with flux to follow as a new run after it finishes. attempts 0, started 0, archived 0; native archives=0; verified terminal retirements=0; outstanding custody=0. Start attested independent custody of stopped pulse 20261130T234200Z-81fbdd@3492b562 (2 terminal exceptions, not this custodian's). No wakeup armed, no exceptions.",
   "requested": null,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-06T15:47:56Z",
-  "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-06T15:47:56Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T15:48:44Z"
 }
