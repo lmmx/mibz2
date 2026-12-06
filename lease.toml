@@ -11,4 +11,4 @@ question = "Does #2442 M2_lf_w8inl_dual2inl retain its paid wall benefit over V4
 draws_on = ["0ff7b640c45fded97a080d470c2910e4b99b39c1:docs/journal/2026-12-03-openlf-rescue-transfer/registration.md"]
 checkpoint = "research/openlf-rescue-i9-transfer"
 base = "b0f25f8c543cd4aae4b435812d11d9f49e2ecf2c"
-released = false
+released = true
