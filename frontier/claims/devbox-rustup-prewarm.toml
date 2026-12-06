@@ -4,7 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "idea"
+status = "open"
 expected_utility = 2
 owned_paths = ["frontier/SWARM.md"]
 mechanisms = ["own-clone-rustup-prewarm"]
@@ -24,6 +24,8 @@ Two independent hosted-devbox own-clone swarm launches have hit a concurrent `ru
   2. Freezing the pre-warmed isolated `RUSTUP_HOME` strictly read-only (`chmod -R a-w`) and running **16 concurrent invocations** of `rustc --version`, `cargo --version`, `cargo clippy --version`, and `rustfmt --version` (both with and without `RUSTUP_AUTO_INSTALL=0`) succeeded **16/16 (`fail = 0`, 1 unique output hash)**, proving zero writes to `RUSTUP_HOME` once pre-warmed.
   3. On an unwarmed `RUSTUP_HOME`, `RUSTUP_AUTO_INSTALL=0 rustc --version` fails immediately (`exit 1`) without mutating shared state, and `rustup install` on a read-only unwarmed `RUSTUP_HOME` fails cleanly (`Permission denied (os error 13)`), confirming the documented fallback when shared `RUSTUP_HOME` is unwritable is a per-peer writable `RUSTUP_HOME` outside the shared checkout.
 - **Why retained at `idea` (not admitted yet):** `origin/master` (`2c6e5dfc`) is at `12/12` open claims (`max_open_claims = 12`) and `frontier/SWARM.md` is held live by P1 `regulatory-demand-projection`. Admit as soon as an open slot frees below 12 and `frontier/SWARM.md` is unheld; the implementation is then a single bounded `frontier/SWARM.md` preflight update (sequential `rustup install --no-self-update` + read-only `RUSTUP_AUTO_INSTALL=0` binary verification + per-peer `RUSTUP_HOME` fallback, leaving `rust-toolchain.toml` and launcher permissions unchanged).
+
+Admitted 6 December 2026 within regulation (11/12 open claims, `frontier/SWARM.md` unheld; delta `2026-12-06-devbox-rustup-prewarm.md`). Clause 1 re-verified on a second host (`rustup 1.28.2`): cold isolated install 12.9 s, warm 0.04 s, 16/16 concurrent read-only invocations on a `chmod -R a-w` home, unwarmed `RUSTUP_AUTO_INSTALL=0 rustc` exits 1.
 """
 why = """
 A corrupted shared `/opt/rustup` installation breaks pinned `1.99.1` `cargo` for every Rust peer on the devbox at once, forcing peers off core decoder work onto non-Rust tasks. Sequential pre-warming during the existing Peer 1 preflight step costs a few seconds once per devbox and prevents a deterministic concurrent-unpack race without changing `rust-toolchain.toml` or permissions.
