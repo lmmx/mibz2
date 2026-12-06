@@ -1,0 +1,46 @@
+{
+  "head": "62d6cfb33dce43700a44094ab13c289ab7ac5637",
+  "driver_sha256": "c084554f833227fc7331b4f199dd3c40520327af886140a829dd2f30530ce9c0",
+  "source_pins": {
+    "src": "c55bd0c1df6ce827f7cdc763061b7fe99a8dada2",
+    "Cargo.toml": "68f7d0221a5c2fb5e0f973af0a10bed42490bf2a",
+    "Cargo.lock": "e2a2ec8d232ab6d644f056cd64621d26f260bfdc",
+    "examples": "fe8c729a5133f42dba36d99ba9ee60c9c23c305f",
+    "bench/forward_adopt.py": "4f9e59f392eca9c175046ff37a6c5b58db23509e",
+    "bench/mtf_fold.py": "85a50c50c18a2d3aa0b4edc9ad95b4742fdf410f",
+    "bench/wikidata.json": "8360bb5a60cb1b18da5c42b6c06822dd766c8b97",
+    "research/fused-scan-mtf": "c47bd63d5934006c70431aeb7a3d91b4b2aa65cf",
+    "research/parallel-bitstream-scan": "2da4cb95bf51c4ed67ec860a33582ffc87b9a11a",
+    "research/composition-probes/rle-certified-packed-direct-out": "570c2c8ff59b4f4d19d2cf7e154935906c5d5ba9"
+  },
+  "registration_sha256": "c0c7f48238abb51a250ba1be4f0f18ee7c08880e14ba49f038e48b9aff7d343b",
+  "smoke": true,
+  "tree": "28fc9f73c7d3cdb14bdb9f2e7b98fd8225cc9d41",
+  "cells": [
+    [
+      "wikidata",
+      1
+    ],
+    [
+      "wikidata",
+      4
+    ],
+    [
+      "text",
+      4
+    ],
+    [
+      "runs",
+      4
+    ]
+  ],
+  "rounds": 2,
+  "source_sha256": {
+    "research/composition-probes/packed32-long-physical-screen/src/main.rs": "4e2d5e2ac85c2c517e7114ab458ad5ea13a4c1ac3d3fb625f442d7bb57ebc8dc",
+    "research/composition-probes/packed32-long-physical-screen/physical.py": "d65d2c9b012f59d835547bc2f844fd259a7d09d19e45aa67f24ecaea0f44f9a0",
+    "src/read.rs": "0dc37f81e50c5bef0205bb5a7a3aa5e63616d340076f4cbbda1da0947d48e590",
+    "src/parallel.rs": "f631635016b75df7532729c20417c7a4b73c6372f26e6773176392c50ea75840",
+    "bench/forward_adopt.py": "c6b7dd1eaa23ff058b736f1ca2908f7cb4937932cb31170440642a67d6730c57",
+    "bench/mtf_fold.py": "da417cc0298c6d11a9e7e416d973059688b39bed785dfa25aa6c877c6d1c4f00"
+  }
+}

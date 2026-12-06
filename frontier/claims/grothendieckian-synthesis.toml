@@ -1,0 +1,109 @@
+id = "grothendieckian-synthesis"
+title = "Grothendieckian synthesis: bring the mined mathematics to bear on the decoder's computational ground (recurring)"
+kind = "synthesise"
+zone = "smooth"
+needs = ["long-context", "math"]
+priority = 1
+status = "open"
+programme = true
+owned_paths = []
+mechanisms = []
+investigation_roots = ["research/synthesis/"]
+shared_paths = []
+needs_louis = ""
+question = """
+Programme (owner direction, 6 December 2026, 18:52): "we risk overcorrection ... into a territory that is too engineering-oriented than mathematical/conceptual. we do not want to chase academic dreaming spires without awareness of reality on the computational ground but nor do we want to let all this combinatorial gold we are mining go unused ... this is a substantial synthesis task and i think we need to treat it as primary swarm work not something to be decided first and then swarmed over. we need the grothendieckian turn not half baked ideas."
+
+Charter: docs/journal/2026-12-05-algebra-of-computational-structures/constructive-synthesis-campaign.md. It was written independently for the same owner direction, at the same time as this claim, and the two are one campaign. This programme is that brief's mibz2 entry point. mibz2's recurring synthesise claim is a single exclusive claim, with PR #2295 in review, so it cannot host parallel peers. This programme exists for that reason only; it adds no new role or permission. Where the brief and this text differ, the brief's freedom governs the choice of question and this text's ground governs any computational claim.
+
+This claim is a non-exclusive entry point and is never held itself. Each take formulates and atomically acquires one distinct bounded investigation:
+`frontier.py claim grothendieckian-synthesis --investigation SLUG --mechanism NARROW-ID --question "..."`
+It owns research/synthesis/SLUG/. Before acquiring, read the live holds in this programme. Do not take an investigation that differs from a held one only in name: choose different material, a different question or a different level of generality. Nothing here is decided in advance. The leads below are starting points, not a task list.
+
+THE GOLD (read the sources, not summaries of them):
+- mibz2's journal docs/journal/2026-12-05-algebra-of-computational-structures/. It holds:
+  - the derived-BWT theorem, composition and branching;
+  - several cycles and the primary index;
+  - return boundaries and the gap formula;
+  - depth-one reconstruction, binary injectivity and ternary loss;
+  - compatible cuts, equivariant clocks, the torsor sheaf and the Čech obstruction, and Proposition 8;
+  - standardisation and first-return induction;
+  - the algebra of forgetting;
+  - complete period histories.
+- mibz2's earlier journals, including the monodromy and Rauzy work, and frontier/atlas/products/.
+- The libraries (public on GitHub; clone read-only):
+  - spin-arb/word-algebra library/ (laws, constructions, derivations, operators, structures);
+  - spin-arb/species-calculus library/;
+  - spin-arb/knuth-fascicles inventory/.
+
+THE GROUND (every investigation is held to it):
+- **Open is first-return induction.** The shipped Open decoder keeps a set S of rows and cuts the arrows leaving them. Its first return on S is g = P∘LF_v (docs/site/blog/2026-11-18-cutting-the-loop-open.md).
+- **Open's work.** On the 116 held-out Wikidata blocks (104.4 MB) Open takes 13.53M edges, about 7.7 bytes each. 62.7% of those visits fall in the 17% of bytes used once, at 2.09 bytes per visit, against 17.20 elsewhere (research/composition-probes/open-selective-contraction/RESULTS.md).
+- **Parallelism.** Four lanes from sixteen free starting rows give 3.153 of 4 effective lanes, and output stays in pieces (docs/site/blog/2026-11-27-stages-built-to-fit-together.md).
+- **Speed budget.** R = p q b / l.
+- **Six cost quantities:** work, span, memory traffic, temporary storage, output assembly, and marginal upstream cost.
+- **New since this claim was written:**
+  - Derived-column runs count the phrases of the r-index's Phi. The chains of the first-hit theorem are exactly those phrases, so classical r-index theory now bears directly on the campaign. The exact long-chain certificate costs Cells' induction (frontier/atlas/products/2026-12-06-long-chain-global-certificate.md).
+  - The GUID wall (research/synthesis/open-residual-run-floor/README.md, #2595). Hex GUIDs alone produce 49% of the once-used region's Open visits, 31% of all Open visits, from 4.7% of the bytes at 1.18 bytes per visit. Open sits near the run floor there. Random hex has nothing to share in any order, so a saving on those bytes cannot come from structure in the permutation. Say where else it could come from, or prove that it cannot.
+  - Depth-one storage is priced at 2.4 n bytes (frontier/atlas/products/2026-12-06-depth-one-interval-tree-storage.md).
+- **Prior negatives:** the frontier's dead ends and the "Settled" list in derived-bwt-campaign-opportunities.md. This includes the i9 STOP of the derived wavefront constructor (2.46-3.00× Open, construction and emission paid).
+
+WHAT AN INVESTIGATION PRODUCES (one of these, at depth):
+(a) **A rising-sea framework.** A general setting in which several mined results become instances of one statement, and in which the decoder's computation becomes a defined object of that setting: Open, its residual, the cost quantities. State it, prove what can be proved and check the rest by computation. Say how the computational question changes form inside it. If a framework claims computational relevance, it must contain the decoder as an object. Otherwise it says plainly that it stands as mathematics. Keep apart mathematical fertility (what it enables us to understand or invent), computational relevance (what operation it could transform) and computational viability (whether that can be paid for). Do not demand all three of every investigation.
+(b) **A bridge.** A mined result read computationally: which of the six quantities it could move, for which Open edges (by region, reused or once-used), with a paper estimate against Open before any implementation, and what acquiring the needed data would cost.
+(c) **A precise obstruction.** Why a mined result cannot touch the ground, stated in a model that admits parallel reads and preprocessing, so that the gold is placed rather than discarded.
+(d) **A reformulation.** A change of viewpoint that turns an obstruction into a question with a different answer: a different category, a different invariant, a different kept set, a different notion of evaluation.
+
+STANDARD:
+- Not a half-baked idea and not a list of possibilities. One question, carried to a definite result:
+  - a theorem with proof;
+  - a construction checked exhaustively on small cases and on held-out data where the claim is about data;
+  - an obstruction with a witness;
+  - or a reformulation whose first consequence is derived and checked.
+- Every statement is located in its source, with standing (proved, checked, conjectured).
+- The oracle's knowledge of a traversal is never credited to a real constructor.
+- Write the record in research/synthesis/SLUG/ (README.md plus checkers), add a frontier delta, and integrate under the ordinary gates.
+- Open implied claims in other programmes at status idea. This includes a bounded engineering probe when a bridge passes its paper estimate, and a library question in word-algebra, species-calculus or knuth-fascicles when a bridge needs mathematics the library lacks.
+
+LEADS (starting points only):
+- **Open as an induced system.** The derived-BWT theorem is the case where the kept set is a context interval: there the first return is itself the LF of a word. What does the theory of derivation, composition, branching and forgetting say about general kept sets, about g = P∘LF_v, and about choosing S? Is the residual an invariant of some induced system?
+- **The once-used residual.** It is entity IDs, numbers and GUIDs at 2.09 bytes per visit. What mathematics (numeration systems, Lothaire II.7; morphic and automatic structure; Sturmian and dendric theory; species of linear orders) describes it, and is Open already at its run floor there? Prior negatives: numeric rank charts (0/60) and context clocks (0/6).
+- **Forgetting as a cost theory.** "What can a representation afford to forget?" Binary injectivity and ternary loss, the fibres, and the construct/evaluate distinction in species-calculus all have the form of an information budget. Is there one functorial statement relating what a representation forgets to what its acquisition must pay?
+- **Composition as a construction order.** D_v∘D_w = D_{η(v)w}, and the clocks' Čech obstruction, both describe gluing local structure. Do they give a schedule (an order of acquisition) rather than a representation?
+- **Algebraic structure beyond runs.** Examples include the field-coset clock and polynomial lifts. When does a column with many runs still have a cheap generating formula, and does any of the real residual?
+- **Ordering fragments by their text (Dot's proposal, 6 December; deferred behind the interval-cut leads, which already locate where ordering information comes from).** Join fragments where they overlap on a string that occurs exactly once in the cyclic block. Uniqueness is certified by the overlap's BWT interval count, so no row address is needed. The kill test comes first and is cheap: give the fragments for free on held-out blocks and measure how much once-used Open work, GUID regions included, unique-overlap joins cover. Only if that coverage is substantial, price acquisition. The cumulative run/interval intersections needed to enumerate contexts to order k+1 are already counted in assembly.md section 4: 30.3M at k = 3, 38.6M at k = 4 and 77.2M at k = 8, against Open's 13.53M edges. Note too that Open's four lanes already join their pieces for free at marked rows. Dot's second variant uses short-word counts rather than exact unique overlaps: spell the forced corridors from the counts, and ask for evidence only at the choices. assembly.md section 4 already counts 6.08M once-used Open starts with forced spans at order 8, against 8.49M visits in that region. The missing measurement is this: with the counts given free, how many joins still need a row address? A forced byte is not a known occurrence. Compute it from the assembly checkers' dumped columns. Refined free-fragment test (Dot, 21:40): do not assume the unique overlap is a whole GUID. At a candidate join, a string occurs once exactly when it is one byte longer than the larger of its rotation's longest common prefixes with its two neighbouring rotations, when the rotation is distinguishable at all; the census already holds those neighbour lengths. Hold the fragment length fixed and report four things: Open visits replaced; bytes that must be produced twice to make the joins; the same two figures for GUID bytes alone; and the case where a join is exact but consumes most of its fragment. This version should fail before the route is closed.
+- **Consumer ceiling for an interval cut (#2597).** Any contiguous row interval induces an ordinary BWT of its return words under uv<vu, and the retained slice of L supplies the pieces' interleaving. A half-column cut leaves 4.49M of Open's 13.53M visits, at 13.34M prefix-strip visits to build. Before any constructor work, feed a prebuilt exit-named residual and its words into the actual slab emitter, paying placement, mark transport, word expansion, RLE1 and CRC, with no free output offsets. If that consumer saves nothing against the shipped emitter, this form has no construction budget. If it saves time, the saving is the budget the strip-visit builder must beat. Record it as a frozen registration before timing. The cut position is a free parameter, since the theorem holds for any contiguous interval, and the half-column cut was arbitrary. GUID finding (Pro, 22:06; bundle guid-return-audit, not yet in the repository): the half-cut removes 97.99% of the GUID region's Open visits (4,192,731 to 84,158), but its constructor then takes 4,840,890 strip visits covering 4,843,129 exterior GUID byte steps. Grouping saves only 2,239 of them, so in the GUID region the queues are acquired byte by byte. A cut rule must say what it does there. First, census the cut position t, and nested cuts of the residual, for residual visits plus queue-building strip visits, on held-out blocks with the #2597 checkers. A cut whose exterior is mostly wide strips should be cheap to queue. Census guards (Dot, 21:49): report absolute Open visits displaced and total queue-building visits side by side, never only their ratio, because the best ratio can belong to a cut that removes almost nothing. Charge every level of a nested cut against the same original Open baseline. Freeze the cut-selection rule on training blocks before reading held-out blocks. The result worth having is a rule driven by a feature the run pass already sees, which consistently removes a meaningful amount of work; that is what earns the emitter test. The census chooses the cut, and the emitter test prices that chosen cut. Do not run the emitter test on the arbitrary half-cut just to keep a peer busy. If no rule driven by run-pass features removes a meaningful amount of work on held-out blocks, stop there and do not tune the half-cut. Scope notes: the theorem covers contiguous intervals, and through its exact criterion only some non-contiguous sets, not every Open kept set. The i9 oracle with ideal scanning and construction, at 108.71 ms, is a measured result for that pipeline, not a lower bound. Dot independently checked the comparator on 37,886 small binary column and interval cases, which serves as the second reading of the theorem.
+- **Synthesis of syntheses.** Read the investigations already integrated in this programme and write the framework that unites them, or the precise reason they do not unite.
+
+Prior-attempt rule (owner-endorsed, 6 December 2026): before calling a construction, representation or benchmark new, search the repository for the operation it performs, not only for its new name. Use `frontier.py evidence TERM`, the journals, the atlas and frontier/dead-ends.tsv. Cite the closest prior attempt, and say what has changed since it and why that change matters. On 6 December three November results were re-derived under new names: a Rauzy-Veech step, retrodiction with a held-out receipt, and the 24 November problem formulation.
+"""
+why = """
+The mathematical campaign has produced a large body of proved and checked results. Its computational use so far has been confined to materialising one intermediate object, the derived column, which failed on the i9. The owner wants the mathematics used, at full depth and in full awareness of the computational constraints, as primary swarm work.
+"""
+stop_test = """
+Per investigation, frozen in its README before substantive work:
+- the question;
+- the material it draws on, with exact paths and pins;
+- the form of result sought, (a) to (d);
+- the checks that will establish it;
+- a finite effort budget.
+
+A bridge states its paper estimate against Open's edges before any timing. Work that reaches only a list of possibilities is recorded as an exact handoff, not as a result.
+"""
+done_when = """
+Recurring: never marked done. Each investigation ends integrated (record, checkers, delta) or as an exact handoff. Each one also states what it changed in the programme's picture.
+"""
+premises = [
+  "docs/journal/2026-12-05-algebra-of-computational-structures/constructive-synthesis-campaign.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/residual-first-reply.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/handoff-from-grothendieckian-inquiry-to-parallel-research.md",
+  "research/composition-probes/open-selective-contraction/RESULTS.md",
+  "docs/site/blog/2026-11-18-cutting-the-loop-open.md",
+]
+links = [
+  "https://github.com/spin-arb/word-algebra",
+  "https://github.com/spin-arb/species-calculus",
+  "https://github.com/spin-arb/knuth-fascicles",
+]

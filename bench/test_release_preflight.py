@@ -680,7 +680,12 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         )
         for n in rp.CHECK_ONLY_WORKFLOWS:
             with self.subTest(workflow=n):
-                text = (REPO_ROOT / ".github/workflows" / n).read_text(encoding="utf-8")
+                path = REPO_ROOT / ".github/workflows" / n
+                if not path.exists():
+                    # a retired check-only workflow (channel-routing.yml, 2 December 2026): it
+                    # stays listed so its deletion classifies as metadata, and it builds nothing
+                    continue
+                text = path.read_text(encoding="utf-8")
                 self.assertIsNone(ships.search(text), f"{n} builds or ships an artifact")
 
     # ------------------------------------------------------------------

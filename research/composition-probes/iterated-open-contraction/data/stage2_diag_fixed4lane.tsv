@@ -1,0 +1,8 @@
+# TIMING corpus=wikidata_train117 blocks=117 repeats=3 inner=1 cache=WARM c0_spread=1.0488 (VALID) vm_hwm_kib=89396
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	261.51	256.05	268.53	1.0000	1.0000	1.0000	false	0.00	0.00	0.00
+C1_local_open16	327.38	323.02	354.53	1.2775	1.1761	1.3878	true	237.52	0.00	113.05
+V2_open2_32_16	697.64	690.19	710.86	2.6701	2.6105	2.7310	true	236.79	348.13	121.94
+V2_open2_16_4	815.25	800.03	837.70	3.1205	2.9694	3.2793	true	238.63	464.89	134.17
+V3_onehop_16_1	780.10	761.40	796.71	2.9745	2.9545	2.9947	true	266.04	403.89	126.76
+# SCRATCH_BYTES k1=2820660 k2=6642154 arena=68024 walk_fast=1521 walk_fallback=0

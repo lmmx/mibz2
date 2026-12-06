@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+counterexample	Equal return endpoint, step count and emitted word do not determine an intermediate original row.	data/finite.json information_loss; check.py information_loss	Contracted representation contains no original navigation or path geometry.
+operation	A certified translation-path DAG splits after k original transitions in O(height) arena operations, retaining exact midpoint and ordered labels without word expansion.	paths.py Paths.split; data/finite.json	Shared well-formed arena; input band certifies every represented transition; hash and integer costs charged.
+obstruction	Skew path depth makes a split linear in original steps; step summaries alone do not imply logarithmic access.	data/finite.json structural.skew	No balancing premise; 5000-step left-associated path cut after one step.

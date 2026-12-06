@@ -1,0 +1,8 @@
+v2: 6 batches, 768 runs, hash a8830caee5c511a6
+
+## v2 (bench-a6b-aos6fp-ship-i9-v2)
+
+T=10 A/A 1.0062 [0.9943, 1.0183] 50/96<1 valid=True; lpair/ship 0.9820 [0.9699, 0.9942] 68/96<1; aos6fp/ship 0.9782 [0.9675, 0.9890] 70/96<1; lpair/aos6fp 1.0039 [0.9914, 1.0165] 50/96<1; rss lpair/ship 1.0087
+T=20 A/A 1.0065 [0.9942, 1.0189] 44/96<1 valid=True; lpair/ship 0.9812 [0.9696, 0.9930] 68/96<1; aos6fp/ship 0.9775 [0.9670, 0.9880] 70/96<1; lpair/aos6fp 1.0038 [0.9915, 1.0163] 43/96<1; rss lpair/ship 1.0070
+
+V2 READING (frozen rule): LPAIR SHIPPED-SHAPE GAIN CONFIRMED

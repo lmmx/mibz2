@@ -1,0 +1,23 @@
+Ir	D1mr	DLmr	DLmw	Bc	Bcm	function
+170868702	2142712	45029	469822	27039179	815869	./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34
+170868702	2142712	45029	469822	27039179	815869	./csu/../sysdeps/nptl/libc_start_call_main.h:(below main)
+170868702	2142712	45029	469822	27039179	815869	/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start::<()>::{closure#0}
+170868702	2142712	45029	469822	27039179	815869	/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal
+170868702	2142712	45029	469822	27039179	815869	/rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+170868702	2142712	45029	469822	27039179	815869	???:(below main)
+170868702	2142712	45029	469822	27039179	815869	???:0x000000000001f530
+170868702	2142712	45029	469822	27039179	815869	???:main
+170868702	2142712	45029	469822	27039179	815869	src/main.rs:inline128_slab_fused_open::main
+170868702	2142712	45029	469822	27039179	815869	src/main.rs:inline128_slab_fused_open::run_arm_over_blocks
+168678257	2134038	37381	439898	25042237	815675	src/open.rs:<inline128_slab_fused_open::open::ProbeKernel>::decode_open_runs
+75246596	1585674	1534	332045	11218265	547040	src/lanes.rs:inline128_slab_fused_open::lanes::walk_shipped_rle_crc
+66863927	37563	35562	5780	9003835	76362	src/open.rs:inline128_slab_fused_open::open::pass1_shipped
+63224064	1189948	387	135419	10335224	542754	src/lanes.rs:inline128_slab_fused_open::lanes::run_4lane_core
+46262291	887944	166	76863	7305593	394021	src/lanes.rs:<inline128_slab_fused_open::lanes::Walk>::run::<4>
+16692279	64635	201	25209	2939706	113534	src/endpoint.rs:inline128_slab_fused_open::endpoint::induced
+16691579	64618	201	25209	2939692	113520	src/endpoint.rs:inline128_slab_fused_open::endpoint::narrow_wide::induced_with::<inline128_slab_fused_open::endpoint::narrow_wide::Narrow>
+11858640	394011	1147	196626	822604	1080	src/lanes.rs:inline128_slab_fused_open::lanes::shipped_rle_crc_stage
+5759542	196185	15	196611	625881	999	/home/antigravity/lmmx/peers/20261202T193106Z-e75b6a-8/src/rle.rs:mibz2::rle::unrle
+5759430	196185	15	196611	625867	999	/home/antigravity/lmmx/peers/20261202T193106Z-e75b6a-8/src/rle.rs:mibz2::rle::unrle_avx2_2load
+3102123	497	67	792	408798	18485	src/outq.rs:<inline128_slab_fused_open::outq::ShippedQueues>::push_slow
+1995302	143117	1	124340	229765	13021	src/lanes.rs:<inline128_slab_fused_open::lanes::Walk>::spill_word

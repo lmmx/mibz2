@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--a6b-aos6fp-ship-i9",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+  },
+  "note": "Frozen before data (research/composition-probes/a6b-aos6fp-ship-i9/README.md): #2484's OptOpenCells<AOS6FP_U128> against shipped OpenCells, both inside production's plan, trim and window (parallel_lazy_as; one lazy worker at 1 thread), with the matched reimplementation OptOpenCells<ORIG_NARROW>, an in-executable A/A (ship-open-aa) and ab's own mibz2 as the cross-executable reference, on Wikidata, paired by global round. The probe arms run through child.sh, which builds the probe child at the dispatched pin in the discarded warmup. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock research/composition-probes/a6b-selective-intern-and-overlay-compose holds. Scored only after verify_grid, with bench/coop_decoder.py geo_ci, by the README's frozen rule.",
+  "batches": 2,
+  "rounds_per_batch": 10,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab"
+    ],
+    "arms": [
+      "mibz2",
+      "ship-open@research/composition-probes/a6b-aos6fp-ship-i9/child.sh",
+      "ship-open-aa@research/composition-probes/a6b-aos6fp-ship-i9/child.sh",
+      "opt-narrow@research/composition-probes/a6b-aos6fp-ship-i9/child.sh",
+      "opt-aos6fp@research/composition-probes/a6b-aos6fp-ship-i9/child.sh"
+    ],
+    "threads": [
+      1,
+      4,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

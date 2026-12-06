@@ -1,0 +1,22 @@
+[package]
+name = "zero-memset-u9u10-i9"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The ab-compatible child for the physical transfer of #2499's U9/U10 (read-only use of the
+# frozen probe crate; no decoder code here).
+[dependencies]
+zero-memset-clamped-direct-open = { path = "zmcd-live" }
+
+[[bin]]
+name = "u9u10-child"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
+
+[workspace]

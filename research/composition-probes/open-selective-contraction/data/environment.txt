@@ -1,0 +1,7 @@
+date_utc=2026-12-02T15:36:19Z
+git_head=834af294dc47640028ca1ea1826b529b06d5c62a
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo=cargo 1.99.1 (5f94df478 2026-08-27)
+uname=Linux devbox 6.18.65 #1-NixOS SMP PREEMPT_DYNAMIC @1795419406 x86_64 x86_64 x86_64 GNU/Linux
+cpu=Model name:                              Intel(R) Xeon(R) CPU @ 2.30GHz
+wikidata_sha256=82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915

@@ -1,0 +1,15 @@
+=== STAGE 0: Section 5 Theorem Exhaustive Verification & Section 6 Positive-Control Benchmark ===
+Theorem 5 (d=12, e=6, f=3): Theorem5Receipt { d: 12, e: 6, f: 3, n: 4095, h_de: 65, h_df: 585, section_e_size: 63, distinct_return_words: 63, recogniser_ok: true }
+Theorem 5 (d=16, e=8, f=4): Theorem5Receipt { d: 16, e: 8, f: 4, n: 65535, h_de: 257, h_df: 4369, section_e_size: 255, distinct_return_words: 255, recogniser_ok: true }
+Detector positive controls: binary_lfsr_256B=64/64 PASS, 8bitplane_lfsr_256B=64/64 PASS
+Sparse-exception C2 positive control (2 corrupted bytes in 256B LFSR): exc=Some(2) PASS
+
+LFSR d=16 BWT column anatomy: n=65535 runs=55296 retained_rows=65535 open_edges=65535 (1.000 B/edge)
+
+=== LFSR d=16 Positive-Control Witness Benchmark (256 x 65,535 B = 67.11 MB, n=7 repeats) ===
+  prebuilt bwt::walk (TVector 262 KiB) : CPU med=383.85 ms [383.51..399.19] spread=1.041 (175 MB/s)
+  paid ForcedOpenCells (build+emit)    : CPU med=496.44 ms [493.98..515.62] spread=1.044 (135 MB/s) | wall med=502.06 ms
+  prebuilt Sec.6 matrix-160B (160 B)   : CPU med=51.97 ms [47.96..59.45] spread=1.239 (1291 MB/s) -> 7.39x vs bwt::walk, 9.55x vs Open
+  prebuilt Sec.6 nibble-640B (640 B)   : CPU med=31.99 ms [31.64..35.99] spread=1.137 (2098 MB/s) | wall med=33.51 ms -> 12.00x vs bwt::walk, 15.52x vs Open
+  paid Sec.6 recog+compile+nibble-640B : CPU med=235.90 ms [235.75..243.95] spread=1.035 (284 MB/s) -> 2.10x vs paid Open
+  Implied prebuilt emission cost floor : 0.48 ns/byte (30.51 ns/64B batch) vs bwt::walk 5.72 ns/byte

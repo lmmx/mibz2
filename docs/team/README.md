@@ -26,4 +26,7 @@ This directory holds the standing policies and research guidelines that remain i
 **History:** The coordinator-era role specs, `MODE.md`, `PROTOCOL.md`, `ROLES.md`, failover docs
 and role inboxes were retired on 26 November 2026 (`docs/journal/2026-11-26-rhizome/`); their
 frozen copies are preserved in the historical archive beside this directory. The earlier compact30
-channel record remains frozen in `docs/journal/compact30-channel/`.
+channel record remains frozen in `docs/journal/compact30-channel/`. The channel PR #145 and the
+role inboxes are closed, read-only archives (their comment ids remain valid citations); nothing
+is addressed to a role, and workstation runs report through receipts on the `evidence` branch
+(`docs/RELEASING.md`, `frontier.py workstation`).

@@ -1,0 +1,5 @@
+STAGE0_FINITE: binary_bwts=1022 binary_checks=9198 ternary_bwts=1092 ternary_checks=6552 multicycle_cols=510 multicycle_checks=7172 large_seeded=360 invalid_rej=4 corrupt_parity=4 (0.39s)
+STAGE0_WIKIDATA: 431/431 PASS (admitted=233, non_admitted=198, 3 taus x 1L+4L+RLE1+CRC = 1293 checks)
+STAGE0_GUARD_guard_runs: 8/8 PASS
+STAGE0_GUARD_guard_text: 8/8 PASS
+STAGE0_GUARD_guard_random: 8/8 PASS

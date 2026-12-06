@@ -1,0 +1,15 @@
+[package]
+name = "mtf-symbolic-two-chain-native"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The probe that was `examples/mtf_two_chain_probe.rs`, moved inside the investigation's
+# lease (PR #2495 recovery); source unchanged.
+[dependencies]
+mibz2 = { path = "../../.." }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

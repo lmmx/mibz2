@@ -1,0 +1,21 @@
+synthetic exactness: 105/105 PASS (15 fixtures x 7 checks; Inside=8, OutsideMeeting=6, OutsideDisjoint=1)
+random balancing stress: 900/900 PASS (300 texts x d in {1,2,4})
+[wikidata] derived model exact vs fixture on 116/116 (Inside=5, OutsideMeeting=111, OutsideDisjoint=0; tot_k=2831933)
+[wikidata] full decode exactness: 696/696 PASS (116 blocks x 6 arms)
+[census] packed_edges: routing_B=11328176 (1.0000x packed), B_bal=0, splits=0, visits=2832044, ff/visit=0.0000, ff_max_visit=0, build_ms=0.0
+[census] derived_select_rle_u8: routing_B=5847585 (0.5162x packed), B_bal=0, splits=0, visits=2832044, ff/visit=0.0000, ff_max_visit=0, build_ms=17.4
+[census] move_br_raw: routing_B=5936760 (0.5241x packed), B_bal=741399, splits=0, visits=2831822, ff/visit=47.6935, ff_max_visit=838, build_ms=17.4
+[census] move_br_d2: routing_B=6951576 (0.6137x packed), B_bal=868251, splits=126852, visits=2831822, ff/visit=0.6714, ff_max_visit=4, build_ms=56.1
+[census] move_cmov_d1: routing_B=7899704 (0.6974x packed), B_bal=986535, splits=245136, visits=2831822, ff/visit=0.3919, ff_max_visit=2, build_ms=72.1
+[census] move_cmov_d2: routing_B=6955288 (0.6140x packed), B_bal=868251, splits=126852, visits=2831822, ff/visit=0.6714, ff_max_visit=4, build_ms=51.6
+[wikidata] start timing (build=baseline, 6 arms, 116 blocks, 104398845 B, 9 repeats), loadavg: 0.69 0.45 0.23 1/118 9704
+[wikidata] repeat 1/9 done, loadavg: 0.69 0.45 0.23 1/121 9707
+[wikidata] repeat 2/9 done, loadavg: 0.69 0.45 0.23 1/121 9707
+[wikidata] repeat 3/9 done, loadavg: 0.71 0.46 0.23 1/121 9707
+[wikidata] repeat 4/9 done, loadavg: 0.71 0.46 0.23 1/121 9707
+[wikidata] repeat 5/9 done, loadavg: 0.71 0.46 0.23 1/121 9707
+[wikidata] repeat 6/9 done, loadavg: 0.71 0.46 0.23 1/121 9707
+[wikidata] repeat 7/9 done, loadavg: 0.71 0.46 0.23 1/121 9707
+[wikidata] repeat 8/9 done, loadavg: 0.71 0.46 0.23 1/121 9707
+[wikidata] repeat 9/9 done, loadavg: 0.71 0.46 0.23 1/121 9707
+[wikidata] validity (packed_edges): warm_spread=1.3079 (10.074..13.176, valid=false), cold_spread=1.5900 (24.170..38.430, valid=false)

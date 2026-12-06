@@ -1,0 +1,8 @@
+Loaded wikidata: 431 total blocks, 233 Open-admitted blocks
+Wikidata exactness PASS: 6465 block-arm checks across all 431 blocks
+  guard_text.bz2: 7 blocks exact
+  guard_runs.bz2: 1 blocks exact
+  guard_random.bz2: 5 blocks exact
+  guard_records.bz2: 10 blocks exact
+Guard exactness PASS: 345 block-arm checks
+Corrupt stream parity PASS (NotBz2, truncated, bit-flip CRC)

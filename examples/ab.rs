@@ -15,7 +15,11 @@
 //!                      thread count, the arms' order rotated a step each round and
 //!                      reversed every other cycle of rounds (`arm_order`): over 2 × arms
 //!                      rounds, each arm runs in each position equally often
-//!     --cap ARM=N,..   run ARM (as given in --arms) in the first N rounds only
+//!     --round-start N  the first round's global id (default 0): rounds N..N+rounds run, with
+//!                      `arm_order` and --cap read at the global id, so a run resumed with
+//!                      --round-start N continues exactly the order of one long run from its
+//!                      round N (a cooperative batch, bench/coop_measure.py)
+//!     --cap ARM=N,..   run ARM (as given in --arms) in the first N rounds only (global ids)
 //!     --pin CPU        the CPU 1-thread runs are pinned to (default 1)
 //!     --spread         pin a run of T threads, where the machine has at least T physical
 //!                      cores, to one CPU on each of T cores (its first SMT sibling), so 2
@@ -1092,6 +1096,108 @@ impl Census {
 
 /// Every byte of `r` through `h`; `last` runs after the last byte, while `r` (and a
 /// decoder's threads) still lives
+// research only (`moonshot`): the vendored #2489 emitters, at this crate's root because their
+// modules name each other as `crate::emitters` and `crate::ship_open` (forbid(unsafe_code))
+#[cfg(feature = "moonshot")]
+#[forbid(unsafe_code)]
+#[allow(dead_code, unused_imports, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/cycle-tape-emitter-i9/src/emitters.rs"]
+mod emitters;
+#[cfg(feature = "moonshot")]
+#[forbid(unsafe_code)]
+#[allow(dead_code, unused_imports, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/cycle-tape-emitter-i9/src/ship_open/mod.rs"]
+mod ship_open;
+
+/// The cycle-tape transfer arms (`cells-workers-*`): one plan, five inverse BWTs
+#[cfg(feature = "moonshot")]
+mod cycle_tape {
+    use super::{drain, Hash};
+    use crate::emitters::{EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8_V2, MODE_PACKED16, MODE_SPLIT16};
+    use crate::ship_open::FactorCells;
+    use mibz2::bwt::{InverseBwt, OpenCells};
+    use mibz2::{BzReader, Kernels};
+
+    fn run<I: InverseBwt + 'static>(
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        let t = threads.max(1);
+        drain(
+            BzReader::parallel_workers_with::<I>(f, t, 4 * t, Kernels::detect()),
+            h,
+            last,
+        )
+    }
+
+    pub(super) fn decode(
+        arm: &str,
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        match arm {
+            // the shipped OpenCells, twice: the A/A control
+            "cells-workers-shipped-a" | "cells-workers-shipped-b" => {
+                run::<OpenCells>(f, threads, h, last)
+            }
+            // the probe's own copy of the shipped coupled four-lane emitter (E0_W0): the
+            // vendoring control
+            "cells-workers-coupled4-copy" => {
+                run::<FactorCells<EMIT_COUPLED4, MODE_SPLIT16>>(f, threads, h, last)
+            }
+            // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
+            "cells-workers-chunk8-split16" => {
+                run::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, threads, h, last)
+            }
+            // cycle-tape decoupled direct-to-out emission with packed 16-byte words (E2v2_W1)
+            "cells-workers-cycletape-packed16" => {
+                run::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, threads, h, last)
+            }
+            _ => Err(format!("unknown arm {arm} (cells-workers-*)")),
+        }
+    }
+
+    /// The default-plan arms (`cells-default-*`, claim
+    /// decoder-composition--cycle-tape-i9-l3-crossover): production's own decoder at
+    /// `threads` (`BzReader::parallel_lazy_as`: `Plan::for_threads`, its window and, on the
+    /// measured i9, its trimmed lazy workers), with the lazy kernel replaced by the emitter.
+    /// Where production's decoder is not lazy workers, `parallel_lazy_as` builds production's
+    /// own decoder, so such a cell compares nothing.
+    pub(super) fn decode_default(
+        arm: &str,
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        let t = threads.max(1);
+        match arm {
+            // the shipped lazy kernel by this route: production's decoder rebuilt, the
+            // identity control against the `mibz2` arm
+            "cells-default-open" => drain(BzReader::parallel_lazy_as::<OpenCells>(f, t), h, last),
+            // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
+            "cells-default-chunk8-split16" => drain(
+                BzReader::parallel_lazy_as::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, t),
+                h,
+                last,
+            ),
+            // cycle-tape V2 with packed 16-byte words (E2v2_W1)
+            "cells-default-cycletape-packed16" => drain(
+                BzReader::parallel_lazy_as::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, t),
+                h,
+                last,
+            ),
+            _ => Err(format!("unknown arm {arm} (cells-default-*)")),
+        }
+    }
+}
+
 fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
     // (`AB_READ_BUF=BYTES`, untimed checks only: read-buffer variants of an exact-error
     // check; unset, the 4 MiB every run has always read with)
@@ -1431,6 +1537,17 @@ fn decode(
                 h,
                 last,
             )
+        }
+        // research only (`moonshot`): the decoupled Open emitters of the emitter-interaction
+        // probe (#2489), vendored unchanged under research/composition-probes/cycle-tape-emitter-i9/
+        // and swapped in as the parallel workers' inverse BWT, every arm with the same plan
+        // (`threads` eager workers, 4 blocks a worker in flight), so that only the Open kernel's
+        // emission differs (claim decoder-composition--cycle-tape-emitter-i9)
+        #[cfg(feature = "moonshot")]
+        a if a.starts_with("cells-workers-") => cycle_tape::decode(a, open()?, threads, h, last),
+        #[cfg(feature = "moonshot")]
+        a if a.starts_with("cells-default-") => {
+            cycle_tape::decode_default(a, open()?, threads, h, last)
         }
         _ => Err(format!("unknown arm {arm} (in this build of the harness)")),
     }
@@ -1803,7 +1920,7 @@ fn spread_list(cores: &[Vec<usize>], t: usize) -> Option<String> {
 
 /// The cgroup's CPU throttling so far: (periods throttled, time throttled in µs), from
 /// cpu.stat (cgroup v2's `throttled_usec`, or v1's cpu controller's `throttled_time` in
-/// ns); None where neither can be read
+/// ns); None where neither complete counter pair can be read
 fn throttled() -> Option<(u64, u64)> {
     let cg = std::fs::read_to_string("/proc/self/cgroup").ok()?;
     let mut paths = Vec::new();
@@ -1820,16 +1937,22 @@ fn throttled() -> Option<(u64, u64)> {
         let Ok(st) = std::fs::read_to_string(&p) else {
             continue;
         };
-        let get = |k: &str| {
-            st.lines()
-                .find_map(|l| l.strip_prefix(k)?.trim().parse::<u64>().ok())
-        };
-        if let Some(n) = get("nr_throttled ") {
-            let t = get("throttled_usec ").or_else(|| get("throttled_time ").map(|ns| ns / per_us));
-            return Some((n, t.unwrap_or(0)));
+        if let Some(counters) = parse_throttled_stat(&st, per_us) {
+            return Some(counters);
         }
     }
     None
+}
+
+/// Both fields must be observed: an absent or malformed time is not measured zero.
+fn parse_throttled_stat(st: &str, per_us: u64) -> Option<(u64, u64)> {
+    let get = |k: &str| {
+        st.lines()
+            .find_map(|l| l.strip_prefix(k)?.trim().parse::<u64>().ok())
+    };
+    let count = get("nr_throttled ")?;
+    let time = get("throttled_usec ").or_else(|| get("throttled_time ").map(|ns| ns / per_us))?;
+    Some((count, time))
 }
 
 /// The CPU pressure stall time so far (µs: some task runnable and waiting for a CPU,
@@ -2449,6 +2572,7 @@ fn run(args: &[String]) {
     let mut arms = vec!["mibz2".to_string(), "pbz2".into(), "lbzip2".into()];
     let mut threads = vec![1usize, 4];
     let mut rounds = 5;
+    let mut round_start = 0usize;
     let mut max_busy = 1.5;
     let mut settle = 2.0;
     let mut pin = "1".to_string();
@@ -2475,6 +2599,10 @@ fn run(args: &[String]) {
             }
             "--rounds" => {
                 rounds = args[i + 1].parse().unwrap();
+                i += 1;
+            }
+            "--round-start" => {
+                round_start = args[i + 1].parse().unwrap();
                 i += 1;
             }
             "--pin" => {
@@ -2539,7 +2667,7 @@ fn run(args: &[String]) {
     let cores = cores();
     let online = hold.map(|_| online_cores()).unwrap_or_default();
     let spread_cpus = |t: usize| spread.then(|| spread_list(&cores, t)).flatten();
-    for round in 0..rounds {
+    for round in rounds_of(round_start, rounds) {
         for file in &files {
             for &t in &threads {
                 for arm in arm_order(round, arms.len()).into_iter().map(|i| &arms[i]) {
@@ -2748,6 +2876,13 @@ impl Term {
         };
         format!("\"termination\":\"{t}\"")
     }
+}
+
+/// The global ids of a run's rounds: `rounds` of them from `start` (`--round-start`), so
+/// consecutive runs whose starts follow on each other's ends make exactly one long run's
+/// rounds, and every round-dependent choice (`arm_order`, `--cap`) reads the global id
+fn rounds_of(start: usize, rounds: usize) -> std::ops::Range<usize> {
+    start..start + rounds
 }
 
 /// The arms' order in round `round` (indices into the arms): rotated a step each round,
@@ -2959,7 +3094,7 @@ fn main() {
             machine::sample(&args[1..], &cpus)
         }
         Some("telemetry-check") => std::process::exit(machine::check()),
-        _ => eprintln!("usage: ab gen DIR [SCALE] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
+        _ => eprintln!("usage: ab gen DIR [SCALE] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--round-start N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
     }
 }
 
@@ -5234,6 +5369,45 @@ mod tests {
     use super::*;
 
     #[test]
+    fn throttling_requires_complete_numeric_counters() {
+        for stat in [
+            "nr_throttled 0\n",
+            "nr_throttled 2\n",
+            "nr_throttled 0\nthrottled_usec invalid\n",
+            "nr_throttled 0\nthrottled_usec 18446744073709551616\n",
+            "nr_throttled 0\nthrottled_time invalid\n",
+            "nr_throttled 0\nthrottled_time 18446744073709551616\n",
+            "throttled_usec 0\n",
+            "nr_throttled invalid\nthrottled_usec 0\n",
+            "nr_throttled 18446744073709551616\nthrottled_usec 0\n",
+            "usage_usec 15\n",
+        ] {
+            assert_eq!(parse_throttled_stat(stat, 1), None, "{stat:?}");
+            assert_eq!(parse_throttled_stat(stat, 1000), None, "{stat:?}");
+        }
+    }
+
+    #[test]
+    fn throttling_keeps_real_zero_and_v1_v2_units() {
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 0\nthrottled_usec 0\n", 1),
+            Some((0, 0))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 2\nthrottled_usec 1500\n", 1),
+            Some((2, 1500))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 2\nthrottled_time 1500999\n", 1000),
+            Some((2, 1500))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 0\nthrottled_time 0\n", 1000),
+            Some((0, 0))
+        );
+    }
+
+    #[test]
     fn unpinned_names_every_online_cpu_and_refuses_other_placements() {
         let online = vec![vec![0, 10], vec![1, 11], vec![2, 12]];
         assert_eq!(unpinned_list(&online).as_deref(), Some("0,1,2,10,11,12"));
@@ -5249,6 +5423,26 @@ mod tests {
         assert!(unpinned_refusal(true, false, false, true)
             .unwrap()
             .contains("--hold-cpu"));
+    }
+
+    #[test]
+    fn resumed_rounds_continue_one_long_run() {
+        // batches of k rounds from global starts 0, k, 2k.. are one run of 3k rounds:
+        // the same ids, and the same arm order in each (rotation and reversal by global id)
+        for n in 1..=5 {
+            for k in 1..=7 {
+                let long: Vec<(usize, Vec<usize>)> =
+                    rounds_of(0, 3 * k).map(|r| (r, arm_order(r, n))).collect();
+                let resumed: Vec<(usize, Vec<usize>)> = (0..3)
+                    .flat_map(|b| rounds_of(b * k, k))
+                    .map(|r| (r, arm_order(r, n)))
+                    .collect();
+                assert_eq!(long, resumed, "n {n} k {k}");
+            }
+        }
+        // the default start is today's 0..rounds
+        assert_eq!(rounds_of(0, 5), 0..5);
+        assert_eq!(rounds_of(7, 3).collect::<Vec<_>>(), vec![7, 8, 9]);
     }
 
     #[test]

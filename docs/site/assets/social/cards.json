@@ -447,6 +447,13 @@
     "section": " · Research blog",
     "title": "Letting go, V: the splendour of the short-term Idea"
   },
+  "assets/social/blog-2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.png": {
+    "description": "Jumping between occurrences of a block's commonest three-byte string spells repetitive data as fast as a grammar-built shortcut table, with no grammar to build.",
+    "foot": "lmmx.github.io/mibz2 · 2 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Cutting repetitive text at its commonest three bytes"
+  },
   "assets/social/blog-2026-12-02-cutting-the-bwt-into-cache-sized-slabs.png": {
     "description": "Each run of a block's next-row map lands in fewer than two runs on average, which lets an exact optimiser find cache-sized slabs of rows in near-linear time.",
     "foot": "lmmx.github.io/mibz2 · 2 December 2026",
@@ -460,6 +467,34 @@
     "kind": "meta",
     "section": " · Research blog",
     "title": "From choosing tasks to inventing research problems"
+  },
+  "assets/social/blog-2026-12-03-physical-experimentation-and-research-autonomy.png": {
+    "description": "Sharing one desktop machine in fair batches lets independent agents test ideas on real hardware as they build, turning a late gate into a shared instrument.",
+    "foot": "lmmx.github.io/mibz2 · 3 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Physical experimentation and the conditions of research autonomy"
+  },
+  "assets/social/blog-2026-12-04-from-independence-to-encounter.png": {
+    "description": "Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming.",
+    "foot": "lmmx.github.io/mibz2 · 4 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "From independence to encounter"
+  },
+  "assets/social/blog-2026-12-06-derived-bwts-compose.png": {
+    "description": "Cutting a derived text again is cutting the original at a longer string, so a block's derived BWTs grow as one tree that bzip2's quirks cannot break.",
+    "foot": "lmmx.github.io/mibz2 · 6 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Derived BWTs compose into a tree of contexts"
+  },
+  "assets/social/blog-2026-12-06-the-derived-bwt.png": {
+    "description": "The words between successive occurrences of a string form a shorter text whose BWT sits inside the original, so a return table can store runs instead of edges.",
+    "foot": "lmmx.github.io/mibz2 · 6 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "The derived BWT: a block's return words form a BWT of their own"
   },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",

@@ -1,0 +1,41 @@
+=== STAGE 2A-1T DEFAULT (ZERO-HANDOVER WIKIDATA COLD64M n=9) ===
+HEAP	C1_zh_narrow_priv	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	C1_zh_aos6_priv	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M5c_aos6fp_u128	total_kib=2553.3	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	C1_zh_aos6_noclear	total_kib=1598.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6c_aos6fp_u128	total_kib=1619.4	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t	true	C0_ship	752.268	0.0170	265.8	750.757	0.0146	1.2307	[1.2091,1.2368]	0/9	1.2294	[1.1981,1.2324]
+ROW	wikidata	1t	true	C1_zh_narrow_priv	632.162	0.0298	316.4	625.427	0.0168	1.0216	[1.0093,1.0455]	1/9	1.0129	[1.0049,1.0704]
+ROW	wikidata	1t	true	C1_zh_aos6_priv	615.430	0.0315	325.0	610.959	0.0118	1.0000	[1.0000,1.0000]	0/9	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t	true	M5c_aos6fp_u128	605.866	0.0181	330.1	604.957	0.0155	0.9919	[0.9705,1.0002]	7/9	0.9901	[0.9489,0.9998]
+ROW	wikidata	1t	true	C1_zh_aos6_noclear	614.014	0.0195	325.7	608.694	0.0141	1.0005	[0.9783,1.0086]	4/9	0.9978	[0.9656,1.0045]
+ROW	wikidata	1t	true	V6c_aos6fp_u128	610.087	0.0090	327.8	607.910	0.0090	0.9980	[0.9766,1.0027]	5/9	0.9958	[0.9549,1.0031]
+=== STAGE 2A-COLD16 DEFAULT (ZERO-HANDOVER WIKIDATA 1T-COLD16 COLD64M n=9) ===
+HEAP	C1_zh_aos6_priv	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	M5c_aos6fp_u128	total_kib=2553.3	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	C1_zh_aos6_noclear	total_kib=1598.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6c_aos6fp_u128	total_kib=1619.4	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t_cold16	true	C1_zh_aos6_priv	644.283	0.0206	310.4	640.210	0.0133	1.0000	[1.0000,1.0000]	0/9	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t_cold16	true	M5c_aos6fp_u128	637.568	0.0136	313.7	633.353	0.0077	0.9909	[0.9855,1.0078]	7/9	1.0002	[0.9751,1.0129]
+ROW	wikidata	1t_cold16	true	C1_zh_aos6_noclear	645.824	0.0053	309.7	645.178	0.0069	1.0136	[1.0031,1.0188]	1/9	1.0048	[0.9990,1.0205]
+ROW	wikidata	1t_cold16	true	V6c_aos6fp_u128	660.064	0.0353	303.0	653.592	0.0251	1.0240	[1.0131,1.0456]	0/9	1.0245	[1.0037,1.0421]
+=== STAGE 2A-PAR2 DEFAULT (ZERO-HANDOVER WIKIDATA PAR2 COLD64M n=7) ===
+HEAP	C1_zh_aos6_priv	total_kib=2524.2	edges=898.6	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=495.9	tape_only=449.3
+HEAP	M5c_aos6fp_u128	total_kib=2553.3	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	C1_zh_aos6_noclear	total_kib=1538.2	edges=863.8	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=478.5	tape_only=431.9
+HEAP	V6c_aos6fp_u128	total_kib=1619.4	edges=904.7	bands=64.0	spell=96.0	inl=51.0	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	par2	true	C0_ship	426.008	0.0521	469.4	835.011	0.0268	1.2640	[1.2526,1.2940]	0/7	1.2439	[1.2292,1.2695]
+ROW	wikidata	par2	true	C1_zh_aos6_priv	342.340	0.0725	584.2	665.323	0.0245	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	wikidata	par2	true	M5c_aos6fp_u128	340.800	0.0262	586.8	656.525	0.0310	0.9966	[0.9921,0.9987]	6/7	1.0000	[0.9904,1.0156]
+ROW	wikidata	par2	true	C1_zh_aos6_noclear	337.675	0.0159	592.2	658.397	0.0200	0.9860	[0.9777,0.9919]	6/7	0.9864	[0.9281,0.9979]
+ROW	wikidata	par2	true	V6c_aos6fp_u128	340.613	0.0297	587.1	658.083	0.0181	0.9895	[0.9642,1.0004]	5/7	0.9950	[0.9202,1.0257]
+=== STAGE 2B-SHIP-OPEN DEFAULT (SHIPPED OPENCELLS 1W LAZY WIKIDATA COLD64M n=9) ===
+SUMMARY	corpus	mode	cold64m	base=C1_ship_open	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t	true	C1_ship_open	621.269	0.0285	321.9	752.465	0.0400	1.0000	[1.0000,1.0000]	0/9	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t	true	S1_ship_narrow	624.460	0.0867	320.3	747.467	0.0590	0.9819	[0.9663,1.0548]	6/9	0.9785	[0.9549,1.0656]
+ROW	wikidata	1t	true	S1_ship_aos6	597.281	0.0075	334.8	728.968	0.0099	0.9549	[0.9399,0.9848]	9/9	0.9491	[0.9254,0.9837]
+ROW	wikidata	1t	true	S1_ship_aos6fp_u128	615.811	0.0509	324.8	743.699	0.0268	0.9825	[0.9812,1.0195]	7/9	0.9856	[0.9771,1.0057]
+ROW	wikidata	1t	true	S1_ship_aos6fp_lpair	605.369	0.0765	330.4	736.175	0.0447	0.9661	[0.9491,1.0131]	7/9	0.9585	[0.9439,1.0176]

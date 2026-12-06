@@ -1,0 +1,54 @@
+{
+  "purpose": "After run1 observed six bands for two components, recover an explicit dense witness; no additional complexity bound is claimed.",
+  "n": 8,
+  "d": 2,
+  "intervals": [
+    [
+      0,
+      3
+    ],
+    [
+      4,
+      7
+    ]
+  ],
+  "bands": [
+    {
+      "lo": 0,
+      "hi": 1,
+      "shift": 2,
+      "steps": 1
+    },
+    {
+      "lo": 1,
+      "hi": 2,
+      "shift": 4,
+      "steps": 2
+    },
+    {
+      "lo": 2,
+      "hi": 3,
+      "shift": 2,
+      "steps": 1
+    },
+    {
+      "lo": 4,
+      "hi": 5,
+      "shift": 2,
+      "steps": 1
+    },
+    {
+      "lo": 5,
+      "hi": 6,
+      "shift": -4,
+      "steps": 2
+    },
+    {
+      "lo": 6,
+      "hi": 7,
+      "shift": -6,
+      "steps": 1
+    }
+  ],
+  "cpu_seconds": 0.014302999999999993
+}

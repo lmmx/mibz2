@@ -1,0 +1,7 @@
+walk: median total 2212.93 ms (repeats [2212.93, 1807.27, 2279.89, 1675.03, 2461.11, 1710.6, 2352.75]); ratio to walk 1.0000
+rec_d2_d3: median total 754.14 ms (repeats [751.9, 757.7, 754.14, 735.62, 796.88, 742.12, 778.04]); ratio to walk 0.3408
+rec_top1: median total 280.15 ms (repeats [270.09, 288.23, 271.37, 280.27, 284.36, 277.33, 280.15]); ratio to walk 0.1266
+rec_top16: median total 406.61 ms (repeats [377.23, 463.83, 387.69, 446.37, 406.61, 445.07, 406.45]); ratio to walk 0.1837
+walk_fast: median total 906.11 ms (repeats [762.74, 1050.81, 810.65, 1025.44, 877.91, 1003.21, 906.11]); ratio to walk 0.4095
+build_tvector: median total 103.85 ms (repeats [96.89, 105.31, 97.59, 103.85, 103.84, 109.76, 106.93]); ratio to walk 0.0469
+walk control max/min = 1.4693 (valid <= 1.25: false); gate R (rec_d2_d3 <= 0.50 walk): true; sink 731170895

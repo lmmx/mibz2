@@ -35,7 +35,7 @@ A performance change is **accepted** on its CI paired bench when all of these ho
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
    - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` (point estimate, wall time) is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
-   - **More than 10%:** needs Louis's sign-off. The Coordinator may defer or abandon such a change without asking.
+   - **More than 10%:** needs Louis's sign-off (through the claim's `needs_louis`). The integrating author may defer or abandon such a change without asking.
 4. **Memory:** peak RSS grows by no more than 10% on any corpus, or the growth is traded for speed:
    - **Accepted by rule:** more than 10% is accepted when all of these hold:
      - a workstation run on the target machine (C5, paired) shows a primary wall-time gain of at
@@ -48,7 +48,8 @@ A performance change is **accepted** on its CI paired bench when all of these ho
      The PR states the trade: the gain, the growth in percent and in MB, and the run that measured
      both.
    - **Otherwise:** growth beyond 10% needs the PR's own justification for the target machine, and
-     the Coordinator weighs it, as before.
+     the integrating author weighs it, records the reasoning in its delta and PR, and owns the
+     outcome (formerly the Coordinator's duty).
 
    (Louis, 18 November 2026: the 10% line is a trigger for weighing, not a ban. The first case was
    WideLazyCells: 16.2% less wall time for 13.9% more peak RSS at 8 threads, and 12.2% for 15.9%
@@ -118,9 +119,122 @@ See the original readback in #1872 and the owner decision journal.
 The mechanical signal is to be implemented through the existing shared frontier and result-to-release
 projection. It attracts assessment/rescue, not adoption authority, no new launch or reserved role.
 
+### 2b. Experimental ambition is not an adoption veto (owner direction, 2 December 2026)
+
+**Standing production acceptance is §1 and §2, not a participant's additional experimental
+target.** A locally chosen minimum effect, all-cells win, instruction count, CPU-time proxy,
+tighter memory/guard band or exploratory continuation criterion may answer a useful bounded
+research question. It must not silently acquire the authority to reject a useful production
+change that meets the standing policy. Prospectively, register research targets as hypotheses
+or information objectives, not additional production conditions; any genuinely necessary
+stricter production condition must have an explicit applicable owner-approved basis before
+data. Do not invent minimum percentage gains in place of §2's primary wall-time gain beyond
+noise, or require an improvement at every count/build when §2 does not.
+
+**Keep both decisions distinct.** Every historical and new frozen PASS/FAIL/STOP, raw
+measurement, guard and registration remains as recorded (C2). A failure to establish a
+specified minimum magnitude is not evidence of harm, nor a reason to require a different
+implementation. If complete, valid evidence shows a credible useful gain but an auxiliary
+threshold alone prevents continuation/adoption, preserve the exact candidate and evidence
+and proceed by the shortest existing ordinary production-validation/admission route under
+§1–2. A statistically supported primary wall-time gain needs no additional minimum-effect
+proof. A supported primary CPU-time gain, instruction reduction or other credible component
+gain may justify ordinary paired CI/native or, where needed, reviewed target validation;
+it does not by itself satisfy the wall-time acceptance rule. Check all relevant primary,
+secondary, memory, correctness, safety, evidence and exact-head gates. Missing evidence
+is unknown, not a PASS; genuine primary harm or a standing-policy violation retains its
+ordinary disposition. Do not require a noisy unchanged rerun, a second implementation,
+a new approval or a separate owner exception merely for missing the auxiliary target.
+Do not retroactively re-score, waive an actual standing requirement or merge on a local
+diagnostic alone. Use existing claim/continuation and review paths; no extra spend.
+
+Apply this distinction also to preserved historical candidates: use the evidence already
+available to identify exact still-relevant candidates stranded solely by auxiliary targets;
+inspect current source and actual successors, deduplicate and advance the cheapest valid
+route or record a concrete reason to defer. No wholesale reopen or unchanged benchmark
+retries. Extend the existing performance-tradeoff-pressure projection to detect this
+third evidence class (established benefit, unestablished target magnitude, or other
+auxiliary-only veto) using exact-pin structured evidence, rather than a new procedure or
+approval queue. A signal is not acceptance. The existing §2a assessment, hard gates,
+ownership, budget, and independent C6 review where applicable remain binding.
+
+Immediate application: #2313, default-a5a6a-fast-build. The frozen VM clause 3 STOP
+remains: the JCC-32B CPU upper confidence bounds 0.9934 and 0.9840 exceed its local
+0.960 target, but all four primary CPU intervals lie below unity. Owner authorises
+progress of the preserved guarded V2 candidate (6908d990) through ordinary §1–2
+production validation, not repetition of the old VM gate or immediate adoption.
+Resolve the pending owner-decision field through the existing claim/handoff; verify
+current exact candidate/base, V2-specific evidence and all ordinary CI/bench gates.
+No new owner decision is required merely because of the 4% auxiliary target.
+
+Owner clarification, 2 December 2026 (issue #944, comment 7360664519): this is standing authority across all harnesses, not a one-off permission workflow. Do not create or retain `needs_louis` for ordinary production validation/admission already authorised by §1–2 merely because a research target failed. Resolve such stale blockers through normal claim/continuation and review paths; escalate only an actual owner-reserved exception. Preserve frozen verdicts, exact-head checks, holds and release candidate protection.
+
+
+### 2c. Early physical target validation (owner direction, 2 December 2026)
+
+Physical measurement informs the next development decision throughout research and production, before committing to expensive release validation. Prefer the cheapest valid registered comparison; preserve exact build/input pins, balanced units, telemetry, settling and the cumulative budget. Only prospectively divisible experiments may yield at complete measurement boundaries; final qualification still requires its entire registered grid. VM/CI gains are not evidence of many-worker performance on the physical
+target. The v0.5.24 candidate 4806dd53 (#2341, failed gate #2389) reduced text CPU and RSS
+but regressed physical text wall time at 4, 8 and 12 threads; the preceding 54-minute
+recalibration could not rescue that failure.
+
+**Wall time is the decisive performance outcome (owner clarification, 2 December 2026).**
+Lead research handoffs, production assessments and release reports with end-to-end elapsed
+wall time or throughput derived from elapsed wall time, naming machine, corpus, thread
+count, baseline and uncertainty. CPU time (including steal-free CPU), instructions, cache
+simulation and RSS are diagnostic or resource outcomes, not substitutes for elapsed time.
+A CPU-only win is a promising diagnostic, not an established wall-time speedup; explicitly
+label missing wall evidence as unknown. Physical screens must measure paired elapsed wall
+time at representative concurrency, not just CPU time. A credible primary wall regression
+vetoes adoption regardless of CPU or memory savings; preserve the existing §2 secondary
+trade-off rules and memory-gain admission with no primary wall loss. Do not rank or promote
+research as a delivered speedup solely on proxy metrics. Use proxies to explain results
+and select the next experiment, not to override measured elapsed performance.
+
+**Research-to-production transfer is also in scope.** A promising standalone research
+architecture with credible paid end-to-end gains and a material target-transfer risk must
+advance to a bounded physical screen at research handoff, before substantial production
+porting or further optimisation based on presumed transfer. The research author or next
+participant owns the registered recipe, exact ready pin, evidence readback and disposition.
+Do not require a production PR first. Research archive integration may proceed independently;
+it is not a substitute for queueing the screen. Prioritise candidates by useful gain,
+transfer uncertainty and the next engineering decision; do not screen every exploratory
+primitive, failed hypothesis or minor variant. A known guard failure may justify a scoped
+architectural screen, not production acceptance. Reuse compatible evidence at later production
+admission only when the performance inputs and coverage remain applicable.
+
+Immediate applications: #2391 (dense-anchor slab composition) and #2392 (direct MTF/OpenLF).
+Prepare and queue short registered physical comparisons against their matched research
+baselines using existing C5/C6 machinery, with affected primary/guard coverage and explicit
+scope; preserve #2392's known secondary regressions. Do not duplicate a pending adequate run.
+No new owner permission or separate infrastructure project is required.
+
+For a default-path change materially affecting worker working sets, allocation/layout,
+cache traffic, parallel walks, scheduling, dispatch or output assembly, require a bounded
+physical transfer screen before production merge. For other changes record why transfer risk
+is low; ordinary CI remains sufficient. Compatible candidates may share a screen only when
+the exact combined inputs and attribution/repair decision are clear. Reuse applicable exact
+input evidence; do not duplicate an existing adequate target run.
+
+Register before data: exact candidate and base, affected primary corpora, representative
+thread counts (include the affected scaling knee; 4/8/12 are a useful starting grid for
+worker-layout changes), paired protocol, parity, validity, decision and expected duration.
+Aim for 10–15 minutes where feasible, not a universal sample count or a new numerical
+acceptance threshold. Use existing C5/C6 queue and review authority. Screen for credible
+primary wall-time harm; a clear regression blocks integration pending repair or defer.
+Invalid or materially inconclusive evidence is not a pass; choose the smallest justified
+follow-up under the existing rules, not repeated runs to chase a pass. A short screen is
+risk reduction, not proof of equivalence or a replacement for §1–2 or final release gates.
+
+Agents own classification, registration, queueing, readback and disposition. No routine
+owner approval, no new role, no interruption of running jobs, no extra spending authority.
+Keep independent work moving while the screen is pending. Surface exact pins, ETA and
+next action through existing frontier/workstation projections. Implement/reuse a shallow
+paired recipe and regression tests through normal review; do not wait for new tooling if
+an existing reviewed equivalent suffices.
+
 ## 3. Statistical tests
 
-The standing CI paired bench and sign test are pre-approved. A **new** test needs one review (Researcher); the Guardian is involved only on a HOLD. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.
+The standing CI paired bench and sign test are pre-approved. A **new** test needs one review of its statistics by a different agent from its author (formerly the Researcher's); a safety flag (B1/B5–B7) holds only its scope. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.
 
 Prefer designs that are small and exact: paired runs, sign tests, a deterministic route check. Avoid large replicated programmes.
 
@@ -142,12 +256,13 @@ things in its registration, before its data:
 3. **Why cheaper evidence won't do.** Cover the static, deterministic, CI and already-recorded
    evidence.
 
-**Who is accountable:** the **Coordinator**.
-- The Researcher rules on statistical validity, and the Guardian on correctness and safety.
-- The Coordinator decides whether the remaining uncertainty is worth the cost. A registration
-  that satisfies every specialist can still fail this test.
-- When a review round raises an experiment's cost by more than half, the Coordinator re-asks
-  the decision question before accepting the increase.
+**Who is accountable:** the **registration's author** (formerly the Coordinator).
+- Its independent reviewer (RULES O2) advises on statistical validity, and on correctness and
+  safety where B1/B5–B7 apply (those findings bind their scope).
+- The author decides whether the remaining uncertainty is worth the cost, and records why in its
+  delta. A registration that satisfies every reviewer can still fail this test.
+- When a review round raises an experiment's cost by more than half, the author re-asks the
+  decision question before accepting the increase.
 
 **Why this rule exists:** the open port (#630), 19 November 2026.
 - *The first attempt:* its single registered attempt failed four guard point bounds, all on

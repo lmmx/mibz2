@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	Five normalized RLE1 transfer cases compose associatively and determine exact disjoint chunk offsets	README.md; probe.py; results.json	Known chunk order after inverse BWT; pending-run state retained; CRC and BWT validation outside scope
+counterexample	No input-independent bounded synchronization prefix: homogeneous bytes permute the five pending phases forever	README.md; results.json uniform_counterexamples	RLE1 count bytes are interpreted as counts even when equal to the repeated byte
+operation	A supplied homogeneous run has a closed-form transfer using divmod(k+n,5); run transfers compose	probe.py summarize_run; results.json checks.closed_form_runs	Run discovery is charged when the producer does not supply descriptors
+obstruction	Separate summary plus expansion costs about two transitions per encoded byte on the three source-text fixtures; no decoder speed claim	results.json source_byte_census	Structural operation counts only; not primary workload or elapsed-time evidence
