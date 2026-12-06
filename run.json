@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "6401e7a48f0470ac",
   "custody_deadline": "2026-12-06T16:52:55Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: last-column endpoint-induction bands vs first-column top-trigram context-section derived runs, and upstream supply of the first-level derived column without a full LF walk (permutation-product-discovery, diagnostics/mathematics only). 14:59Z checkpoint: both peers running. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:53Z.",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: last-column endpoint-induction bands vs first-column top-trigram context-section derived runs, and upstream supply of the first-level derived column without a full LF walk. Peer contribution #2521 merged 0f615bb69c, hold context-section-band-correspondence released on origin, unpushed_work=false: natively archived. Remaining peer: PR #2524 open (check failure, rust pending), hold induction-band-correspondence live. Native archives=1; verified terminal retirements=0; outstanding custody=1. Custody deadline 2026-12-06T16:53Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:52:55Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T14:59:41Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-06T15:37:32Z"
 }
