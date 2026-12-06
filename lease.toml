@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can a bounded-length periodic min-plus transfer compute the exact finite-horizon shortcut dispatch optimum and first choice without unrolling the requested horizon, including clipped final steps and arbitrary permutation cycles?"
 checkpoint = "research/periodic-shortcut-dispatch"
 base = "f1805cff8d22815067566afd3ba46bfd4bfa1bb5"
-released = false
+released = true
