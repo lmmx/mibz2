@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "Drain 18:09Z: PR #2579 for sibling 6's preserved branch was opened under the owner's account at 18:08:56Z; sent sibling 6 a factual custody note that its reported blocker is answered (no new task). Sibling 5 working. Native archives=4; verified terminal retirements=4; outstanding custody=2",
+  "reason": "Drain 18:11Z: sibling 6 reported #2579 merged as a4107842 and its hold released; verified on GitHub and origin (merged=true, released=true, unpushed_work false). Session still finishing its turn, so not yet archived. Native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": null,
   "started": 6,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "draining",
   "unarchived": null,
-  "updated_at": "2026-12-06T18:09:56Z"
+  "updated_at": "2026-12-06T18:11:27Z"
 }
