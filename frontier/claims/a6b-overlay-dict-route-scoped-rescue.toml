@@ -15,6 +15,8 @@ mechanisms = [
 ]
 needs_louis = ""
 question = """
+**Candidate (consolidation, 6 December 2026: narrowed and retained; the stop test below is unchanged; admission waits for a slot under `max_open_claims`).** The i9-confirmed endpoint of `decoder-composition--a6b-aos6fp-ship-i9` (#2484's `Aos6FastPerCh`, LPAIR form), ported into `src/open/endpoint.rs`: six-word nodes named by arena offset, a register-cached elimination step, a 1 KiB per-byte `u128` dictionary and a 512 B long-word pair cache in place of the 24 KiB zeroed `pairs`/`contents` cache, with `Counts::steps` and the band word counts kept to test and `census` builds. Local evidence: docs/journal/2026-12-06-a6b-aos6-perch-port/ (3.3% fewer instructions at one lazy worker on Wikidata; endpoint 0.79x; exact). It is a distinct candidate from #1795's rebase named below, which stays an alternative. The physical question is the stop test's, on this candidate.
+
 `a6b-overlay-dict-rescue` (PR #1795 at `2a9ba07b`) STOPped on the physical i9 (`origin/evidence 811ca233`, run-20261130T150015Z, delta `2026-11-30-a6b-overlay-dict-readback.md`). That STOP stands under C2; #1795's registration is never re-run unchanged.
 
 Every speed and RSS bar passed (lazy wikidata/1 wall `0.9609 [0.9486, 0.9734]`, mibz2 wikidata/6 `0.9659`, /8 CPU `0.9709`, /4 `0.9667`, /10 `0.9818`; RSS worst GM `1.0053`). It failed only rule 3's flat `<= 1.010` point bar on three of twelve guard cells (`runs/8 1.0102`, `pattern/1 1.0139`, `onebyte/8 1.0106`, every CI straddling 1). A route census of the scale-4 guards at the PR head records **0** Open-kernel blocks on all six (`examples/census --features census`; positive control, synthetic JSON 18/18), so the candidate's code never runs there. This is the second A6b adoption run in two days lost to a point bar narrower than the i9 null on cells the change cannot reach (the first, #1328, on RSS).
@@ -36,6 +38,8 @@ done_when = """
 A rebased, gate-1-clean PR on `src/open/endpoint.rs` and `src/open.rs` merged after an independent C6 review and a PASS on the physical i9, with delta and ledger row; or a scoped STOP row.
 """
 premises = [
+  "research/composition-probes/a6b-aos6fp-ship-i9/README.md",
+  "docs/journal/2026-12-06-a6b-aos6-perch-port/README.md",
   "frontier/deltas/2026-11-30-a6b-overlay-dict-readback.md",
   "docs/journal/2026-11-30-a6b-overlay-dict-rescue/registration.md",
   "docs/notebook/2026-11-28-rss-bound-calibration.md",

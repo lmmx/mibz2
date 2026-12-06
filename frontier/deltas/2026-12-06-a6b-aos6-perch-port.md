@@ -1,0 +1,11 @@
+claim: a6b-overlay-dict-route-scoped-rescue
+by: claude-code
+outcome: partial
+evidence: docs/journal/2026-12-06-a6b-aos6-perch-port/README.md; docs/journal/2026-12-06-a6b-aos6-perch-port/callgrind.txt; research/composition-probes/a6b-aos6fp-ship-i9/README.md (i9 evidence 911ef7d2)
+
+**What was asked:** take one. The brief's recovery items were held or owner-gated (#2253 overlaps a live hold; #2291 is held; #2482 waits on `needs_louis`), so I took the next step the i9 probe `decoder-composition--a6b-aos6fp-ship-i9` named: port its confirmed A6b endpoint into shipped `OpenCells` under this claim.
+**Consolidation decision:** narrow and retain. The question now names this candidate; the stop test is unchanged (#1795's speed and calibrated-RSS rules, the route-scoped guard rule, one independent C6 review before queueing). Admission waits: master already has 12 open claims against `max_open_claims = 12`, so the claim stays `idea` with the implementation PR handed off against it.
+**What I found:** a literal port first kept the probe's layout and dictionary but cost *more* instructions than shipped (+0.3%): per-field bounds checks and a multiply on every node access. Naming nodes by arena offset (one add and one check a node, no `as_chunks_mut`, which needs Rust 1.88 against `rust-version` 1.80), re-reading only the node a step moved, and counting steps and band words only in the builds that read them brought it to 3.3% fewer instructions at one lazy worker on Wikidata (endpoint 668 M to 529 M; probe engine 680 M to 516 M against its own `Narrow` copy). L1 write misses rise 14% from the six-word nodes, as in the probe; last-level misses are flat. Exact on every bench corpus, 311 tests, all-features clippy, 19,888 fuzz cases clean. VM wall time cannot resolve the effect.
+**What's next:** once a slot frees, `admit` this claim; then its registration on the i9 for this candidate: #1795's harness re-pinned (base, codegen identity of `Elim::eliminate` vs `induced_with::<Narrow>`), rule 3 route-scoped with the census archived, one independent review, queue. The bars (0.970 lazy at 1 worker, 0.980 at 6, 0.975 CPU at 8) make it a real test of a roughly 2-3% expected effect.
+**Incidents:** none
+**Utility:** 3 | a production-shaped port of the one A6b endpoint already confirmed on the i9, with the instruction gap to the probe engine closed to 92%.

@@ -1,0 +1,24 @@
+# valgrind --tool=callgrind --cache-sim=yes --LL=2097152,16,64, ab child mibz2-workers-lazy 1 corpora/wikidata.bz2 (sha256 82f65ace...), Rust 1.99.1, release profile; base = origin/master 12177e9b, candidate = this PR's head
+## base
+Collected : 4215142705 1276558971 800370947 217679 57806234 16063300 184765 3986014 7750983
+I   refs:      4,215,142,705
+I1  misses:          217,679
+LLi misses:          184,765
+D   refs:      2,076,929,918  (1,276,558,971 rd + 800,370,947 wr)
+D1  misses:       73,869,534  (   57,806,234 rd +  16,063,300 wr)
+LLd misses:       11,736,997  (    3,986,014 rd +   7,750,983 wr)
+LL refs:          74,087,213  (   58,023,913 rd +  16,063,300 wr)
+LL misses:        11,921,762  (    4,170,779 rd +   7,750,983 wr)
+668,093,272 (15.85%) 123,810,450 ( 9.70%) 85,209,289 (10.65%) 3,519,871 ( 6.09%) 1,809,811 (11.27%) 2,600 ( 0.07%) 766,513 ( 9.89%)  => src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> (233x)
+## final
+Collected : 4076014533 1240301571 783829583 208711 56815028 18283531 179394 3945245 7773091
+I   refs:      4,076,014,533
+I1  misses:          208,711
+LLi misses:          179,394
+D   refs:      2,024,131,154  (1,240,301,571 rd + 783,829,583 wr)
+D1  misses:       75,098,559  (   56,815,028 rd +  18,283,531 wr)
+LLd misses:       11,718,336  (    3,945,245 rd +   7,773,091 wr)
+LL refs:          75,307,270  (   57,023,739 rd +  18,283,531 wr)
+LL misses:        11,897,730  (    4,124,639 rd +   7,773,091 wr)
+528,964,792 (12.98%) 87,552,509 ( 7.06%) 68,668,264 ( 8.76%) 2,552,106 ( 4.49%) 4,019,240 (21.98%) 1,384 ( 0.04%) 919,538 (11.83%)  => src/open/endpoint.rs:<mibz2::open::Kernel>::induced (233x)
+281,144,608 ( 6.90%) 37,071,187 ( 2.99%) 38,529,414 ( 4.92%) 475,453 ( 0.84%) 2,270,256 (12.42%) 0          271,652 ( 3.49%)  => src/open/endpoint.rs:<mibz2::open::endpoint::Elim>::eliminate::<false> (233x)
