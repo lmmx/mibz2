@@ -9,3 +9,6 @@ key = "dense-anchor-crossover--read-physical"
 next = "verify bundle SHA-256 at its evidence commit, score crossover.json under docs/journal/2026-12-03-dense-anchor-crossover.md (full curve, INVALID cells, effective workers) and record whether a minimal guarded production port is justified"
 priority = 1
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "a30ac9227369"
+waiter_until = 1796577175
