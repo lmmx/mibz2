@@ -11,4 +11,4 @@ question = "(1) Why do endpoint-induction bands from L-runs on a first-column co
 draws_on = ["d76065b846e0c958879b6e7207402c91e1686f56:research/permutation-constructor-probes/derived-column-rle-constructor/INVESTIGATION.md", "research/permutation-product-probes/derived-column-routing/INVESTIGATION.md@2c6e22304109676de13231a186702eb2cc798a1d"]
 checkpoint = "research/induction-band-correspondence"
 base = "2c6e22304109676de13231a186702eb2cc798a1d"
-released = false
+released = true
