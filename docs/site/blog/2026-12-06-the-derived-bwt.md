@@ -311,6 +311,8 @@ for bzip2's exact conventions: blocks that repeat a shorter text, sorts of sever
 the row that marks where the text starts. They were proved and checked exhaustively on small
 alphabets. The first derived column is the one that has to come from the whole block.
 
+[Derived BWTs compose into a tree of contexts](2026-12-06-derived-bwts-compose.md) works these results through on the same example.
+
 ---
 
 **Sources:**
