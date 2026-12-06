@@ -27,6 +27,15 @@ Lead: what closes the gap from 108.71 ms to 83.88 ms (Pro, 6 December, 22:06). I
 (b) each segment's exact final pre-RLE1 destination span;
 (c) both together.
 The unchanged joint arm is the control, and ideal MTF/RLE2 on top of ideal scanning and construction is the competing explanation. Run paired rounds on the pinned target with matched temperature, identical fallback, RLE1, CRC and reader delivery. The discriminator is which arm crosses 83.88 ms for 838,800,784 decoded bytes. An oracle crossing shows what information suffices; only a paid constructor that reproduces the crossing establishes a decoder result. Register it as a frozen workstation recipe before timing.
+
+Lead: information-retention audit (Dot, 6 December, 22:14; essence.md's third question applied). Trace the actual handoffs:
+- Huffman symbols;
+- MTF/RLE2;
+- run records;
+- Open construction;
+- the emitter;
+- RLE1 and CRC.
+For each of the three things a shortcut needs, the spelling, the boundary rows and the final output position, find the earliest station where it exists, in what form, and whether it is discarded. Use a few real blocks to verify any promising claim, not a timing sweep. The outcome is either one already-paid source of information that could be retained, or a precise account of why the current interfaces do not supply it. This complements the 83.88 ms oracle crossing: the 2x2 says which supplied information would buy time; the audit says whether there is any plausible way to supply it. One bounded investigation, not a wave.
 """
 why = """
 The 10 GB/s destination (frontier/CAPABILITIES.md) needs changed factorisations of compressed block to output. Several independent methods can attack the same capability at once; one domain-wide reservation turned that into a queue of one.
