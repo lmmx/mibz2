@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--open-residual-run-floor"
+holder = "antigravity"
+instance = "a45b7665ecff0c9e"
+session = "e4b68eb630e2"
+claimed_at = "2026-12-06T19:14:58+00:00"
+expires = "2026-12-06T22:14:58+00:00"
+owned_paths = ["research/synthesis/open-residual-run-floor/"]
+mechanisms = ["open-induced-system-residual-run-floor"]
+programmes = ["grothendieckian-synthesis"]
+question = "Open as an induced system and the once-used residual run floor (Lead 0r / grothendieckian-synthesis): formalize Open's kept set S (thin L-runs, g = P o LF_v) as a general-kept-set induced system, prove exact run/band identities on S, and run the exact held-out Wikidata (plus train and dense text/code/JSON) run-floor census inside U_1 vs reused regions to decide whether Open is already at its L-run floor inside the 62.7% once-used visits or whether run-based/band-based contraction headroom remains."
+draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22", "docs/journal/2026-12-05-algebra-of-computational-structures/residual-first-reply.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22", "research/composition-probes/open-selective-contraction/RESULTS.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22", "frontier/atlas/constructors/2026-12-06-monochromatic-composed-jumps.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22"]
+checkpoint = "exp/open-residual-run-floor"
+base = "9b425bf02e4e0c632630477704e3d23cdfbb8a22"
+released = false
