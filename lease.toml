@@ -1,0 +1,10 @@
+id = "prt-startup-failure"
+holder = "claude-code"
+instance = "8d6256ba3f045629"
+session = "2c614f6955a7"
+claimed_at = "2026-12-06T16:01:16+00:00"
+expires = "2026-12-06T19:01:16+00:00"
+owned_paths = [".github/workflows/frontier.yml"]
+mechanisms = ["frontier-workflow-triggers"]
+base = "72d51eab1e09833c15f88944542c9595c33b66c2"
+released = false
