@@ -630,6 +630,73 @@ mod tests {
         }
     }
 
+    /// In-test port of `data/malformed/craft_runs.py`: one level-1 block over the alphabet
+    /// {RUNA, RUNB, MTF1, EOB} (all code lengths 2; used bytes 'a', 'b'), deliberately wrong CRCs.
+    fn craft_block(syms: &[u8]) -> Vec<u8> {
+        let mut bits: Vec<bool> = Vec::new();
+        let mut put = |v: u64, n: u32| {
+            for i in (0..n).rev() {
+                bits.push((v >> i) & 1 == 1);
+            }
+        };
+        put(0x425a_6831, 32);
+        put(0x3141_5926_5359, 48);
+        put(0xdead_beef, 32);
+        put(0, 1);
+        put(0, 24);
+        put(0x8000 >> 6, 16);
+        put((1 << 14) | (1 << 13), 16);
+        let n_sel = syms.len().div_ceil(50) as u64;
+        put(2, 3);
+        put(n_sel, 15);
+        for _ in 0..n_sel {
+            put(0, 1);
+        }
+        for _ in 0..2 {
+            put(2, 5);
+            for _ in 0..4 {
+                put(0, 1);
+            }
+        }
+        for &s in syms {
+            put(s as u64, 2);
+        }
+        put(0x1772_4538_5090, 48);
+        put(0, 32);
+        bits.chunks(8)
+            .map(|c| c.iter().enumerate().fold(0u8, |b, (i, &x)| b | ((x as u8) << (7 - i))))
+            .collect()
+    }
+
+    /// Over-long (30-symbol) runs swept across the promoted direct path's chunk seams, so the
+    /// run is carried into the next chunk's lead (`total_lead_syms` bound) at some offsets and
+    /// split across bitmap words at others. Shipped refuses each with `RunTooLong`.
+    #[test]
+    fn crafted_overlong_run_seam_sweep_all_direct_arms() {
+        const RUNA: u8 = 0;
+        const MTF1: u8 = 2;
+        const EOB: u8 = 3;
+        let dm_arms: Vec<_> = REGISTERED_ARMS.iter().filter(|(_, c)| c.direct_mtf).collect();
+        for at in (3_900..4_300).step_by(9).chain((7_900..8_400).step_by(9)) {
+            let mut syms = Vec::with_capacity(at + 40);
+            while syms.len() < at {
+                syms.push(MTF1);
+                syms.extend_from_slice(&[RUNA; 5]);
+            }
+            syms.push(MTF1);
+            syms.extend_from_slice(&[RUNA; 30]);
+            syms.extend_from_slice(&[MTF1, EOB]);
+            let bytes = craft_block(&syms);
+            let label = format!("seam_sweep_{at}");
+            let want = mibz2::decode(&bytes).expect_err(&label).kind;
+            assert_eq!(want, mibz2::ErrorKind::RunTooLong, "{label}: shipped");
+            for &&(arm_name, scfg) in &dm_arms {
+                let got = decode_seq(&bytes, BlockEngine::Stack(scfg)).expect_err(&label);
+                assert_eq!(want, got, "{label}: seq {arm_name}");
+            }
+        }
+    }
+
     #[test]
     fn malformed_errorkind_parity_all_thirteen_cases() {
         // Every registered arm (final winner `S_DMTF_DW8_U32_L16` included).
