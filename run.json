@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custodian": "b5560a84878ef05c",
   "custody_deadline": "2026-12-07T00:05:48Z",
   "mode": "swarm",
-  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first). 22:50Z checkpoint: 2 running, 1 idle awaiting CI without departure statement. Native archives=5; verified terminal retirements=0; outstanding custody=3. Next check ~22:56Z; deadline 00:05:48Z.",
+  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first). 22:57Z checkpoint: 6 natively archived (adds #2490 merged 17d7176d after independent Miri/native B5 review; hold released). Remaining 2: #2386 sanitiser runs (running), #2438 branch idle awaiting CI. Native archives=6; verified terminal retirements=0; outstanding custody=2. Next check ~23:02Z; deadline 00:05:48Z.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T22:05:48Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-06T22:50:53Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-06T22:56:52Z"
 }
