@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate the completed absorbing multi-anchor / L1-lean slab walk dissection (PR #2383) under the ordinary gates; no new measurement."
 checkpoint = "research/absorbing-multi-anchor-walk"
 base = "3446fede9e3c0dfb313b4e32cc39ddc9d61e1922"
-released = false
+released = true
