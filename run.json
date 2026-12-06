@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 5,
   "attempts": 0,
   "blocked": null,
   "custodian": "3c187559f5ee07ed",
   "custody_deadline": "2026-12-06T20:34:39Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Pref swarm, owner bound 12; shared soft preference: clearing the integration and incident backlog (PR obstructions, then unreviewed incidents, then stale run records). 12 created 18:35Z, 7 started, 5 start-refused for the account concurrency limit (peers 8-12, never ran, no work, natively archived); stopped launching, no refill or successor. Native archives=5 (refused starts); verified terminal retirements=0; outstanding custody=7. Custody bound 20:34Z.",
   "requested": 12,
-  "started": null,
+  "started": 7,
   "started_at": "2026-12-06T18:34:39Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T18:34:39Z"
+  "state": "active",
+  "unarchived": 7,
+  "updated_at": "2026-12-06T18:35:46Z"
 }
