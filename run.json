@@ -5,11 +5,11 @@
   "custodian": "6401e7a48f0470ac",
   "custody_deadline": "2026-12-06T16:52:55Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: last-column endpoint-induction bands vs first-column top-trigram context-section derived runs (correspondence proof/counterexample) and upstream MTF/Huffman/Open-band supply of the first-level derived column without a full LF walk, priced against a walk; under permutation-product-discovery, diagnostics and mathematics only. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:53Z.",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: last-column endpoint-induction bands vs first-column top-trigram context-section derived runs, and upstream supply of the first-level derived column without a full LF walk (permutation-product-discovery, diagnostics/mathematics only). 14:59Z checkpoint: both peers running. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:53Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:52:55Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T14:53:23Z"
+  "updated_at": "2026-12-06T14:59:41Z"
 }
