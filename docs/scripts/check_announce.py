@@ -6,6 +6,10 @@ sources, independently of the page's script:
 
     <kind emoji> mibz2 blog ⠶ <the card's title> <site_url>blog/<slug>/
 
+    ➳ <the card's dek>
+
+(the blank line and dek only when the card has a dek)
+
 where the emoji is the post's kind, from its card's label through social_cards.py's KINDS (💡 a
 result, 🧩 a synthesis, 🔬 research in progress, ❓ an open question, 🧭 meta; 📣 for an unknown
 label), and the card is the post's `<a class="post-card" href="<slug>.md">` in
@@ -51,16 +55,20 @@ INDEX_MD = ROOT / "docs/site/blog/index.md"
 PREFIX = " mibz2 blog ⠶ "
 EMOJI = {"result": "💡", "synthesis": "🧩", "progress": "🔬", "question": "❓", "meta": "🧭"}
 FALLBACK = "📣"
+SAMPLE_SLUG = "2026-12-06-the-derived-bwt"
 SAMPLE = (
-    "💡 mibz2 blog ⠶ The decoder's true floor and the limits of a pooled scan "
-    "https://lmmx.github.io/mibz2/blog/2026-11-26-true-floor-and-pooled-scan/"
+    "💡 mibz2 blog ⠶ The derived BWT: a block's return words form a BWT of their own "
+    "https://lmmx.github.io/mibz2/blog/2026-12-06-the-derived-bwt/\n\n"
+    "➳ The words between successive occurrences of a string form a shorter text whose BWT "
+    "sits inside the original, so a return table can store runs instead of edges."
 )
 LABEL = "Copy announcement"
 
 CARD = re.compile(
     r'<a class="post-card" href="(?P<href>[^"]+)\.md"[^>]*>.*?'
     r'<span class="post-card-date">(?P<date>.*?)</span>.*?'
-    r'<span class="post-card-title">(?P<title>.*?)</span>',
+    r'<span class="post-card-title">(?P<title>.*?)</span>'
+    r'(?:<span class="post-card-dek">(?P<dek>.*?)</span>)?',
     re.S,
 )
 
@@ -73,7 +81,9 @@ def expected() -> dict[str, str]:
         title = html.unescape(re.sub(r"<[^>]+>", "", m["title"])).strip()
         label = html.unescape(m["date"]).split("·")[-1].strip()
         emoji = EMOJI.get(KINDS.get(label, ""), FALLBACK)
-        out[m["href"]] = f"{emoji}{PREFIX}{title} {site_url}blog/{m['href']}/"
+        line = f"{emoji}{PREFIX}{title} {site_url}blog/{m['href']}/"
+        dek = html.unescape(re.sub(r"<[^>]+>", "", m["dek"] or "")).strip()
+        out[m["href"]] = f"{line}\n\n➳ {dek}" if dek else line
     return out
 
 
@@ -122,7 +132,7 @@ def main() -> int:
         if not ok:
             problems.append(what)
 
-    check(want.get("2026-11-26-true-floor-and-pooled-scan") == SAMPLE, "the sample line differs")
+    check(want.get(SAMPLE_SLUG) == SAMPLE, "the sample line differs")
     check(len(want) >= 40, f"only {len(want)} cards parsed from the index")
 
     httpd, base = serve(site)
