@@ -5,11 +5,11 @@
   "custodian": "c8cc1e703ae41a32",
   "custody_deadline": "2026-12-07T00:18:50Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). 22:31Z checkpoint: both peers idle mid-contribution awaiting CI on their own continuations (not departed, not archivable). Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check ~22:37Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
+  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). 22:37Z checkpoint: peer 1 idle mid-contribution awaiting CI/peer reply; peer 2 running (#2606 merged, queue row in progress). Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check ~22:43Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T22:18:50Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T22:31:57Z"
+  "updated_at": "2026-12-06T22:37:58Z"
 }
