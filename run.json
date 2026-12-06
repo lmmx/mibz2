@@ -5,11 +5,11 @@
   "custodian": "799bfef76589b73e",
   "custody_deadline": "2026-12-06T23:56:27Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 1. Shared preference: interval-cut cut-position census in grothendieckian-synthesis under its guards; emitter consumer test only on a census-chosen cut. Started 1, refused 0. Native archives=0; verified terminal retirements=0; outstanding custody=1. One-off custody wakeup armed ~5 min; deadline 23:56:27Z.",
+  "reason": "22:02Z checkpoint: peer running (census branch in progress). Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:08Z; deadline 23:56:27Z.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T21:56:27Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T21:56:41Z"
+  "updated_at": "2026-12-06T22:02:46Z"
 }
