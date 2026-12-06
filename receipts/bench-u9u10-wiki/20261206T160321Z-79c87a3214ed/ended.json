@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-u9u10-wiki/20261206T160321Z-79c87a3214ed",
+ "ended_at": "2026-12-06T16:29:16Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u9u10-wiki-20261206T162659Z.log",
+ "outcome": "passed",
+ "pin": "79c87a3214edadced5a6e0ce80297e36c86ac48f",
+ "recipe": "bench-u9u10-wiki",
+ "schema": 1,
+ "started_at": "2026-12-06T16:03:21Z"
+}
