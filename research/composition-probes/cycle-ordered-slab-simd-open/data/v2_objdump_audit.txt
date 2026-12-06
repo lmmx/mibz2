@@ -1,0 +1,15 @@
+--- chase_batch::<8> ---
+0000000000094640 <cycle_ordered_slab_simd_open::open_core::cycle_tape::chase_batch::<8>>:
+  insns=208 rsp_refs=43 vzeroupper=0 calls=7
+--- chase_batch::<12> ---
+00000000000954a0 <cycle_ordered_slab_simd_open::open_core::cycle_tape::chase_batch::<12>>:
+  insns=335 rsp_refs=83 vzeroupper=0 calls=11
+--- spell_cycle_fused::<16384> ---
+00000000000969a0 <cycle_ordered_slab_simd_open::open_core::cycle_tape::spell_cycle_fused::<16384>>:
+  insns=505 rsp_refs=144 vzeroupper=0 calls=16
+--- flush_slab_simd ---
+00000000000b2680 <cycle_ordered_slab_simd_open::open_core::cycle_tape::flush_slab_simd>:
+  insns=214 rsp_refs=30 vzeroupper=0 calls=13
+--- Walk<4096, 16>>::run::<4> ---
+000000000006f000 <<cycle_ordered_slab_simd_open::open_core::lanes::Walk<4096, 16>>::run::<4>>:
+  insns=573 rsp_refs=128 vzeroupper=0 calls=16

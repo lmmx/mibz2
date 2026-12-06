@@ -1,0 +1,50 @@
+Loaded wikidata Open blocks: total=233 (train=117, heldout=116)
+
+=== wikidata_heldout [WARM] (116 blks, 104.40 MB, r/n=0.0719) | ctrl spread=1.221 (VALID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00   259.76   259.76 [ 255.85.. 312.41]   1.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00   375.13   375.13 [ 363.61.. 438.05]   1.444x    SLOW     0.00     0.00
+v4_aos_m4_d4_l8          907.68   727.76  1635.61 [1506.65..2635.31]   6.297x    SLOW   191.91    20.46
+v4_aos_m8_d0_l8         1054.51   722.66  1760.57 [1705.54..2414.17]   6.778x    SLOW   237.73    20.46
+v5_u64_m8_d8_l4         1319.83   365.81  1684.89 [1603.54..2286.01]   6.486x    SLOW   245.59    21.48
+v4_aos_m16_d4_l8        2715.52   399.14  3118.65 [2890.14..5768.46]  12.006x    SLOW   705.84    60.71
+
+=== wikidata_heldout [COLD_64M] (116 blks, 104.40 MB, r/n=0.0719) | ctrl spread=1.088 (VALID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00   259.54   259.54 [ 254.79.. 277.09]   1.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00   374.76   374.76 [ 362.72.. 413.07]   1.444x    SLOW     0.00     0.00
+v4_aos_m4_d4_l8          850.42   711.34  1562.56 [1533.34..2396.32]   6.021x    SLOW   191.91    20.46
+v4_aos_m8_d0_l8         1047.32   739.05  1801.03 [1702.09..2190.88]   6.939x    SLOW   237.73    20.46
+v5_u64_m8_d8_l4         1282.42   379.91  1659.07 [1640.13..1807.53]   6.392x    SLOW   245.59    21.48
+v4_aos_m16_d4_l8        2787.63   429.69  3253.39 [2746.59..5116.80]  12.535x    SLOW   705.84    60.71
+
+=== docs_md [WARM] (14 blks, 11.99 MB, r/n=0.3993) | ctrl spread=1.116 (VALID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00    51.90    51.90 [  50.03..  55.84]   1.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00    51.96    51.96 [  47.76..  55.84]   1.001x    OVLP     0.00     0.00
+v5_gated_u64_m8_d8_l8      0.00    51.93    51.95 [  51.90..  55.93]   1.001x    OVLP     0.00     0.00
+
+=== src_rs [WARM] (2 blks, 1.55 MB, r/n=0.2889) | ctrl spread=2.284 (VOID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00     8.00     8.00 [   3.97..   9.07]   1.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00     7.68     7.68 [   4.00..   9.36]   0.959x    OVLP     0.00     0.00
+v5_gated_u64_m8_d8_l8      0.00     6.06     6.06 [   3.54..   7.99]   0.757x    OVLP     0.00     0.00
+
+=== guard_runs [WARM] (1 blks, 0.50 MB, r/n=0.0000) | ctrl spread=inf (VOID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00     0.00     0.00 [   0.00..   0.00]   0.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00     0.00     0.00 [   0.00..   0.00]   0.000x    OVLP     0.00     0.00
+v5_gated_u64_m8_d8_l8      0.00     0.00     0.00 [   0.00..   4.00]   0.000x    OVLP     0.00     1.00
+
+=== guard_random [WARM] (1 blks, 0.80 MB, r/n=0.9920) | ctrl spread=1.102 (VALID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00     4.00     4.00 [   3.63..   4.00]   1.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00     4.00     4.00 [   0.00..   4.00]   1.000x    OVLP     0.00     0.00
+v5_gated_u64_m8_d8_l8      0.00     4.00     4.00 [   0.00..   5.65]   0.999x    OVLP     0.00     0.00
+
+=== guard_periodic [WARM] (1 blks, 0.80 MB, r/n=0.0001) | ctrl spread=inf (VOID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00     0.00     0.00 [   0.00..   2.77]   0.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00     1.25     1.25 [   0.00..   4.03]   0.000x    OVLP     0.00     0.00
+v5_gated_u64_m8_d8_l8      0.00     0.00     0.00 [   0.00..   0.00]   0.000x    OVLP     0.00     1.01
+wrote raw TSV to data/confirm_base.tsv

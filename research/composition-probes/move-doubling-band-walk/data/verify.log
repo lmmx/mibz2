@@ -1,0 +1,8 @@
+VERIFY PASS: wikidata   blocks=431 open=233 runs=383 (12/12 arms bit-exact)
+VERIFY PASS: text       blocks= 15 open= 15 runs= 15 (12/12 arms bit-exact)
+VERIFY PASS: random     blocks=  9 open=  0 runs=  0 (12/12 arms bit-exact)
+VERIFY PASS: records    blocks= 11 open=  0 runs=  0 (12/12 arms bit-exact)
+VERIFY PASS: runs       blocks=  1 open=  1 runs=  1 (12/12 arms bit-exact)
+VERIFY PASS: pattern    blocks= 22 open= 22 runs= 22 (12/12 arms bit-exact)
+VERIFY PASS: onebyte    blocks=  1 open=  1 runs=  1 (12/12 arms bit-exact)
+ALL VERIFY PASS: total_blocks=490 total_open=272

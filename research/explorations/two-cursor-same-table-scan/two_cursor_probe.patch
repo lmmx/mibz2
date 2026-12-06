@@ -1,0 +1,590 @@
+diff --git a/src/block.rs b/src/block.rs
+index 6ce51719d2..9d99c0a6a8 100644
+--- a/src/block.rs
++++ b/src/block.rs
+@@ -424,6 +424,13 @@ fn read_lengths(r: &mut Reg, data: &[u8], lens: &mut [u8]) -> Result<(), ErrorKi
+     Ok(())
+ }
+ 
++#[cfg(test)]
++thread_local! {
++    /// (two-cursor research probe) the last block's data-start state, runs and tables
++    pub(crate) static PROBE: std::cell::RefCell<Option<(Reg, Vec<(u8, u16)>, Vec<Huff>)>> =
++        const { std::cell::RefCell::new(None) };
++}
++
+ /// The next item of a stream of level `level` (1-9) from `br`, at a block header or the
+ /// stream's end: a block's header and its symbols (into `syms`, reused), or the end and
+ /// its CRC. A block found to run past the input (`br.overran()`) is the caller's to judge.
+@@ -523,6 +530,10 @@ pub fn read_item_with_scratch(
+     } else {
+         syms.clear();
+     }
++    #[cfg(test)]
++    PROBE.with(|c| {
++        *c.borrow_mut() = Some((r, scratch.runs[..n_runs].to_vec(), scratch.tables.to_vec()))
++    });
+     let (res, r) = decode_runs(
+         &scratch.tables,
+         &scratch.runs[..n_runs],
+diff --git a/src/huff.rs b/src/huff.rs
+index fee86528da..45efbe72f6 100644
+--- a/src/huff.rs
++++ b/src/huff.rs
+@@ -108,6 +108,7 @@ impl Patches {
+     }
+ }
+ 
++#[derive(Clone)]
+ pub(crate) struct Huff {
+     pub(crate) lut: [u32; LUT_LEN],
+     sub_lut: [u16; SUB_CAP],
+@@ -147,6 +148,9 @@ impl Default for Huff {
+ #[inline(always)]
+ fn cold() {}
+ 
++#[cfg(test)]
++mod two_cursor_probe;
++
+ impl Huff {
+     #[cfg(test)]
+     pub(crate) fn new(lens: &[u8]) -> Huff {
+diff --git a/src/huff/two_cursor_probe.rs b/src/huff/two_cursor_probe.rs
+new file mode 100644
+index 0000000000..3392eb63de
+--- /dev/null
++++ b/src/huff/two_cursor_probe.rs
+@@ -0,0 +1,533 @@
++//! Research probe (branch-only, test-only): one vs two interleaved Huffman cursors over a
++//! block's coalesced same-table selector runs, with the shipped root LUT and step.
++//!
++//! Cursor A decodes a run from its start. Cursor B starts at bit `m` = run start + (n/2) x
++//! the table's Kraft expected code length (computable from the header alone), possibly in
++//! the middle of a codeword, and records the bit position and its own symbol count before
++//! each lookup. A, once past `m`, checks whether it stands on one of B's recorded lookup
++//! starts; there the two cursors' futures coincide, so B's symbols from that record on are
++//! the run's symbols from A's count on (the index is learned exactly). B then finishes the
++//! run alone; an overshoot past the run's end is cut at the exact symbol by re-decoding the
++//! last lookup's symbols one at a time. If they never meet, B's work is discarded.
++//!
++//! `TWO_CURSOR_FILE=wikidata.bz2 cargo test --release --lib two_cursor -- --ignored --nocapture`
++
++use super::{Huff, CNT_SH, LUT_BITS, SYM1};
++use crate::bits::{Bits, Reg};
++use crate::block::{read_item_with_scratch, Item, ScanScratch, PROBE};
++use std::hint::black_box;
++use std::time::Instant;
++
++struct Block {
++    start: Reg,
++    runs: Vec<(u8, u16)>,
++    tables: Vec<Huff>,
++    exp_len: Vec<f64>,
++    syms: Vec<u16>,
++}
++
++/// A symbol staged as a byte; symbols above 255 (MTF 256, EOB) kept on the side
++struct Out {
++    b: Vec<u8>,
++    k: usize,
++    big: Vec<(u32, u16)>,
++    /// the run's symbols widened to `u16` (the scanner's existing chunk -> `syms` flush)
++    w: Vec<u16>,
++}
++
++#[inline(always)]
++fn widen(dst: &mut [u16], src: &[u8]) {
++    for (d, &s) in dst.iter_mut().zip(src) {
++        *d = s as u16;
++    }
++}
++
++#[inline(always)]
++fn slow(t: &Huff, e: u32, r: &mut Reg, data: &[u8], b: &mut [u8], k: &mut usize, big: &mut Vec<(u32, u16)>) -> Result<u16, ()> {
++    let (s, after) = t.decode_entry_slow(e, *r, data);
++    *r = after;
++    let s = s.map_err(|_| ())?;
++    b[*k] = s as u8;
++    if s > 255 {
++        big.push((*k as u32, s));
++    }
++    *k += 1;
++    Ok(s)
++}
++
++/// One lookup (the shipped step): the symbols, or the slow path's one
++#[inline(always)]
++fn step(t: &Huff, r: &mut Reg, data: &[u8], b: &mut [u8], k: &mut usize, big: &mut Vec<(u32, u16)>) -> Result<u16, ()> {
++    let e = t.lut[r.peek_live(LUT_BITS) as usize];
++    let c = (e >> CNT_SH) as usize;
++    if c != 0 {
++        r.skip_short_shl_low4(e);
++        b[*k..*k + 4].copy_from_slice(&(e >> SYM1).to_le_bytes());
++        *k += c;
++        Ok(0)
++    } else {
++        super::cold();
++        slow(t, e, r, data, b, k, big)
++    }
++}
++
++/// One symbol at a time (the run's last few, exactly)
++#[inline(always)]
++fn single(t: &Huff, r: &mut Reg, data: &[u8], b: &mut [u8], k: &mut usize, big: &mut Vec<(u32, u16)>) -> u16 {
++    let e = t.lut[r.peek(data, LUT_BITS) as usize];
++    if (e >> CNT_SH) != 0 {
++        let s = (e >> SYM1) & 0xff;
++        r.skip_short(t.sym_len[s as usize] as u32);
++        b[*k] = s as u8;
++        *k += 1;
++        s as u16
++    } else {
++        slow(t, e, r, data, b, k, big).unwrap()
++    }
++}
++
++/// A run of exactly `n` symbols (or to the EOB if `last`) by one cursor
++#[inline(always)]
++fn one(t: &Huff, r: &mut Reg, data: &[u8], o: &mut Out, n: usize, last: bool, eob: u16) {
++    let mut k = o.k;
++    let mut rr = *r;
++    let b = &mut o.b[..];
++    let big = &mut o.big;
++    let end = k + n;
++    'done: {
++        while end - k >= 12 {
++            rr.refill(data);
++            for _ in 0..4 {
++                if step(t, &mut rr, data, b, &mut k, big).unwrap() == eob && last {
++                    break 'done;
++                }
++            }
++        }
++        while k < end {
++            if single(t, &mut rr, data, b, &mut k, big) == eob && last {
++                break 'done;
++            }
++        }
++    }
++    o.k = k;
++    *r = rr;
++}
++
++struct Two {
++    bb: Out,
++    rec: Vec<(u64, u32)>,
++    cp: Vec<(u64, u32)>,
++    met: usize,
++    tried: usize,
++    /// symbols B decoded, and those of them kept
++    b_syms: usize,
++    b_kept: usize,
++    /// symbols A decoded before the meeting (or the whole run), and the runs' symbols
++    a_syms: usize,
++    run_syms: usize,
++}
++
++/// Lookup starts B records for the meeting test (B meets the true path within a few
++/// codewords of `m`, so the meeting is almost always among B's first lookups)
++const REC: usize = 16;
++
++/// A run of exactly `n` symbols (not the block's last) by two interleaved cursors.
++/// B records its first `REC` lookup starts, and a checkpoint (bit, count) every batch for an
++/// exact cut on overshoot; A tests for the meeting only in batches that can reach `m`.
++#[inline(always)]
++fn two(t: &Huff, r: &mut Reg, data: &[u8], o: &mut Out, n: usize, m: u64, w: &mut Two) {
++    let end = o.k + n;
++    let mut ra = *r;
++    let mut rb = Bits::at(data, m).parts().1;
++    let mut ka = o.k;
++    let mut kb = 0usize;
++    let mut nrec = 0usize;
++    let mut ncp = 0usize;
++    w.bb.big.clear();
++    w.tried += 1;
++    // B's share is about n/2 symbols: past n/2 + n/8 it is overshooting (the run's end)
++    let cap = (n / 2 + n / 8).min(n - 12);
++    let mut b_alive = true;
++    let mut testing = true;
++    let mut j = 0usize;
++    let mut met: Option<usize> = None;
++    {
++        let ob = &mut o.b[..];
++        let obig = &mut o.big;
++        let bbuf = &mut w.bb.b[..];
++        let bbig = &mut w.bb.big;
++        let rec = &mut w.rec[..REC];
++        let cp = &mut w.cp[..];
++        // B's slow path may meet an invalid code before it synchronises: a flag, read once a batch
++        let mut b_bad = false;
++        macro_rules! b_plain {
++            () => {
++                if step(t, &mut rb, data, bbuf, &mut kb, bbig).is_err() {
++                    b_bad = true;
++                }
++            };
++        }
++        // phase R: B's first REC lookup starts recorded, A's whole lookups (A is far from m)
++        while nrec < REC && end - ka >= 12 && ra.bit_pos() + 40 < m {
++            ra.refill(data);
++            rb.refill(data);
++            for _ in 0..4 {
++                step(t, &mut ra, data, ob, &mut ka, obig).unwrap();
++                rec[nrec] = (rb.bit_pos(), kb as u32);
++                nrec += 1;
++                b_plain!();
++            }
++            if b_bad {
++                b_alive = false;
++                break;
++            }
++        }
++        if nrec < REC {
++            // the run is too short for the records: no second cursor
++            b_alive = false;
++            testing = false;
++        }
++        // phase P: both plain until A's batch can reach m; B checkpointed a batch
++        while b_alive && end - ka >= 12 && ra.bit_pos() + 40 < m {
++            ra.refill(data);
++            rb.refill(data);
++            cp[ncp] = (rb.bit_pos(), kb as u32);
++            ncp += 1;
++            for _ in 0..4 {
++                step(t, &mut ra, data, ob, &mut ka, obig).unwrap();
++                b_plain!();
++            }
++            if b_bad || kb >= cap {
++                b_alive = false;
++            }
++        }
++        // phase T: A one codeword at a time, testing each start against B's records
++        'outer: while testing && end - ka >= 12 {
++            ra.refill(data);
++            if b_alive {
++                rb.refill(data);
++                cp[ncp] = (rb.bit_pos(), kb as u32);
++                ncp += 1;
++            }
++            for _ in 0..4 {
++                let pa = ra.bit_pos();
++                while j < nrec && rec[j].0 < pa {
++                    j += 1;
++                }
++                if j < nrec && rec[j].0 == pa {
++                    met = Some(j);
++                    break 'outer;
++                }
++                if j == nrec {
++                    // A passed every recorded start: B never met it
++                    testing = false;
++                    b_alive = false;
++                    break 'outer;
++                }
++                single(t, &mut ra, data, ob, &mut ka, obig);
++                if b_alive {
++                    b_plain!();
++                }
++            }
++            if b_bad || kb >= cap {
++                b_alive = false;
++            }
++        }
++        if met.is_none() {
++            while ka < end {
++                single(t, &mut ra, data, ob, &mut ka, obig);
++            }
++        }
++    }
++    w.b_syms += kb;
++    w.a_syms += ka - (end - n);
++    w.run_syms += n;
++    o.k = ka;
++    w.bb.k = kb;
++    let Some(j) = met else {
++        widen(&mut o.w[end - n..end], &o.b[end - n..end]);
++        *r = ra;
++        return;
++    };
++    w.met += 1;
++    let from = w.rec[j].1 as usize;
++    let have = kb - from;
++    w.b_kept += have.min(end - o.k);
++    let k0 = o.k;
++    let rs = end - n;
++    widen(&mut o.w[rs..k0], &o.b[rs..k0]);
++    if o.k + have <= end {
++        widen(&mut o.w[k0..k0 + have], &w.bb.b[from..kb]);
++        for &(i, s) in &w.bb.big {
++            if i as usize >= from {
++                o.big.push(((k0 + i as usize - from) as u32, s));
++            }
++        }
++        o.k += have;
++        *r = rb;
++        let k1 = o.k;
++        one(t, r, data, o, end - o.k, false, u16::MAX);
++        widen(&mut o.w[k1..end], &o.b[k1..end]);
++    } else {
++        // B overshot the run's end: its last checkpoint at or before the end (at or after
++        // the meeting), then one symbol at a time
++        let lim = from + (end - k0);
++        let mut pick = (w.rec[j].0, from);
++        for i in (0..ncp).rev() {
++            let c = w.cp[i].1 as usize;
++            if c >= from && c <= lim {
++                pick = (w.cp[i].0, c);
++                break;
++            }
++        }
++        let (bit, upto) = pick;
++        widen(&mut o.w[k0..k0 + upto - from], &w.bb.b[from..upto]);
++        for &(x, s) in &w.bb.big {
++            if x as usize >= from && (x as usize) < upto {
++                o.big.push(((k0 + x as usize - from) as u32, s));
++            }
++        }
++        o.k += upto - from;
++        let mut rr = Bits::at(data, bit).parts().1;
++        let mut k = o.k;
++        let k1 = k;
++        while k < end {
++            single(t, &mut rr, data, &mut o.b[..], &mut k, &mut o.big);
++        }
++        widen(&mut o.w[k1..end], &o.b[k1..end]);
++        o.k = k;
++        *r = rr;
++    }
++}
++
++/// The ideal split (diagnostic): B starts on the exact true state of symbol `h`; no records,
++/// no meeting test, no copy. Only whether two chains in one thread run faster than one.
++#[inline(always)]
++fn ideal(t: &Huff, r: &mut Reg, mid: Reg, data: &[u8], o: &mut Out, n: usize) {
++    let h = n / 2;
++    let k0 = o.k;
++    let (mut ka, enda) = (k0, k0 + h);
++    let (mut kb, endb) = (k0 + h, k0 + n);
++    let mut ra = *r;
++    let mut rb = mid;
++    {
++        let ob = &mut o.b[..];
++        let big = &mut o.big;
++        while enda - ka >= 13 && endb - kb >= 12 {
++            ra.refill(data);
++            rb.refill(data);
++            for _ in 0..4 {
++                step(t, &mut ra, data, ob, &mut ka, big).unwrap();
++                // B writes past A's region; A's 4-byte stores never reach it (12 left)
++                step(t, &mut rb, data, ob, &mut kb, big).unwrap();
++            }
++        }
++        while ka < enda {
++            single(t, &mut ra, data, ob, &mut ka, big);
++        }
++    }
++    o.k = kb;
++    let mut rr = rb;
++    one(t, &mut rr, data, o, endb - kb, false, u16::MAX);
++    *r = rr;
++}
++
++fn decode_block(b: &Block, data: &[u8], o: &mut Out, w: Option<&mut Two>, thresh: usize, mids: Option<&[Reg]>) -> u64 {
++    o.k = 0;
++    o.big.clear();
++    let mut r = b.start;
++    let eob = (b.syms.last().copied().unwrap()) as u16;
++    let last = b.runs.len() - 1;
++    let mut w = w;
++    // per table, bits and symbols decoded so far in this block: the realised bits a symbol
++    // (from the header's Kraft expectation until a run of that table is done)
++    let mut seen = [(0u64, 0u64); 6];
++    for (ri, &(g, ng)) in b.runs.iter().enumerate() {
++        let t = &b.tables[g as usize];
++        let n = ng as usize * super::GROUP;
++        let rs = o.k;
++        let bit0 = r.bit_pos();
++        if let Some(mids) = mids {
++            if ri != last && n >= thresh {
++                ideal(t, &mut r, mids[ri], data, o, n);
++            } else {
++                one(t, &mut r, data, o, n, ri == last, eob);
++            }
++        } else {
++            match w.as_deref_mut() {
++                Some(w) if ri != last && n >= thresh => {
++                    let (sb, ss) = seen[g as usize];
++                    let per = if ss >= 200 { sb as f64 / ss as f64 } else { b.exp_len[g as usize] };
++                    let m = bit0 + (n as f64 / 2.0 * per).round() as u64;
++                    two(t, &mut r, data, o, n, m, w);
++                    seen[g as usize].0 += r.bit_pos() - bit0;
++                    seen[g as usize].1 += n as u64;
++                    continue; // widened its own pieces
++                }
++                _ => one(t, &mut r, data, o, n, ri == last, eob),
++            }
++        }
++        let k = o.k;
++        widen(&mut o.w[rs..k], &o.b[rs..k]);
++        seen[g as usize].0 += r.bit_pos() - bit0;
++        seen[g as usize].1 += n as u64;
++    }
++    r.bit_pos()
++}
++
++fn expanded(o: &Out) -> Vec<u16> {
++    let mut v: Vec<u16> = o.w[..o.k].to_vec();
++    for &(i, s) in &o.big {
++        v[i as usize] = s;
++    }
++    v
++}
++
++#[test]
++#[ignore]
++fn two_cursor() {
++    let Ok(path) = std::env::var("TWO_CURSOR_FILE") else {
++        eprintln!("TWO_CURSOR_FILE unset");
++        return;
++    };
++    let data = std::fs::read(path).unwrap();
++    let mut blocks = Vec::new();
++    let mut bit = 0u64;
++    let mut scratch = ScanScratch::default();
++    let mut syms = Vec::new();
++    while bit + 32 <= data.len() as u64 * 8 {
++        let mut br = Bits::at(&data, bit);
++        assert_eq!(br.bits(24), 0x425A68);
++        let level = br.bits(8) - b'0' as u32;
++        loop {
++            match read_item_with_scratch(&mut br, level, std::mem::take(&mut syms), &mut scratch) {
++                Ok(Item::Block(s)) => {
++                    let (start, runs, tables) = PROBE.with(|c| c.borrow_mut().take()).unwrap();
++                    let exp_len = tables
++                        .iter()
++                        .map(|t| (0..256).filter(|&s| t.sym_len[s] > 0).map(|s| {
++                            let l = t.sym_len[s] as i32;
++                            l as f64 * 2f64.powi(-l)
++                        }).sum::<f64>())
++                        .collect();
++                    blocks.push(Block { start, runs, tables, exp_len, syms: s.syms.clone() });
++                    syms = s.syms;
++                }
++                Ok(Item::End(_)) => break,
++                Err(e) => panic!("{:?}", e.0),
++            }
++        }
++        bit = br.bit_pos().div_ceil(8) * 8;
++    }
++    let n_syms: usize = blocks.iter().map(|b| b.syms.len()).sum();
++    eprintln!("blocks {} symbols {}", blocks.len(), n_syms);
++    let mut o = Out { b: vec![0; 1_000_064], k: 0, big: Vec::new(), w: vec![0; 1_000_064] };
++    let mut w = Two {
++        bb: Out { b: vec![0; 1_000_064], k: 0, big: Vec::new(), w: Vec::new() },
++        rec: vec![(0, 0); REC],
++        cp: vec![(0, 0); 1 << 18],
++        met: 0,
++        tried: 0,
++        b_syms: 0,
++        b_kept: 0,
++        a_syms: 0,
++        run_syms: 0,
++    };
++    let thresholds: Vec<usize> = std::env::var("TWO_CURSOR_THRESH")
++        .map(|s| s.split(',').map(|x| x.parse().unwrap()).collect())
++        .unwrap_or_else(|_| vec![100, 200, 400]);
++    // exactness: every arm gives the production symbols and the same end bit
++    for b in &blocks {
++        let e1 = decode_block(b, &data, &mut o, None, 0, None);
++        assert_eq!(expanded(&o), b.syms);
++        for &th in &thresholds {
++            let e2 = decode_block(b, &data, &mut o, Some(&mut w), th, None);
++            assert_eq!(expanded(&o), b.syms);
++            assert_eq!(e1, e2);
++        }
++    }
++    // each run's true state at its symbol n/2 (the ideal arm's oracle)
++    let mids: Vec<Vec<Reg>> = blocks
++        .iter()
++        .map(|b| {
++            let mut r = b.start;
++            o.k = 0;
++            o.big.clear();
++            let last = b.runs.len() - 1;
++            let eob = *b.syms.last().unwrap();
++            b.runs
++                .iter()
++                .enumerate()
++                .map(|(ri, &(g, ng))| {
++                    let t = &b.tables[g as usize];
++                    let n = ng as usize * super::GROUP;
++                    if ri == last {
++                        return r;
++                    }
++                    one(t, &mut r, &data, &mut o, n / 2, false, eob);
++                    let mid = r;
++                    one(t, &mut r, &data, &mut o, n - n / 2, false, eob);
++                    mid
++                })
++                .collect()
++        })
++        .collect();
++    for (b, m) in blocks.iter().zip(&mids) {
++        let e1 = decode_block(b, &data, &mut o, None, 0, None);
++        for &th in &thresholds {
++            let e2 = decode_block(b, &data, &mut o, None, th, Some(m));
++            assert_eq!(expanded(&o), b.syms);
++            assert_eq!(e1, e2);
++        }
++    }
++    eprintln!("exact: {} blocks, every arm; met {}/{} tried", blocks.len(), w.met, w.tried);
++    eprintln!(
++        "  validation passes, two-cursor runs: run symbols {} | A decoded {} | B decoded {}, kept {} (B waste {:.3} of run symbols) | balance A/(A+B kept) {:.3}",
++        w.run_syms, w.a_syms, w.b_syms, w.b_kept,
++        (w.b_syms - w.b_kept) as f64 / w.run_syms as f64,
++        w.a_syms as f64 / (w.a_syms + w.b_kept) as f64
++    );
++    let rounds: usize = std::env::var("TWO_CURSOR_ROUNDS").map(|s| s.parse().unwrap()).unwrap_or(9);
++    let arms = 1 + 2 * thresholds.len();
++    let mut t = vec![vec![0u128; rounds]; arms];
++    for rd in 0..rounds {
++        for a0 in 0..arms {
++            let a = (a0 + rd) % arms; // rotate arm order each round
++            let st = Instant::now();
++            for b in &blocks {
++                let e = if a == 0 {
++                    decode_block(b, &data, &mut o, None, 0, None)
++                } else if a <= thresholds.len() {
++                    decode_block(b, &data, &mut o, Some(&mut w), thresholds[a - 1], None)
++                } else {
++                    let i = a - 1 - thresholds.len();
++                    let bi = (b as *const Block as usize - blocks.as_ptr() as usize) / std::mem::size_of::<Block>();
++                    decode_block(b, &data, &mut o, None, thresholds[i], Some(&mids[bi]))
++                };
++                black_box(e);
++            }
++            t[a][rd] = st.elapsed().as_nanos();
++        }
++    }
++    let med = |v: &Vec<u128>| {
++        let mut v = v.clone();
++        v.sort();
++        v[v.len() / 2]
++    };
++    let base = med(&t[0]);
++    eprintln!("one cursor: median {:.2} ms ({:.3} ns/sym)", base as f64 / 1e6, base as f64 / n_syms as f64);
++    for (i, th) in thresholds.iter().chain(thresholds.iter()).enumerate() {
++        let label = if i < thresholds.len() { "two cursors" } else { "IDEAL split" };
++        let m = med(&t[i + 1]);
++        let mut ratios: Vec<f64> = (0..rounds).map(|r| t[i + 1][r] as f64 / t[0][r] as f64).collect();
++        ratios.sort_by(|a, b| a.partial_cmp(b).unwrap());
++        eprintln!(
++            "{label}, runs >= {th} syms: median {:.2} ms, ratio of medians {:.4}, paired ratios min {:.4} med {:.4} max {:.4}",
++            m as f64 / 1e6,
++            m as f64 / base as f64,
++            ratios[0],
++            ratios[rounds / 2],
++            ratios[rounds - 1]
++        );
++    }
++}

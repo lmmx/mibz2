@@ -1,0 +1,13 @@
+{
+  "n_cores": 5,
+  "n_cpus": 5,
+  "cpus_allowed": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "pin_cpu": 0,
+  "require_i9": false
+}

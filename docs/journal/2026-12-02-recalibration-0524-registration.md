@@ -1,0 +1,19 @@
+# Worker-count recalibration for the 0.5.24 candidate
+
+The decoder pin is `4806dd53761e9683208bef209b1a1e68aacb5310` on master. The published baseline for the subsequent release preflight is v0.5.23 (`76f3a3ae8208501a0b73db6a90f485efc3deaea6`). Run `bench-recalibrate-0524` from `bench/recalibrate-0524`. The recipe verifies its decoder, Cargo files and `.github/ci_scope.py` against the pin.
+
+## Why the sweep is required
+
+One default-path software change has merged since v0.5.23: #2341 (`ff7a43d2d0`), the Segmented scratch arena with decoupled flush. It replaces the Segmented fallback walk's per-segment growing buffers with one flat arena of 512-byte chunks linked per segment, and routes the T-vector reservation in `src/runs.rs` through `bwt::reserve_tt`. It was admitted under PERFORMANCE-POLICY §2 on CI's paired bench (text/1 peak RSS -16.8%, wall -4.3%; Wikidata/1 RSS -11.7%; no primary loss). Its delta notes the Wikidata 1T stage report's T-vector build at +8.7%, with the total neutral.
+
+That is a change in what a worker costs: scratch layout and working set (RELEASING §5c.1). `bench/release_preflight.py classify_paths` on `v0.5.23..4806dd53` gives `requires_recalibration = true` and `requires_i9_gate = true` (`src/bwt.rs`, `src/coop.rs`, `src/open.rs`, `src/parallel.rs` and `src/runs.rs` are worker-cost). The other source commit in that range, `cc2dfab6` (`src/ideal/construction.rs`, `src/open.rs`), changes only feature-gated research replay and counters. The sweep runs on the whole candidate, so it covers both.
+
+`src/`, `Cargo.toml`, `Cargo.lock` and `.github/ci_scope.py` at `4806dd53` are byte-identical to `ff7a43d2`, #2341's merge commit.
+
+## Frozen design and prediction
+
+Reuse the worker-count design and decision rule of the 0.5.23 sweeps, recorded in `d491f020:docs/journal/2026-11-30-recalibration-0523-registration.md`, `a1e58ca2:docs/journal/2026-11-30-recalibration-0523-r2-registration.md` and `7a3fdfb9:docs/journal/2026-11-30-recalibration-0523-r3-registration.md`. Only the recipe, output and registration names and the decoder pin change: the recipe is `7a3fdfb9`'s, renamed and re-pinned, and its harness changes to `examples/ab.rs` and `tests/recalibrate_arms.rs` are carried over unchanged. Keep the registered pinned grid (4, 6, 8, 10 threads), the unpinned grid (4, 6, 8, 10, 12, 16, 20), the three corpora (Wikidata x4, text, random), twelve paired rounds, and the existing placements, settles and occupancy arms. Each placement is one Holm family at alpha 0.025, with the existing wall, RSS, byte and validity guards. Seven and nine pinned threads are outside these families.
+
+Prediction, recorded before the data: every shipped reference stays in both placement families (THE CHOICE: none). The arena changes the Segmented fallback walk's scratch, which serves the low-density (text-like) route. The 0.5.23 sweeps at pinned 10T and pinned 4T already split, with Wikidata and text pulling in opposite directions and no arm adopting. A lower per-worker footprint on text would, if anything, favour more workers on text. Wikidata's default OpenCells route is unchanged apart from `reserve_tt`'s exact reservation. So we predict the same split and no adoption. No MONODROMY contention-model prediction was computed for this candidate (§5c.3); it is recorded here as not run, not as agreement.
+
+Record the physical bundle digest, run commit, decoder pin and both family verdicts. On ADOPTS, carry the retune through its C6 review, then pin the final candidate for preflight. A VOID family needs repair under the existing rule. With no adoption, keep the trims and run the unchanged physical release preflight (`bench-release-preflight`) at `4806dd53` against v0.5.23. Publication stays blocked until `bench/release_preflight.py verify` passes on exact-pin evidence.

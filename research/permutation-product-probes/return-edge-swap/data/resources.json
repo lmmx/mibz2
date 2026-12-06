@@ -1,0 +1,9 @@
+{
+  "exit": 0,
+  "wall_seconds": 14.517293798000082,
+  "user_seconds": 14.465555,
+  "system_seconds": 0.029738999999999998,
+  "max_rss_kib": 11520,
+  "command": "python3 research/permutation-product-probes/return-edge-swap/check.py",
+  "note": "checker resources, not comparative operation performance"
+}

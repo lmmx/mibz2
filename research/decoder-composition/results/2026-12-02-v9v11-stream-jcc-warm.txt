@@ -1,0 +1,19 @@
+# mode=WHOLE_STREAM (decode_with) cache=WARM rounds=5
+
+## corpus=wikidata decoded_bytes=209700196
+arm               cpu_med  wall_med     vs_ctrl_open [95% CI]      vs_ctrl_seg [95% CI]  overlap_vs_open
+ctrl_open          868.61   1825.47   1.0000 [1.0000, 1.0000]   0.6869 [0.6443, 0.7324]          OVERLAP
+ctrl_seg          1295.66   2794.02   1.4557 [1.3655, 1.5520]   1.0000 [1.0000, 1.0000]  DISJOINT_SLOWER
+v9a_t2            4531.56   7980.31   5.1813 [5.0313, 5.3359]   3.5593 [3.3999, 3.7261]  DISJOINT_SLOWER
+v10_eager_t1      3209.10   4494.43   3.7206 [3.5210, 3.9315]   2.5558 [2.3508, 2.7788]  DISJOINT_SLOWER
+v10_lazy_t2       3132.22   3260.30   3.6899 [3.4106, 3.9920]   2.5347 [2.2605, 2.8422]  DISJOINT_SLOWER
+v11b_4l_s7        4066.84   4148.09   4.7083 [4.0687, 5.4483]   3.2343 [2.7871, 3.7533]  DISJOINT_SLOWER
+
+## corpus=text decoded_bytes=15875364
+arm               cpu_med  wall_med     vs_ctrl_open [95% CI]      vs_ctrl_seg [95% CI]  overlap_vs_open
+ctrl_open          106.77    225.08   1.0000 [1.0000, 1.0000]   0.9790 [0.8950, 1.0709]          OVERLAP
+ctrl_seg           104.96    221.53   1.0215 [0.9338, 1.1174]   1.0000 [1.0000, 1.0000]          OVERLAP
+v9a_t2             530.66   1113.79   5.0161 [4.7220, 5.3285]   4.9107 [4.5544, 5.2950]  DISJOINT_SLOWER
+v10_eager_t1       132.02    273.38   1.2415 [1.1507, 1.3395]   1.2154 [1.1222, 1.3164]  DISJOINT_SLOWER
+v10_lazy_t2        128.11    270.65   1.2368 [1.1491, 1.3312]   1.2108 [1.0522, 1.3934]  DISJOINT_SLOWER
+v11b_4l_s7         487.00   1027.08   4.6655 [4.4740, 4.8652]   4.5675 [4.3263, 4.8221]  DISJOINT_SLOWER

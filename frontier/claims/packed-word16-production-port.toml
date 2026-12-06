@@ -1,0 +1,26 @@
+id = "packed-word16-production-port"
+title = "Port PackedWord16 (word length in byte 15 of the inline entry, no separate lens array) into the shipped open kernel"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+pr = 2457
+owned_paths = ["src/open.rs", "src/open/endpoint.rs", "src/open/lanes.rs", "src/open/checks.rs", "src/open/spirals.rs", "src/open/b5.rs", "src/ideal/construction.rs"]
+mechanisms = ["packed-word16-zero-lens"]
+needs_louis = ""
+notes = "Scoped STOP under the frozen rule: CI paired bench (run 47105337075, head 8c8d26e3abfd8f5c01835d7a3e0d59914d5eb5c7 vs base 7e206e5, 10 rounds, AMD EPYC 4 CPUs) shows no primary gain beyond noise (wikidata +0.2/-0.1/+0.1% at 1/2/4T; text -0.5/-1.5/-3.2% with every interval holding zero), no primary loss, same bytes, and the forced open-route diagnostic neutral (wikidata 1T 1.006 [0.999, 1.013]). PR #2457 closed unmerged; branch build/packed-word16-port kept. Delta 2026-12-03-packed-word16-production-port-stop.md; dead-ends row."
+question = """
+#2435 read the one frozen physical i9 screen of repaired #2396 `P1_full_k8_s32_w8` against its matched research `C2_co12_s16_s8` as TRANSFERS (Wikidata 7.8/4.8/2.6/2.1% at 1/4/8/12T, text neutral, no guard HARM, RSS flat). That pair is research-versus-research. The separable production mechanism is PackedWord16: the shipped `OpenCells` dictionary keeps `inline16: Vec<[u8; 16]>` and a parallel `lens: Vec<u8>`, so every emitted word reads two arrays at a random code. Storing the length (1..=15, or LONG) in byte 15 of the inline entry removes `lens` and one dependent random load per word; exact 16-byte words move to the existing LONG spelling path.
+
+Does that minimal representation change, with the shipped walk, lanes, construction and public API otherwise unchanged, pass PERFORMANCE-POLICY section 2 on the PR's own CI paired bench against its merge base, with byte-exact output and unchanged malformed-input behaviour? Dense anchors / the whole-input overlapping pool (#2391/#2422) are not separable into the streaming decoder here; their architecture question stays with #2428 `dense-anchor-crossover`.
+"""
+why = """
+The only physically validated decoder mechanism in the #2391/#2396/#2422 family that maps onto the existing streaming architecture without a new pool or walk. Zero new unsafe; removes one array and one random load per emitted word.
+"""
+stop_test = """
+Frozen before data: PERFORMANCE-POLICY section 2 on the PR's own CI paired bench against its merge base, applied unchanged (primary gain beyond noise, no primary loss beyond noise, secondary bounds, RSS). Exactness: full `cargo test --release` including `src/open/checks.rs` arrow audit, emit-vs-reference and B5 tests, plus clippy/fmt and the existing fuzz/Miri CI. No unsafe added. A primary loss, or no primary gain, is a scoped STOP recorded with the measured cells; one unchanged re-run only for a flagged primary regression, as the policy states. Local VM timings are indicative only.
+"""
+done_when = "Merged as the default under the frozen rule, or a scoped STOP recorded with the measured CI cells."
+premises = ["docs/team/PERFORMANCE-POLICY.md", "research/composition-probes/packed-word-physical-screen/READBACK.md", "research/composition-probes/packed-word-direct-slab-open/REPORT.md", "src/open.rs"]
+links = ["https://github.com/lmmx/mibz2/pull/2435", "https://github.com/lmmx/mibz2/pull/2396", "https://github.com/lmmx/mibz2/pull/2422", "https://github.com/lmmx/mibz2/pull/2428"]
