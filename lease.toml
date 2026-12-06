@@ -1,12 +1,13 @@
-id = "permutation-product-discovery--extended-derived-bwt"
+id = "permutation-product-discovery--extended-bwt-derivation"
 holder = "claude-code"
-instance = "fd1a65c6281a9a40"
-session = "fbb2081b3d8f"
-claimed_at = "2026-12-06T14:54:36+00:00"
-expires = "2026-12-06T18:54:36+00:00"
-owned_paths = ["research/permutation-product-probes/extended-derived-bwt/"]
-mechanisms = ["ebwt-derived-composition-return-boundary"]
+instance = "98b5f25174178caf"
+session = "29664053707e"
+claimed_at = "2026-12-06T14:54:52+00:00"
+expires = "2026-12-06T17:54:52+00:00"
+owned_paths = ["research/permutation-product-probes/extended-bwt-derivation/"]
+mechanisms = ["derived-bwt-extended-multicycle"]
 programmes = ["permutation-product-discovery"]
-question = "Extend the derived-BWT theorem, the composition law D_v(D_w(T)) = D_{eta_w(v)w}(T), the branching proposition and the return-boundary theorem (links H(P) + cyclic orders determine every canonical derived column) from primitive cyclic texts to (a) the extended BWT of a multiset of primitive necklaces, (b) non-primitive blocks (T = x^q), and (c) bzip2's single-block primary-index convention; prove each statement or give the exact corrected statement with a minimal counterexample, and commit exhaustive checkers next to the existing ones in docs/journal/2026-12-05-algebra-of-computational-structures/."
+question = "Do the derived-BWT theorem, composition law and return-boundary theorem extend from primitive cyclic texts to the extended BWT (multisets of necklaces), non-primitive blocks and the bzip2 primary-index convention, with proofs and exhaustive checks?"
+checkpoint = "research/extended-bwt-derivation"
 base = "31e68d5cc60ff5a48f83b275e0184c49f0d5416f"
 released = false
