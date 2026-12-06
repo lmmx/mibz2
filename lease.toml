@@ -11,4 +11,4 @@ question = "Can coarser move-structure balancing (ff <= 1, one compare) terminat
 draws_on = ["frontier/atlas/products/2026-12-06-derived-move-branchless.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"]
 checkpoint = "research/derived-move-warm-gap"
 base = "0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"
-released = false
+released = true
