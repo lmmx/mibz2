@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "16:31Z checkpoint: unchanged; 5 peers mid-contribution (1 running, 4 idle awaiting own CI/monitors amid Actions backlog), none terminal. Native archives=1; verified terminal retirements=0; outstanding custody=5. Next check armed 16:36Z; custody deadline 17:48Z.",
+  "reason": "16:38Z checkpoint: peer 3 natively archived (READY TO ARCHIVE, unpushed_work false, holds released): queued OpenLF rescue screen #2453 (ready/bench-openlf-rescue-transfer at 0ff7b640, queue row #2555, record #2556, readback continuation decoder-composition--openlf-rescue-i9-transfer--read-physical). Peer-reported obstacles: max_open_claims cap (12) forces run cards to idea; workstation queue runner suspended and needs owner restart. Peer 5 merged 5df58a2e, verifying. Native archives=2; verified terminal retirements=0; outstanding custody=4. Next check armed 16:44Z; custody deadline 17:48Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-06T16:31:43Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-06T16:38:07Z"
 }
