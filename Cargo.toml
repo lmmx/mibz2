@@ -104,6 +104,13 @@ census = []
 # outside the clock and replays them straight to emission (MTF/RLE2 still runs). Never on a
 # production path. Retain until the ideal-parts matrix is analysed; then remove
 ideal-construction = []
+# Research only: the 83.88 ms oracle-crossing 2x2 on top of C (src/ideal/crossing.rs,
+# src/open/lanes/crossing.rs, hooks in src/open.rs and src/ideal/construction.rs): derives each
+# four-lane block's per-segment code IDs and pre-RLE1 destination spans outside the clock and
+# supplies either, both or neither to the timed replay walk
+# (research/composition-probes/oracle-crossing-2x2/). Never on a production path. Retain until
+# that investigation concludes; then remove
+ideal-crossing = ["ideal-construction"]
 # Research only: the ideal-parts matrix's MTF/RLE2 oracle (M, target T3; src/ideal/mtf.rs,
 # hook in src/lib.rs): records each block's L (run records or column) outside the clock and
 # replays it straight to construction, skipping MTF/RLE2. Never on a production path. Retain

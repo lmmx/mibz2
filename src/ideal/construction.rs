@@ -107,6 +107,9 @@ pub(crate) struct Built {
     pub(crate) spelling: Box<[u8]>,
     pub(crate) inline16: Box<[[u8; INLINE]]>,
     pub(crate) lens: Box<[u8]>,
+    /// (`ideal-crossing`) the four-lane block's supplied code IDs and destination spans
+    #[cfg(feature = "ideal-crossing")]
+    pub(crate) crossing: Option<Box<super::crossing::Crossing>>,
 }
 
 enum Entry {
@@ -224,6 +227,8 @@ fn freeze_store() {
 
 /// Empty the store and invalidate any frozen snapshot.
 pub fn clear_store() {
+    #[cfg(feature = "ideal-crossing")]
+    super::crossing::clear_store_bytes();
     *STORE.write().unwrap_or_else(|e| e.into_inner()) = Some(Store::default());
     FROZEN.invalidate();
 }
@@ -365,6 +370,7 @@ pub(crate) fn record_built(
     spelling: &[u8],
     inline16: &[[u8; INLINE]],
     lens: &[u8],
+    #[cfg(feature = "ideal-crossing")] crossing: impl FnOnce() -> Option<Box<super::crossing::Crossing>>,
 ) {
     let h = hash_built(
         n,
@@ -411,7 +417,13 @@ pub(crate) fn record_built(
             spelling: spelling.into(),
             inline16: inline16.into(),
             lens: lens.into(),
+            #[cfg(feature = "ideal-crossing")]
+            crossing: crossing(),
         };
+        #[cfg(feature = "ideal-crossing")]
+        if let Some(x) = &built.crossing {
+            super::crossing::count_store_bytes(x.byte_size());
+        }
         st.bytes += built.byte_size();
         let e = Arc::new(Entry::Built(built));
         st.distinct.entry(h).or_default().push(e.clone());

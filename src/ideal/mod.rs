@@ -1,4 +1,4 @@
-//! Research only (`ideal-construction`, `ideal-mtf`, `ideal-rle1`, `ideal-delivery`):
+//! Research only (`ideal-construction`, `ideal-crossing`, `ideal-mtf`, `ideal-rle1`, `ideal-delivery`):
 //! the ideal-parts matrix's oracles (`docs/journal/2026-11-24-algorithm-level/ideal-parts/`).
 //!
 //! Each oracle follows `scan_oracle`'s shape:
@@ -12,6 +12,8 @@
 
 #[cfg(feature = "ideal-construction")]
 pub mod construction;
+#[cfg(feature = "ideal-crossing")]
+pub mod crossing;
 #[cfg(feature = "ideal-delivery")]
 pub mod delivery;
 #[cfg(any(

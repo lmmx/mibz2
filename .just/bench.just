@@ -2313,6 +2313,12 @@ bench-ideal-screen:
     trap finish EXIT
     python3 bench/ideal_screen.py run "$out"
 
+# Frozen oracle-crossing 2x2 (decoder-composition--oracle-crossing-2x2): with S and C ideal, which
+# supplied information (segment code order, destination spans, both; ideal MTF/RLE2 as the competing
+# explanation) crosses 83.88 ms on Wikidata x4; diagnostic, rule in its README.md.
+bench-oracle-crossing-2x2:
+    bash research/composition-probes/oracle-crossing-2x2/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

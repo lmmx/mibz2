@@ -27,6 +27,10 @@
 
 use super::{emit, long_word, repeat, INLINE, LONG};
 
+// (research only, `ideal-crossing`: the walk given supplied codes and/or destination spans)
+#[cfg(feature = "ideal-crossing")]
+pub(super) mod crossing;
+
 #[cfg(test)]
 thread_local! {
     /// Blocks this thread's walks have taken (the tests' check that they engage)

@@ -688,7 +688,72 @@ impl Kernel {
                     match ic::with_built(idx, n as u32, |b| {
                         let m = b.m as usize;
                         debug_assert_eq!(b.edges.len(), m);
-                        if b.predecessor.is_none()
+                        #[cfg(feature = "ideal-crossing")]
+                        let crossing_arm = {
+                            use crate::ideal::crossing as ix;
+                            let arm = ix::arm();
+                            let lanes_block = b.predecessor.is_none()
+                                && lanes::fits(!b.extra.is_empty(), b.lens.len(), b.m, b.bits);
+                            match (&b.crossing, arm) {
+                                (_, ix::Arm::Shipped) => None,
+                                (Some(x), _) if lanes_block => Some((arm, x)),
+                                _ => {
+                                    if lanes_block {
+                                        ix::count_missing();
+                                    }
+                                    None
+                                }
+                            }
+                        };
+                        #[cfg(not(feature = "ideal-crossing"))]
+                        let crossing_arm: Option<((), ())> = None;
+                        if let Some((_arm, _x)) = crossing_arm {
+                            #[cfg(feature = "ideal-crossing")]
+                            {
+                                let t_copy = std::time::Instant::now();
+                                let chases = _arm.chases();
+                                if chases {
+                                    if self.edges.len() < m {
+                                        self.edges.reserve_exact(m - self.edges.len());
+                                        self.edges.resize(m, 0);
+                                    }
+                                    self.edges[..m].copy_from_slice(&b.edges[..m]);
+                                }
+                                let copy_ns =
+                                    t_copy.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+                                let t_walk = std::time::Instant::now();
+                                crate::ideal::crossing::count_supplied();
+                                lanes::crossing::walk(
+                                    _arm,
+                                    _x,
+                                    if chases {
+                                        &mut self.edges[..m]
+                                    } else {
+                                        &mut []
+                                    },
+                                    &b.edges,
+                                    &b.spelling,
+                                    &b.inline16,
+                                    &b.lens,
+                                    n,
+                                    b.mark,
+                                    b.bits,
+                                    &mut self.lanes,
+                                    out,
+                                );
+                                let walk_ns =
+                                    t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+                                ic::record_replay_lanes(
+                                    copy_ns,
+                                    if chases {
+                                        (m * std::mem::size_of::<u32>()) as u64
+                                    } else {
+                                        0
+                                    },
+                                    walk_ns,
+                                );
+                            }
+                        } else if b.predecessor.is_none()
                             && lanes::fits(!b.extra.is_empty(), b.lens.len(), b.m, b.bits)
                         {
                             let t_copy = std::time::Instant::now();
@@ -791,6 +856,29 @@ impl Kernel {
                         &self.spelling,
                         &self.inline16,
                         &self.lens,
+                        #[cfg(feature = "ideal-crossing")]
+                        || {
+                            let m = stats.retained;
+                            (self.predecessor.is_none()
+                                && lanes::fits(
+                                    !self.extra.is_empty(),
+                                    self.lens.len(),
+                                    m as u32,
+                                    *bits,
+                                ))
+                            .then(|| {
+                                lanes::crossing::trace(
+                                    &self.edges[..m],
+                                    &self.spelling,
+                                    &self.inline16,
+                                    &self.lens,
+                                    n as usize,
+                                    *mark,
+                                    *bits,
+                                )
+                            })
+                            .flatten()
+                        },
                     ),
                     None => crate::ideal::construction::record_refused(idx),
                 }
