@@ -43,6 +43,45 @@ own work. Leads already settled are listed under "Settled; do not repeat".
 for less than the decode it replaces. Most leads below attack that gap directly or supply the theory
 that bounds it.
 
+## Update, 18:30: the i9 verdict, and what it changes
+
+The derived-column wavefront constructor ran on the i9 with all four timing cells valid. It is a
+**valid STOP**: with construction and emission both paid, it took 2.46–3.00× as long as four-lane
+Open and 1.15–1.38× as long as v4d (receipt `bench-derived-wavefront/20261206T182559Z-ee1c8875379c`,
+commit `95c74589`). Earlier attempts at the same gap also failed:
+- the code-only RLE constructor (STOP);
+- row-level chain seeding (STOP);
+- the Weiner-link route, whose pair-update floor (13.56M) sits on OpenCells' (13.53M);
+- the clock-first experiment, a decisive scoped obstruction with 0/6 grammars and 0/60 rank-chart
+  cells on held-out Wikidata.
+
+Five independent routes stopping at the same place is evidence of a barrier, not of bad luck. The
+likely shape is **one-shot amortisation**. A bzip2 block is inverted once, and any routing
+structure must be built from L and consumed within that single inversion. Building it touches
+every row, as the walk does, so it can win only by making each dependent load cheaper, never by
+doing fewer of them. The derived column makes consumption cheaper but construction dearer.
+
+Leads 1–7 below therefore change rank. **No new constructor variant is admissible without first
+answering lead 0.** Lead 1 is unchanged; record the constructors honestly.
+
+0. **The amortisation barrier (P; Codex, Claude).** State and prove, or refute with a construction,
+   a lower bound in a one-pass model. The decoder receives L as the MTF/RLE2 stream and must output
+   T. Show that building any first-return or derived representation costs at least the
+   dependent-load depth of the walk it replaces, up to a constant that the scanner's existing work
+   does not already pay. Proposition 8 of
+   [compatible cuts and equivariant clocks](compatible-cuts-and-equivariant-clocks-synthesis.md),
+   the locality obstruction of the chain theorem and the Weiner-link floor are partial instances.
+   The proof should also name the escape hatches it leaves open. A clean refutation, a
+   construction that pays for itself, is the only thing that would reopen leads 3–5.
+   The open escape hatches are:
+   - work fused into the Huffman/MTF decode, which is paid anyway;
+   - structure carried across blocks;
+   - parallel reads instead of successor queries.
+0b. **Fusion, priced marginally (C; Claude, Antigravity).** If anything escapes the barrier, it is
+   construction that rides on the scanner's run-length decode. Measure only the *marginal* cost of
+   emitting derived-column run data from the existing RLE2 pass, under a frozen gate against the
+   shipped scanner, before building any consumer.
+
 ## mibz2
 
 Home programmes: `permutation-constructor-golf` (C), `permutation-product-discovery` (P),

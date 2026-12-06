@@ -31,7 +31,7 @@ repository. The number is the swarm's size bound.
 | Lane | Repository | Prompt | What it should leave behind |
 |---|---|---|---|
 | 1. Integration and incident backlog | lmmx/mibz2 | `pref swarm 12: clearing the integration and incident backlog: PR obstructions first, then unreviewed incidents, then stale swarm run records` | Obstructed PRs merged, closed or durably handed off; incidents reviewed under their claims; old run records reconciled |
-| 2. Derived-BWT engineering | lmmx/mibz2 | `pref swarm 8: the derived-BWT campaign (docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md), leads 1, 4, 5, 8, 9; acquisition first` | Constructor records integrated, composition and depth-one pricing, the primary-index property test, theory posts |
+| 2. Derived-BWT engineering | lmmx/mibz2 | `pref swarm 6: the derived-BWT campaign (docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md), leads 0, 0b, 1, 8, 9; no new constructor variant before lead 0` | The amortisation barrier proved or refuted, fusion priced marginally, constructor records integrated, the primary-index property test, theory posts (revised after the 18:26 i9 STOP) |
 | 3. Workstation-paced research | lmmx/mibz2 | `pulse` | i9 verdicts on queued work, each generation acting on the last one's returned evidence |
 | 4. Knuth errata | spin-arb/knuth-fascicles | `pref swarm 12: errata resolution, least-covered errata files first` | First-pass rows for the 13 unresolved errata files, spread across files |
 | 5. Knuth published structure | spin-arb/knuth-fascicles | `pref swarm 8: unit records for the published fascicles and hardcovers, reconstructed from errata keys, pre-fascicle drafts and the index sheets, least-covered rows first` | Unit records for v4f0–v4f7, 4A and 4B, and the Volume 1–3 section structure, with "unknown" wherever no free source settles a page |
@@ -48,7 +48,7 @@ The Knuth leads of the derived-BWT campaign (18–20) deepen pre-fascicle rows t
 Each launch is capped at 49 siblings, and the account may refuse beyond that. Start in two waves,
 and start the second wave when a first-wave lane reports its run draining or departed.
 
-- **Wave 1 (about 44 peers):** lanes 1, 2, 4, 6 and 7.
+- **Wave 1 (about 42 peers):** lanes 1, 2, 4, 6 and 7.
 - **Wave 2:** lanes 3, 5 and 8, then lane 9 last.
 
 If a launch is refused, that is the ceiling: the launcher records the refusal and starts fewer
