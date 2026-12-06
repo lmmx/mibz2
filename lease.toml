@@ -1,0 +1,10 @@
+id = "derived-bwt-routing"
+holder = "claude-code"
+instance = "9ccdf0ae1b592d75"
+session = "a3052bfa433b"
+claimed_at = "2026-12-06T15:38:02+00:00"
+expires = "2026-12-06T23:38:02+00:00"
+owned_paths = ["docs/site/blog/2026-12-06-the-derived-bwt.md"]
+mechanisms = []
+base = "47e459fffca0d3922de8b54babe964de285439f2"
+released = false
