@@ -5,11 +5,11 @@
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "22:18Z checkpoint: peer running (branch research/oracle-crossing-2x2, registering the 2x2 recipe). Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:24Z; deadline 2026-12-07T00:12:34Z; no refill.",
+  "reason": "22:24Z checkpoint: peer running; 2x2 lease acquired, reading the ideal-screen harness before registering the recipe. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:30Z; deadline 2026-12-07T00:12:34Z; no refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-06T22:18:38Z"
+  "updated_at": "2026-12-06T22:24:42Z"
 }
