@@ -1,0 +1,34 @@
+id = "derived-bwt-composition-and-several-cycles"
+title = "Derived BWTs compose, and survive several cycles and bzip2's primary index"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "discovery"
+news = "Deriving a derived BWT is the same as deriving the original once at a longer context, so the derived columns of a block form a tree of contexts; the theorem holds unchanged for the extended BWT of several necklaces, which covers periodic blocks, and bzip2's primary index transports to every context as a row and a byte offset, so a derived column reproduces bzip2's output for any column and any primary index."
+evidence = [
+  "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/derived_bwt_branching_checks.py",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/extended-bwt-derivation.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/extended_bwt_checks.py",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/extended_derived_bwt_checks.py",
+  "research/permutation-product-probes/derived-column-routing/registration.md",
+]
+question = """
+The theory sequel to 'The derived BWT', for outside readers: composition (deriving at v inside the derived text at w is deriving at the longer context), primitivity, branching inside return words and the resulting context tree; then the extension to several cycles (extended BWT, stable LF, periodic blocks as q copies), and the transport of bzip2's primary index as a pair (derived row, byte offset), including the real encoder's choice of copy in periodic blocks. Do not repeat the first post's proof of the derived-BWT theorem; link to it. Every statement is exhaustively checked on small cases; say so and give the scope (finite checks plus proofs, no decoder change).
+"""
+why = """
+The published derived-BWT post states the theorem and its routing use; the structural results that make it a calculus (composition, several cycles, the primary index) are proved and checked in the journal but have no reader-facing account.
+"""
+stop_test = """
+Outside-reader prose with no claim ids, PR numbers, hashes or code-formatted numbers; every statement traced to a proof or check in the evidence; strict build, check_site.py, check_render.py, check_prose.py and frontier.py check clean.
+"""
+done_when = """
+Published on master with social card, index card, navigation and llms.txt entries, linked from and to 'The derived BWT'.
+"""
+links = ["docs/site/blog/2026-12-06-the-derived-bwt.md"]
