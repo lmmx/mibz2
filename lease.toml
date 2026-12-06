@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Is there a cheap global certificate that identifies the ~10% of L-run boundaries whose Λ^-1 chain reaches a routed context (chains = text-order runs of constant Φ offset, i.e. r-index phrases), and even with a free exact certificate does chain-seeded acquisition with shared word spelling come under the frozen 0.25 n on held-out Wikidata?"
 draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b"]
 base = "45d083191ea4b7a9f378251ff1863f4bd48c8c2b"
-released = false
+released = true
