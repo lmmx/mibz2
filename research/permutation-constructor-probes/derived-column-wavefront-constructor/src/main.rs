@@ -1499,6 +1499,12 @@ fn main() {
             let path = args.get(2).expect("missing WIKIDATA.bz2 path");
             cmd_exact4e(path);
         }
+        "phases5" => {
+            cmd_phases5(
+                args.get(2).expect("path"),
+                args.get(3).map(|s| s.as_str()).unwrap_or("train"),
+            );
+        }
         "exact5" => {
             cmd_exact5(
                 args.get(2).map(|s| s.as_str()),
@@ -2188,7 +2194,7 @@ fn cmd_exact5(path: Option<&str>, tsv: Option<&str>) {
     let mut m5 = FlatSpanMap::default();
     let mut out = Vec::new();
     let mut rows: Vec<String> = Vec::new();
-    let mut check = |label: &str, b: &BlockData, guard: bool, counts: &mut [u64; 16]| {
+    let mut check = |label: &str, b: &BlockData, guard: bool, counts: &mut [u64; 17]| {
         let e =
             construct_v4e_bands_rle_u8(&b.records, b.n, b.p, guard, &mut scratch, &mut m4e, None)
                 .expect("v4e");
@@ -2226,6 +2232,7 @@ fn cmd_exact5(path: Option<&str>, tsv: Option<&str>) {
             d.boundaries,
             d.bands,
             d.spell_steps,
+            d.fused_steps,
             m5.spans.len() as u64,
             (m5.spelling.len() - 32) as u64,
             e_bands as u64,
@@ -2243,18 +2250,18 @@ fn cmd_exact5(path: Option<&str>, tsv: Option<&str>) {
                 .join("\t")
         ));
     };
-    let show = |name: &str, c: &[u64; 16]| {
+    let show = |name: &str, c: &[u64; 17]| {
         println!(
-            "{name}: exact={} declined={} | seeds={} step0_hits={} step0_dead={} moves={} hits={} touch_stops={} dead={} rounds={} boundaries={} bands={} spell_steps={} distinct_words={} dict_bytes={} rle_bands={}",
-            c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], c[12], c[13], c[14], c[15]
+            "{name}: exact={} declined={} | seeds={} step0_hits={} step0_dead={} moves={} hits={} touch_stops={} dead={} rounds={} boundaries={} bands={} spell_steps={} fused_steps={} distinct_words={} dict_bytes={} rle_bands={}",
+            c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], c[12], c[13], c[14], c[15], c[16]
         );
     };
-    let mut c = [0u64; 16];
+    let mut c = [0u64; 17];
     for (name, l, p) in census::synthetic15() {
         check(&name, &block_from_column(&l, p as u32), false, &mut c);
     }
     show("routing synthetic15", &c);
-    let mut c = [0u64; 16];
+    let mut c = [0u64; 17];
     for (name, b) in make_synthetic_suite() {
         check(name, &b, false, &mut c);
     }
@@ -2265,7 +2272,7 @@ fn cmd_exact5(path: Option<&str>, tsv: Option<&str>) {
         ("guard_text", &g_text),
         ("guard_random", &g_rand),
     ] {
-        let mut c = [0u64; 16];
+        let mut c = [0u64; 17];
         for (i, b) in set.iter().enumerate() {
             check(&format!("{label}[{i}]"), b, true, &mut c);
         }
@@ -2277,21 +2284,76 @@ fn cmd_exact5(path: Option<&str>, tsv: Option<&str>) {
     let blocks = load_bz2_blocks(path, false, false);
     let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
     assert_eq!(admitted.len(), 233);
-    let mut c = [0u64; 16];
+    let mut c = [0u64; 17];
     for (i, b) in admitted[..TRAIN_SPLIT_BLOCKS].iter().enumerate() {
         check(&format!("train[{i}]"), b, false, &mut c);
     }
     show("wikidata train", &c);
-    let mut h = [0u64; 16];
+    let mut h = [0u64; 17];
     for (i, b) in admitted[TRAIN_SPLIT_BLOCKS..].iter().enumerate() {
         check(&format!("heldout[{i}]"), b, false, &mut h);
     }
     show("wikidata held-out", &h);
     if let Some(tsv) = tsv {
         let mut f = File::create(tsv).expect("create tsv");
-        writeln!(f, "block\tn\torig_ptr\tseeds\tstep0_hits\tstep0_dead\tmoves\thits\ttouch_stops\tdead\trounds\tboundaries\tbands\tspell_steps\tdistinct_words\tdict_bytes\trle_bands_v4e").unwrap();
+        writeln!(f, "block\tn\torig_ptr\tseeds\tstep0_hits\tstep0_dead\tmoves\thits\ttouch_stops\tdead\trounds\tboundaries\tbands\tspell_steps\tfused_steps\tdistinct_words\tdict_bytes\trle_bands_v4e").unwrap();
         for r in rows.iter().filter(|r| r.starts_with("heldout[")) {
             writeln!(f, "{r}").unwrap();
         }
+    }
+}
+
+/// Phase split of `w5` (best of 5 passes, ms summed over the split's blocks); train by default.
+fn cmd_phases5(path: &str, split: &str) {
+    let blocks = load_bz2_blocks(path, false, false);
+    let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+    let slice: &[&BlockData] = if split == "train" {
+        &admitted[..TRAIN_SPLIT_BLOCKS]
+    } else {
+        &admitted[TRAIN_SPLIT_BLOCKS..]
+    };
+    let mut scratch = ConstructScratch::default();
+    let mut m5 = FlatSpanMap::default();
+    for variant in ["fused", "unfused", "fused", "unfused"] {
+        let mut best = [f64::MAX; 6];
+        for _ in 0..5 {
+            let mut acc = [0u64; 6];
+            for b in slice {
+                let cs = if variant == "fused" {
+                    wave::construct_w5_wavefront_rle_u8(
+                        &b.records,
+                        b.n,
+                        b.p,
+                        false,
+                        &mut scratch,
+                        &mut m5,
+                    )
+                } else {
+                    wave::construct_w5_impl::<false>(
+                        &b.records,
+                        b.n,
+                        b.p,
+                        false,
+                        &mut scratch,
+                        &mut m5,
+                    )
+                }
+                .expect("w5");
+                let d = scratch.wave.last;
+                acc[0] += cs.timings.discover_ns;
+                acc[1] += cs.timings.table_ns;
+                acc[2] += d.chase_ns;
+                acc[3] += d.spell_ns;
+                acc[4] += d.emit_tables_ns;
+                acc[5] += cs.timings.discover_ns + cs.timings.table_ns + cs.timings.prop_ns;
+            }
+            for i in 0..6 {
+                best[i] = best[i].min(acc[i] as f64 / 1e6);
+            }
+        }
+        println!(
+        "w5 {variant} phases ({split}, {} blocks, best of 5, ms): discover {:.2} tables {:.2} wavefront {:.2} spell+intern {:.2} emit_tables {:.2} | C {:.2}",
+        slice.len(), best[0], best[1], best[2], best[3], best[4], best[5]
+    );
     }
 }

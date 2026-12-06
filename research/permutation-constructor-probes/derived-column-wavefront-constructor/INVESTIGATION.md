@@ -1,0 +1,82 @@
+# Investigation: a run-space wavefront constructor for the derived column
+
+Append-only record for `permutation-constructor-golf--derived-column-wavefront-constructor`
+(mechanism `derived-column-fband-wavefront-constructor`). Registration frozen at
+`e652738444eafdfeb5b76d8053c7fe060e459686` ([`registration.md`](registration.md), SHA-256
+`664d0cc3b959cf027186e7565ad191d7362ebb33f8cbcb0da004d60b949cf5f3`) before any Wikidata census
+or timing.
+
+## Pins and environment
+
+- Base: `origin/master` `b0f25f8c543cd4aae4b435812d11d9f49e2ecf2c`.
+- Crate: copy of `research/permutation-constructor-probes/derived-column-rle-constructor/` at the
+  base pin (`v4d`, `v4e`, Open control, harness unchanged) plus `src/wave.rs` (the arm),
+  `exact5`, `phases5`, `bench5` in `src/main.rs`; `AnchorGeom::{anchor_of, row_of_anchor}` and
+  `word_table_intern` made `pub(crate)`; one `wave` field in `ConstructScratch`.
+  `#![forbid(unsafe_code)]`; `cargo fmt --check` and `cargo clippy --release -- -D warnings` clean.
+- Corpus: `wikidata.bz2` rebuilt from `origin/bench-data` windows via `bench/wikidata.py`,
+  SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`; 233 admitted
+  primary blocks, held-out = last 116 (`104,398,845` B), train = first 117.
+- Local machine: 4-vCPU KVM container, Intel Xeon @ 2.10 GHz (AVX2, 2 MiB L2/core),
+  `rustc 1.99.1`. Not the i9. Local timings are descriptive only (registration, Stage 2).
+
+## Stage 1: exactness (registered gate) — PASS
+
+`exact5` (`data/exact5_baseline.txt`): `w5` declines exactly when `v4e` does; otherwise decode
+byte-identical to `walk`, with `off_run` and band count identical to `v4e`, on 15/15 routing
+fixtures, 14/14 synthetic suite, guards (`guard_runs` 8/8 declined, `guard_random` 8/8 declined,
+`guard_text` 8/8 exact), 117/117 train and 116/116 held-out Wikidata blocks. Re-run after every
+implementation change below (same result each time).
+
+## Census (held-out, 116 blocks; `data/census_heldout.tsv`)
+
+| quantity | `w5` | #2561 / earlier receipts | difference, accounted |
+|---|---:|---:|---|
+| seeds | 7,508,698 | `r − 1` summed: 7,508,577 | +121: the touching cuts `l3, r3, orig_ptr, orig_ptr+1` that are not already L-run starts |
+| step-0 hits | 46,468 | 46,468 | 0 |
+| step-0 deaths (width-1 extinction) | 5,842,297 | 5,842,295 | +2 (cut seeds on F-band cuts) |
+| `Λ⁻¹` moves | 13,561,102 | 13,561,070 | +32 (chases from cut seeds) |
+| later hits | 694,817 | 694,815 | +2 |
+| touch stops | 119 | — | chases that reach a gap touching `A` (that gap is its own seed) |
+| boundaries (anchor indices, incl. `orig_ptr` cuts) | 741,396 | — | — |
+| bands spelled | 741,512 | `v4d` surviving bands 741,512 | 0 |
+| bands after `push_piece` merging | 741,399 | `r_D` = 741,399 (`v4e` 741,399) | 0 |
+| spelling steps, unshared | 34,522,238 | `C_word` 34,522,200 | +38 |
+| spelling steps, fused | 24,333,706 walked + 10,188,532 reused | "23.59M fused residual" | see below |
+| distinct words / dictionary bytes | 422,682 / 22,113,560 (+ 8 B spans) | `v4d` `distinct_V` 422,682, `dict_B` 25,498,728 | 0 (`22,113,560 + 8 × 422,682`) |
+
+(The first `exact5` run, `data/impl1/exact5_baseline.txt`, predates the cut-seed deduplication and shows
+seeds 7,509,041 and moves 13,565,165: duplicated chases from cuts that were also L-run starts.)
+
+Fused spelling: a run whose left boundary is a hit at depth `h ≥ 1` takes the `h` chase bytes as
+the last `h` letters of its word and resumes the LF walk at the chase's seed row `τ` (the
+backward walk of the run's first anchor reaches `τ` after exactly `h` steps, and no row in
+between is an anchor, because the chase stops at touching gaps). Reused bytes = 10,188,532;
+walked = 24,333,706; sum = the unshared 34,522,238 exactly. #2561's 23.59M is the same quantity
+counted over its own seed set.
+
+## Implementation engineering (train split only; held-out reserved)
+
+Changes to the arm's implementation, same registered mechanism (phases 1–5 unchanged), each
+checked by `exact5` and compared with `phases5` (best of 5 passes, 117 train blocks, alternating
+binaries in one shell because this VM drifts by ±25% between passes):
+
+1. **impl1** (directory over 64-row chunks + forward scan): `C ≈ 833 ms` on train (wavefront
+   198, spelling+interning 534, tables 54). The one held-out local `bench5` run of impl1
+   (`data/impl1/`, both builds, all four cells VOID, control spread 1.78–1.83) is kept as
+   descriptive data: `w5` 935–1001 ms `C+E` against `v4d` 337–405 and Open 153–154.
+2. **Rank bitmaps**: L-run and F-band starts as bitmaps with per-64-row rank bases; LF and `Λ⁻¹`
+   become `y + off[rank(y) − 1]`, branchless. `C ≈ 348` (wavefront 77, spelling 189, tables 40).
+3. **Fused spelling, back-pointer log** (BFS rounds logging `(parent, byte)`): spelling steps
+   −29% but slower overall — reconstructing each suffix serially through scattered log entries
+   costs what it saves.
+4. **Fused spelling, depth-first chase lanes** (step 0 as one pass over the sorted seeds; the
+   1.6M survivors chased depth-first in 8 interleaved lanes, hitting chases' bytes copied
+   contiguously): spelling ~141–158 vs ~190–210 unfused in the same process.
+5. **Settle-by-mask spelling lanes** (step all 8 lanes, then settle the rare finished lanes):
+   kept. The same treatment of the chase lanes was slower (stops are frequent: mean chase
+   ~7.6 steps) and was removed. 16 lanes: slower than 8.
+6. **Packed records**: rank word and base in one 16-byte record; run byte in the offset's top
+   8 bits (one line per lookup level; aimed at the i9's 256 KiB L2). Neutral on this VM.
+7. **One-pass tables**: runs per byte counted first, then one pass writes `off_l`, `off_f`
+   (F-order scatter) and both bitmaps: tables 50–60 → 35–40 ms.

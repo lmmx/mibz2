@@ -15,16 +15,19 @@
 //! 4. **Emission tables**: bands sorted by source, the primary-row rule and `derived_select_rle_u8`
 //!    written exactly as `v4e_bands_rle_u8` writes them; consumed by `consume_rle_u8`.
 
+#![allow(clippy::needless_range_loop)]
+
 use crate::constructors::{
-    passes_density_guard, word_table_intern, AnchorGeom, ConstructScratch, ConstructStats,
-    FlatSpanMap, PhaseTimings, INLINE32,
+    passes_density_guard, AnchorGeom, ConstructScratch, ConstructStats, FlatSpanMap, PhaseTimings,
+    INLINE32,
 };
 use crate::endpoint_v4b::discover_top_3gram_bnb;
 use crate::rle::{push_piece, write_rle, Piece, PrimaryRule, WILD};
 use std::time::Instant;
 
-const DIR_SHIFT: u32 = 6;
 const LANES: usize = 8;
+const NONE: u32 = u32::MAX;
+const Y_MASK: u32 = 0xFF_FFFF;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WaveDetail {
@@ -39,6 +42,7 @@ pub struct WaveDetail {
     pub boundaries: u64,
     pub bands: u64,
     pub spell_steps: u64,
+    pub fused_steps: u64,
     pub chase_ns: u64,
     pub spell_ns: u64,
     pub emit_tables_ns: u64,
@@ -46,15 +50,21 @@ pub struct WaveDetail {
 
 #[derive(Default)]
 pub struct WaveScratch {
-    t: Vec<u32>,
-    fs: Vec<u32>,
-    fu: Vec<u32>,
-    cnt: Vec<u32>,
-    dir_f: Vec<u32>,
-    dir_l: Vec<u32>,
-    live: Vec<u32>,
-    next: Vec<u32>,
-    bnd: Vec<u32>,
+    /// L-run starts / F-band starts as bitmaps, with per-64-row rank bases.
+    /// `[bits, rank base]` per 64 rows: one 16-byte record, one cache line per lookup.
+    rk_l: Vec<[u64; 2]>,
+    rk_f: Vec<[u64; 2]>,
+    /// `LF(y) = y + off_l[j]` for `y` in L-run `j`; `Λ⁻¹(g) = g + off_f[m]` inside F-band `m`.
+    off_l: Vec<u32>,
+    off_f: Vec<u32>,
+    /// Live wavefront entries `(gap, log index)`; `NONE` before the first move.
+    live: Vec<(u32, u32)>,
+    next: Vec<(u32, u32)>,
+    /// Hitting chases: bytes (forward) in `arena`; `(τ, offset, length)` in `hits`.
+    arena: Vec<u8>,
+    hits: Vec<(u32, u32, u32)>,
+    /// Boundaries: `(anchor index << 32) | log index of the hitting chase` (`NONE`: none).
+    bnd: Vec<u64>,
     bands: Vec<[u32; 4]>,
     lane_buf: [Vec<u8>; LANES],
     ht: Vec<u32>,
@@ -65,51 +75,59 @@ pub struct WaveScratch {
 
 impl WaveScratch {
     fn bytes(&self) -> usize {
-        (self.t.capacity()
-            + self.fs.capacity()
-            + self.fu.capacity()
-            + self.cnt.capacity()
-            + self.dir_f.capacity()
-            + self.dir_l.capacity()
-            + self.live.capacity()
-            + self.next.capacity()
-            + self.bnd.capacity()
+        (self.off_l.capacity()
+            + self.off_f.capacity()
+            + self.live.capacity() * 2
+            + self.next.capacity() * 2
+            + self.hits.capacity() * 3
+            + self.bnd.capacity() * 2
             + self.ht.capacity())
             * 4
             + self.bands.capacity() * 16
             + self.ht_hashes.capacity() * 8
+            + (self.rk_l.capacity() + self.rk_f.capacity()) * 16
             + self.pieces.capacity() * std::mem::size_of::<Piece>()
             + self.lane_buf.iter().map(Vec::capacity).sum::<usize>()
+            + self.arena.capacity()
     }
 }
 
-/// Builds a 64-row directory over sorted interval starts `s` (with sentinel `s[len-1] = n`):
-/// `dir[q]` = the last index `i` with `s[i] <= q << 6`.
-fn build_dir(s: &[u32], n: u32, dir: &mut Vec<u32>) {
-    let chunks = ((n - 1) >> DIR_SHIFT) as usize + 1;
-    dir.clear();
-    dir.reserve(chunks);
-    let mut i = 0usize;
-    for q in 0..chunks {
-        let row = (q as u32) << DIR_SHIFT;
-        while s[i + 1] <= row {
-            i += 1;
-        }
-        dir.push(i as u32);
+/// Fills each record's rank base: set bits in all earlier records.
+fn build_base(rk: &mut [[u64; 2]]) {
+    let mut acc = 0u64;
+    for w in rk.iter_mut() {
+        w[1] = acc;
+        acc += u64::from(w[0].count_ones());
     }
+}
+
+/// Index of the interval containing row `y`: (set bits at positions `<= y`) − 1. Branchless.
+#[inline(always)]
+fn rank_idx(rk: &[[u64; 2]], y: u32) -> usize {
+    let w = rk[(y >> 6) as usize];
+    let mask = u64::MAX >> (63 - (y & 63));
+    (w[1] as usize + (w[0] & mask).count_ones() as usize) - 1
 }
 
 #[inline(always)]
-fn locate(s: &[u32], dir: &[u32], y: u32) -> usize {
-    let mut i = dir[(y >> DIR_SHIFT) as usize] as usize;
-    while s[i + 1] <= y {
-        i += 1;
-    }
-    i
+fn bit(rk: &[[u64; 2]], y: u32) -> bool {
+    (rk[(y >> 6) as usize][0] >> (y & 63)) & 1 != 0
 }
 
-#[allow(clippy::too_many_arguments)]
+/// The registered arm: fused spelling (resume each run's walk at its hitting chase's seed).
 pub fn construct_w5_wavefront_rle_u8(
+    records: &[u16],
+    n: usize,
+    orig_ptr: u32,
+    enforce_guard: bool,
+    scratch: &mut ConstructScratch,
+    rep: &mut FlatSpanMap,
+) -> Result<ConstructStats, &'static str> {
+    construct_w5_impl::<true>(records, n, orig_ptr, enforce_guard, scratch, rep)
+}
+
+/// `FUSED = false`: no move log; every run is spelled from its own first anchor (diagnostic).
+pub fn construct_w5_impl<const FUSED: bool>(
     records: &[u16],
     n: usize,
     orig_ptr: u32,
@@ -147,109 +165,171 @@ pub fn construct_w5_wavefront_rle_u8(
     let mut d = WaveDetail::default();
 
     // ---- Phase 2: run-space tables, O(r + n / 64) ----
-    ws.t.clear();
-    ws.t.reserve(r);
-    ws.cnt.clear();
-    ws.cnt.resize(257, 0);
+    let words = n.div_ceil(64);
+    ws.off_l.clear();
+    ws.off_l.resize(r, 0);
+    ws.off_f.clear();
+    ws.off_f.resize(r, 0);
+    ws.rk_l.clear();
+    ws.rk_l.resize(words, [0; 2]);
+    ws.rk_f.clear();
+    ws.rk_f.resize(words, [0; 2]);
+    // F-band rank of each byte's first run: runs per byte, prefix-summed.
+    let mut fm = [0u32; 256];
+    for &c in run_byte.iter() {
+        fm[usize::from(c)] += 1;
+    }
+    let mut acc = 0u32;
+    for x in fm.iter_mut() {
+        let k = *x;
+        *x = acc;
+        acc += k;
+    }
     let mut cur = disc.starts;
     for j in 0..r {
-        let c = usize::from(run_byte[j]);
-        ws.t.push(cur[c]);
-        cur[c] += run_pos[j + 1] - run_pos[j];
-        ws.cnt[c + 1] += 1;
+        let c = run_byte[j];
+        let ci = usize::from(c);
+        let u = run_pos[j];
+        let t = cur[ci];
+        cur[ci] = t + (run_pos[j + 1] - u);
+        let hi = u32::from(c) << 24;
+        ws.off_l[j] = hi | (t.wrapping_sub(u) & Y_MASK);
+        let m = fm[ci] as usize;
+        fm[ci] += 1;
+        ws.off_f[m] = hi | (u.wrapping_sub(t) & Y_MASK);
+        ws.rk_l[(u >> 6) as usize][0] |= 1u64 << (u & 63);
+        ws.rk_f[(t >> 6) as usize][0] |= 1u64 << (t & 63);
     }
-    for c in 0..256 {
-        ws.cnt[c + 1] += ws.cnt[c];
-    }
-    ws.fs.clear();
-    ws.fs.resize(r + 1, 0);
-    ws.fu.clear();
-    ws.fu.resize(r + 1, 0);
-    for j in 0..r {
-        let c = usize::from(run_byte[j]);
-        let m = ws.cnt[c] as usize;
-        ws.cnt[c] += 1;
-        ws.fs[m] = ws.t[j];
-        ws.fu[m] = run_pos[j];
-    }
-    ws.fs[r] = n32;
-    ws.fu[r] = n32;
-    build_dir(&ws.fs, n32, &mut ws.dir_f);
-    build_dir(run_pos, n32, &mut ws.dir_l);
+    build_base(&mut ws.rk_l);
+    build_base(&mut ws.rk_f);
     let t2 = Instant::now();
     timings.table_ns = t2.duration_since(t1).as_nanos() as u64;
 
     // ---- Phase 3a: boundary wavefront (first hits of A's interior under Λ⁻¹) ----
     let (l3, r3, p) = (geom.l3, geom.r3, geom.orig_ptr);
-    let inside = |y: u32| y > l3 && y < r3;
-    let touching = |y: u32| geom.is_anchor(y - 1) || geom.is_anchor(y);
-    ws.live.clear();
-    ws.live.extend_from_slice(&run_pos[1..r]);
-    for c in [l3, r3, p, p.wrapping_add(1)] {
-        if c > 0 && c < n32 {
-            ws.live.push(c);
-        }
-    }
-    d.seeds = ws.live.len() as u64;
+    let len3 = r3 - l3;
+    let anc = |y: u32| (y.wrapping_sub(l3) < len3) | (y == p);
+    let inside = |y: u32| y.wrapping_sub(l3 + 1) < len3.wrapping_sub(1);
+    let touching = |y: u32| anc(y - 1) | anc(y);
+    // Step 0 (M3, width-1 extinction) over the sorted seeds; survivors carry `(byte << 24) | τ`.
     ws.bnd.clear();
     ws.next.clear();
+    ws.arena.clear();
+    ws.hits.clear();
     {
-        let (fs, fu, dir_f) = (&ws.fs, &ws.fu, &ws.dir_f);
-        for &y in &ws.live {
+        let (rk_f, off_f) = (&ws.rk_f, &ws.off_f);
+        let mut seed = |y: u32, d: &mut WaveDetail| {
+            d.seeds += 1;
             if inside(y) {
-                ws.bnd.push(y);
+                ws.bnd
+                    .push((u64::from(geom.anchor_of(y)) << 32) | u64::from(NONE));
                 d.step0_hits += 1;
-                continue;
-            }
-            let m = locate(fs, dir_f, y);
-            let a = fs[m];
-            if a < y {
-                ws.next.push(fu[m] + (y - a));
+            } else if !bit(rk_f, y) {
+                let o = off_f[rank_idx(rk_f, y)];
+                ws.next
+                    .push((y.wrapping_add(o) & Y_MASK, (o & !Y_MASK) | y));
                 d.moves += 1;
             } else {
                 d.step0_dead += 1;
             }
+        };
+        for &u in &run_pos[1..r] {
+            seed(u, &mut d);
         }
-        std::mem::swap(&mut ws.live, &mut ws.next);
-        while !ws.live.is_empty() {
-            d.rounds += 1;
-            ws.next.clear();
-            for &y in &ws.live {
-                if inside(y) {
-                    ws.bnd.push(y);
-                    d.hits += 1;
+        for c in [l3, r3, p, p.wrapping_add(1)] {
+            if c > 0 && c < n32 && !bit(&ws.rk_l, c) {
+                seed(c, &mut d);
+            }
+        }
+    }
+    // Later steps: each surviving chase depth-first in one of 8 interleaved lanes; a hitting
+    // chase's bytes (forward order, from its seed τ to the hit) are kept contiguously.
+    {
+        let (rk_f, off_f) = (&ws.rk_f, &ws.off_f);
+        let surv = &ws.next;
+        let mut lane_y = [0u32; LANES];
+        let mut lane_tau = [NONE; LANES];
+        let mut lane_depth = [0u64; LANES];
+        let mut next_i = 0usize;
+        let mut active = 0usize;
+        let bufs = &mut ws.lane_buf;
+        let mut refill = |l: usize,
+                          lane_y: &mut [u32; LANES],
+                          lane_tau: &mut [u32; LANES],
+                          bufs: &mut [Vec<u8>; LANES]|
+         -> bool {
+            if next_i < surv.len() {
+                let (y, bt) = surv[next_i];
+                next_i += 1;
+                lane_y[l] = y;
+                lane_tau[l] = bt & Y_MASK;
+                bufs[l].clear();
+                if FUSED {
+                    bufs[l].push((bt >> 24) as u8);
+                }
+                true
+            } else {
+                lane_tau[l] = NONE;
+                false
+            }
+        };
+        for l in 0..LANES {
+            if refill(l, &mut lane_y, &mut lane_tau, bufs) {
+                active += 1;
+            }
+        }
+        while active > 0 {
+            for l in 0..LANES {
+                if lane_tau[l] == NONE {
                     continue;
                 }
-                if touching(y) {
-                    d.touch_stops += 1;
-                    continue;
-                }
-                let m = locate(fs, dir_f, y);
-                let a = fs[m];
-                if a < y {
-                    ws.next.push(fu[m] + (y - a));
+                let y = lane_y[l];
+                if !inside(y) && !touching(y) && !bit(rk_f, y) {
+                    let o = off_f[rank_idx(rk_f, y)];
+                    if FUSED {
+                        bufs[l].push((o >> 24) as u8);
+                    }
+                    lane_y[l] = y.wrapping_add(o) & Y_MASK;
+                    lane_depth[l] += 1;
                     d.moves += 1;
+                    continue;
+                }
+                if inside(y) {
+                    d.hits += 1;
+                    let hi = if FUSED {
+                        let off = ws.arena.len() as u32;
+                        ws.arena.extend_from_slice(&bufs[l]);
+                        ws.hits.push((lane_tau[l], off, bufs[l].len() as u32));
+                        (ws.hits.len() - 1) as u32
+                    } else {
+                        NONE
+                    };
+                    ws.bnd
+                        .push((u64::from(geom.anchor_of(y)) << 32) | u64::from(hi));
+                } else if touching(y) {
+                    d.touch_stops += 1;
                 } else {
                     d.dead += 1;
                 }
+                d.rounds = d.rounds.max(lane_depth[l] + 1);
+                lane_depth[l] = 0;
+                if !refill(l, &mut lane_y, &mut lane_tau, bufs) {
+                    active -= 1;
+                }
             }
-            std::mem::swap(&mut ws.live, &mut ws.next);
         }
     }
     // Boundaries as anchor indices (a boundary `b` cuts between anchors `b - 1` and `b`).
     let m_anchors = geom.m as u32;
-    for x in ws.bnd.iter_mut() {
-        *x = geom.anchor_of(*x);
-    }
     if geom.orig_outside {
         for b in [geom.mark, geom.mark + 1] {
             if b > 0 && b < m_anchors {
-                ws.bnd.push(b);
+                ws.bnd.push((u64::from(b) << 32) | u64::from(NONE));
             }
         }
     }
     ws.bnd.sort_unstable();
-    ws.bnd.dedup();
+    ws.bnd.dedup_by_key(|x| *x >> 32);
     d.boundaries = ws.bnd.len() as u64;
     let t3 = Instant::now();
     d.chase_ns = t3.duration_since(t2).as_nanos() as u64;
@@ -268,24 +348,110 @@ pub fn construct_w5_wavefront_rle_u8(
     ws.bands.clear();
     ws.bands.reserve(ws.bnd.len() + 1);
     {
-        let (t, dir_l) = (&ws.t, &ws.dir_l);
+        let (rk_l, off_l) = (&ws.rk_l, &ws.off_l);
         let nseg = ws.bnd.len() + 1;
-        let seg = |i: usize| -> (u32, u32) {
-            let a0 = if i == 0 { 0 } else { ws.bnd[i - 1] };
-            let a1 = if i == nseg - 1 { m_anchors } else { ws.bnd[i] };
-            (a0, a1 - a0)
+        let bnd = &ws.bnd;
+        let (arena, hits) = (&ws.arena, &ws.hits);
+        let seg = |i: usize| -> (u32, u32, u32) {
+            let (a0, li) = if i == 0 {
+                (0, NONE)
+            } else {
+                ((bnd[i - 1] >> 32) as u32, bnd[i - 1] as u32)
+            };
+            let a1 = if i == nseg - 1 {
+                m_anchors
+            } else {
+                (bnd[i] >> 32) as u32
+            };
+            (a0, a1 - a0, li)
+        };
+        // Start a lane on segment `i`: with a hitting chase, its bytes are the word's suffix
+        // and the LF walk resumes at the chase's seed row `τ`.
+        let start = |i: usize, buf: &mut Vec<u8>, suf: &mut (u32, u32), steps: &mut u64| -> u32 {
+            let (a0, _, li) = seg(i);
+            buf.clear();
+            if li == NONE {
+                *suf = (0, 0);
+                return geom.row_of_anchor(a0 as usize);
+            }
+            let (tau, off, len) = hits[li as usize];
+            *suf = (off, len);
+            *steps += u64::from(len);
+            tau
         };
         let mut lane_seg = [usize::MAX; LANES];
         let mut lane_y = [0u32; LANES];
         let mut next_seg = 0usize;
         let mut active = 0usize;
+        let mut fused = 0u64;
+        let mut lane_suf = [(0u32, 0u32); LANES];
         for l in 0..LANES {
             if next_seg < nseg {
                 lane_seg[l] = next_seg;
-                lane_y[l] = geom.row_of_anchor(seg(next_seg).0 as usize);
-                ws.lane_buf[l].clear();
+                lane_y[l] = start(next_seg, &mut ws.lane_buf[l], &mut lane_suf[l], &mut fused);
                 next_seg += 1;
                 active += 1;
+            }
+        }
+        // Full-lane phase: a lane that starts on an anchor (its suffix is the whole word) is
+        // settled by the general loop below, so only enter with every lane mid-walk.
+        let mut full =
+            active == LANES && (0..LANES).all(|l| !(lane_suf[l].1 > 0 && anc(lane_y[l])));
+        while full {
+            let mut done = 0u32;
+            for l in 0..LANES {
+                let y = lane_y[l];
+                let o = off_l[rank_idx(rk_l, y)];
+                ws.lane_buf[l].push((o >> 24) as u8);
+                let y2 = y.wrapping_add(o) & Y_MASK;
+                lane_y[l] = y2;
+                done |= u32::from(anc(y2)) << l;
+            }
+            d.spell_steps += LANES as u64;
+            let mut m = done;
+            while m != 0 {
+                let l = m.trailing_zeros() as usize;
+                m &= m - 1;
+                let y2 = lane_y[l];
+                let buf = &mut ws.lane_buf[l];
+                buf.reverse();
+                let (so, sl) = lane_suf[l];
+                buf.extend_from_slice(&arena[so as usize..(so + sl) as usize]);
+                let code = intern(
+                    buf,
+                    &mut rep.spans,
+                    &mut rep.spelling,
+                    &mut ws.ht,
+                    &mut ws.ht_hashes,
+                );
+                let (a0, w, _) = seg(lane_seg[l]);
+                ws.bands.push([geom.anchor_of(y2), w, a0, code]);
+                loop {
+                    if next_seg >= nseg {
+                        lane_seg[l] = usize::MAX;
+                        active -= 1;
+                        full = false;
+                        break;
+                    }
+                    lane_seg[l] = next_seg;
+                    lane_y[l] = start(next_seg, buf, &mut lane_suf[l], &mut fused);
+                    next_seg += 1;
+                    let (so, sl) = lane_suf[l];
+                    if sl == 0 || !anc(lane_y[l]) {
+                        break;
+                    }
+                    // The chase reached the source anchor itself: the suffix is the whole word.
+                    buf.extend_from_slice(&arena[so as usize..(so + sl) as usize]);
+                    let code = intern(
+                        buf,
+                        &mut rep.spans,
+                        &mut rep.spelling,
+                        &mut ws.ht,
+                        &mut ws.ht_hashes,
+                    );
+                    let (a0, w, _) = seg(lane_seg[l]);
+                    ws.bands.push([geom.anchor_of(lane_y[l]), w, a0, code]);
+                }
             }
         }
         while active > 0 {
@@ -294,30 +460,33 @@ pub fn construct_w5_wavefront_rle_u8(
                 if s == usize::MAX {
                     continue;
                 }
-                let y = lane_y[l];
-                let j = locate(run_pos, dir_l, y);
-                ws.lane_buf[l].push(run_byte[j]);
-                let y2 = t[j] + (y - run_pos[j]);
-                d.spell_steps += 1;
-                if !geom.is_anchor(y2) {
-                    lane_y[l] = y2;
-                    continue;
+                let mut y2 = lane_y[l];
+                if !(lane_suf[l].1 > 0 && ws.lane_buf[l].is_empty() && anc(y2)) {
+                    let o = off_l[rank_idx(rk_l, y2)];
+                    ws.lane_buf[l].push((o >> 24) as u8);
+                    y2 = y2.wrapping_add(o) & Y_MASK;
+                    d.spell_steps += 1;
+                    if !anc(y2) {
+                        lane_y[l] = y2;
+                        continue;
+                    }
                 }
                 let buf = &mut ws.lane_buf[l];
                 buf.reverse();
-                let code = word_table_intern(
+                let (so, sl) = lane_suf[l];
+                buf.extend_from_slice(&arena[so as usize..(so + sl) as usize]);
+                let code = intern(
                     buf,
                     &mut rep.spans,
                     &mut rep.spelling,
                     &mut ws.ht,
                     &mut ws.ht_hashes,
                 );
-                let (a0, w) = seg(s);
+                let (a0, w, _) = seg(s);
                 ws.bands.push([geom.anchor_of(y2), w, a0, code]);
-                buf.clear();
                 if next_seg < nseg {
                     lane_seg[l] = next_seg;
-                    lane_y[l] = geom.row_of_anchor(seg(next_seg).0 as usize);
+                    lane_y[l] = start(next_seg, buf, &mut lane_suf[l], &mut fused);
                     next_seg += 1;
                 } else {
                     lane_seg[l] = usize::MAX;
@@ -325,6 +494,7 @@ pub fn construct_w5_wavefront_rle_u8(
                 }
             }
         }
+        d.fused_steps = fused;
     }
     d.bands = ws.bands.len() as u64;
     let t4 = Instant::now();
@@ -423,4 +593,71 @@ pub fn construct_w5_wavefront_rle_u8(
 
 fn scratch_phase1(s: &ConstructScratch) -> usize {
     s.run_pos.capacity() * 4 + s.run_byte.capacity()
+}
+
+/// Word-at-a-time hash of a return word (8 bytes per multiply).
+#[inline(always)]
+fn hash_word(bytes: &[u8]) -> u64 {
+    let mut h = (bytes.len() as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for c in chunks {
+        let v = u64::from_le_bytes(*c);
+        h = (h ^ v).wrapping_mul(0xFF51_AFD7_ED55_8CCD).rotate_left(29);
+    }
+    if !rem.is_empty() {
+        let mut t = [0u8; 8];
+        t[..rem.len()].copy_from_slice(rem);
+        h = (h ^ u64::from_le_bytes(t)).wrapping_mul(0xC4CE_B9FE_1A85_EC53);
+    }
+    h ^ (h >> 32)
+}
+
+/// Open-addressing intern into the dictionary `E` reads (`spans`: `len << 32 | start`).
+fn intern(
+    word: &[u8],
+    spans: &mut Vec<u64>,
+    spelling: &mut Vec<u8>,
+    ht: &mut Vec<u32>,
+    ht_hashes: &mut Vec<u64>,
+) -> u32 {
+    let h = hash_word(word);
+    if spans.len() * 2 >= ht.len() {
+        let cap = (ht.len() * 2).max(1024);
+        let mut nh = vec![0u32; cap];
+        let mut nhh = vec![0u64; cap];
+        for (slot, &e) in ht.iter().enumerate() {
+            if e != 0 {
+                let eh = ht_hashes[slot];
+                let mut i = (eh as usize) & (cap - 1);
+                while nh[i] != 0 {
+                    i = (i + 1) & (cap - 1);
+                }
+                nh[i] = e;
+                nhh[i] = eh;
+            }
+        }
+        *ht = nh;
+        *ht_hashes = nhh;
+    }
+    let mask = ht.len() - 1;
+    let mut i = (h as usize) & mask;
+    loop {
+        let e = ht[i];
+        if e == 0 {
+            let id = spans.len() as u32;
+            spans.push(((word.len() as u64) << 32) | spelling.len() as u64);
+            spelling.extend_from_slice(word);
+            ht[i] = id + 1;
+            ht_hashes[i] = h;
+            return id;
+        }
+        if ht_hashes[i] == h {
+            let sp = spans[(e - 1) as usize];
+            let (st, len) = (sp as u32 as usize, (sp >> 32) as usize);
+            if len == word.len() && &spelling[st..st + len] == word {
+                return e - 1;
+            }
+        }
+        i = (i + 1) & mask;
+    }
 }

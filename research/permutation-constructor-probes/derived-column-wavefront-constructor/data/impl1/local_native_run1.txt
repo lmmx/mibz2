@@ -1,0 +1,18 @@
+
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=1.01 0.57 0.31 1/123 8789 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_4lane      87.95 [ 74.12..116.81]      66.47  154.42 [130.34..238.85]  0.0000  1.0000 |  31.40  44.64  11.92  0.00 |   61.53   484.4   0.00 13.525    0
+v4d_endpoint_direct7    360.16 [308.89..376.38]      14.33  375.00 [322.10..392.93]  0.0000  2.4284 |  31.67  65.19 261.80  0.00 |   36.83  2439.7  16.97  2.832    0
+w5_wavefront_rle_u8     914.25 [837.95..1041.66]      21.01  934.86 [857.28..1065.80]  0.0000  6.0538 |  31.18  58.74 826.48  0.00 |   31.35  7332.7   0.00  2.832    0
+  meta v4d_endpoint_direct7: struct_B=11328176 dict_B=25498728 total_B=36826904 distinct_V=422682 u1_vis=341114 u1_B=17720928 wide=0 steps=11996922 rules=4466388 surviving_bands=741512 spirals=0
+  meta w5_wavefront_rle_u8: struct_B=5847585 dict_B=25498728 total_B=31346313 distinct_V=422682 u1_vis=0 u1_B=0 wide=0 steps=34522238 rules=13565165 surviving_bands=741512 spirals=19734
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.8325 -> VOID (gate <= 1.25)
+
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=1.08 0.60 0.33 6/135 8813 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_4lane      86.81 [ 65.87..114.06]      65.46  153.96 [115.55..209.23]  0.0000  1.0000 |  31.26  43.03  12.17  0.00 |   61.53   484.4   0.00 13.525    0
+v4d_endpoint_direct7    389.11 [311.64..510.78]      15.93  405.04 [324.55..534.56]  0.0000  2.6308 |  33.71  69.64 285.76  0.01 |   36.83  2439.7  16.97  2.832    0
+w5_wavefront_rle_u8     955.17 [800.09..1034.66]      21.59  977.14 [818.80..1058.14]  0.0000  6.3466 |  29.51  59.80 863.39  0.00 |   31.35  7332.7   0.00  2.832    0
+  meta v4d_endpoint_direct7: struct_B=11328176 dict_B=25498728 total_B=36826904 distinct_V=422682 u1_vis=341114 u1_B=17720928 wide=0 steps=11996922 rules=4466388 surviving_bands=741512 spirals=0
+  meta w5_wavefront_rle_u8: struct_B=5847585 dict_B=25498728 total_B=31346313 distinct_V=422682 u1_vis=0 u1_B=0 wide=0 steps=34522238 rules=13565165 surviving_bands=741512 spirals=19734
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.8108 -> VOID (gate <= 1.25)
