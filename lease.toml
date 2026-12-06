@@ -9,4 +9,4 @@ mechanisms = ["handoff-information-retention"]
 programmes = ["decoder-composition"]
 question = "For each of the three things a shortcut needs (spelling, boundary rows, final output position), at which decoder station (Huffman symbols, MTF/RLE2, run records, Open construction, emitter, RLE1/CRC) does it first exist, in what form, and is it discarded? Outcome: one already-paid retainable source, or a precise account of why current interfaces do not supply it."
 base = "c1404883379632a077d1e8ecda2af8314863d4f2"
-released = false
+released = true
