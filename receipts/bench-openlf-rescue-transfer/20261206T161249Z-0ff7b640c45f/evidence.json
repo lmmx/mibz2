@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-openlf-rescue-transfer/20261206T161249Z-0ff7b640c45f",
+ "bundle": "openlf-rescue-transfer/run-20261206T161254Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "b04dace5c13909d7de5146d0fb126c38fb410816",
+ "head": "",
+ "outcome": "VOID: A/A median differs by more than 3%; preserve all rows",
+ "repo": "lmmx/mibz2",
+ "run": "openlf-rescue-transfer/run-20261206T161254Z",
+ "schema": 1,
+ "sha256": "c3fc4c889588f49f9d574303cd3051f1c76df90f1d4a7ccc7cd3cc20bd9b317b",
+ "size": 66503029
+}
