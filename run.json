@@ -5,11 +5,11 @@
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "16:13Z: both siblings idle between turns awaiting their own PR CI (#2543 new head pushed 16:11Z; #2544 rust/look/preview still running). Not terminal; both unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check armed; custody deadline 17:16Z.",
+  "reason": "16:20Z: peer 1's PR #2544 merged; peer 1 still running (post-merge verification), not yet departed. Peer 2 idle awaiting CI on #2543 head 18cb80b1. Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check armed; custody deadline 17:16Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T15:15:50Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T16:13:55Z"
+  "updated_at": "2026-12-06T16:21:04Z"
 }
