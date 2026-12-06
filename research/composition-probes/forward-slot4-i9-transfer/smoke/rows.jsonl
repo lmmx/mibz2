@@ -1,0 +1,16 @@
+{"wall": 0.004151431, "bytes": 2500444, "workers": 1, "rss_kib": 5916, "corpus": "wikidata", "threads": 1, "round": 0, "arm": "base", "repeats": 1}
+{"wall": 0.0043629, "bytes": 2500444, "workers": 1, "rss_kib": 6540, "corpus": "wikidata", "threads": 1, "round": 0, "arm": "cand", "repeats": 1}
+{"wall": 0.004210212, "bytes": 2500444, "workers": 1, "rss_kib": 6376, "corpus": "wikidata", "threads": 1, "round": 1, "arm": "cand", "repeats": 1}
+{"wall": 0.003619615, "bytes": 2500444, "workers": 1, "rss_kib": 5940, "corpus": "wikidata", "threads": 1, "round": 1, "arm": "base", "repeats": 1}
+{"wall": 0.003618988, "bytes": 2500444, "workers": 2, "rss_kib": 5900, "corpus": "wikidata", "threads": 2, "round": 0, "arm": "base", "repeats": 1}
+{"wall": 0.003606438, "bytes": 2500444, "workers": 2, "rss_kib": 5920, "corpus": "wikidata", "threads": 2, "round": 0, "arm": "cand", "repeats": 1}
+{"wall": 0.003498945, "bytes": 2500444, "workers": 2, "rss_kib": 5908, "corpus": "wikidata", "threads": 2, "round": 1, "arm": "cand", "repeats": 1}
+{"wall": 0.003910434, "bytes": 2500444, "workers": 2, "rss_kib": 5928, "corpus": "wikidata", "threads": 2, "round": 1, "arm": "base", "repeats": 1}
+{"wall": 0.03252688, "bytes": 7937675, "workers": 2, "rss_kib": 25152, "corpus": "text", "threads": 2, "round": 0, "arm": "base", "repeats": 1}
+{"wall": 0.026243509, "bytes": 7937675, "workers": 2, "rss_kib": 24936, "corpus": "text", "threads": 2, "round": 0, "arm": "cand", "repeats": 1}
+{"wall": 0.043787131, "bytes": 7937675, "workers": 2, "rss_kib": 27264, "corpus": "text", "threads": 2, "round": 1, "arm": "cand", "repeats": 1}
+{"wall": 0.027066047, "bytes": 7937675, "workers": 2, "rss_kib": 24976, "corpus": "text", "threads": 2, "round": 1, "arm": "base", "repeats": 1}
+{"wall": 0.003836053, "bytes": 2500444, "workers": 2, "rss_kib": 5912, "corpus": "runs", "threads": 2, "round": 0, "arm": "base", "repeats": 1}
+{"wall": 0.003348462, "bytes": 2500444, "workers": 2, "rss_kib": 5908, "corpus": "runs", "threads": 2, "round": 0, "arm": "cand", "repeats": 1}
+{"wall": 0.003528156, "bytes": 2500444, "workers": 2, "rss_kib": 5904, "corpus": "runs", "threads": 2, "round": 1, "arm": "cand", "repeats": 1}
+{"wall": 0.002962819, "bytes": 2500444, "workers": 2, "rss_kib": 5960, "corpus": "runs", "threads": 2, "round": 1, "arm": "base", "repeats": 1}

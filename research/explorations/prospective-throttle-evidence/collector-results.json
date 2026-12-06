@@ -1,0 +1,96 @@
+{
+  "source_function_sha256": "ad8767c7f87f21de302c666a4c71763f27f2ca440fa35f466f3f0d840668ce83",
+  "toolchain": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "cases": [
+    {
+      "case": "v2_complete",
+      "membership": "0::/work\n",
+      "stat_path": "sys/fs/cgroup/work/cpu.stat",
+      "cpu_stat": "nr_throttled 2\nthrottled_usec 1500\n",
+      "expected": "Some((2, 1500))",
+      "shipped": "Some((2, 1500))",
+      "strict_time": "Some((2, 1500))"
+    },
+    {
+      "case": "v2_zero",
+      "membership": "0::/work\n",
+      "stat_path": "sys/fs/cgroup/work/cpu.stat",
+      "cpu_stat": "nr_throttled 0\nthrottled_usec 0\n",
+      "expected": "Some((0, 0))",
+      "shipped": "Some((0, 0))",
+      "strict_time": "Some((0, 0))"
+    },
+    {
+      "case": "v2_absent_time",
+      "membership": "0::/work\n",
+      "stat_path": "sys/fs/cgroup/work/cpu.stat",
+      "cpu_stat": "nr_throttled 2\n",
+      "expected": "None",
+      "shipped": "Some((2, 0))",
+      "strict_time": "None"
+    },
+    {
+      "case": "v2_invalid_time",
+      "membership": "0::/work\n",
+      "stat_path": "sys/fs/cgroup/work/cpu.stat",
+      "cpu_stat": "nr_throttled 0\nthrottled_usec invalid\n",
+      "expected": "None",
+      "shipped": "Some((0, 0))",
+      "strict_time": "None"
+    },
+    {
+      "case": "v2_overflow_time",
+      "membership": "0::/work\n",
+      "stat_path": "sys/fs/cgroup/work/cpu.stat",
+      "cpu_stat": "nr_throttled 0\nthrottled_usec 18446744073709551616\n",
+      "expected": "None",
+      "shipped": "Some((0, 0))",
+      "strict_time": "None"
+    },
+    {
+      "case": "v2_absent_count",
+      "membership": "0::/work\n",
+      "stat_path": "sys/fs/cgroup/work/cpu.stat",
+      "cpu_stat": "usage_usec 15\n",
+      "expected": "None",
+      "shipped": "None",
+      "strict_time": "None"
+    },
+    {
+      "case": "v2_missing_file",
+      "membership": "0::/work\n",
+      "stat_path": "sys/fs/cgroup/work/cpu.stat",
+      "cpu_stat": null,
+      "expected": "None",
+      "shipped": "None",
+      "strict_time": "None"
+    },
+    {
+      "case": "v1_complete",
+      "membership": "3:cpu,cpuacct:/work\n",
+      "stat_path": "sys/fs/cgroup/cpu,cpuacct/work/cpu.stat",
+      "cpu_stat": "nr_throttled 2\nthrottled_time 1500000\n",
+      "expected": "Some((2, 1500))",
+      "shipped": "Some((2, 1500))",
+      "strict_time": "Some((2, 1500))"
+    },
+    {
+      "case": "v1_absent_time",
+      "membership": "3:cpu,cpuacct:/work\n",
+      "stat_path": "sys/fs/cgroup/cpu,cpuacct/work/cpu.stat",
+      "cpu_stat": "nr_throttled 0\n",
+      "expected": "None",
+      "shipped": "Some((0, 0))",
+      "strict_time": "None"
+    },
+    {
+      "case": "v2_nonstandard_mount",
+      "membership": "0::/work\n",
+      "stat_path": "custom/cgroup/work/cpu.stat",
+      "cpu_stat": "nr_throttled 0\nthrottled_usec 0\n",
+      "expected": "None",
+      "shipped": "None",
+      "strict_time": "None"
+    }
+  ]
+}

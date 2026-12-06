@@ -1,0 +1,12 @@
+VERIFY keyed_r08          primary raw=  12582912 bz2=  140068 sha=96fcbbdd464fe09a arms=21/21 trackA=224 M3=4/4 PASS
+VERIFY keyed_r13          primary raw=  12582912 bz2=  473634 sha=0fa7c46bd3746613 arms=21/21 trackA=224 M3=4/4 PASS
+VERIFY text               guard   raw=   8388608 bz2= 1006572 sha=60c3699838549029 arms=21/21 trackA=0 M3=4/4 PASS
+VERIFY runs               guard   raw=   8388608 bz2=  169702 sha=1c7283340ec50234 arms=21/21 trackA=0 M3=4/4 PASS
+VERIFY records            guard   raw=   6291456 bz2= 6113906 sha=1c65948146b07150 arms=21/21 trackA=0 M3=4/4 PASS
+VERIFY random             guard   raw=   6291456 bz2= 6319138 sha=d005fbf5486897c5 arms=21/21 trackA=0 M3=4/4 PASS
+VERIFY pattern            guard   raw=   8388608 bz2=    8202 sha=dcc447e0f47f417a arms=21/21 trackA=0 M3=4/4 PASS
+VERIFY onebyte            guard   raw=   8388608 bz2=      48 sha=b16bd32b101132fd arms=21/21 trackA=0 M3=4/4 PASS
+VERIFY open_low_rn        primary raw=  10801432 bz2=  336403 sha=2e55754921ac4a4d arms=21/21 trackA=192 M3=4/4 PASS
+VERIFY open_mid_rn        primary raw=  10801676 bz2=  898765 sha=f7f997ce71dcbe57 arms=21/21 trackA=192 M3=4/4 PASS
+VERIFY open_low_rn_runts  guard   raw=  10805272 bz2=  339127 sha=b55aaaa884b97d67 arms=21/21 trackA=0 M3=4/4 PASS
+ALL VERIFY CHECKS PASSED (1107/1107)

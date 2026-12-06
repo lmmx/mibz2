@@ -1,0 +1,44 @@
+{
+  "wikidata": {
+    "out": 2500444,
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "compressed_sha256": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+    "path": "target/zero-outq-transfer/20261203T110705Z/inputs/wikidata.bz2"
+  },
+  "text": {
+    "out": 7937675,
+    "sha256": "39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3",
+    "compressed_sha256": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+    "path": "target/zero-outq-transfer/20261203T110705Z/inputs/gen/text.bz2"
+  },
+  "records": {
+    "out": 2400000,
+    "sha256": "4d327cd48eb4a27924eec8e0b9d4a8ae69cef5c85259d291bab2622e3a040bde",
+    "compressed_sha256": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+    "path": "target/zero-outq-transfer/20261203T110705Z/inputs/gen/records.bz2"
+  },
+  "random": {
+    "out": 2000000,
+    "sha256": "03e70ce309610a2950595339a8d1f9cc7ceeb91c2300ea21c3ae12d8c3112d04",
+    "compressed_sha256": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+    "path": "target/zero-outq-transfer/20261203T110705Z/inputs/gen/random.bz2"
+  },
+  "runs": {
+    "out": 2500444,
+    "sha256": "2be676d793cafc2918408aa9d31ab5b2bb0ef1541fd3ecdc2df7b084525e372b",
+    "compressed_sha256": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+    "path": "target/zero-outq-transfer/20261203T110705Z/inputs/gen/runs.bz2"
+  },
+  "pattern": {
+    "out": 4900000,
+    "sha256": "58438bbe291184d78a9c052610f46b9ecd812a5d838957e5036091604f9a358a",
+    "compressed_sha256": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+    "path": "target/zero-outq-transfer/20261203T110705Z/inputs/gen/pattern.bz2"
+  },
+  "onebyte": {
+    "out": 5000000,
+    "sha256": "7f4a285193573e707fcb6398222c00f044745cd2930e41d28d30da87d6ca183f",
+    "compressed_sha256": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8",
+    "path": "target/zero-outq-transfer/20261203T110705Z/inputs/gen/onebyte.bz2"
+  }
+}

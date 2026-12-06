@@ -1,0 +1,351 @@
+concept	section	label	station	status	evidence
+abelian-sandpile	7.2.1.6	Abelian sandpile on a digraph	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-1-3b	7.1.3	Algorithm 7.1.3B (Binary logarithm, Brodal)	-	dominated	Brodal's lambda; LZCNT is one instruction on the target
+algorithm-7-1-3r	7.1.3	Algorithm 7.1.3R (Reachability via bit sets)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+algorithm-7-1-3t	7.1.3	Algorithm 7.1.3T (Three-register algorithm for conics)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+algorithm-7-1-3v	7.1.3	Algorithm 7.1.3V (Nearest common ancestors, Schieber-Vishkin)	-	no-consumer	Schieber-Vishkin NCA; no tree queries
+algorithm-7-1-4b	7.1.4	Algorithm B (Solutions of maximum weight)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+algorithm-7-1-4c	7.1.4	Algorithm C (Count solutions)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+algorithm-7-1-4j	7.1.4	Algorithm J (Sifting a variable)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+algorithm-7-1-4r	7.1.4	Algorithm R (Reduction to a BDD)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+algorithm-7-1-4s	7.1.4	Algorithm S (Breadth-first synthesis of BDDs)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+algorithm-7-1-4u	7.1.4	Algorithm U (Unique table lookup)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+algorithm-7-2-1-1d	7.2.1.1	Algorithm 7.2.1.1D (Doubly recursive de Bruijn cycle generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-1f	7.2.1.1	Algorithm 7.2.1.1F (Prime and preprime string generation)	C	no-consumer	prime-string generation; see prime-string
+algorithm-7-2-1-1g	7.2.1.1	Algorithm 7.2.1.1G (Gray binary generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-1h	7.2.1.1	Algorithm 7.2.1.1H (Loopless reflected mixed-radix Gray generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-1k	7.2.1.1	Algorithm 7.2.1.1K (Loopless reflected subforest generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-1l	7.2.1.1	Algorithm 7.2.1.1L (Loopless Gray binary generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-1m	7.2.1.1	Algorithm 7.2.1.1M (Mixed-radix generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-1r	7.2.1.1	Algorithm 7.2.1.1R (Recursive de Bruijn cycle generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2c	7.2.1.2	Algorithm 7.2.1.2C (Permutation generation by cyclic shifts)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2e	7.2.1.2	Algorithm 7.2.1.2E (Ehrlich swaps)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2g	7.2.1.2	Algorithm 7.2.1.2G (General permutation generator)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2h	7.2.1.2	Algorithm 7.2.1.2H (Dual permutation generator)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2l	7.2.1.2	Algorithm 7.2.1.2L (Lexicographic permutation generation)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2p	7.2.1.2	Algorithm 7.2.1.2P (Plain changes)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2t	7.2.1.2	Algorithm 7.2.1.2T (Plain change transitions)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2v	7.2.1.2	Algorithm 7.2.1.2V (All topological sorts)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-2x	7.2.1.2	Algorithm 7.2.1.2X (Lexicographic permutations with restricted prefixes)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-3c	7.2.1.3	Algorithm 7.2.1.3C (Chase's sequence)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-3f	7.2.1.3	Algorithm 7.2.1.3F (Filling a rucksack)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-3l	7.2.1.3	Algorithm 7.2.1.3L (Lexicographic combinations)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-3r	7.2.1.3	Algorithm 7.2.1.3R (Revolving-door combinations)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-3t	7.2.1.3	Algorithm 7.2.1.3T (Lexicographic combinations, tuned)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-4h	7.2.1.4	Algorithm 7.2.1.4H (Partitions into m parts)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-4p	7.2.1.4	Algorithm 7.2.1.4P (Partitions in reverse lexicographic order)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-5h	7.2.1.5	Algorithm 7.2.1.5H (Restricted growth strings in lexicographic order)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-5m	7.2.1.5	Algorithm 7.2.1.5M (Multipartitions in decreasing lexicographic order)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6b	7.2.1.6	Algorithm 7.2.1.6B (Binary trees)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6f	7.2.1.6	Algorithm 7.2.1.6F (Spanning and near trees of series-parallel graphs, answer 99)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6h	7.2.1.6	Algorithm 7.2.1.6H (Learning a monotone Boolean function)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6k	7.2.1.6	Algorithm 7.2.1.6K (Korsh's colex binary trees, answer 22)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6l	7.2.1.6	Algorithm 7.2.1.6L (Linked binary trees by rotations)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6m	7.2.1.6	Algorithm 7.2.1.6M (Pruning and grafting, answer 25)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6n	7.2.1.6	Algorithm 7.2.1.6N (Near-perfect nested parentheses)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6o	7.2.1.6	Algorithm 7.2.1.6O (Oriented forests)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6p	7.2.1.6	Algorithm 7.2.1.6P (Nested parentheses in lexicographic order)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6q	7.2.1.6	Algorithm 7.2.1.6Q (Prepostorder successor in a triply linked forest)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6r	7.2.1.6	Algorithm 7.2.1.6R (Growing a random binary tree)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6s	7.2.1.6	Algorithm 7.2.1.6S (All spanning trees)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6t	7.2.1.6	Algorithm 7.2.1.6T (Ternary tree preorder codes, answer 20)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6u	7.2.1.6	Algorithm 7.2.1.6U (Unrank a string of nested parentheses)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6w	7.2.1.6	Algorithm 7.2.1.6W (Uniformly random strings of nested parentheses)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6x	7.2.1.6	Algorithm 7.2.1.6X (Christmas tree row ends, answer 77)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-1-6z	7.2.1.6	Algorithm 7.2.1.6Z (Index codes of nested parentheses, answer 2)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+algorithm-7-2-2-1c-dollar	7.2.2.1	Algorithm 7.2.2.1C$ (min-cost covers)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-1c	7.2.2.1	Algorithm 7.2.2.1C (exact covering with colors)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-1m	7.2.2.1	Algorithm 7.2.2.1M (covering with multiplicities and colors)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-1n	7.2.2.1	Algorithm 7.2.2.1N (counting exact covers by bitwise dynamic programming)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-1p	7.2.2.1	Algorithm 7.2.2.1P (preprocessing for exact covering)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-1x-dollar	7.2.2.1	Algorithm 7.2.2.1X$ (min-cost exact cover)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-1x	7.2.2.1	Algorithm 7.2.2.1X (exact cover via dancing links)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-1z	7.2.2.1	Algorithm 7.2.2.1Z (dancing with ZDDs)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2a	7.2.2.2	Algorithm 7.2.2.2A (Satisfiability by backtracking)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2b	7.2.2.2	Algorithm 7.2.2.2B (Satisfiability by watching)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2c	7.2.2.2	Algorithm 7.2.2.2C (Satisfiability by CDCL)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2d	7.2.2.2	Algorithm 7.2.2.2D (Satisfiability by cyclic DPLL)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2i	7.2.2.2	Algorithm 7.2.2.2I (Satisfiability by clause learning; Cook's Method I)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2l	7.2.2.2	Algorithm 7.2.2.2L (Satisfiability by DPLL with lookahead)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2s	7.2.2.2	Algorithm 7.2.2.2S (survey propagation SAT solver)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2w	7.2.2.2	Algorithm 7.2.2.2W (WalkSAT)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2x	7.2.2.2	Algorithm 7.2.2.2X (Lookahead for Algorithm L)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-2y	7.2.2.2	Algorithm 7.2.2.2Y (Double lookahead for Algorithm X)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-4b	7.2.2.4	Algorithm 7.2.2.4B (All directed or bidirected Hamiltonian cycles)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-4c	7.2.2.4	Algorithm 7.2.2.4C (CEGAR cuts)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-4e-plus	7.2.2.4	Algorithm 7.2.2.4E+ (Hamiltonian paths)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-4e	7.2.2.4	Algorithm 7.2.2.4E (Enumerate Hamiltonian cycles)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-4f	7.2.2.4	Algorithm 7.2.2.4F (Long paths by flipping)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-4h	7.2.2.4	Algorithm 7.2.2.4H (All Hamiltonian cycles)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-4w	7.2.2.4	Algorithm 7.2.2.4W (Warnsdorf's rule)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2-8p	7.2.2.8	Algorithm 7.2.2.8P (Perfect digital invariants)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2b	7.2.2	Algorithm 7.2.2B (Basic backtrack)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2c	7.2.2	Algorithm 7.2.2C (Four-letter commafree codes)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2e	7.2.2	Algorithm 7.2.2E (Estimated cost of backtrack)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2l	7.2.2	Algorithm 7.2.2L (Langford pairs)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-2-2w	7.2.2	Algorithm 7.2.2W (Walker's backtrack)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+algorithm-7-4-1-2d	7.4.1.2	Algorithm 7.4.1.2D (Depth-first search)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+algorithm-7-4-1-2q	7.4.1.2	Algorithm 7.4.1.2Q (Quick digraph search)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+algorithm-7-4-1-2t	7.4.1.2	Algorithm 7.4.1.2T (Strong components)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+algorithm-7-4-1-2w	7.4.1.2	Algorithm 7.4.1.2W (Weak components)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+algorithm-7-5-1h	7.5.1	Algorithm 7.5.1H (Maximum bipartite matching)	-	no-consumer	section default: bipartite matching; no assignment problem in decoding
+alphametic	7.2.1.2	Alphametic	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+augmenting-path	7.5.1	Augmenting paths	-	no-consumer	section default: bipartite matching; no assignment problem in decoding
+autarky	7.2.2.2	Autarky	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+backtrack-cost-estimation	7.2.2	Monte Carlo estimation of backtrack cost	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+backtrack-tree	7.2.2	Backtrack tree (search tree) and its profile	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+backtracking	7.2.2	Backtrack programming	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+balanced-gray-code	7.2.1.1	Balanced Gray cycle	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+ballot-number	7.2.1.6	Ballot numbers C_pq (Catalan triangle)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+basic-ram	7.1.3	Basic RAM (abstract reduced-instruction-set computer)	S	tested-dominated	the model itself ranks the precomputed table first (one load step against about seven ops); README Entry 2 measures the same order
+bdd-base	7.1.4	BDD base (shared BDD)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bdd-functional-composition	7.1.4	Functional composition of BDDs (COMPOSE)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bdd-level-swap	7.1.4	Swapping adjacent levels of a BDD base (Rudell's swap in place)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bdd-melding	7.1.4	Melding of BDDs	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bdd-profile	7.1.4	Profile and quasi-profile of a BDD	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bdd-semiring-evaluation	7.1.4	Bottom-up BDD evaluation over a distributive algebra (fully elaborated truth table)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bdd-synthesis-recursion	7.1.4	Top-down BDD synthesis with memoization (AND(f, g) and its kin)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bdd-ternary-operations	7.1.4	Ternary BDD operations (MUX, ANDAND)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+bell-number	7.2.1.5	Bell numbers	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+biconnected-component	7.4.1.2	Biconnected component (bicomponent)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+bidirected-graph	7.2.2.4	Bidirected graph	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+binary-decision-diagram	7.1.4	Binary decision diagram (BDD)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+binary-logarithm-function	7.1.3	Binary logarithm lambda x = floor(lg x)	C;E	embodied-hw	LZCNT (leading_zeros: src/open.rs, src/open/outq.rs, src/block.rs)
+binomial-tree	7.2.1.3	Binomial tree T_n	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+bipartite-matching	7.5.1	Maximum bipartite matching	-	no-consumer	section default: bipartite matching; no assignment problem in decoding
+bit-extraction-by-delta-shifts	7.1.3	Bit extraction (compress) by delta-shifts	S;M	dominated	compress = BMI2 PEXT, one instruction on Comet Lake; mibz2 has no live PEXT/PDEP (0 uses in src/); the RLE2 bitmap probes that would use it are recorded in research/composition-probes/rle2-bitmap-huff-scanner
+bit-mapping-by-cyclic-delta-shifts	7.1.3	Arbitrary bit mappings by cyclic delta-shifts (Chung-Wong)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+bit-permutation-by-delta-swaps	7.1.3	Arbitrary bit permutation by 2d-1 delta-swaps	-	no-consumer	no arbitrary bit permutation in decoding
+bit-reversal	7.1.3	Bit reversal x^R	S	embodied-code	u16::reverse_bits of the 16-bit used-map in block headers (src/block.rs:469), header-only cost
+bitwise-boolean-operations	7.1.3	Bitwise Boolean operations on integers	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+bombe	7.2.2.8	Bombe	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+boolean-programming-problem	7.1.4	Linear Boolean programming problem	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+boolean-quantification	7.1.4	Boolean quantifiers and the Boolean difference on BDDs	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+branchless-computation	7.1.3	Branchless computation	S;M;E	embodied-code	the scanner's LUT entry carries its own shift (e & 63, src/huff.rs:27); conditional moves throughout; mispredicts are profiled in frontier/surface.tsv (M: 17.47% 2-bit misses)
+broadword-chain	7.1.3	2-adic chains and n-bit broadword chains	S	tested-dominated	README Entry 2
+broadword-computing	7.1.3	Broadword computing	S	tested-dominated	parallelism inside a word amortises over fields; the scan consumes one field per loop-carried step (README Entry 2)
+catalan-number	7.2.1.6	Catalan numbers C_n	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+cayley-graph	7.2.1.2	Cayley graph	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+cegar	7.2.2.4	Counterexample-guided abstraction refinement (CEGAR)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+cellular-automaton-3x3	7.1.3	3x3 cellular automaton on a bitmap	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+chases-sequence	7.2.1.3	Chase's sequence C_st	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+christmas-tree-pattern	7.2.1.6	Christmas tree pattern	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+clause-learning	7.2.2.2	Clause learning (conflict analysis)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+clause-purging	7.2.2.2	Purging learned clauses	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+color-coding	7.2.2.4	Color coding	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+combination	7.2.1.3	Combination ((s,t)-combination)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+combinatorial-number-system	7.2.1.3	Combinatorial number system	M	no-consumer	ranks combinations; not RUNA/RUNB's bijective base 2
+commafree-code	7.2.2	Commafree codes	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+conflict-driven-clause-learning	7.2.2.2	Conflict-driven clause learning (CDCL)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+conjugate-partition	7.2.1.4	Conjugate of a partition	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+connected-component	7.4.1.1	Connected component (of a graph)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+corollary-7-1-3i	7.1.3	Corollary 7.1.3I (functions no 2-adic chain computes)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+corollary-7-1-3l	7.1.3	Corollary 7.1.3L (binary logarithm needs Omega(log log n) steps)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+corollary-7-1-3m	7.1.3	Corollary 7.1.3M (multiplication by constants needs Omega(log n) steps)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+corollary-7-1-3w	7.1.3	Corollary 7.1.3W (shift-free broadword chains)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+corollary-7-1-4s	7.1.4	Corollary S (graph connectedness functions are sweet)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+corollary-7-1-4y	7.1.4	Corollary Y (BDD base of all product bits)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+corollary-7-4-1-2s	7.4.1.2	Corollary 7.4.1.2S (strong components as forest pieces)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+corollary-7-5-1k	7.5.1	Corollary 7.5.1K (running time of Algorithm H)	-	no-consumer	section default: bipartite matching; no assignment problem in decoding
+cycle-cover	7.2.2.4	Cycle cover	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+cyclic-redundancy-check	7.1.3	Cyclic redundancy check (CRC-16) by MXOR	R	dominated	eq. (183) does 8 bytes by two 8x8 GF(2) products (MXOR); x86 has MXOR only as GFNI GF2P8AFFINEQB, absent on Comet Lake; mibz2 computes the block CRC by slicing-by-16 or PCLMULQDQ folding (src/crc.rs:2, 126), which processes 16+ bytes per carry-less multiply
+dancing-cells		Dancing cells	C	dominated	sparse-set cells give O(1) delete/undo without pointers but no order; the elimination needs each side's order (prev/next), so it cannot use them
+dancing-links	7.2.2.1	Dancing links	C	no-consumer	the Open elimination deletes nodes from doubly linked lists (src/open/endpoint.rs Links: prev/next per side) but never restores them, so DLX's undo, its point, is unused
+de-bruijn-cycle	7.2.1.1	de Bruijn cycle	C	no-consumer	see prime-string
+decorated-binary-tree	7.2.1.6	Decorated binary trees (Remy's construction)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+delta-swap	7.1.3	Delta-swap	S	embodied-code	the compiler's lowering of reverse_bits (src/block.rs:469) on x86-64 is delta-swaps; header-only
+delta-tree	7.2.2.8	Delta tree	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+depth-first-search	7.4.1.2	Depth-first search	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+discrete-dissection	7.2.2.8	Discrete dissections	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+dpll-procedure	7.2.2.2	DPLL algorithm (SAT by partial assignment and backtracking)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+dynamic-variable-ordering	7.2.2	Dynamic ordering of choices (minimum remaining values)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+edge-parity-filling	7.1.3	Filling contours from horizontal edge vectors	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+endianness	7.1.3	Big-endian and little-endian conventions	S	embodied-code	bzip2 bits are MSB-first: big-endian word loads (src/bits.rs)
+enigma-machine	7.2.2.8	Enigma machine	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+exact-cover-problem	7.2.2.1	Exact cover problem (XC)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+factoring-an-exact-cover-problem	7.2.2.1	Factoring an exact cover problem	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+family-algebra	7.1.4	Family algebra (join, meet, delta of set families)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+ferrers-diagram	7.2.1.4	Ferrers diagram	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+focus-pointers	7.2.1.1	Focus pointers	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+forest-binary-tree-correspondence	7.2.1.6	Natural correspondence between forests and binary trees	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+fredman-willard-msb	7.1.3	Fredman-Willard constant-step binary logarithm	-	dominated	constant-step lambda by multiplication; LZCNT is one instruction on the target
+fullswap	7.2.2.8	Fullswap	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+gospers-hack	7.1.3	Gosper's hack	-	no-consumer	enumeration of k-subsets
+graph-search	7.4.1.2	Digraph search (visiting every vertex and arc)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+gray-binary-code	7.2.1.1	Gray binary code	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+gray-cycle	7.2.1.1	Gray cycle (binary)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+gray-path	7.2.1.1	Gray path (binary)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+guo-hall-thinning	7.1.3	Guo-Hall thinning automaton	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+halls-marriage-theorem	7.5.1	Marriage theorem (Hall)	-	no-consumer	section default: bipartite matching; no assignment problem in decoding
+hamiltonian-cycle-problem	7.2.2.4	Hamiltonian path and cycle problems	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+hidden-weighted-bit-function	7.1.4	Hidden weighted bit function h_n	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+implication-digraph	7.2.2.2	Implication digraph of 2SAT clauses	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+integer-partition	7.2.1.4	Partition of an integer	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+knights-tour	7.2.2.4	Knight's tour	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+kreweras-lattice	7.2.1.6	Kreweras lattice of forests (noncrossing partitions)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+langford-pairs	7.2.2	Langford pairs	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+lemma-7-1-3a	7.1.3	Lemma 7.1.3A (bit dependence through shifts)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+lemma-7-1-3b	7.1.3	Lemma 7.1.3B (few output patterns when input windows are zero)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+lemma-7-2-2-1d	7.2.2.1	Lemma 7.2.2.1D (dominant nodes of a direct-sum search tree)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+lemma-7-2-2-2b	7.2.2.2	Lemma 7.2.2.2B (Ben-Sasson-Wigderson: wide refutations imply long ones)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+lemma-7-4-1-2s	7.4.1.2	Lemma 7.4.1.2S (structure of the unsettled vertices)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+lemma-7-4-1-2w	7.4.1.2	Lemma 7.4.1.2W (weak connectivity by cuts)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+levialdi-shrinking	7.1.3	Levialdi shrinking transformation	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+literal-block-distance	7.2.2.2	Literal block distance (signature of a learned clause)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+local-equivalence	7.2.2.1	Exploiting local equivalence (bipairs)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+lookahead-sat-solving	7.2.2.2	Lookahead (for SAT branching)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+loopless-generation	7.2.1.1	Loopless generation	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+lukasiewicz-three-valued-logic	7.1.3	Łukasiewicz three-valued logic (bitwise encoding)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+magic-masks	7.1.3	Magic masks mu_k	D	embodied-code	the 0x0101..01 / 0x8080..80 masks of the zero-byte test (src/python.rs)
+majorization	7.2.1.4	Majorization of partitions	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+master-profile-chart	7.1.4	Master profile chart	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+matrix-tree-theorem	7.2.1.6	Matrix tree theorem and graph aspects (Laplacian eigenvalues)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+mcc-problem	7.2.2.1	Multiple covering with colors (MCC)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+memo-cache	7.1.4	Memo cache (computed table) for BDD operations	C	dominated	hash-consing of joined words was tried: gen_cache.pairs hit 1.06% (frontier/surface.tsv C-A6b)
+min-cost-exact-cover	7.2.2.1	Minimum-cost exact cover (and min-cost XCC)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+minimal-excludant	7.1.3	Minimal excludant mex	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+mixed-radix-gray-code	7.2.1.1	Reflected mixed-radix Gray code	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+monotone-boolean-function	7.2.1.6	Monotone Boolean functions	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+monotone-function-function	7.1.4	Monotone-function function mu_n	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+monotonic-gray-code	7.2.1.1	Monotonic Gray path	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+moody-hollis-maximal-cliques	7.1.3	Moody-Hollis bitwise maximal-clique algorithm	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+mor-mxor-instructions	7.1.3	MMIX MOR and MXOR (8x8 Boolean matrix multiplication)	R	dominated	no GFNI on the pinned i9-10900K (Comet Lake); emulation is a table walk slower than PCLMULQDQ
+mrv-heuristic	7.2.2.1	MRV heuristic (minimum remaining values)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+multiplexer-function	7.1.4	2^m-way multiplexer M_m	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+multiset-combination	7.2.1.3	Combination of a multiset (multicombination)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+multiset-partition	7.2.1.5	Partitions of a multiset (multipartitions)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+n-queens-problem	7.2.2	n queens problem	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+navigation-pile	7.1.3	Navigation pile	-	no-consumer	priority queue in a sideways heap; decoding needs none
+near-perfect-combination-scheme	7.2.1.3	Near-perfect (and homogeneous, perfect) schemes for combinations	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+nearest-common-ancestor-problem	7.1.3	Nearest common ancestor problem	-	no-consumer	no tree queries in decoding
+negafibonacci-number-system	7.1.3	NegaFibonacci number system	M	no-consumer	the inventory's only non-standard numeration besides the combinatorial number system; RUNA/RUNB is bijective base 2, which the inventory does not record
+nested-parentheses	7.2.1.6	Strings of nested parentheses and their encodings	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+nim-multiplication	7.1.3	Nim multiplication (Conway's field)	-	no-consumer	Conway's field GF(2^2^k); CRC arithmetic is GF(2)[x] mod a degree-32 polynomial, done by PCLMULQDQ
+nim-sum	7.1.3	Nim sum (bitwise exclusive or)	R	embodied-hw	XOR (CRC combination, XOR-linked rows in src/open.rs)
+nim	7.1.3	Nim (game)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+option-preprocessing	7.2.2.1	Preprocessing exact cover options (blocking and forcing)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+oriented-forest	7.2.1.6	Oriented forests and trees (unordered rooted)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+packing-and-unpacking	7.1.3	Packing and unpacking of fields ('fractional precision')	C;E	embodied-code	short words packed 15 bytes + length byte in u128 (src/open/endpoint.rs short_payload/join); 32-bit LUT entries with three 8-bit symbols and a 6-bit shift (src/huff.rs:19-36)
+partition-function	7.2.1.4	Partition numbers p(n)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+partition-gray-code	7.2.1.4	Gray codes for integer partitions	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+partition-into-m-parts	7.2.1.4	Partitions of n into m parts	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+pattern-01r-detection	7.1.3	Detecting all occurrences of 0 1^r (Paterson-Knuth)	S	no-consumer	marks 0 1^r runs; the block magic 0x314159265359 is not of that form, and the 48-bit search at all bit offsets is not posed in the inventory
+pentagonal-number-theorem	7.2.1.4	Euler's pentagonal number theorem	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+pentagrid	7.1.3	Pentagrid (right-angled pentagon tiling of the hyperbolic plane)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+pentomino	7.2.2.1	Pentominoes	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+perfect-digital-invariant	7.2.2.8	Perfect digital invariant (PDI)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+perfect-shuffle	7.1.3	Perfect shuffle and the zipper function x zip y	E	no-consumer	lanes emit contiguous segments (src/open/lanes.rs), never interleaved bytes; no zip is needed
+permutation-network	7.1.3	Permutation network P(2n) (Duguid-Le Corre / Benes)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+pixel-algebra	7.1.3	Pixel algebra on bitmaps (one-pixel shifts and custering)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+plain-changes	7.2.1.2	Plain changes	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+polycube	7.2.2.1	Polycubes (and the Soma cube)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+polyomino	7.2.2.1	Polyominoes (and their packing as exact cover)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+prepostorder	7.2.1.6	Prepostorder and postpreorder traversal	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+primary-and-secondary-items	7.2.2.1	Primary and secondary items	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+prime-implicant	7.1.4	Prime implicants as a ZDD family	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+prime-string	7.2.1.1	Prime string	C	no-consumer	Lyndon words and Algorithm F build de Bruijn cycles; the bridge to the BWT (the standard permutation and the Gessel-Reutenauer / Crochemore-Desarmenien-Perrin correspondence) is absent, so nothing reaches LF cycles
+progress-report	7.2.2.1	Progress reports and the completion estimate of a backtrack search	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+pure-literal	7.2.2.2	Pure literal	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+quasi-bdd	7.1.4	Quasi-BDD (QDD)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+random-binary-tree	7.2.1.6	Uniformly random binary trees and forests: shape	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+random-k-sat	7.2.2.2	Random k-SAT	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+random-set-partition	7.2.1.5	Random set partitions	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+raney-cycle-lemma	7.2.1.6	Raney's cycle lemma	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+range-minimum-query	7.1.3	Range minimum query problem	-	no-consumer	no LCP/RMQ consumer in decoding
+reachability-problem	7.1.3	Reachability problem in a digraph	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+read-once-function	7.1.4	Read-once function	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+reliability-polynomial	7.1.4	Reliability polynomial (multilinear representation)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+resolution-refutation	7.2.2.2	Resolution refutation (proof of unsatisfiability by resolution)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+resolution-rule	7.2.2.2	Resolution (inference rule on clauses)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+restricted-growth-string	7.2.1.5	Restricted growth string	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+reversible-memory-stack	7.2.2	Reversible memory: UNDO stack with stamping	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+revolving-door-gray-code	7.2.1.3	Revolving-door Gray code for combinations	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+rightmost-bit-operations	7.1.3	Rightmost-bit operations (x & (x-1), x & -x and relatives)	C;E;M	embodied-code	x & (x - 1) and relatives: src/open/endpoint.rs, src/open/outq.rs, src/cells_w12.rs, src/block.rs
+rookwise-connectivity	7.2.2.8	Rookwise connectivity	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+ruler-function	7.1.3	Ruler function rho x	S;M;R	embodied-hw	TZCNT (trailing_zeros: src/runs.rs:628,767,832; src/bwt.rs:589; src/block.rs)
+rup-certificate	7.2.2.2	Certificate of unsatisfiability (reverse unit propagation)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+sat-restarts	7.2.2.2	Literal flushing and restarts in CDCL	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+sat-threshold	7.2.2.2	Satisfiability threshold (phase transition of random k-SAT)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+satisfiability-problem	7.2.2.2	Satisfiability (SAT)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+scattered-accumulator	7.1.3	Scattered accumulator arithmetic	-	no-consumer	masked-field counting; RUNA/RUNB values are bijective base-2 digits, decoded by the scanner's coalesced runs (src/huff.rs)
+schroder-tree	7.2.1.6	Schroder trees and Schroder numbers	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+series-parallel-graph	7.2.1.6	Series-parallel graphs and their decomposition trees	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+set-partition-gray-code	7.2.1.5	Gray codes for set partitions	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+set-partition	7.2.1.5	Partition of a set	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+shadow	7.2.1.3	Shadow (and upper shadow) of a set of combinations	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+sheep-and-goats-operation	7.1.3	Sheep-and-goats operation	-	dominated	PEXT twice (sheep and goats); no decoder consumer of a full bit partition
+shift-and-save-or-bump-digraph	7.2.2.4	SB(m, n), shift and save or bump	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+sideways-addition	7.1.3	Sideways addition nu x (population count)	S;C	embodied-hw	POPCNT (count_ones: src/bwt.rs:672 run-join table, src/runs/fold.rs); as a canonical-length rank it is tested-dominated (README Entry 2: 1.97x the 10-bit LUT)
+sideways-heap	7.1.3	Sideways heap	-	no-consumer	supports NCA/RMQ; no consumer
+simpath		SIMPATH (ZDDs of simple paths)	-	no-consumer	section default: no section; inspected: no decoder consumer
+sims-table	7.2.1.2	Sims table	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+skeleton-multiplication-puzzle	7.2.2.8	Skeleton multiplication puzzles	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+spanning-tree	7.2.1.6	Spanning trees of a graph	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+sparse-set	7.2.2.4	Sparse-set data structures	C	dominated	unordered; see dancing-cells
+sperners-theorem	7.2.1.6	Sperner's theorem	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+squine	7.1.3	Squine (quadratic Bezier spline)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+stanley-lattice	7.2.1.6	Stanley lattice of forests	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+stirling-subset-number	7.2.1.5	Stirling numbers of the second kind (set partitions into m blocks)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+strong-component	7.4.1.2	Strong component	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+submask-enumeration	7.1.3	Submask and subcube enumeration	-	no-consumer	enumeration
+sudoku	7.2.2.1	Sudoku (as exact cover)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+surroundedness-tree	7.1.3	Surroundedness tree of a bitmap's components	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+swar	7.1.3	SWAR: SIMD within a register	M;R;D	embodied-code	AVX2 is the SIMD-width form: _mm256_cmpeq_epi8 + movemask in src/mtf.rs, src/runs.rs, src/rle.rs; 64-bit SWAR in src/python.rs
+sweet-boolean-function	7.1.4	Sweet Boolean function	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+tamari-lattice	7.2.1.6	Tamari lattice of forests (and the associahedron)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+ternary-to-two-bit-encoding	7.1.3	Encoding three-valued data in two bits	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+theorem-7-1-3p-prime	7.1.3	Theorem 7.1.3P′ (bit reversal on a basic RAM)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+theorem-7-1-3p	7.1.3	Theorem 7.1.3P (bit reversal needs Omega(log n) steps)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+theorem-7-1-3r-prime	7.1.3	Theorem 7.1.3R′ (ruler function on a basic RAM)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+theorem-7-1-3r	7.1.3	Theorem 7.1.3R (ruler function needs Omega(log log n) steps)	-	no-consumer	section default: bitwise trick with no bzip2 decode consumer (graphics, games, lower-bound theory)
+theorem-7-1-4a	7.1.4	Theorem A (Amano-Maruoka upper bound for the middle bit)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4b	7.1.4	Theorem B (Bryant: hidden weighted bit needs exponential BDDs)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4j-minus	7.1.4	Theorem J- (jump-down can square a BDD base)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4j-plus	7.1.4	Theorem J+ (jump-up at most doubles a BDD base)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4k	7.1.4	Theorem K (permutation-matrix function needs large BDDs)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4m	7.1.4	Theorem M (BDD size of a linear network of modules)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4s	7.1.4	Theorem S (characterisation of sweet functions)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4u	7.1.4	Theorem U (worst-case BDD size)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4w	7.1.4	Theorem W (optimal orderings of read-once functions keep subformulas contiguous)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4x	7.1.4	Theorem X (Woelfel: the middle bit of multiplication needs exponential BDDs)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-1-4y	7.1.4	Theorem Y (any product bit with one constant operand has small BDDs)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+theorem-7-2-1-3k	7.2.1.3	Theorem 7.2.1.3K (Kruskal-Katona theorem)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-3l	7.2.1.3	Theorem 7.2.1.3L (rank of a combination in lexicographic order)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-3m	7.2.1.3	Theorem 7.2.1.3M (Macaulay's theorem for multicombinations)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-3n	7.2.1.3	Theorem 7.2.1.3N (near-perfect genlex listings)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-3p	7.2.1.3	Theorem 7.2.1.3P (perfect schemes)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-3w	7.2.1.3	Theorem 7.2.1.3W (Wang-Wang theorem on the discrete torus)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-4c	7.2.1.4	Theorem 7.2.1.4C (Cauchy's formula for doubly bounded partitions)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-4d	7.2.1.4	Theorem 7.2.1.4D (Dedekind's functional equation for P(z))	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-4e	7.2.1.4	Theorem 7.2.1.4E (Erdos-Lehner distribution of the number of parts)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-4h	7.2.1.4	Theorem 7.2.1.4H (cost bound for Algorithm H)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-4s	7.2.1.4	Theorem 7.2.1.4S (Savage's Gray paths for partitions)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-1-6s	7.2.1.6	Theorem 7.2.1.6S (Sekanina: the cube of a connected graph is Hamiltonian)	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+theorem-7-2-2-1e	7.2.2.1	Theorem 7.2.2.1E (search-tree size of Algorithm X)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+theorem-7-2-2-1s	7.2.2.1	Theorem 7.2.2.1S (strong solutions exist)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+theorem-7-2-2-2b	7.2.2.2	Theorem 7.2.2.2B (restricted pigeonhole axioms need refutation width m/6000)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+theorem-7-2-2-2c	7.2.2.2	Theorem 7.2.2.2C (the 2SAT threshold is 1)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+theorem-7-2-2-2g	7.2.2.2	Theorem 7.2.2.2G (learned clauses form a certificate of unsatisfiability)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+theorem-7-2-2-2r	7.2.2.2	Theorem 7.2.2.2R (refutation trees for 'no maximal element' need 2^(m-1) - 1 steps)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+theorem-7-2-2e	7.2.2	Theorem 7.2.2E and Corollary 7.2.2E (unbiased Monte Carlo cost of a backtrack tree)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+theorem-7-4-1-2d	7.4.1.2	Theorem 7.4.1.2D (classifying nontree arcs by PRE and POST)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+theorem-7-4-1-2t	7.4.1.2	Theorem 7.4.1.2T (LOW = PRE identifies a sink-component leader)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+theorem-7-5-1h	7.5.1	Theorem 7.5.1H (shortest augmenting paths are good augmenters)	-	no-consumer	section default: bipartite matching; no assignment problem in decoding
+transfer-matrix-method	7.2.2.4	Transfer-matrix method	S	no-consumer	could count symbols per B-bit window analytically, but the lookup census is already exact by enumeration (examples/huff_lookup_census.rs; rle2-bitmap-huff-scanner's information-theoretic ceiling)
+tree-rotation	7.2.1.6	Rotation of binary trees	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+truth-table-bead	7.1.4	Bead (of a truth table)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+two-adic-integers	7.1.3	2-adic integers (as the domain of bitwise arithmetic)	-	no-consumer	theory of the domain; no operation
+two-sat	7.2.2.2	2SAT	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+union-find	7.2.2.8	Union-find algorithms	C	no-consumer	7.4.1.1 is barely started in pf12a; the construction merges by list elimination, not by set union
+unique-table	7.1.4	Unique table	C	dominated	see memo-cache
+unit-propagation	7.2.2.2	Unit propagation	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+universal-cycle-of-permutations	7.2.1.2	Universal cycle of permutations	-	no-consumer	generation
+walsh-function	7.2.1.1	Walsh functions	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+watched-literals	7.2.2.2	Watched literals (lazy clause data structure)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+weak-component	7.4.1.2	Weak component (Knuth's sense)	-	no-consumer	section default: graph traversal/components; the LF permutation is one cycle per block and its cycle walk is the decode itself
+word-rectangle	7.2.2	Word rectangles	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+worm-walk	7.2.1.6	Worm walk (depth sequence) of a forest	-	no-consumer	section default: exhaustive generation of combinatorial objects; decoding generates nothing, it follows one given permutation
+xcc-problem	7.2.2.1	Exact covering with colors (XCC)	-	no-consumer	section default: backtrack search / SAT / exact cover; decoding has no search: every step is determined by the input
+zead	7.1.4	Zead	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family
+zero-byte-test	7.1.3	Zero-byte test (Mycroft)	D	embodied-code	Mycroft eq. (90) in src/python.rs:38-57 (find_newline: x = w ^ 0x0a..0a; (x - l) & ~x & h), read from the rightmost flag (trailing_zeros), the direction eq. (90) makes exact (exercise 94: only the rightmost zero is determined); RLE1 run finding uses AVX2 byte compares instead (src/rle.rs, src/runs.rs)
+zero-suppressed-decision-diagram	7.1.4	Zero-suppressed decision diagram (ZDD)	-	no-consumer	section default: BDD/ZDD representation of Boolean functions and families; the decoder represents no such family

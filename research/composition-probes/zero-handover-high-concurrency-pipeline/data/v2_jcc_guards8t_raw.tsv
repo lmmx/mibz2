@@ -1,0 +1,200 @@
+PARITY	runs	ship	8	OK	10000235	6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2
+PARITY	runs	da_ov_dual2inl	8	OK	10000235	6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2
+PARITY	runs	da_ov_inllong	8	OK	10000235	6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2
+PARITY	runs	v_pool_dual2inl	8	OK	10000235	6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2
+PARITY	runs	v_pool_inllong	8	OK	10000235	6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2
+RUN	runs	ship	8	0	0	9936759	2095318	1	8	0	0	0
+RUN	runs	da_ov_dual2inl	8	0	1	7958103	687594	1	8	0	0	0
+RUN	runs	da_ov_inllong	8	0	2	6508011	411769	1	8	0	0	0
+RUN	runs	v_pool_dual2inl	8	0	3	7231542	5407745	1	0	0	0	517
+RUN	runs	v_pool_inllong	8	0	4	5744378	2094454	0	0	0	0	517
+RUN	runs	da_ov_dual2inl	8	1	0	8929556	1726709	1	8	0	0	0
+RUN	runs	da_ov_inllong	8	1	1	7298470	1921102	1	8	0	0	0
+RUN	runs	v_pool_dual2inl	8	1	2	6885337	3649670	0	0	0	0	517
+RUN	runs	v_pool_inllong	8	1	3	6004673	4604714	1	0	0	0	517
+RUN	runs	ship	8	1	4	13844147	420360	1	8	0	0	0
+RUN	runs	da_ov_inllong	8	2	0	7308770	314378	1	8	0	0	0
+RUN	runs	v_pool_dual2inl	8	2	1	7151463	5024381	1	0	0	0	517
+RUN	runs	v_pool_inllong	8	2	2	6293489	5583535	1	0	0	0	517
+RUN	runs	ship	8	2	3	18016025	507029	1	8	0	0	0
+RUN	runs	da_ov_dual2inl	8	2	4	18706841	1199020	3	8	0	0	0
+RUN	runs	v_pool_dual2inl	8	3	0	7185554	6310047	0	0	0	0	517
+RUN	runs	v_pool_inllong	8	3	1	6078391	2977138	0	0	0	0	517
+RUN	runs	ship	8	3	2	12730348	2529766	1	8	0	0	0
+RUN	runs	da_ov_dual2inl	8	3	3	7691033	340193	2	8	0	0	0
+RUN	runs	da_ov_inllong	8	3	4	6954547	306570	0	8	0	0	0
+RUN	runs	v_pool_inllong	8	4	0	7102861	4787971	1	0	0	0	517
+RUN	runs	ship	8	4	1	9156866	379357	1	8	0	0	0
+RUN	runs	da_ov_dual2inl	8	4	2	7117171	362588	0	8	0	0	0
+RUN	runs	da_ov_inllong	8	4	3	17638538	1884198	2	8	0	0	0
+RUN	runs	v_pool_dual2inl	8	4	4	7027526	3246405	1	0	0	0	517
+RUN	runs	ship	8	5	0	8268676	2170248	1	8	0	0	0
+RUN	runs	da_ov_dual2inl	8	5	1	7539271	2290923	1	8	0	0	0
+RUN	runs	da_ov_inllong	8	5	2	8335118	2274551	1	8	0	0	0
+RUN	runs	v_pool_dual2inl	8	5	3	7192401	3375582	1	0	0	0	517
+RUN	runs	v_pool_inllong	8	5	4	7024047	3939224	0	0	0	0	517
+RUN	runs	da_ov_dual2inl	8	6	0	7935754	347179	1	8	0	0	0
+RUN	runs	da_ov_inllong	8	6	1	17423337	1652536	2	8	0	0	0
+RUN	runs	v_pool_dual2inl	8	6	2	7523053	7059411	1	0	0	0	517
+RUN	runs	v_pool_inllong	8	6	3	6297004	3406098	1	0	0	0	517
+RUN	runs	ship	8	6	4	15349767	444002	1	8	0	0	0
+PARITY	pattern	ship	8	OK	19600000	b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946
+PARITY	pattern	da_ov_dual2inl	8	OK	19600000	b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946
+PARITY	pattern	da_ov_inllong	8	OK	19600000	b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946
+PARITY	pattern	v_pool_dual2inl	8	OK	19600000	b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946
+PARITY	pattern	v_pool_inllong	8	OK	19600000	b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946
+RUN	pattern	ship	8	0	0	97323107	5443234	9	8	0	0	0
+RUN	pattern	da_ov_dual2inl	8	0	1	17388689	2645051	2	8	0	0	0
+RUN	pattern	da_ov_inllong	8	0	2	16984713	3699334	2	8	0	0	0
+RUN	pattern	v_pool_dual2inl	8	0	3	19605463	4913153	2	8	14	11425	1595
+RUN	pattern	v_pool_inllong	8	0	4	17824924	3197511	2	8	14	12304	1595
+RUN	pattern	da_ov_dual2inl	8	1	0	18792737	4493855	2	8	0	0	0
+RUN	pattern	da_ov_inllong	8	1	1	19890246	4952602	3	8	0	0	0
+RUN	pattern	v_pool_dual2inl	8	1	2	17250636	4922560	3	8	14	11230	1595
+RUN	pattern	v_pool_inllong	8	1	3	19006706	2318020	2	8	14	11425	1595
+RUN	pattern	ship	8	1	4	61352719	4923652	11	8	0	0	0
+RUN	pattern	da_ov_inllong	8	2	0	11861705	4873505	1	8	0	0	0
+RUN	pattern	v_pool_dual2inl	8	2	1	13527517	3589863	2	8	14	11230	1595
+RUN	pattern	v_pool_inllong	8	2	2	11565332	3871065	2	8	14	11425	1595
+RUN	pattern	ship	8	2	3	55219254	4170800	8	8	0	0	0
+RUN	pattern	da_ov_dual2inl	8	2	4	14459820	4829796	3	8	0	0	0
+RUN	pattern	v_pool_dual2inl	8	3	0	13129369	3716425	2	8	14	11425	1595
+RUN	pattern	v_pool_inllong	8	3	1	12549792	2893072	1	8	14	11425	1595
+RUN	pattern	ship	8	3	2	60698999	4463624	9	8	0	0	0
+RUN	pattern	da_ov_dual2inl	8	3	3	16203859	4145439	1	8	0	0	0
+RUN	pattern	da_ov_inllong	8	3	4	13595389	4148433	3	8	0	0	0
+RUN	pattern	v_pool_inllong	8	4	0	12616686	3154738	1	8	14	12304	1595
+RUN	pattern	ship	8	4	1	59645078	3995311	9	8	0	0	0
+RUN	pattern	da_ov_dual2inl	8	4	2	15931070	3958477	1	8	0	0	0
+RUN	pattern	da_ov_inllong	8	4	3	17075046	4491199	2	8	0	0	0
+RUN	pattern	v_pool_dual2inl	8	4	4	11837580	2419894	2	8	14	12109	1595
+RUN	pattern	ship	8	5	0	49661603	4772445	8	8	0	0	0
+RUN	pattern	da_ov_dual2inl	8	5	1	18376628	4762612	3	8	0	0	0
+RUN	pattern	da_ov_inllong	8	5	2	14313059	3989527	1	8	0	0	0
+RUN	pattern	v_pool_dual2inl	8	5	3	12280489	3082191	2	8	14	10546	1595
+RUN	pattern	v_pool_inllong	8	5	4	10894958	4126485	1	8	14	10546	1595
+RUN	pattern	da_ov_dual2inl	8	6	0	13053377	3279141	3	8	0	0	0
+RUN	pattern	da_ov_inllong	8	6	1	12594210	4689962	1	8	0	0	0
+RUN	pattern	v_pool_dual2inl	8	6	2	12158039	2914972	2	8	14	10546	1595
+RUN	pattern	v_pool_inllong	8	6	3	12979089	4238958	1	8	14	10546	1595
+RUN	pattern	ship	8	6	4	55982110	4736072	10	8	0	0	0
+PARITY	onebyte	ship	8	OK	20000000	aded0ea9b4d06589b13d00bab483faf479d61ed5de21f1760aa7018a28e330e5
+PARITY	onebyte	da_ov_dual2inl	8	OK	20000000	aded0ea9b4d06589b13d00bab483faf479d61ed5de21f1760aa7018a28e330e5
+PARITY	onebyte	da_ov_inllong	8	OK	20000000	aded0ea9b4d06589b13d00bab483faf479d61ed5de21f1760aa7018a28e330e5
+PARITY	onebyte	v_pool_dual2inl	8	OK	20000000	aded0ea9b4d06589b13d00bab483faf479d61ed5de21f1760aa7018a28e330e5
+PARITY	onebyte	v_pool_inllong	8	OK	20000000	aded0ea9b4d06589b13d00bab483faf479d61ed5de21f1760aa7018a28e330e5
+RUN	onebyte	ship	8	0	0	30830527	4617334	2	8	0	0	0
+RUN	onebyte	da_ov_dual2inl	8	0	1	14039040	4742045	2	8	0	0	0
+RUN	onebyte	da_ov_inllong	8	0	2	30346886	3493094	2	8	0	0	0
+RUN	onebyte	v_pool_dual2inl	8	0	3	10587649	10089692	1	0	0	0	443
+RUN	onebyte	v_pool_inllong	8	0	4	9843437	7156148	1	0	0	0	443
+RUN	onebyte	da_ov_dual2inl	8	1	0	21534034	4352526	1	8	0	0	0
+RUN	onebyte	da_ov_inllong	8	1	1	11257572	4540894	1	8	0	0	0
+RUN	onebyte	v_pool_dual2inl	8	1	2	11387110	8097854	2	0	0	0	443
+RUN	onebyte	v_pool_inllong	8	1	3	10894333	8368957	1	0	0	0	443
+RUN	onebyte	ship	8	1	4	30797225	3462829	3	8	0	0	0
+RUN	onebyte	da_ov_inllong	8	2	0	17108435	2325687	1	8	0	0	0
+RUN	onebyte	v_pool_dual2inl	8	2	1	10274875	9258676	1	0	0	0	443
+RUN	onebyte	v_pool_inllong	8	2	2	9930283	9002515	1	0	0	0	443
+RUN	onebyte	ship	8	2	3	31073273	2470491	3	8	0	0	0
+RUN	onebyte	da_ov_dual2inl	8	2	4	11081518	2759976	1	8	0	0	0
+RUN	onebyte	v_pool_dual2inl	8	3	0	10256812	10152494	1	0	0	0	443
+RUN	onebyte	v_pool_inllong	8	3	1	9401522	7650266	1	0	0	0	443
+RUN	onebyte	ship	8	3	2	14597904	4843388	1	8	0	0	0
+RUN	onebyte	da_ov_dual2inl	8	3	3	10833394	4576105	2	8	0	0	0
+RUN	onebyte	da_ov_inllong	8	3	4	20733733	4171247	1	8	0	0	0
+RUN	onebyte	v_pool_inllong	8	4	0	11293027	11306777	2	0	0	0	443
+RUN	onebyte	ship	8	4	1	20052129	4349292	1	8	0	0	0
+RUN	onebyte	da_ov_dual2inl	8	4	2	12041361	4151718	2	8	0	0	0
+RUN	onebyte	da_ov_inllong	8	4	3	11567736	3935087	1	8	0	0	0
+RUN	onebyte	v_pool_dual2inl	8	4	4	11458394	10269528	1	0	0	0	443
+RUN	onebyte	ship	8	5	0	27838086	4298102	2	8	0	0	0
+RUN	onebyte	da_ov_dual2inl	8	5	1	13988235	4494342	2	8	0	0	0
+RUN	onebyte	da_ov_inllong	8	5	2	11457222	4402243	1	8	0	0	0
+RUN	onebyte	v_pool_dual2inl	8	5	3	10393747	9729880	1	0	0	0	443
+RUN	onebyte	v_pool_inllong	8	5	4	9110105	7270878	1	0	0	0	443
+RUN	onebyte	da_ov_dual2inl	8	6	0	10414752	4028994	1	8	0	0	0
+RUN	onebyte	da_ov_inllong	8	6	1	26167376	4579257	2	8	0	0	0
+RUN	onebyte	v_pool_dual2inl	8	6	2	10242739	8913821	1	0	0	0	443
+RUN	onebyte	v_pool_inllong	8	6	3	9378219	6395056	1	0	0	0	443
+RUN	onebyte	ship	8	6	4	23090553	2891877	3	8	0	0	0
+PARITY	records	ship	8	OK	9600000	ff2de2d9a8112fa22c0c74691d1f99cd59bd35b3094d940507373499cab886bd
+PARITY	records	da_ov_dual2inl	8	OK	9600000	ff2de2d9a8112fa22c0c74691d1f99cd59bd35b3094d940507373499cab886bd
+PARITY	records	da_ov_inllong	8	OK	9600000	ff2de2d9a8112fa22c0c74691d1f99cd59bd35b3094d940507373499cab886bd
+PARITY	records	v_pool_dual2inl	8	OK	9600000	ff2de2d9a8112fa22c0c74691d1f99cd59bd35b3094d940507373499cab886bd
+PARITY	records	v_pool_inllong	8	OK	9600000	ff2de2d9a8112fa22c0c74691d1f99cd59bd35b3094d940507373499cab886bd
+RUN	records	ship	8	0	0	193420921	2349494	28	8	0	0	0
+RUN	records	da_ov_dual2inl	8	0	1	173409897	3676451	29	8	0	0	0
+RUN	records	da_ov_inllong	8	0	2	173043692	2872722	26	8	0	0	0
+RUN	records	v_pool_dual2inl	8	0	3	206220418	5939258	25	8	11	5273	3248
+RUN	records	v_pool_inllong	8	0	4	145723277	5769682	22	8	11	5273	3248
+RUN	records	da_ov_dual2inl	8	1	0	145907181	2680072	23	8	0	0	0
+RUN	records	da_ov_inllong	8	1	1	141070496	2133826	21	8	0	0	0
+RUN	records	v_pool_dual2inl	8	1	2	140197492	5709702	21	8	11	3222	3248
+RUN	records	v_pool_inllong	8	1	3	159608027	5903484	22	8	11	3515	3248
+RUN	records	ship	8	1	4	188881856	2327318	26	8	0	0	0
+RUN	records	da_ov_inllong	8	2	0	163175692	2447949	26	8	0	0	0
+RUN	records	v_pool_dual2inl	8	2	1	170665876	4893697	22	8	11	4394	3248
+RUN	records	v_pool_inllong	8	2	2	138427850	5169797	21	8	11	3515	3248
+RUN	records	ship	8	2	3	155532690	1903646	22	8	0	0	0
+RUN	records	da_ov_dual2inl	8	2	4	134969430	2914193	23	8	0	0	0
+RUN	records	v_pool_dual2inl	8	3	0	132863876	4101620	21	8	11	5859	3248
+RUN	records	v_pool_inllong	8	3	1	134458390	5703574	22	8	11	5273	3248
+RUN	records	ship	8	3	2	176715208	1779160	22	8	0	0	0
+RUN	records	da_ov_dual2inl	8	3	3	137776822	2039332	22	8	0	0	0
+RUN	records	da_ov_inllong	8	3	4	141998493	2647262	23	8	0	0	0
+RUN	records	v_pool_inllong	8	4	0	131784159	6368302	21	8	11	4394	3248
+RUN	records	ship	8	4	1	155434179	2292630	23	8	0	0	0
+RUN	records	da_ov_dual2inl	8	4	2	129898217	2558326	21	8	0	0	0
+RUN	records	da_ov_inllong	8	4	3	126704552	2533747	22	8	0	0	0
+RUN	records	v_pool_dual2inl	8	4	4	132660225	5712996	21	8	11	5273	3248
+RUN	records	ship	8	5	0	170843362	1716431	23	8	0	0	0
+RUN	records	da_ov_dual2inl	8	5	1	134834036	2524016	21	8	0	0	0
+RUN	records	da_ov_inllong	8	5	2	139244422	2557405	22	8	0	0	0
+RUN	records	v_pool_dual2inl	8	5	3	136879958	5603706	21	8	11	2636	3248
+RUN	records	v_pool_inllong	8	5	4	140680093	5419512	23	8	11	7031	3248
+RUN	records	da_ov_dual2inl	8	6	0	130028123	2707622	21	8	0	0	0
+RUN	records	da_ov_inllong	8	6	1	131578183	1140108	21	8	0	0	0
+RUN	records	v_pool_dual2inl	8	6	2	140840006	8366149	23	8	11	6738	3248
+RUN	records	v_pool_inllong	8	6	3	125537185	5334438	21	8	11	4980	3248
+RUN	records	ship	8	6	4	182715593	2350752	22	8	0	0	0
+PARITY	random	ship	8	OK	8000000	00e14e00981a39705bb0f8c6150bde65df1185d68632e9d5e1ddd66d8204f4b0
+PARITY	random	da_ov_dual2inl	8	OK	8000000	00e14e00981a39705bb0f8c6150bde65df1185d68632e9d5e1ddd66d8204f4b0
+PARITY	random	da_ov_inllong	8	OK	8000000	00e14e00981a39705bb0f8c6150bde65df1185d68632e9d5e1ddd66d8204f4b0
+PARITY	random	v_pool_dual2inl	8	OK	8000000	00e14e00981a39705bb0f8c6150bde65df1185d68632e9d5e1ddd66d8204f4b0
+PARITY	random	v_pool_inllong	8	OK	8000000	00e14e00981a39705bb0f8c6150bde65df1185d68632e9d5e1ddd66d8204f4b0
+RUN	random	ship	8	0	0	152216206	2112933	18	8	0	0	0
+RUN	random	da_ov_dual2inl	8	0	1	158676344	2189949	19	8	0	0	0
+RUN	random	da_ov_inllong	8	0	2	109467563	2689919	19	8	0	0	0
+RUN	random	v_pool_dual2inl	8	0	3	108653308	3285227	19	8	9	5175	1782
+RUN	random	v_pool_inllong	8	0	4	107872636	4223053	18	8	9	4394	1782
+RUN	random	da_ov_dual2inl	8	1	0	112251953	2502044	18	8	0	0	0
+RUN	random	da_ov_inllong	8	1	1	171990001	2335518	19	8	0	0	0
+RUN	random	v_pool_dual2inl	8	1	2	117693701	4787383	20	8	9	5273	1782
+RUN	random	v_pool_inllong	8	1	3	111898798	5229764	19	8	9	5273	1782
+RUN	random	ship	8	1	4	141036814	1885443	19	8	0	0	0
+RUN	random	da_ov_inllong	8	2	0	112216455	821154	18	8	0	0	0
+RUN	random	v_pool_dual2inl	8	2	1	117367748	4292813	19	8	9	4394	1782
+RUN	random	v_pool_inllong	8	2	2	114902208	4215074	19	8	9	6152	1782
+RUN	random	ship	8	2	3	142929878	1774627	18	8	0	0	0
+RUN	random	da_ov_dual2inl	8	2	4	116867080	2196530	19	8	0	0	0
+RUN	random	v_pool_dual2inl	8	3	0	108570436	4539646	18	8	9	6933	1782
+RUN	random	v_pool_inllong	8	3	1	116377301	4309631	19	8	9	3515	1782
+RUN	random	ship	8	3	2	126574749	2332239	18	8	0	0	0
+RUN	random	da_ov_dual2inl	8	3	3	143314555	2067236	19	8	0	0	0
+RUN	random	da_ov_inllong	8	3	4	106700590	2092134	18	8	0	0	0
+RUN	random	v_pool_inllong	8	4	0	116021903	4568314	19	8	9	3515	1782
+RUN	random	ship	8	4	1	151835958	2177954	18	8	0	0	0
+RUN	random	da_ov_dual2inl	8	4	2	148585925	2295514	17	8	0	0	0
+RUN	random	da_ov_inllong	8	4	3	111801732	1227644	20	8	0	0	0
+RUN	random	v_pool_dual2inl	8	4	4	125088869	4985373	19	8	9	4394	1782
+RUN	random	ship	8	5	0	169985044	2098343	19	8	0	0	0
+RUN	random	da_ov_dual2inl	8	5	1	157464985	2236709	18	8	0	0	0
+RUN	random	da_ov_inllong	8	5	2	119327490	2359596	19	8	0	0	0
+RUN	random	v_pool_dual2inl	8	5	3	115109659	4553732	19	8	9	7812	1782
+RUN	random	v_pool_inllong	8	5	4	133995316	4148725	19	8	9	6152	1782
+RUN	random	da_ov_dual2inl	8	6	0	124891216	2312374	18	8	0	0	0
+RUN	random	da_ov_inllong	8	6	1	137870553	2434936	19	8	0	0	0
+RUN	random	v_pool_dual2inl	8	6	2	150127599	4497008	19	8	9	6152	1782
+RUN	random	v_pool_inllong	8	6	3	114536106	4369044	18	8	9	6152	1782
+RUN	random	ship	8	6	4	160169590	2414420	19	8	0	0	0

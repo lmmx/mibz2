@@ -1,0 +1,3 @@
+exact: 6011/6011 against mibz2::crc::crc32
+len 32768: ns/byte min of 15 interleaved rounds: shipped(PCLMUL) 0.0334  slice16 0.3894  mxor-gfni8 0.0730  (GB/s 29.9 / 2.6 / 13.7)  sink 78b9c17f
+len 900000: ns/byte min of 15 interleaved rounds: shipped(PCLMUL) 0.0326  slice16 0.3841  mxor-gfni8 0.0727  (GB/s 30.7 / 2.6 / 13.8)  sink 0

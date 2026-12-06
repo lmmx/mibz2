@@ -1,0 +1,6 @@
+routing synthetic15: exact=15 declined=0
+crate synthetic suite: exact=14 declined=0
+guard_runs (guarded): exact=0 declined=8
+guard_text (guarded): exact=8 declined=0
+guard_random (guarded): exact=0 declined=8
+wikidata primary: exact=233 declined=0; held-out: exact=116 declined=0 v4e_bands=741399
