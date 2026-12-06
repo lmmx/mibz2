@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--derived-move-warm-gap"
+holder = "antigravity"
+instance = "e5b3a023321e061d"
+session = "6c1b05782cec"
+claimed_at = "2026-12-06T18:31:07+00:00"
+expires = "2026-12-06T22:31:07+00:00"
+owned_paths = ["research/permutation-product-probes/derived-move-warm-gap/"]
+mechanisms = ["coarser-move-balancing-ff1", "v4e-paid-move-balancing"]
+programmes = ["permutation-product-discovery"]
+question = "Can coarser move-structure balancing (ff <= 1, one compare) terminate with bounded band growth inside the <= 0.75x routing byte gate and close the warm ALU gap of derived move_d1_p64 against packed_edges, and what is the exact operation and timing cost of d=1 (and any passing ff<=1) balancing when priced directly inside the paid v4e band constructor?"
+draws_on = ["frontier/atlas/products/2026-12-06-derived-move-branchless.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"]
+checkpoint = "research/derived-move-warm-gap"
+base = "0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"
+released = false
