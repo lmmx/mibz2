@@ -1,13 +1,14 @@
-id = "decoder-composition--overlap-packed-flat-spelling"
+id = "permutation-product-discovery--induction-band-correspondence"
 holder = "claude-code"
-instance = "6e26d96bf53f025d"
-session = "79defc5c56b7"
-claimed_at = "2026-12-06T14:57:22+00:00"
-expires = "2026-12-06T18:57:22+00:00"
-owned_paths = ["research/composition-probes/overlap-packed-flat-spelling/"]
-mechanisms = ["overlap-packed-flat-spelling", "dag-span-inheritance-dict"]
-programmes = ["decoder-composition"]
-question = "Can exact overlap-packed and DAG-inherited shared contiguous spelling arenas shrink variable-length return-word dictionaries (OpenCells L=16, iterated Open^2, and top-3-gram flat-span maps) and improve paid construction+consumption cache locality and speed while preserving 100% single-copy exact emission?"
-checkpoint = "research/overlap-packed-flat-spelling"
+instance = "3f40e9a899c2ae71"
+session = "36614cb5a003"
+claimed_at = "2026-12-06T14:58:46+00:00"
+expires = "2026-12-06T18:58:46+00:00"
+owned_paths = ["research/permutation-product-probes/induction-band-correspondence/", "frontier/atlas/products/2026-12-06-induction-band-correspondence.md"]
+mechanisms = ["last-column-induction-context-section-correspondence"]
+programmes = ["permutation-product-discovery"]
+question = "(1) Why do endpoint-induction bands from L-runs on a first-column context section I(w) coincide with the runs of the derived BWT column L_D (741,512 vs 741,399)? Give a theorem with proof, the exact primary-row correction, and precise counterexamples to every hypothesis dropped. (2) Can upstream decoder structure (MTF/Huffman symbols, Open's bands) supply L_D or the cyclic orders within first-letter sections without a full LF walk? Price against a walk with a scoped obstruction or a construction."
+draws_on = ["d76065b846e0c958879b6e7207402c91e1686f56:research/permutation-constructor-probes/derived-column-rle-constructor/INVESTIGATION.md", "research/permutation-product-probes/derived-column-routing/INVESTIGATION.md@2c6e22304109676de13231a186702eb2cc798a1d"]
+checkpoint = "research/induction-band-correspondence"
 base = "2c6e22304109676de13231a186702eb2cc798a1d"
 released = false
