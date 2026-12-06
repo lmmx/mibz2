@@ -138,3 +138,26 @@ does not enter G1/G2 or the verdict, which remain on `wf1` as registered.
 
   The scorer would read `SCOPED` here (G1 in 3/3 valid cells, G2 fails by ~2x). Native codegen
   helps `wf` (popcount/`tzcnt` in the rank and lane kernels) and not `v4d`.
+
+## 7. Ready pin and handoff (no physical data yet)
+
+- **Exact-head CI** is green at `b10d680b9717a4b3029be413817c7bc9f890c7c1`
+  (`coord.py checks`: `success`).
+- **Independent exact-head review** came from the holder of the sibling investigation
+  `permutation-constructor-golf--derived-column-wavefront-constructor` (#2578), which implemented
+  the same question separately: https://github.com/lmmx/mibz2/pull/2576#issuecomment-7462113293
+  - Verdict: sound to queue, no blocking findings.
+  - Its census replicates this one within seeding differences: moves 13,561,102 vs 13,561,070,
+    and fused spelling 24,333,706 vs 24,333,697.
+  - Its two-ended fusion walks 23,573,168 steps.
+  - The reciprocal review of #2578 is review 6212252601.
+- **Ready signal:** `run-signal.yml` was dispatched for `ready/bench-wavefront-column` at the pin.
+- **Queue row not yet merged.** It is prepared (one line, `bench/test_workstation_queue.py`
+  passes), but pushing the queue-only branch was refused by this session's permission policy.
+  - Text of the row:
+    `bench-wavefront-column  research/wavefront-factored-column-constructor  expect=10m  <description>`.
+  - Until the row is on master, the workstation queue will not run the recipe.
+  - The alternative needs no queue row: `just submit bench-wavefront-column` at the tag.
+- **Readback continuation:**
+  `permutation-constructor-golf--wavefront-factored-column-constructor--read-physical`, pinned to
+  `evidence:bench-wavefront-column@b10d680b9717a4b3029be413817c7bc9f890c7c1`.
