@@ -280,3 +280,70 @@ For the independent mathematical repositories, whose pulse facilities are disabl
 **Between Claude's ideas and mine, we now have a substantial campaign rather than just a research wave.** We are expanding mathematical knowledge, turning existing discoveries into implementations, putting useful work onto the physical machine, improving that machine's experimental infrastructure and restoring the mechanisms that let the whole enterprise function.
 
 The only numerical uncertainty is how many agents your remaining Claude allocation will support. Check the actual meter as you go; don't unnecessarily increase repository ceilings or compromise integration merely to reach 100%.
+
+---
+
+## Claude review addendum
+
+Added 6 December 2026 after reviewing the campaign above against Claude's own proposals. The
+response above is unchanged; these are additions, not replacements.
+
+### A. An editorial wave was omitted
+
+*Claude Code · mibz2 · 2 peers*
+
+The routing result is news for outside readers, and the brief shows editorial coverage pressure on
+demonstrated findings. No wave above covers it.
+
+~~~
+pref swarm 2
+
+Shared preference: the blog board's editorial pressure on demonstrated findings, starting with the derived-column routing result (receipt frontier/atlas/products/2026-12-06-derived-column-routing.md) and the derived-BWT mathematics behind it: news for outside readers per the blog admission test, using the repository's blog skills (write-blog-post, register, link-and-gloss, publish-page). Routine process and isolated negative results go to the notebook.
+
+Shared soft preference, not assignment. Ordinary preference swarm and custody; no refill or successor.
+~~~
+
+### B. Incident review receipts belong in the lifecycle wave
+
+More than 70 incidents are unreviewed. The regulatory swarm restores regulatory functions; it does
+not necessarily account for each incident under its claim. Add one sentence to wave 2's prompt,
+before its last line:
+
+~~~
+Leave review receipts for unreviewed incidents under their relevant claims (frontier/incidents/README.md), deduplicated by cause.
+~~~
+
+### C. Check wave 4's exclusions against the run records before sending
+
+Wave 4 excludes extended-BWT foundations and the empirical dendric census as already launched. If
+the run records do not show them, add them back to wave 4's preference:
+
+~~~
+(3) extend the derived-BWT theorem, composition law and return-boundary checks to the extended BWT, non-primitive blocks and bzip2's primary-index convention, with committed checkers beside those in docs/journal/2026-12-05-algebra-of-computational-structures/; (4) a dendric census of maximal-repeat extension graphs on the held-out Wikidata blocks, weighted by Open edge work, with a frozen question before data.
+~~~
+
+and raise its bound from 2 to 4.
+
+### D. Two physical limits on the schedule
+
+- **The workstation runs one job at a time.** The lifecycle wave can prepare and queue many
+  recipes, but they execute serially. A pulse is clocked by returned workstation evidence, so its
+  generations open no faster than the queue drains. Size the lifecycle wave and any pulse to the
+  queue's throughput, not to the quota.
+- **Concurrent timing runs on shared cloud hosts trip the 1.25 control-spread rule more often.**
+  Expect more `VOID` cells and retries while many mibz2 peers build and time Rust at once. Prefer
+  the workstation for decisive measurements and stagger cloud timing work.
+
+### E. Pacing
+
+To reach the quota target by the reset, aim for roughly a third of the remaining allowance per day:
+check the meter each morning, `re-swarm` repositories whose previous batch is in custody and still
+shows eligible demand, and keep enough on the last day to discharge custody and integrate.
+
+### Summary of additions
+
+| Addition | Harness | Repository | Peers |
+|---|---|---|---:|
+| Editorial wave (A) | Claude Code | mibz2 | 2 |
+| Incident receipts (B) | Claude Code | mibz2 | within wave 2 |
+| Wave 4 restorations, if needed (C) | Claude Code | mibz2 | +2 |
