@@ -5,11 +5,11 @@
   "custodian": "cd614a889679e0df",
   "custody_deadline": "2026-12-07T00:18:35Z",
   "mode": "swarm",
-  "reason": "checkpoint",
+  "reason": "pref swarm 1 (preference: information-retention audit lead); peer idle between turns awaiting CI on its PR with its investigation hold live; not archivable yet; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T22:18:35Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T22:18:52Z"
+  "updated_at": "2026-12-06T22:36:38Z"
 }
