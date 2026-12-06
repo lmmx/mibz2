@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-zero-handover-transfer/20261206T164518Z-fd3bc244b5e2",
+ "ended_at": "2026-12-06T16:57:25Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-zero-handover-transfer-20261206T164510Z.log",
+ "outcome": "failed",
+ "pin": "fd3bc244b5e2ccbf587063ec747555b18e5c1455",
+ "recipe": "bench-zero-handover-transfer",
+ "schema": 1,
+ "started_at": "2026-12-06T16:45:18Z"
+}
