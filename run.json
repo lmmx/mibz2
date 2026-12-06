@@ -5,11 +5,11 @@
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "16:51Z checkpoint: peer 4 natively archived (READY TO ARCHIVE, unpushed_work false; hold zero-handover-i9-transfer verified released=true): #2456 zero-handover queued via #2549/#2560, ready/bench-zero-handover-transfer verified at fd3bc244, readback continuation zero-handover-i9-transfer--read-physical. Correction to earlier note: the workstation is awake; it took U9/U10 panels 16:03-16:12Z (732 s of 7200 s). Peer 2 scored them: verdict TRANSFERS-SCOPED (U10 1T Wikidata 0.77x wall, -33% peak RSS; pool harmful >=8T), record #2565 awaiting CI. Runnable queue now: OpenLF rescue #2453, zero-handover #2456. Native archives=4; verified terminal retirements=0; outstanding custody=2. Next check armed 16:56Z; custody deadline 17:48Z.",
+  "reason": "16:56Z checkpoint: 2 peers remain. Peer 2 idle awaiting CI on #2565 (U9/U10 TRANSFERS-SCOPED record), lease still held, not departed. Peer 1 running (dense-anchor-crossover queue row). Native archives=4; verified terminal retirements=0; outstanding custody=2. Next check armed 17:01Z; custody deadline 17:48Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T16:51:02Z"
+  "updated_at": "2026-12-06T16:56:36Z"
 }
