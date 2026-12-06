@@ -81,10 +81,13 @@ Wall, CPU and RSS ratios are paired geometric means (`cand / base`) with 95% t-i
 3. **Guards, route-scoped** (the claim's stop test, replacing #1795's flat rule 3). The cells are
    #1795's: all 12 guard cells and `mibz2/wikidata/1`, `/4`, `/10`. For each, the Open blocks its
    measured route can reach:
-   - **zero** when no run of the cell, either arm, records a worker thread in `thread_cpu` (the
-     sequential `Cells` route, `BzReader::new`, which has no Open endpoint);
+   - **zero** when the cell runs one thread and no run of the cell, either arm, records a worker
+     thread in `thread_cpu` (the sequential `Cells` route, `BzReader::new`, which has no Open
+     endpoint);
    - otherwise **the corpus's census count**, whatever the plan (lazy or eager), the stricter
-     reading. The cell's arm, requested threads and observed CPUs are archived beside the count.
+     reading. A cell of two or more threads always takes the census count, even when its runs
+     record no worker thread (C6 review correction, [review.md](review.md)). The cell's arm,
+     requested threads and observed CPUs are archived beside the count.
 
    A cell with a positive count keeps #1795's bar: wall GM ≤ 1.010. A cell with zero is a
    **layout sentinel**: it fails only if its paired wall CI lower bound exceeds 1.000 **and** its

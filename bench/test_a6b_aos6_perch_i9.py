@@ -301,6 +301,17 @@ class ScoringAndHardeningTests(unittest.TestCase):
         self.assertEqual(res["verdict"], "STOP")
         self.assertEqual(res["cells"]["mibz2/wikidata/1"]["open_blocks"], 932)
 
+    def test_rule3_parallel_cell_without_worker_record_is_never_a_sentinel(self):
+        # C6 review correction: a k >= 2 cell whose runs lack a worker-thread record (a dropped
+        # `thread_cpu` field) still takes the census count and the tight bar, not the sentinel's
+        key = (mod.DEFAULT_ARM, "wikidata", 4)
+        rows = make_rows(wall_overrides={key: 1.012}, sequential=(key,))
+        res = score(rows)
+        self.assertFalse(res["cells"]["mibz2/wikidata/4"]["worker_threads_seen"])
+        self.assertEqual(res["cells"]["mibz2/wikidata/4"]["open_blocks"], 932)
+        self.assertEqual(res["verdict"], "STOP")
+        self.assertTrue(any("rule 3: mibz2/wikidata/4" in f for f in res["findings"]))
+
     def test_missing_census_is_void(self):
         res = score(make_rows(), None)
         self.assertEqual(res["verdict"], "VOID")

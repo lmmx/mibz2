@@ -561,8 +561,14 @@ def open_blocks(c: dict[str, Any], census: dict[str, Any]) -> int:
     """The Open-kernel blocks a cell's measured route can reach (registration section 4, rule 3):
     zero on a verified sequential `Cells` route (no worker thread in any run), else the corpus's
     census count. A parallel cell takes the census count whatever its plan (lazy or eager), the
-    stricter reading."""
-    if not c["worker_threads_seen"]:
+    stricter reading.
+
+    C6 review correction (fail closed): only a one-thread cell can be zero. `ab` runs no thread
+    sampler at one thread, and `mibz2` at one thread is `BzReader::new`, whose `Seq` holds
+    `Scratch<Cells>` (src/read.rs, unchanged by the source-identity check). A cell of two or more
+    threads takes the census count even when no run records a worker thread, so a missing
+    `thread_cpu` record can never move it to the lenient sentinel bar."""
+    if int(c["threads"]) == 1 and not c["worker_threads_seen"]:
         return 0
     entry = census.get("corpora", {}).get(c["corpus"])
     if entry is None:
