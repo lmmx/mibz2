@@ -29,6 +29,7 @@ enum H {
     Sha(z::Sha256),
 }
 
+#[allow(clippy::chunks_exact_to_as_chunks)]
 impl H {
     fn update(&mut self, s: &[u8]) {
         match self {
@@ -86,17 +87,27 @@ fn vmhwm_kib() -> u64 {
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     if a.get(1).map(String::as_str) == Some("arms") {
-        for n in ["ship_reader", "ship_cells", "ship_open"].iter().chain(PROBE) {
+        for n in ["ship_reader", "ship_cells", "ship_open"]
+            .iter()
+            .chain(PROBE)
+        {
             println!("{n}");
         }
         return;
     }
-    assert!(a.len() >= 4 && a[1] == "run", "usage: run <arm> <corpus> [--sha] | arms");
+    assert!(
+        a.len() >= 4 && a[1] == "run",
+        "usage: run <arm> <corpus> [--sha] | arms"
+    );
     let arm = a[2].as_str();
     let sha = a.iter().any(|x| x == "--sha");
     let t0 = Instant::now();
     let data = std::fs::read(&a[3]).expect("corpus");
-    let mut h = if sha { H::Sha(z::Sha256::new()) } else { H::Fold(0xcbf29ce484222325, 0) };
+    let mut h = if sha {
+        H::Sha(z::Sha256::new())
+    } else {
+        H::Fold(0xcbf29ce484222325, 0)
+    };
     let bytes = match arm {
         "ship_reader" => {
             let mut r = BzReader::new(&data[..]);
