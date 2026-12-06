@@ -5,11 +5,11 @@
   "custodian": "f1e0221663f9269d",
   "custody_deadline": "2026-12-06T17:12:37Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Regulatory swarm: swarm.py regulate (arrivals 0, native headroom 39, default sibling abilities) gave 10 distinct eligible regulatory actions (7 admits of idea-stage regulatory claims within 11/12 open claims, claim performance-tradeoff-pressure, take-review #2253 and #2291); 4 obstructed roots left visible (#2287 lineage, codex-env-github-api needs_louis, pulse-local-custody-barrier unknown). Started 10, refused 0, each told only 'take one within regulation'. Native archives=0; verified terminal retirements=0; outstanding custody=10. Custody deadline 2026-12-06T17:12Z. No refill or successor.",
   "requested": 10,
-  "started": null,
+  "started": 10,
   "started_at": "2026-12-06T15:12:37Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T15:12:37Z"
+  "updated_at": "2026-12-06T15:13:29Z"
 }
