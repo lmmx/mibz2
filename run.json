@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": null,
   "custodian": "e07b12458c085753",
   "custody_deadline": "2026-12-07T00:19:17Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2); shared preference: result to release. 22:56Z checkpoint: archived peer merged #2605. Remaining peer idle with own gated merge pending for PR #2608 (python 3.11/3.12/3.15 still running at 4214ad36, all else green); hold live until 00:23Z; unpushed_work false - not archived. Native archives=1; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:01Z; custody deadline 2026-12-07T00:19:17Z; no refill.",
+  "reason": "pref swarm 2 (owner bound 2); shared preference: result to release (experimental ledger + lineage-blocked decoder PRs). Both peers completed, merged under their own gates, released holds, unpushed_work false, natively archived: #2605 (ledger row #1775, audit note) and #2608 (rows #1110/#1217/#1312 to default; missing default rows #1343/#1594/#1775/#1783; mtf-fold rows to mtf-fold-streaming-admission, #1053 to #2592; lineage-blocked #2386/#2398/#2438/#2490/#2576 left with live holders - research-only, no physical evidence). Defect left by the overlap: ledger.tsv carries two #1775 rows. Native archives=2; verified terminal retirements=0; outstanding custody=0. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T22:19:17Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T22:56:13Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T23:03:38Z"
 }
