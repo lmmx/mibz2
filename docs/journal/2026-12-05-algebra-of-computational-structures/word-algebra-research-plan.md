@@ -20,7 +20,7 @@ A word is an exceptionally economical mathematical object. Starting with an alph
 
 This gives it an identity distinct from species-calculus. The two projects need not be organised identically, even though they will share the autonomous research infrastructure and many principles of mathematical practice.
 
-I would also take the opportunity to improve on our Bergeron experience. We now know considerably more about source preparation, condensation, mathematical transfer and the distinction between making mathematics accessible and making it operative.
+[Redacted 6 December 2026: this passage described privately held source material.]
 
 # I. The founding corpus
 
@@ -107,41 +107,13 @@ The author-hosted material has historically been listed at:
 
 The indexed pages for Volumes II and III explicitly advertise complete PostScript manuscripts. However, my direct attempts to retrieve those pages still failed. I would regard them as acquisition leads, not confirmed accessible copies. <!-- Original chat citations: turn531638search0, turn531638search1 -->
 
-If you can obtain the three books legitimately, I would put them in the existing private source environment. We don't need another repository for source preparation.
+[Redacted 6 December 2026: this passage described privately held source material.]
 
 ## 3. Improve the preparation strategy
 
-One significant lesson from Bergeron is that full mathematical transcription is expensive, even though it can produce a tremendously useful resource.
-
-Lothaire may present a different situation. If the manuscripts were generated from TeX and retain good digital text, their mathematical extraction properties may be much better than those of the scanned Bergeron book.
-
-I would commission an initial preparation and representation assessment covering **all three volumes**, but not wholesale transcription yet.
-
-The assessment should establish edition identity, canonical checksums, physical-to-printed pagination, source-specific chapter boundaries, existing text quality, notation integrity, diagram and table fidelity, and the availability of author errata.
-
-Select representative samples from each of the materially different mathematical territories: ordinary prose and definitions, dense algebra, word equations, algorithm pseudocode, automata diagrams and mathematical tables.
-
-Then decide the appropriate representation for each source.
-
-**Born-digital text with faithful extraction**
-
-Preserve it and add precise navigation. Avoid retyping material that is already economically retrievable.
+[Redacted 6 December 2026: this passage described privately held source material.]
 
 ---
-
-**Mathematical extraction with damaged notation**
-
-Use targeted visual correction or the established page-anchored Markdown/LaTeX method.
-
----
-
-**Automata, trees, tables and algorithm figures**
-
-Preserve source images and, where useful, provide faithful structural representations that retain the actual mathematical relationships.
-
-The public research library should remain separate from this preparation. It should contain independently expressed mathematics, not the copyrighted transcriptions.
-
-We can establish the infrastructure and inspect the sources concurrently. There is no need to finish preparing 1,400 pages before beginning mathematical research.
 
 # III. What we should dig for intellectually
 
@@ -1010,33 +982,7 @@ Do not launch that swarm yet.
 
 ## Commission B — Codex: source preparation assessment
 
-Once you have obtained the three books, upload them to the private source environment and commission a separate Codex session.
-
----
-
-Assess and prepare the three M. Lothaire monographs as durable private mathematical reading resources.
-
-Read AGENTS.md and the established TRANSCRIPTION.md methodology. Consult the completed Bergeron preparation as a methodological precedent.
-
-The founding works are Combinatorics on Words, Algebraic Combinatorics on Words, and Applied Combinatorics on Words.
-
-Identify the actual editions and printings supplied. Preserve canonical originals and establish exact checksums, provenance, printed-page mappings, chapter and section navigation, source-specific item identifiers, available errata and source-image retrieval.
-
-Inspect the existing text and mathematical extraction quality across representative territories of all three works.
-
-In particular, test dense algebraic notation, word equations, mathematical displays, pseudocode, tables, trees, automata and transducer diagrams.
-
-Determine which representations provide economical, mathematically faithful access. Distinguish material already adequately represented in its native digital form from material requiring visual correction or full page-anchored mathematical transcription.
-
-Preserve the mathematical relationships expressed by diagrams and tables. Do not treat successful OCR or mathematical rendering as proof of transcription fidelity.
-
-Prepare lightweight navigation, bounded reading representations and a technical assessment of the work remaining. Measure representative retrieval costs where possible.
-
-Do not immediately undertake wholesale visual transcription of all three volumes. Establish the appropriate preparation strategy from actual source evidence.
-
-Do not undertake substantive mathematical research, modify other source collections or recruit a swarm.
-
-Commit, push and verify your preparation and assessment. Preserve confidentiality throughout.
+[Redacted 6 December 2026: this passage described privately held source material.]
 
 ---
 
