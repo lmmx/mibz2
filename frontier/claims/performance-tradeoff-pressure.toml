@@ -163,6 +163,12 @@ and original frozen stop_test/done_when unchanged. Independent review and ordina
 brief integration still apply. The current holder may incorporate this extension
 in the same work; do not preempt or duplicate its implementation.
 
+Third class implemented, 6 December 2026 (delta 2026-12-06-performance-tradeoff-auxiliary-class.md):
+inert `auxiliary` class with findings and pooled-run adapters. Replay: #1795 UNKNOWN (declared
+unchanged-route mibz2/wikidata/1 wall 1.0090 [1.0010, 1.0170]); #2313 UNKNOWN (no structured
+identity; V1 measured, V2 current; local text/1 lazy wall flag) with #2405's blocker shown.
+Remaining: activation hook after the pressure_relief.py hold releases, and independent review.
+
 """
 why = """
 A 36/37-gate result with large primary RSS gains and multithread speedups was rejected by an
