@@ -5,11 +5,11 @@
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "20:07Z check: last peer idle with gated merge armed for #2589 at 2bc372c7, hold live; not terminal. Native archives 7; outstanding custody 1; one final pre-deadline wakeup armed (deadline 20:20:45Z). No refill.",
+  "reason": "Custody deadline 20:20:45Z reached. Native archives 7 (PRs 2583, 2584+2591, 2585, 2586, 2587, 2588, 2590 merged; holds released; unpushed_work false). Outstanding custody 1: the second lead-4 peer is idle (not terminal) with its own gated merge armed for #2589 at 2bc372c7 (rust CI in progress), hold permutation-product-discovery--derived-text-composition-acquisition live until 2026-12-07T00:37:59Z, unpushed_work false. Left unarchived; PR and hold are on origin and independently takeable if the peer fails. Incidents: three leads double-claimed under distinct investigation names (claim CAS refuses only exact name/path/mechanism), peer-reported; one custodian status command refused by a parser safety check (deleted nothing; re-run in plain syntax). No refill, no further wakeup.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
-  "state": "launching",
+  "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-06T20:08:10Z"
+  "updated_at": "2026-12-06T20:20:52Z"
 }
