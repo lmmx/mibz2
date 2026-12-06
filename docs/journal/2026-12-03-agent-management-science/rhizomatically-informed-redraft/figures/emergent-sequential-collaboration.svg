@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="640" height="160" font-family="system-ui,sans-serif" color="#252b33"><rect width="320" height="80" fill="white"/><rect x="12" y="8" width="135" height="20" rx="4" fill="#648bbd" fill-opacity=".8"/>
+<rect x="88" y="39" width="132" height="20" rx="4" fill="#429b80" fill-opacity=".8"/>
+<rect x="220" y="8" width="88" height="20" rx="4" fill="#648bbd" fill-opacity=".8"/>
+<path d="M78 28 Q78 45 88 49 M220 49 Q232 49 232 28" fill="none" stroke="#9670b5" stroke-width="2" stroke-dasharray="3 3"/>
+<text x="79" y="22" font-size="10" fill="#fff" text-anchor="middle">Participant A</text>
+<text x="154" y="53" font-size="10" fill="#fff" text-anchor="middle">Participant B</text>
+<text x="264" y="22" font-size="10" fill="#fff" text-anchor="middle">A continues</text></svg>

@@ -1,0 +1,35 @@
+id = "cooperative-lifecycle-live-demonstration"
+title = "The cooperative experimental lifecycle, demonstrated on the workstation"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 3
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "methodology"
+news = "The cooperative lifecycle that 'Physical experimentation and the conditions of research autonomy' left undemonstrated has now run live on the i9: a real decoder comparison yielded to a shorter mechanism probe, survived a runner restart, returned complete verified evidence through exact-pin continuations, and its frozen rule chose a follow-up that the live runner took within a minute of its ready tag. The physical results also say something on their own: teams of two lose to independent workers at every thread count on this decoder and get steadily worse with each SMT sibling pair."
+evidence = [
+  "research/explorations/coop-policy-paired/README.md",
+  "research/explorations/coop-policy-paired/findings.tsv",
+  "research/explorations/coop-workers-knee/README.md",
+  "research/explorations/coop-workers-knee/findings.tsv",
+  "frontier/deltas/2026-12-03-cooperative-rd-demonstration.md",
+  "bench/cooperative/LIFECYCLE.md",
+]
+use = ["docs/site/blog/2026-12-03-physical-experimentation-and-research-autonomy.md"]
+question = """
+A short follow-up to the physical-experimentation post for outside readers: what the live demonstration showed about the lifecycle (yield, restart, readback, rule-chosen variant and its latency), and what the measurements showed about team plans under SMT. It should not repeat the earlier post's argument, and it should keep the result diagnostic: nothing here changes the default.
+"""
+why = """
+The earlier post states plainly that live deployment and interleaving remained to be demonstrated. That is now done, with receipts, and readers of that post should be able to find the outcome.
+"""
+stop_test = """
+Facts checked against the receipts and exploration records; the ordinary strict build, render check and reader gate; one-in-progress blog rule respected.
+"""
+done_when = """
+Published on master under ordinary publishing authority, or folded as an update into the earlier post if that reads better.
+"""
+premises = ["research/explorations/coop-policy-paired/README.md", "research/explorations/coop-workers-knee/README.md"]
+links = ["frontier/blog/physical-experimentation-and-research-autonomy.toml"]

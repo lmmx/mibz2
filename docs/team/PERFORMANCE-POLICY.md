@@ -35,7 +35,7 @@ A performance change is **accepted** on its CI paired bench when all of these ho
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
    - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` (point estimate, wall time) is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
-   - **More than 10%:** needs Louis's sign-off. The Coordinator may defer or abandon such a change without asking.
+   - **More than 10%:** needs Louis's sign-off (through the claim's `needs_louis`). The integrating author may defer or abandon such a change without asking.
 4. **Memory:** peak RSS grows by no more than 10% on any corpus, or the growth is traded for speed:
    - **Accepted by rule:** more than 10% is accepted when all of these hold:
      - a workstation run on the target machine (C5, paired) shows a primary wall-time gain of at
@@ -48,7 +48,8 @@ A performance change is **accepted** on its CI paired bench when all of these ho
      The PR states the trade: the gain, the growth in percent and in MB, and the run that measured
      both.
    - **Otherwise:** growth beyond 10% needs the PR's own justification for the target machine, and
-     the Coordinator weighs it, as before.
+     the integrating author weighs it, records the reasoning in its delta and PR, and owns the
+     outcome (formerly the Coordinator's duty).
 
    (Louis, 18 November 2026: the 10% line is a trigger for weighing, not a ban. The first case was
    WideLazyCells: 16.2% less wall time for 13.9% more peak RSS at 8 threads, and 12.2% for 15.9%
@@ -171,8 +172,7 @@ Owner clarification, 2 December 2026 (issue #944, comment 7360664519): this is s
 
 ### 2c. Early physical target validation (owner direction, 2 December 2026)
 
-Validate transfer to the i9 during the production lifecycle, before committing to expensive
-release validation. VM/CI gains are not evidence of many-worker performance on the physical
+Physical measurement informs the next development decision throughout research and production, before committing to expensive release validation. Prefer the cheapest valid registered comparison; preserve exact build/input pins, balanced units, telemetry, settling and the cumulative budget. Only prospectively divisible experiments may yield at complete measurement boundaries; final qualification still requires its entire registered grid. VM/CI gains are not evidence of many-worker performance on the physical
 target. The v0.5.24 candidate 4806dd53 (#2341, failed gate #2389) reduced text CPU and RSS
 but regressed physical text wall time at 4, 8 and 12 threads; the preceding 54-minute
 recalibration could not rescue that failure.
@@ -234,7 +234,7 @@ an existing reviewed equivalent suffices.
 
 ## 3. Statistical tests
 
-The standing CI paired bench and sign test are pre-approved. A **new** test needs one review (Researcher); the Guardian is involved only on a HOLD. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.
+The standing CI paired bench and sign test are pre-approved. A **new** test needs one review of its statistics by a different agent from its author (formerly the Researcher's); a safety flag (B1/B5–B7) holds only its scope. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.
 
 Prefer designs that are small and exact: paired runs, sign tests, a deterministic route check. Avoid large replicated programmes.
 
@@ -256,12 +256,13 @@ things in its registration, before its data:
 3. **Why cheaper evidence won't do.** Cover the static, deterministic, CI and already-recorded
    evidence.
 
-**Who is accountable:** the **Coordinator**.
-- The Researcher rules on statistical validity, and the Guardian on correctness and safety.
-- The Coordinator decides whether the remaining uncertainty is worth the cost. A registration
-  that satisfies every specialist can still fail this test.
-- When a review round raises an experiment's cost by more than half, the Coordinator re-asks
-  the decision question before accepting the increase.
+**Who is accountable:** the **registration's author** (formerly the Coordinator).
+- Its independent reviewer (RULES O2) advises on statistical validity, and on correctness and
+  safety where B1/B5–B7 apply (those findings bind their scope).
+- The author decides whether the remaining uncertainty is worth the cost, and records why in its
+  delta. A registration that satisfies every reviewer can still fail this test.
+- When a review round raises an experiment's cost by more than half, the author re-asks the
+  decision question before accepting the increase.
 
 **Why this rule exists:** the open port (#630), 19 November 2026.
 - *The first attempt:* its single registered attempt failed four guard point bounds, all on
