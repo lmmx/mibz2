@@ -4,7 +4,7 @@ kind = "probe"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = ["research/permutation-product-probes/derived-column-routing/"]
 mechanisms = ["derived-column-routing"]
 atlas_targets = ["top-3gram-flat-c32-1lane"]
@@ -31,4 +31,7 @@ links = [
   "frontier/claims/permutation-product-discovery.toml",
   "frontier/atlas/constructors/2026-12-02-top3gram-v3-level-bwt.md",
   "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md",
+  "frontier/atlas/products/2026-12-06-derived-column-routing.md",
+  "frontier/deltas/2026-12-06-derived-column-routing.md",
+  "frontier/claims/derived-column-rle-constructor.toml",
 ]
