@@ -3620,6 +3620,145 @@ class TestWorkstationPressure(unittest.TestCase):
         state = mod.read_workstation_queue_state(fetch=True)
         self.assertEqual(state["state"], "starved", state["reason"])
 
+    # queue-sensor-missing-ready-objects: ready commits on unmerged recipe branches are absent
+    # from a master-only single-branch clone (incident 2026-11-30T175145Z-aedfd9).
+    def _branch_commit(self, branch: str, when: str) -> str:
+        """Push a commit dated `when` to origin `branch` only (never master); return its SHA."""
+        env = {**os.environ, **GIT_ENV, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
+        sha = subprocess.run(
+            ["git", "-C", str(self.sb.seed), "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", f"{branch} at {when}"],
+            capture_output=True, text=True, check=True, env=env,
+        ).stdout.strip()
+        _git(self.sb.seed, "push", "-f", "origin", f"{sha}:refs/heads/{branch}")
+        return sha
+
+    def _master_only_clone(self, name: str) -> pathlib.Path:
+        """Clone as an own-clone peer does (`--branch master --single-branch`), over a transport, not hardlinks."""
+        dst = self.sb.tmp / name
+        _git(self.sb.tmp, "clone", "--branch", "master", "--single-branch", self.sb.remote.as_uri(), str(dst))
+        _git(dst, "config", "--local", "user.name", GIT_ENV["GIT_AUTHOR_NAME"])
+        _git(dst, "config", "--local", "user.email", GIT_ENV["GIT_AUTHOR_EMAIL"])
+        return dst
+
+    def _missing_ready_fixture(self, *, extra_release_lines: str = "", extra_post_lines: str = "") -> dict[str, str]:
+        """Release queue (old, a, b, c) tagged v0.5.23; afterwards lines may be inserted ahead of the tail."""
+        shas = {
+            "old": self._dated_commit("2026-11-19T10:00:00Z"),
+        }
+        release_queue = (
+            "# repo: lmmx/mibz2\n"
+            "bench-old bench/old queued 19 November, bundle lost its commit\n"
+            + extra_release_lines
+            + "bench-a bench/a ran\nbench-b bench/b ran\nbench-c bench/c ran\n"
+        )
+        self._reset_claims({"other-p2": _claim_toml("other-p2", kind="probe", priority=2)}, queue_text=release_queue)
+        shas["tag"] = self._dated_commit("2026-11-29T00:04:00Z")
+        _git(self.sb.seed, "push", "origin", f"{shas['tag']}:refs/tags/v0.5.23")
+        shas["new"] = self._dated_commit("2026-11-29T12:00:00Z")
+        if extra_post_lines:
+            post_queue = release_queue.replace(
+                "bench-a bench/a ran\n", extra_post_lines + "bench-a bench/a ran\n"
+            )
+            self._reset_claims({"other-p2": _claim_toml("other-p2", kind="probe", priority=2)}, queue_text=post_queue)
+        self._tag_ready("bench-old", shas["old"])
+        for recipe in ("bench-a", "bench-b", "bench-c"):
+            self._tag_ready(recipe, shas["new"])
+        self._publish_evidence(
+            {f"{r}/run-20261129T13000{i}Z.tar.gz": shas["new"] for i, r in enumerate("abc")},
+            message="evidence: a b c",
+        )
+        return shas
+
+    def _read_recording_fetches(self, repo: pathlib.Path):
+        """Read the queue state in `repo`, returning (state, every git fetch argument list)."""
+        mod = _load_frontier_module(repo)
+        real_git, fetches = mod.git, []
+
+        def recording_git(*args, **kw):
+            if args and args[0] == "fetch":
+                fetches.append(list(args))
+            return real_git(*args, **kw)
+
+        with mock.patch.object(mod, "git", side_effect=recording_git):
+            state = mod.read_workstation_queue_state(fetch=True)
+        return state, fetches
+
+    def _assert_no_bulk_fetch(self, fetches) -> None:
+        """(4) no wildcard, mirror or all-remote fetch is introduced by the sensor."""
+        for args in fetches:
+            self.assertNotIn("--all", args, args)
+            self.assertNotIn("--mirror", args, args)
+            self.assertFalse(any("*" in a for a in args), args)
+
+    def test_missing_ready_object_added_after_release_is_runnable(self) -> None:
+        """(1) aedfd9 replay: a post-release line whose ready commit is absent locally is runnable."""
+        self._missing_ready_fixture(extra_post_lines="bench-x bench/x prepended after the release\n")
+        x_sha = self._branch_commit("bench/x", "2026-11-30T17:00:00Z")
+        self._tag_ready("bench-x", x_sha)
+        reader = self._master_only_clone("reader-missing-post")
+        rc = subprocess.run(["git", "-C", str(reader), "cat-file", "-e", f"{x_sha}^{{commit}}"], capture_output=True)
+        self.assertNotEqual(rc.returncode, 0, "fixture must lack the ready commit locally")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-x", x_sha)])
+        self._assert_no_bulk_fetch(fetches)
+
+    def test_legacy_pre_release_entry_without_evidence_is_not_counted(self) -> None:
+        """(2) Release-queue entries without evidence stay uncounted whether their object is present or absent."""
+        old_absent = "bench-old-absent bench/old-absent queued 19 November on a branch\n"
+        self._missing_ready_fixture(extra_release_lines=old_absent)
+        absent_sha = self._branch_commit("bench/old-absent", "2026-11-19T11:00:00Z")
+        self._tag_ready("bench-old-absent", absent_sha)
+        reader = self._master_only_clone("reader-missing-legacy")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "starved", state["reason"])
+        self._assert_no_bulk_fetch(fetches)
+
+    def test_unchanged_release_line_with_ready_commit_after_release_stays_runnable(self) -> None:
+        """(3) A release-queue line whose present ready commit is dated after the tag remains runnable."""
+        shas = self._missing_ready_fixture(extra_release_lines="bench-y bench/y retagged after the release\n")
+        self._tag_ready("bench-y", shas["new"])
+        reader = self._master_only_clone("reader-present-retag")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-y", shas["new"])])
+        self._assert_no_bulk_fetch(fetches)
+
+    def test_unchanged_release_line_retagged_to_absent_branch_commit_is_runnable(self) -> None:
+        """Residual boundary: an unchanged release line retagged to an absent post-release branch commit."""
+        self._missing_ready_fixture(extra_release_lines="bench-z bench/z retagged on its branch\n")
+        z_sha = self._branch_commit("bench/z", "2026-11-30T18:00:00Z")
+        self._tag_ready("bench-z", z_sha)
+        reader = self._master_only_clone("reader-absent-retag")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-z", z_sha)])
+        self._assert_no_bulk_fetch(fetches)
+        # Only the absent, unevidenced pre-watermark commit is requested, by exact SHA.
+        targeted = [a for a in fetches if z_sha in a]
+        self.assertEqual(len(targeted), 1, fetches)
+
+    def test_missing_ready_object_without_fetch_stays_offline(self) -> None:
+        """(3) fetch=False adds no network access; a post-release line is still counted from master's queue."""
+        self._missing_ready_fixture(extra_post_lines="bench-x bench/x prepended after the release\n")
+        x_sha = self._branch_commit("bench/x", "2026-11-30T17:00:00Z")
+        self._tag_ready("bench-x", x_sha)
+        reader = self._master_only_clone("reader-offline")
+        _git(reader, "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence")
+        mod = _load_frontier_module(reader)
+        real_git, fetches = mod.git, []
+
+        def recording_git(*args, **kw):
+            if args and args[0] == "fetch":
+                fetches.append(list(args))
+            return real_git(*args, **kw)
+
+        with mock.patch.object(mod, "git", side_effect=recording_git):
+            state = mod.read_workstation_queue_state(fetch=False)
+        self.assertEqual(fetches, [])
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-x", x_sha)])
+
     # Scenario 2: nonempty/running queue -> pressure decays on replenishment & re-activates on drain
     def test_wp2_replenished_queue_decays_pressure_and_redrains_on_evidence(self) -> None:
         """Adding an un-evidenced ready entry or re-tagging decays pressure; evidence re-drains it."""
