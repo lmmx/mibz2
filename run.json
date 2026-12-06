@@ -5,11 +5,11 @@
   "custodian": "799bfef76589b73e",
   "custody_deadline": "2026-12-06T23:56:27Z",
   "mode": "swarm",
-  "reason": "23:27Z checkpoint: peer idle with own CI wait on PR #2616 (rust in progress; build failed; peer-owned). unpushed_work false; peer lease live. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:33Z; deadline 23:56:27Z.",
+  "reason": "23:33Z checkpoint: peer idle; #2616 rebased on master, waiting on its own CI before gated squash merge. unpushed_work false; peer lease live. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:39Z; deadline 23:56:27Z.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T21:56:27Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T23:27:44Z"
+  "updated_at": "2026-12-06T23:33:41Z"
 }
