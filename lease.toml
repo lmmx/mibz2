@@ -11,4 +11,4 @@ question = "Why do v4d's endpoint-induction surviving bands (741,512) nearly equ
 draws_on = ["frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@d10db544a6259b5f221dc9bca150f7464924a967", "frontier/atlas/products/2026-12-06-derived-column-routing.md@d10db544a6259b5f221dc9bca150f7464924a967"]
 checkpoint = "claude/context-section-band-correspondence"
 base = "d10db544a6259b5f221dc9bca150f7464924a967"
-released = false
+released = true
