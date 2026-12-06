@@ -8,6 +8,22 @@ pub mod l2_fused;
 pub mod magic;
 pub mod parallel_pool;
 
+/// Ensure `v.capacity() >= min_cap`.
+///
+/// The column flushes write `ll` through raw pointers bounded only by `max_len`, so they need an
+/// absolute capacity floor. `Vec::reserve(additional)` guarantees `capacity >= len + additional`,
+/// i.e. it is relative to `len`, not to `capacity`: the former
+/// `reserve(min_cap - capacity)` left `capacity < min_cap` whenever `0 < len` and
+/// `capacity < min_cap`, and the unchecked writes then ran past the allocation.
+#[inline]
+pub fn ensure_capacity<T>(v: &mut Vec<T>, min_cap: usize) {
+    if v.capacity() < min_cap {
+        // `len <= capacity < min_cap`, so the subtraction cannot underflow.
+        v.reserve(min_cap - v.len());
+    }
+    assert!(v.capacity() >= min_cap);
+}
+
 #[cfg(test)]
 mod tests {
     use crate::corpora::{
