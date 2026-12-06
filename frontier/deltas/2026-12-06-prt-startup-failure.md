@@ -1,0 +1,9 @@
+claim: prt-startup-failure
+by: claude-code
+outcome: done
+evidence: .github/workflows/frontier.yml; run 47420872286 annotation; scheduled reconcile job 145744850263 (5 December 16:35Z)
+
+**What was asked:** take one, preferring urgent replenishment of useful physical workstation experiments. The owner also asked to identify and resolve the actual obstacles to queue replenishment.
+**What I found:** run requests on PR heads have stopped producing ready tags, and the cause is outside the recipes. GitHub now blocks `pull_request_target` on public repositories by default ("GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."). Since about 22:48Z on 2 December, every `frontier.yml` `pull_request_target` run has ended in `startup_failure`: over 200 runs, on every PR head. `bench/run_requests.py` fails closed on a completed non-passing github-actions suite, as the 27 November hardening intended. The reconciler therefore refused every PR-head request. The 16:35Z reconcile on 5 December refused `bench-u9u10-{wiki,text,runs}` at 79c87a32 with "a workflow on 79c87a3214ed completed with 'startup_failure'", and their lease expired before any other route was taken.
+**What I changed:** I removed the dead trigger. The mirror job it fed had not started once since 2 December. It still refreshes on pushes to master under `frontier/**`, on its six-hourly schedule and on dispatch. The gate itself is unchanged.
+**Older heads:** a head pushed before this merge keeps its failed suite, so run requests on it are still refused. Such a head can be signalled through the manual `run-signal.yml` dispatch under the standing authorisation (OPERATIONS.md), once it is reviewed and every check run at it passed or was skipped. A fresh commit on that branch gets a clean suite. Re-allowing the trigger would need an owner Actions-policy change and is not required.
