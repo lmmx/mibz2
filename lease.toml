@@ -1,10 +1,11 @@
-id = "performance-tradeoff-pressure"
+id = "a6b-overlay-dict-route-scoped-rescue"
 holder = "claude-code"
 instance = "5daa7ea9db0d959a"
-session = "cb43c1c2954c"
-claimed_at = "2026-12-06T22:23:33+00:00"
-expires = "2026-12-07T00:23:33+00:00"
-owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml"]
-mechanisms = ["performance-tradeoff-pressure"]
+session = "d605ef70c35d"
+claimed_at = "2026-12-06T22:23:39+00:00"
+expires = "2026-12-07T01:23:39+00:00"
+owned_paths = []
+mechanisms = []
 base = "c1404883379632a077d1e8ecda2af8314863d4f2"
 released = false
+purpose = "consolidation"
