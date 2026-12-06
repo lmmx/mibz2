@@ -62,3 +62,19 @@ comparison, frozen separately with its own independent review, can be.
 ## Budget
 
 90 minutes of this container's machine time; the record says what was spent.
+
+## Stage 1b addendum (frozen before its counts, after Stage 1's)
+
+Stage 1 observation 2: the one runs block (`r/n = 0.183`) is refused by `OpenCells`' `within_cap`
+pre-scan and inverted by `Segmented`, +5.4% instructions against `Cells`. **Arm `R_rec_sym_wc`:**
+`R_rec_sym`, except that a block in `OpenCells`' pre-scanned band (`0.15 <= r/n < 0.21`, outside
+`lazy_counts_admit`) is first checked by an exact copy of `open.rs`' `within_cap` (`LIMIT = 16`,
+`Cap::dense(n)`), and goes to `Cells` when it fails. A block that passes is scanned again inside
+`OpenCells` (the cost is charged). Measured as Stage 1: parity, Callgrind `Ir` on all three
+corpora, `VmHWM` medians of three.
+
+**Rule:** `R_rec_sym_wc` replaces `R_rec_sym` as the physical candidate iff it is byte-exact on
+all three corpora, its runs `Ir` is at most 1.005x `ship_cells`', its Wikidata `Ir` at most
+1.002x `R_rec_sym`'s, its text `Ir` at most 1.001x `ship_cells`', and its VmHWM passes Stage 1's
+bars. Otherwise `R_rec_sym` stays the candidate. Either way the Stage 2 panel is re-registered
+only if the candidate changes.
