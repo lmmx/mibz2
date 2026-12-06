@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fe6c5f3d045cd7ca",
   "custody_deadline": "2026-12-06T19:17:50Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 3; 3 requested, 3 started (all running 17:18Z), 0 refused; no refill or successor. Shared soft preference: port U10 single-thread block path under shipped scheduling (#2565), via decoder-composition, reconciling with low-thread-open-unification and keeping its text guard. Native archives=0; verified terminal retirements=0; outstanding custody=3. One 5-minute custody wakeup armed (17:24Z); custody deadline 19:17:50Z; custodian holds no work.",
+  "reason": "Preference swarm, owner bound 3; stopped 17:26Z, no refill or successor. Launch defect: siblings created without a repository source, so none had a checkout with push access; two asked for the repository, one cloned read-only and had add_repo push refused. No work, no holds, nothing on origin. All 3 natively archived 17:25Z (idle, nothing to preserve, holds none). Incident 2026-12-06T172600Z-a2de42.md. Shared preference (port U10 single-thread block path under shipped scheduling, #2565) remains untaken; owner may re-invoke. Native archives=3; verified terminal retirements=0; outstanding custody=0. No wakeup armed.",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-06T17:17:50Z",
-  "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-06T17:18:23Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T17:26:17Z"
 }
