@@ -1,0 +1,10 @@
+baseline consume_flat_c32_1lane insns 348 cmov 2 jcc 42 call 18
+baseline consume_derived_select_rle_u8 insns 537 cmov 2 jcc 68 call 29
+baseline consume_move_br insns 531 cmov 2 jcc 70 call 25
+baseline consume_move_cmov3 insns 534 cmov 4 jcc 68 call 28
+baseline consume_move_cmov5 insns 550 cmov 8 jcc 68 call 28
+native consume_flat_c32_1lane insns 367 cmov 2 jcc 42 call 20
+native consume_derived_select_rle_u8 insns 537 cmov 2 jcc 68 call 29
+native consume_move_br insns 519 cmov 2 jcc 70 call 25
+native consume_move_cmov3 insns 533 cmov 4 jcc 68 call 28
+native consume_move_cmov5 insns 544 cmov 8 jcc 68 call 27
