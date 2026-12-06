@@ -1,0 +1,16 @@
+[package]
+name = "rolling-slab-capacity-repair"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Regression tests for the ColumnDirect ll capacity floor in direct-mtf-rolling-slab-open (flag 2026-12-02-rolling-slab-column-reserve)"
+
+[dependencies]
+direct-mtf-rolling-slab-open = { path = "../direct-mtf-rolling-slab-open" }
+fused-scan-mtf = { path = "../../fused-scan-mtf" }
+mibz2 = { path = "../../..", features = ["moonshot"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = "line-tables-only"

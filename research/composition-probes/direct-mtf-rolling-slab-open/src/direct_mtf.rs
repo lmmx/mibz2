@@ -277,6 +277,23 @@ impl MtfState {
     }
 }
 
+/// Ensure `v.capacity() >= min_cap`.
+///
+/// `Vec::reserve(additional)` guarantees `capacity >= len + additional`: it is relative to
+/// `len`, not to `capacity`. The former `reserve(min_cap - capacity)` therefore left
+/// `capacity < min_cap` on reused scratch (`len == 0`, `min_cap / 2 <= capacity < min_cap`, e.g.
+/// a level-1 block followed by a level-2 block), and the unchecked `ColumnDirect` writes, which
+/// are bounded only by `max_len`, could run past the allocation (flag
+/// `2026-12-02-rolling-slab-column-reserve`; same defect as PR #2404).
+#[inline]
+pub fn ensure_capacity<T>(v: &mut Vec<T>, min_cap: usize) {
+    if v.capacity() < min_cap {
+        // `len <= capacity < min_cap`, so the subtraction cannot underflow.
+        v.reserve(min_cap - v.len());
+    }
+    assert!(v.capacity() >= min_cap);
+}
+
 /// Persistent worker-side scratch for `DirectOpenSink` (reused across blocks).
 pub struct DirectMtfScratch {
     mtf: MtfState,
@@ -461,10 +478,7 @@ impl<'a> DirectOpenSink<'a> {
     #[inline(never)]
     fn bail_chunk0_to_column_direct(&mut self) {
         self.st.ll.clear();
-        if self.st.ll.capacity() < self.st.max_len {
-            let add = self.st.max_len - self.st.ll.capacity();
-            self.st.ll.reserve(add);
-        }
+        ensure_capacity(&mut self.st.ll, self.st.max_len);
         for &packed in &self.st.maximal {
             let c = (packed >> 24) as u8;
             let w = (packed & 0x00FF_FFFF) as usize;
@@ -761,10 +775,9 @@ impl<'a> DirectOpenSink<'a> {
         self.st.mtf.carry_bits = 0;
 
         let max_len = self.st.max_len;
-        if self.st.ll.capacity() < max_len {
-            let add = max_len - self.st.ll.capacity();
-            self.st.ll.reserve(add);
-        }
+        // The raw writes below are bounded only by `max_len`, so they need the absolute floor
+        // `ll.capacity() >= max_len` (flag 2026-12-02-rolling-slab-column-reserve).
+        ensure_capacity(&mut self.st.ll, max_len);
 
         let ll = &mut self.st.ll;
         let counts = &mut self.st.counts;
