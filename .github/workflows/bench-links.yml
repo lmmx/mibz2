@@ -30,6 +30,13 @@ on:
       - "!bench/test_run_queue_multi.py"
       - "!bench/test_run_requests.py"
       - "!bench/test_submit.py"
+      - "!bench/cooperative.py"
+      - "!bench/test_cooperative.py"
+      - "!bench/cooperative_probe.py"
+      - "!bench/coop_measure.py"
+      - "!bench/test_coop_measure.py"
+      - "!bench/test_cooperative_acceptance.py"
+      - "!bench/cooperative/**"
       - ".github/workflows/bench.yml"
   workflow_dispatch:
 

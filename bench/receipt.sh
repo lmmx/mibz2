@@ -23,7 +23,8 @@
 #
 # An attempt id is "<recipe>/<UTC start, YYYYMMDDTHHMMSSZ>-<first 12 hex of the exact pin>",
 # so receipts/<recipe>/ lists a recipe's attempts in time order and each names its exact pin
-# (the full 40-hex pin is inside every receipt). Events: started, evidence, ended.
+# (the full 40-hex pin is inside every receipt). Events: started, evidence, ended; cooperative
+# attempts add batch-NNNN (archived partial progress) and suspended (bench/cooperative/LIFECYCLE.md).
 #
 # Publishing is append-only and idempotent: the same bytes already published are a no-op, and
 # different bytes under the same path are refused (a receipt is written once). Each publish is
@@ -88,6 +89,25 @@ start)
     expect_seconds:int="${exp//malformed/}" expect_declared="$([[ $exp == malformed ]] && echo malformed || echo "${exp:+yes}")" \
     eta="$eta" overdue_at="$overdue" overrun_factor:int="$factor" log="$log" \
     repo="$(meta repo)" > "$rec"
+  # A cooperative recipe (its frozen plan bench/cooperative/<recipe>.json at this checkout, the
+  # ready pin) records its registration in started.json (bench/cooperative/LIFECYCLE.md §4),
+  # so every reader classifies the attempt as cooperative from its own receipts.
+  plan="$(git rev-parse --show-toplevel 2>/dev/null)/bench/cooperative/$recipe.json"
+  if [ -f "$plan" ]; then
+    python3 -I -c '
+import hashlib, json, sys
+rec_path, plan_path = sys.argv[1:]
+plan = json.load(open(plan_path))
+rec = json.load(open(rec_path))
+rec.update(cooperative=True, registration=hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest(),
+           purpose=plan.get("purpose"), batches=plan.get("batches"), budget_seconds=plan.get("budget_seconds"),
+           roles=plan.get("roles") or {"candidate": rec["pin"]})
+for key in ("investigation", "batch_seconds", "investigation_budget_seconds"):
+    if key in plan:
+        rec[key] = plan[key]
+json.dump(rec, open(rec_path, "w"), indent=1, sort_keys=True)
+' "$rec" "$plan" || { rm -f "$rec"; die "unreadable cooperative plan $plan"; }
+  fi
   bash "$self" publish "$attempt" started "$rec" >&2 || { rm -f "$rec"; exit 1; }
   rm -f "$rec"
   echo "$attempt $started"
@@ -127,7 +147,7 @@ publish)
   event=${3:?usage: receipt.sh publish <attempt> <event> <file.json>}
   file=${4:?usage: receipt.sh publish <attempt> <event> <file.json>}
   [[ $attempt =~ ^[A-Za-z0-9._-]+/[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$ ]] || die "bad attempt id: $attempt"
-  [[ $event =~ ^(started|evidence|ended)$ ]] || die "bad event: $event"
+  [[ $event =~ ^(started|evidence|ended|suspended|batch-[0-9]{4})$ ]] || die "bad event: $event"
   [ -f "$file" ] || die "no receipt file $file"
   python3 -I -c 'import json, sys; json.load(open(sys.argv[1]))' "$file" 2>/dev/null \
     || die "$file is not JSON"

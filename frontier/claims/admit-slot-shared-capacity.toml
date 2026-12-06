@@ -1,0 +1,31 @@
+id = "admit-slot-shared-capacity"
+title = "Count the remaining open-claim slots once across all advertised admit actions"
+kind = "ops"
+zone = "striated"
+needs = ["shell"]
+priority = 2
+status = "idea"
+owned_paths = ["frontier/tools/pressure_relief.py", "frontier/tools/swarm.py"]
+needs_louis = ""
+regulates = ["admission", "recruitment"]
+question = """
+Incident 2026-12-06T154000Z-b48cc7: at 11 of `max_open_claims = 12`, `swarm.py regulate` listed seven `admit:<id>` actions, each "eligible ... admit within 11/12", and a ten-peer regulatory run launched on that bound; two admissions merged from the one free slot (13/12) and a third finished fix (#2526) had to be deferred. On master 4432f60 the cause is unchanged: `pressure_relief.admission_action` marks every unadmitted card eligible whenever `open_count < max_open`, independently of the others, and `swarm.regulatory_bound` counts admit actions only against free live holds, not against `max_open - open_count`. The remaining admission capacity is one shared resource. Make the projection and the bound charge it once: at most `max_open - open_count` admit actions count toward supply (the rest reported as waiting on the same slot, with their exact acquisition still shown), and decide whether `claim --consolidate` should also refuse an admission that a fresh master already shows at the cap.
+"""
+why = """
+An over-advertised slot recruits peers who cannot all finish, exceeds a configured cap and strands finished work at a handoff. The fix is a count in an existing projection; it adds no gate, role or scheduler.
+"""
+stop_test = """
+Frozen before data: done when, with hermetic fixtures, (1) at `open_count = max_open - k` and n > k eligible admit candidates, `regulate` reports at most k admit actions toward its bound and names the others as sharing the remaining slot(s), with each acquisition command still listed; (2) at the cap all admit actions are blocked exactly as now; (3) non-admit actions and their bounds are unchanged byte for byte on the existing regulate and pressure-relief test suites. Sequence after the live owner of these paths (bootstrap-recovery-admission, PR #2291); no competing edit.
+"""
+done_when = """
+The projection change merged with its tests green at the exact head, and incident 2026-12-06T154000Z-b48cc7's receipt updated by a new receipt naming the merge.
+"""
+premises = [
+  "frontier/tools/pressure_relief.py",
+  "frontier/tools/swarm.py",
+  "frontier/SWARM.md",
+]
+links = [
+  "frontier/claims/regulatory-admit-retention.toml",
+  "frontier/claims/bootstrap-recovery-admission.toml",
+]

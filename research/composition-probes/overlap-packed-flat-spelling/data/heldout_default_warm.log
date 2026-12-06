@@ -1,0 +1,45 @@
+Preparing prebuilt structures for heldout (116 blocks, cache=warm, rounds=7)...
+
+--- Panel Q2_R1_open16 (cache=warm, c0_spread=1.0564 VALID) ---
+  S0_unpacked    cpu= 157.38 ms [152.98..161.60] (1.0000x zo=false) wall=1091.65 ms spell=   29.5 KiB/b
+  S1_contain     cpu= 155.22 ms [150.32..166.27] (0.9863x zo=false) wall=1118.98 ms spell=   12.1 KiB/b
+  S2_matchtig    cpu= 155.52 ms [155.11..171.03] (0.9882x zo=false) wall=1090.23 ms spell=   11.6 KiB/b
+  S3_hotcold     cpu= 157.04 ms [152.97..176.74] (0.9978x zo=false) wall=1138.28 ms spell=   12.6 KiB/b
+  S4_hotonly     cpu= 158.46 ms [157.01..170.34] (1.0069x zo=false) wall=1126.03 ms spell=   29.5 KiB/b
+
+--- Panel Q2_R2a_open4 (cache=warm, c0_spread=1.0873 VALID) ---
+  S0_unpacked    cpu= 107.02 ms [103.27..112.29] (1.0000x zo=false) wall= 753.67 ms spell=  102.5 KiB/b
+  S1_contain     cpu= 104.13 ms [102.74..107.21] (0.9730x zo=false) wall= 727.02 ms spell=   46.0 KiB/b
+  S2_matchtig    cpu= 102.60 ms [ 99.94..105.96] (0.9587x zo=false) wall= 734.13 ms spell=   44.2 KiB/b
+  S3_hotcold     cpu= 104.19 ms [ 98.86..107.37] (0.9736x zo=false) wall= 722.95 ms spell=   48.1 KiB/b
+  S4_hotonly     cpu= 107.73 ms [102.65..108.81] (1.0067x zo=false) wall= 748.35 ms spell=  102.5 KiB/b
+
+--- Panel Q2_R2b_open2_16_4 (cache=warm, c0_spread=1.0395 VALID) ---
+  S0_unpacked    cpu= 118.67 ms [117.29..121.93] (1.0000x zo=false) wall= 824.69 ms spell=  325.7 KiB/b
+  S1_contain     cpu= 115.12 ms [110.86..120.67] (0.9701x zo=false) wall= 813.17 ms spell=  240.1 KiB/b
+  S2_matchtig    cpu= 114.94 ms [111.75..128.31] (0.9686x zo=false) wall= 821.76 ms spell=  232.9 KiB/b
+  S3_hotcold     cpu= 114.45 ms [109.76..119.28] (0.9644x zo=false) wall= 812.13 ms spell=  240.8 KiB/b
+  S4_hotonly     cpu= 120.10 ms [116.58..129.76] (1.0121x zo=false) wall= 853.25 ms spell=  325.7 KiB/b
+
+--- Panel Q2_R3_top3gram (cache=warm, c0_spread=1.1521 VALID) ---
+  S0_unpacked    cpu=  40.68 ms [ 37.72.. 43.45] (1.0000x zo=false) wall= 297.76 ms spell=  186.2 KiB/b
+  S1_contain     cpu=  41.96 ms [ 39.12.. 44.10] (1.0316x zo=false) wall= 324.22 ms spell=  186.2 KiB/b
+  S2_matchtig    cpu=  41.12 ms [ 39.58.. 44.02] (1.0109x zo=false) wall= 297.21 ms spell=  186.2 KiB/b
+  S3_hotcold     cpu=  39.72 ms [ 37.55.. 47.85] (0.9765x zo=false) wall= 324.30 ms spell=  186.2 KiB/b
+  S4_hotonly     cpu=  41.18 ms [ 39.97.. 44.92] (1.0123x zo=false) wall= 294.91 ms spell=  186.2 KiB/b
+
+--- Panel Q3_R1_open16_paid (cache=warm, c0_spread=1.1639 VALID) ---
+  S0_std           cpu= 275.93 ms [272.34..316.99] (1.0000x zo=false) wall=2040.72 ms spell=   44.2 KiB/b
+  S5a_topdown      cpu= 281.38 ms [276.33..323.32] (1.0198x zo=false) wall=2098.80 ms spell=   29.3 KiB/b
+  S5b_topdown_hot  cpu= 283.91 ms [277.32..290.21] (1.0289x zo=false) wall=2117.33 ms spell=   29.3 KiB/b
+
+--- Panel Q3_R2a_open4_paid (cache=warm, c0_spread=1.1052 VALID) ---
+  S0_std           cpu= 352.99 ms [345.21..381.53] (1.0000x zo=false) wall=2491.93 ms spell=  161.1 KiB/b
+  S5a_topdown      cpu= 363.36 ms [354.72..395.39] (1.0294x zo=false) wall=2512.27 ms spell=  101.5 KiB/b
+  S5b_topdown_hot  cpu= 361.83 ms [360.09..407.02] (1.0250x zo=false) wall=2583.09 ms spell=  103.1 KiB/b
+
+--- Panel Q3_R3_top3gram_paid (cache=warm, c0_spread=1.0479 VALID) ---
+  v5h_s0_band      CE_cpu= 527.44 ms [521.64..546.60] (1.0000x zo=false) C_cpu=493.90 (1.0000x) E_cpu=33.36 (1.0000x) spell= 186.2K/b pk=2261.7K
+  v5h_s5a_td       CE_cpu= 595.13 ms [583.55..614.32] (1.1283x zo=true ) C_cpu=575.25 (1.1647x) E_cpu=23.71 (0.7106x) spell= 186.2K/b pk=2461.5K
+  v5h_s5b_td_sm    CE_cpu= 612.92 ms [593.80..623.62] (1.1621x zo=true ) C_cpu=576.95 (1.1682x) E_cpu=35.97 (1.0782x) spell= 186.2K/b pk=2530.6K
+  v5h_s5c_td_hot   CE_cpu= 646.59 ms [619.78..666.01] (1.2259x zo=true ) C_cpu=587.89 (1.1903x) E_cpu=51.00 (1.5287x) spell= 189.8K/b pk=2530.6K

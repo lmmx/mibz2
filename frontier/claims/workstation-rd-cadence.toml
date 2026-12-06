@@ -1,0 +1,26 @@
+id = "workstation-rd-cadence"
+title = "Make physical R&D responsive through fresh queue selection and cooperative measurement batches"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 2466
+owned_paths = ["bench/cooperative.py", "bench/cooperative_probe.py", "bench/cooperative/", "bench/test_cooperative.py", "bench/run-queue.sh", "bench/await-submit.sh", "bench/test_run_queue_multi.py", "bench/test_workstation_queue.py", "bench/receipt.sh", "bench/release_preflight.py", ".just/release-preflight.just", "docs/team/PERFORMANCE-POLICY.md", "frontier/CAPABILITIES.md", "frontier/OPERATIONS.md"]
+mechanisms = ["workstation-physical-rd-cadence"]
+needs_louis = ""
+question = """
+Owner direction, 3 December: physical measurement is part of development, not a late rejection department. Implement the design in docs/journal/2026-12-03-physical-rd-workstation-cadence.md: one-minute idle refresh, immediate fresh queue and ready/hold reconciliation after each execution, low-overhead bulk discovery and eligible fair selection, short hypothesis-driven reusable physical experiments, and opt-in cooperative yielding at prospectively valid registered batch boundaries for long experiments. Preserve machine-wide exclusive measurement, ordinary authorization, exact-pin evidence and final release gates. Work through existing runner/receipts/continuations, not another service or scheduler.
+Ordinary ownership is the prerequisite, not wholesale integration of #2253 or #2291. Selectively reuse receipt-compatible bulk discovery and attempted-pin handling from #2253. Bootstrap recovery and swarm administration are outside scope. Owner authorizes implementation; no extra approval or spending gate. Prefer responsive dispatch first, then safe opt-in batches; leave release qualification atomic unless prospectively validated.
+"""
+why = """
+Early physical runs reveal genuine effects and invalid measurement designs sooner than release preflight. The current runner refreshes only after whole passes, defaults to 300-second idle polls and holds an exclusive lock across long atomic jobs. Faster feedback and safe yielding can reduce shared research latency without compromising measurement isolation. See journal for evidence, concrete design, constraints and illustrative schedule.
+"""
+stop_test = """
+Freeze hermetic scheduling fixtures before changes: 60s default/configurable idle refresh, recheck after each attempt, new runnable work before stale pass completion, moved/held/removed pin refusal, failed fetch unknown/backoff, unready entry cannot block eligible work, historical/attempted exact pins skipped without retry, missing publication preserved, legacy --wait and cross-repo fairness. For opt-in batches require pre-data immutable registration, complete balanced units, correct settling and regime controls, exact durable progress/resume, no duplicate/mixed/incomplete/corrupt data or budget reset, full-grid final verifier, progress for long/release jobs under continuous short arrivals and atomic legacy operation. No overlap, forced preemption, relaxed frozen rules, new spend or retrospective rescoring. Review statistical validity before physical pilot; preserve critical release qualification unchanged unless prospectively demonstrated valid. If release preflight cannot yield safely, record the obstruction and keep it atomic.
+"""
+done_when = """
+Responsive runner integrated and independently tested under normal exact-head gates; short research protocol and policy clarified; opt-in cooperative batching demonstrated on a representative reviewed bounded experiment or a concrete scoped obstruction preserved with the smallest justified alternative. Report actual waiting/preparation/measurement/evidence latency where observed, and distinguish deployment from implementation. No routine owner approval, new roles or recurring administrative work. Preserve durable exact continuation when ordinary ownership, CI or physical access is unavailable.
+"""
+premises = ["docs/journal/2026-12-03-physical-rd-workstation-cadence.md", "docs/team/PERFORMANCE-POLICY.md", "frontier/CAPABILITIES.md", "frontier/OPERATIONS.md", "bench/run-queue.sh", "bench/await-submit.sh"]
+links = ["https://github.com/lmmx/mibz2/pull/2253", "https://github.com/lmmx/mibz2/pull/2397", "https://github.com/lmmx/mibz2/pull/2443", "https://github.com/lmmx/mibz2/pull/2462"]

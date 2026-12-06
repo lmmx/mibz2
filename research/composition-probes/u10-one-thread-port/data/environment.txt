@@ -1,0 +1,5 @@
+Linux 6.18.44-fc-v1252 x86_64
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
+4
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+valgrind-3.22.0

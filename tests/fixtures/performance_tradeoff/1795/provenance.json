@@ -1,0 +1,40 @@
+{
+  "head": "2a9ba07bcb5a749719975983b3902b9df9e4f082",
+  "base": "2a36ec3b7a0ad09cfb6426953d51058bc4dc9eb4",
+  "decoder_diff": [
+    "src/open.rs",
+    "src/open/endpoint.rs"
+  ],
+  "shallow": true,
+  "ancestry_checked": null,
+  "strict_i9": true,
+  "smoke": false,
+  "allow_any_host": false,
+  "rounds": 12,
+  "settle_s": "2",
+  "prespin_ms": 100,
+  "features": "",
+  "lazy_wikidata_counts": [
+    1,
+    8
+  ],
+  "default_wikidata_counts": [
+    1,
+    4,
+    6,
+    8,
+    10
+  ],
+  "guard_corpora": [
+    "text",
+    "records",
+    "random",
+    "runs",
+    "pattern",
+    "onebyte"
+  ],
+  "guard_counts": [
+    1,
+    8
+  ]
+}

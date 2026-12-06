@@ -1,0 +1,13 @@
+run1 baseline WARM: ctrl4 spread 1.8934 VOID | C+E med ctrl4 126.12 v4d 367.61 w5 432.83 | w5/v4d 1.1774 paired w5<v4d 1/7 | w5/ctrl4 3.4318 v4d/ctrl4 2.9147 | w5 disc 29.66 tbl 43.28 prop 339.74 E 20.14 (v4d E 14.06, ctrl4 E 52.48)
+run2 baseline WARM: ctrl4 spread 1.8292 VOID | C+E med ctrl4 171.47 v4d 438.47 w5 436.37 | w5/v4d 0.9952 paired w5<v4d 3/7 | w5/ctrl4 2.5449 v4d/ctrl4 2.5571 | w5 disc 31.95 tbl 41.05 prop 342.01 E 20.63 (v4d E 16.44, ctrl4 E 73.23)
+cell baseline WARM: VOID
+run1 baseline EVICT64: ctrl4 spread 1.5686 VOID | C+E med ctrl4 159.18 v4d 399.32 w5 426.17 | w5/v4d 1.0672 paired w5<v4d 2/7 | w5/ctrl4 2.6774 v4d/ctrl4 2.5087 | w5 disc 31.47 tbl 41.37 prop 333.28 E 19.74 (v4d E 15.69, ctrl4 E 64.12)
+run2 baseline EVICT64: ctrl4 spread 1.8217 VOID | C+E med ctrl4 142.20 v4d 402.03 w5 453.99 | w5/v4d 1.1292 paired w5<v4d 1/7 | w5/ctrl4 3.1926 v4d/ctrl4 2.8272 | w5 disc 32.66 tbl 42.94 prop 356.50 E 21.87 (v4d E 15.07, ctrl4 E 58.96)
+cell baseline EVICT64: VOID
+run1 native WARM: ctrl4 spread 1.1504 VALID | C+E med ctrl4 150.52 v4d 402.94 w5 345.98 | w5/v4d 0.8586 paired w5<v4d 6/7 | w5/ctrl4 2.2986 v4d/ctrl4 2.6770 | w5 disc 29.91 tbl 36.69 prop 258.61 E 20.76 (v4d E 16.15, ctrl4 E 64.63)
+run2 native WARM: ctrl4 spread 1.5388 VOID | C+E med ctrl4 159.56 v4d 410.40 w5 398.26 | w5/v4d 0.9704 paired w5<v4d 5/7 | w5/ctrl4 2.4960 v4d/ctrl4 2.5720 | w5 disc 34.89 tbl 42.24 prop 299.08 E 21.81 (v4d E 16.01, ctrl4 E 69.07)
+cell native WARM: run1 a=yes b=no
+run1 native EVICT64: ctrl4 spread 1.4116 VOID | C+E med ctrl4 149.84 v4d 420.13 w5 368.97 | w5/v4d 0.8782 paired w5<v4d 4/7 | w5/ctrl4 2.4624 v4d/ctrl4 2.8038 | w5 disc 31.82 tbl 39.42 prop 276.93 E 20.80 (v4d E 16.60, ctrl4 E 67.15)
+run2 native EVICT64: ctrl4 spread 1.3709 VOID | C+E med ctrl4 159.73 v4d 435.90 w5 365.34 | w5/v4d 0.8381 paired w5<v4d 5/7 | w5/ctrl4 2.2872 v4d/ctrl4 2.7289 | w5 disc 32.23 tbl 38.43 prop 273.50 E 21.18 (v4d E 16.66, ctrl4 E 72.60)
+cell native EVICT64: VOID
+OUTCOME UNDECIDED (1 valid cells): valid cells 1/4; w5/v4d 0.859-0.859; w5/ctrl_open_fwd_4lane 2.299-2.299

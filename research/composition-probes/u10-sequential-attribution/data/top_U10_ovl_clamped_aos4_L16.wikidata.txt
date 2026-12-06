@@ -1,0 +1,12 @@
+3,351,362,849 (100.0%)  PROGRAM TOTALS
+406,639,572 (12.13%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/cycle_tape.rs:zero_memset_clamped_direct_open::open_core::cycle_tape::spell_p32_single_leaf::<8192>
+295,593,933 ( 8.82%)  research/fused-scan-mtf/src/fused_mtf.rs:<fused_scan_mtf::fused_mtf::V2MaximalSink>::flush_chunk_avx2
+282,360,475 ( 8.43%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/endpoint.rs:<zero_memset_clamped_direct_open::open_core::endpoint::aos4_overlay::Aos4Elim>::eliminate::<false>
+204,880,417 ( 6.11%)  research/fused-scan-mtf/src/fused_huff.rs:fused_scan_mtf::fused_huff::decode_runs_bmi2::<zero_memset_clamped_direct_open::stream_open::StreamOpenSink>
+154,497,855 ( 4.61%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/endpoint.rs:<zero_memset_clamped_direct_open::open_core::Kernel>::induced_aos4_packed32_u128
+134,279,197 ( 4.01%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/cycle_tape.rs:zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_clamped::<8, 17>
+133,028,580 ( 3.97%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/outq_u16.rs:<zero_memset_clamped_direct_open::open_core::StreamPassU16<496, 512>>::push_inner::<16, true, true>
+126,174,661 ( 3.76%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/mod.rs:<zero_memset_clamped_direct_open::open_core::StreamPassU16<496, 512>>::push_inner::<16, true, true>
+122,985,020 ( 3.67%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:zero_memset_clamped_direct_open::open_core::cycle_tape::spell_p32_single_leaf::<8192>
+ 81,535,748 ( 2.43%)  src/rle.rs:mibz2::rle::unrle_avx2_2load
+ 72,296,432 ( 2.16%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<zero_memset_clamped_direct_open::open_core::StreamPassU16<496, 512>>::push_inner::<16, true, true>

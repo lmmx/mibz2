@@ -11,6 +11,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pre-commit:
+    name: pre-commit (all files)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # Validate candidate bytes, never the synthetic PR merge commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          components: rustfmt
+      - name: Install pre-commit
+        run: python -m pip install pre-commit==4.5.1
+      - name: Configured hooks, all files
+        # The sole ci.skip hook is ty, covered by Test/typing. Keep this in
+        # sync with the config; reject drift instead of silently skipping more.
+        env:
+          PRE_COMMIT_HOME: /home/runner/.cache/pre-commit
+        run: |
+          python - <<'PY'
+          import os
+          import subprocess
+          import yaml
+          with open('.pre-commit-config.yaml') as f:
+              config = yaml.safe_load(f)
+          assert config['ci']['skip'] == ['ty'], 'review changed CI hook exclusions'
+          env = {**os.environ, 'SKIP': ','.join(config['ci']['skip'])}
+          subprocess.run(['pre-commit', 'run', '--all-files', '--hook-stage', 'pre-commit', '--show-diff-on-failure'], env=env, check=True)
+          PY
+      - name: Validation interpretation regressions
+        run: python3 tests/test_ci_checks.py
+
   scope:
     runs-on: ubuntu-latest
     outputs:
@@ -261,6 +299,19 @@ jobs:
       # repository, the machine lock, one repository's failure not stopping the other
       - name: The workstation queue, several repositories
         run: python3 bench/test_run_queue_multi.py
+      # bench/cooperative.py (the cooperative lifecycle's batch runner: balanced resumable
+      # batches, crash, integrity and cumulative budget) and bench/coop_measure.py (its real
+      # decoder comparisons through examples/ab.rs, against a stand-in ab: global rounds,
+      # complete-grid and regime verification); bench/cooperative/LIFECYCLE.md
+      - name: The cooperative lifecycle's batches and measurement
+        run: |
+          python3 bench/test_cooperative.py
+          python3 bench/test_coop_measure.py
+      # the whole lifecycle end to end: the real runner, waiter, batch driver, submission and
+      # receipts on a scratch origin, two investigations, a yield, a runner restart, and the
+      # same final evidence read by continuations, the frontier and research conditions
+      - name: The cooperative lifecycle end to end
+        run: python3 bench/test_cooperative_acceptance.py
       # bench/run_requests.py against a scratch origin and a fake GitHub API: run requests on
       # refs become ready/hold tags only when eligible; receipts, withdrawal, replay, malformed
       - name: Run requests reconciled into ready signals

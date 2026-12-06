@@ -1,0 +1,35 @@
+=== SUMMARY (116 blocks) ===
+sum_n            = 104398845
+sum_r_L          = 7508693 (0.0719 n)
+mean_sigma       = 88.44
+sum_k (top3)     = 2831933 (0.0271 n)
+sum_r_D (top3)   = 741399
+--- Q3: All-sigma depth-1 routing layer ---
+sum_c r(L_c)     = 26567212 (3.538x r(L), 0.2545 n)
+sum_c b(rho_c)   = 25480892 (3.394x r(L), 0.2441 n, 0.9591x sum_r_Lc)
+sum_c sigma_c    = 18560110
+--- Q3: Target depth-1 C = I(w[0]) ---
+sum |C|          = 15667773 (0.1501 n)
+sum r(L_C)       = 925000 (0.1232 r(L))
+sum b(rho_C)     = 863606 (0.9336 r(L_C))
+sum sigma_C      = 375160
+--- Q4: All-sigma acquisition (steps vs n = 104398845) ---
+S_hop (sigma separate)   =   6159812766 (59.0027 n, 820.36x r(L))
+S_sub (sigma separate)   =   1352633519 (12.9564 n, 180.14x r(L))
+H1_run_hop               =    194024339 (1.8585 n, 25.84x r(L))
+H1_run_sub               =    141771280 (1.3580 n, 18.88x r(L))
+H2_row_hop               =    159757240 (1.5303 n, 21.28x r(L))
+H2_row_sub               =    131488729 (1.2595 n, 17.51x r(L))
+H3_unlab_run_hop         =    191067519 (1.8302 n, 25.45x r(L))
+H3_unlab_run_sub         =    139023691 (1.3317 n, 18.52x r(L))
+H3_unlab_row_hop         =    157992414 (1.5134 n, 21.04x r(L))
+H3_unlab_row_sub         =    129403259 (1.2395 n, 17.23x r(L))
+--- Q5: Single-context L -> W vs L -> C -> W ---
+direct_W_hop             =     24287113 (0.2326 n)
+fact_lab_hop (L->C + C->W)   =     20193811 (0.8315x direct; L->C=17878360, C->W=2315451)
+fact_unlab_hop (L->C + C->W) =     19975403 (0.8225x direct; L->C=17878360, C->W=2097043)
+row_walk_hop (L->C + |C|)    =     33546133 (1.3812x direct)
+direct_W_sub             =     13335868 (0.1277 n)
+fact_lab_sub (L->C + C->W)   =     12791713 (0.9592x direct; L->C=10443926, C->W=2347787)
+fact_unlab_sub (L->C + C->W) =     12625710 (0.9467x direct; L->C=10443926, C->W=2181784)
+row_walk_sub (L->C + |C|)    =     26111699 (1.9580x direct)

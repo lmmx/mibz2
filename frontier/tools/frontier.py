@@ -100,6 +100,11 @@ WORKSTATION_RE = re.compile(r"\b(?:workstation|i9(?:-\d+[a-z]*)?|workstation-que
 RECENT_QUEUE_TAIL = 3
 SUPPLY_LIMIT = 3
 PROVENANCE_RUN_KEYS = ("recipe", "head", "commit")
+# commits.txt labels whose SHA is not the measured candidate (experiment_lifecycle.ROLES)
+NON_CANDIDATE_ROLES = ("base", "baseline", "reference", "recovery-base", "recovery_base")
+# experiment_lifecycle states of an exact pin's newest attempt that end its supply: recover or
+# read it, never dispatch it again (LIFECYCLE.md section 4)
+CONSUMED_STATES = ("recovery-required", "superseded", "malformed")
 DELTA_VERDICTS = {
     "probe-pass",
     "ci-pass",
@@ -251,6 +256,41 @@ def recovery_module():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _lifecycle_module():
+    """frontier/tools/experiment_lifecycle.py, the one shared reading of attempts."""
+    import importlib.util
+
+    mod = sys.modules.get("experiment_lifecycle")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location(
+            "experiment_lifecycle", ROOT / "tools" / "experiment_lifecycle.py"
+        )
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["experiment_lifecycle"] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def _receipt_attempts(ev_sha, tree_files):
+    """({attempt: {event: receipt}}, error) for every attempt in the evidence tree `ev_sha`.
+
+    A tree without receipts/ (a repository that publishes none) has no attempts; one with
+    receipts that cannot be read is an error (the caller fails closed).
+    """
+    import importlib.util
+
+    if not any(f.startswith("receipts/") for f in tree_files):
+        return {}, None
+    path = ROOT / "tools" / "workstation_receipts.py"
+    try:
+        spec = importlib.util.spec_from_file_location("frontier_workstation_receipts", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.read(cwd=str(REPO), ref=ev_sha, days=None)
+    except Exception as e:  # noqa: BLE001 (fail closed by the caller)
+        return {}, f"receipts unreadable: {type(e).__name__}"
 
 
 def workstation_receipt_rows():
@@ -2285,7 +2325,7 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                 sidecar_status = "ok"
             else:
                 sidecar_status = "mismatch"
-    commits = set()
+    commits, others, labelled, completeness = set(), set(), set(), None
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
         for member in tf.getmembers():
             if not member.isfile():
@@ -2296,6 +2336,19 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                 if fh is not None:
                     text = fh.read().decode("utf-8", errors="replace").lower()
                     commits.update(re.findall(r"\b[0-9a-f]{40}\b", text))
+                    for line in text.splitlines():
+                        parts = line.strip().split()
+                        shas = re.findall(r"\b[0-9a-f]{40}\b", line)
+                        if len(parts) >= 2 and parts[0].rstrip(":") in NON_CANDIDATE_ROLES:
+                            others.update(shas)
+                        else:  # a bare SHA or a head/candidate/recipe line speaks for the run
+                            labelled.update(shas)
+            elif name == "completeness.json":
+                fh = tf.extractfile(member)
+                try:
+                    completeness = json.loads(fh.read().decode("utf-8", errors="replace")) if fh else {}
+                except ValueError:
+                    raise ValueError(f"malformed completeness.json in {rel_path}") from None
             elif name == "provenance.json":
                 fh = tf.extractfile(member)
                 if fh is not None:
@@ -2305,7 +2358,21 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                             val = data.get(key)
                             if isinstance(val, str) and re.fullmatch(r"[0-9a-f]{40}", val.lower()):
                                 commits.add(val.lower())
-    return {"commits": commits, "sha256": digest, "sidecar": sidecar_status}
+    # a SHA recorded only under a baseline/base/reference role never speaks for the run (an A/A
+    # bundle whose head is also its base still does)
+    candidates = {c for c in commits if c not in others or c in labelled}
+    final = None
+    if completeness is not None:
+        # a malformed or contradictory record is unknown evidence, never absence: raise, and the
+        # queue reading fails closed (unknown) rather than offering the pin as supply again
+        final = _lifecycle_module().bundle_is_final(completeness)
+    return {
+        "commits": commits,
+        "candidates": candidates,
+        "final": final,
+        "sha256": digest,
+        "sidecar": sidecar_status,
+    }
 
 
 def _bundle_commits(ev_sha, rel_path):
@@ -2338,16 +2405,50 @@ def _last_release_tag():
     return tag if rc == 0 and tag else None
 
 
-def _ready_since_release(shas):
-    """Return the subset of `shas` committed no earlier than the last release tag's commit.
+MAX_READY_OBJECT_FETCH = 8
+
+
+def _queue_lines_at(tag):
+    """Stripped non-comment lines of `<tag>:bench/workstation-queue.txt`, or None if unreadable."""
+    rc, body = git("show", f"{tag}:bench/workstation-queue.txt")
+    if rc != 0:
+        return None
+    return {ln.strip() for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("#")}
+
+
+def _commit_times(shas):
+    """{sha: committer epoch} for the locally present commits among `shas`; None if git fails."""
+    if not shas:
+        return {}
+    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
+    if rc != 0:
+        return None
+    return {
+        p[0]: int(p[1])
+        for p in (line.split() for line in out.splitlines())
+        if len(p) == 2 and p[1].isdigit()
+    }
+
+
+def _post_release_ready(cands, fetch=False, needs_fetch=None):
+    """Positions among `cands` [(pos, sha, queue_line)] that count as queued since the last release.
 
     The last-three tail alone drops an entry inserted ahead of one already run
     (incident 2026-11-29T132750Z-423eee); scanning every ready entry instead counts
     19 November entries whose bundles never recorded their tagged commit. The last
-    release tag separates the two. One `git log` call; a SHA missing locally, or no
-    tag at all, is left out, so the bound only ever adds to the tail.
+    release tag separates the two: a locally present ready commit counts when it is
+    dated no earlier than the tag's commit. With no tag nothing is kept, so the bound
+    only ever adds to the tail.
+
+    A ready commit on an unmerged recipe branch is absent from a master-only clone
+    (incident 2026-11-30T175145Z-aedfd9). Such an entry counts when its queue line
+    is not in `<tag>:bench/workstation-queue.txt` (master's own history; no object
+    or network needed). Otherwise, with `fetch`, at most MAX_READY_OBJECT_FETCH
+    absent commits are fetched by exact SHA, never a ref glob, and dated; one still
+    missing, or beyond the bound, is left out. `needs_fetch(pos)` narrows the fetch to
+    entries that could still be runnable (no archived evidence).
     """
-    if not shas:
+    if not cands:
         return set()
     tag = _last_release_tag()
     if not tag:
@@ -2356,14 +2457,28 @@ def _ready_since_release(shas):
     if rc != 0 or not floor.strip().isdigit():
         return set()
     floor = int(floor.strip())
-    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
-    if rc != 0:
+    times = _commit_times([sha for _, sha, _ in cands])
+    if times is None:
         return set()
     keep = set()
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) == 2 and parts[1].isdigit() and int(parts[1]) >= floor:
-            keep.add(parts[0])
+    absent = [(pos, sha, line) for pos, sha, line in cands if sha not in times]
+    if absent:
+        release_lines = _queue_lines_at(tag)
+        if release_lines is not None:
+            keep |= {pos for pos, _, line in absent if line not in release_lines}
+        unresolved = list(
+            dict.fromkeys(
+                sha
+                for pos, sha, _ in absent
+                if pos not in keep and (needs_fetch is None or needs_fetch(pos))
+            )
+        )
+        unresolved = unresolved[:MAX_READY_OBJECT_FETCH]
+        if fetch and unresolved:
+            rc_f, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", *unresolved)
+            if rc_f == 0:
+                times.update(_commit_times(unresolved) or {})
+    keep |= {pos for pos, sha, _ in cands if times.get(sha, -1) >= floor}
     return keep
 
 
@@ -2464,12 +2579,22 @@ def read_workstation_queue_state(fetch=True):
             bundles_by_dir.setdefault(top, []).append(rel)
     for rels in bundles_by_dir.values():
         rels.sort(reverse=True)
+    attempts, receipts_error = _receipt_attempts(ev_sha, tree_files)
+    if receipts_error:
+        return {
+            "state": "unknown",
+            "reason": f"cannot read origin/evidence receipts: {receipts_error}",
+            "runnable": [],
+            "ready_count": 0,
+            "held_tags": [],
+        }
     held_tags = [recipe for recipe, _ in entries if recipe in ready_tags and recipe in hold_tags]
-    ready_list = [
-        (recipe, branch, ready_tags[recipe])
-        for recipe, branch in entries
+    ready_lines = [
+        (recipe, branch, ready_tags[recipe], line)
+        for recipe, branch, line in entry_lines
         if recipe in ready_tags and recipe not in hold_tags
     ]
+    ready_list = [(recipe, branch, sha) for recipe, branch, sha, _ in ready_lines]
     extra = {
         "entries": entry_lines,
         "ready_tags": ready_tags,
@@ -2478,6 +2603,8 @@ def read_workstation_queue_state(fetch=True):
         "tree_files": tree_files,
         "bundles_by_dir": bundles_by_dir,
         "bundle_cache": {},
+        "attempts": attempts,
+        "lifecycle_cache": {},
     }
     if not ready_list:
         return {
@@ -2500,23 +2627,42 @@ def read_workstation_queue_state(fetch=True):
                 break
         runnable = []
         tail_start = max(0, len(ready_list) - RECENT_QUEUE_TAIL)
-        since_release = _ready_since_release(
-            [sha for _, _, sha in ready_list[: max(0, min(tail_start, watermark))]]
+        post_release = _post_release_ready(
+            [
+                (pos, ready_list[pos][2], ready_lines[pos][3])
+                for pos in range(0, max(0, min(tail_start, watermark)))
+            ],
+            fetch=fetch,
+            needs_fetch=lambda pos: not has_evidence(ready_list[pos][0], ready_list[pos][2]),
         )
         for pos in range(0, max(0, watermark)):
             recipe, _, sha = ready_list[pos]
-            if pos < tail_start and sha not in since_release:
+            if pos < tail_start and pos not in post_release:
                 continue
             if not has_evidence(recipe, sha):
                 runnable.append((recipe, sha))
         for pos in range(watermark + 1, len(ready_list)):
             recipe, _, sha = ready_list[pos]
             runnable.append((recipe, sha))
+        runnable, consumed, cooperative = split_supply(extra, runnable)
+        extra["consumed"], extra["cooperative_pending"] = consumed, cooperative
     except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
         return {
             "state": "unknown",
             "reason": f"cannot inspect evidence bundle: {exc}",
             "runnable": [],
+            "ready_count": len(ready_list),
+            "held_tags": held_tags,
+            **extra,
+        }
+    if queue_supply_state(runnable, cooperative) == "cooperative":
+        return {
+            "state": "cooperative",
+            "reason": (
+                f"only {len(runnable)} started cooperative attempt(s) pending, no fresh entry: "
+                + ", ".join(f"{r} {st}" for r, _, st in cooperative)
+            ),
+            "runnable": runnable,
             "ready_count": len(ready_list),
             "held_tags": held_tags,
             **extra,
@@ -2532,7 +2678,14 @@ def read_workstation_queue_state(fetch=True):
         }
     return {
         "state": "starved",
-        "reason": f"all {len(ready_list)} ready/* queue entries already have archived evidence",
+        "reason": (
+            f"all {len(ready_list)} ready/* queue entries already have archived evidence"
+            if not extra.get("consumed")
+            else f"no runnable ready/* entry: {len(extra['consumed'])} consumed without final "
+            "evidence (recover, never rerun: "
+            + ", ".join(f"{r} {st}" for r, _, st, _ in extra["consumed"][:4])
+            + "), the rest evidenced"
+        ),
         "runnable": [],
         "ready_count": len(ready_list),
         "held_tags": held_tags,
@@ -2599,6 +2752,10 @@ def _workstation_pressure(
     if queue_state["state"] == "replenished":
         result["status_note"] = "inactive (queue replenished; declared priorities govern)"
         return result
+    # Only started cooperative attempts are pending and nothing fresh can run between their
+    # batches: attract at most one useful short experiment (LIFECYCLE.md section 6), never a
+    # pressure wave. A fresh entry of any length already present is the existing case above.
+    one_short = queue_state["state"] == "cooperative"
     dead = _dead_end_ids()
     direct = {
         c["id"]
@@ -2664,10 +2821,30 @@ def _workstation_pressure(
     result["actionable"].sort(key=lambda x: (x[0], x[1]["priority"], x[1]["id"]))
     result["capability_blocked"].sort(key=lambda x: (x[0], x[1]["priority"], x[1]["id"]))
     result["in_progress"].sort(key=lambda x: (x[0]["priority"], x[0]["id"]))
+    if one_short:
+        if result["review_ready"] or result["in_progress"]:
+            # one is already on its way: attract nothing more
+            for _, c in result["actionable"]:
+                result["effective_priority"].pop(c["id"], None)
+                result["tiers"].pop(c["id"], None)
+            result["actionable"] = []
+        else:
+            for _, c in result["actionable"][1:]:
+                result["effective_priority"].pop(c["id"], None)
+                result["tiers"].pop(c["id"], None)
+            result["actionable"] = result["actionable"][:1]
     if result["review_ready"] or result["actionable"]:
         result["active"] = True
         result["status_note"] = (
-            "active (derived effective P1 for shortest eligible path; declared claim priorities unchanged)"
+            "active (cooperative attempts pending with no fresh entry: attract at most one "
+            "experiment, preferably no longer than one of their batches; declared priorities unchanged)"
+            if one_short
+            else "active (derived effective P1 for shortest eligible path; declared claim priorities unchanged)"
+        )
+    elif one_short and result["in_progress"]:
+        result["status_note"] = (
+            "inactive (cooperative attempts pending; one experiment to run between their batches "
+            "is already in progress)"
         )
     elif result["capability_blocked"]:
         result["status_note"] = (
@@ -2680,20 +2857,91 @@ def _workstation_pressure(
     return result
 
 
-def pin_has_evidence(queue_state, recipe, sha):
-    """Whether origin/evidence holds a bundle for `recipe` recording exactly `sha` as its run.
+def split_supply(queue_state, pins):
+    """(runnable, consumed, cooperative) of unevidenced ready pins, from their attempts.
 
-    Presence only: the bundle's result is never read or scored here. Raises on an unreadable
-    bundle (missing or invalid evidence is not absence of evidence).
+    A pin whose newest attempt ended without final evidence, was superseded or is malformed is
+    consumed: recover or read it, never dispatch it again. A started cooperative attempt still
+    in progress (yielded, stalled, running, suspended) stays runnable and is also listed in
+    `cooperative` with its state. Raises when unreadable.
+    """
+    runnable, consumed, cooperative = [], [], []
+    for recipe, sha in pins:
+        state, attempt, coop = pin_lifecycle(queue_state, recipe, sha)
+        if state == "complete":
+            continue
+        if state in CONSUMED_STATES:
+            consumed.append((recipe, sha, state, attempt))
+            continue
+        runnable.append((recipe, sha))
+        if coop and state is not None:
+            cooperative.append((recipe, sha, state))
+    return runnable, consumed, cooperative
+
+
+def queue_supply_state(runnable, cooperative):
+    """The replenishment reading of runnable supply (LIFECYCLE.md section 6): `starved` when
+    nothing can run, `cooperative` when only started cooperative attempts are pending (nothing
+    fresh to run between their batches), else `replenished`."""
+    if not runnable:
+        return "starved"
+    return "cooperative" if len(cooperative) == len(runnable) else "replenished"
+
+
+def pin_lifecycle(queue_state, recipe, sha):
+    """(state, attempt, cooperative) of evidence:<recipe>@<sha> from receipts first.
+
+    Receipts are read through experiment_lifecycle.evidence_state (role-aware, final only);
+    (None, None, False) when no receipt names the pin. A historical final archive for the exact
+    pin (`_archive_has_pin`) makes the pin complete whatever its receipts say, so a lost
+    evidence receipt never turns returned evidence into supply. Raises when unreadable.
+    """
+    cache = queue_state.setdefault("lifecycle_cache", {})
+    key = (recipe, sha)
+    if key not in cache:
+        state = attempt = None
+        coop = False
+        attempts = queue_state.get("attempts")
+        if attempts:
+            now = dt.datetime.now(dt.timezone.utc)
+            state, attempt, _ = _lifecycle_module().evidence_state(attempts, recipe, sha, now)
+            started = (attempts.get(attempt) or {}).get("started") or {}
+            coop = bool(started.get("cooperative"))
+        if state != "complete" and _archive_has_pin(queue_state, recipe, sha):
+            state = "complete"
+        cache[key] = (state, attempt, coop)
+    return cache[key]
+
+
+def _archive_has_pin(queue_state, recipe, sha):
+    """Whether a final historical bundle under `recipe` records `sha` as its run.
+
+    A partial cooperative bundle never counts, and a SHA recorded only under a baseline, base
+    or reference label never speaks for the candidate.
     """
     cache = queue_state["bundle_cache"]
     for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        if d == "cooperative":  # the retired shared directory names no recipe
+            continue
         for rel in queue_state["bundles_by_dir"].get(d, []):
             if rel not in cache:
                 cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
-            if sha in cache[rel]["commits"]:
+            info = cache[rel]
+            if info.get("final") is False:
+                continue
+            if sha in info.get("candidates", info["commits"]):
                 return True
     return False
+
+
+def pin_has_evidence(queue_state, recipe, sha):
+    """Whether `recipe`@`sha` has final evidence: a complete attempt or a final archive.
+
+    Presence only: the bundle's result is never read or scored here. Raises on an unreadable
+    bundle (missing or invalid evidence is not absence of evidence). Partial evidence, a
+    baseline-only role and an attempt that ended without evidence are never evidence.
+    """
+    return pin_lifecycle(queue_state, recipe, sha)[0] == "complete"
 
 
 def workstation_ledger(queue_state):
@@ -2710,6 +2958,8 @@ def workstation_ledger(queue_state):
     - held: queued recipes with a hold/ tag, excluded from barriers and reported apart.
     - unsignalled: queued without a ready tag (not runnable).
     - orphans: ready tags with no queue entry (never runnable, never demand).
+    - consumed: (recipe, pin, state, attempt) whose newest attempt ended without final evidence,
+      was superseded or is malformed: recover or read it; neither occupied capacity nor supply.
     The physical workstation's state is unknown throughout; nothing here infers idleness.
     """
     empty = {
@@ -2720,6 +2970,7 @@ def workstation_ledger(queue_state):
         "held": [],
         "unsignalled": [],
         "orphans": [],
+        "consumed": [],
     }
     if queue_state.get("state") == "unknown" or "entries" not in queue_state:
         return empty
@@ -2734,8 +2985,13 @@ def workstation_ledger(queue_state):
             if r in hold_tags or r not in ready_tags:
                 continue
             sha = ready_tags[r]
-            key = "evidenced" if pin_has_evidence(queue_state, r, sha) else "outstanding"
-            out[key].append((r, sha))
+            state, attempt, _ = pin_lifecycle(queue_state, r, sha)
+            if state == "complete":
+                out["evidenced"].append((r, sha))
+            elif state in CONSUMED_STATES:
+                out["consumed"].append((r, sha, state, attempt))
+            else:
+                out["outstanding"].append((r, sha))
         for r in sorted(ready_tags):
             if r not in in_queue:
                 sha = ready_tags[r]
@@ -2748,6 +3004,9 @@ def workstation_ledger(queue_state):
         f"{n} queued exact pin(s) without returned evidence"
         if n
         else f"every one of {len(out['evidenced'])} signalled queue entry(ies) has exact-pin evidence"
+        if not out["consumed"]
+        else f"{len(out['evidenced'])} signalled queue entry(ies) have exact-pin evidence; "
+        f"{len(out['consumed'])} consumed without it (recover, never rerun)"
     )
     return out
 
@@ -2978,6 +3237,8 @@ def workstation_report():
     print("")
     for r, sha in ledger["outstanding"]:
         print(f"- outstanding: {r} @ {sha[:12]}")
+    for r, sha, state, attempt in ledger["consumed"]:
+        print(f"- {state} (not supply; recover or read receipts/{attempt}/): {r} @ {sha[:12]}")
     if ledger["held"]:
         print(f"- held (excluded from barriers): {', '.join(ledger['held'])}")
     if ledger["unsignalled"]:
@@ -3010,6 +3271,8 @@ def format_pressure_lines(pressure):
     if qs["state"] == "replenished":
         names = ", ".join(r for r, _ in qs["runnable"])
         q_line = f"- Repository queue: replenished ({qs['reason']}: {names})"
+    elif qs["state"] == "cooperative":
+        q_line = f"- Repository queue: cooperative attempts pending ({qs['reason']})"
     elif qs["state"] == "starved":
         held_note = f"; held tags: {', '.join(qs['held_tags'])}" if qs["held_tags"] else ""
         q_line = f"- Repository queue: starved ({qs['reason']}{held_note})"
@@ -3165,7 +3428,9 @@ def _inspect_recipe_evidence(recipe, pin_sha, queue_state):
                 info = cache[rel]
             except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
                 return {"error": f"corrupt/unreadable evidence {rel}: {exc}", "matched": [], "superseded": []}
-            if pin_sha and pin_sha in info["commits"]:
+            if info.get("final") is False:
+                continue  # a partial cooperative batch bundle is progress, never evidence
+            if pin_sha and pin_sha in info.get("candidates", info["commits"]):
                 if info["sidecar"] == "mismatch":
                     return {
                         "error": f"SHA-256 sidecar mismatch for {rel}",
@@ -3189,6 +3454,21 @@ def _inspect_recipe_evidence(recipe, pin_sha, queue_state):
             elif info["commits"]:
                 superseded.append(rel)
     return {"error": None, "matched": matched, "superseded": superseded}
+
+
+def _registered_purpose(queue_state, recipe, sha):
+    """(purpose, investigation) registered by the attempt that returned recipe@sha, else
+    (None, None): a historical atomic run has no registered purpose and keeps the existing
+    acceptance path. The purpose was fixed before data (LIFECYCLE.md section 2)."""
+    try:
+        _, attempt, _ = pin_lifecycle(queue_state, recipe, sha)
+    except (OSError, tarfile.TarError, EOFError, ValueError):
+        return None, None
+    started = ((queue_state.get("attempts") or {}).get(attempt) or {}).get("started") or {}
+    purpose = started.get("purpose")
+    if not isinstance(purpose, str) or not purpose:
+        return None, None
+    return purpose, started.get("investigation") or "(unregistered)"
 
 
 def _delta_disposes_bundle(claim_deltas, bundle):
@@ -4392,12 +4672,14 @@ def result_to_release(
                     eligible = not blockers
                     if eligible and status == "open":
                         out["effective_priority"][cid] = 1
+                    purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                    origin = f"; registered {purpose} for investigation {inv}" if purpose else ""
                     out["items"].append(
                         {
                             "id": cid,
                             "stage": "returned-unread",
                             "derived_p1": eligible,
-                            "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref})",
+                            "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref}{origin})",
                             "blockers": blockers,
                             "evidence": ev_ref,
                         }
@@ -4407,12 +4689,19 @@ def result_to_release(
                     _dp, dh = disp
                     v = dh.get("verdict", "")
                     if v == "diagnostic-pass":
+                        purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                        action = (
+                            "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build"
+                            if purpose in (None, "transfer-confirmation", "adoption-qualification")
+                            else f"{purpose} result returns to investigation {inv}: "
+                            f"{_lifecycle_module().disposition(purpose)} (no C6 adoption implied)"
+                        )
                         out["items"].append(
                             {
                                 "id": cid,
                                 "stage": "diagnostic-pass",
                                 "derived_p1": False,
-                                "action": "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build",
+                                "action": action,
                                 "blockers": blockers,
                                 "evidence": ev_ref,
                             }

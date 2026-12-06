@@ -1,0 +1,134 @@
+RAW_ROUND	mode=1t-warm	file=/home/antigravity/.gemini/jetski/brain/d3405547e72d2dbfa9359b90ad62490d/scratch/corpora/wikidata.bz2	bytes=209700196	rounds=9
+R0	C2_defoutq_col42	cpu_ms=638.435	wall_ms=641.348
+R0	C3_priv_hot	cpu_ms=601.405	wall_ms=605.939
+R0	C0_ship	cpu_ms=951.843	wall_ms=953.886
+R0	M1_t32_sub	cpu_ms=600.218	wall_ms=614.560
+R0	M1_t64_sub	cpu_ms=618.886	wall_ms=623.712
+R0	M1_t32_sub_priv	cpu_ms=593.539	wall_ms=595.298
+R0	M1_t64_sub_priv	cpu_ms=599.092	wall_ms=602.843
+R0	M1_t32_sub_nomem	cpu_ms=600.081	wall_ms=602.161
+R0	M2_t64_3ph	cpu_ms=601.631	wall_ms=605.579
+R0	M2_t64_3ph_priv	cpu_ms=598.605	wall_ms=601.203
+R0	M2_v4l2_opt_3ph	cpu_ms=604.552	wall_ms=607.829
+R0	M2_v4l2_opt_priv	cpu_ms=603.901	wall_ms=623.765
+R0	M2_v4l2_opt_nomem	cpu_ms=613.346	wall_ms=637.133
+R1	C2_defoutq_col42	cpu_ms=602.358	wall_ms=612.939
+R1	M2_v4l2_opt_nomem	cpu_ms=619.007	wall_ms=659.775
+R1	M2_v4l2_opt_priv	cpu_ms=595.590	wall_ms=598.912
+R1	M2_v4l2_opt_3ph	cpu_ms=603.874	wall_ms=612.109
+R1	M2_t64_3ph_priv	cpu_ms=598.100	wall_ms=603.545
+R1	M2_t64_3ph	cpu_ms=597.183	wall_ms=599.098
+R1	M1_t32_sub_nomem	cpu_ms=602.598	wall_ms=606.321
+R1	M1_t64_sub_priv	cpu_ms=600.008	wall_ms=622.686
+R1	M1_t32_sub_priv	cpu_ms=595.198	wall_ms=602.713
+R1	M1_t64_sub	cpu_ms=595.336	wall_ms=596.516
+R1	M1_t32_sub	cpu_ms=598.240	wall_ms=599.682
+R1	C0_ship	cpu_ms=791.823	wall_ms=805.621
+R1	C3_priv_hot	cpu_ms=621.345	wall_ms=627.781
+R2	C0_ship	cpu_ms=812.177	wall_ms=827.089
+R2	M1_t32_sub	cpu_ms=615.235	wall_ms=626.193
+R2	M1_t64_sub	cpu_ms=617.598	wall_ms=627.171
+R2	M1_t32_sub_priv	cpu_ms=612.889	wall_ms=622.000
+R2	M1_t64_sub_priv	cpu_ms=599.029	wall_ms=601.815
+R2	M1_t32_sub_nomem	cpu_ms=615.687	wall_ms=639.663
+R2	M2_t64_3ph	cpu_ms=608.193	wall_ms=609.986
+R2	M2_t64_3ph_priv	cpu_ms=600.326	wall_ms=605.466
+R2	M2_v4l2_opt_3ph	cpu_ms=610.587	wall_ms=614.933
+R2	M2_v4l2_opt_priv	cpu_ms=605.236	wall_ms=625.730
+R2	M2_v4l2_opt_nomem	cpu_ms=622.380	wall_ms=626.065
+R2	C2_defoutq_col42	cpu_ms=625.724	wall_ms=638.375
+R2	C3_priv_hot	cpu_ms=627.816	wall_ms=641.099
+R3	C0_ship	cpu_ms=809.490	wall_ms=858.104
+R3	C3_priv_hot	cpu_ms=612.788	wall_ms=622.053
+R3	C2_defoutq_col42	cpu_ms=609.170	wall_ms=611.887
+R3	M2_v4l2_opt_nomem	cpu_ms=613.075	wall_ms=619.046
+R3	M2_v4l2_opt_priv	cpu_ms=605.444	wall_ms=610.475
+R3	M2_v4l2_opt_3ph	cpu_ms=603.140	wall_ms=603.547
+R3	M2_t64_3ph_priv	cpu_ms=615.686	wall_ms=629.018
+R3	M2_t64_3ph	cpu_ms=619.009	wall_ms=620.513
+R3	M1_t32_sub_nomem	cpu_ms=655.249	wall_ms=664.239
+R3	M1_t64_sub_priv	cpu_ms=647.444	wall_ms=658.518
+R3	M1_t32_sub_priv	cpu_ms=600.527	wall_ms=605.480
+R3	M1_t64_sub	cpu_ms=624.591	wall_ms=638.372
+R3	M1_t32_sub	cpu_ms=610.614	wall_ms=619.682
+R4	M1_t64_sub	cpu_ms=604.665	wall_ms=607.715
+R4	M1_t32_sub_priv	cpu_ms=601.154	wall_ms=608.637
+R4	M1_t64_sub_priv	cpu_ms=603.656	wall_ms=610.897
+R4	M1_t32_sub_nomem	cpu_ms=617.044	wall_ms=639.204
+R4	M2_t64_3ph	cpu_ms=597.016	wall_ms=599.011
+R4	M2_t64_3ph_priv	cpu_ms=611.875	wall_ms=624.269
+R4	M2_v4l2_opt_3ph	cpu_ms=609.767	wall_ms=610.705
+R4	M2_v4l2_opt_priv	cpu_ms=587.152	wall_ms=588.831
+R4	M2_v4l2_opt_nomem	cpu_ms=606.669	wall_ms=609.309
+R4	C2_defoutq_col42	cpu_ms=605.718	wall_ms=606.719
+R4	C3_priv_hot	cpu_ms=606.874	wall_ms=615.271
+R4	C0_ship	cpu_ms=974.107	wall_ms=1951.963
+R4	M1_t32_sub	cpu_ms=621.197	wall_ms=1254.462
+R5	M1_t64_sub	cpu_ms=629.877	wall_ms=1284.204
+R5	M1_t32_sub	cpu_ms=627.724	wall_ms=1268.602
+R5	C0_ship	cpu_ms=1007.968	wall_ms=2043.053
+R5	C3_priv_hot	cpu_ms=637.901	wall_ms=1292.131
+R5	C2_defoutq_col42	cpu_ms=629.771	wall_ms=1273.487
+R5	M2_v4l2_opt_nomem	cpu_ms=640.801	wall_ms=1312.647
+R5	M2_v4l2_opt_priv	cpu_ms=640.303	wall_ms=1307.992
+R5	M2_v4l2_opt_3ph	cpu_ms=632.561	wall_ms=1278.023
+R5	M2_t64_3ph_priv	cpu_ms=624.524	wall_ms=1256.508
+R5	M2_t64_3ph	cpu_ms=620.084	wall_ms=1240.493
+R5	M1_t32_sub_nomem	cpu_ms=626.853	wall_ms=1260.862
+R5	M1_t64_sub_priv	cpu_ms=616.959	wall_ms=1238.066
+R5	M1_t32_sub_priv	cpu_ms=624.186	wall_ms=1253.904
+R6	M1_t64_sub_priv	cpu_ms=628.163	wall_ms=1259.568
+R6	M1_t32_sub_nomem	cpu_ms=626.458	wall_ms=1259.099
+R6	M2_t64_3ph	cpu_ms=630.381	wall_ms=1263.400
+R6	M2_t64_3ph_priv	cpu_ms=631.753	wall_ms=1269.766
+R6	M2_v4l2_opt_3ph	cpu_ms=628.891	wall_ms=1260.622
+R6	M2_v4l2_opt_priv	cpu_ms=636.452	wall_ms=1271.589
+R6	M2_v4l2_opt_nomem	cpu_ms=655.349	wall_ms=1336.758
+R6	C2_defoutq_col42	cpu_ms=666.120	wall_ms=1354.011
+R6	C3_priv_hot	cpu_ms=634.774	wall_ms=1272.064
+R6	C0_ship	cpu_ms=820.465	wall_ms=1644.470
+R6	M1_t32_sub	cpu_ms=638.822	wall_ms=1282.040
+R6	M1_t64_sub	cpu_ms=636.908	wall_ms=1277.631
+R6	M1_t32_sub_priv	cpu_ms=648.993	wall_ms=1312.882
+R7	M1_t64_sub_priv	cpu_ms=627.596	wall_ms=1259.431
+R7	M1_t32_sub_priv	cpu_ms=631.643	wall_ms=1270.712
+R7	M1_t64_sub	cpu_ms=634.183	wall_ms=1270.629
+R7	M1_t32_sub	cpu_ms=634.957	wall_ms=1285.496
+R7	C0_ship	cpu_ms=848.689	wall_ms=1721.300
+R7	C3_priv_hot	cpu_ms=634.211	wall_ms=1293.208
+R7	C2_defoutq_col42	cpu_ms=629.908	wall_ms=1265.319
+R7	M2_v4l2_opt_nomem	cpu_ms=639.387	wall_ms=1283.357
+R7	M2_v4l2_opt_priv	cpu_ms=632.358	wall_ms=1264.000
+R7	M2_v4l2_opt_3ph	cpu_ms=660.590	wall_ms=1345.205
+R7	M2_t64_3ph_priv	cpu_ms=671.705	wall_ms=1401.113
+R7	M2_t64_3ph	cpu_ms=633.997	wall_ms=1270.948
+R7	M1_t32_sub_nomem	cpu_ms=630.086	wall_ms=1266.349
+R8	M2_t64_3ph	cpu_ms=628.563	wall_ms=1261.086
+R8	M2_t64_3ph_priv	cpu_ms=630.590	wall_ms=1262.522
+R8	M2_v4l2_opt_3ph	cpu_ms=675.316	wall_ms=1378.882
+R8	M2_v4l2_opt_priv	cpu_ms=765.305	wall_ms=1600.804
+R8	M2_v4l2_opt_nomem	cpu_ms=811.608	wall_ms=1756.898
+R8	C2_defoutq_col42	cpu_ms=647.903	wall_ms=1308.488
+R8	C3_priv_hot	cpu_ms=647.637	wall_ms=1296.725
+R8	C0_ship	cpu_ms=884.646	wall_ms=1778.831
+R8	M1_t32_sub	cpu_ms=646.576	wall_ms=1300.992
+R8	M1_t64_sub	cpu_ms=691.862	wall_ms=1427.963
+R8	M1_t32_sub_priv	cpu_ms=676.561	wall_ms=1393.989
+R8	M1_t64_sub_priv	cpu_ms=653.169	wall_ms=1333.013
+R8	M1_t32_sub_nomem	cpu_ms=640.991	wall_ms=1291.879
+
+SUMMARY	mode=1t-warm	base=C2_defoutq_col42
+arm	cpu_med_ms	cpu_iqr	wall_med_ms	wall_iqr	cpu_mb_s	cpu_vs_base	ci_lo	ci_hi	wins	wall_vs_base
+C2_defoutq_col42	629.771	0.0465	641.348	1.0299	317.6	1.0000	1.0000	1.0000	0/9	1.0000
+C3_priv_hot	627.816	0.0350	641.099	1.0452	318.5	1.0033	0.9529	1.0129	3/9	1.0141
+C0_ship	848.689	0.1646	1644.470	0.5599	235.6	1.3473	1.3145	1.6005	0/9	1.3604
+M1_t32_sub	621.197	0.0392	1254.462	0.5280	321.9	0.9967	0.9590	1.0080	6/9	0.9943
+M1_t64_sub	624.591	0.0266	638.372	1.0244	320.2	0.9983	0.9694	1.0253	5/9	1.0016
+M1_t32_sub_priv	612.889	0.0508	622.000	1.0695	326.3	0.9881	0.9743	1.0028	7/9	0.9846
+M1_t64_sub_priv	616.959	0.0456	658.518	0.9848	324.1	0.9961	0.9430	1.0081	7/9	0.9953
+M1_t32_sub_nomem	626.458	0.0230	664.239	0.9359	319.2	0.9954	0.9405	1.0187	5/9	0.9901
+M2_t64_3ph	619.009	0.0435	620.513	1.0564	323.1	0.9846	0.9463	0.9914	7/9	0.9741
+M2_t64_3ph_priv	615.686	0.0492	629.018	1.0446	324.8	0.9917	0.9484	1.0102	6/9	0.9847
+M2_v4l2_opt_3ph	610.587	0.0459	614.933	1.0852	327.5	1.0025	0.9469	1.0423	4/9	0.9986
+M2_v4l2_opt_priv	605.444	0.0538	625.730	1.0565	330.3	0.9888	0.9555	1.0167	6/9	0.9802
+M2_v4l2_opt_nomem	622.380	0.0441	659.775	1.0406	321.3	1.0064	0.9838	1.0276	3/9	1.0117
