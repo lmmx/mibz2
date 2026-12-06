@@ -1,0 +1,11 @@
+action = "read-text"
+by = "claude-code"
+claim = "decoder-composition--u9-u10-i9-transfer"
+critical = false
+declared_at = 1796572769
+dep = "evidence:bench-u9u10-text@79c87a3214edadced5a6e0ce80297e36c86ac48f"
+independent = false
+key = "decoder-composition--u9-u10-i9-transfer--read-text"
+next = "verify bundle SHA-256 at evidence commit; score with research/composition-probes/u9-u10-i9-transfer/score.py under PROTOCOL.md; record verdict"
+priority = 1
+state = "waiting"
