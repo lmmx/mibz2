@@ -28,6 +28,7 @@ PAIRS = [(AA, REF), (CAND, REF), (OPEN, REF), (CAND, OPEN), (READER, REF)]
 
 
 def iqr_over_median(xs):
+    """The interquartile range over the median."""
     q = statistics.quantiles(xs, n=4)
     return (q[2] - q[0]) / statistics.median(xs)
 
@@ -82,6 +83,7 @@ def score(plan, records, kind):
 
 
 def verdict(wiki, guards):
+    """The verdict and its named flags from the Wikidata panel and the guards (PHYSICAL.md)."""
     if wiki["primary"] == "INVALID":
         return "INVALID", []
     if wiki["primary"] != "TRANSFERS":
@@ -93,6 +95,7 @@ def verdict(wiki, guards):
 
 
 def main(argv):
+    """Score the three panels and print the JSON with the verdict."""
     kinds = ["wiki", "text", "runs"]
     assert len(argv) == 7, __doc__
     panels = []
@@ -101,7 +104,9 @@ def main(argv):
         records = [json.loads(Path(p).read_text()) for p in sorted(glob.glob(pattern))]
         panels.append(score(plan, records, kind))
     v, named = verdict(panels[0], panels[1:])
-    json.dump({"panels": panels, "verdict": v, "named": named}, sys.stdout, indent=1, sort_keys=True)
+    json.dump(
+        {"panels": panels, "verdict": v, "named": named}, sys.stdout, indent=1, sort_keys=True
+    )
     print()
 
 
