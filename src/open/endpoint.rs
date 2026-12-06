@@ -5,77 +5,30 @@
 //! `docs/journal/2026-11-21-wormhole-cycle5-pigeonhole-chaitin-synthesis.md` on
 //! `research/carbon-wormhole`): the elimination's nodes and rules are dead before the kernel's
 //! `edges` is first written, so they are kept in `edges`' own buffer, as `u32` words, and
-//! `edges` is then written over them. A node is four words when every node id fits in 16 bits
-//! (`Narrow`: a side's `prev` and `next` links in one word, then its width and
-//! word), six otherwise (`Wide`). The two lists are linked as the nodes are made, with no
-//! staging lists. After the elimination a node's side-1 links, read once more by the walk
-//! along the bottom, give way to its bottom coordinate.
+//! `edges` is then written over them. A node is six words, an array of structures: `prev` and
+//! `next` on side 0, the same on side 1, then its width and its word. (Six unpacked words
+//! replaced four packed ones for blocks of up to 65,536 nodes: every link is then one load or
+//! store, with no shift or mask, and on Wikidata the arena still fits below the `m` words
+//! `edges` takes anyway; research/composition-probes/a6b-aos6fp-ship-i9.) The two lists are
+//! linked as the nodes are made, with no staging lists. After the elimination a node's side-1
+//! `prev`, read once more by the walk along the bottom, gives way to its bottom coordinate.
 use super::{begin_inline, Band, Counts, Kernel, Strip, INLINE, LONG};
 
-/// A node's links in the arena
-trait Links {
-    /// `u32` words a node takes
-    const STRIDE: usize;
-    /// The word that holds a node's bottom coordinate once the elimination is done (one of
-    /// its side-1 links, read before it is written)
-    const BOTTOM: usize;
-    fn prev(a: &[u32], id: u32, side: usize) -> u32;
-    fn next(a: &[u32], id: u32, side: usize) -> u32;
-    fn set_prev(a: &mut [u32], id: u32, side: usize, to: u32);
-    fn set_next(a: &mut [u32], id: u32, side: usize, to: u32);
-}
+/// A node's words: side 0's `prev` and `next`, side 1's, its width and its word
+const P0: usize = 0;
+const N0: usize = 1;
+const P1: usize = 2;
+const N1: usize = 3;
+const WD: usize = 4;
+const WR: usize = 5;
+/// `u32` words a node takes
+const STRIDE: usize = 6;
+/// The word that holds a node's bottom coordinate once the elimination is done (its side-1
+/// `prev`, read before it is written)
+const BOTTOM: usize = P1;
 
-/// Every node id below 2^16: four words a node, a word per side (`prev` in its low half,
-/// `next` in its high half), then the width and the word
-struct Narrow;
-/// Any node id: six words a node, `prev` and `next` per side, then the width and the word
-struct Wide;
-
-impl Links for Narrow {
-    const STRIDE: usize = 4;
-    const BOTTOM: usize = 1;
-    #[inline(always)]
-    fn prev(a: &[u32], id: u32, side: usize) -> u32 {
-        a[id as usize * 4 + side] & 0xFFFF
-    }
-    #[inline(always)]
-    fn next(a: &[u32], id: u32, side: usize) -> u32 {
-        a[id as usize * 4 + side] >> 16
-    }
-    #[inline(always)]
-    fn set_prev(a: &mut [u32], id: u32, side: usize, to: u32) {
-        let w = &mut a[id as usize * 4 + side];
-        *w = (*w & 0xFFFF_0000) | to;
-    }
-    #[inline(always)]
-    fn set_next(a: &mut [u32], id: u32, side: usize, to: u32) {
-        let w = &mut a[id as usize * 4 + side];
-        *w = (*w & 0xFFFF) | (to << 16);
-    }
-}
-
-impl Links for Wide {
-    const STRIDE: usize = 6;
-    const BOTTOM: usize = 2;
-    #[inline(always)]
-    fn prev(a: &[u32], id: u32, side: usize) -> u32 {
-        a[id as usize * 6 + 2 * side]
-    }
-    #[inline(always)]
-    fn next(a: &[u32], id: u32, side: usize) -> u32 {
-        a[id as usize * 6 + 2 * side + 1]
-    }
-    #[inline(always)]
-    fn set_prev(a: &mut [u32], id: u32, side: usize, to: u32) {
-        a[id as usize * 6 + 2 * side] = to;
-    }
-    #[inline(always)]
-    fn set_next(a: &mut [u32], id: u32, side: usize, to: u32) {
-        a[id as usize * 6 + 2 * side + 1] = to;
-    }
-}
-
-/// The node count up to which `Narrow` links serve: ids 0..=65535
+/// The node count up to which the redesigned endpoint's narrow tables serve: ids 0..=65535
+#[cfg_attr(not(feature = "a6b-endpoint-redesign"), allow(dead_code))]
 const NARROW_NODES: usize = 1 << 16;
 
 /// Four arena words hold either 15 payload bytes plus a length byte, or
@@ -102,6 +55,9 @@ fn literal(byte: u8) -> u32 {
 /// widest node is wide. A block whose nodes are all at most this wide runs the plain loop;
 /// a wider one runs the loop that contracts each spiral into one step (`eliminate::<true>`).
 pub(super) const CERTIFIED_WIDTH: u32 = 32_768;
+/// Whether the elimination counts its steps (`Counts::steps`): in test builds only, where
+/// the spiral checks compare them; elsewhere the count would cost the hot loop a register
+const COUNT_STEPS: bool = cfg!(test);
 /// The rules one contracted spiral may make: a power by squaring (two a bit of the count,
 /// which is below 2^20) and the join after it
 const SPIRAL_RULES: usize = 2 * 20 + 1;
@@ -112,7 +68,8 @@ pub(super) struct Endpoint {
     stack: Vec<u32>,
     #[cfg(feature = "a6b-endpoint-redesign")]
     redesign: redesign::State,
-    /// (test only) make every elimination take `Wide` links
+    /// (test only) make every block count as too many nodes for the redesigned endpoint's
+    /// narrow tables (the elimination itself has one node layout)
     #[cfg(test)]
     pub(super) force_wide: bool,
     /// (test only) start every elimination with no room for a rule, so that the arena grows
@@ -164,12 +121,11 @@ impl Endpoint {
 /// from `base` to `top`. The arena is `edges`' buffer, whose length only grows, so neither the
 /// nodes nor the edges after them are filled first. (A slice, not the `Vec`: its pointer and
 /// length stay in registers across the stores.)
-struct Elim<'a, L: Links> {
+struct Elim<'a> {
     a: &'a mut [u32],
     base: usize,
     top: usize,
     nodes: u32,
-    _links: std::marker::PhantomData<L>,
 }
 
 /// The arena to `need` words at least: doubled
@@ -179,67 +135,67 @@ fn grow(a: &mut Vec<u32>, need: usize) {
     a.resize(need.max(2 * a.len()), 0);
 }
 
-impl<L: Links> Elim<'_, L> {
+impl Elim<'_> {
+    /// A node's words. A node is named by the index of its first word in the arena (the
+    /// sentinel is 0, the `k`th node `STRIDE * k`), so its links are those indices and a
+    /// node costs one bounds check for all six words and no multiplication.
+    #[inline(always)]
+    fn n(&self, id: u32) -> &[u32; STRIDE] {
+        let i = id as usize;
+        self.a[i..i + STRIDE].try_into().unwrap()
+    }
+    #[inline(always)]
+    fn n_mut(&mut self, id: u32) -> &mut [u32; STRIDE] {
+        let i = id as usize;
+        (&mut self.a[i..i + STRIDE]).try_into().unwrap()
+    }
     #[inline(always)]
     fn width(&self, id: u32) -> u32 {
-        self.a[id as usize * L::STRIDE + L::STRIDE - 2]
+        self.n(id)[WD]
     }
     #[inline(always)]
-    fn set_width(&mut self, id: u32, w: u32) {
-        self.a[id as usize * L::STRIDE + L::STRIDE - 2] = w;
+    fn next(&self, id: u32, side: usize) -> u32 {
+        self.n(id)[N0 + 2 * side]
     }
-    #[inline(always)]
-    fn word(&self, id: u32) -> u32 {
-        self.a[id as usize * L::STRIDE + L::STRIDE - 1]
-    }
-    #[inline(always)]
-    fn set_word(&mut self, id: u32, w: u32) {
-        self.a[id as usize * L::STRIDE + L::STRIDE - 1] = w;
-    }
-    /// A node's bottom coordinate, once the elimination is done (in a side-1 link's word)
-    #[inline(always)]
+    /// A node's bottom coordinate, once the elimination is done (in its side-1 `prev`)
+    #[cfg(test)]
     fn bottom(&self, id: u32) -> u32 {
-        self.a[id as usize * L::STRIDE + L::BOTTOM]
-    }
-    #[inline(always)]
-    fn set_bottom(&mut self, id: u32, x: u32) {
-        self.a[id as usize * L::STRIDE + L::BOTTOM] = x;
+        self.n(id)[BOTTOM]
     }
 
-    /// Assign exclusive prefix sums from both ends of side 1. Narrow nodes
-    /// reuse both links for the coordinate, so read both links before writing.
+    /// Assign exclusive prefix sums from both ends of side 1. The coordinate takes the place
+    /// of the side-1 `prev`, so read both links before writing.
     fn assign_bottom(&mut self, rows: u32) {
-        let mut first = L::next(self.a, 0, 1);
-        let mut last = L::prev(self.a, 0, 1);
+        let sentinel = *self.n(0);
+        let (mut first, mut last) = (sentinel[N1], sentinel[P1]);
         let (mut lo, mut hi) = (0, rows);
         while first != last {
-            let next = L::next(self.a, first, 1);
-            let prev = L::prev(self.a, last, 1);
-            let width = self.width(first);
-            hi -= self.width(last);
-            self.set_bottom(first, lo);
-            self.set_bottom(last, hi);
-            lo += width;
-            if next == last {
+            let (f, l) = (*self.n(first), *self.n(last));
+            hi -= l[WD];
+            self.n_mut(first)[BOTTOM] = lo;
+            self.n_mut(last)[BOTTOM] = hi;
+            lo += f[WD];
+            if f[N1] == last {
                 assert_eq!(lo, hi);
                 return;
             }
-            first = next;
-            last = prev;
+            first = f[N1];
+            last = l[P1];
         }
         if first != 0 {
-            self.set_bottom(first, lo);
+            self.n_mut(first)[BOTTOM] = lo;
             lo += self.width(first);
         }
         assert_eq!(lo, hi);
     }
 
-    /// A new node, its links unset
+    /// A new node, its links unset: its name, the index of its first word
     fn node(&mut self, width: u32, word: u32) -> u32 {
-        let id = self.nodes;
+        let id = self.nodes * STRIDE as u32;
         self.nodes += 1;
-        self.set_width(id, width);
-        self.set_word(id, word);
+        let node = self.n_mut(id);
+        node[WD] = width;
+        node[WR] = word;
         id
     }
 
@@ -251,49 +207,26 @@ impl<L: Links> Elim<'_, L> {
         if *tail == 0 {
             *head = id;
         } else {
-            L::set_next(self.a, *tail, side, id);
+            self.n_mut(*tail)[N0 + 2 * side] = id;
         }
-        L::set_prev(self.a, id, side, *tail);
+        self.n_mut(id)[P0 + 2 * side] = *tail;
         *tail = id;
     }
 
     /// The circular list on `side` through the sentinel: `first`'s nodes, then `second`'s
     fn close(&mut self, side: usize, first: (u32, u32), second: (u32, u32)) {
+        let (p, n) = (P0 + 2 * side, N0 + 2 * side);
         let mut prev = 0;
         for (head, tail) in [first, second] {
             if tail == 0 {
                 continue;
             }
-            L::set_next(self.a, prev, side, head);
-            L::set_prev(self.a, head, side, prev);
+            self.n_mut(prev)[n] = head;
+            self.n_mut(head)[p] = prev;
             prev = tail;
         }
-        L::set_next(self.a, prev, side, 0);
-        L::set_prev(self.a, 0, side, prev);
-    }
-
-    #[inline(always)]
-    fn cut(&mut self, id: u32, side: usize) {
-        let (p, n) = (L::prev(self.a, id, side), L::next(self.a, id, side));
-        L::set_next(self.a, p, side, n);
-        L::set_prev(self.a, n, side, p);
-    }
-
-    /// The successor of a tail is the sentinel on this side.
-    #[inline(always)]
-    fn pop_tail(&mut self, id: u32, side: usize) {
-        let prev = L::prev(self.a, id, side);
-        L::set_next(self.a, prev, side, 0);
-        L::set_prev(self.a, 0, side, prev);
-    }
-
-    #[inline(always)]
-    fn insert(&mut self, at: u32, id: u32, side: usize) {
-        let next = L::next(self.a, at, side);
-        L::set_prev(self.a, id, side, at);
-        L::set_next(self.a, id, side, next);
-        L::set_next(self.a, at, side, id);
-        L::set_prev(self.a, next, side, id);
+        self.n_mut(prev)[n] = 0;
+        self.n_mut(0)[p] = prev;
     }
 
     #[inline(always)]
@@ -301,17 +234,24 @@ impl<L: Links> Elim<'_, L> {
         self.base + (w - 257) as usize * RULE
     }
 
+    /// A rule's words (one bounds check for all four)
+    #[inline(always)]
+    fn r(&self, w: u32) -> &[u32; RULE] {
+        let end = self.rule(w) + RULE;
+        self.a[end - RULE..end].try_into().unwrap()
+    }
+
     #[inline(always)]
     fn len(&self, w: u32) -> u32 {
         if w <= 256 {
             u32::from(w != 0)
         } else {
-            let r = self.rule(w);
-            let tag = self.a[r + 3];
+            let r = self.r(w);
+            let tag = r[3];
             if tag >> 28 == 0 {
                 tag >> 24
             } else {
-                self.a[r + 2]
+                r[2]
             }
         }
     }
@@ -322,21 +262,16 @@ impl<L: Links> Elim<'_, L> {
         if id <= 256 {
             return u128::from(id - 1);
         }
-        let r = self.rule(id);
-        u128::from(self.a[r])
-            | (u128::from(self.a[r + 1]) << 32)
-            | (u128::from(self.a[r + 2]) << 64)
-            | (u128::from(self.a[r + 3] & 0x00ff_ffff) << 96)
+        let r = self.r(id);
+        u128::from(r[0])
+            | (u128::from(r[1]) << 32)
+            | (u128::from(r[2]) << 64)
+            | (u128::from(r[3] & 0x00ff_ffff) << 96)
     }
 
+    /// The rule spelling `left` then `right`, both nonempty
     #[inline(always)]
-    fn join(&mut self, left: u32, right: u32) -> u32 {
-        if left == 0 {
-            return right;
-        }
-        if right == 0 {
-            return left;
-        }
+    fn join_nonempty(&mut self, left: u32, right: u32) -> u32 {
         let id = ((self.top - self.base) / RULE) as u32 + 257;
         let (left_len, right_len) = (left >> ID_BITS, right >> ID_BITS);
         let (left, right) = (left & ID_MASK, right & ID_MASK);
@@ -358,9 +293,21 @@ impl<L: Links> Elim<'_, L> {
         } else {
             [left, right, len, u32::MAX]
         };
-        self.a[self.top..self.top + RULE].copy_from_slice(&rule);
-        self.top += RULE;
+        let end = self.top + RULE;
+        *<&mut [u32; RULE]>::try_from(&mut self.a[end - RULE..end]).unwrap() = rule;
+        self.top = end;
         (len.min(SATURATED) << ID_BITS) | id
+    }
+
+    #[inline(always)]
+    fn join(&mut self, left: u32, right: u32) -> u32 {
+        if left == 0 {
+            return right;
+        }
+        if right == 0 {
+            return left;
+        }
+        self.join_nonempty(left, right)
     }
 
     /// `word` repeated `q` times (`q > 0`), by squaring: at most `SPIRAL_RULES - 1` rules
@@ -379,8 +326,16 @@ impl<L: Links> Elim<'_, L> {
     }
 
     /// The elimination's steps until `remaining` is 0 (true), or until the arena has no room
-    /// for a rule (false: it is grown, and the elimination resumed). With `SPIRALS` (the
-    /// blocks the width certificate leaves out), a spiral's steps are taken as one:
+    /// for a rule (false: it is grown, and the elimination resumed). Each step takes the two
+    /// tails, `x` on side 0 and `y` on side 1, and consumes the narrower's rows:
+    /// - `x` and `y` the same node: it leaves both lists.
+    /// - as wide: `x` takes `y`'s place on side 0 with the word `x y`, and `y` leaves side 1.
+    /// - `x` narrower: `x` moves after `y` on side 0 with the word `x y`, and `y` narrows.
+    /// - `y` narrower: `y` moves after `x` on side 1 with the word `x y`, and `x` narrows.
+    ///
+    /// The two tails, their widths and their words are kept in registers between steps, and
+    /// only the node a step moves is read again. With `SPIRALS` (the blocks the width
+    /// certificate leaves out), a spiral's steps are taken as one:
     /// - the side-0 node `x` wider than the side-1 node `y` that follows it on side 1: each
     ///   step leaves both lists as they were, prepends `x`'s word to `y`'s and takes `y`'s
     ///   width off `x`'s, while `x` stays the wider. Its `q = (aw - 1) / bw` steps give `y`
@@ -390,10 +345,14 @@ impl<L: Links> Elim<'_, L> {
     ///   `y` the width `bw - q aw`.
     ///
     /// The lists, the widths and the words' spellings are exactly the plain loop's (its rules
-    /// are fewer); the steps are counted as the plain loop's.
+    /// are fewer); the steps (in test builds) are counted as the plain loop's.
+    #[inline(never)]
     fn eliminate<const SPIRALS: bool>(&mut self, remaining: &mut u32, steps: &mut usize) -> bool {
         let (mut left, mut taken) = (*remaining, *steps);
         let room = if SPIRALS { SPIRAL_RULES * RULE } else { RULE };
+        let (mut x, mut y) = (self.n(0)[P0], self.n(0)[P1]);
+        let (mut aw, mut xw) = (self.n(x)[WD], self.n(x)[WR]);
+        let (mut bw, mut yw) = (self.n(y)[WD], self.n(y)[WR]);
         let done = loop {
             if left == 0 {
                 break true;
@@ -401,85 +360,115 @@ impl<L: Links> Elim<'_, L> {
             if self.top + room > self.a.len() {
                 break false;
             }
-            let (x, y) = (L::prev(self.a, 0, 0), L::prev(self.a, 0, 1));
-            let (aw, bw) = (self.width(x), self.width(y));
             if SPIRALS && x != y {
-                if aw > bw && L::prev(self.a, y, 1) == x && (aw - 1) / bw >= 2 {
+                if aw > bw && self.n(y)[P1] == x && (aw - 1) / bw >= 2 {
                     let q = (aw - 1) / bw;
                     assert!(q * bw < aw && q * bw <= left);
-                    let head = self.power(self.word(x), q);
-                    let word = self.join(head, self.word(y));
-                    self.set_word(y, word);
-                    self.set_width(x, aw - q * bw);
+                    let head = self.power(xw, q);
+                    yw = self.join(head, yw);
+                    self.n_mut(y)[WR] = yw;
+                    aw -= q * bw;
+                    self.n_mut(x)[WD] = aw;
                     left -= q * bw;
-                    taken += q as usize;
+                    if COUNT_STEPS {
+                        taken += q as usize;
+                    }
                     continue;
                 }
-                if aw < bw && L::prev(self.a, x, 0) == y && (bw - 1) / aw >= 2 {
+                if aw < bw && self.n(x)[P0] == y && (bw - 1) / aw >= 2 {
                     let q = (bw - 1) / aw;
                     assert!(q * aw < bw && q * aw <= left);
-                    let tail = self.power(self.word(y), q);
-                    let word = self.join(self.word(x), tail);
-                    self.set_word(x, word);
-                    self.set_width(y, bw - q * aw);
+                    let tail = self.power(yw, q);
+                    xw = self.join(xw, tail);
+                    self.n_mut(x)[WR] = xw;
+                    bw -= q * aw;
+                    self.n_mut(y)[WD] = bw;
                     left -= q * aw;
-                    taken += q as usize;
+                    if COUNT_STEPS {
+                        taken += q as usize;
+                    }
                     continue;
                 }
             }
             let w = aw.min(bw);
             assert!(w > 0 && w <= left);
             left -= w;
-            taken += 1;
+            if COUNT_STEPS {
+                taken += 1;
+            }
             if x == y {
-                self.pop_tail(x, 0);
-                self.pop_tail(x, 1);
+                // both tails: the node leaves both lists
+                let (px, py) = (self.n(x)[P0], self.n(x)[P1]);
+                self.n_mut(px)[N0] = 0;
+                self.n_mut(py)[N1] = 0;
+                let s = self.n_mut(0);
+                (s[P0], s[P1]) = (px, py);
+                (x, y) = (px, py);
+                let (xn, yn) = (self.n(x), self.n(y));
+                (aw, xw, bw, yw) = (xn[WD], xn[WR], yn[WD], yn[WR]);
                 continue;
             }
-            let word = self.join(self.word(x), self.word(y));
-            if aw <= bw {
-                self.pop_tail(x, 0);
-                self.insert(y, x, 0);
-                self.set_word(x, word);
-                if aw == bw {
-                    self.cut(y, 0);
-                    self.pop_tail(y, 1);
-                } else {
-                    self.set_width(y, bw - w);
-                }
+            // (about two joins in five have an empty side)
+            let word = if xw == 0 {
+                yw
+            } else if yw == 0 {
+                xw
             } else {
-                self.pop_tail(y, 1);
-                self.insert(x, y, 1);
-                self.set_word(y, word);
-                self.set_width(x, aw - w);
+                self.join_nonempty(xw, yw)
+            };
+            if aw == bw {
+                // `x` leaves the tail of side 0 for `y`'s place there, and `y` leaves side 1
+                let px = self.n(x)[P0];
+                self.n_mut(px)[N0] = 0;
+                self.n_mut(0)[P0] = px;
+                // (read after the pop: `y`'s side-0 successor is the sentinel if it was `x`)
+                let (yp0, yn0, yp1) = {
+                    let n = self.n(y);
+                    (n[P0], n[N0], n[P1])
+                };
+                self.n_mut(yp0)[N0] = x;
+                self.n_mut(yn0)[P0] = x;
+                let n = self.n_mut(x);
+                (n[P0], n[N0], n[WR]) = (yp0, yn0, word);
+                self.n_mut(yp1)[N1] = 0;
+                self.n_mut(0)[P1] = yp1;
+                (x, y) = (self.n(0)[P0], yp1);
+                let (xn, yn) = (self.n(x), self.n(y));
+                (aw, xw, bw, yw) = (xn[WD], xn[WR], yn[WD], yn[WR]);
+            } else if aw < bw {
+                // `x` leaves the tail of side 0 for the place after `y`; `y` narrows and
+                // stays in registers
+                let px = self.n(x)[P0];
+                self.n_mut(px)[N0] = 0;
+                self.n_mut(0)[P0] = px;
+                let yn0 = self.n(y)[N0];
+                bw -= aw;
+                let n = self.n_mut(y);
+                (n[N0], n[WD]) = (x, bw);
+                let n = self.n_mut(x);
+                (n[P0], n[N0], n[WR]) = (y, yn0, word);
+                self.n_mut(yn0)[P0] = x;
+                x = self.n(0)[P0];
+                (aw, xw) = (self.n(x)[WD], self.n(x)[WR]);
+            } else {
+                // `y` leaves the tail of side 1 for the place after `x`; `x` narrows and
+                // stays in registers
+                let py = self.n(y)[P1];
+                self.n_mut(py)[N1] = 0;
+                self.n_mut(0)[P1] = py;
+                let xn1 = self.n(x)[N1];
+                aw -= bw;
+                let n = self.n_mut(x);
+                (n[N1], n[WD]) = (y, aw);
+                let n = self.n_mut(y);
+                (n[P1], n[N1], n[WR]) = (x, xn1, word);
+                self.n_mut(xn1)[P1] = y;
+                y = self.n(0)[P1];
+                (bw, yw) = (self.n(y)[WD], self.n(y)[WR]);
             }
         };
         (*remaining, *steps) = (left, taken);
         done
-    }
-
-    /// An excursion followed by its retained byte. Only long words occupy
-    /// spelling, so memoized offsets always refer to permanent bytes.
-    fn inline_word(
-        &mut self,
-        word: u32,
-        byte: u8,
-        stack: &mut Vec<u32>,
-        spelling: &mut Vec<u8>,
-    ) -> ([u8; INLINE], u8) {
-        let id = word & ID_MASK;
-        let height = (word >> ID_BITS) as usize;
-
-        if height < INLINE {
-            let mut bytes = self.short_payload(id).to_le_bytes();
-            bytes[height] = byte;
-            (bytes, (height + 1) as u8)
-        } else {
-            let start = spelling.len() as u32;
-            self.append(id, stack, spelling);
-            spelling.push(byte);
-            (super::long_slot(start, spelling.len() as u32), LONG)
-        }
     }
 
     fn append(&mut self, word: u32, stack: &mut Vec<u32>, dest: &mut Vec<u8>) {
@@ -510,11 +499,22 @@ impl<L: Links> Elim<'_, L> {
     }
 }
 
-/// Two direct-mapped tables in the dead edge arena. The first compares both
-/// the rule id and the retained byte. The second compares the word itself.
+/// A slot of the per-byte dictionary: the band byte plus one in its top bits, its code below
+const CODE_BITS: u32 = 23;
+const CODE_MASK: u32 = (1 << CODE_BITS) - 1;
+
+/// The bands' words, interned. Each word ends with its band's byte and the bands come byte
+/// by byte, so equal words meet only within one byte's bands. One 1 KiB table of 256 slots
+/// (`per_ch`) serves them all: a slot counts only if the current byte wrote it, so a new byte
+/// starts from an empty table with nothing cleared. A slot keeps the last word that hashed to
+/// it, so a collision only costs sharing; a word is shared only on equal length and bytes. A
+/// short word (`< INLINE` bytes) is compared in one `u128`. A long word is spelled and then
+/// compared, unless the small `pairs` cache (64 slots, 512 B) has already coded the same rule
+/// with the same byte. (Both replace a 24 KiB pair and contents cache that was zeroed for
+/// every block; research/composition-probes/a6b-aos6fp-ship-i9.)
 struct Dictionary<'a> {
-    pairs: &'a mut [u32],
-    contents: &'a mut [u32],
+    per_ch: [u32; 256],
+    pairs: [u64; 64],
     inline16: &'a mut Vec<[u8; INLINE]>,
     lens: &'a mut Vec<u8>,
     spelling: &'a mut Vec<u8>,
@@ -522,80 +522,95 @@ struct Dictionary<'a> {
 }
 
 impl Dictionary<'_> {
-    fn code<L: Links>(&mut self, e: &mut Elim<L>, handle: u32, byte: u8) -> u32 {
+    fn code(&mut self, e: &mut Elim, handle: u32, byte: u8) -> u32 {
         if handle == 0 {
             return u32::from(byte);
         }
         let id = handle & ID_MASK;
-        let key = (id << 8) | u32::from(byte);
-        let slot = 2 * (key.wrapping_mul(0x9e37_79b9) >> 22) as usize;
-        if !self.pairs.is_empty() && self.pairs[slot] == key {
-            return self.pairs[slot + 1];
-        }
-
-        let start = self.spelling.len();
-        let memoized = handle >> ID_BITS >= INLINE as u32 && e.a[e.rule(id) + 3] != u32::MAX;
-        let (entry, len) = e.inline_word(handle, byte, self.stack, self.spelling);
-        if self.contents.is_empty() {
-            return self.insert(entry, len);
-        }
-        let bytes = if len == LONG {
-            &self.spelling[start..]
-        } else {
-            &entry[..len as usize]
-        };
-        let index = spelling_hash(&entry, len, bytes) as usize & (self.contents.len() - 1);
-        let old = self.contents[index] as usize;
-        let same = old != 0
-            && self.lens[old] == len
-            && if len == LONG {
-                super::long_word(&self.inline16[old], self.spelling) == bytes
-            } else {
-                self.inline16[old] == entry
-            };
-        let code = if same {
-            // Fresh child memo entries may point into this expansion. Preserve
-            // those bytes until the arena is retired.
-            if len == LONG {
-                if memoized {
-                    self.spelling.truncate(start);
-                } else {
-                    self.spelling.pop();
+        let height = (handle >> ID_BITS) as usize;
+        let tag = (u32::from(byte) + 1) << CODE_BITS;
+        if height < INLINE {
+            let word = e.short_payload(id) | (u128::from(byte) << (8 * height));
+            let len = (height + 1) as u8;
+            let (lo, hi) = (word as u64, (word >> 64) as u64);
+            let h = lo ^ hi.rotate_left(29) ^ (u64::from(len) << 56);
+            let index = (h.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 56) as usize;
+            let slot = self.per_ch[index];
+            if slot & !CODE_MASK == tag {
+                let old = (slot & CODE_MASK) as usize;
+                if self.lens[old] == len && u128::from_le_bytes(self.inline16[old]) == word {
+                    return old as u32;
                 }
             }
-            old as u32
+            let code = self.insert(word.to_le_bytes(), len);
+            self.per_ch[index] = tag | code;
+            return code;
+        }
+        // a long word: the rule and the byte decide it
+        let key = ((u64::from(byte) + 1) << ID_BITS) | u64::from(id);
+        let pair = (id.wrapping_mul(0x9e37_79b9) >> 26) as usize;
+        if self.pairs[pair] >> 24 == key {
+            return (self.pairs[pair] & 0xFF_FFFF) as u32;
+        }
+        let start = self.spelling.len();
+        let memoized = e.a[e.rule(id) + 3] != u32::MAX;
+        e.append(id, self.stack, self.spelling);
+        self.spelling.push(byte);
+        let bytes = &self.spelling[start..];
+        let index = (long_hash(bytes) & 255) as usize;
+        let slot = self.per_ch[index];
+        let code = if slot & !CODE_MASK == tag
+            && self.lens[(slot & CODE_MASK) as usize] == LONG
+            && super::long_word(&self.inline16[(slot & CODE_MASK) as usize], self.spelling) == bytes
+        {
+            // Fresh child memo entries may point into this expansion. Preserve
+            // those bytes until the arena is retired.
+            if memoized {
+                self.spelling.truncate(start);
+            } else {
+                self.spelling.pop();
+            }
+            slot & CODE_MASK
         } else {
-            let code = self.insert(entry, len);
-            self.contents[index] = code;
+            let code = self.insert(
+                super::long_slot(start as u32, self.spelling.len() as u32),
+                LONG,
+            );
+            self.per_ch[index] = tag | code;
             code
         };
-        self.pairs[slot] = key;
-        self.pairs[slot + 1] = code;
+        self.pairs[pair] = (key << 24) | u64::from(code);
         code
     }
 
     fn insert(&mut self, entry: [u8; INLINE], len: u8) -> u32 {
         let code = self.lens.len() as u32;
+        // (a block's codes are fewer than its rows, at most 900,000, plus the literals)
+        debug_assert!(code < CODE_MASK);
         self.inline16.push(entry);
         self.lens.push(len);
         code
     }
 }
 
-/// A cache collision only evicts a candidate. Sharing requires equal length and bytes.
-fn spelling_hash(entry: &[u8; INLINE], len: u8, bytes: &[u8]) -> u64 {
-    let (low, high, middle) = if len == LONG {
-        let part = |i: usize| u64::from_le_bytes(bytes[i..i + 8].try_into().unwrap());
-        (part(0), part(bytes.len() - 8), part(bytes.len() / 2 - 4))
-    } else {
-        let value = u128::from_le_bytes(*entry);
-        (value as u64, (value >> 64) as u64, 0)
-    };
-    let h = low.wrapping_mul(0xBF58_476D_1CE4_E5B9)
-        ^ high.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
-        ^ middle.wrapping_mul(0xD6E8_FEB8_6659_FD93)
-        ^ (bytes.len() as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
-    h ^ (h >> 30)
+/// A long word's slot in the per-byte table: seven of its bytes, its ends and middle, and
+/// its length (a collision only costs sharing)
+#[inline(always)]
+fn long_hash(bytes: &[u8]) -> u32 {
+    let n = bytes.len();
+    let mut h = 0x811c_9dc5u32 ^ (n as u32);
+    for b in [
+        bytes[0],
+        bytes[1],
+        bytes[n / 3],
+        bytes[n / 2],
+        bytes[2 * n / 3],
+        bytes[n - 2],
+        bytes[n - 1],
+    ] {
+        h = (h ^ u32::from(b)).wrapping_mul(0x0100_0193);
+    }
+    h ^ (h >> 16)
 }
 
 impl Kernel {
@@ -605,7 +620,9 @@ impl Kernel {
         3 * ns + 3
     }
 
-    /// Whether the elimination of `ns` strips takes `Wide` links
+    /// Whether `ns` strips may make more nodes than the redesigned endpoint's narrow tables
+    /// hold (the elimination here has one node layout)
+    #[cfg_attr(not(feature = "a6b-endpoint-redesign"), allow(dead_code))]
     pub(super) fn wide(&self, ns: usize) -> bool {
         #[cfg(test)]
         let wide = Self::nodes_most(ns) > NARROW_NODES || self.endpoint.force_wide;
@@ -623,12 +640,7 @@ impl Kernel {
         if !self.wide(ns) {
             return (3 * ns).max(m);
         }
-        let stride = if self.wide(ns) {
-            Wide::STRIDE
-        } else {
-            Narrow::STRIDE
-        };
-        (4 * ns + (stride + RULE) * Self::nodes_most(ns)).max(m)
+        (4 * ns + (STRIDE + RULE) * Self::nodes_most(ns)).max(m)
     }
 
     pub(super) fn induced(
@@ -639,21 +651,6 @@ impl Kernel {
         stats: &mut Counts,
     ) -> [usize; 256] {
         let most = Self::nodes_most(ns);
-        if self.wide(ns) {
-            self.induced_with::<Wide>(ns, n, thin, stats, most)
-        } else {
-            self.induced_with::<Narrow>(ns, n, thin, stats, most)
-        }
-    }
-
-    fn induced_with<L: Links>(
-        &mut self,
-        ns: usize,
-        n: u32,
-        thin: &[u32; 256],
-        stats: &mut Counts,
-        most: usize,
-    ) -> [usize; 256] {
         let Kernel {
             endpoint,
             bands,
@@ -663,7 +660,7 @@ impl Kernel {
             lens,
             ..
         } = self;
-        let nodes_words = L::STRIDE * most;
+        let nodes_words = STRIDE * most;
         assert!(edges.len() >= 4 * ns + nodes_words);
         #[cfg(test)]
         if endpoint.tight {
@@ -675,12 +672,11 @@ impl Kernel {
         if endpoint.clobber == Clobber::OrderBeforeNodes {
             image_order.fill(0xA5A5_A5A5);
         }
-        let mut e = Elim::<L> {
+        let mut e = Elim {
             a: arena,
             base: 0,
             top: 0,
             nodes: 0,
-            _links: std::marker::PhantomData,
         };
         e.node(0, 0);
         // the widest node, for the width certificate (`CERTIFIED_WIDTH`)
@@ -702,7 +698,7 @@ impl Kernel {
                 e.append_to(&mut order[0], id, 0);
                 e.append_to(&mut terminals[1], id, 1);
             }
-            e.append_to(&mut order[0], i as u32 + 1, 0);
+            e.append_to(&mut order[0], (i as u32 + 1) * STRIDE as u32, 0);
             x = s.from + s.width;
         }
         if x < n {
@@ -721,7 +717,7 @@ impl Kernel {
                 e.append_to(&mut order[1], id, 1);
                 e.append_to(&mut terminals[0], id, 0);
             }
-            e.append_to(&mut order[1], i + 1, 1);
+            e.append_to(&mut order[1], (i + 1) * STRIDE as u32, 1);
             x = s.to + s.width;
         }
         if x < n {
@@ -741,7 +737,7 @@ impl Kernel {
             e.close(side, terminals[side], order[side]);
         }
         // the rules follow the nodes made
-        e.base = L::STRIDE * e.nodes as usize;
+        e.base = STRIDE * e.nodes as usize;
         e.top = e.base;
         let (mut remaining, mut steps) = (n, 0);
         #[cfg(test)]
@@ -755,13 +751,12 @@ impl Kernel {
             e.eliminate::<false>(&mut remaining, &mut steps)
         } {
             let (base, top, nodes) = (e.base, e.top, e.nodes);
-            grow(edges, 4 * ns + top + RULE);
+            grow(edges, 4 * ns + top + SPIRAL_RULES * RULE);
             e = Elim {
                 a: &mut edges[4 * ns..],
                 base,
                 top,
                 nodes,
-                _links: std::marker::PhantomData,
             };
         }
         stats.steps = steps;
@@ -772,55 +767,30 @@ impl Kernel {
         }
 
         e.assign_bottom(stats.retained as u32);
-        // After elimination the strip/order prefix and unused arena tail are
-        // available for two direct-mapped caches. Small blocks need neither.
-        const PAIR_WORDS: usize = 2 * 1024;
-        const CACHE_WORDS: usize = PAIR_WORDS + 4096;
-        let (base, top, nodes) = (e.base, e.top, e.nodes);
-        let (header, arena) = edges.split_at_mut(4 * ns);
-        let (live, tail) = arena.split_at_mut(top);
-        let cache = if header.len() >= CACHE_WORDS {
-            header
-        } else {
-            tail
-        };
-        let (pairs, contents) = if cache.len() >= CACHE_WORDS {
-            cache[..CACHE_WORDS].fill(0);
-            cache[..CACHE_WORDS].split_at_mut(PAIR_WORDS)
-        } else {
-            (&mut [][..], &mut [][..])
-        };
-        let mut e = Elim::<L> {
-            a: live,
-            base,
-            top,
-            nodes,
-            _links: std::marker::PhantomData,
-        };
         begin_inline(if n >= 65_536 { 1536 } else { 0 }, inline16, lens);
         let mut dictionary = Dictionary {
-            pairs,
-            contents,
+            per_ch: [0; 256],
+            pairs: [0; 64],
             inline16,
             lens,
             spelling,
             stack: &mut endpoint.stack,
         };
         let mut cursors = [0; 256];
-        let mut id = L::next(e.a, 0, 0);
+        let mut id = e.next(0, 0);
         let mut in_node = 0;
         let mut k = 0;
         for a in 0..256 {
             cursors[a] = bands.len();
             let end = k + thin[a];
             while k < end {
-                let node_width = e.width(id);
-                let node_word = e.word(id);
+                let node = *e.n(id);
+                let (node_width, node_word) = (node[WD], node[WR]);
                 let width = (end - k).min(node_width - in_node);
                 // (the port's) every band takes a row at least, so the loop always ends; a wrong
                 // construction panics here rather than looping (the mutation check's finding)
                 assert!(width > 0);
-                let dst = e.bottom(id) + in_node;
+                let dst = node[BOTTOM] + in_node;
                 if node_word != 0 {
                     let grade = node_word >> ID_BITS;
                     let height = if grade == SATURATED {
@@ -840,7 +810,7 @@ impl Kernel {
                 in_node += width;
                 k += width;
                 if in_node == node_width {
-                    id = L::next(e.a, id, 0);
+                    id = node[N0];
                     in_node = 0;
                 }
             }
@@ -1720,32 +1690,47 @@ mod redesign {
 mod tests {
     use super::*;
 
-    #[test]
-    fn dictionary_collisions_compare_complete_spellings() {
-        let mut arena = [0; RULE * 64];
-        let mut elim = Elim::<Narrow> {
-            a: &mut arena,
+    /// An elimination over `arena` with no nodes, its rules from 0
+    fn elim(arena: &mut [u32]) -> Elim<'_> {
+        Elim {
+            a: arena,
             base: 0,
             top: 0,
             nodes: 0,
-            _links: std::marker::PhantomData,
-        };
-        let (mut inline, mut lens) = (vec![], vec![]);
-        begin_inline(0, &mut inline, &mut lens);
-        let mut dict = Dictionary {
-            pairs: &mut [0; 2048],
-            contents: &mut [0; 1],
-            inline16: &mut inline,
-            lens: &mut lens,
-            spelling: &mut vec![],
-            stack: &mut vec![],
-        };
+        }
+    }
+
+    /// A dictionary over fresh tables, the literals interned
+    fn dictionary<'a>(
+        inline16: &'a mut Vec<[u8; INLINE]>,
+        lens: &'a mut Vec<u8>,
+        spelling: &'a mut Vec<u8>,
+        stack: &'a mut Vec<u32>,
+    ) -> Dictionary<'a> {
+        begin_inline(0, inline16, lens);
+        Dictionary {
+            per_ch: [0; 256],
+            pairs: [0; 64],
+            inline16,
+            lens,
+            spelling,
+            stack,
+        }
+    }
+
+    #[test]
+    fn dictionary_collisions_compare_complete_spellings() {
+        let mut arena = [0; RULE * 64];
+        let mut elim = elim(&mut arena);
+        let (mut inline, mut lens, mut spelling, mut stack) = (vec![], vec![], vec![], vec![]);
+        let mut dict = dictionary(&mut inline, &mut lens, &mut spelling, &mut stack);
         for byte in 0..=255 {
             for first in [1, 241] {
                 let handle = literal(first);
                 let code = dict.code(&mut elim, handle, byte);
                 assert_eq!(dict.code(&mut elim, handle, byte), code);
                 assert_eq!(dict.inline16[code as usize][..2], [first, byte]);
+                assert_eq!(dict.lens[code as usize], 2);
             }
         }
         let left = elim.power(literal(7), 16);
@@ -1757,18 +1742,56 @@ mod tests {
             super::super::long_word(&dict.inline16[c1], dict.spelling),
             [&[7; 16][..], &[9]].concat()
         );
+        assert_eq!(
+            super::super::long_word(&dict.inline16[c2], dict.spelling),
+            [&[8; 16][..], &[9]].concat()
+        );
+        // the same long word again: the pair cache's code, with nothing spelled
+        let spelled = dict.spelling.len();
+        assert_eq!(dict.code(&mut elim, left, 9) as usize, c1);
+        assert_eq!(dict.spelling.len(), spelled);
+    }
+
+    /// Every slot of the per-byte table taken by one byte's words, then a word of another
+    /// byte in each slot: a slot counts only for the byte that wrote it
+    #[test]
+    fn per_byte_slots_never_share_across_bytes() {
+        let mut arena = [0; RULE * 64];
+        let mut elim = elim(&mut arena);
+        let (mut inline, mut lens, mut spelling, mut stack) = (vec![], vec![], vec![], vec![]);
+        let mut dict = dictionary(&mut inline, &mut lens, &mut spelling, &mut stack);
+        for first in 0..=255 {
+            dict.code(&mut elim, literal(first), 0);
+        }
+        for byte in 1..=255 {
+            for first in 0..=255 {
+                let code = dict.code(&mut elim, literal(first), byte) as usize;
+                assert_eq!(dict.inline16[code][..2], [first, byte]);
+            }
+        }
+        // a long word sharing its rule with another byte's
+        let word = elim.power(literal(3), 20);
+        let a = dict.code(&mut elim, word, 1) as usize;
+        let b = dict.code(&mut elim, word, 2) as usize;
+        assert_ne!(a, b);
+        assert_eq!(
+            *super::super::long_word(&dict.inline16[a], dict.spelling)
+                .last()
+                .unwrap(),
+            1
+        );
+        assert_eq!(
+            *super::super::long_word(&dict.inline16[b], dict.spelling)
+                .last()
+                .unwrap(),
+            2
+        );
     }
 
     #[test]
     fn short_rules_keep_all_fifteen_high_bytes() {
         let mut arena = [0; 32 * RULE];
-        let mut e = Elim::<Narrow> {
-            a: &mut arena,
-            base: 0,
-            top: 0,
-            nodes: 0,
-            _links: std::marker::PhantomData,
-        };
+        let mut e = elim(&mut arena);
         let mut word = 0;
         for b in 241..=255 {
             word = e.join(literal(b), word);
@@ -1785,43 +1808,27 @@ mod tests {
 
     #[test]
     fn bottom_coordinates_at_odd_and_even_meetings() {
-        fn check<L: Links>() {
-            for count in 0..=7u32 {
-                let mut arena = [0; 64];
-                let mut e = Elim::<L> {
-                    a: &mut arena,
-                    base: 0,
-                    top: 0,
-                    nodes: 0,
-                    _links: std::marker::PhantomData,
-                };
-                e.node(0, 0);
-                let mut list = (0, 0);
-                for width in 1..=count {
-                    let id = e.node(width, 0);
-                    e.append_to(&mut list, id, 1);
-                }
-                e.close(1, list, (0, 0));
-                e.assign_bottom(count * (count + 1) / 2);
-                for id in 1..=count {
-                    assert_eq!(e.bottom(id), (id - 1) * id / 2);
-                }
+        for count in 0..=7u32 {
+            let mut arena = [0; 64];
+            let mut e = elim(&mut arena);
+            e.node(0, 0);
+            let mut list = (0, 0);
+            for width in 1..=count {
+                let id = e.node(width, 0);
+                e.append_to(&mut list, id, 1);
+            }
+            e.close(1, list, (0, 0));
+            e.assign_bottom(count * (count + 1) / 2);
+            for id in 1..=count {
+                assert_eq!(e.bottom(id * STRIDE as u32), (id - 1) * id / 2);
             }
         }
-        check::<Narrow>();
-        check::<Wide>();
     }
 
     #[test]
     fn graded_word_lengths_across_saturation() {
         let mut arena = [0; RULE * 40];
-        let mut e = Elim::<Narrow> {
-            a: &mut arena,
-            base: 0,
-            top: 0,
-            nodes: 0,
-            _links: std::marker::PhantomData,
-        };
+        let mut e = elim(&mut arena);
         let run = e.power(literal(255), SATURATED - 1);
         let mut handle = e.join(0, run);
         let mut spelling = Vec::new();
@@ -1843,51 +1850,46 @@ mod tests {
     #[test]
     fn prefix15_crosses_into_memoized_spelling() {
         let mut arena = [0; RULE * 40];
-        let mut e = Elim::<Narrow> {
-            a: &mut arena,
-            base: 0,
-            top: 0,
-            nodes: 0,
-            _links: std::marker::PhantomData,
-        };
-        let (mut stack, mut spelling) = (Vec::new(), Vec::new());
+        let mut e = elim(&mut arena);
+        let (mut inline, mut lens, mut spelling, mut stack) = (vec![], vec![], vec![], vec![]);
+        let mut dict = dictionary(&mut inline, &mut lens, &mut spelling, &mut stack);
         let mut handle = 0;
         for n in 1..=17u8 {
             handle = e.join(handle, literal(n));
-            let start = spelling.len();
-            let (inline, len) = e.inline_word(handle, 255, &mut stack, &mut spelling);
+            let code = dict.code(&mut e, handle, 255) as usize;
             let want: Vec<_> = (1..=n).chain([255]).collect();
             if n < 16 {
-                assert_eq!(&inline[..usize::from(len)], want);
-                assert_eq!(spelling.len(), 0);
+                assert_eq!(&dict.inline16[code][..usize::from(dict.lens[code])], want);
+                assert_eq!(dict.spelling.len(), 0);
             } else {
-                assert_eq!(len, LONG);
-                assert_eq!(spelling[start..], want);
+                assert_eq!(dict.lens[code], LONG);
+                assert_eq!(
+                    super::super::long_word(&dict.inline16[code], dict.spelling),
+                    want
+                );
             }
         }
     }
 
+    /// Two nodes on each side, then the tail of side 1 taken off: side 0 keeps both
     #[test]
-    fn popping_a_tail_relinks_only_its_side() {
-        let mut arena = [0; 3 * Narrow::STRIDE];
-        let mut e = Elim::<Narrow> {
-            a: &mut arena,
-            base: 0,
-            top: 0,
-            nodes: 0,
-            _links: std::marker::PhantomData,
-        };
+    fn a_side_is_relinked_alone() {
+        let mut arena = [0; 3 * STRIDE];
+        let mut e = elim(&mut arena);
         for side in 0..2 {
             let mut list = (0, 0);
-            e.append_to(&mut list, 1, side);
-            e.append_to(&mut list, 2, side);
+            e.append_to(&mut list, STRIDE as u32, side);
+            e.append_to(&mut list, 2 * STRIDE as u32, side);
             e.close(side, list, (0, 0));
         }
-        e.pop_tail(2, 1);
-        assert_eq!(Narrow::next(e.a, 1, 1), 0);
-        assert_eq!(Narrow::prev(e.a, 0, 1), 1);
-        assert_eq!(Narrow::next(e.a, 1, 0), 2);
-        assert_eq!(Narrow::prev(e.a, 0, 0), 2);
+        let (one, two) = (STRIDE as u32, 2 * STRIDE as u32);
+        let p = e.n(two)[P1];
+        e.n_mut(p)[N1] = 0;
+        e.n_mut(0)[P1] = p;
+        assert_eq!(e.next(one, 1), 0);
+        assert_eq!(e.n(0)[P1], one);
+        assert_eq!(e.next(one, 0), two);
+        assert_eq!(e.n(0)[P0], two);
     }
 
     #[cfg(feature = "a6b-endpoint-redesign")]

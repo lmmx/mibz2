@@ -28,6 +28,7 @@ use crate::{runs::Runs, Kernels};
 #[allow(dead_code)]
 pub struct Counts {
     pub open_nodes: usize,
+    /// the elimination's steps (counted in test builds only: `endpoint::COUNT_STEPS`)
     pub steps: usize,
     pub rules: usize,
     pub n: usize,
