@@ -3,7 +3,7 @@
 6 December 2026. Status: **finite checks and one proposition.** Primitive cyclic texts only.
 
 The theorem under check is stated and proved in
-[`collective-derivation-and-implicit-family-discussion.md`](collective-derivation-and-implicit-family-discussion.md),
+[`return-boundaries-and-the-implicit-context-family.md`](return-boundaries-and-the-implicit-context-family.md),
 with its own script [`return_boundary_checks.py`](return_boundary_checks.py). This check is
 written separately and shares no code with that script.
 
