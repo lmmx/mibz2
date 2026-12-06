@@ -1,7 +1,7 @@
 claim: workstation-queue-idle-diagnostics
 by: claude-code
 outcome: done
-evidence: bench/run-queue.sh; bench/test_run_queue_multi.py (IdleDiagnostics, 5 fixtures); frontier/OPERATIONS.md
+evidence: #2548; bench/run-queue.sh; bench/test_run_queue_multi.py (IdleDiagnostics, 5 fixtures); frontier/OPERATIONS.md
 
 **What was asked:** find what repeats "the queue is doing nothing" and make the runner's idle output say what each entry is doing.
 
