@@ -1,10 +1,10 @@
 id = "performance-tradeoff-pressure"
 holder = "claude-code"
-instance = "fb9c309547588418"
-session = "922f7d155321"
-claimed_at = "2026-12-02T16:56:23+00:00"
-expires = "2026-12-03T00:56:23+00:00"
-owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff"]
+instance = "aa3d6c2ff3205d96"
+session = "97d1f24f7285"
+claimed_at = "2026-12-06T15:16:19+00:00"
+expires = "2026-12-06T23:16:19+00:00"
+owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml"]
 mechanisms = ["performance-tradeoff-pressure"]
-base = "b7f148af86884ce94cba995cdf672066dedbcd0f"
-released = true
+base = "be83dcec9f9e69205a32dcb2bb445bfcb5f12809"
+released = false
