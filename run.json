@@ -5,11 +5,11 @@
   "custodian": "b5560a84878ef05c",
   "custody_deadline": "2026-12-07T00:05:48Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 8 (target 49). Shared preference: clearing the integration and incident backlog: PR obstructions first, then unreviewed incidents. Brief identical per peer. Native archives=0; verified terminal retirements=0; outstanding custody=0.",
   "requested": 8,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-06T22:05:48Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-06T22:05:48Z"
+  "updated_at": "2026-12-06T22:05:52Z"
 }
