@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4b714b886b6b3bd2",
   "custody_deadline": "2026-12-06T16:58:24Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: band/derived-run correspondence over top-trigram context sections and upstream supply of the first derived column without a full LF walk, under permutation-product-discovery. 15:36Z: peer 1 natively archived after #2525 (irreducible-chain-derived-runs) merged 8b92d63a, hold release verified on origin, unpushed_work false. Peer 2 active on #2523 (section-slice-projection), hold held; brief shows a claim-registration/PR-lineage obstruction on it for the holder to reconcile. Native archives=1; verified terminal retirements=0; outstanding custody=1. Custody deadline 2026-12-06T16:58Z.",
+  "reason": "Preference swarm complete; owner bound two; no refill or successor. Both peers natively archived after merged contributions and origin-verified hold releases (unpushed_work false): #2525 irreducible-chain-derived-runs 8b92d63a (each derived-run boundary on I(w) is named by exactly one L-run boundary whose adjacent pair reaches the section interior; exhaustive and 116-block checks; walk-from-every-boundary STOP 0.53n vs 0.25n; locality counterexamples) and #2523 section-slice-projection fcf06b9a (exact but 1.36x v4d elimination steps STOP; MTF-readable section slice decides 6.27% of L_D run boundaries; 471,070 unary chains post-hoc). Native archives=2; verified terminal retirements=0; outstanding custody=0. Incidents: none.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:58:24Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T15:37:42Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T16:08:50Z"
 }
