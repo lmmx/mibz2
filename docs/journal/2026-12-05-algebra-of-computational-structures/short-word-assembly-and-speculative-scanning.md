@@ -37,3 +37,7 @@ The missing measurement is exactly Dot's: with the counts free, at how many join
 - both stations are near binding, so relocating work doesn't help.
 
 I'd now wait for the Pro answer rather than generate more candidates by hand. If it finds nothing that survives these two facts, the honest next step is to prove the floor on Wikidata and move the mathematical effort to the corpora where it doesn't hold.
+
+## Correction (21:40)
+
+The closing "read" repeats the overreach corrected in [why-word-combinatorics-returned-to-rauzy-veech.md](why-word-combinatorics-returned-to-rauzy-veech.md). "The residual is largely random" constrains run-based and orbit-following methods. It is not a bound on the decoder. Dot's refined free-fragment test, which uses the shortest unique overlap at each join, is recorded in the synthesis programme's fragment-ordering lead.

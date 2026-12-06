@@ -41,3 +41,12 @@ The mathematics still has two high-value jobs:
 I'll judge the fresh Pro answer against both: Dot's ordering test, and whether it has anything to say about random hex.
 
 I've committed this response and your message to the journal as `why-word-combinatorics-returned-to-rauzy-veech.md`.
+
+## Correction (21:40, after Dot's pushback)
+
+Two conclusions above went further than the evidence.
+
+- **"Inside that theory Rauzy–Veech is the inversion"** explains why *these* results returned to induction. We kept asking what happens when a known orbit is cut. It does not rule out a different inversion built on another question.
+- **"On Wikidata the inversion is probably near its structural floor"** is not supported. Being near the run floor is evidence about one class of algorithms, those that read L through its runs and follow the orbit. It is not a lower bound on decoder time. Unpredictable hex still has to be recovered, but nothing shown here says it needs one dependent read per byte. An earlier entry today made the same point about total work against dependency depth.
+
+The floor stands only for the class it was measured in. Proving that class-scoped floor is still worth doing; it should not be described as the floor of the decoder.
