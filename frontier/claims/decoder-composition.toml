@@ -36,6 +36,7 @@ Lead: information-retention audit (Dot, 6 December, 22:14; essence.md's third qu
 - the emitter;
 - RLE1 and CRC.
 For each of the three things a shortcut needs, the spelling, the boundary rows and the final output position, find the earliest station where it exists, in what form, and whether it is discarded. Use a few real blocks to verify any promising claim, not a timing sweep. The outcome is either one already-paid source of information that could be retained, or a precise account of why the current interfaces do not supply it. This complements the 83.88 ms oracle crossing: the 2x2 says which supplied information would buy time; the audit says whether there is any plausible way to supply it. One bounded investigation, not a wave.
+Outcome (6 December, decoder-composition--information-retention-audit): (a) and interior (b) exist only as results of the emitter's chase; the one already-paid source is the walk's segment order, which lets RLE1+CRC place bytes once (adaptive-limit-slab-stitch-open M2), so a crossing (b) arm points to an i9 8-worker cell of that assembly, not a (b) constructor. research/composition-probes/information-retention-audit/README.md.
 """
 why = """
 The 10 GB/s destination (frontier/CAPABILITIES.md) needs changed factorisations of compressed block to output. Several independent methods can attack the same capability at once; one domain-wide reservation turned that into a queue of one.
