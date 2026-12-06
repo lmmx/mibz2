@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "c7b2714b7b6dfb57",
   "custody_deadline": "2026-12-06T16:51:04Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: derived-BWT theorem/composition/return-boundary extension to extended BWT, non-primitive blocks and bzip2 primary index with exhaustive checkers; dendric census on held-out Wikidata blocks under permutation-product-discovery with frozen question. Native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "Preference swarm, owner bound two; no refill or successor. Peer natively archived after #2520 (derived BWTs on extended BWT, non-primitive blocks, primary index) and #2522 (dendric census) merged, unpushed_work false, holds released. Remaining peer active on extended-bwt-derivation investigation. Native archives=1; verified terminal retirements=0; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:51:04Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T14:51:22Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-06T15:41:47Z"
 }
