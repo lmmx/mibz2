@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-zero-handover-transfer/20261206T164518Z-fd3bc244b5e2",
+ "branch": "bench/zero-handover-ready",
+ "eta": "2026-12-06T17:05:18Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-zero-handover-transfer-20261206T164510Z.log",
+ "overdue_at": "2026-12-06T17:25:18Z",
+ "overrun_factor": 2,
+ "pin": "fd3bc244b5e2ccbf587063ec747555b18e5c1455",
+ "recipe": "bench-zero-handover-transfer",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-06T16:45:18Z"
+}
