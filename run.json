@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "a3ebd13b73e687d4",
   "custody_deadline": "2026-12-06T16:27:25Z",
   "mode": "swarm",
-  "reason": "Owner bound two reached; no refill. Shared preference: derived-column-rle-constructor band/run alignment (113 differences) before timing, plus CODE RED PR-lineage recovery. native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "Owner bound two reached; no refill. Shared preference: derived-column-rle-constructor alignment plus CODE RED PR-lineage recovery. Peer archived after verified completion: #2519 merged 2c6e2230 (113 = 111 + 2 accounted; direct constructor STOP), hold released on origin, unpushed_work false. native archives=1; verified terminal retirements=0; outstanding custody=1 (active on investigation-PR lineage).",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:27:25Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T14:27:45Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-06T15:04:00Z"
 }
