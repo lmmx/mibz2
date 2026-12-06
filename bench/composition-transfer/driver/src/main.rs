@@ -140,7 +140,36 @@ fn main() {
 
     // Parity: every arm's complete output against the registered reference digest.
     for (spec, arm) in specs.iter().zip(&arms) {
-        decode(arm, t, &bz2, &mut out);
+        let (_, builds) = mibz2::parallel::observe_builds(|| decode(arm, t, &bz2, &mut out));
+        // Untimed evidence of the actual production plan after affinity and trims.
+        // Keep requested threads separate from decoder threads (teams are not workers).
+        if args.iter().any(|a| a == "--plans") {
+            let (workers, decoder_threads, slots) = match arm {
+                Arm::Ship if t > 1 => {
+                    let b = builds.last().expect("production build observation");
+                    let workers = if b.service {
+                        mibz2::parallel::SERVICE_PLAN.teams
+                    } else {
+                        match mibz2::parallel::Plan::for_threads(t) {
+                            mibz2::parallel::Plan::Workers(_) => b.threads,
+                            mibz2::parallel::Plan::Teams { teams, k } if teams * k == b.threads => {
+                                teams
+                            }
+                            // i9 unpinned trims can replace the nominal team plan
+                            // with independent workers (e.g. requested 12 -> 8).
+                            _ => b.threads,
+                        }
+                    };
+                    (workers, b.threads, b.window)
+                }
+                Arm::Ship => (1, 1, 0),
+                Arm::DaOv(_) => (t.max(1), t.max(1), (t.max(1) * 4).max(8) as u64),
+                _ => (t.max(1), t.max(1), 0),
+            };
+            println!(
+                "PLAN\t{corpus}\t{spec}\t{t}\t{workers}\t{decoder_threads}\t{slots}\t{builds:?}"
+            );
+        }
         let got = sha256_hex(&out);
         if out.len() != want_len || got != want_sha {
             println!("PARITY\t{corpus}\t{spec}\t{t}\tFAIL\t{}\t{got}", out.len());

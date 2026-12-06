@@ -261,8 +261,12 @@ def run_cell(
     t: int,
     rounds: int,
     offset: int,
+    *,
+    arms_override: list[str] | None = None,
+    cpus: list[int] | None = None,
+    plans: bool = False,
 ) -> tuple[list[dict], str]:
-    arms = arms_for(t)
+    arms = arms_override if arms_override is not None else arms_for(t)
     raw = out / "raw" / f"{corpus}-t{t}.tsv"
     load = Path("/proc/loadavg").read_text().split()[0] if Path("/proc/loadavg").exists() else "?"
     cmd = [
@@ -284,6 +288,10 @@ def run_cell(
         "--arms",
         ",".join(arms),
     ]
+    if plans:
+        cmd.append("--plans")
+    if cpus is not None:
+        cmd = ["taskset", "-c", ",".join(map(str, cpus)), *cmd]
     t0 = time.time()
     p = subprocess.run(cmd, capture_output=True, text=True)
     raw.write_text(p.stdout)
@@ -312,12 +320,15 @@ def run_cell(
 def main() -> int:
     out = Path(sys.argv[1]).resolve()
     smoke = "--smoke" in sys.argv[2:]
+    crossover = "--crossover" in sys.argv[2:]
     (out / "raw").mkdir(parents=True, exist_ok=False)
-    meta = {"registration": REGISTRATION, "smoke": smoke, "seed": SEED}
+    meta = {"registration": (CROSSOVER_REGISTRATION if crossover else REGISTRATION),
+            "smoke": smoke, "seed": SEED, "architecture_crossover": crossover}
     try:
         check_baseline_env()
+        cores = None
         if not smoke:
-            check_machine(out)
+            cores = check_machine(out)
         meta["head"] = output("git", "rev-parse", "HEAD")
         meta["dirty"] = bool(output("git", "status", "--porcelain", "--untracked-files=no"))
         meta["rustc"] = output("rustc", "-Vv")
@@ -377,6 +388,9 @@ def main() -> int:
             }
         save(out / "meta.json", meta)
 
+        if crossover:
+            return run_crossover(driver, out, files, refs, cores, smoke)
+
         cells = [(c, t, ROUNDS[c]) for c in PRIMARY for t in THREADS]
         cells += [(g, t, GUARD_ROUNDS) for g in (*GUARDS, *REGIME) for t in GUARD_THREADS]
         if smoke:
@@ -411,6 +425,95 @@ def main() -> int:
         (out / "outcome.txt").write_text(f"VOID: {why}\n")
         print(f"VOID: {why}")
         return 1
+
+
+# Architecture is another forced arm of the existing crossover, not a runtime threshold.
+# This diagnostic uses the existing paired estimator; it never authorises adoption.
+CROSSOVER_REGISTRATION = "docs/journal/2026-12-03-dense-anchor-crossover.md"
+CROSSOVER_THREADS = (1, 2, 3, 4, 5, 6, 7, 8, 10, 12)
+
+
+def crossover_arms(t):
+    return ["ship", "da:" + ("bar" if t == 1 else "ov") + ":V2_a32_k12_dual2inl"]
+
+
+def crossover_cells(smoke=False):
+    if smoke:
+        return [("text", 1, "unpinned", 3), ("text", 2, "unpinned", 3)]
+    return [(c, t, placement, ROUNDS.get(c, GUARD_ROUNDS))
+            for c in (*PRIMARY, *GUARDS)
+            for t in (CROSSOVER_THREADS if c in PRIMARY else CROSSOVER_THREADS[:8])
+            for placement in ("unpinned", "pinned") if placement != "pinned" or t <= 10]
+
+
+def crossover_cell(rows, corpus, t, rounds, status):
+    """Require complete paired rounds: never intersect away missing or duplicate evidence."""
+    arms = crossover_arms(t)
+    by_arm = {a: {} for a in arms}
+    valid = status == "ok"
+    for row in rows:
+        a, r = row["arm"], row["round"]
+        if (a not in by_arm or row["corpus"] != corpus or row["t"] != t
+                or r in by_arm.get(a, {}) or row["wall_ns"] <= 0):
+            valid = False
+            continue
+        by_arm[a][r] = row["wall_ns"] / 1e6
+    if not valid or any(set(rs) != set(range(rounds)) for rs in by_arm.values()):
+        return {"class": "INVALID", "reason": "incomplete, duplicate or failed paired cell"}
+    base, cand = ([by_arm[a][r] for r in range(rounds)] for a in arms)
+    ci = paired_ratio_ci(cand, base, SEED + t + sum(map(ord, corpus)))
+    valid = max(iqr_ratio(base), iqr_ratio(cand)) <= MAX_IQR
+    # Unlike the historical transfer decision, report *every* credible primary loss.
+    classification = ("INVALID" if not valid else "FASTER" if ci["hi"] < 1
+                      else "SLOWER" if ci["lo"] > 1 else "UNRESOLVED")
+    return {**ci, "class": classification, "base_ms": statistics.median(base),
+            "cand_ms": statistics.median(cand), "base_iqr": iqr_ratio(base),
+            "cand_iqr": iqr_ratio(cand)}
+
+
+def run_crossover(driver, out, files, refs, cores, smoke):
+    cells = crossover_cells(smoke)
+    random.Random(SEED).shuffle(cells)
+    results = []
+    for corpus, t, placement, rounds in cells:
+        cell_out = out / placement
+        (cell_out / "raw").mkdir(parents=True, exist_ok=True)
+        cpus = [core[0] for core in cores[:t]] if placement == "pinned" else None
+        time.sleep(SETTLE_S)
+        rows, status = run_cell(driver, cell_out, corpus, files[corpus], refs[corpus],
+                                t, rounds, SEED % 2, arms_override=crossover_arms(t),
+                                cpus=cpus, plans=True)
+        plan_rows = {}
+        raw_path = cell_out / "raw" / f"{corpus}-t{t}.tsv"
+        for line in raw_path.read_text().splitlines():
+            f = line.split("\t")
+            if f[0] == "PLAN" and len(f) >= 8:
+                plan_rows[f[2]] = {"workers": int(f[4]), "decoder_threads": int(f[5]),
+                                   "window": int(f[6]), "built": f[7]}
+        if set(plan_rows) != set(crossover_arms(t)):
+            status = "missing execution plan"
+        cell = {"corpus": corpus, "requested_threads": t, "placement": placement,
+                "plans": plan_rows,
+                "cpus": cpus, "arms": crossover_arms(t),
+                **crossover_cell(rows, corpus, t, rounds, status)}
+        results.append(cell)
+        save(out / "crossover.json", {"cells": results, "complete": False,
+                                      "adoption": "NOT EVALUATED", "smoke": smoke})
+    # No single crossing is assumed; retain all cells, including holes/reversals.
+    complete = all(c["class"] != "INVALID" for c in results)
+    save(out / "crossover.json", {"cells": results, "complete": complete,
+                                  "adoption": "NOT EVALUATED", "smoke": smoke})
+    lines = ["| corpus | requested T | placement | wall ratio [95% CI] | result |",
+             "|---|---:|---|---|---|"]
+    for c in sorted(results, key=lambda x: (x["corpus"], x["placement"], x["requested_threads"])):
+        ratio = (f"{c['median']:.4f} [{c['lo']:.4f}, {c['hi']:.4f}]"
+                 if "median" in c else "missing")
+        lines.append(f"| {c['corpus']} | {c['requested_threads']} | {c['placement']} | {ratio} | {c['class']} |")
+    (out / "summary.md").write_text("\n".join(lines) + "\n")
+    outcome = ("SMOKE (not evidence)" if smoke else
+               "CROSSOVER MEASURED (not adoption)" if complete else "INCOMPLETE")
+    (out / "outcome.txt").write_text(outcome + "\n")
+    return 0 if complete else 1
 
 
 def save(path: Path, obj) -> None:
