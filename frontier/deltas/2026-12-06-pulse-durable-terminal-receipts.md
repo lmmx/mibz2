@@ -1,0 +1,16 @@
+claim: pulse-durable-terminal-receipts
+by: claude-code
+outcome: done
+evidence: origin/master be83dcec9f9e69205a32dcb2bb445bfcb5f12809; frontier/tools/swarm.py _terminal_peers, pulse_retire, _recovery_lineage, _terminal_barrier, _bind_clone, _handle_digest, _verify_terminal_ownership, run_start, _validate_pulse_ledger (AST-identical to ddf43867, the card's last revision); tests/test_swarm.py -k terminal 3/3 PASS; origin swarm/run/* (116 records)
+
+**What was asked:** `take one within regulation`; regulatory action `admit:pulse-durable-terminal-receipts` (`claim --consolidate`), one bounded decision.
+**What I found:** The consolidation sensor's only reason was a changed premise. The single swarm.py/SWARM.md commit since the card's last revision (1fedc73c, harness activity preference) leaves every terminal-custody function byte-identical by AST comparison; the focused terminal tests pass. Of 116 run records on origin, the only `custody_mode = terminal` pulse is the motivating 20261130T234200Z-81fbdd (stopped); none since. HARNESS-PROFILES.md and SWARM.md still record no supported durable terminal event, lifecycle generation, reactivation history or atomic retire-and-attest operation. Under the card's 2 December boundary, finalisation needs a fresh native observation anyway, so implementing partial-observation records now would add bookkeeping that no running operation uses and cannot qualify recovery after reconnect.
+**Decision:** Defer (retain at P1/idea, card unchanged). Named levers that reopen it: (1) a supported harness exposing a durable terminal event or independently inspectable non-reactivation guarantee; (2) an explicit owner `pulse` with terminal custody, where the partial-observation record protects a live run; (3) an owner scope change. Not admitted: it would take the last open slot (11/12) for work whose stop test requires a large hermetic reproduction with no user.
+**What changed:** This delta; new idea claim `regulatory-admit-retention` (below). The claim card is untouched.
+**What's next:** `swarm.py regulate` ignores retention: an unadmitted regulatory idea always yields an eligible `admit:` action, so each regulatory swarm recruits a peer to re-retain this claim (and flux-equivalent-peer-custody, which depends on it). Registered as `regulatory-admit-retention` with a frozen hermetic test. Do not re-take this claim for an unrelated premise change.
+**Caveats:** Reads origin state at the evidence pin; the native-capability assessment is the existing one, not a new interface probe.
+**Sensed:** A loop over admit actions checked `verify` with the wrong session token and so acquired three consolidation holds (this one, flux-equivalent-peer-custody, research-intent-pressure); the other two were released within about two minutes, unchanged.
+**Incidents:** none
+**Utility:** 1 | Confirms an unchanged boundary and turns repeated re-retention into a registered sensing defect.
+**Flag:** flux-equivalent-peer-custody | defer | Same absent lever as this claim (durable terminal event / non-reactivation); retain until it appears rather than re-admitting per regulatory swarm.
+**Retain obligations:** 12f6d4b2faa4 | No terminal-custody premise or native capability changed; deferred to the named levers above.
