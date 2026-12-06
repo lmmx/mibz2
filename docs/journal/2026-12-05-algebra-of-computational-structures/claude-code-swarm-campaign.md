@@ -60,3 +60,9 @@ A lane is done when its run record shows every sibling departed with its work me
 handed off. Refused integrations are completed by custody (SWARM.md, *Complete a refused
 integration*). Done also means the surface rows it touched have moved, with their basis stated.
 Re-running a lane is a fresh decision: there is no automatic refill or successor wave.
+
+## Added 22:57: workload specialisation
+
+New leads in the decoder-composition programme: a hex-aware path (census first, then a free-spelling oracle arm on the i9), per-block factorisation choice from features already paid for, and a library of exact specialised kernels.
+
+Prompt for a lane: `pref swarm 2: the workload-specialisation leads in the decoder-composition programme: the hex-aware census first, frozen on training blocks`
