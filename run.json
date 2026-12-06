@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "16:38Z: peer 2 idle awaiting CI on its follow-up PR #2564 (#2543 closed unmerged by its author); unpushed_work false; not terminal. Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check armed; custody deadline 17:16Z.",
+  "reason": "Closed 16:45Z. Preference swarm (owner bound 2; blog-board preference): 2 created 15:16Z, starts initially refused for an account limit (incident 2026-12-06T151700Z-c18eb1.md), one start request each at 15:34Z, both ran. Peer 1 merged #2544 (derived-BWT post), hold released on origin, archived 16:28Z. Peer 2 closed duplicate #2543, merged addendum #2564 to the live post, held no reservation, READY TO ARCHIVE, archived 16:45Z. Both unpushed_work false. Native archives=2; verified terminal retirements=0; outstanding custody=0. No refill, no successor; no wakeup armed.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T15:15:50Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T16:38:49Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T16:44:49Z"
 }
