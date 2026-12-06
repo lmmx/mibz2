@@ -1,0 +1,10 @@
+E0 per-block: 1392 values compared, 0 mismatches
+L->C labelled sub = 10443926 (0.1000 n); identity L->C + C->W = fact_lab_sub(K=1) holds
+K	R_K	R'_K	D1	D1'	literal/ctx/n	imported_lab_sub/ctx/n	D3
+1	3.6723	1.1730	no	no	0.3142	0.0225	yes
+2	2.1469	0.5565	no	yes	0.3093	0.0217	yes
+4	1.4472	0.2174	no	yes	0.2877	0.0268	yes
+8	0.9480	0.0911	no	yes	0.2710	0.0300	yes
+16	0.6750	0.0350	yes	yes	0.2434	0.0329	yes
+K* (routing-only) = 16; K'* (decode-capable) = 2
+VERDICT = PASS

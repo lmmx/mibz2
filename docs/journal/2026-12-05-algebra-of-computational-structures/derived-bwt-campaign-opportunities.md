@@ -43,6 +43,127 @@ own work. Leads already settled are listed under "Settled; do not repeat".
 for less than the decode it replaces. Most leads below attack that gap directly or supply the theory
 that bounds it.
 
+## Update, 18:30: the i9 verdict, and what it changes
+
+The derived-column wavefront constructor ran on the i9 with all four timing cells valid. It is a
+**valid STOP**: with construction and emission both paid, it took 2.46–3.00× as long as four-lane
+Open and 1.15–1.38× as long as v4d (receipt `bench-derived-wavefront/20261206T182559Z-ee1c8875379c`,
+commit `95c74589`). Earlier attempts at the same gap also failed:
+- the code-only RLE constructor (STOP);
+- row-level chain seeding (STOP);
+- the Weiner-link route, whose pair-update floor (13.56M) sits on OpenCells' (13.53M);
+- the clock-first experiment, a decisive scoped obstruction with 0/6 grammars and 0/60 rank-chart
+  cells on held-out Wikidata.
+
+These five results are strong evidence, but each concerns its own mechanism. None of them is a
+lower bound on BWT inversion. An earlier version of this update overstated them. It claimed a
+one-shot construction "can only win by making each dependent read cheaper, never by doing fewer
+reads". That conflates total work with dependent-read depth. Touching every row does not mean
+walking every row through a chain of successors: pointer jumping and parallel list ranking touch
+everything with logarithmic depth. Proposition 8 holds only for consecutive successor queries.
+
+What the counts do establish is narrower. The held-out set is the 116 held-out Wikidata blocks,
+104.4 MB of output:
+- **Open's baseline.** Open finishes the decode in 13.53M edges, each one dependent load emitting
+  about 7.7 bytes.
+- **The wavefront constructor.** It spent 13.56M pair moves and 23.57M single-byte spelling steps,
+  about 37M dependent steps, before emitting anything. That is roughly 2.7× Open, in line with the
+  measured 2.46–3.00×.
+- **The top-3-gram constructors.** They ended at 2.99–3.15× Open with construction and emission
+  paid, despite a 3.6–4× faster consumer.
+
+These constructors lost on **total work**, not on depth.
+
+Leads 1–7 below therefore change rank. **No new constructor variant is admissible without first
+answering lead 0.** Lead 1 is unchanged: record the constructors honestly.
+
+0. **The computational barrier, stated precisely (P; Codex, Claude).** This is an investigation,
+   not a presumed impossibility. For any proposed way of turning the block into ordered output,
+   account separately for:
+   - total work;
+   - span (dependent-read depth);
+   - memory traffic;
+   - temporary storage;
+   - output assembly;
+   - marginal upstream cost (Huffman, MTF and RLE2 decoding are paid anyway).
+
+   Baselines:
+   - Open's 13.53M edges on the held-out set.
+   - The shipped four-lane walk already takes its starting rows for free: sixteen marked rows,
+     chosen by order statistics.
+   - It keeps output in pieces instead of stitching it, so per-core memory-level parallelism is
+     currently limited by neither starting rows nor output positions.
+   - Many-block files supply parallelism across cores, so in the multi-block regime work and
+     memory traffic are the quantities that bind. Span matters only for keeping one core's loads
+     overlapped. Establish which quantity binds on the i9 rather than assuming it.
+
+   Prove obstructions where they exist, in models that admit parallel reads and preprocessing. Do
+   not choose a model that excludes the constructions we hope to find. **Pre-screen:** any new
+   acquisition design states its expected work and traffic against Open's edges on paper, before
+   it is implemented.
+
+   Ways around the barrier:
+   1. Fusion with upstream decoding.
+   2. Structure reused across blocks. Any such census must beat an unrelated-block control. The
+      15 November Rauzy-window census
+      ([cross-block](../monodromy/2026-11-15-cross-block.md)) found the previous block no better
+      than one half the file away (median coverage 0.337 against 0.336). It does not close other
+      reuse mechanisms.
+   3. More independent loads in flight per core. Starting points are already free, so first
+      identify what actually limits the lane count.
+   4. **Evaluating the ordered output without materialising the intermediate structure.** Examples:
+      emit each return word while spelling it, then order the fragments; or solve a system of
+      equations over output fragments. This is the original ambition. The construct/evaluate
+      distinction studied in species-calculus is the relevant mathematics.
+
+   Sparse synchronisation certificates (cheap starting rows with their output positions) are the
+   weak form of the clock question. Before pursuing them, say which of the six quantities above
+   they reduce, given that starting rows are already free and output stays in pieces.
+0r. **Residual first (owner-approved, 18:49; the centre of lead 0).** The object of study is
+   the work that remains in the best existing decoder, not the BWT and not any chosen
+   representation.
+
+   The evidence
+   ([open-selective-contraction RESULTS.md](../../../research/composition-probes/open-selective-contraction/RESULTS.md)):
+   - On held-out Wikidata, 62.7% of Open's 13.53M visits (8.49M) lie in the 17.0% of bytes that
+     occur once (U_1). Those are unique entity IDs and rare literals, at 2.09 bytes per visit,
+     against 17.20 in reused regions.
+   - Reuse-gated trigram contraction with Open fallback has a scoped ideal floor of 0.812× Open's
+     visits, before acquisition is paid.
+   - The derived-BWT work, like most of this campaign, studied the repetitive 83% that Open
+     already handles cheaply.
+
+   Rules for this lead:
+   - **Measure displaced work.** Measure every construction by the Open edges it actually
+     displaces, with their cost, not by LF steps or represented bytes. A macro-edge replacing k
+     Open edges saves at most k − 1 visits, and its acquisition, traffic and emission must fit
+     inside that saving.
+   - **Keep three minima apart:** the representation minimum, the evaluation minimum and the
+     acquisition-inclusive minimum. Only the last decides the decoder.
+   - **Use an oracle ceiling.** For a stated family of admissible macro-operations, find the
+     minimum-cost partition of the known Open traversal. The oracle's knowledge of the traversal
+     is never credited to a real constructor.
+   - **First cheap census:** is Open already at the run floor inside U_1, with visits about equal
+     to the L-runs there? If it is, only non-run structure (arithmetic or algebraic generation)
+     can displace residual edges. A run-count bound is then exactly the thing to beat, not a
+     universal minimum.
+   - **Prior negatives on this residual.** The numeric rank-chart induction (0/60 cells) and the
+     context-clock grammars (0/6; the GUID phase was certified but gave no transport) attacked the
+     same material and stopped. A new attack states how it differs from both.
+   - **The speed budget.** Idealised latency-limited throughput is R = p q b / l. With 10 workers,
+     3.15 effective lanes and 15 ns, 10 GB/s needs b ≈ 4.8 bytes per load if traversal had the
+     whole budget, and about 9.5 at half. Open's held-out average is 7.7. Establish p, q, l,
+     traffic, instructions and stage occupancy at full concurrency on the i9. Also fix the corpus
+     the target refers to, and whether bytes are counted before or after RLE1.
+   - **Sparse synchronisation certificates are withdrawn as a primary objective.** Sampled anchors
+     already give 3.153 of 4 effective lanes at sixteen points and captured 97–100% of the free
+     oracle's cold gain. Certificates return only if they remove substantial traffic or generate
+     fragments without traversal.
+
+0b. **Fusion, priced marginally (C; Claude, Antigravity).** Price escape 1 before building a
+   consumer: the marginal cost of emitting derived-column run data, or output fragments, from the
+   existing RLE2 pass, under a frozen gate against the shipped scanner.
+
 ## mibz2
 
 Home programmes: `permutation-constructor-golf` (C), `permutation-product-discovery` (P),
@@ -160,3 +281,6 @@ Home programmes: `fascicle-inventory`, `reproduce-and-verify`, `open-questions`.
 - Code-only RLE constructor is STOP.
 - Unchecked wavelet-matrix rank/select fails the routing gate.
 - VM wall timing for the U10 attribution is VOID; the instruction-count attribution stands.
+- Depth-one storage (lead 5) is priced: the all-letter pair is 2.4 n bytes, dominated by `L`; one
+  letter's column beats per-context routing tables only at 16 contexts
+  ([receipt](../../../frontier/atlas/products/2026-12-06-depth-one-interval-tree-storage.md)).
