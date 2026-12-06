@@ -9,5 +9,5 @@ mechanisms = ["derived-text-composition-acquisition"]
 programmes = ["permutation-product-discovery"]
 question = "Lead 4: D_v∘D_w = D_{η(v)w}. On held-out Wikidata blocks, what does it cost (byte touches, time, memory) to build the derived text D_w for a frequent short context w from L, and then to derive a deeper context's column inside D_w, against building the deeper column directly from L? Is per-level acquisition cost geometric in derived-text length, so a composition tree acquires deep columns for less than direct construction?"
 base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
-released = false
+released = true
 checkpoint = "research/derived-acquisition-by-composition"
