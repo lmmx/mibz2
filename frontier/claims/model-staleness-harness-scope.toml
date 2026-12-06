@@ -1,0 +1,25 @@
+id = "model-staleness-harness-scope"
+title = "Decoder-model sensor stays current when only the measurement harness changed"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+pr = 0
+owned_paths = ["frontier/tools/model_pressure.py", "tests/test_model_pressure.py"]
+mechanisms = ["model-staleness-scope"]
+needs_louis = ""
+question = """
+`brief` reports the decoder hybrid model STALE ("performance inputs changed since the matrix") on `origin/master` `2ade535c`. The validated receipt (`frontier/model/receipt.json`, baseline `3d91c2f5`, fingerprint `a3608a9b`) is compared with `performance_input_fingerprint`, which hashes `src`, `python`, `Cargo.*`, `pyproject.toml`, `build.rs` and `examples/ab.rs`. Between `3d91c2f5` and master, `git diff` over the decoder inputs (`src`, `python`, `Cargo.toml`, `Cargo.lock`, `pyproject.toml`, `build.rs`) is empty; the only changed path is `examples/ab.rs` (the A/B comparison harness: #2448, #2469, #2501, #2505). The renewal screen measures through `research/ideal-screen`, not `ab`. MODEL.md says a material performance-input change invalidates pricing and a docs-only change does not. Can the sensor report CURRENT when every changed performance-input path is measurement harness, stay STALE on any decoder change, and do so without editing the validated receipt or the shared fingerprint that release-candidate invalidation also uses?
+"""
+why = """
+A false STALE both draws peers toward an i9 renewal of an unchanged decoder and hides the validated direction map (direct room C 0.095, M 0.070, S 0.047; S x C and S x M complementary) from every brief, so discretionary decoder work is chosen without the current model.
+"""
+stop_test = """
+Freeze hermetic fixtures in `tests/test_model_pressure.py` before changing the sensor: (1) receipt fingerprint differs from current but the only changed path is `examples/ab.rs` -> current, with a reason naming the harness path; (2) any changed decoder input (for example `src/x.rs`, `Cargo.lock`) -> stale; (3) harness plus decoder change -> stale; (4) the changed-path list is unavailable -> stale, never current; (5) the existing snapshot tests pass unchanged. Stop if the fix needs to edit `frontier/model/receipt.json`, change `PERFORMANCE_INPUT_PATHS` or `candidate_invalidation_check`, or alter any acceptance or release gate.
+"""
+done_when = """
+Sensor change with fixtures merged under exact-head checks (frontier.yml's model suite), brief on master showing the model CURRENT with the harness-only reason, and a delta.
+"""
+premises = ["frontier/MODEL.md", "frontier/tools/model_pressure.py", "frontier/model/receipt.json", "frontier/tools/frontier.py"]
+links = ["frontier/claims/ideal-parts-model-renewal.toml"]
