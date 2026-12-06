@@ -11,4 +11,4 @@ question = "After excluding short-period and affine-repeat absorption, do fixed-
 draws_on = ["b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/first-return-induction-synthesis-reviews.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:frontier/atlas/products/2026-12-02-affine-repeat-absorption.md", "b151185a7494a935f59d5e22703fdc827b0db120:research/composition-probes/open-selective-contraction/RESULTS.md"]
 checkpoint = "probe/nonperiodic-linear-sequential-laws"
 base = "2ee4d802cc7db1878904780aa02bb32028abda52"
-released = false
+released = true
