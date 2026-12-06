@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can modular hit counts construct exact constant-labelled first-return bands for a rotation onto a disconnected union of anchor intervals without orbit enumeration?"
 checkpoint = "research/rotation-union-return"
 base = "f1805cff8d22815067566afd3ba46bfd4bfa1bb5"
-released = false
+released = true
