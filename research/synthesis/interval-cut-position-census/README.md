@@ -83,3 +83,20 @@ Four active hours in this session, local CPU only. No timing runs, no workstatio
 C1 found that the nested residual is **not** the direct residual $D_{I_2}$ as a token column. Rows, residual LF, transported mark and flattened bytes agree. However, nested exit names can split a run that direct induction keeps whole, because two different sequences of level-1 tokens can spell the same bytes. Among 1,837,518 small nested pairs, 45,086 had a strictly finer nested partition, and the nested partition always refines the direct one. The nested producer therefore delivers the finer column. Merging names would require comparing flattened spellings, which is extra work not counted here. Section 3's nested $\Delta_{\text{nest}}$ is accordingly amended to $V_0-V(\text{nested-named }D_{I_2})$. This is conservative. The C1 nested check becomes "partition refines direct; LF, mark and second-level strip visits equal". Everything else is unchanged.
 
 <!-- RESULTS APPENDED BELOW THE FROZEN PROTOCOL -->
+
+## Selection on training (committed before any held-out block was read for a cut)
+
+Run with `cut_census census COLS/train 117 train` and `select.py`. The raw rows are in `data/census-train.tsv.xz`; the uncompressed TSV has SHA-256 `5964ecdf61f07d7b7f36c19cdb2064b14394d00adcc8ae8bbe55995d4a83b8b5`. The full table and Pareto frontier are in `data/selection-train.txt`. C3, the audit of every candidate on training blocks 0, 58 and 116 against the scalar reference, found 7,290 comparisons and 0 mismatches.
+
+Training baseline: 117 blocks, 105,298,817 bytes, Open $\sum V_0$ = 13,042,101.
+
+| Rule | Displaced $\sum\Delta$ | of $V_0$ | Strip visits $\sum S$ | $S/\Delta$ |
+|---|---:|---:|---:|---:|
+| **chosen: `fixed:GF:1:4`**, keep $[\approx n/16,\approx 4n/16)$ bucket-snapped | **9,306,075** | 0.714 | **8,641,318** | 0.929 |
+| `fixed:G:0:4`, keep the lowest quarter of rows | 9,022,066 | 0.692 | 7,770,121 | 0.861 |
+| #2597's half cut `fixed:G:8:16` (reference) | 9,137,153 | 0.701 | 13,782,468 | 1.508 |
+| the other half `fixed:G:0:8` | 2,122,345 | 0.163 | 1,288,846 | 0.607 |
+| best nested chain on the frontier, `nest:5:9` | 9,636,870 | 0.739 | 11,640,544 | 1.208 |
+| per-block oracle envelope (non-deployable) | 9,466,242 | 0.726 | 9,008,603 | 0.952 |
+
+**CHOSEN RULE: `fixed:GF:1:4`.** No proxy-score rule and no nested chain reached the admissible frontier near this displacement.
