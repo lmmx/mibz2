@@ -1,0 +1,13 @@
+run1 baseline WARM: ctrl4 spread 1.0012 VALID | C+E med ctrl4 112.25 v4d 244.08 w5 336.63 | w5/v4d 1.3792 paired w5<v4d 0/7 | w5/ctrl4 2.9989 v4d/ctrl4 2.1744 | w5 disc 24.18 tbl 31.29 prop 267.44 E 13.69 (v4d E 11.54, ctrl4 E 53.27)
+run2 baseline WARM: ctrl4 spread 1.0014 VALID | C+E med ctrl4 111.99 v4d 244.36 w5 337.34 | w5/v4d 1.3805 paired w5<v4d 0/7 | w5/ctrl4 3.0124 v4d/ctrl4 2.1821 | w5 disc 24.18 tbl 31.25 prop 268.28 E 13.58 (v4d E 11.67, ctrl4 E 53.10)
+cell baseline WARM: run1 a=no b=no
+run1 baseline EVICT64: ctrl4 spread 1.0025 VALID | C+E med ctrl4 112.35 v4d 244.16 w5 336.62 | w5/v4d 1.3787 paired w5<v4d 0/7 | w5/ctrl4 2.9961 v4d/ctrl4 2.1731 | w5 disc 24.20 tbl 31.29 prop 267.36 E 13.69 (v4d E 11.54, ctrl4 E 53.33)
+run2 baseline EVICT64: ctrl4 spread 1.0080 VALID | C+E med ctrl4 112.14 v4d 244.57 w5 337.39 | w5/v4d 1.3795 paired w5<v4d 0/7 | w5/ctrl4 3.0087 v4d/ctrl4 2.1810 | w5 disc 24.17 tbl 31.27 prop 268.33 E 13.59 (v4d E 11.68, ctrl4 E 53.14)
+cell baseline EVICT64: run1 a=no b=no
+run1 native WARM: ctrl4 spread 1.0053 VALID | C+E med ctrl4 113.02 v4d 242.88 w5 278.55 | w5/v4d 1.1469 paired w5<v4d 0/7 | w5/ctrl4 2.4646 v4d/ctrl4 2.1489 | w5 disc 24.15 tbl 27.56 prop 213.61 E 13.21 (v4d E 11.19, ctrl4 E 55.40)
+run2 native WARM: ctrl4 spread 1.0026 VALID | C+E med ctrl4 113.21 v4d 242.94 w5 278.07 | w5/v4d 1.1446 paired w5<v4d 0/7 | w5/ctrl4 2.4561 v4d/ctrl4 2.1458 | w5 disc 24.17 tbl 27.56 prop 212.90 E 13.37 (v4d E 11.41, ctrl4 E 55.48)
+cell native WARM: run1 a=no b=no
+run1 native EVICT64: ctrl4 spread 1.0026 VALID | C+E med ctrl4 113.11 v4d 243.13 w5 278.66 | w5/v4d 1.1461 paired w5<v4d 0/7 | w5/ctrl4 2.4637 v4d/ctrl4 2.1495 | w5 disc 24.16 tbl 27.57 prop 213.63 E 13.23 (v4d E 11.22, ctrl4 E 55.38)
+run2 native EVICT64: ctrl4 spread 1.0090 VALID | C+E med ctrl4 113.28 v4d 242.88 w5 277.90 | w5/v4d 1.1442 paired w5<v4d 0/7 | w5/ctrl4 2.4532 v4d/ctrl4 2.1440 | w5 disc 24.18 tbl 27.55 prop 212.79 E 13.37 (v4d E 11.39, ctrl4 E 55.46)
+cell native EVICT64: run1 a=no b=no
+OUTCOME STOP: valid cells 4/4; w5/v4d 1.146-1.379; w5/ctrl_open_fwd_4lane 2.464-2.999
