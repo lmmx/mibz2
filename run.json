@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 12,
   "attempts": 0,
   "blocked": null,
   "custodian": "3c187559f5ee07ed",
   "custody_deadline": "2026-12-06T20:34:39Z",
   "mode": "swarm",
-  "reason": "Pref swarm, owner bound 12; shared soft preference: clearing the integration and incident backlog (PR obstructions, then unreviewed incidents, then stale run records). 12 created 18:35Z, 7 started, 5 start-refused for the account concurrency limit (peers 8-12, never ran, no work, natively archived); stopped launching, no refill or successor. Native archives=5 (refused starts); verified terminal retirements=0; outstanding custody=7. Custody bound 20:34Z.",
+  "reason": "Pref swarm, owner bound 12; shared soft preference: clearing the integration and incident backlog. Requested 12, created 12, started 7, 5 start-refused for the account concurrency limit (peers 8-12; no work, archived); no refill or successor. All 7 running peers completed and archived with unpushed_work false and holds released or none. Native archives=12; verified terminal retirements=0; outstanding custody=0. Results: PR #2495 merged (4d76dafbedc4); about 36 incident reports dispositioned or receipted (peer 5 reports unreviewed 35 to 9; 18 protocol/tool reports left for judgement); PR #2326 unmerged (cancelled mirror job; classifier fix waits on pressure_relief.py lock); CODE RED PR obstructions remain (20); 5 stale run records not closed, since other custodians own them and some have unreleased leases; closure was denied to a peer by its permission classifier.",
   "requested": 12,
   "started": 7,
   "started_at": "2026-12-06T18:34:39Z",
-  "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-12-06T18:35:46Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T19:11:51Z"
 }
