@@ -58,6 +58,7 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "A smaller block sort inside the shortcut table" = "blog/2026-12-06-a-smaller-block-sort-inside-the-shortcut-table.md" },
     { "From independence to encounter" = "blog/2026-12-04-from-independence-to-encounter.md" },
     { "Physical experimentation and research autonomy" = "blog/2026-12-03-physical-experimentation-and-research-autonomy.md" },
     { "Cutting repetitive text at its commonest three bytes" = "blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md" },
@@ -318,6 +319,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-06-a-smaller-block-sort-inside-the-shortcut-table.md" = "Cutting text at every occurrence of a repeated string yields a smaller block sort of its own, whose runs let a single stored jump stand for several." },
   { "blog/2026-12-04-from-independence-to-encounter.md" = "Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming." },
   { "blog/2026-12-03-physical-experimentation-and-research-autonomy.md" = "Sharing one desktop machine in fair batches lets independent agents test ideas on real hardware as they build, turning a late gate into a shared instrument." },
   { "blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md" = "Jumping between occurrences of a block's commonest three-byte string spells repetitive data as fast as a grammar-built shortcut table, with no grammar to build." },

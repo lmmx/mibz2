@@ -1,0 +1,39 @@
+id = "derived-bwt-routing"
+title = "A smaller block sort inside the shortcut table"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+news_kind = "discovery"
+news = "Cutting a block's text before every occurrence of a repeated string turns the rows that begin with it, the jumps between them and the words they spell into the Burrows–Wheeler transform of the shorter text of words, so a shortcut table's jump targets follow from its word labels; the runs of that derived column, never more than the block's own, let one stored shift stand for about four anchors, halving the table's jump bytes on held-out Wikidata, faster cold and slower warm than explicit targets on a prebuilt VM measurement."
+evidence = [
+  "frontier/atlas/products/2026-12-06-derived-column-routing.md",
+  "frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md",
+  "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/context-sections-derived-bwt-experiment.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md",
+]
+post = "docs/site/blog/2026-12-06-a-smaller-block-sort-inside-the-shortcut-table.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+question = """
+One discovery post for outside readers on the derived-BWT theorem and its first use: the content-chosen anchor rows, jumps and words are the BWT of the derived text; one stored shift per derived run halves the trigram table's routing bytes (prebuilt, VM), with the wavelet-matrix layouts' failure explained; the chain theorem bounding and naming the derived runs; composition, partial-word children and bzip2's conventions; and the stopped first constructor. Follow-on to the k-gram return-map post.
+"""
+why = """
+The derived-BWT theorem and the routing pass were the only demonstrated research findings of 6 December without blog coverage; the k-gram post's readers had no account of why the table can drop its stored targets.
+"""
+stop_test = """
+Outside-reader prose with no claim ids, PR numbers, hashes or code-formatted numbers in the body; every figure traced to the receipts; strict build, check_site.py, check_render.py, check_prose.py and frontier.py check clean. A post-publication independent source-check may revise it.
+"""
+done_when = """
+Published on master with social card, index card, navigation and llms.txt entries.
+"""
+links = [
+  "docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md",
+  "docs/site/blog/2026-11-19-open-returns.md",
+]

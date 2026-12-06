@@ -482,6 +482,13 @@
     "section": " · Research blog",
     "title": "From independence to encounter"
   },
+  "assets/social/blog-2026-12-06-a-smaller-block-sort-inside-the-shortcut-table.png": {
+    "description": "Cutting text at every occurrence of a repeated string yields a smaller block sort of its own, whose runs let a single stored jump stand for several.",
+    "foot": "lmmx.github.io/mibz2 · 6 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "A smaller block sort inside the shortcut table"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
