@@ -5,11 +5,11 @@
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "Owner pref swarm bound 8 reached; no refill. Shared preference: derived-BWT campaign leads 1, 4, 5, 8, 9 (docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md), acquisition first. Requested 8, started 8, refused 0. Native archives 0; outstanding custody 8; five-minute wakeup armed.",
+  "reason": "18:27Z check: all 8 peers running, none terminal; nothing to archive. Shared preference: derived-BWT campaign leads 1, 4, 5, 8, 9, acquisition first. Native archives 0; outstanding custody 8; next five-minute wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
   "unarchived": 8,
-  "updated_at": "2026-12-06T18:21:30Z"
+  "updated_at": "2026-12-06T18:27:32Z"
 }
