@@ -5,11 +5,11 @@
   "custodian": "fad4b395f20049d9",
   "custody_deadline": "2026-12-06T19:18:21Z",
   "mode": "swarm",
-  "reason": "17:48Z check: both peers running. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
+  "reason": "17:54Z check: both peers running (one has PR #2576 open). native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T17:18:21Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T17:48:33Z"
+  "updated_at": "2026-12-06T17:54:47Z"
 }
