@@ -5,11 +5,11 @@
   "custodian": "fad4b395f20049d9",
   "custody_deadline": "2026-12-06T19:18:21Z",
   "mode": "swarm",
-  "reason": "18:30Z check: peer A completed its i9 run (STOP: wavefront 1.15-1.38x v4d, 2.5-3.0x Open, exact 116/116); readback PR #2582 awaiting CI, hold still live. Peer B unpushed_work false, hold live pending readback of its unqueued #2576 run. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
+  "reason": "18:36Z check: peer A idle awaiting CI on readback PR #2582 (open), hold live. Peer B unpushed_work false, hold live pending readback of unqueued #2576 run. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T17:18:21Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T18:30:53Z"
+  "updated_at": "2026-12-06T18:36:47Z"
 }
