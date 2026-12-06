@@ -107,3 +107,20 @@ a second wavefront for C′'s boundaries. Factoring saves nothing at `K = 1` in 
 registered exclusion holds on data, and #2568's own `E_sub` (`0.9467×`) is the matching figure.
 Multi-context amortisation (`K ≥ 2`) remains the only factoring route and needs a multi-context
 product.
+
+## Local recipe run (held-out, this VM; descriptive, decides nothing)
+
+`physical.sh` at `4e18bdd1` end to end (`data/local_vm_recipe/`: corpus SHA checked, `exact5` both
+builds exact 116/116, both runs, `score5.py`). During part of it a train-split A/B of an
+abandoned staging-buffer variant ran on another core, so these cells also carry that contention.
+
+| build, cell | run 1 `w5/v4d` (paired lower) | run 2 `w5/v4d` | `w5/Open` | control spread run 1 / 2 |
+|---|---:|---:|---:|---|
+| baseline WARM | 1.177 (1/7) | 0.995 (3/7) | 2.54–3.43 | VOID / VOID |
+| baseline EVICT64 | 1.067 (2/7) | 1.129 (1/7) | 2.68–3.19 | VOID / VOID |
+| native WARM | **0.859 (6/7)** | 0.970 (5/7) | 2.30–2.50 | **1.15 VALID** / VOID |
+| native EVICT64 | 0.878 (4/7) | 0.838 (5/7) | 2.29–2.46 | VOID / VOID |
+
+Scored as the registration would: `UNDECIDED` (one valid cell). The native build runs `w5` at
+`0.84–0.97×` `v4d`; the baseline build at `1.00–1.18×`. Open parity fails by `2.3–3.2×` in
+every cell. The i9 run decides.
