@@ -4,12 +4,12 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "blocked"
+status = "open"
 pr = 0
 recipe = "bench-column-direct-transfer"
 owned_paths = [".just/bench.just", "bench/column-direct-transfer/", "docs/journal/2026-12-03-column-direct-transfer/", "bench/workstation-queue.txt"]
 mechanisms = ["column-direct-physical-transfer", "workstation-queue"]
-needs_louis = "Recover the existing failed attempt, without rerunning: inspect /home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-column-direct-transfer-20261203T112340Z.log on the workstation and publish its retained target/column-direct-transfer/run-*.tar.gz using WORKSTATION_ATTEMPT=bench-column-direct-transfer/20261203T112345Z-64702ceea98c just submit-bundle <exact existing tarball>. If no bundle exists, preserve the console and exact failure cause. Remote ended receipt 581f6c03 records exit 1 at 11:31:50Z; origin/evidence has no bundle or evidence receipt at d5d4dd62. Only workstation-local files can settle this; no new benchmark, retag or budget is requested. Clear this blocker after the retained evidence is accessible and resume the existing exact-pin read-physical continuation."
+needs_louis = ""
 question = """
 Does #2384's A1_stream_fix ColumnDirect bailout retain a primary elapsed wall gain
 against matched C0_v2b on physical i9 at 1/4/8/12 workers? Use the paid multistream
