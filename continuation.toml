@@ -1,0 +1,11 @@
+action = "read-physical"
+by = "claude-code"
+claim = "dense-anchor-crossover"
+critical = false
+declared_at = 1796576247
+dep = "evidence:bench-dense-anchor-crossover@1bed2f389ab0af1b38ea51362e5dea357ea3abb0"
+independent = false
+key = "dense-anchor-crossover--read-physical"
+next = "verify bundle SHA-256 at its evidence commit, score crossover.json under docs/journal/2026-12-03-dense-anchor-crossover.md (full curve, INVALID cells, effective workers) and record whether a minimal guarded production port is justified"
+priority = 1
+state = "waiting"
