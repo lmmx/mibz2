@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "81ed22e7177b1986",
   "custody_deadline": "2026-12-07T00:06:02Z",
   "mode": "swarm",
-  "reason": "pref swarm 3 (owner bound 3), preference: decoder-composition engineering with physical validation: U10 one-thread port and A6b port (#2592). 22:48Z: third peer running (U10 one-thread port; Stage 1b rule frozen, preparing handoff/record PR). native archives=2; verified terminal retirements=0; outstanding custody=1. Next check ~22:54Z; custody deadline 2026-12-07T00:06Z; no refill.",
+  "reason": "pref swarm 3 (owner bound 3), preference: decoder-composition engineering with physical validation: U10 one-thread port and A6b port (#2592). Stopped 22:58Z, all accounted for. native archives=3; verified terminal retirements=0; outstanding custody=0. Outcomes: C6 review of #2592 pushed (head 71241b0b, claim admission waits on 12/12 open-claim cap); read-only second check of #2592 + note PR #2601 merged c1404883, incident 2026-12-06T221321Z-af2738 (draft-PR claim deadlock); U10 one-thread port record merged (#2604, #2610), ready pin bench/u10-one-thread-port d478e888 registered, peer's PR open refused (incident 2026-12-06T224526Z-72c0a9, #2612) and completed by custody as PR #2614 at d478e888 (receipt published). All holds released. No refill, no wakeup outstanding.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-06T22:06:02Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T22:48:35Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T22:55:29Z"
 }
