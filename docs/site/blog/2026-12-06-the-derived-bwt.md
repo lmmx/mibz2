@@ -48,9 +48,8 @@ destinations in four need not be stored at all.
 A table that stores one entry per run instead of one per anchor uses 48% fewer bytes for its
 jumps. Measured on the same blocks and the same small cloud machine, it spelled the text 4% to
 7% *faster* than the four-byte table when the caches started cold, and 17% to 21% slower when
-they started warm, inside the limit we had fixed before the run. A second theorem names
-exactly which rows begin a run: they are the original column's own run boundaries whose
-paths, traced through the transform, first enter the anchor rows. None of this is yet a
+they started warm, inside the limit we had fixed before the run. A second theorem says exactly where the bands begin, in terms of the runs of the original
+block's stored column, and gives no shortcut to finding them. None of this is yet a
 faster decoder. The tables were built offline and timed alone; building one and then using
 it still takes more than twice as long as the shipped decoder's own walk, and the derived runs
 do not make building cheaper.
@@ -65,7 +64,7 @@ runs turn into savings. [Section 4](#4-does-it-pay-on-real-blocks) gives the mea
 
 The earlier post's toy example is the thirteen bytes *bananabandana*, cut just before every
 occurrence of the two-letter string *an*. bzip2 sorts the text's thirteen rotations into
-rows, and the four rotations that begin with *an* sit next to each other, in rows 2 to 5,
+rows, numbered from 0, and the four rotations that begin with *an* sit next to each other, in rows 2 to 5,
 because sorting puts everything that starts alike together. Those are the anchors.
 
 Treat the text as a cycle, as bzip2's transform does, and the cuts split it into four
@@ -83,7 +82,7 @@ one.
 
 <figure class="bf-fig">
 <p class="bf-title">The anchors of bananabandana are the sorted rotations of the derived text BACA</p>
-<svg viewBox="0 0 720 360" role="img" aria-label="Left: rows 2 to 5 of the sorted rotations of bananabandana, which begin with an. Middle: the same four rows written as rotations of the derived text over the words A = anab, B = an, C = and: ABAC, ACAB, BACA, CABA. Each row's first derived letter is the word it spells next. Right: where each row jumps. Rows 2 and 3 both spell A and jump to rows 4 and 5, side by side, one band. Row 4 spells B and jumps to row 3. Row 5 spells C and jumps to row 2. Four anchors need three bands."><text class="bf-t-strong" x="20" y="28">Anchor rows (begin with “an”)</text><text class="bf-t-strong" x="300" y="28">As derived rotations</text><text class="bf-t-strong" x="500" y="28">Spell, then jump</text><rect class="bf-cell-hi" x="16" y="52" width="250" height="68" rx="4"/><text class="bf-ts" x="26" y="74">2  anab·an·anab·and</text><text class="bf-ts" x="26" y="108">3  anab·and·an·anab</text><rect class="bf-card" x="16" y="128" width="250" height="34" rx="4"/><text class="bf-ts" x="26" y="150">4  an·anab·and·anab</text><rect class="bf-card" x="16" y="170" width="250" height="34" rx="4"/><text class="bf-ts" x="26" y="192">5  and·anab·an·anab</text><text class="bf-t" x="300" y="74"><tspan class="bf-t-strong">A</tspan>BAC</text><text class="bf-t" x="300" y="108"><tspan class="bf-t-strong">A</tspan>CAB</text><text class="bf-t" x="300" y="150"><tspan class="bf-t-strong">B</tspan>ACA</text><text class="bf-t" x="300" y="192"><tspan class="bf-t-strong">C</tspan>ABA</text><text class="bf-ts" x="500" y="74">row 2: spell anab → 4</text><text class="bf-ts" x="500" y="108">row 3: spell anab → 5</text><text class="bf-ts" x="500" y="150">row 4: spell an → 3</text><text class="bf-ts" x="500" y="192">row 5: spell and → 2</text><text class="bf-ttiny" x="500" y="126">rows 2, 3 → 4, 5: one band, each moved down two</text><line class="bf-rule" x1="20" y1="226" x2="700" y2="226"/><text class="bf-t-strong" x="20" y="252">Word names, in the order of each word followed by “an”</text><text class="bf-ts" x="20" y="276">A = anab (anaban) · B = an (anan) · C = and (andan)</text><text class="bf-t-strong" x="20" y="310">Derived text BACA · its last column, rows 2–5: C B A A</text><text class="bf-ts" x="20" y="334">Three runs over four anchors: the two A rows move together, so one entry covers both.</text></svg>
+<svg viewBox="0 0 720 360" role="img" aria-label="Left: rows 2 to 5 of the sorted rotations of bananabandana, which begin with an. Middle: the same four rows written as rotations of the derived text over the words A = anab, B = an, C = and: ABAC, ACAB, BACA, CABA. Each row's first derived letter is the word it spells next. Right: where each row jumps. Rows 2 and 3 both spell A and jump to rows 4 and 5, side by side, one band. Row 4 spells B and jumps to row 3. Row 5 spells C and jumps to row 2. Four anchors need three bands."><text class="bf-t-strong" x="20" y="28">Anchor rows (begin with “an”)</text><text class="bf-t-strong" x="300" y="28">As derived rotations</text><text class="bf-t-strong" x="500" y="28">Spell, then jump</text><rect class="bf-cell-hi" x="16" y="52" width="250" height="68" rx="4"/><text class="bf-ts" x="26" y="74">2  anab·an·anab·and</text><text class="bf-ts" x="26" y="108">3  anab·and·an·anab</text><rect class="bf-card" x="16" y="128" width="250" height="34" rx="4"/><text class="bf-ts" x="26" y="150">4  an·anab·and·anab</text><rect class="bf-card" x="16" y="170" width="250" height="34" rx="4"/><text class="bf-ts" x="26" y="192">5  and·anab·an·anab</text><text class="bf-t" x="300" y="74"><tspan class="bf-t-strong">A</tspan>BAC</text><text class="bf-t" x="300" y="108"><tspan class="bf-t-strong">A</tspan>CAB</text><text class="bf-t" x="300" y="150"><tspan class="bf-t-strong">B</tspan>ACA</text><text class="bf-t" x="300" y="192"><tspan class="bf-t-strong">C</tspan>ABA</text><text class="bf-ts" x="500" y="74">row 2: spell anab → 4</text><text class="bf-ts" x="500" y="108">row 3: spell anab → 5</text><text class="bf-ts" x="500" y="150">row 4: spell an → 3</text><text class="bf-ts" x="500" y="192">row 5: spell and → 2</text><text class="bf-ttiny" x="500" y="126">rows 2, 3 → 4, 5: one band, each moved down two</text><line class="bf-rule" x1="20" y1="226" x2="700" y2="226"/><text class="bf-t-strong" x="20" y="252">Word names, in the order of each word followed by “an”</text><text class="bf-ts" x="20" y="276">A = anab (anaban) · B = an (anan) · C = and (andan)</text><text class="bf-t-strong" x="20" y="310">Derived text BACA · its last column, rows 2–5: C B A A</text><text class="bf-ts" x="20" y="334">The A's are adjacent at rows 4, 5, so the two rows starting with A land there together.</text></svg>
 <figcaption>Conceptual example, worked by hand and checked by a short script. The highlighted rows share a word and jump to neighbouring rows, so a table that stores one entry per band needs three entries for four anchors.</figcaption>
 </figure>
 
@@ -96,9 +95,10 @@ one, on a text a quarter the length of the original in this toy, and about a thi
 of the length on the Wikidata blocks.
 
 The figure's last line gives the property this post is about. The **last column** of the
-derived transform, the letter just before each sorted rotation, is C, B, A, A. The two A's
-sit side by side, and the two rows that start with A jump to rows 4 and 5, next to each
-other and in the same order. One entry, "rows 2 and 3 spell *anab* and move down two rows",
+derived transform, the letter just before each sorted rotation, is C, B, A, A for rows 2 to
+5. The rows that start with A, rows 2 and 3, must jump to the rows whose last letter is A,
+because those are the rotations that word A precedes. Those two A's sit side by side, in rows
+4 and 5, so rows 2 and 3 land next to each other and in the same order. One entry, "rows 2 and 3 spell *anab* and move down two rows",
 replaces two.
 
 ## 2. Why is it a BWT?
@@ -113,17 +113,21 @@ $r_i w$. Write $D$ for the derived text over these words. Then:
 2. the first return of the walk to those rows is the inverse transform's step on $D$;
 3. the word spelled along the way is the derived letter at that row.
 
+The order of the words is the one subtle choice. In the toy, *an* alone sorts before
+*anab*, yet the toy names *anab* A and *an* B, because *anaban* sorts before *anan*. Each word
+is compared together with the *an* that follows it, since that is what the rotations
+actually contain.
+
 The proof turns on one observation. The extended words $r_i w$ form a **prefix code**: no
 one of them is the start of another. If $r w$ were a proper prefix of $r' w$, the string $w$
-would occur inside $r' w$ before its end, and $r'$ would have stopped there. So when two
-anchor rotations begin with different words, their comparison is settled inside the shorter
-word followed by $w$, letter for letter in the original text, which is exactly how the two
-derived rotations compare under the order chosen for the words. When they begin with the same
-word, both rotations continue with the next word, and the argument repeats. The order of the
-anchor rows is therefore the order of the derived rotations. The jumps follow, because moving
-one word along the text is moving one letter along the derived text. That is why the toy
-named *anab* A and *an* B: *anaban* sorts before *anan*, even though *an* alone would sort
-before *anab*.
+would occur inside $r' w$ before its end, and $r'$ would have stopped there. Now take two
+anchor rotations that begin with different words. Because neither extended word is a prefix
+of the other, they differ at some letter inside the shorter one. That letter decides the
+comparison of the two rotations, and it is the same letter that decides the comparison of the
+two extended words, which is how the derived letters were ordered. When the two rotations
+begin with the same word, both continue with the next word, and the argument repeats. The
+order of the anchor rows is therefore the order of the derived rotations. The jumps follow,
+because moving one word along the text is moving one letter along the derived text.
 
 <aside class="il-gloss" markdown>
 
@@ -157,9 +161,10 @@ exactly when those occurrences form a run.
 In the derived BWT the letters are whole words, so a run means a set of adjacent anchors that
 spell the same word and jump to adjacent anchors. We call each such set a **band**. A table
 can store one entry per band, holding the word and the shift, and nothing per anchor except a
-way to find the anchor's band. In the experiment that way is one byte per anchor, numbering
-its band among the bands that start in its group of 256 anchors, plus a four-byte count of
-earlier bands for every group. Finding a jump takes two dependent memory reads: the group's
+way to find the anchor's band. That is a counting question, known in the literature on
+compressed indexes as a **rank** query: how many bands start at or before this anchor? In the
+experiment it is answered with one byte per anchor, numbering its band among the bands that
+start in its group of 256 anchors, plus a four-byte count of earlier bands for every group. Finding a jump takes two dependent memory reads: the group's
 count and the anchor's byte, which can be fetched together, then the band's entry.
 
 How much that saves depends on how clustered the derived column is, and that is an empirical
@@ -171,7 +176,7 @@ destination of their own.
 
 <figure class="bf-fig">
 <p class="bf-title">Bytes per anchor for the jump part of the table, 116 Wikidata blocks</p>
-<svg viewBox="0 0 720 240" role="img" aria-label="Horizontal bars of jump bytes per anchor. Four-byte packed table: 4.0 bytes, 11.3 MB. Bands with a byte per anchor: 2.06 bytes, 5.85 MB. Bands with a bit-packed index: 1.24 bytes, 3.50 MB. Wavelet matrix, binary: 2.28 bytes, 6.44 MB."><line class="bf-rule" x1="260" y1="34" x2="260" y2="196"/><text class="bf-t" x="250" y="56" text-anchor="end">Four bytes per anchor (control)</text><rect class="bf-card" x="260" y="40" width="380" height="24" rx="3"/><text class="bf-ts" x="648" y="57">11.3 MB</text><text class="bf-t-strong" x="250" y="96" text-anchor="end">Bands, a byte per anchor</text><rect class="bf-card-hi" x="260" y="80" width="196" height="24" rx="3"/><text class="bf-ts" x="464" y="97">5.85 MB · passed</text><text class="bf-t" x="250" y="136" text-anchor="end">Bands, bit-packed index</text><rect class="bf-slot" x="260" y="120" width="118" height="24" rx="3"/><text class="bf-ts" x="386" y="137">3.50 MB · slow warm</text><text class="bf-t" x="250" y="176" text-anchor="end">Wavelet matrix, no bands</text><rect class="bf-slot" x="260" y="160" width="216" height="24" rx="3"/><text class="bf-ts" x="484" y="177">6.44 MB · 41–101× slower</text><line class="bf-rule" x1="260" y1="208" x2="640" y2="208"/><text class="bf-ttiny" x="260" y="226">0</text><text class="bf-ttiny" x="450" y="226" text-anchor="middle">2 bytes</text><text class="bf-ttiny" x="640" y="226" text-anchor="middle">4 bytes per anchor</text></svg>
+<svg viewBox="0 0 720 240" role="img" aria-label="Horizontal bars of jump bytes per anchor. Four-byte packed table: 4.0 bytes, 11.3 MB. Bands with a byte per anchor: 2.06 bytes, 5.85 MB. Bands with a bit-packed index: 1.24 bytes, 3.50 MB. Wavelet matrix, binary: 2.28 bytes, 6.44 MB."><line class="bf-rule" x1="260" y1="34" x2="260" y2="196"/><text class="bf-t" x="250" y="56" text-anchor="end">Four bytes per anchor (control)</text><rect class="bf-card" x="260" y="40" width="380" height="24" rx="3"/><text class="bf-ts" x="648" y="57">11.3 MB</text><text class="bf-t-strong" x="250" y="96" text-anchor="end">Bands, a byte per anchor</text><rect class="bf-card-hi" x="260" y="80" width="196" height="24" rx="3"/><text class="bf-ts" x="464" y="97">5.85 MB · passed</text><text class="bf-t" x="250" y="136" text-anchor="end">Bands, bit-packed index</text><rect class="bf-slot" x="260" y="120" width="118" height="24" rx="3"/><text class="bf-ts" x="386" y="137">3.50 MB · slow warm</text><text class="bf-t" x="250" y="176" text-anchor="end">Wavelet matrix (binary), no bands</text><rect class="bf-slot" x="260" y="160" width="216" height="24" rx="3"/><text class="bf-ts" x="484" y="177">6.44 MB · 41–101× slower</text><line class="bf-rule" x1="260" y1="208" x2="640" y2="208"/><text class="bf-ttiny" x="260" y="226">0</text><text class="bf-ttiny" x="450" y="226" text-anchor="middle">2 bytes</text><text class="bf-ttiny" x="640" y="226" text-anchor="middle">4 bytes per anchor</text></svg>
 <figcaption>Measured sizes of the jump structures alone; the shared dictionary of word spellings, 25.5 MB, is the same for every table and is not drawn. The speed notes summarise section 4.</figcaption>
 </figure>
 
@@ -233,11 +238,16 @@ neighbouring rows. Follow such a pair backwards through the text and it stays to
 long as the two rows keep sharing their last letter, reading the same letters as it goes. It
 separates only at a pair whose last letters differ, which is a boundary between two runs of
 the block's stored column. Every pair of neighbouring rows lies on exactly one such path,
-and every path ends at one run boundary. Two neighbouring anchors share their return word
-exactly when their pair, followed back, reaches another pair of anchors before it reaches a
-boundary. So the bands' ends are the run boundaries of the original column whose paths,
-followed in the forward direction, enter the anchor rows; each boundary contributes the first
-anchor pair its path meets, and nothing else does:
+and every path, followed backwards, ends at one run boundary.
+
+Two neighbouring anchors share their return word exactly when their pair, followed backwards,
+reaches another pair of anchors before it reaches a boundary. So a pair of anchors is the end
+of a band exactly when it is the last anchor pair on its path before the boundary. Now read
+each path the other way, starting at its boundary and moving forwards through the text: the
+end of a band is the first anchor pair the path meets. Each run boundary of the original
+column therefore produces at most one band end, and every band end comes from one. A
+stretch of anchors with $b$ band ends between its rows has $b + 1$ bands, which gives the
+count:
 
 $$
 r_D(w) - 1 \;=\; \#\{\text{run boundaries of } L \text{ whose path first enters the rows beginning with } w\},
@@ -255,9 +265,9 @@ The census on those blocks is sharply divided. Only one run boundary in ten, 9.9
 million, has a path that reaches the three-byte anchors, but those paths are long, 127 steps
 on average, and together they hold nine tenths of all the neighbouring pairs in the block.
 The other paths die after one or two steps. It is tempting to build the derived column by
-walking those paths, but that costs about half a step per row of the block once each band's
-word is spelled out, twice the limit we set in advance for such a constructor to be worth
-building. Nor can any rule that looks only at a window around a boundary decide whether its
+walking those paths, starting from every run boundary. Before counting, we set a limit for
+such a constructor to be worth building: a quarter of a step per row of the block. Walking
+the paths and then spelling each band's word costs about half a step per row, twice that. Nor can any rule that looks only at a window around a boundary decide whether its
 path will hit: small families of blocks show the answer flipping when one letter at the far
 end of the block changes.
 
@@ -275,8 +285,10 @@ a table must be built inside the decoder for every block, and building is where 
 tables still lose. The best builder we have, which induces the bands from the last column's
 runs, already produces the derived column's runs exactly, apart from an extra band for the
 block's starting row and, in one block of the 116, two more. Writing the banded table directly from it therefore costs nothing
-extra, but it also saves nothing: most of the build is spent eliminating the rows that are
-not anchors, and the four-byte stores the bands replace were never a material share. Built
+extra, but it also saves nothing. That builder starts from all of the column's runs and
+eliminates the rows that are not anchors, folding the letters read through them into the words
+of the bands that remain; that elimination is most of the build, and the four-byte stores the
+bands replace were never a material share. Built
 and used together, the banded table still took about two and a half times as long as the
 shipped four-lane Open kernel, in runs whose noise made every timing condition invalid as
 evidence.
