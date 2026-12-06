@@ -57,3 +57,9 @@ Three active hours for implementation and development screen. Workstation time r
 ---
 
 <!-- RESULTS BELOW -->
+
+### Development screen parameters (fixed before the first timed pair)
+
+The correctness run used `harness/`, the source in `src/ideal/construction.rs::set_substitute` and the hook in `src/open.rs::construct_and_record`. The corpus is the pinned `wikidata.bz2`, SHA-256 `82f65ace…9915`, with output SHA-256 `3f075e30…cdaf`. At 8 or 10 requested threads all 233 blocks take the Open route, and the residual arm substitutes 232 of them. Both arms reproduce the reference hash on Record and on untimed Replay, and every replay uses `lanes::walk` with 0 fallbacks. At 1, 2 or 4 requested threads this host routes no block to Open, so those plans are ineligible.
+
+The screen runs on this development host: 4 vCPUs, AMD EPYC, so 8 threads oversubscribe it. It uses 8 requested threads and 9 pairs of processes in alternating AB/BA order, with 3 timed reps per process. Per-process $E$ is the median rep's `replay_walk_ns`. Wall time and edge-copy ns are reported alongside. The decision rule is section 4's. This host only licenses or refuses an i9 registration.
