@@ -1,15 +1,15 @@
 {
-  "archived": 8,
+  "archived": 9,
   "attempts": 0,
   "blocked": null,
   "custodian": "f1e0221663f9269d",
   "custody_deadline": "2026-12-06T17:12:37Z",
   "mode": "swarm",
-  "reason": "15:57Z checkpoint. Native archives=8. Latest: performance-tradeoff-pressure auxiliary-veto evidence class merged #2532 a20caf6e (classifier still inert; activation waits on the bootstrap-recovery-admission hold over pressure_relief.py and an independent review); its hold released on origin, unpushed_work false. Outstanding custody=2: admission-read-window peer idle until its own 16:09Z #2527 check-in; one blocked on classifier-refused commit (unpushed_work true, incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Deadline 17:12Z. No refill.",
+  "reason": "16:11Z checkpoint. Native archives=9. Latest: admission-read-window admit PR #2527 green at 8754bdd7, handed off for another agent's review; batched-lease-read fix preserved on origin branch claude/admission-read-window-batched-leases 208499fd (no PR yet); hold released; unpushed_work false. Outstanding custody=1: exact-head re-review of #2291 (R1 open) whose record commit the harness permission classifier refused 3x; unpushed_work true; unretired pending owner approval in that session (incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Deadline 17:12Z. No refill.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-06T15:12:37Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T15:56:04Z"
+  "state": "draining",
+  "unarchived": 1,
+  "updated_at": "2026-12-06T16:11:03Z"
 }
