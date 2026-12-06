@@ -1,0 +1,39 @@
+id = "derived-bwt-routing"
+title = "The derived BWT: a smaller return table that is a BWT itself"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "open"
+owned_paths = ["docs/site/blog/2026-12-06-the-derived-bwt.md"]
+needs_louis = ""
+stage = "outline"
+news_kind = "discovery"
+news = "The sequence of return words read off a BWT on the rows beginning with a fixed context is itself the BWT of a shorter text, so its equal-word runs move as rigid blocks; storing those runs instead of one edge per anchor halves the first-return table on held-out Wikidata blocks while matching its speed, and the runs are exactly the original column's run boundaries whose pair-LF chains first enter the context."
+evidence = [
+  "frontier/atlas/products/2026-12-06-derived-column-routing.md",
+  "frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md",
+  "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md",
+  "frontier/deltas/2026-12-06-context-section-band-correspondence.md",
+  "research/permutation-product-probes/derived-column-routing/registration.md",
+  "research/permutation-product-probes/irreducible-chain-derived-runs/INVESTIGATION.md",
+]
+post = "docs/site/blog/2026-12-06-the-derived-bwt.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+question = """
+Publish the derived-BWT discovery for outside readers: the derivation (return words on a context interval form the BWT of a shorter text), why runs in it are slope-one blocks of the return map, the routing representation that halves the trigram first-return table at equal or better cold speed and why unchecked wavelet-matrix rank/select fails, the chain first-hit theorem naming the runs, and the honest scope: prebuilt consumer witnesses on VMs, no constructor saving, no decoder change.
+"""
+why = """
+Several positive, exactly verified results on derived columns landed on 6 December; no published post explains the derived BWT at all.
+"""
+stop_test = """
+Outside-reader prose with no claim ids, PR numbers, hashes or code-formatted numbers; every figure traced to the receipts; strict build, check_site.py, check_render.py, check_prose.py and frontier.py check clean.
+"""
+done_when = """
+Published on master with social card, index card, navigation and llms.txt entries.
+"""
+links = [
+  "docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md",
+  "docs/site/blog/2026-12-02-cutting-the-bwt-into-cache-sized-slabs.md",
+]
