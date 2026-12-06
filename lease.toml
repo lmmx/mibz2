@@ -1,11 +1,11 @@
 id = "a6b-overlay-dict-route-scoped-rescue"
 holder = "claude-code"
-instance = "422689139e48cf22"
-session = "4bea672b03e5"
-claimed_at = "2026-12-06T22:11:14+00:00"
-expires = "2026-12-07T02:11:14+00:00"
+instance = "5daa7ea9db0d959a"
+session = "d605ef70c35d"
+claimed_at = "2026-12-06T22:23:39+00:00"
+expires = "2026-12-07T01:23:39+00:00"
 owned_paths = []
 mechanisms = []
-base = "3446fede9e3c0dfb313b4e32cc39ddc9d61e1922"
-released = true
+base = "c1404883379632a077d1e8ecda2af8314863d4f2"
+released = false
 purpose = "consolidation"
