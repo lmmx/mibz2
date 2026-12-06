@@ -712,13 +712,14 @@ impl Kernel {
                             {
                                 let t_copy = std::time::Instant::now();
                                 let chases = _arm.chases();
-                                if chases {
-                                    if self.edges.len() < m {
-                                        self.edges.reserve_exact(m - self.edges.len());
-                                        self.edges.resize(m, 0);
-                                    }
-                                    self.edges[..m].copy_from_slice(&b.edges[..m]);
+                                // every arm pays the shipped walk's edge scratch copy, so the
+                                // arms differ only in the information the walk is given
+                                if self.edges.len() < m {
+                                    self.edges.reserve_exact(m - self.edges.len());
+                                    self.edges.resize(m, 0);
                                 }
+                                self.edges[..m].copy_from_slice(&b.edges[..m]);
+                                std::hint::black_box(&self.edges[..m]);
                                 let copy_ns =
                                     t_copy.elapsed().as_nanos().min(u64::MAX as u128) as u64;
                                 let t_walk = std::time::Instant::now();
@@ -745,11 +746,7 @@ impl Kernel {
                                     t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64;
                                 ic::record_replay_lanes(
                                     copy_ns,
-                                    if chases {
-                                        (m * std::mem::size_of::<u32>()) as u64
-                                    } else {
-                                        0
-                                    },
+                                    (m * std::mem::size_of::<u32>()) as u64,
                                     walk_ns,
                                 );
                             }

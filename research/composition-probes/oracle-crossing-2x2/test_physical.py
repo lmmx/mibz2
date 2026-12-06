@@ -141,3 +141,11 @@ def test_schedule_is_complete_and_seeded():
     s = ph.schedule(12)
     assert all(sorted(r) == sorted(ph.ARMS) for r in s)
     assert s == ph.schedule(12)
+
+
+def test_unreadable_temperature_voids_outside_smoke():
+    """A missing package temperature voids a real run but not a smoke run."""
+    rs = rows(BASE)
+    rs[5]["temp_c_before"] = None
+    assert "temperature unreadable" in ph.score(rs, PROV, smoke=False)["outcome"]
+    assert ph.score(rs, PROV, smoke=True)["outcome"].startswith("SMOKE VALID")

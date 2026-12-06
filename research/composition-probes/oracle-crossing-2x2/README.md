@@ -55,16 +55,24 @@ constructor that reproduces the crossing would establish a decoder result.
   - `SCv`: the shipped walk copied (4 lanes in step, 4 KiB slabs, tails, chunk permutation and
     backward shift), reading forward links;
   - `SCa`: the same slab walk and assembly, each lane reading its segment's supplied codes
-    sequentially instead of loading forward links (no edge scratch copy; the segment
-    succession that comes with the traversal order replaces the reached-row trace);
+    sequentially instead of loading forward links (the segment succession that comes with the
+    traversal order replaces the reached-row trace);
   - `SCb`: forward links chased as shipped, but each lane writes straight into its supplied
     span in the block buffer: no slabs, tails, permutation or shift; off-cycle segments
     (periodic blocks) are not walked;
   - `SCab`: supplied codes written straight into supplied spans.
+- Every arm, including those that read no forward links, pays the shipped replay's edge
+  scratch copy (m x 4 B per four-lane block; it exists because the shipped walk tags anchors
+  in place), so the arms differ only in the information given to the walk, not in that
+  artefact. Its time is reported (`median_replay_edge_copy_ns`).
 - Direct arms write in safe code (`#![forbid(unsafe_code)]`), so where the recycled block
   buffer is shorter than the cycle they zero-fill it inside the timed walk (counted:
   `grown_bytes`, `grow_ns`; about 19 MB of 838 MB on Wikidata x4 in the VM exactness run).
   In the real decoder `construct_capped` sizes this buffer, so this charge is conservative.
+  They also reserve room for the whole block before writing, as the shipped walk does, so a
+  periodic block's repeat does not reallocate.
+- The supplied-information store (about 106 MB on Wikidata x4) is resident in every arm,
+  `SC` included, so this run's `SC` is not byte-for-byte the receipt's `SC` process.
 - Every arm writes exactly the shipped block or falls back to the shipped bounded walk
   (`emit`); fallbacks are counted and VOID the attempt. Unit tests check every arm against the
   plain inverse on random, periodic (off-cycle segments) and full-size blocks, into poisoned
@@ -95,7 +103,8 @@ Wikidata x4 at 10T decode 838,800,784 bytes with SHA-256 `02949df2…3577bf`, 1,
   `random.Random(20261206 + round)`; no settle; per-child timeout 180 s. Coretemp package
   temperature is read before each child (the matched-temperature check).
 - Budget: one attempt, no automatic rerun, no sample extension, no selective rejection.
-  Measurement expected 6-12 minutes; cap 1,800 s; whole recipe at most 45 minutes including
+  Measurement expected 6-12 minutes; cap 1,800 s, enforced (no child starts after it; the
+  grid is then incomplete and the attempt VOID); whole recipe at most 45 minutes including
   the build and corpus materialisation.
 
 ## Frozen decision rule (`physical.py score`)
@@ -104,14 +113,15 @@ Wikidata x4 at 10T decode 838,800,784 bytes with SHA-256 `02949df2…3577bf`, 1,
 differs between children; any non-shipped walk lacks or abandons supplied information or C is
 not ideal; the vendored control's paired geometric-mean ratio `SCv/SC` lies outside
 [0.97, 1.03]; or any arm's median pre-child package temperature differs from `SC`'s by more
-than 5 °C.
+than 5 °C, or (outside smoke runs) any child's package temperature could not be read.
 
 Otherwise, for each of `SCa`, `SCb`, `SCab`, `SCM`:
 
 - **CROSSES** if its median wall is at most 83.88 ms, the upper end of the paired 95% t-interval
   of its ratio to `SC` is below 1, and at least 8 of the 12 rounds are at most 83.88 ms;
 - **CROSSES-ONLY-WITH-SIZED-BUFFER** (`SCb`, `SCab` only; not a crossing) if it fails that but
-  median wall minus median `grow_ns` divided by the decoder's reported threads is at most
+  median wall minus median `grow_ns` divided by 10 (the decoder's reported, requested thread
+  count; the zero-fill runs on its 8 lazy workers, so the discount is understated) is at most
   83.88 ms with the ratio interval below 1;
 - **NOT-CROSSED** otherwise, reported with its share of the `SC` gap closed,
   `(SC - arm) / (SC - 83.88 ms)`.
@@ -136,5 +146,7 @@ does not void, since every verdict is paired against the same-run control.
 
 Workstation: `just submit bench-oracle-crossing-2x2` at the ready pin. Local smoke (any host,
 smoke corpus, not evidence): `python3 research/composition-probes/oracle-crossing-2x2/physical.py run DIR --smoke`.
+The probe's `Cargo.lock` pins the root crate's version; refresh it at the ready pin if master's
+version moved (as for `research/ideal-screen`).
 Tests: `cargo test --release --lib --features ideal-crossing crossing` and
 `python3 -m pytest research/composition-probes/oracle-crossing-2x2/test_physical.py`.

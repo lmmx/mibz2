@@ -178,8 +178,10 @@ pub(crate) fn walk(
             arena,
             out,
         ),
-        ix::Arm::Spans => direct::<false>(x, scratch, &anchors, spelling, inline, lens, bits, out),
-        ix::Arm::Both => direct::<true>(x, &[], &anchors, spelling, inline, lens, bits, out),
+        ix::Arm::Spans => {
+            direct::<false>(x, scratch, &anchors, spelling, inline, lens, n, bits, out)
+        }
+        ix::Arm::Both => direct::<true>(x, &[], &anchors, spelling, inline, lens, n, bits, out),
         ix::Arm::Shipped => unreachable!("the shipped arm runs lanes::walk"),
     };
     if chases {
@@ -690,15 +692,20 @@ fn direct<const CODES: bool>(
     spelling: &[u8],
     inline: &[[u8; INLINE]],
     lens: &[u8],
+    n: usize,
     bits: u32,
     out: &mut Vec<u8>,
 ) -> bool {
     let cb = x.cycle_bytes as usize;
     let need = cb + INLINE;
-    if out.len() < need {
+    if out.len() < need || out.capacity() < n.max(need) {
         let t = std::time::Instant::now();
-        let grown = (need - out.len()) as u64;
-        out.resize(need, 0);
+        let grown = need.saturating_sub(out.len()) as u64;
+        // as the shipped walk, room for the whole block (periodic blocks repeat in place)
+        out.reserve(n.max(need).saturating_sub(out.len()));
+        if out.len() < need {
+            out.resize(need, 0);
+        }
         ix::count_grown(grown, t.elapsed().as_nanos().min(u64::MAX as u128) as u64);
     }
     let nw = lens.len().min(inline.len());
@@ -904,7 +911,7 @@ mod tests {
     use crate::ideal::crossing::Arm;
 
     /// Every non-shipped arm, given the block's supplied information, writes exactly the plain
-    /// inverse into a poisoned (and, for the direct arms, recycled longer) buffer; `None` if
+    /// inverse into an empty buffer and into poisoned recycled shorter and longer ones; `None` if
     /// the block is not a four-lane block.
     fn check(k: &mut Kernel, l: &[u8], p: u32) -> Option<bool> {
         let r = Runs::of_column(l);
@@ -922,15 +929,14 @@ mod tests {
         let edges: Vec<u32> = k.edges[..m].to_vec();
         let x = trace(&edges, &k.spelling, &k.inline16, &k.lens, n, mark, bits)
             .expect("a valid four-lane block traces");
-        assert_eq!(x.seg_off[SEGMENTS] as usize, m.min(x.codes.len()));
+        assert_eq!(x.seg_off[SEGMENTS] as usize, x.codes.len());
+        assert!(x.codes.len() <= m);
         let mut arena = Arena::default();
         for arm in [Arm::Vendored, Arm::Codes, Arm::Spans, Arm::Both] {
-            for recycled in [0usize, n + 100] {
+            for recycled in [0usize, n / 2, n + 100] {
                 out.clear();
                 out.extend(std::iter::repeat_n(0x5a, recycled));
                 let mut scratch = edges.clone();
-                let before = ix::take_stats().bad;
-                let _ = before;
                 walk(
                     arm,
                     &x,
@@ -950,6 +956,7 @@ mod tests {
                     "n {n}, row {p}, arm {arm:?}, recycled {recycled}"
                 );
                 assert_eq!(scratch, edges, "anchor tags cleared");
+                assert_eq!(ix::take_stats().bad, 0, "arm {arm:?} fell back");
             }
         }
         Some(x.span_start.contains(&OFF_CYCLE))

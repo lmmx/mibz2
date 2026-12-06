@@ -64,6 +64,7 @@ RECEIPT_SC_S = 0.10871  # frontier/model/receipt.json, ideal S and C together
 VENDOR_BAND = (0.97, 1.03)
 TEMP_VOID_C = 5.0
 CROSS_ROUND_SHARE = 2 / 3
+MEASUREMENT_CAP_S = 1800.0
 
 
 class InvalidRun(RuntimeError):
@@ -212,9 +213,16 @@ def run(out: Path, *, smoke: bool, root: Path = base.ROOT) -> int:
         order = schedule(rounds)
         rows = []
         t0 = time.monotonic()
+        capped = False
         with (out / "raw_runs.jsonl").open("w") as raw:
             for r, arms in enumerate(order):
+                if capped:
+                    break
                 for pos, arm in enumerate(arms):
+                    if time.monotonic() - t0 > MEASUREMENT_CAP_S:
+                        capped = True
+                        print(f"measurement cap {MEASUREMENT_CAP_S:.0f} s reached", flush=True)
+                        break
                     if arm == REAL:
                         cmd = [str(real), str(corpus), str(threads), ref["sha256"]]
                     else:
@@ -236,7 +244,10 @@ def run(out: Path, *, smoke: bool, root: Path = base.ROOT) -> int:
                         f"wall {row['child']['wall'] if row['child'] else 'n/a'}",
                         flush=True,
                     )
-        base.save_json(out / "measurement.json", {"seconds": time.monotonic() - t0})
+        base.save_json(
+            out / "measurement.json",
+            {"seconds": time.monotonic() - t0, "cap_s": MEASUREMENT_CAP_S, "capped": capped},
+        )
     return score_dir(out, smoke=smoke)
 
 
@@ -280,6 +291,8 @@ def validate(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -
             problems.append(f"round {r} {a}: no four-lane blocks (vacuous)")
         if c["c_timed"]["replay_lanes"] != lanes or c["c_timed"]["constructed"] != 0:
             problems.append(f"round {r} {a}: construction not ideal or walk routing changed")
+    if not smoke and any(row.get("temp_c_before") is None for row in rows):
+        problems.append("package temperature unreadable: the matched-temperature check is unmet")
     if len(plans) != 1:
         problems.append(f"decoder plan differs between children: {sorted(plans)}")
     return problems
