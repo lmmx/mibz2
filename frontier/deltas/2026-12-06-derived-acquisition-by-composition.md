@@ -11,7 +11,7 @@ evidence: frontier/atlas/products/2026-12-06-derived-acquisition-by-composition.
 - D3 FAIL: the trie over the 16 widest 4-grams costs `0.7825×` the direct sum in `E_sub` and equals first-letter factoring (`0.9966×`).
 - Mechanism: eliminating the target's complement costs `1.7–2.1` steps per `L` run whatever the target's depth, so composition removes everything except the first derived column.
 **What changed:** frozen registration, probe crate (engine copied verbatim from depth-one-routing-acquisition), raw per-block TSV, summary and manifest, INVESTIGATION.md, Atlas product receipt, dead-ends row.
-**What's next:** The first derived column is the whole acquisition cost; obtaining it without eliminating `L` is the open item (composition note §3; leads 2–3). Untested: a target-driven union root `A_U` eliminated once, then split.
+**What's next:** The first derived column is the whole acquisition cost; obtaining it without eliminating `L` is the open item (composition note §3; leads 2–3). Untested: a target-driven union root `A_U` eliminated once, then split; under the 6 December amortisation-barrier direction, leads 0 and 0b come before any such constructor variant.
 **Caveats:** Exact operation counts in the registered band-elimination model; context intervals and spelling uncharged; steps are not time; not a lower bound for other constructors.
 **Incidents:** none
 **Utility:** 3 | Settles lead 4 in the band model: composition makes deeper columns nearly free but cannot touch the first level, which carries 83% of acquisition.
