@@ -1,14 +1,14 @@
-id = "decoder-composition--openlf-rescue-i9-transfer"
-holder = "claude-code"
-instance = "9fd34680b3d9717d"
-session = "812ed014d3b2"
-claimed_at = "2026-12-06T15:55:56+00:00"
-expires = "2026-12-06T19:55:56+00:00"
-owned_paths = ["research/composition-probes/openlf-rescue-i9-transfer/"]
-mechanisms = ["openlf-rescue-physical-transfer"]
-programmes = ["decoder-composition"]
-question = "Does #2442 M2_lf_w8inl_dual2inl retain its paid wall benefit over V4_orig_openlf and establish a high-concurrency advantage over C2_v2_dual2inl and shipped BzReader on physical i9? (frozen recipe at #2453 head 0ff7b640, run as a not-for-merge ready pin)"
-draws_on = ["0ff7b640c45fded97a080d470c2910e4b99b39c1:docs/journal/2026-12-03-openlf-rescue-transfer/registration.md"]
-checkpoint = "research/openlf-rescue-i9-transfer"
-base = "7593c09ebb3b4335664418cc6d7333d89ecdc1bf"
+id = "permutation-product-discovery--bwt-direct-return-boundaries"
+holder = "antigravity"
+instance = "ea2aa80310d9105b"
+session = "cd0a61ba98d5"
+claimed_at = "2026-12-06T15:56:35+00:00"
+expires = "2026-12-06T18:56:35+00:00"
+owned_paths = ["research/permutation-product-probes/bwt-direct-return-boundaries/", "frontier/atlas/products/2026-12-06-bwt-direct-return-boundaries.md"]
+mechanisms = ["weiner-link-return-boundary-and-chain-duality"]
+programmes = ["permutation-product-discovery"]
+question = "Can return-boundary links P -> H(P), CST/LCP structure, and derived-column boundaries be constructed directly from the last column L without full inversion, and does the irreducible-chain first-hit theorem admit shared/batched acquisition (F-band wavefront batching or width>=2 pruned pair-domain squaring) that beats individual chain walking while keeping boundary links, first-letter return permutations, and exact emission strictly separated?"
+draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "frontier/atlas/products/2026-12-06-induction-band-correspondence.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "docs/journal/2026-12-05-algebra-of-computational-structures/return-boundaries-and-the-implicit-context-family.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@c40f43caff5bd10cc618afdbbf15792382da26eb"]
+checkpoint = "research/bwt-direct-return-boundaries"
+base = "c40f43caff5bd10cc618afdbbf15792382da26eb"
 released = false
