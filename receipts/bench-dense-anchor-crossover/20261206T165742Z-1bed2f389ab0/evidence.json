@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-dense-anchor-crossover/20261206T165742Z-1bed2f389ab0",
+ "bundle": "dense-anchor-crossover/run-20261206T165747Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "8d6382b5bcf23f508a67494e9a548c5cedea7ab5",
+ "head": "",
+ "outcome": "INCOMPLETE",
+ "repo": "lmmx/mibz2",
+ "run": "dense-anchor-crossover/run-20261206T165747Z",
+ "schema": 1,
+ "sha256": "a92f7427c9eeceaac21609e46e6f982e6c827676c8158c27d97ee8629d3bc8de",
+ "size": 48809
+}
