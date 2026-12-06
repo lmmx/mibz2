@@ -11,4 +11,4 @@ question = "On dense non-Open corpora (docs_md prose, src_rs code, repo_json JSO
 draws_on = ["frontier/atlas/products/2026-12-01-kgram-flat-frontier.md@274c04edc81952b17233606294ca9c93e06a0179", "frontier/atlas/products/2026-12-06-derived-column-routing.md@274c04edc81952b17233606294ca9c93e06a0179", "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md@274c04edc81952b17233606294ca9c93e06a0179"]
 checkpoint = "research/dense-corpora-composition-tree-census"
 base = "274c04edc81952b17233606294ca9c93e06a0179"
-released = false
+released = true
