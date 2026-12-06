@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 5,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "18:59Z check: three more peers natively archived after verifying merged PR, released hold on origin and unpushed_work false: lead 5 interval-tree storage (#2585, narrow PASS, no consumer >1 context), lead 8 libbzip2 transport gate (#2583, PASS), lead 9 composition post (#2584 + #2591). Earlier: lead 2 (#2588, FAIL). Remaining 4: two lead-4 arms (#2586, #2589), second lead-5 arm (#2587), second lead-8 arm (#2590; peer natively disconnected awaiting CI). Native archives 4; outstanding custody 4; next wakeup armed. No refill.",
+  "reason": "19:06Z check: second lead-5 peer natively archived after verifying #2587 merged at e057a255, hold released on origin, unpushed_work false. Remaining 3: lead-4 arms #2586 and #2589, lead-8 arm #2590; all holds live, #2589/#2590 awaiting the rust CI job (in progress). Native archives 5; outstanding custody 3; next wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
-  "unarchived": 4,
-  "updated_at": "2026-12-06T19:00:03Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-06T19:06:59Z"
 }
