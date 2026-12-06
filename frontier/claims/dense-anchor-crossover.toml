@@ -6,6 +6,7 @@ needs = ["shell", "rust", "repo-write"]
 priority = 1
 status = "review"
 pr = 2428
+recipe = "bench-dense-anchor-crossover"
 owned_paths = ["bench/composition-transfer/", ".just/bench.just"]
 mechanisms = ["dense-anchor-architecture-crossover"]
 needs_louis = ""
