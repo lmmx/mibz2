@@ -384,7 +384,7 @@ fn run_split(split_name: &str, wiki_path: &Path, out_dir: &Path) {
     );
     writeln!(
         e1_tsv,
-        "grammar\toccs\tnear_miss\tfield_bytes\tfield_bytes_pct\tfield_open_raw\tfield_open_nonrep\tnet_open_raw\tnet_open_nonrep\tnet_nonrep_pct_open\tentry_splits\texit_splits\tsplit_adj_net_nonrep\tsplit_adj_pct_open\tm1_total_bands\tm1_distinct_words\tm1_multi_bands\tm1_multi_occs\tm1_multi_net_nonrep\tm1_multi_net_pct_open\tm1_multi_split_adj_nonrep\tm1_rel_multi_bands\tm1_rel_multi_net_nonrep\tm2_raw_affine_pieces\tm2_open_affine_pieces\tcoord_adapt_breaks"
+        "grammar\toccs\tnear_miss\tfield_bytes\tfield_bytes_pct\tfield_open_raw\tfield_open_nonrep\tnet_open_raw\tnet_open_nonrep\tnet_nonrep_pct_open\tentry_splits\texit_splits\tsplit_adj_net_nonrep\tsplit_adj_pct_open\tm1_total_bands\tm1_distinct_words\tm1_multi_bands\tm1_multi_occs\tm1_multi_word_bytes\tm1_multi_net_nonrep\tm1_multi_net_pct_open\tm1_multi_split_adj_nonrep\trule_exc_per_sa_edge\tm1_rel_multi_bands\tm1_rel_multi_net_nonrep\tm2_raw_affine_pieces\tm2_open_affine_pieces\tcoord_adapt_breaks"
     )
     .unwrap();
 
@@ -396,20 +396,15 @@ fn run_split(split_name: &str, wiki_path: &Path, out_dir: &Path) {
         let sa_pct = 100.0 * s.split_adj_net_nonrep as f64 / total_open_raw as f64;
         let m1_pct = 100.0 * s.m1_multi_net_nonrep as f64 / total_open_raw as f64;
         let m1_sa_pct = 100.0 * s.m1_multi_split_adj_nonrep as f64 / total_open_raw as f64;
-        let rec_per_edge = if s.net_open_nonrep > 0 {
-            s.m1_total_bands as f64 / s.net_open_nonrep as f64
-        } else {
-            f64::INFINITY
-        };
-        let multi_rec_per_edge = if s.m1_multi_net_nonrep > 0 {
-            s.m1_multi_bands as f64 / s.m1_multi_net_nonrep as f64
+        let rule_exc_per_sa_edge = if s.m1_multi_split_adj_nonrep > 0 {
+            s.m1_total_bands as f64 / s.m1_multi_split_adj_nonrep as f64
         } else {
             f64::INFINITY
         };
 
         writeln!(
             e1_tsv,
-            "{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{}\t{}",
+            "{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.4}\t{}\t{:.4}\t{}\t{}\t{}\t{}\t{}",
             g.name(),
             s.occurrences,
             s.near_miss_exits,
@@ -428,9 +423,11 @@ fn run_split(split_name: &str, wiki_path: &Path, out_dir: &Path) {
             s.m1_distinct_words,
             s.m1_multi_bands,
             s.m1_multi_occs,
+            s.m1_multi_word_bytes,
             s.m1_multi_net_nonrep,
             m1_pct,
             s.m1_multi_split_adj_nonrep,
+            rule_exc_per_sa_edge,
             s.m1_rel_multi_bands,
             s.m1_rel_multi_net_nonrep,
             s.m2_raw_affine_pieces,
@@ -440,7 +437,7 @@ fn run_split(split_name: &str, wiki_path: &Path, out_dir: &Path) {
         .unwrap();
 
         println!(
-            "{:<22} occs={:<8} field_B={:5.2}% open_nr={:<8} oracle_net_nr={:<8} ({:5.2}%) split_adj={:<8} ({:5.2}%) | M1_bands={:<8} M1_multi_net={:<7} ({:5.2}%, sa={:5.2}%) rec/edge={:.2} (multi={:.2}) | M2_raw_pcs={:<8} breaks={}",
+            "{:<22} occs={:<8} field_B={:5.2}% open_nr={:<8} oracle_net_nr={:<8} ({:5.2}%) split_adj={:<8} ({:5.2}%) | M1_tot={:<7} M1_multi_sa={:<7} ({:5.2}%) rule+exc/edge={:.3} dict_B={:<7} | M2_raw_pcs={:<7} breaks={}",
             g.name(),
             s.occurrences,
             fb_pct,
@@ -450,11 +447,10 @@ fn run_split(split_name: &str, wiki_path: &Path, out_dir: &Path) {
             s.split_adj_net_nonrep,
             sa_pct,
             s.m1_total_bands,
-            s.m1_multi_net_nonrep,
-            m1_pct,
+            s.m1_multi_split_adj_nonrep,
             m1_sa_pct,
-            rec_per_edge,
-            multi_rec_per_edge,
+            rule_exc_per_sa_edge,
+            s.m1_multi_word_bytes,
             s.m2_raw_affine_pieces,
             s.coord_adapt_breaks,
         );

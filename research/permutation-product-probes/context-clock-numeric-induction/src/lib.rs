@@ -615,6 +615,8 @@ pub struct Exp1GrammarStats {
     pub m1_multi_net_nonrep: u64,
     /// M1: split-adjusted repeat-excluded net Open edges in multi-row bands.
     pub m1_multi_split_adj_nonrep: u64,
+    /// M1: total literal word bytes stored by M1 multi-row bands (one word per band).
+    pub m1_multi_word_bytes: u64,
     /// M1 relaxed (entry-list contiguous, not requiring raw BWT row contiguity): multi-row bands & net Open.
     pub m1_rel_multi_bands: u64,
     pub m1_rel_multi_net_nonrep: u64,
@@ -656,6 +658,7 @@ impl Exp1GrammarStats {
         self.m1_multi_occs += o.m1_multi_occs;
         self.m1_multi_net_nonrep += o.m1_multi_net_nonrep;
         self.m1_multi_split_adj_nonrep += o.m1_multi_split_adj_nonrep;
+        self.m1_multi_word_bytes += o.m1_multi_word_bytes;
         self.m1_rel_multi_bands += o.m1_rel_multi_bands;
         self.m1_rel_multi_net_nonrep += o.m1_rel_multi_net_nonrep;
         self.m2_raw_affine_pieces += o.m2_raw_affine_pieces;
@@ -876,6 +879,7 @@ pub fn run_exp1_grammar(blk: &BlockOracle, grammar: GrammarId) -> Exp1GrammarSta
         if width >= 2 {
             stats.m1_multi_bands += 1;
             stats.m1_multi_occs += width as u64;
+            stats.m1_multi_word_bytes += w0.len() as u64;
             for e in &entries[b_start..b_end] {
                 stats.m1_multi_net_nonrep += e.net_nonrep;
                 stats.m1_multi_split_adj_nonrep += e.split_adj_nonrep;
@@ -1238,7 +1242,7 @@ pub fn run_exp2_chart(
             1.0 - (max_conforming as f64 / span_rows as f64)
         };
 
-        // Affine mod-10 feedback per lane `l in 0..q`.
+        // Affine mod-10 feedback per modulo-q lane across ALL staying rows (zero lexicographic selection bias).
         let mut affine_eligible = 0usize;
         let mut affine_exact = 0usize;
         let mut lin2_exact = 0usize;
@@ -1246,10 +1250,8 @@ pub fn run_exp2_chart(
         if q <= 16 {
             let mut per_lane: Vec<Vec<(usize, usize, u32)>> = vec![Vec::new(); q];
             for &(v, l_in, dig, l_out) in &stay_recs {
-                if l_in < q {
-                    per_lane[l_in].push((v, dig, l_out));
-                    affine_eligible += 1;
-                }
+                per_lane[l_in % q].push((v, dig, l_out));
+                affine_eligible += 1;
             }
             for lane_pts in &per_lane {
                 if lane_pts.is_empty() {
@@ -1289,14 +1291,14 @@ pub fn run_exp2_chart(
                     lin2_exact += best_lin2;
                 }
 
-                // Lane transition determinism: modal l_out among staying rows with l_out < q.
-                let mut lout_counts: HashMap<u32, usize> = HashMap::new();
+                // Lane transition determinism: modal (l_out % q) among staying rows whose successor is in domain.
+                let mut lout_counts: Vec<usize> = vec![0; q];
                 for &(_, _, l_out) in lane_pts {
                     if l_out != u32::MAX {
-                        *lout_counts.entry(l_out).or_insert(0) += 1;
+                        lout_counts[(l_out as usize) % q] += 1;
                     }
                 }
-                lane_det_exact += lout_counts.values().copied().max().unwrap_or(0);
+                lane_det_exact += lout_counts.into_iter().max().unwrap_or(0);
             }
         }
 
