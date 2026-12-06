@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "17:09Z checkpoint: peer 2 natively archived (READY TO ARCHIVE, unpushed_work false; hold decoder-composition--u9-u10-i9-transfer verified released=true): U9/U10 #2506 verdict TRANSFERS-SCOPED, record #2565 merged 366614c9, queue rows removed. Peer 1 remains: dense-anchor-crossover queued (#2569, ready tag at 1bed2f38), awaiting its bundle. Native archives=5; verified terminal retirements=0; outstanding custody=1. Next check armed 17:14Z; custody deadline 17:48Z.",
+  "reason": "Closed 17:15Z, all six peers natively archived (each completed, unpushed_work false, holds verified released=true on origin, READY TO ARCHIVE). Pref swarm 6, workstation replenishment. Physical runs returned: U9/U10 #2506 (TRANSFERS-SCOPED, #2565: U10 1T decode transfers, pool does not); dense-anchor-crossover #2428 (INCOMPLETE/no qualifying count, #2570; production unchanged). Queued, awaiting run: OpenLF rescue #2453 (#2555/#2556, ready at 0ff7b640), zero-handover #2456 (#2549/#2560, ready at fd3bc244); readback continuations recorded. Root cause repaired: frontier.yml pull_request_target startup_failure since 2026-12-02 blocked automatic ready signals (#2551/#2554); older heads still need manual run-signal dispatch. Reported obstacle: max_open_claims cap forces run cards to idea. Native archives=6; verified terminal retirements=0; outstanding custody=0. Incidents: none. No refill or successor.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T17:08:44Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T17:14:47Z"
 }
