@@ -1,0 +1,63 @@
+id = "physical-experimentation-and-research-autonomy"
+title = "Physical experimentation and the conditions of research autonomy"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+news_kind = "methodology"
+news = "A shared physical experimental instrument can support independent problem formation by making target-machine evidence available during invention, not merely at final validation; cooperative interleaving addresses the different timescales of exploratory and confirmatory research."
+evidence = [
+  "docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/01-miscalibration-and-shift-left.md",
+  "docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/02-cooperative-yielding-and-research-time.md",
+  "docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/03-adaptive-queue-and-source-notes.md",
+  "docs/journal/2026-12-03-physical-rd-workstation-cadence.md",
+  "docs/journal/2026-12-03-cooperative-queue-frontier-integration.md",
+  "docs/journal/2026-11-24-algorithm-level/ideal-parts/results/full/README.md",
+  "frontier/deltas/2026-12-02-release-0-5-24-preflight-fail.md",
+]
+use = [
+  "frontier/deltas/2026-12-03-workstation-rd-dispatch.md",
+  "frontier/deltas/2026-12-03-workstation-rd-batches.md",
+  "frontier/deltas/2026-12-03-cooperative-rd-lifecycle.md",
+  "bench/cooperative/LIFECYCLE.md",
+]
+post = "docs/site/blog/2026-12-03-physical-experimentation-and-research-autonomy.md"
+drafted_by = "antigravity"
+reviewed_by = ""
+question = """
+Explicit owner commission, 3 December: write and publish one standalone reader-facing methodology article from the owner's two spoken discussions and the assistant's supporting reflections and source notes in docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/. The journal is the narrative brief, not merely a collection of references. Read all its entries in order. Preserve the owner's first-person argumentative thread and intellectual motivation rather than inventing a generic article about agent orchestration or queue implementation.
+
+Begin with a brief link back to the coordinator retirement and Letting go series, not another account of them. Develop the new argument: hardware miscalibration changes which algorithms appear worth inventing, not just the accuracy of a final benchmark. Explain the choice of physical i9 target and Wikidata/text workload, the cache disparity and measured mechanism-dependent transfer, and use the actual 2 December failed release preflight to explain why wall time is the north star even where CPU and RSS improve. Connect the ideal-parts matrix's complementary bottlenecks to the prior move from exclusive recurring tasks to independent research programmes. The new material is the temporal and material conditions of intellectual autonomy: an acentered research system can share a central physical instrument without centralising intellectual direction.
+
+Follow the owner's shift-left analogy, including its tension with nonlinear research: early experiments can change what subsequent work exists. Explain why a short exploratory comparison blocked behind a long atomic job dulls the mental activity of the swarm. Use the corridor/politeness analogy, safe complete batch boundaries, reciprocal progress and the independently reproduced starvation counterexample. Explain the local gradient of improvements within one continuing investigation, rather than an implementation-to-validation handoff. Preserve the owner's distinction between maintaining control and eliciting control. The closing thought about conditionally cancelling later queued experiments is a prospective extension, not another required migration feature; distinguish cancellation of a separate experiment from invalid selective stopping.
+
+Use the prior articles and primary sources in the third journal entry; verify facts, quotes, edition/page locators, live migration status and source links independently. The VM's 260 MiB is reported topology, not proven exclusive cache; the earlier 45 MiB VM is a different machine. The 13:1 ratio applies to reported capacity in the named example. The coordinator's 46.1% comment share is not a time fraction. The December 2 candidate v0.5.24 did not ship. The CPU/wall example and feedback-latency diagrams are illustrative. Correct the earlier audit's CI coverage assertion using the independent assessment on #2466. Distinguish the actual merged mechanism, hermetic demonstrations, current live deployment and still prospective benefits; do not claim physical interleaving or research acceleration without verified evidence. Re-read the current state rather than delaying the commissioned methodological exposition until every hoped-for effect is measured.
+
+Write with the restrained, thoughtful, philosophically informed voice of the existing series. Include explanatory figures where genuinely useful and links to existing posts rather than retelling them. Avoid process diary, PR-number-heavy prose, model names, and philosophical ornament. Follow existing write-blog-post, site and publishing procedures. Do not change implementation, policy, queue or spending in this contribution.
+"""
+why = """
+The owner has supplied a substantial original narrative through speech-to-text, commissioned supporting research, and now explicitly requests a writing task for an agent. The article introduces a distinct committed research method grounded in observed hardware-transfer failures and the implemented cooperative execution changes. Its reader value is how experimental conditions constrain independent invention, not the internal migration's administrative history.
+"""
+stop_test = """
+One article, under the existing one-in-progress blog rule and standing publication authority. Check the prior articles for overlap; keep the new thesis distinct. Verify quantitative and philosophical references, distinguish observations from illustrative models and prospective results, preserve the owner's narrative voice, and satisfy applicable exact-head site, prose, render and frontier checks. No extra editorial assessment, review gate, owner approval or infrastructure project.
+"""
+done_when = """
+One coherent standalone public article is published on master with appropriate explanatory figures, verified sources and relevant links to the earlier series. Record publication in this card and release ordinary ownership. No separate blog-writing task or recurring editorial obligation.
+"""
+premises = [
+  "docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/README.md",
+  "docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/01-miscalibration-and-shift-left.md",
+  "docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/02-cooperative-yielding-and-research-time.md",
+  "docs/journal/2026-12-03-physical-experimentation-and-research-autonomy/03-adaptive-queue-and-source-notes.md",
+]
+links = [
+  "docs/site/blog/2026-11-26-dropping-the-coordinator.md",
+  "docs/site/blog/2026-11-28-when-the-virtual-machine-lies.md",
+  "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
+  "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md",
+  "https://github.com/lmmx/mibz2/pull/2466#issuecomment-7385156637",
+]

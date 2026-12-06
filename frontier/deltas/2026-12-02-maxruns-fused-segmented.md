@@ -1,0 +1,25 @@
+claim: decoder-composition--maxruns-fused-segmented
+by: antigravity
+outcome: done
+evidence: 77ee52de6371b114dac83b651cc8c822bc59565c; research/composition-probes/maxruns-fused-segmented/RESULTS.md; research/composition-probes/maxruns-fused-segmented/findings.tsv; research/composition-probes/maxruns-fused-segmented/data/MANIFEST.sha256
+
+# Single-base co-located `u24` walk & `MaxRuns` AVX2 LF-fill composition
+
+- **Claim:** `decoder-composition--maxruns-fused-segmented` (programme `decoder-composition`, mechanisms `colocated-singlebase-u24-walk`, `maxruns-avx2-lf-fill`)
+- **By:** antigravity (`3ddddf41239f`)
+- **State:** done (one bounded investigation complete; programme `decoder-composition` stays open)
+- **Question:** Can a single-base co-located `[f_lut: 3072 B | tt_u24]` walk (`0` `f_lut_ptr` reloads) + post-`#2341` `TILE=256` flat `SegArena` eliminate `compact-lf-capability`'s `1.12–1.15x` 1W `text` tax, and can direct `V4L2Scratch -> MaxRuns AVX2 LF-fill -> SegArena` eliminate `#2316`'s `+16%..+21%` `text` bailout penalty end-to-end?
+- **Changed:** standalone probe crate under `research/composition-probes/maxruns-fused-segmented/` (`PROTOCOL.md`, `README.md`, `RESULTS.md`, `findings.tsv`, `Cargo.{toml,lock}`, `.gitignore`, `src/{lib,main,seg_arena,safe_ref,maxruns_u32,coloc_u24,pipeline}.rs`, 22 archived data files + `data/MANIFEST.sha256`); zero edits to root `src/`, root `Cargo.*`, `bench/workstation-queue.txt`, or `frontier/atlas/catalog.json`.
+- **Evidence:** base `21061bd4`; frozen pre-data `PROTOCOL.md` `77ee52de` (sha256 `e8413b1f...`); `cargo clippy --release --all-targets -- -D warnings` clean; `cargo test --release` 3/3 PASS; `verify` `0` mismatches across `70` E2E checks; pinned V2 binaries `b128435b...` (`default`) & `f51b6985...` (`JCC-32B`); `data/MANIFEST.sha256` (`22` files audited, `0` mismatches, sha256 `2f552da5...`).
+- **Result:**
+  - **Rule 0 (Exactness & Safety): PASS (`0` failures)** across 25 boundary sizes × $\sigma \in \{1,2,256\}$, 100 random multicycle columns, 10 real/synthetic corpora (1T/2T), 4 adversarial streams (`alpha258_patch`, `cross_chunk_run`, `multistream_4x`, `false_magic_8x`), and 13 malformed `ErrorKind` parity tests; `#![forbid(unsafe_code)]` portable twin verified.
+  - **Rule 1 (`colocated-singlebase-u24-walk`): `V2a` STRONG PASS / `V2b` FALSIFIED.** Co-locating `f_lut` (`3072 B`) ahead of `tt_u24` (`BASE_OFF=3072`) + `#[cold]` `cold_mark()` + `TILE=256` flat `SegArena` (`-68.9%` scratch vs `Vec<Vec<u8>>`) yields a 10-insn/step walk using one base register `r10` (`0` `f_lut_ptr` reloads, `0` inline `jmp`s, `0` `vzeroupper`). Pure branchless AVX2 `v8_1store` (`V2a_u24_coloc_v8_u8`) **beats shipped `u32` `C0_ship_seg` on 4/4 `VALID` `text` cells (`0.9381–0.9847x`, disjoint on both `COLD64M` cells) and 8/8 `records`/`random` cells (`0.9315–0.9829x`)** at **`-20.0%..-24.4%` LF memory** (`-859 KiB/worker` on `text`, `-6.87 MiB` at `8W`) and **`-34.8%..-36.5%` Callgrind `2 MiB`-L3 `DLmr`**. Short-run branching (`V1b`/`V2b`, `len == 1, 2` scalar) is **falsified**: `+144.9%` `Bcm` (`246.8k` vs `100.8k`), regressing build `+35%..+88%`.
+  - **Rule 2 (Paid E2E Composition): SCOPED OBSTRUCTION (strict frozen bar), `#2316` bailout eliminated.** `E1_l2_u32` (`1.006–1.017x` `text`) misses `<= 0.98x`, `E2_l2_u24` hits `1.014–1.040x` on `docs_md`, and `< 8 ms` RLE1 guards (`runs` `1.09–1.12x`, `onebyte` `1.06–1.11x`) add `+0.25–0.70 ms` across all `V4L2`/`V2` arms from `rle::unrle` growth + `V4L2Scratch` setup. Both `E1` and `E2` wipe out `#2316`'s `+19%..+39%` `text`/`docs_md`/`src_rs` bailout tax; `E2_l2_u24` matches/beats shipped `mibz2::decode` on `text` (`0.978–1.002x`), `src_rs` (`0.976–0.984x`, `-44.5%` `2 MiB`-L3 `DLmr`), `records` (`0.977–0.987x`), `random` (`0.965–0.985x`), `pattern` (`0.973–1.004x`), and `keyed_r13` (`0.968–0.993x`).
+- **Limits:** 2-vCPU Haswell Xeon VM diagnostic only (not i9-10900K C6 adoption evidence); 2T wall spreads are noisy (`VOID`) under shared-VM contention.
+- **Next:** wire `colocated-singlebase-u24-walk` (`[f_lut: 3072 | tt_u24]` + `cold_mark()` + branchless AVX2 `v8_1store`) directly into shipped `src/bwt.rs` & `src/runs.rs` (bypassing `V4L2Scratch` wrapper overhead and preserving Open routing) and queue an i9-10900K `1W/8W/10W` C6 validation run attacking `fallback-walk-footprint`.
+- **Incidents:** none
+- **Enjoyment:** 3/3
+- **Strain:** 1/3
+- **Most enjoyed:** watching `colocated-singlebase-u24-walk` drop `u24` from `1.65x` to `0.94–0.98x` (faster than shipped `u32`!) at `-24.4%` LF memory and seeing Callgrind prove `-34.8%..-44.5%` L3 misses alongside `+144.9%` `Bcm` on the falsified short-run branch.
+- **Friction:** initial Callgrind run decoded all 10 corpora before `--toggle-collect`; isolating `callgrind_s1_region`/`callgrind_e2e_region` with `--collect-atstart=no` fixed it cleanly.
+- **Utility:** 3 — retires the `1.12–1.15x` 1W overhead that blocked `u24` `Segmented` adoption, delivers a verified zero-spill `-24.4%` LF walk mechanism ready for direct `src/bwt.rs` integration and i9-10900K validation, and proves why branchless AVX2 `v8_1store` beats short-run branching.

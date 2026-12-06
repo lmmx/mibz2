@@ -1,0 +1,16 @@
+=== baseline (research/permutation-product-probes/derived-move-warm-gap/part_a/target/release/derived-move-warm-gap-part-a) ===
+  consume_flat_c32_1lane        : insns=351 spills=30 set/cmov/adc= 4 shifts= 4 ands= 3 xmm=16 ymm= 0
+  consume_derived_select_rle_u8 : insns=543 spills=40 set/cmov/adc= 4 shifts=11 ands= 0 xmm=40 ymm= 0
+  consume_move_d1_p64           : insns=517 spills=26 set/cmov/adc= 8 shifts=15 ands= 8 xmm=40 ymm= 0
+  consume_move_d1_p64src        : insns=524 spills=30 set/cmov/adc= 8 shifts=15 ands= 8 xmm=40 ymm= 0
+  consume_move_ff1_dst          : insns=504 spills=26 set/cmov/adc= 6 shifts=13 ands= 0 xmm=40 ymm= 0
+  consume_move_ff1_src          : insns=507 spills=30 set/cmov/adc= 6 shifts=13 ands= 0 xmm=40 ymm= 0
+  consume_move_ff1_struct_src   : insns=502 spills=30 set/cmov/adc= 6 shifts= 7 ands= 0 xmm=40 ymm= 0
+=== native (research/permutation-product-probes/derived-move-warm-gap/part_a/target_native/release/derived-move-warm-gap-part-a) ===
+  consume_flat_c32_1lane        : insns=375 spills=28 set/cmov/adc= 4 shifts= 2 ands= 3 xmm= 0 ymm= 8
+  consume_derived_select_rle_u8 : insns=542 spills=40 set/cmov/adc= 4 shifts=11 ands= 0 xmm= 0 ymm=20
+  consume_move_d1_p64           : insns=528 spills=26 set/cmov/adc= 8 shifts=15 ands= 8 xmm= 0 ymm=20
+  consume_move_d1_p64src        : insns=541 spills=30 set/cmov/adc= 8 shifts=15 ands= 8 xmm= 0 ymm=20
+  consume_move_ff1_dst          : insns=512 spills=26 set/cmov/adc= 6 shifts=13 ands= 0 xmm= 0 ymm=20
+  consume_move_ff1_src          : insns=521 spills=30 set/cmov/adc= 6 shifts=13 ands= 0 xmm= 0 ymm=20
+  consume_move_ff1_struct_src   : insns=507 spills=30 set/cmov/adc= 6 shifts= 7 ands= 0 xmm= 0 ymm=20

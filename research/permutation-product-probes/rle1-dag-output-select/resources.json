@@ -1,0 +1,6 @@
+{
+  "command": "python3 research/permutation-product-probes/rle1-dag-output-select/check.py",
+  "cpu_seconds": 3.653376986,
+  "max_rss_kib": 13568,
+  "purpose": "verification against frozen results and resource-budget observation; not throughput"
+}

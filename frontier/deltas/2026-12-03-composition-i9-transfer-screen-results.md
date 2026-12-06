@@ -1,0 +1,9 @@
+claim: composition-i9-transfer-screen
+by: claude-code
+outcome: done
+evidence: evidence commit 1d0747fb9b425d1ca327bf49dc109a3956e9c304, bundle composition-transfer/run-20261203T010743Z.tar.gz (SHA-256 44439333aad1ee58ca96ee2da9a28dbb1e38250b0d28ed3df15a4d4e2df9e185); pin e62385d9fad31e92b713fea80b89ea12656dbe40; docs/journal/2026-12-03-composition-transfer/results.md
+
+**Decision:** The first physical i9 evidence for the two research compositions, read under the frozen registration. **#2391 TRANSFERS:** on Wikidata ×4, the kernel against matched C2 measures 0.928 at 1T, and the full composition against the barrier C2 measures 0.713 at 8T and 0.848 at 10T, with no primary HARM on Wikidata or text. **#2392 REGRESSES:** V1 against C3 measures 1.065 at 1T, and V4 against C3 measures 1.043 at 1T and 1.042 at 4T. The VM gain came from synthetic corpora on which the i9 is also neutral.
+**Attribution:** most of #2391's gain is the overlapping zero-handover pool (pool-only 0.725 at 8T); the kernel adds 3–4% above 1T. The composition beats shipped `BzReader` at 1T (0.821) and 4T, but is slower at 8–12T (1.08–1.23), because the research barrier baselines trail production's pipeline. #2392's direct AVX2 MTF component (C3 against C1) does transfer: 0.857–0.972 across every thread count, with its known `records`/`random`/`runs`/`pattern` guard regressions.
+**Next:** #2391 is eligible for a production port proposal (the V2 kernel and the overlapping handover), owing §1–2 and its own §2c screen at 4/8/10/12T against master. The #2392 OpenLF port is blocked pending a repair of the Wikidata 1T/4T regression. Direct MTF into Forward is a separate, evidenced lead that needs guard repair under §2.
+**Utility:** 4 | turns two VM-only research claims into physical wall-time verdicts before any porting cost, and redirects #2392's value to its transferable component.

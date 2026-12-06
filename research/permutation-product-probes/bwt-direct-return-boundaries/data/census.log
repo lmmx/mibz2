@@ -1,0 +1,12 @@
+=== EXACTNESS GATE: PASS (116/116 blocks, 0 failures) ===
+N=104398845  r=7508693  k=2831933  sigma_D=422571  r_D=741399
+--- Q3: BWT-direct Explicit Weiner-Link CST + H(P) ---
+V_branch=58565920 (0.5610n)  leaves=2033066 (0.2708r)  weiner_branch=538090 (0.0717r)  unary=55994764 (0.9561V)  mono_L_unary=55301653 (0.9443V)
+W_light=111001877 (1.0632n)  R_light=125845503 (1.2054n)
+Pruned I(top_3gram): V_pruned=7583042 (0.0726n, 0.1295V)  W_pruned=20800577 (0.1992n)  R_pruned=34813396 (0.3335n)
+H(P) transitions: h_jumps_all=24117756 (0.4118V, 3.2120r)  h_eq_all=34448048  unary_edges=55994764  h_jumps_unary=21846452 (0.3902 unary_edges)
+--- Q4: Shared / Batched Lambda^-1 Chain Acquisition ---
+r=7508693  r_w2=2204908 (0.2936r)  C_bnd=20374832 (0.1952n)  C_word=34522200 (0.3307n)
+M1 Wavefront: B_wave=1767332 (0.0169n, 0.0867x C_bnd, 0.1473x v4d)  mean_occ=11.529
+M2 Squaring: S_sq=20564141 (live=16151952 + hit=4412189)  final_hits=4412189  Q_sq=7508577  S_sq+Q_sq=28072718 (0.2689n, 2.3400x v4d)
+M3 Extinction: hit_step0=46468  nonhit_total=6767294  nonhit_cut0=5842295 (86.33%)  nonhit_surv(1,2,4,8)=(924999,412836,251252,91684)  hit_surv(1,2,4,8)=(694815,685156,685145,407532)

@@ -1,0 +1,18 @@
+
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=0.85 0.28 0.09 1/787 3353570 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_4lane      58.98 [ 58.89.. 59.01]      53.27  112.25 [112.16..112.30]  0.0000  1.0000 |  23.83  27.90   7.23  0.00 |   61.53   484.4   0.00 13.525    0
+v4d_endpoint_direct7    232.53 [232.29..233.59]      11.54  244.08 [243.82..245.10]  0.0000  2.1744 |  24.11  47.84 160.60  0.00 |   36.83  2439.7  16.97  2.832    0
+w5_wavefront_rle_u8     322.93 [322.71..323.03]      13.69  336.63 [336.40..336.77]  0.0000  2.9989 |  24.18  31.29 267.44  0.00 |   31.35  5418.0   0.00  2.832    0
+  meta v4d_endpoint_direct7: struct_B=11328176 dict_B=25498728 total_B=36826904 distinct_V=422682 u1_vis=341114 u1_B=17720928 wide=0 steps=11996922 rules=4466388 surviving_bands=741512 spirals=0
+  meta w5_wavefront_rle_u8: struct_B=5847585 dict_B=25498728 total_B=31346313 distinct_V=422682 u1_vis=0 u1_B=0 wide=0 steps=23573168 rules=13561102 surviving_bands=741512 spirals=19734
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0012 -> VALID (gate <= 1.25)
+
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=0.86 0.29 0.10 1/787 3353570 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_4lane      59.02 [ 58.96.. 59.12]      53.33  112.35 [112.23..112.51]  0.0000  1.0000 |  23.89  27.90   7.23  0.00 |   61.53   484.4   0.00 13.525    0
+v4d_endpoint_direct7    232.61 [232.30..232.97]      11.54  244.16 [243.83..244.51]  0.0000  2.1731 |  24.12  47.83 160.63  0.00 |   36.83  2439.7  16.97  2.832    0
+w5_wavefront_rle_u8     322.89 [322.69..323.60]      13.69  336.62 [336.34..337.28]  0.0000  2.9961 |  24.20  31.29 267.36  0.00 |   31.35  5418.0   0.00  2.832    0
+  meta v4d_endpoint_direct7: struct_B=11328176 dict_B=25498728 total_B=36826904 distinct_V=422682 u1_vis=341114 u1_B=17720928 wide=0 steps=11996922 rules=4466388 surviving_bands=741512 spirals=0
+  meta w5_wavefront_rle_u8: struct_B=5847585 dict_B=25498728 total_B=31346313 distinct_V=422682 u1_vis=0 u1_B=0 wide=0 steps=23573168 rules=13561102 surviving_bands=741512 spirals=19734
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0025 -> VALID (gate <= 1.25)

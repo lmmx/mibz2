@@ -1,14 +1,19 @@
 # The workstation queue: frozen recipes ready to run on the workstation, in run order.
 # `just workstation-queue` runs every entry whose ready/<recipe> tag is set, once each,
-# then suspends. The coordinator maintains this file (docs/team/PROTOCOL.md §9):
+# then suspends. Any participant maintains it under the standing queue authorisation
+# (frontier/OPERATIONS.md, "Workstation recipes"), with the run's claim:
 # - an entry is added only when its run needs no further decision: the recipe frozen,
 #   reviewed and green, and its ready tag set at the exact commit to run;
 # - an entry is removed once its bundle has been read.
+# An entry may declare its upper expected duration as expect=<N><s|m|min|h> (third to fifth
+# column): its started receipt then carries an ETA and an overdue time.
 #
-# Where this repository's runs report (read by bench/submit.sh and bench/await-submit.sh, so
-# that those scripts name no repository; keep these two lines):
+# Where this repository's runs report (read by bench/submit.sh, bench/await-submit.sh and
+# bench/receipt.sh, so that those scripts name no repository; keep these two lines). Runs publish
+# durable receipts (started, evidence, ended) beside their bundles on the evidence branch,
+# under receipts/<recipe>/<start>-<pin12>/; nothing is posted to an issue (#145 is retired):
 # repo: lmmx/mibz2
-# channel: 145
+# receipts: evidence
 #
 # recipe                       branch                    what it measures
 bench-miss-cost              bench/miss-cost           contention counters at 10 threads, W = 10/9/8/7, THP arm and load-latency sampling (#529; MONODROMY record 47 frozen before the data)
@@ -66,3 +71,8 @@ bench-pinned-trim-cliffs     build/pinned-trim-cliffs-7-9  args=--base-ref=4447c
 bench-a6b-overlay-dict       build/a6b-overlay-dict-rescue  C6 physical i9 adoption run for #1795 (overlaid 32-byte AoS A6b endpoint with per-ch disjoint L1d dict, O(1) sampled long-word hash and zero-bounds-check setup in src/open/endpoint.rs + src/open.rs) against master merge base 2a36ec3b: mibz2-workers-lazy on wikidata x4 (1/8T), mibz2 on wikidata x4 (1/4/6/8/10T) and six ab gen guards (1/8T), 12 paired rounds at 2 s settle, calibrated RSS + speed + guard rules, ~20 min (registration docs/journal/2026-11-30-a6b-overlay-dict-rescue/registration.md; C6 review PASS, delta 2026-11-30-a6b-overlay-dict-c6-review)
 bench-segmented-scratch  build/segmented-scratch-rss-trim-rescue  args=--base-ref=a176654b8c45a3b6c811d9f7d4dea962987cd507  Physical i9 memory-gain test for #1819 at 0e422376. Compare the flat segmented arena and capped TVector growth with the registered base over 18 cells and 16 paired rounds. Independent C6 review accompanies the registration in docs/journal/2026-11-30-segmented-scratch-rescue/.
 bench-ideal-screen           master                    C1a diagnostic renewal of the five-factor (S, C, M, R, D) ideal-parts paired screen on post-#1943 master (performance_input_fingerprint a3608a9babf26a8b; ready/bench-ideal-screen pinned at 3d91c2f5, #2161): 16 screen arms plus independent real-default control, 12 paired rounds, unpinned 10T, settle 0.0 s, timed-pass perf counters, wikidata x4, ~6-10 min; decides no production merge or release gate (docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md)
+bench-coop-policy-paired     master    expect=20m    Cooperative lifecycle acceptance, longer experiment (explore--coop-policy-paired, comparative-development, diagnostic only): the default decoder as built on the i9 unpinned against untuned Plan::Workers(t) and teams of 2 at 4/10/20 threads on Wikidata, 4 resumable batches of 4 paired global rounds, harness built at the pin by measure.prepare; yields to bench-coop-workers-knee between batches; a runner restart between batches is part of the demonstration (bench/cooperative/LIFECYCLE.md section 9; #2473 at 2fceb669)
+bench-coop-workers-knee      master    expect=5m     Cooperative lifecycle acceptance, shorter experiment (explore--coop-workers-knee, mechanism only): explicit mibz2-workers-w against mibz2-team2 at 10 and 20 threads on Wikidata, one batch of 4 paired rounds; finding recorded in research/explorations/coop-workers-knee/findings.tsv citing receipts (#2473 at 2fceb669)
+bench-coop-policy-smt        master    expect=5m     Cooperative lifecycle acceptance, evidence-informed variant (explore--coop-policy-paired, comparative-development, diagnostic only): the same three arms at 12/14/16/18/20 threads on Wikidata, 2 resumable batches of 4 paired global rounds, chosen by the comparison's frozen rule from its largest and most consistent gap (default/coop2 at 20 threads); research/explorations/coop-policy-paired/README.md
+bench-openlf-rescue-transfer bench/openlf-rescue-transfer    expect=40m    OpenLF rescue paid physical wall transfer (decoder-composition--openlf-rescue-i9-transfer, diagnostic only, no adoption): #2442 M2_lf_w8inl_dual2inl against V4_orig_openlf (A/A twin), C2_v2_dual2inl dense and shipped BzReader at equal total-thread budgets 1/4/8/10/12 on Wikidata x4 and text, guards at 1/8, full-output parity, RSS, nine rotated rounds, 1200s measurement and 2400s whole-run caps, one attempt (#2453 ready pin 0ff7b640; rule docs/journal/2026-12-03-openlf-rescue-transfer/registration.md at the pin)
+bench-dense-anchor-crossover master    expect=20m    Dense-anchor architecture crossover (dense-anchor-crossover, diagnostic only, no adoption): the preserved V2_a32_k12_dual2inl composition against shipped decoding at requested 1-8/10/12 threads, pinned and unpinned, Wikidata x4 and text primary, five ab gen guards at 1-8, complete paired rounds, recorded effective workers/window; one attempt at ready pin 1bed2f38 (#2428 merge); full-curve readback per docs/journal/2026-12-03-dense-anchor-crossover.md

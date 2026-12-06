@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--zero-memset-u9u10-i9",
+  "investigation_budget_seconds": 4800,
+  "note": "Text workload guard for the physical i9 transfer of #2499's composed Open arms (U9 Aos6, U10 Aos4: OverlayU16Chunk512 + Stride256Clamped8 chase + u128 PerChFull + V3 header routing, pool cap (2t).min(8)) against #2485 C3, #2487 C4 and the shipped decoder (C0_ship, in the same probe process and loading; mibz2, ab's own streamed arm as the external anchor), with C0_ship_AA an A/A control. Probe arms are #2499's sources vendored in research/composition-probes/zero-memset-u9u10-i9/zmcd-live with one liveness fix (pool.rs: notify_all when a worker exits on a drained queue; without it a decode with threads > cap hung about 1 in 80 runs) and run as ARM@coop-arm.sh, which builds research/composition-probes/zero-memset-u9u10-i9 at the checkout's HEAD inside the discarded warmup and execs it; its child reports ab's fields (wall, cpu, VmHWM rss_kb, ab hash). Questions, decision rule and readback: research/composition-probes/zero-memset-u9u10-i9/REGISTRATION.md, frozen before data. Comparative development only; no production adoption. roles.candidate names the decoder sources: dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock rust-toolchain.toml examples/ab.rs research/composition-probes/zero-memset-clamped-direct-open research/fused-scan-mtf research/parallel-bitstream-scan holds (the child crate research/composition-probes/zero-memset-u9u10-i9 is the registered harness at the pin). Any change is a new experiment.",
+  "roles": {
+    "candidate": "fc562f72be34aae28cb0281831d682803dd8b807"
+  },
+  "batches": 3,
+  "rounds_per_batch": 7,
+  "warmups": 1,
+  "batch_seconds": 400,
+  "budget_seconds": 900,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2",
+      "C0_ship@research/composition-probes/zero-memset-u9u10-i9/coop-arm.sh",
+      "C0_ship_AA@research/composition-probes/zero-memset-u9u10-i9/coop-arm.sh",
+      "C3_2485_m3_ovl@research/composition-probes/zero-memset-u9u10-i9/coop-arm.sh",
+      "C4_2487_v7_smart@research/composition-probes/zero-memset-u9u10-i9/coop-arm.sh",
+      "U9_ovl_clamped_aos6_L16@research/composition-probes/zero-memset-u9u10-i9/coop-arm.sh",
+      "U10_ovl_clamped_aos4_L16@research/composition-probes/zero-memset-u9u10-i9/coop-arm.sh"
+    ],
+    "threads": [
+      1,
+      4,
+      10
+    ],
+    "files": {
+      "research/composition-probes/zero-memset-u9u10-i9/corpora/text.bz2": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 120,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

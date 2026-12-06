@@ -1,0 +1,22 @@
+  108 insns |    3 rsp |   3 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<1>
+   91 insns |    2 rsp |   3 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<2>
+  126 insns |    5 rsp |   4 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<3>
+  132 insns |   10 rsp |   5 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<4>
+  175 insns |   22 rsp |   6 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<5>
+  195 insns |   24 rsp |   7 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<6>
+  222 insns |   37 rsp |   8 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<7>
+  252 insns |   46 rsp |   9 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<8>
+  254 insns |   53 rsp |  10 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<9>
+  299 insns |   66 rsp |  11 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<10>
+  307 insns |   82 rsp |  12 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<11>
+  348 insns |   94 rsp |  13 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::chase_batch::<12>
+  518 insns |  132 rsp |  16 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::spell_cycle_fused::<false, 8192>
+  518 insns |  132 rsp |  16 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::spell_cycle_fused::<false, 16384>
+  532 insns |  149 rsp |  16 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::spell_cycle_fused::<true, 8192>
+  532 insns |  149 rsp |  16 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::cycle_tape_lf::spell_cycle_fused::<true, 16384>
+ 6520 insns | 1488 rsp | 235 calls |  0 vzu | <direct_mtf_openlf_reverse_simd::open_core::OpenFwdKernel>::wire_and_walk
+ 4116 insns |  934 rsp | 135 calls |  0 vzu | <direct_mtf_openlf_reverse_simd::open_core::open_lf::OpenLfKernel>::finish_and_decode
+  893 insns |  164 rsp |  16 calls | 13 vzu | <direct_mtf_openlf_reverse_simd::direct_mtf::DirectOpenLfSink>::flush_chunk_openlf_avx2
+  742 insns |  102 rsp |  15 calls | 14 vzu | <direct_mtf_openlf_reverse_simd::direct_mtf::DirectSlot4Sink>::flush_chunk_slot4_avx2
+   81 insns |    0 rsp |   1 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::open_lf::wire_tail_5_to_16
+  197 insns |   33 rsp |   6 calls |  0 vzu | direct_mtf_openlf_reverse_simd::open_core::open_lf::wire_lf_thin_narrow

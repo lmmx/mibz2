@@ -1,0 +1,21 @@
+[package]
+name = "decoupled-open-pipeline"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"
+
+[features]
+upstream-tests = []
+a6b-endpoint-redesign = []
+mtf-fold = []
+
+[workspace]

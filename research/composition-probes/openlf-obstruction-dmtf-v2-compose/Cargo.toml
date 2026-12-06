@@ -1,0 +1,20 @@
+[package]
+name = "openlf-obstruction-dmtf-v2-compose"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+denser-anchor-quadspell-cycle-pool = { path = "../denser-anchor-quadspell-cycle-pool" }
+direct-mtf-openlf-reverse-simd = { path = "../direct-mtf-openlf-reverse-simd" }
+fused-scan-mtf = { path = "../../fused-scan-mtf" }
+libc = "0.2"
+mibz2 = { path = "../../.." }
+parallel-bitstream-scan = { path = "../../parallel-bitstream-scan" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+opt-level = 3
+
+[workspace]

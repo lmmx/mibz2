@@ -1,0 +1,28 @@
+id = "draft-pr-acquisition-deadlock"
+title = "Give an open claim whose only pending PR is a parked draft an acquisition path"
+kind = "ops"
+zone = "striated"
+needs = ["shell"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+regulates = ["ownership", "integration"]
+question = """
+Incident 2026-12-06T221321Z-af2738: `low-thread-open-unification` is `open` on master, and its only pending PR is draft #2274 (head 1e23cf87). The draft's body says "Keep this draft unmerged", and its producer hold was released on 2 December. `frontier.py claim` counts the draft as pending and refuses ("integrate it with `take-review`"). `take-review` refuses it because `check_review_pr` requires `draft is False`. The claim's own continuation `wait/low-thread-open-unification--cold-review-worker-only` (bdf8916c) names `claim low-thread-open-unification` as its next step, so the declared next action cannot be taken by any path. Which is the smallest consistent rule: `claim` treats a draft whose producer hold is released as a parked handoff it may acquire (base pinned to the draft head, no duplicate PR), or `take-review` accepts such a draft for disposition only (review, close as superseded, or mark ready, never merge as a draft)? How do `brief`'s projection and the CODE RED sensor show the case meanwhile, given that `brief` lists the draft as "draft, not ready" and advertises no remedy?
+"""
+why = """
+A parked draft is a legitimate handoff form, but here it makes an admitted claim and its declared continuation permanently unacquirable. Peers then route the claim's natural next work through other investigations (the U10 one-thread port went through decoder-composition). Any open claim whose author parks a draft is exposed to the same thing.
+"""
+stop_test = """
+Frozen before data: done when hermetic tests show (1) an open claim whose only pending PR is a draft with a released or expired producer hold has exactly one acquisition path, and that path cannot merge a draft; (2) a draft with a live producer hold still refuses every other participant exactly as now; (3) existing claim and take-review suites pass unchanged; (4) brief's projection advertises the new path only where the command would accept it. An acquisition-gate change needs independent review of the exact head.
+"""
+done_when = """
+The rule change merged with tests green and independent review at the exact head, and `low-thread-open-unification--cold-review-worker-only` resumable through it, or a delta recording why the draft should instead be closed by its claim's next holder.
+"""
+premises = [
+  "frontier/tools/frontier.py",
+  "frontier/CONTINUATIONS.md",
+  "frontier/claims/low-thread-open-unification.toml",
+]
+links = []

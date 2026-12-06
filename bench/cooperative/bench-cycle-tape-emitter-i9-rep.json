@@ -1,0 +1,70 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--cycle-tape-emitter-i9",
+  "investigation_budget_seconds": 2400,
+  "note": "Evidence-informed variant (c) of bench-cycle-tape-emitter-i9, selected by its frozen rule after attempt 20261204T200814Z-1ecb9659e8e8 read VOID (A/A shipped-b/shipped-a 0.962 at 4 threads, outside [0.97, 1.03], from three single-cell spikes). Identical arms, threads, corpus, arguments, regime and decision rule (research/composition-probes/cycle-tape-emitter-i9/README.md, score.py with --plan); twice the rounds (8 batches of 5 rotation-balanced rounds, 40 a cell) and a 120 s settle before each batch. Same investigation and 2400 s ceiling (285 s spent). roles.candidate names the decoder source: dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Diagnostic, no production adoption.",
+  "roles": {
+    "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+  },
+  "batches": 8,
+  "rounds_per_batch": 5,
+  "warmups": 1,
+  "batch_seconds": 400,
+  "budget_seconds": 1500,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--features",
+      "moonshot"
+    ],
+    "arms": [
+      "cells-workers-shipped-a",
+      "cells-workers-shipped-b",
+      "cells-workers-coupled4-copy",
+      "cells-workers-chunk8-split16",
+      "cells-workers-cycletape-packed16"
+    ],
+    "threads": [
+      1,
+      4,
+      8,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 120,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

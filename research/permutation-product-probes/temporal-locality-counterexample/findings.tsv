@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+counterexample	Equal three-slab transition matrices, slab sizes, one-cycle length, dense bytes and output admit exact steady two-slot LRU miss counts 4 and 4k.	data/finite.json; check.py	Atomic slabs of 2k rows; demand-only fully associative two-slot LRU; arbitrary bijections, not BWT; bands unmatched.
+operation	Cyclic run collapse plus all-distinct triple counting computes exact warm two-slot LRU misses; with no self transitions, sum_x [slab(x)!=slab(p(p(x)))] avoids orbit materialization.	check.py; data/finite.json	Three slabs; each cycle separately warmed; validated bijection; row kernel rejects self transitions.
+unknown	Whether cheaply extracted temporal descriptors predict paid BWT consumer value under realistic cache and parallelism remains unknown.	registration.md	No hardware timing or BWT-validity evidence in this investigation.
