@@ -133,3 +133,85 @@ decoded bytes, single-threaded on this VM, to check the model before any decoder
   actionable for CRC and says so).
 - Budget: 45 minutes. This is local exploratory timing of one stage, not a decoder result and
   not production qualification.
+
+<!-- RESULTS APPENDED AFTER THE FROZEN PROTOCOL AND ARM P1 -->
+
+## Results
+
+Pins: protocol `cb06a19f`; census checker, validations and train fit `1c739aa6` (fitted rule
+committed in `data/FITTED_RULE` before held-out was read); held-out judgement, arm P1 and its
+diagnostic `9395ac0d` (branch `research/code-keyed-rle1-crc-census`; P1's research-only PCLMUL
+module lives only there, see below). Digests in `data/SHA256SUMS`. VM: 4 vCPU Xeon, rustc
+1.99.1, single thread for P1.
+
+### Validation (all 233 Open blocks)
+
+- V1 PASS 233/233: the words tile the inverse BWT; RLE1 then CRC gives each stored block CRC.
+- V2 PASS 233/233: retained rows, word codes, longest word and **band count** equal the shipped
+  kernel's own `census` records (827,858 bands both). The code partition here is exactly
+  OpenCells's dictionary, not an approximation.
+- V3 PASS 233/233: the transducer equals production RLE1 and the per-visit summary chain
+  reproduces every block CRC.
+
+### Census (cost model as frozen)
+
+Where the work is, held-out (116 blocks, 104.4 MB decoded; `W_bulk` 51.7 ms at the model's
+rates): words of 64 bytes or more are 21,828 of 429,370 codes and 337,820 of 13.5 M visits,
+but carry **32.0 ms (62%)** of the modelled RLE1+CRC work; single-byte codes carry 5.4 ms over
+11.0 M visits. 79.0% of output bytes fall in visits of codes the rule selects. RLE1 entry state
+almost never breaks a summary (applicability 100% for words of length 4 or more; 95% for
+single bytes).
+
+Train fit: `F* = 6`, `L* = 12` (central net 29.3 ms, 56.2% of train `W_bulk`). Held-out, once:
+
+| scenario | net saving | % of `W_bulk` | codes selected | oracle |
+|---|---:|---:|---:|---:|
+| optimistic | 31.48 ms | 60.9 | 22.1% | 32.07 ms |
+| **central** | **27.36 ms** | **52.9** | **22.1%** | 27.42 ms |
+| pessimistic | 17.88 ms | 34.6 | 22.1% | 20.47 ms |
+
+Spelling-keyed upper bound (equal words merged): central 30.35 ms (58.7%). Fitted and oracle
+agree within 0.3% centrally, so the rule is not overfitted. **Census verdict under its frozen
+rule: PAYS** (by the model).
+
+### Arm P1: the CRC half, executed (held-out, 7 rounds, exact 116/116 every round)
+
+| arm | median total | per decoded byte |
+|---|---:|---:|
+| `B` shipped PCLMUL fold | 13.32 ms | 0.128 ns |
+| `S` summary chain (rule `6/12`) | 50.31 ms | 0.482 ns |
+
+`S/B = 3.78` (CV 3.4% and 3.1%). **P1 verdict: FAIL.** The census predicted the CRC half alone
+would save 41.7%; executed, it costs 3.8 times the fold it replaces.
+
+Diagnostic (after the verdict; per round): summary build 6.9 ms for 42,884 codes; 994,784
+combines 14.6 ms (**14.7 ns each**, one serial clmul and Barrett chain); 667,349 folded gaps
+20.4 ms (**0.93 ns/B**, 7.3 times the bulk rate: 91% of gaps are under 64 bytes and miss the
+PCLMUL path, mean 32.8 B).
+
+### What was learned
+
+1. **The model's CRC rate was 2.3 times too high.** The receipt's 0.295 ns/B (dead-end
+   `single-pass-rle1-crc`) is not the shipped fold on this machine class: 0.128 ns/B. A
+   summary competes with that, so a 100-byte word's whole inline CRC is about 13 ns.
+2. **The combines alone exceed the whole job.** 14.6 ms of combines against 13.3 ms of bulk
+   CRC. Four independent lane chains might bring a combine near 4 ns; with gaps at the bulk
+   rate and the measured build, the idealised total is about 13.7 ms, a tie at best.
+3. **Fragmentation is the unmodelled cost.** Summarising 79% of bytes leaves the other 21% in
+   667 k short gaps, each paying the slow table path. The census charged a combine per gap but
+   assumed the gap's bytes kept the bulk rate.
+4. **The structural fact stands.** Long, repeated words (`ℓ >= 64`) cover most of Open's output
+   on Wikidata, and OpenCells already names them by code. That is evidence for placement work
+   (M2: let the walk's order write final bytes once), not for per-code checksum reuse.
+
+Not tested: the RLE1 half. Its scan is also a bulk AVX2 pass, and a summary would still have to
+write every expanded byte, so the same fragmentation applies; it is not claimed either way.
+Not tested on the i9: clmul latency in cycles is similar, so the ratio is not expected to
+reverse, but this is not an i9 result.
+
+### P1's code
+
+P1 used one research-only `unsafe` module (PCLMUL multiply, behind runtime detection, checked
+against the bitwise reference on 10^6 pairs). It stays on the checkpoint branch at `9395ac0d`
+and is not merged: it has had no B5 review and nothing builds on it. The merged checker is the
+`#![forbid(unsafe_code)]` census at `1c739aa6`.
