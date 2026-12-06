@@ -80,3 +80,30 @@ binaries in one shell because this VM drifts by ±25% between passes):
    8 bits (one line per lookup level; aimed at the i9's 256 KiB L2). Neutral on this VM.
 7. **One-pass tables**: runs per byte counted first, then one pass writes `off_l`, `off_f`
    (F-order scatter) and both bitmaps: tables 50–60 → 35–40 ms.
+8. **Two-ended fusion**: a derived run shares its last `h` letters with *both* neighbours: the
+   hitting chase at its right boundary covers its last anchor (the backward walk from it reaches
+   the seed's left row `τ − 1` after `h` steps). Spelling now starts from whichever end has the
+   deeper chase (source shifted back by `w − 1` from the right end). Held-out walked steps
+   24,333,706 → 23,573,168 (reused 10,949,070); train 24,080,472 → 23,332,270.
+
+### Train-split comparison with `v4d`, same process (descriptive; this VM)
+
+`bench5 --split train`, baseline build, after step 8 (`data/train_bench5_baseline_repeats.tsv`;
+both cells VOID, control spread 1.64 / 1.48): `C+E` medians WARM Open 197.66, `v4d` 437.01,
+`w5` 478.46 (`1.09×` `v4d`); EVICT64 Open 143.92, `v4d` 403.84, `w5` 455.59 (`1.13×`). `w5`'s
+`prop` (wavefront + spelling + emission tables) 353–372 ms against `v4d`'s 277–308; its run-space
+tables 46–48 against `v4d`'s 77. On this machine the engineered arm does not beat `v4d`.
+Interning measured by a throwaway stub (not kept): ~20–30 ms of the spelling phase; the walk
+itself is ~5 ns a step and instruction-bound rather than latency-bound with 8 lanes.
+
+### Single-letter factoring census (#2568 at `K = 1`, run space; train, counts only)
+
+`factor5` (`data/factor5_train.txt`; explicit-column LF, census only): with `C′ = I(w[0]) ∪
+{orig_ptr}` (15,898,884 rows, 15.1% of `n`), the C′-derived column has **937,561 runs** — more
+than A's 748,369 — carrying **19,095,670** word bytes, each of which a C′-level constructor would
+have to walk once; assembling A's words from C′-words then takes **4,143,371** hops. Total
+`19.10M + 4.14M = 23.24M` against `23.33M` fused direct LF steps on the same blocks, before paying
+a second wavefront for C′'s boundaries. Factoring saves nothing at `K = 1` in run space: the
+registered exclusion holds on data, and #2568's own `E_sub` (`0.9467×`) is the matching figure.
+Multi-context amortisation (`K ≥ 2`) remains the only factoring route and needs a multi-context
+product.

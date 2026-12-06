@@ -1499,6 +1499,12 @@ fn main() {
             let path = args.get(2).expect("missing WIKIDATA.bz2 path");
             cmd_exact4e(path);
         }
+        "factor5" => {
+            cmd_factor5(
+                args.get(2).expect("path"),
+                args.get(3).map(|s| s.as_str()).unwrap_or("train"),
+            );
+        }
         "phases5" => {
             cmd_phases5(
                 args.get(2).expect("path"),
@@ -2356,4 +2362,117 @@ fn cmd_phases5(path: &str, split: &str) {
         slice.len(), best[0], best[1], best[2], best[3], best[4], best[5]
     );
     }
+}
+
+/// Census for single-letter factoring (#2568) in run space: `C' = I(w[0]) ∪ {orig_ptr}`.
+/// Counts the C'-derived runs and their word bytes (C-level spelling), and the C'-hops that the
+/// A-level runs' words would take (one per C' row on each A-run's backward walk).
+fn cmd_factor5(path: &str, split: &str) {
+    let blocks = load_bz2_blocks(path, false, true);
+    let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+    let slice: &[&BlockData] = if split == "train" {
+        &admitted[..TRAIN_SPLIT_BLOCKS]
+    } else {
+        &admitted[TRAIN_SPLIT_BLOCKS..]
+    };
+    let mut scratch = ConstructScratch::default();
+    let mut m5 = FlatSpanMap::default();
+    let (mut c_rows, mut c_runs, mut c_bytes, mut a_hops, mut a_bytes, mut a_runs) =
+        (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    for b in slice {
+        let l = &b.l_col;
+        let n = b.n;
+        // LF over the explicit column (census only).
+        let mut counts = [0usize; 256];
+        for &c in l.iter() {
+            counts[c as usize] += 1;
+        }
+        let mut starts = [0usize; 256];
+        let mut acc = 0;
+        for c in 0..256 {
+            starts[c] = acc;
+            acc += counts[c];
+        }
+        let mut lf = vec![0u32; n];
+        let mut cur = starts;
+        for (y, &c) in l.iter().enumerate() {
+            lf[y] = cur[c as usize] as u32;
+            cur[c as usize] += 1;
+        }
+        wave::construct_w5_wavefront_rle_u8(&b.records, n, b.p, false, &mut scratch, &mut m5)
+            .expect("w5");
+        let (l3, r3) = (m5.l3 as usize, m5.r3 as usize);
+        let c0 = (0..256)
+            .rev()
+            .find(|&c| starts[c] <= l3 && counts[c] > 0)
+            .unwrap();
+        let (clo, chi) = (starts[c0], starts[c0] + counts[c0]);
+        let p = b.p as usize;
+        let in_c = |y: usize| (y >= clo && y < chi) || y == p;
+        let in_a = |y: usize| (y >= l3 && y < r3) || y == p;
+        // C'-level: every C' row's backward return word; runs = maximal same word, slope 1.
+        let rows: Vec<usize> = (clo..chi)
+            .chain(if p < clo || p >= chi { Some(p) } else { None })
+            .collect();
+        let mut prev: Option<(Vec<u8>, usize, usize)> = None;
+        let mut sorted = rows.clone();
+        sorted.sort_unstable();
+        for &y0 in &sorted {
+            let mut y = y0;
+            let mut w = Vec::new();
+            loop {
+                w.push(l[y]);
+                y = lf[y] as usize;
+                if in_c(y) {
+                    break;
+                }
+            }
+            c_rows += 1;
+            let same = match &prev {
+                Some((pw, py, pd)) => *pw == w && *py + 1 == y0 && *pd + 1 == y,
+                None => false,
+            };
+            if !same {
+                c_runs += 1;
+                c_bytes += w.len() as u64;
+            }
+            prev = Some((w, y0, y));
+        }
+        // A-level runs (maximal same word, slope 1) and the C' hops on each run's walk.
+        let mut arows: Vec<usize> = (l3..r3).collect();
+        if p < l3 || p >= r3 {
+            arows.push(p);
+        }
+        arows.sort_unstable();
+        let mut prev: Option<(Vec<u8>, usize, usize)> = None;
+        for &y0 in &arows {
+            let mut y = y0;
+            let mut w = Vec::new();
+            let mut hops = 0u64;
+            loop {
+                w.push(l[y]);
+                y = lf[y] as usize;
+                if in_c(y) {
+                    hops += 1;
+                }
+                if in_a(y) {
+                    break;
+                }
+            }
+            let same = match &prev {
+                Some((pw, py, pd)) => *pw == w && *py + 1 == y0 && *pd + 1 == y,
+                None => false,
+            };
+            if !same {
+                a_runs += 1;
+                a_hops += hops;
+                a_bytes += w.len() as u64;
+            }
+            prev = Some((w, y0, y));
+        }
+    }
+    println!(
+        "factor5 ({split}, {} blocks): C' rows {} C'-runs {} C'-word bytes (spelling) {} | A runs {} A hops {} A bytes {}",
+        slice.len(), c_rows, c_runs, c_bytes, a_runs, a_hops, a_bytes
+    );
 }

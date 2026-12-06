@@ -365,26 +365,38 @@ pub fn construct_w5_impl<const FUSED: bool>(
             };
             (a0, a1 - a0, li)
         };
-        // Start a lane on segment `i`: with a hitting chase, its bytes are the word's suffix
-        // and the LF walk resumes at the chase's seed row `τ`.
-        let start = |i: usize, buf: &mut Vec<u8>, suf: &mut (u32, u32), steps: &mut u64| -> u32 {
-            let (a0, _, li) = seg(i);
-            buf.clear();
-            if li == NONE {
-                *suf = (0, 0);
-                return geom.row_of_anchor(a0 as usize);
-            }
-            let (tau, off, len) = hits[li as usize];
-            *suf = (off, len);
-            *steps += u64::from(len);
-            tau
-        };
+        // Start a lane on segment `i`. A run shares its last `h` letters with each neighbour:
+        // the hitting chase at its left boundary covers its first anchor (resume at the seed's
+        // right row `τ`), the one at its right boundary covers its last anchor (resume at
+        // `τ − 1`). Take the deeper chase's bytes as the suffix and walk only the rest.
+        let start =
+            |i: usize, buf: &mut Vec<u8>, suf: &mut (u32, u32, u32), steps: &mut u64| -> u32 {
+                let (a0, w, li) = seg(i);
+                let ri = if i + 1 < nseg { bnd[i] as u32 } else { NONE };
+                buf.clear();
+                let len = |h: u32| if h == NONE { 0 } else { hits[h as usize].2 };
+                let (ll, rl) = (len(li), len(ri));
+                if ll == 0 && rl == 0 {
+                    *suf = (0, 0, 0);
+                    return geom.row_of_anchor(a0 as usize);
+                }
+                let (row, off, l, back) = if rl > ll {
+                    let (tau, off, l) = hits[ri as usize];
+                    (tau - 1, off, l, w - 1)
+                } else {
+                    let (tau, off, l) = hits[li as usize];
+                    (tau, off, l, 0)
+                };
+                *suf = (off, l, back);
+                *steps += u64::from(l);
+                row
+            };
         let mut lane_seg = [usize::MAX; LANES];
         let mut lane_y = [0u32; LANES];
         let mut next_seg = 0usize;
         let mut active = 0usize;
         let mut fused = 0u64;
-        let mut lane_suf = [(0u32, 0u32); LANES];
+        let mut lane_suf = [(0u32, 0u32, 0u32); LANES];
         for l in 0..LANES {
             if next_seg < nseg {
                 lane_seg[l] = next_seg;
@@ -415,7 +427,7 @@ pub fn construct_w5_impl<const FUSED: bool>(
                 let y2 = lane_y[l];
                 let buf = &mut ws.lane_buf[l];
                 buf.reverse();
-                let (so, sl) = lane_suf[l];
+                let (so, sl, _) = lane_suf[l];
                 buf.extend_from_slice(&arena[so as usize..(so + sl) as usize]);
                 let code = intern(
                     buf,
@@ -425,7 +437,8 @@ pub fn construct_w5_impl<const FUSED: bool>(
                     &mut ws.ht_hashes,
                 );
                 let (a0, w, _) = seg(lane_seg[l]);
-                ws.bands.push([geom.anchor_of(y2), w, a0, code]);
+                ws.bands
+                    .push([geom.anchor_of(y2) - lane_suf[l].2, w, a0, code]);
                 loop {
                     if next_seg >= nseg {
                         lane_seg[l] = usize::MAX;
@@ -436,7 +449,7 @@ pub fn construct_w5_impl<const FUSED: bool>(
                     lane_seg[l] = next_seg;
                     lane_y[l] = start(next_seg, buf, &mut lane_suf[l], &mut fused);
                     next_seg += 1;
-                    let (so, sl) = lane_suf[l];
+                    let (so, sl, _) = lane_suf[l];
                     if sl == 0 || !anc(lane_y[l]) {
                         break;
                     }
@@ -450,7 +463,8 @@ pub fn construct_w5_impl<const FUSED: bool>(
                         &mut ws.ht_hashes,
                     );
                     let (a0, w, _) = seg(lane_seg[l]);
-                    ws.bands.push([geom.anchor_of(lane_y[l]), w, a0, code]);
+                    ws.bands
+                        .push([geom.anchor_of(lane_y[l]) - lane_suf[l].2, w, a0, code]);
                 }
             }
         }
@@ -473,7 +487,7 @@ pub fn construct_w5_impl<const FUSED: bool>(
                 }
                 let buf = &mut ws.lane_buf[l];
                 buf.reverse();
-                let (so, sl) = lane_suf[l];
+                let (so, sl, _) = lane_suf[l];
                 buf.extend_from_slice(&arena[so as usize..(so + sl) as usize]);
                 let code = intern(
                     buf,
@@ -483,7 +497,8 @@ pub fn construct_w5_impl<const FUSED: bool>(
                     &mut ws.ht_hashes,
                 );
                 let (a0, w, _) = seg(s);
-                ws.bands.push([geom.anchor_of(y2), w, a0, code]);
+                ws.bands
+                    .push([geom.anchor_of(y2) - lane_suf[l].2, w, a0, code]);
                 if next_seg < nseg {
                     lane_seg[l] = next_seg;
                     lane_y[l] = start(next_seg, buf, &mut lane_suf[l], &mut fused);
