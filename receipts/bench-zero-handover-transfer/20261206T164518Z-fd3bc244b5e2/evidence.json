@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-zero-handover-transfer/20261206T164518Z-fd3bc244b5e2",
+ "bundle": "zero-handover-transfer/20261206T164523Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "a08914137e5a29732b1618b9da7a746a2e8dc68e",
+ "head": "",
+ "outcome": "VOID: A/A median differs by more than 3%; preserve all rows",
+ "repo": "lmmx/mibz2",
+ "run": "zero-handover-transfer/20261206T164523Z",
+ "schema": 1,
+ "sha256": "9b6d83e1a4b0118cfaaaf6fa5fcddfbd48352c240b303c18dc519f29a7cf4084",
+ "size": 66505959
+}
