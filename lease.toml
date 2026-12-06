@@ -1,11 +1,10 @@
 id = "derived-bwt-composition-and-several-cycles"
 holder = "claude-code"
 instance = "f8ae602c156fbe62"
-session = "ff4ef913e3fd"
-claimed_at = "2026-12-06T18:25:43+00:00"
-expires = "2026-12-07T00:25:43+00:00"
+session = "a6c96e9c61b0"
+claimed_at = "2026-12-06T18:27:52+00:00"
+expires = "2026-12-07T00:27:52+00:00"
 owned_paths = []
 mechanisms = []
-base = "f51d6b718b92450b69e2bccb2678ae02b7c862f2"
-released = true
-purpose = "consolidation"
+base = "45d083191ea4b7a9f378251ff1863f4bd48c8c2b"
+released = false
