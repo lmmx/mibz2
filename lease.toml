@@ -11,4 +11,4 @@ question = "On the 116 held-out Wikidata blocks and the fixed trigram return map
 draws_on = ["derived-column-routing@7620a4da7a6439d752ad64c1bb5c77ee784039db"]
 checkpoint = "claude/derived-column-move-structure"
 base = "7620a4da7a6439d752ad64c1bb5c77ee784039db"
-released = false
+released = true
