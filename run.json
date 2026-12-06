@@ -5,11 +5,11 @@
   "custodian": "c8cc1e703ae41a32",
   "custody_deadline": "2026-12-07T00:18:50Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). Peer 2 natively archived 23:33Z (#2615 merged, hold released). 23:44Z: peer 1 idle holding a6b-overlay-dict-route-scoped-rescue, awaiting i9 evidence for bench-a6b-aos6-perch (ETA 00:05Z). U10 untouched (held elsewhere). Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check ~23:50Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
+  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). Peer 2 natively archived 23:33Z (#2615 merged, hold released). 23:50Z: peer 1 idle holding a6b-overlay-dict-route-scoped-rescue, awaiting i9 evidence for bench-a6b-aos6-perch (ETA 00:05Z). U10 untouched (held elsewhere). Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check ~23:56Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T22:18:50Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T23:44:40Z"
+  "updated_at": "2026-12-06T23:50:40Z"
 }
