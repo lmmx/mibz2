@@ -88,3 +88,13 @@ First confirm from the scored bundle that the run is valid and that none of SCa,
 
 Then even perfect information about the walk's order and positions does not buy the remaining time with scanning and construction ideal. The gap lies outside what the walk could be told. Read the ideal MTF/RLE2 arm first. Then take the whole decoder as the object: the serial Huffman scanner, MTF/RLE2, construction, the walk, RLE1 and CRC, output movement and the in-order reader, coupled as in frontier/DECODER.md and frontier/MODEL.md. Ask whether 10 GB/s is reachable in the present factorisation at all, or whether the stations themselves are the wrong units, and what different factorisation of compressed block into ordered output the evidence makes possible. Earlier attempts at within-block parallel Huffman decoding, cross-block structure and pooled scanning are recorded; start from them. Leave either a factorisation with a priced first experiment and its decision rule, or a precise statement of what the present decomposition cannot do and why. Record it in lmmx/mibz2 at docs/journal/2026-12-05-algebra-of-computational-structures/, under a name that says what it is, with any checkers beside it.
 ````
+
+## How these are to be used (23:20, after Dot)
+
+These three are scaffolding, not prompts to send because a label matches. At readback, the scored arms and the exact-head checks decide which prompt, if any, is worth sending. The prompt that goes out is written fresh around the most surprising contrast in the actual result. For example, if codes and segment order barely help but exact spans do, the opening question becomes why knowing where to write buys what knowing what to emit does not, and whether M2 can get that benefit without ever computing the spans. The prompt keeps the encounter prompt's freedom to discover that the question was wrong.
+
+Cases outside A, B and C:
+- **VOID is not "nothing moved."** A VOID run sends no Pro prompt. It needs a rerun or a repair.
+- **Only ideal MTF/RLE2 crosses.** That points upstream, not to acquiring information about the walk.
+
+M2 is not in this run. Neither wait for it in this bundle nor infer it from the destination-span arm; its two comparisons are registered separately.
