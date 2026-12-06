@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-derived-wavefront/20261206T182559Z-ee1c8875379c",
+ "bundle": "derived-wavefront/run-20261206T182604Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "18d44b5b0ca14f57b5b6e556ab8516a02a14e185",
+ "head": "",
+ "outcome": "OUTCOME STOP: valid cells 4/4; w5/v4d 1.146-1.379; w5/ctrl_open_fwd_4lane 2.464-2.999",
+ "repo": "lmmx/mibz2",
+ "run": "derived-wavefront/run-20261206T182604Z",
+ "schema": 1,
+ "sha256": "29682f009a5a9fe0dd1ad3ac8f46905f561d97eeacea95188837966d12619e41",
+ "size": 19280
+}
