@@ -1,0 +1,11 @@
+action = "i9-readback"
+by = "claude-code"
+claim = "a6b-overlay-dict-route-scoped-rescue"
+critical = false
+declared_at = 1796596528
+dep = "evidence:bench-a6b-aos6-perch@71241b0be0e51dccf2a3fc223009be19e0a64ca2"
+independent = false
+key = "a6b-overlay-dict-route-scoped-rescue--i9-readback"
+next = "read the bench-a6b-aos6-perch bundle at pin 71241b0b from origin/evidence, check its SHA-256, re-score with bench/a6b_aos6_perch_i9.py at the pin under the frozen registration (docs/journal/2026-12-06-a6b-aos6-perch-port/registration.md); PASS: set the #2592 head card to review, rebase mechanically and merge under the gates with a ledger row and delta; STOP: a scoped dead-ends row and delta; VOID: record and dispose, no unchanged rerun"
+priority = 2
+state = "waiting"
