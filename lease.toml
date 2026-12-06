@@ -1,12 +1,13 @@
-id = "permutation-product-discovery--derived-acquisition-by-composition"
+id = "decoder-composition--derived-origptr-transport"
 holder = "claude-code"
-instance = "291d8ea5a0cd11c4"
-session = "94e7f0fd6de4"
-claimed_at = "2026-12-06T18:24:07+00:00"
-expires = "2026-12-07T02:24:07+00:00"
-owned_paths = ["research/permutation-product-probes/derived-acquisition-by-composition/"]
-mechanisms = ["derived-text-composition-acquisition"]
-programmes = ["permutation-product-discovery"]
-question = "Lead 4: D_v∘D_w = D_{η(v)w}. On held-out Wikidata blocks, what does it cost (byte touches, time, memory) to build the derived text D_w for a frequent short context w from L, and then to derive a deeper context's column inside D_w, against building the deeper column directly from L? Is per-level acquisition cost geometric in derived-text length, so a composition tree acquires deep columns for less than direct construction?"
+instance = "d8421661f45116df"
+session = "423a06380db5"
+claimed_at = "2026-12-06T18:24:19+00:00"
+expires = "2026-12-07T00:24:19+00:00"
+owned_paths = ["research/composition-probes/derived-origptr-transport/", "research/permutation-product-probes/derived-origptr-transport/"]
+mechanisms = ["derived-column-origptr-transport-oracle"]
+programmes = ["decoder-composition", "permutation-product-discovery"]
+question = "Does the derived column (extended derived BWT with bzip2's primary-index transport) reproduce libbzip2-oracle output, including error behaviour, for every derivation context, every origPtr (valid and out-of-range) and malformed columns, including periodic blocks where the encoder's choice of rotation copy matters? Deliver a property test required before any derived path enters src/."
+checkpoint = "claude/derived-origptr-transport"
 base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
 released = false
