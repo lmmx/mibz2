@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "f886bdf62e74e7a7",
   "custody_deadline": "2026-12-06T13:51:51Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 1 (owner bound 1, swarm_size 80, master fcc84e6c; shared preference: pricing the derived-column routing representation \u2014 claim derived-column-routing, frozen registration research/permutation-product-probes/derived-column-routing/registration.md) started on hosted Antigravity devbox using own-clone recipe; 1 requested, 1 started, 0 refused, no refill or successor; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1; bounded reactive join active, 0 wakeups armed",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-06T11:51:51Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T11:51:51Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-06T11:52:31Z"
 }
