@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "e07b12458c085753",
   "custody_deadline": "2026-12-07T00:19:17Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: result to release - audit the 11 experimental ledger entries and the decoder PRs blocked on lineage; move every change with valid physical evidence to default or an exact handoff. Native archives=0; verified terminal retirements=0; outstanding custody=2. One send_later checkpoint ~22:25Z; custody deadline 2026-12-07T00:19:17Z; no refill.",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-06T22:19:17Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T22:19:17Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-06T22:19:34Z"
 }
