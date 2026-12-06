@@ -11,4 +11,4 @@ question = "On the 116 held-out Wikidata blocks (A = I(top_3gram), primary-row a
 draws_on = ["2ee4d802cc7db1878904780aa02bb32028abda52:frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md", "2ee4d802cc7db1878904780aa02bb32028abda52:research/permutation-product-probes/derived-column-routing/src/main.rs"]
 checkpoint = "claude/section-slice-projection"
 base = "f11fd025823e2ac64fdc71e3d709d2abee54d2f4"
-released = false
+released = true
