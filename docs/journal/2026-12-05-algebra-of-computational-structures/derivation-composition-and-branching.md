@@ -106,6 +106,10 @@ union of three derived contexts, the return words spelled `aab`, `aabbbbabb` and
 
 - The extended BWT (several cycles) and the primary-row convention: §§1–5 are stated and
   checked for primitive cyclic texts only.
+  *Settled 6 December 2026* in
+  [extended derived BWTs and the primary index](extended-derived-bwts-and-the-primary-index.md):
+  §§1–5 hold verbatim for the extended BWT, non-primitive blocks are `q` copies, and `origPtr`
+  transports to each section as a derived row and a byte offset.
 - How much of `η_w` a child actually needs: only the spellings of letters whose complete
   return words begin with `x`, read to depth `|x| − |w|`.
 - Whether Open's last-column sections relate to this tree, which is built from first-column
