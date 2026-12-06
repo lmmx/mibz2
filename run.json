@@ -5,11 +5,11 @@
   "custodian": "81ed22e7177b1986",
   "custody_deadline": "2026-12-07T00:06:02Z",
   "mode": "swarm",
-  "reason": "pref swarm 3 (owner bound 3) with shared preference: decoder-composition engineering with physical validation: the U10 one-thread port and the A6b port (#2592). 3 requested, 3 started, 0 refused. native archives=0; verified terminal retirements=0; outstanding custody=3. One send_later checkpoint armed ~5 min ahead; custody deadline 2026-12-07T00:06Z; no refill.",
+  "reason": "pref swarm 3 (owner bound 3), preference: decoder-composition engineering with physical validation: U10 one-thread port and A6b port (#2592). 22:12Z checkpoint: all 3 peers running. native archives=0; verified terminal retirements=0; outstanding custody=3. Next check ~22:18Z; custody deadline 2026-12-07T00:06Z; no refill.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-06T22:06:02Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-06T22:06:24Z"
+  "updated_at": "2026-12-06T22:12:35Z"
 }
