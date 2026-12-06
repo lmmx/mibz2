@@ -1,0 +1,14 @@
+label	symbol	insns	frame_bytes	rsp_refs	vzeroupper
+narrow_elim_plain	<inline128_slab_fused_open::endpoint::narrow_wide::Elim<inline128_slab_fused_open::en	552	88	62	0
+aos6_elim_plain	<inline128_slab_fused_open::endpoint::aos6::Elim>::eliminate::<false	408	88	48	0
+i128p8_elim_plain	<inline128_slab_fused_open::endpoint::inline128::ElimP8>::eliminate::<false	379	120	66	0
+i128u9_elim_plain	<inline128_slab_fused_open::endpoint::inline128::ElimU9>::eliminate::<false	365	136	78	0
+induced_narrow	inline128_slab_fused_open::endpoint::narrow_wide::induced_with::<inline128_slab_fused	1931	296	296	0
+induced_aos6	inline128_slab_fused_open::endpoint::aos6::induced_aos6	1868	280	285	0
+induced_i128p8	inline128_slab_fused_open::endpoint::inline128::induced_i128_pack8	1620	248	277	0
+induced_i128u9	inline128_slab_fused_open::endpoint::inline128::induced_i128_unpack9	1529	248	265	0
+walk_run4	<inline128_slab_fused_open::lanes::Walk>::run::<4	541	168	128	0
+walk_run4	<mibz2::open::lanes::Walk>::run::<4	541	168	128	0
+spec_walk_run4	<inline128_slab_fused_open::lanes::SpecWalk>::run::<4	295	152	72	0
+pass1_shipped	inline128_slab_fused_open::open::pass1_shipped	862	4096	258	0
+pass1_slot4	inline128_slab_fused_open::open::pass1_slot4	898	4096	258	0
