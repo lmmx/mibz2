@@ -1,0 +1,16 @@
+dist	heldout	len_class	codes	codes_f>=2	visits	visits_app	inline_ms_all	inline_ms_app	reuse_ms_app(f>=2)
+dist	heldout	1-1	235699	219418	10980310	10420928	5.435	5.158	5.151
+dist	heldout	2-3	67159	52709	737451	736967	0.870	0.869	0.853
+dist	heldout	4-7	40385	34843	535780	535780	1.400	1.400	1.386
+dist	heldout	8-15	28475	22653	378887	378887	2.081	2.081	2.048
+dist	heldout	16-31	16327	13365	247668	247668	2.625	2.625	2.592
+dist	heldout	32-63	19497	16320	307564	307564	7.227	7.227	7.153
+dist	heldout	64+	21828	18806	337820	337820	32.038	32.038	31.792
+eval	heldout	W_bulk_ms	51.675	word_codes	193671
+eval	heldout	optimistic	rule F*=6 L*=12	net_ms	31.478	pct_W_bulk	60.92	codes	42884	pct_codes	22.14	oracle_net_ms	32.065	oracle_pct	62.05	oracle_codes	68794
+eval	heldout	central	rule F*=6 L*=12	net_ms	27.358	pct_W_bulk	52.94	codes	42884	pct_codes	22.14	oracle_net_ms	27.421	oracle_pct	53.06	oracle_codes	40852
+eval	heldout	pessimistic	rule F*=6 L*=12	net_ms	17.884	pct_W_bulk	34.61	codes	42884	pct_codes	22.14	oracle_net_ms	20.471	oracle_pct	39.61	oracle_codes	26697
+eval	heldout_spelling_keyed	W_bulk_ms	51.675	word_codes	98294
+eval	heldout_spelling_keyed	optimistic	rule F*=6 L*=12	net_ms	34.592	pct_W_bulk	66.94	codes	28689	pct_codes	29.19	oracle_net_ms	35.540	oracle_pct	68.78	oracle_codes	44355
+eval	heldout_spelling_keyed	central	rule F*=6 L*=12	net_ms	30.346	pct_W_bulk	58.73	codes	28689	pct_codes	29.19	oracle_net_ms	30.096	oracle_pct	58.24	oracle_codes	28229
+eval	heldout_spelling_keyed	pessimistic	rule F*=6 L*=12	net_ms	20.585	pct_W_bulk	39.84	codes	28689	pct_codes	29.19	oracle_net_ms	22.816	oracle_pct	44.15	oracle_codes	18701

@@ -4,7 +4,8 @@
 //!   census validate KCENSUS.tsv          V1-V3 on all 233 Open blocks
 //!   census fit                           train: grid search, writes data/fit.tsv
 //!   census judge F L                     held-out, once, with the committed fitted rule
-#![forbid(unsafe_code)]
+//!   census paid F L                      arm P1: the CRC half executed on held-out
+#![deny(unsafe_code)] // one research-only PCLMUL module (arm P1), allowed below
 #![allow(clippy::needless_range_loop)]
 
 use mibz2::stream::{Event, Scanner, SliceSource};
@@ -241,6 +242,12 @@ struct BlockOut {
     word_at: Vec<(u32, u32)>,
     text: Vec<u8>,
     out_len: u64,
+    /// (arm P1) per visit: applicable, output start and length; per band: its FRESH output
+    vis_app: Vec<bool>,
+    vis_out: Vec<(u32, u32)>,
+    fresh_out: Vec<Vec<u8>>,
+    un: Vec<u8>,
+    crc: u32,
 }
 
 fn analyse(b: &RawBlock, t: &[u32; 256], x2n: &[u32; 64]) -> BlockOut {
@@ -342,6 +349,7 @@ fn analyse(b: &RawBlock, t: &[u32; 256], x2n: &[u32; 64]) -> BlockOut {
     let (mut st, mut chain, mut prev_end) = (FRESH, 0u32, 0usize);
     let mut out_all = Vec::with_capacity(n + n / 4);
     let mut tmp = Vec::new();
+    let (mut vis_app, mut vis_out) = (Vec::with_capacity(m), Vec::with_capacity(m));
     for &s in &seq_rows {
         let id = band_of[s as usize] as usize;
         let end = pos[s as usize] as usize + 1;
@@ -359,7 +367,10 @@ fn analyse(b: &RawBlock, t: &[u32; 256], x2n: &[u32; 64]) -> BlockOut {
         let st2 = feed(st, word, &mut tmp);
         let bd = &mut bands[id];
         bd.e_all += tmp.len() as u64;
-        if tmp == fr.0 && st2 == fr.1 {
+        let app = tmp == fr.0 && st2 == fr.1;
+        vis_app.push(app);
+        vis_out.push((out_all.len() as u32, tmp.len() as u32));
+        if app {
             bd.app += 1;
             bd.e_app += tmp.len() as u64;
             // V3: the summary composes into the chain
@@ -378,7 +389,12 @@ fn analyse(b: &RawBlock, t: &[u32; 256], x2n: &[u32; 64]) -> BlockOut {
     assert_eq!(un, out_all, "V3: transducer equals production RLE1");
     assert_eq!(mibz2::crc::crc32(&un, Kernels::detect()), b.crc, "V1: block CRC");
     assert_eq!(finalise(chain, un.len() as u64, x2n), b.crc, "V3: summary chain CRC");
-    BlockOut { n, m, longest, word_bands, bands, seq, word_at, text, out_len: un.len() as u64 }
+    let fresh_out = fresh.into_iter().map(|f| f.map(|x| x.0).unwrap_or_default()).collect();
+    let out_len = un.len() as u64;
+    BlockOut {
+        n, m, longest, word_bands, bands, seq, word_at, text, out_len,
+        vis_app, vis_out, fresh_out, un, crc: b.crc,
+    }
 }
 
 // ---------------------------------------------------------------- pricing
@@ -474,6 +490,11 @@ fn spelling_keyed(o: &BlockOut) -> BlockOut {
         word_at,
         text: Vec::new(),
         out_len: o.out_len,
+        vis_app: Vec::new(),
+        vis_out: Vec::new(),
+        fresh_out: Vec::new(),
+        un: Vec::new(),
+        crc: o.crc,
     }
 }
 
@@ -555,6 +576,317 @@ fn evaluate(name: &str, outs: &[BlockOut], c: &Cost, f: u32, l: u32) {
     }
 }
 
+
+// ---------------------------------------------------------------- arm P1 (research only)
+/// PCLMUL multiply mod P with Barrett reduction, behind runtime detection: a token proves the
+/// CPU has PCLMULQDQ, so its methods are safe to call.
+#[allow(unsafe_code)]
+mod clmul {
+    use std::arch::x86_64::*;
+    const POLY: u64 = 0x04C1_1DB7;
+    /// x^64 div P (P = x^32 + POLY): 33 bits
+    const fn mu() -> u64 {
+        let p: u128 = (1u128 << 32) | POLY as u128;
+        let mut r: u128 = 1u128 << 64;
+        let mut q: u128 = 0;
+        let mut i = 64;
+        loop {
+            if r & (1u128 << i) != 0 {
+                r ^= p << (i - 32);
+                q |= 1u128 << (i - 32);
+            }
+            if i == 32 {
+                break;
+            }
+            i -= 1;
+        }
+        q as u64
+    }
+    const MU: u64 = mu();
+    #[derive(Clone, Copy)]
+    pub struct Clmul(());
+    impl Clmul {
+        pub fn detect() -> Option<Clmul> {
+            is_x86_feature_detected!("pclmulqdq").then_some(Clmul(()))
+        }
+        pub fn mulmod(self, a: u32, b: u32) -> u32 {
+            // SAFETY: a `Clmul` exists only when PCLMULQDQ was detected
+            unsafe { mulmod_tf(a, b) }
+        }
+        /// the P1 chain over one block's visits (see INVESTIGATION.md, arm P1)
+        #[allow(clippy::too_many_arguments)]
+        pub fn chain(
+            self,
+            un: &[u8],
+            vis_out: &[(u32, u32)],
+            summ: &[bool],
+            seq: &[u32],
+            rk: &[(u32, u32)],
+            k: mibz2::Kernels,
+        ) -> u32 {
+            // SAFETY: as `mulmod`
+            unsafe { chain_tf(un, vis_out, summ, seq, rk, k) }
+        }
+    }
+    #[inline]
+    #[target_feature(enable = "pclmulqdq,sse2")]
+    fn clmul_lo(a: u64, b: u64) -> u64 {
+        let r = _mm_clmulepi64_si128(_mm_cvtsi64_si128(a as i64), _mm_cvtsi64_si128(b as i64), 0);
+        _mm_cvtsi128_si64(r) as u64
+    }
+    #[inline]
+    #[target_feature(enable = "pclmulqdq,sse2")]
+    fn mulmod_tf(a: u32, b: u32) -> u32 {
+        let prod = clmul_lo(a as u64, b as u64);
+        let (h, l) = (prod >> 32, prod as u32);
+        let q = clmul_lo(h, MU) >> 32;
+        l ^ (clmul_lo(q, POLY) as u32)
+    }
+    #[target_feature(enable = "pclmulqdq,sse2")]
+    fn chain_tf(
+        un: &[u8],
+        vis_out: &[(u32, u32)],
+        summ: &[bool],
+        seq: &[u32],
+        rk: &[(u32, u32)],
+        k: mibz2::Kernels,
+    ) -> u32 {
+        let mut s = !0u32;
+        let (mut a, mut b) = (0usize, 0usize);
+        for v in 0..summ.len() {
+            let (o, len) = vis_out[v];
+            if summ[v] {
+                if b > a {
+                    s = mibz2::crc::update_with(s, &un[a..b], k);
+                }
+                let (r, kk) = rk[seq[v] as usize];
+                s = mulmod_tf(s, kk) ^ r;
+                a = (o + len) as usize;
+                b = a;
+            } else {
+                b = (o + len) as usize;
+            }
+        }
+        if b > a {
+            s = mibz2::crc::update_with(s, &un[a..b], k);
+        }
+        !s
+    }
+}
+
+fn paid(outs: &[BlockOut], f: u32, l: u32, c: &Cost) {
+    use std::hint::black_box;
+    use std::time::Instant;
+    let k = Kernels::detect();
+    let cl = clmul::Clmul::detect().expect("PCLMULQDQ");
+    // the multiply against the bitwise reference
+    let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
+    for _ in 0..1_000_000 {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        let (a, b) = (x as u32, (x >> 32) as u32);
+        assert_eq!(cl.mulmod(a, b), mulmod(a, b), "clmul mulmod");
+    }
+    let x2n = x2n_table();
+    let xpow = |mut n: u64| {
+        let (mut r, mut i) = (1u32, 3usize);
+        while n != 0 {
+            if n & 1 != 0 {
+                r = cl.mulmod(r, x2n[i & 31]);
+            }
+            n >>= 1;
+            i += 1;
+        }
+        r
+    };
+    // outside timing: the visit flags and the selection
+    let prep: Vec<(Vec<bool>, Vec<bool>)> = outs
+        .iter()
+        .map(|o| {
+            let sel = rule(o, f, l);
+            let summ = o.seq.iter().zip(&o.vis_app).map(|(&id, &a)| sel[id as usize] && a).collect();
+            let build: Vec<bool> = o.bands.iter().zip(&sel).map(|(b, &s)| s && b.app > 0).collect();
+            (summ, build)
+        })
+        .collect();
+    // the census's central prediction for the CRC half alone
+    let (mut pred, mut crc_all, mut summ_bytes, mut out_bytes) = (0.0, 0.0, 0u64, 0u64);
+    for (o, (summ, build)) in outs.iter().zip(&prep) {
+        crc_all += c.cc * o.out_len as f64;
+        out_bytes += o.out_len;
+        for v in 0..summ.len() {
+            if summ[v] {
+                pred += c.cc * o.vis_out[v].1 as f64 - (SCEN[1].cu + SUMMARY_BYTES * SCEN[1].cx);
+                summ_bytes += o.vis_out[v].1 as u64;
+            }
+        }
+        for (id, &b) in build.iter().enumerate() {
+            if b {
+                pred -= CB_NS_PER_B * o.bands[id].len as f64 + CB_NS_FIXED;
+            }
+        }
+    }
+    println!(
+        "p1\tsummarised_output_bytes\t{summ_bytes}\tof\t{out_bytes}\t{:.2}%\tcensus_central_crc_saving_pct\t{:.2}",
+        100.0 * summ_bytes as f64 / out_bytes as f64,
+        100.0 * pred / crc_all
+    );
+    let mut rk: Vec<(u32, u32)> = Vec::new();
+    println!("p1\tround\tB_ms\tS_ms\tS/B");
+    let (mut bs, mut ss) = (Vec::new(), Vec::new());
+    for round in 0..7 {
+        let (mut tb, mut ts) = (0.0f64, 0.0f64);
+        for (i, (o, (summ, build))) in outs.iter().zip(&prep).enumerate() {
+            rk.clear();
+            rk.resize(o.bands.len(), (0, 0));
+            let run_b = || {
+                let t = Instant::now();
+                let crc = mibz2::crc::crc32(black_box(&o.un), k);
+                let e = t.elapsed().as_secs_f64();
+                assert_eq!(crc, o.crc, "B exact");
+                e
+            };
+            let run_s = |rk: &mut Vec<(u32, u32)>| {
+                let t = Instant::now();
+                for (id, &b) in build.iter().enumerate() {
+                    if b {
+                        let w = &o.fresh_out[id];
+                        rk[id] = (mibz2::crc::update_with(0, w, k), xpow(w.len() as u64));
+                    }
+                }
+                let crc = cl.chain(black_box(&o.un), &o.vis_out, summ, &o.seq, rk, k);
+                let e = t.elapsed().as_secs_f64();
+                assert_eq!(crc, o.crc, "S exact");
+                e
+            };
+            if (round + i) % 2 == 0 {
+                tb += run_b();
+                ts += run_s(&mut rk);
+            } else {
+                ts += run_s(&mut rk);
+                tb += run_b();
+            }
+        }
+        println!("p1\t{round}\t{:.3}\t{:.3}\t{:.4}", tb * 1e3, ts * 1e3, ts / tb);
+        bs.push(tb);
+        ss.push(ts);
+    }
+    let med = |v: &mut Vec<f64>| {
+        v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        v[v.len() / 2]
+    };
+    let cv = |v: &[f64]| {
+        let m = v.iter().sum::<f64>() / v.len() as f64;
+        (v.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / v.len() as f64).sqrt() / m
+    };
+    let (cvb, cvs) = (cv(&bs), cv(&ss));
+    let (mb, ms_) = (med(&mut bs), med(&mut ss));
+    let r = ms_ / mb;
+    let verdict = if cvb > 0.10 || cvs > 0.10 {
+        "VOID"
+    } else if r <= 0.80 {
+        "PASS"
+    } else if r < 1.0 {
+        "WEAK"
+    } else {
+        "FAIL"
+    };
+    println!(
+        "p1\tmedian\tB_ms\t{:.3}\tS_ms\t{:.3}\tS/B\t{r:.4}\tcv_B\t{cvb:.3}\tcv_S\t{cvs:.3}\tverdict\t{verdict}\texact\t116/116 x 7 rounds",
+        mb * 1e3,
+        ms_ * 1e3
+    );
+}
+
+/// (diagnostic, after P1's verdict) where arm S's time goes: summary build, combines alone,
+/// gap folding alone; and the gap-length distribution
+fn diag(outs: &[BlockOut], f: u32, l: u32) {
+    use std::hint::black_box;
+    use std::time::Instant;
+    let k = Kernels::detect();
+    let cl = clmul::Clmul::detect().expect("PCLMULQDQ");
+    let x2n = x2n_table();
+    let (mut n_summ, mut n_gaps, mut gap_bytes, mut n_codes) = (0u64, 0u64, 0u64, 0u64);
+    let mut hist = [0u64; 6]; // gap lengths: <16, <64, <128, <512, <4096, more
+    let (mut t_build, mut t_comb, mut t_gap) = (0.0, 0.0, 0.0);
+    for _round in 0..3 {
+        for o in outs {
+            let sel = rule(o, f, l);
+            let summ: Vec<bool> = o.seq.iter().zip(&o.vis_app).map(|(&id, &a)| sel[id as usize] && a).collect();
+            let mut gaps: Vec<(usize, usize)> = Vec::new();
+            let mut rk = vec![(0u32, 0u32); o.bands.len()];
+            let (mut a, mut b) = (0usize, 0usize);
+            for v in 0..summ.len() {
+                let (oo, len) = o.vis_out[v];
+                if summ[v] {
+                    if b > a {
+                        gaps.push((a, b));
+                    }
+                    a = (oo + len) as usize;
+                    b = a;
+                } else {
+                    b = (oo + len) as usize;
+                }
+            }
+            if b > a {
+                gaps.push((a, b));
+            }
+            let t = Instant::now();
+            for (id, bd) in o.bands.iter().enumerate() {
+                if sel[id] && bd.app > 0 {
+                    let w = &o.fresh_out[id];
+                    let (mut r, mut i, mut nn) = (1u32, 3usize, w.len() as u64);
+                    while nn != 0 {
+                        if nn & 1 != 0 {
+                            r = cl.mulmod(r, x2n[i & 31]);
+                        }
+                        nn >>= 1;
+                        i += 1;
+                    }
+                    rk[id] = (mibz2::crc::update_with(0, w, k), r);
+                }
+            }
+            t_build += t.elapsed().as_secs_f64();
+            let t = Instant::now();
+            let mut s = 1u32;
+            for v in 0..summ.len() {
+                if summ[v] {
+                    let (r, kk) = rk[o.seq[v] as usize];
+                    s = cl.mulmod(s, kk) ^ r;
+                }
+            }
+            black_box(s);
+            t_comb += t.elapsed().as_secs_f64();
+            let t = Instant::now();
+            let mut s = !0u32;
+            for &(a, b) in &gaps {
+                s = mibz2::crc::update_with(s, &o.un[a..b], k);
+            }
+            black_box(s);
+            t_gap += t.elapsed().as_secs_f64();
+            if _round == 0 {
+                n_summ += summ.iter().filter(|&&x| x).count() as u64;
+                n_codes += o.bands.iter().zip(&sel).filter(|(b, &s)| s && b.app > 0).count() as u64;
+                n_gaps += gaps.len() as u64;
+                for &(a, b) in &gaps {
+                    let g = b - a;
+                    gap_bytes += g as u64;
+                    let i = match g { 0..=15 => 0, 16..=63 => 1, 64..=127 => 2, 128..=511 => 3, 512..=4095 => 4, _ => 5 };
+                    hist[i] += 1;
+                }
+            }
+        }
+    }
+    println!("diag\tsummarised_visits\t{n_summ}\tcodes_built\t{n_codes}\tgaps\t{n_gaps}\tgap_bytes\t{gap_bytes}\tmean_gap_B\t{:.1}", gap_bytes as f64 / n_gaps as f64);
+    println!("diag\tgap_len_hist <16,<64,<128,<512,<4096,more\t{:?}", hist);
+    println!(
+        "diag\tper_round_ms\tbuild\t{:.3}\tcombines\t{:.3}\tgaps\t{:.3}\tns_per_combine\t{:.2}\tns_per_gap_byte\t{:.3}",
+        t_build * 1e3 / 3.0, t_comb * 1e3 / 3.0, t_gap * 1e3 / 3.0,
+        t_comb * 1e9 / 3.0 / n_summ as f64, t_gap * 1e9 / 3.0 / gap_bytes as f64
+    );
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let (blocks, pre) = load();
@@ -627,6 +959,17 @@ fn main() {
             evaluate("heldout", &outs, &c, f, l);
             let sk: Vec<BlockOut> = outs.iter().map(spelling_keyed).collect();
             evaluate("heldout_spelling_keyed", &sk, &c, f, l);
+        }
+        Some("diag") => {
+            let outs = analyse_all(&blocks[TRAIN..]);
+            diag(&outs, a[2].parse().unwrap(), a[3].parse().unwrap());
+        }
+        Some("paid") => {
+            let f: u32 = a[2].parse().unwrap();
+            let l: u32 = a[3].parse().unwrap();
+            let outs = analyse_all(&blocks[TRAIN..]);
+            assert_eq!(outs.len(), 116);
+            paid(&outs, f, l, &c);
         }
         _ => {
             eprintln!("usage: census validate KCENSUS.tsv | fit | judge F L");
