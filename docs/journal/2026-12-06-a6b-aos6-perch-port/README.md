@@ -71,6 +71,6 @@ No `unsafe`. Output, errors and the `Counts` the tests compare are unchanged.
 At one lazy worker, the probe's matched endpoint effect was 2.2-2.8% of wall for 3.9% fewer
 instructions; this port saves 3.3%. The claim's frozen bars (from #1795) are 0.970 at
 `mibz2-workers-lazy/wikidata/1`, 0.980 at `mibz2/wikidata/6` and 0.975 CPU at `mibz2/wikidata/8`,
-so the physical run is a genuine test, not a formality. Next: freeze the registration the stop test
-prescribes (#1795's rules 1 and 2 unchanged, the route-scoped guard rule with the per-corpus Open
-census archived), one independent C6 review, then queue it.
+so the physical run is a genuine test, not a formality. The registration the stop test prescribes
+is [registration.md](registration.md) (harness `bench/a6b_aos6_perch_i9.py`); it needs the claim
+admitted and one independent C6 review before it is queued.
