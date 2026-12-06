@@ -1,14 +1,12 @@
-id = "permutation-product-discovery--nonperiodic-linear-sequential-laws"
-holder = "antigravity"
-instance = "2eafdca6e62fa79e"
-session = "43269a17d968"
-claimed_at = "2026-12-06T15:06:55+00:00"
-expires = "2026-12-06T17:06:55+00:00"
-owned_paths = ["research/permutation-product-probes/nonperiodic-linear-sequential-laws/", "frontier/atlas/products/2026-12-06-nonperiodic-linear-sequential-laws.md"]
-mechanisms = ["fixed-budget-bitplane-lsm-residual", "nonperiodic-gf256-and-modular-lsm-residual"]
+id = "permutation-product-discovery--irreducible-chain-derived-runs"
+holder = "claude-code"
+instance = "6ca28b5f1a490fd2"
+session = "571d82fa1e28"
+claimed_at = "2026-12-06T15:07:06+00:00"
+expires = "2026-12-06T23:07:06+00:00"
+owned_paths = ["research/permutation-product-probes/irreducible-chain-derived-runs/", "frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md"]
+mechanisms = ["irreducible-pair-chain-first-hit"]
 programmes = ["permutation-product-discovery"]
-question = "After excluding short-period and affine-repeat absorption, do fixed-budget linear sequential generators (F2 8-bitplane <=64-bit joint state, F2^8 <=64-bit state, and Z/256Z affine/modular recurrences, plus local/exception-bounded variants) cover enough genuinely nonperiodic residual Open edge work on held-out Wikidata blocks to yield an exact prebuilt witness that repays entry, phase/membership, emission, exit and coordinate-adaptation costs, or is there a sharp structural obstruction?"
-draws_on = ["b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/first-return-induction-synthesis-reviews.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:frontier/atlas/products/2026-12-02-affine-repeat-absorption.md", "b151185a7494a935f59d5e22703fdc827b0db120:research/composition-probes/open-selective-contraction/RESULTS.md"]
-checkpoint = "probe/nonperiodic-linear-sequential-laws"
+question = "Parametrise the derived column's runs by upstream L-run boundaries: on A = I(top_3gram) U {orig_ptr}, is every run boundary of L_D the first entry into A of the LF-adjacency chain of exactly one irreducible adjacent pair (an L-run boundary, i.e. a nonzero MTF index position), with explicit straddle/primary-row corrections, so r_D = #chains first-hitting A inside + eps? Measure chain lengths, hit offsets and irreducible-LCP mass on the held-out blocks to price chain-local acquisition of L_D boundaries and words from RLE2/MTF run structure against n and v4d's 12.0M elimination steps; give scoped obstructions (adversarial pairs with identical local run/MTF data but different hit sets) or a cheaper information-preserving construction. Diagnostics and mathematics only; no timing; does not repeat derived-column-rle-constructor's band census."
 base = "2ee4d802cc7db1878904780aa02bb32028abda52"
 released = false
