@@ -1,14 +1,14 @@
-id = "decoder-composition--u10-sequential-attribution"
+id = "decoder-composition--primary-index-transport-property"
 holder = "claude-code"
-instance = "a09d77fb0baf92b3"
-session = "e7a21fa519e1"
-claimed_at = "2026-12-06T17:44:34+00:00"
-expires = "2026-12-06T23:51:48+00:00"
-owned_paths = ["research/composition-probes/u10-sequential-attribution/"]
-mechanisms = ["u10-single-thread-component-attribution"]
+instance = "85cfe27973658a9d"
+session = "bea2d9a1eaee"
+claimed_at = "2026-12-06T18:23:26+00:00"
+expires = "2026-12-07T00:23:26+00:00"
+owned_paths = ["research/composition-probes/primary-index-transport-property/"]
+mechanisms = ["derived-column-primary-index-oracle"]
 programmes = ["decoder-composition"]
-question = "Which components of U10's sequential decode (Open routing at one worker vs shipped Seq(Cells), #2391 pipeline, #2483 header routing, #2485 overlay OutQ, M2 clamped stride chase, M3 u128 Aos4 PerChFull) account for its i9 -22% wall / -33% RSS on Wikidata at T=1 and its text-guard neutrality, measured by deterministic Callgrind counts plus paired VM wall on wikidata, text and runs, and what is the smallest component set to port into the shipped decoder under shipped scheduling?"
-draws_on = ["decoder-composition--u9-u10-i9-transfer", "decoder-composition--zero-memset-clamped-direct-open"]
-checkpoint = "research/u10-sequential-attribution"
-base = "71c5130789c60a213cc578de35dfa78e5e5d7620"
+question = "Does a derived-column decode reproduce libbzip2 output (or its exact malformed-input rejection) for every column, every derived context and every origPtr, including periodic blocks and the real encoder copy choice? Deliver a committed property test against the libbzip2 oracle that any derived path must pass before entering src/."
+draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md@617ee6b2dfeacc3ef952c96c6fbe51e64243af76"]
+checkpoint = "research/primary-index-transport-property"
+base = "617ee6b2dfeacc3ef952c96c6fbe51e64243af76"
 released = false
