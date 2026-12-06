@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "90031a51bafa7a2c",
   "custody_deadline": "2026-12-06T16:57:37Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Peer 2 completed and physically retired after independent custody audit (PR #2536 merged at exact head bbcea4225798be7c1bc793d12eedd24e29ad3482, merge commit f3807707523aab046e8c80acbd1b19303c313956 on origin/master; hold permutation-product-discovery--nonperiodic-linear-sequential-laws verified released on origin; custodian depart --repo exit 0, clean single worktree, zero stashes, no active clone process; clone preserved on disk; individual kill confirmed). Native archives=0; own-clone physical retirements=1; verified terminal retirements=0; outstanding custody=1; bounded join active for Peer 1.",
+  "reason": "Preference swarm stopped (owner bound 2 reached; 2 started, 0 refused; no refill or successor; no wakeup armed). Shared soft preference: compact arithmetic and sequential reconstruction laws on real columns beyond existing repeat absorption under permutation-product-discovery. Peer 2 merged PR #2536 at exact head bbcea4225798be7c1bc793d12eedd24e29ad3482 (squash f3807707523aab046e8c80acbd1b19303c313956 on origin/master), released hold permutation-product-discovery--nonperiodic-linear-sequential-laws on origin (e10edbe7), passed custodian depart --repo exit 0 with 0 clone processes, and was individually retired via kill (clone intact). Peer 1 merged PR #2539 at exact head a68a436d0740c1fe4777ee20e7932a3841737d64 (squash 7620a4da7a6439d752ad64c1bb5c77ee784039db on origin/master at 15:44:10Z), released hold permutation-product-discovery--context-clock-numeric-induction on origin (b1df8d98 at 15:45:00Z; 0 live holds remaining), and passed custodian depart --repo exit 0 with 0 clone processes (clone intact), but was stopped by a hosted environment restart at ~15:46Z before returning its final reply, leaving native state unspecified; not killed or counted as retired; recorded incident 2026-12-06T154828Z-87cafb.md on swarm/incidents. Native archives=0; own-clone physical retirements=1; verified terminal retirements=0; outstanding custody=1 (blocked=1, native state unspecified only; zero work or holds lost).",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:57:37Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:39:28Z"
+  "updated_at": "2026-12-06T15:48:44Z"
 }
