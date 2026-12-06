@@ -5,11 +5,11 @@
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "15:22Z check: both siblings still pending (start refused for a limit); account still saturated (~30 sessions running, other batches' peers also pending), so no start request sent yet. Native archives=0; verified terminal retirements=0; outstanding custody=2. No creation; next check armed.",
+  "reason": "15:28Z check: both siblings still pending; account still saturated (~25 running in the newest 45 sessions; 5 earlier-created peers of other batches also pending), so no start request sent. Native archives=0; verified terminal retirements=0; outstanding custody=2. No creation; next check armed.",
   "requested": 2,
   "started": 0,
   "started_at": "2026-12-06T15:15:50Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:22:54Z"
+  "updated_at": "2026-12-06T15:28:38Z"
 }
