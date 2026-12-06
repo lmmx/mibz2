@@ -38,6 +38,17 @@ Lead: information-retention audit (Dot, 6 December, 22:14; essence.md's third qu
 - the emitter;
 - RLE1 and CRC.
 For each of the three things a shortcut needs, the spelling, the boundary rows and the final output position, find the earliest station where it exists, in what form, and whether it is discarded. Use a few real blocks to verify any promising claim, not a timing sweep. The outcome is either one already-paid source of information that could be retained, or a precise account of why the current interfaces do not supply it. This complements the 83.88 ms oracle crossing: the 2x2 says which supplied information would buy time; the audit says whether there is any plausible way to supply it. One bounded investigation, not a wave.
+
+Leads: workload specialisation with exact fallback (owner, 6 December, 22:57; record in docs/journal/2026-12-05-algebra-of-computational-structures/workload-specialisation-from-a-retrieval-gist.md). The destination is one workload on one machine; correctness holds for every input. A content-shaped fast path is legitimate if it is exact and falls back cleanly.
+- Hex-aware path, census first. Hex GUIDs are 31% of Open's visits (research/synthesis/open-residual-run-floor/README.md). Using only what a worker has before the walk (the block's byte histogram, run records and MTF symbols), count:
+  - how many GUID visits a detection rule reaches;
+  - its detection cost;
+  - how often it misfires on blocks that are not hex-heavy.
+
+  Freeze the rule on the 117 training blocks and judge it once on the 116 held-out blocks. Then an oracle arm: supply each block's GUID spellings and field boundaries for free (Pro's pairing result reads back a mean of 3.15 bytes a field), and measure on the i9 what an exact hex path saves. Write no kernel unless the oracle moves the clock.
+- Per-block factorisation choice. Choose each block's factorisation from features already paid for, with the choice rule frozen on training blocks: the kept-set threshold, the punctuation context cut from #2599 where it pays, and a hex path. Price the choice by the whole decoder, never by visits alone.
+- A library of specialised kernels. Exact kernels for particular content shapes (hex fields, digit runs, JSON punctuation), each written by one peer, proved exact with a libbzip2-oracle property test, and admitted only behind a measured per-block rule. Each kernel is a bounded, independent investigation.
+- Discipline: no development against repeated aggregate benchmark feedback. Freeze rules before held-out data; report fitted and predicted results separately.
 """
 why = """
 The 10 GB/s destination (frontier/CAPABILITIES.md) needs changed factorisations of compressed block to output. Several independent methods can attack the same capability at once; one domain-wide reservation turned that into a queue of one.
