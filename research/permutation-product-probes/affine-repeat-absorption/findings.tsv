@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Constant-or-translation maps with affine repetition and step counts compose exactly by affine substitution.	check.py; data/run2.json	One shared nonempty word; certified source labels/steps; exact integers.
+observation	A trillion-row absorbed unit rotation uses at most three coalesced bands and 52 compositions, with two final bands.	data/run2.json	Homogeneous repeated word; symbolic result only; output emission still linear.
+obstruction	Zigzag arrival distances force at least ceil(n/2) affine-repeat bands for an arbitrary single-cycle permutation.	check.py; ../../../frontier/atlas/products/2026-12-02-affine-repeat-absorption.md	Stated band representation; n>=4; not a lower bound for arbitrary encodings.

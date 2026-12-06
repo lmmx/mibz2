@@ -1,0 +1,15 @@
+{
+  "failures": 0,
+  "large_rotation": {
+    "map_records": 2,
+    "n": 1000000000000,
+    "rank_records": 2,
+    "refinement_pieces": 3
+  },
+  "malformed_rejected": 12,
+  "mutated_certificates_rejected": 24308,
+  "negative_cases": 24308,
+  "permutation_anchor_cases": 49489,
+  "positive_certificates": 25181,
+  "query_adversary_transcripts": 7182
+}

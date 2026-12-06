@@ -1,0 +1,19 @@
+{
+  "associativity_rows": 64353,
+  "counterfamily_sizes": 125,
+  "failures": 0,
+  "first_returns": 10449,
+  "malformed_rejected": 12,
+  "permutation_anchor_cases": 4129,
+  "random_pairs": 4000,
+  "rotation_rows": 49536,
+  "stopped_rows": 20179,
+  "total_map_pairs": 2238,
+  "trillion_row": {
+    "compositions": 52,
+    "final_bands": 2,
+    "max_bands": 3,
+    "max_raw": 4,
+    "n": 1000000000000
+  }
+}
