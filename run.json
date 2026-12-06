@@ -1,15 +1,15 @@
 {
   "archived": null,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 2,
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm (owner bound 2; preference: blog-board editorial pressure on demonstrated findings, starting with derived-column routing and derived-BWT mathematics). 2 created, both starts refused for a harness limit amid concurrent account swarms; pending, not running. Native archives=0; verified terminal retirements=0; outstanding custody=2. No further creation; incident 2026-12-06T151700Z-c18eb1.md.",
   "requested": 2,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-06T15:15:50Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T15:15:50Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-06T15:16:28Z"
 }
