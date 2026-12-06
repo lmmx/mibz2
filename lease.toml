@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "For a unit cyclic rotation, what is the exact tradeoff between anchor count, coordinate components and maximum first-return length, and can an optimal anchor set be constructed without enumerating rows?"
 checkpoint = "research/rotation-anchor-minimax"
 base = "f1805cff8d22815067566afd3ba46bfd4bfa1bb5"
-released = false
+released = true
