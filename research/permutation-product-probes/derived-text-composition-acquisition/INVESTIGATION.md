@@ -106,3 +106,26 @@ Escapes the proposition leaves open, each a different mechanism:
 STOP for composition-order band elimination of a single derived column from `L`
 (trigram consumer), with the floor proposition as the structural reason. Deeper contexts give
 no conditional opportunity. Budget used: about 1.5 of 3 active hours; no timings, no spend.
+
+## 5. Reconciliation with a concurrent investigation (6 December 2026)
+
+While this PR was in CI, an independent lead-4 investigation merged:
+`permutation-product-discovery--derived-acquisition-by-composition`
+([receipt](../../../frontier/atlas/products/2026-12-06-derived-acquisition-by-composition.md), #2586).
+It used the same engine and corpus with a separately frozen registration and a different
+question: the depth-8 path and a 16-target 4-gram trie. Its admission was not blocked because its
+mechanism id equals this investigation's slug, not its mechanism.
+
+- **Cross-reproduction.** Where the two coincide, the totals are identical: depth-8 direct
+  `E_sub` `15,574,339`, full chain `E_sub` `15,290,168` (`0.9818×`), chain `E_hop` `24,548,508`.
+  The first-level share matches (83.2%). This confirms both engines' exactness on the shared cells.
+- **What this record adds:** the trigram-consumer verdict (`0.9374×`, D1 STOP) and depths 3, 4
+  and 6; the bigram intermediate; word-labelled intermediate merging (a no-op); and the floor
+  proposition (§3). The proposition turns #2586's empirical mechanism, "1.7–2.1 steps per `L`
+  run whatever the depth", into a lower bound: at least one substitution per `L`-run piece
+  outside the target, for every word-valid chain and order.
+- **Bearing on #2586's next question** (a target-driven union root `A_U` eliminated once, then
+  split). That route still starts from `L`'s runs, so for targets `T_1, …, T_K` its total
+  `E_sub` is at least `F(T_1 ∪ … ∪ T_K)`, about `r(L)` minus the `L`-runs inside the targets.
+  A union root can only share the work above that floor; it cannot go beneath `≈ r(L)`
+  eliminations.

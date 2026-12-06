@@ -61,6 +61,14 @@ elimination (11,996,922 steps, its own endpoint count) is `1.608 F`. Starting fr
 caps the elimination saving available to any band constructor at about 38% of `v4d`'s, which is
 inferred (not measured) to be insufficient against `v4e`'s ~2.5× four-lane Open.
 
+## Concurrent investigation
+
+An independent lead-4 record, [`derived-acquisition-by-composition`](2026-12-06-derived-acquisition-by-composition.md)
+(#2586, the depth-8 path and a 4-gram trie), reports identical totals on the cells both priced
+(depth-8 direct `E_sub` `15,574,339`, chain `15,290,168`). The floor above explains its observed
+1.7–2.1 steps per `L` run whatever the depth. It also bounds its proposed next step: a
+target-driven union root eliminated from `L` costs at least `F(∪ T_j)`.
+
 ## Disposition and next question
 
 STOP for composition-order band elimination of a single derived column from `L`. The
