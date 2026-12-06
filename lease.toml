@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can exact parenthesization-independent word identifiers coalesce labelled bands without expanded output, and what alignment cost does canonical dyadic concatenation incur?"
 checkpoint = "research/canonical-word-concat"
 base = "23148a226cd13c51be90c71c8ec79d27947e8be9"
-released = false
+released = true
