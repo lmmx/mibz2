@@ -66,11 +66,18 @@ No `unsafe`. Output, errors and the `Counts` the tests compare are unchanged.
 - **Wall time** on this VM: 30 rounds pinned at one worker read 1.000 [0.958, 1.043]; the VM's
   noise is wider than the effect, so it decides nothing.
 
+- **CI's open-route diagnostic** (PR #2592 at `97225f0e`, the bench workflow's paired head-against-base
+  cell, `mibz2-workers-lazy` at one thread, 10 rounds, outside PERFORMANCE-POLICY's acceptance rule):
+  Wikidata wall 0.976 [0.968, 0.984], CPU 0.976 [0.968, 0.984], peak RSS 26 MB both; text
+  1.000 [0.991, 1.010]; same bytes. The calibrated transfer ledger puts this cell's ratio at about
+  1.0x of the i9's (0.92-1.10x).
+
 ## Expected effect and next step
 
 At one lazy worker, the probe's matched endpoint effect was 2.2-2.8% of wall for 3.9% fewer
 instructions; this port saves 3.3%. The claim's frozen bars (from #1795) are 0.970 at
 `mibz2-workers-lazy/wikidata/1`, 0.980 at `mibz2/wikidata/6` and 0.975 CPU at `mibz2/wikidata/8`,
-so the physical run is a genuine test, not a formality. The registration the stop test prescribes
+so the physical run is a genuine test, not a formality: CI's 0.976 at the one-worker cell, if it
+transfers at about 1.0x, misses the 0.970 point bar while passing its 0.990 interval bar. The registration the stop test prescribes
 is [registration.md](registration.md) (harness `bench/a6b_aos6_perch_i9.py`); it needs the claim
 admitted and one independent C6 review before it is queued.
