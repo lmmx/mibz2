@@ -9,5 +9,5 @@ mechanisms = ["interval-cut-position-census"]
 programmes = ["grothendieckian-synthesis"]
 question = "Which contiguous-interval cut positions t (and nested cuts of the residual), chosen by a rule driven only by run-pass features and frozen on the 117 training blocks, consistently displace a meaningful absolute number of Open visits on the 116 held-out Wikidata blocks, with queue-building strip visits reported alongside and every nested level charged against the original Open baseline?"
 base = "4432f609a4f2a8144d6838e457372fdf64a6077e"
-released = false
+released = true
 checkpoint = "research/interval-cut-position-census"
