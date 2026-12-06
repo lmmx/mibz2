@@ -1,9 +1,9 @@
-id = "flux-equivalent-peer-custody"
+id = "research-intent-pressure"
 holder = "claude-code"
 instance = "5dfbefc4d3254012"
-session = "e501ae34cb13"
-claimed_at = "2026-12-06T15:17:26+00:00"
-expires = "2026-12-06T23:17:26+00:00"
+session = "40f653cf3d6c"
+claimed_at = "2026-12-06T15:17:35+00:00"
+expires = "2026-12-06T23:17:35+00:00"
 owned_paths = []
 mechanisms = []
 base = "be83dcec9f9e69205a32dcb2bb445bfcb5f12809"
