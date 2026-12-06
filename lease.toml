@@ -1,0 +1,13 @@
+id = "decoder-composition--ledger-duplicate-1775-repair"
+holder = "claude-code"
+instance = "e07b12458c085753"
+session = "0540bf4c9fb0"
+claimed_at = "2026-12-06T23:05:38+00:00"
+expires = "2026-12-07T00:05:38+00:00"
+owned_paths = ["research/composition-probes/ledger-duplicate-1775-repair/"]
+mechanisms = ["ledger-row-dedup"]
+programmes = ["decoder-composition"]
+question = "Remove the duplicate #1775 ledger row left by the concurrent merges of #2605 and #2608 (ledger.py --check fails on master) and update tests/test_ledger.py's stale #1110 pin; stop when merged with ledger.py --check/--missing and tests/test_ledger.py passing."
+checkpoint = "frontier/ledger-duplicate-1775-repair"
+base = "eba098c1b5a7af9c021be61ab860aa61a81888a5"
+released = false
