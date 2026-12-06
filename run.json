@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "13770d4a5ad8aba7",
   "custody_deadline": "2026-12-06T17:44:54Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: mathematical algorithm discovery for acquiring the implicit context family directly from the BWT (building on #2520, #2521, #2523, #2525; direct boundary-link/CST/LCP construction without full inversion; batched/shared acquisition via irreducible-chain first-hit theorem; distinguishing boundary links from return permutations and emission; respecting STOPs; finite budgets through permutation-product-discovery). Preflight verified on Peer 1 own clone (single worktree, live origin, read-only depart --repo exit 0, warmed Rust 1.99.1 toolchain) before Peer 2 admission. Native archives=0; own-clone physical retirements=0; verified terminal retirements=0; outstanding custody=2; bounded join active; custody deadline 2026-12-06T17:44:54Z.",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-06T15:44:54Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T15:44:54Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-06T15:47:35Z"
 }
