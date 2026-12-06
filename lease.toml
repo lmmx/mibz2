@@ -1,14 +1,14 @@
-id = "permutation-constructor-golf--monochromatic-composed-jumps"
+id = "permutation-product-discovery--derived-move-warm-gap"
 holder = "antigravity"
-instance = "bbde80693dc813a6"
-session = "2dba44ba9022"
-claimed_at = "2026-12-06T18:29:46+00:00"
-expires = "2026-12-07T02:29:46+00:00"
-owned_paths = ["research/permutation-constructor-probes/monochromatic-composed-jumps/", "frontier/atlas/constructors/2026-12-06-monochromatic-composed-jumps.md"]
-mechanisms = ["monochromatic-band-composed-jump-constructor"]
-programmes = ["permutation-constructor-golf"]
-question = "Can composed jumps along monochromatic L-runs / width>=2 F-bands eliminate the 13.56M pair-update floor for the 1.62M surviving irreducible-chain seeds while sharing word suffixes to construct the exact derived column and word dictionary below OpenCells (13.53M pair moves / 4-lane Open wall), or do boundary-seeded pair updates and suffix spelling prove a tighter floor above OpenCells?"
-draws_on = ["frontier/atlas/products/2026-12-06-bwt-direct-return-boundaries.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b", "frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b"]
-checkpoint = "research/monochromatic-composed-jumps"
-base = "45d083191ea4b7a9f378251ff1863f4bd48c8c2b"
+instance = "e5b3a023321e061d"
+session = "6c1b05782cec"
+claimed_at = "2026-12-06T18:31:07+00:00"
+expires = "2026-12-06T22:31:07+00:00"
+owned_paths = ["research/permutation-product-probes/derived-move-warm-gap/"]
+mechanisms = ["coarser-move-balancing-ff1", "v4e-paid-move-balancing"]
+programmes = ["permutation-product-discovery"]
+question = "Can coarser move-structure balancing (ff <= 1, one compare) terminate with bounded band growth inside the <= 0.75x routing byte gate and close the warm ALU gap of derived move_d1_p64 against packed_edges, and what is the exact operation and timing cost of d=1 (and any passing ff<=1) balancing when priced directly inside the paid v4e band constructor?"
+draws_on = ["frontier/atlas/products/2026-12-06-derived-move-branchless.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"]
+checkpoint = "research/derived-move-warm-gap"
+base = "0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"
 released = false
