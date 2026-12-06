@@ -11,4 +11,4 @@ question = "Can composed jumps along monochromatic L-runs / width>=2 F-bands eli
 draws_on = ["frontier/atlas/products/2026-12-06-bwt-direct-return-boundaries.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b", "frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b"]
 checkpoint = "research/monochromatic-composed-jumps"
 base = "45d083191ea4b7a9f378251ff1863f4bd48c8c2b"
-released = false
+released = true
