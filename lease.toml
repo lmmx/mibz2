@@ -9,5 +9,5 @@ mechanisms = ["mtf-intra-block-chains"]
 programmes = ["decoder-composition"]
 question = "Does a native two-chain interleaved symbolic MTF/RLE2 decode of one block beat one chain of the same kernel once planning and fix-up are paid, exactly? (PR #2495 recovery: relocate probe into lease)"
 base = "48da8f28060f818f4dbb8ae2b8b991350bd623ac"
-released = false
+released = true
 checkpoint = "research/mtf-symbolic-two-chain-native"
