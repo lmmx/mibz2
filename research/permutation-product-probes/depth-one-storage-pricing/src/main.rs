@@ -8,11 +8,15 @@
 //! API only.
 
 #![forbid(unsafe_code)]
-#![allow(clippy::needless_range_loop, clippy::too_many_arguments)]
+#![allow(
+    clippy::needless_range_loop,
+    clippy::too_many_arguments,
+    clippy::type_complexity
+)]
 
 mod open_core;
 
-use mibz2::bwt::{build, walk, TVector};
+use mibz2::bwt::{build, walk, walk_fast, SegScratch, TVector};
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{mtf, Kernels};
 use open_core::{maximal, open_cap, Cap, First, Pass, Queues, Spill, INLINE, PROD_LIMIT};
@@ -693,21 +697,31 @@ fn time(path: &str, out_dir: &Path, repeats: usize) {
     std::fs::create_dir_all(out_dir).unwrap();
     let blocks = heldout(path);
     // Prepare outside timing: TVector for the walk control, L_C and trees for REC.
-    let prepared: Vec<(TVector, u32, Prepared)> = par_map(blocks, |_, (l, p)| {
-        let (o, prep) = census_block(&l);
-        assert!(o.rec_exact, "REC not exact; timing stopped");
-        let mut counts = [0u32; 256];
-        for &b in &l {
-            counts[b as usize] += 1;
-        }
-        let mut tv = TVector::default();
-        build(&l, &counts, &mut tv);
-        (tv, p, prep)
-    });
+    let prepared: Vec<(TVector, u32, Prepared, Vec<u8>, [u32; 256])> =
+        par_map(blocks, |_, (l, p)| {
+            let (o, prep) = census_block(&l);
+            assert!(o.rec_exact, "REC not exact; timing stopped");
+            let mut counts = [0u32; 256];
+            for &b in &l {
+                counts[b as usize] += 1;
+            }
+            let mut tv = TVector::default();
+            build(&l, &counts, &mut tv);
+            (tv, p, prep, l, counts)
+        });
     eprintln!("prepared {} blocks", prepared.len());
     let nb = prepared.len();
     // arms: 0 walk, 1 rec D2+D3, 2 rec Top1, 3 rec Top16
-    let arms = ["walk", "rec_d2_d3", "rec_top1", "rec_top16"];
+    let arms = [
+        "walk",
+        "rec_d2_d3",
+        "rec_top1",
+        "rec_top16",
+        "walk_fast",
+        "build_tvector",
+    ];
+    let mut seg = SegScratch::default();
+    let mut tv2 = TVector::default();
     let mut per = vec![vec![vec![0f64; repeats]; arms.len()]; nb];
     let mut out = Vec::new();
     let mut outs = vec![Vec::new(), Vec::new()];
@@ -719,7 +733,7 @@ fn time(path: &str, out_dir: &Path, repeats: usize) {
         } else {
             (0..arms.len()).rev().collect()
         };
-        for (bi, (tv, p, prep)) in prepared.iter().enumerate() {
+        for (bi, (tv, p, prep, l, counts)) in prepared.iter().enumerate() {
             for &a in &order {
                 let t0 = Instant::now();
                 match a {
@@ -735,9 +749,17 @@ fn time(path: &str, out_dir: &Path, repeats: usize) {
                         rec(&prep.lc, &[&prep.topk[0]], &mut outs[..1], &mut s);
                         sink = sink.wrapping_add(outs[0][0] as u64);
                     }
-                    _ => {
+                    3 => {
                         rec(&prep.lc, &[&prep.topk[4]], &mut outs[..1], &mut s);
                         sink = sink.wrapping_add(outs[0][0] as u64);
+                    }
+                    4 => {
+                        walk_fast(tv, *p, &mut out, &mut seg);
+                        sink = sink.wrapping_add(out[out.len() / 2] as u64);
+                    }
+                    _ => {
+                        build(l, counts, &mut tv2);
+                        sink = sink.wrapping_add(tv2.len() as u64);
                     }
                 }
                 per[bi][a][rep] = t0.elapsed().as_secs_f64() * 1e3;
