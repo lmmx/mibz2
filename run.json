@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "cd614a889679e0df",
   "custody_deadline": "2026-12-07T00:18:35Z",
   "mode": "swarm",
-  "reason": "pref swarm 1 (preference: information-retention audit lead); peer idle between turns awaiting CI on its PR with its investigation hold live; not archivable yet; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 1 (preference: information-retention audit lead); peer took the audit, merged PR 2609 (c84877af), released its hold; natively archived at 23:36Z. native archives=1; verified terminal retirements=0; outstanding custody=0. incidents: none",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T22:18:35Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T22:36:38Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T23:36:57Z"
 }
