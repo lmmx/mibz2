@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "81ed22e7177b1986",
   "custody_deadline": "2026-12-07T00:06:02Z",
   "mode": "swarm",
-  "reason": "pref swarm 3 (owner bound 3), preference: decoder-composition engineering with physical validation: U10 one-thread port and A6b port (#2592). 22:12Z checkpoint: all 3 peers running. native archives=0; verified terminal retirements=0; outstanding custody=3. Next check ~22:18Z; custody deadline 2026-12-07T00:06Z; no refill.",
+  "reason": "pref swarm 3 (owner bound 3), preference: decoder-composition engineering with physical validation: U10 one-thread port and A6b port (#2592). 22:18Z: peer completed C6 review of #2592 (head 71241b0b), handed off (claim admission waits on 12/12 open-claim cap), hold released, unpushed_work=false; natively archived. Two peers running. native archives=1; verified terminal retirements=0; outstanding custody=2. Next check ~22:24Z; custody deadline 2026-12-07T00:06Z; no refill.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-06T22:06:02Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-06T22:12:35Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-06T22:18:53Z"
 }
