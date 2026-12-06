@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "6401e7a48f0470ac",
   "custody_deadline": "2026-12-06T16:52:55Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two. Shared soft preference: under permutation-product-discovery, diagnostics and mathematics only: correspondence between v4d endpoint-induction bands on last-column runs and derived runs of the top-trigram first-column context section (741,512 vs 741,399), with proof or precise counterexample; and whether upstream decoder structure (MTF/Huffman symbols, Open bands) can supply the first-level derived column or cyclic orders within first-letter sections without a full LF walk, priced against a walk. No overlap with derived-column-rle-constructor. No refill or successor.",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: last-column endpoint-induction bands vs first-column top-trigram context-section derived runs (correspondence proof/counterexample) and upstream MTF/Huffman/Open-band supply of the first-level derived column without a full LF walk, priced against a walk; under permutation-product-discovery, diagnostics and mathematics only. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:53Z.",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-06T14:52:55Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T14:53:01Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-06T14:53:23Z"
 }
