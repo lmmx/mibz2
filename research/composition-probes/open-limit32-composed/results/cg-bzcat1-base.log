@@ -1,0 +1,11 @@
+==12947== Callgrind, a call-graph generating cache profiler
+==12947== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==12947== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==12947== Command: target/release/examples/bzcat 1
+==12947== 
+==12947== For interactive control, run 'callgrind_control -h'.
+==12947== 
+==12947== Events    : Ir
+==12947== Collected : 4203510645
+==12947== 
+==12947== I   refs:      4,203,510,645

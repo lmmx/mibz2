@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Streaming exact dyadic ranks certify shared labelled shortcuts with O(n H+D+d+q H) logical operations and O(n+D+d+q) live storage	README.md; probe.py; results.json	Supplied finite bijection and byte dictionary; expected exact-interner lookup; no production speed claim
+counterexample	A dictionary with arbitrarily many empty entries refutes a bound charging only total word bytes when n=D=q=0	investigation.md; results.json	Unused empty entries are accepted by the frozen interface; corrected theorem includes entry metadata
+obstruction	All-row power setup loses to direct validation for sparse queries and short words in the generated work census	results.json	Logical operation model only; no timing or universal implementation lower bound

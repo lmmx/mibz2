@@ -1,0 +1,1424 @@
+{
+  "scope": "Python reference, synthetic MTF inputs; no native decoder price",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "seed": 20261202,
+  "rounds": 7,
+  "failures": 0,
+  "source_sha256": {
+    "probe.py": "4dc3d4bd82b10332ab27a328f9fb41ca8854dea1352fdc30b1919079bf42ddb9",
+    "measure.py": "82e64325e06faa00b9c5f01f4d83d8b3d70ad3d7d115ea479b81c2d083e325a5"
+  },
+  "summaries": [
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "output_bytes": 16384,
+      "input_symbols": 15,
+      "packets": 1,
+      "chunks": 1,
+      "prefix_index_operations": 256,
+      "histogram_remap_operations": 256,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 1,
+      "median_cpu_ns": {
+        "scalar": 503599,
+        "dense": 51715,
+        "spans": 41522
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 0.10269083139561437,
+        "spans": 0.08245052114877115
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 38298,
+        "dense": 56806,
+        "spans": 40116
+      },
+      "input_sha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
+      "symbols_sha256": "945b55ab4799ea2c1d77d1170eb2be9e3a109de6beea03559e1dc584ca1dee92"
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "output_bytes": 16384,
+      "input_symbols": 15,
+      "packets": 1,
+      "chunks": 1,
+      "prefix_index_operations": 256,
+      "histogram_remap_operations": 256,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 1,
+      "median_cpu_ns": {
+        "scalar": 477560,
+        "dense": 48772,
+        "spans": 40222
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 0.1021274813635983,
+        "spans": 0.08422397185693944
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 38426,
+        "dense": 56702,
+        "spans": 40028
+      },
+      "input_sha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe",
+      "symbols_sha256": "945b55ab4799ea2c1d77d1170eb2be9e3a109de6beea03559e1dc584ca1dee92"
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "output_bytes": 16384,
+      "input_symbols": 16385,
+      "packets": 16384,
+      "chunks": 64,
+      "prefix_index_operations": 16384,
+      "histogram_remap_operations": 16384,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 16384,
+      "median_cpu_ns": {
+        "scalar": 4047558,
+        "dense": 9651806,
+        "spans": 11409147
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 2.384599800669935,
+        "spans": 2.8187729490225957
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 131608,
+        "dense": 1156777,
+        "spans": 2197781
+      },
+      "input_sha256": "24b63152761302d2171e7129fca8418a18da962d8dae8b7e14f2fecef2f31d04",
+      "symbols_sha256": "f6b3f36cdf7dda74d04ce13031652fd120d95f8f56273c94ef8ec79d78ea3076"
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "output_bytes": 16384,
+      "input_symbols": 16385,
+      "packets": 16384,
+      "chunks": 8,
+      "prefix_index_operations": 2048,
+      "histogram_remap_operations": 2048,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 16384,
+      "median_cpu_ns": {
+        "scalar": 4270892,
+        "dense": 8086301,
+        "spans": 9329385
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 1.8933517869335024,
+        "spans": 2.1844113595005448
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 131608,
+        "dense": 1016916,
+        "spans": 2064861
+      },
+      "input_sha256": "24b63152761302d2171e7129fca8418a18da962d8dae8b7e14f2fecef2f31d04",
+      "symbols_sha256": "f6b3f36cdf7dda74d04ce13031652fd120d95f8f56273c94ef8ec79d78ea3076"
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "output_bytes": 16384,
+      "input_symbols": 16159,
+      "packets": 16124,
+      "chunks": 63,
+      "prefix_index_operations": 16128,
+      "histogram_remap_operations": 16128,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 16124,
+      "median_cpu_ns": {
+        "scalar": 4134616,
+        "dense": 9105428,
+        "spans": 10707368
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 2.2022427233871293,
+        "spans": 2.5896886192091357
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 129800,
+        "dense": 1139889,
+        "spans": 2164188
+      },
+      "input_sha256": "c866dd0344fac170b8706fb267d28f0214e7f90a50ad24887e1c4ba965dfc8c2",
+      "symbols_sha256": "c2c2d35a471dd56232104003889b15dd34e47f5ce0a5291cc0e7f66a6269cf83"
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "output_bytes": 16384,
+      "input_symbols": 16159,
+      "packets": 16124,
+      "chunks": 8,
+      "prefix_index_operations": 2048,
+      "histogram_remap_operations": 2048,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 16124,
+      "median_cpu_ns": {
+        "scalar": 4415367,
+        "dense": 8603795,
+        "spans": 9545610
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 1.9486024604523249,
+        "spans": 2.161906360218754
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 129800,
+        "dense": 1005305,
+        "spans": 2032765
+      },
+      "input_sha256": "c866dd0344fac170b8706fb267d28f0214e7f90a50ad24887e1c4ba965dfc8c2",
+      "symbols_sha256": "c2c2d35a471dd56232104003889b15dd34e47f5ce0a5291cc0e7f66a6269cf83"
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "output_bytes": 16384,
+      "input_symbols": 16385,
+      "packets": 16384,
+      "chunks": 64,
+      "prefix_index_operations": 16384,
+      "histogram_remap_operations": 16384,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 16384,
+      "median_cpu_ns": {
+        "scalar": 4211379,
+        "dense": 9335953,
+        "spans": 10719110
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 2.21683989970981,
+        "spans": 2.5452731753660736
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 131608,
+        "dense": 1156713,
+        "spans": 2197717
+      },
+      "input_sha256": "2a8697005502a111b39ab43ca445998c44fab40451c77a92ab6ac35fcb8b38ff",
+      "symbols_sha256": "44a5ead9175677b23efcb25ba551dd131a12f49c2b74efff502445aa519b4957"
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "output_bytes": 16384,
+      "input_symbols": 16385,
+      "packets": 16384,
+      "chunks": 8,
+      "prefix_index_operations": 2048,
+      "histogram_remap_operations": 2048,
+      "dense_extra_mapped_bytes": 16384,
+      "spans_mapped_descriptors": 16384,
+      "median_cpu_ns": {
+        "scalar": 3852134,
+        "dense": 7697171,
+        "spans": 9934017
+      },
+      "median_ratio_to_scalar": {
+        "scalar": 1.0,
+        "dense": 1.99815764456792,
+        "spans": 2.5788347445857283
+      },
+      "python_traced_peak_bytes": {
+        "scalar": 131608,
+        "dense": 1016508,
+        "spans": 2064285
+      },
+      "input_sha256": "2a8697005502a111b39ab43ca445998c44fab40451c77a92ab6ac35fcb8b38ff",
+      "symbols_sha256": "44a5ead9175677b23efcb25ba551dd131a12f49c2b74efff502445aa519b4957"
+    }
+  ],
+  "raw": [
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 468382
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 72910
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 49850
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 45022
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 51715
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 526467
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 502557
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 51417
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 41522
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 73900
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 72891
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 561006
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 504833
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 52040
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 40405
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 39917
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 47579
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 470693
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 503599
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 49500
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 38948
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 621912
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 58212
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 43746
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 41763
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 48772
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 569239
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 477560
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 50865
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 40222
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 39127
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 47444
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 452422
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 515696
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 48792
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 39586
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 42190
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 47987
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 477325
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 450436
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 48519
+    },
+    {
+      "family": "one_run",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 39067
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 4295265
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 14100237
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 15482329
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 16816911
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 8194211
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 4139377
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 3926570
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 11240234
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 11450342
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 10831436
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 10041760
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 3668180
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 4098150
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 9651806
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 9978974
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 9769613
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 8663528
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 3712520
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 4047558
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 8232851
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 11409147
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 4210180
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 7845882
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 9651670
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 9726886
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 8843352
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 3790665
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 3935553
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 8081102
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 8316886
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 8710536
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 7321975
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 4270892
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 4921000
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 9531718
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 9457582
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 9303099
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 8288987
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 4626296
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 4725903
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 8086301
+    },
+    {
+      "family": "alternating",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 9329385
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 3872232
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 8581328
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 11439323
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 10460076
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 9438577
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 4171900
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 4059847
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 9105428
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 10707368
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 12382694
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 8716092
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 4458805
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 3894795
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 8898642
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 10377800
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 13137346
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 9802364
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 4403473
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 4134616
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 9234405
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 9966459
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 3833085
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 8772726
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 8521349
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 9545610
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 7415544
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 6119439
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 4354350
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 7663314
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 12629076
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 13306927
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 7569219
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 4593563
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 4415367
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 8603795
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 11162731
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 8939696
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 8960099
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 4810160
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 3901949
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 9115257
+    },
+    {
+      "family": "eight_symbols",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 8947220
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 4252390
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 8981429
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 10700404
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 10947594
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 10132599
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 4211379
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 4545782
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 9087989
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 10953586
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 10532364
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 9568819
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 3638562
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 4335810
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 9167400
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 10879198
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 10689017
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 10610008
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 3897608
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 3832667
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 9335953
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 256,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 10719110
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "scalar",
+      "cpu_ns": 3589648
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "dense",
+      "cpu_ns": 8135249
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 0,
+      "arm": "spans",
+      "cpu_ns": 9671011
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "spans",
+      "cpu_ns": 18670338
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "dense",
+      "cpu_ns": 12438239
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 1,
+      "arm": "scalar",
+      "cpu_ns": 3963690
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "scalar",
+      "cpu_ns": 4061005
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "dense",
+      "cpu_ns": 7697171
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 2,
+      "arm": "spans",
+      "cpu_ns": 8032817
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "spans",
+      "cpu_ns": 13235068
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "dense",
+      "cpu_ns": 7829670
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 3,
+      "arm": "scalar",
+      "cpu_ns": 3756076
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "scalar",
+      "cpu_ns": 3594586
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "dense",
+      "cpu_ns": 7676160
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 4,
+      "arm": "spans",
+      "cpu_ns": 9934017
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "spans",
+      "cpu_ns": 11634541
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "dense",
+      "cpu_ns": 7667173
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 5,
+      "arm": "scalar",
+      "cpu_ns": 3852134
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "scalar",
+      "cpu_ns": 4320328
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "dense",
+      "cpu_ns": 7317598
+    },
+    {
+      "family": "uniform_256",
+      "chunk_packets": 2048,
+      "round": 6,
+      "arm": "spans",
+      "cpu_ns": 8357644
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+
+=== guard_runs (blocks=8, inner=12, repeats=5, ctrl4_cpu_spread=1.5660) ===
+  ctrl_open_fwd_4lane    C_cpu= 12.81ms  CE_cpu= 14.30ms (1.0000x ctrl4)  CE_wall= 14.42ms  declined=0/8
+  v2_back_trie_mlp4      C_cpu= 11.64ms  CE_cpu= 12.64ms (0.8841x ctrl4)  CE_wall= 12.57ms  declined=8/8
+  v4d_endpoint_direct7   C_cpu=  9.34ms  CE_cpu= 10.01ms (0.7002x ctrl4)  CE_wall= 10.12ms  declined=8/8
+  v5g_opt_soa            C_cpu= 11.65ms  CE_cpu= 12.32ms (0.8619x ctrl4)  CE_wall= 12.09ms  declined=8/8
+  v5h_fused_surgical     C_cpu= 12.85ms  CE_cpu= 13.32ms (0.9317x ctrl4)  CE_wall= 13.94ms  declined=8/8
+
+=== guard_random (blocks=8, inner=6, repeats=5, ctrl4_cpu_spread=1.5734) ===
+  ctrl_open_fwd_4lane    C_cpu= 14.12ms  CE_cpu= 17.60ms (1.0000x ctrl4)  CE_wall= 18.41ms  declined=0/8
+  v2_back_trie_mlp4      C_cpu= 34.56ms  CE_cpu= 39.56ms (2.2474x ctrl4)  CE_wall= 44.11ms  declined=8/8
+  v4d_endpoint_direct7   C_cpu= 16.64ms  CE_cpu= 20.44ms (1.1611x ctrl4)  CE_wall= 22.65ms  declined=8/8
+  v5g_opt_soa            C_cpu= 17.95ms  CE_cpu= 22.30ms (1.2670x ctrl4)  CE_wall= 23.75ms  declined=8/8
+  v5h_fused_surgical     C_cpu= 14.02ms  CE_cpu= 18.33ms (1.0412x ctrl4)  CE_wall= 21.88ms  declined=8/8
+
+=== guard_text (blocks=8, inner=40, repeats=5, ctrl4_cpu_spread=1.1397) ===
+  ctrl_open_fwd_4lane    C_cpu=  0.50ms  CE_cpu=  1.00ms (1.0000x ctrl4)  CE_wall=  0.91ms  declined=0/8
+  v2_back_trie_mlp4      C_cpu=  6.53ms  CE_cpu=  6.65ms (6.6506x ctrl4)  CE_wall=  6.71ms  declined=0/8
+  v4d_endpoint_direct7   C_cpu=  4.42ms  CE_cpu=  4.45ms (4.4482x ctrl4)  CE_wall=  4.49ms  declined=0/8
+  v5g_opt_soa            C_cpu=  3.89ms  CE_cpu=  3.89ms (3.8952x ctrl4)  CE_wall=  3.93ms  declined=0/8
+  v5h_fused_surgical     C_cpu=  3.27ms  CE_cpu=  3.39ms (3.3917x ctrl4)  CE_wall=  3.37ms  declined=0/8

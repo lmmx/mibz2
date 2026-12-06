@@ -1,0 +1,14 @@
+OK  keyed_r08            bytes=  12582912 fnv64=b309d06749132dc2
+OK  keyed_r13            bytes=  12582912 fnv64=99a52f56d00719c2
+OK  mixed_open_text      bytes=  20971520 fnv64=5aae01f377b3f7ea
+OK  onebyte              bytes=   8388608 fnv64=f842ce2f9ea22325
+OK  open_low_rn          bytes=  14400420 fnv64=3f715d68708a053a
+OK  open_low_rn_runts    bytes=  14400778 fnv64=b57a702c4dc86620
+OK  open_mid_rn          bytes=  14400821 fnv64=b9b6a783b716ae5e
+OK  pattern              bytes=   8388608 fnv64=875c827661c4f8fd
+OK  random               bytes=   6291456 fnv64=772728695d41f7fe
+OK  records              bytes=   6291456 fnv64=f7c82d3008536c1a
+OK  rle_dense_open       bytes=   4500000 fnv64=f9b66ea0b1d2225b
+OK  runs                 bytes=   8388608 fnv64=0d77dbeefd4fdc47
+OK  text                 bytes=   8388608 fnv64=5c2a88f27861831d
+VERIFY_PASS: 0 mismatches across 13 corpora (208 checks)

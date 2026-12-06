@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	Exact first-positive-anchor queries skip a homogeneous translation excursion using arithmetic-progression intersection and retain ordered repeated words, original weights and sparse coordinates.	check.py; ../../../frontier/atlas/products/2026-12-02-homogeneous-return-skip.md	Validated interval permutation; band-constant finite byte words and positive weights; integer arithmetic costs charged.
+observation	A 2^60-transition dense rotation query uses two excursions; a sparse two-component cycle of the same cardinality uses four.	data/run3.json	Arithmetic certificates only; output not expanded; no decoder or timing claim.
+obstruction	Two-band rotations n=2m+1 with shift m need n-1 excursions in this local skipping implementation despite one final return query.	data/run3.json; ../../../frontier/atlas/products/2026-12-02-homogeneous-return-skip.md	Scoped to local homogeneous-band skipping, not modular floor-sum or other global methods.
+unknown	Paid benefit on decoder-derived band maps after label and weight refinement is unmeasured.	investigation.md	No real-corpus consumer or construction timing was performed.
