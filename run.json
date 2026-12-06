@@ -5,11 +5,11 @@
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "Preference swarm (owner bound 2; preference: blog-board editorial pressure on demonstrated findings, starting with derived-column routing and derived-BWT mathematics). 2 created, both starts refused for a harness limit amid concurrent account swarms; pending, not running. Native archives=0; verified terminal retirements=0; outstanding custody=2. No further creation; incident 2026-12-06T151700Z-c18eb1.md.",
+  "reason": "15:22Z check: both siblings still pending (start refused for a limit); account still saturated (~30 sessions running, other batches' peers also pending), so no start request sent yet. Native archives=0; verified terminal retirements=0; outstanding custody=2. No creation; next check armed.",
   "requested": 2,
   "started": 0,
   "started_at": "2026-12-06T15:15:50Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:16:28Z"
+  "updated_at": "2026-12-06T15:22:54Z"
 }
