@@ -13,6 +13,7 @@ mod constructors;
 mod endpoint_ind;
 mod endpoint_v4b;
 mod endpoint_v4c;
+mod factored;
 mod open_core;
 mod rle;
 mod wavefront;
@@ -1525,6 +1526,11 @@ fn main() {
             let reps = args.get(3).map_or(3, |s| s.parse().expect("repeats"));
             cmd_phasewf(path, reps);
         }
+        "factoredwf" => {
+            let path = args.get(2).expect("missing WIKIDATA.bz2 path");
+            let tsv = args.get(3).expect("missing out TSV path");
+            cmd_factoredwf(path, tsv);
+        }
         "exactwf" => {
             let path = args.get(2).expect("missing WIKIDATA.bz2 path");
             cmd_exactwf(path);
@@ -2520,5 +2526,85 @@ fn cmd_phasewf(path: &str, repeats: usize) {
                 ms(t.iter().sum())
             );
         }
+    }
+}
+
+/// Registered factored and multi-context pricing (exact counts, held-out blocks).
+fn cmd_factoredwf(path: &str, tsv: &str) {
+    const KS: [usize; 5] = [1, 2, 4, 8, 16];
+    let mut scratch = ConstructScratch::default();
+    let blocks = load_bz2_blocks(path, false, false);
+    let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+    let mut f = File::create(tsv).expect("create factored tsv");
+    writeln!(
+        f,
+        "block\tn\tseeds\tc_len\tmoves_to_c\tr_LC\tB_C\tctx_sizes\tdirect_moves\tfactored_moves2"
+    )
+    .unwrap();
+    let mut seeds_t = 0u64;
+    let mut to_c_t = 0u64;
+    let mut bc_t = 0u64;
+    let mut rlc_t = 0u64;
+    let mut dk = [0u64; 5];
+    let mut fk = [0u64; 5];
+    let mut nblk = 0usize;
+    for (bi, b) in admitted[TRAIN_SPLIT_BLOCKS..].iter().enumerate() {
+        let disc = endpoint_v4b::discover_top_3gram_bnb(&b.records, b.n, b.p, false, &mut scratch)
+            .expect("discover")
+            .expect("discovery");
+        let mut l = Vec::with_capacity(b.n);
+        open_core::maximal(&b.records, |c, _pos, w| {
+            l.extend(std::iter::repeat_n(c, w as usize));
+        });
+        let row = factored::price_block(&l, disc.l3, disc.r3, 16);
+        assert!(
+            row.ctx.len() >= 16,
+            "block {bi}: fewer than 16 trigrams in C"
+        );
+        seeds_t += row.seeds;
+        to_c_t += row.moves_to_c;
+        bc_t += row.b_c;
+        rlc_t += row.r_lc;
+        for (ki, &k) in KS.iter().enumerate() {
+            let direct: u64 = row.ctx[..k].iter().map(|c| row.seeds + c.1).sum();
+            let fact: u64 = row.seeds
+                + row.moves_to_c
+                + row.b_c
+                + row.ctx[..k].iter().map(|c| c.2).sum::<u64>();
+            dk[ki] += direct;
+            fk[ki] += fact;
+        }
+        let j = |v: Vec<u64>| v.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
+        writeln!(
+            f,
+            "{bi}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            b.n,
+            row.seeds,
+            row.c_len,
+            row.moves_to_c,
+            row.r_lc,
+            row.b_c,
+            j(row.ctx.iter().map(|c| c.0).collect()),
+            j(row.ctx.iter().map(|c| c.1).collect()),
+            j(row.ctx.iter().map(|c| c.2).collect()),
+        )
+        .unwrap();
+        nblk += 1;
+    }
+    println!(
+        "factored census: blocks={nblk} seeds={seeds_t} moves_to_C={to_c_t} r_LC={rlc_t} B_C={bc_t}"
+    );
+    for (ki, &k) in KS.iter().enumerate() {
+        println!(
+            "K={k}: D{k}={} F{k}={} F/D={:.4} {}",
+            dk[ki],
+            fk[ki],
+            fk[ki] as f64 / dk[ki] as f64,
+            if fk[ki] * 10 <= dk[ki] * 9 {
+                "PAYS (<=0.90)"
+            } else {
+                "does not pay"
+            }
+        );
     }
 }

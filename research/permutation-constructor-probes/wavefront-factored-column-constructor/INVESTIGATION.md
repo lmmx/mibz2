@@ -1,0 +1,115 @@
+# Investigation: complete wavefront derived-column constructor, with factored acquisition priced
+
+Append-only record for `permutation-constructor-golf--wavefront-factored-column-constructor`
+(mechanism `f-band-wavefront-column-constructor`). Frozen registration
+[`registration.md`](registration.md) at commit `94485428d11a51d6e5076c14953d1dac751eaea2`
+(SHA-256 `3cd337f8f331b74a979ecd87ba725c32ed28b80f0a4fefc0dd9c64ee64463fb6`), before any new arm,
+census or timing.
+
+## Pins
+
+- Base `origin/master` `b0f25f8c543cd4aae4b435812d11d9f49e2ecf2c`. Draws on `#2561`
+  (`bwt-direct-return-boundaries` at `cf60e0e9`), `#2568` (`depth-one-routing-acquisition` at
+  `e96ff91b`) and `#2519` (`derived-column-rle-constructor`, whose crate this one copies).
+- Copied modules, byte-identical to `derived-column-rle-constructor/src/` at `b0f25f8c` except where
+  noted: `census.rs` `2dd2b635…`, `endpoint_ind.rs` `8cc17e78…`, `endpoint_v4b.rs` `cb1f9de2…`,
+  `endpoint_v4c.rs` `36df6cd2…`, `open_core.rs` `92a27156…`, `rle.rs` `4f430246…`;
+  `constructors.rs` (`9e650b81…` plus one scratch field) and `main.rs` (`53347ec8…` plus the new
+  arms and commands) are extended, not altered in any existing arm. New: `wavefront.rs`,
+  `factored.rs`.
+- Corpus `wikidata.bz2` rebuilt from `origin/bench-data` windows with `#2561`'s lbzip2-free builder,
+  SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915` (431 blocks, 233
+  admitted, held-out = last 116, `104,398,845` B).
+- Development container: 4-vCPU KVM, Intel Xeon @ 2.30 GHz, 2 MiB L2/core, `rustc 1.99.1`.
+  **Container timing is diagnostic only (registration); the verdict comes from the i9.**
+
+## 1. Exactness (registration gate) — PASS
+
+`exactwf` (commit `c497d9a8`): `wf0`, `wf1` and the diagnostic `wf1b` are byte-identical to
+`mibz2::bwt::walk` and their run-coded column equals `v4e`'s (`off_run`, block bases, every band's
+delta and word bytes, primary-row rule and `s1`/`s2`/self bytes) on:
+
+- 15/15 routing fixtures (all three primary-row cases, periodic, multi-cycle);
+- 14/14 crate synthetic suite;
+- guard corpora with decline decisions identical to `v4d` (`guard_runs` 8 declined,
+  `guard_text` 8 exact, `guard_random` 8 declined);
+- 233/233 primary Wikidata blocks (`1,489,653` bands).
+
+## 2. Count census, 116 held-out blocks (`data/census_wf.tsv`)
+
+| quantity | total | note |
+|---|---:|---|
+| seeds `r - 1` | 7,508,577 | |
+| step-0 hits | 46,468 | `= #2561` |
+| deaths | 6,767,294 | `= #2561` non-hit total |
+| pair moves | 13,561,070 | `= #2561` exactly |
+| `B_wave` distinct `(step, F-band)` among moves | 1,767,332 | `= #2561` exactly |
+| lookups paid by grouped batching (`wf1b`) | 4,745,149 | 1.62M step-0 movers + 3.13M group activations |
+| hits = `L_D` boundaries | 741,283 | `r_D = 741,399` runs |
+| spelling `LF` steps, `wf0` (full words) | 34,522,200 | `= #2561` `C_word` |
+| spelling `LF` steps, `wf1` (fused tails) | 24,333,697 | `0.705x` |
+| letters copied from the previous word, `wf1` | 10,188,503 | |
+| seeds straddling `I`'s edge (full-walk fallback) | 0 | |
+| `σ_D` (dictionary words) | 422,571 | `=` derived-column-routing |
+| pieces after `write_rle` | 741,399 | `= r_D` |
+
+The fused residual here is `24.33M` against `#2561`'s estimated `23.59M`: `#2561` subtracted every
+hitting seed's step count, while a run's copy is bounded by the shared prefix actually travelled
+by the pair that hit its own start.
+
+## 3. Factored and multi-context pricing (registered rule) — factored arm NOT timed
+
+`factoredwf` (`data/factored_wf.tsv`), `C = I(w[0])`, contexts = top trigrams of `C` by size.
+Stage-2 hits equal the direct wavefront's hits on all 16 contexts of all 116 blocks.
+
+| quantity | total |
+|---|---:|
+| seed tests `r - 1` | 7,508,577 |
+| moves `L -> C` | 3,659,654 |
+| `r(L_C)` | 925,000 (`= #2568`) |
+| `B_C` (`LF` steps building `rho_C`'s band shifts) | 20,088,745 |
+
+| `K` | `DK` direct | `FK` factored | `FK / DK` | rule `<= 0.90` |
+|---:|---:|---:|---:|---|
+| 1 | 21,069,647 | 33,246,495 | 1.5779 | does not pay |
+| 2 | 43,844,816 | 35,174,745 | 0.8023 | pays |
+| 4 | 132,110,096 | 46,363,107 | 0.3509 | pays |
+| 8 | 326,898,404 | 70,564,957 | 0.2159 | pays |
+| 16 | 886,243,120 | 145,837,755 | 0.1646 | pays |
+
+Charging the construction of `rho_C` that `#2568`'s counts omitted reverses the single-context
+result: `B_C` alone (`20.09M`) nearly equals the whole direct acquisition (`21.07M`). Factoring is a
+multi-context mechanism (`K* = 2`), not a single-target one. Per the registration, `wf2_factored`
+is not implemented or timed; multi-context is count-only (no `K >= 2` consumer exists here).
+
+## 4. Implementation iterations (container, diagnostic)
+
+Phase split from `phasewf` (ms, sums over the 116 blocks, one core, warm; same container):
+
+| step | change | `rank` | `wave` | `walk` | `asm` | `wf1 C+E` |
+|---|---|---:|---:|---:|---:|---:|
+| A | per-run sequential `LF` spelling (one walk at a time) | 35 | 85 | 342 (walk + intern) | — | 497–513 |
+| B | tails walked in 8 interleaved lanes; words assembled after | 33 | 82 | 138 | 35 | 338 |
+| C | one 64-byte line per 64 rows (bits, base, 13 inline entries) | 65 | 91 | 200 | 33 | 440 (reverted) |
+| D | split `bits`/`base` arrays, 4-byte run entries | 46 | 77 | 133 | 31 | 338 |
+| E | step 0 inline over sorted seeds, one-pass rank build, chunked reversal | 31 | 68 | 118 | 34 | 300–307 |
+| F | M1 grouped batching (`wf1b`) | 34 | 97 | 117 | 31 | 330 |
+
+- Lanes 4/8/16 differ by noise (B): with all tables in L2 the walk is instruction-bound, not
+  miss-bound, on this container.
+- C lost: mostly empty inline slots grow the tables to ~1.8 MiB per block, past the 2 MiB L2 once
+  both sides are live.
+- F lost here: groups average ~4 members per band, so the band-change branch mispredicts often,
+  and the per-member lookups it replaces are L2 hits. It is kept as the ungated diagnostic arm
+  `wf1b_fused_batched_diag` (declared below) because the i9's 256 KiB L2 makes lookups dearer.
+
+Same-run `benchwf` at E (5 repeats, warm / evict64, `C + E` ms; control spreads 1.016 / 1.065):
+`ctrl_open_fwd_4lane` 117.7 / 116.4, `v4d` 300.3 / 296.5, `v4e` 298.9 / 281.6, `wf0` 314.8 /
+312.6, `wf1` 290.2 / 284.9 (`2.47x` / `2.45x` Open). Peak scratch `6,340 KiB/blk` (`wf`, lane
+buffers hold every tail) vs `2,440` (`v4d`).
+
+## 5. Addendum before the workstation run: diagnostic arm
+
+`wf1b_fused_batched_diag` = `wf1` with levels `>= 1` processed as sorted groups sharing one
+`F`-band lookup (the `#2561` M1 activation form). It is exact (section 1), it is reported, and it
+does not enter G1/G2 or the verdict, which remain on `wf1` as registered.
