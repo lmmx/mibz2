@@ -204,6 +204,134 @@ class MultiRepo(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(list(map(int, sleeps.read_text().split())), expected)
 
+    def fake_clock(self, hook=""):
+        """date +%s and sleep stand-ins: sleeping advances a clock file and runs `hook` (bash)"""
+        clock = self.tmp / "clock"
+        clock.write_text("0")
+        fake = self.tmp / "bin"
+        real_date = shutil.which("date")
+        (fake / "date").write_text(
+            f'#!/bin/bash\nif [[ $1 == +%s ]]; then cat {clock}; else exec {real_date} "$@"; fi\n'
+        )
+        (fake / "sleep").write_text(
+            f"#!/bin/bash\necho $(( $(cat {clock}) + $1 )) > {clock}\n"
+            f"n=$(( $(cat {self.tmp}/naps 2>/dev/null || echo 0) + 1 )); echo $n > {self.tmp}/naps\n"
+            + hook
+        )
+        for name in ("date", "sleep"):
+            (fake / name).chmod(0o755)
+
+    def publish_receipts(self, repo, attempts):
+        """An evidence branch on repo's origin holding `attempts`: (recipe, pin, events), each
+        event "started", ("ended", exit) or "evidence"."""
+        work = self.tmp / f"{repo.name}-evidence"
+        git(self.tmp, "init", "-q", "-b", "evidence", str(work))
+        for n, (recipe, pin, events) in enumerate(attempts):
+            attempt = f"{recipe}/20261206T1{n:05d}Z-{pin[:12]}"
+            d = work / "receipts" / attempt
+            d.mkdir(parents=True)
+            for ev in events:
+                name, extra = (ev, {}) if isinstance(ev, str) else (ev[0], {"exit": ev[1]})
+                body = {"attempt": attempt, "event": name, "schema": 1, **extra}
+                if name == "started":
+                    body.update(recipe=recipe, pin=pin)
+                (d / f"{name}.json").write_text(json.dumps(body, indent=1) + "\n")
+        git(work, "add", "-A", env=self.env)
+        git(work, "commit", "-qm", "receipts", env=self.env)
+        git(work, "push", "-q", str(repo.origin), "evidence", env=self.env)
+
+    def test_receipts_distinguish_completed_failed_missing_and_unended(self):
+        names = ("done", "bad", "lost", "stuck", "fresh", "held", "unset")
+        self.a.set_queue(*names)
+        self.a.ready(*names[:-1])
+        git(self.a.dev, "tag", "hold/held", env=self.env)
+        git(self.a.dev, "push", "-q", "origin", "refs/tags/hold/held", env=self.env)
+        h = self.a.head
+        self.publish_receipts(
+            self.a,
+            [
+                ("done", h, ["started", ("ended", 0), "evidence"]),
+                ("bad", h, ["started", ("ended", 1), "evidence"]),
+                ("lost", h, ["started", ("ended", 0)]),
+                ("stuck", h, ["started"]),
+            ],
+        )
+        r = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "fresh")])
+        out = r.stdout
+        self.assertIn(
+            "state: 1 runnable, 1 unended, 1 missing evidence, 1 failed, 1 completed, 1 held, 1 not ready",
+            out,
+        )
+        self.assertIn(
+            f"unended (started with no end receipt: inspect the run and its publication; never retried): stuck@{h[:12]}",
+            out,
+        )
+        self.assertIn(
+            f"missing evidence (ended 0 with no evidence receipt: recover the publication; never retried): lost@{h[:12]}",
+            out,
+        )
+        self.assertIn(
+            f"failed (ended non-zero (exact-pin outcome in its receipts); never retried): bad@{h[:12]}",
+            out,
+        )
+        # the run moves fresh to ran here (its waiter publishes no receipts in this queue)
+        self.assertIn(f"fresh: runnable@{h[:12]} -> ran-here@{h[:12]}", out)
+        self.assertIn(
+            "queue state: 1 unended, 1 missing evidence, 1 failed, 1 completed, 1 ran here", out
+        )
+        # nothing done is named one line per entry: done appears in no line of its own
+        self.assertNotIn("done@", out)
+
+    def test_an_idle_wait_logs_changes_and_a_heartbeat_not_every_check(self):
+        self.a.set_queue("old", "later")
+        self.a.ready("old")
+        self.assertEqual(self.run_queue("--repo", str(self.a.ws)).returncode, 0)
+        self.fake_clock(
+            f"if [[ $n == 4 ]]; then cd {self.a.dev} && git tag hold/later && git push -q origin --tags; fi\n"
+        )
+        # 10 checks a minute apart, a heartbeat every 3 minutes of no change
+        r = self.run_queue(
+            "--repo", str(self.a.ws), "--wait", str(10 / 60), RUN_QUEUE_HEARTBEAT="180"
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        out = r.stdout
+        self.assertEqual(int((self.tmp / "naps").read_text()), 10)
+        self.assertEqual(self.runs(), [("alpha", "old")])
+        # the summary once at the start, then only the change at check 4 and its new summary
+        self.assertEqual(
+            out.count("] state: 1 ran here without a remote receipt, 1 not ready"), 1, out
+        )
+        self.assertEqual(out.count("later: not-ready -> held"), 1, out)
+        self.assertEqual(out.count("] state: 1 ran here without a remote receipt, 1 held"), 1, out)
+        # heartbeats 3 minutes after the start (check 3) and after the change (checks 7, 10)
+        beats = [line for line in out.splitlines() if "no change since" in line]
+        self.assertEqual(
+            [b.split("no change since ")[1][:8] for b in beats],
+            ["00:00:00", "00:04:00", "00:04:00"],
+            out,
+        )
+        self.assertEqual(out.count("]   state: "), 3, out)  # each heartbeat's one summary
+        self.assertEqual(len(out.splitlines()), 17, out)  # not one line per entry per check
+
+    def test_an_unreadable_origin_is_logged_when_it_fails_and_when_it_recovers(self):
+        self.a.set_queue("a1")
+        away = self.a.origin.with_suffix(".away")
+        self.fake_clock(
+            f"if [[ $n == 1 ]]; then mv {self.a.origin} {away}; fi\n"
+            f"if [[ $n == 4 ]]; then mv {away} {self.a.origin}; fi\n"
+        )
+        r = self.run_queue(
+            "--repo", str(self.a.ws), "--wait", str(6 / 60), RUN_QUEUE_HEARTBEAT="120"
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        out = r.stdout
+        self.assertEqual(out.count("could not fetch master; left out of this pass"), 1, out)
+        self.assertEqual(out.count("origin read again, after 3 failed checks"), 1, out)
+        self.assertIn("origin unreadable since", out)  # the heartbeat names it while it lasts
+        self.assertNotIn("left out of this pass\n", out.split("origin read again", 1)[1])
+
     def test_selected_pin_movement_refused_by_waiter(self):
         self.a.set_queue("a1")
         self.a.ready("a1")
@@ -287,7 +415,9 @@ class MultiRepo(unittest.TestCase):
         shutil.rmtree(state.parent)
         recovered = self.run_queue("--repo", str(self.a.ws))
         self.assertNotIn("] == ", recovered.stdout)
-        self.assertIn("attempted remotely", recovered.stdout)
+        # the stand-in short recipes end 0 without a bundle: their receipts say so
+        self.assertIn("state: 2 missing evidence, 1 completed", recovered.stdout)
+        self.assertIn("recover the publication; never retried): short1@", recovered.stdout)
 
     def test_pending_long_jobs_progress_under_new_short_arrivals(self):
         waiter = r"""#!/bin/bash
@@ -372,8 +502,12 @@ exit 0
         hook_file = self.tmp / "hook.sh"
         hook_file.write_text(hook)
         r = self.run_queue(
-            "--repo", str(self.a.ws), BATCH_LOG=str(log), QUEUE_DEV=str(self.a.dev),
-            FAKE_HOOK=str(hook_file) if hook else "", **env,
+            "--repo",
+            str(self.a.ws),
+            BATCH_LOG=str(log),
+            QUEUE_DEV=str(self.a.dev),
+            FAKE_HOOK=str(hook_file) if hook else "",
+            **env,
         )
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return (log.read_text().splitlines() if log.exists() else []), r.stdout
@@ -389,7 +523,9 @@ arrive() {
     def test_fresh_cooperative_arrivals_cannot_starve_pending_work(self):
         # Fifth-assessment counterexample: each fresh arrival yields. Previously every yield
         # restored the fresh allowance (A1 F1 F2 F3 F4 ...); now A advances every other turn.
-        hook = self.ARRIVE + r"""
+        hook = (
+            self.ARRIVE
+            + r"""
 if ((n == 1)); then
   case $recipe in
     coop-a) arrive coop-f1 ;;
@@ -397,9 +533,12 @@ if ((n == 1)); then
   esac
 fi
 """
+        )
         self.coop_queue(["coop-a master long cooperative"], ["coop-a"])
         turns, _ = self.coop_run(hook)
-        self.assertEqual(turns[:7], ["coop-a", "coop-f1", "coop-a", "coop-f2", "coop-f1", "coop-f3", "coop-a"])
+        self.assertEqual(
+            turns[:7], ["coop-a", "coop-f1", "coop-a", "coop-f2", "coop-f1", "coop-f3", "coop-a"]
+        )
         for name in ("coop-a", "coop-f1", "coop-f2", "coop-f3", "coop-f4"):
             self.assertEqual(turns.count(name), 3, turns)
         # between two fresh admissions while work is pending there is always an advancement
@@ -427,7 +566,9 @@ fi
         self.assertEqual(turns, ["coop-a", "short1", "coop-a", "unknown1", "coop-a", "long1"])
 
     def test_legacy_order_without_pending_cooperative_work(self):
-        self.coop_queue(["long1 master expect=60m a", "short1 master expect=1m b"], ["long1", "short1"])
+        self.coop_queue(
+            ["long1 master expect=60m a", "short1 master expect=1m b"], ["long1", "short1"]
+        )
         turns, _ = self.coop_run()
         self.assertEqual(turns, ["long1", "short1"])
 
@@ -452,7 +593,9 @@ fi
 if [[ $recipe == short1 ]]; then git tag hold/coop-a && git push -q origin hold/coop-a; fi
 """
         self.coop_queue(
-            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+            ["coop-a master cooperative", "short1 master short"],
+            ["coop-a", "short1"],
+            receipts=True,
         )
         turns, out = self.coop_run(hook)
         self.assertEqual(turns, ["coop-a", "short1"])
@@ -477,7 +620,9 @@ if [[ $recipe == short1 ]]; then
 fi
 """
         self.coop_queue(
-            ["coop-a master cooperative", "short1 master short"], ["coop-a", "short1"], receipts=True
+            ["coop-a master cooperative", "short1 master short"],
+            ["coop-a", "short1"],
+            receipts=True,
         )
         turns, out = self.coop_run(hook)
         self.assertIn("suspended between batches (moved)", out)
@@ -541,7 +686,8 @@ fi
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(len(self.calls("just")), 2)
         self.assertNotIn("bench-x: refused", r.stdout)
-        self.assertIn("attempted", r.stdout)
+        self.assertIn("[alpha] state: 1 ran here without a remote receipt", r.stdout)
+        self.assertIn("[beta] state: 1 ran here without a remote receipt", r.stdout)
         # beta's tag moves: only beta runs again
         self.b.set_queue("bench-x")
         self.b.ready("bench-x")
