@@ -124,3 +124,45 @@ abandoned staging-buffer variant ran on another core, so these cells also carry 
 Scored as the registration would: `UNDECIDED` (one valid cell). The native build runs `w5` at
 `0.84–0.97×` `v4d`; the baseline build at `1.00–1.18×`. Open parity fails by `2.3–3.2×` in
 every cell. The i9 run decides.
+
+## Stage 2: decisive i9 run — STOP (frozen rule)
+
+`bench-derived-wavefront` at ready pin `ee1c8875379c7429a69cdbd2eb4474914e88ea0d` (#2578 merge),
+attempt `20261206T182559Z-ee1c8875379c`, bundle `derived-wavefront/run-20261206T182604Z.tar.gz` on
+`evidence` commit `18d44b5b0ca14f57b5b6e556ab8516a02a14e185`, SHA-256
+`29682f009a5a9fe0dd1ad3ac8f46905f561d97eeacea95188837966d12619e41` (checked); unpacked in
+`data/i9/`. Machine verified from the bundle's `environment.txt`: Intel Core i9-10900K @ 3.70GHz,
+`rustc 1.99.1`. `exact5` on the i9: 116/116 held-out exact for both builds, `off_run` and bands
+identical to `v4e`. The arm timed is the registered mechanism with two-ended fused spelling
+(step 8 above): each derived run is still spelled by one LF walk, started from the end whose
+neighbouring hit chase is deeper.
+
+All four cells valid in run 1 (control spread 1.0012–1.0053; run 2 agrees within 0.3%):
+
+| build, cell | Open `C+E` | `v4d` `C+E` | `w5` `C+E` | `w5/v4d` (paired lower) | `w5/Open` |
+|---|---:|---:|---:|---:|---:|
+| baseline WARM | 112.25 | 244.08 | 336.63 | 1.379 (0/7) | 3.00 |
+| baseline EVICT64 | 112.35 | 244.16 | 336.62 | 1.379 (0/7) | 3.00 |
+| native WARM | 113.02 | 242.88 | 278.55 | 1.147 (0/7) | 2.46 |
+| native EVICT64 | 113.11 | 243.13 | 278.66 | 1.146 (0/7) | 2.46 |
+
+(ms, medians of 7 repeats summed over the 116 held-out blocks.) **(a) RECORD fails in every
+cell; (b) OPEN PARITY fails in every cell. Verdict: STOP.**
+
+Phase medians (WARM, ms): discover 24.2 both arms; tables `w5` 31.3 / 27.6 (baseline / native)
+against `v4d` 47.8 / 49.9; `prop` `w5` 267.4 / 213.6 against `v4d` 160.6 / 157.5; `E` `w5`
+13.7 / 13.2 against `v4d` 11.5 / 11.2.
+
+What decides it: run-space tables do beat `v4d`'s table phase (by ~17–22 ms), but the wavefront
+plus spelling (`w5`'s `prop`) costs 53–107 ms more than `v4d`'s whole elimination and interning.
+The baseline build pays a further ~54 ms over native: baseline x86-64 has no `POPCNT`, and every
+wavefront move and spelling step does one rank (a software popcount). On the i9 `v4d` runs at
+2.15× Open (it was 2.2–2.8× on the VM), so the VM's native `0.84–0.97×` did not transfer: the i9's
+256 KiB L2 penalises `w5`'s ~1 MB/block of rank records and offsets more than `v4d`'s band list.
+The sibling investigation (#2576, `wf1`) prices the same question independently; its i9 bundle is
+its own evidence.
+
+Scope of the STOP: this mechanism — `L_D`'s run boundaries by the `Λ⁻¹` wavefront from L-run
+starts, then one LF walk per derived run (fused with the hitting chases) — over rank bitmaps,
+single context, on this product. It does not refute multi-context (`K ≥ 2`) factoring, a
+different product, or a SIMD/unsafe kernel (B5) of the same walk.

@@ -1,0 +1,74 @@
+bench-derived-wavefront at ee1c8875379c7429a69cdbd2eb4474914e88ea0d (registration 664d0cc3b959cf02)
+w00: 37 whole blocks (bits 332560..8076600), 0 streams ended, 19800013 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w01: 26 whole blocks (bits 240072..8299136), 0 streams ended, 13500017 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w02: 42 whole blocks (bits 265400..8381128), 0 streams ended, 18900000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w03: 47 whole blocks (bits 23504..8326712), 0 streams ended, 21600009 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w04: 23 whole blocks (bits 407808..7919608), 0 streams ended, 12600036 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w05: 45 whole blocks (bits 213280..8160856), 0 streams ended, 19800010 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w06: 45 whole blocks (bits 228536..8232832), 0 streams ended, 21600008 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w07: 19 whole blocks (bits 560064..8221584), 0 streams ended, 10800021 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w08: 47 whole blocks (bits 11000..8113744), 0 streams ended, 20700024 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w09: 43 whole blocks (bits 269560..8077440), 0 streams ended, 20700020 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w10: 16 whole blocks (bits 298696..7955712), 0 streams ended, 11700024 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+w11: 41 whole blocks (bits 330936..8254184), 0 streams ended, 18000014 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+431 blocks, 209700196 bytes, 0 windows failed
+/home/louis/dev/mibz2/target/derived-wavefront/wikidata.bz2: 11854933 bytes, SHA-256 checked
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  /home/louis/dev/mibz2/target/derived-wavefront/wikidata.bz2
+wikidata held-out: exact=116 declined=0 | seeds=7508698 step0_hits=46468 step0_dead=5842297 moves=13561102 hits=694817 touch_stops=119 dead=924997 rounds=19734 boundaries=741396 bands=741512 spell_steps=23573168 fused_steps=10949070 distinct_words=422682 dict_bytes=22113560 rle_bands=741399
+run 1 baseline: 0.83 0.27 0.09 2/787 3353569
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=0.85 0.28 0.09 1/787 3353570 ===
+ctrl_open_fwd_4lane      58.98 [ 58.89.. 59.01]      53.27  112.25 [112.16..112.30]  0.0000  1.0000 |  23.83  27.90   7.
+v4d_endpoint_direct7    232.53 [232.29..233.59]      11.54  244.08 [243.82..245.10]  0.0000  2.1744 |  24.11  47.84 160.
+w5_wavefront_rle_u8     322.93 [322.71..323.03]      13.69  336.63 [336.40..336.77]  0.0000  2.9989 |  24.18  31.29 267.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0012 -> VALID (gate <= 1.25)
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=0.86 0.29 0.10 1/787 3353570 ===
+ctrl_open_fwd_4lane      59.02 [ 58.96.. 59.12]      53.33  112.35 [112.23..112.51]  0.0000  1.0000 |  23.89  27.90   7.
+v4d_endpoint_direct7    232.61 [232.30..232.97]      11.54  244.16 [243.83..244.51]  0.0000  2.1731 |  24.12  47.83 160.
+w5_wavefront_rle_u8     322.89 [322.69..323.60]      13.69  336.62 [336.34..337.28]  0.0000  2.9961 |  24.20  31.29 267.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0025 -> VALID (gate <= 1.25)
+run 1 native: 0.87 0.30 0.10 2/787 3353573
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=0.87 0.30 0.10 1/787 3353574 ===
+ctrl_open_fwd_4lane      57.64 [ 57.59.. 58.05]      55.40  113.02 [112.99..113.59]  0.0000  1.0000 |  22.75  27.48   7.
+v4d_endpoint_direct7    231.69 [231.43..232.26]      11.19  242.88 [242.65..243.47]  0.0000  2.1489 |  24.19  49.95 157.
+w5_wavefront_rle_u8     265.32 [265.14..265.50]      13.21  278.55 [278.35..278.73]  0.0000  2.4646 |  24.15  27.56 213.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0053 -> VALID (gate <= 1.25)
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=0.88 0.31 0.11 1/787 3353574 ===
+ctrl_open_fwd_4lane      57.73 [ 57.65.. 57.83]      55.38  113.11 [113.02..113.31]  0.0000  1.0000 |  22.77  27.49   7.
+v4d_endpoint_direct7    231.97 [231.44..233.28]      11.22  243.13 [242.63..246.34]  0.0000  2.1495 |  24.21  49.96 157.
+w5_wavefront_rle_u8     265.40 [265.19..265.58]      13.23  278.66 [278.41..278.88]  0.0000  2.4637 |  24.16  27.57 213.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0026 -> VALID (gate <= 1.25)
+run 2 baseline: 0.89 0.33 0.11 1/787 3353577
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=0.90 0.34 0.12 1/787 3353578 ===
+ctrl_open_fwd_4lane      58.90 [ 58.84.. 59.00]      53.10  111.99 [111.94..112.10]  0.0000  1.0000 |  23.87  27.80   7.
+v4d_endpoint_direct7    232.69 [232.56..233.31]      11.67  244.36 [244.21..245.90]  0.0000  2.1821 |  24.13  47.78 160.
+w5_wavefront_rle_u8     323.80 [323.56..324.71]      13.58  337.34 [337.10..338.32]  0.0000  3.0124 |  24.18  31.25 268.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0014 -> VALID (gate <= 1.25)
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=0.91 0.35 0.12 1/787 3353578 ===
+ctrl_open_fwd_4lane      58.94 [ 58.91.. 59.05]      53.14  112.14 [112.03..112.93]  0.0000  1.0000 |  23.91  27.81   7.
+v4d_endpoint_direct7    232.90 [232.50..264.99]      11.68  244.57 [244.17..278.24]  0.0000  2.1810 |  24.14  47.78 160.
+w5_wavefront_rle_u8     323.80 [323.67..323.92]      13.59  337.39 [337.26..337.51]  0.0000  3.0087 |  24.17  31.27 268.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0080 -> VALID (gate <= 1.25)
+run 2 native: 0.92 0.36 0.13 2/787 3353581
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=0.92 0.36 0.13 1/787 3353582 ===
+ctrl_open_fwd_4lane      57.74 [ 57.70.. 57.94]      55.48  113.21 [113.15..113.44]  0.0000  1.0000 |  22.73  27.63   7.
+v4d_endpoint_direct7    231.55 [231.27..231.70]      11.41  242.94 [242.64..243.12]  0.0000  2.1458 |  24.13  49.95 157.
+w5_wavefront_rle_u8     264.70 [264.49..264.86]      13.37  278.07 [277.85..278.32]  0.0000  2.4561 |  24.17  27.56 212.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0026 -> VALID (gate <= 1.25)
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=0.92 0.37 0.13 1/787 3353582 ===
+ctrl_open_fwd_4lane      57.80 [ 57.75.. 58.64]      55.46  113.28 [113.17..114.19]  0.0000  1.0000 |  22.75  27.63   7.
+v4d_endpoint_direct7    231.49 [231.37..232.71]      11.39  242.88 [242.75..244.12]  0.0000  2.1440 |  24.16  49.96 157.
+w5_wavefront_rle_u8     264.52 [264.41..264.73]      13.37  277.90 [277.77..278.16]  0.0000  2.4532 |  24.18  27.55 212.
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0090 -> VALID (gate <= 1.25)
+run1 baseline WARM: ctrl4 spread 1.0012 VALID | C+E med ctrl4 112.25 v4d 244.08 w5 336.63 | w5/v4d 1.3792 paired w5<v4d 0/7 | w5/ctrl4 2.9989 v4d/ctrl4 2.1744 | w5 disc 24.18 tbl 31.29 prop 267.44 E 13.69 (v4d E 11.54, ctrl4 E 53.27)
+run2 baseline WARM: ctrl4 spread 1.0014 VALID | C+E med ctrl4 111.99 v4d 244.36 w5 337.34 | w5/v4d 1.3805 paired w5<v4d 0/7 | w5/ctrl4 3.0124 v4d/ctrl4 2.1821 | w5 disc 24.18 tbl 31.25 prop 268.28 E 13.58 (v4d E 11.67, ctrl4 E 53.10)
+cell baseline WARM: run1 a=no b=no
+run1 baseline EVICT64: ctrl4 spread 1.0025 VALID | C+E med ctrl4 112.35 v4d 244.16 w5 336.62 | w5/v4d 1.3787 paired w5<v4d 0/7 | w5/ctrl4 2.9961 v4d/ctrl4 2.1731 | w5 disc 24.20 tbl 31.29 prop 267.36 E 13.69 (v4d E 11.54, ctrl4 E 53.33)
+run2 baseline EVICT64: ctrl4 spread 1.0080 VALID | C+E med ctrl4 112.14 v4d 244.57 w5 337.39 | w5/v4d 1.3795 paired w5<v4d 0/7 | w5/ctrl4 3.0087 v4d/ctrl4 2.1810 | w5 disc 24.17 tbl 31.27 prop 268.33 E 13.59 (v4d E 11.68, ctrl4 E 53.14)
+cell baseline EVICT64: run1 a=no b=no
+run1 native WARM: ctrl4 spread 1.0053 VALID | C+E med ctrl4 113.02 v4d 242.88 w5 278.55 | w5/v4d 1.1469 paired w5<v4d 0/7 | w5/ctrl4 2.4646 v4d/ctrl4 2.1489 | w5 disc 24.15 tbl 27.56 prop 213.61 E 13.21 (v4d E 11.19, ctrl4 E 55.40)
+run2 native WARM: ctrl4 spread 1.0026 VALID | C+E med ctrl4 113.21 v4d 242.94 w5 278.07 | w5/v4d 1.1446 paired w5<v4d 0/7 | w5/ctrl4 2.4561 v4d/ctrl4 2.1458 | w5 disc 24.17 tbl 27.56 prop 212.90 E 13.37 (v4d E 11.41, ctrl4 E 55.48)
+cell native WARM: run1 a=no b=no
+run1 native EVICT64: ctrl4 spread 1.0026 VALID | C+E med ctrl4 113.11 v4d 243.13 w5 278.66 | w5/v4d 1.1461 paired w5<v4d 0/7 | w5/ctrl4 2.4637 v4d/ctrl4 2.1495 | w5 disc 24.16 tbl 27.57 prop 213.63 E 13.23 (v4d E 11.22, ctrl4 E 55.38)
+run2 native EVICT64: ctrl4 spread 1.0090 VALID | C+E med ctrl4 113.28 v4d 242.88 w5 277.90 | w5/v4d 1.1442 paired w5<v4d 0/7 | w5/ctrl4 2.4532 v4d/ctrl4 2.1440 | w5 disc 24.18 tbl 27.55 prop 212.79 E 13.37 (v4d E 11.39, ctrl4 E 55.46)
+cell native EVICT64: run1 a=no b=no
+OUTCOME STOP: valid cells 4/4; w5/v4d 1.146-1.379; w5/ctrl_open_fwd_4lane 2.464-2.999
