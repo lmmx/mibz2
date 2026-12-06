@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=a01323c6c069">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=94f384060cbf">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=a01323c6c069">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=94f384060cbf">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=a01323c6c069">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=94f384060cbf">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=a01323c6c069">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=94f384060cbf">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=a01323c6c069">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=94f384060cbf">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=a01323c6c069">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=94f384060cbf">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=a01323c6c069">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=94f384060cbf">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4254,15 +4254,24 @@
 </div>
 <div class="post-hero-art"><img src="../../assets/images/hero.svg" alt=""></div>
 </div>
-<p><a href="../2026-12-06-the-derived-bwt/">The derived BWT</a>, the previous post, found a second
-Burrows–Wheeler transform hidden inside every bzip2 block. Pick a string that occurs in the
+<p>bzip2 compresses a block by sorting all its rotations and storing the last letter of each
+sorted rotation, a sequence called the <strong>last column</strong>. A decoder rebuilds the text by a
+<strong>walk</strong>: from each row of the sort it can work out the row that holds the next rotation of
+the text, and visiting rows in that order spells the block one byte at a time. That walk is
+most of the cost of decoding. One way to shorten it is to keep only the rows whose rotation
+begins with a chosen string, and to store, for each such row, a <strong>jump</strong> to the next kept row
+together with the bytes passed on the way, so the decoder copies whole words instead of single
+bytes.</p>
+<p><a href="../2026-12-06-the-derived-bwt/">The derived BWT</a>, the previous post, found that those jumps
+are themselves a Burrows–Wheeler transform. Pick a string that occurs in the
 block, say <em>an</em>, and cut the text just before each occurrence. The pieces, called <strong>return
 words</strong>, run from one occurrence to just before the next. Rewrite the text as its sequence of
 return words, one new letter per distinct word, and you have a shorter <strong>derived text</strong>. The
 theorem says that this shorter text's sorted rotations are exactly the block's rows that begin
 with <em>an</em>, in the same order, and that jumping from one such row to the next is the shorter
-text's own inverse transform. On real data that meant a table of jumps could store runs
-instead of single entries, and it halved the bytes spent on jumping.</p>
+text's own inverse transform. The shorter text's last column, sitting at those rows, is the
+<strong>derived column</strong>. On real data it comes in long runs of equal letters, so a table of jumps
+could store one entry per run instead of one per row, and it halved the bytes spent on jumping.</p>
 <p>That result was about one string at a time. This post is about what happens when the
 operation is repeated, and whether it survives contact with what bzip2 actually stores. There
 are three findings, each proved and each checked by machine on every small case:</p>
@@ -4388,7 +4397,10 @@ derived BWT of the original at <em>ana</em>. Here the jump from the row reading 
 so the child sees the merged word AC, spelled <em>anaband</em>.</p>
 <p>There is one condition. The child's words must be ordered by their spellings followed by the
 child string, and that order cannot in general be read off the derived letters alone, as
-abstract symbols. The parent must keep its dictionary, the spelling of each of its words.
+abstract symbols. In the example the child's words are A, AC and B, and the letters cannot
+say whether A sorts before AC, since one is a prefix of the other; spelled and followed by
+<em>ana</em>, they are <em>anabana</em> and <em>anabandana</em>, and the letter after the common <em>anaban</em>
+settles it. The parent must keep its dictionary, the spelling of each of its words.
 With it, the child's interval and the order of its letters follow without reopening the
 block. The checks covered 2,357 random children extending their parent by one to six bytes:
 the rows were contiguous every time, and the restricted jumps matched the directly computed
@@ -4469,7 +4481,8 @@ cycles it has. The single cycle <em>abcd</em>, the pair <em>ab</em> and <em>cd</
 <em>a</em>, <em>b</em>, <em>c</em>, <em>d</em> have the same family of derived columns, in which every nonempty column is a
 single row. Whether a
 column has one cycle is a property of the block's own column, which a family of derived
-columns built from it loses.</p>
+columns built from it loses, so a decoder that wants to reject malformed input must check the
+block's own column or carry the starting pair of section 5.</p>
 </aside>
 <h2 id="5-where-the-text-starts">5. Where the text starts<a class="headerlink" href="#5-where-the-text-starts" title="Permanent link">&para;</a></h2>
 <p>A bzip2 block stores one more number besides its column: the <strong>primary index</strong>, the row of
@@ -4506,15 +4519,18 @@ length 6, with every row as the stored start and every context of up to two lett
 cases, 35,076 of them walks that stop partway round a cycle, with the derived reconstruction
 equal to bzip2's output in every one.</p>
 <p><strong>Why a pair and not a row.</strong> An earlier design simply added the starting row to the set of
-derived rows. That breaks the structure. In the five-letter block <em>ababb</em> at the string <em>b</em>,
-the added row and an existing derived row both spell <em>b</em> on their jumps, but land on rows that
-are not adjacent in the enlarged set, which a BWT never allows, so the enlarged set's jumps are no longer the walk of
+derived rows. That breaks the structure. In any BWT, the rows preceded by the same letter step back,
+in order, onto consecutive rows, because prefixing one letter to rotations keeps their sorted
+order; this is what lets runs be stored as one entry. In the five-letter block <em>ababb</em> at the string <em>b</em>,
+the added row and an existing derived row are both preceded by the word <em>b</em> on their backward
+jumps, but land on rows that are not adjacent in the enlarged set, which a BWT never allows, so the enlarged set's jumps are no longer the walk of
 any column. Among 190,034 small cases this happened in 5,266. Keeping the start outside the
 column, as a row and an offset, never breaks it.</p>
 <p><strong>Which copy bzip2 stores.</strong> For a repeating block the stored start could be any of the <span class="arithmatex">\(q\)</span>
 identical rows. We ran Python's bz2 module, which uses the reference libbzip2 compressor, over
 every block of up to 14 bytes over two letters and up to 9 over three that has no run of four
-equal bytes, 38,945 blocks. In every case its stored start was a row equal to the block as
+equal bytes, so that bzip2's first step, which shortens such runs, leaves the block unchanged:
+38,945 blocks. In every case its stored start was a row equal to the block as
 written. Among the 322 repeating blocks it stored the last
 copy 290 times, the first 30 times and a middle one twice; <em>aabaaaba</em> gets the first copy,
 <em>aabaaabaaaba</em> a middle one. A decoder must therefore not assume which copy it is given. It
@@ -4714,21 +4730,21 @@ both answers were yes, and the open question that remains is how to start the tr
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=a01323c6c069"></script>
+        <script src="../../assets/javascripts/bench.js?v=94f384060cbf"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=a01323c6c069"></script>
+        <script src="../../assets/javascripts/couriers.js?v=94f384060cbf"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=a01323c6c069"></script>
+        <script src="../../assets/javascripts/blog.js?v=94f384060cbf"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=a01323c6c069"></script>
+        <script src="../../assets/javascripts/announce.js?v=94f384060cbf"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=a01323c6c069"></script>
+        <script src="../../assets/javascripts/frontier.js?v=94f384060cbf"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=a01323c6c069"></script>
+        <script src="../../assets/javascripts/observatory.js?v=94f384060cbf"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=a01323c6c069"></script>
+        <script src="../../assets/javascripts/katex.js?v=94f384060cbf"></script>
       
     
   </body>
