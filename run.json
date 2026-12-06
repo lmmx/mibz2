@@ -1,5 +1,5 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 6,
   "blocked": null,
   "bounds": {
@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "charged attempt 6; admitted 1 of rate 5 this window",
+  "reason": "Window 4 (17:38Z): sibling 2 completed the OpenLF readback (VOID, deferred, merged #2572); verified unpushed_work false and hold released, then archived. Siblings 1, 3 and 4 are waiting on CI for their PRs; sibling 5 is choosing. Admitted 1 replacement of rate 5, matching sensed spare. Native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": null,
-  "started": 5,
+  "started": 6,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:38:46Z"
+  "updated_at": "2026-12-06T17:38:59Z"
 }
