@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=59efd012a8f8">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=e2e632496148">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=59efd012a8f8">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=e2e632496148">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=59efd012a8f8">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=e2e632496148">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=59efd012a8f8">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=e2e632496148">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=59efd012a8f8">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=e2e632496148">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=59efd012a8f8">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=e2e632496148">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=59efd012a8f8">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=e2e632496148">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4491,8 +4491,18 @@ evidence.</p>
 derived column, or just its run boundaries, be obtained without visiting the rows outside the
 anchors? Ten percent of the original column's run boundaries name all the bands, but finding
 which ten percent appears to need global information. The same mathematics applies wherever a
-decoder keeps the rows that share a prefix, at any context length, and to derived texts of
-derived texts, whose returns are the original's returns grouped further.</p>
+decoder keeps the rows that share a prefix, at any context length.</p>
+<p>It also composes exactly, which is what makes that construction question the only expensive
+one. Cut the derived text again, at a string of its own letters, and the result is the derived
+BWT of the original block at the corresponding longer string: the same rows, in the same order,
+with the same jumps and words. A longer context can therefore be reached from a shorter one by
+working on the shorter context's anchors alone, so a chain of ever longer contexts costs one
+pass over the block's rows for the first level and only the previous level's anchors for each
+level after it. A string that stops partway through a word still gives a derived BWT inside the
+parent's, provided the parent keeps its dictionary of words, and all of these statements hold
+for bzip2's exact conventions: blocks that repeat a shorter text, sorts of several cycles, and
+the row that marks where the text starts. They were proved and checked exhaustively on small
+alphabets. The first derived column is the one that has to come from the whole block.</p>
 <hr />
 <p><strong>Sources:</strong></p>
 <ul>
@@ -4500,6 +4510,7 @@ derived texts, whose returns are the original's returns grouped further.</p>
 <li><a href="https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md">Derived-column runs named by run boundaries: receipt</a> and <a href="https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/research/permutation-product-probes/irreducible-chain-derived-runs/INVESTIGATION.md">investigation record with proof</a>.</li>
 <li><a href="https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md">Constructor receipt: the banded table written from band induction</a>.</li>
 <li><a href="https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/docs/journal/2026-12-05-algebra-of-computational-structures/context-sections-derived-bwt-experiment.md">The derived-BWT theorem, its proof and the Open counterexample</a>, in the research journal, with <a href="https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis-reviews.md">the discussion that produced it</a> and <a href="https://github.com/lmmx/mibz2/blob/8b92d63aa5f0a34e06c866b4abdf9f1526fada17/docs/journal/2026-12-05-algebra-of-computational-structures/family-of-derived-bwts-discussion.md">the note on derived texts of derived texts</a>.</li>
+<li>Composition, strings cut partway through a word and bzip2's conventions: <a href="https://github.com/lmmx/mibz2/blob/47e459fffca0d3922de8b54babe964de285439f2/docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md">the note on composition and branching</a> and <a href="https://github.com/lmmx/mibz2/blob/47e459fffca0d3922de8b54babe964de285439f2/docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md">the note on extended derived BWTs and the primary index</a>.</li>
 <li><a href="../2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes/">Cutting repetitive text at its commonest three bytes</a>, the earlier post on the three-byte anchors and their tables.</li>
 </ul>
 
@@ -4662,21 +4673,21 @@ derived texts, whose returns are the original's returns grouped further.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=59efd012a8f8"></script>
+        <script src="../../assets/javascripts/bench.js?v=e2e632496148"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=59efd012a8f8"></script>
+        <script src="../../assets/javascripts/couriers.js?v=e2e632496148"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=59efd012a8f8"></script>
+        <script src="../../assets/javascripts/blog.js?v=e2e632496148"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=59efd012a8f8"></script>
+        <script src="../../assets/javascripts/announce.js?v=e2e632496148"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=59efd012a8f8"></script>
+        <script src="../../assets/javascripts/frontier.js?v=e2e632496148"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=59efd012a8f8"></script>
+        <script src="../../assets/javascripts/observatory.js?v=e2e632496148"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=59efd012a8f8"></script>
+        <script src="../../assets/javascripts/katex.js?v=e2e632496148"></script>
       
     
   </body>
