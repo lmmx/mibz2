@@ -11,4 +11,4 @@ question = "Is there a cheap global certificate that identifies the ~10% of L-ru
 draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@274c04edc81952b17233606294ca9c93e06a0179"]
 checkpoint = "claude/long-chain-global-certificate"
 base = "274c04edc81952b17233606294ca9c93e06a0179"
-released = false
+released = true
