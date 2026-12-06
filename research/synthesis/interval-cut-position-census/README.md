@@ -78,4 +78,8 @@ Four active hours in this session, local CPU only. No timing runs, no workstatio
 
 ---
 
+### Amendment A1 (before any block was read by the census; only the C1 self-test had run)
+
+C1 found that the nested residual is **not** the direct residual $D_{I_2}$ as a token column. Rows, residual LF, transported mark and flattened bytes agree. However, nested exit names can split a run that direct induction keeps whole, because two different sequences of level-1 tokens can spell the same bytes. Among 1,837,518 small nested pairs, 45,086 had a strictly finer nested partition, and the nested partition always refines the direct one. The nested producer therefore delivers the finer column. Merging names would require comparing flattened spellings, which is extra work not counted here. Section 3's nested $\Delta_{\text{nest}}$ is accordingly amended to $V_0-V(\text{nested-named }D_{I_2})$. This is conservative. The C1 nested check becomes "partition refines direct; LF, mark and second-level strip visits equal". Everything else is unchanged.
+
 <!-- RESULTS APPENDED BELOW THE FROZEN PROTOCOL -->
