@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-u9u10-runs/20261206T160857Z-79c87a3214ed",
+ "batch_seconds": 400,
+ "batches": 3,
+ "branch": "bench/u9-u10-transfer",
+ "budget_seconds": 1200,
+ "cooperative": true,
+ "eta": "2026-12-06T16:18:57Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--u9-u10-i9-transfer",
+ "investigation_budget_seconds": 7200,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u9u10-runs-20261206T160849Z.log",
+ "overdue_at": "2026-12-06T16:28:57Z",
+ "overrun_factor": 2,
+ "pin": "79c87a3214edadced5a6e0ce80297e36c86ac48f",
+ "purpose": "comparative-development",
+ "recipe": "bench-u9u10-runs",
+ "registration": "9947a9a394940515f9fb6c437d0e28e832b1ca61ae93531ed1027c51f8d1eee0",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "e77fb2fdce554ea14c62718e7154f195135557be",
+  "candidate": "b540b5cb84226201b43f7c66f263f2f08b066e42"
+ },
+ "schema": 1,
+ "started_at": "2026-12-06T16:08:57Z"
+}
