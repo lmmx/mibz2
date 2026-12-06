@@ -34,8 +34,10 @@ python3 bench/wikidata.py build bench/wikidata.json "$dir" "$ROOT/target/release
 sha256sum "$W/wikidata.bz2" | tee "$O/corpus.sha256"
 grep -q '^82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 ' "$O/corpus.sha256"
 
-(cd "$P" && cargo build -q --release --target-dir "$W/target-baseline")
-(cd "$P" && RUSTFLAGS="-C target-cpu=native" cargo build -q --release --target-dir "$W/target-native")
+export RUSTUP_TOOLCHAIN=1.99.1
+unset CARGO_BUILD_RUSTFLAGS CARGO_ENCODED_RUSTFLAGS
+(cd "$P" && env -u RUSTFLAGS cargo build -q --release --locked --target-dir "$W/target-baseline")
+(cd "$P" && RUSTFLAGS="-C target-cpu=native" cargo build -q --release --locked --target-dir "$W/target-native")
 B=$W/target-baseline/release/derived-column-wavefront-constructor
 N=$W/target-native/release/derived-column-wavefront-constructor
 sha256sum "$B" "$N" > "$O/binaries.sha256"
