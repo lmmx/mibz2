@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "18:53Z check: peer completed lead 2 (long-chain global certificate; FAIL at 0.276 n vs 0.25 n, chains = r-index Phi-phrases), PR #2588 merged 247ba2bb, hold released on origin, unpushed_work false: natively archived. Blog PR #2584 merged; its peer still running. Five idle peers await own CI with live holds; one is natively disconnected while awaiting #2590 CI (watch for stall). Peer-reported: leads 4, 5, 8 each double-claimed under distinct investigation names (claim CAS refuses exact name/path/mechanism only). Native archives 1; outstanding custody 7; next wakeup armed. No refill.",
+  "reason": "18:59Z check: three more peers natively archived after verifying merged PR, released hold on origin and unpushed_work false: lead 5 interval-tree storage (#2585, narrow PASS, no consumer >1 context), lead 8 libbzip2 transport gate (#2583, PASS), lead 9 composition post (#2584 + #2591). Earlier: lead 2 (#2588, FAIL). Remaining 4: two lead-4 arms (#2586, #2589), second lead-5 arm (#2587), second lead-8 arm (#2590; peer natively disconnected awaiting CI). Native archives 4; outstanding custody 4; next wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
-  "unarchived": 7,
-  "updated_at": "2026-12-06T18:53:28Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-06T19:00:03Z"
 }
