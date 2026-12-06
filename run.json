@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "Drain 17:51Z: sibling 1 merged the zero-handover readback #2571 (VOID, defer, queue row retired); sibling 4 merged #2575 (model-staleness harness scope). Both holds verified released and unpushed_work false; both archived. Siblings 5 and 6 still working. Native archives=4; verified terminal retirements=4; outstanding custody=2",
+  "reason": "Drain 17:57Z: sibling 6 finished the U10 one-thread attribution (Callgrind 0.756x shipped instructions on Wikidata; VM wall VOID) but its PR-creation call was refused by the permission classifier; work is preserved on origin research/u10-sequential-attribution at 317b8870 with its hold live; the session is waiting for owner input and is not archivable. Custody grants no authority to open its PR or widen permissions. Sibling 5 working. Native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": null,
   "started": 6,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "draining",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:51:40Z"
+  "updated_at": "2026-12-06T17:57:57Z"
 }
