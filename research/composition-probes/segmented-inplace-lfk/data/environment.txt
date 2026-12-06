@@ -1,0 +1,20 @@
+date_utc=2026-12-02T16:11:23Z
+git_head=28cb3caf0c3c3cb1b9e36f05ad474ea6d49c3a52
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+uname=Linux devbox 6.18.65 #1-NixOS SMP PREEMPT_DYNAMIC @1795419406 x86_64 x86_64 x86_64 GNU/Linux
+loadavg=9.20 9.09 8.39 10/96 159312
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Model name:                              Intel(R) Xeon(R) CPU @ 2.30GHz
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm cpuid_fault pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid xsaveopt arat umip md_clear arch_capabilities
+--- corpora sha256 ---
+ae6b9f59478b92f306e394eb1a8b36c45a20cd15dfbdf24fcd5ee0eebc5b2c8a  /tmp/silfk-corpora/docs_md-base.bz2
+dd3329e28b2e2a1c4abfbac743a574ae039bfe9f13988312e13ecd761dcbc05b  /tmp/silfk-corpora/src_rs-base.bz2
+d87064ec66834ff4733fe0f62644111a5259c3e64f07b1a459957804e357f657  /tmp/silfk-corpora/repo_json-base.bz2
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  /tmp/silfk-corpora/wikidata.bz2
+fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8  /tmp/silfk-corpora/ab1/onebyte.bz2
+bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3  /tmp/silfk-corpora/ab1/pattern.bz2
+69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198  /tmp/silfk-corpora/ab1/random.bz2
+616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b  /tmp/silfk-corpora/ab1/records.bz2
+24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec  /tmp/silfk-corpora/ab1/runs.bz2
+ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed  /tmp/silfk-corpora/ab1/text.bz2

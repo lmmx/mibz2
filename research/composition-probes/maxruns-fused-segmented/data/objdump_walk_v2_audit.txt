@@ -1,0 +1,75 @@
+=== maxruns_fused_segmented::coloc_u24::walk_u24_coloc_flat::<4> === lines=2599 prefetcht0=7 vzeroupper=0
+   52443:	41 0f 18 0c 12       	prefetcht0 BYTE PTR [r10+rdx*1]
+   52448:	8b b4 8c 94 00 00 00 	mov    esi,DWORD PTR [rsp+rcx*4+0x94]
+   5244f:	41 8b 14 32          	mov    edx,DWORD PTR [r10+rsi*1]
+   52453:	c1 ee 0a             	shr    esi,0xa
+   52456:	41 0f b6 34 32       	movzx  esi,BYTE PTR [r10+rsi*1]
+   5245b:	40 88 b0 00 fe ff ff 	mov    BYTE PTR [rax-0x200],sil
+   52462:	f7 c2 00 00 80 00    	test   edx,0x800000
+   52468:	0f 85 95 00 00 00    	jne    52503 <maxruns_fused_segmented::coloc_u24::walk_u24_coloc_flat::<4>+0xb13>
+   5246e:	81 e2 ff ff 3f 00    	and    edx,0x3fffff
+   52474:	89 94 8c 94 00 00 00 	mov    DWORD PTR [rsp+rcx*4+0x94],edx
+   5247b:	41 0f 18 0c 12       	prefetcht0 BYTE PTR [r10+rdx*1]
+   52480:	8b b4 8c 98 00 00 00 	mov    esi,DWORD PTR [rsp+rcx*4+0x98]
+   52487:	41 8b 14 32          	mov    edx,DWORD PTR [r10+rsi*1]
+   5248b:	c1 ee 0a             	shr    esi,0xa
+   5248e:	41 0f b6 34 32       	movzx  esi,BYTE PTR [r10+rsi*1]
+   52493:	40 88 b0 00 ff ff ff 	mov    BYTE PTR [rax-0x100],sil
+   5249a:	f7 c2 00 00 80 00    	test   edx,0x800000
+   524a0:	75 6d                	jne    5250f <maxruns_fused_segmented::coloc_u24::walk_u24_coloc_flat::<4>+0xb1f>
+   524a2:	81 e2 ff ff 3f 00    	and    edx,0x3fffff
+   524a8:	89 94 8c 98 00 00 00 	mov    DWORD PTR [rsp+rcx*4+0x98],edx
+   524af:	41 0f 18 0c 12       	prefetcht0 BYTE PTR [r10+rdx*1]
+   524b4:	8b b4 8c 9c 00 00 00 	mov    esi,DWORD PTR [rsp+rcx*4+0x9c]
+   524bb:	41 8b 14 32          	mov    edx,DWORD PTR [r10+rsi*1]
+   524bf:	c1 ee 0a             	shr    esi,0xa
+=== maxruns_fused_segmented::coloc_u24::walk_u24_coloc_flat::<8> === lines=2635 prefetcht0=11 vzeroupper=0
+   5ba93:	41 0f 18 0c 12       	prefetcht0 BYTE PTR [r10+rdx*1]
+   5ba98:	8b b4 84 b4 00 00 00 	mov    esi,DWORD PTR [rsp+rax*4+0xb4]
+   5ba9f:	41 8b 14 32          	mov    edx,DWORD PTR [r10+rsi*1]
+   5baa3:	c1 ee 0a             	shr    esi,0xa
+   5baa6:	41 0f b6 34 32       	movzx  esi,BYTE PTR [r10+rsi*1]
+   5baab:	40 88 b1 00 fa ff ff 	mov    BYTE PTR [rcx-0x600],sil
+   5bab2:	f7 c2 00 00 80 00    	test   edx,0x800000
+   5bab8:	0f 85 7d 01 00 00    	jne    5bc3b <maxruns_fused_segmented::coloc_u24::walk_u24_coloc_flat::<8>+0xd5b>
+   5babe:	81 e2 ff ff 3f 00    	and    edx,0x3fffff
+   5bac4:	89 94 84 b4 00 00 00 	mov    DWORD PTR [rsp+rax*4+0xb4],edx
+   5bacb:	41 0f 18 0c 12       	prefetcht0 BYTE PTR [r10+rdx*1]
+   5bad0:	8b b4 84 b8 00 00 00 	mov    esi,DWORD PTR [rsp+rax*4+0xb8]
+   5bad7:	41 8b 14 32          	mov    edx,DWORD PTR [r10+rsi*1]
+   5badb:	c1 ee 0a             	shr    esi,0xa
+   5bade:	41 0f b6 34 32       	movzx  esi,BYTE PTR [r10+rsi*1]
+   5bae3:	40 88 b1 00 fb ff ff 	mov    BYTE PTR [rcx-0x500],sil
+   5baea:	f7 c2 00 00 80 00    	test   edx,0x800000
+   5baf0:	0f 85 51 01 00 00    	jne    5bc47 <maxruns_fused_segmented::coloc_u24::walk_u24_coloc_flat::<8>+0xd67>
+   5baf6:	81 e2 ff ff 3f 00    	and    edx,0x3fffff
+   5bafc:	89 94 84 b8 00 00 00 	mov    DWORD PTR [rsp+rax*4+0xb8],edx
+   5bb03:	41 0f 18 0c 12       	prefetcht0 BYTE PTR [r10+rdx*1]
+   5bb08:	8b b4 84 bc 00 00 00 	mov    esi,DWORD PTR [rsp+rax*4+0xbc]
+   5bb0f:	41 8b 14 32          	mov    edx,DWORD PTR [r10+rsi*1]
+   5bb13:	c1 ee 0a             	shr    esi,0xa
+=== maxruns_fused_segmented::maxruns_u32::walk_u32_flat === lines=2225 prefetcht0=11 vzeroupper=0
+   65ea5:	c1 ea 08             	shr    edx,0x8
+   65ea8:	89 94 84 f0 00 00 00 	mov    DWORD PTR [rsp+rax*4+0xf0],edx
+   65eaf:	41 0f 18 0c 97       	prefetcht0 BYTE PTR [r15+rdx*4]
+   65eb4:	8b 94 84 f4 00 00 00 	mov    edx,DWORD PTR [rsp+rax*4+0xf4]
+   65ebb:	41 8b 14 97          	mov    edx,DWORD PTR [r15+rdx*4]
+   65ebf:	85 d2                	test   edx,edx
+   65ec1:	0f 88 13 01 00 00    	js     65fda <maxruns_fused_segmented::maxruns_u32::walk_u32_flat+0x82a>
+   65ec7:	88 91 00 fa ff ff    	mov    BYTE PTR [rcx-0x600],dl
+   65ecd:	c1 ea 08             	shr    edx,0x8
+   65ed0:	89 94 84 f4 00 00 00 	mov    DWORD PTR [rsp+rax*4+0xf4],edx
+   65ed7:	41 0f 18 0c 97       	prefetcht0 BYTE PTR [r15+rdx*4]
+   65edc:	8b 94 84 f8 00 00 00 	mov    edx,DWORD PTR [rsp+rax*4+0xf8]
+   65ee3:	41 8b 14 97          	mov    edx,DWORD PTR [r15+rdx*4]
+   65ee7:	85 d2                	test   edx,edx
+   65ee9:	0f 88 05 01 00 00    	js     65ff4 <maxruns_fused_segmented::maxruns_u32::walk_u32_flat+0x844>
+   65eef:	88 91 00 fb ff ff    	mov    BYTE PTR [rcx-0x500],dl
+   65ef5:	c1 ea 08             	shr    edx,0x8
+   65ef8:	89 94 84 f8 00 00 00 	mov    DWORD PTR [rsp+rax*4+0xf8],edx
+   65eff:	41 0f 18 0c 97       	prefetcht0 BYTE PTR [r15+rdx*4]
+   65f04:	8b 94 84 fc 00 00 00 	mov    edx,DWORD PTR [rsp+rax*4+0xfc]
+   65f0b:	41 8b 14 97          	mov    edx,DWORD PTR [r15+rdx*4]
+   65f0f:	85 d2                	test   edx,edx
+   65f11:	0f 88 f7 00 00 00    	js     6600e <maxruns_fused_segmented::maxruns_u32::walk_u32_flat+0x85e>
+   65f17:	88 91 00 fc ff ff    	mov    BYTE PTR [rcx-0x400],dl

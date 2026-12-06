@@ -1,0 +1,40 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/claude-0/-home-user-mibz2/ac94130f-d59b-503c-9848-6235abc48e86/scratchpad/cgp.open_low_rn_runts.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 37365421
+Trigger: Program termination
+Profiled target:  target/release/examples/zz_decode1t /tmp/claude-0/-home-user-mibz2/ac94130f-d59b-503c-9848-6235abc48e86/scratchpad/fx/open_low_rn_runts.bz2 (PID 12268, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+310,829,362 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   file:function
+--------------------------------------------------------------------------------
+85,384,968 (27.47%)  src/bwt.rs:mibz2::bwt::room_segments::<32, 1, true> [/home/user/mibz2/target/release/examples/zz_decode1t]
+55,338,664 (17.80%)  src/cells.rs:<mibz2::cells::Kernel>::induce_cells [/home/user/mibz2/target/release/examples/zz_decode1t]
+38,916,430 (12.52%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::cells::Kernel>::induce_cells
+33,531,242 (10.79%)  src/cells.rs:<mibz2::cells::Kernel>::slots [/home/user/mibz2/target/release/examples/zz_decode1t]
+11,338,489 ( 3.65%)  src/runs.rs:mibz2::runs::fill_avx2_trusted [/home/user/mibz2/target/release/examples/zz_decode1t]
+10,103,298 ( 3.25%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse.rs:mibz2::bwt::room_segments::<32, 1, true>
+ 9,521,527 ( 3.06%)  src/runs.rs:mibz2::runs::front_avx2 [/home/user/mibz2/target/release/examples/zz_decode1t]
+ 4,850,215 ( 1.56%)  src/rle.rs:mibz2::rle::unrle_avx2_2load [/home/user/mibz2/target/release/examples/zz_decode1t]
+ 4,029,752 ( 1.30%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse.rs:<mibz2::cells::Kernel>::induce_cells
+ 3,184,275 ( 1.02%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+ 2,982,964 ( 0.96%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:mibz2::bwt::room_segments::<32, 1, true>
+ 2,742,466 ( 0.88%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+ 2,610,123 ( 0.84%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<mibz2::cells::Kernel>::slots
+ 2,439,073 ( 0.78%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/avx2.rs:mibz2::runs::fill_avx2_trusted
+ 2,409,272 ( 0.78%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2

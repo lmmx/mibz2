@@ -1,0 +1,17 @@
+MEM	p0_shipped	base_kernel_B=1120704	soa_scratch_B=0	arena2048_B=0
+MEM	p1_slot8_l16	base_kernel_B=1120704	soa_scratch_B=0	arena2048_B=0
+MEM	p2_slot8_soa_l16	base_kernel_B=1108416	soa_scratch_B=850688	arena2048_B=0
+MEM	p3_slot8_soa_d12_l16	base_kernel_B=1108416	soa_scratch_B=850688	arena2048_B=96234
+MEM	p3_slot8_soa_d12v1_l16	base_kernel_B=1108416	soa_scratch_B=850688	arena2048_B=96234
+MEM	p4_slot8_soa_w0_l32	base_kernel_B=1171128	soa_scratch_B=635776	arena2048_B=0
+MEM	p4_slot8_soa_d12_l24	base_kernel_B=1168892	soa_scratch_B=665280	arena2048_B=96240
+MEM	p4_slot8_soa_d8_l32	base_kernel_B=1171128	soa_scratch_B=635776	arena2048_B=65594
+MEM	p4_slot8_soa_d12_l32	base_kernel_B=1171128	soa_scratch_B=635776	arena2048_B=92778
+MEM	p4_slot8_soa_d12v1_l32	base_kernel_B=1171128	soa_scratch_B=635776	arena2048_B=92778
+MEM	p4_slot8_soa_d12_l48	base_kernel_B=1250140	soa_scratch_B=412800	arena2048_B=77968
+MEM	p5_fused_soa_d12_l16	base_kernel_B=1108416	soa_scratch_B=850688	arena2048_B=96234
+MEM	p5_fused_soa_d12_l24	base_kernel_B=1168892	soa_scratch_B=665280	arena2048_B=96240
+MEM	p5_fused_soa_d8_l32	base_kernel_B=1171128	soa_scratch_B=635776	arena2048_B=65594
+MEM	p5_fused_soa_d12_l32	base_kernel_B=1171128	soa_scratch_B=635776	arena2048_B=92778
+MEM	p5_fused_soa_d12_l48	base_kernel_B=1250140	soa_scratch_B=412800	arena2048_B=77968
+VERIFY-FULL PASS: 3728 block-arm checks exact (233 blocks x 16 arms)
