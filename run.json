@@ -5,11 +5,11 @@
   "custodian": "81ed22e7177b1986",
   "custody_deadline": "2026-12-07T00:06:02Z",
   "mode": "swarm",
-  "reason": "pref swarm 3 (owner bound 3), preference: decoder-composition engineering with physical validation: U10 one-thread port and A6b port (#2592). 22:42Z: third peer running (PR #2604, CI). native archives=2; verified terminal retirements=0; outstanding custody=1. Next check ~22:48Z; custody deadline 2026-12-07T00:06Z; no refill.",
+  "reason": "pref swarm 3 (owner bound 3), preference: decoder-composition engineering with physical validation: U10 one-thread port and A6b port (#2592). 22:48Z: third peer running (U10 one-thread port; Stage 1b rule frozen, preparing handoff/record PR). native archives=2; verified terminal retirements=0; outstanding custody=1. Next check ~22:54Z; custody deadline 2026-12-07T00:06Z; no refill.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-06T22:06:02Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T22:42:40Z"
+  "updated_at": "2026-12-06T22:48:35Z"
 }
