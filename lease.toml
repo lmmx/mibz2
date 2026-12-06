@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Repair the B5 flag 2026-12-03-dense-pool-chunk-alignment on #2438 (safe flush_chunk entry reaches an aligned AVX2 load on a byte-aligned reference) so every unsafe precondition is enforced or unnecessary, kill the preserved reproducer, and hand the repair to independent B5 scrutiny before #2438 integrates."
 checkpoint = "research/direct-mtf-fwd-dense-anchor-pool"
 base = "811514e0b35b97acf7427398193140241b559bee"
-released = false
+released = true
