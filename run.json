@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "8a417340991075f7",
   "custody_deadline": "2026-12-07T01:01:15Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (hex-aware census preference): peer 1 merged mibz2 #2618 (hex census, WORKLOAD_UNIFORM), hold released, unpushed_work false, archived; peer 2 has PR #2619 open (pre-commit failure on new head, rust/fuzz in progress), hold live; native archives=1; verified terminal retirements=0; outstanding custody=1; custody deadline 2026-12-07T01:01Z",
+  "reason": "pref swarm 2 complete: peer 1 merged mibz2 #2618 (hex-histogram-hint census, held-out WORKLOAD_UNIFORM); peer 2 merged mibz2 #2619 (code-keyed RLE1/CRC census, CRC half 3.8x slower than PCLMUL, scoped STOP); both holds released, unpushed_work false, both natively archived; native archives=2; verified terminal retirements=0; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T23:01:15Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T23:40:58Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T23:59:43Z"
 }
