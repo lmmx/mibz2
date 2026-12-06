@@ -95,8 +95,8 @@ one, on a text a quarter the length of the original in this toy, and about a thi
 of the length on the Wikidata blocks.
 
 The figure's last line gives the property this post is about. The **last column** of the
-derived transform, the letter just before each sorted rotation, is C, B, A, A for rows 2 to
-5. The rows that start with A, rows 2 and 3, must jump to the rows whose last letter is A,
+derived transform, the letter just before each sorted rotation, is C, B, A, A for rows
+2 to 5. The rows that start with A, rows 2 and 3, must jump to the rows whose last letter is A,
 because those are the rotations that word A precedes. Those two A's sit side by side, in rows
 4 and 5, so rows 2 and 3 land next to each other and in the same order. One entry, "rows 2 and 3 spell *anab* and move down two rows",
 replaces two.
