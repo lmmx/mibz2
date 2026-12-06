@@ -20,11 +20,11 @@
     "window": 0
   },
   "mode": "flux",
-  "reason": "charged attempt 2; admitted 2 of rate 2 this window",
+  "reason": "Window 1 (17:17Z): sensed 5 eligible remedies plus 2 takeable claims, pending 0, no duplicate-work incidents; charged and created 2 siblings told only take one, both connected. Native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": null,
   "started": null,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:17:15Z"
+  "updated_at": "2026-12-06T17:17:26Z"
 }
