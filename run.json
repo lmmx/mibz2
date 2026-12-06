@@ -5,11 +5,11 @@
   "custodian": "50a0325579c1926c",
   "custody_deadline": "2026-12-06T20:22:24Z",
   "mode": "swarm",
-  "reason": "Preference swarm (owner bound 4; no refill). Shared preference: derived-BWT campaign leads 2, 3, 6, 7. Peer 1 retired (PR #2593 merged 0bbb7a87, hold released fb3cd236, depart exit 0). Peer 4 retired (PR #2594 merged 6d89466a, hold released eefa4296, depart exit 0). Peer 2 completed, merged PR #2595 (13a97ce5), holds released (617f6207, 188f839a), superseded branch preserved (origin/exp/dense-composition-tree-census eb9ac590), depart --repo exit 0, no active processes, physically retired via individual kill (clone preserved). Peer 3 still running. native archives=0; verified terminal retirements=3 (own-clone physical retirement); outstanding custody=1; bounded join active.",
+  "reason": "Preference swarm complete (owner bound 4; no refill). Shared preference: derived-BWT campaign leads 2, 3, 6, 7. All 4 peers completed, merged to origin/master, released all holds, passed independent swarm.py depart --repo (exit 0) with zero remaining processes, and were individually retired via kill with clones preserved intact: Peer 1 PR #2593 (0bbb7a87, hold fb3cd236, Lead 3); Peer 2 PR #2595 (13a97ce5, holds 617f6207 & 188f839a, superseded branch origin/exp/dense-composition-tree-census eb9ac590 preserved); Peer 3 PR #2596 (7e67f6b4, hold 1bf01705, Lead 7); Peer 4 PR #2594 (6d89466a, hold eefa4296, Lead 6). native archives=0; verified terminal retirements=4 (own-clone physical retirement); outstanding custody=0; exceptions=0; stop reason=all peers accounted for.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-06T18:22:24Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-06T19:44:47Z"
+  "updated_at": "2026-12-06T19:53:25Z"
 }
