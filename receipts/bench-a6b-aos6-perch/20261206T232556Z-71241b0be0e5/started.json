@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-a6b-aos6-perch/20261206T232556Z-71241b0be0e5",
+ "branch": "claude/a6b-aos6-perch-port",
+ "eta": "2026-12-07T00:05:56Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6b-aos6-perch-20261206T232549Z.log",
+ "overdue_at": "2026-12-07T00:45:56Z",
+ "overrun_factor": 2,
+ "pin": "71241b0be0e51dccf2a3fc223009be19e0a64ca2",
+ "recipe": "bench-a6b-aos6-perch",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-06T23:25:56Z"
+}
