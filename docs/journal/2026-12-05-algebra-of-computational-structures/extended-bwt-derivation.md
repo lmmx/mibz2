@@ -229,21 +229,21 @@ ties": that identification is false for libbz2's output.
 
 ## 8. Checks
 
-`python3 extended_bwt_checks.py` (Python 3.13.18; about RUNTIME). `--quick` runs smaller
-families in about 30 seconds. All assertions passed; the counts are the full run's.
+`python3 extended_bwt_checks.py` (Python 3.13.18; about 34 seconds). `--quick` runs smaller
+families in a few seconds. All assertions passed; the counts are the full run's.
 
 | Check | Family (exhaustive) | Count |
 |---|---|---|
-| Lemma 0, Theorems 1 and 3 | every multiset of primitive necklaces with total length ≤ 10 over `{a,b}` and ≤ 7 over `{a,b,c}`; every context up to the longest word + 2 | COLLECTIONS collections, CONTEXTS contexts (MULTI with several derived cycles, DROPPED dropping a cycle) |
-| Theorem 2 | each derived context of length ≤ 3 in the above | COMPOSITIONS compositions |
-| Link recovery (converse of Theorem 3) | total length ≤ 8 over `{a,b}`, ≤ 5 over `{a,b,c}` | LINKS gaps |
-| Propositions 4 and 5 | every block of length ≤ 12 over `{a,b}` and ≤ 8 over `{a,b,c}`, every context of length ≤ 3, every primary row in the class | BLOCKS blocks (NONPRIM periodic; shift ≠ standard permutation in all SHIFTDIFF), BCTX block contexts |
-| libbz2 `origPtr` | every block without a run of 4 equal bytes, length ≤ 14 over `{a,b}`, ≤ 9 over `{a,b,c}` | BZ blocks (BZNP periodic); class position CLASSPOS |
-| Primary row in a section | primitive blocks, length ≤ 12 over `{a,b}`, ≤ 8 over `{a,b,c}`, contexts of length 1–3 | PRS sections, PRSBAD not an LF |
+| Lemma 0, Theorems 1 and 3 | every multiset of primitive necklaces with total length ≤ 10 over `{a,b}` and ≤ 7 over `{a,b,c}`; every context up to the longest word + 2 | 5,325 collections, 212,172 contexts (27,477 with several derived cycles, 162,317 dropping a cycle) |
+| Theorem 2 | each derived context of length ≤ 3 in the above | 744,194 compositions |
+| Link recovery (converse of Theorem 3) | total length ≤ 8 over `{a,b}`, ≤ 5 over `{a,b,c}` | 2,496 gaps |
+| Propositions 4 and 5 | every block of length ≤ 12 over `{a,b}` and ≤ 8 over `{a,b,c}`, every context of length ≤ 3, every primary row in the class | 18,030 blocks (293 periodic; shift ≠ standard permutation in all 293), 245,706 block contexts |
+| libbz2 `origPtr` | every block without a run of 4 equal bytes, length ≤ 14 over `{a,b}`, ≤ 9 over `{a,b,c}` | 38,945 blocks (322 periodic); class position last row in 290, first in 30, a middle row in 2 |
+| Primary row in a section | primitive blocks, length ≤ 12 over `{a,b}`, ≤ 8 over `{a,b,c}`, contexts of length 1–3 | 190,034 sections, 5,266 not an LF |
 
 Mutations, each run on the binary family of total length ≤ 6 and blocks ≤ 8: ordering letters
 by `r` instead of `r·w` fails *row order*; ordering rows by the finite rotation instead of its
-infinite continuation fails *Lemma 0*; computing links without overlaps fails
+infinite continuation fails the Lemma 0 assertion; computing links without overlaps fails
 `L_W = F_W(ρ_W)`. Reversing the copy order, or breaking ties by position before copy, changes
 nothing, as §3 says it should.
 

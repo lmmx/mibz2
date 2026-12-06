@@ -29,7 +29,7 @@ with w. Every assertion failure is a counterexample; the script prints counts on
 import bz2
 import sys
 from collections import Counter
-from itertools import combinations_with_replacement, product
+from itertools import product
 from math import gcd
 
 
@@ -432,13 +432,18 @@ def check_primary_row_sections(alphabet, max_len, stats):
 # ----------------------------------------------------------------- driver
 
 def multisets(alphabet, total):
+    """Every nonempty multiset of Lyndon words with total length <= total (copies allowed)."""
     ly = lyndon_words(alphabet, total)
     out = []
-    for m in range(1, total + 1):
-        for combo in combinations_with_replacement(range(len(ly)), m):
-            words = [ly[c] for c in combo]
-            if sum(map(len, words)) <= total:
-                out.append(words)
+
+    def extend(start, budget, chosen):
+        if chosen:
+            out.append(list(chosen))
+        for c in range(start, len(ly)):
+            if len(ly[c]) <= budget:
+                chosen.append(ly[c]); extend(c, budget - len(ly[c]), chosen); chosen.pop()
+
+    extend(0, total, [])
     return out
 
 
