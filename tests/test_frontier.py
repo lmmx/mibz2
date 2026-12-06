@@ -6726,6 +6726,181 @@ def _push_raw_hold(repo: pathlib.Path, ref_name: str, files: dict[str, bytes]) -
     _git(repo, "push", "-q", "origin", f"{sha}:refs/heads/hold/{ref_name}")
 
 
+def _hold_commit(repo: pathlib.Path, files: dict[str, tuple[str, bytes]]) -> str:
+    """A commit whose tree holds `files` ({name: (mode, data)}); mode 040000 nests a lease tree."""
+    entries = ""
+    for name, (mode, data) in files.items():
+        if mode == "040000":
+            inner = _hold_commit(repo, {"lease.toml": ("100644", data)})
+            oid, kind = _git(repo, "rev-parse", f"{inner}^{{tree}}"), "tree"
+        else:
+            oid = subprocess.run(
+                ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
+                input=data, capture_output=True, check=True,
+            ).stdout.decode().strip()
+            kind = "blob"
+        entries += f"{mode} {kind} {oid}\t{name}\n"
+    tree = subprocess.run(
+        ["git", "-C", str(repo), "mktree"], input=entries.encode(), capture_output=True, check=True
+    ).stdout.decode().strip()
+    return _git(repo, "commit-tree", tree, "-m", "hold fixture")
+
+
+# Frozen regression inventory for claim admission-read-window: at least 255 valid released
+# leases plus every damage class `_read_lease` distinguishes, pushed in one batch.
+_DAMAGED_HOLDS = {
+    "dmg-missing": {"other.txt": ("100644", b"no lease here\n")},
+    "dmg-utf8": {"lease.toml": ("100644", b'holder = "\xff"\n')},
+    "dmg-toml": {"lease.toml": ("100644", b'holder = "o"reilly"\n')},
+    "dmg-empty": {"lease.toml": ("100644", b"")},
+    "dmg-noexpiry": {"lease.toml": ("100644", b'holder = "a"\n')},
+    "dmg-badbool": {"lease.toml": ("100644", b'holder = "a"\nreleased = "false"\n'
+                                  b'expires = "2999-01-01T00:00:00+00:00"\n')},
+    "dmg-badlist": {"lease.toml": ("100644", b'holder = "a"\nreleased = true\nowned_paths = [1]\n')},
+    "dmg-badholder": {"lease.toml": ("100644", b'holder = 7\nreleased = true\n')},
+    "dmg-tree": {"lease.toml": ("040000", b'holder = "a"\nreleased = true\n')},
+    "dmg-symlink": {"lease.toml": ("120000", b"elsewhere.toml")},
+    "dmg-oversized": {"lease.toml": ("100644", b'holder = "big"\nreleased = true\n'
+                                    + b"# " + b"x" * (3 << 20) + b"\n")},
+    "dmg/nested": {"lease.toml": ("100644", b'holder = "x"\nreleased = true\n')},
+}
+_VALID_RELEASED = 260
+
+
+def _push_hold_inventory(repo: pathlib.Path) -> None:
+    """Push the frozen inventory onto `refs/heads/hold/*` in a single push."""
+    specs = []
+    for i in range(_VALID_RELEASED):
+        body = (f'id = "v{i:03d}"\nholder = "h{i % 7}"\nsession = "{i:012x}"\n'
+                f'expires = "2026-01-01T00:00:00+00:00"\nreleased = true\n'
+                f'owned_paths = ["src/p{i}.rs"]\nmechanisms = ["m{i}"]\n').encode()
+        specs.append((f"v{i:03d}", {"lease.toml": ("100644", body)}))
+    specs += list(_DAMAGED_HOLDS.items())
+    refspecs = [f"{_hold_commit(repo, files)}:refs/heads/hold/{name}" for name, files in specs]
+    _git(repo, "push", "-q", "origin", *refspecs)
+
+
+class TestFrontierBatchedLeaseReads(unittest.TestCase):
+    """Claim admission-read-window: one batched object read, identical hold inventory."""
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-leases-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.a = self.sb.clone("agent-a")
+        _push_hold_inventory(self.a)
+        self.mod = _load_frontier_module(self.a)
+        self.mod.holds()  # fetch once; later reads use fetch=False
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _per_ref(self) -> dict:
+        """The pre-batching reference: `_read_lease` once per fetched ref."""
+        rc, out = self.mod.git("for-each-ref", "--format=%(objectname) %(refname)",
+                               "refs/remotes/origin/hold")
+        self.assertEqual(rc, 0, out)
+        found = {}
+        for line in out.splitlines():
+            sha, ref = line.split()
+            found[ref.removeprefix("refs/remotes/origin/hold/")] = (sha, self.mod._read_lease(sha, ref))
+        return found
+
+    def _counted_holds(self) -> tuple[dict, int]:
+        calls = []
+        real = self.mod.subprocess.run
+
+        def counting(*args, **kwargs):
+            calls.append(args[0])
+            return real(*args, **kwargs)
+
+        with mock.patch.object(self.mod.subprocess, "run", counting):
+            got = self.mod.holds(fetch=False)
+        return got, len(calls)
+
+    def test_batched_inventory_equals_per_ref_reads(self) -> None:
+        expected = self._per_ref()
+        got, n = self._counted_holds()
+        self.assertEqual(got, expected)
+        self.assertEqual(len(got), _VALID_RELEASED + len(_DAMAGED_HOLDS))
+        # for-each-ref + one cat-file batch + per-ref fallbacks only for the refs the batch
+        # cannot settle as blobs (missing path, tree, nested); never one read per lease.
+        self.assertLessEqual(n, 2 + 3)
+        reasons = {
+            "dmg-missing": "no readable lease.toml", "dmg-utf8": "not UTF-8",
+            "dmg-toml": "invalid TOML", "dmg-empty": "empty lease.toml",
+            "dmg-noexpiry": "expires", "dmg-badbool": "released must be a bool",
+            "dmg-badlist": "owned_paths must be a list", "dmg-badholder": "holder must be a string",
+            "dmg-tree": "invalid TOML", "dmg-symlink": "invalid TOML",
+            "dmg/nested": "nested hold ref",
+        }
+        for cid, reason in reasons.items():
+            self.assertIn(reason, got[cid][1]["_malformed"], cid)
+            self.assertTrue(self.mod.live(got[cid][1]), cid)
+        self.assertNotIn("_malformed", got["dmg-oversized"][1])
+        self.assertEqual(sum(1 for _, v in got.values() if not self.mod.live(v)), _VALID_RELEASED + 1)
+
+    def test_batch_reply_faults_fall_back_to_exact_per_ref_reads(self) -> None:
+        expected = self._per_ref()
+        real = self.mod.git_cat_file_batch
+        faults = {
+            "failed": lambda d: (1, b""),
+            "empty": lambda d: (0, b""),
+            "truncated": lambda d: (0, real(d)[1][:5000]),
+            "garbage-header": lambda d: (0, b"not a header\n" + real(d)[1]),
+            "short-size": lambda d: (0, real(d)[1].replace(b" blob ", b" blob 1", 1)),
+            "wrong-object": lambda d: (0, b"0" * 40 + b" missing\n" + real(d)[1]),
+        }
+        for name, fault in faults.items():
+            with mock.patch.object(self.mod, "git_cat_file_batch", fault):
+                self.assertEqual(self.mod.holds(fetch=False), expected, name)
+
+    def test_non_commit_targets_match_per_ref_reads(self) -> None:
+        """Objects a remote branch cannot hold still classify exactly as `_read_lease` does."""
+        blob = subprocess.run(["git", "-C", str(self.a), "hash-object", "-w", "--stdin"],
+                              input=b"released = true\n", capture_output=True,
+                              check=True).stdout.decode().strip()
+        commit = _hold_commit(self.a, {"lease.toml": ("100644", b'holder = "a"\nreleased = true\n')})
+        _git(self.a, "tag", "-a", "-m", "t", "lease-tag", commit)
+        tag = _git(self.a, "rev-parse", "lease-tag")
+        pairs = [(blob, "refs/remotes/origin/hold/blob"), (tag, "refs/remotes/origin/hold/tag"),
+                 ("f" * 40, "refs/remotes/origin/hold/absent"),
+                 ("not-an-oid", "refs/remotes/origin/hold/odd")]
+        self.assertEqual(self.mod._read_leases(pairs),
+                         {ref: self.mod._read_lease(sha, ref) for sha, ref in pairs})
+
+    def test_contenders_under_large_inventory(self) -> None:
+        """Exactly one of two identical acquisitions wins. Disjoint ones share the admission
+        epoch, so one may lose cleanly to it (no stale acquisition) and wins on a fresh read."""
+        b = self.sb.clone("agent-b")
+        for pair in ((("race-a", self.a, "agent-a"), ("race-a", b, "agent-b")),
+                     (("c1", self.a, "agent-a"), ("c2", b, "agent-b"))):
+            barrier = threading.Barrier(2)
+
+            def _claim(cid, repo, who):
+                barrier.wait()
+                return self.sb.run_frontier(repo, "claim", cid, "--by", who)
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                r = [f.result() for f in [pool.submit(_claim, *x) for x in pair]]
+            codes = sorted(x.returncode for x in r)
+            detail = "".join(x.stdout + x.stderr for x in r)
+            if pair[0][0] == pair[1][0]:
+                self.assertEqual(codes, [0, 1], detail)
+            else:
+                self.assertEqual(codes[0], 0, detail)
+                for i, x in enumerate(r):
+                    if x.returncode:
+                        self.assertIn("not acquired", x.stderr, detail)
+                        cid, repo, who = pair[i]
+                        r[i] = self.sb.run_frontier(repo, "claim", cid, "--by", who)
+                        self.assertEqual(r[i].returncode, 0, r[i].stdout + r[i].stderr)
+            for x, (cid, repo, _) in zip(r, pair):
+                if x.returncode == 0:
+                    rel = self.sb.run_frontier(repo, "release", cid, "--session",
+                                               _extract_session(x.stdout))
+                    self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+
 class TestFrontierLeaseDamage(unittest.TestCase):
     """One damaged hold ref neither bricks the swarm nor silently drops its lock."""
 

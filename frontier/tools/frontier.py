@@ -686,7 +686,7 @@ def holds(fetch=True, strict=True, status=None):
         if status is not None:
             status["ok"] = False
         return {}
-    found = {}
+    pairs = []
     prefix = "refs/remotes/origin/hold/"
     for line in out.splitlines():
         parts = line.split()
@@ -696,9 +696,9 @@ def holds(fetch=True, strict=True, status=None):
             if status is not None:
                 status["ok"] = False
             continue
-        sha, ref = parts
-        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, _read_lease(sha, ref))
-    return found
+        pairs.append((parts[0], parts[1]))
+    leases = _read_leases(pairs)
+    return {ref[len(prefix):]: (sha, leases[ref]) for sha, ref in pairs}
 
 
 def _parse_aware(value):
@@ -733,6 +733,28 @@ def _lease_defect(data):
     return None
 
 
+def _bad_lease(reason, data=None):
+    """A lease marked `_malformed` with `reason`; string holder/expires kept, others masked."""
+    data = dict(data or {})
+    for key in ("holder", "expires"):
+        if not isinstance(data.get(key), str):
+            data[key] = "<malformed>"
+    data["_malformed"] = reason
+    return data
+
+
+def _parse_lease(raw):
+    """A lease.toml blob's bytes: parsed, or marked `_malformed` with the reason."""
+    try:
+        data = tomllib.loads(raw.decode("utf-8"))
+    except UnicodeDecodeError:
+        return _bad_lease("lease.toml is not UTF-8")
+    except tomllib.TOMLDecodeError as exc:
+        return _bad_lease(f"invalid TOML ({exc})")
+    reason = _lease_defect(data)
+    return _bad_lease(reason, data) if reason else data
+
+
 def _read_lease(sha, ref):
     """One hold ref's lease; a damaged one is marked `_malformed`, never raised or dropped.
 
@@ -742,27 +764,65 @@ def _read_lease(sha, ref):
     in force, `conflicts()` falls back to the trunk claim's scope, and `budgeted()` leaves
     them out of the live-hold budget, so a stray ref cannot hold a slot for ever.
     """
-    def bad(reason, data=None):
-        data = dict(data or {})
-        for key in ("holder", "expires"):
-            if not isinstance(data.get(key), str):
-                data[key] = "<malformed>"
-        data["_malformed"] = reason
-        return data
-
     if "/" in ref.removeprefix("refs/remotes/origin/hold/"):
-        return bad(f"nested hold ref {ref}")
+        return _bad_lease(f"nested hold ref {ref}")
     rc, raw = git_bytes("show", f"{sha}:lease.toml")
     if rc:
-        return bad("no readable lease.toml")
-    try:
-        data = tomllib.loads(raw.decode("utf-8"))
-    except UnicodeDecodeError:
-        return bad("lease.toml is not UTF-8")
-    except tomllib.TOMLDecodeError as exc:
-        return bad(f"invalid TOML ({exc})")
-    reason = _lease_defect(data)
-    return bad(reason, data) if reason else data
+        return _bad_lease("no readable lease.toml")
+    return _parse_lease(raw)
+
+
+def git_cat_file_batch(data):
+    """Run `git cat-file --batch` on request bytes; return (returncode, raw stdout bytes)."""
+    r = subprocess.run(["git", "-C", str(REPO), "cat-file", "--batch"], input=data,
+                       capture_output=True)
+    return r.returncode, r.stdout
+
+
+_OID = re.compile(rb"[0-9a-f]{40}|[0-9a-f]{64}")
+
+
+def _read_leases(pairs):
+    """{ref: lease} for (sha, ref) pairs: `_read_lease` on each, in one batched object read.
+
+    Admission reads every hold inside its CAS window (incident 2026-11-30T224700Z-7a3c9e),
+    and one `git show` per ref made that window grow with the hold inventory (claim
+    admission-read-window). Each `<sha>:lease.toml` that resolves to a blob is read from a
+    single `git cat-file --batch` and classified by `_parse_lease`, exactly as `git show`'s
+    bytes would be. Anything else (a nested ref, a missing path, a tree or other non-blob,
+    an unparseable or short reply, a failed batch) takes `_read_lease` itself, so every ref
+    keeps its entry and its exact malformed classification; no ref is ever dropped.
+    """
+    out = {}
+    batch = [(sha, ref) for sha, ref in pairs
+             if "/" not in ref.removeprefix("refs/remotes/origin/hold/")
+             and _OID.fullmatch(sha.encode())]
+    if batch:
+        rc, raw = git_cat_file_batch(b"".join(f"{sha}:lease.toml\n".encode() for sha, _ in batch))
+        pos = 0 if rc == 0 else None
+        for sha, ref in batch:
+            if pos is None:
+                break
+            nl = raw.find(b"\n", pos)
+            if nl < 0:
+                break
+            header = raw[pos:nl].split(b" ")
+            pos = nl + 1
+            if len(header) == 2 and header[0] == f"{sha}:lease.toml".encode():
+                continue  # missing or ambiguous: no body follows; `_read_lease` decides
+            if (len(header) != 3 or not _OID.fullmatch(header[0])
+                    or not header[2].isdigit()):
+                break  # unrecognised reply: stop trusting the stream
+            size = int(header[2])
+            if raw[pos + size:pos + size + 1] != b"\n":
+                break
+            if header[1] == b"blob":
+                out[ref] = _parse_lease(raw[pos:pos + size])
+            pos += size + 1
+    for sha, ref in pairs:
+        if ref not in out:
+            out[ref] = _read_lease(sha, ref)
+    return out
 
 
 def live(lease):
