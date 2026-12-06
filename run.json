@@ -5,11 +5,11 @@
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "15:34Z: account capacity freed (another batch started 4 peers at 15:33Z); one start request sent to each pending sibling; both now show connected containers (starting). Started count to be confirmed at next check. Native archives=0; verified terminal retirements=0; outstanding custody=2. No creation; next check armed.",
+  "reason": "15:40Z: both siblings running after one start request each at 15:34Z (started 2 of 2). Native archives=0; verified terminal retirements=0; outstanding custody=2. No creation, no refill; next check armed; custody deadline 17:16Z.",
   "requested": 2,
-  "started": 0,
+  "started": 2,
   "started_at": "2026-12-06T15:15:50Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:34:40Z"
+  "updated_at": "2026-12-06T15:40:53Z"
 }
