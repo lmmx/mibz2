@@ -17,8 +17,13 @@
 //!    replays).
 //!
 //! Safety: The only `unsafe` blocks are the verbatim `#2392`/`#2404`-repaired AVX2 `STEPS[32]`
-//! MTF loops, guarded by runtime `AVX2+BMI1+BMI2+LZCNT+POPCNT` detection and tested bit-for-bit
-//! against the 100% safe scalar fallback.
+//! MTF loops, tested bit-for-bit against the 100% safe scalar fallback. Every safe
+//! `flush_chunk` reaches them only through `DirectMtfScratch::avx2_entry_ok`, which enforces
+//! all of their entry preconditions for any input the trait accepts: runtime
+//! `AVX2+BMI1+BMI2+LZCNT+POPCNT` detection (the flag is private and can only be cleared),
+//! `len <= CHUNK_LEN - 64`, and every patch `< len`. Chunk loads are unaligned, since a
+//! `&[u8; CHUNK_LEN]` guarantees only byte alignment; the remaining aligned accesses touch
+//! `MtfCore` and `STEPS`, whose layouts are fixed here (`tests/b5_safe_entry.rs`).
 
 use crate::open_core::{
     mathematically_impossible_open, DirectLfPass, FwdStreamDone, FwdStreamParts, FwdStreamPass,
@@ -113,7 +118,7 @@ unsafe fn mtf_second_avx2(
     idx: std::arch::x86_64::__m256i,
 ) -> u8 {
     use std::arch::x86_64::*;
-    // SAFETY: Caller guarantees AVX2, `tail` is 64B-aligned with 224 initialized bytes, `t < 224`.
+    // SAFETY: Caller guarantees AVX2, `tail` is 32B-aligned with 224 initialized bytes, `t < 224`.
     unsafe {
         let v = *tail.add(t);
         let row = |j: usize| _mm256_load_si256(tail.add(32 * j) as *const __m256i);
@@ -153,17 +158,19 @@ unsafe fn prescan_u8_avx2(
     one: &mut [u64; BM_WORDS],
 ) -> usize {
     use std::arch::x86_64::*;
-    // SAFETY: Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+    // SAFETY: Caller guarantees AVX2 and `len <= AVX2_MAX_LEN` (`avx2_entry_ok`).
     let (v0, v_not1) = unsafe { (_mm256_setzero_si256(), _mm256_set1_epi8(!1u8 as i8)) };
     let ptr = chunk.as_ptr();
     let n_words = len.div_ceil(64);
     let mut wi = 0usize;
     while wi < n_words {
-        // SAFETY: `wi * 64 + 64 <= CHUNK_LEN` and `chunk` is 64B-aligned.
+        // SAFETY: `wi < n_words = ceil(len / 64)` and `len <= AVX2_MAX_LEN = CHUNK_LEN - 64`,
+        // so `wi * 64 + 64 <= CHUNK_LEN` bytes of `chunk` are read. A `&[u8; CHUNK_LEN]` is
+        // only byte-aligned, so the loads are unaligned (flag 2026-12-03-dense-pool-chunk-alignment).
         let (l64, o64) = unsafe {
             let p = ptr.add(wi * 64);
-            let x0 = _mm256_load_si256(p as *const __m256i);
-            let x1 = _mm256_load_si256(p.add(32) as *const __m256i);
+            let x0 = _mm256_loadu_si256(p as *const __m256i);
+            let x1 = _mm256_loadu_si256(p.add(32) as *const __m256i);
             let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_and_si256(x0, v_not1), v0))
                 as u32 as u64;
             let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_and_si256(x1, v_not1), v0))
@@ -238,6 +245,14 @@ pub struct MtfCore {
     big_rows: u64,
 }
 
+// The aligned SSE/AVX2 loads and stores on `front` (16B) and `tail` (32B rows) rely on this
+// layout: `front` at offset 0 and `tail` at offset 32 of a 64-byte-aligned `repr(C)` struct.
+const _: () = {
+    assert!(std::mem::align_of::<MtfCore>() == 64);
+    assert!(std::mem::offset_of!(MtfCore, front) == 0);
+    assert!(std::mem::offset_of!(MtfCore, tail) == 32);
+};
+
 impl Default for MtfCore {
     fn default() -> Self {
         Self {
@@ -290,8 +305,13 @@ pub struct DirectMtfScratch {
     pub counts: [u32; 256],
     pub total_rows: usize,
     pub cap_127_recs: usize,
-    pub use_avx2: bool,
+    /// Set only from runtime CPU detection; safe code can clear it (`disable_avx2`) but never
+    /// set it, because every AVX2 kernel relies on it for its target features.
+    use_avx2: bool,
 }
+
+/// Largest `len` the AVX2 prescan accepts: it reads `ceil(len / 64) * 64` bytes of the chunk.
+const AVX2_MAX_LEN: usize = CHUNK_LEN - 64;
 
 impl Default for DirectMtfScratch {
     fn default() -> Self {
@@ -307,6 +327,28 @@ impl Default for DirectMtfScratch {
 }
 
 impl DirectMtfScratch {
+    /// Whether the AVX2/BMI1/BMI2/LZCNT/POPCNT kernels were detected and remain enabled.
+    #[inline]
+    pub fn use_avx2(&self) -> bool {
+        self.use_avx2
+    }
+
+    /// Route every later flush to the scalar kernels.
+    #[inline]
+    pub fn disable_avx2(&mut self) {
+        self.use_avx2 = false;
+    }
+
+    /// The safe-entry preconditions of every AVX2 kernel in this module, checked at each
+    /// dispatch from a safe `flush_chunk`: the CPU features were detected, the prescan stays
+    /// inside the chunk (`len <= AVX2_MAX_LEN`), and every patch lies inside `chunk[..len]`
+    /// (a patch past `len` would add a literal the kernels' `len`-sized reservations do not
+    /// cover). Any other input takes the scalar kernel, the reference for malformed input.
+    #[inline]
+    fn avx2_entry_ok(&self, len: usize, patches: &[u16]) -> bool {
+        self.use_avx2 && len <= AVX2_MAX_LEN && patches.iter().all(|&p| usize::from(p) < len)
+    }
+
     #[inline]
     pub fn reset_block(&mut self, seq_to_unseq: &[u8; 256]) {
         self.mtf.reset(seq_to_unseq);
@@ -407,7 +449,7 @@ impl DirectMtfScratch {
 
         let mut lit = [0u64; BM_WORDS];
         let mut one = [0u64; BM_WORDS];
-        // SAFETY: Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+        // SAFETY: Caller checked `avx2_entry_ok(len, patches)`.
         let n_words = unsafe { prescan_u8_avx2(chunk, len, patches, &mut lit, &mut one) };
 
         let mut wi = 0usize;
@@ -513,7 +555,7 @@ impl DirectMtfScratch {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn - 32 < 224`, `tail_ptr` is 64B-aligned 224 B.
+                // SAFETY: `nn - 32 < 224`, `tail_ptr` is 32B-aligned 224 B (`MtfCore` layout asserts).
                 unsafe {
                     let v = mtf_second_avx2(tail_ptr, nn - 32, f1, idx);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -645,8 +687,8 @@ impl DirectMtfScratch {
         force_scalar: bool,
     ) -> Result<(), ErrorKind> {
         #[cfg(target_arch = "x86_64")]
-        if self.use_avx2 && !force_scalar {
-            // SAFETY: `use_avx2` verified AVX2+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+        if !force_scalar && self.avx2_entry_ok(len, patches) {
+            // SAFETY: `avx2_entry_ok`: CPU features detected, `len <= AVX2_MAX_LEN`, patches `< len`.
             return unsafe {
                 self.flush_chunk_column_avx2_tail(chunk, len, patches, is_final, max_len)
             };
@@ -866,7 +908,7 @@ impl<'a> GuardCleanDirectSlot4Sink<'a> {
 
         let mut lit = [0u64; BM_WORDS];
         let mut one = [0u64; BM_WORDS];
-        // SAFETY: Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+        // SAFETY: Caller checked `avx2_entry_ok(len, patches)`.
         let n_words = unsafe { prescan_u8_avx2(chunk, len, patches, &mut lit, &mut one) };
 
         let mut wi = 0usize;
@@ -995,7 +1037,7 @@ impl<'a> GuardCleanDirectSlot4Sink<'a> {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn - 32 < 224`, `tail_ptr` is 64B-aligned 224 B.
+                // SAFETY: `nn - 32 < 224`, `tail_ptr` is 32B-aligned 224 B (`MtfCore` layout asserts).
                 unsafe {
                     let v = mtf_second_avx2(tail_ptr, nn - 32, f1, idx);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1185,8 +1227,8 @@ impl ChunkSink for GuardCleanDirectSlot4Sink<'_> {
             ),
             GuardSlot4Mode::DirectSlot4 => {
                 #[cfg(target_arch = "x86_64")]
-                if self.scratch.use_avx2 && !self.force_scalar {
-                    // SAFETY: `use_avx2` verified AVX2+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+                if !self.force_scalar && self.scratch.avx2_entry_ok(len, patches) {
+                    // SAFETY: `avx2_entry_ok`: CPU features detected, `len <= AVX2_MAX_LEN`, patches `< len`.
                     unsafe { self.flush_chunk_slot4_avx2(chunk, len, patches, is_final)? };
                 } else {
                     self.flush_chunk_slot4_scalar(chunk, len, patches, is_final)?;
@@ -1436,7 +1478,7 @@ impl<'a> RepairedDirectOpenLfSink<'a> {
 
         let mut lit = [0u64; BM_WORDS];
         let mut one = [0u64; BM_WORDS];
-        // SAFETY: Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+        // SAFETY: Caller checked `avx2_entry_ok(len, patches)`.
         let n_words = unsafe { prescan_u8_avx2(chunk, len, patches, &mut lit, &mut one) };
 
         let mut wi = 0usize;
@@ -1584,7 +1626,7 @@ impl<'a> RepairedDirectOpenLfSink<'a> {
                     f0 = nf0;
                 }
             } else {
-                // SAFETY: `nn - 32 < 224`, `tail_ptr` is 64B-aligned 224 B.
+                // SAFETY: `nn - 32 < 224`, `tail_ptr` is 32B-aligned 224 B (`MtfCore` layout asserts).
                 unsafe {
                     let v = mtf_second_avx2(tail_ptr, nn - 32, f1, idx);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
@@ -1794,8 +1836,8 @@ impl ChunkSink for RepairedDirectOpenLfSink<'_> {
             ),
             RepairedLfMode::DirectOpenLf => {
                 #[cfg(target_arch = "x86_64")]
-                if self.scratch.use_avx2 && !self.force_scalar {
-                    // SAFETY: `use_avx2` verified AVX2+BMI1+BMI2+LZCNT+POPCNT and `len <= CHUNK_LEN - 64`.
+                if !self.force_scalar && self.scratch.avx2_entry_ok(len, patches) {
+                    // SAFETY: `avx2_entry_ok`: CPU features detected, `len <= AVX2_MAX_LEN`, patches `< len`.
                     unsafe { self.flush_chunk_openlf_avx2(chunk, len, patches, is_final)? };
                 } else {
                     self.flush_chunk_openlf_scalar(chunk, len, patches, is_final)?;

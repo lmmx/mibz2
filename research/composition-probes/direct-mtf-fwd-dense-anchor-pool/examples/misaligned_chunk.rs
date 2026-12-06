@@ -12,10 +12,16 @@ struct OffsetChunk {
 }
 
 fn main() {
-    let chunk = OffsetChunk { prefix: 0, bytes: [2; CHUNK_LEN] };
+    let chunk = OffsetChunk {
+        prefix: 0,
+        bytes: [2; CHUNK_LEN],
+    };
     assert_eq!(chunk.bytes.as_ptr() as usize % 32, 1);
     let mut scratch = DirectMtfScratch::default();
-    assert!(scratch.use_avx2, "run on AVX2/BMI1/BMI2/LZCNT/POPCNT host");
+    assert!(
+        scratch.use_avx2(),
+        "run on AVX2/BMI1/BMI2/LZCNT/POPCNT host"
+    );
     let mut v2 = V2MaximalSink::new(fused_scan_mtf::fused_mtf::RouteMode::ForceColumn);
     let mut lf = OpenLfDiagKernel::default();
     let mut sink = RepairedDirectOpenLfSink::new(&mut scratch, &mut v2, &mut lf, 0, false);

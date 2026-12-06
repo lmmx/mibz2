@@ -41,7 +41,8 @@ fn run(
     let mut lf = OpenLfDiagKernel::default();
     let mut results = Vec::new();
     let finished = {
-        let mut sink = RepairedDirectOpenLfSink::new(&mut scratch, &mut v2, &mut lf, 0, force_scalar);
+        let mut sink =
+            RepairedDirectOpenLfSink::new(&mut scratch, &mut v2, &mut lf, 0, force_scalar);
         let seq: [u8; 256] = std::array::from_fn(|i| i as u8);
         sink.begin_block(&seq, 256, 900_000, 1);
         if chimeric {
@@ -56,7 +57,11 @@ fn run(
             }
         }
         match sink.finish() {
-            RepairedLfFinished::OpenLfReady { total_rows, cap_127_recs, .. } => {
+            RepairedLfFinished::OpenLfReady {
+                total_rows,
+                cap_127_recs,
+                ..
+            } => {
                 format!("openlf rows={total_rows} cap127={cap_127_recs}")
             }
             RepairedLfFinished::ColumnV2Ready { total_rows } => format!("v2 rows={total_rows}"),
@@ -65,14 +70,26 @@ fn run(
             }
         }
     };
-    Outcome { results, finished, ll: scratch.ll.clone(), counts: scratch.counts.to_vec() }
+    Outcome {
+        results,
+        finished,
+        ll: scratch.ll.clone(),
+        counts: scratch.counts.to_vec(),
+    }
 }
 
-fn assert_avx2_matches_scalar(name: &str, chunk: &[u8; CHUNK_LEN], flushes: &[(usize, &[u16], bool)]) {
+fn assert_avx2_matches_scalar(
+    name: &str,
+    chunk: &[u8; CHUNK_LEN],
+    flushes: &[(usize, &[u16], bool)],
+) {
     for chimeric in [false, true] {
         let scalar = run(true, chimeric, chunk, flushes);
         let fast = run(false, chimeric, chunk, flushes);
-        assert_eq!(fast, scalar, "{name} (chimeric={chimeric}): AVX2 dispatch differs from scalar");
+        assert_eq!(
+            fast, scalar,
+            "{name} (chimeric={chimeric}): AVX2 dispatch differs from scalar"
+        );
     }
 }
 
@@ -90,12 +107,19 @@ fn misaligned_chunk_reference_is_safe_and_exact() {
     // The preserved reproducer (`examples/misaligned_chunk.rs`) at every offset 1..=31.
     macro_rules! at {
         ($k:literal) => {{
-            let c = Offset::<$k> { prefix: [0; $k], bytes: content() };
+            let c = Offset::<$k> {
+                prefix: [0; $k],
+                bytes: content(),
+            };
             assert_ne!(c.bytes.as_ptr() as usize % 32, 0);
             assert_avx2_matches_scalar(
                 concat!("offset ", $k),
                 &c.bytes,
-                &[(2, &[], false), (1000, &[], false), (CHUNK_LEN - 64, &[], true)],
+                &[
+                    (2, &[], false),
+                    (1000, &[], false),
+                    (CHUNK_LEN - 64, &[], true),
+                ],
             );
         }};
     }
@@ -108,9 +132,35 @@ fn misaligned_chunk_reference_is_safe_and_exact() {
 
 #[test]
 fn len_past_prescan_bound_is_safe_and_exact() {
-    let c = Offset::<1> { prefix: [0], bytes: content() };
+    let c = Offset::<1> {
+        prefix: [0],
+        bytes: content(),
+    };
     for len in [CHUNK_LEN - 63, CHUNK_LEN - 1, CHUNK_LEN] {
         assert_avx2_matches_scalar(&format!("len {len}"), &c.bytes, &[(len, &[], true)]);
+    }
+}
+
+#[test]
+fn len_past_chunk_fails_safely_in_both_modes() {
+    // `chunk[..len]` cannot hold these, so the scalar reference panics on its slice bound;
+    // the AVX2 dispatch must do the same rather than prescan past the array.
+    let c = Offset::<1> {
+        prefix: [0],
+        bytes: content(),
+    };
+    for len in [CHUNK_LEN + 1, CHUNK_LEN + 64, 5000, usize::from(u16::MAX)] {
+        for force_scalar in [true, false] {
+            for chimeric in [false, true] {
+                let r = std::panic::catch_unwind(|| {
+                    run(force_scalar, chimeric, &c.bytes, &[(len, &[], true)])
+                });
+                assert!(
+                    r.is_err(),
+                    "len {len} scalar={force_scalar} chimeric={chimeric} should panic"
+                );
+            }
+        }
     }
 }
 
@@ -119,9 +169,22 @@ fn patches_at_or_past_len_are_safe_and_exact() {
     // A patch marks a literal 256 at a position; positions >= len are outside the chunk's
     // consumed prefix. In the OpenLF kernel each extra literal was one more write into a
     // buffer reserved for `len + 4` entries.
-    let c = Offset::<0> { prefix: [], bytes: [0; CHUNK_LEN] };
+    let c = Offset::<0> {
+        prefix: [],
+        bytes: [0; CHUNK_LEN],
+    };
     let far: Vec<u16> = (2..64).collect();
     assert_avx2_matches_scalar("patches past len", &c.bytes, &[(2, &far, true)]);
+    assert_avx2_matches_scalar(
+        "only patch at len, partial word",
+        &c.bytes,
+        &[(2, &[2], true)],
+    );
+    assert_avx2_matches_scalar(
+        "only patch at len, inside chunk",
+        &c.bytes,
+        &[(130, &[130], true)],
+    );
     let at_len: Vec<u16> = vec![0, 64];
     assert_avx2_matches_scalar("patch at len", &c.bytes, &[(64, &at_len, true)]);
 }
