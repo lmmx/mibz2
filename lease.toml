@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--dense-composition-tree-census"
+holder = "antigravity"
+instance = "a45b7665ecff0c9e"
+session = "a32f7c3d2b1b"
+claimed_at = "2026-12-06T18:33:47+00:00"
+expires = "2026-12-06T22:33:47+00:00"
+owned_paths = ["research/permutation-product-probes/dense-composition-tree-census/", "frontier/atlas/products/2026-12-06-dense-composition-tree-census.md"]
+mechanisms = ["composition-tree-context-selection-census"]
+programmes = ["permutation-product-discovery"]
+question = "Dense corpora census (no timing): on prose (docs_md), code (src_rs), and JSON (repo_json) alongside Wikidata controls, does choosing contexts through the derived-BWT composition tree (longer, rarer contexts at branch points, single-context and prefix-free branch-union sections) move the run-density failure boundary of derived-column routing and k-gram return maps (U_1/n, total bytes/n, r_D/k, σ_D/k, mean return length)?"
+draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md@274c04edc81952b17233606294ca9c93e06a0179", "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md@274c04edc81952b17233606294ca9c93e06a0179", "frontier/atlas/products/2026-12-06-derived-column-routing.md@274c04edc81952b17233606294ca9c93e06a0179"]
+checkpoint = "exp/dense-composition-tree-census"
+base = "274c04edc81952b17233606294ca9c93e06a0179"
+released = false
