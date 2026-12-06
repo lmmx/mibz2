@@ -56,3 +56,15 @@ Exactness gate as Stage 1. One baseline and one native run, same protocol and va
 one retry each if VOID. Rule: `p64src` warm paired ratio to `p64` `<= 0.95` in both valid warm
 cells → the compare chain is a material part of the residual; `>= 0.98` in both → it is not;
 otherwise inconclusive. Stage 1 verdicts above are frozen and not revisited by this run.
+
+## 4. Stage 2 results (code `8ba4fb7b`)
+
+Exactness 225/225 synthetic, 928/928 held-out decodes, exhaustive per-row check for both bound
+encodings. Warm cells VALID (`packed_edges` spread `1.161` baseline, `1.143` native); both cold
+cells VOID (`1.475`, `1.678`) and unused (the Stage 2 rule is warm-only).
+
+Paired `p64src / p64` warm, median of 7: **`0.9467` baseline, `0.9513` native** (per-repeat
+`0.889–1.003`, `0.896–1.012`). Frozen rule: neither both `≤ 0.95` nor both `≥ 0.98` →
+**INCONCLUSIVE**. Directionally the source-coordinate bounds shave about 5% warm; descriptively
+`p64src` is `1.21×`/`1.14×` packed edges and `0.82×`/`0.81×` the incumbent warm in this run.
+No retry (cells valid; an unchanged rerun to cross a threshold is not justified).
