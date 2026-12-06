@@ -5,11 +5,11 @@
   "custodian": "fad4b395f20049d9",
   "custody_deadline": "2026-12-06T19:18:21Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 2 reached; no refill. Shared soft preference: complete derived-column constructor pricing (#2561 F-band wavefront + #2568 factoring, all open costs + exact emission vs v4d and four-lane Open, frozen registration, workstation timing). native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "17:24Z check: both peers running. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T17:18:21Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T17:18:43Z"
+  "updated_at": "2026-12-06T17:24:36Z"
 }
