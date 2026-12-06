@@ -5,11 +5,11 @@
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "18:33Z check: 6 peers running; 2 idle between turns but awaiting their own background work (PR #2583 CI for lead 8; a pinned lead-4 census), holds live, not terminal; nothing archived. Native archives 0; outstanding custody 8; next five-minute wakeup armed. No refill.",
+  "reason": "18:39Z check: 4 peers running; 4 idle between turns awaiting their own CI/checks (PRs #2583, #2585 and two lead-4 branches), holds live, not terminal; nothing archived. Native archives 0; outstanding custody 8; next five-minute wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
   "unarchived": 8,
-  "updated_at": "2026-12-06T18:33:52Z"
+  "updated_at": "2026-12-06T18:39:40Z"
 }
