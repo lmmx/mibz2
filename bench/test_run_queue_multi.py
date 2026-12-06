@@ -398,6 +398,9 @@ class MultiRepo(unittest.TestCase):
             / "batches"
         )
         self.assertTrue((state / "complete").exists(), r.stdout + r.stderr)
+        # a yielded batch reads as pending, and the finished attempt as completed
+        self.assertIn(f"bench-cooperative-demo: runnable@{self.a.head[:12]} -> pending@", r.stdout)
+        self.assertIn(f"bench-cooperative-demo: pending@{self.a.head[:12]} -> completed@", r.stdout)
         self.assertEqual(len(list(state.glob("batch-*.json"))), 3)
         before = list(state.glob("batch-*.json"))
         again = self.run_queue("--repo", str(self.a.ws))

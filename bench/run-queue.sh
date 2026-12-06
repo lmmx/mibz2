@@ -33,7 +33,7 @@
 # dirty checkout, say) is not retried at that commit. Without --wait, nothing waits.
 #
 # What the log says while it waits: each repository's entries are classified at every check
-# (runnable; attempted remotely and unended, missing evidence, failed or completed, from the
+# (pending between cooperative batches; runnable; attempted remotely and unended, missing evidence, failed or completed, from the
 # evidence branch's receipts; ran here without a remote receipt; refused this run; held; not
 # ready), and the log names a classification only when it changes: one summary per repository
 # at the start, then each entry whose state moved and a fresh summary. An unchanged idle queue
@@ -275,18 +275,22 @@ new_entries() {
     if [[ -n "${tried[$i $recipe-$ready]:-}" ]]; then
       note_state "$i" "$recipe" refused "$ready"; continue
     fi
-    note_state "$i" "$recipe" runnable "$ready"
+    if [[ -f $mark/resumable ]]; then
+      note_state "$i" "$recipe" pending "$ready"
+    else
+      note_state "$i" "$recipe" runnable "$ready"
+    fi
     echo "$recipe $branch $args $ready"
   done <<<"${R_ENTRIES[i]}"
 }
 note_state() { printf '%s %s %s\n' "$2" "$3" "$4" >> "${R_DIAG[$1]}"; }
 # The order and wording of the classifications, most actionable first.
-STATES="runnable unended missing-evidence failed completed ran-here refused held not-ready"
+STATES="pending runnable unended missing-evidence failed completed ran-here refused held not-ready"
 # "2 runnable, 1 unended, ..." for "recipe state pin" lines on stdin (zero counts omitted).
 summarize_states() {
   awk -v order="$STATES" '
     function name(x) {
-      return x == "missing-evidence" ? "missing evidence" : x == "ran-here" ? "ran here without a remote receipt" \
+      return x == "pending" ? "pending between cooperative batches" : x == "missing-evidence" ? "missing evidence" : x == "ran-here" ? "ran here without a remote receipt" \
         : x == "refused" ? "refused this run" : x == "not-ready" ? "not ready" : x }
     NF >= 2 {n[$2]++}
     END { k = split(order, o, " "); s = ""
