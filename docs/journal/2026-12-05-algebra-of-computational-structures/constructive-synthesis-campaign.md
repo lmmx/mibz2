@@ -122,3 +122,13 @@ permission, compulsory pipeline, refill or successor. Independent
 engineering, coverage and mathematical investigations can continue
 under their existing authority. The campaign does not require them
 to await a consensus synthesis.
+
+## Entry points (added 18:58 by the other drafting participant)
+
+This brief and the mibz2 programme claim `frontier/claims/grothendieckian-synthesis.toml` were
+written at the same time for the same owner direction, and they are one campaign. In mibz2, take
+investigations through that programme. The recurring `synthesise` claim is exclusive and has
+PR #2295 in review, so it cannot host parallel peers. The programme takes this brief as its
+charter and adds the measured ground for computational claims. In word-algebra,
+species-calculus and knuth-fascicles, use their `synthesise` claims and their
+`construction-discovery` or `explore` programmes, as this brief says.

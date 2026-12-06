@@ -25,15 +25,25 @@ Cutting a derived text again is cutting the original at a longer string, so a bl
 
 </div>
 
-[The derived BWT](2026-12-06-the-derived-bwt.md), the previous post, found a second
-Burrows–Wheeler transform hidden inside every bzip2 block. Pick a string that occurs in the
+bzip2 compresses a block by sorting all its rotations and storing the last letter of each
+sorted rotation, a sequence called the **last column**. A decoder rebuilds the text by a
+**walk**: from each row of the sort it can work out the row that holds the next rotation of
+the text, and visiting rows in that order spells the block one byte at a time. That walk is
+most of the cost of decoding. One way to shorten it is to keep only the rows whose rotation
+begins with a chosen string, and to store, for each such row, a **jump** to the next kept row
+together with the bytes passed on the way, so the decoder copies whole words instead of single
+bytes.
+
+[The derived BWT](2026-12-06-the-derived-bwt.md), the previous post, found that those jumps
+are themselves a Burrows–Wheeler transform. Pick a string that occurs in the
 block, say *an*, and cut the text just before each occurrence. The pieces, called **return
 words**, run from one occurrence to just before the next. Rewrite the text as its sequence of
 return words, one new letter per distinct word, and you have a shorter **derived text**. The
 theorem says that this shorter text's sorted rotations are exactly the block's rows that begin
 with *an*, in the same order, and that jumping from one such row to the next is the shorter
-text's own inverse transform. On real data that meant a table of jumps could store runs
-instead of single entries, and it halved the bytes spent on jumping.
+text's own inverse transform. The shorter text's last column, sitting at those rows, is the
+**derived column**. On real data it comes in long runs of equal letters, so a table of jumps
+could store one entry per run instead of one per row, and it halved the bytes spent on jumping.
 
 That result was about one string at a time. This post is about what happens when the
 operation is repeated, and whether it survives contact with what bzip2 actually stores. There
@@ -180,7 +190,10 @@ so the child sees the merged word AC, spelled *anaband*.
 
 There is one condition. The child's words must be ordered by their spellings followed by the
 child string, and that order cannot in general be read off the derived letters alone, as
-abstract symbols. The parent must keep its dictionary, the spelling of each of its words.
+abstract symbols. In the example the child's words are A, AC and B, and the letters cannot
+say whether A sorts before AC, since one is a prefix of the other; spelled and followed by
+*ana*, they are *anabana* and *anabandana*, and the letter after the common *anaban*
+settles it. The parent must keep its dictionary, the spelling of each of its words.
 With it, the child's interval and the order of its letters follow without reopening the
 block. The checks covered 2,357 random children extending their parent by one to six bytes:
 the rows were contiguous every time, and the restricted jumps matched the directly computed
@@ -237,7 +250,8 @@ cycles it has. The single cycle *abcd*, the pair *ab* and *cd*, and the four one
 *a*, *b*, *c*, *d* have the same family of derived columns, in which every nonempty column is a
 single row. Whether a
 column has one cycle is a property of the block's own column, which a family of derived
-columns built from it loses.
+columns built from it loses, so a decoder that wants to reject malformed input must check the
+block's own column or carry the starting pair of section 5.
 
 </aside>
 
@@ -281,16 +295,19 @@ cases, 35,076 of them walks that stop partway round a cycle, with the derived re
 equal to bzip2's output in every one.
 
 **Why a pair and not a row.** An earlier design simply added the starting row to the set of
-derived rows. That breaks the structure. In the five-letter block *ababb* at the string *b*,
-the added row and an existing derived row both spell *b* on their jumps, but land on rows that
-are not adjacent in the enlarged set, which a BWT never allows, so the enlarged set's jumps are no longer the walk of
+derived rows. That breaks the structure. In any BWT, the rows preceded by the same letter step back,
+in order, onto consecutive rows, because prefixing one letter to rotations keeps their sorted
+order; this is what lets runs be stored as one entry. In the five-letter block *ababb* at the string *b*,
+the added row and an existing derived row are both preceded by the word *b* on their backward
+jumps, but land on rows that are not adjacent in the enlarged set, which a BWT never allows, so the enlarged set's jumps are no longer the walk of
 any column. Among 190,034 small cases this happened in 5,266. Keeping the start outside the
 column, as a row and an offset, never breaks it.
 
 **Which copy bzip2 stores.** For a repeating block the stored start could be any of the $q$
 identical rows. We ran Python's bz2 module, which uses the reference libbzip2 compressor, over
 every block of up to 14 bytes over two letters and up to 9 over three that has no run of four
-equal bytes, 38,945 blocks. In every case its stored start was a row equal to the block as
+equal bytes, so that bzip2's first step, which shortens such runs, leaves the block unchanged:
+38,945 blocks. In every case its stored start was a row equal to the block as
 written. Among the 322 repeating blocks it stored the last
 copy 290 times, the first 30 times and a middle one twice; *aabaaaba* gets the first copy,
 *aabaaabaaaba* a middle one. A decoder must therefore not assume which copy it is given. It
