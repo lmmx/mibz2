@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 5,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "17:02Z checkpoint: 2 peers remain, neither departed. Peer 1 queued dense-anchor-crossover (#2428): #2569 merged, ready/bench-dense-anchor-crossover verified on origin at 1bed2f38; waiting on its physical bundle. Peer 2 waiting on #2565 (open, CI) to merge U9/U10 record and release lease. Runnable queue: OpenLF rescue, zero-handover, dense-anchor-crossover. Native archives=4; verified terminal retirements=0; outstanding custody=2. Next check armed 17:07Z; custody deadline 17:48Z.",
+  "reason": "17:09Z checkpoint: peer 2 natively archived (READY TO ARCHIVE, unpushed_work false; hold decoder-composition--u9-u10-i9-transfer verified released=true): U9/U10 #2506 verdict TRANSFERS-SCOPED, record #2565 merged 366614c9, queue rows removed. Peer 1 remains: dense-anchor-crossover queued (#2569, ready tag at 1bed2f38), awaiting its bundle. Native archives=5; verified terminal retirements=0; outstanding custody=1. Next check armed 17:14Z; custody deadline 17:48Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T17:02:43Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-06T17:08:44Z"
 }
