@@ -1,5 +1,5 @@
 {
-  "archived": 2,
+  "archived": 4,
   "attempts": 6,
   "blocked": null,
   "bounds": {
@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "Drain 17:45Z: sibling 3 completed the tool-unavailable incident review (10 receipts; #2573 merged), held no claims, depart reported work preserved, unpushed_work false; archived. Sibling 1's #2571 is green except the rust job, still running. Native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "Drain 17:51Z: sibling 1 merged the zero-handover readback #2571 (VOID, defer, queue row retired); sibling 4 merged #2575 (model-staleness harness scope). Both holds verified released and unpushed_work false; both archived. Siblings 5 and 6 still working. Native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": null,
   "started": 6,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "draining",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:45:09Z"
+  "updated_at": "2026-12-06T17:51:40Z"
 }
