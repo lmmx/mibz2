@@ -1,6 +1,6 @@
 {
   "archived": 0,
-  "attempts": 5,
+  "attempts": 6,
   "blocked": null,
   "bounds": {
     "check_minutes": 5,
@@ -15,16 +15,16 @@
   "flow": {
     "admitted": 1,
     "paused": false,
-    "rate": 4,
+    "rate": 5,
     "recovery": 0,
-    "window": 3
+    "window": 4
   },
   "mode": "flux",
-  "reason": "Window 3 (17:32Z): all 4 siblings useful (two readbacks, one incident-review PR, one re-pin); sibling 3 found no takeable claim, so sensed spare fell to about 2. Admitted 1 of rate 4 and withheld the rest so arrivals would not exceed the sensed supply. Native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "charged attempt 6; admitted 1 of rate 5 this window",
   "requested": null,
   "started": 5,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:33:00Z"
+  "updated_at": "2026-12-06T17:38:46Z"
 }
