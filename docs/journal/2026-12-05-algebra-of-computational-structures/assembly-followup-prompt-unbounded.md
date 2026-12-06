@@ -7,11 +7,14 @@ including the one on the chat summary.
 At 20:02 the owner also removed the output instructions: "You don't need to tell it to use
 Markdown. In fact, I don't want you to do that ... you don't need to tell it to respond. It will
 just respond." The owner's standing preference for prompts written for Pro-effort reasoning is
-no length limits and no instructions on output format or on how to reply. The prompt is preserved
-verbatim.
+no length limits and no instructions on output format or on how to reply.
+
+At 20:04 the owner asked for room to range: "The prompt doesn't really leave it with much wiggle room in which to, you know, really go to town on this ... it should be able to find things and then really, you know, run with it. I don't want you to take anything away". So nothing was removed. Instead, a paragraph making the five items a floor rather than a fence was added, along with a closing invitation to pursue the organising idea as the main event. The owner's standing preference for Pro-effort prompts now also includes grounding without fencing: give the questions, and license departure. The prompt as sent is preserved verbatim.
 
 ````text
 Good grounding, honest answer to D. Now go further. Five things, in this order, at the same standard (full proofs, explicit standing, small cases worked, checkers you actually run).
+
+Treat the five items below as a floor, not a fence. They are the questions I can see from here. You are closer to the material than I am, and the point of this work is that you find things I cannot anticipate and then run with them. If an item opens onto something larger, such as a structure, a correspondence or a theorem that changes the picture, follow it as far as it goes, even if that means leaving the order below, reframing a question, or replacing one of mine with a better one. Tell me where you departed and why. The standard of proof is the only thing that does not bend.
 
 1. Name the classical core. Your theorem is the BEST correspondence (van Aardenne-Ehrenfest and de Bruijn 1951; Smith and Tutte 1941). Bigram counts make a word an Eulerian circuit of the bigram multigraph. Circuits correspond to arborescences times orderings of the non-last exits at each vertex, with weight Π(outdeg(v) − 1)!. In the at-most-twice regime that weight is 1, and your determinant is Kirchhoff's matrix-tree theorem. Say this in assembly.md and cite it. Then isolate exactly what is new: the minimal last-exit certificate, its characterisation, and the count of assemblies left after a partial set of answers. Prove the new part on its own.
 
@@ -29,4 +32,6 @@ Good grounding, honest answer to D. Now go further. Five things, in this order, 
    Check it on synthetic blocks you generate. If you can obtain real blocks, use the bench data described in the mibz2 RESULTS.md and the bench-data branch. Otherwise say exactly which census would decide it, and which existing Open counters it needs.
 
 5. Then, only then, say what this means for the programme. Is "the residual is choice information" the organising idea for the next phase? If not, what is?
+
+Beyond these five: if, while doing them, you see what the real organising idea of this whole body of mathematics is, whether choice information or something else entirely, pursue that as the main event. The five items are there to ground you, not to contain you.
 ````
