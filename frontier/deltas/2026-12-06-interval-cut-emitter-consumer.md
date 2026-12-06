@@ -1,6 +1,6 @@
 claim: grothendieckian-synthesis--interval-cut-emitter-consumer
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: research/synthesis/interval-cut-emitter-consumer/README.md; research/synthesis/interval-cut-emitter-consumer/harness/{src/main.rs,score.py}; research/synthesis/interval-cut-emitter-consumer/data/{screen-dev.jsonl,screen-dev-score.txt,c0-diagnostic-dev.jsonl,consumer-heldout.tsv,consumer-train.tsv,env.txt}; src/ideal/construction.rs::set_substitute; registration frozen ec8f7a26, screen parameters fixed b3100261 before timing
 
 **What was asked:** The emitter consumer test that the census earned, run on the census-chosen cut `fixed:GF:1:4` only. Feed the prebuilt residual as an Open-format table into the shipped consumer (four-lane walk, placement, mark transport, word expansion, RLE1, CRC; no free offsets) and compare it with Open's own prebuilt table.
