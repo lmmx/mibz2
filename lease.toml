@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--context-section-band-correspondence"
+holder = "claude-code"
+instance = "a16ffa3e46dce778"
+session = "8b0b9b766fbd"
+claimed_at = "2026-12-06T14:59:31+00:00"
+expires = "2026-12-06T17:59:31+00:00"
+owned_paths = ["research/permutation-product-probes/context-section-band-correspondence/"]
+mechanisms = ["last-column-induction-first-column-section-duality"]
+programmes = ["permutation-product-discovery"]
+question = "Why do v4d's endpoint-induction surviving bands (741,512) nearly equal r(L_D)=741,399 for the top-trigram context section: prove the band/run bijection with an exact primary-row correction (or give a counterexample), and price whether MTF/Huffman symbols or Open's bands can supply L_D or within-section cyclic orders without a full LF walk. Diagnostics and mathematics only; no timing, no overlap with derived-column-rle-constructor's block-by-block check."
+draws_on = ["frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md@d10db544a6259b5f221dc9bca150f7464924a967", "frontier/atlas/products/2026-12-06-derived-column-routing.md@d10db544a6259b5f221dc9bca150f7464924a967"]
+checkpoint = "claude/context-section-band-correspondence"
+base = "d10db544a6259b5f221dc9bca150f7464924a967"
+released = false
