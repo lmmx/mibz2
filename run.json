@@ -5,11 +5,11 @@
   "custodian": "fad4b395f20049d9",
   "custody_deadline": "2026-12-06T19:18:21Z",
   "mode": "swarm",
-  "reason": "19:08Z check: peer A idle awaiting CI (rust, python 3.13/3.15) on rebased readback PR #2582, hold live. Peer B unpushed_work false, hold live pending readback of unqueued #2576 run. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
+  "reason": "Custody deadline 19:18Z reached; closed with explicit exceptions. native archives=0; verified terminal retirements=0; outstanding custody=2 (exceptions). Peer A: i9 run of derived-column wavefront constructor STOP (1.15-1.38x v4d, 2.46-3.00x four-lane Open, exact 116/116); #2578 merged; readback PR #2582 open with CI pending after rebase; unpushed_work false; hold derived-column-wavefront-constructor still live; turn ended awaiting CI. Peer B: #2576 open, ready tag b10d680b; queue-row push refused (incident 2026-12-06T191800Z-79d132.md), row preserved on preserve/queue-wavefront-column; unpushed_work false after one custody recovery; hold wavefront-factored-column-constructor live to 23:21Z pending readback. No refill, successor or further wakeup.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T17:18:21Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-06T19:08:33Z"
+  "updated_at": "2026-12-06T19:17:07Z"
 }
