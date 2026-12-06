@@ -113,3 +113,28 @@ buffers hold every tail) vs `2,440` (`v4d`).
 `wf1b_fused_batched_diag` = `wf1` with levels `>= 1` processed as sorted groups sharing one
 `F`-band lookup (the `#2561` M1 activation form). It is exact (section 1), it is reported, and it
 does not enter G1/G2 or the verdict, which remain on `wf1` as registered.
+
+## 6. Frozen implementation and the decisive recipe
+
+- Final kernel change (G): the lane loop runs with every lane live until the run list is exhausted
+  (no dead-lane test), then drains; lane buffers are reserved up front. Exact (section 1 rerun);
+  container phase split within noise of E (walk 111–118 ms).
+- Recipe `bench-wavefront-column` (`.just/wavefront-column.just` -> `run.sh` -> `physical.py`):
+  i9-10900K check, baseline codegen check, corpus SHA-256, baseline and `-C target-cpu=native`
+  builds (`--locked`, binary SHA-256 recorded), `exactwf` on both builds as a hard gate (15/15
+  fixtures and 233/233 Wikidata or the run is `INVALID`), then `benchwf` pinned to CPU 2, 7
+  rotated repeats, `WARM` and `EVICT64`, guard on with fallback to Open. `physical.py` scores the
+  registered G1/G2 per cell and writes `summary.txt`, `summary.json` and the outcome line;
+  `physical.py --score DIR` rescores a bundle. 20-minute cap, `expect=10m`.
+- Container dry run of the full scorer (diagnostic; `physical.py --score` over container TSVs,
+  7 repeats, CPU 1), median `C + E` ms:
+
+  | cell | spread | `ctrl4` | `v4d` | `wf1` | `wf1/v4d` (paired) | `wf1/ctrl4` | `wf0/v4d` | `wf1b/v4d` |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|
+  | baseline WARM | 1.374 VOID | 120.4 | 315.4 | 287.8 | 0.912 (6/7) | 2.389 | 1.021 | 1.010 |
+  | baseline EVICT64 | 1.038 | 117.3 | 290.5 | 268.0 | 0.923 (7/7) | 2.284 | 1.019 | 1.051 |
+  | native WARM | 1.023 | 120.2 | 321.3 | 244.4 | 0.761 (7/7) | 2.033 | 0.823 | 0.952 |
+  | native EVICT64 | 1.226 | 120.4 | 320.8 | 241.6 | 0.753 (7/7) | 2.007 | 0.822 | 0.930 |
+
+  The scorer would read `SCOPED` here (G1 in 3/3 valid cells, G2 fails by ~2x). Native codegen
+  helps `wf` (popcount/`tzcnt` in the rank and lane kernels) and not `v4d`.

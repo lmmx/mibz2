@@ -526,6 +526,7 @@ pub fn construct_wf<const FUSED: bool, const CENSUS: bool, const BATCH: bool>(
     wf.tails.resize(nr, (0, 0, 0, 0));
     for b in wf.lane_bufs.iter_mut() {
         b.clear();
+        b.reserve(n / LANES + 4096);
     }
     {
         let runs = &wf.runs;
@@ -545,6 +546,31 @@ pub fn construct_wf<const FUSED: bool, const CENSUS: bool, const BATCH: bool>(
                 live += 1;
             }
         }
+        // Main phase: every lane is live at the start of each round, so no dead-lane test.
+        while next_run < nr {
+            for l in 0..LANES {
+                let j = lj[l];
+                let ent = entry(lrank, lrun, j);
+                bufs[l].push(ent as u8);
+                let j2 = j.wrapping_add(((ent as i32) >> 8) as u32);
+                if j2.wrapping_sub(lo) < kk {
+                    let len = bufs[l].len() as u32;
+                    tails[lrunid[l] as usize] = (l as u32, lstart[l], len - lstart[l], j2);
+                    if next_run < nr {
+                        lj[l] = runs[next_run].2;
+                        lrunid[l] = next_run as u32;
+                        lstart[l] = len;
+                        next_run += 1;
+                    } else {
+                        lrunid[l] = u32::MAX;
+                        live -= 1;
+                    }
+                } else {
+                    lj[l] = j2;
+                }
+            }
+        }
+        // Drain.
         while live > 0 {
             for l in 0..LANES {
                 let id = lrunid[l];
