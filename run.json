@@ -5,11 +5,11 @@
   "custodian": "c8cc1e703ae41a32",
   "custody_deadline": "2026-12-07T00:18:50Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). 23:33Z: peer 2 natively archived after one copied recovery request cleared unpushed_work (depart --prune: work preserved, only redundant refs; #2615 merged d1ba5384; hold a6b-aos6-perch-port-i9 released). A6b recipe bench-a6b-aos6-perch running on i9 since 23:25Z at 71241b0 (ETA 00:05Z). Peer 1 idle holding a6b-overlay-dict-route-scoped-rescue (#2592 integration/adoption) awaiting evidence. U10 untouched (held elsewhere). Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check ~23:38Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
+  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). Peer 2 natively archived 23:33Z (#2615 merged, hold released, unpushed_work false after one recovery request). 23:38Z: peer 1 idle holding a6b-overlay-dict-route-scoped-rescue, awaiting i9 evidence for bench-a6b-aos6-perch (started 23:25Z, ETA 00:05Z). U10 untouched (held elsewhere). Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check ~23:44Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T22:18:50Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T23:32:38Z"
+  "updated_at": "2026-12-06T23:38:45Z"
 }
