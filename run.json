@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "b5560a84878ef05c",
   "custody_deadline": "2026-12-07T00:05:48Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 8 (target 49). Shared preference: clearing the integration and incident backlog: PR obstructions first, then unreviewed incidents. Brief identical per peer. Native archives=0; verified terminal retirements=0; outstanding custody=0.",
+  "reason": "pref swarm, owner bound 8 (target 49): requested 8, started 8, refused 0. Shared preference: clearing the integration and incident backlog: PR obstructions first, then unreviewed incidents. Native archives=0; verified terminal retirements=0; outstanding custody=8. Custody deadline 00:05:48Z; one-off checks ~5 min.",
   "requested": 8,
-  "started": 0,
+  "started": 8,
   "started_at": "2026-12-06T22:05:48Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T22:05:52Z"
+  "state": "active",
+  "unarchived": 8,
+  "updated_at": "2026-12-06T22:06:35Z"
 }
