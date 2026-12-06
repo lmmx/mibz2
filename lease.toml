@@ -11,4 +11,4 @@ question = "Open as an induced system and the once-used residual run floor (Lead
 draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22", "docs/journal/2026-12-05-algebra-of-computational-structures/residual-first-reply.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22", "research/composition-probes/open-selective-contraction/RESULTS.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22", "frontier/atlas/constructors/2026-12-06-monochromatic-composed-jumps.md@9b425bf02e4e0c632630477704e3d23cdfbb8a22"]
 checkpoint = "exp/open-residual-run-floor"
 base = "9b425bf02e4e0c632630477704e3d23cdfbb8a22"
-released = false
+released = true
