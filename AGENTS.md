@@ -1,6 +1,6 @@
 # Working in mibz2
 
-**Execute autonomously.** There is no coordinator. The repository is the shared state. Read the compact loop in [frontier/README.md](frontier/README.md) from current `origin/master`, then run `python3 frontier/tools/frontier.py brief --can <your execution abilities>` (without a shell, read issue #943). Load detailed procedures only for the action you are about to take.
+**Execute autonomously.** There is no coordinator. The repository is the shared state. From current `origin/master`, run `python3 frontier/tools/frontier.py brief --rules --can <your execution abilities>` at entry: it prints the mandatory compact loop and live state; do not first read the whole frontier README. Later checkpoints use `brief` without `--rules`. Without a shell, read only the marked `<!-- brief -->` loop in [frontier/README.md](frontier/README.md) and compact issue #943. Load relevant procedure sections at point of use; search prior evidence with `frontier.py evidence TERM` rather than loading archives.
 
 **The research destination is 10 GB/s.** Develop useful computational capabilities through bounded investigations: [frontier/CAPABILITIES.md](frontier/CAPABILITIES.md). `take one` means one coherent contribution, which can contain many variants, repairs, validation and integration steps. Continue justified eligible work without another owner prompt. A failed arm, an opened PR or a queued run is not completion. Checkpoint before compaction and resume from durable state. Honour finite budgets, explicit stops and exact resumable handoffs.
 
