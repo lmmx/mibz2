@@ -5,7 +5,9 @@
 The theorem under check is stated and proved in
 [`return-boundaries-and-the-implicit-context-family.md`](return-boundaries-and-the-implicit-context-family.md),
 with its own script [`return_boundary_checks.py`](return_boundary_checks.py). This check is
-written separately and shares no code with that script.
+written separately and shares no code with that script. Running the original script with
+`python3 -I` on master `0c37ebf7` reproduces its reported counts: 70,256 exhaustive columns
+over 5,186 texts and 24,629 sampled columns over 200 texts.
 
 ## Run
 
