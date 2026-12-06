@@ -1,14 +1,13 @@
-id = "permutation-product-discovery--context-clock-numeric-induction"
-holder = "antigravity"
-instance = "fa2c6ffa8c593af3"
-session = "584f00d997fc"
-claimed_at = "2026-12-06T15:04:12+00:00"
-expires = "2026-12-06T17:04:12+00:00"
-owned_paths = ["research/permutation-product-probes/context-clock-numeric-induction/", "frontier/atlas/products/2026-12-06-context-clock-numeric-induction.md"]
-mechanisms = ["context-clock-exact-transport", "numeric-rank-chart-induction"]
+id = "permutation-product-discovery--extended-derived-bwt"
+holder = "claude-code"
+instance = "fd1a65c6281a9a40"
+session = "fbb2081b3d8f"
+claimed_at = "2026-12-06T14:54:36+00:00"
+expires = "2026-12-06T23:05:12+00:00"
+owned_paths = ["research/permutation-product-probes/extended-derived-bwt/"]
+mechanisms = ["ebwt-derived-composition-return-boundary"]
 programmes = ["permutation-product-discovery"]
-question = "Do fixed-width context-readable equivariant clocks (ISO timestamps, Q/P entity IDs, interior digit fields) or numeric rank-chart inductions (k in {2,3,4}, q in {1,2,4,8}, leading vs preceded-by-digit) yield compact exact endpoint-and-emission jumps that replace enough non-repeat current Open edge work on held-out Wikidata blocks to repay phase, membership, exit and coordinate-adaptation costs?"
-draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md@b151185a7494a935f59d5e22703fdc827b0db120", "docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md@b151185a7494a935f59d5e22703fdc827b0db120", "frontier/atlas/products/2026-12-02-affine-repeat-absorption.md@b151185a7494a935f59d5e22703fdc827b0db120", "research/composition-probes/open-selective-contraction/RESULTS.md@b151185a7494a935f59d5e22703fdc827b0db120"]
-checkpoint = "probe/context-clock-numeric-induction"
-base = "b151185a7494a935f59d5e22703fdc827b0db120"
+question = "Extend the derived-BWT theorem, the composition law D_v(D_w(T)) = D_{eta_w(v)w}(T), the branching proposition and the return-boundary theorem (links H(P) + cyclic orders determine every canonical derived column) from primitive cyclic texts to (a) the extended BWT of a multiset of primitive necklaces, (b) non-primitive blocks (T = x^q), and (c) bzip2's single-block primary-index convention; prove each statement or give the exact corrected statement with a minimal counterexample, and commit exhaustive checkers next to the existing ones in docs/journal/2026-12-05-algebra-of-computational-structures/."
+base = "31e68d5cc60ff5a48f83b275e0184c49f0d5416f"
 released = false
+checkpoint = "research/extended-derived-bwt"
