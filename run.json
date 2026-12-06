@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Pref swarm 6, owner bound six; shared soft preference: urgent replenishment of useful physical workstation experiments (start with #2506 U9/U10 cooperative panels and #2456 zero-handover transfer; reviewed green exact pin, verified ready signal and integrated queue entry as completion; resolve queue-replenishment obstacles; no obsolete reruns). 15:49Z: 6 created, all connected (5 running, 1 starting); no start refusal. Native archives=0; verified terminal retirements=0; outstanding custody=6. Custody deadline 17:48Z. No refill or successor; owner-requested flux follows as a new run after this batch finishes.",
   "requested": 6,
-  "started": null,
+  "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T15:48:53Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-06T15:49:51Z"
 }
