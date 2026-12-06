@@ -5,11 +5,11 @@
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "19:38Z check: lead-4 peer natively archived after verifying #2586 merged (815e4c7e), hold released on origin, unpushed_work false (composition chain/direct 0.9818 vs 0.90 rule: FAIL; first level carries 83% of cost). Remaining 1: second lead-4 arm #2589, running again at new head 7d34898f, hold live. Native archives 7; outstanding custody 1; next wakeup armed. No refill.",
+  "reason": "19:45Z check: last peer (second lead-4 arm, #2589) idle awaiting CI on rebased head 7d34898f, hold live; not terminal. Native archives 7; outstanding custody 1; next wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-06T19:39:05Z"
+  "updated_at": "2026-12-06T19:45:57Z"
 }
