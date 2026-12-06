@@ -5,11 +5,11 @@
   "custodian": "f1e0221663f9269d",
   "custody_deadline": "2026-12-06T17:12:37Z",
   "mode": "swarm",
-  "reason": "16:11Z checkpoint. Native archives=9. Latest: admission-read-window admit PR #2527 green at 8754bdd7, handed off for another agent's review; batched-lease-read fix preserved on origin branch claude/admission-read-window-batched-leases 208499fd (no PR yet); hold released; unpushed_work false. Outstanding custody=1: exact-head re-review of #2291 (R1 open) whose record commit the harness permission classifier refused 3x; unpushed_work true; unretired pending owner approval in that session (incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Deadline 17:12Z. No refill.",
+  "reason": "Custody deadline 17:12Z reached; run stopped, no refill or successor. Started 10, refused 0. Native archives=9 (each verified completed, unpushed_work false, hold released or parked on origin). Verified terminal retirements=0. Outstanding custody=1 exception: the exact-head re-review of #2291 (R2-R6 fixed; R1 open: recovery charge binds no peer handle or clone, so retirement accepts an unrelated clone) exists only as three untracked files in that peer's container because the harness permission classifier refused its commit 3x; its #2291 hold was yielded; native unpushed_work true, so it is not archived. Remedy is owner-only (approve the commit in that session or abandon the record); incident 2026-12-06T152400Z-257bbf. Merged: #2529, #2531, #2532, #2533, #2534, #2535. Handed off: #2526, #2527, #2528, #2538, #2291 (parked), branch claude/admission-read-window-batched-leases 208499fd. Found regulate defects: retained ideas re-offered as admit actions (regulatory-admit-retention, P2); take-review offered despite live holds.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-06T15:12:37Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-06T16:11:03Z"
+  "updated_at": "2026-12-06T17:12:39Z"
 }
