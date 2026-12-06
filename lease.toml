@@ -7,4 +7,4 @@ expires = "2026-12-06T20:30:19+00:00"
 owned_paths = ["research/permutation-constructor-probes/derived-column-rle-constructor/"]
 mechanisms = ["derived-column-rle-constructor"]
 base = "23148a226cd13c51be90c71c8ec79d27947e8be9"
-released = false
+released = true
