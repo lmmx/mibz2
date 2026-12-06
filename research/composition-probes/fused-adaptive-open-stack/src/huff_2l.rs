@@ -600,6 +600,14 @@ pub fn parse_block_header_2l(
     let mut any_multi = false;
     for g in 0..n_groups {
         read_lengths(&mut r, data, &mut lens[..alpha])?;
+        // An oversubscribed code (Kraft sum > 1, as only a corrupt block has) would overflow
+        // `build_into`'s canonical LUT fill. Shipped decoding tolerates such tables as libbzip2
+        // does, so decline the 2-lane route here: the caller's solo fallback then decodes the
+        // block with shipped semantics (2026-12-06 fuzz finding; REVIEW-2026-12-06.md).
+        let kraft: u64 = lens[..alpha].iter().map(|&l| 1u64 << (20 - l as u32)).sum();
+        if kraft > 1 << 20 {
+            return Err(ErrorKind::BadHuffmanCode);
+        }
         if (used_groups >> g) & 1 != 0 {
             sc.tables[g].build_into(&lens[..alpha], build_pairs, build_triples);
             any_multi |= sc.tables[g].multi;

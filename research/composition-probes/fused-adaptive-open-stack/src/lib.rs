@@ -338,16 +338,9 @@ mod tests {
             );
         }
 
-        for arm_name in [
-            "C1_v2b",
-            "M1_H2L_T8",
-            "M2_DMTF",
-            "M3_DW12_B128_L16",
-            "S_DMTF_DW12_L16",
-            "S_FULL_T8_DW12_L16",
-            "S_FULL_T8_DW12_L32",
-        ] {
-            let scfg = find_arm(arm_name).unwrap();
+        // Every registered arm, including the V2 raw-edge U32 arms and the final winner
+        // `S_DMTF_DW8_U32_L16` (2026-12-06 B5 remedy; REVIEW-2026-12-02.md).
+        for &(arm_name, scfg) in REGISTERED_ARMS {
             let engine = BlockEngine::Stack(scfg);
             let (out_par, _) = decode_parallel(bz2, 2, engine, MagicFinder::SafeF4).expect(name);
             assert_eq!(sha256_hex(&out_par), want_hash, "{name}: par2 {arm_name}");
@@ -417,46 +410,189 @@ mod tests {
         }
     }
 
+    /// Scalar-vs-AVX2 direct-MTF parity on every direct-MTF arm (the final winner
+    /// `S_DMTF_DW8_U32_L16` included), over the eight corpora plus the adversarial and
+    /// boundary fixtures that stress seams, epochs, `orig_ptr` crossings and thick runs.
     #[test]
     fn direct_mtf_scalar_vs_avx2_differential_parity() {
-        let corpora = build_corpora();
-        let scfg = find_arm("S_DMTF_DW12_L16").unwrap();
-        let mut fw_avx = FusedWorker::default();
-        let mut fw_sca = FusedWorker::default();
-        fw_sca.force_scalar_dm = true;
-        let mut out_a = Vec::new();
-        let mut out_s = Vec::new();
-        let mut ra = RouteStats::default();
-        let mut rs = RouteStats::default();
-        for c in &corpora {
-            let lvl = (c.bz2[3] - b'0') as u32;
-            let ma = fw_avx
-                .decode_block(&c.bz2, 32, lvl, scfg, &mut out_a, &mut ra)
+        let mut inputs: Vec<(String, Vec<u8>)> = build_corpora()
+            .into_iter()
+            .map(|c| (c.name.to_string(), c.bz2))
+            .collect();
+        inputs.push(("alpha258".into(), build_alpha258_fixture().1));
+        inputs.push(("cross_chunk".into(), build_cross_chunk_run_fixture().1));
+        inputs.push(("chimeric_random".into(), build_chimeric_open_to_random().1));
+        inputs.push(("chimeric_text".into(), build_chimeric_open_to_text().1));
+        for &sz in &[1usize, 255, 256, 4095, 4096, 4097, 32768, 70_000] {
+            inputs.push((format!("periodic_{sz}"), bzip2_compress(&vec![b'A'; sz], 1)));
+            let mixed: Vec<u8> = (0..sz).map(|i| b'a' + ((i * 7 + (i >> 4)) % 26) as u8).collect();
+            inputs.push((format!("mixed_{sz}"), bzip2_compress(&mixed, 9)));
+        }
+        let dm_arms: Vec<_> = REGISTERED_ARMS.iter().filter(|(_, c)| c.direct_mtf).collect();
+        assert!(dm_arms.iter().any(|(n, _)| *n == "S_DMTF_DW8_U32_L16"));
+        for &&(arm_name, scfg) in &dm_arms {
+            let mut fw_avx = FusedWorker::default();
+            let mut fw_sca = FusedWorker::default();
+            fw_sca.force_scalar_dm = true;
+            let mut out_a = Vec::new();
+            let mut out_s = Vec::new();
+            let mut ra = RouteStats::default();
+            let mut rs = RouteStats::default();
+            for (name, bz2) in &inputs {
+                let lvl = (bz2[3] - b'0') as u32;
+                let ma = fw_avx
+                    .decode_block(bz2, 32, lvl, scfg, &mut out_a, &mut ra)
+                    .unwrap();
+                let ms = fw_sca
+                    .decode_block(bz2, 32, lvl, scfg, &mut out_s, &mut rs)
+                    .unwrap();
+                assert_eq!(ma.crc, ms.crc, "{name} ({arm_name}): crc mismatch");
+                assert_eq!(ma.end_bit, ms.end_bit, "{name} ({arm_name}): end_bit mismatch");
+                assert_eq!(out_a, out_s, "{name} ({arm_name}): byte mismatch");
+            }
+        }
+    }
+
+    /// Deterministic bounded fuzz (2026-12-06 B5 remedy): truncations and single-bit flips
+    /// of a dense single-block stream and a sparse sweep of a three-block stream (so the
+    /// 2-lane pair loop, seams and the parallel scan are reached), on every registered arm,
+    /// sequential and 2-thread. Every result must equal shipped `mibz2::decode`: identical
+    /// bytes on `Ok`, identical `ErrorKind` on `Err`, with exactly one recorded exception.
+    ///
+    /// Exception (inherited, classification only): shipped decode gives reader overrun
+    /// precedence over any block-level error (`src/lib.rs` `decode_range`: `br.overran()` ->
+    /// `Truncated`). The probe's header parsing, inherited from `research/fused-scan-mtf`,
+    /// reports the first structural check instead, so an input cut inside a block header
+    /// yields `BadCodeLength`/`BadSelectors` where shipped says `Truncated`. No other kind,
+    /// no `Ok`/`Err` disagreement and no byte difference is accepted. A production port must
+    /// restore the shipped precedence.
+    #[test]
+    fn fuzz_truncation_and_bitflip_parity_all_arms() {
+        fn lcg(st: &mut u64) -> u64 {
+            *st = st.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            *st
+        }
+        let mk = |n: u32, seed: u64| {
+            let mut st = seed;
+            let mut raw = Vec::with_capacity(n as usize);
+            for i in 0..n {
+                let r = lcg(&mut st);
+                // Runs, a short open-like cycle, text-like words and random literals.
+                raw.push(match (i / 700) % 4 {
+                    0 => b'A' + ((i / 37) % 3) as u8,
+                    1 => [1u8, 2, 3, 2][(i & 3) as usize],
+                    2 => b"decode window anchor "[(i % 21) as usize],
+                    _ => (r >> 56) as u8,
+                });
+            }
+            bzip2_compress(&raw, 1)
+        };
+        let small = mk(12_000, 0x9e37_79b9_7f4a_7c15);
+        let multi = mk(230_000, 0x0123_4567_89ab_cdef);
+        let mut header_truncations = 0usize;
+        let mut bad: Vec<String> = Vec::new();
+        let mut check = |label: &str, bytes: &[u8], truncated: bool| {
+            let want = mibz2::decode(bytes).map_err(|e| e.kind);
+            for &(arm_name, scfg) in REGISTERED_ARMS {
+                let engine = BlockEngine::Stack(scfg);
+                let seq = decode_seq(bytes, engine).map(|(o, _)| o);
+                let par = decode_parallel(bytes, 2, engine, MagicFinder::SafeF4).map(|(o, _)| o);
+                for (mode, got) in [("seq", seq), ("par", par)] {
+                    if want == got {
+                        continue;
+                    }
+                    use mibz2::ErrorKind as K;
+                    if truncated
+                        && want == Err(K::Truncated)
+                        && matches!(got, Err(K::BadCodeLength) | Err(K::BadSelectors))
+                    {
+                        header_truncations += 1;
+                        continue;
+                    }
+                    bad.push(format!(
+                        "{label}\t{mode}\t{arm_name}\t{:?}\t{:?}",
+                        want.as_ref().map(|o| o.len()),
+                        got.as_ref().map(|o| o.len())
+                    ));
+                }
+            }
+        };
+        for (name, bz2, step) in [("small", &small, 13usize), ("multi", &multi, multi.len() / 120)] {
+            for cut in (0..bz2.len()).step_by(step).chain([bz2.len() - 1]) {
+                check(&format!("{name}_truncate_{cut}"), &bz2[..cut], true);
+            }
+            for byte in (4..bz2.len()).step_by(step) {
+                for bit in [0u8, 3, 7] {
+                    let mut m = bz2.clone();
+                    m[byte] ^= 1 << bit;
+                    check(&format!("{name}_flip_{byte}_{bit}"), &m, false);
+                }
+            }
+        }
+        if let Ok(path) = std::env::var("FUZZ_PARITY_OUT") {
+            std::fs::write(path, format!("header_truncations\t{header_truncations}\n{}", bad.join("\n")))
                 .unwrap();
-            let ms = fw_sca
-                .decode_block(&c.bz2, 32, lvl, scfg, &mut out_s, &mut rs)
-                .unwrap();
-            assert_eq!(ma.crc, ms.crc, "{}: crc mismatch", c.name);
-            assert_eq!(ma.end_bit, ms.end_bit, "{}: end_bit mismatch", c.name);
-            assert_eq!(out_a, out_s, "{}: byte mismatch", c.name);
+        }
+        assert!(bad.is_empty(), "{} divergences; first: {}", bad.len(), bad[0]);
+    }
+
+    /// Miri target for the new unsafe kernels (2026-12-06 B5 remedy). Run with
+    /// `RUSTFLAGS='-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt' cargo +nightly miri test
+    /// --lib miri_` so the AVX2 direct-MTF -> Slot4 stores and the BMI2 paired refill loop
+    /// are the routes interpreted (asserted below, not assumed). Fixtures are tiny committed
+    /// streams (`data/miri/`; Miri cannot spawn `bzip2`): runs of 1-70 bytes (fast, `WIDE_Q`
+    /// and thick emission), an open-like cycle, words and literals, past one 4 KiB chunk
+    /// seam; `pair.bz2` is two concatenated one-block streams for the 2-lane pair loop.
+    #[test]
+    fn miri_direct_mtf_stores_and_paired_refill() {
+        const SINGLE: &[u8] = include_bytes!("../data/miri/single.bz2");
+        const SINGLE_RAW: &[u8] = include_bytes!("../data/miri/single.raw");
+        const PAIR: &[u8] = include_bytes!("../data/miri/pair.bz2");
+        const PAIR_RAW: &[u8] = include_bytes!("../data/miri/pair.raw");
+        let simd = crate::direct_mtf::has_avx2_bmi2();
+        if cfg!(miri) {
+            assert!(simd, "run Miri with the AVX2/BMI2 target features (see doc comment)");
+        }
+        // Direct-MTF arms: AVX2 route and forced scalar route, both against the raw bytes.
+        for name in ["S_DMTF_DW8_U32_L16", "S_DMTF_DW12_U32_L16", "M2_DMTF"] {
+            let scfg = find_arm(name).unwrap();
+            for scalar in [false, true] {
+                let mut fw = FusedWorker::default();
+                fw.force_scalar_dm = scalar;
+                let mut out = Vec::new();
+                let mut routes = RouteStats::default();
+                let m = fw
+                    .decode_block(SINGLE, 32, 1, scfg, &mut out, &mut routes)
+                    .unwrap();
+                assert_eq!(out, SINGLE_RAW, "{name} scalar={scalar}");
+                assert!(m.end_bit > 32);
+            }
+        }
+        // Paired 2-lane loop on two adjacent blocks (final-arm walk + direct MTF + T12 gate).
+        let split = PAIR.windows(4).skip(4).position(|w| w == b"BZh1").unwrap() + 4;
+        let sb_b = (split as u64 + 4) * 8;
+        for name in ["S_FULL_T12_DW8_U32_L16", "M1_H2L_T12"] {
+            let scfg = find_arm(name).unwrap();
+            let mut fw = FusedWorker::default();
+            let (mut oa, mut ob) = (Vec::new(), Vec::new());
+            let mut routes = RouteStats::default();
+            let (ra, rb) =
+                fw.decode_pair_blocks(PAIR, 32, 1, sb_b, 1, scfg, &mut oa, &mut ob, &mut routes);
+            ra.unwrap();
+            rb.unwrap();
+            assert_eq!([oa, ob].concat(), PAIR_RAW, "{name}");
+            if simd {
+                assert_eq!(fw.pairs_interleaved(), 1, "{name}: pair loop not reached");
+            }
         }
     }
 
     #[test]
     fn malformed_errorkind_parity_all_thirteen_cases() {
-        let arm_names = [
-            "C1_v2b",
-            "M1_H2L_T8",
-            "M2_DMTF",
-            "M3_DW12_B128_L16",
-            "S_DMTF_DW12_L16",
-            "S_FULL_T8_DW12_L16",
-            "S_FULL_T8_DW12_L32",
-        ];
+        // Every registered arm (final winner `S_DMTF_DW8_U32_L16` included).
         for (label, bytes) in build_malformed_cases() {
             let want = mibz2::decode(&bytes).expect_err(label).kind;
-            for arm_name in arm_names {
-                let scfg = find_arm(arm_name).unwrap();
+            for &(arm_name, scfg) in REGISTERED_ARMS {
                 let engine = BlockEngine::Stack(scfg);
                 let got_seq = decode_seq(&bytes, engine).expect_err(label);
                 assert_eq!(want, got_seq, "{label}: seq {arm_name}");

@@ -89,6 +89,13 @@ pub struct FusedWorker {
     pub force_scalar_dm: bool,
 }
 
+impl FusedWorker {
+    /// Block pairs this worker decoded through the interleaved 2-lane Huffman loop.
+    pub fn pairs_interleaved(&self) -> usize {
+        self.two_lane.pairs_interleaved
+    }
+}
+
 impl Default for FusedWorker {
     fn default() -> Self {
         Self {
