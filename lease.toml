@@ -11,4 +11,4 @@ question = "Can return-boundary links P -> H(P), CST/LCP structure, and derived-
 draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "frontier/atlas/products/2026-12-06-induction-band-correspondence.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "docs/journal/2026-12-05-algebra-of-computational-structures/return-boundaries-and-the-implicit-context-family.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@c40f43caff5bd10cc618afdbbf15792382da26eb"]
 checkpoint = "research/bwt-direct-return-boundaries"
 base = "c40f43caff5bd10cc618afdbbf15792382da26eb"
-released = false
+released = true
