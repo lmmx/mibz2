@@ -1,5 +1,5 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 6,
   "blocked": null,
   "bounds": {
@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "Recruitment deadline 17:45:16Z reached; no further admissions (supply thin: siblings 5 and 6 found work only through narrow routes). Draining under custody until 19:15:16Z. Native archives=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "Drain 17:45Z: sibling 3 completed the tool-unavailable incident review (10 receipts; #2573 merged), held no claims, depart reported work preserved, unpushed_work false; archived. Sibling 1's #2571 is green except the rust job, still running. Native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": null,
   "started": 6,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "draining",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:44:47Z"
+  "updated_at": "2026-12-06T17:45:09Z"
 }
