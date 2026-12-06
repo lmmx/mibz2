@@ -519,7 +519,8 @@ mod tests {
         };
         for (name, bz2, step) in [("small", &small, 13usize), ("multi", &multi, multi.len() / 120)] {
             for cut in (0..bz2.len()).step_by(step).chain([bz2.len() - 1]) {
-                check(&format!("{name}_truncate_{cut}"), &bz2[..cut], true);
+                // An exact-size allocation, so a sanitizer sees any read past the cut.
+                check(&format!("{name}_truncate_{cut}"), &bz2[..cut].to_vec(), true);
             }
             for byte in (4..bz2.len()).step_by(step) {
                 for bit in [0u8, 3, 7] {
@@ -633,6 +634,12 @@ mod tests {
     /// In-test port of `data/malformed/craft_runs.py`: one level-1 block over the alphabet
     /// {RUNA, RUNB, MTF1, EOB} (all code lengths 2; used bytes 'a', 'b'), deliberately wrong CRCs.
     fn craft_block(syms: &[u8]) -> Vec<u8> {
+        craft_stream(&[syms], 2)
+    }
+
+    /// Several blocks in one level-1 stream; every symbol's code is `code_len` bits
+    /// (2: complete; 20: incomplete, every code the 20-bit worst case for input slack).
+    fn craft_stream(blocks: &[&[u8]], code_len: u64) -> Vec<u8> {
         let mut bits: Vec<bool> = Vec::new();
         let mut put = |v: u64, n: u32| {
             for i in (0..n).rev() {
@@ -640,32 +647,70 @@ mod tests {
             }
         };
         put(0x425a_6831, 32);
-        put(0x3141_5926_5359, 48);
-        put(0xdead_beef, 32);
-        put(0, 1);
-        put(0, 24);
-        put(0x8000 >> 6, 16);
-        put((1 << 14) | (1 << 13), 16);
-        let n_sel = syms.len().div_ceil(50) as u64;
-        put(2, 3);
-        put(n_sel, 15);
-        for _ in 0..n_sel {
+        for syms in blocks {
+            put(0x3141_5926_5359, 48);
+            put(0xdead_beef, 32);
             put(0, 1);
-        }
-        for _ in 0..2 {
-            put(2, 5);
-            for _ in 0..4 {
+            put(0, 24);
+            put(0x8000 >> 6, 16);
+            put((1 << 14) | (1 << 13), 16);
+            let n_sel = syms.len().div_ceil(50) as u64;
+            put(2, 3);
+            put(n_sel, 15);
+            for _ in 0..n_sel {
                 put(0, 1);
             }
-        }
-        for &s in syms {
-            put(s as u64, 2);
+            for _ in 0..2 {
+                put(code_len, 5);
+                for _ in 0..4 {
+                    put(0, 1);
+                }
+            }
+            for &s in syms.iter() {
+                // Canonical codes of equal length are assigned in symbol order.
+                put(s as u64, code_len as u32);
+            }
         }
         put(0x1772_4538_5090, 48);
         put(0, 32);
         bits.chunks(8)
             .map(|c| c.iter().enumerate().fold(0u8, |b, (i, &x)| b | ((x as u8) << (7 - i))))
             .collect()
+    }
+
+    /// Worst-case input slack for the 2-lane pair loop: two adjacent blocks whose every code
+    /// is 20 bits, truncated at each byte across the second block's final groups, each as an
+    /// exact-size allocation (a sanitizer sees any read past the cut). Shipped and every arm
+    /// must agree; under AddressSanitizer this is the oracle for `advance_slice`'s slack.
+    #[test]
+    fn crafted_20bit_pair_truncation_sweep_all_arms() {
+        const RUNA: u8 = 0;
+        const MTF1: u8 = 2;
+        const EOB: u8 = 3;
+        let mut a = Vec::new();
+        let mut b = Vec::new();
+        for i in 0..600 {
+            a.push(if i % 3 == 0 { MTF1 } else { RUNA });
+            b.push(if i % 4 == 0 { MTF1 } else { RUNA });
+        }
+        a.push(EOB);
+        b.push(EOB);
+        let full = craft_stream(&[&a, &b], 20);
+        assert!(mibz2::decode(&full).is_err(), "crafted CRCs are deliberately wrong");
+        for cut in full.len().saturating_sub(400)..full.len() {
+            let bytes = full[..cut].to_vec();
+            let want = mibz2::decode(&bytes).map_err(|e| e.kind);
+            for &(arm_name, scfg) in REGISTERED_ARMS {
+                let engine = BlockEngine::Stack(scfg);
+                let got = decode_seq(&bytes, engine).map(|(o, _)| o);
+                let header = matches!(
+                    (&want, &got),
+                    (Err(mibz2::ErrorKind::Truncated),
+                     Err(mibz2::ErrorKind::BadCodeLength | mibz2::ErrorKind::BadSelectors))
+                );
+                assert!(want == got || header, "cut {cut}: {arm_name}: {want:?} vs {got:?}");
+            }
+        }
     }
 
     /// Over-long (30-symbol) runs swept across the promoted direct path's chunk seams, so the
