@@ -36,6 +36,8 @@ pub struct Counts {
     pub retained: usize,
     pub thick: usize,
     pub bands: usize,
+    /// (with `copies` to `longest`: on the induced path, counted in test builds and under the
+    /// `census` feature only, `endpoint::BAND_STATS`)
     pub words: usize,
     pub copies: usize,
     pub traced: usize,

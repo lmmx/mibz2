@@ -58,6 +58,9 @@ pub(super) const CERTIFIED_WIDTH: u32 = 32_768;
 /// Whether the elimination counts its steps (`Counts::steps`): in test builds only, where
 /// the spiral checks compare them; elsewhere the count would cost the hot loop a register
 const COUNT_STEPS: bool = cfg!(test);
+/// Whether the bands' words are counted (`Counts::words`, `copies`, `traced`, `thick_area`,
+/// `unit_work`, `longest`): in test builds and for the `census` research feature only
+const BAND_STATS: bool = cfg!(any(test, feature = "census"));
 /// The rules one contracted spiral may make: a power by squaring (two a bit of the count,
 /// which is below 2^20) and the join after it
 const SPIRAL_RULES: usize = 2 * 20 + 1;
@@ -791,7 +794,7 @@ impl Kernel {
                 // construction panics here rather than looping (the mutation check's finding)
                 assert!(width > 0);
                 let dst = node[BOTTOM] + in_node;
-                if node_word != 0 {
+                if BAND_STATS && node_word != 0 {
                     let grade = node_word >> ID_BITS;
                     let height = if grade == SATURATED {
                         e.len(node_word & ID_MASK)
