@@ -1,13 +1,14 @@
-id = "permutation-product-discovery--dendric-census"
+id = "permutation-product-discovery--section-slice-projection"
 holder = "claude-code"
-instance = "fd1a65c6281a9a40"
-session = "d10fa12a93ed"
-claimed_at = "2026-12-06T15:07:34+00:00"
-expires = "2026-12-06T19:07:34+00:00"
-owned_paths = ["research/permutation-product-probes/dendric-census/"]
-mechanisms = ["maximal-repeat-extension-graph-census"]
+instance = "142214d5df99f559"
+session = "4d6ebae6350a"
+claimed_at = "2026-12-06T15:07:48+00:00"
+expires = "2026-12-06T18:07:48+00:00"
+owned_paths = ["research/permutation-product-probes/section-slice-projection/"]
+mechanisms = ["context-slice-projection-supply"]
 programmes = ["permutation-product-discovery"]
-question = "Diagnostic, frozen before data: on the 116 held-out Wikidata blocks (kgram-flat-frontier split, 104,398,845 B), for every maximal repeat m of each cyclic BWT text (bispecial factor incl. the empty word), compute b0 (components), b1 (cycle rank) and multiplicity mu=E-V+1 of its extension graph; attribute each current Open edge (OpenCells LIMIT=16 retained row: thin-run rows plus the marked row) to the deepest maximal repeat whose section contains it. Decision: return-word (dendric) induction is a scoped dead end for this data if >=50% of Open edge work attributes to non-tree graphs AND >=25% to far-from-tree graphs (b1>=2 or b0>=3); a positive lead if >=75% attributes to trees; otherwise inconclusive with the distribution. Diagnostic only: no timing, no decoder change; budget 3 h wall."
-draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis-reviews.md@f11fd025823e2ac64fdc71e3d709d2abee54d2f4", "research/permutation-product-probes/kgram-flat-frontier/src/main.rs@f11fd025823e2ac64fdc71e3d709d2abee54d2f4"]
+question = "On the 116 held-out Wikidata blocks (A = I(top_3gram), primary-row anchor excluded and accounted separately), can L_D's run structure be supplied from contiguous last-column slices L[I(s^R w)] over the backward context trie (slice-projection construction: each trie node's slice is the projection of L_D onto labels with that suffix, so only L-run lookups per node, no per-row LF walk), at an exact operation count below v4d's measured elimination steps; and what share of L_D run boundaries is already present in the MTF-readable slice L[I(w)] and in depth-k slices? Counts and exact identity checks only, no timing; does not repeat the band/run theorem or the information-theoretic Q2 held by context-section-band-correspondence and induction-band-correspondence, nor derived-column-rle-constructor's census."
+draws_on = ["2ee4d802cc7db1878904780aa02bb32028abda52:frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md", "2ee4d802cc7db1878904780aa02bb32028abda52:research/permutation-product-probes/derived-column-routing/src/main.rs"]
+checkpoint = "claude/section-slice-projection"
 base = "f11fd025823e2ac64fdc71e3d709d2abee54d2f4"
 released = false
