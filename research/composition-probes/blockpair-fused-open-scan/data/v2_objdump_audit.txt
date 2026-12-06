@@ -1,0 +1,30 @@
+00000000000ad220 <<wide_overlaid_pipelined_open::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_mk_ep>:
+  insns=214 rsp_mem=21 calls=5 vzeroupper=6
+00000000000ad570 <<wide_overlaid_pipelined_open::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_mk_ne>:
+  insns=208 rsp_mem=21 calls=5 vzeroupper=6
+00000000000ad8a0 <<wide_overlaid_pipelined_open::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_nm_ep>:
+  insns=189 rsp_mem=17 calls=4 vzeroupper=5
+00000000000adb80 <<wide_overlaid_pipelined_open::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_nm_ne>:
+  insns=184 rsp_mem=17 calls=4 vzeroupper=5
+00000000000db140 <blockpair_fused_open_scan::huff_pair::drive_pair_u16_safe::<blockpair_fused_open_scan::huff_pair::SymBufU8>>:
+  insns=617 rsp_mem=96 calls=24 vzeroupper=1
+00000000000dbbd0 <blockpair_fused_open_scan::huff_pair::drive_pair_u16_safe::<blockpair_fused_open_scan::stream_fix::StreamOpenSinkFast>>:
+  insns=484 rsp_mem=72 calls=18 vzeroupper=1
+00000000000dc460 <blockpair_fused_open_scan::huff_pair::drive_pair_u32_safe::<blockpair_fused_open_scan::huff_pair::SymBufU8>>:
+  insns=736 rsp_mem=110 calls=29 vzeroupper=1
+00000000000dd110 <blockpair_fused_open_scan::huff_pair::drive_pair_u32_safe::<blockpair_fused_open_scan::stream_fix::StreamOpenSinkFast>>:
+  insns=598 rsp_mem=82 calls=24 vzeroupper=1
+00000000000faee0 <<blockpair_fused_open_scan::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_mk_ep>:
+  insns=214 rsp_mem=21 calls=5 vzeroupper=6
+00000000000fb230 <<blockpair_fused_open_scan::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_mk_ne>:
+  insns=208 rsp_mem=21 calls=5 vzeroupper=6
+00000000000fb560 <<blockpair_fused_open_scan::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_nm_ep>:
+  insns=189 rsp_mem=17 calls=4 vzeroupper=5
+00000000000fb840 <<blockpair_fused_open_scan::open_core::StreamPassOf<1008, 1024>>::push_batch_slot8_nm_ne>:
+  insns=184 rsp_mem=17 calls=4 vzeroupper=5
+00000000001025e0 <blockpair_fused_open_scan::huff_pair::run_pair_u16_leaf>:
+  insns=412 rsp_mem=63 calls=2 vzeroupper=0
+0000000000102c10 <blockpair_fused_open_scan::huff_pair::run_pair_u32_multi_leaf>:
+  insns=470 rsp_mem=50 calls=2 vzeroupper=0
+00000000001034d0 <blockpair_fused_open_scan::huff_pair::run_pair_u32_single_leaf>:
+  insns=440 rsp_mem=60 calls=2 vzeroupper=0

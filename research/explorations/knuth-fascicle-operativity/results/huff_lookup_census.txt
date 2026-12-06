@@ -1,0 +1,13 @@
+blocks 431 (runts under 1,000 symbols: 198, 8295 symbols)
+tables a block (2..6): [197, 0, 1, 0, 233]
+symbols 24979299 · mean code length 3.749 bits · RUNA/RUNB 39.4%
+code length: share (cumulative) | 1: 9.17% (9.17%) | 2: 25.09% (34.26%) | 3: 8.06% (42.32%) | 4: 25.23% (67.55%) | 5: 18.44% (85.99%) | 6: 7.49% (93.48%) | 7: 3.17% (96.65%) | 8: 1.47% (98.12%) | 9: 0.76% (98.88%) | 10: 0.44% (99.32%) | 11: 0.31% (99.63%) | 12: 0.21% (99.84%) | 13: 0.12% (99.95%) | 14: 0.04% (99.99%) | 15: 0.01% (100.00%) | 16: 0.00% (100.00%)
+lookups a symbol (greedy within a 50-symbol group; > B bits takes two):
+  B \ K     1      2      3      4
+  10    1.0068 0.5556 0.4876 0.4712
+  11    1.0037 0.5322 0.4536 0.4326
+  12    1.0016 0.5184 0.4114 0.3859
+  13    1.0005 0.5111 0.3847 0.3553
+shipped root table, entries taking 50% of a table's lookups (blocks of 100k+ symbols, 552 tables): p10 174 · median 281 · p90 340 of 1024
+shipped root table, entries taking 90% of a table's lookups (blocks of 100k+ symbols, 552 tables): p10 591 · median 742 · p90 817 of 1024
+shipped root table, entries taking 99% of a table's lookups (blocks of 100k+ symbols, 552 tables): p10 867 · median 959 · p90 990 of 1024

@@ -1,0 +1,32 @@
+
+=== TRACK C [keyed_r08] (t=2, comp=V2_a32_k12_dual2inl, raw=12582912 B, rounds=9, cold=64 MiB) ===
+  C0_ship_par    wall= 64.39ms ( 195.4 MB/s IQR=0.22) cpu= 41.03ms (IQR=0.03)  w/ship=1.000x(0/9) w/B1=1.608x(0/9) c/B1=1.978x(0/9)
+  B1_bar_v2b     wall= 37.55ms ( 335.1 MB/s IQR=0.28) cpu= 20.81ms (IQR=0.02)  w/ship=0.622x(9/9) w/B1=1.000x(0/9) c/B1=1.000x(0/9)
+  B2_bar_co16    wall= 43.71ms ( 287.9 MB/s IQR=0.36) cpu= 20.51ms (IQR=0.03)  w/ship=0.582x(9/9) w/B1=1.012x(4/9) c/B1=0.992x(7/9)
+  M3_ov_v2b      wall= 31.96ms ( 393.7 MB/s IQR=0.12) cpu= 20.46ms (IQR=0.04)  w/ship=0.462x(9/9) w/B1=0.828x(7/9) c/B1=0.999x(5/9)
+  M3_ov_co16     wall= 29.32ms ( 429.1 MB/s IQR=0.30) cpu= 20.58ms (IQR=0.04)  w/ship=0.441x(9/9) w/B1=0.735x(7/9) c/B1=0.982x(7/9)
+  M3_ov_comp     wall= 29.35ms ( 428.7 MB/s IQR=0.13) cpu= 18.83ms (IQR=0.02)  w/ship=0.441x(9/9) w/B1=0.812x(8/9) c/B1=0.903x(9/9)
+
+=== TRACK C [keyed_r13] (t=2, comp=V2_a32_k12_dual2inl, raw=12582912 B, rounds=9, cold=64 MiB) ===
+  C0_ship_par    wall= 65.91ms ( 190.9 MB/s IQR=0.14) cpu= 61.57ms (IQR=0.04)  w/ship=1.000x(0/9) w/B1=1.662x(0/9) c/B1=1.668x(0/9)
+  B1_bar_v2b     wall= 37.40ms ( 336.4 MB/s IQR=0.04) cpu= 37.15ms (IQR=0.02)  w/ship=0.602x(9/9) w/B1=1.000x(0/9) c/B1=1.000x(0/9)
+  B2_bar_co16    wall= 39.09ms ( 321.9 MB/s IQR=0.68) cpu= 38.44ms (IQR=0.02)  w/ship=0.637x(8/9) w/B1=1.037x(1/9) c/B1=1.041x(0/9)
+  M3_ov_v2b      wall= 36.74ms ( 342.5 MB/s IQR=0.47) cpu= 36.70ms (IQR=0.06)  w/ship=0.601x(9/9) w/B1=0.992x(6/9) c/B1=0.999x(5/9)
+  M3_ov_co16     wall= 38.16ms ( 329.7 MB/s IQR=0.65) cpu= 37.90ms (IQR=0.05)  w/ship=0.611x(9/9) w/B1=1.006x(3/9) c/B1=1.037x(3/9)
+  M3_ov_comp     wall= 35.24ms ( 357.1 MB/s IQR=0.43) cpu= 34.76ms (IQR=0.05)  w/ship=0.569x(9/9) w/B1=0.914x(8/9) c/B1=0.933x(9/9)
+
+=== TRACK C [open_low_rn] (t=2, comp=V2_a32_k12_dual2inl, raw=10801432 B, rounds=9, cold=64 MiB) ===
+  C0_ship_par    wall=100.07ms ( 107.9 MB/s IQR=0.27) cpu= 81.66ms (IQR=0.06)  w/ship=1.000x(0/9) w/B1=2.741x(0/9) c/B1=2.838x(0/9)
+  B1_bar_v2b     wall= 39.08ms ( 276.4 MB/s IQR=0.48) cpu= 28.44ms (IQR=0.00)  w/ship=0.365x(9/9) w/B1=1.000x(0/9) c/B1=1.000x(0/9)
+  B2_bar_co16    wall= 41.09ms ( 262.9 MB/s IQR=0.40) cpu= 28.36ms (IQR=0.02)  w/ship=0.361x(9/9) w/B1=0.993x(5/9) c/B1=0.993x(7/9)
+  M3_ov_v2b      wall= 38.92ms ( 277.5 MB/s IQR=0.40) cpu= 27.97ms (IQR=0.05)  w/ship=0.353x(9/9) w/B1=0.970x(7/9) c/B1=0.977x(6/9)
+  M3_ov_co16     wall= 30.07ms ( 359.2 MB/s IQR=0.36) cpu= 27.91ms (IQR=0.02)  w/ship=0.339x(9/9) w/B1=0.945x(7/9) c/B1=0.979x(7/9)
+  M3_ov_comp     wall= 28.06ms ( 385.0 MB/s IQR=0.32) cpu= 25.50ms (IQR=0.02)  w/ship=0.293x(9/9) w/B1=0.871x(9/9) c/B1=0.897x(9/9)
+
+=== TRACK C [open_mid_rn] (t=2, comp=V2_a32_k12_dual2inl, raw=10801676 B, rounds=9, cold=64 MiB) ===
+  C0_ship_par    wall= 57.05ms ( 189.3 MB/s IQR=0.02) cpu= 56.92ms (IQR=0.02)  w/ship=1.000x(0/9) w/B1=1.322x(0/9) c/B1=1.321x(0/9)
+  B1_bar_v2b     wall= 43.07ms ( 250.8 MB/s IQR=0.01) cpu= 43.04ms (IQR=0.01)  w/ship=0.756x(9/9) w/B1=1.000x(0/9) c/B1=1.000x(0/9)
+  B2_bar_co16    wall= 45.36ms ( 238.1 MB/s IQR=0.01) cpu= 45.28ms (IQR=0.01)  w/ship=0.793x(9/9) w/B1=1.047x(1/9) c/B1=1.048x(0/9)
+  M3_ov_v2b      wall= 43.38ms ( 249.0 MB/s IQR=0.02) cpu= 43.34ms (IQR=0.02)  w/ship=0.755x(9/9) w/B1=1.004x(3/9) c/B1=1.006x(3/9)
+  M3_ov_co16     wall= 44.59ms ( 242.2 MB/s IQR=0.02) cpu= 44.47ms (IQR=0.02)  w/ship=0.785x(9/9) w/B1=1.034x(1/9) c/B1=1.034x(0/9)
+  M3_ov_comp     wall= 40.43ms ( 267.2 MB/s IQR=0.01) cpu= 40.38ms (IQR=0.01)  w/ship=0.714x(9/9) w/B1=0.941x(9/9) c/B1=0.941x(9/9)

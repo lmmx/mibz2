@@ -1,0 +1,45 @@
+symbol	insns	rsp_ops	vzeroupper	call_memcpy
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<1>	244	45	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::spill_word	127	3	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::flush_full_chunk	67	0	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<2>	320	67	0	2
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<3>	421	100	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<4>	280	77	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<1>	217	33	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::spill_word	106	3	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<2>	291	58	0	2
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<3>	431	86	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<4>	535	113	0	4
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<1>	198	22	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<2>	303	49	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<3>	457	87	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<4>	314	70	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<1>	177	24	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::spill_word	106	3	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<2>	308	43	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<3>	384	64	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<4>	308	67	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<1, 128>	79	1	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<2, 128>	74	1	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<3, 128>	102	2	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<4, 128>	109	1	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<5, 128>	116	2	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<6, 128>	137	2	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<7, 128>	166	5	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<8, 128>	169	15	0	0
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<0, 2048>	129	15	0	1
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<1, 2048>	119	11	0	1
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<2, 2048>	107	0	0	0
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<3, 2048>	114	0	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k::<1, 128>	115	7	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k::<8, 128>	522	115	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k::<4, 128>	289	49	0	0
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<0>	155	21	0	1
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<1>	145	15	0	1
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<2>	162	16	0	1
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<3>	179	16	0	1
+packed_word_emitter_interaction::emitters::assemble_slabs::<32, 2048, 2080>	783	191	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::start	186	6	0	0
+packed_word_emitter_interaction::emitters::assemble_slabs::<16, 4096, 4128>	651	131	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::start	166	6	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::start	182	6	0	0
