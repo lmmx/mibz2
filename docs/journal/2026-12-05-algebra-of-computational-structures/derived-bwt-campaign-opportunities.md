@@ -119,6 +119,47 @@ answering lead 0.** Lead 1 is unchanged: record the constructors honestly.
    Sparse synchronisation certificates (cheap starting rows with their output positions) are the
    weak form of the clock question. Before pursuing them, say which of the six quantities above
    they reduce, given that starting rows are already free and output stays in pieces.
+0r. **Residual first (owner-approved, 18:49; the centre of lead 0).** The object of study is
+   the work that remains in the best existing decoder, not the BWT and not any chosen
+   representation.
+
+   The evidence
+   ([open-selective-contraction RESULTS.md](../../../research/composition-probes/open-selective-contraction/RESULTS.md)):
+   - On held-out Wikidata, 62.7% of Open's 13.53M visits (8.49M) lie in the 17.0% of bytes that
+     occur once (U_1). Those are unique entity IDs and rare literals, at 2.09 bytes per visit,
+     against 17.20 in reused regions.
+   - Reuse-gated trigram contraction with Open fallback has a scoped ideal floor of 0.812× Open's
+     visits, before acquisition is paid.
+   - The derived-BWT work, like most of this campaign, studied the repetitive 83% that Open
+     already handles cheaply.
+
+   Rules for this lead:
+   - **Measure displaced work.** Measure every construction by the Open edges it actually
+     displaces, with their cost, not by LF steps or represented bytes. A macro-edge replacing k
+     Open edges saves at most k − 1 visits, and its acquisition, traffic and emission must fit
+     inside that saving.
+   - **Keep three minima apart:** the representation minimum, the evaluation minimum and the
+     acquisition-inclusive minimum. Only the last decides the decoder.
+   - **Use an oracle ceiling.** For a stated family of admissible macro-operations, find the
+     minimum-cost partition of the known Open traversal. The oracle's knowledge of the traversal
+     is never credited to a real constructor.
+   - **First cheap census:** is Open already at the run floor inside U_1, with visits about equal
+     to the L-runs there? If it is, only non-run structure (arithmetic or algebraic generation)
+     can displace residual edges. A run-count bound is then exactly the thing to beat, not a
+     universal minimum.
+   - **Prior negatives on this residual.** The numeric rank-chart induction (0/60 cells) and the
+     context-clock grammars (0/6; the GUID phase was certified but gave no transport) attacked the
+     same material and stopped. A new attack states how it differs from both.
+   - **The speed budget.** Idealised latency-limited throughput is R = p q b / l. With 10 workers,
+     3.15 effective lanes and 15 ns, 10 GB/s needs b ≈ 4.8 bytes per load if traversal had the
+     whole budget, and about 9.5 at half. Open's held-out average is 7.7. Establish p, q, l,
+     traffic, instructions and stage occupancy at full concurrency on the i9. Also fix the corpus
+     the target refers to, and whether bytes are counted before or after RLE1.
+   - **Sparse synchronisation certificates are withdrawn as a primary objective.** Sampled anchors
+     already give 3.153 of 4 effective lanes at sixteen points and captured 97–100% of the free
+     oracle's cold gain. Certificates return only if they remove substantial traffic or generate
+     fragments without traversal.
+
 0b. **Fusion, priced marginally (C; Claude, Antigravity).** Price escape 1 before building a
    consumer: the marginal cost of emitting derived-column run data, or output fragments, from the
    existing RLE2 pass, under a frozen gate against the shipped scanner.
