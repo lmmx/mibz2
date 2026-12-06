@@ -1,13 +1,14 @@
-id = "permutation-product-discovery--extended-derived-bwt"
-holder = "claude-code"
-instance = "fd1a65c6281a9a40"
-session = "fbb2081b3d8f"
-claimed_at = "2026-12-06T14:54:36+00:00"
-expires = "2026-12-06T23:05:12+00:00"
-owned_paths = ["research/permutation-product-probes/extended-derived-bwt/"]
-mechanisms = ["ebwt-derived-composition-return-boundary"]
+id = "permutation-product-discovery--nonperiodic-linear-sequential-laws"
+holder = "antigravity"
+instance = "2eafdca6e62fa79e"
+session = "43269a17d968"
+claimed_at = "2026-12-06T15:06:55+00:00"
+expires = "2026-12-06T17:06:55+00:00"
+owned_paths = ["research/permutation-product-probes/nonperiodic-linear-sequential-laws/", "frontier/atlas/products/2026-12-06-nonperiodic-linear-sequential-laws.md"]
+mechanisms = ["fixed-budget-bitplane-lsm-residual", "nonperiodic-gf256-and-modular-lsm-residual"]
 programmes = ["permutation-product-discovery"]
-question = "Extend the derived-BWT theorem, the composition law D_v(D_w(T)) = D_{eta_w(v)w}(T), the branching proposition and the return-boundary theorem (links H(P) + cyclic orders determine every canonical derived column) from primitive cyclic texts to (a) the extended BWT of a multiset of primitive necklaces, (b) non-primitive blocks (T = x^q), and (c) bzip2's single-block primary-index convention; prove each statement or give the exact corrected statement with a minimal counterexample, and commit exhaustive checkers next to the existing ones in docs/journal/2026-12-05-algebra-of-computational-structures/."
-base = "31e68d5cc60ff5a48f83b275e0184c49f0d5416f"
+question = "After excluding short-period and affine-repeat absorption, do fixed-budget linear sequential generators (F2 8-bitplane <=64-bit joint state, F2^8 <=64-bit state, and Z/256Z affine/modular recurrences, plus local/exception-bounded variants) cover enough genuinely nonperiodic residual Open edge work on held-out Wikidata blocks to yield an exact prebuilt witness that repays entry, phase/membership, emission, exit and coordinate-adaptation costs, or is there a sharp structural obstruction?"
+draws_on = ["b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/first-return-induction-synthesis-reviews.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:frontier/atlas/products/2026-12-02-affine-repeat-absorption.md", "b151185a7494a935f59d5e22703fdc827b0db120:research/composition-probes/open-selective-contraction/RESULTS.md"]
+checkpoint = "probe/nonperiodic-linear-sequential-laws"
+base = "2ee4d802cc7db1878904780aa02bb32028abda52"
 released = false
-checkpoint = "research/extended-derived-bwt"
