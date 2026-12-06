@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Census (count first, no timing): on held-out Wikidata blocks, for each OpenCells spelling-dictionary code, how much inline RLE1 expansion and CRC work would a once-attached exact per-code summary (#2318 summary algebra) replace, against the extra bytes the emitter hot loop must read? Is there a small code set whose spellings are long and frequent enough to pay? Rule frozen on training blocks, judged once on held-out."
 checkpoint = "research/code-keyed-rle1-crc-census"
 base = "eba098c1b5a7af9c021be61ab860aa61a81888a5"
-released = false
+released = true
