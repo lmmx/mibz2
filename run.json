@@ -5,11 +5,11 @@
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "22:54Z checkpoint: peer running again (PR #2611 integration; reading new master commits on the lead). Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:00Z; deadline 2026-12-07T00:12:34Z; no refill.",
+  "reason": "23:00Z checkpoint: peer idle, not completed: PR #2611 head 8133626, CI bench flat, waiting on remaining jobs before merge and ready tag; lease live; unpushed_work false. Not archivable. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:05Z; deadline 2026-12-07T00:12:34Z; no refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-06T22:54:36Z"
+  "updated_at": "2026-12-06T23:00:31Z"
 }
