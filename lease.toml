@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--context-clock-numeric-induction"
+holder = "antigravity"
+instance = "fa2c6ffa8c593af3"
+session = "584f00d997fc"
+claimed_at = "2026-12-06T15:04:12+00:00"
+expires = "2026-12-06T17:04:12+00:00"
+owned_paths = ["research/permutation-product-probes/context-clock-numeric-induction/", "frontier/atlas/products/2026-12-06-context-clock-numeric-induction.md"]
+mechanisms = ["context-clock-exact-transport", "numeric-rank-chart-induction"]
+programmes = ["permutation-product-discovery"]
+question = "Do fixed-width context-readable equivariant clocks (ISO timestamps, Q/P entity IDs, interior digit fields) or numeric rank-chart inductions (k in {2,3,4}, q in {1,2,4,8}, leading vs preceded-by-digit) yield compact exact endpoint-and-emission jumps that replace enough non-repeat current Open edge work on held-out Wikidata blocks to repay phase, membership, exit and coordinate-adaptation costs?"
+draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md@b151185a7494a935f59d5e22703fdc827b0db120", "docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md@b151185a7494a935f59d5e22703fdc827b0db120", "frontier/atlas/products/2026-12-02-affine-repeat-absorption.md@b151185a7494a935f59d5e22703fdc827b0db120", "research/composition-probes/open-selective-contraction/RESULTS.md@b151185a7494a935f59d5e22703fdc827b0db120"]
+checkpoint = "probe/context-clock-numeric-induction"
+base = "b151185a7494a935f59d5e22703fdc827b0db120"
+released = false
