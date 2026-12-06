@@ -1,0 +1,10 @@
+id = "model-staleness-harness-scope"
+holder = "claude-code"
+instance = "30901cd05dd579b3"
+session = "0ff636e6bf5b"
+claimed_at = "2026-12-06T17:34:56+00:00"
+expires = "2026-12-06T20:34:56+00:00"
+owned_paths = ["frontier/tools/model_pressure.py", "tests/test_model_pressure.py"]
+mechanisms = ["model-staleness-scope"]
+base = "381ee326c1239654f9b5de68fa6c45644a94e398"
+released = false
