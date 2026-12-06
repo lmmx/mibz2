@@ -1,14 +1,14 @@
-id = "permutation-product-discovery--derived-move-warm-gap"
+id = "permutation-product-discovery--dense-corpora-composition-tree-census"
 holder = "antigravity"
-instance = "e5b3a023321e061d"
-session = "6c1b05782cec"
-claimed_at = "2026-12-06T18:31:07+00:00"
-expires = "2026-12-06T22:31:07+00:00"
-owned_paths = ["research/permutation-product-probes/derived-move-warm-gap/"]
-mechanisms = ["coarser-move-balancing-ff1", "v4e-paid-move-balancing"]
+instance = "6179f11fdee913b4"
+session = "73e0945754a3"
+claimed_at = "2026-12-06T18:33:35+00:00"
+expires = "2026-12-06T22:33:35+00:00"
+owned_paths = ["research/permutation-product-probes/dense-corpora-composition-tree-census/"]
+mechanisms = ["composition-tree-branch-context-census"]
 programmes = ["permutation-product-discovery"]
-question = "Can coarser move-structure balancing (ff <= 1, one compare) terminate with bounded band growth inside the <= 0.75x routing byte gate and close the warm ALU gap of derived move_d1_p64 against packed_edges, and what is the exact operation and timing cost of d=1 (and any passing ff<=1) balancing when priced directly inside the paid v4e band constructor?"
-draws_on = ["frontier/atlas/products/2026-12-06-derived-move-branchless.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"]
-checkpoint = "research/derived-move-warm-gap"
-base = "0bd367fbdb260fd16a899f7736b8d1ebd591c5f3"
+question = "On dense non-Open corpora (docs_md prose, src_rs code, repo_json JSON, plus Wikidata low-r/n reference), does choosing derived-BWT contexts through the composition tree (longer, rarer contexts at right-special branch points and prefix-free branch-point antichains) move the run-density / transcript-wall compactness boundary (U_1/n <= 25%, total_B/n <= 0.60, derived-column r_D/k) relative to single-interval top_kgram (k=1..4)? Census only, before any timing."
+draws_on = ["frontier/atlas/products/2026-12-01-kgram-flat-frontier.md@274c04edc81952b17233606294ca9c93e06a0179", "frontier/atlas/products/2026-12-06-derived-column-routing.md@274c04edc81952b17233606294ca9c93e06a0179", "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md@274c04edc81952b17233606294ca9c93e06a0179"]
+checkpoint = "research/dense-corpora-composition-tree-census"
+base = "274c04edc81952b17233606294ca9c93e06a0179"
 released = false
