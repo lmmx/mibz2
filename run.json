@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 7,
   "custodian": "09a821de93f9167c",
   "custody_deadline": "2026-12-06T20:35:11Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm for derived-BWT leads 1,4,5,8,9, acquisition first (requested 8): first start refused for a limit (account concurrency saturated); launching stopped, 1 pending unstarted session in custody, one restart request to follow, no refill",
   "requested": 8,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-06T18:35:11Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T18:35:11Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-06T18:35:30Z"
 }
