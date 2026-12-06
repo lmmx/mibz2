@@ -20,11 +20,11 @@
     "window": 4
   },
   "mode": "flux",
-  "reason": "Drain 18:15Z: sibling 6 idle and completed; #2579 merged (a4107842), hold released, unpushed_work false; archived. Incident to account: its gh api PR creation was refused by its permission classifier; resolved by the owner opening #2579. Sibling 5 still working. Native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Drain 18:57Z: sibling 5 pushed claude/a6b-aos6-perch-port (3efbc6e3) and opened PR #2592; still running (adapting harness tests). Work is now preserved on origin. Native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": null,
   "started": 6,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "draining",
   "unarchived": null,
-  "updated_at": "2026-12-06T18:15:37Z"
+  "updated_at": "2026-12-06T18:57:49Z"
 }
