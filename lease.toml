@@ -10,4 +10,4 @@ programmes = ["permutation-product-discovery"]
 question = "Can sparse interval coverage of certified positive orbit arcs certify whether a shortcut map is bijective, and what winding obstruction separates bijectivity from preserving a single original cycle?"
 checkpoint = "research/shortcut-flux-certificate"
 base = "f1805cff8d22815067566afd3ba46bfd4bfa1bb5"
-released = false
+released = true
