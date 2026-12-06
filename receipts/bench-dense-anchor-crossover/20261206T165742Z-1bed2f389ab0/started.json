@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-dense-anchor-crossover/20261206T165742Z-1bed2f389ab0",
+ "branch": "master",
+ "eta": "2026-12-06T17:17:42Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-dense-anchor-crossover-20261206T165736Z.log",
+ "overdue_at": "2026-12-06T17:37:42Z",
+ "overrun_factor": 2,
+ "pin": "1bed2f389ab0af1b38ea51362e5dea357ea3abb0",
+ "recipe": "bench-dense-anchor-crossover",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-06T16:57:42Z"
+}
