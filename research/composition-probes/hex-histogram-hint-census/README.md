@@ -71,3 +71,54 @@ Let `M0` be B0's held-out misfire rate and `(R, M)` the hint's held-out reach an
 
 Two active hours, local CPU only, zero timing runs, zero workstation entries, no `src/` or `bench/` edits.
 Standalone `#![forbid(unsafe_code)]` checker in `checker/`.
+
+---
+
+<!-- RESULTS APPENDED AFTER FROZEN PROTOCOL; everything above is unchanged from commit b10d802c -->
+
+## Results
+
+Commits: protocol `b10d802c`; checker, training census and frozen rule `40351046` (held-out not yet
+read); held-out judgement below. Checker `checker/` (`#![forbid(unsafe_code)]`, copies the source census's
+SHA-256, loader, kept-set rule and `classify_syntax`). Raw per-block rows: `data/train.tsv`,
+`data/heldout.tsv`; logs `data/select.log`, `data/judge.log`. Zero timing.
+
+**Parity:** all 233 blocks' `V_b` equal `open16_vis` in the source census; held-out `ΣV = 13,525,480`. PASS.
+
+**Frozen rule (training only):** `f_dollar = c['$']/n >= 0.000784444`. Every feature reached 0 training
+misfires, so the tie order chose `f_dollar`.
+
+| split | blocks | `ΣG / ΣV` | `g_b` min / p10 / p50 / p90 / max | blocks with `g_b < 0.15` | B0 misfire | hint reach | hint misfire |
+|---|---:|---:|---|---:|---:|---:|---:|
+| train (fitted) | 117 | 0.3468 | 0.222 / 0.281 / 0.340 / 0.436 / 0.615 | 0 | 0/117 | 0.9820 | 0/114 |
+| held-out (predicted) | 116 | 0.3100 | 0.208 / 0.265 / 0.297 / 0.364 / 0.531 | 0 | 0/116 | 0.9870 | 0/114 |
+
+**>>> FROZEN VERDICT (held-out): WORKLOAD_UNIFORM** (`M0 = 0.000`, `R = 0.987`, `M = 0.000`).
+
+### What it means
+
+1. **A per-block hex gate is moot on the target workload.** Every Open-admitted Wikidata block has at least
+   20.8% of its Open visits on GUID positions; there is no non-hex-heavy Open block to avoid. The trivial rule
+   "Open-admitted ⇒ candidate" reaches 100% of GUID visits with no misfire; the histogram hint can only lose
+   reach (1.3% here). Whether a hex path is worth anything is decided entirely by the GUID-ceiling oracle
+   (placement still paid), not by detection. Detection would cost one histogram read and one compare per block
+   (the decoder already holds `c[·]`), but it buys nothing here.
+2. **The histogram does give a good count, not a placement.** `Ĝ_b = 39.54 · c['$']` (training fit) predicts
+   held-out GUID visits with median |relative error| 2.3% (p90 4.6%). That is a "how much" estimate; per the 22:59
+   correction it says nothing about which rows are GUID rows or where their bytes go.
+3. **The applicable share is about a third of Open, and hex is about half.** GUID positions carry 31.0% of
+   held-out Open visits (`4,193,211`; 1.175 GUID bytes per visit) across the whole block, consistent with the
+   `U_1`-only 31.00% of `open-residual-run-floor` (`4,192,731`): essentially all GUID visits lie in `U_1`.
+   Quote-delimited 40-hex reference hashes (not `guid_hex`) carry a further **18.6%** of held-out Open visits
+   (`2,513,543` visits on `4,172,680` bytes, 1.66 B/visit; training 16.0%). Prior attempt: the 20 November
+   working-backwards journal (`docs/journal/2026-11-20-working-backwards.md`) already found that sha1 hashes
+   repeat and sit on thin but rarely width-1 rows ("copies, Astra C's territory"); what this adds is their exact
+   share of the shipped `S_16` visits. They are a different object from GUIDs: repeated spellings, so their
+   shortcut question is reuse (copy sourcing, the dictionary-keyed lead), not placement of once-used pieces.
+
+### Scope and next step
+
+This is a census on one corpus, as registered; it says nothing about wall time. For the GUID-ceiling oracle
+arm (decoder-composition lead): its applicable share is ~31% of Open visits, and no detector is needed to
+apply it on this workload. A hex-specialised consumer should price the hash40 class separately, under the reuse
+question, rather than fold it into the GUID ceiling. No kernel follows from this census.
