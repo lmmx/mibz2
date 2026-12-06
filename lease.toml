@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--nonperiodic-linear-sequential-laws"
+holder = "antigravity"
+instance = "2eafdca6e62fa79e"
+session = "43269a17d968"
+claimed_at = "2026-12-06T15:06:55+00:00"
+expires = "2026-12-06T17:06:55+00:00"
+owned_paths = ["research/permutation-product-probes/nonperiodic-linear-sequential-laws/", "frontier/atlas/products/2026-12-06-nonperiodic-linear-sequential-laws.md"]
+mechanisms = ["fixed-budget-bitplane-lsm-residual", "nonperiodic-gf256-and-modular-lsm-residual"]
+programmes = ["permutation-product-discovery"]
+question = "After excluding short-period and affine-repeat absorption, do fixed-budget linear sequential generators (F2 8-bitplane <=64-bit joint state, F2^8 <=64-bit state, and Z/256Z affine/modular recurrences, plus local/exception-bounded variants) cover enough genuinely nonperiodic residual Open edge work on held-out Wikidata blocks to yield an exact prebuilt witness that repays entry, phase/membership, emission, exit and coordinate-adaptation costs, or is there a sharp structural obstruction?"
+draws_on = ["b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/first-return-induction-synthesis-reviews.md", "b151185a7494a935f59d5e22703fdc827b0db120:docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md", "b151185a7494a935f59d5e22703fdc827b0db120:frontier/atlas/products/2026-12-02-affine-repeat-absorption.md", "b151185a7494a935f59d5e22703fdc827b0db120:research/composition-probes/open-selective-contraction/RESULTS.md"]
+checkpoint = "probe/nonperiodic-linear-sequential-laws"
+base = "2ee4d802cc7db1878904780aa02bb32028abda52"
+released = false
