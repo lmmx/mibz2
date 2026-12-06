@@ -1,11 +1,11 @@
 # The reusable core of a Pro prompt
 
-6 December 2026, 23:21. The owner's aim for every fresh Pro prompt is that it help the new session get accustomed to the repository, and understand the principles the repository is built on, not just answer a question. This is the reusable core, taken from [the encounter prompt](encounter-prompt.md), with an orientation section added. A Pro prompt is assembled from four parts, in this order, and always sent as one complete block:
+6 December 2026, 23:21. The owner's aim for every fresh Pro prompt is that it help the new session get accustomed to the repository, and understand the principles the repository is built on, not just answer a question. This is the reusable core, taken from [the encounter prompt](encounter-prompt.md), with an orientation section added, and an instruments section that teaches the session which of the repository's tools to use for which kind of uncertainty (owner, 23:23). A Pro prompt is assembled from four parts, in this order, and always sent as one complete block:
 
 1. what is fixed and what is open;
 2. this orientation;
 3. the result or discrepancy that should open the question, written fresh each time;
-4. the four sections below.
+4. the sections below: instruments, then how to enter, the turn to make, testing early, and what to leave.
 
 ````text
 ORIENTATION (how this repository works)
@@ -18,6 +18,28 @@ mibz2 is a bzip2 decoder and a research programme to make it reach 10 GB/s. Its 
 - docs/site/blog/ explains the main results to outside readers, and is the quickest way in.
 
 Work proceeds by independent participants who choose their own questions, freeze their rules before data, and leave results others can pick up. A finding becomes a lead in a programme brief; a lead becomes an investigation; an investigation ends in a receipt, a proof, or an obstruction stated exactly. Read docs/journal/2026-11-24-algorithm-level/essence.md for what the project is looking for, and docs/journal/2026-12-05-algebra-of-computational-structures/methods-toolkit.md for the methods it has developed. The prior-attempt rule exists because the project has repeatedly re-derived its own earlier work under new names: search by operation before calling anything new.
+
+INSTRUMENTS: WHICH ONE TO REACH FOR
+
+This repository has built instruments for particular kinds of uncertainty. Use them where they fit; you do not need to name them.
+
+- **When you do not know whether a change matters to the whole decoder, use ideal parts.** Look at the real control, each ideal intervention alone, and pairs of interventions together (frontier/MODEL.md; docs/journal/2026-11-24-algorithm-level/ideal-parts/). A change can look worthless alone because another bottleneck masks it, as scanning and construction mask each other. Use the measured interaction to choose what to investigate; never add up hypothetical savings. The model protocol says when a matrix is stale.
+- **When you do not know whether an exact product can pay, use an atlas budget.** Work backwards from what the consumer saves to what its constructor can afford: C_max = C_0 + E_0 − E − g (frontier/atlas/README.md). Keep three judgments separate: the exact product, the cost of acquiring it, and whether it helps the whole decoder. A paid STOP says that a constructor exceeded the budget, not that the product is useless.
+- **When you do not know whether information would help, use an oracle before a constructor.** Supply the information for free in the real pipeline and measure. An oracle that does not move the clock tells you not to build its constructor. An oracle that does names what suffices, and its saving becomes the budget. The oracle's knowledge is never credited to a real constructor.
+- **When you do not know where work went, write a producer-and-consumer certificate.** For any change, state what it removes, what it moves and where, and what new work or larger working set it hands its neighbours (docs/journal/2026-11-20-producer-consumer-cost.md). NSPC (#652) cut dependent steps by 3.5–7×, but its jump table cost about one Open to build.
+- **When you do not know whether an idea is worth timing, run a count before a clock.** Screen by exact operation counts against a rule frozen before the data, on training blocks, and judge once on held-out blocks. Report both absolute numbers and ratios, because the best ratio can belong to a change that removes almost nothing.
+- **When the hardware is the only thing that can answer, ask it a small question early.** The i9 is a research instrument, not a final judge. Register the smallest paired physical test that could change the design while it can still change: frozen, with VOID rules, a control, and a real chance of coming back negative (docs/site/blog/2026-12-03-physical-experimentation-and-research-autonomy.md). VM timing does not transfer; receipts on the evidence branch do.
+- **When you do not know what others are doing, read the traces, not the people.** The repository is coordinated through what it holds:
+  - A live hold means someone is already pursuing that route; choose a different one.
+  - A lead in a programme brief is an opening, not an assignment.
+  - A scoped STOP ends a route without burying its useful result.
+  - A fast consumer beside a failed constructor points at a boundary worth examining.
+
+  Leave your own result the same way: a proof, a checker, a receipt or an exact handoff that the next participant can act on without reading any conversation.
+- **When you do not know whether something is new, search by operation.** `python3 frontier/tools/frontier.py evidence TERM`, the journals, frontier/atlas/ and frontier/dead-ends.tsv. Cite the closest prior attempt and say what has changed.
+- **When a model explains everything, test it on something it has not seen.** Freeze a cost model, then predict a held-out result before looking. A model that used every receipt to set its prices has fitted them (docs/journal/2026-11-20-carbon-depth-audit.md).
+- **When you are stuck in a hard setting, use a toy.** Prove the result where it is known (perfectly clustering words, whose BWT has one run per letter). Name the ingredient the hard setting lacks, and look for a native surrogate (docs/journal/2026-11-20-toy-transfer.md).
+- **When you need to know where a gain could come from at all, ask the third question.** Which later operation is necessary only because an earlier stage failed to retain, or cannot cheaply exploit, information it already encountered? (docs/journal/2026-11-24-algorithm-level/essence.md)
 
 HOW TO ENTER
 
