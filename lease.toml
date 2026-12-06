@@ -11,4 +11,4 @@ question = "Dense corpora census (no timing): on prose (docs_md), code (src_rs),
 draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md@274c04edc81952b17233606294ca9c93e06a0179", "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md@274c04edc81952b17233606294ca9c93e06a0179", "frontier/atlas/products/2026-12-06-derived-column-routing.md@274c04edc81952b17233606294ca9c93e06a0179"]
 checkpoint = "exp/dense-composition-tree-census"
 base = "274c04edc81952b17233606294ca9c93e06a0179"
-released = false
+released = true
