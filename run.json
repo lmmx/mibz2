@@ -5,11 +5,11 @@
   "custodian": "c8cc1e703ae41a32",
   "custody_deadline": "2026-12-07T00:18:50Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). 23:09Z checkpoint: both peers idle on background CI watchers (peer 1: #2592 integration at 71241b0; peer 2: A6b queue PR #2615 at 580a4bc + ready tag); #2606/#2607 merged. Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check ~23:15Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
+  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). 23:16Z checkpoint: both peers idle on background watchers (peer 1: A6b i9 evidence; peer 2: #2615 rust in progress). Observation: #2592 head 71241b0 preview job failed 22:54Z after peer 1 went idle (Pages preview not served within 20 min; infra, not code) so #2592 validation=failure; left to the peers. Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check ~23:22Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T22:18:50Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T23:09:58Z"
+  "updated_at": "2026-12-06T23:17:05Z"
 }
