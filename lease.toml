@@ -1,0 +1,14 @@
+id = "decoder-composition--primary-index-transport-property"
+holder = "claude-code"
+instance = "85cfe27973658a9d"
+session = "bea2d9a1eaee"
+claimed_at = "2026-12-06T18:23:26+00:00"
+expires = "2026-12-07T00:23:26+00:00"
+owned_paths = ["research/composition-probes/primary-index-transport-property/"]
+mechanisms = ["derived-column-primary-index-oracle"]
+programmes = ["decoder-composition"]
+question = "Does a derived-column decode reproduce libbzip2 output (or its exact malformed-input rejection) for every column, every derived context and every origPtr, including periodic blocks and the real encoder copy choice? Deliver a committed property test against the libbzip2 oracle that any derived path must pass before entering src/."
+draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md@617ee6b2dfeacc3ef952c96c6fbe51e64243af76"]
+checkpoint = "research/primary-index-transport-property"
+base = "617ee6b2dfeacc3ef952c96c6fbe51e64243af76"
+released = false
