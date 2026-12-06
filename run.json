@@ -5,11 +5,11 @@
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "22:30Z checkpoint: peer running (2x2 lease held, recipe registration in progress). Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:36Z; deadline 2026-12-07T00:12:34Z; no refill.",
+  "reason": "22:36Z checkpoint: peer running (local correctness smoke of the crossing arms before recipe registration). Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:42Z; deadline 2026-12-07T00:12:34Z; no refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-06T22:30:41Z"
+  "updated_at": "2026-12-06T22:36:42Z"
 }
