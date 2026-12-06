@@ -160,3 +160,6 @@ Home programmes: `fascicle-inventory`, `reproduce-and-verify`, `open-questions`.
 - Code-only RLE constructor is STOP.
 - Unchecked wavelet-matrix rank/select fails the routing gate.
 - VM wall timing for the U10 attribution is VOID; the instruction-count attribution stands.
+- Depth-one storage (lead 5) is priced: the all-letter pair is 2.4 n bytes, dominated by `L`; one
+  letter's column beats per-context routing tables only at 16 contexts
+  ([receipt](../../../frontier/atlas/products/2026-12-06-depth-one-interval-tree-storage.md)).
