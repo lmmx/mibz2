@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custodian": "424023fb15a41b3b",
   "custody_deadline": "2026-12-06T17:15:19Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 18 (shared soft preference: complete the lifecycle of existing substantive work). Requested 18, started 2, start refused 4 (archived unstarted), not attempted 12 (incident 2026-12-06T151700Z-32ff08.md). 15:29Z checkpoint: peer 1 running; peer 2 completed and archived earlier. Native archives=5; verified terminal retirements=0; outstanding custody=1. Custody deadline 2026-12-06T17:15Z. No refill or successor.",
+  "reason": "Preference swarm, owner bound 18 (shared soft preference: complete the lifecycle of existing substantive work). Requested 18, started 2, start refused 4 (archived unstarted), not attempted 12 (incident 2026-12-06T151700Z-32ff08.md). Peer 2: session-start-refused incident review receipts. Peer 1: independent safety review of #2482 at 801d0878 (no blocking finding; integration refused by take-review on a post-merge deploy request, incident 2026-12-06T152942Z-6421ae), #2253 not taken (live reservation), 19 incident review receipts. Both completed with no holds and unpushed_work false; archived. Native archives=6; verified terminal retirements=0; outstanding custody=0. No refill or successor.",
   "requested": 18,
   "started": 2,
   "started_at": "2026-12-06T15:15:19Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T15:29:39Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T15:35:51Z"
 }
