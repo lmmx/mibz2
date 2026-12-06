@@ -9,5 +9,5 @@ mechanisms = ["depth-one-interval-tree-storage"]
 programmes = ["permutation-product-discovery"]
 question = "Priced on held-out Wikidata blocks: do depth-one derived columns plus the context interval tree, as a stored representation, beat per-context routing tables in bytes, and what does on-demand reconstruction of a deeper column (depth 2-3) cost against reading a stored routing table?"
 base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
-released = false
+released = true
 checkpoint = "claude/depth-one-storage-pricing"
