@@ -24,14 +24,13 @@ ready signal, adds the queue row and reads the bundle back.
 
 ## Admission
 
-The registration's preamble asks for the claim to be admitted before the ready tag. Master holds
-12 open claims against `max_open_claims = 12`. The one stalled candidate for a slot,
-`low-thread-open-unification`, is held up by the draft-PR acquisition incident
-(`draft-pr-acquisition-deadlock`). The owner's instruction for this run named queueing #2592's
-frozen i9 recipe directly ("register and queue frozen i9 recipes ... the A6b port (#2592)"), so
-the run goes ahead under this investigation lease. Admission still gates the merge: a PASS merges
-only once the claim is `open`. The run itself changes no rule, bar or default.
+The registration's preamble requires the claim to be admitted before the ready tag. When this
+investigation began, master held 12 open claims against `max_open_claims = 12`. A peer in the same
+run freed a slot (#2607, `performance-tradeoff-pressure` -> blocked), and this session integrated
+the admission (#2606, squash `7439029f`). `a6b-overlay-dict-route-scoped-rescue` is `open` on
+master before the ready tag is set, so the preamble holds as written.
 
 ## Log
 
 - 2026-12-06: investigation acquired; recipe, BASE and source identity re-checked at the pin.
+- 2026-12-06: #2606 integrated (claim admitted, 7439029f); the peer holding the ordinary A6b claim does the readback and the merge decision.
