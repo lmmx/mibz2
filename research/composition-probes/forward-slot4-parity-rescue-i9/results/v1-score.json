@@ -1,0 +1,105 @@
+{
+ "candidates": {
+  "fs4-parity": {
+   "arm": "fs4-parity",
+   "composite": "TRANSFERS WITH A BOUNDED TEXT COST",
+   "v1": {
+    "text/1": "no harm",
+    "text/4": "HARM bounded below 2%",
+    "wikidata/4": "GAIN"
+   }
+  },
+  "fs4-parity-floor": {
+   "arm": "fs4-parity-floor",
+   "composite": "TRANSFERS on the original screen's terms",
+   "v1": {
+    "text/1": "no harm",
+    "text/4": "no harm",
+    "wikidata/4": "GAIN"
+   }
+  }
+ },
+ "cells": {
+  "text/1": {
+   "aa": [
+    1.004659699222559,
+    0.9947029985875614,
+    1.014716063664417
+   ],
+   "corpus": "text",
+   "fs4-parity": {
+    "rss": 1.0,
+    "wall": [
+     1.0089387732044899,
+     0.9986130821808686,
+     1.0193712322016315
+    ]
+   },
+   "fs4-parity-floor": {
+    "rss": 0.9925925925925926,
+    "wall": [
+     1.0017831417254202,
+     0.9910870144042911,
+     1.0125947050657955
+    ]
+   },
+   "rounds": 150,
+   "threads": 1,
+   "valid": true
+  },
+  "text/4": {
+   "aa": [
+    1.0022523587881502,
+    0.9965013646404831,
+    1.0080365429893987
+   ],
+   "corpus": "text",
+   "fs4-parity": {
+    "rss": 1.0015751500800216,
+    "wall": [
+     1.0069471490790278,
+     1.0012991636606654,
+     1.0126269928474654
+    ]
+   },
+   "fs4-parity-floor": {
+    "rss": 1.0,
+    "wall": [
+     1.0039287876125869,
+     0.9980368804639275,
+     1.0098554776139925
+    ]
+   },
+   "rounds": 150,
+   "threads": 4,
+   "valid": true
+  },
+  "wikidata/4": {
+   "aa": [
+    1.012898880386445,
+    0.9902439599160877,
+    1.0360721028533744
+   ],
+   "corpus": "wikidata",
+   "fs4-parity": {
+    "rss": 1.0044247787610618,
+    "wall": [
+     0.9385842302439368,
+     0.9142846665638135,
+     0.9635296199087213
+    ]
+   },
+   "fs4-parity-floor": {
+    "rss": 1.0044247787610618,
+    "wall": [
+     0.9219973070568088,
+     0.8996499288699107,
+     0.9448997959548874
+    ]
+   },
+   "rounds": 120,
+   "threads": 4,
+   "valid": true
+  }
+ }
+}

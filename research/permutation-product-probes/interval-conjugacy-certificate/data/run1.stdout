@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "labelled_queries": 44868,
+    "malformed_rejections": 37,
+    "multicycle_rejections": 5319,
+    "nonunit_rotations": 3043,
+    "permutations": 6313,
+    "power_queries": 78519,
+    "rank_phases": 11217,
+    "rejected_bad_candidates": 132,
+    "single_cycles": 994,
+    "structured_cases": 100
+  },
+  "failures": 0,
+  "huge": {
+    "chains": 3,
+    "endpoint_queries": 3,
+    "input_bands": 6,
+    "n": 1000000000001,
+    "nonunit_rotation_required_chains": 1000000000001,
+    "transported_label_pieces": 3
+  },
+  "seed": 202612025,
+  "source_sha256": {
+    "INVESTIGATION.md": "49a250ba6fdcf6beefba1804b36c1488430b6aa70002e2c495e599a9da50e69f",
+    "check.py": "cb95ba11a88078abb80e687d90ee7d1406ca11499945be58e877ed1ea231694d",
+    "conjugacy.py": "6472e9c1a882ee8c9143319c2d324e2cfd0d8c275cc257611977c89a2478593b"
+  }
+}

@@ -1,0 +1,19 @@
+synthetic exactness: 405/405 PASS (15 fixtures x 27 arms; Inside=8, OutsideMeeting=6, OutsideDisjoint=1)
+[stress] random bijections: 500 trials x 4 ff1 policies + d1 bitset (2000 checks) PASS
+[stage-a1] 116 held-out blocks: k=2831933, r_D=741399, B_d1=984452 (1.3278x r_D), B_p64=991409 (1.3372x r_D), packed_B=11328176, 0.75x_gate=8496132
+[stage-a1] policy                  B_ff1    B/r_D    B_max  routing_B   x_pack     splits       pops   zcasc%   walk_ff0/ff1
+[stage-a1] ff1_left              1200870  1.6197x    17725    9612992  0.8486x     459471    1980478   57.12%  71.44%/28.56%
+[stage-a1] ff1_minc              1187084  1.6011x    17730    9502704  0.8389x     445685    1928584   58.35%  71.36%/28.64%
+[stage-a1] ff1_slack             1098740  1.4820x    16348    8795952  0.7765x     357341    1683603   63.70%  69.84%/30.16%
+[stage-a1] ff1_d1_then_slack     1039000  1.4014x    15912    8318032  0.7343x     297601    2519467   43.61%  68.49%/31.51%
+[stage-a2] selected smallest-B ff<=1 policy: ff1_d1_then_slack (B=1039000, 1.4014x r_D, routing_B=8318032 = 0.7343x packed)
+[wikidata] full decode exactness: 812/812 PASS (116 blocks x 7 arms)
+[wikidata] start timing (build=baseline, 7 arms, 116 blocks, 104398845 B, 7 repeats), loadavg: 3.22 3.13 2.28 3/81 101760
+[wikidata] repeat 1/7 done, loadavg: 3.22 3.13 2.28 3/81 101760
+[wikidata] repeat 2/7 done, loadavg: 3.22 3.13 2.28 3/81 101760
+[wikidata] repeat 3/7 done, loadavg: 3.22 3.13 2.28 3/81 101760
+[wikidata] repeat 4/7 done, loadavg: 3.28 3.14 2.29 3/81 101820
+[wikidata] repeat 5/7 done, loadavg: 3.28 3.14 2.29 3/81 101820
+[wikidata] repeat 6/7 done, loadavg: 3.28 3.14 2.29 3/81 101831
+[wikidata] repeat 7/7 done, loadavg: 3.28 3.14 2.29 3/81 101831
+[wikidata] validity (packed_edges): warm_spread=2.2931 (22.423..51.419, valid=false), cold_spread=2.1501 (36.136..77.695, valid=false)

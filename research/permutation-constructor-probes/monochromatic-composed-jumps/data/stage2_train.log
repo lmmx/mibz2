@@ -1,0 +1,29 @@
+=== Stage 2 Census Summary (split=train, 117 blocks, N=105298817) ===
+Exactness: PASS (117/117 blocks byte-identical to walk; all jump arms exact)
+Basics: r=7632909 r_w2=2084954 (27.32% r) k=2866668 r_d_bands=748369 distinct_words=421430 dict_bytes=21138376
+Seeds: S0=7632919 step0_hits=54421 step0_dead=5962974 surv_S1=1615524 later_hits=693716 touch_stops=127
+--- CHASE ARMS (baseline C0 = 12373907, 0.1175n) ---
+  4-way move partition of C0 (12373907):
+    (a) whole-band FL-unary:         6027766 (48.71%)
+    (b) non-unary span multi>=2:     2595599 (20.98%)
+    (c) non-unary singleton s=1:     1020706 ( 8.25%)
+    (d) multi split or hit/touch:    2729836 (22.06%)
+  C1 Whole-band FL-unary: fl_unary_bands=1348663 (64.69% r_w2) max_chain=45 jumps=9456270 (0.7642x C0) build<=r_w2=2084954 total=11541224
+  C2 Pure span-deferred: group_steps=2714894 split_ops=3290428 total=6005322 (0.4853x C0)
+  C1+C2 Combined: group_steps=2106990 split_ops=3290428 total_no_build=5397418 (0.4362x C0) +build=7482372
+  C3 K=2 bounded-split: pieces=1736131 build=7955809 jumps=7023058 (0.5676x C0) total=14978867
+  C3 K=4 bounded-split: pieces=2003422 build=9590946 jumps=5831235 (0.4713x C0) total=15422181
+--- SPELLING ARMS (unshared=33175411, S0 two-ended fused=23332270) ---
+  S1 width>=2 LF-unary: unary_runs=1547371 (74.22% r_w2) plain_jumps=21630989 fused_jumps=15047695
+  S2 all-run LF-unary: unary_runs=7095318 (92.96% r) nonunary_runs=537591 (7.04% r)
+    S2 plain: jumps=16830816 (nonu=9512902) lazy_unary=7095318 rep_unary=5293629 dedup_total=21901849
+    S2 fused: jumps=10247522 (nonu=5531186) lazy_unary=6988432 rep_unary=2776842 dedup_total=15296460
+  S2_group pure (0 build): steps=24080469 splits=2564906 total=26645375
+  S2_group + S2_all plain: steps=10724476 splits=2564906 ops_no_build=13289382 (+r_build=20922291)
+  S2_group + S2_all fused: steps=10171905 splits=754782 ops_no_build=10926687 (+r_build=18559596)
+  S3 forward FL-unary: jumps=25999315 | S3_group: steps=16264741 split_ops=4563748 total=20828489
+--- COMBINATORIAL LOWER BOUNDS ---
+  distinct L-runs visited in S0: 7632909 (100.00% of r)
+  distinct F-bands visited in S3: 6957933 (91.16% of r)
+  Suffix trie T_suf(V): uncompacted=14699206 (0.1396n) compacted=596509 (1.42x |V|)
+  Prefix trie T_pre(V): uncompacted=13166227 (0.1250n) compacted=624956 (1.48x |V|)

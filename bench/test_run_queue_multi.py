@@ -100,7 +100,7 @@ class Repo:
             git(self.dev, "push", "-q", "-f", "origin", f"refs/tags/ready/{r}", env=self.env)
 
 
-class MultiRepo(unittest.TestCase):
+class ScratchRepos(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.home = self.tmp / "home"
@@ -169,6 +169,8 @@ class MultiRepo(unittest.TestCase):
     def ran(self, repo, recipe):
         return (self.state / repo.name / "workstation" / "ran" / f"{recipe}-{repo.head}").is_dir()
 
+
+class MultiRepo(ScratchRepos):
     def test_refresh_after_execution_removes_stale_work(self):
         self.a.set_queue("first", "removed", "last")
         self.a.ready("first", "removed", "last")
@@ -652,6 +654,133 @@ fi
         self.write_config(self.a.ws, self.b.ws)
         r = self.run_queue("--repo", str(self.b.ws))
         self.assertEqual(self.runs(), [("alpha", "a1"), ("beta", "b1")])
+
+
+class IdleDiagnostics(ScratchRepos):
+    """Under --wait the runner refreshes every poll; what it says must change only when the
+    queue's picture does (claim workstation-queue-idle-diagnostics)."""
+
+    def fake_clock(self, hook=None):
+        clock = self.tmp / "clock"
+        clock.write_text("0")
+        fake = self.tmp / "bin"
+        real_date = shutil.which("date")
+        (fake / "date").write_text(
+            f'#!/bin/bash\nif [[ $1 == +%s ]]; then cat {clock}; else exec {real_date} "$@"; fi\n'
+        )
+        call = f"bash {hook} $(wc -l < {self.tmp}/sleeps)\n" if hook else ""
+        (fake / "sleep").write_text(
+            f'#!/bin/bash\necho "$1" >> {self.tmp}/sleeps\n{call}'
+            f"echo $(( $(cat {clock}) + $1 )) > {clock}\n"
+        )
+        for name in ("date", "sleep"):
+            (fake / name).chmod(0o755)
+
+    def publish_receipts(self, repo, receipts):
+        """An evidence branch on repo's origin with receipts/<recipe>/<attempt>/<kind>.json."""
+        ev = self.tmp / f"{repo.name}-evidence"
+        git(self.tmp, "clone", "-q", str(repo.origin), str(ev), env=self.env)
+        git(ev, "checkout", "-q", "--orphan", "evidence", env=self.env)
+        git(ev, "rm", "-rqf", "--ignore-unmatch", ".", env=self.env)
+        for (recipe, stamp, kind), body in receipts.items():
+            d = ev / "receipts" / recipe / f"{stamp}-{repo.head[:12]}"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / f"{kind}.json").write_text(json.dumps(body) + "\n")
+        git(ev, "add", "-A", env=self.env)
+        git(ev, "commit", "-qm", "receipts", env=self.env)
+        git(ev, "push", "-q", "origin", "evidence", env=self.env)
+
+    def test_terminal_entry_reported_once_across_idle_polls(self):
+        self.fake_clock()
+        self.a.set_queue("done1")
+        self.a.ready("done1")
+        first = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(self.runs(), [("alpha", "done1")], first.stdout)
+        r = self.run_queue("--repo", str(self.a.ws), "--wait", "0.05")  # four 60 s polls
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertGreaterEqual(len((self.tmp / "sleeps").read_text().split()), 3)
+        self.assertEqual(self.runs(), [("alpha", "done1")])
+        lines = [x for x in r.stdout.splitlines() if "done1@" in x]
+        self.assertEqual(len(lines), 1, r.stdout)
+        self.assertIn("attempted on this machine with no published receipt", lines[0])
+        idle = [x for x in r.stdout.splitlines() if "idle, nothing runnable" in x]
+        self.assertEqual(len(idle), 1, r.stdout)
+        self.assertIn("1 local unpublished", idle[0])
+
+    def test_unchanged_idle_summary_repeats_only_at_the_heartbeat(self):
+        self.fake_clock()
+        self.a.set_queue("waiting")
+        r = self.run_queue("--repo", str(self.a.ws), "--wait", "0.1", RUN_QUEUE_HEARTBEAT="180")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        idle = [x for x in r.stdout.splitlines() if "idle, nothing runnable" in x]
+        # 360 s of polls: the first summary, then one per 180 s heartbeat
+        self.assertEqual(len(idle), 3, r.stdout)
+        self.assertTrue(all("1 not ready" in x for x in idle), idle)
+
+    def test_remote_attempts_classified_by_their_receipts(self):
+        self.a.set_queue("ev", "fl", "up", "ue", "fresh")
+        self.a.ready("ev", "fl", "up", "ue", "fresh")
+        pin = self.a.head
+        started = lambda r: {"event": "started", "recipe": r, "pin": pin}  # noqa: E731
+        self.publish_receipts(
+            self.a,
+            {
+                ("ev", "20261201T000000Z", "started"): started("ev"),
+                ("ev", "20261201T000000Z", "evidence"): {"event": "evidence"},
+                ("ev", "20261201T000000Z", "ended"): {"event": "ended", "exit": 0},
+                ("fl", "20261201T000000Z", "started"): started("fl"),
+                ("fl", "20261201T000000Z", "ended"): {"event": "ended", "exit": 3},
+                ("up", "20261201T000000Z", "started"): started("up"),
+                ("up", "20261201T000000Z", "ended"): {"event": "ended", "exit": 0},
+                ("ue", "20261201T000000Z", "started"): started("ue"),
+            },
+        )
+        r = self.run_queue("--repo", str(self.a.ws))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "fresh")])
+        out = r.stdout
+        self.assertIn(f"ev@{pin[:12]} completed: evidence published (receipts/ev/", out)
+        self.assertIn(f"fl@{pin[:12]} attempted remotely and failed (exit 3)", out)
+        self.assertIn(f"up@{pin[:12]} attempted remotely, ended 0 with no evidence receipt", out)
+        self.assertIn(f"ue@{pin[:12]} attempted remotely with no ended receipt", out)
+
+    def test_hold_lift_and_completion_reported_at_each_change(self):
+        hook = self.tmp / "lift.sh"
+        hook.write_text(
+            f"if [[ $1 == 1 ]]; then cd {self.a.dev} && git tag -d hold/h1 >/dev/null "
+            "&& git push -q origin :refs/tags/hold/h1; fi\n"
+        )
+        self.fake_clock(hook)
+        self.a.set_queue("h1")
+        self.a.ready("h1")
+        git(self.a.dev, "tag", "hold/h1", env=self.env)
+        git(self.a.dev, "push", "-q", "origin", "refs/tags/hold/h1", env=self.env)
+        r = self.run_queue("--repo", str(self.a.ws), "--wait", "0.05")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "h1")], r.stdout)
+        out = r.stdout.splitlines()
+        self.assertTrue(any("idle, nothing runnable: [alpha] 1 held" in x for x in out), r.stdout)
+        self.assertIn("runnable", "\n".join(x for x in out if "h1@" in x))
+        self.assertEqual(
+            len([x for x in out if "h1@" in x and "attempted on this machine" in x]), 1, r.stdout
+        )
+
+    def test_unreadable_origin_reported_once_and_on_recovery(self):
+        moved = self.tmp / "moved.git"
+        hook = self.tmp / "break.sh"
+        hook.write_text(
+            f"[[ $1 == 1 ]] && mv {self.a.origin} {moved}\n"
+            f"[[ $1 == 4 ]] && mv {moved} {self.a.origin}\ntrue\n"
+        )
+        self.fake_clock(hook)
+        self.a.set_queue("idle1")
+        r = self.run_queue("--repo", str(self.a.ws), "--wait", "0.1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        out = r.stdout
+        self.assertEqual(out.count("left out until it can be read"), 1, out)
+        self.assertEqual(out.count("readable again"), 1, out)
+        self.assertIn("unreadable (could not fetch master: fatal:", out)
+        self.assertNotIn("Could not read from remote repository", out)  # git's own lines, once only
 
 
 if __name__ == "__main__":
