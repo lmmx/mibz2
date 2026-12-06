@@ -5,11 +5,11 @@
   "custodian": "799bfef76589b73e",
   "custody_deadline": "2026-12-06T23:56:27Z",
   "mode": "swarm",
-  "reason": "23:15Z checkpoint: peer idle awaiting own CI for PR #2616 (build check failed, miri in progress; peer-owned). Census #2599 merged. unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:21Z; deadline 23:56:27Z.",
+  "reason": "23:21Z checkpoint: peer idle with its own background CI wait on PR #2616 (build check failed, miri running; peer-owned, it will be woken). Census #2599 merged; idea claim interval-cut-residual-builder recorded by peer. unpushed_work false; peer lease live. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:27Z; deadline 23:56:27Z.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T21:56:27Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T23:15:41Z"
+  "updated_at": "2026-12-06T23:21:50Z"
 }
