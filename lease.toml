@@ -1,14 +1,14 @@
-id = "permutation-product-discovery--dense-corpora-composition-tree-census"
+id = "permutation-product-discovery--dense-composition-tree-census"
 holder = "antigravity"
-instance = "6179f11fdee913b4"
-session = "73e0945754a3"
-claimed_at = "2026-12-06T18:33:35+00:00"
-expires = "2026-12-06T22:33:35+00:00"
-owned_paths = ["research/permutation-product-probes/dense-corpora-composition-tree-census/"]
-mechanisms = ["composition-tree-branch-context-census"]
+instance = "a45b7665ecff0c9e"
+session = "a32f7c3d2b1b"
+claimed_at = "2026-12-06T18:33:47+00:00"
+expires = "2026-12-06T22:33:47+00:00"
+owned_paths = ["research/permutation-product-probes/dense-composition-tree-census/", "frontier/atlas/products/2026-12-06-dense-composition-tree-census.md"]
+mechanisms = ["composition-tree-context-selection-census"]
 programmes = ["permutation-product-discovery"]
-question = "On dense non-Open corpora (docs_md prose, src_rs code, repo_json JSON, plus Wikidata low-r/n reference), does choosing derived-BWT contexts through the composition tree (longer, rarer contexts at right-special branch points and prefix-free branch-point antichains) move the run-density / transcript-wall compactness boundary (U_1/n <= 25%, total_B/n <= 0.60, derived-column r_D/k) relative to single-interval top_kgram (k=1..4)? Census only, before any timing."
-draws_on = ["frontier/atlas/products/2026-12-01-kgram-flat-frontier.md@274c04edc81952b17233606294ca9c93e06a0179", "frontier/atlas/products/2026-12-06-derived-column-routing.md@274c04edc81952b17233606294ca9c93e06a0179", "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md@274c04edc81952b17233606294ca9c93e06a0179"]
-checkpoint = "research/dense-corpora-composition-tree-census"
+question = "Dense corpora census (no timing): on prose (docs_md), code (src_rs), and JSON (repo_json) alongside Wikidata controls, does choosing contexts through the derived-BWT composition tree (longer, rarer contexts at branch points, single-context and prefix-free branch-union sections) move the run-density failure boundary of derived-column routing and k-gram return maps (U_1/n, total bytes/n, r_D/k, σ_D/k, mean return length)?"
+draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md@274c04edc81952b17233606294ca9c93e06a0179", "docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md@274c04edc81952b17233606294ca9c93e06a0179", "frontier/atlas/products/2026-12-06-derived-column-routing.md@274c04edc81952b17233606294ca9c93e06a0179"]
+checkpoint = "exp/dense-composition-tree-census"
 base = "274c04edc81952b17233606294ca9c93e06a0179"
 released = false
