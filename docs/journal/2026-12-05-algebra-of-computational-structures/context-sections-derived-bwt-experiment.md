@@ -94,17 +94,26 @@ Overlapping occurrences are handled by the stopping test. The nodes form the
 ### 2.1 Accounting identity
 
 Each row is filtered once per byte of its return word, and the return words
-of one cycle concatenate to the whole text. Hence
+of a cycle concatenate to that whole cycle. Hence
 
-> **total row-filter operations = n** for any `w` occurring on the cycle.
+> **total row-filter operations = total length of the LF cycles that meet
+> the section.**
 
-Checked on 800 random texts with no exceptions. The constructor therefore
-never does fewer element operations than a full walk. What it can change is
-their **form**: `n` dependent random reads become `n` streaming, order-preserving
-filter operations over contiguous ranges, plus `O(σ · nodes)` independent rank
-queries, with dependent depth equal to the longest return word. The
-performance question is whether that change of form, and word-parallel
-filtering, pays for the rank queries and writes.
+For a single-cycle column this is `n`. Checked on 800 random primitive texts
+with no exceptions. The constructor therefore never does fewer element
+operations than a full walk of the cycles it touches. What it can change is
+their **form**: dependent random reads become streaming, order-preserving
+filter operations over contiguous ranges, plus `O(σ · nodes)` independent
+rank queries, with dependent depth equal to the longest return word.
+
+The win to look for is therefore **the same logical row work, paid for with
+fewer dependent memory reads** — not fewer LF steps discovered. The
+group-survival curve (§3.3) says whether that is plausible before any timing
+is interpreted.
+
+The identity is per section. Several context tables each pay for every row
+of the cycles they meet, even where the decoder can skip those rows only
+once.
 
 ### 2.2 What decoding then costs
 
@@ -148,6 +157,11 @@ occurrence count `k` lies between `n/4096` and `n/4`, ranked by Open
 residual work inside excursions between its occurrences. Evaluate the top
 32 per block. Report (a) the result of a selection rule fixed on training
 blocks and (b) the oracle-best `w` per block, labelled as an upper bound.
+
+Report the **best single section first**. Any combination of sections is
+charged the full construction of every table in it, and credited only for
+the **distinct** Open work it replaces: rows skipped by two sections count
+once.
 Credit nothing that short-period repeat handling or affine-repeat
 absorption already captures.
 
@@ -173,7 +187,7 @@ Build each surviving section's derived table with the constructor of §2.
 Record per section:
 
 - trie nodes, rank queries, bytes written;
-- **group survival curve**: fraction of the `n` row filters performed in
+- **group survival curve**: fraction of the row filters (§2.1) performed in
   groups of size ≥ 8, ≥ 64, ≥ 512 before branches reach singletons;
 - filter throughput achieved (scalar vs word-parallel);
 - dependent depth of construction (longest return word on the path).
@@ -193,7 +207,13 @@ constructor for this data. If the group survival curve shows most filters
 happening in singleton groups, record that the data fragments and stop
 regardless of timing.
 
-### 3.4 Stage 3 — only if Stage 2 survives
+### 3.4 Order of work
+
+Run Stage 1 first. Do not widen the theory (multi-cycle statement, nested
+sections) or build the paid constructor until Stage 1 shows Open work worth
+replacing. A Stage 1 loss ends the experiment.
+
+### 3.5 Stage 3 — only if Stage 2 survives
 
 Nested induction on the derived column (sections of `D`), and multiple
 disjoint sections per block. Not specified until Stage 2 has a survivor.
