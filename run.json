@@ -5,11 +5,11 @@
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "16:28Z: peer 1 completed (PR #2544 merged, derived-BWT post; hold derived-bwt-routing released=true on origin; unpushed_work false) and natively archived. Peer 2 idle awaiting CI on #2543 head 18cb80b1. Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check armed; custody deadline 17:16Z.",
+  "reason": "16:38Z: peer 2 idle awaiting CI on its follow-up PR #2564 (#2543 closed unmerged by its author); unpushed_work false; not terminal. Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check armed; custody deadline 17:16Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T15:15:50Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-06T16:27:54Z"
+  "updated_at": "2026-12-06T16:38:49Z"
 }
