@@ -97,3 +97,73 @@ still executed honestly under `registration.md`'s validity rule and never rescue
    VOID; Part B baseline + native + retry if VOID) and report every cell's exact validity (`VALID`
    or `VOID`) transparently. Callgrind instruction/cache counts provide exact mechanistic attribution
    only; wall-time decision rules (`A-G1`, `A-G2`, `B-NET`) require valid wall-time cells.
+
+## 7. Addendum A note on callgrind runs
+
+Both attempted `valgrind --tool=callgrind` runs (Part B with `--cache-sim=yes` and Part A with
+`--cache-sim=no`) exceeded the 10-minute command timeout under Valgrind JIT on the full 431-block
+bzip2 scan / 116-block held-out decode. Meanwhile the competing sibling processes exited (`19:21Z`
+and `19:35Z`), freeing the 2-vCPU VM for clean idle wall-time measurements (`loadavg 1.0–1.9`),
+which delivered **3 / 4 VALID cells on Part A** and **4 / 4 VALID cells on Part B** directly under
+the frozen `registration.md` protocol.
+
+## 8. Stage A2 — Part A prebuilt consumer timing (`data/part_a_{baseline,native}_*`)
+
+Exactness: `812/812` held-out decodes PASS (116 blocks × 7 arms, `0xA5` poison prefill).
+Selected `ff ≤ 1` policy: `ff1_d1_then_slack` (`1,039,000` bands = `1.4014× r_D`, `B_max = 15,912`,
+`8,318,032 B = 0.7343× packed_edges`, **A-BYTE PASS**).
+
+Validity (`packed_edges` max/min `≤ 1.25`):
+- **Baseline retry (`data/part_a_baseline_*`):** warm `1.1540` (**VALID**), cold `1.0975` (**VALID**).
+  (Run 1 retained in `data/part_a_baseline_run1_void_*`, VOID under `loadavg 3.28`.)
+- **Native run 1 (`data/part_a_native_run1_void_*`):** cold `1.0656` (**VALID**), warm `1.5123` (VOID,
+  single repeat-6 transient wakeup).
+- **Native retry (`data/part_a_native_*`):** warm `1.7779` (VOID), cold `2.0321` (VOID; sibling
+  process woke at `19:22Z`, `loadavg 2.47`). No further retry (frozen cap: 1 retry per build).
+
+| Arm | Routing B (`× packed`) | Base warm VALID (`×p` / `×p64`) | Base cold VALID (`×p` / `×p64`) | Nat cold VALID r1 (`×p` / `×p64`) | Nat warm VOID r1 (desc.) |
+|---|---:|---:|---:|---:|---:|
+| `packed_edges` | `11,328,176` (`1.0000×`) | `23.513` (`1.0000×`) | `36.795` (`1.0000×`) | `36.333` (`1.0000×`) | `21.563` (`1.0000×`) |
+| `derived_select_rle_u8` | `5,847,585` (`0.5162×`) | `27.733` (`1.1795×` / `1.0665×`) | `38.040` (`1.0338×` / `0.9762×`) | `36.296` (`0.9990×` / `0.9990×`) | `26.322` (`1.2207×`) |
+| `move_d1_p64` | `7,937,304` (`0.7007×`) | `26.004` (`1.1059×` / `1.0000×`) | `38.968` (`1.0590×` / `1.0000×`) | `36.332` (`1.0000×` / `1.0000×`) | `24.503` (`1.1363×`) |
+| `move_d1_p64src` | `7,937,304` (`0.7007×`) | `27.185` (`1.1562×` / `1.0455×`) | `38.653` (`1.0505×` / `0.9919×`) | `37.991` (`1.0456×` / `1.0457×`) | `25.546` (`1.1847×`) |
+| `move_ff1_dst` | `8,318,032` (`0.7343×`) | `22.819` (`0.9705×` / `0.8775×`) | `34.031` (`0.9249×` / `0.8733×`) | `34.612` (`0.9526×` / `0.9527×`) | `22.272` (`1.0329×`) |
+| `move_ff1_src` | `8,318,032` (`0.7343×`) | `23.754` (`1.0103×` / `0.9135×`) | `35.903` (`0.9757×` / `0.9214×`) | `34.528` (`0.9503×` / `0.9504×`) | `22.831` (`1.0588×`) |
+| **`move_ff1_struct_src`** | **`8,318,032` (`0.7343×`)** | **`21.205` (`0.9018×` / `0.8155×`)** | **`30.057` (`0.8169×` / `0.7713×`)** | **`30.363` (`0.8357×` / `0.8357×`)** | `21.817` (`1.0118×`) |
+
+Paired ratios for `move_ff1_struct_src` on all 3 valid cells:
+- Baseline warm: `0.8800× packed_edges` (strictly disjoint `[20.586..21.479]` vs `[22.083..25.482]`), `0.8229× move_d1_p64`.
+- Baseline cold: `0.8161× packed_edges` (strictly disjoint `[28.914..33.067]` vs `[36.257..39.794]`), `0.7559× move_d1_p64`.
+- Native cold (run 1): `0.8390× packed_edges` (strictly disjoint `[29.963..34.434]` vs `[35.557..37.888]`), `0.8357× move_d1_p64`.
+
+**Part A Verdicts (frozen rules):**
+- **A-BYTE: PASS** (`ff1_d1_then_slack`, `0.7343× ≤ 0.75×`, `B_max = 15,912 < 65,536`).
+- **A-G1: PASS on all 3 valid cells** (`move_ff1_struct_src`: `0.9018×` base warm, `0.8169×` base cold, `0.8357×` nat cold; `move_ff1_dst` also passes all 3 valid cells; caveat: native warm VOID ×2 under shared-VM contention, descriptive run 1 `1.0118×`).
+- **A-G2: PASS on all 3 valid cells** (`move_ff1_struct_src` paired vs `p64`: `0.8229×` base warm, `0.7559×` base cold, `0.8357×` nat cold).
+
+## 9. Stage B2 — Part B paid `v4e` balancing timing (`data/part_b_{baseline,native}_*`)
+
+Validity (`ctrl_open_fwd_4lane` `C+E` spread `≤ 1.25`): **4 / 4 VALID**
+- Baseline: warm `1.0929` (VALID), cold (`EVICT64`) `1.0287` (VALID).
+- Native: warm `1.0432` (VALID), cold (`EVICT64`) `1.0266` (VALID).
+
+Idle-VM sub-phase pricing (`data/part_b_{baseline,native}_phase_census.tsv`, 116 held-out blocks):
+- `v4e_move_d1_btree`: `balance + pack` = `482.95 + 56.46 = 539.41 ms` (base) / `479.25 + 53.14 = 532.39 ms` (native) — `~97–103%` of `v4e_bands_rle_u8`'s entire `C`.
+- `v4e_move_d1_bitset`: `balance + pack` = `31.90 + 16.45 = 48.35 ms` (base) / `30.20 + 14.11 = 44.31 ms` (native) — **`11.2–12.0×` faster than `BTreeMap`**, `~8.7%` of `v4e` `C`, `+1,361 KiB/blk` isolated scratch.
+- `v4e_move_ff1_bitset`: `balance + pack` = `46.97 + 14.59 = 61.55 ms` (base) / `44.12 + 15.31 = 59.43 ms` (native) — `~11.0%` of `v4e` `C`, `+1,443 KiB/blk` isolated scratch.
+
+Same-run 7-repeat medians (`C` / `E` / `C+E` ms, 4/4 VALID cells):
+
+| Arm | Base Warm `C / E / C+E` | Base Cold `C / E / C+E` | Nat Warm `C / E / C+E` | Nat Cold `C / E / C+E` | `C+E / v4e_rle` |
+|---|---:|---:|---:|---:|---:|
+| `ctrl_open_fwd_4lane` | `146.2 / 111.2 / 257.4` | `140.3 / 108.3 / 248.9` | `147.9 / 113.6 / 261.5` | `147.1 / 111.8 / 258.9` | — |
+| `v4d_endpoint_direct7` | `509.7 / 25.0 / 534.2` | `495.6 / 24.4 / 520.3` | `517.1 / 24.8 / 542.0` | `504.8 / 24.2 / 529.2` | `0.95–0.98×` |
+| `v4e_bands_rle_u8` | `530.5 / 30.9 / 561.3` | `510.0 / 29.6 / 539.6` | `524.9 / 28.6 / 553.4` | `516.7 / 28.3 / 545.1` | `1.000×` |
+| `v4e_move_d1_btree` | `1096.1 / 33.5 / 1129.7` | `1040.3 / 31.0 / 1071.3` | `1089.0 / 32.5 / 1121.5` | `1045.1 / 30.1 / 1075.1` | `1.97–2.03×` |
+| `v4e_move_d1_bitset` | `566.7 / 30.3 / 596.7` | `550.0 / 29.4 / 579.2` | `560.1 / 29.4 / 589.1` | `547.0 / 28.9 / 575.8` | `1.056–1.073×` |
+| `v4e_move_ff1_bitset` | `576.7 / 24.7 / 601.4` | `561.9 / 24.5 / 586.0` | `581.0 / 26.0 / 607.3` | `567.9 / 24.7 / 592.6` | `1.071–1.097×` |
+
+**Part B Verdicts (frozen rules):**
+- **B-PRICE:** Flat two-level bitset + `rank_1` packing reduces balancing inside `v4e` by `11.2–12.0×` over `BTreeMap` (`532–539 ms → 44.3–48.4 ms` for `d = 1`; `59.4–61.6 ms` for `ff1_d1_then_slack`).
+- **B-NET: FAIL** (`1.056–1.097× v4e_bands_rle_u8` across all 4 valid cells). Even though `v4e_move_ff1_bitset` saves `2.5–6.2 ms` in consumer `E` (matching `v4d`'s `24–25 ms` `E`!), the `44–62 ms` online balancing cost exceeds the one-shot `E` saving by ~`8–15×`.
+- **B-OPEN: FAIL** (`2.22–2.35× ctrl_open_fwd_4lane`; `v4e`'s STOP against Open stands untouched).
