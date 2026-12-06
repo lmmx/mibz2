@@ -129,3 +129,39 @@ on 6 December, and those are marked.
   run lengths, so it cannot determine the text.
 - **Jump tables against the walk (pointer jumping in spirit).** NSPC (#652), in producer-consumer
   cost above.
+
+## The loop that worked on 6 December (owner, 21:54)
+
+> find the angle, chisel the crack, swarm the seam, mine autonomously stigmergically until a
+> grothendieckian step change appears
+
+How each stage ran that evening:
+
+1. **Find the angle.** A fresh Pro chat was given the conditions for forming a question, not a
+   list of questions ([encounter-prompt.md](encounter-prompt.md)). It came back with
+   [the interval theorem](interval-return-words-and-occurrence-queues.md): any contiguous row
+   interval induces an ordinary BWT under uv<vu, and the retained slice of the input supplies
+   the interleaving.
+2. **Chisel the crack.** The finding was put under adversarial reading:
+   - an independent check;
+   - its scope stated (contiguous intervals; an oracle result, not a bound);
+   - kill tests and guards, including frozen selection rules, both counts reported and one
+     baseline;
+   - the prior-attempt search.
+
+   Two overreaching conclusions were withdrawn
+   ([correction](why-word-combinatorics-returned-to-rauzy-veech.md)).
+3. **Swarm the seam.** Once the crack was a bounded, checkable question, it became a lead in the
+   synthesis programme with its dependency explicit: the census chooses the cut, and the emitter
+   test prices only that cut. One peer took it, not a wave.
+4. **Mine stigmergically.** The leads, guards and corrections live in the programme claims and
+   the journal, where the next participant meets them. In parallel, the unformulated question
+   (GUIDs and the 25 ms gap) went back to Pro for the next angle.
+5. **Until a step change appears.** The turn is a change of object, not a better constructor.
+   Until one appears, the loop repeats.
+
+The failure modes seen the same evening belong to the loop as well:
+- re-deriving November's work under new names, guarded by the prior-attempt rule;
+- hardening a class-limited result into a floor;
+- launching peers on an arbitrary instance of the problem instead of the one a census would
+  choose.
