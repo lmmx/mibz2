@@ -5,11 +5,11 @@
   "custodian": "f886bdf62e74e7a7",
   "custody_deadline": "2026-12-06T13:51:51Z",
   "mode": "swarm",
-  "reason": "pref swarm 1 (owner bound 1, swarm_size 80, master fcc84e6c; shared preference: pricing the derived-column routing representation \u2014 claim derived-column-routing, frozen registration research/permutation-product-probes/derived-column-routing/registration.md) started on hosted Antigravity devbox using own-clone recipe; 1 requested, 1 started, 0 refused, no refill or successor; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1; bounded reactive join active, 0 wakeups armed",
+  "reason": "final: pref swarm 1 (owner bound 1, swarm_size 80, master fcc84e6c; shared preference: pricing the derived-column routing representation \u2014 claim derived-column-routing, frozen registration research/permutation-product-probes/derived-column-routing/registration.md) complete on hosted Antigravity devbox using own-clone recipe; 1 requested, 1 started, 0 refused, 0 blocked, 0 recovery requests, 0 incidents, no refill or successor; 1/1 independently verified (idle, depart --repo exit 0, single clean worktree, 0 stashes, 0 active clone processes, PR #2518 merged 59e7d258->3fca7872, derived-column-routing status=done, origin hold d7773b39 released=true) and individually physically retired via kill (0 active peers remain; clone retained intact on disk); native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=0; bounded reactive join closed, 0 wakeups armed",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T11:51:51Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-06T11:52:31Z"
+  "updated_at": "2026-12-06T12:37:17Z"
 }
