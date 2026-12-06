@@ -20,11 +20,11 @@
     "window": 3
   },
   "mode": "flux",
-  "reason": "charged attempt 5; admitted 1 of rate 4 this window",
+  "reason": "Window 3 (17:32Z): all 4 siblings useful (two readbacks, one incident-review PR, one re-pin); sibling 3 found no takeable claim, so sensed spare fell to about 2. Admitted 1 of rate 4 and withheld the rest so arrivals would not exceed the sensed supply. Native archives=0; verified terminal retirements=0; outstanding custody=5",
   "requested": null,
-  "started": 4,
+  "started": 5,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:32:44Z"
+  "updated_at": "2026-12-06T17:33:00Z"
 }
