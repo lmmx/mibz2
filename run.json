@@ -5,11 +5,11 @@
   "custodian": "bfc439dec677cbf0",
   "custody_deadline": "2026-12-06T17:15:50Z",
   "mode": "swarm",
-  "reason": "15:52Z: both siblings idle between turns awaiting their own PR CI watchers; not terminal, not archivable. Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check armed; custody deadline 17:16Z.",
+  "reason": "15:58Z: both siblings idle awaiting their own PR CI (#2543, #2544; CI jobs still queued/in progress). Not terminal. Native archives=0; verified terminal retirements=0; outstanding custody=2. Next check armed; custody deadline 17:16Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T15:15:50Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:52:52Z"
+  "updated_at": "2026-12-06T15:58:47Z"
 }
