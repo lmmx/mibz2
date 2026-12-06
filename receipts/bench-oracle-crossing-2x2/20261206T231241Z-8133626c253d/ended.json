@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-oracle-crossing-2x2/20261206T231241Z-8133626c253d",
+ "ended_at": "2026-12-06T23:17:58Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-2x2-20261206T231233Z.log",
+ "outcome": "passed",
+ "pin": "8133626c253d0b32cdc62bd5198ac1dad9248b5c",
+ "recipe": "bench-oracle-crossing-2x2",
+ "schema": 1,
+ "started_at": "2026-12-06T23:12:41Z"
+}
