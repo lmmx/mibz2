@@ -41,6 +41,7 @@ LEADS
    - demand-driven materialisation that builds a region only when it is consumed.
 
 The reasoning behind these leads is recorded in docs/journal/2026-12-05-algebra-of-computational-structures/, notably goal-specification-prompt-complete.md, workload-specialisation-from-a-retrieval-gist.md and the review notes there. The derived-BWT campaign's lead for this programme (the primary-index transport property test) is complete (#2583, #2590).
+Outcome (6 December, decoder-composition--information-retention-audit): the oracle 2x2's (a) code order and interior (b) segment positions exist only as results of the emitter's chase; the one already-paid source is the walk's segment order, which lets RLE1+CRC place bytes once (adaptive-limit-slab-stitch-open M2), so a crossing (b) arm points to an i9 8-worker cell of that assembly, not a (b) constructor. research/composition-probes/information-retention-audit/README.md.
 """
 why = """
 The 10 GB/s destination (frontier/CAPABILITIES.md) needs changed factorisations of compressed block to output. Several independent methods can attack the same capability at once; one domain-wide reservation turned that into a queue of one.
