@@ -11,4 +11,4 @@ question = "Acquisition by composition (derived-BWT campaign lead 4): on held-ou
 draws_on = ["frontier/atlas/products/2026-12-06-depth-one-routing-acquisition.md@48da8f28060f818f4dbb8ae2b8b991350bd623ac"]
 checkpoint = "research/derived-text-composition-acquisition"
 base = "48da8f28060f818f4dbb8ae2b8b991350bd623ac"
-released = false
+released = true
