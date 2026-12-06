@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Disposition of the not-for-merge ready-pin PR #2453 after its VOID readback (2026-12-06-openlf-rescue-i9-readback): close unmerged, preserve its branch at the pin; no new measurement."
 checkpoint = "research/openlf-rescue-i9-transfer"
 base = "811514e0b35b97acf7427398193140241b559bee"
-released = false
+released = true
