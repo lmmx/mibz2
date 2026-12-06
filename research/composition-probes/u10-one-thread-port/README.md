@@ -80,3 +80,16 @@ corpora. Only that comparison, frozen with its own independent review, can say w
   runs) and scored every panel INVALID by its A/A gate, as VM noise should. Those batches are a
   scorer check, not data. Awaiting one independent C6 review of the registration at the ready
   pin, then the ready tags and queue rows.
+
+- 2026-12-06, Stage 1b ([PROTOCOL.md](PROTOCOL.md) addendum, frozen at `eb5addce` before its
+  counts; [data/stage1b/](data/stage1b/)): `R_rec_sym_wc` (Stage 1 observation 2's rescue: blocks
+  in `OpenCells`' pre-scanned band that fail an exact copy of `within_cap` go to `Cells`) is
+  byte-exact on all three corpora but **does not qualify**: runs `Ir` 20,600,162 (1.058x
+  `ship_cells`, bar 1.005) and Wikidata 3,866,483,159 (1.0049x `R_rec_sym`, bar 1.002); text
+  396,895,946 (1.000x). **Correction to Stage 1 observation 2:** the runs block *passes*
+  `within_cap` (the copy sent it on to `OpenCells`, which scanned again: the extra 85 k
+  instructions) and is refused inside the open kernel's first pass (`try_run`'s cap), after
+  which `OpenCells` inverts it with `Segmented`. A rescue of that refusal has to live inside
+  `OpenCellsOf` (its fallback `Cells` instead of `Segmented`), a `src/open.rs` change and a
+  registration of its own. `R_rec_sym` stays the Stage 2 candidate; the panel at `d478e888`
+  is unchanged.
