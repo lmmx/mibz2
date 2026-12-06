@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "4b714b886b6b3bd2",
   "custody_deadline": "2026-12-06T16:58:24Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference under permutation-product-discovery: structural correspondence/minimality/counterexamples between v4d surviving endpoint-induction bands and derived-column runs over the top-trigram context section with primary-row handling (not Open's last-column section selection), or upstream MTF/Huffman/band supply of the first derived column or in-section cyclic orders without a full LF walk via a new information-preserving construction; coordinate with derived-column-rle-constructor evidence without duplicating it. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:58Z.",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-06T14:58:24Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T14:58:24Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-06T14:58:52Z"
 }
