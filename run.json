@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "a0951e6d3850ac8b",
   "custody_deadline": "2026-12-06T17:15:28Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound four; shared soft preference: finish and improve existing physical workstation experimental infrastructure (#2482, #2253 vs #2466, queue-sensor-missing-ready-objects, repetitive idle-queue diagnostics, stale terminal entries, exact-pin reconciliation, single-branch ready objects, durations, publication failures). All 4 initial starts refused for a limit at 15:15Z (incident 2026-12-06T151700Z-0053b0.md); at 15:34Z, with account running sessions down to about 20, each peer received its single start request and all 4 connected. Native archives=0; verified terminal retirements=0; outstanding custody=4. Custody deadline 2026-12-06T17:15Z. No refill or successor.",
+  "reason": "Preference swarm, owner bound four; shared soft preference: finish and improve existing physical workstation experimental infrastructure. All 4 initial starts refused for a limit at 15:15Z (incident 2026-12-06T151700Z-0053b0.md); single start request each at 15:34Z, all 4 started. 15:53Z: one peer natively archived after verified completion (independent #2482 safety review at 801d0878 posted, no blockers; integration refused by gate because the PR card carries owner deployment steps in needs_louis, incident 2026-12-06T152942Z-6421ae; session note #2542 merged; unpushed_work false; no live hold). Three peers active (#2540/#2548 idle-queue diagnostics, #2541/#2546 duration reconciliation, #2545 review handoffs). Native archives=1; verified terminal retirements=0; outstanding custody=3. Custody deadline 2026-12-06T17:15Z. No refill or successor.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-06T15:15:28Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-06T15:34:58Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-06T15:53:58Z"
 }
