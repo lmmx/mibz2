@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-a6b-aos6-perch/20261206T232556Z-71241b0be0e5",
+ "bundle": "a6b-aos6-perch/run-20261206T232601Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "d3c408d3aeccb95cbbfdf1c8df2c51ca3a0dff84",
+ "head": "",
+ "outcome": "STOP: rule 1: lazy/1 wall 0.9852 > 0.97; rule 1: lazy/1 wall CI upper 0.9948 >= 0.99; rule 1: mibz2/6 wall 0.9806 > 0.98; rule 1: mibz2/8 cpu 0.9861 > 0.975; rule 1: mibz2/8 cpu CI upper 1.0044 >= 0.995; rule 1: mibz2/8 wall 0.9921 > 0.985 (worker-bound); rule 2: mibz2-workers-lazy/wikidata/1 RSS GM 1.0244 > 1.02; rule 3: sentinel mibz2/runs/8 wall 1.0253 > 1.02 with CI lower 1.0078 > 1.0; rule 3: sentinel mibz2/onebyte/8 wall 1.0256 > 1.02 with CI lower 1.0020 > 1.0",
+ "repo": "lmmx/mibz2",
+ "run": "a6b-aos6-perch/run-20261206T232601Z",
+ "schema": 1,
+ "sha256": "38448d349a1032ba0828a9a1d8b84eb5327157b45fb279a12d0805eaa349ab0e",
+ "size": 423090
+}
