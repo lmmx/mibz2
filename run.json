@@ -5,11 +5,11 @@
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "19:25Z check: 2 lead-4 peers remain, idle awaiting CI on #2586 and #2589 with holds live; not terminal, nothing archived. Native archives 6; outstanding custody 2; next wakeup armed. No refill.",
+  "reason": "19:31Z check: 2 lead-4 peers remain idle awaiting the rust CI job on #2586 and #2589, holds live; nothing archived. Native archives 6; outstanding custody 2; next wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
   "unarchived": 2,
-  "updated_at": "2026-12-06T19:25:47Z"
+  "updated_at": "2026-12-06T19:31:47Z"
 }
