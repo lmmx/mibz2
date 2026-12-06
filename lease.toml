@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "For the census-chosen cut fixed:GF:1:4 only: fed the prebuilt exit-named residual and its words as an Open-format table, does the shipped slab emitter (four-lane walk, placement, mark transport, word expansion, RLE1, CRC; no free offsets) consume a block faster than on Open's own prebuilt table, and by how much (the construction budget the strip-path builder must beat)?"
 checkpoint = "research/interval-cut-emitter-consumer"
 base = "9c94128b799d2b58f5575c6b25f79417417fcca9"
-released = false
+released = true
