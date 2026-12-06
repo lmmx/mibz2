@@ -1,0 +1,1 @@
+STOP: rule 3: mibz2/runs/8 wall 1.0102 > 1.01; rule 3: mibz2/pattern/1 wall 1.0139 > 1.01; rule 3: mibz2/onebyte/8 wall 1.0106 > 1.01
