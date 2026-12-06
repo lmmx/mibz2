@@ -1,0 +1,6 @@
+# Miri: cargo +nightly miri test --test ll_reserve ensure_capacity (allocation contract only; not the AVX2 raw writes)
+test ensure_capacity_gives_absolute_floor_on_cleared_scratch ... ok
+test ensure_capacity_is_a_no_op_when_already_large ... ok
+test ensure_capacity_preserves_contents_across_generated_states ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 65.39s
+
