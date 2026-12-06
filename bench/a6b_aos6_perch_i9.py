@@ -327,8 +327,13 @@ def run_census(out: Path, base_root: Path, tmp: Path, files: dict[str, Path]) ->
     census: dict[str, Any] = {"base": BASE, "exe_sha256": file_sha256(exe), "corpora": {}}
     for corpus, path in files.items():
         tsv = out / "census" / f"{corpus}.tsv"
-        line = output(str(exe), str(path), str(tsv))
+        done = subprocess.run(
+            [str(exe), str(path), str(tsv)], capture_output=True, text=True, timeout=1800
+        )
+        line = (done.stdout + done.stderr).strip()
         m = CENSUS_LINE_RE.search(line)
+        if done.returncode != 0:
+            raise InvalidRun(f"census of {corpus} failed (exit {done.returncode}): {line!r}")
         rows = [r for r in tsv.read_text(encoding="utf-8").splitlines()[1:] if r.strip()]
         if m is None or int(m.group(2)) != len(rows):
             raise InvalidRun(f"census of {corpus} is inconsistent: {line!r}, {len(rows)} rows")
