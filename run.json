@@ -5,11 +5,11 @@
   "custodian": "b5560a84878ef05c",
   "custody_deadline": "2026-12-07T00:05:48Z",
   "mode": "swarm",
-  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first). 22:12Z checkpoint: all 8 peers running. Native archives=0; verified terminal retirements=0; outstanding custody=8. Next one-off check ~22:18Z; deadline 00:05:48Z.",
+  "reason": "pref swarm (preference: integration and incident backlog, PR obstructions first). 22:18Z checkpoint: all 8 peers running (peer-reported: #2383 merged; #2490 review, #2287, #2291 repairs and #2600 in progress). Native archives=0; verified terminal retirements=0; outstanding custody=8. Next one-off check ~22:24Z; deadline 00:05:48Z.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T22:05:48Z",
   "state": "active",
   "unarchived": 8,
-  "updated_at": "2026-12-06T22:12:50Z"
+  "updated_at": "2026-12-06T22:18:38Z"
 }
