@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-dense-anchor-crossover/20261206T165742Z-1bed2f389ab0",
+ "ended_at": "2026-12-06T17:06:35Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-dense-anchor-crossover-20261206T165736Z.log",
+ "outcome": "failed",
+ "pin": "1bed2f389ab0af1b38ea51362e5dea357ea3abb0",
+ "recipe": "bench-dense-anchor-crossover",
+ "schema": 1,
+ "started_at": "2026-12-06T16:57:42Z"
+}
