@@ -326,6 +326,7 @@ enum Arm {
     V4eBandsRleU8,
     Wf0WavefrontDirect,
     Wf1WavefrontFused,
+    Wf1bFusedBatched,
     CtrlDenseBwt,
 }
 
@@ -345,6 +346,7 @@ impl Arm {
             Arm::V4eBandsRleU8 => "v4e_bands_rle_u8",
             Arm::Wf0WavefrontDirect => "wf0_wavefront_direct",
             Arm::Wf1WavefrontFused => "wf1_wavefront_fused",
+            Arm::Wf1bFusedBatched => "wf1b_fused_batched_diag",
             Arm::CtrlDenseBwt => "ctrl_dense_bwt",
         }
     }
@@ -583,7 +585,7 @@ fn run_top3gram_arm(
             Arm::V4eBandsRleU8 => {
                 construct_v4e_bands_rle_u8(&b.records, b.n, b.p, enforce_guard, scratch, map, None)
             }
-            Arm::Wf0WavefrontDirect => wavefront::construct_wf::<false, false>(
+            Arm::Wf0WavefrontDirect => wavefront::construct_wf::<false, false, false>(
                 &b.records,
                 b.n,
                 b.p,
@@ -591,7 +593,15 @@ fn run_top3gram_arm(
                 scratch,
                 map,
             ),
-            Arm::Wf1WavefrontFused => wavefront::construct_wf::<true, false>(
+            Arm::Wf1WavefrontFused => wavefront::construct_wf::<true, false, false>(
+                &b.records,
+                b.n,
+                b.p,
+                enforce_guard,
+                scratch,
+                map,
+            ),
+            Arm::Wf1bFusedBatched => wavefront::construct_wf::<true, false, true>(
                 &b.records,
                 b.n,
                 b.p,
@@ -671,7 +681,10 @@ fn run_top3gram_arm(
 
         if matches!(
             arm,
-            Arm::V4eBandsRleU8 | Arm::Wf0WavefrontDirect | Arm::Wf1WavefrontFused
+            Arm::V4eBandsRleU8
+                | Arm::Wf0WavefrontDirect
+                | Arm::Wf1WavefrontFused
+                | Arm::Wf1bFusedBatched
         ) {
             let t_e0 = Instant::now();
             consume_rle_u8(&scratch.rle, map, out);
@@ -1597,6 +1610,7 @@ fn main() {
                     Arm::V4eBandsRleU8,
                     Arm::Wf0WavefrontDirect,
                     Arm::Wf1WavefrontFused,
+                    Arm::Wf1bFusedBatched,
                 ],
                 _ => vec![
                     Arm::CtrlOpen1L,
@@ -2225,31 +2239,39 @@ fn cmd_exactwf(path: &str) {
                 .expect("v4e");
         assert_eq!(d.declined, e.declined, "{label}: v4e decline differs");
         let rle_e: RleU8Map = scratch.rle.clone();
-        for fused in [false, true] {
-            let w = if fused {
-                wavefront::construct_wf::<true, false>(
-                    &b.records,
-                    b.n,
-                    b.p,
+        for variant in 0..3 {
+            let (rec, n, p) = (&b.records, b.n, b.p);
+            let w = match variant {
+                0 => wavefront::construct_wf::<false, false, false>(
+                    rec,
+                    n,
+                    p,
                     guard,
                     &mut scratch,
                     &mut mwf,
-                )
-            } else {
-                wavefront::construct_wf::<false, false>(
-                    &b.records,
-                    b.n,
-                    b.p,
+                ),
+                1 => wavefront::construct_wf::<true, false, false>(
+                    rec,
+                    n,
+                    p,
                     guard,
                     &mut scratch,
                     &mut mwf,
-                )
+                ),
+                _ => wavefront::construct_wf::<true, false, true>(
+                    rec,
+                    n,
+                    p,
+                    guard,
+                    &mut scratch,
+                    &mut mwf,
+                ),
             }
             .expect("wf");
-            let tag = if fused { "wf1" } else { "wf0" };
+            let tag = ["wf0", "wf1", "wf1b"][variant];
             assert_eq!(d.declined, w.declined, "{label}: {tag} decline differs");
             if w.declined {
-                if fused {
+                if variant == 1 {
                     counts[1] += 1;
                 }
                 continue;
@@ -2322,7 +2344,7 @@ fn cmd_exactwf(path: &str) {
                 let wb = span_bytes(&m4e, m4e.spans[(b2 >> 16) as usize]);
                 assert_eq!(wa, wb, "{label}: {tag} word at band {g}");
             }
-            if fused {
+            if variant == 1 {
                 counts[0] += 1;
                 counts[2] += rw.bands;
             }
@@ -2358,7 +2380,7 @@ fn cmd_exactwf(path: &str) {
         check(&format!("wikidata[{i}]"), b, false, &mut c);
     }
     println!(
-        "wikidata primary (wf0 and wf1 vs walk and v4e): exact={} declined={} bands={}",
+        "wikidata primary (wf0, wf1, wf1b vs walk and v4e): exact={} declined={} bands={}",
         c[0], c[1], c[2]
     );
 }
@@ -2372,18 +2394,43 @@ fn cmd_censuswf(path: &str, tsv: &str) {
     let mut f = File::create(tsv).expect("create census tsv");
     writeln!(
         f,
-        "block\tn\tr\tk\tseeds\thit_step0\tmoves\tdied\thits\tlevels\tb_wave\tr_D\tspell_wf0\tspell_wf1\tcopied_wf1\tstraddles\tsigma_D\tpieces"
+        "block\tn\tr\tk\tseeds\thit_step0\tmoves\tdied\thits\tlevels\tb_wave\tactivations\tr_D\tspell_wf0\tspell_wf1\tcopied_wf1\tstraddles\tsigma_D\tpieces"
     )
     .unwrap();
-    let mut tot = [0u64; 15];
+    let mut tot = [0u64; 16];
     for (i, b) in admitted[TRAIN_SPLIT_BLOCKS..].iter().enumerate() {
-        wavefront::construct_wf::<false, true>(&b.records, b.n, b.p, false, &mut scratch, &mut m)
-            .expect("wf0");
+        wavefront::construct_wf::<false, true, false>(
+            &b.records,
+            b.n,
+            b.p,
+            false,
+            &mut scratch,
+            &mut m,
+        )
+        .expect("wf0");
         let d0 = scratch.wf.last;
-        wavefront::construct_wf::<true, true>(&b.records, b.n, b.p, false, &mut scratch, &mut m)
-            .expect("wf1");
+        wavefront::construct_wf::<true, true, false>(
+            &b.records,
+            b.n,
+            b.p,
+            false,
+            &mut scratch,
+            &mut m,
+        )
+        .expect("wf1");
         let d1 = scratch.wf.last;
         assert_eq!(d0.r_d, d1.r_d);
+        wavefront::construct_wf::<true, true, true>(
+            &b.records,
+            b.n,
+            b.p,
+            false,
+            &mut scratch,
+            &mut m,
+        )
+        .expect("wf1b");
+        let db = scratch.wf.last;
+        assert_eq!((db.moves, db.b_wave, db.r_d), (d1.moves, d1.b_wave, d1.r_d));
         let k = scratch.rle.k as u64;
         let row = [
             b.n as u64,
@@ -2396,6 +2443,7 @@ fn cmd_censuswf(path: &str, tsv: &str) {
             d1.hits,
             d1.levels,
             d1.b_wave,
+            db.activations,
             d1.r_d,
             d0.spell_steps,
             d1.spell_steps,
@@ -2416,8 +2464,8 @@ fn cmd_censuswf(path: &str, tsv: &str) {
         .unwrap();
     }
     println!(
-        "heldout totals: n={} r={} k={} seeds={} hit_step0={} moves={} died={} hits={} max_levels(sum)={} b_wave={} r_D={} spell_wf0={} spell_wf1={} copied_wf1={} straddles={}",
-        tot[0], tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7], tot[8], tot[9], tot[10], tot[11], tot[12], tot[13], tot[14]
+        "heldout totals: n={} r={} k={} seeds={} hit_step0={} moves={} died={} hits={} levels(sum)={} b_wave={} activations_paid={} r_D={} spell_wf0={} spell_wf1={} copied_wf1={} straddles={}",
+        tot[0], tot[1], tot[2], tot[3], tot[4], tot[5], tot[6], tot[7], tot[8], tot[9], tot[10], tot[11], tot[12], tot[13], tot[14], tot[15]
     );
 }
 
@@ -2433,7 +2481,7 @@ fn cmd_phasewf(path: &str, repeats: usize) {
             let mut t = [0u64; 7];
             for b in &admitted[TRAIN_SPLIT_BLOCKS..] {
                 let cs = if fused {
-                    wavefront::construct_wf::<true, false>(
+                    wavefront::construct_wf::<true, false, false>(
                         &b.records,
                         b.n,
                         b.p,
@@ -2442,7 +2490,7 @@ fn cmd_phasewf(path: &str, repeats: usize) {
                         &mut m,
                     )
                 } else {
-                    wavefront::construct_wf::<false, false>(
+                    wavefront::construct_wf::<false, false, false>(
                         &b.records,
                         b.n,
                         b.p,

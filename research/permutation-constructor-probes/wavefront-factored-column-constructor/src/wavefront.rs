@@ -28,16 +28,36 @@ struct Rank {
 }
 
 impl Rank {
-    /// Builds from `count` increasing starts.
-    fn build(&mut self, nwords: usize, count: usize, start: impl Fn(usize) -> u32) {
+    fn reset(&mut self, nwords: usize) {
         self.bits.clear();
         self.bits.resize(nwords, 0);
         self.base.clear();
         self.base.resize(nwords, 0);
-        for i in 0..count {
-            let x = start(i);
-            self.bits[(x >> 6) as usize] |= 1u64 << (x & 63);
+    }
+
+    #[inline(always)]
+    fn set(&mut self, x: u32) {
+        self.bits[(x >> 6) as usize] |= 1u64 << (x & 63);
+    }
+
+    /// Smallest start strictly greater than `g` (a start at `n` must be set as a sentinel).
+    #[inline(always)]
+    fn next_start(&self, g: u32) -> u32 {
+        let mut w = (g >> 6) as usize;
+        let sh = (g & 63) + 1;
+        let mut b = if sh == 64 {
+            0
+        } else {
+            self.bits[w] & (u64::MAX << sh)
+        };
+        while b == 0 {
+            w += 1;
+            b = self.bits[w];
         }
+        ((w as u32) << 6) | b.trailing_zeros()
+    }
+
+    fn finish(&mut self) {
         let mut acc = 0u32;
         for (b, &w) in self.base.iter_mut().zip(self.bits.iter()) {
             *b = acc;
@@ -83,6 +103,7 @@ pub struct WfDetail {
     pub hits: u64,
     pub levels: u64,
     pub b_wave: u64,
+    pub activations: u64,
     pub r_d: u64,
     pub spell_steps: u64,
     pub copied: u64,
@@ -102,11 +123,13 @@ pub struct WfScratch {
     frank: Rank,
     /// Per run in `L` order: `(a_m - u_m) << 8 | byte` (24-bit signed shift).
     lrun: Vec<u32>,
-    /// Per `F`-band in `F` order: start `a` and shift `u_m - a_m` (wrapping).
-    fstart: Vec<u32>,
+    /// Per `F`-band in `F` order: shift `u_m - a_m` (wrapping).
     fshift: Vec<u32>,
     active: Vec<(u32, u32)>,
     next: Vec<(u32, u32)>,
+    /// Group ends in `active` / `next`: members of one group share an `F`-band and stay sorted.
+    groups: Vec<u32>,
+    next_groups: Vec<u32>,
     /// Per `I` offset: `t` (steps) of the seed whose hit starts an `L_D` run there, else `NO_SEED`.
     start_t: Vec<u32>,
     /// Per `I` offset: the seed's `+1` row, with `STRADDLE`.
@@ -133,8 +156,9 @@ impl WfScratch {
         self.lrank.bytes()
             + self.frank.bytes()
             + self.lrun.len() * 4
-            + (self.fstart.len() + self.fshift.len()) * 4
+            + self.fshift.len() * 4
             + (self.active.capacity() + self.next.capacity()) * 8
+            + (self.groups.capacity() + self.next_groups.capacity()) * 4
             + (self.start_t.len() + self.start_s0.len()) * 4
             + self.piece_at.len() * 12
             + self.ht.len() * 4
@@ -148,15 +172,34 @@ impl WfScratch {
     }
 }
 
+/// Appends `src` reversed, eight bytes at a time.
+#[inline(always)]
+fn reverse_into(src: &[u8], dst: &mut Vec<u8>) {
+    let n = src.len();
+    let at = dst.len();
+    dst.resize(at + n, 0);
+    let out = &mut dst[at..];
+    let mut i = 0usize;
+    while i + 8 <= n {
+        let c = &src[n - i - 8..n - i];
+        let v = u64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]).swap_bytes();
+        out[i..i + 8].copy_from_slice(&v.to_le_bytes());
+        i += 8;
+    }
+    while i < n {
+        out[i] = src[n - 1 - i];
+        i += 1;
+    }
+}
+
 #[inline(always)]
 fn hash_bytes(bytes: &[u8]) -> u64 {
     let mut h: u64 = 0x9E37_79B9_7F4A_7C15 ^ (bytes.len() as u64);
-    let mut chunks = bytes.chunks_exact(8);
-    for c in &mut chunks {
-        let v = u64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]);
+    let (chunks, rem) = bytes.as_chunks::<8>();
+    for c in chunks {
+        let v = u64::from_le_bytes(*c);
         h = (h ^ v).wrapping_mul(0xFF51_AFD7_ED55_8CCD).rotate_left(29);
     }
-    let rem = chunks.remainder();
     let mut v = 0u64;
     for (i, &b) in rem.iter().enumerate() {
         v |= u64::from(b) << (8 * i);
@@ -195,7 +238,7 @@ fn intern(ht: &mut [u32], hashes: &mut Vec<u64>, rep: &mut FlatSpanMap, w: &[u8]
     }
 }
 
-pub fn construct_wf<const FUSED: bool, const CENSUS: bool>(
+pub fn construct_wf<const FUSED: bool, const CENSUS: bool, const BATCH: bool>(
     records: &[u16],
     n: usize,
     orig_ptr: u32,
@@ -244,8 +287,8 @@ pub fn construct_wf<const FUSED: bool, const CENSUS: bool>(
     let nwords = n.div_ceil(64) + 1;
     wf.lrun.clear();
     wf.lrun.reserve(r);
-    wf.fstart.clear();
-    wf.fstart.resize(r, 0);
+    wf.lrank.reset(nwords);
+    wf.frank.reset(nwords);
     wf.fshift.clear();
     wf.fshift.resize(r, 0);
     let mut runs_of = [0u32; 256];
@@ -266,16 +309,14 @@ pub fn construct_wf<const FUSED: bool, const CENSUS: bool>(
         let a = cur[b];
         cur[b] = a + w;
         wf.lrun.push((a.wrapping_sub(u) << 8) | b as u32);
-        let f = fidx[b] as usize;
-        wf.fstart[f] = a;
-        wf.fshift[f] = u.wrapping_sub(a);
+        wf.lrank.set(u);
+        wf.frank.set(a);
+        wf.fshift[fidx[b] as usize] = u.wrapping_sub(a);
         fidx[b] += 1;
     }
-    wf.lrank.build(nwords, r, |i| run_pos[i]);
-    {
-        let fstart = &wf.fstart;
-        wf.frank.build(nwords, r, |i| fstart[i]);
-    }
+    wf.frank.set(n32);
+    wf.lrank.finish();
+    wf.frank.finish();
     let t2 = Instant::now();
     d.rank_ns = t2.duration_since(t1).as_nanos() as u64;
 
@@ -299,26 +340,127 @@ pub fn construct_wf<const FUSED: bool, const CENSUS: bool>(
         wf.band_seen.clear();
         wf.band_seen.resize(r, 0);
     }
-    // Step 0: seeds are the L-run boundary gaps u_m - 1.
+    // Step 0, inline over the seeds (the L-run boundary gaps u_m - 1, in row order): hits are
+    // recorded, cut seeds die, and only movers enter the level-1 list.
     d.seeds = r.saturating_sub(1) as u64;
+    wf.groups.clear();
+    let mut last_f = usize::MAX;
     for &u in &run_pos[1..r] {
-        wf.active.push((u - 1, u));
+        let g = u - 1;
+        let off = g.wrapping_sub(lo);
+        if off < inner {
+            start_t[(off + 1) as usize] = 0;
+            start_s0[(off + 1) as usize] = u;
+            if CENSUS {
+                d.hits += 1;
+                d.hit_step0 += 1;
+            }
+            continue;
+        }
+        if frank.is_start(u) {
+            if CENSUS {
+                d.died += 1;
+            }
+            continue;
+        }
+        let s0 = if g == lo_m1 || g == hi_m1 {
+            u | STRADDLE
+        } else {
+            u
+        };
+        let f = frank.idx(g);
+        if CENSUS {
+            d.moves += 1;
+            d.activations += 1;
+            let bs = &mut wf.band_seen[f];
+            if *bs != 1 {
+                *bs = 1;
+                d.b_wave += 1;
+            }
+        }
+        if f != last_f && !wf.active.is_empty() {
+            wf.groups.push(wf.active.len() as u32);
+        }
+        last_f = f;
+        wf.active.push((g.wrapping_add(fshift[f]), s0));
     }
-    let mut t = 0u32;
-    while !wf.active.is_empty() {
+    if !wf.active.is_empty() {
+        wf.groups.push(wf.active.len() as u32);
+    }
+    let mut t = 1u32;
+    // Levels >= 1 (M1 batching): one rank lookup per (group, F-band) activation; each member
+    // then only compares against the cached band end and adds the cached shift.
+    while BATCH && !wf.active.is_empty() {
         wf.next.clear();
-        let mut distinct = 0u64;
+        wf.next_groups.clear();
+        let mut gs = 0usize;
+        for &ge in wf.groups.iter() {
+            let ge = ge as usize;
+            let mut band_end = 0u32;
+            let mut shift = 0u32;
+            let mut cur_f = 0usize;
+            for &(g, s0) in &wf.active[gs..ge] {
+                let off = g.wrapping_sub(lo);
+                if off < inner {
+                    start_t[(off + 1) as usize] = t;
+                    start_s0[(off + 1) as usize] = s0;
+                    if CENSUS {
+                        d.hits += 1;
+                    }
+                    continue;
+                }
+                let s0 = if g == lo_m1 || g == hi_m1 {
+                    s0 | STRADDLE
+                } else {
+                    s0
+                };
+                if g >= band_end {
+                    let f = frank.idx(g);
+                    shift = fshift[f];
+                    band_end = frank.next_start(g);
+                    if wf.next_groups.last().map_or(0, |&x| x as usize) != wf.next.len() {
+                        wf.next_groups.push(wf.next.len() as u32);
+                    }
+                    cur_f = f;
+                    if CENSUS {
+                        d.activations += 1;
+                    }
+                }
+                if g + 1 >= band_end {
+                    if CENSUS {
+                        d.died += 1;
+                    }
+                    continue;
+                }
+                if CENSUS {
+                    d.moves += 1;
+                    let bs = &mut wf.band_seen[cur_f];
+                    if *bs != t + 1 {
+                        *bs = t + 1;
+                        d.b_wave += 1;
+                    }
+                }
+                wf.next.push((g.wrapping_add(shift), s0));
+            }
+            gs = ge;
+        }
+        if wf.next_groups.last().map_or(0, |&x| x as usize) != wf.next.len() {
+            wf.next_groups.push(wf.next.len() as u32);
+        }
+        std::mem::swap(&mut wf.active, &mut wf.next);
+        std::mem::swap(&mut wf.groups, &mut wf.next_groups);
+        t += 1;
+    }
+    // Unbatched levels >= 1: every member looks up its own band (no group bookkeeping).
+    while !BATCH && !wf.active.is_empty() {
+        wf.next.clear();
         for &(g, s0) in wf.active.iter() {
             let off = g.wrapping_sub(lo);
             if off < inner {
-                // Hit: an L_D run starts at I offset off + 1.
                 start_t[(off + 1) as usize] = t;
                 start_s0[(off + 1) as usize] = s0;
                 if CENSUS {
                     d.hits += 1;
-                    if t == 0 {
-                        d.hit_step0 += 1;
-                    }
                 }
                 continue;
             }
@@ -327,27 +469,23 @@ pub fn construct_wf<const FUSED: bool, const CENSUS: bool>(
             } else {
                 s0
             };
-            let g1 = g + 1;
-            if g1 >= n32 || frank.is_start(g1) {
+            if frank.is_start(g + 1) {
                 if CENSUS {
                     d.died += 1;
                 }
                 continue;
             }
             let f = frank.idx(g);
-            let sh = fshift[f];
             if CENSUS {
                 d.moves += 1;
+                d.activations += 1;
                 let bs = &mut wf.band_seen[f];
                 if *bs != t + 1 {
                     *bs = t + 1;
-                    distinct += 1;
+                    d.b_wave += 1;
                 }
             }
-            wf.next.push((g.wrapping_add(sh), s0));
-        }
-        if CENSUS {
-            d.b_wave += distinct;
+            wf.next.push((g.wrapping_add(fshift[f]), s0));
         }
         std::mem::swap(&mut wf.active, &mut wf.next);
         t += 1;
@@ -444,7 +582,7 @@ pub fn construct_wf<const FUSED: bool, const CENSUS: bool>(
         let (l, off, len, a) = wf.tails[i];
         let tail = &wf.lane_bufs[l as usize][off as usize..(off + len) as usize];
         wf.fwd.clear();
-        wf.fwd.extend(tail.iter().rev());
+        reverse_into(tail, &mut wf.fwd);
         if tcopy > 0 {
             let pl = wf.prev.len();
             assert!(
