@@ -229,19 +229,40 @@ spans and spelling; only the successor computation differs.
 
 ### 3.3 Measurements
 
-Per block and in total: structure bytes (excluding the shared spans and
-spelling); dependent loads per anchor on the chain; consumer time warm and
-evicted; exactness. Record the derived column's run count and alphabet
-size, labelled as descriptions of the band representation only (§1.3).
+Bytes are reported under two denominators, kept separate:
+
+- **Routing bytes**: everything that exists only to find the next anchor
+  and its word code. For `packed_edges` this is the fixture's `struct_B`
+  (the 4-byte `edges` plus any `extra` code array; 11,328,176 B over the
+  held-out set). For a `derived_*` arm it is the stored code column plus
+  every rank/select or bucket-lookup structure plus the primary-row
+  exception.
+- **Full footprint**: routing bytes plus the shared word dictionary (spans
+  and spelling; `dict_B` = 25,498,728 B in the fixture). This is identical
+  across arms by construction and is reported so that a routing saving is
+  not mistaken for a total one: halving routing bytes moves the full
+  footprint by about 15%.
+
+Decompose each `derived_*` arm's routing bytes into code bits per anchor,
+successor bits removed relative to the packed edge, and support bytes added,
+so that a miss can be attributed either to too small a saving or to too slow
+a successor reconstruction.
+
+Also per block and in total: dependent loads per anchor on the chain;
+consumer time warm and evicted; exactness. Record the derived column's run
+count and alphabet size, labelled as descriptions of the band
+representation only (§1.3).
 
 ### 3.4 Rules, frozen before data
 
-- **Representation pass:** a `derived_*` arm beats `packed_edges` on
-  structure bytes by at least 25% **and** stays within 1.25× of its
-  consumer time in every valid cell. Report both quantities regardless.
+- **Denominator:** the gate below is on **routing bytes** as defined in
+  §3.3. Full footprint is reported, not gated.
+- **Representation pass:** a `derived_*` arm has at least 25% fewer routing
+  bytes than `packed_edges` **and** stays within 1.25× of its consumer time
+  in every valid cell. Report both quantities regardless.
 - **Kill:** if no `derived_*` arm passes, stop. The theorem then adds no
-  representation this decoder can use; record that and do not build a
-  constructor.
+  representation this decoder can use; record which condition failed and
+  do not build a constructor.
 - **Construction (only after a pass):** register separately. The question
   is whether a code-only constructor plus one counting pass removes measured
   `v4d` phases. Charge everything, against both `v4d` and four-lane Open.
@@ -252,9 +273,12 @@ size, labelled as descriptions of the band representation only (§1.3).
   successor by select or rank adds work on the dependent chain, so the most
   likely outcome is a byte saving (the next-anchor field, about half of
   each edge) bought with a slower consumer.
-- If the slowdown is small, the byte saving matters only where the trigram
-  product's footprint is binding; the existing record already uses about
-  0.35 bytes per input byte.
+- The successor field is about 15 of each edge's 32 bits on average
+  (roughly 24,000 anchors per block), and a block's word codes need about
+  12 bits. A bit-packed code column could therefore clear the 25% routing
+  gate even after modest select support; a byte-aligned one has less room.
+- Even a passing arm moves the full footprint (0.35 bytes per input byte
+  today) by well under a fifth, because the shared dictionary dominates.
 - A constructor benefit is less likely than a byte benefit: the word codes
   are the expensive part of `v4d`'s output, and the successors come almost
   free from its band linking.
