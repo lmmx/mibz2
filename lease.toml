@@ -11,4 +11,4 @@ question = "Repair #2398 ColumnDirect allocation bound identified by #2406, kill
 draws_on = ["bb923006952dff2b007d4e68684ea830766f2f81:research/composition-probes/direct-mtf-rolling-slab-open"]
 checkpoint = "research/rolling-slab-capacity-repair"
 base = "0e790333c2f88be3c4b6e444e48f2b931bb65f4d"
-released = false
+released = true
