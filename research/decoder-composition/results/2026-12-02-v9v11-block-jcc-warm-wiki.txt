@@ -1,0 +1,13 @@
+# mode=BLOCK_LEVEL (invBWT+RLE1+CRC) cache=WARM rounds=9
+
+## corpus=wikidata decoded_bytes=209700196
+arm               cpu_med  wall_med     vs_ctrl_open [95% CI]      vs_ctrl_seg [95% CI]  overlap_vs_open
+ctrl_open          484.29    490.55   1.0000 [1.0000, 1.0000]   0.6135 [0.5823, 0.6464]          OVERLAP
+ctrl_seg           770.31    777.86   1.6300 [1.5470, 1.7175]   1.0000 [1.0000, 1.0000]  DISJOINT_SLOWER
+v9a_t2            4009.67   4109.01   8.4552 [8.0361, 8.8962]   5.1872 [5.0771, 5.2997]  DISJOINT_SLOWER
+v9a_stream_t2     3970.82   4037.36   8.3016 [8.0208, 8.5922]   5.0930 [4.7555, 5.4544]  DISJOINT_SLOWER
+v10_eager_t1      2759.87   2774.16   5.7095 [5.5717, 5.8508]   3.5028 [3.3253, 3.6897]  DISJOINT_SLOWER
+v10_lazy_t2       2658.93   2732.49   5.5529 [5.4254, 5.6835]   3.4067 [3.2522, 3.5685]  DISJOINT_SLOWER
+v10_lazy_t4       2892.37   2992.74   6.0652 [5.9183, 6.2158]   3.7210 [3.4788, 3.9801]  DISJOINT_SLOWER
+v11_nopatch_4l    3935.47   3980.58  9.2559 [7.6083, 11.2603]   5.6784 [4.6274, 6.9682]  DISJOINT_SLOWER
+v11b_4l_s7        3630.78   3802.18   8.0503 [6.9318, 9.3494]   4.9388 [4.2101, 5.7937]  DISJOINT_SLOWER

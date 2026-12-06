@@ -1,0 +1,17 @@
+claim: research-ll-reserve-overflow
+by: codex
+outcome: done
+evidence: PR #2404 repair at c652ea67, submitted head a0fedb79914fcfbfd2f709de0d4872a702ad1f4d; research/fused-scan-mtf/tests/ll_reserve.rs
+
+**Independent B5 review:** PASS for the changed capacity precondition at the four column-flush sites. The reviewer did not implement the repair; this contribution adds test coverage and this review only. Before a reserve, `len <= capacity < min_cap` proves subtraction cannot underflow. `reserve(min_cap - len)` establishes `capacity >= min_cap`; the unconditional assertion fails closed. Each site calls it before obtaining the raw pointer, writes only after checking the current length plus append against `max_len`, and does not reallocate between pointer acquisition and the loop's final `set_len`. The supplied `max_len` is the bounded bzip2 block size. Other capacity-relative reservations found in these crates feed safe `push`, `resize` or `extend_from_slice`; they do not replace these four raw-write preconditions. The old expression can under-reserve even with zero length; allocator over-allocation can sometimes mask it, so neither nonzero length nor failure on every input is part of the proof.
+
+**Verification:** Rust 1.99.1 release tests: fused-scan-mtf's six differential/adversarial/error tests pass; direct-MTF/OpenLF's nine tests pass (including real-corpus scalar/AVX2 differential and malformed error parity). The five capacity tests pass natively and under Miri nightly 2026-12-02 (rustc 1.102.0-nightly 852931e6d), with zero reported UB. Added a fixed-seed 256-case bounded fuzz sweep covering empty, carried-length, spare-capacity and growth states, checking byte preservation and an append without reallocation. Mutation replacing `min_cap - len` by `min_cap - capacity` is killed by both the original carried-length regression and the new generated-state test; restoring the repair gives 5/5 again. Clippy all-targets for fused-scan-mtf passes with warnings denied; the changed test passes rustfmt and git diff --check. Whole-crate cargo fmt --check reports pre-existing formatting in untouched research files; those files are not rewritten.
+
+**Scope:** Miri checks the changed allocation contract, not a fresh proof of all unchanged SIMD, bit-reader or endpoint code. No elapsed-time or throughput measurement was made. The independent review removes this repair's safety blocker, not any composition performance or production-admission gate. Frozen historical verdicts and #2392's secondary regressions stand.
+
+**Integration disposition:** the repair and its independent review satisfy this contribution. Exact-head CI/merge checks remain mandatory. The existing composition-i9-transfer-screen holder pins the repaired inputs and proceeds with its registered physical paired wall-time screen. Do not create a duplicate queue entry or claim a wall-time speedup from this repair.
+
+**CI scope:** production Rust, fuzz, packaging and Python inputs (`src/`, root tests/examples, Cargo files, build.rs, pyproject.toml and workflows) are byte-identical to merge base `2465796957b14b5760f12fb28982944010f1f6bd`; no production default or benchmark inputs changed. Under OPERATIONS, only applicable metadata/frontier/pre-commit checks are waited for; the research tests above directly exercise the changed crate.
+
+**Utility:** 3 | independently establishes the allocation invariant needed before the already-owned physical screen can safely use both compositions.
+**Incidents:** none

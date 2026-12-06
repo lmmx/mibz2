@@ -220,14 +220,13 @@ impl InverseBwt for Segmented {
         use crate::trace::Buffer;
         let s = &self.seg;
         let mut v = vec![Buffer::of("tt", &self.tt.0)];
-        if s.arena.capacity() > 0 {
+        if s.bufs.capacity() > 0 {
             v.push(Buffer {
                 name: "seg.bufs",
-                len: s.total_bytes(),
-                cap: s.arena.capacity(),
+                len: s.bufs.iter().map(Vec::len).sum(),
+                cap: s.bufs.iter().map(Vec::capacity).sum(),
             });
-            v.push(Buffer::of("seg.bufs.outer", &s.segs));
-            v.push(Buffer::of("seg.links", &s.links));
+            v.push(Buffer::of("seg.bufs.outer", &s.bufs));
             v.push(Buffer::of("seg.starts", &s.starts));
             v.push(Buffer::of("seg.next", &s.next));
         }
@@ -394,14 +393,13 @@ impl<const K: usize> InverseBwt for Cooperative<K> {
         use crate::trace::Buffer;
         let s = &self.seg;
         let mut v = vec![Buffer::of("tt", &self.tt.0)];
-        if s.arena.capacity() > 0 {
+        if s.bufs.capacity() > 0 {
             v.push(Buffer {
                 name: "seg.bufs",
-                len: s.total_bytes(),
-                cap: s.arena.capacity(),
+                len: s.bufs.iter().map(Vec::len).sum(),
+                cap: s.bufs.iter().map(Vec::capacity).sum(),
             });
-            v.push(Buffer::of("seg.bufs.outer", &s.segs));
-            v.push(Buffer::of("seg.links", &s.links));
+            v.push(Buffer::of("seg.bufs.outer", &s.bufs));
             v.push(Buffer::of("seg.starts", &s.starts));
             v.push(Buffer::of("seg.next", &s.next));
         }
@@ -410,33 +408,6 @@ impl<const K: usize> InverseBwt for Cooperative<K> {
         }
         v
     }
-}
-
-/// Maximum `TVector` reservation needed by any valid bzip2 block: level-9's 900,000 rows plus
-/// AVX2 `runs::fill`'s 8 slack slots (`3,600,032 B`, `3.43 MiB`).
-pub(crate) const MAX_TT_CAP: usize = 900_000 + 8;
-
-/// Reserve space for `need` entries in an empty `tt` without letting `Vec::reserve`'s
-/// geometric doubling overshoot a level-9 bzip2 block (`MAX_TT_CAP`).
-///
-/// For growing small streams (`cap > 0` and `2 * cap <= MAX_TT_CAP`), this preserves
-/// standard `2 * cap` amortized growth so rising block sizes do not reallocate repeatedly;
-/// once `2 * cap` would exceed `MAX_TT_CAP` (e.g., level-9 blocks jittering near 900,000
-/// rows or switching from `build_lf` `n` to `runs::fill_avx2` `n + 8`), capacity caps
-/// cleanly at `MAX_TT_CAP.max(need)` (`3.43 MiB`) instead of doubling to `~7.03 MiB`.
-#[inline]
-pub(crate) fn reserve_tt(tt: &mut Vec<u32>, need: usize) {
-    debug_assert!(tt.is_empty());
-    let cap = tt.capacity();
-    if cap >= need {
-        return;
-    }
-    let target = if cap == 0 {
-        need
-    } else {
-        cap.saturating_mul(2).min(MAX_TT_CAP).max(need)
-    };
-    tt.reserve_exact(target);
 }
 
 /// A block's T-vector. Built only by `build`, or by `coop::build_fused` once its end check
@@ -493,7 +464,7 @@ pub(crate) fn build_lf(ll: &[u8], counts: &[u32; 256], tt: &mut TVector) -> bool
         cum += counts[b];
         lim[b] = cum;
     }
-    reserve_tt(&mut tt.0, n);
+    tt.0.reserve(n);
     let src = ll.as_ptr();
     let dst = tt.0.as_mut_ptr();
     let mut i = 0usize;
@@ -573,7 +544,7 @@ fn build_one_pass(ll: &[u8], counts: &[u32; 256], tt: &mut Vec<u32>) -> bool {
         cum += counts[b];
         lim[b] = cum;
     }
-    reserve_tt(tt, n);
+    tt.reserve(n);
     let t = tt.as_mut_ptr();
     // the one-row step: row i's link at its byte's next slot, inside the bucket
     let one = |i: usize, ftab: &mut [u32; 256]| -> bool {
@@ -771,7 +742,6 @@ unsafe fn run16(src: *const u8, base: u32, dst: *mut u32) {
 /// its table stays what it always was for any counts that keep the writes in bounds
 fn build_two_pass(ll: &[u8], counts: &[u32; 256], tt: &mut Vec<u32>) {
     tt.clear();
-    reserve_tt(tt, ll.len());
     tt.extend(ll.iter().map(|&c| c as u32));
     let mut ftab = [0u32; 256];
     let mut cum = 0u32;
@@ -858,61 +828,12 @@ pub const PF_NTA: u8 = 3;
 /// than the latency they hide; such blocks are only a stream's last)
 pub const MIN_SEGMENTED: usize = 1 << 16;
 
-/// Fixed chunk size in `SegScratch`'s flat segment arena (power of two >= `TILE`).
-///
-/// Any bijective `n`-row block split into `ns` segments uses at most
-/// `ns + (n - ns) / SEG_CHUNK` chunks (`(2,268 * 512) = 1,161,216 B = 1.11 MiB` for
-/// `n = 900_000, ns = 512`), eliminating both the 512 independent heap allocations and
-/// the ~80–82% exponential-high-water-mark capacity waste of `Vec<Vec<u8>>`.
-pub(crate) const SEG_CHUNK: usize = 512;
-
-/// End-of-chain sentinel in `SegScratch`'s chunk linked lists.
-pub(crate) const NO_CHUNK: u32 = u32::MAX;
-
-/// Per-segment metadata in `SegScratch`: head/tail chunk indices and byte length.
-#[derive(Clone, Copy, Default)]
-pub(crate) struct SegMeta {
-    pub(crate) head: u32,
-    pub(crate) tail: u32,
-    pub(crate) len: u32,
-}
-
-/// Doubly-linked chunk pointers (`next` for walk order, `prev` for reverse streaming such as
-/// fused post-walk reverse RLE1 + CRC32).
-#[derive(Clone, Copy, Default)]
-pub(crate) struct ChunkLink {
-    pub(crate) next: u32,
-    pub(crate) prev: u32,
-}
-
-/// Exact upper bound on the number of `SEG_CHUNK`-byte chunks needed by any bijective
-/// `n`-row block split into `ns` segments (including at most one pre-allocated chunk when a
-/// segment's length is an exact multiple of `SEG_CHUNK`): `sum_i (floor(L_i / C) + 1) <= ns + n / C`.
-#[inline]
-pub(crate) fn seg_arena_chunks(n: usize, ns: usize) -> usize {
-    ns + n / SEG_CHUNK
-}
-
-/// Exact tight upper bound on `SegScratch::arena` bytes for an `n`-row block with `ns` segments.
-#[cfg(test)]
-#[inline]
-pub(crate) fn seg_arena_bytes(n: usize, ns: usize) -> usize {
-    seg_arena_chunks(n, ns) * SEG_CHUNK
-}
-
 /// The segment walk's buffers, kept from block to block
 #[derive(Default)]
 pub struct SegScratch {
     pub(crate) starts: Vec<u32>,
     bitmap: Vec<u64>,
-    /// Single flat byte arena holding `SEG_CHUNK`-byte chunks for all segments.
-    pub(crate) arena: Vec<u8>,
-    /// Per-segment chunk-chain endpoints and byte length (length `ns`).
-    pub(crate) segs: Vec<SegMeta>,
-    /// Per-chunk next/prev links (`links[c]` for chunk `c < used_chunks`).
-    pub(crate) links: Vec<ChunkLink>,
-    /// Number of chunks allocated for the current block.
-    pub(crate) used_chunks: usize,
+    pub(crate) bufs: Vec<Vec<u8>>,
     pub(crate) next: Vec<usize>,
     /// the room walk's last block: its length and the segment its output starts in
     pub(crate) n: usize,
@@ -920,128 +841,6 @@ pub struct SegScratch {
 }
 
 impl SegScratch {
-    /// Prepare the flat chunk arena for an `n`-row block with `ns` segments.
-    ///
-    /// Uses `reserve_exact` on `arena`, `links`, and `segs` so capacity never doubles past
-    /// the tight mathematical bound `seg_arena_bytes(n, ns)`.
-    pub(crate) fn prepare_arena(&mut self, n: usize, ns: usize) {
-        let chunks = seg_arena_chunks(n, ns);
-        let bytes = chunks * SEG_CHUNK;
-        if self.arena.len() < bytes {
-            self.arena.reserve_exact(bytes - self.arena.len());
-            self.arena.resize(bytes, 0);
-        }
-        if self.links.len() < chunks {
-            self.links.reserve_exact(chunks - self.links.len());
-            self.links.resize(chunks, ChunkLink::default());
-        }
-        self.segs.clear();
-        if self.segs.capacity() < ns {
-            self.segs.reserve_exact(ns - self.segs.len());
-        }
-        self.segs.resize(ns, SegMeta::default());
-        self.used_chunks = 0;
-    }
-
-    /// Cold growth fallback if a synthetic non-bijective `TVector` visits more than `n` total
-    /// rows across all segments. Never reached on any valid bzip2 block.
-    #[cold]
-    fn grow_arena_chunks(&mut self, min_chunks: usize) {
-        let target_chunks = min_chunks.max(self.links.len() + 64);
-        let target_bytes = target_chunks * SEG_CHUNK;
-        if self.arena.len() < target_bytes {
-            self.arena.resize(target_bytes, 0);
-        }
-        if self.links.len() < target_chunks {
-            self.links.resize(target_chunks, ChunkLink::default());
-        }
-    }
-
-    /// Allocate one `SEG_CHUNK`-byte chunk from the flat arena and link it after `prev`.
-    #[inline(always)]
-    fn alloc_chunk(&mut self, prev: u32) -> u32 {
-        let c = self.used_chunks;
-        self.used_chunks = c + 1;
-        if c >= self.links.len() {
-            self.grow_arena_chunks(c + 1);
-        }
-        self.links[c] = ChunkLink {
-            next: NO_CHUNK,
-            prev,
-        };
-        if prev != NO_CHUNK {
-            self.links[prev as usize].next = c as u32;
-        }
-        c as u32
-    }
-
-    /// Append a single byte to a segment's current chunk, allocating a fresh chunk when full.
-    #[inline(always)]
-    fn push_byte(&mut self, chunk: &mut u32, off: &mut usize, len: &mut u32, byte: u8) {
-        if *off == SEG_CHUNK {
-            *chunk = self.alloc_chunk(*chunk);
-            *off = 0;
-        }
-        self.arena[*chunk as usize * SEG_CHUNK + *off] = byte;
-        *off += 1;
-        *len += 1;
-    }
-
-    /// Total logical bytes stored across the current block's segments.
-    #[cfg(any(test, feature = "trace"))]
-    pub(crate) fn total_bytes(&self) -> usize {
-        self.segs.iter().map(|m| m.len as usize).sum()
-    }
-
-    /// Length in bytes of segment `seg`.
-    #[allow(dead_code)]
-    #[inline(always)]
-    pub(crate) fn segment_len(&self, seg: usize) -> usize {
-        self.segs[seg].len as usize
-    }
-
-    /// Visit the chunks of segment `seg` in walk order (first chunk to last chunk), capped at
-    /// `limit` total bytes.
-    #[inline(always)]
-    pub(crate) fn for_each_chunk(&self, seg: usize, limit: usize, mut f: impl FnMut(&[u8])) {
-        let mut rem = (self.segs[seg].len as usize).min(limit);
-        let mut c = self.segs[seg].head;
-        while rem > 0 {
-            let take = rem.min(SEG_CHUNK);
-            let base = c as usize * SEG_CHUNK;
-            f(&self.arena[base..base + take]);
-            rem -= take;
-            c = self.links[c as usize].next;
-        }
-    }
-
-    /// Visit the chunks of segment `seg` in reverse walk order (last chunk to first chunk).
-    /// Exposes the exact zero-copy slice order needed by fused reverse-assembly + RLE1 + CRC32.
-    #[allow(dead_code)]
-    #[inline(always)]
-    pub(crate) fn for_each_chunk_rev(&self, seg: usize, mut f: impl FnMut(&[u8])) {
-        let len = self.segs[seg].len as usize;
-        if len == 0 {
-            return;
-        }
-        let mut c = self.segs[seg].tail;
-        let mut take = ((len - 1) % SEG_CHUNK) + 1;
-        while c != NO_CHUNK {
-            let base = c as usize * SEG_CHUNK;
-            f(&self.arena[base..base + take]);
-            take = SEG_CHUNK;
-            c = self.links[c as usize].prev;
-        }
-    }
-
-    /// Collect segment `seg`'s bytes into a `Vec<u8>` (test oracle helper).
-    #[cfg(test)]
-    pub(crate) fn segment_bytes(&self, seg: usize) -> Vec<u8> {
-        let mut out = Vec::with_capacity(self.segs[seg].len as usize);
-        self.for_each_chunk(seg, usize::MAX, |chunk| out.extend_from_slice(chunk));
-        out
-    }
-
     /// The room walk's segments (`walk_segments_room_parts`'s), joined in the output's
     /// order into `out`, which they replace: the walk's own last step, timed apart
     pub fn assemble(&self, out: &mut Vec<u8>) {
@@ -1050,8 +849,8 @@ impl SegScratch {
         out.reserve(n);
         let mut seg = self.first;
         while out.len() < n {
-            let need = n - out.len();
-            self.for_each_chunk(seg, need, |b| out.extend_from_slice(b));
+            let b = &self.bufs[seg];
+            out.extend_from_slice(&b[..b.len().min(n - out.len())]);
             seg = self.next[seg];
         }
     }
@@ -1159,29 +958,28 @@ impl SegScratch {
         let mut at = n;
         let mut seg = self.first;
         while at > 0 {
-            self.for_each_chunk(seg, at, |b| {
-                let len = b.len();
-                at -= len;
-                let d = dst[at..at + len].as_mut_ptr().cast::<u8>();
-                #[cfg(target_arch = "x86_64")]
-                if k.avx2 && len >= 32 {
-                    // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant);
-                    // `b` is `len` initialized readable bytes, `d` points to `len` writable
-                    // bytes of `out.spare_capacity_mut()`, and `&self` vs `&mut out` cannot overlap.
-                    unsafe { reverse_copy_avx2(b.as_ptr(), d, len) };
-                } else {
-                    // SAFETY: `b` and `d[..len]` are valid non-overlapping `len`-byte ranges
-                    // (`&self` and `&mut out` are disjoint).
-                    unsafe { reverse_copy_scalar(b.as_ptr(), d, len) };
-                }
-                #[cfg(not(target_arch = "x86_64"))]
-                {
-                    let _ = k;
-                    // SAFETY: `b` and `d[..len]` are valid non-overlapping `len`-byte ranges
-                    // (`&self` and `&mut out` are disjoint).
-                    unsafe { reverse_copy_scalar(b.as_ptr(), d, len) };
-                }
-            });
+            let b = &self.bufs[seg];
+            let len = b.len().min(at);
+            at -= len;
+            let d = dst[at..at + len].as_mut_ptr().cast::<u8>();
+            #[cfg(target_arch = "x86_64")]
+            if k.avx2 && len >= 32 {
+                // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant);
+                // `b[..len]` is `len` initialized readable bytes, `d` points to `len` writable
+                // bytes of `out.spare_capacity_mut()`, and `&self` vs `&mut out` cannot overlap.
+                unsafe { reverse_copy_avx2(b.as_ptr(), d, len) };
+            } else {
+                // SAFETY: `b[..len]` and `d[..len]` are valid non-overlapping `len`-byte ranges
+                // (`&self` and `&mut out` are disjoint).
+                unsafe { reverse_copy_scalar(b.as_ptr(), d, len) };
+            }
+            #[cfg(not(target_arch = "x86_64"))]
+            {
+                let _ = k;
+                // SAFETY: `b[..len]` and `d[..len]` are valid non-overlapping `len`-byte ranges
+                // (`&self` and `&mut out` are disjoint).
+                unsafe { reverse_copy_scalar(b.as_ptr(), d, len) };
+            }
             seg = self.next[seg];
             if seg == self.first {
                 break;
@@ -1314,71 +1112,65 @@ pub fn walk_segments(tt: &TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mut Seg
     s.starts.push(r0);
     s.starts.sort_unstable();
     s.starts.dedup();
-    let ns = s.starts.len();
+    let starts = &s.starts;
+    let ns = starts.len();
     s.bitmap.clear();
     s.bitmap.resize(n.div_ceil(64), 0);
-    for &r in &s.starts {
+    for &r in starts {
         s.bitmap[(r >> 6) as usize] |= 1 << (r & 63);
     }
-    s.prepare_arena(n, ns);
+    let cap = 2 * n / ns + 64;
+    s.bufs.resize_with(ns.max(s.bufs.len()), Vec::new);
+    for b in &mut s.bufs[..ns] {
+        b.clear();
+        b.reserve(cap);
+    }
     s.next.clear();
     s.next.resize(ns, usize::MAX);
-    let mut lanes = [Lane::idle(); LANES];
+    let seg_of = |row: u32| starts.binary_search(&row).unwrap_or(usize::MAX);
+    let mut lane_seg = [usize::MAX; LANES];
+    let mut lane_row = [0u32; LANES];
     let mut queued = 0;
-    for lane in &mut lanes {
+    for k in 0..LANES {
         if queued < ns {
-            let c = s.alloc_chunk(NO_CHUNK);
-            s.segs[queued].head = c;
-            *lane = Lane {
-                row: s.starts[queued],
-                seg: queued,
-                chunk: c,
-                off: 0,
-                len: 0,
-            };
+            lane_seg[k] = queued;
+            lane_row[k] = starts[queued];
             queued += 1;
         }
     }
-    let mut active = lanes.iter().filter(|l| l.seg != usize::MAX).count();
+    let mut active = lane_seg.iter().filter(|&&x| x != usize::MAX).count();
+    let bm = &s.bitmap;
+    let bufs = &mut s.bufs;
     while active > 0 {
-        for lane in &mut lanes {
-            let seg = lane.seg;
+        for k in 0..LANES {
+            let seg = lane_seg[k];
             if seg == usize::MAX {
                 continue;
             }
             // SAFETY: every row is below n (TVector; the starts are rows below n)
-            let q = unsafe { *t.get_unchecked(lane.row as usize) };
+            let q = unsafe { *t.get_unchecked(lane_row[k] as usize) };
             let row = q >> 8;
-            s.push_byte(&mut lane.chunk, &mut lane.off, &mut lane.len, q as u8);
-            lane.row = row;
+            bufs[seg].push(q as u8);
+            lane_row[k] = row;
             // SAFETY: row < n, and the bitmap has n.div_ceil(64) words
-            if unsafe { *s.bitmap.get_unchecked((row >> 6) as usize) } >> (row & 63) & 1 != 0 {
-                s.segs[seg].tail = lane.chunk;
-                s.segs[seg].len = lane.len;
-                s.next[seg] = s.starts.binary_search(&row).unwrap_or(usize::MAX);
+            if unsafe { *bm.get_unchecked((row >> 6) as usize) } >> (row & 63) & 1 != 0 {
+                s.next[seg] = seg_of(row);
                 if queued < ns {
-                    let c = s.alloc_chunk(NO_CHUNK);
-                    s.segs[queued].head = c;
-                    *lane = Lane {
-                        row: s.starts[queued],
-                        seg: queued,
-                        chunk: c,
-                        off: 0,
-                        len: 0,
-                    };
+                    lane_seg[k] = queued;
+                    lane_row[k] = starts[queued];
                     queued += 1;
                 } else {
-                    lane.seg = usize::MAX;
+                    lane_seg[k] = usize::MAX;
                     active -= 1;
                 }
             }
         }
     }
     out.reserve(n);
-    let mut seg = s.starts.binary_search(&r0).unwrap_or(usize::MAX);
+    let mut seg = seg_of(r0);
     while out.len() < n {
-        let need = n - out.len();
-        s.for_each_chunk(seg, need, |b| out.extend_from_slice(b));
+        let b = &bufs[seg];
+        out.extend_from_slice(&b[..b.len().min(n - out.len())]);
         seg = s.next[seg];
     }
 }
@@ -1388,37 +1180,22 @@ pub fn walk_segments(tt: &TVector, orig_ptr: u32, out: &mut Vec<u8>, s: &mut Seg
 pub(crate) const START: u32 = 1 << 31;
 pub(crate) const LINK: u32 = !START;
 
-/// One lane's state in `walk_segments_flagged` and `room_segments`: the row it reads next,
-/// its segment index, its current chunk in `SegScratch::arena`, its byte offset within that
-/// chunk (`0..=SEG_CHUNK`), and total bytes written to its segment so far.
+/// One lane's state in `walk_segments_flagged`: the row it reads next, and where its
+/// segment's bytes go (`p` up to `end`, the segment's buffer's spare capacity)
 #[derive(Clone, Copy)]
 struct Lane {
     row: u32,
     seg: usize,
-    chunk: u32,
-    off: usize,
-    len: u32,
-}
-
-impl Lane {
-    #[inline(always)]
-    const fn idle() -> Self {
-        Lane {
-            row: 0,
-            seg: usize::MAX,
-            chunk: NO_CHUNK,
-            off: 0,
-            len: 0,
-        }
-    }
+    p: *mut u8,
+    end: *mut u8,
 }
 
 /// `walk_segments`, its bookkeeping out of the hot loop (#4): the starts flagged in their
 /// own entries (no bitmap), a segment's first step taken when a lane takes it (so a
 /// flagged entry read in the loop is always the next segment's start), the bytes written
-/// into the flat chunked arena, and a loop that does not test for idle lanes until the last
-/// segments are taken. The flags are taken off again before it returns, so `tt` is as `build`
-/// left it. Exactly `walk`'s output.
+/// through raw per-lane pointers (no `Vec` header per step), and a loop that does not test
+/// for idle lanes until the last segments are taken. The flags are taken off again before
+/// it returns, so `tt` is as `build` left it. Exactly `walk`'s output.
 pub fn walk_segments_flagged(
     tt: &mut TVector,
     orig_ptr: u32,
@@ -1463,39 +1240,63 @@ pub fn walk_segments_flagged_with_prefetch<const L: usize, const PF: u8>(
     for &r in &s.starts {
         tt.0[r as usize] |= START;
     }
-    s.prepare_arena(n, ns);
+    let cap = 2 * n / ns + 64;
+    s.bufs.resize_with(ns.max(s.bufs.len()), Vec::new);
+    for b in &mut s.bufs[..ns] {
+        b.clear();
+        b.reserve(cap);
+    }
     s.next.clear();
     s.next.resize(ns, usize::MAX);
+    let starts = &s.starts;
+    let seg_of = |row: u32| starts.binary_search(&row).unwrap_or(usize::MAX);
     let t = tt.0.as_ptr();
+    let bufs = &mut s.bufs;
+    let next = &mut s.next;
 
     // A lane takes segment `seg`: its first step (its start's own, flagged, entry) taken
     // here, so the loop's flag test only ever sees the next segment's start
-    let take = |seg: usize, s: &mut SegScratch| -> Lane {
-        let c = s.alloc_chunk(NO_CHUNK);
-        s.segs[seg].head = c;
-        // SAFETY: the starts are rows below n
-        let q = unsafe { *t.add(s.starts[seg] as usize) } & LINK;
-        s.arena[c as usize * SEG_CHUNK] = q as u8;
+    let take = |seg: usize, bufs: &mut Vec<Vec<u8>>| -> Lane {
+        let b = &mut bufs[seg];
+        let base = b.as_mut_ptr();
+        // SAFETY: the starts are rows below n; the buffer has `cap` > 0 spare bytes
+        let q = unsafe { *t.add(starts[seg] as usize) } & LINK;
+        debug_assert!(b.capacity() > 1);
+        unsafe { *base = q as u8 };
         Lane {
             row: q >> 8,
             seg,
-            chunk: c,
-            off: 1,
-            len: 1,
+            p: unsafe { base.add(1) },
+            end: unsafe { base.add(b.capacity()) },
         }
     };
     // A lane's segment ends at `row`, a start: its length recorded and its successor
-    let finish = |l: &Lane, s: &mut SegScratch| {
-        s.segs[l.seg].tail = l.chunk;
-        s.segs[l.seg].len = l.len;
-        s.next[l.seg] = s.starts.binary_search(&l.row).unwrap_or(usize::MAX);
+    let finish = |l: &Lane, bufs: &mut Vec<Vec<u8>>, next: &mut Vec<usize>| {
+        let b = &mut bufs[l.seg];
+        // SAFETY: p is within b's allocation, every byte below it written
+        unsafe { b.set_len(l.p.offset_from(b.as_ptr()) as usize) };
+        next[l.seg] = seg_of(l.row);
+    };
+    // A lane's buffer is full: it grows (its written bytes kept)
+    let grow = |l: &mut Lane, bufs: &mut Vec<Vec<u8>>| {
+        let b = &mut bufs[l.seg];
+        let len = unsafe { l.p.offset_from(b.as_ptr()) } as usize;
+        unsafe { b.set_len(len) };
+        b.reserve(b.capacity());
+        l.p = unsafe { b.as_mut_ptr().add(len) };
+        l.end = unsafe { b.as_mut_ptr().add(b.capacity()) };
     };
 
     let mut queued = 0;
-    let mut lanes = [Lane::idle(); L];
+    let mut lanes: [Lane; L] = std::array::from_fn(|_| Lane {
+        row: 0,
+        seg: usize::MAX,
+        p: std::ptr::null_mut(),
+        end: std::ptr::null_mut(),
+    });
     let mut active = 0;
     while active < L && queued < ns {
-        lanes[active] = take(queued, s);
+        lanes[active] = take(queued, bufs);
         if PF != PF_OFF {
             prefetch::<PF>(t, lanes[active].row);
         }
@@ -1509,11 +1310,11 @@ pub fn walk_segments_flagged_with_prefetch<const L: usize, const PF: u8>(
                 // SAFETY: rows are below n (TVector), with the flag masked off below
                 let q = unsafe { *t.add(l.row as usize) };
                 if q & START != 0 {
-                    finish(l, s);
+                    finish(l, bufs, next);
                     if queued == ns {
                         break 'full;
                     }
-                    *l = take(queued, s);
+                    *l = take(queued, bufs);
                     if PF != PF_OFF {
                         prefetch::<PF>(t, l.row);
                     }
@@ -1524,24 +1325,32 @@ pub fn walk_segments_flagged_with_prefetch<const L: usize, const PF: u8>(
                 if PF != PF_OFF {
                     prefetch::<PF>(t, l.row);
                 }
-                s.push_byte(&mut l.chunk, &mut l.off, &mut l.len, q as u8);
+                // SAFETY: p < end, within the buffer's allocation
+                unsafe {
+                    *l.p = q as u8;
+                    l.p = l.p.add(1);
+                }
+                if l.p == l.end {
+                    grow(l, bufs);
+                }
             }
         }
     }
-    // The tail: the lanes still walking, each dropped as its segment ends.
+    // The tail: the lanes still walking, each dropped as its segment ends. (A lane that
+    // broke out of the full loop above has finished: its segment was recorded, and it is
+    // known by p having been reset below.)
     let mut live: Vec<Lane> = lanes[..active]
         .iter()
         .copied()
-        .filter(|l| next_unset(l, &s.next))
+        .filter(|l| next_unset(l, next))
         .collect();
     while !live.is_empty() {
         let mut i = 0;
         while i < live.len() {
             let l = &mut live[i];
-            // SAFETY: rows are below n (TVector)
             let q = unsafe { *t.add(l.row as usize) };
             if q & START != 0 {
-                finish(l, s);
+                finish(l, bufs, next);
                 live.swap_remove(i);
                 continue;
             }
@@ -1549,19 +1358,25 @@ pub fn walk_segments_flagged_with_prefetch<const L: usize, const PF: u8>(
             if PF != PF_OFF {
                 prefetch::<PF>(t, l.row);
             }
-            s.push_byte(&mut l.chunk, &mut l.off, &mut l.len, q as u8);
+            unsafe {
+                *l.p = q as u8;
+                l.p = l.p.add(1);
+            }
+            if l.p == l.end {
+                grow(l, bufs);
+            }
             i += 1;
         }
     }
-    for &r in &s.starts {
+    for &r in starts {
         tt.0[r as usize] &= LINK;
     }
     out.reserve(n);
-    let mut seg = s.starts.binary_search(&r0).unwrap_or(usize::MAX);
+    let mut seg = seg_of(r0);
     while out.len() < n {
-        let need = n - out.len();
-        s.for_each_chunk(seg, need, |b| out.extend_from_slice(b));
-        seg = s.next[seg];
+        let b = &bufs[seg];
+        out.extend_from_slice(&b[..b.len().min(n - out.len())]);
+        seg = next[seg];
     }
 }
 
@@ -1570,12 +1385,7 @@ pub fn walk_segments_flagged_with_prefetch<const L: usize, const PF: u8>(
 #[cfg(test)]
 thread_local! {
     static GROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    // the room walk's flushes: one spilling into a new chunk, one starting from a chunk
-    // already exactly full, one spilling a single byte, and one filling its chunk exactly
-    static FLUSH_SPILLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    static FLUSH_FROM_FULL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    static FLUSH_SPILLS_ONE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    static FLUSH_FILLS_EXACTLY: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static PASS_ENDS_FULL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static MID_PASS_TAKES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static FULL_PHASE_ENDS_MID_PASS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TAIL_ENTERED_FULL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -1589,17 +1399,19 @@ thread_local! {
     // buffer exactly full, or with its next entry the end of its segment
     static LATER_STEPPED_FULL: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LATER_STEPPED_ON_START: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    // the staged busy phase's tile edges ("chunk" here is a tile of TILE offsets): a take
-    // at a tile's last offset (its row staged from st = w, one past the tile) or in a
-    // later tile; a segment taken and finished in one tile; a lane marked at a later
-    // tile's first offset; and the queue running out at a later tile's first offset or at
-    // a tile's last offset
+    // the staged busy phase's chunk edges: a pass of more than one chunk; a take at a
+    // chunk's last offset (its row staged from st = w, one past the chunk) or in a later
+    // chunk; a segment taken and finished in one chunk; a lane marked at a later chunk's
+    // first offset; and the queue running out at a later chunk's first offset, at a
+    // chunk's last offset short of the pass's end, or at the pass's last offset
+    static ROOM_OVER_TILE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TAKE_AT_CHUNK_END: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TAKE_IN_LATER_CHUNK: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static DONE_IN_TAKING_CHUNK: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static MARK_AT_LATER_CHUNK_START: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static EXHAUSTED_AT_CHUNK_START: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static EXHAUSTED_AT_CHUNK_END: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static EXHAUSTED_AT_PASS_END: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 #[cfg(test)]
 macro_rules! transition {
@@ -1651,15 +1463,16 @@ pub fn walk_segments_room_parts(
 /// - **Rows:** every row read is below n (links come from `build`; starts are rows).
 /// - **Ownership:** a segment is taken once and walked by one lane, which writes only
 ///   its buffer; a lane stops at the next start, so no two lanes walk the same rows.
-/// - **Staging:** the busy phase's only unchecked writes are into the lanes' tile rows,
-///   at offset j < TILE of row k < L. Bytes reach `s.arena` only through bounds-checked
-///   slice copies (`flush`, `take`, the tail), never through a pointer kept across a grow.
-/// - **Chunks:** a lane's offset in its current chunk is in `0..=SEG_CHUNK`. A flush copies
-///   what fits, then, only if bytes remain, takes one successor chunk for the rest (at most
-///   TILE <= SEG_CHUNK bytes), so a chunk is allocated only for bytes and a chain never
-///   ends in an empty chunk; the tail grows only before it writes a byte.
-/// - **Initialised:** a segment's bytes are consecutive along its chain, every chunk but
-///   its tail exactly full, so `for_each_chunk` reads only written bytes.
+/// - **Spare:** at a pass's start every lane has at least `room` bytes spare, and a lane
+///   taken mid-pass at offset o has at least `cap` - 1 after its first byte, which covers
+///   the pass's `room` - o - 1 to come; so every write at base + offset is in bounds.
+/// - **Handoffs:** a lane comes into a pass, and into the tail, with p < end (the tail
+///   writes before it tests); a pass may end with p == end, so both entries grow first.
+/// - **Initialised:** a lane's writes are consecutive from its buffer's start, so every
+///   byte below p is written when `set_len` exposes it.
+/// - **Lifetimes:** a buffer grows only at a pass's start or in the tail, and its lane's
+///   p and end (and base, from p) are taken from the grown buffer; `bufs` itself is not
+///   resized during the walk, so no other buffer moves.
 pub fn walk_segments_room_with_prefetch<const L: usize, const PF: u8>(
     tt: &mut TVector,
     orig_ptr: u32,
@@ -1711,50 +1524,59 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
     for &r in &s.starts {
         tt.0[r as usize] |= START;
     }
-    s.prepare_arena(n, ns);
+    let cap = 2 * n / ns + 64;
+    s.bufs.resize_with(ns.max(s.bufs.len()), Vec::new);
+    for b in &mut s.bufs[..ns] {
+        b.clear();
+        b.reserve(cap);
+    }
     s.next.clear();
     s.next.resize(ns, usize::MAX);
+    let starts = &s.starts;
+    let seg_of = move |row: u32| starts.binary_search(&row).unwrap_or(usize::MAX);
     let t = tt.0.as_ptr();
+    let bufs = &mut s.bufs;
+    let next = &mut s.next;
 
-    let take = |seg: usize, s: &mut SegScratch| -> Lane {
-        let c = s.alloc_chunk(NO_CHUNK);
-        s.segs[seg].head = c;
-        // SAFETY: the starts are rows below n
-        let q = unsafe { *t.add(s.starts[seg] as usize) } & LINK;
-        s.arena[c as usize * SEG_CHUNK] = q as u8;
+    let take = move |seg: usize, bufs: &mut Vec<Vec<u8>>| -> Lane {
+        let b = &mut bufs[seg];
+        let base = b.as_mut_ptr();
+        // SAFETY: the starts are rows below n; the buffer has `cap` > 0 spare bytes
+        let q = unsafe { *t.add(starts[seg] as usize) } & LINK;
+        unsafe { *base = q as u8 };
         Lane {
             row: q >> 8,
             seg,
-            chunk: c,
-            off: 1,
-            len: 1,
+            p: unsafe { base.add(1) },
+            end: unsafe { base.add(b.capacity()) },
         }
     };
-    let finish = |l: &Lane, s: &mut SegScratch| {
-        let tail = if l.off == 0 {
-            let prev = s.links[l.chunk as usize].prev;
-            if prev != NO_CHUNK {
-                s.links[prev as usize].next = NO_CHUNK;
-            }
-            prev
-        } else {
-            l.chunk
-        };
-        s.segs[l.seg].tail = tail;
-        s.segs[l.seg].len = l.len;
-        s.next[l.seg] = s.starts.binary_search(&l.row).unwrap_or(usize::MAX);
+    let finish = move |l: &Lane, bufs: &mut Vec<Vec<u8>>, next: &mut Vec<usize>| {
+        let b = &mut bufs[l.seg];
+        // SAFETY: p is within b's allocation, every byte below it written
+        unsafe { b.set_len(l.p.offset_from(b.as_ptr()) as usize) };
+        next[l.seg] = seg_of(l.row);
     };
-    let grow = |l: &mut Lane, s: &mut SegScratch| {
+    let grow = |l: &mut Lane, bufs: &mut Vec<Vec<u8>>| {
         transition!(GROWS);
-        l.chunk = s.alloc_chunk(l.chunk);
-        l.off = 0;
+        let b = &mut bufs[l.seg];
+        let len = unsafe { l.p.offset_from(b.as_ptr()) } as usize;
+        unsafe { b.set_len(len) };
+        b.reserve(b.capacity());
+        l.p = unsafe { b.as_mut_ptr().add(len) };
+        l.end = unsafe { b.as_mut_ptr().add(b.capacity()) };
     };
 
     let mut queued = 0;
-    let mut lanes = [Lane::idle(); L];
+    let mut lanes: [Lane; L] = std::array::from_fn(|_| Lane {
+        row: 0,
+        seg: usize::MAX,
+        p: std::ptr::null_mut(),
+        end: std::ptr::null_mut(),
+    });
     let mut active = 0;
     while active < L && queued < ns {
-        lanes[active] = take(queued, s);
+        lanes[active] = take(queued, bufs);
         if PF != PF_OFF {
             prefetch::<PF>(t, lanes[active].row);
         }
@@ -1766,175 +1588,207 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
         // staged: offset j of a chunk of at most TILE offsets puts lane k's byte at
         // tile[k][j], one base for every lane, instead of at its buffer's base + off. Lane
         // k's current segment has its bytes from st[k] in its tile row; they are copied to
-        // its chunk in `s.arena` when the tile ends or the segment does, so every byte lands
-        // in its segment's chunk chain. The tile's length does not depend on how much room
-        // the lanes' chunks have left: a copy that does not fit splits across one chunk
-        // boundary (TILE <= SEG_CHUNK), so a successor chunk is taken only for bytes that
-        // need it.
+        // its buffer at its p when the chunk ends or the segment does, so every byte lands
+        // where the unstaged walk wrote it, and the pass's room bounds the copies as it
+        // bounded the writes.
         let mut rows = [0u32; L];
         for (k, l) in lanes.iter().enumerate() {
             rows[k] = l.row;
         }
         let mut tile = [[0u8; TILE]; L];
-        // copy lane k's tile row from st[k] to end into its segment's chunk chain
-        let flush = flush_tile_row;
-        // offsets the busy phase has stepped before this tile
-        let mut done = 0;
+        // copy lane k's tile row from st[k] to end into its buffer at p
+        let flush = |l: &mut Lane, row: &[u8; TILE], from: usize, to: usize| {
+            let len = to - from;
+            // SAFETY: from..to is inside the row; the lane's buffer has room for the
+            // chunk's bytes (the pass's room, as for the unstaged writes), so p + len is
+            // at most its end
+            debug_assert!(from <= to && to <= TILE);
+            debug_assert!(len <= unsafe { l.end.offset_from(l.p) } as usize);
+            unsafe {
+                std::ptr::copy_nonoverlapping(row.as_ptr().add(from), l.p, len);
+                l.p = l.p.add(len);
+            }
+        };
         'full: loop {
-            let w = TILE;
-            let mut st = [0usize; L];
-            for j in 0..w {
-                // The offset: every lane whose entry doesn't start a segment steps; a
-                // lane whose entry does is only marked, and handed over below, in lane
-                // order, as master's room walk does
-                let rs = &mut rows;
-                let mut marked: u64 = 0;
-                let tp = tile.as_mut_ptr().cast::<u8>();
-                macro_rules! sstep {
-                    ($k:expr) => {{
-                        let k = $k;
-                        // SAFETY: k < L; rows are below n (TVector); k * TILE + j is
-                        // inside the tile (j < w <= TILE)
-                        unsafe {
-                            let r = rs.get_unchecked_mut(k);
-                            let q = *t.add(*r as usize);
-                            if q & START != 0 {
-                                marked |= 1 << k;
-                            } else {
-                                *tp.add(k * TILE + j) = q as u8;
-                                *r = q >> 8;
-                                if PF != PF_OFF {
-                                    prefetch::<PF>(t, q >> 8);
+            // The pass's room: what every lane has spare, and no more than a buffer taken
+            // mid-pass has after its first byte (`cap` - 1)
+            let mut room = cap - 1;
+            for l in lanes.iter_mut() {
+                if l.p == l.end {
+                    grow(l, bufs);
+                }
+                room = room.min(unsafe { l.end.offset_from(l.p) } as usize);
+            }
+            debug_assert!(room > 0);
+            if lanes
+                .iter()
+                .any(|l| unsafe { l.end.offset_from(l.p) } as usize == room)
+            {
+                transition!(PASS_ENDS_FULL);
+            }
+            let mut done = 0;
+            if room > TILE {
+                transition!(ROOM_OVER_TILE);
+            }
+            while done < room {
+                let w = (room - done).min(TILE);
+                let mut st = [0usize; L];
+                for j in 0..w {
+                    // The offset: every lane whose entry doesn't start a segment steps; a
+                    // lane whose entry does is only marked, and handed over below, in lane
+                    // order, as master's room walk does
+                    let rs = &mut rows;
+                    let mut marked: u64 = 0;
+                    let tp = tile.as_mut_ptr().cast::<u8>();
+                    macro_rules! sstep {
+                        ($k:expr) => {{
+                            let k = $k;
+                            // SAFETY: k < L; rows are below n (TVector); k * TILE + j is
+                            // inside the tile (j < w <= TILE)
+                            unsafe {
+                                let r = rs.get_unchecked_mut(k);
+                                let q = *t.add(*r as usize);
+                                if q & START != 0 {
+                                    marked |= 1 << k;
+                                } else {
+                                    *tp.add(k * TILE + j) = q as u8;
+                                    *r = q >> 8;
+                                    if PF != PF_OFF {
+                                        prefetch::<PF>(t, q >> 8);
+                                    }
                                 }
                             }
-                        }
-                    }};
-                }
-                let mut c = 0;
-                while c + 8 <= L {
-                    sstep!(c);
-                    sstep!(c + 1);
-                    sstep!(c + 2);
-                    sstep!(c + 3);
-                    sstep!(c + 4);
-                    sstep!(c + 5);
-                    sstep!(c + 6);
-                    sstep!(c + 7);
-                    c += 8;
-                }
-                while c < L {
-                    sstep!(c);
-                    c += 1;
-                }
-                if marked != 0 && j == 0 && done > 0 {
-                    transition!(MARK_AT_LATER_CHUNK_START);
-                }
-                #[cfg(test)]
-                if marked.count_ones() > 1 {
-                    transition!(MARKED_SEVERAL);
-                }
-                #[cfg(test)]
-                let mut took = false;
-                while marked != 0 {
-                    let k = marked.trailing_zeros() as usize;
-                    marked &= marked - 1;
-                    let l = &mut lanes[k];
-                    l.row = rs[k];
-                    if st[k] > 0 {
-                        transition!(DONE_IN_TAKING_CHUNK);
+                        }};
                     }
-                    // its segment's bytes end before offset j
-                    flush(l, &tile[k], st[k], j, s);
-                    finish(l, s);
-                    if queued == ns {
-                        // Every lane but the marked ones after this one has its byte at
-                        // j: an unmarked lane wrote it, and an earlier marked lane's new
-                        // segment starts after it. A marked lane after this one still
-                        // sits on its segment's end, without a byte at j, for the tail.
-                        for (i, li) in lanes.iter_mut().enumerate() {
-                            li.row = rs[i];
-                            if i != k {
-                                let waiting = marked >> i & 1 != 0;
-                                flush(li, &tile[i], st[i], j + usize::from(!waiting), s);
-                                #[cfg(test)]
-                                if i > k && !waiting {
-                                    if li.off == SEG_CHUNK {
-                                        transition!(LATER_STEPPED_FULL);
-                                    }
-                                    // SAFETY: the lane's row is below n
-                                    if unsafe { *t.add(li.row as usize) } & START != 0 {
-                                        transition!(LATER_STEPPED_ON_START);
+                    let mut c = 0;
+                    while c + 8 <= L {
+                        sstep!(c);
+                        sstep!(c + 1);
+                        sstep!(c + 2);
+                        sstep!(c + 3);
+                        sstep!(c + 4);
+                        sstep!(c + 5);
+                        sstep!(c + 6);
+                        sstep!(c + 7);
+                        c += 8;
+                    }
+                    while c < L {
+                        sstep!(c);
+                        c += 1;
+                    }
+                    if marked != 0 && j == 0 && done > 0 {
+                        transition!(MARK_AT_LATER_CHUNK_START);
+                    }
+                    #[cfg(test)]
+                    if marked.count_ones() > 1 {
+                        transition!(MARKED_SEVERAL);
+                    }
+                    #[cfg(test)]
+                    let mut took = false;
+                    while marked != 0 {
+                        let k = marked.trailing_zeros() as usize;
+                        marked &= marked - 1;
+                        let l = &mut lanes[k];
+                        l.row = rs[k];
+                        if st[k] > 0 {
+                            transition!(DONE_IN_TAKING_CHUNK);
+                        }
+                        // its segment's bytes end before offset j
+                        flush(l, &tile[k], st[k], j);
+                        finish(l, bufs, next);
+                        if queued == ns {
+                            // Every lane but the marked ones after this one has its byte at
+                            // j: an unmarked lane wrote it, and an earlier marked lane's new
+                            // segment starts after it. A marked lane after this one still
+                            // sits on its segment's end, without a byte at j, for the tail.
+                            for (i, li) in lanes.iter_mut().enumerate() {
+                                li.row = rs[i];
+                                if i != k {
+                                    let waiting = marked >> i & 1 != 0;
+                                    flush(li, &tile[i], st[i], j + usize::from(!waiting));
+                                    #[cfg(test)]
+                                    if i > k && !waiting {
+                                        if li.p == li.end {
+                                            transition!(LATER_STEPPED_FULL);
+                                        }
+                                        // SAFETY: the lane's row is below n
+                                        if unsafe { *t.add(li.row as usize) } & START != 0 {
+                                            transition!(LATER_STEPPED_ON_START);
+                                        }
                                     }
                                 }
                             }
+                            transition!(FULL_PHASE_ENDS_MID_PASS);
+                            #[cfg(test)]
+                            {
+                                if j == 0 && done > 0 {
+                                    transition!(EXHAUSTED_AT_CHUNK_START);
+                                }
+                                if j + 1 == w && done + w < room {
+                                    transition!(EXHAUSTED_AT_CHUNK_END);
+                                }
+                                if done + j + 1 == room {
+                                    transition!(EXHAUSTED_AT_PASS_END);
+                                }
+                                if marked != 0 {
+                                    transition!(ENDS_WITH_LANES_WAITING);
+                                }
+                                if took {
+                                    transition!(ENDS_AFTER_A_TAKE);
+                                }
+                            }
+                            break 'full;
                         }
-                        transition!(FULL_PHASE_ENDS_MID_PASS);
+                        transition!(MID_PASS_TAKES);
+                        *l = take(queued, bufs);
+                        rs[k] = l.row;
+                        if PF != PF_OFF {
+                            prefetch::<PF>(t, l.row);
+                        }
+                        queued += 1;
+                        // its first byte is in its buffer; its next, at offset j + 1, is
+                        // staged
+                        st[k] = j + 1;
                         #[cfg(test)]
                         {
-                            if j == 0 && done > 0 {
-                                transition!(EXHAUSTED_AT_CHUNK_START);
-                            }
+                            took = true;
                             if j + 1 == w {
-                                transition!(EXHAUSTED_AT_CHUNK_END);
+                                transition!(TAKE_AT_CHUNK_END);
                             }
-                            if marked != 0 {
-                                transition!(ENDS_WITH_LANES_WAITING);
+                            if done > 0 {
+                                transition!(TAKE_IN_LATER_CHUNK);
                             }
-                            if took {
-                                transition!(ENDS_AFTER_A_TAKE);
-                            }
-                        }
-                        break 'full;
-                    }
-                    transition!(MID_PASS_TAKES);
-                    *l = take(queued, s);
-                    rs[k] = l.row;
-                    if PF != PF_OFF {
-                        prefetch::<PF>(t, l.row);
-                    }
-                    queued += 1;
-                    // its first byte is in its buffer; its next, at offset j + 1, is
-                    // staged
-                    st[k] = j + 1;
-                    #[cfg(test)]
-                    {
-                        took = true;
-                        if j + 1 == w {
-                            transition!(TAKE_AT_CHUNK_END);
-                        }
-                        if done > 0 {
-                            transition!(TAKE_IN_LATER_CHUNK);
                         }
                     }
                 }
+                for (k, l) in lanes.iter_mut().enumerate() {
+                    flush(l, &tile[k], st[k], w);
+                }
+                done += w;
             }
-            for (k, l) in lanes.iter_mut().enumerate() {
-                flush(l, &tile[k], st[k], w, s);
-            }
-            done += w;
         }
     }
     let mut live: Vec<Lane> = lanes[..active]
         .iter()
         .copied()
-        .filter(|l| next_unset(l, &s.next))
+        .filter(|l| next_unset(l, next))
         .collect();
-    // A pass can end with a lane's chunk exactly full (its room was all its spare):
-    // record the transition if so, and grow lazily only if the segment continues past START
-    for l in &live {
-        if l.off == SEG_CHUNK {
+    // A pass can end with a lane's buffer exactly full (its room was all its spare): the
+    // tail writes before it tests, so each lane comes into it with a byte to spare
+    for l in live.iter_mut() {
+        if l.p == l.end {
             transition!(TAIL_ENTERED_FULL);
+            grow(l, bufs);
         }
-        debug_assert!(l.off <= SEG_CHUNK);
+        debug_assert!(l.p < l.end);
     }
     while !live.is_empty() {
         let mut i = 0;
         while i < live.len() {
             let l = &mut live[i];
-            // SAFETY: rows are below n (TVector)
             let q = unsafe { *t.add(l.row as usize) };
             if q & START != 0 {
-                finish(l, s);
+                finish(l, bufs, next);
                 live.swap_remove(i);
                 continue;
             }
@@ -1942,65 +1796,21 @@ fn room_segments<const L: usize, const PF: u8, const BACK: bool>(
             if PF != PF_OFF {
                 prefetch::<PF>(t, l.row);
             }
-            if l.off == SEG_CHUNK {
-                grow(l, s);
+            unsafe {
+                *l.p = q as u8;
+                l.p = l.p.add(1);
             }
-            s.arena[l.chunk as usize * SEG_CHUNK + l.off] = q as u8;
-            l.off += 1;
-            l.len += 1;
+            if l.p == l.end {
+                grow(l, bufs);
+            }
             i += 1;
         }
     }
-    for &r in &s.starts {
+    for &r in starts {
         tt.0[r as usize] &= LINK;
     }
-    s.first = s.starts.binary_search(&r0).unwrap_or(usize::MAX);
+    s.first = seg_of(r0);
     s.n = n;
-}
-
-/// Copy `row[from..to]` (at most TILE <= SEG_CHUNK bytes) onto the end of lane `l`'s
-/// segment: into its current chunk when it fits (the common case, one copy), else what
-/// fits and then the rest at the start of one new successor chunk (`flush_spill`). A chunk
-/// is taken only for bytes, so a lane may leave with its chunk exactly full
-#[inline(always)]
-fn flush_tile_row(l: &mut Lane, row: &[u8; TILE], from: usize, to: usize, s: &mut SegScratch) {
-    const { assert!(TILE <= SEG_CHUNK) };
-    let len = to - from;
-    debug_assert!(from <= to && to <= TILE);
-    debug_assert!(l.off <= SEG_CHUNK);
-    if l.off + len <= SEG_CHUNK {
-        let base = l.chunk as usize * SEG_CHUNK + l.off;
-        s.arena[base..base + len].copy_from_slice(&row[from..to]);
-        l.off += len;
-        if len > 0 && l.off == SEG_CHUNK {
-            transition!(FLUSH_FILLS_EXACTLY);
-        }
-    } else {
-        flush_spill(l, &row[from..to], s);
-    }
-    l.len += len as u32;
-}
-
-/// `flush_tile_row`'s split across one chunk boundary (`bytes` longer than the room left)
-#[cold]
-#[inline(never)]
-fn flush_spill(l: &mut Lane, bytes: &[u8], s: &mut SegScratch) {
-    let fit = SEG_CHUNK - l.off;
-    let (head, rest) = bytes.split_at(fit);
-    let base = l.chunk as usize * SEG_CHUNK + l.off;
-    s.arena[base..base + fit].copy_from_slice(head);
-    if fit == 0 {
-        transition!(FLUSH_FROM_FULL);
-    }
-    if rest.len() == 1 {
-        transition!(FLUSH_SPILLS_ONE);
-    }
-    transition!(FLUSH_SPILLS);
-    transition!(GROWS);
-    l.chunk = s.alloc_chunk(l.chunk);
-    let base = l.chunk as usize * SEG_CHUNK;
-    s.arena[base..base + rest.len()].copy_from_slice(rest);
-    l.off = rest.len();
 }
 
 /// The busy phase's chunk: at most this many offsets' bytes are staged per lane (an 8 KiB
@@ -2127,32 +1937,8 @@ pub(crate) mod tests {
     fn check_segments(tt: &TVector, s: &SegScratch, what: &str) {
         let want = segment_oracle(tt, &s.starts);
         for (i, (bytes, next)) in want.iter().enumerate() {
-            assert_eq!(s.segment_len(i), bytes.len(), "{what}: segment {i}'s len");
-            assert!(s.segment_bytes(i) == *bytes, "{what}: segment {i}'s bytes");
-            let mut rev = Vec::with_capacity(bytes.len());
-            s.for_each_chunk_rev(i, |chunk| rev.extend(chunk.iter().rev().copied()));
-            rev.reverse();
-            assert!(rev == *bytes, "{what}: segment {i}'s reverse chunks");
+            assert!(s.bufs[i] == *bytes, "{what}: segment {i}'s bytes");
             assert_eq!(s.next[i], *next, "{what}: segment {i}'s successor");
-            // the chain holds exactly ceil(len / SEG_CHUNK) chunks, each inside the arena,
-            // ending at the recorded tail: no empty chunk is left linked after the bytes
-            let (mut c, mut chunks) = (s.segs[i].head, 0);
-            let mut last = NO_CHUNK;
-            while c != NO_CHUNK {
-                assert!(
-                    (c as usize + 1) * SEG_CHUNK <= s.arena.len(),
-                    "{what}: chunk {c}"
-                );
-                chunks += 1;
-                last = c;
-                c = s.links[c as usize].next;
-            }
-            assert_eq!(
-                chunks,
-                bytes.len().div_ceil(SEG_CHUNK),
-                "{what}: segment {i}'s chunks"
-            );
-            assert_eq!(last, s.segs[i].tail, "{what}: segment {i}'s tail");
         }
     }
 
@@ -2524,8 +2310,7 @@ pub(crate) mod tests {
     fn assert_reached() {
         for (name, c) in [
             ("a buffer grown", &GROWS),
-            ("a flush spilling into a new chunk", &FLUSH_SPILLS),
-            ("a flush filling its chunk exactly", &FLUSH_FILLS_EXACTLY),
+            ("a pass ending with a buffer full", &PASS_ENDS_FULL),
             ("a segment taken mid-pass", &MID_PASS_TAKES),
             ("the full phase ending mid-pass", &FULL_PHASE_ENDS_MID_PASS),
             ("a lane coming into the tail full", &TAIL_ENTERED_FULL),
@@ -2619,8 +2404,7 @@ pub(crate) mod tests {
     #[cfg_attr(miri, ignore)]
     fn room_walk_staged_chunk_edges() {
         let required = [
-            ("a flush from a chunk already full", &FLUSH_FROM_FULL),
-            ("a flush spilling one byte", &FLUSH_SPILLS_ONE),
+            ("a pass of more than one chunk", &ROOM_OVER_TILE),
             ("a take at a chunk's last offset", &TAKE_AT_CHUNK_END),
             ("a take in a later chunk", &TAKE_IN_LATER_CHUNK),
             (
@@ -2638,6 +2422,10 @@ pub(crate) mod tests {
             (
                 "the queue running out at a chunk's last offset",
                 &EXHAUSTED_AT_CHUNK_END,
+            ),
+            (
+                "the queue running out at a pass's last offset",
+                &EXHAUSTED_AT_PASS_END,
             ),
             ("a lane taken mid-pass", &MID_PASS_TAKES),
         ];
@@ -2822,30 +2610,6 @@ pub(crate) mod tests {
             );
             assert!(plain == out, "flagged walk, seed {seed}");
             check_segments(&tt, &seg, "flagged walk");
-        }
-        // Deterministic exact-chunk-boundary handoffs: a single cycle of 3 * SEG_CHUNK - 36
-        // rows (1500 at 512-byte chunks) cut into segments of SEG_CHUNK - 1 and the rest
-        // (triggers `TAIL_ENTERED_FULL`, tail `GROWS` and flush spills) and of SEG_CHUNK and
-        // the rest (exercises exact-`SEG_CHUNK`-multiple segment termination).
-        {
-            let n = 3 * SEG_CHUNK - 36;
-            let mut cyc = TVector(
-                (0..n as u32)
-                    .map(|i| ((i + 1) % n as u32) << 8 | (i as u8) as u32)
-                    .collect(),
-            );
-            let (mut plain, mut out, mut seg) = (Vec::new(), Vec::new(), SegScratch::default());
-            let mut rtmp = Vec::new();
-            random_rows(n, 1, &mut rtmp);
-            let r_rand = rtmp[0] as usize;
-            for seg_len in [SEG_CHUNK - 1, SEG_CHUNK] {
-                let r0 = (r_rand + n - seg_len) % n;
-                let op = ((r0 + n - 1) % n) as u32;
-                walk(&cyc, op, &mut plain);
-                walk_segments_room_with_prefetch::<2, PF_L1>(&mut cyc, op, &mut out, &mut seg, 2);
-                assert!(plain == out, "room walk exact boundary seg_len={seg_len}");
-                check_segments(&cyc, &seg, "room walk exact boundary");
-            }
         }
         assert_reached();
         // 0.1.5's signatures (a bool switch) still build and give walk's output

@@ -1,0 +1,78 @@
+=== CALLGRIND WALK-ONLY (233 Open Wikidata blocks, LIMIT=16, i9 L1d=32K/8w L2=256K/4w) ===
+--- ARM: w0 ---
+events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+summary: 928639723 339879797 115476872 305 37375710 7467670 305 19156133 3874579
+--------------------------------------------------------------------------------
+Profile data file 'target/callgrind/walk_w0.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 262144 B, 64 B, 4-way associative
+Timerange: Basic block 0 - 768720895
+Trigger: Program termination
+Profiled target:  target/probe-jcc/release/decoupled-open-pipeline cg-walk target/corpora/wikidata.bz2 --open-only --limit 16 w0 (PID 376480, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   Dw                   I1mr         D1mr                D1mw               ILmr         DLmr                DLmw               
+--------------------------------------------------------------------------------
+928,639,723 (100.0%) 339,879,797 (100.0%) 115,476,872 (100.0%) 305 (100.0%) 37,375,710 (100.0%) 7,467,670 (100.0%) 305 (100.0%) 19,156,133 (100.0%) 3,874,579 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   Dw                  I1mr        D1mr                D1mw               ILmr        DLmr               DLmw                file:function
+--------------------------------------------------------------------------------
+593,732,584 (63.94%) 229,072,497 (67.40%) 43,480,753 (37.65%) 28 ( 9.18%) 20,063,802 (53.68%)     1,803 ( 0.02%) 28 ( 9.18%) 9,614,223 (50.19%)       120 ( 0.00%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+103,648,270 (11.16%)  35,224,261 (10.36%) 32,233,500 (27.91%)  2 ( 0.66%) 11,266,996 (30.15%) 6,518,927 (87.30%)  2 ( 0.66%) 7,153,204 (37.34%) 3,543,503 (91.46%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 46,544,782 ( 5.01%)  17,028,974 ( 5.01%)  2,339,917 ( 2.03%) 26 ( 8.52%)  1,554,703 ( 4.16%)         0          26 ( 8.52%)   731,072 ( 3.82%)         .           research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<3> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+ 45,927,298 ( 4.95%)  22,117,138 ( 6.51%) 21,436,768 (18.56%)  2 ( 0.66%)  1,389,132 ( 3.72%)   602,018 ( 8.06%)  2 ( 0.66%)   242,117 ( 1.26%)   176,845 ( 4.56%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4>
+ 42,680,615 ( 4.60%)  15,314,578 ( 4.51%)    870,727 ( 0.75%) 18 ( 5.90%)  1,390,359 ( 3.72%)         0          18 ( 5.90%)   690,071 ( 3.60%)         .           research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+ 42,143,594 ( 4.54%)   6,898,127 ( 2.03%)     34,667 ( 0.03%) 11 ( 3.61%)  1,246,663 ( 3.34%)         2 ( 0.00%) 11 ( 3.61%)   645,575 ( 3.37%)         1 ( 0.00%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+ 10,389,178 ( 1.12%)   1,404,896 ( 0.41%)          0           2 ( 0.66%)          0                  0           2 ( 0.66%)         .                  .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<4>
+  7,524,892 ( 0.81%)         940 ( 0.00%)  7,516,669 ( 6.51%)  1 ( 0.33%)         83 ( 0.00%)   118,466 ( 1.59%)  1 ( 0.33%)        82 ( 0.00%)   118,438 ( 3.06%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  5,980,477 ( 0.64%)   1,618,759 ( 0.48%)  1,247,379 ( 1.08%)  5 ( 1.64%)     31,542 ( 0.08%)    25,709 ( 0.34%)  5 ( 1.64%)       699 ( 0.00%)       957 ( 0.02%)  research/composition-probes/decoupled-open-pipeline/src/open/lanes.rs:<decoupled_open_pipeline::open::lanes::Walk>::spill_word [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+  5,094,052 ( 0.55%)   2,241,488 ( 0.66%)  1,825,804 ( 1.58%)  1 ( 0.33%)     72,140 ( 0.19%)    18,208 ( 0.24%)  1 ( 0.33%)    14,742 ( 0.08%)       473 ( 0.01%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::lanes::Walk>::run::<1>
+--- ARM: wd8_b128_v2 ---
+events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+summary: 1087320435 300412082 130521769 346 38709942 7760151 346 19938277 3707175
+--------------------------------------------------------------------------------
+Profile data file 'target/callgrind/walk_wd8_b128_v2.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 262144 B, 64 B, 4-way associative
+Timerange: Basic block 0 - 833460131
+Trigger: Program termination
+Profiled target:  target/probe-jcc/release/decoupled-open-pipeline cg-walk target/corpora/wikidata.bz2 --open-only --limit 16 wd8_b128_v2 (PID 386641, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                     Dr                   Dw                   I1mr         D1mr                D1mw               ILmr         DLmr                DLmw               
+--------------------------------------------------------------------------------
+1,087,320,435 (100.0%) 300,412,082 (100.0%) 130,521,769 (100.0%) 346 (100.0%) 38,709,942 (100.0%) 7,760,151 (100.0%) 346 (100.0%) 19,938,277 (100.0%) 3,707,175 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   Dw                  I1mr        D1mr                D1mw               ILmr        DLmr               DLmw                file:function
+--------------------------------------------------------------------------------
+370,981,343 (34.12%) 140,598,392 (46.80%)  2,143,833 ( 1.64%)  6 ( 1.73%)  1,911,946 ( 4.94%)    20,244 ( 0.26%)  6 ( 1.73%)   223,914 ( 1.12%)       697 ( 0.02%)  research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::spell_batch::<false> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+275,922,819 (25.38%)  62,466,685 (20.79%) 36,658,901 (28.09%) 27 ( 7.80%) 18,669,298 (48.23%)   450,659 ( 5.81%) 27 ( 7.80%) 9,716,272 (48.73%)    28,295 ( 0.76%)  research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<8, 128, false, true> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+119,771,951 (11.02%)  47,566,839 (15.83%) 44,114,806 (33.80%)  0          10,867,905 (28.08%) 6,124,952 (78.93%)  0          7,108,644 (35.65%) 3,366,027 (90.80%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 79,914,744 ( 7.35%)           .                   .           .                   .                  .           .                  .                  .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::spell_batch::<false>
+ 65,636,584 ( 6.04%)  26,308,500 ( 8.76%) 26,308,500 (20.16%)  0           1,938,935 ( 5.01%)   802,552 (10.34%)  0            298,767 ( 1.50%)   138,651 ( 3.74%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::spell_batch::<false>
+ 42,328,514 ( 3.89%)   5,432,388 ( 1.81%)  5,309,703 ( 4.07%) 16 ( 4.62%)  3,062,394 ( 7.91%)    36,726 ( 0.47%) 16 ( 4.62%) 1,514,142 ( 7.59%)     2,199 ( 0.06%)  research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<4, 128, false, true> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+ 30,075,660 ( 2.77%)     937,476 ( 0.31%)  1,171,845 ( 0.90%)  1 ( 0.29%)          0             24,746 ( 0.32%)  1 ( 0.29%)         0                755 ( 0.02%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::spell_batch::<false>
+ 11,793,718 ( 1.08%)   3,191,746 ( 1.06%)  2,456,548 ( 1.88%)  5 ( 1.45%)        532 ( 0.00%)    27,647 ( 0.36%)  5 ( 1.45%)       430 ( 0.00%)       994 ( 0.03%)  research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::spill_word [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+ 11,367,150 ( 1.05%)     904,860 ( 0.30%)    884,101 ( 0.68%)  6 ( 1.73%)    622,139 ( 1.61%)       105 ( 0.00%)  6 ( 1.73%)   336,580 ( 1.69%)        14 ( 0.00%)  research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<1, 128, false, true> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+ 10,711,165 ( 0.99%)   4,538,957 ( 1.51%)    414,746 ( 0.32%) 94 (27.17%)    122,934 ( 0.32%)    75,844 ( 0.98%) 94 (27.17%)    35,893 ( 0.18%)    36,805 ( 0.99%)  research/composition-probes/decoupled-open-pipeline/src/open/decoupled.rs:decoupled_open_pipeline::open::decoupled::walk::<8, 128, 32, 2048, false, true> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-8/target/probe-jcc/release/decoupled-open-pipeline]
+--- ARM: wd12_b128_v1 ---

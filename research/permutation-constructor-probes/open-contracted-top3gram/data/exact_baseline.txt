@@ -1,0 +1,6 @@
+malformed_rejected=3/3 (all 11 arms)
+exhaustive_n1_6=5039/5039 PASS
+binary_n1_6=642/642 PASS
+synthetic=14/14 PASS
+guards=24/24 PASS
+wikidata=431/431 PASS (admitted=233 non_admitted=198 declined_on_admitted=0)
