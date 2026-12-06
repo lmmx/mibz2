@@ -10,4 +10,4 @@ programmes = ["decoder-composition", "permutation-product-discovery"]
 question = "Does the derived column (extended derived BWT with bzip2's primary-index transport) reproduce libbzip2-oracle output, including error behaviour, for every derivation context, every origPtr (valid and out-of-range) and malformed columns, including periodic blocks where the encoder's choice of rotation copy matters? Deliver a property test required before any derived path enters src/."
 checkpoint = "claude/derived-origptr-transport"
 base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
-released = false
+released = true
