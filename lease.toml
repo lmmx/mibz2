@@ -11,4 +11,4 @@ question = "Which components of U10's sequential decode (Open routing at one wor
 draws_on = ["decoder-composition--u9-u10-i9-transfer", "decoder-composition--zero-memset-clamped-direct-open"]
 checkpoint = "research/u10-sequential-attribution"
 base = "71c5130789c60a213cc578de35dfa78e5e5d7620"
-released = false
+released = true
