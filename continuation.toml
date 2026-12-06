@@ -1,0 +1,11 @@
+action = "read-physical"
+by = "claude-code"
+claim = "decoder-composition--openlf-rescue-i9-transfer"
+critical = false
+declared_at = 1796572985
+dep = "evidence:bench-openlf-rescue-transfer@0ff7b640c45fded97a080d470c2910e4b99b39c1"
+independent = false
+key = "decoder-composition--openlf-rescue-i9-transfer--read-physical"
+next = "verify the bundle SHA-256 on origin/evidence, check out 0ff7b640, run bench/openlf-rescue-transfer/screen.py DIR --score, record TRANSFERS/REGRESSES/INCONCLUSIVE/VOID with full costs and the port/repair/defer disposition in research/composition-probes/openlf-rescue-i9-transfer/README.md; no rerun"
+priority = 1
+state = "waiting"
