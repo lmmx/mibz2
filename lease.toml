@@ -1,13 +1,14 @@
-id = "permutation-product-discovery--derived-acquisition-by-composition"
-holder = "claude-code"
-instance = "291d8ea5a0cd11c4"
-session = "94e7f0fd6de4"
-claimed_at = "2026-12-06T18:24:07+00:00"
-expires = "2026-12-07T02:29:15+00:00"
-owned_paths = ["research/permutation-product-probes/derived-acquisition-by-composition/"]
-mechanisms = ["derived-text-composition-acquisition"]
-programmes = ["permutation-product-discovery"]
-question = "Lead 4: D_v∘D_w = D_{η(v)w}. On held-out Wikidata blocks, what does it cost (byte touches, time, memory) to build the derived text D_w for a frequent short context w from L, and then to derive a deeper context's column inside D_w, against building the deeper column directly from L? Is per-level acquisition cost geometric in derived-text length, so a composition tree acquires deep columns for less than direct construction?"
-base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
+id = "permutation-constructor-golf--monochromatic-composed-jumps"
+holder = "antigravity"
+instance = "bbde80693dc813a6"
+session = "2dba44ba9022"
+claimed_at = "2026-12-06T18:29:46+00:00"
+expires = "2026-12-07T02:29:46+00:00"
+owned_paths = ["research/permutation-constructor-probes/monochromatic-composed-jumps/", "frontier/atlas/constructors/2026-12-06-monochromatic-composed-jumps.md"]
+mechanisms = ["monochromatic-band-composed-jump-constructor"]
+programmes = ["permutation-constructor-golf"]
+question = "Can composed jumps along monochromatic L-runs / width>=2 F-bands eliminate the 13.56M pair-update floor for the 1.62M surviving irreducible-chain seeds while sharing word suffixes to construct the exact derived column and word dictionary below OpenCells (13.53M pair moves / 4-lane Open wall), or do boundary-seeded pair updates and suffix spelling prove a tighter floor above OpenCells?"
+draws_on = ["frontier/atlas/products/2026-12-06-bwt-direct-return-boundaries.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b", "frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@45d083191ea4b7a9f378251ff1863f4bd48c8c2b"]
+checkpoint = "research/monochromatic-composed-jumps"
+base = "45d083191ea4b7a9f378251ff1863f4bd48c8c2b"
 released = false
-checkpoint = "research/derived-acquisition-by-composition"
