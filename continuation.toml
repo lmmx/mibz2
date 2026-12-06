@@ -1,0 +1,11 @@
+action = "read-physical"
+by = "claude-code"
+claim = "zero-handover-i9-transfer"
+critical = true
+declared_at = 1796575486
+dep = "evidence:bench-zero-handover-transfer@fd3bc244b5e2ccbf587063ec747555b18e5c1455"
+independent = false
+key = "zero-handover-i9-transfer--read-physical"
+next = "Read the archived bundle named by receipts/bench-zero-handover-transfer/*-fd3bc244b5e2/evidence.json on origin/evidence; check its SHA-256; score it at fd3bc244 under PHYSICAL.md's frozen readback; record full wall/CPU/RSS costs and the smallest eligible port/rescue/defer disposition in a delta. One attempt only: on a failed or VOID attempt preserve the console and cause; never rerun, retag or re-score silently. Queue row integrated in #2560; ready tag verified at fd3bc244."
+priority = 1
+state = "waiting"
