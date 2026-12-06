@@ -9,4 +9,4 @@ mechanisms = ["u9-u10-i9-transfer"]
 programmes = ["decoder-composition"]
 question = "Does U10/U9 beat shipped decoding in i9 elapsed wall at equal total-thread budgets (#2506 panels)?"
 base = "11800d67e42aef1eb3e14265c8c4ac7248e2efe5"
-released = false
+released = true
