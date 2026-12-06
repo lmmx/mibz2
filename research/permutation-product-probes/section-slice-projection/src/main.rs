@@ -88,6 +88,8 @@ struct Stats {
     b: u64,
     q_b: u64,
     max_depth: u64,
+    /// post-hoc (not frozen): unary nodes whose parent is branching or that are the root
+    chains: u64,
     /// boundaries whose first difference is at depth <= DEPTHS[i]
     depth_le: [u64; 6],
     boundaries: u64,
@@ -109,6 +111,7 @@ impl Stats {
         self.b += o.b;
         self.q_b += o.q_b;
         self.max_depth = self.max_depth.max(o.max_depth);
+        self.chains += o.chains;
         for i in 0..6 {
             self.depth_le[i] += o.depth_le[i];
         }
@@ -188,9 +191,9 @@ fn analyse(l: &[u8]) -> Stats {
     // carried only for verification (E1); the counted operations are the L-run pieces.
     let mut cons_class = vec![u32::MAX; k];
     let mut next_class = 0u32;
-    let mut stack: Vec<(usize, usize, usize, Vec<u32>)> =
-        vec![(lo, hi, 0, (0..k as u32).collect())];
-    while let Some((a, b, d, anchors)) = stack.pop() {
+    let mut stack: Vec<(usize, usize, usize, Vec<u32>, bool)> =
+        vec![(lo, hi, 0, (0..k as u32).collect(), false)];
+    while let Some((a, b, d, anchors, parent_unary)) = stack.pop() {
         st.t += 1;
         st.max_depth = st.max_depth.max(d as u64);
         // Lemma: L[N(s)] is the projection of L_D (label byte at index d).
@@ -242,6 +245,8 @@ fn analyse(l: &[u8]) -> Stats {
         if pieces >= 2 {
             st.b += 1;
             st.q_b += pieces;
+        } else if !parent_unary {
+            st.chains += 1;
         }
         if d == 0 {
             st.slice_runs_root = pieces;
@@ -259,7 +264,7 @@ fn analyse(l: &[u8]) -> Stats {
                 }
                 next_class += 1;
             } else {
-                stack.push((s0, e0, d + 1, ans));
+                stack.push((s0, e0, d + 1, ans, pieces < 2));
             }
         }
     }

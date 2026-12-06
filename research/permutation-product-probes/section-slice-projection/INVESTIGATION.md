@@ -87,5 +87,13 @@ D2 places the whole excess in unary chains, so the construction reduces to induc
   `context-section-band-correspondence` / `induction-band-correspondence`.
 - The band/run theorem and the information-theoretic upstream question are not re-examined
   here; this record supplies held-out counts for one construction.
-- Post-hoc and not frozen: the number of unary chains (hence the ideal chain-jump cost
-  `Q_B + chains`) was not counted; it is the first measure for a follow-up.
+
+## 6. Post-hoc addendum (not frozen; no verdict changes)
+
+After the frozen run, the same binary plus a chain counter (all frozen columns re-produced
+byte-identically, [`data/run_posthoc_chains.log`](data/run_posthoc_chains.log)) counted unary
+chains (maximal paths of unary nodes): **471,070**, mean length 31.4 nodes. A construction with
+O(1) chain jumps would therefore pay about `Q_B + chains = 2,023,358` operations, `0.169×` v4d's
+steps: that is the size of the routing skeleton once spelling is separated from it. Whether a
+chain jump can be supplied below band composition is the open question; nothing here
+measures it.
