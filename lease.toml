@@ -1,14 +1,13 @@
-id = "permutation-product-discovery--long-chain-global-certificate"
+id = "permutation-product-discovery--depth-one-interval-tree-storage"
 holder = "claude-code"
-instance = "101f6c590ede95c1"
-session = "e1d34ab8a74b"
-claimed_at = "2026-12-06T18:34:37+00:00"
-expires = "2026-12-07T02:34:37+00:00"
-owned_paths = ["research/permutation-product-probes/long-chain-global-certificate/", "frontier/atlas/products/2026-12-06-long-chain-global-certificate.md"]
-mechanisms = ["phi-phrase-chain-certificate"]
+instance = "e1cb32a91d385564"
+session = "405f98e07523"
+claimed_at = "2026-12-06T18:25:15+00:00"
+expires = "2026-12-07T02:34:59+00:00"
+owned_paths = ["research/permutation-product-probes/depth-one-interval-tree-storage/"]
+mechanisms = ["depth-one-plus-interval-tree-representation"]
 programmes = ["permutation-product-discovery"]
-question = "Is there a cheap global certificate that identifies the ~10% of L-run boundaries whose Λ^-1 chain reaches a routed context (chains = r-index Φ-phrases), and even with a free exact certificate does chain-seeded acquisition with shared word spelling come under the frozen 0.25 n on held-out Wikidata?"
-draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@274c04edc81952b17233606294ca9c93e06a0179"]
-checkpoint = "claude/long-chain-global-certificate"
-base = "274c04edc81952b17233606294ca9c93e06a0179"
+question = "On held-out Wikidata blocks, what do depth-one columns plus the interval tree cost as a stored representation (bytes) and to reconstruct a deeper context's derived column on demand (time), against per-context routing tables for the same contexts; does on-demand reconstruction beat building those columns from L?"
+base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
 released = false
+checkpoint = "claude/depth-one-interval-tree-storage"
