@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 7,
   "custodian": "09a821de93f9167c",
   "custody_deadline": "2026-12-06T20:35:11Z",
   "mode": "swarm",
-  "reason": "pref swarm for derived-BWT leads 1,4,5,8,9, acquisition first (requested 8): first start refused for a limit (account concurrency saturated); launching stopped, 1 pending unstarted session in custody, one restart request to follow, no refill",
+  "reason": "pref swarm derived-BWT leads 1,4,5,8,9 (requested 8): 1 created; start refused for a limit, then started after one restart request but its checkout lacked the mibz2 repo and it ended idle asking which repo holds the doc; no work, no hold, archived. 7 never created. No refill, no successor.",
   "requested": 8,
-  "started": 0,
+  "started": 1,
   "started_at": "2026-12-06T18:35:11Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T18:35:30Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T18:47:42Z"
 }
