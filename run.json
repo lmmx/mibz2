@@ -5,11 +5,11 @@
   "custodian": "fe6c5f3d045cd7ca",
   "custody_deadline": "2026-12-06T19:17:50Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 3; 3 requested, 3 created 17:18Z, 0 refused; no refill or successor. Shared soft preference: port U10 single-thread block path under shipped scheduling (#2565), via decoder-composition, reconciling with low-thread-open-unification and keeping its text guard. Native archives=0; verified terminal retirements=0; outstanding custody=3. One 5-minute custody wakeup armed; custodian holds no work.",
+  "reason": "Preference swarm, owner bound 3; 3 requested, 3 started (all running 17:18Z), 0 refused; no refill or successor. Shared soft preference: port U10 single-thread block path under shipped scheduling (#2565), via decoder-composition, reconciling with low-thread-open-unification and keeping its text guard. Native archives=0; verified terminal retirements=0; outstanding custody=3. One 5-minute custody wakeup armed (17:24Z); custody deadline 19:17:50Z; custodian holds no work.",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-06T17:17:50Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-06T17:18:12Z"
+  "updated_at": "2026-12-06T17:18:23Z"
 }
