@@ -20,11 +20,11 @@
     "window": 2
   },
   "mode": "flux",
-  "reason": "charged attempt 4; admitted 2 of rate 3 this window",
+  "reason": "Window 2 (17:26Z): sibling 1 has its zero-handover readback PR open and is waiting on CI; sibling 2 is reading back the OpenLF evidence; pending 0, spare about 3, no duplicate-work incidents. Rate 3; charged and created 2 more siblings told only take one. Native archives=0; verified terminal retirements=0; outstanding custody=4",
   "requested": null,
-  "started": 2,
+  "started": 4,
   "started_at": "2026-12-06T17:15:16Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-06T17:26:09Z"
+  "updated_at": "2026-12-06T17:26:22Z"
 }
