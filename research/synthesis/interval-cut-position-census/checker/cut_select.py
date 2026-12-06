@@ -1,7 +1,7 @@
 """Frozen rule evaluation for the interval-cut census (README sections 4-6).
 
-python3 select.py train.tsv                 -> training table, Pareto frontier, chosen rule
-python3 select.py heldout.tsv RULE          -> held-out verdict for the committed RULE
+python3 cut_select.py train.tsv                 -> training table, Pareto frontier, chosen rule
+python3 cut_select.py heldout.tsv RULE          -> held-out verdict for the committed RULE
 RULE is printed by the training run, e.g. fixed:G:4:16, score:GF:2, nest:2:9.
 """
 import collections

@@ -100,3 +100,73 @@ Training baseline: 117 blocks, 105,298,817 bytes, Open $\sum V_0$ = 13,042,101.
 | per-block oracle envelope (non-deployable) | 9,466,242 | 0.726 | 9,008,603 | 0.952 |
 
 **CHOSEN RULE: `fixed:GF:1:4`.** No proxy-score rule and no nested chain reached the admissible frontier near this displacement.
+
+## Results
+
+### Checks
+
+- **C1** (`cut_census selftest`): 1,847,489 intervals over all binary columns with $n\le10$, all ternary columns with $n\le7$ and 2,000 random run-structured columns, plus 1,837,518 nested pairs. 22,424,622 comparisons, **0 mismatches**. Groups, $S$, residual runs, $V$, the run partition, the residual LF (equal to the scalar first return), the transported mark and LF bijectivity all agree with the scalar reference. Nested induction matches direct induction on LF, mark and second-level strip visits, and its partition refines the direct one (Amendment A1).
+- **C2** (`cut_census half`): at the half cut on held-out, $\sum V$ = **4,486,215** and $\sum S$ = **13,341,433**. All six per-block fields (`n`, `open_rows`, `reduced_open_rows`, `residual_runs`, `ticket_run_depth`, `ticket_runs`) equal `suffix-queue-half-heldout.tsv` on all 116 blocks, with 0 field mismatches (`data/half-cut-heldout-reproduction.tsv`). This independent generic bundle implementation reproduces #2597.
+- **C3** (`cut_census audit`): every grid candidate on training blocks 0, 58 and 116 and held-out blocks 0, 57 and 115 matched the scalar reference, with 14,580 comparisons and 0 mismatches.
+- **Inputs:** `checker/prep.cpp` decodes each column from the stream and checks it by inverting it to the RLE1 block. It applies the frozen admission rule, which admits 233 of 431 blocks. Held-out $n$ and $V_0$ equal the #2597 table block for block.
+
+### Held-out verdict (frozen rule, applied once): **EARNS EMITTER TEST**
+
+| Held-out, 116 blocks, 104,398,845 B | Value |
+|---|---:|
+| Open baseline $\sum V_0$ | 13,525,480 |
+| **Chosen `fixed:GF:1:4`: displaced $\sum\Delta$** | **9,742,899 (72.0%)** |
+| **Queue-building strip visits $\sum S$** | **8,870,593** ($S/\Delta$ = 0.910) |
+| Residual Open visits $\sum V$ | 3,782,581 |
+| Blocks with $\Delta_b\ge 10\%$ of $V_{0,b}$ | 116 / 116 (min 64.5%, median 72.9%, max 78.3%) |
+| Blocks with $S_b>\Delta_b$ | 20 / 116 (per-block $S/\Delta$ 0.669–1.171) |
+| Kept rows | 25,491,111 (24.4% of rows; 23.1–25.8% per block) |
+| Residual groups (letters) / literal groups | 1,546,491 / 1,094 (9,327–31,306 per block) |
+| Spelling pool, $\sum(\lvert w\rvert)$ over groups | 10,417,084 B |
+| Residual runs | 2,206,572 |
+| Per-block oracle envelope (non-deployable) | 10,085,852 displaced at 9,483,423 strip visits |
+
+The thresholds are 2,705,096 displaced visits, $S\le\Delta$ and at least 105 blocks. All three are met with margin. Training gave 71.4% at 0.929, so the rule transferred without loss.
+
+**References read after selection, for context only:**
+
+| Held-out rule | Displaced | of $V_0$ | Strip visits | $S/\Delta$ |
+|---|---:|---:|---:|---:|
+| #2597 half cut `fixed:G:8:16` | 9,039,265 | 0.668 | 13,341,433 | 1.476 |
+| `fixed:G:0:4`, lowest quarter, unsnapped | 9,445,843 | 0.698 | 7,910,158 | 0.837 |
+| `nest:5:9` (training frontier) | 9,635,771 | 0.712 | 11,226,049 | 1.165 |
+
+At the same displacement as the arbitrary half cut, the census cut builds its queues with **33.5% fewer strip visits**.
+
+### What the chosen cut is
+
+$G_F$ snaps $n/16$ and $4n/16$ to F-bucket boundaries. In **every** block of both splits the kept interval is exactly the rows whose **first byte** lies in `"` … `0` (71 held-out blocks) or `"` … `1` (45). These are the quotation mark, ASCII punctuation and the low digits. The exterior is the space and control buckets below, and digits `1`/`2`–`9`, letters, braces and UTF-8 above. The cut is therefore a **context interval in the single-byte sense**: $I=\bigcup_{c\in[\texttt{"},\,\texttt{0}|\texttt{1}]} I(c)$. Every return word runs from one kept position in the text to the next occurrence of such a byte. In JSON these are mostly the spans between delimiters. The run pass knows the histogram, so the rule needs nothing the run pass lacks.
+
+### Where the displaced work goes (side by side, charged against the original baseline)
+
+On held-out, Open spends 10,362,521 visits on exterior rows and 3,162,959 inside $I$. The cut removes all exterior visits. Tokenising raises visits inside $I$ to 3,782,581, because returning words fragment some interior runs. The exterior work reappears as **8,870,593 strip visits over 1,545,397 independent representative paths**, with a mean of 5.74 steps each. Open plus strip visits therefore total **12,653,174, only 6.4% below Open's 13,525,480**. The census does not show a reduction in dependent reads. It shows a change in their **shape**. Open's visits form four lanes of long sequential chains. The cut leaves 3.78M of them, and the remaining 8.87M are split into about 1.5M disjoint short chains. These are independent given the run records and the histogram (#2597: distinct starting targets have disjoint exterior paths). That is a change in span and memory-level parallelism, not in work. Whether it pays is exactly what the emitter test, and later a constructor timing, must decide.
+
+### What this changes in the programme
+
+- The interval-cut lead's cut is **chosen**. It is the punctuation-and-low-digit context interval, `fixed:GF:1:4`, selected on training and confirmed on held-out. It is not the half cut. The half cut's 1.476 strip visits per displaced visit is a property of that arbitrary position, not of the interval form.
+- No proxy score ($T_E-\kappa R_E$) and no nested suffix chain beat a fixed bucket-aligned interval under the guard. Nested chains also pay finer residual alphabets (Amendment A1).
+- The emitter consumer test is **earned for this cut only**. Contract per the programme lead: feed the prebuilt exit-named residual of `fixed:GF:1:4` and its words into the actual slab emitter, paying placement, mark transport, word expansion over a 9k–31k letter alphabet, RLE1 and CRC, with no free output offsets. Register it before timing. If it saves nothing against the shipped emitter, the form has no construction budget. If it saves time, that saving bounds the cost the strip-path builder (8.87M visits on 1.5M independent paths) must beat.
+- Not shown here: any wall time, any constructor cost, or any decoder improvement.
+
+### Reproduce
+
+```sh
+# windows: bench-data a0692452 windows/wikidata-20261019; work: empty scratch directory
+python3 docs/journal/2026-12-05-algebra-of-computational-structures/assembly-checks/assembly_open_prepare.py "$windows" "$work/blocks"
+c++ -O2 -std=c++17 checker/prep.cpp -o "$work/prep" && "$work/prep" "$work/cols" "$work"/blocks/*.block
+c++ -O2 -std=c++17 checker/cut_census.cpp -o "$work/cut_census"
+"$work/cut_census" selftest
+"$work/cut_census" census "$work/cols/train" 117 train > train.tsv
+"$work/cut_census" census "$work/cols/heldout" 116 heldout > heldout.tsv
+"$work/cut_census" half "$work/cols/heldout" 116 | cmp - data/half-cut-heldout-reproduction.tsv
+"$work/cut_census" audit "$work/cols/train" 0 58 116 && "$work/cut_census" audit "$work/cols/heldout" 0 57 115
+python3 checker/cut_select.py train.tsv && python3 checker/cut_select.py heldout.tsv fixed:GF:1:4
+sha256sum -c data/SHA256SUMS   # train.tsv / heldout.tsv lines (run where they were written)
+```
+
+**Prior-attempt search.** I ran `frontier.py evidence` on `interval-cut`, `cut position`, `suffix cut`, `context interval` and `bucket`. The closest records are #2597 (the half cut, reproduced here) the derived-BWT context sections (`extended-bwt-derivation.md`), where a context interval $I(w)$ is the kept set; and the first-letter blocks $C$ of `assembly.md`, which reconstruct inside a single-byte block. The new things here are the census over positions under the guards, the training/held-out selection, and the finding that the selected interval is a union of single-byte context intervals, chosen by count from the histogram alone.

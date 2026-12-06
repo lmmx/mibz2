@@ -1,0 +1,4 @@
+blocks 116  bytes 104398845  Open V0 13525480
+rule fixed:GF:1:4: displaced 9742899 (0.7203 of V0), strip visits 8870593 (S/displaced 0.910), blocks applied 116, blocks with displaced >= 10% of their V0: 116/116
+per-block oracle envelope (non-deployable): displaced 10085852 (0.7457), strip visits 9483423
+VERDICT EARNS EMITTER TEST
