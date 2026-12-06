@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "16:08Z checkpoint: all 6 peers still mid-contribution, none terminal. Progress reported: OpenLF rescue (#2453) run queued at 0ff7b640, record PR next; U9/U10 (#2506) ready requests in Actions backlog; #2549 (zero-handover ownership narrowing) awaiting exact-head checks; one peer found no further free physical path and is integrating #2557 before departure. Native archives=0; verified terminal retirements=0; outstanding custody=6. Next check armed 16:13Z; custody deadline 17:48Z.",
+  "reason": "16:14Z checkpoint: peer 6 natively archived (completed, unpushed_work false, no holds; merged #2550/#2557; OpenLF rescue #2453 now queued by a sibling: ready/bench-openlf-rescue-transfer at 0ff7b640, queue row #2555). Remaining 5 mid-contribution: U9/U10 #2506 (pull_request_target startup_failure at 79c87a32 is permanent; only manual run-signal.yml dispatch works; #2554 removes the trigger for future heads); #2456 zero-handover blocked by dense-anchor-crossover hold on .just/bench.just until 19:52Z; #2551 reconciler fix. Native archives=1; verified terminal retirements=0; outstanding custody=5. Next check armed 16:19Z; custody deadline 17:48Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-06T16:07:58Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-06T16:13:58Z"
 }
