@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 4,
   "custodian": "a0951e6d3850ac8b",
   "custody_deadline": "2026-12-06T17:15:28Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm, owner bound four. Shared soft preference: finish and improve existing physical workstation experimental infrastructure (#2482 podman-housing safety review/integration, #2253 vs #2466 duration-pressure reconciliation, queue-sensor-missing-ready-objects, repetitive idle-queue diagnostics, stale terminal entries, exact-pin reconciliation, single-branch ready objects, durations, publication failures). Requested 4, started 0, refused 4: all creations returned pending sessions whose start was refused for a limit (incident 2026-12-06T151700Z-0053b0.md). Launching stopped; 4 pending sessions in custody, one start request each only after other sessions end; unstarted ones archived by deadline 2026-12-06T17:15Z. No refill or successor.",
   "requested": 4,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-06T15:15:28Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-06T15:15:28Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-06T15:16:24Z"
 }
