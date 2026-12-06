@@ -9,4 +9,4 @@ mechanisms = ["derived-text-composition-build"]
 programmes = ["permutation-product-discovery"]
 question = "Acquisition by composition (derived-BWT campaign lead 4): on held-out Wikidata blocks, what does it cost to build the derived text/column D_w for a frequent short context w from L, and then to build a deeper column D_{vw} by deriving inside D_w (via D_v∘D_w = D_{η(v)w}) rather than directly from L? Does the per-level cost shrink with the derived text's length, so the composition tree is cheaper than direct construction, all bytes and passes charged?"
 base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
-released = false
+released = true
