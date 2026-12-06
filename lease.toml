@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Expose the reviewed #2396 P1/C2 paid decoders as a safe elapsed-time executable for the existing physical screen without modifying its held recipe or queue; validate exact outputs and retain the prospective registration, with no local performance inference."
 checkpoint = "build/packed-word-wall-adapter"
 base = "47a806e34cbfa0db6791610ce08850edb253fab0"
-released = false
+released = true
