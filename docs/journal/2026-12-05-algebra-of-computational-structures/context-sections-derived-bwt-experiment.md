@@ -4,17 +4,61 @@
 numbers below come from a Python prototype (Appendix A) run while writing
 this spec; they are not Wikidata measurements and say nothing about speed.
 
-## 0. Question
+## 0. Question, narrowed by precedent
 
 Open performs first-return induction on a section chosen from the **last
 column** (rows in short runs, plus the primary row). A section chosen from
 the **first column** — the rows whose context begins with a word `w` — turns
-the induced map into an ordinary LF on a smaller, derived column. This spec
-tests whether such context sections can replace expensive Open work with
-exact jumps and exact output, first when the derived table is supplied
-for free, then when its construction is charged.
+the induced map into an ordinary LF on a smaller, derived column (§1.1).
 
-If Open wins even with the derived table supplied, the direction stops there.
+### 0.1 What has already been measured
+
+The general version of this experiment has largely been run already, with
+`w` = the block's most frequent trigram and section
+`A = I(top_3gram) ∪ {orig_ptr}`:
+
+- **Free table.** The prebuilt packed return table
+  (`top_3gram_flat_c32_1lane`: one 4-byte edge per anchor packing
+  `(word code << bits) | next anchor`, 8-byte word spans, padded spelling)
+  decoded 116 held-out Wikidata blocks in 21.10–21.85 ms warm against
+  87.48–94.54 ms for four-lane Open
+  ([kgram flat frontier](../../../frontier/atlas/products/2026-12-01-kgram-flat-frontier.md)).
+  A supplied return table beating Open is established; this spec does not
+  re-test it.
+- **Backward-trie constructors.** `v2_back_trie_mlp4` (depth-first backward
+  LF trie) cost about 3.0–3.1× Open with construction and emission charged.
+  `v3_level_bwt` — a level-synchronous, order-preserving backward trie, which
+  is the batched constructor of §2 in all essentials — was exact but 1.23–1.30×
+  *slower* than `v2` and was stopped
+  ([v3 receipt](../../../frontier/atlas/constructors/2026-12-02-top3gram-v3-level-bwt.md)).
+- **Endpoint induction.** `v4d_endpoint_direct7` brought the paid cost to
+  2.07–2.12× Open
+  ([v4 receipt](../../../frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md)).
+
+All are standalone VM results, not whole-decoder timings.
+
+### 0.2 What remains untested
+
+The derived-BWT theorem supplies a representation the earlier work did not
+price. The packed table stores each anchor's destination explicitly. The
+theorem says those destinations are the **standard permutation of the
+derived column**: they are determined by the sequence of word codes in row
+order, through `C` and rank (LF direction) or select (forward direction).
+So the narrowed questions are:
+
+1. **Representation.** On the same anchors and excursions, does a
+   rank/select-coded derived column — word codes only, destinations
+   computed — beat the packed edge table on bytes, and what does it cost the
+   consumer per anchor? Four-lane Open is the reference.
+2. **Construction, only if (1) is competitive.** If a constructor needs to
+   produce only word codes in row order, destinations follow from one
+   counting pass. Does that remove a measured cost from `v4d` (its
+   elimination and table phases), or is the code sequence as expensive to
+   obtain as the edges?
+
+If the coded column loses on the consumer and saves no construction work,
+the theorem is a structural explanation of the trigram product and nothing
+more for this decoder.
 
 ## 1. Lemmas this spec relies on
 
@@ -91,6 +135,11 @@ constructor extends the whole `w`-interval backwards at once:
 Overlapping occurrences are handled by the stopping test. The nodes form the
 **reversed trie of return words**.
 
+This is, in all essentials, `v3_level_bwt` (§0.1), which was measured and
+stopped. §§2.1–2.3 are kept because the accounting identity explains that
+result: the constructor does the same row work as a walk and could only win
+on access pattern, which on that machine it did not.
+
 ### 2.1 Accounting identity
 
 Each row is filtered once per byte of its return word, and the return words
@@ -107,13 +156,15 @@ filter operations over contiguous ranges, plus `O(σ · nodes)` independent
 rank queries, with dependent depth equal to the longest return word.
 
 The win to look for is therefore **the same logical row work, paid for with
-fewer dependent memory reads** — not fewer LF steps discovered. The
-group-survival curve (§3.3) says whether that is plausible before any timing
-is interpreted.
+fewer dependent memory reads** — not fewer LF steps discovered. Any future
+batched constructor should report a group-survival curve (the fraction of
+row filters done in groups of at least 8, 64 and 512 rows before branches
+reach singletons) before its timings are interpreted.
 
 The identity is per section. Several context tables each pay for every row
 of the cycles they meet, even where the decoder can skip those rows only
-once.
+once: report the best single section first, charge any combination for all
+its tables, and credit only the distinct Open work it replaces.
 
 ### 2.2 What decoding then costs
 
@@ -137,108 +188,87 @@ walk.
 Tribonacci prefixes are closed cyclically, which perturbs the vocabulary (4
 rather than 3 for `ab`). The random rows show the fragmentation regime.
 
-## 3. Protocol
+## 3. Protocol (narrowed)
 
-Use the frozen held-out split in
-[research/composition-probes/open-selective-contraction/RESULTS.md](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/open-selective-contraction/RESULTS.md).
-Freeze every rule below on training blocks before touching held-out blocks.
+### 3.0 Fixture
 
-### 3.0 Baseline
+Start from the archived trigram fixture and its frozen held-out split: the
+116 held-out Wikidata blocks, `wikidata.bz2` SHA-256
+`82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`, the
+`kgram-flat-frontier` crate and the `top_3gram_flat_c32_1lane` consumer.
+Reuse its exactness harness (byte-identical replay against
+`mibz2::bwt::walk`) and its timing discipline (pinned core, 7 interleaved
+repeats, warm and 64 MiB-evict cells, baseline and native builds, control
+spread ≤ 1.25). Record the machine; do not compare absolute times across
+cells.
 
-For each held-out block, record Open's work per arc: retained edges
-traversed, dependent reads on the lane critical path, construction events,
-and wall time on the matched four-lane Open control. Mark the **expensive
-residual arcs** with the existing instrumentation's definition.
+### 3.1 The primary row
 
-### 3.1 Candidate sections
+`A = I(top_3gram) ∪ {orig_ptr}` is one row larger than the context section.
+The extra anchor cuts the excursion that passes through it into two, so the
+anchor set's return map is the derived LF with one split. Handle it as one
+explicit exception record (its own word code and successor) and verify that
+the derived column on `I(top_3gram)` alone, with that exception applied,
+reproduces the fixture's `edges` exactly on every block before any timing.
 
-Candidate set, fixed in advance: every byte context of length 1–3 whose
-occurrence count `k` lies between `n/4096` and `n/4`, ranked by Open
-residual work inside excursions between its occurrences. Evaluate the top
-32 per block. Report (a) the result of a selection rule fixed on training
-blocks and (b) the oracle-best `w` per block, labelled as an upper bound.
+### 3.2 Arms
 
-Report the **best single section first**. Any combination of sections is
-charged the full construction of every table in it, and credited only for
-the **distinct** Open work it replaces: rows skipped by two sections count
-once.
-Credit nothing that short-period repeat handling or affine-repeat
-absorption already captures.
+All arms decode the same anchors and emit the same words from the same
+spans and spelling; only the successor computation differs.
 
-### 3.2 Stage 1 — free derived table
+- `packed_edges` — the existing `top_3gram_flat_c32_1lane` (one dependent
+  32-bit load per anchor).
+- `derived_select` — store the derived column of word codes in row order
+  with a select structure; next anchor = `select_c(L_D, i − C_D[c])` for the
+  forward direction, word code from the anchor's own bucket or stored
+  alongside. Report which.
+- `derived_rank_rev` — the LF-direction form (`C_D[c] + rank_c(L_D, i)`),
+  emitting in reverse into a pre-sized buffer, if the reverse fill is
+  compatible with the consumer's chunked copy.
+- `ctrl_open_fwd_4lane` — reference.
 
-Supply the derived column, `C` and rank for each section. Consumer = derived
-LF chain plus emission of return words, with entry from and exit to Open
-where the section does not cover the cycle. Record per block:
+### 3.3 Measurements
 
-- Open edges replaced per derived step;
-- derived chain length `k` versus Open's dependent depth on the same arcs;
-- rank-query cost on the derived column (runs, alphabet, structure size);
-- emission writes and entry/exit adapters;
-- wall time versus Open on the same arcs, and whole-block.
+Per block and in total: structure bytes (excluding the shared spans and
+spelling); dependent loads per anchor on the chain; consumer time warm and
+evicted; exactness. Record the derived column's run count and alphabet
+size, labelled as descriptions of the band representation only (§1.3).
 
-**Kill:** if no candidate beats Open on the arcs it covers with the table
-supplied, stop. Context sections are dead as a replacement for Open's
-sections on this data.
+### 3.4 Rules, frozen before data
 
-### 3.3 Stage 2 — batched constructor, charged
-
-Build each surviving section's derived table with the constructor of §2.
-Record per section:
-
-- trie nodes, rank queries, bytes written;
-- **group survival curve**: fraction of the row filters (§2.1) performed in
-  groups of size ≥ 8, ≥ 64, ≥ 512 before branches reach singletons;
-- filter throughput achieved (scalar vs word-parallel);
-- dependent depth of construction (longest return word on the path).
-
-Acceptance:
-
-```
-C_backward_search + C_rank_queries + C_filters + C_writes + E_derived
-    <  C_Open + E_Open
-```
-
-on the matched control, exact output, with measured reduction in dependent
-reads.
-
-**Kill:** if construction consumes the Stage 1 saving, reject the batched
-constructor for this data. If the group survival curve shows most filters
-happening in singleton groups, record that the data fragments and stop
-regardless of timing.
-
-### 3.4 Order of work
-
-Run Stage 1 first. Do not widen the theory (multi-cycle statement, nested
-sections) or build the paid constructor until Stage 1 shows Open work worth
-replacing. A Stage 1 loss ends the experiment.
-
-### 3.5 Stage 3 — only if Stage 2 survives
-
-Nested induction on the derived column (sections of `D`), and multiple
-disjoint sections per block. Not specified until Stage 2 has a survivor.
+- **Representation pass:** a `derived_*` arm beats `packed_edges` on
+  structure bytes by at least 25% **and** stays within 1.25× of its
+  consumer time in every valid cell. Report both quantities regardless.
+- **Kill:** if no `derived_*` arm passes, stop. The theorem then adds no
+  representation this decoder can use; record that and do not build a
+  constructor.
+- **Construction (only after a pass):** register separately. The question
+  is whether a code-only constructor plus one counting pass removes measured
+  `v4d` phases. Charge everything, against both `v4d` and four-lane Open.
 
 ## 4. Predictions, stated in advance
 
-- Structural JSON tokens (`"`, `":`, `{"`) have return words equal to the
-  intervening strings. Vocabulary is large but heavily repeated (property
-  keys), and the reversed trie shares suffixes, so these are the most
-  likely survivors of Stage 2.
-- Free-text and identifier-heavy regions will fragment like the random rows
-  in §2.3.
-- Stage 1 may well lose to Open on its own: Open's run-based sections
-  already contract the cheap structure. A loss there ends the experiment.
+- `packed_edges` already spends one dependent load per anchor. Computing the
+  successor by select or rank adds work on the dependent chain, so the most
+  likely outcome is a byte saving (the next-anchor field, about half of
+  each edge) bought with a slower consumer.
+- If the slowdown is small, the byte saving matters only where the trigram
+  product's footprint is binding; the existing record already uses about
+  0.35 bytes per input byte.
+- A constructor benefit is less likely than a byte benefit: the word codes
+  are the expensive part of `v4d`'s output, and the successors come almost
+  free from its band linking.
 
 ## 5. Open items
 
-- Write the derived-BWT theorem for the extended BWT (several cycles) and
-  for non-primitive blocks, with the primary-index convention bzip2 uses.
+- State the derived-BWT theorem for the extended BWT (several cycles) and
+  non-primitive blocks with bzip2's primary-index convention, and the
+  forward (select) form explicitly.
 - Relate context sections to Baier's tunneling (CPM 2018) and its
   Wheeler-graph form (Alanko, Gagie, Navarro, Seelbach Benkner): a tunnel is
   a block of rows carried as a whole by LF, i.e. a locally clustering
   derived column.
-- Commit the prototype (Appendix A) with this spec as the reference
-  implementation for correctness checks.
+- Commit the prototype (Appendix A) as the correctness reference.
 
 ## Appendix A — reference prototype
 
