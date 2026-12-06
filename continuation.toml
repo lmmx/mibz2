@@ -1,0 +1,11 @@
+action = "c6-review"
+by = "claude-code"
+claim = "a6b-overlay-dict-route-scoped-rescue"
+critical = false
+declared_at = 1796585702
+dep = "claim:a6b-overlay-dict-route-scoped-rescue=open"
+independent = true
+key = "a6b-overlay-dict-route-scoped-rescue--c6-review"
+next = "Independent C6 review (one round, one correction) of docs/journal/2026-12-06-a6b-aos6-perch-port/registration.md and bench/a6b_aos6_perch_i9.py at PR #2592 head 1c630ba2939faf6df3d3780f3a4a529c785c04b1 (rebase and mechanically re-pin BASE only if src/examples/benches/Cargo/build.rs moved on master); then a queue row bench-a6b-aos6-perch at the reviewed head under standing queue authority; then readback of the frozen verdict. Not the author's: the claim author ported the endpoint and froze the registration. Precondition: admit the claim (idea -> open) when a slot frees under max_open_claims."
+priority = 2
+state = "waiting"
