@@ -1,0 +1,74 @@
+{
+  "counterexamples": {
+    "histogram_divisor_is_insufficient": {
+      "L": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "histogram_gcd": 2,
+      "run_gcd": 1
+    },
+    "run_gcd_is_not_marked_period_detector": {
+      "L": [
+        0,
+        1,
+        0
+      ],
+      "mark": 0,
+      "marked_period": 1,
+      "run_gcd": 1
+    }
+  },
+  "groups": {
+    "alphabet_2_through_12": {
+      "columns": 8190,
+      "coordinate_rows": 92052,
+      "cycle_checks": 8384,
+      "marked_outputs": 92052,
+      "maximality_checks": 35978,
+      "nontrivial_maximal": 158
+    },
+    "alphabet_3_through_8": {
+      "columns": 9840,
+      "coordinate_rows": 74889,
+      "cycle_checks": 9996,
+      "marked_outputs": 74889,
+      "maximality_checks": 34338,
+      "nontrivial_maximal": 135
+    },
+    "expanded_binary": {
+      "columns": 762,
+      "coordinate_rows": 33248,
+      "cycle_checks": 1664,
+      "marked_outputs": 33248,
+      "maximality_checks": 3568,
+      "nontrivial_maximal": 762
+    },
+    "expanded_random": {
+      "columns": 300,
+      "coordinate_rows": 628979,
+      "cycle_checks": 969,
+      "marked_outputs": 2907,
+      "maximality_checks": 3770,
+      "nontrivial_maximal": 300
+    }
+  },
+  "invalid_rejections": 32,
+  "seed": 20261202,
+  "sha256": {
+    "quotient.py": "c5aaead54b3bc94a665ca32057619278d4c3c00658fe4c98f94a39fd6828e1c3",
+    "registration.md": "98097f0276e1e83672bef734074b71382d7f4351ea2dee83d3df1f3fcc1e6a63",
+    "verify.py": "7f0bacfe37c16006c9a197b28dbe610ede1feba8d63cfa0c67f9be45e91fbef5"
+  },
+  "totals": {
+    "columns": 19092,
+    "coordinate_rows": 829168,
+    "cycle_checks": 21013,
+    "marked_outputs": 203096,
+    "maximality_checks": 77654,
+    "nontrivial_maximal": 1355
+  },
+  "verdict": "PASS"
+}

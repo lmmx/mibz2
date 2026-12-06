@@ -7,11 +7,14 @@ The common execution contract is [README.md](README.md). This runbook retains th
 - **Before any merge:** `python3 .github/coordination/coord.py head-sha --pr <n> --sha <sha>` (from the repository root) must pass, and its SHA is the
   merge's expected head. It passes only for the PR's exact 40-character head, never a prefix.
 - **A failed gate stops the merge.** Check the command's exit status directly; never hide failure behind a successful `tail`, `tee` or other pipe stage. If piping output, enable shell `pipefail` first and verify the complete gate succeeds. This applies to both head checks (incident `2026-12-02T033000Z-e41953.md`).
-- **Green means both kinds of check:** the Actions check runs *and* the legacy commit
-  statuses (`gh api repos/lmmx/mibz2/commits/<sha>/status`: pre-commit.ci posts one). A status
-  in `error` or `pending` on the head is not green, whatever the check runs say. (#351 was
-  merged at 16:2x on 10 November with pre-commit.ci's class B error still on its head; the
-  re-run passed minutes later.)
+- **Green means equivalent validation at the exact head.** Check Actions and legacy
+  commit statuses with `python3 .github/coordination/coord.py checks --pr N --sha SHA`.
+  A successful GitHub Actions `pre-commit (all files)` check at that exact head satisfies
+  the pre-commit contract independently of the external `pre-commit.ci - pr` / `- push`
+  status. It runs the pinned configured hooks over all files; the configured `ty` exclusion
+  retains the separate typing job. A missing, skipped, pending, stale or failed fallback
+  never substitutes. Other statuses and actual Actions failures still block. An unexplained
+  external failure remains unexplained; equivalent validation is not an outage diagnosis.
 - **Run only relevant heavy checks.** The Test and CI workflows classify the complete Git diff using `.github/ci_scope.py`. A prose/frontier-data-only change keeps applicable lightweight checks and site checks but skips the decoder suite and packaging matrix. A change confined to frontier operational tooling (`frontier/tools/*.py`) and its dedicated tests, plus prose, runs frontier.yml's regression suites and skips the same; one confined to the workstation queue and submission tooling runs only Test's `submit` job, and the benchmark workflows ignore it. Unknown or mixed-scope changes, decoder/packaging/fixture, classifier and workflow changes, manual runs and release tags retain the full applicable suites. This is automated scope, not an agent-by-agent waiver.
 
 - **When not to wait for CI** (Louis, 17 November 2026; the third case 18 November 2026). In these
@@ -52,7 +55,7 @@ The common execution contract is [README.md](README.md). This runbook retains th
   macOS runners! … it's never worth holding back for that").
   - *What it covers:* a macOS job that is queued, waiting for a runner, cancelled, timed out or
     failed in setup, before any project step ran. The PR merges once every other check run and
-    pre-commit.ci's status are green on the head.
+    equivalent pre-commit validation are green on the head.
   - *No waiting and no re-run:* don't wait for such a job or re-run it. Name it in the merge's
     squash message.
   - *Real failures still count:* a macOS job whose project steps ran and failed (class A or D,
@@ -66,7 +69,7 @@ The common execution contract is [README.md](README.md). This runbook retains th
 
 A particular contribution can have a verified terminal disposition while its research claim stays open for future contributions. Keep four facts distinct: the claim's status, the exact contribution's merged/rejected/durable handoff disposition, release or transfer of exclusive reservation authority, and verified native custody. Do not close a recurring claim merely to release a reservation. Conversely, a successful merge alone is not proof that all work is preserved or that a session can be archived.
 
-Use the ordinary exact-head finish/cancel/yield-review paths as applicable. If they refuse a verified moved-head merge of a recurring claim, record the exact PR/head/merge/hold tip and obstruction, and use the existing recovery work (`finish-review-recurring-moved-head` and #1816). The 2 December owner-directed release in [the recovery decision](../docs/journal/2026-12-02-contribution-terminality-recovery.md) is a one-off exact-tip exception, not prospective authority to rewrite holds. Independent recovery must remain evidence-bound and fail closed on uncertain preservation, in-flight actions, ownership or a changed tip. A session must still pass its actual native preservation, completion and custody checks before archival.
+Use the ordinary exact-head finish/cancel/yield-review paths as applicable. When a recurring claim's merged head moved after `take-review`, the integration holder releases its own reservation with `finish-review ID --pr N --head MERGED-HEAD --session S`, from the same checkout instance: it still requires the exact merged head, the merge commit on origin/master and the recorded head as an ancestor, records `moved_head`, and leaves the claim open. Without `--session`, or from another instance, a wrong session or a parked lease, it refuses as before. If the holder is gone, record the exact PR/head/merge/hold tip and obstruction, and use the independent recovery work (#1816). The 2 December owner-directed release in [the recovery decision](../docs/journal/2026-12-02-contribution-terminality-recovery.md) is a one-off exact-tip exception, not prospective authority to rewrite holds. Independent recovery must remain evidence-bound and fail closed on uncertain preservation, in-flight actions, ownership or a changed tip. A session must still pass its actual native preservation, completion and custody checks before archival.
 
 ## No AI attribution, ever (Louis, 26 November 2026)
 
@@ -119,7 +122,7 @@ Every `just` recipe the maintainer runs on their own machine and sends results b
   maintainer runs the bare `just` command, with no `| tee`.
 - **Writes nothing to the maintainer's home directory itself.** Results go in the checkout
   (`target/`). The workstation queue's logs and once-per-commit markers are state, under
-  `${XDG_STATE_HOME:-~/.local/state}/mibz2/workstation/` (`logs/`, `ran/`; PROTOCOL.md §9);
+  `${XDG_STATE_HOME:-~/.local/state}/mibz2/workstation/` (`logs/`, `ran/`);
   anything disposable is cache, under `${XDG_CACHE_HOME:-~/.cache}/mibz2/`.
 - **Ends with `bash bench/bundle.sh "$DIR"`.** It packs the directory into one `DIR.tar.gz`
   beside it, leaving out symbolic links (a shared corpus) and files over 50 MB, and prints the
@@ -127,10 +130,47 @@ Every `just` recipe the maintainer runs on their own machine and sends results b
 - **Is given to the maintainer as the git commands to get the branch and the `just` command,**
   nothing else. For a frozen recipe whose run is evidence, the command is
   `just submit <recipe>`. It runs the recipe unchanged, then archives the bundle on the
-  `evidence` branch and posts its identity and digest on #145 (RULES C5). Nothing needs uploading. If the
-  submission fails, the bundle is kept and `just submit-bundle <tarball>` retries it without a
-  rerun. Whoever takes the run's claim reads the bundle from the `evidence` branch at the commit the post
-  names, and checks its SHA-256.
+  `evidence` branch (RULES C5). Nothing needs uploading. If the submission fails, the bundle is
+  kept and `just submit-bundle <tarball>` retries it without a rerun. Whoever takes the run's
+  claim reads the bundle from the `evidence` branch at the commit its evidence receipt names,
+  and checks its SHA-256.
+
+**Responsive dispatch and cooperative demonstrations.** New runner instances default to a
+60-second idle interval (`RUN_QUEUE_POLL`), refresh after every attempt and rotate repository
+turns. Standalone waiters use `AWAIT_SUBMIT_POLL` (also 60 seconds). A pinned
+`bench/cooperative/<recipe>.json` opts into the balanced demonstration driver described in
+[the batch contract](../bench/cooperative/README.md). It yields only after archiving a complete
+batch. A fresh recipe's first turn is admission and a pending attempt's turn is advancement, so fresh
+arrivals cannot starve pending work; between batches the shortest declared estimate goes first, with a
+pass-over bound, and pending attempts are rebuilt from their markers on restart (LIFECYCLE.md §6). Missing publication is
+recovery, never retry authority. No running copied runner is updated by a repository merge.
+Idle output reports changes, not polls: each entry's state (completed with evidence, failed
+with its exit, ended without an evidence receipt, unended, attempted here without a published
+receipt, held, not ready, runnable) is logged when first seen terminal and when it changes; an
+unreadable origin once per reason and on recovery; and an `idle, nothing runnable:` count line
+when the picture changes or every `RUN_QUEUE_HEARTBEAT` seconds (default 1800).
+Legacy experiments and release qualification retain their complete atomic execution.
+
+**Workstation receipts: how a run is observed.** Nothing is posted to an issue and nothing is
+addressed to anyone. Each attempt publishes small immutable JSON receipts beside the bundles on
+the `evidence` branch, under `receipts/<recipe>/<UTC start>-<pin12>/` (`bench/receipt.sh`,
+append-only, compare-and-swap pushes, never forced):
+- `started.json`: the exact 40-hex pin, branch, args, start, host, the waiter's log path and,
+  when the queue line declares `expect=<N><s|m|min|h>`, `expect_seconds`, `eta` and
+  `overdue_at` (start + 2 × estimate);
+- `evidence.json`: the archived bundle (run, path, evidence commit, SHA-256, outcome line);
+- `ended.json`: the exit status and end time.
+The queued path's waiter (`bench/await-submit.sh`, loaded from master) publishes start and end
+for any pin, and turns an older pin's attempted notice into `evidence.json` after checking its
+digest against the evidence branch, so a queued old pin does not post to the retired #145; a manual
+`just submit` on a clean checkout publishes its own. Read them with `frontier.py workstation`
+(running with ETA, overdue, failed, evidenced, superseded, malformed) or
+`git fetch origin evidence && git ls-tree -r --name-only origin/evidence receipts/`; the brief
+lists only running, overdue, unended and recent failed attempts. A receipt is an observation, not
+a verdict: the bundle's reading belongs to the run's claim. An overdue attempt asks for
+owner-only inspection of the machine (`needs_louis`); repository side, wait for or read back
+its exact-pin evidence, and never rerun, retag or kill on a receipt alone. Give a queue entry
+`expect=` whenever its duration is known.
 
 **Unattended:** `just submit-when-ready <recipe> <branch>` waits on the workstation for a
 `ready/<recipe>` tag on origin. It runs `just submit <recipe>` once at exactly the tagged commit,
@@ -150,13 +190,15 @@ effect, or because a run was noisy) is fine: say why in a delta and tag it (Loui
 **Keep the workstation supplied with useful validation work.** When the queue has no new runnable candidate and a promising prototype needs target-machine evidence, its shortest eligible path to a frozen, reviewed, green recipe is P1 shared-bottleneck work. Prioritise that path over additional nonessential VM probes: complete existing substantive reviews, fix actual blockers, prepare recipes, then set the exact ready signal and queue entry under standing authorisation. Check existing queue, tags and evidence first; use the existing reservation/queue ownership rules. Run adoption candidates before merging when their frozen recipe compares a branch with its merge base. Do not queue obsolete candidates merely to keep the machine busy; record the disposition and reuse the harness for the improved candidate. No additional owner permission, approval layer or spending. Independent work continues in parallel. A prepared recipe or PR is not a queued run; confirm the signal and queue entry, then read the returned bundle.
 
 Prepared runs wait in the **workstation queue**, `bench/workstation-queue.txt`
-(PROTOCOL.md §9). An entry goes in only once nothing about it remains to be decided. One
+An entry goes in only once nothing about it remains to be decided. One
 command, `just workstation-queue`, runs every ready entry once, then suspends.
 - **Several repositories, one runner:** the same runner serves every checkout listed in
   `${XDG_CONFIG_HOME:-~/.config}/workstation/repos` (one absolute path a line) or given with
   `--repo PATH`; with neither, this checkout alone. The repositories take turns, one run each.
-  Each keeps its own queue, tags, evidence branch and channel (the queue file's `# repo:` and
-  `# channel:` lines), and its state under `${XDG_STATE_HOME:-~/.local/state}/<repo>/workstation/`.
+  Each keeps its own queue, tags and evidence branch (the queue file's `# repo:` line), its
+  receipts where it declares `# receipts: evidence` (another repository may still declare a
+  `# channel: N` notice issue of its own), and its state under
+  `${XDG_STATE_HOME:-~/.local/state}/<repo>/workstation/`.
 - **One run at a time on the machine:** the runner, `just submit-when-ready` and `just submit`
   all hold an flock on `${XDG_STATE_HOME:-~/.local/state}/workstation/queue.lock`, and refuse
   while anything else holds it. Another repository's runner (wikidata-pq's) is kept apart only
@@ -224,9 +266,17 @@ Louis delegated these as a class (RULES C6, 9 November 2026):
 
 ## Retired coordination machinery (history)
 
-- **The #145 channel, the role inboxes and `coord.py`'s routing commands** are no longer used for work. #145 stays only as the workstation's evidence noticeboard: `just submit` posts each bundle's identity and digest there. `frontier.py brief` shows the latest evidence commits.
-- **`coord.py head-sha`** stays, as a merge check.
-- **`docs/team/`'s role specs, `MODE.md` and `PROTOCOL.md`** are history, to be archived (claim `archive-team-strata`).
+- **#145** (the compact30 channel, later the coordinator's message board and, until 2 December
+  2026, the workstation's notice board) is closed and renamed as a read-only archive (issue
+  #2393). Its comment ids stay valid citations for the evidence and verdicts they hold. Do not
+  post on it or on any other general message board: coordination is claims, holds, PRs, deltas,
+  flags and frontier state, and workstation observability is the receipts above. A comment that
+  appears there after the cutover is an old producer's (a waiter started before the migration):
+  read its evidence from the `evidence` branch as usual.
+- **The role inboxes** (#160–#162, #222, #314, #346, #363) are closed.
+- **`coord.py`'s routing commands and the `channel-routing` workflow** are removed; their code is
+  in git history. **`coord.py head-sha`** stays, as the merge check.
+- **`docs/team/`'s role specs, `MODE.md` and `PROTOCOL.md`** are history in `docs/team/archive/`.
 - **compact30** (`docs/journal/compact30-channel/`) stays frozen history.
 
 The reasons are in `docs/journal/2026-11-26-rhizome/` and the cross-readings beside it.

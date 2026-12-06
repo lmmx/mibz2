@@ -1,0 +1,21 @@
+# Regret summary ladder=width_open split=heldout blocks=116 oracle_sum_ms=255.79
+arm	sum_ms	agg_regret_pct	p95_regret_pct	max_regret_pct	oracle_wins
+open_L128	446.52	74.57	152.08	17842.43	2
+open_L64	387.97	51.68	144.33	19591.22	6
+open_L32	372.36	45.58	148.78	19755.93	29
+open_L24	369.89	44.61	144.94	19667.69	37
+ctrl_open_fwd_4lane	361.71	41.41	141.80	19779.54	28
+open_L12	373.66	46.08	146.70	19766.33	10
+open_L8	402.09	57.20	153.36	165.79	4
+open_pass1_stop	406.75	59.02	141.19	19747.88	-
+# Regret summary ladder=anytime_bkt split=heldout blocks=116 oracle_sum_ms=853.51
+arm	sum_ms	agg_regret_pct	p95_regret_pct	max_regret_pct	oracle_wins
+anytime_s0	3220.64	277.34	600.02	803.01	0
+anytime_s2k	2459.52	188.17	426.22	595.31	0
+anytime_s5k	1895.67	122.10	299.34	361.78	0
+anytime_s10k	1336.61	56.60	143.42	199.45	0
+anytime_s20k	1131.89	32.62	100.62	100.89	11
+anytime_s40k	985.67	15.48	100.03	103.92	43
+anytime_lev8	1031.03	20.80	99.98	101.09	23
+anytime_lev4	985.65	15.48	99.74	100.44	31
+anytime_lev2	1085.83	27.22	100.35	198.75	8

@@ -1,0 +1,1 @@
+factor5 (train, 117 blocks): C' rows 15898884 C'-runs 937561 C'-word bytes (spelling) 19095670 | A runs 748369 A hops 4143371 A bytes 33175411

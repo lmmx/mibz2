@@ -1,0 +1,11 @@
+[package]
+name = "rle1-inplace-shift"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../.." }
+
+[profile.release]
+debug = true

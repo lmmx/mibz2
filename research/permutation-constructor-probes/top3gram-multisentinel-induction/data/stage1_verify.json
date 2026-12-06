@@ -1,0 +1,41 @@
+{
+  "failures": 0,
+  "exhaustive_n1_5_cases": 9076,
+  "stress_random_multicycle_cases": 4000,
+  "top3gram_bwt_cases": 4614,
+  "total_checks": 17694,
+  "rotation_one_anchor_1024": {
+    "K=1": {
+      "initial_nodes": 3,
+      "steps": 3,
+      "spirals": 1,
+      "self_cycles": 0,
+      "concat_ops": 20,
+      "surviving_nodes": 1
+    },
+    "K=2": {
+      "initial_nodes": 5,
+      "steps": 6,
+      "spirals": 2,
+      "self_cycles": 0,
+      "concat_ops": 36,
+      "surviving_nodes": 1
+    },
+    "K=4": {
+      "initial_nodes": 9,
+      "steps": 12,
+      "spirals": 4,
+      "self_cycles": 0,
+      "concat_ops": 64,
+      "surviving_nodes": 1
+    },
+    "K=8": {
+      "initial_nodes": 17,
+      "steps": 24,
+      "spirals": 8,
+      "self_cycles": 0,
+      "concat_ops": 112,
+      "surviving_nodes": 1
+    }
+  }
+}

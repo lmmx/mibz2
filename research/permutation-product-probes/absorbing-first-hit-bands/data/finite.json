@@ -1,0 +1,21 @@
+{
+  "distinct_word_cases": 4282,
+  "exhaustive_binary": 6564,
+  "failures": 0,
+  "guard_horizon_checks": 4868,
+  "invalid_rejected": 14,
+  "map_comparisons": 335429,
+  "seeded_cases": 1000,
+  "variable_depth_obstruction": {
+    "active_depths_by_triple": [
+      0,
+      6,
+      3
+    ],
+    "first_bands": 3,
+    "invalid_additive_bound": 6,
+    "n": 9,
+    "raw_pieces": 9,
+    "second_bands": 4
+  }
+}

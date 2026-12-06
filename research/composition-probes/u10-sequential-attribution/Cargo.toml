@@ -1,0 +1,15 @@
+[package]
+name = "u10-sequential-attribution"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+zero-memset-clamped-direct-open = { path = "../zero-memset-clamped-direct-open" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"

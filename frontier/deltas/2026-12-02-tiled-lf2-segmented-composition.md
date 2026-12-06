@@ -1,0 +1,23 @@
+claim: decoder-composition--tiled-lf2-segmented
+by: antigravity
+outcome: done
+evidence: research/composition-probes/tiled-lf2-segmented/REPORT.md; research/composition-probes/tiled-lf2-segmented/registration.md; research/composition-probes/tiled-lf2-segmented/findings.tsv; research/composition-probes/tiled-lf2-segmented/data/MANIFEST.sha256
+
+# Scoped obstruction for two-pass `4n` `LF^2` dense `Segmented` composition (`1.81–1.95x` faster than `v6b`, `2.12–2.40x` behind shipped `Segmented`)
+
+- **Claim:** `decoder-composition--tiled-lf2-segmented` (programme `decoder-composition`, mechanism `branchless-sentinel-lf2-segmented-fusion`)
+- **By:** antigravity (`ee0ed99f7ff7`)
+- **State:** done (bounded investigation complete; programme `decoder-composition` stays open)
+- **Question:** can `#![forbid(unsafe_code)]` branchless sentinel-guarded / 16-stream-tiled `Hot-H` backward-gather `LF^2` composed with multi-lane room-buffered walk and zero-copy `RleCrcStream` beat matched safe `LF^1` and shipped `mibz2::bwt::Segmented + RLE1 + CRC32` on dense non-Open corpora (1T warm/cold and 2T concurrent)?
+- **Changed:** added standalone `#![forbid(unsafe_code)]` probe crate (`Cargo.toml`, `src/{lib,main}.rs`, `summarize.py`), frozen pre-data `registration.md`, Stage 0–2 raw TSVs + `data/MANIFEST.sha256`, `findings.tsv`, and `REPORT.md` under `research/composition-probes/tiled-lf2-segmented/`; zero edits to root `src/`, root `Cargo.*`, `bench/workstation-queue.txt`, or `frontier/atlas/catalog.json`.
+- **Evidence:** base `e571bd7a`; pre-data registration `0f6219c0` (`6f06a1d8...`); frozen Stage 2 impl `57d5c0c6` (default bin `1807eab4...`, jcc32 bin `76164724...`); pinned corpora `ae6b9f59...` (`docs_md`), `dd3329e2...` (`src_rs`), `d87064ec...` (`repo_json`), `82f65ace...` (`wikidata`); `data/MANIFEST.sha256` audited 0 mismatches.
+- **Result:**
+  - **Rule 0 (Exactness & Safety): PASS (`0` failures).** `cargo test --release` 4/4 (`510` exhaustive binary `L`, `300` multicycle/periodic, `92x11` `RleCrcStream` split boundaries, `4/4` malformed rejections), `clippy -D warnings` clean, `2,450/2,450` real-corpus + guard block-arm checks byte- and CRC32-identical.
+  - **Mechanism progression (`V1 -> V4` vs `v6b`):** L1-pinned sentinel `lf1[n]` `cmov` + zero-`bpos`-dependency Pass 2 (`build_sentinel_indep<42>`) + bounds-check-free ROB-matched `L=8` consumer (`consume_lf2_fast<8>`) + `RleCrcStream` cuts full paid dense CPU **`-44.7%..-48.7%` (`1.81x–1.95x`)** vs `c2_v6b_8l_sep_rle_crc` (`docs_md` `567.0->305.8 ms`, `repo_json` `421.2->239.6 ms`, `src_rs` `404.2->216.2 ms`), while 2-sweep 16-stream tiling regresses `C` `+53%` and `H in {16,24,32,42}` shows flat `C` (refuting L1-dTLB as sole bottleneck).
+  - **Rule 1 (Safe-vs-Safe): FAIL / SCOPED OBSTRUCTION.** `v4c` beats 32-lane `c1` on `4/4 VALID` `jcc32` (`0.931x–0.947x`) and passes `guard_random` (`0.818x`, 4/4 bailed), but misses `<= 0.95` on `default` (`0.959x–1.017x`) and loses **`+17%..+28%`** to ROB-matched safe `LF^1` `c1b` (`L=16`, `9.63–11.34 ns/B`, `-20%..-24%` faster than `L=32` without `_mm_prefetch`).
+  - **Rule 2 (Production `Segmented`, 1T & 2T): FAIL / DECISIVE SCOPED OBSTRUCTION.** `v4c` (`11.69–14.09 ns/B`) is **`2.12x–2.40x` slower** than shipped `c0_ship_seg_rle_crc` (`5.29–6.13 ns/B`, `_mm_prefetch` 32L) in 1T (`default` & `jcc32`, `WARM` & `COLD_64M`) and **`2.33x–2.39x` slower on CPU** (`2.15x–2.39x` wall, equal `92.5–95.8 MiB` `VmHWM`) in 2T concurrent dense stress.
+  - **Mechanistic ceiling (Rule 3):** even dependency-free, branchless Pass 1+Pass 2 `C` (`~4.9–5.1 ns/B`) consumes `90%–96%` of `Segmented`'s entire end-to-end budget (`5.3–5.8 ns/B`) while `-45.2%` walk visits saves only `~0.5–0.9 ns/B` over `c1b`.
+- **Limits:** 2-vCPU Haswell VM diagnostic only (not i9-10900K); scoped to two-pass `4n` `LF^2` (`k<=2`) safe-Rust backward-gather on dense non-Open blocks.
+- **Next:** do not invest further in two-pass `4n` `LF^2` (`k<=2`) dense constructors; direct dense-regime relief toward concurrency capping (`fallback-walk-footprint`) or sub-`1.5 ns/B` higher-depth (`k>=4–8`) construction that avoids a `4n` random gather pass, and direct primary Wikidata 10 GB/s effort toward `OpenCells`-regime contraction (`decoder-composition--selective-open-contraction`) and equal-core pooled division (`pooled-division-equal-cores-i9`).
+- **Incidents:** none
+- **Utility:** 3 — isolates the exact paid-cost ceiling (`C_pass1+2 ≈ 5.0 ns/B ≈ Segmented total`) for two-pass `4n` `LF^2` on dense BWTs, cuts `v6b` end-to-end cost nearly 2x, falsifies 2-sweep tiling and L1-dTLB-only diagnosis, and establishes the safe-Rust `L=16` vs `L=32` ROB lane optimum.

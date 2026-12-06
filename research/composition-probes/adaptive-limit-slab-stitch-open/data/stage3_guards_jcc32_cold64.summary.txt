@@ -1,0 +1,42 @@
+
+=== SUMMARY text (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	280.136	0.0194	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	279.996	0.0460	VALID	0.9999	0.9896	1.0214	4/7
+M12_u14_fused	281.176	0.0262	VALID	1.0044	1.0003	1.0190	1/7
+M12_u12_fused	280.027	0.0199	VALID	1.0111	0.9962	1.0138	2/7
+
+=== SUMMARY runs (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	11.994	0.0587	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	11.976	0.1270	VOID	0.9887	0.8781	1.0015	5/7
+M12_u14_fused	12.027	0.1668	VOID	0.9955	0.8959	1.0546	4/7
+M12_u12_fused	11.890	0.2631	VOID	0.9521	0.7425	1.0084	4/7
+
+=== SUMMARY records (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	430.423	0.0075	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	431.523	0.0122	VALID	1.0063	0.9973	1.0151	2/7
+M12_u14_fused	433.586	0.0263	VALID	1.0075	1.0033	1.0294	0/7
+M12_u12_fused	431.557	0.0143	VALID	1.0026	0.9958	1.0074	3/7
+
+=== SUMMARY random (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	365.831	0.0164	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	364.210	0.0354	VALID	0.9988	0.9942	1.0293	4/7
+M12_u14_fused	365.067	0.0423	VALID	1.0017	0.9979	1.0269	3/7
+M12_u12_fused	362.482	0.0154	VALID	0.9915	0.9874	1.0076	5/7
+
+=== SUMMARY pattern (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	15.929	0.0330	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	16.548	0.0935	VOID	1.0699	0.9447	1.1093	2/7
+M12_u14_fused	16.371	0.1125	VOID	1.0288	0.9655	1.0515	3/7
+M12_u12_fused	15.692	0.1298	VOID	0.9673	0.9356	1.0685	4/7
+
+=== SUMMARY onebyte (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	42.054	0.0951	VOID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	41.207	0.0988	VOID	0.9982	0.9087	1.1016	4/7
+M12_u14_fused	42.650	0.0969	VOID	1.0016	0.9991	1.0040	3/7
+M12_u12_fused	40.050	0.1028	VOID	0.9524	0.9078	1.0985	4/7

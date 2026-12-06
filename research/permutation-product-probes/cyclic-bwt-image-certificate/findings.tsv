@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	A cyclic BWT image is certified exactly by identical primitive stable-FL cycle necklaces.	frontier/atlas/products/2026-12-02-cyclic-bwt-image-certificate.md	Nonempty byte column, stable occurrence LF, cyclic rotations without a sentinel; not a decoder rejection rule.
+operation	With q the gcd of canonical run lengths, image validity reduces to one cycle in the n/q-row quotient.	frontier/atlas/products/2026-12-02-cyclic-bwt-image-certificate.md	Draws on PR 2335's exact arbitrary-column quotient; input run extraction and quotient construction are charged.
+counterexample	The last column ab has equal-length cycles and marked output aa but is not a cyclic BWT image; bbaa is valid with two cycles.	research/permutation-product-probes/cyclic-bwt-image-certificate/data/run2.json	Distinguishes global source provenance from local marked-output semantics.

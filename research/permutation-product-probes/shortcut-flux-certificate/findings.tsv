@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Positive orbit arcs define a bijection on their sources exactly when base-edge traversal multiplicity is constant per base cycle; flux one characterizes exact first returns.	check.py; data/run2.json	One positive certified arc per anchor, endpoints in the anchor set; cycle ranks certified upstream or full O(n) adapter paid.
+counterexample	Two shortcut permutations of the same six-row rotation have identical flux two but respectively two one-winding cycles and one two-winding cycle.	check.py witnesses; data/run2.json	Arbitrary finite permutations, all arc lengths at most the base cycle length; no BWT claim.
+operation	Sparse endpoint events compute exact flux and winding certificates without replaying total shortcut length.	check.py certify_ranked; data/run2.json	Charge O(C+a log(a+1)) operations and O(C+a) words plus upstream coordinate/label certification and integer bit complexity.
