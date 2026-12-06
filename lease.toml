@@ -1,14 +1,10 @@
-id = "permutation-product-discovery--bwt-direct-return-boundaries"
-holder = "antigravity"
-instance = "ea2aa80310d9105b"
-session = "cd0a61ba98d5"
-claimed_at = "2026-12-06T15:56:35+00:00"
-expires = "2026-12-06T18:56:35+00:00"
-owned_paths = ["research/permutation-product-probes/bwt-direct-return-boundaries/", "frontier/atlas/products/2026-12-06-bwt-direct-return-boundaries.md"]
-mechanisms = ["weiner-link-return-boundary-and-chain-duality"]
-programmes = ["permutation-product-discovery"]
-question = "Can return-boundary links P -> H(P), CST/LCP structure, and derived-column boundaries be constructed directly from the last column L without full inversion, and does the irreducible-chain first-hit theorem admit shared/batched acquisition (F-band wavefront batching or width>=2 pruned pair-domain squaring) that beats individual chain walking while keeping boundary links, first-letter return permutations, and exact emission strictly separated?"
-draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "frontier/atlas/products/2026-12-06-induction-band-correspondence.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "docs/journal/2026-12-05-algebra-of-computational-structures/return-boundaries-and-the-implicit-context-family.md@c40f43caff5bd10cc618afdbbf15792382da26eb", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@c40f43caff5bd10cc618afdbbf15792382da26eb"]
-checkpoint = "research/bwt-direct-return-boundaries"
-base = "c40f43caff5bd10cc618afdbbf15792382da26eb"
+id = "prt-startup-failure"
+holder = "claude-code"
+instance = "8d6256ba3f045629"
+session = "2c614f6955a7"
+claimed_at = "2026-12-06T16:01:16+00:00"
+expires = "2026-12-06T19:01:16+00:00"
+owned_paths = [".github/workflows/frontier.yml"]
+mechanisms = ["frontier-workflow-triggers"]
+base = "72d51eab1e09833c15f88944542c9595c33b66c2"
 released = false
