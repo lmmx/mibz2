@@ -1,0 +1,4527 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming.">
+      
+      
+        <meta name="author" content="Louis Maddox">
+      
+      
+        <link rel="canonical" href="https://lmmx.github.io/mibz2/pr-preview/pr-2543/blog/2026-12-04-from-independence-to-encounter/">
+      
+      
+        <link rel="describedby" href="../../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
+      
+      
+        <link rel="prev" href="../2026-12-06-a-smaller-block-sort-inside-the-shortcut-table/">
+      
+      
+        <link rel="next" href="../2026-12-03-physical-experimentation-and-research-autonomy/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="zensical-0.0.71">
+    
+    
+      
+        <title>From independence to encounter - mibz2</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e442bf79.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:300,300i,400,400i,500,500i,700,700i%7CIBM+Plex+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"IBM Plex Sans";--md-code-font:"IBM Plex Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=6b8dba5bcd33">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=6b8dba5bcd33">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=6b8dba5bcd33">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=6b8dba5bcd33">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=6b8dba5bcd33">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=6b8dba5bcd33">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=6b8dba5bcd33">
+    
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    <meta name="format-detection" content="telephone=no">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="mibz2">
+  <meta property="og:title" content="From independence to encounter">
+  <meta property="og:description" content="Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming.">
+  <meta property="og:url" content="https://lmmx.github.io/mibz2/pr-preview/pr-2543/blog/2026-12-04-from-independence-to-encounter/">
+  <meta property="og:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-2543/assets/social/blog-2026-12-04-from-independence-to-encounter.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="From independence to encounter">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="From independence to encounter">
+  <meta name="twitter:description" content="Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming.">
+  <meta name="twitter:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-2543/assets/social/blog-2026-12-04-from-independence-to-encounter.png">
+  <meta name="twitter:image:alt" content="From independence to encounter">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="mibz2" class="md-header__button md-logo" aria-label="mibz2" data-md-component="logo">
+      
+  <img src="../../assets/logo-header.png" alt="mibz2">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mibz2
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              From independence to encounter
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/lmmx/mibz2" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lmmx/mibz2
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="mibz2" class="md-nav__button md-logo" aria-label="mibz2" data-md-component="logo">
+      
+  <img src="../../assets/logo-header.png" alt="mibz2">
+
+    </a>
+    mibz2
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/lmmx/mibz2" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lmmx/mibz2
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Get started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/couriers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Why 32 couriers beat one
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What is checked, and when
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How it works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/prior-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prior work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../benchmarks/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Benchmarks
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Benchmarks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  History
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Alternatives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/frontier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Throughput–memory frontier
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/mibz2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  mibz2 (Python)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/rust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  mibz2 (Rust)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Background
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Background
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  History
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Status
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/journals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/behind-the-scenes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Behind the scenes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Blog
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Blog
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-06-a-smaller-block-sort-inside-the-shortcut-table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A smaller block sort inside the shortcut table
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From independence to encounter
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From independence to encounter
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-does-reading-one-anothers-work-make-agents-share-their-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Does reading one another's work make agents share their mistakes?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-does-one-arrangement-of-agents-win-every-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Does one arrangement of agents win every task?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-can-a-system-learn-false-lessons-from-its-own-successes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Can a system learn false lessons from its own successes?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-what-did-the-prover-do-that-our-swarm-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. What did the prover do that our swarm does not?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-where-this-leaves-the-swarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Where this leaves the swarm
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-03-physical-experimentation-and-research-autonomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Physical experimentation and research autonomy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting repetitive text at its commonest three bytes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-02-from-choosing-tasks-to-inventing-research-problems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From choosing tasks to inventing research problems
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-02-cutting-the-bwt-into-cache-sized-slabs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting the BWT into cache-sized slabs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_8" id="__nav_7_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Letting go: a series in five parts
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Letting go: a series in five parts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-01-letting-go-1-from-coordinator-to-custodian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  I. From coordinator to custodian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-01-letting-go-2-things-fall-apart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  II. Things fall apart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-01-letting-go-3-the-shape-of-the-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  III. The shape of the work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-01-letting-go-4-the-stigmergic-turn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  IV. The stigmergic turn
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  V. The splendour of the short-term Idea
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-30-leaner-run-length-expander/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A leaner run-length expander
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-28-stop-zeroing-the-buffer-direct-decode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stop zeroing the buffer: direct decoding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-28-when-the-virtual-machine-lies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  When the virtual machine lies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-28-python-line-delivery-stable-abi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  26× faster Python line reads in abi3
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-28-shrinking-worker-scratch-speeds-the-scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Shrinking worker scratch speeds the scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-28-clock-modes-and-memory-noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clock hysteresis and memory noise
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-28-four-lanes-forward/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Walking the BWT cycle forward across four lanes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-27-why-the-scaling-ceiling-moves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Why compression ratio moves the scaling ceiling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-27-bounded-memory-on-highly-compressible-input/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Half the memory on compressible files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-27-faster-decoding-for-ordinary-text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Faster decoding for ordinary text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-27-stages-built-to-fit-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stages built to fit together
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-26-true-floor-and-pooled-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The decoder's true floor and a pooled scan
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-26-dropping-the-coordinator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dropping the coordinator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_22" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_22" id="__nav_7_22_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Complementary bottlenecks
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_22_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_22">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Complementary bottlenecks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-26-complementary-bottlenecks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The experiment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-26-from-bottlenecks-to-better-algorithms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Beyond it: the algorithms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_23" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_23" id="__nav_7_23_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The decoder as a queueing network
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_23_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_23">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  The decoder as a queueing network
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-25-the-decoder-as-a-queueing-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The story
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-25-the-decoder-as-a-queueing-network-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Beneath it: the theory
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-24-posing-the-inversion-problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Posing the inversion problem
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-24-the-scanner-hides-the-emitter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Masked bottlenecks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-24-what-else-moves-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What else moves together
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-24-halving-the-single-row-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Halving the single-row steps
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-22-decompression-is-the-harder-problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Playing the hand you're dealt
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-22-correctness-is-uniform-cost-is-not/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Correctness is uniform, cost is not
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-22-two-centuries-of-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Two centuries of tools
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-21-a-memory-gain-is-a-gain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Admitting dense blocks to Open
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-21-besieging-hard-problems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Besieging hard problems
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-21-fast-alone-slow-in-a-crowd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fast alone, slow in a crowd
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-21-sixteen-at-a-stroke/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sixteen at a stroke
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-20-research-by-obligation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Research by obligation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-20-where-the-decoding-work-goes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Where the decoding work goes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-20-train-tracks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Train tracks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-19-open-returns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Open Returns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-18-what-decoding-pays-for/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What decoding pays for
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_40" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_40" id="__nav_7_40_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting the loop open
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_40_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_40">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Cutting the loop open
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-18-cutting-the-loop-open/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting the loop open
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-18-cutting-the-loop-open-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-17-raising-the-knee/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raising the knee
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_42" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_42" id="__nav_7_42_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modelling the cache to rightsize workers
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_42_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_42">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Modelling the cache to rightsize workers
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-17-modelling-the-cache-to-rightsize-workers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modelling the cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-17-modelling-the-cache-to-rightsize-workers-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-16-mathematical-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A mathematical dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-16-stop-and-walk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stop and walk
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-16-lazy-letters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lazy letters
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-15-free-closure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The free closure of an induction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-15-induction-width/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The width of an induction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-15-bottom-slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Removing duplicated interval lengths and text references
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-15-slot-recycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reduce, reuse, recycle
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_50" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_50" id="__nav_7_50_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A new way back from the BWT
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_50_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_50">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  A new way back from the BWT
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-10-rauzy-veech-reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The post
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-12-rauzy-technical-companion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Companion: compact programs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-09-pit-crew-service-threads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  mibz2 gets a pit crew
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-08-bwt-runs-from-mtf-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reading the BWT's runs off the MTF codes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_53" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_53" id="__nav_7_53_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inverse-BWT navigation: the mathematics
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_53_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_53">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Inverse-BWT navigation: the mathematics
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-08-inverse-bwt-navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  One shift per run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-08-inverse-bwt-navigation-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical appendix
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-07-pipelined-teams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelined teams in mibz2 0.2.6
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-07-why-mibz2-stops-scaling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Why mibz2 stops scaling at eight threads
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-05-huffman-bit-buffer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Huffman decoding: the bit buffer in a register
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-04-autonomous-agent-team/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  An autonomous agent team
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_58" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_58" id="__nav_7_58_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building a smaller bzip2 decoding table
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_58_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_58">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Building a smaller bzip2 decoding table
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-04-compact30-constructor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From 49 instructions to 12
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-04-compact30-constructor-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical appendix
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-02-revisiting-space-time-tradeoff-bwt-inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BWT space–time tradeoff
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_60" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_60" id="__nav_7_60_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory-level parallelism in mibz2
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_60_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7_60">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Memory-level parallelism in mibz2
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-02-memory-level-parallelism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instructions, overlap and evidence
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-02-memory-level-parallelism-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical appendix
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-01-inverse-bwt-memory-interference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inverse-BWT memory interference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-11-01-block-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Block dispatch in mibz2
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-10-31-room-walk-overlap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  32 lanes, 8.6 chains
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2026-10-29-compact-navigation-tables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compact navigation tables for the inverse BWT
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintainers
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Maintainers
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Releasing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-does-reading-one-anothers-work-make-agents-share-their-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Does reading one another's work make agents share their mistakes?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-does-one-arrangement-of-agents-win-every-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Does one arrangement of agents win every task?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-can-a-system-learn-false-lessons-from-its-own-successes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Can a system learn false lessons from its own successes?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-what-did-the-prover-do-that-our-swarm-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. What did the prover do that our swarm does not?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-where-this-leaves-the-swarm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Where this leaves the swarm
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+  <button type="button" title="Copy as Markdown" aria-label="Copy as Markdown" class="md-content__button md-icon" data-md-copy-url="./index.md">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12z"/></svg>
+  </button>
+
+
+  
+    <a href="https://github.com/lmmx/mibz2/edit/master/docs/site/blog/2026-12-04-from-independence-to-encounter.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+    </a>
+  
+  
+
+
+<div class="post-hero">
+<div class="post-hero-text">
+<p class="post-kicker"><a href="../">mibz2 · Research blog</a></p>
+<h1 id="from-independence-to-encounter">From independence to encounter<a class="headerlink" href="#from-independence-to-encounter" title="Permanent link">&para;</a></h1>
+<p class="post-dek">Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming.</p>
+<p class="post-meta">4 December 2026 · 15 min read · <a href="#5-where-this-leaves-the-swarm">Meta</a></p>
+</div>
+<div class="post-hero-art"><img src="../../assets/images/hero.svg" alt=""></div>
+</div>
+<p>On 1 December, researchers at Stanford and Northeastern published <a href="https://agent-sciences.org/blog/ams/">Agent Management Science</a>, a research programme that treats teams of AI agents as organisations and asks, by experiment, how the way agents are arranged changes what they achieve. It draws on half a century of organisational science: James March on exploration and exploitation, contingency theory, and the study of groupthink and of organisations that learn the wrong lessons from their own experience. The authors published their data and code in an <a href="https://github.com/agent-sciences/agent-management-science-results">experimental results repository</a>, so the findings can be checked rather than taken on trust.</p>
+<p>The work matters to <a href="https://github.com/lmmx/mibz2">mibz2</a>, a fast parallel bzip2 decompressor, because of how it is now developed. Since we <a href="../2026-11-26-dropping-the-coordinator/">dropped the coordinating agent</a> on 26 November, the work has been done by a swarm of independent agents with no central dispatcher. Each fresh session reads the shared repository, chooses or <a href="../2026-12-02-from-choosing-tasks-to-inventing-research-problems/">forms its own bounded investigation</a>, claims it so that no one else works on the same thing, and leaves durable evidence for whoever comes next. I argued for that design in the five-part <a href="../2026-12-01-letting-go-1-from-coordinator-to-custodian/">Letting go</a> series, from our own failures and from the philosophy of systems without a centre. Agent Management Science offers what those arguments lacked: controlled experiments on how the arrangement of agents changes what they find.</p>
+<p>I read the publication and its repository with two questions in mind: what the experiments actually show, and what they imply for a swarm built like ours. Four experiments bear on that.</p>
+<ul>
+<li><strong>Groupthink.</strong> Letting agents read one another's work made them agree more often on right answers, and also on the same wrong ones.</li>
+<li><strong>Contingency.</strong> Neither one team of ten nor two semi-separate teams of five won every task.</li>
+<li><strong>Superstitious learning.</strong> Most changes to agent software that first looked like improvements did not keep their advantage when retested.</li>
+<li><strong>A mathematical prover.</strong> A system that passed promising ideas from independent explorers to small teams working on them together solved more problems than a lone agent or a single team, though at higher cost and with proofs judged by a model rather than a mathematician.</li>
+</ul>
+<p>The first three sharpen practices we already follow, or should. The fourth shows something our swarm has not yet done. Our participants constantly meet one another's finished results, through the repository; they have not yet met one another while an idea is still forming. <strong>Having built the conditions for independent work, the next methodological question is how independent participants can think together for a while, each using the other to develop an idea, without rebuilding a coordinator and without merging into one shared mind.</strong> Nothing in this post is implemented. It is a reading of evidence and a statement of where the method goes next.</p>
+<p>The evidence is also thinner than the headlines suggest, and I say where. The groupthink study is one run with one random seed; the comparison of team arrangements has one run per task and arrangement; the logs for the superstitious-learning study are not yet public; and the prover's arrangements spent very different amounts of compute. Along the way I quote a few passages from Deleuze and Guattari's <em>A Thousand Plateaus</em> (<a href="https://github.com/lmmx/mibz2/blob/c2e5a324407f83f4f0d4bf857b41ec6917003723/docs/journal/2026-11-26-rhizome/deleuze-guattari-account.md">our working account</a>), which has shaped the swarm's design since <a href="../2026-12-01-letting-go-1-from-coordinator-to-custodian/">Letting go</a>. They stand beside the argument as short quotations, cited by plateau and page. The evidence is Agent Management Science's; the philosophy helps decide which lessons to draw from it.</p>
+<p><a href="#1-does-reading-one-anothers-work-make-agents-share-their-mistakes">Section 1</a> takes the groupthink study and separates the kinds of thing that can pass between agents. <a href="#2-does-one-arrangement-of-agents-win-every-task">Section 2</a> asks whether any single arrangement is best, and what it means for an organisation to follow its work. <a href="#3-can-a-system-learn-false-lessons-from-its-own-successes">Section 3</a> explains superstitious learning from first principles and applies it to changes we make to the swarm itself. <a href="#4-what-did-the-prover-do-that-our-swarm-does-not">Section 4</a> reads the prover's design for what it shows about collaboration. <a href="#5-where-this-leaves-the-swarm">Section 5</a> puts the pieces together.</p>
+<hr />
+<h2 id="1-does-reading-one-anothers-work-make-agents-share-their-mistakes">1. Does reading one another's work make agents share their mistakes?<a class="headerlink" href="#1-does-reading-one-anothers-work-make-agents-share-their-mistakes" title="Permanent link">&para;</a></h2>
+<p>The groupthink study gave eight copies of a nine-billion-parameter open model the first 25 problems of a competition-mathematics shortlist. Each agent had 20 steps per problem and could write and run Python. Under the first condition the agents worked alone. Under the second, after one step in four, each agent was shown a randomly chosen peer's Python file and what it printed when last run, and asked what it made of it; its comment was shown to the peer after that peer's next step. Under the third, this happened after every step. So the agents did not just see each other's conclusions: they read working code and output, commented on it, and received comments in return.</p>
+<p>The results are reported per pair of agents. Eight agents make 28 pairs per problem, so each condition has 700 pairs.</p>
+<figure class="bf-fig">
+<p class="bf-title">More reading, more agreement, on right answers and wrong ones</p>
+<svg viewBox="0 0 720 310" role="img" aria-label="Grouped bars for three conditions. Independent: both right 28.4 percent of pairs, same wrong answer 11.3 percent. Peer reading one step in four: 32.4 and 25.3. Peer reading every step: 43.7 and 32.9. Individual agents right 37.5, 40 and 50 percent; no answer 11.5, 3 and 0 percent."><text class="bf-t-strong" x="14" y="20" text-anchor="start" style="font-size:12px">Share of agent pairs (700 per condition: 25 problems × 28 pairs)</text><line x1="230.0" y1="34" x2="230.0" y2="262" style="stroke:var(--bf-vz-axis);stroke-width:1"/><text class="bf-tm" x="230.0" y="278" text-anchor="middle" style="font-size:10px">0%</text><line x1="300.0" y1="34" x2="300.0" y2="262" style="stroke:var(--bf-vz-grid);stroke-width:1"/><text class="bf-tm" x="300.0" y="278" text-anchor="middle" style="font-size:10px">10%</text><line x1="370.0" y1="34" x2="370.0" y2="262" style="stroke:var(--bf-vz-grid);stroke-width:1"/><text class="bf-tm" x="370.0" y="278" text-anchor="middle" style="font-size:10px">20%</text><line x1="440.0" y1="34" x2="440.0" y2="262" style="stroke:var(--bf-vz-grid);stroke-width:1"/><text class="bf-tm" x="440.0" y="278" text-anchor="middle" style="font-size:10px">30%</text><line x1="510.0" y1="34" x2="510.0" y2="262" style="stroke:var(--bf-vz-grid);stroke-width:1"/><text class="bf-tm" x="510.0" y="278" text-anchor="middle" style="font-size:10px">40%</text><line x1="580.0" y1="34" x2="580.0" y2="262" style="stroke:var(--bf-vz-grid);stroke-width:1"/><text class="bf-tm" x="580.0" y="278" text-anchor="middle" style="font-size:10px">50%</text><text class="bf-t-strong" x="14" y="58" text-anchor="start" style="font-size:11px">Independent</text><text class="bf-tm" x="14" y="74" text-anchor="start" style="font-size:10px">agents right 37.5%, no answer 11.5%</text><rect x="230.0" y="44.0" width="198.8" height="18.0" rx="3" style="fill:var(--bf-vz-1)"><title>Independent: both agents right in 28.4% of pairs</title></rect><text class="bf-t-strong" x="434.79999999999995" y="57" text-anchor="start" style="font-size:10.5px">28.4% both right</text><rect x="230.0" y="66.0" width="79.1" height="18.0" rx="3" style="fill:var(--bf-vz-4)"><title>Independent: same wrong answer in 11.3% of pairs</title></rect><text class="bf-t-strong" x="315.1" y="79" text-anchor="start" style="font-size:10.5px">11.3% same wrong answer</text><text class="bf-t-strong" x="14" y="130" text-anchor="start" style="font-size:11px">Peer reading, 1 step in 4</text><text class="bf-tm" x="14" y="146" text-anchor="start" style="font-size:10px">agents right 40%, no answer 3%</text><rect x="230.0" y="116.0" width="226.8" height="18.0" rx="3" style="fill:var(--bf-vz-1)"><title>Peer reading, 1 step in 4: both agents right in 32.4% of pairs</title></rect><text class="bf-t-strong" x="462.79999999999995" y="129" text-anchor="start" style="font-size:10.5px">32.4% both right</text><rect x="230.0" y="138.0" width="177.1" height="18.0" rx="3" style="fill:var(--bf-vz-4)"><title>Peer reading, 1 step in 4: same wrong answer in 25.3% of pairs</title></rect><text class="bf-t-strong" x="413.1" y="151" text-anchor="start" style="font-size:10.5px">25.3% same wrong answer</text><text class="bf-t-strong" x="14" y="202" text-anchor="start" style="font-size:11px">Peer reading, every step</text><text class="bf-tm" x="14" y="218" text-anchor="start" style="font-size:10px">agents right 50%, no answer 0%</text><rect x="230.0" y="188.0" width="305.9" height="18.0" rx="3" style="fill:var(--bf-vz-1)"><title>Peer reading, every step: both agents right in 43.7% of pairs</title></rect><text class="bf-t-strong" x="541.9000000000001" y="201" text-anchor="start" style="font-size:10.5px">43.7% both right</text><rect x="230.0" y="210.0" width="230.3" height="18.0" rx="3" style="fill:var(--bf-vz-4)"><title>Peer reading, every step: same wrong answer in 32.9% of pairs</title></rect><text class="bf-t-strong" x="466.29999999999995" y="223" text-anchor="start" style="font-size:10.5px">32.9% same wrong answer</text><text class="bf-tm" x="14" y="298" text-anchor="start" style="font-size:10px">One run, one seed; reading is an extra turn that independent agents do not get.</text></svg>
+<figcaption>Measured, from the groupthink results in the Agent Management Science repository. Blue: both agents in a pair ended on the right answer. Purple: both ended on the same wrong answer. These are agreement rates between pairs, not the team's success rate.</figcaption>
+</figure>
+
+<p>Reading raised agreement on right answers from 28.4% to 43.7% of pairs, and agreement on the same wrong answer from 11.3% to 32.9%. Individual agents also did better: the share that ended right rose from 37.5% to 50%, and the share that ended with no answer at all fell from 11.5% to zero. Communication helped agents reach answers and made right answers more common, but it also tied the agents' errors together. The authors call this groupthink. The plainer statement is that reading one another coupled their trajectories, for better and for worse.</p>
+<p>The repository is candid about the study's limits, more so than the publication. It is one run with one seed. Reading a peer's file is an extra turn that agents working alone never get, and no control was run for that extra thinking time, so the study cannot separate the effect of exposure from the effect of more turns. The rise in shared wrong answers is concentrated: the six problems with the largest rises account for 17.4 of its 21.6 percentage points. Part of the rise comes from agents that, working alone, would have ended with no answer and so could not have agreed on anything. The 700 pairs per condition are not 700 independent observations either, since every agent appears in seven pairs and every problem in 28. And nothing records <em>why</em> agents converged: whether they adopted a peer's reasoning, reproduced its mistake, or reached the same error independently after seeing the same evidence. The transcripts are published, so those mechanisms can be told apart, and I would reanalyse them before turning the result into policy.</p>
+<p>Even so, the study names a real hazard for us. Our agents send no messages to one another, but they are not isolated. The repository is a communication medium: every session reads the same generated summary of the project's state, the same journals and the same records of earlier experiments. Coordination through changes left in a shared environment, called <em>stigmergy</em> after the way termites coordinate building, is still communication. A fresh session starts free of any earlier conversation's commitments, yet it inherits every interpretation the repository holds. Fresh contexts give independence from past sessions, not from the shared record.</p>
+<p>What circulates matters as much as how much circulates. An exact identity, a counterexample or an executable test can be checked by whoever receives it, and it often lets them do something new. A persuasive interpretation of an experiment can only be accepted or doubted, and when many participants accept it, they inherit the same misconception. The agents in the study received both kinds at once: working code with its output, which a reader can check, and a peer's comment, which a reader can only weigh.</p>
+<blockquote>
+<p>"Propagation by epidemic, by contagion, has nothing to do with filiation by heredity."</p>
+</blockquote>
+<p>Deleuze and Guattari, <em>A Thousand Plateaus</em>, plateau 10, "1730: Becoming-Intense, Becoming-Animal, Becoming-Imperceptible…", <a class="il-ref" href="https://github.com/lmmx/mibz2/blob/c2e5a324407f83f4f0d4bf857b41ec6917003723/docs/journal/2026-11-26-rhizome/deleuze-guattari-account.md">p. 241</a>.</p>
+<p>We want ideas to spread between investigations by contagion: a result from one line of work entering another and changing it. We do not want them to spread by inheritance, every session reproducing the same conclusion. The study suggests that, unregulated, inheritance can pass for contagion. Our framework already guards against one danger. Its <a href="../2026-12-01-letting-go-4-the-stigmergic-turn/">regulating pressures</a> and finite budgets stop the swarm from iterating without end on an idea that is not showing promise. Nothing in it yet guards against the other: premature convergence on one interpretation. The concrete lesson is modest. Where an independent judgement is the point, as in a review or a replication, the participant should begin from the primary evidence and form a view before reading earlier conclusions.</p>
+<hr />
+<h2 id="2-does-one-arrangement-of-agents-win-every-task">2. Does one arrangement of agents win every task?<a class="headerlink" href="#2-does-one-arrangement-of-agents-win-every-task" title="Permanent link">&para;</a></h2>
+<p>The contingency study put ten agents on 18 program-reconstruction tasks, each a program to rebuild against a scored specification. In one arrangement all ten shared a single message board. In the other they formed two groups of five, each with its own board, plus a board common to both. One group of ten won 14 of the 18 tasks; the two groups won four. The average scores were 0.405 and 0.367, but the margins ran from 13.1 percentage points of score in favour of the single group to 6.5 points in favour of the two groups. No arrangement dominated.</p>
+<p>The authors present this as evidence for "a no-free-lunch theorem for agentic systems." That is stronger than one run per task and arrangement can bear. The study shows that, in this experiment, neither arrangement won everywhere, and it does not identify which properties of a task favoured which arrangement. The repository adds two qualifications the publication omits. Agents in the two-group runs were told their run would be scored by the better of the two groups, a different incentive from the single group's. And the code that ran the experiment has not yet been deposited. A smaller preliminary example in the publication points the same way: on two tiny applications, a flat loop with three attempts fixed every bug in normal operation and none of the edge cases, while a design, build and test pipeline fixed two-thirds of each. That is a handful of bugs with a small model, and it shows only that the arrangements fail differently.</p>
+<p>The result fits a principle we already hold: that the organisation should follow the work rather than precede it. The swarm has no fixed roles. A claim reserves one bounded investigation, not a domain, and participants arrive, choose and leave. We have also changed the <em>structure of the work</em> so that less organisation was needed. In <a href="../2026-12-01-letting-go-3-the-shape-of-the-work/">The shape of the work</a>, substituting ideal answers for one stage of the decoder at a time showed that two stages hid each other's costs. Separating them let each be investigated on its own terms, with no team convened to manage the dependency.</p>
+<blockquote>
+<p>"the stems or channels do not preexist"</p>
+</blockquote>
+<p>Deleuze and Guattari, <em>A Thousand Plateaus</em>, "Introduction: Rhizome", <a class="il-ref" href="https://github.com/lmmx/mibz2/blob/c2e5a324407f83f4f0d4bf857b41ec6917003723/docs/journal/2026-11-26-rhizome/deleuze-guattari-account.md">p. 17</a>, on Rosenstiehl and Petitot's acentred networks of automata.</p>
+<p><a href="https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md">Pierre Rosenstiehl and Jean Petitot's acentred systems</a>, which Deleuze and Guattari discuss in that passage, are networks in which any participant may communicate with any neighbour and the channels form through activity rather than being laid down in advance. That is not isolation. An acentred collective can form a dense local concentration of activity around a problem and dissolve it afterwards, and nothing about the absence of a coordinator forbids it. The contingency result is a reason to want such concentrations to be possible. Whether our swarm forms them is a different question. The framework permits several participants to work along a line that attracts many, and the <a href="../2026-12-02-from-choosing-tasks-to-inventing-research-problems/">problem-formation surface</a> leaves them free to connect investigations. I have not yet seen a concentration form.</p>
+<blockquote>
+<p>"each member is alone even in the company of others"</p>
+</blockquote>
+<p>Deleuze and Guattari, <em>A Thousand Plateaus</em>, plateau 2, "1914: One or Several Wolves?", <a class="il-ref" href="https://github.com/lmmx/mibz2/blob/c2e5a324407f83f4f0d4bf857b41ec6917003723/docs/journal/2026-11-26-rhizome/deleuze-guattari-account.md">p. 33</a>, after Elias Canetti's pack.</p>
+<p>Canetti's distinction between the pack and the mass gives the form I would want. In a pack each member keeps its independence while taking part, and positions change: a member may be at the centre and then at the edge again. In a mass, members are absorbed into one body. A temporary concentration of work should be the first, and should not harden into a standing department or a fixed pipeline of the kind we took apart.</p>
+<hr />
+<h2 id="3-can-a-system-learn-false-lessons-from-its-own-successes">3. Can a system learn false lessons from its own successes?<a class="headerlink" href="#3-can-a-system-learn-false-lessons-from-its-own-successes" title="Permanent link">&para;</a></h2>
+<p>This is the least intuitive of the four findings, and the one I would apply most directly.</p>
+<p>Start with a thought experiment. Take twenty changes to an agent's software, none of which does anything. Score each once on a benchmark whose result varies by a few points from run to run, and compare it with the unchanged version. By chance, some changes score above the original and some below. An automated optimiser keeps the best. Now score the kept changes again. Their luck does not repeat, so they fall back towards the original: they looked better because they were selected for looking better. Statisticians call this the winner's curse, or regression to the mean. The harm compounds. A kept change becomes the new baseline, the next round of changes is built on it, and a story about why it helped begins to guide the search.</p>
+<figure class="bf-fig">
+<p class="bf-title">Selecting winners from noisy trials keeps the lucky ones</p>
+<svg viewBox="0 0 720 300" role="img" aria-label="Two panels. A: a simulated illustration of twenty changes with no true effect, each scored once; the four highest scorers are kept and retested, and their retest scores fall back around zero. B: the reported AMS result for 150 harness edits that had beaten their parent: 22 percent still better by at least one standard error, 71 percent within one standard error, 7 percent worse."><defs><marker id="wc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" style="fill:var(--bf-muted)"/></marker></defs><text class="bf-t-strong" x="14" y="20" text-anchor="start" style="font-size:12px">A. Illustration: twenty changes that do nothing</text><text class="bf-tm" x="14" y="36" text-anchor="start" style="font-size:10px">Each dot: one change's score minus its parent's, scored once.</text><line x1="70" y1="150" x2="340" y2="150" style="stroke:var(--bf-vz-axis);stroke-width:1"/><text class="bf-tm" x="64" y="154" text-anchor="end" style="font-size:10px">0</text><line x1="70" y1="128" x2="340" y2="128" style="stroke:var(--bf-vz-grid);stroke-width:1;stroke-dasharray:3 3"/><text class="bf-tm" x="64" y="132" text-anchor="end" style="font-size:10px">+1 SE</text><circle cx="94.9" cy="155.6" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="98.3" cy="138.7" r="4" style="fill:var(--bf-vz-1)"/><circle cx="112.2" cy="155.0" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="117.7" cy="156.9" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="125.9" cy="170.5" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="89.7" cy="154.7" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="99.9" cy="125.5" r="4" style="fill:var(--bf-vz-1)"/><circle cx="111.9" cy="140.7" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="117.1" cy="127.2" r="4" style="fill:var(--bf-vz-1)"/><circle cx="128.5" cy="144.5" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="92.8" cy="141.3" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="100.2" cy="145.9" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="110.3" cy="186.7" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="116.4" cy="131.2" r="4" style="fill:var(--bf-vz-1)"/><circle cx="125.4" cy="138.9" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="90.2" cy="139.0" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="102.1" cy="187.2" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="109.6" cy="188.4" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="117.9" cy="169.6" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="128.5" cy="160.3" r="4" style="fill:var(--bf-vz-axis)"/><circle cx="308.2" cy="167.8" r="4" style="fill:var(--bf-vz-1)"/><circle cx="305.6" cy="144.6" r="4" style="fill:var(--bf-vz-1)"/><circle cx="300.7" cy="148.9" r="4" style="fill:var(--bf-vz-1)"/><circle cx="310.5" cy="121.3" r="4" style="fill:var(--bf-vz-1)"/><line x1="150" y1="110" x2="262" y2="110" style="stroke:var(--bf-muted);stroke-width:1.3" marker-end="url(#wc-m)"/><text class="bf-tm" x="206" y="102" text-anchor="middle" style="font-size:10px">keep the four best, retest</text><text class="bf-t-strong" x="110" y="248" text-anchor="middle" style="font-size:10.5px">first score</text><text class="bf-t-strong" x="300" y="248" text-anchor="middle" style="font-size:10.5px">retest of the kept four</text><text class="bf-tm" x="14" y="272" text-anchor="start" style="font-size:10px">The kept four were lucky; retested, they fall back to zero.</text><text class="bf-tm" x="14" y="288" text-anchor="start" style="font-size:10px">Simulated values for illustration, not AMS data.</text><line x1="366" y1="12" x2="366" y2="296" style="stroke:var(--bf-frame);stroke-width:1"/><text class="bf-t-strong" x="380" y="20" text-anchor="start" style="font-size:12px">B. Reported: 150 edits that had beaten their parent</text><text class="bf-tm" x="380" y="36" text-anchor="start" style="font-size:10px">Retested against the parent; threshold one standard error</text><rect x="380.0" y="70.0" width="70.4" height="34.0" rx="2" style="fill:var(--bf-vz-1)"><title>Still better: 22% of 150 edits</title></rect><rect x="450.4" y="70.0" width="227.2" height="34.0" rx="2" style="fill:var(--bf-vz-axis)"><title>Within one SE: 71% of 150 edits</title></rect><rect x="677.6" y="70.0" width="22.4" height="34.0" rx="2" style="fill:var(--bf-vz-4)"><title>Worse: 7% of 150 edits</title></rect><rect x="380.0" y="118.0" width="12.0" height="12.0" rx="2" style="fill:var(--bf-vz-1)"></rect><text class="bf-t-strong" x="398" y="128" text-anchor="start" style="font-size:10.5px">Still better: 22% (33 of 150)</text><rect x="380.0" y="140.0" width="12.0" height="12.0" rx="2" style="fill:var(--bf-vz-axis)"></rect><text class="bf-t-strong" x="398" y="150" text-anchor="start" style="font-size:10.5px">Within one SE: 71%</text><rect x="380.0" y="162.0" width="12.0" height="12.0" rx="2" style="fill:var(--bf-vz-4)"></rect><text class="bf-t-strong" x="398" y="172" text-anchor="start" style="font-size:10.5px">Worse: 7%</text><text class="bf-tm" x="380" y="212" text-anchor="start" style="font-size:10px">From 43 runs of three automated optimisers</text><text class="bf-tm" x="380" y="228" text-anchor="start" style="font-size:10px">that rewrite an agent's surrounding software.</text><text class="bf-tm" x="380" y="252" text-anchor="start" style="font-size:10px">Reported by the authors; the run logs are</text><text class="bf-tm" x="380" y="268" text-anchor="start" style="font-size:10px">not yet in their public results repository.</text></svg>
+<figcaption>Left: a simulation for illustration, not data. Right: reported by the Agent Management Science authors. "Within one SE" means the retested difference from the parent was smaller than one standard error either way.</figcaption>
+</figure>
+
+<p>The authors measured how much of this happens in practice. They collected 150 edits that had beaten their parent version during 43 runs of three automated optimisers, each of which rewrites the software around an agent (its prompts, tools and control loop) to raise its score on a customer-service benchmark. They then retested each edit against its parent. Only 22%, 33 of the 150, kept an advantage of at least one standard error; 71% were within one standard error; 7% were worse. A preliminary example in the same publication tested counterfactual checks, which try a proposed change against the alternative of not making it. On a toy checkout task, they reduced undetected wrong proposals from 21 of 40 to 11 of 40.</p>
+<p>Two cautions belong with these figures. The repository's folder for this study still reads "Waiting for its logs", so the numbers cannot yet be checked. And one standard error is a low bar, which noise alone clears fairly often. Some of the 22% may be lucky too, and some of the 71% may be real but small gains. The result is a strong warning about selection from noisy trials, not a measurement of how many edits were worthless.</p>
+<p>For the decoder, mibz2 already guards against this. Its performance work fixes the decision rule before the run, compares against matched controls, and treats a cloud virtual machine's timings as provisional until the <a href="../2026-12-03-physical-experimentation-and-research-autonomy/">physical workstation</a> confirms them, because <a href="../2026-11-28-when-the-virtual-machine-lies/">the virtual machine can lie</a>. Changes to the swarm's own framework get no such discipline. When I add a regulating pressure or change what the project summary shows, and the next swarm seems productive, that is one noisy sample. Between two swarms, the open research lines change, the models change, the workstation may be free or busy, and often several framework changes arrive together. The relationship between a framework change and the swarm's next behaviour is exactly the kind of noisy evidence from which an organisation learns superstitions.</p>
+<p>Applying the decoder's standards to the framework would mean four things. First, state the expected effect of a change before making it, in something observable: how long merged work waits before release, or how many sessions form their own question rather than taking a listed one. Second, judge it across several comparable runs rather than the next one. Third, change one mechanism at a time where possible. Fourth, keep the previous mechanism available, so that the alternative history can still be compared rather than imagined.</p>
+<p>The last of these is where one of the programme's tools may help. <a href="https://arxiv.org/abs/2605.10913">Shepherd</a>, from an overlapping group of authors, records each model action, tool call and change to the environment as an event in a reversible trace that can be forked and replayed from any earlier state. Its authors used it to optimise agent workflows by testing alternatives counterfactually. On a subset of a terminal-task benchmark, they report a test score of 35.2 against 31.2 for MetaHarness, an established optimiser, in 73 minutes instead of 173. For us, the analogous use would be bounded: replay a session's opening from the same repository state with one framework change applied, and see whether its choices change. That would test a management change without waiting for, or confounding it with, the next swarm.</p>
+<p>The same paper reports that a supervising agent raised the joint success of two small coding agents on deliberately conflicting tasks from 28.8% to 54.7%. That was still below the 57.2% of one agent doing both tasks in sequence, and the supervisor was a larger model than the workers. It is evidence that supervision can resolve conflicts that were built into the tasks. It does not show that a swarm whose work is divided to avoid such conflicts needs a permanent supervisor.</p>
+<p>The authors end their publication with a caution that applies to us as much as to anyone automating the design of agent systems: "discovering an agent organization that works well is different from discovering generalizable principles about why it works." A swarm that seems to work tells us little, on its own, about which of its mechanisms is responsible.</p>
+<hr />
+<h2 id="4-what-did-the-prover-do-that-our-swarm-does-not">4. What did the prover do that our swarm does not?<a class="headerlink" href="#4-what-did-the-prover-do-that-our-swarm-does-not" title="Permanent link">&para;</a></h2>
+<p>The prover is the programme's demonstration system. Explorers work independently, proposing approaches to a research-level mathematics problem and recording them as nodes in a tree of attempts. A promising node is handed to a proving team of four agents, which share a message board and a working folder and develop the proof together. A separate judge checks the result. The teams' findings return to the explorers, but their internal messages do not, and the explorers can see the teams' workspaces without inheriting their conversations. When a proof fails, exploration can resume from another node rather than continuing down the failed path.</p>
+<figure class="bf-fig">
+<p class="bf-title">Independent exploration, intensive teams, and a boundary between them</p>
+<svg viewBox="0 0 720 300" role="img" aria-label="Two panels. A: the AMS prover. Independent explorers keep a tree of attempts; promising nodes are handed to proving teams of four that share a message board and folder; teams' findings return to the explorers but their internal messages do not; a judge, the same model at higher effort, checks proofs. B: reported solve rates on 23 problems: lone agent best of up to 8 or 4 runs, 8 of 23; one proving team, 13 of 23; full system, 18 of 23, with median costs per problem in September and October."><defs><marker id="pv-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" style="fill:var(--bf-muted)"/></marker><marker id="pv-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" style="fill:var(--bf-green-ink)"/></marker></defs><text class="bf-t-strong" x="14" y="20" text-anchor="start" style="font-size:12px">A. The prover's arrangement</text><rect x="14" y="34" width="150" height="170" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1.3"/><text class="bf-t-strong" x="89" y="52" text-anchor="middle" style="font-size:11px">Explorers</text><text class="bf-tm" x="89" y="66" text-anchor="middle" style="font-size:9.5px">independent, tree of attempts</text><line x1="89" y1="88" x2="55" y2="124" style="stroke:var(--bf-muted);stroke-width:1.2"/><line x1="89" y1="88" x2="123" y2="124" style="stroke:var(--bf-muted);stroke-width:1.2"/><line x1="55" y1="124" x2="35" y2="162" style="stroke:var(--bf-muted);stroke-width:1.2"/><line x1="55" y1="124" x2="75" y2="162" style="stroke:var(--bf-muted);stroke-width:1.2"/><line x1="123" y1="124" x2="123" y2="162" style="stroke:var(--bf-muted);stroke-width:1.2"/><circle cx="89" cy="88" r="6" style="fill:var(--bf-vz-axis)"/><circle cx="55" cy="124" r="6" style="fill:var(--bf-vz-axis)"/><circle cx="123" cy="124" r="6" style="fill:var(--bf-vz-axis)"/><circle cx="35" cy="162" r="6" style="fill:var(--bf-vz-axis)"/><circle cx="75" cy="162" r="6" style="fill:var(--bf-vz-1)"/><circle cx="123" cy="162" r="6" style="fill:var(--bf-vz-1)"/><text class="bf-tm" x="89" y="192" text-anchor="middle" style="font-size:9.5px">revisit another node after a failure</text><rect x="210" y="34" width="150" height="78" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-green-ink);stroke-width:1.3"/><text class="bf-t-strong" x="285" y="51" text-anchor="middle" style="font-size:11px">Proving team e1</text><circle cx="238" cy="72" r="8" style="fill:var(--bf-vz-1)"/><circle cx="269" cy="72" r="8" style="fill:var(--bf-vz-1)"/><circle cx="300" cy="72" r="8" style="fill:var(--bf-vz-1)"/><circle cx="331" cy="72" r="8" style="fill:var(--bf-vz-1)"/><text class="bf-tm" x="285" y="100" text-anchor="middle" style="font-size:9.5px">shared board and folder</text><rect x="210" y="122" width="150" height="78" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-green-ink);stroke-width:1.3"/><text class="bf-t-strong" x="285" y="139" text-anchor="middle" style="font-size:11px">Proving team e2</text><circle cx="238" cy="160" r="8" style="fill:var(--bf-vz-1)"/><circle cx="269" cy="160" r="8" style="fill:var(--bf-vz-1)"/><circle cx="300" cy="160" r="8" style="fill:var(--bf-vz-1)"/><circle cx="331" cy="160" r="8" style="fill:var(--bf-vz-1)"/><text class="bf-tm" x="285" y="188" text-anchor="middle" style="font-size:9.5px">shared board and folder</text><path d="M81 162 C 150 150, 160 80, 206 72" style="fill:none;stroke:var(--bf-green-ink);stroke-width:1.4" marker-end="url(#pv-g)"/><path d="M129 162 C 170 166, 180 160, 206 158" style="fill:none;stroke:var(--bf-green-ink);stroke-width:1.4" marker-end="url(#pv-g)"/><path d="M210 196 C 180 220, 120 222, 95 206" style="fill:none;stroke:var(--bf-muted);stroke-width:1.3;stroke-dasharray:4 3" marker-end="url(#pv-m)"/><text class="bf-tm" x="14" y="226" text-anchor="start" style="font-size:9.8px">findings return to explorers; team chatter does not</text><rect x="210" y="236" width="150" height="40" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1.3"/><text class="bf-t-strong" x="285" y="253" text-anchor="middle" style="font-size:11px">Judge</text><text class="bf-tm" x="285" y="267" text-anchor="middle" style="font-size:9.5px">same model, higher effort</text><line x1="285" y1="200" x2="285" y2="232" style="stroke:var(--bf-muted);stroke-width:1.3" marker-end="url(#pv-m)"/><line x1="378" y1="12" x2="378" y2="296" style="stroke:var(--bf-frame);stroke-width:1"/><text class="bf-t-strong" x="392" y="20" text-anchor="start" style="font-size:12px">B. Reported solve rate on 23 problems</text><text class="bf-t-strong" x="392" y="46" text-anchor="start" style="font-size:10.5px">Lone agent, best of up to 8 runs*</text><rect x="392.0" y="52.0" width="91.0" height="18.0" rx="3" style="fill:var(--bf-vz-axis)"><title>Lone agent, best of up to 8 runs*: 8 of 23</title></rect><text class="bf-t-strong" x="489.0" y="66" text-anchor="start" style="font-size:10.5px">8/23 (35%)</text><text class="bf-tm" x="392" y="86" text-anchor="start" style="font-size:9.8px">median cost, Sept / Oct: $0.56 / $0.47 per run</text><text class="bf-t-strong" x="392" y="112" text-anchor="start" style="font-size:10.5px">One proving team of four</text><rect x="392.0" y="118.0" width="148.2" height="18.0" rx="3" style="fill:var(--bf-vz-2)"><title>One proving team of four: 13 of 23</title></rect><text class="bf-t-strong" x="546.2" y="132" text-anchor="start" style="font-size:10.5px">13/23 (57%)</text><text class="bf-tm" x="392" y="152" text-anchor="start" style="font-size:9.8px">median cost, Sept / Oct: $2.91 / $10.36</text><text class="bf-t-strong" x="392" y="178" text-anchor="start" style="font-size:10.5px">Full system</text><rect x="392.0" y="184.0" width="202.8" height="18.0" rx="3" style="fill:var(--bf-vz-1)"><title>Full system: 18 of 23</title></rect><text class="bf-t-strong" x="600.8" y="198" text-anchor="start" style="font-size:10.5px">18/23 (78%)</text><text class="bf-tm" x="392" y="218" text-anchor="start" style="font-size:9.8px">median cost, Sept / Oct: $12.28 / $27.13</text><text class="bf-tm" x="392" y="254" text-anchor="start" style="font-size:9.8px">*Up to 8 runs in September, 4 in October;</text><text class="bf-tm" x="392" y="270" text-anchor="start" style="font-size:9.8px">one run alone solved 4 of 23. Proofs judged</text><text class="bf-tm" x="392" y="286" text-anchor="start" style="font-size:9.8px">by a model; none checked by a person.</text></svg>
+<figcaption>Left: a schematic of the published design, not a complete execution graph. Right: reported results on 23 problems from two monthly sets of recent mathematics papers, with median cost per problem in each month.</figcaption>
+</figure>
+
+<p>The publication reports that a lone agent solved 35% of 23 problems, one proving team 57% and the full system 78%. The repository qualifies all three figures. The lone-agent figure counts a problem as solved if any of up to eight runs in September, or four in October, solved it; a single run solved 4 of the 23. The nine September problems were the development set on which the prompts and stopping rule were built, and the October set was largely the problems a single lone run had failed, a selection that favours the other arrangements in the comparison. The median cost per problem was around $12 and $27 for the full system, against well under a dollar per lone run. And a proof counted as accepted when the judge, the same model as the solvers run at higher effort, accepted it and its answer matched the paper's. As the repository says, "No person has checked these proofs."</p>
+<p>So the prover does not show that collaboration beats independence at equal cost. It shows something more specific and, for us, more interesting: a working arrangement in which intensive local collaboration and wider independence coexist, separated by a boundary that lets findings through and keeps conversations out. Their teams think together on one page. Their explorers stay diverse because they read the teams' results, not the teams' discussions. I will call this <em>selective permeability</em>.</p>
+<p>Our swarm has the second half of that arrangement and not the first. Each participant works in its own context window and on its own branch of the repository. Participants meet one another's work all the time, but only once it is finished and written down. While watching swarms run, I have seen participants converge on similar lines of work independently. I have not seen one reach into another's investigation while it was under way. That was partly intended: we did not want participants to merge into a single shared context, which would make the whole swarm one collective clone. But it leaves a form of collaboration unexplored.</p>
+<figure class="bf-fig">
+<p class="bf-title">Three ways two participants can affect each other's work</p>
+<svg viewBox="0 0 720 270" role="img" aria-label="Three conceptual panels. Successive participation: A works, leaves a record, and B later meets the finished product; this is what the swarm does now. Emergent sequential collaboration: A and B alternate steps on a related chain without returning the work to the shared frontier each time. Intensive collaboration: two live investigations exchange material while both are still developing. The second and third have not yet been observed."><defs><marker id="ia-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" style="fill:var(--bf-muted)"/></marker><marker id="ia-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" style="fill:var(--bf-green-ink)"/></marker></defs><rect x="14" y="10" width="220" height="250" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1.3"/><text class="bf-t-strong" x="124" y="32" text-anchor="middle" style="font-size:11.5px">Successive participation</text><text class="bf-tm" x="124" y="48" text-anchor="middle" style="font-size:10px">what the swarm does now</text><rect x="250" y="10" width="220" height="250" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1.3"/><text class="bf-t-strong" x="360" y="32" text-anchor="middle" style="font-size:11.5px">Emergent sequential collaboration</text><text class="bf-tm" x="360" y="48" text-anchor="middle" style="font-size:10px">not yet observed</text><rect x="486" y="10" width="220" height="250" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-frame);stroke-width:1.3"/><text class="bf-t-strong" x="596" y="32" text-anchor="middle" style="font-size:11.5px">Intensive collaboration</text><text class="bf-tm" x="596" y="48" text-anchor="middle" style="font-size:10px">not yet observed</text><rect x="34" y="70" width="70" height="30" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t" x="69" y="90" text-anchor="middle" style="font-size:10px">A works</text><rect x="89" y="130" width="70" height="30" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-muted);stroke-width:1.3"/><text class="bf-t" x="124" y="150" text-anchor="middle" style="font-size:10px">record</text><rect x="144" y="190" width="70" height="30" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-2);stroke-width:1.3"/><text class="bf-t" x="179" y="210" text-anchor="middle" style="font-size:10px">B, later</text><line x1="74" y1="100" x2="109" y2="128" style="stroke:var(--bf-muted);stroke-width:1.3" marker-end="url(#ia-m)"/><line x1="139" y1="160" x2="169" y2="188" style="stroke:var(--bf-muted);stroke-width:1.3" marker-end="url(#ia-m)"/><text class="bf-tm" x="124" y="246" text-anchor="middle" style="font-size:9.8px">B meets A's finished product</text><rect x="290" y="68" width="60" height="28" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t" x="320" y="86" text-anchor="middle" style="font-size:10px">A: step 1</text><line x1="340" y1="96" x2="380" y2="110" style="stroke:var(--bf-green-ink);stroke-width:1.3" marker-end="url(#ia-g)"/><rect x="370" y="110" width="60" height="28" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-2);stroke-width:1.3"/><text class="bf-t" x="400" y="128" text-anchor="middle" style="font-size:10px">B: step 2</text><line x1="380" y1="138" x2="340" y2="152" style="stroke:var(--bf-green-ink);stroke-width:1.3" marker-end="url(#ia-g)"/><rect x="290" y="152" width="60" height="28" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t" x="320" y="170" text-anchor="middle" style="font-size:10px">A: step 3</text><line x1="340" y1="180" x2="380" y2="194" style="stroke:var(--bf-green-ink);stroke-width:1.3" marker-end="url(#ia-g)"/><rect x="370" y="194" width="60" height="28" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-2);stroke-width:1.3"/><text class="bf-t" x="400" y="212" text-anchor="middle" style="font-size:10px">B: step 4</text><text class="bf-tm" x="360" y="246" text-anchor="middle" style="font-size:9.8px">a local relation over several steps</text><path d="M526 70 C 546 130, 586 140, 556 230" style="fill:none;stroke:var(--bf-vz-1);stroke-width:3"/><path d="M666 70 C 646 130, 606 140, 636 230" style="fill:none;stroke:var(--bf-vz-2);stroke-width:3"/><line x1="571" y1="124" x2="619" y2="124" style="stroke:var(--bf-green-ink);stroke-width:1.3" marker-end="url(#ia-g)"/><line x1="621" y1="132" x2="573" y2="132" style="stroke:var(--bf-green-ink);stroke-width:1.3" marker-end="url(#ia-g)"/><line x1="571" y1="144" x2="619" y2="144" style="stroke:var(--bf-green-ink);stroke-width:1.3" marker-end="url(#ia-g)"/><line x1="621" y1="152" x2="573" y2="152" style="stroke:var(--bf-green-ink);stroke-width:1.3" marker-end="url(#ia-g)"/><text class="bf-t-strong" x="526" y="66" text-anchor="middle" style="font-size:11px">A</text><text class="bf-t-strong" x="666" y="66" text-anchor="middle" style="font-size:11px">B</text><text class="bf-tm" x="596" y="246" text-anchor="middle" style="font-size:9.8px">two live investigations affect each other</text></svg>
+<figcaption>Conceptual. Only the first is something the swarm does today; the other two describe possibilities, not observed behaviour.</figcaption>
+</figure>
+
+<p>The figure separates three forms. In <em>successive participation</em>, one participant meets another's finished product; this is what the repository already provides. In <em>emergent sequential collaboration</em>, two participants working on related items take turns along a chain of steps that neither could finish alone, without returning the work to the shared pool of open questions at each step. That would save the delay and loss of repeated handoffs. The risk is that a temporary relation hardens into the fixed task pipeline we deliberately took apart. In <em>intensive collaboration</em>, two investigations still in progress affect each other directly.</p>
+<p>When I introduced regulating pressures in <a href="../2026-12-01-letting-go-4-the-stigmergic-turn/">The stigmergic turn</a>, I took my image from René Thom's swarm of mosquitoes, in which each insect moves at random until it finds the rest of the swarm on one side of it, and then hurries back into the group. Deleuze and Guattari use the same swarm in a different way.</p>
+<blockquote>
+<p>"Thus stability is assured in catastrophe by a barrier."</p>
+</blockquote>
+<p>Deleuze and Guattari, <em>A Thousand Plateaus</em>, plateau 10, "1730: Becoming-Intense, Becoming-Animal, Becoming-Imperceptible…", <a class="il-ref" href="https://github.com/lmmx/mibz2/blob/c2e5a324407f83f4f0d4bf857b41ec6917003723/docs/journal/2026-11-26-rhizome/deleuze-guattari-account.md">p. 245</a>, quoting Thom on the borderline of a swarm.</p>
+<p>For them the mosquito at the edge is the <em>anomalous</em>: the member at the shifting boundary of a multiplicity, where it can change its nature rather than only hold its shape. Read that way, the same image extends the earlier design.</p>
+<table>
+<thead>
+<tr>
+<th>What sensing did in the stigmergic turn</th>
+<th>What it could also do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maintain the collective's form</td>
+<td>Reveal opportunities for new connections</td>
+</tr>
+<tr>
+<td>Pull participants back when cadence is lost</td>
+<td>Draw investigations into temporary collaboration</td>
+</tr>
+<tr>
+<td>Prevent the swarm from dissolving</td>
+<td>Let encounters change what the swarm is made of</td>
+</tr>
+</tbody>
+</table>
+<p>The mechanism I have in mind is an invitation, not a directive. Suppose a participant finds an exact mathematical identity whose consequences reach beyond its own investigation. It could leave the identity in the repository together with the open question it raises, marked as an invitation. Another active participant whose work it bears on could take it up and open a local exchange. Neither would need to read the other's whole history, and neither would give up its own investigation. The invitation could go unanswered. It should not become a score, a quota or an obligation to collaborate. The repository is already full of communication; what it lacks is occasions for collaboration.</p>
+<p>Why expect such an exchange to produce anything that two finished records would not? Heinrich von Kleist's essay <a href="https://de.wikisource.org/wiki/Ueber_die_allm%C3%A4hliche_Verfertigung_der_Gedanken_beim_Reden"><em>On the gradual construction of thoughts during speech</em></a> gives an answer that is familiar to programmers as rubber-duck debugging. Stuck on an algebra problem, Kleist would start explaining it to his sister, who had never studied mathematics, and find the formulation as he spoke. He adapts a French saying to put it: "l'idée vient en parlant", the idea comes in speaking. Nothing helped him more, he writes, than a sudden movement from his sister as if she were about to interrupt. She supplied no knowledge; her presence changed how hard he thought.</p>
+<blockquote>
+<p>"operating by relays instead of forming an image"</p>
+</blockquote>
+<p>Deleuze and Guattari, <em>A Thousand Plateaus</em>, plateau 12, "1227: Treatise on Nomadology: The War Machine", <a class="il-ref" href="https://github.com/lmmx/mibz2/blob/c2e5a324407f83f4f0d4bf857b41ec6917003723/docs/journal/2026-11-26-rhizome/deleuze-guattari-account.md">p. 378</a>, on Kleist.</p>
+<p>Deleuze and Guattari read Kleist's exchange as thought "grappling with exterior forces instead of being gathered up in an interior form". This is the precise claim behind this post's conclusion: an interaction can produce knowledge that neither participant had before entering it. For agents it is a hypothesis, not a demonstrated result, but it does not depend on whether machine reasoning resembles human thought: it concerns the conditions under which reasoning develops, not the reasoner. And the character of the encounter matters. I find it most in conversation with my barber, whom I have known for years. Familiarity makes it cheap to be understood. His different knowledge changes how I must put things. The conversation comes round at intervals rather than on demand, and neither of us is obliged to have it. Each of those qualities has an analogue between agents, and none of them is maximal sharing of context. Some difference between participants may be exactly what makes the exchange productive.</p>
+<hr />
+<h2 id="5-where-this-leaves-the-swarm">5. Where this leaves the swarm<a class="headerlink" href="#5-where-this-leaves-the-swarm" title="Permanent link">&para;</a></h2>
+<p>Each stage of the swarm's design removed a relay that thought had to pass through. We began with a person in conversation with a single agent. We spread that across many agents with a coordinator relaying between them, then removed the coordinator so that the repository itself became the medium, through claims and records on the one hand and the changing code on the other. We then stopped requiring participants to take predefined tasks, so that they could <a href="../2026-12-02-from-choosing-tasks-to-inventing-research-problems/">form their own questions</a>, and began to treat fragments of an investigation as able to <a href="../2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/">outlive the session that produced them</a>. But in freeing each participant from a command structure, we did not free it to take part in another's thinking. Its investigation could stay sealed even in a richly connected environment.</p>
+<figure class="bf-fig">
+<p class="bf-title">The stages the swarm's thinking has passed through</p>
+<svg viewBox="0 0 720 132" role="img" aria-label="Six stages in a row: direct encounter between one person and one agent; a centred collective where a coordinator relays; an acentric collective where the repository relays; decentralised problem formation; molecular circulation of fragments that outlive sessions; and, marked prospective, temporary coupling."><defs><marker id="pg-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" style="fill:var(--bf-muted)"/></marker></defs><rect x="8" y="30" width="108" height="66" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t-strong" x="62.0" y="54" text-anchor="middle" style="font-size:10.2px">Direct encounter</text><text class="bf-tm" x="62.0" y="72" text-anchor="middle" style="font-size:9.2px">one person, one agent</text><text class="bf-tm" x="62.0" y="88" text-anchor="middle" style="font-size:9px">in place</text><line x1="116" y1="63" x2="123" y2="63" style="stroke:var(--bf-muted);stroke-width:1.2" marker-end="url(#pg-m)"/><rect x="123" y="30" width="108" height="66" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t-strong" x="177.0" y="54" text-anchor="middle" style="font-size:10.2px">Centred collective</text><text class="bf-tm" x="177.0" y="72" text-anchor="middle" style="font-size:9.2px">a coordinator relays</text><text class="bf-tm" x="177.0" y="88" text-anchor="middle" style="font-size:9px">in place</text><line x1="231" y1="63" x2="238" y2="63" style="stroke:var(--bf-muted);stroke-width:1.2" marker-end="url(#pg-m)"/><rect x="238" y="30" width="108" height="66" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t-strong" x="292.0" y="54" text-anchor="middle" style="font-size:10.2px">Acentric collective</text><text class="bf-tm" x="292.0" y="72" text-anchor="middle" style="font-size:9.2px">the repository relays</text><text class="bf-tm" x="292.0" y="88" text-anchor="middle" style="font-size:9px">in place</text><line x1="346" y1="63" x2="353" y2="63" style="stroke:var(--bf-muted);stroke-width:1.2" marker-end="url(#pg-m)"/><rect x="353" y="30" width="108" height="66" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t-strong" x="407.0" y="54" text-anchor="middle" style="font-size:10.2px">Problem formation</text><text class="bf-tm" x="407.0" y="72" text-anchor="middle" style="font-size:9.2px">own questions</text><text class="bf-tm" x="407.0" y="88" text-anchor="middle" style="font-size:9px">in place</text><line x1="461" y1="63" x2="468" y2="63" style="stroke:var(--bf-muted);stroke-width:1.2" marker-end="url(#pg-m)"/><rect x="468" y="30" width="108" height="66" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-vz-1);stroke-width:1.3"/><text class="bf-t-strong" x="522.0" y="54" text-anchor="middle" style="font-size:10.2px">Molecular circulation</text><text class="bf-tm" x="522.0" y="72" text-anchor="middle" style="font-size:9.2px">fragments persist</text><text class="bf-tm" x="522.0" y="88" text-anchor="middle" style="font-size:9px">in place</text><line x1="576" y1="63" x2="583" y2="63" style="stroke:var(--bf-muted);stroke-width:1.2" marker-end="url(#pg-m)"/><rect x="583" y="30" width="108" height="66" rx="7" style="fill:var(--bf-surface);stroke:var(--bf-green-ink);stroke-width:1.3;stroke-dasharray:5 3"/><text class="bf-t-strong" x="637.0" y="54" text-anchor="middle" style="font-size:10.2px">Temporary coupling</text><text class="bf-tm" x="637.0" y="72" text-anchor="middle" style="font-size:9.2px">thinking together</text><text class="bf-tm" x="637.0" y="88" text-anchor="middle" style="font-size:9px">prospective</text><text class="bf-t-strong" x="8" y="18" text-anchor="start" style="font-size:12px">How the swarm's channels of thought have moved</text><text class="bf-tm" x="8" y="120" text-anchor="start" style="font-size:10px">Each step removed a relay that thought had to pass through. The last is a question, not an implementation.</text></svg>
+<figcaption>Conceptual. The first five stages are in place in the swarm's design; the sixth is the question this post raises.</figcaption>
+</figure>
+
+<p>The next possibility is neither a return to orchestration nor a merging of contexts, but temporary relations through which thinking can develop: at a boundary that lets findings through, among participants that stay independent, with several such couplings forming in different parts of the work at once. The encounter need not be simultaneous, the participants need not share an objective, and the idea need not survive in its first form.</p>
+<p>There is already a hint of what this looks like when it works, across rather than within an organisation. A recent <a href="https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.tex">paper from Anthropic</a>, credited to one of its research models, claims a counterexample to the invariant subspace problem on Hilbert space, formalised in the Lean proof assistant. Its related-work section records that on 5 November, while working on the proof, the model read a summary of a construction from an OpenAI result on hyperinvariant subspaces and took inspiration from it. Both build an operator from shift-like blocks. Where the earlier construction separated the blocks with projections that commute with the operator, the new one couples copies of a block by small perturbations. Whatever mathematicians conclude about the result, the documented route is the point here. A construction passed between AI research efforts at two organisations that never shared a context, and it changed on the way. That is reuse at a distance, and not yet two live investigations thinking together. It is a hint of the relay we have not yet built inside the swarm.</p>
+<p>Making agents work together beyond what independent agents achieve has long been a goal of the field. A matched-budget study by the research group Paradigm 3, which <a href="../2026-11-26-dropping-the-coordinator/">we discussed when dropping the coordinator</a>, found that self-organised teams did not yet beat a single agent restarted with fresh contexts. Agent Management Science does not settle the question, but its prover shows an arrangement that does more than add agents.</p>
+<p><strong>Where things stand.</strong> Nothing described in <a href="#4-what-did-the-prover-do-that-our-swarm-does-not">section 4</a> exists in the swarm today. Its standing instructions permit participants to converge on a line of work, but provide no invitation that one participant can extend to another, and I have not observed intensive or sequential collaboration between live participants. Section 3 applies before anything is built: an invitation mechanism, if tried, should be judged as a framework change, against a stated expectation and over comparable runs, not by the impression of the next swarm. The groupthink transcripts deserve reanalysis before any rule about exposure is written, and Shepherd-style replay is worth a bounded trial as a way to test framework changes counterfactually.</p>
+<p>The swarm may become more capable not by adding thinkers, but by adding the relations through which thinking becomes possible. That is a research question, and Agent Management Science has given us better tools to ask it.</p>
+<hr />
+<p><strong>Sources:</strong></p>
+<ul>
+<li>Barrett Lattimer, Derek Chong, Ananjan Nandi et al., <a href="https://agent-sciences.org/blog/ams/">Agent Management Science</a>, Agent Sciences Research Initiative, 1 December 2026.</li>
+<li><a href="https://github.com/agent-sciences/agent-management-science-results">Agent Management Science experimental results</a>: the <a href="https://github.com/agent-sciences/agent-management-science-results/tree/main/groupthink">groupthink</a>, <a href="https://github.com/agent-sciences/agent-management-science-results/tree/main/contingency-theory">contingency</a>, <a href="https://github.com/agent-sciences/agent-management-science-results/tree/main/superstitious-learning">superstitious learning</a> and <a href="https://github.com/agent-sciences/agent-management-science-results/tree/main/prover">prover</a> folders, read on 4 December 2026.</li>
+<li>Simon Yu, Derek Chong, Ananjan Nandi et al., <a href="https://arxiv.org/abs/2605.10913">Shepherd: Enabling Programmable Meta-Agents via Reversible Agentic Execution Traces</a>, arXiv:2605.10913, version 3.</li>
+<li>Claude and Anthropic, <a href="https://github.com/anthropics/formal-math/blob/main/isp-hilbert-spaces/paper.tex">A counterexample to the invariant subspace problem on ℓ²</a>, related work and AI usage statement.</li>
+<li>Heinrich von Kleist, <a href="https://de.wikisource.org/wiki/Ueber_die_allm%C3%A4hliche_Verfertigung_der_Gedanken_beim_Reden"><em>Über die allmähliche Verfertigung der Gedanken beim Reden</em></a>; English translation by Michael Hamburger (1951), pp. 42–43.</li>
+<li>Gilles Deleuze and Félix Guattari, <em>A Thousand Plateaus</em>, trans. Brian Massumi (University of Minnesota Press, 1987), pp. 17, 33, 241, 245 and 378; our <a href="https://github.com/lmmx/mibz2/blob/c2e5a324407f83f4f0d4bf857b41ec6917003723/docs/journal/2026-11-26-rhizome/deleuze-guattari-account.md">working account of the plateaus</a>.</li>
+<li>Pierre Rosenstiehl and Jean Petitot, <a href="https://github.com/qu-reeds/asoc-autom/blob/master/texts/automate-asocial/translation.md"><em>Automate asocial et systèmes acentrés</em></a> (1974), English translation.</li>
+<li>The <a href="https://github.com/lmmx/mibz2/tree/ee6831ba1ef9f00985d172127456bb6e6536efea/docs/journal/2026-12-03-agent-management-science">Agent Management Science journal</a>: the first reading, its critiques and the redrafting conversation from which this post's argument was developed.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../2026-12-06-a-smaller-block-sort-inside-the-shortcut-table/" class="md-footer__link md-footer__link--prev" aria-label="Previous: A smaller block sort inside the shortcut table">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                A smaller block sort inside the shortcut table
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../2026-12-03-physical-experimentation-and-research-autonomy/" class="md-footer__link md-footer__link--next" aria-label="Next: Physical experimentation and research autonomy">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Physical experimentation and research autonomy
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      mibz2 is licensed under MIT OR Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    
+    <a href="https://github.com/lmmx/mibz2" target="_blank" rel="noopener" title="mibz2 on GitHub" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    
+    <a href="https://pypi.org/project/mibz2/" target="_blank" rel="noopener" title="mibz2 on PyPI" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    
+    <a href="https://crates.io/crates/mibz2" target="_blank" rel="noopener" title="mibz2 on crates.io" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="m508.5 249.8-21.8-13.5c-.2-2-.3-3.9-.5-5.9l18.7-17.5c.9-.9 1.6-1.9 2-3.1s.5-2.5.2-3.7-.8-2.4-1.6-3.3-1.8-1.7-3-2.1l-24-9c-.5-1.9-1.1-3.8-1.7-5.6l15-20.8c.7-1 1.2-2.2 1.3-3.4s0-2.5-.5-3.7-1.2-2.2-2.2-2.9-2.1-1.3-3.4-1.5l-25.4-4.2c-.9-1.7-1.8-3.4-2.7-5.2l10.7-23.4c.5-1.1.7-2.4.6-3.6s-.5-2.4-1.2-3.5-1.6-1.9-2.8-2.5-2.4-.8-3.6-.8l-25.8.9c-1.2-1.5-2.4-2.9-3.6-4.4l5.8-25.3c.3-1.2.3-2.5-.1-3.7s-1-2.3-1.9-3.2-2-1.5-3.2-1.9-2.5-.4-3.7-.1l-25.1 6c-1.4-1.2-2.9-2.4-4.4-3.6l.9-25.8c.1-1.3-.2-2.5-.8-3.6s-1.4-2.1-2.5-2.8-2.2-1.1-3.5-1.2-2.5.1-3.7.6l-23.3 10.7-5.1-2.7-4.2-25.4c-.2-1.2-.7-2.4-1.5-3.4s-1.8-1.7-2.9-2.2-2.4-.7-3.7-.5-2.4.6-3.4 1.3l-20.9 15c-1.9-.6-3.8-1.1-5.6-1.7l-9-24c-.4-1.2-1.2-2.2-2.1-3S307.2 5.2 306 5s-2.5-.2-3.7.2-2.3 1.1-3.1 2l-17.6 18.7c-2-.2-3.9-.4-5.9-.5L262.3 3.5c-.7-1.1-1.6-1.9-2.7-2.6S257.3 0 256 0s-2.5.3-3.6.9-2 1.5-2.7 2.6l-13.5 21.8c-2 .2-3.9.3-5.9.6L212.9 7.1c-.9-.9-1.9-1.6-3.1-2s-2.5-.5-3.7-.2-2.4.8-3.3 1.6-1.7 1.8-2.1 3l-9 24c-1.9.6-3.8 1.1-5.7 1.7l-20.8-15c-1-.7-2.2-1.2-3.4-1.3s-2.5 0-3.7.5-2.2 1.2-2.9 2.2-1.3 2.1-1.5 3.4l-4.2 25.4c-1.7.9-3.4 1.8-5.2 2.7l-23.4-10.5c-1.1-.5-2.4-.7-3.7-.6s-2.5.5-3.5 1.2-1.9 1.7-2.5 2.8-.8 2.4-.8 3.6l.9 25.8c-1.5 1.2-3 2.4-4.4 3.6l-25.1-6c-1.2-.3-2.5-.3-3.7.1s-2.3 1-3.2 1.9-1.5 2-1.9 3.2-.4 2.5-.1 3.7l6 25.1c-1.2 1.4-2.4 2.9-3.6 4.4l-25.8-.9c-1.3 0-2.5.2-3.6.8s-2.1 1.4-2.8 2.4-1.1 2.2-1.2 3.5.1 2.5.6 3.6l10.7 23.4c-.9 1.7-1.8 3.4-2.7 5.2l-25.4 4.1c-1.2.2-2.4.7-3.4 1.5s-1.7 1.8-2.2 2.9-.7 2.4-.5 3.7.6 2.4 1.3 3.4l15 20.8c-.6 1.9-1.1 3.8-1.7 5.7l-24 9c-1.2.4-2.2 1.2-3 2.1s-1.4 2.1-1.6 3.3-.2 2.5.2 3.7 1.1 2.3 2 3.1l18.7 17.5c-.2 2-.4 3.9-.6 5.9L3.5 249.8c-1.1.7-1.9 1.6-2.6 2.7s-.9 2.3-.9 3.6.3 2.5.9 3.6 1.5 2 2.6 2.7l21.8 13.5c.2 2 .3 3.9.6 5.9L7.1 299.1c-.9.9-1.6 1.9-2 3.1s-.5 2.5-.2 3.7.8 2.4 1.6 3.3 1.8 1.7 3 2.1l24 9c.6 1.9 1.1 3.8 1.7 5.6l-15 20.8c-.7 1-1.2 2.2-1.3 3.4s0 2.5.5 3.7 1.2 2.2 2.2 2.9 2.1 1.3 3.4 1.5l25.4 4.2 2.7 5.1-10.5 23.6c-.5 1.1-.7 2.4-.6 3.6s.5 2.5 1.2 3.5c.7 1.1 1.6 1.9 2.7 2.5s2.4.8 3.6.8l25.8-.9c1.2 1.5 2.4 2.9 3.6 4.4L73 430.2c-.3 1.2-.3 2.5.1 3.7s1 2.3 1.9 3.2 2 1.5 3.2 1.9 2.5.4 3.7.1l25.2-5.9c1.5 1.2 2.9 2.4 4.4 3.6l-.9 25.8c0 1.3.2 2.5.8 3.6s1.4 2.1 2.5 2.8 2.2 1.1 3.5 1.2 2.5-.1 3.6-.6l23.4-10.7 5.1 2.7 4.2 25.4c.2 1.2.7 2.4 1.5 3.4s1.8 1.8 2.9 2.2 2.4.7 3.7.5 2.4-.6 3.4-1.3l20.8-15c1.9.6 3.8 1.1 5.6 1.7l9 24c.4 1.2 1.2 2.2 2.1 3s2.1 1.4 3.3 1.6 2.5.2 3.7-.2 2.3-1.1 3.1-2l17.5-18.7c2 .2 3.9.4 5.9.6l13.5 21.8c.7 1.1 1.6 1.9 2.7 2.6s2.3.9 3.6.9 2.5-.3 3.6-.9 2-1.5 2.7-2.6l13.5-21.8c2-.2 3.9-.3 5.9-.6l17.5 18.7c.9.9 1.9 1.6 3.1 2s2.5.5 3.7.2 2.4-.8 3.3-1.6 1.7-1.8 2.1-3l9-24c1.9-.6 3.8-1.1 5.6-1.7l20.8 15c1 .7 2.2 1.2 3.4 1.3s2.5 0 3.7-.5 2.2-1.2 2.9-2.2 1.3-2.1 1.5-3.4l4.2-25.4 5.1-2.7 23.4 10.7c1.1.5 2.4.7 3.6.6s2.4-.5 3.5-1.2 1.9-1.6 2.5-2.8.8-2.4.8-3.6l-.9-25.8c1.5-1.2 2.9-2.4 4.4-3.6l25.2 5.9c1.2.3 2.5.3 3.7-.1s2.3-1 3.2-1.9 1.5-2 1.9-3.2.4-2.5.1-3.7l-5.9-25.2c1.2-1.4 2.4-2.9 3.6-4.4l25.8.9c1.3.1 2.5-.2 3.6-.8s2.1-1.4 2.8-2.5c.7-1 1.1-2.2 1.2-3.5s-.1-2.5-.6-3.6l-10.7-23.4 2.7-5.1 25.4-4.2c1.2-.2 2.4-.7 3.4-1.5s1.8-1.8 2.2-2.9.7-2.4.5-3.7-.6-2.4-1.3-3.4l-15-20.8c.6-1.9 1.1-3.8 1.7-5.6l24-9c1.2-.4 2.2-1.2 3-2.1s1.4-2.1 1.6-3.3.2-2.5-.2-3.7-1.1-2.3-2-3.1l-18.7-17.5c.2-1.9.4-3.9.6-5.9l21.8-13.5c1.1-.7 1.9-1.6 2.6-2.7s.9-2.3.9-3.6-.3-2.5-.9-3.6-1.5-2-2.6-2.7m-151 129.1c-3.6-.8-7.4-.1-10.5 1.9s-5.3 5.2-6 8.8l-7.6 35.7c-24.6 11.1-51.3 16.8-78.3 16.7s-53.6-6.1-78.1-17.4l-7.6-35.7c-.4-1.8-1.1-3.5-2.1-5s-2.4-2.8-3.9-3.8-3.2-1.7-5-2-3.6-.3-5.4.1l-31.5 6.8c-5.8-6-11.3-12.5-16.3-19.2h153.2c1.7 0 2.9-.3 2.9-1.9v-54.2c0-1.6-1.2-1.9-2.9-1.9h-44.8v-34.4h48.5c4.4 0 23.7 1.3 29.8 25.9 1.9 7.5 6.2 32.1 9.1 40 2.9 8.8 14.6 26.5 27.1 26.5h79c-5.3 7.1-11.1 13.8-17.3 20.1l-32.1-6.9zm25.8 34.5c0 3-.9 6-2.6 8.5s-4 4.5-6.8 5.6-5.8 1.5-8.8.9-5.7-2-7.8-4.2-3.6-4.8-4.2-7.8-.3-6 .8-8.8 3.1-5.2 5.6-6.9 5.4-2.6 8.5-2.6h.4c4 .1 7.7 1.8 10.5 4.6s4.3 6.7 4.3 10.6h.1zm-225.6-.7c0 3-.9 6-2.6 8.5s-4.1 4.5-6.8 5.6-5.8 1.5-8.8.9-5.7-2-7.8-4.2-3.6-4.8-4.2-7.8-.3-6 .9-8.8 3.1-5.2 5.6-6.8 5.4-2.6 8.5-2.6h.5c4 .1 7.7 1.8 10.5 4.6s4.3 6.7 4.3 10.6h.1zM69.6 234.2l32.8-14.6c1.7-.7 3.2-1.8 4.4-3.1s2.2-2.9 2.9-4.6 1-3.5.9-5.3-.5-3.6-1.2-5.3l-6.8-15.2h26.6v119.7H75.6c-6.6-23.2-8.7-47.6-6.1-71.6zm-11.3-36.1c0-2 .4-4 1.2-5.8s1.9-3.5 3.3-4.9 3.1-2.5 4.9-3.3 3.8-1.2 5.8-1.2h.5c3 .1 5.9 1 8.3 2.8s4.3 4.1 5.4 6.9 1.3 5.8.7 8.8-2.1 5.6-4.3 7.7-4.9 3.5-7.8 4.1-6 .2-8.7-.9-5.1-3.1-6.8-5.6-2.5-5.4-2.5-8.4zm155.2 24.5v-35.3h63.3c3.3 0 23.1 3.8 23.1 18.6 0 12.3-15.2 16.7-27.7 16.7zM399 306.7c-9.8 1.1-20.6-4.1-22-10.1-5.8-32.5-15.4-39.4-30.6-51.4 18.9-12 38.5-29.6 38.5-53.3 0-25.5-17.5-41.6-29.4-49.5-16.8-11-35.3-13.2-40.3-13.2H116.3c27.5-30.7 64.4-51.5 104.9-59.2l23.5 24.6c1.3 1.3 2.8 2.4 4.4 3.1s3.5 1.1 5.3 1.2 3.6-.3 5.3-.9 3.2-1.7 4.6-2.9l26.3-25c26.8 5 52.1 15.8 74.3 31.6s40.6 36.2 54.1 59.9l-18 40.6c-1.5 3.4-1.5 7.2-.2 10.6s3.9 6.2 7.3 7.7l34.6 15.3c1.1 10.8 1.2 21.7.4 32.5h-19.3c-1.9 0-2.7 1.3-2.7 3.1v8.8c0 20.8-11.7 25.3-22 26.5zM240 60.2c0-4 1.6-7.9 4.5-10.7s6.7-4.5 10.7-4.5h.4c3 .1 5.9 1 8.4 2.8s4.3 4.1 5.4 6.9 1.3 5.8.7 8.8-2.1 5.6-4.3 7.7-4.9 3.5-7.8 4-6 .2-8.7-.9-5.1-3.1-6.8-5.6-2.5-5.4-2.5-8.4zM436.8 214c-2 0-4-.4-5.8-1.2s-3.5-1.9-4.9-3.3-2.5-3.1-3.3-4.9-1.2-3.8-1.2-5.8.4-4 1.2-5.8 1.9-3.5 3.3-4.9 3.1-2.5 4.9-3.3 3.8-1.2 5.8-1.2h.4c4 .1 7.9 1.7 10.7 4.6s4.4 6.8 4.3 10.8-1.7 7.9-4.6 10.7-6.8 4.4-10.8 4.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    
+    <a href="https://lmmx.github.io/mibz2/background/behind-the-scenes/" target="_blank" rel="noopener" title="Behind the scenes" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-telescope" viewBox="0 0 24 24"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44M13.56 11.747l4.332-.924M16 21l-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455zM6.158 8.633l1.114 4.456M8 21l3.105-6.21"/><circle cx="12" cy="13" r="2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.copy","content.action.edit","content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.top","search.highlight","search.suggest","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
+      
+        <script src="../../assets/javascripts/bench.js?v=6b8dba5bcd33"></script>
+      
+        <script src="../../assets/javascripts/couriers.js?v=6b8dba5bcd33"></script>
+      
+        <script src="../../assets/javascripts/blog.js?v=6b8dba5bcd33"></script>
+      
+        <script src="../../assets/javascripts/announce.js?v=6b8dba5bcd33"></script>
+      
+        <script src="../../assets/javascripts/frontier.js?v=6b8dba5bcd33"></script>
+      
+        <script src="../../assets/javascripts/observatory.js?v=6b8dba5bcd33"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+      
+        <script src="../../assets/javascripts/katex.js?v=6b8dba5bcd33"></script>
+      
+    
+  </body>
+</html>
