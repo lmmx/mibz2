@@ -7,4 +7,4 @@ expires = "2026-12-06T19:01:16+00:00"
 owned_paths = [".github/workflows/frontier.yml"]
 mechanisms = ["frontier-workflow-triggers"]
 base = "72d51eab1e09833c15f88944542c9595c33b66c2"
-released = false
+released = true
