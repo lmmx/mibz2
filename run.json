@@ -5,11 +5,11 @@
   "custodian": "fad4b395f20049d9",
   "custody_deadline": "2026-12-06T19:18:21Z",
   "mode": "swarm",
-  "reason": "18:18Z check: peer A running (PR #2578, CI at new head before ready tag). Peer B terminal/disconnected, unpushed_work true, still holds its investigation lease (to 23:21Z); once-only custody recovery request sent. Workstation timing for #2576 (ready tag b10d680b) needs a queue row on master or a workstation submit. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
+  "reason": "18:24Z check: peer A running (PR #2578 CI on final head). Peer B custody recovery succeeded (queue row preserved on preserve/queue-wavefront-column; unpushed_work now false); still holds its investigation lease (to 23:21Z) pending readback of an unqueued workstation run, so not archivable. native archives=0; verified terminal retirements=0; outstanding custody=2. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T17:18:21Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T18:18:50Z"
+  "updated_at": "2026-12-06T18:24:49Z"
 }
