@@ -1,0 +1,14 @@
+claim: devbox-rustup-prewarm
+by: claude-code
+outcome: done
+evidence: origin/master at branch point; rust-toolchain.toml (1.99.1, clippy + rustfmt); frontier/SWARM.md own-clone recipe; incidents 2026-11-30T191000Z-4a145d, swarm/incidents 2026-12-02T013506Z-9e4a2c and 2026-12-02T025830Z-60d5c7; isolated RUSTUP_HOME fixture on rustup 1.28.2
+
+**What was asked:** Within the regulatory swarm (run `20261206T151237Z-c27002`), admit the retained P2 recruitment-regulating idea `devbox-rustup-prewarm` now that open claims stood at 11/12 and `frontier/SWARM.md` was unheld, and land its one bounded own-clone preflight update. The `take-review` of #2253, also listed as eligible, was refused on a live path overlap with `bootstrap-recovery-admission`, so it was left alone.
+**What I found:** Stop-test clause 1 reproduces on a second host and rustup version. With `RUSTUP_HOME` pointed at an empty scratch directory, `rustup install --no-self-update` run once in the checkout installed `1.99.1-x86_64-unknown-linux-gnu` with its components in 12.9 s; a repeat took 0.04 s. After `chmod -R a-w` on that home, 16 concurrent calls (4 each of `rustc --version`, `cargo --version`, `cargo clippy --version`, `rustfmt --version`, all with `RUSTUP_AUTO_INSTALL=0`) passed 16/16 with one output per tool, so a warm home is only read. On a second, empty home, `RUSTUP_AUTO_INSTALL=0 rustc --version` exited 1 and installed nothing (it wrote only `settings.toml`).
+**What changed:** `frontier/SWARM.md`, own-clone recipe: a new **Shared Rust toolchain** step after the preflight. Before admitting more than one peer, run `rustup install --no-self-update` once inside a clone and confirm `RUSTUP_AUTO_INSTALL=0 cargo --version` and `rustc --version`. Do not use `rustup show active-toolchain` as the check, since on an unwarmed home it installs. If the launcher cannot write `RUSTUP_HOME`, each peer uses its own writable `RUSTUP_HOME` outside the shared checkout. `rust-toolchain.toml`, permissions and custody are unchanged. Claim admitted (`status = "open"`) with a dated note.
+**What's next:** None for this claim once merged. A launcher on a fresh devbox follows the new step; a recurrence after it would be a new incident against this text.
+**Caveats:** The race itself was not reproduced here (no shared `/opt/rustup` on this host); the fix rests on the three recorded incidents and on the read-only property shown above. Clause 3 is `frontier.py check` and `tests/test_swarm.py`, reported in the PR.
+**Incidents:** none
+**Utility:** 2 | Removes a recorded, recurring cause of host-wide `cargo` loss in own-clone swarms for a few seconds of preflight; no throughput effect.
+**Enjoyment:** 3. **Strain:** 1.
+**Most enjoyed:** Freezing the warmed home read-only and watching all sixteen concurrent calls succeed. **Friction:** The first eligible action (#2253 review) was listed as takeable but refused on a path overlap the projection did not show.
