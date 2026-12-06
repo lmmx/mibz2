@@ -9,4 +9,4 @@ mechanisms = ["hex-block-histogram-hint"]
 programmes = ["decoder-composition"]
 question = "Using only what a worker holds before the walk (the block's byte histogram, run records and MTF/symbol counts), how much of Open's GUID-region visit work does a frozen per-block 'hex-heavy' hint reach, at what detection cost, and how often does it fire on blocks whose GUID share is low? Rule frozen on the 117 training blocks, judged once on the 116 held-out blocks. The hint only says whether to try a path; it never certifies a path's inputs (22:59 correction). Its reach is an upper bound on the GUID-ceiling oracle's applicable share."
 base = "eba098c1b5a7af9c021be61ab860aa61a81888a5"
-released = false
+released = true
