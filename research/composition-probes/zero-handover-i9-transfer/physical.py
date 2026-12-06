@@ -151,6 +151,14 @@ def call(driver, arm, path, threads, repeats=1, timeout=120):
     return row
 
 
+def call_budgeted(driver, arm, path, threads, repeats, deadline):
+    """Charge warmups and timed calls to the same finite measurement budget."""
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise ValueError("finite measurement deadline exhausted")
+    return call(driver, arm, path, threads, repeats, min(120, remaining))
+
+
 def parity(driver, arm, path, threads, reference):
     """Compare the complete output with the independent libbzip2 digest."""
     digest = hashlib.sha256()
@@ -293,17 +301,14 @@ def run(out, smoke):
     warmups = []
     with (out / "rows.jsonl").open("w") as raw:
         for corpus, threads in cells:
-            warm = [call(driver, a, files[corpus], threads) for a in ARMS]
+            warm = [call_budgeted(driver, a, files[corpus], threads, 1, deadline) for a in ARMS]
             warmups.append({"corpus": corpus, "threads": threads, "arms": dict(zip(ARMS, warm))})
             save(out / "warmups.json", warmups)
             repeats = 1 if smoke else min(64, max(1, math.ceil(0.2 / min(r["wall"] for r in warm))))
             for r in range(rounds):
                 time.sleep(0 if smoke else 2)
                 for arm in ARMS[r % len(ARMS) :] + ARMS[: r % len(ARMS)]:
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0:
-                        raise ValueError("finite measurement deadline exhausted")
-                    row = call(driver, arm, files[corpus], threads, repeats, min(120, remaining))
+                    row = call_budgeted(driver, arm, files[corpus], threads, repeats, deadline)
                     if row["bytes"] != refs[corpus]["out"]:
                         raise ValueError("timed output size mismatch")
                     row.update(corpus=corpus, threads=threads, round=r, arm=arm, repeats=repeats)
