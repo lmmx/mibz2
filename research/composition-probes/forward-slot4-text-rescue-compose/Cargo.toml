@@ -1,0 +1,17 @@
+[package]
+name = "forward-slot4-text-rescue-compose"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../.." }
+openlf-decoupled-overlaid = { path = "../openlf-decoupled-overlaid" }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"
+opt-level = 3
+
+[workspace]

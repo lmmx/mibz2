@@ -14,23 +14,46 @@ clock, never from a message: evidenced, failed, ended without evidence, running 
 overdue (past overdue_at without an end), unended (no estimate, past UNENDED_HOURS), or
 superseded (a later attempt started without this one's end being recorded; this assumes one
 workstation, as its machine lock does).
+A cooperative attempt (started.json says `cooperative`) also publishes batch-NNNN.json per
+archived batch and may publish suspended.json; it is classified by the shared lifecycle
+(experiment_lifecycle.interpret, bench/cooperative/LIFECYCLE.md): yielded, stalled, suspended,
+superseded (only by an explicit receipt), recovery-required, evidenced (final only), running,
+overdue or malformed. A later start never supersedes a cooperative attempt: it yields by design.
 Malformed receipts are reported as such, never guessed at. The receipts are observations, not
 verdicts: a bundle's scientific reading belongs to the claim that registered the run.
 """
 
 import datetime as dt
+import importlib.util
 import json
+import pathlib
 import re
 import subprocess
+import sys
 
 ROOT = "receipts/"
 EVENTS = ("started", "evidence", "ended")
+COOPERATIVE_STATES = {  # experiment_lifecycle state -> the row state shown here
+    "complete": "evidenced",
+    "recovery-required": "recovery-required",
+}
 UNENDED_HOURS = 12  # an unestimated attempt without an end is reported after this long
 RECENT_DAYS = 14  # how far back the brief and `frontier.py workstation` look
 _PATH = re.compile(
     r"^receipts/(?P<recipe>[A-Za-z0-9._-]+)/(?P<stamp>\d{8}T\d{6}Z)-(?P<pin12>[0-9a-f]{12})/"
-    r"(?P<event>started|evidence|ended)\.json$"
+    r"(?P<event>started|evidence|ended|suspended|batch-\d{4})\.json$"
 )
+
+
+def _lifecycle():
+    mod = sys.modules.get("experiment_lifecycle")
+    if mod is None:
+        path = pathlib.Path(__file__).resolve().parent / "experiment_lifecycle.py"
+        spec = importlib.util.spec_from_file_location("experiment_lifecycle", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["experiment_lifecycle"] = mod
+        spec.loader.exec_module(mod)
+    return mod
 
 
 def _git(cwd, *args, stdin=None):
@@ -113,7 +136,7 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
         stamp = rest.split("-", 1)[0]
         start = dt.datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
         st, evd, end = (ev.get(k) or {} for k in EVENTS)
-        bad = [k for k in EVENTS if (ev.get(k) or {}).get("malformed")]
+        bad = sorted(k for k, v in ev.items() if isinstance(v, dict) and v.get("malformed"))
         row = {
             "attempt": attempt,
             "recipe": recipe,
@@ -126,7 +149,16 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
             "exit": end.get("exit") if end and not end.get("malformed") else None,
             "ended_at": _ts(end.get("ended_at")),
         }
-        if bad:
+        cooperative = bool(st.get("cooperative")) or any(k.startswith("batch-") for k in ev)
+        row["cooperative"] = cooperative
+        if cooperative and not bad:
+            res = _lifecycle().interpret(ev, now, attempt, overrun_hours=unended_hours)
+            row["state"] = COOPERATIVE_STATES.get(res["state"], res["state"])
+            row["detail"] = res["detail"]
+            row["batches_done"] = res["batches_done"]
+            if res["state"] == "recovery-required":
+                row["detail"] += f" (recover the retained bundle, never rerun); log {end.get('log') or st.get('log') or '?'}"
+        elif bad:
             row["state"], row["detail"] = "malformed", f"malformed receipt(s): {', '.join(bad)}"
         elif row["evidence"]:
             e = row["evidence"]
@@ -167,7 +199,7 @@ def classify(attempts, now=None, unended_hours=UNENDED_HOURS):
     # one machine lock: a later start means an earlier unended attempt is not still running
     later = None
     for r in rows:
-        if later and r["state"] in ("running", "overdue", "unended"):
+        if later and not r.get("cooperative") and r["state"] in ("running", "overdue", "unended"):
             r["state"] = "superseded"
             r["detail"] = f"no end receipt, and {later} started after it"
         later = later or r["attempt"]
@@ -204,8 +236,14 @@ def brief_lines(rows, error=None):
     """At most a few lines: only what someone may need to act on or wait for."""
     if error:
         return [f"- workstation receipts unknown: {error}"]
-    act = [r for r in rows if r["state"] in ("running", "overdue", "unended", "malformed")]
-    recent = [r for r in rows if r["state"] in ("failed", "ended without evidence")][:2]
+    act = [
+        r
+        for r in rows
+        if r["state"] in ("running", "overdue", "unended", "malformed", "yielded", "stalled", "suspended")
+    ]
+    recent = [
+        r for r in rows if r["state"] in ("failed", "ended without evidence", "recovery-required")
+    ][:2]
     out = lines(act + recent, limit=4) if act or recent else []
     if any(r["state"] in ("overdue", "unended") for r in act):
         out.append(

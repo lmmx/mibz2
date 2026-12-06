@@ -1,0 +1,9 @@
+ROUTE cells-default-open t=4 open=0 fallback=0
+ROUTE cells-default-open t=8 open=0 fallback=0
+ROUTE cells-default-open t=10 open=0 fallback=0
+ROUTE cells-default-chunk8-split16 t=4 open=0 fallback=0
+ROUTE cells-default-chunk8-split16 t=8 open=233 fallback=198
+ROUTE cells-default-chunk8-split16 t=10 open=233 fallback=198
+ROUTE cells-default-cycletape-packed16 t=4 open=0 fallback=0
+ROUTE cells-default-cycletape-packed16 t=8 open=233 fallback=198
+ROUTE cells-default-cycletape-packed16 t=10 open=233 fallback=198

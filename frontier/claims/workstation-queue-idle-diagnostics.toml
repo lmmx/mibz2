@@ -1,0 +1,25 @@
+id = "workstation-queue-idle-diagnostics"
+title = "Workstation runner reports idle-poll state changes, not the same terminal lines every minute"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+pr = 0
+owned_paths = ["bench/run-queue.sh", "bench/test_run_queue_multi.py"]
+mechanisms = ["workstation-physical-rd-cadence"]
+needs_louis = ""
+question = """
+Under `--wait`, `bench/run-queue.sh` re-reads every origin each 60 s poll (`gather_new` -> `new_entries`) and writes one stderr line per terminal entry ("attempted remotely; inspect receipts/publication, never retry", "attempted; preserve missing publication for recovery, never retry") on every poll, plus a per-poll "left out of this pass" for an unreadable origin. A long idle wait therefore floods the run log with identical lines and hides the few that matter. How can the runner report each entry's classification (runnable, on hold, not ready, attempted with evidence published, attempted without published evidence, failed attempt, resumable/pending) once when it first appears or changes, plus a concise periodic idle summary, while keeping every error and refusal visible and leaving selection, exact-pin skipping, the machine lock, the 60 s refresh and cooperative boundaries untouched?
+"""
+why = """
+Owner direction, 6 December 2026 (preference swarm on the physical workstation infrastructure): identify the runner responsible for excessive repetitive "queue is doing nothing" output and improve its diagnostics so genuinely idle, blocked, already completed, missing evidence, failed and running work are distinguishable, preserving useful error reporting. The repeat is mechanical: #2466 made the idle refresh 60 s and kept the terminal-pin skip lines inside `new_entries`, which runs on every refresh.
+"""
+stop_test = """
+Freeze hermetic fixtures in `bench/test_run_queue_multi.py` before changing the runner: (1) with one terminal (remotely attempted) entry and `--wait`, a run spanning several polls logs that entry's classification once, not once per poll; (2) the classification distinguishes an attempted pin with a published evidence bundle from one without, and a remotely attempted pin from a local ran/ marker; (3) an entry whose classification changes (held -> ready, ready -> attempted) is logged again at the change; (4) a failing origin read is still reported on the first failure and on recovery, not suppressed; (5) existing multi-repository, selection, exact-pin and cooperative fixtures still pass unchanged. Stop if the fix needs a new scheduler, remote state, host configuration or any change to which entries run.
+"""
+done_when = """
+Runner change with fixtures merged under exact-head checks (Test's `submit` job), a delta, and the OPERATIONS.md note that a running copied runner is not updated by a merge (deployment is the owner's next ordinary `just workstation-queue` start; no host configuration change).
+"""
+premises = ["bench/run-queue.sh", "bench/test_run_queue_multi.py", "frontier/deltas/2026-12-03-workstation-rd-dispatch.md", "frontier/claims/workstation-rd-cadence.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/2466", "https://github.com/lmmx/mibz2/pull/2482", "https://github.com/lmmx/mibz2/pull/2253"]

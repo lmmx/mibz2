@@ -172,8 +172,7 @@ Owner clarification, 2 December 2026 (issue #944, comment 7360664519): this is s
 
 ### 2c. Early physical target validation (owner direction, 2 December 2026)
 
-Validate transfer to the i9 during the production lifecycle, before committing to expensive
-release validation. VM/CI gains are not evidence of many-worker performance on the physical
+Physical measurement informs the next development decision throughout research and production, before committing to expensive release validation. Prefer the cheapest valid registered comparison; preserve exact build/input pins, balanced units, telemetry, settling and the cumulative budget. Only prospectively divisible experiments may yield at complete measurement boundaries; final qualification still requires its entire registered grid. VM/CI gains are not evidence of many-worker performance on the physical
 target. The v0.5.24 candidate 4806dd53 (#2341, failed gate #2389) reduced text CPU and RSS
 but regressed physical text wall time at 4, 8 and 12 threads; the preceding 54-minute
 recalibration could not rescue that failure.

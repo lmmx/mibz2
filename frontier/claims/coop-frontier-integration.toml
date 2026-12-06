@@ -1,0 +1,24 @@
+id = "coop-frontier-integration"
+title = "Cooperative lifecycle: investigation-owned registration, receipt-aware readiness, replenishment and research disposition"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "bench/run_requests.py", "bench/test_run_requests.py", "frontier/tools/research_conditions.py", "frontier/README.md", "frontier/OPERATIONS.md", "frontier/CAPABILITIES.md", "frontier/CONTINUATIONS.md", "frontier/tools/experiment_lifecycle.py", "tests/test_experiment_lifecycle.py", "frontier/tools/pressure_relief.py"]
+mechanisms = ["cooperative-frontier-integration"]
+needs_louis = ""
+question = """
+Make the frontier consume bench/cooperative/LIFECYCLE.md. (a) run_requests.py: an investigation lease (PROGRAMME--SLUG) may request a ready signal for its own cooperative recipe when the plan at the reviewed head declares that investigation and investigation_spend over receipts leaves budget for it, with every existing exact-head, review, flag, hold and lease check; check_ci uses ci_checks.effective_status (the #2426 equivalence) instead of separately requiring the legacy pre-commit context. (b) frontier.py: pin_has_evidence and read_workstation_queue_state read receipts first through experiment_lifecycle (role-aware, final only); a consumed attempt (complete, recovery-required, superseded) is not runnable supply; partial bundles never count as evidence. (c) Replenishment: no runnable work -> existing pressure; cooperative work pending and no independent short experiment -> attract at most one useful short experiment; both present -> none; atomic long pending -> existing; unknown -> none. (d) result_to_release and returned-evidence projection: disposition follows the registered purpose (mechanism/comparative-development return to the investigation, transfer-confirmation to C6, release to its gate); returned evidence shown to its originating investigation. (e) Research conditions: interpreted physical findings from investigation findings.tsv rows citing receipts circulate with provenance; raw timings are not auto-promoted. (f) The common research loop (frontier/README.md) and OPERATIONS/CAPABILITIES/CONTINUATIONS carry the cooperative instruction concisely, replacing conflicting text.
+"""
+why = """
+Source-confirmed: replenishment switches off on any outstanding entry; _bundle_inspect pools every SHA so a baseline matches a candidate; a failed ColumnDirect attempt counts as runnable supply; run_requests demands a claim card that owns the queue and the legacy pre-commit status; diagnostic PASS is always routed toward C6 adoption; physical results do not reach research conditions.
+"""
+stop_test = """
+Regressions first: investigation lease request accepted only with its own plan/investigation/budget and refused otherwise; exact-head CI equivalence accepted, failures still refused; baseline-only bundle is not evidence for the candidate; failed and superseded attempts not supply; the five replenishment cases; purpose-based disposition; finding rows with receipt provenance circulate, raw rows do not. Existing frontier and run-request suites pass; no gate weakened, no new priority field or pressure subsystem.
+"""
+done_when = """
+Integrated under exact-head gates with tests/test_frontier.py and bench/test_run_requests.py green; brief and workstation outputs show cooperative attempts correctly on current receipts (ColumnDirect remains recovery, not supply). Interface changes amend bench/cooperative/LIFECYCLE.md in the same PR.
+"""
+premises = ["bench/cooperative/LIFECYCLE.md", "frontier/tools/experiment_lifecycle.py", "frontier/tools/ci_checks.py", "docs/journal/2026-12-03-cooperative-queue-frontier-integration.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2472", "https://github.com/lmmx/mibz2/pull/2426"]

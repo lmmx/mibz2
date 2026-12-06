@@ -171,10 +171,10 @@ class Queue(unittest.TestCase):
         # the marker and both logs in the XDG state directory; nothing in HOME at all
         self.assertTrue((self.ran_dir() / f"bench-a-{sha}").is_dir())
         logs = sorted(p.name for p in (self.state / REPO / "workstation" / "logs").iterdir())
-        # (bench-b, not ready, was looked at once: its waiter logs that too)
+        # Unready entries are filtered without starting a waiter.
         self.assertEqual(
             [n.rsplit("-", 1)[0] for n in logs],
-            ["await-submit-bench-a", "await-submit-bench-b", "workstation-queue"],
+            ["await-submit-bench-a", "workstation-queue"],
         )
         self.assertEqual(list(self.home.iterdir()), [])
         # the Started notice, on the channel
@@ -188,7 +188,7 @@ class Queue(unittest.TestCase):
         r = self.run_queue()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(len(self.calls("just")), 1)
-        self.assertIn("bench-a: refused: not run", r.stdout)
+        self.assertNotIn("bench-a: refused", r.stdout)
         # the tag moved to a new commit: that commit runs, once
         sha2 = self.commit("a rerun's registration")
         self.tag("ready", "bench-a", sha2)

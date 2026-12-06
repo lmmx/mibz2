@@ -76,6 +76,15 @@ WORKSTATION = {
     "bench/test_run_queue_multi.py",
     "bench/test_run_requests.py",
     "bench/test_submit.py",
+    # the cooperative lifecycle (bench/cooperative/LIFECYCLE.md): its batch runner, the
+    # measurement interface and their fixtures; plans and contract under bench/cooperative/
+    "bench/cooperative.py",
+    "bench/test_cooperative.py",
+    "bench/cooperative_probe.py",
+    "bench/coop_measure.py",
+    "bench/test_coop_measure.py",
+    "bench/test_cooperative_acceptance.py",
+    "bench/cooperative/**",
 }
 
 
@@ -84,7 +93,9 @@ def scope(path):
         return "data"
     if re.fullmatch(r"frontier/tools/[^/]+\.py", path) or path in FRONTIER_TESTS:
         return "frontier"
-    if path in WORKSTATION:
+    if path in WORKSTATION or any(
+        w.endswith("/**") and path.startswith(w[:-2]) for w in WORKSTATION
+    ):
         return "workstation"
     return None
 
@@ -195,10 +206,15 @@ def self_test():
     workstation = ["bench/run-queue.sh", "bench/test_workstation_queue.py", "docs/notebook/n.md"]
     assert select(workstation) == (False, True)
     assert select(["bench/workstation-queue.txt"]) == (False, True)
+    cooperative = ["bench/coop_measure.py", "bench/test_cooperative.py", "bench/cooperative/x.json"]
+    assert select(cooperative) == (False, True)
+    assert select(["bench/cooperative/LIFECYCLE.md"]) == (False, True)
+    assert select(["bench/cooperativeX.py"]) == (True, True)
     for extra in (
         "src/lib.rs", "Cargo.toml", "pyproject.toml", "python/mibz2/__init__.py",
         ".github/ci_scope.py", ".github/workflows/frontier.yml", ".github/workflows/test.yml",
         "frontier/convergence/fixtures.json", "bench/report.py", "unknown.file",
+        "examples/ab.rs", "bench/coop_decoder.py",
     ):
         assert select(pr_2254 + [extra]) == (True, True), extra
         assert select(workstation + [extra]) == (True, True), extra
