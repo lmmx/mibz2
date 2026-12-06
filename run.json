@@ -5,11 +5,11 @@
   "custodian": "803f0033a823586b",
   "custody_deadline": "2026-12-06T17:48:53Z",
   "mode": "swarm",
-  "reason": "16:02Z checkpoint: all 6 peers mid-contribution (4 idle between turns awaiting their own CI with monitors armed, 2 running). Distinct holds/routes: U9/U10 #2506 ready-signal requests sent (investigation lease held to 23:53Z); #2456 zero-handover via #2549 ownership narrowing + bench/zero-handover-queue; #2453 OpenLF rescue via #2550; #2428 CI; #2551 reconciler startup_failure fix. Peer-reported obstacle: frontier.yml pull_request_target runs fail to start on every PR head since ~2026-12-02T22:48Z, which blocks automatic ready signals; GitHub Actions backlog delays manual signals. None archivable. Native archives=0; verified terminal retirements=0; outstanding custody=6. Next check armed 16:07Z; custody deadline 17:48Z.",
+  "reason": "16:08Z checkpoint: all 6 peers still mid-contribution, none terminal. Progress reported: OpenLF rescue (#2453) run queued at 0ff7b640, record PR next; U9/U10 (#2506) ready requests in Actions backlog; #2549 (zero-handover ownership narrowing) awaiting exact-head checks; one peer found no further free physical path and is integrating #2557 before departure. Native archives=0; verified terminal retirements=0; outstanding custody=6. Next check armed 16:13Z; custody deadline 17:48Z.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-06T15:48:53Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-06T16:01:48Z"
+  "updated_at": "2026-12-06T16:07:58Z"
 }
