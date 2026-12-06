@@ -5,8 +5,17 @@ zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
 status = "idea"
+pr = 2592
 expected_utility = 3
-owned_paths = ["src/open/endpoint.rs", "src/open.rs"]
+owned_paths = [
+  "src/open/endpoint.rs",
+  "src/open.rs",
+  "bench/a6b_aos6_perch_i9.py",
+  "bench/test_a6b_aos6_perch_i9.py",
+  ".just/a6b-aos6-perch.just",
+  "Justfile",
+  "docs/journal/2026-12-06-a6b-aos6-perch-port/",
+]
 mechanisms = [
   "edges-overlay-aos-u64",
   "a6b-per-ch-disjoint-l1d-dict",
