@@ -520,7 +520,8 @@ mod tests {
         for (name, bz2, step) in [("small", &small, 13usize), ("multi", &multi, multi.len() / 120)] {
             for cut in (0..bz2.len()).step_by(step).chain([bz2.len() - 1]) {
                 // An exact-size allocation, so a sanitizer sees any read past the cut.
-                check(&format!("{name}_truncate_{cut}"), &bz2[..cut].to_vec(), true);
+                let exact: Vec<u8> = bz2[..cut].to_vec();
+                check(&format!("{name}_truncate_{cut}"), &exact, true);
             }
             for byte in (4..bz2.len()).step_by(step) {
                 for bit in [0u8, 3, 7] {
