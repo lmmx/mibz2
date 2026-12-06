@@ -43,3 +43,24 @@ What I'd send ChatGPT next:
 1. Cite the move-structure composition and say what's new beyond it.
 2. Price the integrated form: pair data carried in Open's own record, built during the run pass. Use counts plus Open's own per-visit cost to estimate a break-even, written as a frozen registration before any i9 run.
 3. Find where single-row transfers cluster in the once-used text (IDs, digits, GUIDs), and whether those spots can be predicted from the run stream more cheaply than the descriptors themselves.
+
+## Addendum, 20:53: a related library result
+
+Dot pointed to [word-algebra #46](https://github.com/spin-arb/word-algebra/pull/46) (merged; law
+`library/laws/context-family-fibres-and-enrichment.md`, construction
+`library/constructions/context-family-enrichment-reconstruction.md`). It contains two results that
+belong to the assembly line rather than to the goal specification:
+
+- **T3, (k−1)-block determinacy.** Any k−1 first-letter blocks of the column, together with the
+  missing block's local first-return permutation, determine the missing block in O(N). This holds
+  for extended BWTs too, with no connectivity hypothesis. It is a concrete minimal enrichment.
+  It is not a speed result: obtaining the local permutation still has to be paid for.
+- **T2, the ascent-cut classification.** Each depth-one column corresponds to a pair
+  (π_c, D_c): a local first-return permutation and a cut set D_c that contains its descents. That
+  bounds the fibre over the local permutations by Π_c 2^(n_c − 1 − |Des(π_c)|), and the bound is
+  tight at (3,4,2). This states exactly what the local first-return permutations forget relative
+  to the columns. It should be set beside §2 of assembly.md, which characterises the quotient seen
+  by the canonical family in BEST terms.
+
+The two results were not added to the goal-specification prompt. That prompt is about stations
+and prices, and these do not move a station.
