@@ -5,11 +5,11 @@
   "custodian": "90031a51bafa7a2c",
   "custody_deadline": "2026-12-06T16:57:37Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: compact arithmetic and sequential reconstruction laws on real columns beyond existing repeat absorption (context-readable clocks in fixed-width/interior numeric contexts with exact endpoint/emission rules, or fixed-budget linear sequential generators for genuinely nonperiodic residual output, recovering unfinished directions from standardisation-and-first-return-induction-synthesis.md s7 and compatible-cuts-and-equivariant-clocks-synthesis.md s12 under permutation-product-discovery). First peer own-clone preflight verified before second admission. Native archives=0; verified terminal retirements=0; own-clone physical retirements=0; outstanding custody=2; bounded join active.",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Peer 2 completed and physically retired after independent custody audit (PR #2536 merged at exact head bbcea4225798be7c1bc793d12eedd24e29ad3482, merge commit f3807707523aab046e8c80acbd1b19303c313956 on origin/master; hold permutation-product-discovery--nonperiodic-linear-sequential-laws verified released on origin; custodian depart --repo exit 0, clean single worktree, zero stashes, no active clone process; clone preserved on disk; individual kill confirmed). Native archives=0; own-clone physical retirements=1; verified terminal retirements=0; outstanding custody=1; bounded join active for Peer 1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:57:37Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T14:59:50Z"
+  "updated_at": "2026-12-06T15:39:28Z"
 }
