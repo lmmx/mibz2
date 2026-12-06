@@ -5,11 +5,11 @@
   "custodian": "13770d4a5ad8aba7",
   "custody_deadline": "2026-12-06T17:44:54Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Peer 1 completed and physically retired after independent custody audit (PR #2561 merged at exact head cf60e0e9701e6b4ec91951c3cd52ae67bac110a2, merge commit fd2b5b9a68b2af726302c400916804c9ac1fb0ce on origin/master; hold permutation-product-discovery--bwt-direct-return-boundaries verified released=true at 808c6f3a826369995041c1740cf56949840b239e on origin; custodian depart --repo exit 0, clean single worktree, zero stashes, no active clone process; clone preserved on disk; individual kill confirmed). Native archives=0; own-clone physical retirements=1; verified terminal retirements=0; outstanding custody=1; bounded join active for Peer 2; custody deadline 2026-12-06T17:44:54Z.",
+  "reason": "Preference swarm, owner bound two completed; no refill or successor. Shared soft preference: mathematical algorithm discovery for acquiring the implicit context family directly from the BWT (#2520, #2521, #2523, #2525). Both peers completed, merged on origin/master, released holds on origin, passed independent custodian depart --repo audits (exit 0, clean single worktree, zero stashes, no active clone processes, clones preserved on disk), and were individually retired via kill (0 active subagents). Peer 1: PR #2561 merged at exact head cf60e0e9701e6b4ec91951c3cd52ae67bac110a2 (merge commit fd2b5b9a68b2af726302c400916804c9ac1fb0ce), hold permutation-product-discovery--bwt-direct-return-boundaries released=true at 808c6f3a826369995041c1740cf56949840b239e. Peer 2: PR #2568 merged at exact head e96ff91bba61d141219eb9ecb22ff281d0af7537 (merge commit f3f57f67e288e9609a5a939172cdb98eee5e3efc), hold permutation-product-discovery--depth-one-routing-acquisition released=true at 0e59321074065f9458ec251db56469b54c78b75a. Native archives=0; own-clone physical retirements=2; verified terminal retirements=0; outstanding custody=0; exceptions=none; stop_reason=all_peers_accounted_for.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T15:44:54Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-06T16:31:09Z"
+  "updated_at": "2026-12-06T17:02:31Z"
 }
