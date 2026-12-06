@@ -31,7 +31,7 @@ One non-blocking note: warmups use a fixed 120 s child timeout outside the 1,200
 
 #2422's REGRESSES verdict and #2442's VM findings stay immutable.
 
-## Readback (6 December, 18:3xZ): VOID
+## Readback (6 December, 17:22Z): VOID
 
 **Bundle.** `origin/evidence` commit `b04dace5c13909d7de5146d0fb126c38fb410816`, `openlf-rescue-transfer/run-20261206T161254Z.tar.gz`, 66,503,029 bytes. SHA-256 `c3fc4c889588f49f9d574303cd3051f1c76df90f1d4a7ccc7cd3cc20bd9b317b`, recomputed and matching the sidecar and the evidence receipt (`10589b06`). Attempt `bench-openlf-rescue-transfer/20261206T161249Z-0ff7b640c45f`, one attempt, completed with an `ended` receipt (`01b5446a`).
 
