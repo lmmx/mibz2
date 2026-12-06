@@ -4,7 +4,8 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
+status = "blocked"
+depends_on = ["bootstrap-recovery-admission"]
 owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml"]
 mechanisms = ["performance-tradeoff-pressure"]
 regulates = ["pressure-sensing"]
@@ -168,6 +169,14 @@ inert `auxiliary` class with findings and pooled-run adapters. Replay: #1795 UNK
 unchanged-route mibz2/wikidata/1 wall 1.0090 [1.0010, 1.0170]); #2313 UNKNOWN (no structured
 identity; V1 measured, V2 current; local text/1 lazy wall flag) with #2405's blocker shown.
 Remaining: activation hook after the pressure_relief.py hold releases, and independent review.
+
+Blocked, 6 December 2026 (consolidation, delta 2026-12-06-performance-tradeoff-blocked.md): the only remaining
+step, the `pressure_relief.brief_lines` activation, edits `frontier/tools/pressure_relief.py`, which
+`bootstrap-recovery-admission` owns and holds live (PR #2291). The inert classifier is merged (#2532)
+and loses nothing while it waits. Reopen when that hold releases; the independent review of the
+`auxiliary` class's gate semantics goes with the activation, before it, in the same claim. This frees
+one `max_open_claims` slot for `a6b-overlay-dict-route-scoped-rescue`, whose frozen, reviewed i9
+registration (#2592) waited only on admission.
 
 """
 why = """
