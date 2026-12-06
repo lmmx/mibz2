@@ -8,10 +8,13 @@
 //   ./cut_census census DIR BLOCKS             per-block, per-candidate rows (single cuts and nested chains)
 //   ./cut_census audit DIR BLOCK...            C3: every candidate of these blocks vs scalar reference
 //   ./cut_census half DIR BLOCKS               C2: half-cut rows in suffix-queue-half-heldout.tsv's fields
+//   ./cut_census guid DIR BLOCKS               GUID-region accounting for the half cut and the chosen cut
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cctype>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -72,6 +75,18 @@ Count retained(const Ints &s, int mark) {
     return rows;
 }
 
+std::vector<char> retained_mask(const Ints &s, int mark) {
+    std::vector<char> keep(s.size(), 0);
+    const int n = int(s.size());
+    for (int i = 0; i < n;) {
+        int e = i + 1;
+        while (e < n && s[e] == s[i]) ++e;
+        for (int j = i; j < e; ++j) keep[j] = (e - i <= 16) || j == mark;
+        i = e;
+    }
+    return keep;
+}
+
 Count runs_of(const Ints &s) {
     Count r = 0;
     for (size_t i = 0; i < s.size(); ++i) r += (i == 0 || s[i] != s[i - 1]);
@@ -83,11 +98,12 @@ struct Induced {
     Count strip_visits = 0; // S: sum over maximal equal-word groups of (|w| - 1)
     Count groups = 0, literal_groups = 0, pool_bytes = 0;
     Count residual_runs = 0, retained_rows = 0;
+    Count flagged_strip_visits = 0, flagged_exterior_rows = 0, flagged_retained = 0;
     Column residual;        // token column on I (I-local rows), its LF and mark
 };
 
 // Bundle induction: one representative path per maximal equal-word group.
-Induced induce(const Column &C, int l, int h, bool keep_residual) {
+Induced induce(const Column &C, int l, int h, bool keep_residual, const std::vector<char> *flag = nullptr) {
     const int m = int(C.sym.size());
     require(0 <= l && l < h && h <= m, "bad interval");
     Induced out;
@@ -123,6 +139,7 @@ Induced induce(const Column &C, int l, int h, bool keep_residual) {
                 while (!(l <= x && x < h)) {
                     int e = x < l ? std::min(C.run_end[x], l) : C.run_end[x];
                     width = std::min(width, e - x);
+                    if (flag && (*flag)[x]) ++out.flagged_strip_visits;
                     x = C.lf[x];
                     ++steps;
                 }
@@ -147,6 +164,11 @@ Induced induce(const Column &C, int l, int h, bool keep_residual) {
         require(g < group_begin[c + 1] && target >= groups[g].first, "target outside groups");
         tok[i - l] = g;
         lfD[i - l] = groups[g].exit + (target - groups[g].first) - l;
+    }
+    if (flag) {
+        for (int x = 0; x < m; ++x) out.flagged_exterior_rows += (x < l || x >= h) && (*flag)[x];
+        auto keep = retained_mask(tok, mk - l);
+        for (int i = l; i < h; ++i) out.flagged_retained += keep[i - l] && (*flag)[i];
     }
     out.residual_runs = runs_of(tok);
     out.retained_rows = retained(tok, mk - l);
@@ -481,10 +503,64 @@ void half(const std::string &dir, int blocks) {
     std::cout << '\n';
 }
 
+// GUID rows as in research/synthesis/open-residual-run-floor/checker/src/main.rs::classify_syntax
+// pass 3 (36-char 8-4-4-4-12 hex UUID plus an optional `Q123$`-style prefix). Text position p is
+// row r_p of the forward walk r_0 = primary, r_{p+1} = FL[r_p], with text[p] = F[r_p].
+std::vector<char> guid_rows(const std::vector<unsigned char> &L, const Column &C) {
+    const int n = int(L.size());
+    Ints fl(n);
+    for (int r = 0; r < n; ++r) fl[C.lf[r]] = r;
+    std::vector<unsigned char> F(n), text(n);
+    for (int r = 0; r < n; ++r) F[C.lf[r]] = L[r];
+    Ints row(n);
+    for (int p = 0, r = C.mark; p < n; ++p) { text[p] = F[r]; row[p] = r; r = fl[r]; }
+    auto hex = [](unsigned char b) { return std::isxdigit(b) != 0; };
+    std::vector<char> g(n, 0);
+    for (int i = 0; i + 36 <= n;) {
+        bool ok = true;
+        for (int k = 0; k < 36 && ok; ++k)
+            ok = (k == 8 || k == 13 || k == 18 || k == 23) ? text[i + k] == '-' : hex(text[i + k]);
+        if (!ok) { ++i; continue; }
+        int start = i;
+        if (start >= 3 && text[start - 1] == '$') {
+            int k = start - 1;
+            while (k > 0 && std::isdigit(text[k - 1])) --k;
+            if (k > 0 && std::strchr("QPLqpl", text[k - 1]) && text[k - 1]) start = k - 1;
+        }
+        for (int p = start; p < i + 36; ++p) g[row[p]] = 1;
+        i += 36;
+    }
+    return g;
+}
+
+void guid(const std::string &dir, int blocks) {
+    std::cout << "block\tcut\tguid_rows\topen_guid_visits\tresidual_guid_visits\tstrip_visits\tguid_strip_visits\texterior_guid_rows\tV0\tV\n";
+    for (int id = 0; id < blocks; ++id) {
+        int primary;
+        auto L = read_L(dir, id, primary);
+        Column C = from_bytes(L, primary);
+        const int n = int(L.size());
+        auto g = guid_rows(L, C);
+        auto keep0 = retained_mask(C.sym, C.mark);
+        Count rows = 0, open_guid = 0;
+        for (int r = 0; r < n; ++r) { rows += g[r]; open_guid += g[r] && keep0[r]; }
+        auto gf = bucket_grid(L);
+        struct Cut { const char *name; int l, h; } cuts[] = {{"G:8:16", n / 2, n}, {"GF:1:4", gf[1], gf[4]}};
+        for (auto cut : cuts) {
+            Induced r = induce(C, cut.l, cut.h, false, &g);
+            require(r.valid, "cut misses mark");
+            std::cout << id << '\t' << cut.name << '\t' << rows << '\t' << open_guid << '\t' << r.flagged_retained
+                      << '\t' << r.strip_visits << '\t' << r.flagged_strip_visits << '\t' << r.flagged_exterior_rows
+                      << '\t' << retained(C.sym, C.mark) << '\t' << r.retained_rows << '\n';
+        }
+    }
+}
+
 int main(int argc, char **argv) try {
     std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "selftest") return selftest();
     if (mode == "census" && argc == 5) { census(argv[2], std::stoi(argv[3]), argv[4]); return 0; }
+    if (mode == "guid" && argc == 4) { guid(argv[2], std::stoi(argv[3])); return 0; }
     if (mode == "half" && argc == 4) { half(argv[2], std::stoi(argv[3])); return 0; }
     if (mode == "audit" && argc >= 4) {
         std::vector<int> ids;

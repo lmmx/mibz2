@@ -146,6 +146,21 @@ $G_F$ snaps $n/16$ and $4n/16$ to F-bucket boundaries. In **every** block of bot
 
 On held-out, Open spends 10,362,521 visits on exterior rows and 3,162,959 inside $I$. The cut removes all exterior visits. Tokenising raises visits inside $I$ to 3,782,581, because returning words fragment some interior runs. The exterior work reappears as **8,870,593 strip visits over 1,545,397 independent representative paths**, with a mean of 5.74 steps each. Open plus strip visits therefore total **12,653,174, only 6.4% below Open's 13,525,480**. The census does not show a reduction in dependent reads. It shows a change in their **shape**. Open's visits form four lanes of long sequential chains. The cut leaves 3.78M of them, and the remaining 8.87M are split into about 1.5M disjoint short chains. These are independent given the run records and the histogram (#2597: distinct starting targets have disjoint exterior paths). That is a change in span and memory-level parallelism, not in work. Whether it pays is exactly what the emitter test, and later a constructor timing, must decide.
 
+### What the cut does in the GUID region (measured after the verdict; it does not alter it)
+
+The programme lead asks every cut rule to say what it does in the GUID region. `cut_census guid` marks GUID rows with pass 3 of `open-residual-run-floor`'s `classify_syntax`: 8-4-4-4-12 hex plus an optional `Q123$` prefix, with text position $p$ mapped to the forward-walk row emitting it. Over all positions rather than $U_1$ only, it reproduces the lead's half-cut figures to within 0.01%:
+
+| Held-out, GUID rows only (4,927,774 rows) | Half cut `G:8:16` | Chosen `GF:1:4` |
+|---|---:|---:|
+| Open visits on GUID rows | 4,193,211 | 4,193,211 |
+| Residual visits on GUID rows | 84,278 | 836,223 |
+| GUID visits displaced | 4,108,933 | 3,356,988 |
+| Strip visits on GUID rows | 4,840,740 | 3,524,254 |
+| Exterior GUID rows (scalar steps) | 4,843,384 | 4,022,763 |
+| Grouping saving on GUID steps | 2,644 (0.05%) | 498,509 (12.4%) |
+
+The chosen cut does not remove the GUID wall; it fragments it. The hyphen (0x2D) and the digits `0`/`1` lie in the kept range, so each GUID is cut into short hex words at hyphens and at low digits. Queues are still acquired almost byte by byte there, at **1.050 strip visits per displaced GUID visit**. Outside the GUID rows the cut displaces 6,385,911 visits at 5,346,339 strip visits (**0.837**). The census's advantage over the half cut is therefore mostly a non-GUID effect. In the GUID region the open question remains the one the lead states: per-visit cost, or a source of savings outside the permutation.
+
 ### What this changes in the programme
 
 - The interval-cut lead's cut is **chosen**. It is the punctuation-and-low-digit context interval, `fixed:GF:1:4`, selected on training and confirmed on held-out. It is not the half cut. The half cut's 1.476 strip visits per displaced visit is a property of that arbitrary position, not of the interval form.
@@ -165,6 +180,7 @@ c++ -O2 -std=c++17 checker/cut_census.cpp -o "$work/cut_census"
 "$work/cut_census" census "$work/cols/heldout" 116 heldout > heldout.tsv
 "$work/cut_census" half "$work/cols/heldout" 116 | cmp - data/half-cut-heldout-reproduction.tsv
 "$work/cut_census" audit "$work/cols/train" 0 58 116 && "$work/cut_census" audit "$work/cols/heldout" 0 57 115
+"$work/cut_census" guid "$work/cols/heldout" 116 | cmp - data/guid-heldout.tsv
 python3 checker/cut_select.py train.tsv && python3 checker/cut_select.py heldout.tsv fixed:GF:1:4
 sha256sum -c data/SHA256SUMS   # train.tsv / heldout.tsv lines (run where they were written)
 ```
