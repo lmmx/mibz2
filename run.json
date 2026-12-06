@@ -1,15 +1,15 @@
 {
-  "archived": 7,
+  "archived": 8,
   "attempts": 0,
   "blocked": null,
   "custodian": "f1e0221663f9269d",
   "custody_deadline": "2026-12-06T17:12:37Z",
   "mode": "swarm",
-  "reason": "15:44Z checkpoint. Native archives=7; each verified completed, unpushed_work false, hold released or parked on origin. Merged by this batch: #2529 devbox rustup prewarm (+#2535 done), #2531/#2534 queue-sensor admit and fix, #2533 regulatory-admit-retention registered. Handed off: #2528 (defer pulse-durable-terminal-receipts), #2526/#2538 (continuation CAS diagnostics, no admission slot), #2291 parked after review delta f3c5f1b6. Outstanding custody=3: perf-tradeoff peer running; admission-read-window peer idle awaiting its own 15:48Z #2527 recheck; one blocked on classifier-refused commit (unpushed_work true, incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Deadline 17:12Z. No refill.",
+  "reason": "15:57Z checkpoint. Native archives=8. Latest: performance-tradeoff-pressure auxiliary-veto evidence class merged #2532 a20caf6e (classifier still inert; activation waits on the bootstrap-recovery-admission hold over pressure_relief.py and an independent review); its hold released on origin, unpushed_work false. Outstanding custody=2: admission-read-window peer idle until its own 16:09Z #2527 check-in; one blocked on classifier-refused commit (unpushed_work true, incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Deadline 17:12Z. No refill.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-06T15:12:37Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-06T15:42:13Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-06T15:56:04Z"
 }
