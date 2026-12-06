@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 1 (owner bound 1): requested 1, started 1, refused 0. Shared preference: the 83.88 ms oracle-crossing lead in decoder-composition; register the 2x2 as a frozen workstation recipe before any timing. Native archives=0; verified terminal retirements=0; outstanding custody=1. One send_later checkpoint ~22:18Z; custody deadline 2026-12-07T00:12:34Z; no refill.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-06T22:12:34Z"
+  "updated_at": "2026-12-06T22:12:46Z"
 }
