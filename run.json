@@ -5,11 +5,11 @@
   "custodian": "50a0325579c1926c",
   "custody_deadline": "2026-12-06T20:22:24Z",
   "mode": "swarm",
-  "reason": "Preference swarm (owner bound 4; no refill). Shared preference: derived-BWT campaign leads 2, 3, 6, 7. Peer 1 completed, merged PR #2593 (0bbb7a87), hold released (fb3cd236), depart --repo exit 0, no active processes, physically retired via individual kill (clone preserved). Peers 2-4 still running. native archives=0; verified terminal retirements=1 (own-clone physical retirement); outstanding custody=3; bounded join active.",
+  "reason": "Preference swarm (owner bound 4; no refill). Shared preference: derived-BWT campaign leads 2, 3, 6, 7. Peer 1 retired (PR #2593 merged 0bbb7a87, hold released fb3cd236, depart exit 0). Peer 4 completed, merged PR #2594 (6d89466a), hold released (eefa4296), depart --repo exit 0, no active processes, physically retired via individual kill (clone preserved). Peers 2-3 still running. native archives=0; verified terminal retirements=2 (own-clone physical retirement); outstanding custody=2; bounded join active.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-06T18:22:24Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-06T19:04:22Z"
+  "updated_at": "2026-12-06T19:12:19Z"
 }
