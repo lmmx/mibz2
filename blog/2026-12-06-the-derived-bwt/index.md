@@ -102,6 +102,8 @@ The question the theorems leave open is therefore a construction question: can t
 
 It also composes exactly, which is what makes that construction question the only expensive one. Cut the derived text again, at a string of its own letters, and the result is the derived BWT of the original block at the corresponding longer string: the same rows, in the same order, with the same jumps and words. A longer context can therefore be reached from a shorter one by working on the shorter context's anchors alone, so a chain of ever longer contexts costs one pass over the block's rows for the first level and only the previous level's anchors for each level after it. A string that stops partway through a word still gives a derived BWT inside the parent's, provided the parent keeps its dictionary of words, and all of these statements hold for bzip2's exact conventions: blocks that repeat a shorter text, sorts of several cycles, and the row that marks where the text starts. They were proved and checked exhaustively on small alphabets. The first derived column is the one that has to come from the whole block.
 
+[Derived BWTs compose into a tree of contexts](<https://lmmx.github.io/mibz2/blog/2026-12-06-derived-bwts-compose/index.md>) works these results through on the same example.
+
 ---
 
 **Sources:**
