@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 7,
   "attempts": 0,
   "blocked": null,
   "custodian": "f1e0221663f9269d",
   "custody_deadline": "2026-12-06T17:12:37Z",
   "mode": "swarm",
-  "reason": "15:37Z checkpoint. Native archives=4. Latest: consolidation of pulse-durable-terminal-receipts (retain at P1, PR #2528 green and handed off for another integrator) and new claim regulatory-admit-retention merged #2533 47eac68b (regulate re-offers retained regulatory ideas as admit actions each batch); holds released, unpushed_work false. Outstanding custody=6: peers on #2529 (merging), admission CI, perf-tradeoff CI, #2527 recheck, one mid-task, one blocked on classifier-refused commit (incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Deadline 17:12Z. No refill.",
+  "reason": "15:44Z checkpoint. Native archives=7; each verified completed, unpushed_work false, hold released or parked on origin. Merged by this batch: #2529 devbox rustup prewarm (+#2535 done), #2531/#2534 queue-sensor admit and fix, #2533 regulatory-admit-retention registered. Handed off: #2528 (defer pulse-durable-terminal-receipts), #2526/#2538 (continuation CAS diagnostics, no admission slot), #2291 parked after review delta f3c5f1b6. Outstanding custody=3: perf-tradeoff peer running; admission-read-window peer idle awaiting its own 15:48Z #2527 recheck; one blocked on classifier-refused commit (unpushed_work true, incident 2026-12-06T152400Z-257bbf). Verified terminal retirements=0. Deadline 17:12Z. No refill.",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-06T15:12:37Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-06T15:35:57Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-06T15:42:13Z"
 }
