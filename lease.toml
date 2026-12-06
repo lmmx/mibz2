@@ -1,12 +1,14 @@
 id = "permutation-product-discovery--derived-text-composition-acquisition"
 holder = "claude-code"
 instance = "82a90cc5c5a4abb7"
-session = "48b4999bdcfa"
-claimed_at = "2026-12-06T18:24:34+00:00"
-expires = "2026-12-07T00:24:34+00:00"
-owned_paths = ["research/permutation-product-probes/derived-text-composition-acquisition/"]
+session = "63710a9de300"
+claimed_at = "2026-12-06T18:37:59+00:00"
+expires = "2026-12-07T00:37:59+00:00"
+owned_paths = ["research/permutation-product-probes/derived-text-composition-acquisition/", "frontier/atlas/products/2026-12-06-derived-text-composition-acquisition.md"]
 mechanisms = ["derived-text-composition-build"]
 programmes = ["permutation-product-discovery"]
 question = "Acquisition by composition (derived-BWT campaign lead 4): on held-out Wikidata blocks, what does it cost to build the derived text/column D_w for a frequent short context w from L, and then to build a deeper column D_{vw} by deriving inside D_w (via D_v∘D_w = D_{η(v)w}) rather than directly from L? Does the per-level cost shrink with the derived text's length, so the composition tree is cheaper than direct construction, all bytes and passes charged?"
-base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
-released = true
+draws_on = ["frontier/atlas/products/2026-12-06-depth-one-routing-acquisition.md@48da8f28060f818f4dbb8ae2b8b991350bd623ac"]
+checkpoint = "research/derived-text-composition-acquisition"
+base = "48da8f28060f818f4dbb8ae2b8b991350bd623ac"
+released = false
