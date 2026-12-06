@@ -1,9 +1,12 @@
 // The blog's copy-announcement control (claim blog-announcement-copy).
 //
 // A small loudhailer button on each post card of the blog index, and one on each post's own
-// page, copies the post's social announcement as one line of plain text:
+// page, copies the post's social announcement as plain text: one line, then (when the post has
+// a dek) a blank line and the dek led by a ➳:
 //
 //   <kind emoji> mibz2 blog ⠶ <title> <canonical URL>
+//
+//   ➳ <dek>
 //
 // The emoji says what kind of post it is, read from the same label that colours the post's card
 // (social_cards.py KINDS): 💡 a result, 🧩 a synthesis, 🔬 research in progress, ❓ an open
@@ -110,7 +113,7 @@
     note.textContent = "Copying was blocked. The announcement is selected: copy it from here.";
     const field = document.createElement("textarea");
     field.readOnly = true;
-    field.rows = 3;
+    field.rows = 6;
     field.value = text;
     field.setAttribute("aria-label", "Announcement");
     const close = document.createElement("button");
@@ -162,8 +165,11 @@
     return b;
   };
 
-  const line = (emoji, title, url) =>
-    emoji + PREFIX + title.replace(/\s+/g, " ").trim() + " " + url;
+  const line = (emoji, title, url, dek) => {
+    const head = emoji + PREFIX + title.replace(/\s+/g, " ").trim() + " " + url;
+    const d = dek ? dek.replace(/\s+/g, " ").trim() : "";
+    return d ? head + "\n\n\u27B3 " + d : head;
+  };
 
   // A card's link as its canonical URL. The theme may already have made the link absolute
   // against wherever the page is served (a local preview, say), so take its path relative to
@@ -198,7 +204,12 @@
           const url = canonicalOf(child, base);
           const m = POST.exec(new URL(url).pathname);
           if (!m) return;
-          const b = button(m[1], line(emojiOf(child.querySelector(".post-card-date")), title.textContent, url));
+          const b = button(m[1], line(
+            emojiOf(child.querySelector(".post-card-date")),
+            title.textContent,
+            url,
+            (child.querySelector(".post-card-dek") || {}).textContent,
+          ));
           b.style.gridRow = String(row);
           b.style.gridColumn = "1";
           add.push(b);
@@ -224,7 +235,10 @@
       title = c.textContent.replace(/[­​-‍⁠]/g, "");
     }
     const labels = article.querySelectorAll(".post-meta a");
-    const b = button(m[1], line(emojiOf(labels[labels.length - 1]), title, url));
+    const dekEl = article.querySelector(".post-dek");
+    const desc = document.querySelector('meta[name="description"]');
+    const dek = dekEl ? dekEl.textContent : desc && desc.content;
+    const b = button(m[1], line(emojiOf(labels[labels.length - 1]), title, url, dek));
     const meta = article.querySelector(".post-meta");
     if (meta) {
       b.classList.add("post-announce--inline");
