@@ -5,11 +5,11 @@
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "18:39Z check: 4 peers running; 4 idle between turns awaiting their own CI/checks (PRs #2583, #2585 and two lead-4 branches), holds live, not terminal; nothing archived. Native archives 0; outstanding custody 8; next five-minute wakeup armed. No refill.",
+  "reason": "18:45Z check: 4 running, 4 idle awaiting own CI with holds live; none terminal, nothing archived. Peer PRs open: 2583-2590. Observation for the shared record: leads 4, 5 and 8 each have two parallel PRs (2586/2589, 2585/2587, 2583/2590); custody takes no action on work selection. Native archives 0; outstanding custody 8; next wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
   "unarchived": 8,
-  "updated_at": "2026-12-06T18:39:40Z"
+  "updated_at": "2026-12-06T18:46:03Z"
 }
