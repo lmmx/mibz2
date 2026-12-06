@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Carry PR #2386 to integration: supply the review's named B5 remedy (final DW8_U32 arm in malformed/parallel/differential tests, Miri over the new direct stores and paired refill, mutation sensitivity of relied-on checks) and label unrecoverable per-round rows unavailable; no new measurement."
 checkpoint = "research/fused-adaptive-open-stack"
 base = "811514e0b35b97acf7427398193140241b559bee"
-released = false
+released = true
