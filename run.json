@@ -5,11 +5,11 @@
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "23:12Z checkpoint: peer idle (container disconnected between turns), not completed: PR #2611 open at 8133626c25, unmerged, awaiting remaining CI; lease live; peer's own wake ~23:28Z; unpushed_work false. Not archivable. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:18Z; deadline 2026-12-07T00:12:34Z; no refill.",
+  "reason": "23:18Z checkpoint: peer idle, not completed: reports the registered oracle-crossing 2x2 recipe running on the i9 workstation, own check-in ~00:00Z; PR #2611 still open at 8133626c25; lease live; unpushed_work false. Not archivable. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:24Z; deadline 2026-12-07T00:12:34Z; no refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-06T23:12:36Z"
+  "updated_at": "2026-12-06T23:18:37Z"
 }
