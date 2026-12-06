@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "fc506fdf3af38adc",
   "custody_deadline": "2026-12-06T17:15:37Z",
   "mode": "swarm",
-  "reason": "checkpoint",
+  "reason": "Preference swarm, owner bound two; no refill or successor. Shared soft preference: move structures / balanced representations of the derived run-coded column (derived_select_rle_u8 1.17-1.21x warm gap) or last-column acquisition of return-boundary links/LCP/CST without full inversion, under permutation-product-discovery; respect #2519 STOP. Peer 2 start initially refused for a limit (incident 2026-12-06T151600Z-2249f5.md); its single start request at 15:41Z succeeded. Peer 1 idle with PR #2537 open, check job failing, no own wakeup observed. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T17:15Z.",
   "requested": 49,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-06T15:15:37Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:16:13Z"
+  "updated_at": "2026-12-06T15:47:56Z"
 }
