@@ -1,14 +1,15 @@
-id = "permutation-product-discovery--derived-move-branchless"
+id = "bootstrap-recovery-admission"
 holder = "claude-code"
-instance = "696d0a528fd10135"
-session = "dcde372ce04a"
-claimed_at = "2026-12-06T15:20:30+00:00"
-expires = "2026-12-06T21:20:30+00:00"
-owned_paths = ["research/permutation-product-probes/derived-move-branchless/"]
-mechanisms = ["derived-column-move-branchless"]
-programmes = ["permutation-product-discovery"]
-question = "On the identical derived run-coded column of A=I(top_3gram)+{orig_ptr} (116 held-out Wikidata blocks), does a d=1 Nishimoto-Tabei-balanced move structure whose band record carries its destination band index and both possible fast-forward bounds (branchless next band, one dependent load per anchor) close the 1.17-1.21x warm gap of derived_select_rle_u8 to packed_edges while keeping routing bytes <= 0.75x packed_edges, with same-run controls and exact checks?"
-draws_on = ["be83dcec9f9e69205a32dcb2bb445bfcb5f12809:research/permutation-product-probes/derived-column-routing"]
-checkpoint = "research/derived-move-branchless"
-base = "99c7d30202b57db3c1e3d65cc403659b6403c19b"
+instance = "0f8b75e869fafb5f"
+session = "1f7736f56a19"
+claimed_at = "2026-12-02T15:53:19+00:00"
+expires = "2026-12-06T23:21:55+00:00"
+owned_paths = ["frontier/tools/swarm.py", "frontier/tools/pressure_relief.py", "tests/test_swarm.py", "tests/test_pressure_relief.py", "frontier/SWARM.md"]
+mechanisms = ["swarm-admission", "bootstrap-recovery"]
+base = "690a8cfd3ac3e1db0ae3cbf7c9e55e808d2aa92e"
 released = false
+producer = "claude-code"
+phase = "integration"
+pr = 2291
+pr_head = "7c6aa2ab0ed17f5bdac76b63286bf16302f57db2"
+producer_instance = "9942d6fbf9fb2e34"
