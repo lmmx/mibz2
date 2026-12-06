@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "e07b12458c085753",
   "custody_deadline": "2026-12-07T00:19:17Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2); shared preference: result to release (experimental ledger + lineage-blocked decoder PRs). 22:26Z checkpoint: peer A running (ledger audit vs v0.5.23); peer B idle with own gated merge pending for PR #2605 (ledger row for #1775), hold live, unpushed_work false - not archived. Native archives=0; verified terminal retirements=0; outstanding custody=2. Next one-off check ~22:31Z; custody deadline 2026-12-07T00:19:17Z; no refill.",
+  "reason": "pref swarm 2 (owner bound 2); shared preference: result to release (experimental ledger + lineage-blocked decoder PRs). 22:34Z checkpoint: one peer completed - PR #2605 merged (ledger row for #1775 forward walk, shipped default since v0.5.23; audit note on master), unpushed_work false, natively archived. Other peer running (holds experimental-ledger-release-audit; PR #2608 lineage-blocked pending its claim registration). Native archives=1; verified terminal retirements=0; outstanding custody=1. Next one-off check ~22:39Z; custody deadline 2026-12-07T00:19:17Z; no refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T22:19:17Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T22:27:07Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-06T22:34:25Z"
 }
