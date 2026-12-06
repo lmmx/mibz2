@@ -106,3 +106,30 @@ visit in output order. The census says whether that assembly would have work to 
 
 3 active hours; local CPU only; zero decoder timing; zero queue entries; no `src/` or `bench/`
 edits.
+
+## Arm P1, frozen before its data (23:15Z): pay the CRC half on this machine
+
+The census verdict (below) rests on the cost model, and its largest term is CRC (`c_c` 0.295
+ns/B against `c_r` 0.200). P1 executes the CRC half for real, on the 116 held-out blocks'
+decoded bytes, single-threaded on this VM, to check the model before any decoder build.
+
+- **Control `B`:** `mibz2::crc::crc32(block_output, Kernels::detect())` (the shipped PCLMUL fold).
+- **Arm `S`:** a CRC register walked over the visits in text order. A visit of a code the
+  fitted rule selects (`F* = 6`, `L* = 12`), when applicable, is one combine
+  `s = s·x^(8e) mod P ⊕ R(w_out)` (PCLMUL multiply and Barrett reduction, research-only
+  `unsafe` behind runtime detection, checked against the bitwise reference on 10^6 random
+  pairs at start). Every other visit's bytes are folded into the same register with
+  `mibz2::crc::update_with` over the maximal contiguous stretch. Inside the timed region, per
+  block: each selected code's `R(w_out)` (by `update_with`) and `x^(8e) mod P` (square and
+  multiply from a fixed table of `x^(2^k)`) are built once. Outside it: the visit list, its
+  applicability flags and the selected codes' expanded words (an M2-style assembly would hold
+  these; P1 does not price that assembly).
+- **Exactness:** both arms equal the stored block CRC on 116/116 blocks, every round.
+- **Protocol:** 7 rounds, arms alternated per block (`B S` then `S B`), median of per-round
+  totals; VOID if either arm's per-round totals have a coefficient of variation above 10%.
+- **Decision:** `S/B <= 0.80` PASS (the CRC half saves at least 20% in real execution, and the
+  census's central CRC prediction is compared with it); `0.80 < S/B < 1.00` WEAK; `S/B >= 1.00`
+  FAIL (the combine costs more than the fold it replaces; the census verdict is then not
+  actionable for CRC and says so).
+- Budget: 45 minutes. This is local exploratory timing of one stage, not a decoder result and
+  not production qualification.
