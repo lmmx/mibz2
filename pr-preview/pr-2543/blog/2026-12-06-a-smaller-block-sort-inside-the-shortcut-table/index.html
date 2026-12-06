@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=6b8dba5bcd33">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=871627e31633">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=6b8dba5bcd33">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=871627e31633">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=6b8dba5bcd33">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=871627e31633">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=6b8dba5bcd33">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=871627e31633">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=6b8dba5bcd33">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=871627e31633">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=6b8dba5bcd33">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=871627e31633">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=6b8dba5bcd33">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=871627e31633">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4285,7 +4285,7 @@ once.</p>
 <p>The general statement, proved for any text that is not a repetition of a shorter one, and
 extended since to bzip2's exact conventions, is this. Let <span class="arithmatex">\(w\)</span> occur <span class="arithmatex">\(k \ge 2\)</span> times in a
 cyclic text <span class="arithmatex">\(T\)</span>. Cut <span class="arithmatex">\(T\)</span> before each occurrence into <strong>return words</strong> <span class="arithmatex">\(r_0, r_1, \dots,
-r_{k-1}\)</span>, order the distinct return words by <span class="arithmatex">\(r\,w\)</span>, and let <span class="arithmatex">\(D\)</span> be <span class="arithmatex">\(T\)</span> rewritten in those
+r_{k-1}\)</span>, order the distinct return words by <span class="arithmatex">\(rw\)</span>, each word followed by <span class="arithmatex">\(w\)</span>, and let <span class="arithmatex">\(D\)</span> be <span class="arithmatex">\(T\)</span> rewritten in those
 letters. Then:</p>
 <div class="arithmatex">\[
 \text{rows of } T\text{'s BWT that begin with } w \;=\; \text{rows of } D\text{'s BWT, in the same order,}
@@ -4294,9 +4294,10 @@ letters. Then:</p>
 <span class="arithmatex">\(D\)</span>, and the bytes spelled on the way are the letter of <span class="arithmatex">\(D\)</span> at that row.</p>
 <p>The proof rests on one small fact. No word <span class="arithmatex">\(r\,w\)</span> can be a proper prefix of another word
 <span class="arithmatex">\(r'\,w\)</span>: if it were, <span class="arithmatex">\(w\)</span> would occur inside <span class="arithmatex">\(r'\)</span>, but <span class="arithmatex">\(r'\)</span> runs from one occurrence of <span class="arithmatex">\(w\)</span> up
-to the next, so it contains none. Words with this property form a <strong>prefix code</strong>, and two
-rotations that begin with different code words are decided by those words alone, before
-either ends. Comparing two rotations of <span class="arithmatex">\(T\)</span> that begin with <span class="arithmatex">\(w\)</span> is therefore the same as
+to the next, so it contains none. Words with this property form a <strong>prefix code</strong>. Compare two rotations that begin with
+different code words: they must differ somewhere inside the shorter word, because if they
+agreed all the way to its end, the shorter word would be a prefix of the longer one. So the
+comparison is decided by the two words alone. Comparing two rotations of <span class="arithmatex">\(T\)</span> that begin with <span class="arithmatex">\(w\)</span> is therefore the same as
 comparing them word by word, which is comparing the rotations of <span class="arithmatex">\(D\)</span>. The walk statement
 follows because stepping backwards from one occurrence of <span class="arithmatex">\(w\)</span> to the previous one crosses
 exactly one return word.</p>
@@ -4319,7 +4320,9 @@ pay was the runs.</p>
 <p>Look again at the figure's derived column, CBAA. Rows 0 and 1 of the derived BWT both begin
 with A, and they go, in order, to the two rows whose last letter is A: rows 2 and 3. That is
 the inverse BWT's general rule: the rows that begin with a given letter go, in order, to the
-rows that end with it. So when the rows ending in A form one unbroken run, the rows beginning
+rows that end with it. (Section 1 read the walk backwards, from each row to the word before it; decoding runs
+forwards, so here each row spells the word it begins with and goes to a row that ends with that
+word.) So when the rows ending in A form one unbroken run, the rows beginning
 with A move as one block, with every row shifted by the same amount. Store that amount once, at
 the head of the block, and every row in it can find its target by adding the shift to its own
 position.</p>
@@ -4331,9 +4334,9 @@ position.</p>
 
 <p>In the toy, four jumps need three stored shifts. On the 116 held-out Wikidata blocks there are
 2.83 million anchors and 741 thousand runs in the derived columns, 26% of the anchors, so
-nearly three anchors in four need no stored target at all. The figure 26% is not an accident of
-this corpus alone: section 5 shows that the derived column can never have more runs than the
-block's own last column, and Wikidata's last columns are already highly clustered.</p>
+nearly three anchors in four need no stored target at all. The run count also has a bound:
+section 5 shows that the derived column can never have more runs than the block's own last
+column.</p>
 <p>The layout that worked keeps the lookup to two dependent memory reads. For each anchor it
 stores one byte: the number of the anchor's band, counted from the start of a group of 256
 anchors. Each group has a four-byte base count. Each band has four bytes, a 16-bit word label
@@ -4426,9 +4429,10 @@ cold layout of all. In the generic build, which has no bit-counting instruction,
 slower warm and failed. That is why the passing layout spends a byte per anchor.</p>
 <p>The general-purpose compressed indexes, wavelet matrices over the label sequence, met the byte
 rule easily and failed the time rule by factors of 4.5 to 101. A wavelet matrix answers "how
-many of this label before position <span class="arithmatex">\(i\)</span>" by descending one level per bit or per four bits of the
-label. With between 2,700 and 8,500 distinct words per block, that is 4 to 26 dependent memory
-reads per jump, against one for the explicit table. They ignore the runs, and the runs were the
+many of this label before position <span class="arithmatex">\(i\)</span>" by descending one level per bit, or per four bits, of
+the label, with a dependent memory read at each level; with between 2,700 and 8,500 distinct
+words per block the labels need 12 to 14 bits. Counted in the measurement, the four layouts
+made between 4 and 26 dependent reads per jump, against one for the explicit table. They ignore the runs, and the runs were the
 whole point.</p>
 <aside class="il-gloss">
 <p><strong>A move structure</strong>, in Nishimoto and Tabei’s sense (2021), stores a BWT as its runs and walks it by keeping, for each run, where its block of rows goes. The run-based layout here is that idea applied to the derived BWT rather than the original one. The <a href="../2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes/#5-where-does-it-stop-working">last post</a> measured a move structure on the original BWT. Here the derived BWT’s runs are 26% of its rows, and its rows are about a thirty-seventh as many as the block’s.</p>
@@ -4444,7 +4448,7 @@ them to two adjacent rows again, and if those also share a last byte, on again, 
 until it reaches a pair whose last bytes differ: a boundary between two runs of the original
 column. Each run boundary is the end of one such chain of adjacent pairs. The result is that
 two adjacent anchors lie in different runs of the derived column exactly when no other
-adjacent pair of anchors lies further along their chain. In the example, rows 4 and 5 both end in b, and
+adjacent pair of anchors lies further along their chain, up to and including its end. In the example, rows 4 and 5 both end in b, and
 four steps lead them to rows 2 and 3. Those end in d and n, so they are a run boundary, and
 they are themselves a pair of anchors. So rows 4 and 5 share a run in the derived column, while rows 2 and 3, the end of
 their own chain, are split. The derived column
@@ -4481,15 +4485,15 @@ builder's intermediate results, showed that the existing builder already finds e
 derived column's runs, with one extra band in most blocks for the start-of-text row. Writing the
 smaller table therefore cost it nothing extra, but saved nothing either: most of that builder's
 time goes on discarding the rows that are not anchors, which both tables need. Built and used
-together, it still cost about two and a half times the shipped decoder's four-walk table on
+together, it still cost about two and a half times the shipped decoder's own table, Open, run with four walks at once, on
 that machine, in measurements whose spread was too wide to admit any of them as a formal
 result. A cheaper builder has to find the derived column's runs without visiting every
 non-anchor row, and the chain result of section 5 says precisely what it must find.</p>
 <p>All of the timings come from a small virtual machine, not from the workstation on which the
 decoder's own performance is judged, and they measure one core. The cold result suggests the
 smaller table should matter more when several decoder workers share a cache, but that has not
-been measured. Several follow-up layouts and supply routes for the derived column are being
-worked on, and will be reported when their measurements are complete.</p>
+been measured. Several follow-up layouts, and ways of obtaining the derived column from the data bzip2
+actually stores, are being worked on, and will be reported when their measurements are complete.</p>
 <p>The general lesson reaches beyond bzip2. Any index that sorts rotations or suffixes and
 cuts its text at a recurring string contains a smaller index of the same kind, and the
 smaller one inherits the larger one's runs. Storing shortcuts between landmarks is then not a
@@ -4666,21 +4670,21 @@ techniques that make sorted indexes compact apply to it directly.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=6b8dba5bcd33"></script>
+        <script src="../../assets/javascripts/bench.js?v=871627e31633"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=6b8dba5bcd33"></script>
+        <script src="../../assets/javascripts/couriers.js?v=871627e31633"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=6b8dba5bcd33"></script>
+        <script src="../../assets/javascripts/blog.js?v=871627e31633"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=6b8dba5bcd33"></script>
+        <script src="../../assets/javascripts/announce.js?v=871627e31633"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=6b8dba5bcd33"></script>
+        <script src="../../assets/javascripts/frontier.js?v=871627e31633"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=6b8dba5bcd33"></script>
+        <script src="../../assets/javascripts/observatory.js?v=871627e31633"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=6b8dba5bcd33"></script>
+        <script src="../../assets/javascripts/katex.js?v=871627e31633"></script>
       
     
   </body>
