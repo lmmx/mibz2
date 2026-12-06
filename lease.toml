@@ -11,4 +11,4 @@ question = "On the physical i9, does #2592's port of the i9-confirmed A6b endpoi
 draws_on = ["a6b-overlay-dict-route-scoped-rescue@c1404883379632a077d1e8ecda2af8314863d4f2"]
 checkpoint = "work"
 base = "c1404883379632a077d1e8ecda2af8314863d4f2"
-released = false
+released = true
