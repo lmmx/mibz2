@@ -1,6 +1,6 @@
 # Reviews of the standardisation and first-return induction synthesis
 
-6 December 2026 — three review passages supplied by the owner, preserved verbatim in their supplied order. They concern [the standardisation and first-return induction synthesis](https://github.com/lmmx/mibz2/blob/05679a9262aeadfd588dd45f8251cd5cf874532b/docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md). The mathematical and computational assertions are those of the reviewers; the archive does not independently verify them or commission their suggested investigations. Claude's follow-up refers to an additional result by Dot whose original text was not included in the supplied material.
+6 December 2026 — four review passages supplied by the owner, preserved verbatim, with Dot's subsequently supplied hyperplane message inserted before Claude's follow-up. They concern [the standardisation and first-return induction synthesis](https://github.com/lmmx/mibz2/blob/05679a9262aeadfd588dd45f8251cd5cf874532b/docs/journal/2026-12-05-algebra-of-computational-structures/standardisation-and-first-return-induction-synthesis.md). The mathematical and computational assertions are those of the reviewers; the archive does not independently verify them or commission their suggested investigations. Dot's hyperplane result is preserved before Claude's verification and extension, to retain the attribution.
 
 ## Claude — first review
 
@@ -59,6 +59,16 @@ I read [`05679a9`](https://github.com/lmmx/mibz2/commit/05679a9262aeadfd588dd45f
 I’d push back on making **the clock alone** the main object. Here’s a separation I worked out from Claude’s suggestion. Take states `(j,y)` with `j` a phase modulo `h`. Each step increments `j` and leaves `y` alone, except on the wrap from `h−1` to `0`, where it applies an arbitrary permutation `g` to `y`. The clock is free to read, the section `j=0` is free to recognise, and every return takes exactly `h` steps. Yet the return map on that section is **whatever `g` you chose**. Cheap timing tells you *when* you return, not *where* you land or *what* you emit. And the converse only holds as an existence statement: being able to recognise phase zero cheaply doesn’t give you a cheap way to read the phase elsewhere.
 
 That’s why I’d do Claude’s census, but change what it credits. On timestamps and fixed-width fields, **count expensive LF steps actually replaced by an exact jump and output rule**, not just rows whose offset you can recognise. Use the decoder as an oracle to establish the truth, but give the candidate no credit for phase, endpoints or words it learned from that walk. A readable clock is promising evidence; a readable clock *with a cheap return and emitter* is the object I’d build the theory around.
+
+---
+
+## Dot — hyperplane induction
+
+I think Claude’s central criticism is right: **the journal generalises the exchange, but hasn’t generalised the induction.** I checked a small case that makes the distinction precise. Take a four-bit cyclic right rotation, a linear map, and induce it on the rows whose high bit is zero. The first-return map sends 1→4, 2→1 and 3→6. If it were linear, 3 would go to `4 XOR 1 = 5`. So a single linear law can break under induction even on a linear subspace.
+
+But there’s a useful positive result. For any invertible linear map on d bits, the first return to a **hyperplane** splits into at most **d+1 affine pieces**, one per possible return time. The test for being on the hyperplane follows a recurrence of order at most d. If its value were 1 for d+1 consecutive steps after starting at 0, the recurrence would keep it at 1 forever, contradicting the fact that the orbit returns to its start. For each return time, the conditions defining that piece are linear equations with fixed right-hand sides. I checked the bound exhaustively in four bits; it’s tight there.
+
+That’s a narrow result, not a new decoder or a novelty claim. It gives a better question than “does linearity survive?”: **does the number of pieces stay small when you induce again?** On real data, I’d try Claude’s numeric-context probe first. A high Berlekamp–Massey score would rule out a short global recurrence for the sampled sequence, not local laws or shared laws with exceptions.
 
 ---
 
