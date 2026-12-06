@@ -1,0 +1,34 @@
+id = "derived-column-routing"
+title = "Price a rank/select-coded derived column against packed edges on the trigram return map"
+kind = "probe"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "open"
+owned_paths = ["research/permutation-product-probes/derived-column-routing/"]
+mechanisms = ["derived-column-routing"]
+atlas_targets = ["top-3gram-flat-c32-1lane"]
+needs_louis = ""
+question = """
+On the archived trigram section A = I(top_3gram) ∪ {orig_ptr} (116 held-out Wikidata blocks), holding anchors, excursions, emitted words and word dictionary fixed, does a coded derived column (word codes in row order, next anchor computed by rank or select) beat the existing packed edges (one u32 load per anchor) on routing bytes without an unacceptable consumer slowdown? The derived-BWT theorem (docs/journal/2026-12-05-algebra-of-computational-structures/context-sections-derived-bwt-experiment.md §1.1) says the interval's return map is LF of the derived column; the earlier trigram work never priced that representation. First prove in the harness that the derived column plus the frozen primary-row rule reproduces the packed fixture's successors and emitted bytes exactly; then time packed edges, the coded arms and four-lane Open in the same run. The frozen contract, arms, byte denominators, validity rule and decision rule are in research/permutation-product-probes/derived-column-routing/registration.md. Representation only: no constructor, no decoder adoption, no production claim.
+"""
+why = """
+The supplied trigram return table already decodes held-out Wikidata about four times faster than four-lane Open, but its constructors remain about twice Open's cost. A cheaper routing representation of the same excursions is the one part of the new derived-BWT mathematics the earlier work did not price. If it fails the frozen gate, the line closes without building another constructor; the broader theorems are not prerequisites for this decision.
+"""
+stop_test = """
+Frozen in research/permutation-product-probes/derived-column-routing/registration.md before any data. Exactness first: on every held-out block the derived column on I(top_3gram) plus the primary-row rule (inside the interval: nothing; outside on a cycle meeting it: split one excursion; outside on a cycle never meeting it: one self-return whose word is that cycle) reproduces the fixture's successor and word code for every anchor and a byte-identical decode; any unreproduced case stops the timing and is recorded. Pass: a coded arm has routing bytes <= 0.75x packed_edges (edges plus extra, against every code, lookup and exception byte) and median consumer time <= 1.25x packed_edges in every valid cell, at least two valid cells, control timed in the same run, control max/min <= 1.25 per cell with one retry. If no arm passes, close with a receipt and a dead-ends row naming which condition failed, and build no constructor. Six active work hours, local resources, no workstation or spending.
+"""
+done_when = """
+One source-pinned receipt in frontier/atlas/products/ with exactness and primary-row case counts, routing-byte decomposition, same-run timing table and verdict; raw per-repeat data with a SHA-256 manifest under the probe directory; a delta; this claim marked done or dropped in the same PR. A pass opens a separately registered constructor question at idea; a stop adds the dead-ends row.
+"""
+premises = [
+  "research/permutation-product-probes/derived-column-routing/registration.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/context-sections-derived-bwt-experiment.md",
+  "frontier/atlas/products/2026-12-01-kgram-flat-frontier.md",
+  "research/permutation-product-probes/kgram-flat-frontier/registration.md",
+]
+links = [
+  "frontier/claims/permutation-product-discovery.toml",
+  "frontier/atlas/constructors/2026-12-02-top3gram-v3-level-bwt.md",
+  "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md",
+]
