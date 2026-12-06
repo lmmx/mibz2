@@ -1,0 +1,218 @@
+[
+  {
+    "corpus": "wikidata",
+    "threads": 1,
+    "arms": {
+      "ship": {
+        "wall": 0.002922806,
+        "bytes": 2500444,
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1,
+        "rss_kib": 5812
+      },
+      "dense": {
+        "wall": 0.002396661,
+        "bytes": 2500444,
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1,
+        "rss_kib": 5028
+      },
+      "packed-a": {
+        "wall": 0.002799522,
+        "bytes": 2500444,
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1,
+        "rss_kib": 5028
+      },
+      "packed-b": {
+        "wall": 0.00450947,
+        "bytes": 2500444,
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1,
+        "rss_kib": 5020
+      },
+      "long16": {
+        "wall": 0.002273046,
+        "bytes": 2500444,
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1,
+        "rss_kib": 4916
+      },
+      "packed32": {
+        "wall": 0.002196982,
+        "bytes": 2500444,
+        "workers": 0,
+        "requested_workers": 0,
+        "total_threads": 1,
+        "rss_kib": 4872
+      }
+    }
+  },
+  {
+    "corpus": "wikidata",
+    "threads": 4,
+    "arms": {
+      "ship": {
+        "wall": 0.003410497,
+        "bytes": 2500444,
+        "workers": 1,
+        "requested_workers": 1,
+        "total_threads": 4,
+        "rss_kib": 6072
+      },
+      "dense": {
+        "wall": 0.002674379,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5180
+      },
+      "packed-a": {
+        "wall": 0.005060897,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5092
+      },
+      "packed-b": {
+        "wall": 0.004580189,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5160
+      },
+      "long16": {
+        "wall": 0.00272043,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5464
+      },
+      "packed32": {
+        "wall": 0.002850214,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5236
+      }
+    }
+  },
+  {
+    "corpus": "text",
+    "threads": 4,
+    "arms": {
+      "ship": {
+        "wall": 0.052909852,
+        "bytes": 7937675,
+        "workers": 1,
+        "requested_workers": 1,
+        "total_threads": 4,
+        "rss_kib": 16876
+      },
+      "dense": {
+        "wall": 0.044576059,
+        "bytes": 7937675,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 25952
+      },
+      "packed-a": {
+        "wall": 0.036305732,
+        "bytes": 7937675,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 24552
+      },
+      "packed-b": {
+        "wall": 0.046722571,
+        "bytes": 7937675,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 25740
+      },
+      "long16": {
+        "wall": 0.04079626,
+        "bytes": 7937675,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 26044
+      },
+      "packed32": {
+        "wall": 0.036757174,
+        "bytes": 7937675,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 24480
+      }
+    }
+  },
+  {
+    "corpus": "runs",
+    "threads": 4,
+    "arms": {
+      "ship": {
+        "wall": 0.004930414,
+        "bytes": 2500444,
+        "workers": 1,
+        "requested_workers": 1,
+        "total_threads": 4,
+        "rss_kib": 5916
+      },
+      "dense": {
+        "wall": 0.003482596,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5164
+      },
+      "packed-a": {
+        "wall": 0.003274402,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5296
+      },
+      "packed-b": {
+        "wall": 0.005791771,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5428
+      },
+      "long16": {
+        "wall": 0.004479849,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5184
+      },
+      "packed32": {
+        "wall": 0.003438377,
+        "bytes": 2500444,
+        "workers": 2,
+        "requested_workers": 2,
+        "total_threads": 4,
+        "rss_kib": 5172
+      }
+    }
+  }
+]

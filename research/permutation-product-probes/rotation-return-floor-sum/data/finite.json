@@ -1,0 +1,208 @@
+{
+  "exhaustive_marked_rows": 926510,
+  "exhaustive_rotations_intervals": 47450,
+  "failures": 0,
+  "floor_sum_cases": 31212,
+  "huge": [
+    {
+      "bands": [
+        {
+          "hi": 1,
+          "lo": 0,
+          "shift": 0,
+          "steps": 1048576
+        }
+      ],
+      "d": 1,
+      "hi": 1,
+      "lo": 0,
+      "n": 1048576,
+      "work": {
+        "boundary_queries": 20,
+        "euclid_rounds": 121,
+        "floor_calls": 80,
+        "hit_queries": 20
+      }
+    },
+    {
+      "bands": [
+        {
+          "hi": 1,
+          "lo": 0,
+          "shift": 0,
+          "steps": 1099511627776
+        }
+      ],
+      "d": 1,
+      "hi": 1,
+      "lo": 0,
+      "n": 1099511627776,
+      "work": {
+        "boundary_queries": 40,
+        "euclid_rounds": 241,
+        "floor_calls": 160,
+        "hit_queries": 40
+      }
+    },
+    {
+      "bands": [
+        {
+          "hi": 1,
+          "lo": 0,
+          "shift": 0,
+          "steps": 1152921504606846976
+        }
+      ],
+      "d": 1,
+      "hi": 1,
+      "lo": 0,
+      "n": 1152921504606846976,
+      "work": {
+        "boundary_queries": 60,
+        "euclid_rounds": 361,
+        "floor_calls": 240,
+        "hit_queries": 60
+      }
+    },
+    {
+      "bands": [
+        {
+          "hi": 524288,
+          "lo": 0,
+          "shift": 0,
+          "steps": 1048576
+        }
+      ],
+      "d": 1099511627776,
+      "hi": 524288,
+      "lo": 0,
+      "n": 1152921504606846976,
+      "work": {
+        "boundary_queries": 60,
+        "euclid_rounds": 281,
+        "floor_calls": 160,
+        "hit_queries": 20
+      }
+    },
+    {
+      "bands": [
+        {
+          "hi": 576459652791795742,
+          "lo": 0,
+          "shift": 1099511627777,
+          "steps": 1
+        },
+        {
+          "hi": 576460752302899200,
+          "lo": 576459652791795742,
+          "shift": -576459652791271423,
+          "steps": 524289
+        },
+        {
+          "hi": 576460752303423519,
+          "lo": 576460752302899200,
+          "shift": -576460752302899200,
+          "steps": 524288
+        }
+      ],
+      "d": 1099511627777,
+      "hi": 576460752303423519,
+      "lo": 0,
+      "n": 1152921504606846976,
+      "work": {
+        "boundary_queries": 120,
+        "euclid_rounds": 1627,
+        "floor_calls": 600,
+        "hit_queries": 180
+      }
+    },
+    {
+      "bands": [
+        {
+          "hi": 549878222101,
+          "lo": 123456789,
+          "shift": 1048576,
+          "steps": 1048576
+        },
+        {
+          "hi": 549878222102,
+          "lo": 549878222101,
+          "shift": -549753716737,
+          "steps": 549757911039
+        },
+        {
+          "hi": 549879270677,
+          "lo": 549878222102,
+          "shift": -549754765313,
+          "steps": 549756862463
+        }
+      ],
+      "d": 1099511627777,
+      "hi": 549879270677,
+      "lo": 123456789,
+      "n": 1152921504606846976,
+      "work": {
+        "boundary_queries": 180,
+        "euclid_rounds": 2718,
+        "floor_calls": 720,
+        "hit_queries": 180
+      }
+    },
+    {
+      "bands": [
+        {
+          "hi": 1,
+          "lo": 0,
+          "shift": 0,
+          "steps": 679891637638612258
+        }
+      ],
+      "d": 420196140727489673,
+      "hi": 1,
+      "lo": 0,
+      "n": 679891637638612258,
+      "work": {
+        "boundary_queries": 60,
+        "euclid_rounds": 20407,
+        "floor_calls": 238,
+        "hit_queries": 59
+      }
+    },
+    {
+      "bands": [
+        {
+          "hi": 35821586083904516,
+          "lo": 71,
+          "shift": 61305790721611591,
+          "steps": 5
+        },
+        {
+          "hi": 37889062373143977,
+          "lo": 35821586083904516,
+          "shift": 23416728348467685,
+          "steps": 13
+        },
+        {
+          "hi": 97127376805516107,
+          "lo": 37889062373143977,
+          "shift": -37889062373143906,
+          "steps": 8
+        }
+      ],
+      "d": 420196140727489673,
+      "hi": 97127376805516107,
+      "lo": 71,
+      "n": 679891637638612258,
+      "work": {
+        "boundary_queries": 177,
+        "euclid_rounds": 21936,
+        "floor_calls": 708,
+        "hit_queries": 177
+      }
+    }
+  ],
+  "invalid_cases": 8,
+  "max_bands": 3,
+  "modular_count_cases": 234090,
+  "seeded_cases": 500
+}

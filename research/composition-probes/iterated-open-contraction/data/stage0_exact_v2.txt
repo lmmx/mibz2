@@ -1,0 +1,7 @@
+MALFORMED_PARITY_OK	cases=8
+EXACT_OK	wikidata_all_431	blocks=431	checks=5172
+EXACT_OK	text	blocks=7	checks=56
+EXACT_OK	runs	blocks=1	checks=8
+EXACT_OK	records	blocks=4	checks=32
+EXACT_OK	random	blocks=3	checks=24
+EXACT_OK	onebyte	blocks=1	checks=8

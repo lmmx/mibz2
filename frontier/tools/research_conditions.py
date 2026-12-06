@@ -34,6 +34,11 @@ CIRCULATING = "in circulation"
 ORDER = (CIRCULATING, CONSTRUCTION, REGIME, OPERATION, OBSTRUCTION, OPENING)
 
 _DATE = re.compile(r"(20\d\d-\d\d-\d\d)")
+# A physical finding cites the workstation attempt whose receipts carry its evidence
+# (bench/cooperative/LIFECYCLE.md): receipts/<recipe>/<UTC start>-<pin12>[/<event>.json].
+_RECEIPT = re.compile(
+    r"receipts/(?P<attempt>[A-Za-z0-9._-]+/\d{8}T\d{6}Z-[0-9a-f]{12})(?:/(?P<event>[a-z0-9-]+)\.json)?"
+)
 _PCT = re.compile(r"(-?\d+(?:\.\d+)?)%")
 _STOPS = re.compile(r"\b(STOP|OBSTRUCTION|KILL|VOID|FAIL)\b")
 _OPS = re.compile(r"\b(PROVED|EXACT|WITNESS|OPERATION|BASELINE|RECORD)\b")
@@ -200,17 +205,27 @@ def circulating(found):
     `origin` is the investigation id, `where` its exact checkpoint pin or path. A row from a live
     investigation's checkpoint is provisional; a row already on master is a recorded finding of
     the scope it states. Unevidenced observations read as conjectures.
+
+    A physical finding is an investigator's interpreted row citing workstation receipts
+    (receipts/<attempt>/...): it circulates with that attempt as provenance, and one citing only
+    a batch receipt stays partial, never final. Receipts and raw timings are never turned into
+    findings here; only rows someone wrote and evidenced circulate.
     """
     out = []
     for origin, where, is_live, rows in found:
         for i, r in enumerate(rows):
             kind = r["kind"]
+            cited = _RECEIPT.search(r["evidence"] or "")
             if kind == "conjecture" or (kind in EVIDENCED_KINDS and not r["evidence"]):
                 standing = "conjecture" + (" (unevidenced)" if kind != "conjecture" else "")
             elif kind == "unknown":
                 standing = "unknown (open question)"
             else:
                 standing = "provisional (investigation live)" if is_live else "recorded finding"
+                if cited:
+                    partial = (cited.group("event") or "").startswith("batch-")
+                    standing += (f"; physical, partial evidence of {cited.group('attempt')} (not final)"
+                                 if partial else f"; physical, receipts of {cited.group('attempt')}")
             assume = f"; assumes {_clip(r['assumptions'], 80)}" if r["assumptions"] else ""
             out.append(_encounter(CIRCULATING, f"finding:{origin}:{i}",
                                   f"{kind} from {origin}: {_clip(r['statement'], 160)}{assume}",

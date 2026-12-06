@@ -822,6 +822,28 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIn("release due: 4 software commit(s) on master since v0.0.1", out)
         self.assertNotIn("cannot determine last release tag", out)
 
+    def test_release_due_ignores_a_change_and_its_exact_revert(self) -> None:
+        """A default-path change reverted to the tag's bytes leaves no release due (0.5.24)."""
+        a = self.sb.clone("agent-a")
+        (a / "src").mkdir(exist_ok=True)
+        (a / "src" / "lib.rs").write_text("pub fn f() {}\n")
+        _git(a, "add", "src/lib.rs")
+        _git(a, "commit", "-m", "seed")
+        _git(a, "tag", "v0.0.1")
+        _git(a, "push", "origin", "master", "v0.0.1")
+        (a / "src" / "lib.rs").write_text("pub fn f() -> u8 { 1 }\n")
+        _git(a, "commit", "-am", "perf: a default-path change")
+        _git(a, "push", "origin", "master")
+        _git(a, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(a, "check")
+        self.assertIn("release due: 1 software commit(s)", r.stdout + r.stderr)
+        (a / "src" / "lib.rs").write_text("pub fn f() {}\n")
+        _git(a, "commit", "-am", "Revert the default-path change")
+        _git(a, "push", "origin", "master")
+        _git(a, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(a, "check")
+        self.assertNotIn("release due", r.stdout + r.stderr)
+
     def test_release_due_is_recognised_and_release_claims_are_p1(self) -> None:
         """Software merged since the last tag with no live release claim is a due release (P1)."""
         a = self.sb.clone("agent-a")
@@ -1008,6 +1030,74 @@ class TestFrontierStress(unittest.TestCase):
         # Non-overlapping sibling path -> allowed (segment-aware matching)
         r_sib = self.sb.run_frontier(b, "claim", "run-sibling", "--by", "agent-b")
         self.assertEqual(r_sib.returncode, 0, r_sib.stdout + r_sib.stderr)
+
+    def test_compact_status_preserves_live_state_and_expands_archives(self) -> None:
+        a = self.sb.clone("context-status")
+        archive = a / "frontier/dead-ends.tsv"
+        archive.write_text(BASE_DEAD_ENDS + "".join(
+            f"historical-{i}\tSTOP\t{'x' * 300}\tpin-{i}\n" for i in range(30)
+        ))
+        mod = _load_frontier_module(a)
+        compact = mod.render()
+        full = mod.render(full=True)
+        for heading in ("## Needs Louis", "## Release due", "## Open flags",
+                        "## Population", "## Awaiting review or merge",
+                        "## Workstation replenishment pressure", "## Result-to-release"):
+            self.assertIn(heading, compact)
+        # Only historical sections change; the actual live projection is identical.
+        self.assertEqual(compact.split("## Dead ends", 1)[0],
+                         full.split("## Dead ends", 1)[0])
+        self.assertIn("frontier/dead-ends.tsv", compact)
+        self.assertIn("frontier/surface.tsv", compact)
+        self.assertIn("rows preserved", compact)
+        self.assertIn("status --full", compact)
+        self.assertNotIn("slower by 12%", compact)
+        self.assertIn("slower by 12%", full)
+        self.assertNotIn("demo row", compact)
+        self.assertIn("demo row", full)
+        self.assertLess(len(compact), len(full))
+        self.assertNotIn("historical-29", compact)
+        self.assertIn("historical-29", full)
+        run = self.sb.run_frontier(a, "status", "--full")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("slower by 12%", (a / "frontier/STATUS.md").read_text())
+        run = self.sb.run_frontier(a, "status")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertNotIn("slower by 12%", (a / "frontier/STATUS.md").read_text())
+
+    def test_evidence_lookup_is_pinned_literal_bounded_and_read_only(self) -> None:
+        a = self.sb.clone("context-evidence")
+        archive = a / "frontier/dead-ends.tsv"
+        archive.write_text(BASE_DEAD_ENDS + "context-probe\tSTOP\t" + "x" * 500
+                           + " Literal Needle [abc] " + "y" * 500 + "\tpin-one\n"
+                           + "context-other\tSTOP\tLiteral Needle [abc]\tpin-two\n")
+        _git(a, "add", "frontier/dead-ends.tsv")
+        _git(a, "commit", "-m", "pinned evidence")
+        pin = _git(a, "rev-parse", "HEAD")
+        before = _git(a, "status", "--porcelain")
+        # The local commit is intentionally not on origin/master.
+        stale = self.sb.run_frontier(a, "evidence", "Needle", "--source", "dead-ends")
+        self.assertEqual(stale.returncode, 0, stale.stdout + stale.stderr)
+        self.assertIn("0 matching line(s)", stale.stdout)
+        got = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                   "dead-ends", "--ref", pin, "--limit", "1")
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+        self.assertIn("2 matching line(s)", got.stdout)
+        self.assertIn(f"{pin}:frontier/dead-ends.tsv:3:", got.stdout)
+        self.assertIn("Literal Needle [abc]", got.stdout)
+        self.assertIn("1 omitted", got.stdout)
+        self.assertNotIn("x" * 500, got.stdout)
+        self.assertNotIn("pin-two", got.stdout)
+        both = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                    "dead-ends", "--ref", pin, "--limit", "10")
+        self.assertIn(f"{pin}:frontier/dead-ends.tsv:4:", both.stdout)
+        self.assertIn("pin-two", both.stdout)
+        missing = self.sb.run_frontier(a, "evidence", "needle", "--ref", "missing-ref")
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("unavailable", missing.stderr)
+        invalid = self.sb.run_frontier(a, "evidence", "needle", "--limit", "0")
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertEqual(_git(a, "status", "--porcelain"), before)
 
     def test_s7_brief_withholds_path_blocked_claims_from_take(self) -> None:
         """`brief` does not offer a claim that `claim` would refuse for path overlap."""
@@ -6178,6 +6268,169 @@ def _qs(entries=(), ready=None, hold=(), evidence=None, state="starved"):
     }
 
 
+def _receipts(recipe, pin, stamp="20261203T120000Z", **events):
+    """{attempt: {event: receipt}} for one attempt, the shape workstation_receipts.read gives."""
+    attempt = f"{recipe}/{stamp}-{pin[:12]}"
+    at = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z"
+    started = {"recipe": recipe, "pin": pin, "started_at": at, "attempt": attempt}
+    started.update(events.pop("started", {}))
+    return {attempt: {"started": started, **events}}
+
+
+COOP = {"cooperative": True, "registration": "r" * 16, "batches": 2, "batch_seconds": 600,
+        "purpose": "comparative-development", "investigation": "explore--coop"}
+
+
+class TestCooperativeLifecycleIntegration(unittest.TestCase):
+    """coop-frontier-integration: receipts-first supply and evidence (LIFECYCLE.md)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def qs(self, attempts=None, **kw):
+        q = _qs(**kw)
+        q["attempts"] = attempts or {}
+        return q
+
+    def test_baseline_only_and_partial_bundles_are_not_candidate_evidence(self) -> None:
+        q = self.qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN}, evidence={"x": [FAKE_PIN, OTHER_PIN]})
+        rel = q["bundles_by_dir"]["x"][0]
+        q["bundle_cache"][rel]["candidates"] = {OTHER_PIN}  # FAKE_PIN recorded as `base` only
+        self.assertFalse(self.mod.pin_has_evidence(q, "bench-x", FAKE_PIN))
+        self.assertTrue(self.mod.pin_has_evidence(q, "bench-x", OTHER_PIN))
+        q = self.qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN}, evidence={"x": [FAKE_PIN]})
+        q["bundle_cache"][q["bundles_by_dir"]["x"][0]]["final"] = False  # one batch of several
+        self.assertFalse(self.mod.pin_has_evidence(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod.workstation_ledger(q)["outstanding"], [("bench-x", FAKE_PIN)])
+
+    def test_failed_and_superseded_attempts_are_consumed_not_supply(self) -> None:
+        failed = _receipts("bench-x", FAKE_PIN, ended={"exit": 1, "ended_at": "2026-12-03T12:30:00Z"})
+        q = self.qs(failed, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        led = self.mod.workstation_ledger(q)
+        self.assertEqual(led["outstanding"], [])
+        self.assertEqual([c[:3] for c in led["consumed"]], [("bench-x", FAKE_PIN, "recovery-required")])
+        self.assertEqual(led["state"], "clear")
+        run, consumed, coop = self.mod.split_supply(q, [("bench-x", FAKE_PIN)])
+        self.assertEqual((run, len(consumed), coop), ([], 1, []))
+        self.assertEqual(self.mod.queue_supply_state(run, coop), "starved")
+        sus = _receipts("bench-y", OTHER_PIN, started=COOP,
+                        suspended={"reason": "superseded", "pin": OTHER_PIN})
+        q = self.qs(sus, entries=["bench-y"], ready={"bench-y": OTHER_PIN})
+        self.assertEqual(self.mod.split_supply(q, [("bench-y", OTHER_PIN)])[1][0][2], "superseded")
+
+    def test_final_cooperative_receipt_is_evidence_without_archive_discovery(self) -> None:
+        batch = {"index": 0, "registration": COOP["registration"], "completeness": "partial",
+                 "effort_seconds": 500}
+        last = {**batch, "index": 1, "completeness": "final"}
+        evd = {"completeness": "final", "roles": {"candidate": FAKE_PIN}, "run": "x/r"}
+        done = _receipts("bench-c", FAKE_PIN, started=COOP, **{"batch-0000": batch},
+                         **{"batch-0001": last}, evidence=evd,
+                         ended={"exit": 0, "ended_at": "2026-12-03T13:00:00Z"})
+        q = self.qs(done, entries=["bench-c"], ready={"bench-c": FAKE_PIN})
+        self.assertTrue(self.mod.pin_has_evidence(q, "bench-c", FAKE_PIN))
+        self.assertEqual(self.mod.workstation_ledger(q)["evidenced"], [("bench-c", FAKE_PIN)])
+        self.assertEqual(self.mod._registered_purpose(q, "bench-c", FAKE_PIN),
+                         ("comparative-development", "explore--coop"))
+        # one partial batch alone is progress: pending supply, never evidence
+        part = _receipts("bench-c", FAKE_PIN, started=COOP, **{"batch-0000": batch})
+        q = self.qs(part, entries=["bench-c"], ready={"bench-c": FAKE_PIN})
+        self.assertFalse(self.mod.pin_has_evidence(q, "bench-c", FAKE_PIN))
+        run, consumed, coop = self.mod.split_supply(q, [("bench-c", FAKE_PIN)])
+        self.assertEqual((run, consumed), ([("bench-c", FAKE_PIN)], []))
+        self.assertEqual(coop[0][2], "yielded")
+        self.assertEqual(self.mod.queue_supply_state(run, coop), "cooperative")
+        # a fresh entry beside it is ordinary supply
+        run2 = run + [("bench-fresh", OTHER_PIN)]
+        self.assertEqual(self.mod.queue_supply_state(run2, coop), "replenished")
+
+    def _pressure(self, state, claims):
+        q = self.qs(entries=[], state=state)
+        return self.mod._workstation_pressure(claims, {}, [], [], None, [], set(), q)
+
+    def test_five_replenishment_cases(self) -> None:
+        def run_claim(i):
+            return {"id": f"run-{i}", "status": "open", "kind": "run", "priority": 2,
+                    "owned_paths": [f"bench/r{i}.sh"], "mechanisms": [], "needs": [], "title": "t"}
+        claims = [run_claim(i) for i in range(3)]
+        starved = self._pressure("starved", claims)  # no runnable work: existing pressure
+        self.assertEqual(len(starved["actionable"]), 3)
+        coop = self._pressure("cooperative", claims)  # pending cooperative only: one short
+        self.assertTrue(coop["active"])
+        self.assertEqual(len(coop["actionable"]), 1)
+        self.assertEqual(len(coop["effective_priority"]), 1)
+        self.assertIn("attract at most one experiment", coop["status_note"])
+        for state in ("replenished", "unknown"):  # fresh supply present / unknown: none
+            p = self._pressure(state, claims)
+            self.assertFalse(p["active"])
+            self.assertEqual(p["effective_priority"], {})
+        claims[0]["status"] = "review"  # one already on its way: attract nothing more
+        busy = self._pressure("cooperative", claims)
+        self.assertEqual(busy["actionable"], [])
+        self.assertFalse(busy["active"])
+
+    def _bundle(self, members):
+        """An evidence commit holding one tarball with `members`; returns (commit, rel)."""
+        import io as _io
+        import tarfile as _tar
+
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        _git(tmp, "init", "-q")
+        buf = _io.BytesIO()
+        with _tar.open(fileobj=buf, mode="w:gz") as tf:
+            for name, text in members.items():
+                data = text.encode()
+                info = _tar.TarInfo(f"run/{name}")
+                info.size = len(data)
+                tf.addfile(info, _io.BytesIO(data))
+        (tmp / "x").mkdir()
+        (tmp / "x" / "run.tar.gz").write_bytes(buf.getvalue())
+        _git(tmp, "add", "-A")
+        _git(tmp, "commit", "-qm", "e")
+        old = self.mod.REPO
+        self.mod.REPO = tmp
+        self.addCleanup(setattr, self.mod, "REPO", old)
+        return _git(tmp, "rev-parse", "HEAD").strip(), "x/run.tar.gz"
+
+    def test_bundle_roles_and_malformed_completeness_fail_closed(self) -> None:
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\ncandidate {FAKE_PIN}\nbase {OTHER_PIN}\n"})
+        info = self.mod._bundle_inspect(ev, rel)
+        self.assertEqual((info["candidates"], info["final"]), ({FAKE_PIN}, None))
+        ev, rel = self._bundle({"commits.txt": f"head {FAKE_PIN}\nbase {FAKE_PIN}\n"})  # A/A
+        self.assertEqual(self.mod._bundle_inspect(ev, rel)["candidates"], {FAKE_PIN})
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": "{broken"})
+        with self.assertRaises(ValueError):
+            self.mod._bundle_inspect(ev, rel)
+        bad = json.dumps({"completeness": "final", "batch": 0, "batches": 3})  # contradictory
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": bad})
+        with self.assertRaises(ValueError):
+            self.mod._bundle_inspect(ev, rel)
+        part = json.dumps({"completeness": "partial", "batch": 0, "batches": 3})
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": part})
+        self.assertIs(self.mod._bundle_inspect(ev, rel)["final"], False)
+
+    def test_receipt_cited_findings_circulate_with_provenance(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "conditions_under_test", REPO_ROOT / "frontier" / "tools" / "research_conditions.py"
+        )
+        cond = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cond)
+        rows, errs = cond.parse_findings(
+            "observation\tworkers 1.08x faster at 20 threads\treceipts/bench-c/20261203T120000Z-aaaaaaaaaaaa/evidence.json\t\n"
+            "observation\tfirst batch leans workers\treceipts/bench-c/20261203T120000Z-aaaaaaaaaaaa/batch-0000.json\t\n"
+            "observation\t12.3 s\t\t\n"
+        )
+        self.assertEqual(errs, [])
+        final, partial, raw = cond.circulating([("explore--coop", "abc:findings.tsv", True, rows)])
+        self.assertIn("physical, receipts of bench-c/20261203T120000Z-aaaaaaaaaaaa", final["standing"])
+        self.assertIn("partial evidence", partial["standing"])
+        self.assertIn("not final", partial["standing"])
+        self.assertTrue(raw["standing"].startswith("conjecture"))  # a bare timing is not promoted
+
+
 class TestWorkstationLedger(unittest.TestCase):
     """The whole-queue exact-pin ledger the pulse barrier reads (pulsed-flux; from #1540)."""
 
@@ -8050,6 +8303,12 @@ class TestResearchInvestigations(unittest.TestCase):
         section = brief.stdout.split("## Research conditions", 1)[1]
         self.assertIn(f"{SPC}--spc-online-construction", section)
         self.assertIn("selective-contraction:online", section)
+        self.assertIn("Expand questions, checkpoint refs and dependencies", section)
+        expanded = self.sb.run_frontier(a, "brief", "--full")
+        self.assertEqual(expanded.returncode, 0, expanded.stderr)
+        expanded_section = expanded.stdout.split("## Research conditions", 1)[1]
+        self.assertIn("selective-contraction:online", expanded_section)
+        self.assertNotIn("Expand questions, checkpoint refs and dependencies", expanded_section)
         takeable = brief.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
         self.assertNotIn(SPC, takeable)
         # check: a programme cannot reserve a domain, and '--' is reserved for investigations.

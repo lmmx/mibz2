@@ -1,0 +1,71 @@
+id = "agent-management-science"
+title = "What Agent Management Science teaches us about autonomous research"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+news_kind = "methodology"
+news = "Empirical findings about agent communication, task-dependent organisation, misleading feedback and exploratory search offer concrete hypotheses for improving the management of autonomous research, with important limits on what transfers to mibz2."
+
+evidence = [
+  "docs/journal/2026-12-03-agent-management-science/README.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/01-foundations-and-empirical-findings.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/02-methodology-and-shepherd.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/03-resources-and-contributions.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/04-case-study-and-assessment.md",
+]
+use = [
+  "frontier/CAPABILITIES.md",
+  "frontier/sensate-backpressure.md",
+  "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
+  "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md",
+]
+
+post = "docs/site/blog/2026-12-04-from-independence-to-encounter.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+
+question = """
+Revised explicit owner commission, 3 December 2026: the article is a critical, evidence-first reading of ASRI's Agent Management Science publication and accompanying experimental repository, asking what the research actually found, which learnings can be applied to mibz2's existing framework, and how findings that do not transfer directly should be interpreted. This supersedes the previous framing about cultivating autonomous research or positioning mibz2 as a contribution to the field. Do not make that framing the narrative destination. The original verbatim response at e548eb8af7d708e07c15b14e509d7ecb31435052, under docs/journal/2026-12-03-agent-management-science/, remains source material, not an obligatory outline; read all four chapters but prune repetition and philosophical digressions. The owner's clarification takes precedence over the earlier commission.
+
+Organise around the actual experiments, in whatever order reads best. For each, explain the experimental design, results in plain language, limitations, relevant existing mibz2 practice, and specific lessons or plausible changes worth testing. Where evidence does not support a change, say so. In particular:
+
+- Groupthink: eight agents on 25 maths problems, with independent, intermittent and constant peer reading. Explain both correct and incorrect pairwise agreement (28.4 to 43.7 percent and 11.3 to 32.9 percent respectively), not team accuracy. One seed, correlated pairs and extra reading turns not controlled. Discuss selective exposure to earlier interpretations, independent first passes from primary evidence, and when communication helps. Shared repository state is communication too; do not imply independence is already proven effective.
+- Contingency: the same ten agents as one group versus two partially separated groups, 18 program reconstruction tasks, 14 versus four wins. This is task-dependent empirical performance, not proof of a universal theorem or that flat or hierarchical structures dominate. Consider when temporary collaboration is appropriate, when work can be made independently investigable by technical abstractions, and the difference between adapting organisation to the task and imposing fixed roles. The article's smaller preliminary bug-repair and story examples may be included concisely if informative, with their limited scope.
+- Superstitious learning: explain in accessible terms that 150 initially winning harness edits from 43 optimisation runs were retested against their parents; only 22 percent retained an advantage of at least one standard error, 71 percent fell within that threshold and 7 percent were worse. Selecting the apparent winners from noisy trials can produce false progress and a misleading baseline for the next edit. This is about testing changes to agent harnesses and organisational mechanisms, not merely decoder benchmarking. Logs were not yet deposited when checked; do not present the threshold as strong statistical significance or the 71 percent as proven ineffective. Discuss comparable repeated swarm trials, confounders, structured feedback, alternative histories, and the cost of changing multiple organisational variables together. The preliminary counterfactual checkout example can illustrate the principle if useful.
+- Mathematical prover: independent exploration, isolated collaborative proving, separate judgement, and revisiting alternative trajectories. Report 35/57/78 percent on 23 problems as reported, note unequal compute and model-judged proof acceptance; do not claim equal-budget superiority or a mandatory lifecycle. Consider retaining alternative hypotheses, temporary collaboration, independent evaluation and distinguishing exploration from convergence without imposing standing roles.
+- The authors' broader caution about autoresearch: finding a configuration that scores well is different from learning why a mechanism works or which results generalise. Discuss experimental design and the limitations of retrospective observation for causality, in the context of actual swarm-framework changes, not generic managerial KPIs.
+
+Assess Shepherd and associated practical resources only where they directly help apply or investigate those findings: replay/fork execution traces could support bounded counterfactual evaluation of management changes; their supervision result is context-specific and not a mandate to introduce permanent supervisors. Explain what would be worth trying, what already exists, what is not applicable, and why. Do not make a tools catalogue. Keep the piece primarily about learning from AMS; no extended account of the project's prior philosophy, no section on the physical workstation (already separately commissioned), no extended discussion of endogenous problem formation, longitudinal ethnography or what AMS could learn from mibz2. Link to prior work briefly where it clarifies a concrete implication. The original response, analytical précis and compressed exposition are preserved unchanged in the journal; they need not dictate the blog's emphasis.
+
+Verify the original AMS publication and results repository, and Shepherd's primary paper if used, including numerical results, definitions, methodological qualifications and concrete repository examples. Distinguish reported findings, interpretations and proposed experiments. Write a readable, substantive account for an outside reader, not a generic summary, process diary or an implementation mandate. Prioritise useful scientific lessons over praise or grand claims about mibz2. Respect the ordinary one-in-progress blog rule and existing publishing procedures. No changes to swarm management, queue, implementation, spending or active R&D, and no new editorial gate.
+"""
+why = """
+The owner wants to learn what AMS actually discovered and which findings could inform the scientific development of the existing swarm-management framework. The article is an evidence-grounded practical interpretation, not an exposition of the owner's project as a contribution to AMS. The original journal response is valuable source material, but its latter digressions are not the desired narrative.
+"""
+stop_test = """
+Verify the primary experiments and their limitations; explain actual findings before interpretations; give concrete, scoped lessons for mibz2 or explain non-transfer; prune unrelated narrative; preserve the source journal; satisfy applicable exact-head site, render, prose and frontier checks and the one-in-progress limit.
+"""
+done_when = """
+One coherent standalone article grounded in the owner's journal discussion is published on master under ordinary publishing authority, with verified references and relevant links. Record its publication in this card and release ordinary ownership. No additional framework implementation is implied.
+"""
+premises = [
+  "docs/journal/2026-12-03-agent-management-science/README.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/01-foundations-and-empirical-findings.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/02-methodology-and-shepherd.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/03-resources-and-contributions.md",
+  "docs/journal/2026-12-03-agent-management-science/first-attempt/04-case-study-and-assessment.md",
+]
+links = [
+  "https://agent-sciences.org/blog/ams/",
+  "https://github.com/agent-sciences/agent-management-science-results",
+  "https://arxiv.org/abs/2605.10913",
+  "frontier/EDITORIAL.md",
+  "frontier/blog/physical-experimentation-and-research-autonomy.toml",
+  "docs/site/blog/2026-12-01-letting-go-4-the-stigmergic-turn.md",
+  "docs/site/blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems.md",
+]
