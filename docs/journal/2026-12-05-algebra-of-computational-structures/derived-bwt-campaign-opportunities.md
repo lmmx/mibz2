@@ -55,32 +55,73 @@ commit `95c74589`). Earlier attempts at the same gap also failed:
 - the clock-first experiment, a decisive scoped obstruction with 0/6 grammars and 0/60 rank-chart
   cells on held-out Wikidata.
 
-Five independent routes stopping at the same place is evidence of a barrier, not of bad luck. The
-likely shape is **one-shot amortisation**. A bzip2 block is inverted once, and any routing
-structure must be built from L and consumed within that single inversion. Building it touches
-every row, as the walk does, so it can win only by making each dependent load cheaper, never by
-doing fewer of them. The derived column makes consumption cheaper but construction dearer.
+These five results are strong evidence, but each concerns its own mechanism. None of them is a
+lower bound on BWT inversion. An earlier version of this update overstated them. It claimed a
+one-shot construction "can only win by making each dependent read cheaper, never by doing fewer
+reads". That conflates total work with dependent-read depth. Touching every row does not mean
+walking every row through a chain of successors: pointer jumping and parallel list ranking touch
+everything with logarithmic depth. Proposition 8 holds only for consecutive successor queries.
+
+What the counts do establish is narrower. The held-out set is the 116 held-out Wikidata blocks,
+104.4 MB of output:
+- **Open's baseline.** Open finishes the decode in 13.53M edges, each one dependent load emitting
+  about 7.7 bytes.
+- **The wavefront constructor.** It spent 13.56M pair moves and 23.57M single-byte spelling steps,
+  about 37M dependent steps, before emitting anything. That is roughly 2.7× Open, in line with the
+  measured 2.46–3.00×.
+- **The top-3-gram constructors.** They ended at 2.99–3.15× Open with construction and emission
+  paid, despite a 3.6–4× faster consumer.
+
+These constructors lost on **total work**, not on depth.
 
 Leads 1–7 below therefore change rank. **No new constructor variant is admissible without first
-answering lead 0.** Lead 1 is unchanged; record the constructors honestly.
+answering lead 0.** Lead 1 is unchanged: record the constructors honestly.
 
-0. **The amortisation barrier (P; Codex, Claude).** State and prove, or refute with a construction,
-   a lower bound in a one-pass model. The decoder receives L as the MTF/RLE2 stream and must output
-   T. Show that building any first-return or derived representation costs at least the
-   dependent-load depth of the walk it replaces, up to a constant that the scanner's existing work
-   does not already pay. Proposition 8 of
-   [compatible cuts and equivariant clocks](compatible-cuts-and-equivariant-clocks-synthesis.md),
-   the locality obstruction of the chain theorem and the Weiner-link floor are partial instances.
-   The proof should also name the escape hatches it leaves open. A clean refutation, a
-   construction that pays for itself, is the only thing that would reopen leads 3–5.
-   The open escape hatches are:
-   - work fused into the Huffman/MTF decode, which is paid anyway;
-   - structure carried across blocks;
-   - parallel reads instead of successor queries.
-0b. **Fusion, priced marginally (C; Claude, Antigravity).** If anything escapes the barrier, it is
-   construction that rides on the scanner's run-length decode. Measure only the *marginal* cost of
-   emitting derived-column run data from the existing RLE2 pass, under a frozen gate against the
-   shipped scanner, before building any consumer.
+0. **The computational barrier, stated precisely (P; Codex, Claude).** This is an investigation,
+   not a presumed impossibility. For any proposed way of turning the block into ordered output,
+   account separately for:
+   - total work;
+   - span (dependent-read depth);
+   - memory traffic;
+   - temporary storage;
+   - output assembly;
+   - marginal upstream cost (Huffman, MTF and RLE2 decoding are paid anyway).
+
+   Baselines:
+   - Open's 13.53M edges on the held-out set.
+   - The shipped four-lane walk already takes its starting rows for free: sixteen marked rows,
+     chosen by order statistics.
+   - It keeps output in pieces instead of stitching it, so per-core memory-level parallelism is
+     currently limited by neither starting rows nor output positions.
+   - Many-block files supply parallelism across cores, so in the multi-block regime work and
+     memory traffic are the quantities that bind. Span matters only for keeping one core's loads
+     overlapped. Establish which quantity binds on the i9 rather than assuming it.
+
+   Prove obstructions where they exist, in models that admit parallel reads and preprocessing. Do
+   not choose a model that excludes the constructions we hope to find. **Pre-screen:** any new
+   acquisition design states its expected work and traffic against Open's edges on paper, before
+   it is implemented.
+
+   Ways around the barrier:
+   1. Fusion with upstream decoding.
+   2. Structure reused across blocks. Any such census must beat an unrelated-block control. The
+      15 November Rauzy-window census
+      ([cross-block](../monodromy/2026-11-15-cross-block.md)) found the previous block no better
+      than one half the file away (median coverage 0.337 against 0.336). It does not close other
+      reuse mechanisms.
+   3. More independent loads in flight per core. Starting points are already free, so first
+      identify what actually limits the lane count.
+   4. **Evaluating the ordered output without materialising the intermediate structure.** Examples:
+      emit each return word while spelling it, then order the fragments; or solve a system of
+      equations over output fragments. This is the original ambition. The construct/evaluate
+      distinction studied in species-calculus is the relevant mathematics.
+
+   Sparse synchronisation certificates (cheap starting rows with their output positions) are the
+   weak form of the clock question. Before pursuing them, say which of the six quantities above
+   they reduce, given that starting rows are already free and output stays in pieces.
+0b. **Fusion, priced marginally (C; Claude, Antigravity).** Price escape 1 before building a
+   consumer: the marginal cost of emitting derived-column run data, or output fragments, from the
+   existing RLE2 pass, under a frozen gate against the shipped scanner.
 
 ## mibz2
 
