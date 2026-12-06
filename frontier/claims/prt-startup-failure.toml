@@ -1,0 +1,17 @@
+id = "prt-startup-failure"
+title = "Stop the blocked pull_request_target trigger from failing every PR head's run requests"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [".github/workflows/frontier.yml"]
+mechanisms = ["frontier-workflow-triggers"]
+needs_louis = ""
+question = """Since 2 December 2026 at about 22:48Z, GitHub blocks `pull_request_target` on public repositories by default. The run annotation reads: "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy." Every frontier.yml pull_request_target run since (hundreds, on every PR head) ends in `startup_failure`, and bench/run_requests.py correctly fails closed on a completed non-passing github-actions suite (2026-11-27 hardening). So no run request on a PR head can activate a ready tag: bench-u9u10-* at 79c87a32 were refused on 5 December for exactly this reason until their lease expired. Remove the dead trigger so new PR heads carry no failing suite, without touching the gate."""
+why = """It is the actual obstacle to unattended queue replenishment through run requests (owner observation, 6 December: workstation suspended after 24 h without runnable work). The mirror job it fed has not started once since 2 December and still runs on push to master, schedule and dispatch. Registered open over the soft open-claim cap because it is the P1 shared-bottleneck repair the owner named."""
+stop_test = """Change only the trigger list of .github/workflows/frontier.yml; run_requests.py's fail-closed gate is unchanged. Verify on the fix PR's own head that no startup_failure suite appears. Heads that already carry the failed suite stay refused by run requests and keep the manual run-signal.yml dispatch under the standing authorisation (OPERATIONS.md). Restoring the trigger instead needs an owner Actions policy change and is not required."""
+done_when = """Merged with green exact-head CI, the PR head shows no pull_request_target startup_failure, and a delta records the cause and the manual-dispatch route for older heads."""
+premises = ["bench/run_requests.py", "frontier/deltas/2026-11-27-harden-run-requests-gates.md"]
+links = ["https://github.com/lmmx/mibz2/actions/runs/47420872286"]
