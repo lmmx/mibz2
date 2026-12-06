@@ -11,4 +11,4 @@ question = "Does porting U10's one-thread advantage into the shipped decoder as 
 draws_on = ["decoder-composition--u10-sequential-attribution@317b8870b5d50ef4a7f2c9ee47bfc3bfba8e797b"]
 checkpoint = "research/u10-one-thread-port"
 base = "3446fede9e3c0dfb313b4e32cc39ddc9d61e1922"
-released = false
+released = true
