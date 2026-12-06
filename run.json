@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fc506fdf3af38adc",
   "custody_deadline": "2026-12-06T17:15:37Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two; no refill or successor. Shared soft preference: move structures / balanced representations of the derived run-coded column or last-column acquisition of return-boundary links/LCP/CST, under permutation-product-discovery; respect #2519 STOP. Peer 2 start initially refused for a limit (incident 2026-12-06T151600Z-2249f5.md); single start request at 15:41Z succeeded. Peer 1 archived after verified completion: #2537 merged c40f43ca (branchless d=1 move structure beats derived_select_rle_u8 warm/cold, narrows but does not close packed-edge gap), hold derived-move-branchless released on origin, unpushed_work false. Peer 2 active on derived-column-move-structure, PR #2552. Native archives=1; verified terminal retirements=0; outstanding custody=1. Custody deadline 2026-12-06T17:15Z.",
+  "reason": "Preference swarm, owner bound two; finished, no refill or successor. Shared soft preference: move structures / balanced representations of the derived run-coded column or last-column acquisition of return-boundary links/LCP/CST, under permutation-product-discovery; #2519 STOP respected. Peer 2 start initially refused for a limit (incident 2026-12-06T151600Z-2249f5.md); its single start request at 15:41Z succeeded. Both peers archived after verified completion with unpushed_work false and holds released on origin: #2537 merged c40f43ca (derived-move-branchless) and #2552 merged f9d31900 (derived-column-move-structure; frozen gap-closing bar FAIL, zero-hop impossibility below one band per anchor). Neither took the last-column return-boundary/LCP acquisition question; it remains open. Native archives=2; verified terminal retirements=0; outstanding custody=0.",
   "requested": 49,
   "started": 2,
   "started_at": "2026-12-06T15:15:37Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T16:01:06Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T16:35:49Z"
 }
