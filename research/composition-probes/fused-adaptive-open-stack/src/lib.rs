@@ -587,6 +587,49 @@ mod tests {
         }
     }
 
+    /// Crafted over-long RUNA runs (2026-12-06 B5 remedy; `data/malformed/craft_runs.py`):
+    /// 30 run symbols after a literal crossing a 64-bit bitmap word (the `span` bound in
+    /// `flush_chunk_direct_avx2`'s cross-word branch), wholly inside one word, and before any
+    /// literal (the lead bound). Shipped decoding refuses each with `RunTooLong`; every arm,
+    /// sequential and 2-thread, and the forced-scalar direct-MTF route must agree. The control
+    /// has the same layout with a run of 3 and wrong CRCs, so it parses and fails only there.
+    #[test]
+    fn crafted_overlong_runs_errorkind_parity_all_arms() {
+        let cases: [(&str, &[u8], bool); 6] = [
+            ("direct_run70", include_bytes!("../data/malformed/direct_run70.bz2"), true),
+            ("direct_run30", include_bytes!("../data/malformed/direct_run30.bz2"), true),
+            ("cross_word", include_bytes!("../data/malformed/run30_cross_word.bz2"), true),
+            ("in_word", include_bytes!("../data/malformed/run30_in_word.bz2"), true),
+            ("lead", include_bytes!("../data/malformed/run30_lead.bz2"), true),
+            ("control", include_bytes!("../data/malformed/control_run3_bad_crc.bz2"), false),
+        ];
+        for (label, bytes, overlong) in cases {
+            let kind = mibz2::decode(bytes).expect_err(label).kind;
+            if overlong {
+                assert_eq!(kind, mibz2::ErrorKind::RunTooLong, "{label}: shipped");
+            } else {
+                assert!(matches!(kind, mibz2::ErrorKind::BlockCrc { .. }), "{label}: {kind:?}");
+            }
+            for &(arm_name, scfg) in REGISTERED_ARMS {
+                let engine = BlockEngine::Stack(scfg);
+                let got_seq = decode_seq(bytes, engine).expect_err(label);
+                assert_eq!(kind, got_seq, "{label}: seq {arm_name}");
+                let got_par =
+                    decode_parallel(bytes, 2, engine, MagicFinder::SafeF4).expect_err(label);
+                assert_eq!(kind, got_par, "{label}: par {arm_name}");
+                if scfg.direct_mtf {
+                    let mut fw = FusedWorker::default();
+                    fw.force_scalar_dm = true;
+                    let (mut out, mut routes) = (Vec::new(), RouteStats::default());
+                    let got = fw.decode_block(bytes, 32, 1, scfg, &mut out, &mut routes);
+                    if overlong {
+                        assert!(got.err() == Some(kind.clone()), "{label}: scalar {arm_name}");
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn malformed_errorkind_parity_all_thirteen_cases() {
         // Every registered arm (final winner `S_DMTF_DW8_U32_L16` included).
