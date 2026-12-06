@@ -5,11 +5,11 @@
   "custodian": "4b714b886b6b3bd2",
   "custody_deadline": "2026-12-06T16:58:24Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference under permutation-product-discovery: structural correspondence/minimality/counterexamples between v4d surviving endpoint-induction bands and derived-column runs over the top-trigram context section with primary-row handling (not Open's last-column section selection), or upstream MTF/Huffman/band supply of the first derived column or in-section cyclic orders without a full LF walk via a new information-preserving construction; coordinate with derived-column-rle-constructor evidence without duplicating it. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:58Z.",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: band/derived-run correspondence over top-trigram context sections and upstream supply of the first derived column without a full LF walk, under permutation-product-discovery. 15:17Z: both peers awaiting CI on their own PRs (#2523 section-slice-projection, #2525 irreducible-chain-derived-runs) with holds still held and own checkpoints armed. Native archives=0; verified terminal retirements=0; outstanding custody=2. Custody deadline 2026-12-06T16:58Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T14:58:24Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T14:59:00Z"
+  "updated_at": "2026-12-06T15:17:59Z"
 }
