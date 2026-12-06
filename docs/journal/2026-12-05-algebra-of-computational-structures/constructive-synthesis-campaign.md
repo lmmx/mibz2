@@ -132,3 +132,12 @@ PR #2295 in review, so it cannot host parallel peers. The programme takes this b
 charter and adds the measured ground for computational claims. In word-algebra,
 species-calculus and knuth-fascicles, use their `synthesise` claims and their
 `construction-discovery` or `explore` programmes, as this brief says.
+
+## Prior-attempt rule (added 21:05, owner-endorsed)
+
+Before calling a construction or benchmark new, search the repository for the operation it
+performs, not only for its new name (`frontier.py evidence TERM`, the journals, the atlas,
+`frontier/dead-ends.tsv`). Cite the closest prior attempt and say what has changed. On 6 December
+the two-byte transfer turned out to be a Rauzy–Veech step from November's Cells work, applied to
+the narrow runs. The goal-specification prompt also repeated the 20 November retrodiction audit
+and the 24 November problem formulation.
