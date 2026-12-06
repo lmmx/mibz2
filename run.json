@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "799bfef76589b73e",
   "custody_deadline": "2026-12-06T23:56:27Z",
   "mode": "swarm",
-  "reason": "23:33Z checkpoint: peer idle; #2616 rebased on master, waiting on its own CI before gated squash merge. unpushed_work false; peer lease live. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~23:39Z; deadline 23:56:27Z.",
+  "reason": "Complete. Preference swarm, bound 1, started 1, refused 0. Native archives=1; verified terminal retirements=0; outstanding custody=0. Peer merged census #2599 (census-chosen cut, held-out verdict earns emitter test) and emitter consumer test #2616 on that cut only (byte-exact; thin budget 7/9 pairs, ~53us/block); both holds released on origin; unpushed_work false; READY TO ARCHIVE. Handoff: i9 replication and builder pricing in idea claim interval-cut-residual-builder. Peer noted master build job failing in docs/scripts/test_check_prose.py independent of this work. Incidents: none. No refill, no further wakeup.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-06T21:56:27Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-06T23:33:41Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-06T23:40:22Z"
 }
