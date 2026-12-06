@@ -7,4 +7,4 @@ expires = "2026-12-06T20:55:25+00:00"
 owned_paths = ["bench/composition-transfer/", ".just/bench.just", "bench/workstation-queue.txt"]
 mechanisms = ["dense-anchor-architecture-crossover"]
 base = "51b02f00fac0a930559a628aa723f0fb63a7dec6"
-released = false
+released = true
