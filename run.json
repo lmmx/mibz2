@@ -1,15 +1,15 @@
 {
-  "archived": 6,
+  "archived": 7,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0fa9b469878d9682",
   "custody_deadline": "2026-12-06T20:20:45Z",
   "mode": "swarm",
-  "reason": "19:31Z check: 2 lead-4 peers remain idle awaiting the rust CI job on #2586 and #2589, holds live; nothing archived. Native archives 6; outstanding custody 2; next wakeup armed. No refill.",
+  "reason": "19:38Z check: lead-4 peer natively archived after verifying #2586 merged (815e4c7e), hold released on origin, unpushed_work false (composition chain/direct 0.9818 vs 0.90 rule: FAIL; first level carries 83% of cost). Remaining 1: second lead-4 arm #2589, running again at new head 7d34898f, hold live. Native archives 7; outstanding custody 1; next wakeup armed. No refill.",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-06T18:20:45Z",
   "state": "launching",
-  "unarchived": 2,
-  "updated_at": "2026-12-06T19:31:47Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-06T19:39:05Z"
 }
