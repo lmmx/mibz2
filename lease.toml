@@ -11,4 +11,4 @@ question = "Does a derived-column decode reproduce libbzip2 output (or its exact
 draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md@617ee6b2dfeacc3ef952c96c6fbe51e64243af76"]
 checkpoint = "research/primary-index-transport-property"
 base = "617ee6b2dfeacc3ef952c96c6fbe51e64243af76"
-released = false
+released = true
