@@ -7,4 +7,4 @@ expires = "2026-12-06T20:34:56+00:00"
 owned_paths = ["frontier/tools/model_pressure.py", "tests/test_model_pressure.py"]
 mechanisms = ["model-staleness-scope"]
 base = "381ee326c1239654f9b5de68fa6c45644a94e398"
-released = false
+released = true
