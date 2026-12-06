@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-derived-wavefront/20261206T182559Z-ee1c8875379c",
+ "ended_at": "2026-12-06T18:28:06Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-derived-wavefront-20261206T182552Z.log",
+ "outcome": "passed",
+ "pin": "ee1c8875379c7429a69cdbd2eb4474914e88ea0d",
+ "recipe": "bench-derived-wavefront",
+ "schema": 1,
+ "started_at": "2026-12-06T18:25:59Z"
+}
