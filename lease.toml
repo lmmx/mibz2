@@ -1,13 +1,13 @@
-id = "permutation-product-discovery--depth-one-storage-pricing"
+id = "permutation-product-discovery--derived-acquisition-by-composition"
 holder = "claude-code"
-instance = "7ca64b72c77de5b5"
-session = "8ef8f29b46db"
-claimed_at = "2026-12-06T18:25:05+00:00"
-expires = "2026-12-07T02:28:33+00:00"
-owned_paths = ["research/permutation-product-probes/depth-one-storage-pricing/"]
-mechanisms = ["depth-one-interval-tree-storage"]
+instance = "291d8ea5a0cd11c4"
+session = "94e7f0fd6de4"
+claimed_at = "2026-12-06T18:24:07+00:00"
+expires = "2026-12-07T02:29:15+00:00"
+owned_paths = ["research/permutation-product-probes/derived-acquisition-by-composition/"]
+mechanisms = ["derived-text-composition-acquisition"]
 programmes = ["permutation-product-discovery"]
-question = "Priced on held-out Wikidata blocks: do depth-one derived columns plus the context interval tree, as a stored representation, beat per-context routing tables in bytes, and what does on-demand reconstruction of a deeper column (depth 2-3) cost against reading a stored routing table?"
+question = "Lead 4: D_v∘D_w = D_{η(v)w}. On held-out Wikidata blocks, what does it cost (byte touches, time, memory) to build the derived text D_w for a frequent short context w from L, and then to derive a deeper context's column inside D_w, against building the deeper column directly from L? Is per-level acquisition cost geometric in derived-text length, so a composition tree acquires deep columns for less than direct construction?"
 base = "ee1c8875379c7429a69cdbd2eb4474914e88ea0d"
 released = false
-checkpoint = "claude/depth-one-storage-pricing"
+checkpoint = "research/derived-acquisition-by-composition"
