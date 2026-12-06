@@ -7,4 +7,4 @@ expires = "2026-12-07T00:23:33+00:00"
 owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml"]
 mechanisms = ["performance-tradeoff-pressure"]
 base = "c1404883379632a077d1e8ecda2af8314863d4f2"
-released = false
+released = true
