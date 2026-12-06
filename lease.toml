@@ -11,4 +11,4 @@ question = "For acquiring the implicit context family's routing layer (the depth
 draws_on = ["frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md@72d51eab1e09833c15f88944542c9595c33b66c2", "frontier/atlas/products/2026-12-06-induction-band-correspondence.md@72d51eab1e09833c15f88944542c9595c33b66c2", "docs/journal/2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md@72d51eab1e09833c15f88944542c9595c33b66c2", "docs/journal/2026-12-05-algebra-of-computational-structures/return-boundaries-and-the-implicit-context-family.md@72d51eab1e09833c15f88944542c9595c33b66c2", "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md@72d51eab1e09833c15f88944542c9595c33b66c2"]
 checkpoint = "research/depth-one-routing-acquisition"
 base = "72d51eab1e09833c15f88944542c9595c33b66c2"
-released = false
+released = true
