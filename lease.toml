@@ -1,0 +1,10 @@
+id = "workstation-queue-idle-diagnostics"
+holder = "claude-code"
+instance = "8751242a34eba1f7"
+session = "154bf16db5d0"
+claimed_at = "2026-12-06T15:51:37+00:00"
+expires = "2026-12-06T23:51:37+00:00"
+owned_paths = ["bench/run-queue.sh", "bench/test_run_queue_multi.py"]
+mechanisms = ["workstation-physical-rd-cadence"]
+base = "11800d67e42aef1eb3e14265c8c4ac7248e2efe5"
+released = false
