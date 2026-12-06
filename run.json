@@ -5,11 +5,11 @@
   "custodian": "13770d4a5ad8aba7",
   "custody_deadline": "2026-12-06T17:44:54Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound two reached; no refill or successor. Shared soft preference: mathematical algorithm discovery for acquiring the implicit context family directly from the BWT (building on #2520, #2521, #2523, #2525; direct boundary-link/CST/LCP construction without full inversion; batched/shared acquisition via irreducible-chain first-hit theorem; distinguishing boundary links from return permutations and emission; respecting STOPs; finite budgets through permutation-product-discovery). Preflight verified on Peer 1 own clone (single worktree, live origin, read-only depart --repo exit 0, warmed Rust 1.99.1 toolchain) before Peer 2 admission. Native archives=0; own-clone physical retirements=0; verified terminal retirements=0; outstanding custody=2; bounded join active; custody deadline 2026-12-06T17:44:54Z.",
+  "reason": "Preference swarm, owner bound two reached; no refill or successor. Peer 1 completed and physically retired after independent custody audit (PR #2561 merged at exact head cf60e0e9701e6b4ec91951c3cd52ae67bac110a2, merge commit fd2b5b9a68b2af726302c400916804c9ac1fb0ce on origin/master; hold permutation-product-discovery--bwt-direct-return-boundaries verified released=true at 808c6f3a826369995041c1740cf56949840b239e on origin; custodian depart --repo exit 0, clean single worktree, zero stashes, no active clone process; clone preserved on disk; individual kill confirmed). Native archives=0; own-clone physical retirements=1; verified terminal retirements=0; outstanding custody=1; bounded join active for Peer 2; custody deadline 2026-12-06T17:44:54Z.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T15:44:54Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-06T15:47:35Z"
+  "updated_at": "2026-12-06T16:31:09Z"
 }
