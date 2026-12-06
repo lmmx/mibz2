@@ -1,0 +1,10 @@
+version = 1
+action = "ready"
+recipe = "bench-u9u10-wiki"
+sha = "79c87a3214edadced5a6e0ce80297e36c86ac48f"
+branch = "bench/u9-u10-transfer"
+claim = "decoder-composition--u9-u10-i9-transfer"
+session = "ce23ed615645"
+pr = 2506
+review = 6201361654
+created = "2026-12-06T15:54:07+00:00"
