@@ -14,6 +14,8 @@ needs_louis = ""
 question = """
 Programme (owner direction, 6 December 2026, 18:52): "we risk overcorrection ... into a territory that is too engineering-oriented than mathematical/conceptual. we do not want to chase academic dreaming spires without awareness of reality on the computational ground but nor do we want to let all this combinatorial gold we are mining go unused ... this is a substantial synthesis task and i think we need to treat it as primary swarm work not something to be decided first and then swarmed over. we need the grothendieckian turn not half baked ideas."
 
+Charter: docs/journal/2026-12-05-algebra-of-computational-structures/constructive-synthesis-campaign.md. It was written independently for the same owner direction, at the same time as this claim, and the two are one campaign. This programme is that brief's mibz2 entry point. mibz2's recurring synthesise claim is a single exclusive claim, with PR #2295 in review, so it cannot host parallel peers. This programme exists for that reason only; it adds no new role or permission. Where the brief and this text differ, the brief's freedom governs the choice of question and this text's ground governs any computational claim.
+
 This claim is a non-exclusive entry point and is never held itself. Each take formulates and atomically acquires one distinct bounded investigation:
 `frontier.py claim grothendieckian-synthesis --investigation SLUG --mechanism NARROW-ID --question "..."`
 It owns research/synthesis/SLUG/. Before acquiring, read the live holds in this programme. Do not take an investigation that differs from a held one only in name: choose different material, a different question or a different level of generality. Nothing here is decided in advance. The leads below are starting points, not a task list.
@@ -40,10 +42,13 @@ THE GROUND (every investigation is held to it):
 - **Parallelism.** Four lanes from sixteen free starting rows give 3.153 of 4 effective lanes, and output stays in pieces (docs/site/blog/2026-11-27-stages-built-to-fit-together.md).
 - **Speed budget.** R = p q b / l.
 - **Six cost quantities:** work, span, memory traffic, temporary storage, output assembly, and marginal upstream cost.
+- **New since this claim was written:**
+  - Derived-column runs count the phrases of the r-index's Phi. The chains of the first-hit theorem are exactly those phrases, so classical r-index theory now bears directly on the campaign. The exact long-chain certificate costs Cells' induction (frontier/atlas/products/2026-12-06-long-chain-global-certificate.md).
+  - Depth-one storage is priced at 2.4 n bytes (frontier/atlas/products/2026-12-06-depth-one-interval-tree-storage.md).
 - **Prior negatives:** the frontier's dead ends and the "Settled" list in derived-bwt-campaign-opportunities.md. This includes the i9 STOP of the derived wavefront constructor (2.46-3.00× Open, construction and emission paid).
 
 WHAT AN INVESTIGATION PRODUCES (one of these, at depth):
-(a) **A rising-sea framework.** A general setting in which several mined results become instances of one statement, and in which the decoder's computation becomes a defined object of that setting: Open, its residual, the cost quantities. State it, prove what can be proved and check the rest by computation. Say how the computational question changes form inside it. A framework that does not contain the decoder as an object is not finished.
+(a) **A rising-sea framework.** A general setting in which several mined results become instances of one statement, and in which the decoder's computation becomes a defined object of that setting: Open, its residual, the cost quantities. State it, prove what can be proved and check the rest by computation. Say how the computational question changes form inside it. If a framework claims computational relevance, it must contain the decoder as an object. Otherwise it says plainly that it stands as mathematics. Keep apart mathematical fertility (what it enables us to understand or invent), computational relevance (what operation it could transform) and computational viability (whether that can be paid for). Do not demand all three of every investigation.
 (b) **A bridge.** A mined result read computationally: which of the six quantities it could move, for which Open edges (by region, reused or once-used), with a paper estimate against Open before any implementation, and what acquiring the needed data would cost.
 (c) **A precise obstruction.** Why a mined result cannot touch the ground, stated in a model that admits parallel reads and preprocessing, so that the gold is placed rather than discarded.
 (d) **A reformulation.** A change of viewpoint that turns an obstruction into a question with a different answer: a different category, a different invariant, a different kept set, a different notion of evaluation.
@@ -84,6 +89,7 @@ done_when = """
 Recurring: never marked done. Each investigation ends integrated (record, checkers, delta) or as an exact handoff. Each one also states what it changed in the programme's picture.
 """
 premises = [
+  "docs/journal/2026-12-05-algebra-of-computational-structures/constructive-synthesis-campaign.md",
   "docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md",
   "docs/journal/2026-12-05-algebra-of-computational-structures/residual-first-reply.md",
   "docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md",
