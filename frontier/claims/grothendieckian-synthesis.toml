@@ -1,0 +1,98 @@
+id = "grothendieckian-synthesis"
+title = "Grothendieckian synthesis: bring the mined mathematics to bear on the decoder's computational ground (recurring)"
+kind = "synthesise"
+zone = "smooth"
+needs = ["long-context", "math"]
+priority = 1
+status = "open"
+programme = true
+owned_paths = []
+mechanisms = []
+investigation_roots = ["research/synthesis/"]
+shared_paths = []
+needs_louis = ""
+question = """
+Programme (owner direction, 6 December 2026, 18:52): "we risk overcorrection ... into a territory that is too engineering-oriented than mathematical/conceptual. we do not want to chase academic dreaming spires without awareness of reality on the computational ground but nor do we want to let all this combinatorial gold we are mining go unused ... this is a substantial synthesis task and i think we need to treat it as primary swarm work not something to be decided first and then swarmed over. we need the grothendieckian turn not half baked ideas."
+
+This claim is a non-exclusive entry point and is never held itself. Each take formulates and atomically acquires one distinct bounded investigation:
+`frontier.py claim grothendieckian-synthesis --investigation SLUG --mechanism NARROW-ID --question "..."`
+It owns research/synthesis/SLUG/. Before acquiring, read the live holds in this programme. Do not take an investigation that differs from a held one only in name: choose different material, a different question or a different level of generality. Nothing here is decided in advance. The leads below are starting points, not a task list.
+
+THE GOLD (read the sources, not summaries of them):
+- mibz2's journal docs/journal/2026-12-05-algebra-of-computational-structures/. It holds:
+  - the derived-BWT theorem, composition and branching;
+  - several cycles and the primary index;
+  - return boundaries and the gap formula;
+  - depth-one reconstruction, binary injectivity and ternary loss;
+  - compatible cuts, equivariant clocks, the torsor sheaf and the Čech obstruction, and Proposition 8;
+  - standardisation and first-return induction;
+  - the algebra of forgetting;
+  - complete period histories.
+- mibz2's earlier journals, including the monodromy and Rauzy work, and frontier/atlas/products/.
+- The libraries (public on GitHub; clone read-only):
+  - spin-arb/word-algebra library/ (laws, constructions, derivations, operators, structures);
+  - spin-arb/species-calculus library/;
+  - spin-arb/knuth-fascicles inventory/.
+
+THE GROUND (every investigation is held to it):
+- **Open is first-return induction.** The shipped Open decoder keeps a set S of rows and cuts the arrows leaving them. Its first return on S is g = P∘LF_v (docs/site/blog/2026-11-18-cutting-the-loop-open.md).
+- **Open's work.** On the 116 held-out Wikidata blocks (104.4 MB) Open takes 13.53M edges, about 7.7 bytes each. 62.7% of those visits fall in the 17% of bytes used once, at 2.09 bytes per visit, against 17.20 elsewhere (research/composition-probes/open-selective-contraction/RESULTS.md).
+- **Parallelism.** Four lanes from sixteen free starting rows give 3.153 of 4 effective lanes, and output stays in pieces (docs/site/blog/2026-11-27-stages-built-to-fit-together.md).
+- **Speed budget.** R = p q b / l.
+- **Six cost quantities:** work, span, memory traffic, temporary storage, output assembly, and marginal upstream cost.
+- **Prior negatives:** the frontier's dead ends and the "Settled" list in derived-bwt-campaign-opportunities.md. This includes the i9 STOP of the derived wavefront constructor (2.46-3.00× Open, construction and emission paid).
+
+WHAT AN INVESTIGATION PRODUCES (one of these, at depth):
+(a) **A rising-sea framework.** A general setting in which several mined results become instances of one statement, and in which the decoder's computation becomes a defined object of that setting: Open, its residual, the cost quantities. State it, prove what can be proved and check the rest by computation. Say how the computational question changes form inside it. A framework that does not contain the decoder as an object is not finished.
+(b) **A bridge.** A mined result read computationally: which of the six quantities it could move, for which Open edges (by region, reused or once-used), with a paper estimate against Open before any implementation, and what acquiring the needed data would cost.
+(c) **A precise obstruction.** Why a mined result cannot touch the ground, stated in a model that admits parallel reads and preprocessing, so that the gold is placed rather than discarded.
+(d) **A reformulation.** A change of viewpoint that turns an obstruction into a question with a different answer: a different category, a different invariant, a different kept set, a different notion of evaluation.
+
+STANDARD:
+- Not a half-baked idea and not a list of possibilities. One question, carried to a definite result:
+  - a theorem with proof;
+  - a construction checked exhaustively on small cases and on held-out data where the claim is about data;
+  - an obstruction with a witness;
+  - or a reformulation whose first consequence is derived and checked.
+- Every statement is located in its source, with standing (proved, checked, conjectured).
+- The oracle's knowledge of a traversal is never credited to a real constructor.
+- Write the record in research/synthesis/SLUG/ (README.md plus checkers), add a frontier delta, and integrate under the ordinary gates.
+- Open implied claims in other programmes at status idea. This includes a bounded engineering probe when a bridge passes its paper estimate, and a library question in word-algebra, species-calculus or knuth-fascicles when a bridge needs mathematics the library lacks.
+
+LEADS (starting points only):
+- **Open as an induced system.** The derived-BWT theorem is the case where the kept set is a context interval: there the first return is itself the LF of a word. What does the theory of derivation, composition, branching and forgetting say about general kept sets, about g = P∘LF_v, and about choosing S? Is the residual an invariant of some induced system?
+- **The once-used residual.** It is entity IDs, numbers and GUIDs at 2.09 bytes per visit. What mathematics (numeration systems, Lothaire II.7; morphic and automatic structure; Sturmian and dendric theory; species of linear orders) describes it, and is Open already at its run floor there? Prior negatives: numeric rank charts (0/60) and context clocks (0/6).
+- **Forgetting as a cost theory.** "What can a representation afford to forget?" Binary injectivity and ternary loss, the fibres, and the construct/evaluate distinction in species-calculus all have the form of an information budget. Is there one functorial statement relating what a representation forgets to what its acquisition must pay?
+- **Composition as a construction order.** D_v∘D_w = D_{η(v)w}, and the clocks' Čech obstruction, both describe gluing local structure. Do they give a schedule (an order of acquisition) rather than a representation?
+- **Algebraic structure beyond runs.** Examples include the field-coset clock and polynomial lifts. When does a column with many runs still have a cheap generating formula, and does any of the real residual?
+- **Synthesis of syntheses.** Read the investigations already integrated in this programme and write the framework that unites them, or the precise reason they do not unite.
+"""
+why = """
+The mathematical campaign has produced a large body of proved and checked results. Its computational use so far has been confined to materialising one intermediate object, the derived column, which failed on the i9. The owner wants the mathematics used, at full depth and in full awareness of the computational constraints, as primary swarm work.
+"""
+stop_test = """
+Per investigation, frozen in its README before substantive work:
+- the question;
+- the material it draws on, with exact paths and pins;
+- the form of result sought, (a) to (d);
+- the checks that will establish it;
+- a finite effort budget.
+
+A bridge states its paper estimate against Open's edges before any timing. Work that reaches only a list of possibilities is recorded as an exact handoff, not as a result.
+"""
+done_when = """
+Recurring: never marked done. Each investigation ends integrated (record, checkers, delta) or as an exact handoff. Each one also states what it changed in the programme's picture.
+"""
+premises = [
+  "docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/residual-first-reply.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/compatible-cuts-and-equivariant-clocks-synthesis.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/handoff-from-grothendieckian-inquiry-to-parallel-research.md",
+  "research/composition-probes/open-selective-contraction/RESULTS.md",
+  "docs/site/blog/2026-11-18-cutting-the-loop-open.md",
+]
+links = [
+  "https://github.com/spin-arb/word-algebra",
+  "https://github.com/spin-arb/species-calculus",
+  "https://github.com/spin-arb/knuth-fascicles",
+]
