@@ -20,6 +20,10 @@ T95 = (0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306,
        2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056,
        2.052, 2.048, 2.045, 2.042)
 SHA = re.compile(r"[0-9a-f]{40}\Z")
+# Performance-input paths that measure the decoder rather than form it. The
+# shared fingerprint keeps them (release candidates are compared with `ab`);
+# the model's oracle screen does not run them, so they alone do not stale it.
+MEASUREMENT_HARNESS = ("examples/ab.rs",)
 
 
 def interval(values):
@@ -107,8 +111,14 @@ def surface_map(tsv):
     return result
 
 
-def snapshot(receipt, current, fingerprint_at):
-    """Distinguish stale/missing characterisation from an unknown observation."""
+def snapshot(receipt, current, fingerprint_at, changed=None):
+    """Distinguish stale/missing characterisation from an unknown observation.
+
+    `changed()` lists the performance-input paths that differ between the
+    receipt's baseline and the current revision. Only a complete, non-empty
+    list made entirely of measurement harness keeps a changed fingerprint
+    current; anything else, including an unavailable list, stays stale.
+    """
     if not current or not isinstance(receipt, dict) or receipt.get("schema") != 1:
         return "unknown", "current performance identity or model record unavailable"
     if receipt.get("state") == "historical":
@@ -121,8 +131,16 @@ def snapshot(receipt, current, fingerprint_at):
     old = fingerprint_at(pin)
     if not old or old != receipt.get("fingerprint"):
         return "unknown", "receipt pin/fingerprint cannot be verified"
-    return ("current", "same performance inputs") if old == current else (
-        "stale", "performance inputs changed since the matrix")
+    if old == current:
+        return "current", "same performance inputs"
+    try:
+        paths = changed() if changed else None
+    except Exception:
+        paths = None
+    if paths and all(p in MEASUREMENT_HARNESS for p in paths):
+        return "current", ("same decoder inputs; only the measurement harness changed ("
+                           + ", ".join(sorted(set(paths))) + ")")
+    return "stale", "performance inputs changed since the matrix"
 
 
 def format_model(f, claims, all_holds, prs, can):
@@ -139,7 +157,12 @@ def format_model(f, claims, all_holds, prs, can):
         def fp(ref):
             return f.performance_input_fingerprint(ref).get("full_sha256")
         receipt = json.loads(read(RECEIPT))
-        state, reason = snapshot(receipt, fp(pin), fp)
+        def changed():
+            base = receipt.get("baseline")
+            rc, names = f.git("diff", "--name-only", base, pin, "--",
+                              *f.PERFORMANCE_INPUT_PATHS)
+            return None if rc else [n for n in names.splitlines() if n.strip()]
+        state, reason = snapshot(receipt, fp(pin), fp, changed)
         out = ["", "## Decoder hybrid model (research direction; not recovery admission)",
                f"- {state.upper()}: {reason}."]
         if state == "unknown":

@@ -1,0 +1,48 @@
+{
+  "all_state_count": 1025,
+  "counts": {
+    "associativity_checks": 18943,
+    "invalid_rejections": 14,
+    "power_checks": 18207,
+    "scalar_checks": 511,
+    "seeded_chunks": 5933,
+    "split_checks": 4097,
+    "state_checks": 1061362,
+    "words": 511
+  },
+  "cpu_seconds": 1.0047544949999998,
+  "failures": 0,
+  "full_byte_fixtures": 1027,
+  "huge_decoded_length": 4835703278458516698824704,
+  "huge_repetitions": 1208925819614629174706176,
+  "max_rss_kib": 12928,
+  "nonsynchronizing_lengths": 100,
+  "seed": 20261202,
+  "sha256": {
+    "check.py": "e2eeb55aadb5c8f94ceb0a867280f56415ec7905b5a471f92fd7663d64e4401a",
+    "summary.py": "446ebe43a5ac200a8b0c87c44774df4cee07df5b3c29cd8fa36e8e96e6009cc7"
+  },
+  "source_commit": "6de2fb001bb33a3f940a7f5f8ef8f69c33fbd39c",
+  "split_example": {
+    "chunk_offsets": [
+      0,
+      3
+    ],
+    "decoded": [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65
+    ],
+    "decoded_length": 6,
+    "encoded": [
+      65,
+      65,
+      65,
+      65,
+      2
+    ]
+  }
+}

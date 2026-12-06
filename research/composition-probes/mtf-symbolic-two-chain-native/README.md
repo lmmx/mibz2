@@ -3,7 +3,7 @@
 **Verdict: SCOPED STOP, twice (v1 and the registered v2 rescue), exact throughout.**
 Investigation `decoder-composition--mtf-symbolic-two-chain-native` (PR #2495). Protocol frozen before
 data in [PROTOCOL.md](PROTOCOL.md) (commit `ca9a44d2f5`); v1 verdict and the v2 amendment
-frozen before v2 code (`f915fc8bb9`). Probe: [`examples/mtf_two_chain_probe.rs`](../../../examples/mtf_two_chain_probe.rs)
+frozen before v2 code (`f915fc8bb9`). Probe: [`src/main.rs`](src/main.rs) (moved from `examples/mtf_two_chain_probe.rs` into the lease; source unchanged)
 (v1 kernel at `f915fc8bb9`, v2 at this record's commit). No `unsafe`, no production change.
 
 ## The mechanism

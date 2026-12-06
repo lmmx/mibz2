@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "cpu_seconds": 10.659416,
+  "wall_seconds": 10.75592030200005,
+  "maxrss_kib": 11648,
+  "implementation_commit": "209ba279d"
+}

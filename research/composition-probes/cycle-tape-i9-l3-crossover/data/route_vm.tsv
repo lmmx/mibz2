@@ -1,0 +1,10 @@
+cte-route arm=cte-s0 open=0 fallback=0 peak_scratch=0 file=wikidata.bz2
+cte-route arm=cte-s0 open=0 fallback=0 peak_scratch=0 file=text.bz2
+cte-route arm=cte-e1w0 open=233 fallback=198 peak_scratch=1200318 file=wikidata.bz2
+cte-route arm=cte-e1w0 open=0 fallback=8 peak_scratch=0 file=text.bz2
+cte-route arm=cte-e2v2w0 open=233 fallback=198 peak_scratch=1720224 file=wikidata.bz2
+cte-route arm=cte-e2v2w0 open=0 fallback=8 peak_scratch=0 file=text.bz2
+cte-route arm=cte-e2v2w1 open=233 fallback=198 peak_scratch=1714336 file=wikidata.bz2
+cte-route arm=cte-e2v2w1 open=0 fallback=8 peak_scratch=0 file=text.bz2
+cte-route arm=cte-e2v2w2 open=233 fallback=198 peak_scratch=1716384 file=wikidata.bz2
+cte-route arm=cte-e2v2w2 open=0 fallback=8 peak_scratch=0 file=text.bz2

@@ -2405,16 +2405,50 @@ def _last_release_tag():
     return tag if rc == 0 and tag else None
 
 
-def _ready_since_release(shas):
-    """Return the subset of `shas` committed no earlier than the last release tag's commit.
+MAX_READY_OBJECT_FETCH = 8
+
+
+def _queue_lines_at(tag):
+    """Stripped non-comment lines of `<tag>:bench/workstation-queue.txt`, or None if unreadable."""
+    rc, body = git("show", f"{tag}:bench/workstation-queue.txt")
+    if rc != 0:
+        return None
+    return {ln.strip() for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("#")}
+
+
+def _commit_times(shas):
+    """{sha: committer epoch} for the locally present commits among `shas`; None if git fails."""
+    if not shas:
+        return {}
+    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
+    if rc != 0:
+        return None
+    return {
+        p[0]: int(p[1])
+        for p in (line.split() for line in out.splitlines())
+        if len(p) == 2 and p[1].isdigit()
+    }
+
+
+def _post_release_ready(cands, fetch=False, needs_fetch=None):
+    """Positions among `cands` [(pos, sha, queue_line)] that count as queued since the last release.
 
     The last-three tail alone drops an entry inserted ahead of one already run
     (incident 2026-11-29T132750Z-423eee); scanning every ready entry instead counts
     19 November entries whose bundles never recorded their tagged commit. The last
-    release tag separates the two. One `git log` call; a SHA missing locally, or no
-    tag at all, is left out, so the bound only ever adds to the tail.
+    release tag separates the two: a locally present ready commit counts when it is
+    dated no earlier than the tag's commit. With no tag nothing is kept, so the bound
+    only ever adds to the tail.
+
+    A ready commit on an unmerged recipe branch is absent from a master-only clone
+    (incident 2026-11-30T175145Z-aedfd9). Such an entry counts when its queue line
+    is not in `<tag>:bench/workstation-queue.txt` (master's own history; no object
+    or network needed). Otherwise, with `fetch`, at most MAX_READY_OBJECT_FETCH
+    absent commits are fetched by exact SHA, never a ref glob, and dated; one still
+    missing, or beyond the bound, is left out. `needs_fetch(pos)` narrows the fetch to
+    entries that could still be runnable (no archived evidence).
     """
-    if not shas:
+    if not cands:
         return set()
     tag = _last_release_tag()
     if not tag:
@@ -2423,14 +2457,28 @@ def _ready_since_release(shas):
     if rc != 0 or not floor.strip().isdigit():
         return set()
     floor = int(floor.strip())
-    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
-    if rc != 0:
+    times = _commit_times([sha for _, sha, _ in cands])
+    if times is None:
         return set()
     keep = set()
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) == 2 and parts[1].isdigit() and int(parts[1]) >= floor:
-            keep.add(parts[0])
+    absent = [(pos, sha, line) for pos, sha, line in cands if sha not in times]
+    if absent:
+        release_lines = _queue_lines_at(tag)
+        if release_lines is not None:
+            keep |= {pos for pos, _, line in absent if line not in release_lines}
+        unresolved = list(
+            dict.fromkeys(
+                sha
+                for pos, sha, _ in absent
+                if pos not in keep and (needs_fetch is None or needs_fetch(pos))
+            )
+        )
+        unresolved = unresolved[:MAX_READY_OBJECT_FETCH]
+        if fetch and unresolved:
+            rc_f, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", *unresolved)
+            if rc_f == 0:
+                times.update(_commit_times(unresolved) or {})
+    keep |= {pos for pos, sha, _ in cands if times.get(sha, -1) >= floor}
     return keep
 
 
@@ -2541,11 +2589,12 @@ def read_workstation_queue_state(fetch=True):
             "held_tags": [],
         }
     held_tags = [recipe for recipe, _ in entries if recipe in ready_tags and recipe in hold_tags]
-    ready_list = [
-        (recipe, branch, ready_tags[recipe])
-        for recipe, branch in entries
+    ready_lines = [
+        (recipe, branch, ready_tags[recipe], line)
+        for recipe, branch, line in entry_lines
         if recipe in ready_tags and recipe not in hold_tags
     ]
+    ready_list = [(recipe, branch, sha) for recipe, branch, sha, _ in ready_lines]
     extra = {
         "entries": entry_lines,
         "ready_tags": ready_tags,
@@ -2578,12 +2627,17 @@ def read_workstation_queue_state(fetch=True):
                 break
         runnable = []
         tail_start = max(0, len(ready_list) - RECENT_QUEUE_TAIL)
-        since_release = _ready_since_release(
-            [sha for _, _, sha in ready_list[: max(0, min(tail_start, watermark))]]
+        post_release = _post_release_ready(
+            [
+                (pos, ready_list[pos][2], ready_lines[pos][3])
+                for pos in range(0, max(0, min(tail_start, watermark)))
+            ],
+            fetch=fetch,
+            needs_fetch=lambda pos: not has_evidence(ready_list[pos][0], ready_list[pos][2]),
         )
         for pos in range(0, max(0, watermark)):
             recipe, _, sha = ready_list[pos]
-            if pos < tail_start and sha not in since_release:
+            if pos < tail_start and pos not in post_release:
                 continue
             if not has_evidence(recipe, sha):
                 runnable.append((recipe, sha))

@@ -1,0 +1,9 @@
+same-counts n=4: max window radius K with differing hit status = -1; witness None
+same-counts n=5: max window radius K with differing hit status = 0; witness ('aa', 0, 'abaab', True, 'abbaa', False)
+same-counts n=6: max window radius K with differing hit status = 1; witness ('b', 2, 'aaabab', False, 'baabaa', True)
+same-counts n=7: max window radius K with differing hit status = 2; witness ('a', 4, 'abbaaba', True, 'babaaba', False)
+same-counts n=8: max window radius K with differing hit status = 3; witness ('a', 5, 'abbaaaba', True, 'babaaaba', False)
+same-counts n=9: max window radius K with differing hit status = 4; witness ('a', 6, 'abbaaaaba', True, 'babaaaaba', False)
+same-counts n=10: max window radius K with differing hit status = 5; witness ('a', 7, 'abbaaaaaba', True, 'babaaaaaba', False)
+same-counts n=11: max window radius K with differing hit status = 6; witness ('a', 8, 'abbaaaaaaba', True, 'babaaaaaaba', False)
+same-counts n=12: max window radius K with differing hit status = 7; witness ('a', 9, 'abbaaaaaaaba', True, 'babaaaaaaaba', False)

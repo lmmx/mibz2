@@ -90,3 +90,56 @@ no decoder or research dependency source changed, and no physical data exists.
 The original registration/smoke remains at 2edce4d8. All protocol, budgets and
 decision rules above are unchanged. This prospective refresh avoids knowingly
 queueing an obsolete telemetry producer.
+
+Pre-physical implementation audit in #2456 tightens enforcement of the unchanged
+900-second measurement cap: every warmup now receives the remaining deadline,
+like every timed call. The old per-warmup 120-second limit could overrun that cap
+near its end. A focused regression test covers remaining-time and expired-time
+behavior. No physical data, retries or decision-rule changes are involved.
+
+## Physical readback (6 December 2026): VOID
+
+The single permitted attempt ran from ready pin `fd3bc244` on the i9-10900K
+(16:45:18–16:57:25Z; full 10-core/20-CPU topology, cgroup v2 quota `unlimited`,
+no throttling). The returned bundle
+`evidence:zero-handover-transfer/20261206T164523Z.tar.gz` (commit `a0891413`)
+matches its recorded SHA-256 `9b6d83e1…4084`. Parity passed and the grid is
+complete: 720 rows, 20 cells × 4 arms × 9 rounds.
+
+**Frozen verdict: VOID.** The A/A gate fails in two secondary cells, `runs/8`
+(orig-b/orig-a median 1.225) and `onebyte/8` (1.056). Both are one-block streams
+decoding in 2–10 ms per repetition, where the original pool still spawns six
+workers and per-call thread start-up jitter (3–12 ms) dominates. Every primary
+A/A cell lies within [0.990, 1.005]. Per the frozen rule the whole attempt is
+invalid; there is no rerun.
+
+`readback.py` applies the frozen analyser unchanged, then describes the rows
+with the A/A gate disabled; `data/i9_readback_fd3bc244.txt` and
+`data/i9_score_fd3bc244.json` hold both. That description is **diagnostic, not
+a verdict and not adoption permission**:
+
+- Against shipped decoding the bounded pool loses primary wall at moderate
+  budgets with tight intervals: Wikidata 1.212× [1.202, 1.222] at 4 threads and
+  1.074× at 8; text 1.356× at 1 and 1.202× at 4. It gains on text only from 8
+  threads (0.91–0.95×). Against its #2391 original it gains at 4 threads
+  (0.68×, mostly the extra worker it is allowed) and loses Wikidata at 10–12
+  (1.11–1.14×).
+- Its memory benefit is real where it was designed: peak RSS 0.79× shipped on
+  Wikidata at 8–12 threads, 0.6–0.7× on the incompressible guards.
+- Its small-stream route (zero workers on `runs` and `onebyte`) makes those
+  guards 2.5–3.7× faster than shipped at 8 threads, because shipped
+  `BzReader::parallel(8)` pays thread start-up on one-block streams (runs 5.7 ms
+  versus 2.3 ms at one thread). Separately, every research arm decodes the
+  `pattern` guard 4.5–6.7× faster than shipped at both 1 and 8 threads (shipped
+  19.5 ms at one thread versus 2.9–3.5 ms); the cause is not established here.
+- At one thread the research sequential path is 0.766× shipped on Wikidata
+  (1.022 s versus 1.311 s), independently replicating #2565's U10 single-thread
+  finding (0.777×) on a different build and attempt.
+
+**Disposition: defer.** A clean rerun of this grid could at most turn VOID into
+REGRESSES, since the primary wall losses against shipped are far outside every
+A/A interval; under §2 a credible primary loss blocks adoption, and the memory
+gain does not buy it back. No rescue of the combined pool is justified. Two
+narrower openings are recorded for ordinary selection, not taken here: a
+sequential route for one-block streams in the shipped parallel reader, and the
+single-thread block path already being ported under #2565.
