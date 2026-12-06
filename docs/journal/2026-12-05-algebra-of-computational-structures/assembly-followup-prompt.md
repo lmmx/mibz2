@@ -1,9 +1,18 @@
 # Follow-up prompt to the assembly response
 
-6 December 2026, 19:58. This prompt was sent to the same ChatGPT Pro chat that wrote the assembly
-response, after [the review](assembly-response-review.md). The first-return prompt
+6 December 2026, 19:58. Claude wrote this follow-up for the same ChatGPT Pro chat that produced the
+assembly response, after [the review](assembly-response-review.md). The first-return prompt
 ([pro-effort-primitives-prompt.md](pro-effort-primitives-prompt.md)) is set aside for now. The
-prompt is preserved verbatim.
+owner asked for a reprompt, and Claude's whole response, including the prompt, is preserved verbatim
+below.
+
+## Owner prompt (19:58)
+
+ok what shall i reprompt with? the first return pro one seems to have failed we wont worry about it now
+
+## Claude response
+
+Send this to the same Pro chat that wrote `assembly.md`, so it keeps all its grounding. It makes it own up to the classical core and generalise the finding beyond the at-most-twice case. It then turns the one real lead into a test you can check: is Open's remaining work exactly the "choice" information? I've also committed the prompt to the journal as `assembly-followup-prompt.md`, so you don't need to ask.
 
 ````text
 Good grounding, honest answer to D. Now go further. Five things, in this order, at the same standard (full proofs, explicit standing, small cases worked, checkers you actually run).
@@ -27,3 +36,10 @@ Good grounding, honest answer to D. Now go further. Five things, in this order, 
 
 Update assembly.md with all of this, then output the complete final assembly.md in one fenced block at the end of your reply. Your sandbox cannot push. I will have it committed from that text, as Louis Maddox with no AI attribution. Then give me a one-screen summary: what was classical, what is new, the answer to 4, and the answer to 5.
 ````
+
+How it's built:
+
+- **Items 1 and 2** stop it overclaiming. Naming the classical core makes it isolate what's actually new. The recounts I gave it make the generalisation testable, including the 3-2-1 split into five families.
+- **Item 3** moves the theorem from single letters to contexts of length k. That's the level a decoder actually works at.
+- **Item 4** is the payoff. Either the residual is irreducible choice information, which explains every STOP and gives a lower bound, or Open is paying for forced steps somewhere, which gives a precise target. Both outcomes are useful.
+- **Publication.** Its sandbox can't push, so the prompt asks it to paste the full `assembly.md` at the end. Send me that text, or the bundle, and I'll commit it.
