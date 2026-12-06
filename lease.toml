@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Disposition of the branch-only ready-pin PR #2506 after the TRANSFERS-SCOPED readback (#2565): close unmerged, preserve branch bench/u9-u10-transfer, pin 79c87a32 and ready tags; no new measurement."
 checkpoint = "bench/u9-u10-transfer"
 base = "0e790333c2f88be3c4b6e444e48f2b931bb65f4d"
-released = false
+released = true
