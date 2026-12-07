@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-oracle-crossing-mreal/20261207T013243Z-d8425ffa7434",
+ "branch": "research/oracle-crossing-mreal",
+ "eta": "2026-12-07T01:42:43Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-mreal-20261207T013235Z.log",
+ "overdue_at": "2026-12-07T01:52:43Z",
+ "overrun_factor": 2,
+ "pin": "d8425ffa74343306cb4b4714a7943aa4b894866b",
+ "recipe": "bench-oracle-crossing-mreal",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T01:32:43Z"
+}
