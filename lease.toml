@@ -10,4 +10,4 @@ programmes = ["permutation-constructor-golf"]
 question = "Lead 0b (derived-BWT campaign): on current master and held-out Wikidata, what is the marginal cost of obtaining run data from the shipped RLE2/MTF pass (runs::front against mtf::mtf), and which part of a derived-column constructor's input (L_D runs) can such fusion supply without traversal? Paper pre-screen against Open's edges plus a local paired timing."
 checkpoint = "claude/project-thread-9mdglq"
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = false
+released = true
