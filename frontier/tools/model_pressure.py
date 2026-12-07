@@ -143,7 +143,8 @@ def snapshot(receipt, current, fingerprint_at, changed=None):
     # A reviewed non-material change (MODEL.md rule 1) carries the measured matrix to one
     # exact later fingerprint. Any further input change, or a malformed or unverifiable
     # entry, leaves the matrix stale.
-    for c in receipt.get("carried") or []:
+    carried = receipt.get("carried")
+    for c in carried if isinstance(carried, list) else []:
         if not isinstance(c, dict):
             continue
         to, fp, review = c.get("commit"), c.get("fingerprint"), c.get("review")

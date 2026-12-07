@@ -86,6 +86,8 @@ class ModelTests(unittest.TestCase):
                     {**carry, "commit": "d"*40}):
             r = {**receipt, "carried": [bad]}
             self.assertEqual(m.snapshot(r, "mid", fps.get)[0], "stale", bad)
+        for shape in (carry, "x", 5, None):
+            self.assertEqual(m.snapshot({**receipt, "carried": shape}, "mid", fps.get)[0], "stale", shape)
         # The carried pin's fingerprint must verify against the record.
         self.assertEqual(m.snapshot(receipt, "mid", {pin: "old", to: "other"}.get)[0], "stale")
 
