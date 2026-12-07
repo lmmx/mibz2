@@ -51,8 +51,12 @@ pub mod stats {
         C[i].fetch_add(v, Relaxed);
     }
     pub(crate) fn hold(blocks: i64, bytes: i64) {
-        let b = HELD[0].fetch_add(blocks as u64, Relaxed).wrapping_add(blocks as u64);
-        let y = HELD[1].fetch_add(bytes as u64, Relaxed).wrapping_add(bytes as u64);
+        let b = HELD[0]
+            .fetch_add(blocks as u64, Relaxed)
+            .wrapping_add(blocks as u64);
+        let y = HELD[1]
+            .fetch_add(bytes as u64, Relaxed)
+            .wrapping_add(bytes as u64);
         C[6].fetch_max(b, Relaxed);
         C[7].fetch_max(y, Relaxed);
     }
