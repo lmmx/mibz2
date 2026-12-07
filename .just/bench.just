@@ -2331,6 +2331,12 @@ bench-oracle-crossing-composition:
 bench-oracle-crossing-nocopy:
     bash research/composition-probes/oracle-crossing-composition/nocopy/physical.sh
 
+# Frozen oracle-crossing real-MTF follow-up (decoder-composition--oracle-crossing-composition): the
+# copy-free supplied-codes arm with MTF/RLE2 real (SCa0) against the same with it ideal (SCMa0)
+# and against SC; how much of the 64.74 ms crossing's headroom real MTF/RLE2 spends.
+bench-oracle-crossing-mreal:
+    bash research/composition-probes/oracle-crossing-composition/mreal/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
