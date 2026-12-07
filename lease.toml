@@ -7,4 +7,4 @@ expires = "2026-12-07T08:38:03+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/editorial_pressure.py", "tests/test_frontier.py", "tests/test_editorial_pressure.py"]
 mechanisms = ["admission-read-latency"]
 base = "f842fa96a5f02583b28dd500013cac532378ccfd"
-released = false
+released = true
