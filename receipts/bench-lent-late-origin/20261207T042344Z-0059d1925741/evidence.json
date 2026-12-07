@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-lent-late-origin/20261207T042344Z-0059d1925741",
+ "bundle": "lent-late-origin/run-20261207T042348Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "8f445adc1572a2a3aa7e2bb9daa17e0cbfe9b17b",
+ "head": "0059d1925741992c8ced5cffef8e862fce80e186",
+ "outcome": "VALID: LENT-ORIGIN-UNRESOLVED (CL/AL 1.0020 [0.9849, 1.0195]; median saved 0.18 ms); AL 80.82 ms (12/12, crosses, margin 3.06 ms), CL 80.64 ms (11/12, crosses, margin 3.24 ms)",
+ "repo": "lmmx/mibz2",
+ "run": "lent-late-origin/run-20261207T042348Z",
+ "schema": 1,
+ "sha256": "92171c1cbf2560f44d9568b6def01ce8309fe7e25c221a4339da3cb97f1952a3",
+ "size": 9162
+}
