@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Can a follow-up PR that declares a claim whose previous PR merged (released lease, terminal for that PR) be integrated via take-review without a fabricated lease, as #2720 on fused-mtf-chunk-entry-soundness needs?"
 checkpoint = "claude/project-thread-rwobwt"
 base = "86147c8b572a03325251773dce6b82e5e0208da7"
-released = false
+released = true
