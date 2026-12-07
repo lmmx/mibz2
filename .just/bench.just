@@ -2374,6 +2374,12 @@ bench-oracle-crossing-pool:
 bench-oracle-crossing-pooltrace:
     bash research/composition-probes/oracle-crossing-composition/pooltrace/physical.sh
 
+# Frozen eight pool workers against nine (decoder-composition--oracle-crossing-composition): the
+# pool in the faithful lending cell with one worker fewer, the delivering thread unchanged; verdict
+# on untraced wall and memory-controller bytes, traced pairs for explanation only.
+bench-oracle-crossing-pool8:
+    bash research/composition-probes/oracle-crossing-composition/pool8/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
