@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-07T23:13:28Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 16 (owner standing authorisation 21:08Z: launch within frontier/swarm.toml limits until 08:00Z 8 Dec, sized to the work); shared preference: recovery and integration first, then decoder research not waiting on the i9. Projects host: one fresh-session scheduled task fired 16 times, then disabled (kept). requested 16, started 16, refused 0. native archives=0; verified terminal retirements=0; outstanding custody=16; custody deadline 23:14Z; no refill",
   "requested": 16,
-  "started": null,
+  "started": 16,
   "started_at": "2026-12-07T21:13:28Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-07T21:13:28Z"
+  "state": "active",
+  "unarchived": 16,
+  "updated_at": "2026-12-07T21:16:53Z"
 }
