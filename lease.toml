@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Independent exact-head review of #2736's take-review gate change (released terminal reservation for a merged different PR does not bind a self-declaring follow-up PR); integrate under exact-head gates if it passes, or close as superseded with a delta if not needed."
 checkpoint = "claude/project-thread-rwobwt"
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = false
+released = true
