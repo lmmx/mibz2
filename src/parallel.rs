@@ -577,10 +577,9 @@ impl StreamDecoder {
             let plan = Plan::for_threads(threads);
             // on the measured i9 alone, at a measured cell (`trimmed`): fewer workers, the
             // window scaled to them, with the kernel the measured arm held, chosen explicitly
-            // (`workers(n, 4n, k, lazy)`): lazy at 8, 7, 6, 5 and 4 workers, where `Plan::lazy`
-            // would give a slot for every letter, and eager at 3, which is what
-            // `planned(Workers(n), ..)` builds below `LAZY_FROM_THREADS`. (The machine is read
-            // only at a cell's thread count and plan.)
+            // (`workers(n, 4n, k, lazy)`): lazy at 8, 7, 6, 5, 4 and 3 workers (3, pinned at 4,
+            // from 0.5.24; eager before), where `Plan::lazy` would give a slot for every
+            // letter. (The machine is read only at a cell's thread count and plan.)
             let cell = if forced {
                 None
             } else {
@@ -3634,8 +3633,8 @@ pub const UNPINNED_LAZY_FROM: usize = 4;
 /// lazy kernel (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, `UNPINNED_AT_SIX`; at 4 from 0.5.8,
 /// `UNPINNED_AT_FOUR`; at 5 and 7 from §76). At 8 and 9, none: the plan's workers are lazy
 /// there, and unpinned, the pinned trim at 8 did not hold (`unpinned_trims`). (The pinned
-/// trim at 4, eager 3/12, did not hold unpinned either: 0.5.8's unpinned cell at 4 keeps the
-/// plan's four workers, on the other kernel)
+/// trim at 4, then eager 3/12, did not hold unpinned either: 0.5.8's unpinned cell at 4 keeps
+/// the plan's four workers, on the other kernel; pinned at 4 is lazy 3/12 from 0.5.24)
 fn unpinned_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
     match threads {
         t if unpinned_trims(t) => {
@@ -3681,7 +3680,9 @@ pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(u
 /// - 6 threads, eager 5/20 over eager 6/24: 0.938 (`TRIMMED_AT_SIX`; `bench-eager-trim`, LOG
 ///   6947274621); from 0.5.7, lazy 5/20 (`OpenCells`) over eager 5/20: 0.9340 [0.9264,
 ///   0.9417] (`bench-recalibrate-057`, recalibrate-057/run-20261119T185157Z);
-/// - 4 threads, eager 3/12 over eager 4/16: 0.959 (`TRIMMED_AT_FOUR`; LOG 6947274621).
+/// - 4 threads, eager 3/12 over eager 4/16: 0.959 (`TRIMMED_AT_FOUR`; LOG 6947274621); from
+///   0.5.24, lazy 3/12 (`OpenCells`) over eager 3/12: 0.7749 [0.7665, 0.7835]
+///   (`bench-recalibrate-0524-a6a`, recalibrate-0524-a6a/run-20261207T054112Z).
 ///
 /// **Unpinned** (`whole_machine`, `unpinned_cell`): from 10 threads asked, lazy 8/32
 /// (`UNPINNED_FROM_TEN`, journal §76: lazy 7/28 took 1.049 [1.002, 1.098] of 8/32's wall);
