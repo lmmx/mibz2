@@ -5,11 +5,11 @@
   "custodian": "da3baff485f0ca44",
   "custody_deadline": "2026-12-07T04:21:00Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: decoder-composition lead 6b. 1 peer started 02:21Z. Native archives=0; verified terminal retirements=0; outstanding custody=1. Deputy to 08:00 London: lead 6a ready tag watched; at most one further owner-requested lead peer.",
+  "reason": "pref swarm, owner bound 1; shared preference: decoder-composition lead 6b. 02:28Z check: peer working (holds decoder-composition--rle1-output-origin, building on research/rle1-output-origin). Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed. Deputy: lead 6a ready tag at registered pin c82a03f2, queue PR #2680 open; no new unheld owner-requested lead.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-07T02:21:00Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-07T02:21:18Z"
+  "updated_at": "2026-12-07T02:28:27Z"
 }
