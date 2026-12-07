@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-release-scaling/20261207T094641Z-a62c6de6e99e",
+ "branch": "master",
+ "eta": "2026-12-07T11:16:41Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 5400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-scaling-20261207T094634Z.log",
+ "overdue_at": "2026-12-07T12:46:41Z",
+ "overrun_factor": 2,
+ "pin": "a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0",
+ "recipe": "bench-release-scaling",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T09:46:41Z"
+}
