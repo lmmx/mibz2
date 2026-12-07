@@ -1,0 +1,13 @@
+id = "decoder-composition--rle1-crc-piece-summary"
+holder = "claude-code"
+instance = "058a2228bf9be23f"
+session = "ed33506d7fab"
+claimed_at = "2026-12-07T00:42:18+00:00"
+expires = "2026-12-07T08:42:18+00:00"
+owned_paths = ["research/composition-probes/rle1-crc-piece-summary/"]
+mechanisms = ["ideal-rle1-summary-delivery"]
+programmes = ["decoder-composition"]
+question = "Lead 7 strand 1: does a piece-summary RLE1/CRC delivery (per block: the oracle-computed CRC plus the RLE1 run-event table in the emitted domain; the consumer expands from the table, skips the run scan and the CRC fold, and writes the same final bytes) expose RLE1/CRC room that the ~200 MiB final-bytes replay hid? Count the delivery's information on Wikidata x4, screen paired on the VM, and register the decisive i9 comparison with DRAM bytes per decode."
+checkpoint = "research/rle1-crc-piece-summary"
+base = "27f7d71dfb18a465d2ab59959313e7170bd6b311"
+released = false
