@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-mtf-rle2-handoff-perpass/20261207T030542Z-cd7b366acd7d",
+ "branch": "research/mtf-rle2-handoff-split",
+ "eta": "2026-12-07T03:17:42Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 720,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-mtf-rle2-handoff-perpass-20261207T030535Z.log",
+ "overdue_at": "2026-12-07T03:29:42Z",
+ "overrun_factor": 2,
+ "pin": "cd7b366acd7dfe881d106d291ce18d505587b8ae",
+ "recipe": "bench-mtf-rle2-handoff-perpass",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T03:05:42Z"
+}
