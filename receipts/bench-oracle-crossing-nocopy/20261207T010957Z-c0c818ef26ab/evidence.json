@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-nocopy/20261207T010957Z-c0c818ef26ab",
+ "bundle": "oracle-crossing-nocopy/run-20261207T011001Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "2faa4453c99bd234a14e55ac1dbf2505dd2d4ee3",
+ "head": "c0c818ef26abda1825932a4ae88216f0450e3599",
+ "outcome": "VALID: COPY-WALL-AND-BYTES (SCMa0/SCMa 0.6896 [0.6420, 0.7407]); CODES-HELP (SCMa0/SCM 0.7121 [0.6951, 0.7296]); SCMa0 CROSSES 83.88 ms; SCM 89.86 ms, SCMa 89.23 ms, SCMa0 64.74 ms",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-nocopy/run-20261207T011001Z",
+ "schema": 1,
+ "sha256": "cf48dc696039756997d9a6f7dd07433026bd836de970a1ee6a57d307ac5c291a",
+ "size": 9111
+}
