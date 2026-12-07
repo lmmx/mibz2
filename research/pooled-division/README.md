@@ -79,7 +79,7 @@ Pins: build on `292ee01a` plus this branch's working tree; Rust 1.99.1; a 4-vCPU
   as many workers as threads it wins at both counts on this VM. None of this prices the i9's
   10 physical cores, its L3 or the shipped pinned plan, which is the claim's question.
 
-**Next:** freeze the C6 registration (`registration.md`) against the shipped arm at the
+**Next:** freeze the C6 registration (below) against the shipped arm at the
 i9's 10T budget, with the guard panel and RSS bars, before any physical data.
 
 ## Registration (frozen before any physical data, 7 December 2026)
@@ -142,3 +142,62 @@ faster). The primary cell is `mibz2-pooled` on Wikidata at 10 threads.
 readback, at most one variant: more rounds in the cell with the widest primary interval, or the
 pool's window (`WINDOW_PER_WORKER`) at 2 or 8, at 10 threads on Wikidata and text. Frozen in this
 file before its data.
+
+## Pre-data review corrections (C6, 7 December 2026)
+
+One independent review by a different agent (not the author) of head `b1803771`: **REVISE**, two
+blocking findings, eight non-blocking. The code was found exact and safe: no unsafe, production
+paths untouched, the window free of deadlock, `--spread` at 10 confirmed to give production's
+pinned lazy 7/28 plan (`spread_list` → `trimmed` → `pinned_one_a_core` → `trim_cell`), 0
+fallbacks and 0 unconsumed candidates on all five registered corpora, and 275/275 identical
+outputs or errors on 55 adversarial files (truncations, bit flips, shifted trailing copies, empty
+and lone-header streams, lied levels, a fake trailing stream). This one targeted correction
+round applies before any physical data; these clauses supersede the Registration above where
+they differ.
+
+**Code (blocking 2, non-blocking 3).** A candidate the chain passes (a magic inside a block's
+payload) no longer keeps its result: `take` drops the results it skips into the capped buffer
+pool, a worker discards a result the chain has passed, and a worker never starts a candidate
+the chain has passed. Skipped work therefore holds no memory past the window. A drop guard halts
+the workers however the chain ends, a panic included. New test `false_candidates_stay_exact`
+injects a false candidate every 97 bits of a real multi-block stream: exact output at 1, 2 and 4
+workers, and production's error on its truncation. `data/vm-check-2.txt`: 360/360 identical
+(the registered corpora, the earlier guards and the reviewer's 55 adversarial files, at 1-10
+threads). `roles.candidate` moves to the corrected source.
+
+**Departures from the claim's stop test, stated (blocking 1).**
+- *Wikidata x1, not x4.* Cooperative `measure` plans pin in-repository corpora by SHA-256 (as
+  A6b's do); the x4 file (47 MB compressed) is not one. At x1 (209.7 MB decoded, about 50 ms a run
+  on the i9) process start, the whole-file read and the finder pass are larger shares of the wall
+  than at x4, so this grid is conservative for the pool's fixed costs, but its verdict is about
+  **Wikidata x1**. The 174.9 ms / 839 MB figures in this record's opening are x4 and are not
+  comparable with this grid. A PASS here makes an x4 confirmation a precondition of the
+  adoption claim it names.
+- *Settle.* The per-run busy gate is restored: `--settle 2` (2 s sampled before each run, as the
+  stop test asks), plus the 60 s settle before each batch. Batches are resized accordingly (below).
+- *RSS calibration.* `docs/notebook/2026-11-28-rss-bound-calibration.md` is the basis of the 1.05
+  RSS bar: under the null, i9 k = 10 Wikidata paired geometric means reach about 1.037.
+- *Finder.* The finder runs as a striped pre-pass on the worker threads; it is not overlapped
+  with decoding, and no overlapped arm is built. Its time is charged inside the pool arms.
+- *Bounded wasted work* is shown by construction and the injected-candidate test, not timed on a
+  crafted corpus; a timed false-magic guard is a precondition of the adoption claim.
+
+**Decision-rule clarifications (non-blocking 4-9).**
+- *Codegen confound:* the `mibz2` arm is production's source compiled in a build that also
+  contains the pool's callers, so its inlining may differ from shipped v0.5.23. It is the matched
+  in-executable control, not a measurement of the released binary.
+- *Guards:* in addition to the interval clause, **no guard cell at 10 has a point above 1.03**
+  (`mibz2-pooled / mibz2`). Guard RSS ratios at 10 are reported, and one above 1.15 is flagged.
+- *RSS statistic:* the median over rounds of the per-round paired ratio `rss_kb(arm) /
+  rss_kb(mibz2)`.
+- *No A/A arm:* both arms run in one executable and process shape, so the cross-executable
+  shift A6b's A/A guarded against does not arise; the paired interval carries the noise.
+- *Plan identity:* each run at 10 must record a `cpus` set of ten CPUs on ten distinct cores;
+  otherwise the cell is flagged as mis-planned and not judged.
+- *Fallback:* the chain's path is deterministic per input and was checked at this pin to take no
+  fallback on any registered corpus; a timed run that fell back would show the shipped decoder's
+  CPU signature added to the pool's, and a cell whose pool CPU exceeds `mibz2`'s by more than
+  half is VOID.
+- *Batch sizing:* 315 runs a batch (5 files x 3 threads x 3 arms x 7 rounds); with the 2 s gate,
+  the 100 ms prespin and about 0.1-0.4 s a run, about 13-15 minutes. `batch_seconds` 1500,
+  `budget_seconds` 3000 (within the 3600 s investigation budget).
