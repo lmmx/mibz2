@@ -137,6 +137,7 @@ static PREFIX_MOVED: AtomicU64 = AtomicU64::new(0);
 static LITERAL_MOVED: AtomicU64 = AtomicU64::new(0);
 static NORMALIZED: AtomicU64 = AtomicU64::new(0);
 static OFFSET_DELIVERED: AtomicU64 = AtomicU64::new(0);
+static OFFSET_LENT: AtomicU64 = AtomicU64::new(0);
 
 /// Counters since the last call (and reset)
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -162,6 +163,8 @@ pub struct Stats {
     pub normalized: u64,
     /// blocks delivered to the reader with a nonzero start
     pub offset_delivered: u64,
+    /// (lead 9) blocks lent whole by `read_block_at` with a nonzero start (no copy)
+    pub offset_lent: u64,
 }
 
 pub fn take_stats() -> Stats {
@@ -176,6 +179,7 @@ pub fn take_stats() -> Stats {
         literal_moved: LITERAL_MOVED.swap(0, Ordering::SeqCst),
         normalized: NORMALIZED.swap(0, Ordering::SeqCst),
         offset_delivered: OFFSET_DELIVERED.swap(0, Ordering::SeqCst),
+        offset_lent: OFFSET_LENT.swap(0, Ordering::SeqCst),
     }
 }
 
@@ -207,6 +211,9 @@ pub(crate) fn count_normalized() {
 }
 pub(crate) fn count_offset_delivered() {
     OFFSET_DELIVERED.fetch_add(1, Ordering::Relaxed);
+}
+pub(crate) fn count_offset_lent() {
+    OFFSET_LENT.fetch_add(1, Ordering::Relaxed);
 }
 
 #[cfg(test)]

@@ -562,6 +562,10 @@ struct Reader {
     at: usize,
     failed: Option<Error>,
     done: bool,
+    /// (research only, lead 9) where `cur`'s output begins (`at` until a `read` moves it): a
+    /// late-origin block that nothing has read yet is lent from here by `read_block_at`
+    #[cfg(feature = "ideal-crossing")]
+    start: usize,
 }
 
 impl StreamDecoder {
@@ -1006,6 +1010,78 @@ impl StreamDecoder {
     /// After a `read` that took part of a block, the rest of that block comes first.
     #[doc(hidden)]
     pub fn read_block(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
+        #[cfg(feature = "ideal-crossing")]
+        {
+            // (research only, lead 9) a caller of the whole Vec: a late-origin block is
+            // normalised to byte zero here, by a copy (counted)
+            match self.read_block_at(spent)? {
+                Some((mut v, start)) => {
+                    if start > 0 {
+                        crate::ideal::origin::count_normalized();
+                        v.copy_within(start.., 0);
+                        v.truncate(v.len() - start);
+                    }
+                    Ok(Some(v))
+                }
+                None => Ok(None),
+            }
+        }
+        #[cfg(not(feature = "ideal-crossing"))]
+        {
+            self.read_block_inner(spent)
+        }
+    }
+
+    /// (research only, lead 9) `read_block`, but a late-origin block (lead 6b) that no `read`
+    /// has touched is lent whole with the index of its first decoded byte, not normalised: the
+    /// output is `v[start..]`. A block a `read` took part of comes back as its rest, at 0.
+    #[cfg(feature = "ideal-crossing")]
+    #[doc(hidden)]
+    pub fn read_block_at(&self, spent: Vec<u8>) -> Result<Option<(Vec<u8>, usize)>, Error> {
+        let mut r = self.reader.lock().unwrap_or_else(|e| e.into_inner());
+        self.check_cancelled(&mut r);
+        #[cfg(feature = "ideal-delivery")]
+        {
+            let mode = crate::ideal::delivery::mode();
+            if mode != crate::ideal::delivery::Mode::Real {
+                self.recycle(spent);
+                self.discard_all(&mut r, mode)?;
+                return Ok(None);
+            }
+        }
+        let mut spent = Some(spent);
+        loop {
+            if let Some(e) = &r.failed {
+                return Err(e.clone());
+            }
+            if r.at < r.cur.len() {
+                let (v, start) = if r.at == r.start {
+                    let start = r.start;
+                    r.start = 0;
+                    r.at = 0;
+                    if start > 0 {
+                        crate::ideal::origin::count_offset_lent();
+                    }
+                    (std::mem::take(&mut r.cur), start)
+                } else {
+                    let rest = r.cur[r.at..].to_vec();
+                    r.at = r.cur.len();
+                    (rest, 0)
+                };
+                if let Some(b) = spent.take() {
+                    self.recycle(b);
+                }
+                return Ok(Some((v, start)));
+            }
+            if r.done {
+                return Ok(None);
+            }
+            self.advance(&mut r, spent.take().unwrap_or_default());
+        }
+    }
+
+    #[cfg(not(feature = "ideal-crossing"))]
+    fn read_block_inner(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
         let mut r = self.reader.lock().unwrap_or_else(|e| e.into_inner());
         self.check_cancelled(&mut r);
         #[cfg(feature = "ideal-delivery")]
@@ -1026,8 +1102,6 @@ impl StreamDecoder {
                 let v = if r.at == 0 {
                     std::mem::take(&mut r.cur)
                 } else {
-                    #[cfg(feature = "ideal-crossing")]
-                    crate::ideal::origin::count_normalized();
                     let rest = r.cur[r.at..].to_vec();
                     r.at = r.cur.len();
                     rest
@@ -1100,6 +1174,10 @@ impl StreamDecoder {
             self.shared.push_free_out(&mut st, spent);
         }
         r.at = 0;
+        #[cfg(feature = "ideal-crossing")]
+        {
+            r.start = 0;
+        }
         mark!(ReadWait);
         loop {
             if st.cancelled {
@@ -1132,6 +1210,10 @@ impl StreamDecoder {
                         // (lead 6b: the reserve before a late-origin block's first byte is not
                         // output; `read` copies from here, `read_block` copies the rest out)
                         r.at = start;
+                        #[cfg(feature = "ideal-crossing")]
+                        {
+                            r.start = start;
+                        }
                         #[cfg(feature = "ideal-crossing")]
                         if start > 0 {
                             crate::ideal::origin::count_offset_delivered();

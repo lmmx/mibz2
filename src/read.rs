@@ -382,6 +382,18 @@ impl<R: Read> BufRead for BzReader<R> {
                 if p.at >= p.cur.len() {
                     let spent = std::mem::take(&mut p.cur);
                     p.at = 0;
+                    // (research only, lead 9) a late-origin block is lent from its first
+                    // decoded byte, not normalised: `p.at` begins there
+                    #[cfg(feature = "ideal-crossing")]
+                    match p.dec.read_block_at(spent) {
+                        Ok(Some((v, start))) => {
+                            p.cur = v;
+                            p.at = start;
+                        }
+                        Ok(None) => {}
+                        Err(e) => return Err(p.error(e)),
+                    }
+                    #[cfg(not(feature = "ideal-crossing"))]
                     match p.dec.read_block(spent) {
                         Ok(Some(v)) => p.cur = v,
                         Ok(None) => {}

@@ -2344,6 +2344,13 @@ bench-oracle-crossing-mreal:
 bench-rle1-output-origin:
     bash research/composition-probes/rle1-output-origin/physical.sh
 
+# Frozen lead 9 test (decoder-composition--lent-late-origin; diagnostic only, no adoption): in
+# the lent copy-free supplied-codes cell with real MTF/RLE2 (SCa0L), the existing zero-origin RLE1
+# finish (AL) against lead 6b's late origin lent from its start (CL); wall, memory-controller
+# reads and writes, peak resident set.
+bench-lent-late-origin:
+    bash research/composition-probes/lent-late-origin/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
