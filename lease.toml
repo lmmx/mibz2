@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Disposition of the finished oracle-crossing 2x2 (PR #2611): land its frozen registration and readback on master as records, preserving its research code at its branch pin, and close the open PR's lineage."
 checkpoint = "research/oracle-crossing-2x2"
 base = "b76ec2beaa98149bc630c12caa7b7471073e038f"
-released = false
+released = true
