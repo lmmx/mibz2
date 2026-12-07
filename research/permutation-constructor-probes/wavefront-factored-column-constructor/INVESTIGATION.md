@@ -161,3 +161,32 @@ does not enter G1/G2 or the verdict, which remain on `wf1` as registered.
 - **Readback continuation:**
   `permutation-constructor-golf--wavefront-factored-column-constructor--read-physical`, pinned to
   `evidence:bench-wavefront-column@b10d680b9717a4b3029be413817c7bc9f890c7c1`.
+
+## 8. Attempt 1 at `b10d680b`: harness crash before data, and its repair
+
+- **Queued** by #2634 (merged `02eb5815`) after the investigation was re-acquired from its expired
+  hold. The runner started it at 00:42:48Z on 7 December and it ended at 00:43:18Z with exit 1.
+- **Bundle:** `evidence` commit `172fdfb80034af58b65b3bf08e0b255b1f7cc6f0`,
+  `wavefront-column-runs/run-20261207T004252Z.tar.gz`, SHA-256
+  `953ef289a94ea4e5b2ddc8fdc268c4a3da126d8a02d26c0dbb633f65f10a7da9` (verified). Outcome
+  `INCOMPLETE (exit 1)`.
+- **Cause:** `physical.py` passes `results/corpus` to `bench/text_knee.materialize_wikidata` without
+  creating it. That function creates the directory only on its fetch path. On the i9,
+  `corpora/wikidata.bz2` is present, so it went straight to writing the x4 wall input and raised
+  `FileNotFoundError`. Every other caller creates the directory first. The container development
+  runs never took this path.
+- **Nothing was measured.** The crash came after the machine check and the `windows` build, before
+  the corpus hash, the binary builds, the exactness gate and any timing. No arm ran, so there is no
+  cell to judge and nothing to discard.
+- **Repair:** one line, `(res / "corpus").mkdir()` before the call. Registration, arms, repeats,
+  regimes, validity rule, G1/G2 and the verdict mapping are unchanged. The registered allowance of
+  one attempt plus one retry concerns valid cells from a run that measured. This attempt measured
+  nothing, so the repaired recipe runs as the registered attempt and keeps the registered retry.
+- **Dry run of the repaired harness** on this container takes the i9's code path: base corpus
+  pre-placed in `corpora/`, and only `check_machine` and `check_baseline_env` stubbed. Result below.
+  - The dry run completed end to end on the 4-vCPU container: corpus SHA-256, both builds,
+    exactness `exact=233 declined=0` on baseline and native, all four `benchwf` cells and
+    `score()`.
+  - Its timings are diagnostic only and decide nothing. Scorer output: SCOPED with 2/4 valid
+    cells; `wf1/v4d` 0.87 baseline WARM and 0.79 native EVICT64, 7/7 paired; `wf1/Open` 2.0–2.4.
+  - The decisive verdict remains the i9's, at the new ready pin (this commit).

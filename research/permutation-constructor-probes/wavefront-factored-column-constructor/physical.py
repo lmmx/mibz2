@@ -136,6 +136,7 @@ def main() -> None:
         "cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || true")]
     (res / "environment.txt").write_text("\n".join(env_lines) + "\n")
     run(["cargo", "build", "--release", "--example", "windows"], res / "build-windows.log")
+    (res / "corpus").mkdir()  # materialize_wikidata creates it only when it must fetch the corpus
     wd = materialize_wikidata(res / "corpus", ROOT, ROOT / "target/release/examples/windows")
     corpus = Path(wd["base_path"])
     if sha256_file(corpus) != CORPUS_SHA256:
