@@ -1,0 +1,24 @@
+== wikidata.bz2 T=1
+base     wall med  594.99 ms  ratio/base med 1.000 [1.000,1.000]  nvcsw     1  cpu  584.8 ms  maxrss 27.2 MiB
+h1660    wall med  578.84 ms  ratio/base med 1.054 [0.948,1.177]  nvcsw     1  cpu  577.2 ms  maxrss 21.0 MiB
+h1660p   wall med  620.93 ms  ratio/base med 1.047 [0.888,1.140]  nvcsw     1  cpu  586.7 ms  maxrss 21.1 MiB
+== wikidata.bz2 T=4
+base     wall med  224.79 ms  ratio/base med 1.000 [1.000,1.000]  nvcsw   346  cpu  772.8 ms  maxrss 80.4 MiB
+h1660    wall med  216.17 ms  ratio/base med 0.980 [0.919,1.060]  nvcsw   355  cpu  779.7 ms  maxrss 75.3 MiB
+h1660p   wall med  218.13 ms  ratio/base med 0.965 [0.933,1.093]  nvcsw   337  cpu  766.7 ms  maxrss 75.3 MiB
+== wikidata.bz2 T=8
+base     wall med  205.41 ms  ratio/base med 1.000 [1.000,1.000]  nvcsw   449  cpu  661.9 ms  maxrss 52.1 MiB
+h1660    wall med  203.07 ms  ratio/base med 0.998 [0.945,1.075]  nvcsw   396  cpu  670.3 ms  maxrss 42.8 MiB
+h1660p   wall med  205.23 ms  ratio/base med 1.018 [0.954,1.103]  nvcsw   341  cpu  680.7 ms  maxrss 52.2 MiB
+== text.bz2 T=4
+base     wall med   83.51 ms  ratio/base med 1.000 [1.000,1.000]  nvcsw    52  cpu  267.8 ms  maxrss 69.7 MiB
+h1660    wall med   84.12 ms  ratio/base med 0.986 [0.865,1.067]  nvcsw   120  cpu  250.9 ms  maxrss 54.3 MiB
+h1660p   wall med   83.62 ms  ratio/base med 1.001 [0.904,1.123]  nvcsw    59  cpu  267.8 ms  maxrss 69.7 MiB
+== pattern.bz2 T=4
+base     wall med   48.73 ms  ratio/base med 1.000 [1.000,1.000]  nvcsw    70  cpu  136.4 ms  maxrss 39.6 MiB
+h1660    wall med   47.93 ms  ratio/base med 0.978 [0.887,1.032]  nvcsw   146  cpu  140.0 ms  maxrss 39.1 MiB
+h1660p   wall med   47.77 ms  ratio/base med 0.973 [0.788,1.030]  nvcsw    80  cpu  132.9 ms  maxrss 38.5 MiB
+== pattern.bz2 T=8
+base     wall med   61.34 ms  ratio/base med 1.000 [1.000,1.000]  nvcsw    95  cpu  183.3 ms  maxrss 72.0 MiB
+h1660    wall med   62.45 ms  ratio/base med 1.042 [0.929,1.148]  nvcsw   190  cpu  189.2 ms  maxrss 71.6 MiB
+h1660p   wall med   65.02 ms  ratio/base med 1.017 [0.960,1.192]  nvcsw   126  cpu  182.8 ms  maxrss 72.2 MiB
