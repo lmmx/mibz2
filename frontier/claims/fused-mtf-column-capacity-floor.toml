@@ -1,0 +1,46 @@
+id = "fused-mtf-column-capacity-floor"
+title = "Saturate the fused-scan-mtf AVX2 column flushes' ll capacity floor against a wrapping max_len"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "review"
+pr = 2720
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/column_capacity_floor.rs",
+]
+mechanisms = ["fused-mtf-column-ll-capacity-floor"]
+needs_louis = ""
+question = """
+The safe `ChunkSink::begin_block` of `V1RunsSink` and `V2MaximalSink`
+(research/fused-scan-mtf/src/fused_mtf.rs) accepts any `max_len`. Both AVX2 column flushes secure
+their unchecked `ll` writes with `ensure_capacity(ll, max_len + 16)`, which wraps for
+`max_len > usize::MAX - 16`; the `cur + total > max_len` bound then admits writes far past the
+allocation from all-safe code (reported in #2720 after an adversarial pass over #2643's head).
+Make the floor fail-stop before any write (RULES B5). Registered separately because
+fused-mtf-chunk-entry-soundness is done (#2643 merged as 86147c8b, its hold released with that
+terminal), so its follow-up has no acquisition path under that id.
+"""
+why = """
+Memory safety is non-negotiable even in research code: composition probes delegate to these sinks,
+and measurements taken through an unsound safe API are not trustworthy evidence.
+"""
+stop_test = """
+(1) An all-safe regression test with `max_len` near `usize::MAX` dies (SIGSEGV) on the unrepaired
+code and passes after; (2) in-range column decoding is unchanged; (3) clippy and the crate's tests
+pass; (4) a written safety argument is on the PR and B5 adversarial review by a non-implementing
+participant is recorded at the exact head.
+"""
+done_when = """
+The repair is integrated after B5 review, or handed off at an exact head awaiting that review.
+"""
+premises = [
+  "docs/team/RULES.md",
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2720",
+  "frontier/claims/fused-mtf-chunk-entry-soundness.toml",
+  "frontier/claims/research-ll-reserve-overflow.toml",
+]
