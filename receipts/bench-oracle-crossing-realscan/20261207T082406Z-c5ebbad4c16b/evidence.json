@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-realscan/20261207T082406Z-c5ebbad4c16b",
+ "bundle": "oracle-crossing-realscan/run-20261207T082411Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "5646806638ccb1c09e5823e9a95cf5356856964e",
+ "head": "c5ebbad4c16b51d80f6075e0f75cb38e71a1d2f8",
+ "outcome": "VALID: SCAN-COSTS (Ca0nL/SCa0nL 1.8956 [1.8680, 1.9235], median cost 71.35 ms); real scanning Ca0nL 149.87 ms (0/12, does not cross, margin -65.99 ms); control SCa0nL 78.52 ms (11/12, replicates the crossing)",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-realscan/run-20261207T082411Z",
+ "schema": 1,
+ "sha256": "c5875361cbdb659d4a6f304d86e7c0777e65f8957d2b44e9e5bae696316ceb56",
+ "size": 7552
+}
