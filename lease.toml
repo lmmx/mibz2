@@ -1,0 +1,10 @@
+id = "fused-mtf-chunk-entry-soundness"
+holder = "claude-code"
+instance = "92d371260db45dcb"
+session = "fbfc2275b70d"
+claimed_at = "2026-12-07T00:40:13+00:00"
+expires = "2026-12-07T03:40:13+00:00"
+owned_paths = ["research/fused-scan-mtf/src/fused_mtf.rs", "research/fused-scan-mtf/tests/chunk_entry_soundness.rs"]
+mechanisms = ["fused-mtf-chunk-entry-preconditions"]
+base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
+released = false
