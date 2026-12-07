@@ -140,10 +140,15 @@ unsafe fn mtf_second_avx2(
     }
 }
 
-/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the 64B-aligned L1d chunk (`len <= 4160`).
+/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the L1d chunk (`len <= 4160`).
+///
+/// The loads are unaligned (`loadu`); on the decoder's own 64-byte-aligned `AlignedChunk` they
+/// issue the same access.
 ///
 /// # Safety
-/// Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+/// Caller guarantees AVX2 and the chunk-entry contract checked by
+/// [`fused_scan_mtf::fused_mtf::chunk_entry_in_contract`]: `len <= CHUNK_LEN - 64`, patches
+/// strictly increasing and every one `< len`.
 #[cfg(target_arch = "x86_64")]
 #[inline(always)]
 unsafe fn prescan_u8_avx2(
@@ -162,12 +167,13 @@ unsafe fn prescan_u8_avx2(
 
     let mut wi = 0usize;
     while wi < n_words {
-        // SAFETY: `wi < ceil(len/64)` and `len <= CHUNK_LEN - 64`, so `wi * 64 + 64 <= CHUNK_LEN`,
-        // and `chunk` is 64B-aligned (`AlignedChunk`).
+        // SAFETY: `wi < ceil(len/64)` and `len <= CHUNK_LEN - 64`, so `wi * 64 + 64 <= CHUNK_LEN`;
+        // `loadu` has no alignment requirement (`&[u8; CHUNK_LEN]` carries only 1-byte alignment,
+        // and a safe caller may pass a chunk at any address; incident 2026-12-06T224500Z-b5f53a).
         let (l64, o64) = unsafe {
             let p = ptr.add(wi * 64);
-            let x0 = _mm256_load_si256(p as *const __m256i);
-            let x1 = _mm256_load_si256(p.add(32) as *const __m256i);
+            let x0 = _mm256_loadu_si256(p as *const __m256i);
+            let x1 = _mm256_loadu_si256(p.add(32) as *const __m256i);
             let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_and_si256(x0, v_not1), v0))
                 as u32 as u64;
             let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_and_si256(x1, v_not1), v0))
@@ -472,7 +478,11 @@ impl DirectMtfScratch {
         self.mtf.carry_bits = 0;
 
         // The unchecked `ll` writes below are bounded by `max_len`; they need this absolute floor.
-        fused_scan_mtf::ensure_capacity(&mut self.ll, max_len + 16);
+        // `max_len` comes from the safe `begin_block`, so the floor saturates: an unchecked
+        // `max_len + 16` wraps for `max_len > usize::MAX - 16` to a tiny floor, and the
+        // `ll_len + add > max_len` bound then admits writes far past the allocation.
+        // Saturated, `ensure_capacity` panics (capacity overflow) before any write.
+        fused_scan_mtf::ensure_capacity(&mut self.ll, max_len.saturating_add(16));
 
         let ll_vec = &mut self.ll;
         let counts = &mut self.counts;
@@ -1278,6 +1288,12 @@ impl ChunkSink for DirectOpenLfSink<'_> {
         patches: &[u16],
         is_final: bool,
     ) -> Result<(), ErrorKind> {
+        // Every unchecked path below (the AVX2 prescan and the raw-pointer flushes) relies on the
+        // chunk-entry contract; the safe entry enforces it (RULES B5, as #2643 for fused-scan-mtf).
+        assert!(
+            fused_scan_mtf::fused_mtf::chunk_entry_in_contract(len, patches),
+            "flush_chunk: len {len} or patches outside the chunk contract"
+        );
         match self.mode {
             DirectLfMode::ColumnDirect | DirectLfMode::ColumnChimeric => {
                 if self.force_scalar {
@@ -1773,6 +1789,12 @@ impl ChunkSink for DirectSlot4Sink<'_> {
         patches: &[u16],
         is_final: bool,
     ) -> Result<(), ErrorKind> {
+        // Every unchecked path below (the AVX2 prescan and the raw-pointer flushes) relies on the
+        // chunk-entry contract; the safe entry enforces it (RULES B5, as #2643 for fused-scan-mtf).
+        assert!(
+            fused_scan_mtf::fused_mtf::chunk_entry_in_contract(len, patches),
+            "flush_chunk: len {len} or patches outside the chunk contract"
+        );
         match self.mode {
             DirectSlot4Mode::ColumnDirect => {
                 self.scratch
@@ -1796,5 +1818,123 @@ impl ChunkSink for DirectSlot4Sink<'_> {
                 Ok(())
             }
         }
+    }
+}
+
+/// Regression for the AVX2 column flush's `ll` capacity floor (decoder-composition--probe-ll-capacity-floor-wrap).
+///
+/// `ChunkSink::begin_block` is safe and takes any `max_len`; a `max_len` above 900 000 routes the
+/// block to `ColumnDirect`. The AVX2 column flush bounds its unchecked `ll` writes by `max_len` and
+/// secured capacity with `ensure_capacity(ll, max_len + 16)`, which wraps for
+/// `max_len > usize::MAX - 16`. All-safe code. The repaired floor saturates, so the reservation
+/// fails loudly (capacity overflow) before any write. A panic, or any result whose `ll` stays within
+/// its allocation, passes.
+#[cfg(test)]
+mod column_capacity_floor {
+    use super::*;
+    use crate::open_core::OpenLfKernel;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+
+    fn identity() -> [u8; 256] {
+        std::array::from_fn(|i| i as u8)
+    }
+
+    /// A literal, 20 RUNB symbols (a run of 2 * (2^20 - 1) rows), then a literal: len 22.
+    fn long_run_chunk() -> Box<[u8; CHUNK_LEN]> {
+        let mut c = Box::new([0u8; CHUNK_LEN]);
+        c[0] = 2;
+        c[1..21].fill(1);
+        c[21] = 2;
+        c
+    }
+
+    #[test]
+    fn openlf_column_huge_max_len_never_writes_past_ll() {
+        let c = long_run_chunk();
+        for max_len in [usize::MAX, usize::MAX - 1, usize::MAX - 15] {
+            for force_scalar in [false, true] {
+                let mut scratch = DirectMtfScratch::default();
+                let mut lf = OpenLfKernel::default();
+                let r = catch_unwind(AssertUnwindSafe(|| {
+                    let mut s = DirectOpenLfSink::new(&mut scratch, &mut lf, 0);
+                    s.force_scalar = force_scalar;
+                    s.begin_block(&identity(), 256, max_len, 1);
+                    s.flush_chunk(&c, 22, &[], true)
+                }));
+                assert!(
+                    scratch.ll.len() <= scratch.ll.capacity(),
+                    "max_len {max_len}: ll.len {} > capacity {} ({r:?})",
+                    scratch.ll.len(),
+                    scratch.ll.capacity()
+                );
+            }
+        }
+    }
+
+    /// The safe entry accepts a chunk at any address (the prescan loads are unaligned) and
+    /// decodes it exactly as the same bytes at an aligned address; out-of-contract `len` or
+    /// patches are refused before any unchecked code (incident 2026-12-06T224500Z-b5f53a class).
+    #[test]
+    fn openlf_misaligned_chunk_matches_aligned_and_contract_is_enforced() {
+        let aligned = long_run_chunk();
+        let mut buf = vec![0u8; CHUNK_LEN + 64];
+        let off = (0..64)
+            .find(|&o| !(buf.as_ptr() as usize + o).is_multiple_of(32))
+            .unwrap();
+        buf[off..off + CHUNK_LEN].copy_from_slice(&aligned[..]);
+        let mis: &[u8; CHUNK_LEN] = (&buf[off..off + CHUNK_LEN]).try_into().unwrap();
+        let mut out = Vec::new();
+        for chunk in [&*aligned, mis] {
+            for force_scalar in [false, true] {
+                let mut scratch = DirectMtfScratch::default();
+                let mut lf = OpenLfKernel::default();
+                {
+                    let mut s = DirectOpenLfSink::new(&mut scratch, &mut lf, 0);
+                    s.force_scalar = force_scalar;
+                    s.begin_block(&identity(), 256, 900_000 * 9, 1);
+                    s.flush_chunk(chunk, 22, &[], true).unwrap();
+                }
+                out.push(scratch.ll);
+            }
+        }
+        assert!(out.iter().all(|v| *v == out[0]));
+        for (len, patches) in [
+            (CHUNK_LEN - 63, &[][..]),
+            (CHUNK_LEN, &[][..]),
+            (22, &[22u16][..]),
+            (22, &[5u16, 5][..]),
+            (22, &[7u16, 3][..]),
+        ] {
+            let mut scratch = DirectMtfScratch::default();
+            let mut lf = OpenLfKernel::default();
+            let r = catch_unwind(AssertUnwindSafe(|| {
+                let mut s = DirectOpenLfSink::new(&mut scratch, &mut lf, 0);
+                s.begin_block(&identity(), 256, 900_000 * 9, 1);
+                s.flush_chunk(&aligned, len, patches, true)
+            }));
+            assert!(r.is_err(), "len {len} patches {patches:?} was not refused");
+        }
+    }
+
+    /// The in-range column flush is unchanged: the same chunk under an ordinary `max_len`
+    /// decodes the run in full on the AVX2 and scalar paths alike.
+    #[test]
+    fn openlf_column_long_run_in_range_unchanged() {
+        let c = long_run_chunk();
+        let rows = 1 + 2 * ((1usize << 20) - 1) + 1;
+        let mut out = Vec::new();
+        for force_scalar in [false, true] {
+            let mut scratch = DirectMtfScratch::default();
+            let mut lf = OpenLfKernel::default();
+            {
+                let mut s = DirectOpenLfSink::new(&mut scratch, &mut lf, 0);
+                s.force_scalar = force_scalar;
+                s.begin_block(&identity(), 256, 900_000 * 9, 1);
+                s.flush_chunk(&c, 22, &[], true).unwrap();
+            }
+            assert_eq!(scratch.ll.len(), rows);
+            out.push(scratch.ll);
+        }
+        assert_eq!(out[0], out[1]);
     }
 }
