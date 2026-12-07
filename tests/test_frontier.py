@@ -6567,6 +6567,72 @@ COOP = {"cooperative": True, "registration": "r" * 16, "batches": 2, "batch_seco
         "purpose": "comparative-development", "investigation": "explore--coop"}
 
 
+class TestReceiptDeclaredBundles(unittest.TestCase):
+    """evidence-archive-directory-lookup: a run script may archive outside the recipe's name."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def qs(self, recipe, pin, rel, *, receipt_recipe=None, bundle_pins=None, tree=True, **info):
+        q = _qs()
+        q["attempts"] = _receipts(receipt_recipe or recipe, pin, evidence={"bundle": rel, "run": rel[:-7]})
+        q["bundles_by_dir"].setdefault(rel.split("/", 1)[0], []).append(rel)
+        q["bundle_cache"][rel] = {"commits": set(bundle_pins or [pin]), "sha256": "",
+                                  "sidecar": "missing", **info}
+        q["tree_files"] = {rel} if tree else set()
+        return q
+
+    def test_receipt_declared_directory_is_found_by_both_readers(self) -> None:
+        rel = "x-physical-runs/run-20261203T120000Z.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel)
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [rel])
+        self.assertTrue(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod.pin_lifecycle(q, "bench-x", FAKE_PIN)[0], "complete")
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertIsNone(ev["error"])
+        self.assertEqual([m["rel"] for m in ev["matched"]], [rel])
+
+    def test_conventional_layouts_unchanged_and_not_duplicated(self) -> None:
+        for d in ("bench-x", "x"):
+            rel = f"{d}/run-20261203T120000Z.tar.gz"
+            q = self.qs("bench-x", FAKE_PIN, rel)
+            self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [rel])
+            self.assertTrue(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        q = _qs(evidence={"x": [FAKE_PIN]})
+        q["attempts"] = {}
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), q["bundles_by_dir"]["x"])
+
+    def test_cooperative_and_partial_never_count(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "cooperative/run-1.tar.gz")
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", final=False)
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)["matched"], [])
+
+    def test_sidecar_mismatch_still_fails_closed(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", sidecar="mismatch")
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertIn("sidecar mismatch", ev["error"])
+
+    def test_no_cross_recipe_claim_and_pin_still_checked(self) -> None:
+        rel = "shared-runs/run-1.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel, receipt_recipe="bench-y")
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-y"), [rel])
+        q = self.qs("bench-x", FAKE_PIN, rel, bundle_pins=[OTHER_PIN])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertEqual((ev["matched"], ev["superseded"]), ([], [rel]))
+
+    def test_declared_path_missing_from_tree_is_skipped(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", tree=False)
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+
+
 class TestCooperativeLifecycleIntegration(unittest.TestCase):
     """coop-frontier-integration: receipts-first supply and evidence (LIFECYCLE.md)."""
 
