@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent B5 scrutiny of the 2026-12-06 safe-entry repair on #2438 (head be1129ba): verify every unsafe precondition is enforced or unnecessary, the preserved reproducer is killed, and integrate #2438 under exact-head gates if it passes."
 checkpoint = "research/direct-mtf-fwd-dense-anchor-pool"
 base = "86147c8b572a03325251773dce6b82e5e0208da7"
-released = false
+released = true
