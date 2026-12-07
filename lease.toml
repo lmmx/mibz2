@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Is #2616 (feature-gated ideal-construction substitute hook) default-path software? If not, record it as an experimental ledger row so the release-due P1 stops firing falsely."
 checkpoint = "claude/ledger-2616-experimental"
 base = "f842fa96a5f02583b28dd500013cac532378ccfd"
-released = false
+released = true
