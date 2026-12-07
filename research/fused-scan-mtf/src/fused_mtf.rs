@@ -202,11 +202,16 @@ impl MtfState {
 /// (`ceil(len/64) + 2 <= BM_WORDS`). Every patch position `< len` keeps each literal bit inside
 /// `[0, len)`: the flushes reserve output for `len + 2` (+ slack) records and then write through
 /// raw pointers once per literal bit, so a patch at or past `len` that lands in the last scanned
-/// word would add records beyond the reservation. Patches are rare (symbols above 255 in a
-/// chunk), so the scan is negligible next to the chunk's 64-byte prescan.
+/// word would add records beyond the reservation. Patches must also be strictly increasing: the
+/// scalar path pairs them with positions in order, so unsorted or repeated patches would make the
+/// two paths disagree (not unsound, but wrong). Patches are rare (symbols above 255 in a chunk),
+/// so the scan is negligible next to the chunk's 64-byte prescan. Both entries assert this
+/// contract: a violation is a caller bug, reported loudly rather than routed to another path.
 #[inline(always)]
 pub fn chunk_entry_in_contract(len: usize, patches: &[u16]) -> bool {
-    len <= CHUNK_LEN - 64 && patches.iter().all(|&p| (p as usize) < len)
+    len <= CHUNK_LEN - 64
+        && patches.windows(2).all(|w| w[0] < w[1])
+        && patches.last().is_none_or(|&p| (p as usize) < len)
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -1025,15 +1030,17 @@ impl ChunkSink for V1RunsSink {
         patches: &[u16],
         is_final: bool,
     ) -> Result<(), ErrorKind> {
+        assert!(
+            chunk_entry_in_contract(len, patches),
+            "flush_chunk: len {len} or patches outside the chunk contract"
+        );
         #[cfg(target_arch = "x86_64")]
-        if !self.force_scalar && self.use_avx2 && chunk_entry_in_contract(len, patches) {
-            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`, and
-            // `chunk_entry_in_contract` has just checked the `len` and patch preconditions; the
-            // prescan's loads are unaligned, so the chunk's address is unconstrained.
+        if !self.force_scalar && self.use_avx2 {
+            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`, and the assertion
+            // above establishes `chunk_entry_in_contract(len, patches)`; the prescan's loads are
+            // unaligned, so the chunk's address is unconstrained.
             return unsafe { self.flush_chunk_avx2(chunk, len, patches, is_final) };
         }
-        // Out-of-contract input takes the all-safe scalar path (bounds-checked: a `len` past the
-        // chunk panics there instead of reading out of bounds).
         self.flush_chunk_scalar(chunk, len, patches, is_final)
     }
 }
@@ -1677,14 +1684,17 @@ impl ChunkSink for V2MaximalSink {
         patches: &[u16],
         is_final: bool,
     ) -> Result<(), ErrorKind> {
+        assert!(
+            chunk_entry_in_contract(len, patches),
+            "flush_chunk: len {len} or patches outside the chunk contract"
+        );
         #[cfg(target_arch = "x86_64")]
-        if self.use_avx2 && chunk_entry_in_contract(len, patches) {
-            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`, and
-            // `chunk_entry_in_contract` has just checked the `len` and patch preconditions; the
-            // prescan's loads are unaligned, so the chunk's address is unconstrained.
+        if self.use_avx2 {
+            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`, and the assertion
+            // above establishes `chunk_entry_in_contract(len, patches)`; the prescan's loads are
+            // unaligned, so the chunk's address is unconstrained.
             return unsafe { self.flush_chunk_avx2(chunk, len, patches, is_final) };
         }
-        // Out-of-contract input (or no AVX2) takes the all-safe scalar path below.
         let mut tmp = V1RunsSink::new(self.mode);
         tmp.force_scalar = true;
         tmp.mtf.front = self.mtf.front;

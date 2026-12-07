@@ -5,7 +5,8 @@
 //! on a `&[u8; CHUNK_LEN]` (1-byte alignment), and it did not enforce the documented
 //! `len <= CHUNK_LEN - 64` or the implied "every patch < len" precondition of the unchecked
 //! output writes. Every test here is all-safe code: on master the misaligned tests die with
-//! SIGSEGV on an AVX2 host; after the repair they pass and match the aligned results exactly.
+//! SIGSEGV on an AVX2 host; after the repair they pass and match the aligned results exactly,
+//! and out-of-contract `len`/patches panic at the entry instead of reaching unsafe code.
 
 use fused_scan_mtf::fused_huff::{ChunkSink, CHUNK_LEN};
 use fused_scan_mtf::fused_mtf::{chunk_entry_in_contract, RouteMode, V1RunsSink, V2MaximalSink};
@@ -43,10 +44,20 @@ type V1Out = (Result<(), mibz2::ErrorKind>, Vec<u16>, Vec<u8>, [u32; 256]);
 type V2Out = (Result<(), mibz2::ErrorKind>, Vec<u32>, Vec<u8>, [u32; 256]);
 
 fn run_v1(chunk: &[u8; CHUNK_LEN], len: usize, mode: RouteMode, scalar: bool) -> V1Out {
+    run_v1p(chunk, len, &[], mode, scalar)
+}
+
+fn run_v1p(
+    chunk: &[u8; CHUNK_LEN],
+    len: usize,
+    patches: &[u16],
+    mode: RouteMode,
+    scalar: bool,
+) -> V1Out {
     let mut sink = V1RunsSink::new(mode);
     sink.force_scalar = scalar;
     sink.begin_block(&identity(), 256, MAX_LEN, len.div_ceil(50));
-    let r = sink.flush_chunk(chunk, len, &[], true);
+    let r = sink.flush_chunk(chunk, len, patches, true);
     (r, sink.runs.clone(), sink.ll.clone(), sink.counts)
 }
 
@@ -108,31 +119,45 @@ fn entry_contract_predicate() {
     assert!(!chunk_entry_in_contract(10, &[10]));
     assert!(!chunk_entry_in_contract(10, &[3, u16::MAX]));
     assert!(!chunk_entry_in_contract(0, &[0]));
+    assert!(!chunk_entry_in_contract(10, &[5, 3]));
+    assert!(!chunk_entry_in_contract(10, &[3, 3]));
+}
+
+fn panics<F: FnOnce() -> R + std::panic::UnwindSafe, R>(f: F) -> bool {
+    std::panic::catch_unwind(f).is_err()
 }
 
 #[test]
-fn patch_past_len_stays_within_reservation() {
-    // len = 1 and a patch at 63 (same bitmap word, past len): the unchecked path would emit a
-    // record for the phantom literal at 63 beyond what it reserved for. After the repair the
-    // input is out of contract and takes the safe scalar path, which ignores positions >= len.
+fn out_of_contract_entry_is_refused_before_unsafe_code() {
+    // Each case reached unchecked AVX2 code on master: len = 1 with a patch at 63 (same bitmap
+    // word, past len) adds a phantom literal past the record reservation; a len past the chunk
+    // makes the prescan read beyond it. Both entries now assert the contract first.
     let mut slab = Slab([0; CHUNK_LEN + 64]);
     fill(&mut slab.0, 9);
     let c = chunk_at(&slab, 0);
     for mode in MODES {
-        let with_bad = run_v2(c, 1, &[63], mode);
-        let plain = run_v2(c, 1, &[], mode);
-        assert_eq!(with_bad, plain, "mode {mode:?}");
-        assert!(with_bad.1.len() <= 3);
+        assert!(panics(|| run_v2(c, 1, &[63], mode)), "v2 patch {mode:?}");
+        assert!(
+            panics(|| run_v2(c, 10, &[5, 3], mode)),
+            "v2 unsorted {mode:?}"
+        );
+        assert!(
+            panics(|| run_v2(c, CHUNK_LEN - 63, &[], mode)),
+            "v2 len {mode:?}"
+        );
+        assert!(
+            panics(|| run_v2(c, CHUNK_LEN + 1, &[], mode)),
+            "v2 len past chunk {mode:?}"
+        );
+        for scalar in [false, true] {
+            assert!(
+                panics(|| run_v1p(c, 1, &[63], mode, scalar)),
+                "v1 patch {mode:?}"
+            );
+            assert!(
+                panics(|| run_v1p(c, CHUNK_LEN - 63, &[], mode, scalar)),
+                "v1 len {mode:?}"
+            );
+        }
     }
-}
-
-#[test]
-fn len_past_chunk_is_refused_by_a_bounds_check() {
-    // Out-of-contract `len` must never reach the 64-byte prescan reads; the safe path's bounds
-    // check panics instead of reading past the chunk.
-    let slab = Slab([2; CHUNK_LEN + 64]);
-    let r = std::panic::catch_unwind(|| {
-        run_v2(chunk_at(&slab, 0), CHUNK_LEN + 1, &[], RouteMode::ForceRuns)
-    });
-    assert!(r.is_err());
 }

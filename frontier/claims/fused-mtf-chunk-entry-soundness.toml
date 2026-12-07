@@ -9,6 +9,7 @@ pr = 2643
 owned_paths = [
   "research/fused-scan-mtf/src/fused_mtf.rs",
   "research/fused-scan-mtf/tests/chunk_entry_soundness.rs",
+  "research/fused-scan-mtf/tests/b5_safe_entry.rs",
 ]
 mechanisms = ["fused-mtf-chunk-entry-preconditions"]
 needs_louis = ""
@@ -19,9 +20,13 @@ Incident 2026-12-06T224500Z-b5f53a (swarm/incidents): on master, the safe `Chunk
 caller passing a byte-offset chunk gets SIGSEGV. The `len <= CHUNK_LEN - 64` and patch preconditions
 of the AVX2 path are documented but not enforced at the safe boundary. Same defect class as flag
 2026-12-03-dense-pool-chunk-alignment, one layer down. Make every safe entry enforce every
-precondition of the unsafe code it reaches (RULES B5). Supersedes idea claim
-fused-mtf-safe-chunk-boundary (#2629), registered concurrently for the same incident; its stop test
-(the reported misaligned ForceColumn len-2 case, the mtf_second_avx2 audit) is covered here.
+precondition of the unsafe code it reaches (RULES B5). Supersedes the claims
+registered concurrently for the same incident (incident 2026-12-07T004500Z-e6a593):
+fused-mtf-safe-chunk-boundary (#2629; its stop test, the reported misaligned ForceColumn len-2 case
+and the mtf_second_avx2 audit, is covered here), research-chunk-contract (#2636; its asserted,
+strictly-increasing-patch contract from fix/research-chunk-contract is adopted),
+fused-scan-chunk-safe-entry (#2630; its nine preserved regression tests are adopted) and
+fused-mtf-safe-entry (#2632).
 """
 why = """
 Memory safety is non-negotiable even in research code: composition probes (including #2438's
@@ -45,6 +50,9 @@ premises = [
 ]
 links = [
   "frontier/claims/fused-mtf-safe-chunk-boundary.toml",
+  "frontier/claims/research-chunk-contract.toml",
+  "frontier/claims/fused-scan-chunk-safe-entry.toml",
+  "frontier/claims/fused-mtf-safe-entry.toml",
   "frontier/claims/research-ll-reserve-overflow.toml",
   "frontier/claims/fused-scan-mtf-capability.toml",
 ]
