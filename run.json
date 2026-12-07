@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "da3baff485f0ca44",
   "custody_deadline": "2026-12-07T05:11:54Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 1 (overnight deputy's one further peer, third and last tonight); shared preference: decoder-composition lead 9 (owner-requested tonight, deputy launch permitted, no live hold). Started 03:12Z. Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed with run 9f14dc.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-07T03:11:54Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-07T03:11:54Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-07T03:12:12Z"
 }
