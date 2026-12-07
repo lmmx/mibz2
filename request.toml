@@ -1,10 +1,4 @@
 version = 1
-action = "ready"
+action = "withdraw"
 recipe = "bench-u10port-wiki"
-sha = "d478e888767b77907b6e5ff41a409c285293f4e1"
-branch = "bench/u10-one-thread-port"
-claim = "decoder-composition--u10-one-thread-port"
-session = "48d6facea716"
-pr = 2614
-review = 6214289447
-created = "2026-12-07T00:46:34+00:00"
+created = "2026-12-07T00:48:49+00:00"
