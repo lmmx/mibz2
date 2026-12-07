@@ -1563,8 +1563,22 @@ class TestFrontierStress(unittest.TestCase):
         with mock.patch.object(fresh, "read_pr", side_effect=lambda n: {42: merged, 44: pr44}[n]):
             with self.assertRaises(SystemExit):
                 fresh.take_review("c1", 44, head44, "fresh-reviewer", 1)
+        # A recorded merge SHA that is not on origin/master is no verified terminal, even
+        # while the PR reads merged (here #43's head, never pushed to master).
+        with mock.patch.object(fresh, "read_pr", return_value=merged):
+            self.assertFalse(fresh._terminal_verified(42, head43))
+        # A closed-unmerged terminal is verified only while the PR reads closed and unmerged.
+        unmerged = {**pr, "state": "closed", "merged": False}
+        self.assertEqual(
+            fresh._terminal_other_pr({**finished, "terminal": "closed-unmerged"}, 43, {"pr": 43}),
+            (42, "closed-unmerged"))
+        self.assertIsNone(fresh._terminal_other_pr({**finished, "terminal": "unknown"}, 43, {"pr": 43}))
+        for prev, ok in ((unmerged, True), (merged, False), ({**pr, "state": "open"}, False)):
+            with mock.patch.object(fresh, "read_pr", return_value=prev):
+                self.assertIs(fresh._terminal_verified(42, "closed-unmerged"), ok, prev)
         # With #42 verified merged, #43 is recovered: unattested provenance, its own PR and head.
         with mock.patch.object(fresh, "read_pr", side_effect=reader(merged)):
+            self.assertTrue(fresh._terminal_verified(42, head))
             fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
         lease = fresh.holds()["c1"][1]
         self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),

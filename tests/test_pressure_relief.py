@@ -813,7 +813,7 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         self.assertEqual(act_live.state, "held")
 
     def test_follow_up_pr_after_terminal_merge_projection(self):
-        """pressure_relief agrees with take-review on a follow-up after a terminal merge."""
+        """pressure_relief agrees with take-review on a follow-up after a terminal PR."""
         H = "a" * 40
         BASE = "b" * 40
         T = "c" * 40
@@ -823,22 +823,53 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         terminal = {"c": ("s", {"live": False, "holder": "prod", "released": True, "base": BASE,
                                 "phase": "integration", "pr": 2643, "terminal": T})}
 
-        def act(holds=terminal, card=card, merged=None):
+        def act(holds=terminal, card=card, verified=None):
             return p.integration_action(
                 2720, H, "c", claims=trunk, all_holds=holds, live=live, card=card,
-                ancestry={}, merged_prs={2643: True} if merged is None else merged)
+                ancestry={}, terminal_prs={(2643, T): True} if verified is None else verified)
 
         ok = act()
         self.assertEqual(ok.state, "eligible")
         self.assertIn(f"take-review c --pr 2720 --head {H} --by AGENT", ok.reason)
         self.assertIn("recovers unreserved work", ok.reason)
-        self.assertEqual(act(merged={}).state, "unknown")
-        self.assertIn("reconcile lineage", act(merged={2643: False}).reason)
-        # A head card still naming the merged PR, or a closed-unmerged / unreleased terminal, stays blocked.
+        self.assertEqual(act(verified={}).state, "unknown")
+        self.assertIn("reconcile lineage", act(verified={(2643, T): False}).reason)
+        # A closed-unmerged terminal is recovered the same way once verified.
+        cu = {"c": ("s", {**terminal["c"][1], "terminal": "closed-unmerged"})}
+        self.assertEqual(act(holds=cu, verified={(2643, "closed-unmerged"): True}).state, "eligible")
+        self.assertEqual(act(holds=cu, verified={(2643, T): True}).state, "unknown")
+        self.assertEqual(act(holds=cu, verified={(2643, "closed-unmerged"): False}).state, "blocked")
+        # A head card still naming the terminal PR, an unreleased or malformed terminal, stays blocked.
         self.assertEqual(act(card={"id": "c", "status": "review", "pr": 2643}).state, "blocked")
-        for change in ({"terminal": "closed-unmerged"}, {"released": False}):
+        for change in ({"terminal": "unknown"}, {"released": False}):
             lease = {**terminal["c"][1], **change}
             self.assertEqual(act(holds={"c": ("s", lease)}).state, "blocked", change)
+
+    def test_pr_terminal_reads_recorded_state(self):
+        """pr_terminal mirrors take-review's _terminal_verified and fails closed when unknown."""
+        T = "c" * 40
+
+        class F:
+            def __init__(self, pr, anc=(0, ""), shallow=(0, "false")):
+                self.pr, self.anc, self.shallow = pr, anc, shallow
+
+            def read_pr(self, n):
+                return self.pr
+
+            def git(self, *args):
+                return self.anc if args[0] == "merge-base" else self.shallow
+
+        merged = {"number": 7, "state": "closed", "merged": True}
+        unmerged = {"number": 7, "state": "closed", "merged": False}
+        self.assertIs(p.pr_terminal(F(merged), 7, T), True)
+        self.assertIs(p.pr_terminal(F(merged, anc=(1, "")), 7, T), False)
+        self.assertIsNone(p.pr_terminal(F(merged, anc=(1, ""), shallow=(0, "true")), 7, T))
+        self.assertIsNone(p.pr_terminal(F(merged, anc=(128, "")), 7, T))
+        self.assertIs(p.pr_terminal(F(unmerged), 7, T), False)
+        self.assertIs(p.pr_terminal(F(unmerged), 7, "closed-unmerged"), True)
+        self.assertIs(p.pr_terminal(F(merged), 7, "closed-unmerged"), False)
+        self.assertIs(p.pr_terminal(F({"number": 7, "state": "open"}), 7, "closed-unmerged"), False)
+        self.assertIsNone(p.pr_terminal(F({"number": 8, "state": "closed", "merged": True}), 7, T))
 
     def test_inherited_merged_open_pr_end_to_end_and_observe_cache_reset(self):
         """Bare-remote end-to-end check: projection, recovery_supply, take-review and cache reset."""

@@ -169,6 +169,9 @@ OBSERVED_ANCESTRY = {}
 # inherited trunk PR number -> True (merged) / False (open or unmerged) / None (unknown).
 # Reset each observation so uninspected PRs never inherit permission across snapshots.
 OBSERVED_MERGED_PRS = {}
+# (terminal PR number, recorded terminal) -> True (PR reads in that state now, a merge also on
+# origin/master) / False (contradicted) / None (unknown). Reset each observation.
+OBSERVED_TERMINAL_PRS = {}
 CLOSING = ("done", "dropped")  # frontier.CLOSING: a head card that disposes of the claim
 
 
@@ -197,6 +200,34 @@ def pr_merged(f, number):
     if pr.get("state") == "closed" and pr.get("merged") is True:
         return True
     if pr.get("state") in ("open", "closed"):
+        return False
+    return None
+
+
+
+def pr_terminal(f, number, terminal):
+    """Whether PR `number` reads now in its recorded `terminal` state (mirrors frontier.py
+    `_terminal_verified`): True, False when contradicted, None when unknown."""
+    if type(number) is not int or number < 1 or not hasattr(f, "read_pr"):
+        return None
+    try:
+        pr = f.read_pr(number)
+    except (Exception, SystemExit):
+        return None
+    if not isinstance(pr, dict) or pr.get("number") != number:
+        return None
+    if pr.get("state") == "open":
+        return False
+    if pr.get("state") != "closed" or not isinstance(pr.get("merged"), bool):
+        return None
+    if terminal == "closed-unmerged":
+        return pr["merged"] is False
+    if pr["merged"] is not True:
+        return False
+    rc, _ = f.git("merge-base", "--is-ancestor", terminal, "origin/master")
+    if rc == 0:
+        return True
+    if rc == 1 and f.git("rev-parse", "--is-shallow-repository") == (0, "false"):
         return False
     return None
 
@@ -324,16 +355,18 @@ def _other_pr(card, number):
 
 
 def _terminal_other_pr(lease, number, card):
-    """The different PR a released, terminally merged reservation closed, when the exact-head
-    `card` names `number` itself; else None (mirrors frontier.py)."""
+    """(pr, terminal) for a released reservation recorded terminal for a different PR, when the
+    exact-head `card` names `number` itself; else None (mirrors frontier.py)."""
     if not isinstance(lease, dict) or lease.get("released") is not True:
         return None
-    pr = lease.get("pr")
-    if type(pr) is not int or pr < 1 or pr == number or not _pin(lease.get("terminal")):
+    pr, terminal = lease.get("pr"), lease.get("terminal")
+    if type(pr) is not int or pr < 1 or pr == number:
+        return None
+    if not (terminal == "closed-unmerged" or _pin(terminal)):
         return None
     if not isinstance(card, dict) or type(card.get("pr")) is not int or card.get("pr") != number:
         return None
-    return pr
+    return pr, terminal
 
 
 def _inherited_open_pr(card, trunk, other_pr):
@@ -350,7 +383,8 @@ def _inherited_open_pr(card, trunk, other_pr):
 
 
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
-                       shape=None, card=None, ancestry=None, merged_prs=None):
+                       shape=None, card=None, ancestry=None, merged_prs=None,
+                       terminal_prs=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
     `shape` is True when the exact diff is consolidation-shaped (the claim's own card plus
@@ -423,18 +457,19 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     # Finished consolidation leases do not bind an implementation PR (mirrors frontier.py).
     if lease is not None and lease.get("purpose") == "consolidation" and not live(lease):
         lease = None
-    # A released reservation terminally merged for a different PR does not bind a follow-up
-    # PR whose exact head names itself (mirrors frontier.py `_terminal_other_pr`).
+    # A released reservation recorded terminal (merged or closed unmerged) for a different PR
+    # does not bind a follow-up PR whose exact head names itself (mirrors frontier.py
+    # `_terminal_other_pr` and `_terminal_verified`).
     finished = _terminal_other_pr(lease, number, card)
     if finished is not None:
-        known_merged = OBSERVED_MERGED_PRS if merged_prs is None else merged_prs
-        merged_state = known_merged.get(finished)
-        if merged_state is True:
+        known_terminal = OBSERVED_TERMINAL_PRS if terminal_prs is None else terminal_prs
+        terminal_state = known_terminal.get(finished)
+        if terminal_state is True:
             lease = None
-        elif merged_state is None:
+        elif terminal_state is None:
             return Action(key, "unknown", reason=(
-                f"PR #{number} follows terminal PR #{finished}, whose merge state is unknown; "
-                "cannot advertise take-review"))
+                f"PR #{number} follows terminal PR #{finished[0]}, whose recorded terminal state "
+                "is unverified; cannot advertise take-review"))
     if lease is not None and lease.get("_malformed"):
         return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
     # take-review reads a live producer's handoff from the head card, not master's.
@@ -697,6 +732,7 @@ def observe(*, limit=12, queue_state=None, f=None):
     issues = []
     OBSERVED_ANCESTRY.clear()
     OBSERVED_MERGED_PRS.clear()
+    OBSERVED_TERMINAL_PRS.clear()
     ok, _ = f._fetch_master(strict=False)
     if not ok:
         return [], ["master unavailable"], False
@@ -762,8 +798,8 @@ def observe(*, limit=12, queue_state=None, f=None):
         OBSERVED_HEAD_CARDS[(number, head)] = card
         other_pr = _other_pr(card, number) if not head_declares(card, number) else None
         finished = _terminal_other_pr(lease, number, card)
-        if finished is not None and finished not in OBSERVED_MERGED_PRS:
-            OBSERVED_MERGED_PRS[finished] = pr_merged(f, finished)
+        if finished is not None and finished not in OBSERVED_TERMINAL_PRS:
+            OBSERVED_TERMINAL_PRS[finished] = pr_terminal(f, *finished)
         if other_pr is not None and other_pr not in OBSERVED_MERGED_PRS and hasattr(f, "_trunk_item"):
             trunk = f._trunk_item(cid)
             if _inherited_open_pr(card, trunk, other_pr):
