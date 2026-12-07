@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "Custody deadline 00:12:34Z reached (final check 00:14Z). Native archives=0; verified terminal retirements=0; outstanding custody=1: the peer is idle (not terminal), awaiting CI on PR #2611 at 2f7e36453c for its own gated merge; lease decoder-composition--oracle-crossing-2x2 live (to ~04:16Z); unpushed_work false. Left unarchived; PR, branch and hold are on origin and independently takeable if the peer fails. Outcome: 2x2 registered as frozen recipe ready/bench-oracle-crossing-2x2 at 8133626c25 before timing; i9 readback VALID, no arm crosses 83.88 ms (codes+order 96.12, spans 104.32, both 102.76, ideal MTF/RLE2 89.21, control 107.50 ms); composition follow-up registered/queued (#2621, #2622). Incidents: none. No refill, no further wakeup.",
+  "reason": "Run closed. Native archives=1; verified terminal retirements=0; outstanding custody=0. Peer completed 00:36Z with READY TO ARCHIVE: hold decoder-composition--oracle-crossing-2x2 released (verified on origin), unpushed_work false; archived 02:41Z on a later wake. PR #2611 durably handed off at 2f7e36453c: merge blocked by test_published_six_gbs_title_fails_as_calibrated failing identically on master (ledger audit #2605/#2608/#2617); handoff steps in a PR comment. Outcome: 2x2 frozen as ready/bench-oracle-crossing-2x2 at 8133626c25 before timing; i9 VALID, no arm crosses 83.88 ms. Incidents: none. No refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-07T00:14:49Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-07T02:41:41Z"
 }
