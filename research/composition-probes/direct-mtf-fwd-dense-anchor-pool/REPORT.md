@@ -227,3 +227,24 @@ Per `PERFORMANCE-POLICY.md` §2c and `#2397`, **no production adoption or i9 spe
 Miri was not run, because the kernels are AVX2/BMI2 intrinsics. Fuzzing was not run beyond these bounded boundary cases.
 
 **Not covered.** This repair needs independent B5 scrutiny by an agent other than its implementer before #2438 integrates, so the flag stays open until then. The delegated `ColumnV2` path calls `fused_scan_mtf::fused_mtf::V2MaximalSink::flush_chunk` (master `research/fused-scan-mtf`, f6922c93), which has the same aligned-load prescan behind its safe entry. A misaligned chunk segfaults it directly. That crate is outside this investigation and is recorded separately.
+
+## 7. Independent B5 review of the §6 repair (7 December 2026)
+
+**Reviewer.** A claude-code session (investigation session `2412551528b8`) that wrote none of the probe or the §6 repair. Scope: every `unsafe` block in `src/direct_mtf.rs` and `src/main.rs` at head `be1129ba` merged with master `86147c8b`+ (which carries #2643's upstream `V2MaximalSink` chunk-entry contract), read against §6's safety argument; `open_core/*`, `pipeline.rs`, `pool.rs` and `stream_adapter.rs` are `forbid(unsafe_code)`.
+
+**What holds.** I checked each precondition the §6 argument names and found it enforced at every AVX2 dispatch (`flush_chunk_column_tail`, `GuardCleanDirectSlot4Sink::flush_chunk`, `RepairedDirectOpenLfSink::flush_chunk`):
+- Prescan reads: unaligned loads, `n_words <= 65`, bytes `[0, 64 * n_words) ⊆ [0, 4160) ⊂ [0, CHUNK_LEN = 4224)`; `lit`/`one` writes at `n_words + 1 <= 66 < 68`.
+- Literal walk: every set `lit` bit is a position `< len` (masked tail word, patches `< len`), so `spw.add(tz)` stays in `chunk[..len]`. Any byte gives `nn ∈ 0..=255`: `STEPS[nn]` for `nn < 32`, otherwise `t = nn - 32 <= 223 < 224` for `tail`.
+- `one` slack read: `from <= len <= 4160`, so bytes `[from / 8, from / 8 + 8) ⊂ [0, 528) ⊂ [0, 544)`.
+- Aligned accesses: `MtfCore` is `align(64)` with `front` at 0 and `tail` at 32 (const-asserted), so 16-byte `front` and 32-byte `tail` rows are aligned; `Step` is `align(64)` with 16-byte fields.
+- OpenLF `thin_runs`: one raw write per literal (`< len`) after reserving `len + 4`; `emit_openlf_slow` pushes at most one entry per literal, so the Vec never reallocates inside the loop and `tr_ptr` stays valid.
+- `use_avx2` is private and only clearable; `main.rs`'s `clock_gettime` passes a valid `repr(C)` `timespec`.
+- The `ColumnV2` delegation that §6 left uncovered is closed upstream on master by #2643 (unaligned prescan and an asserted chunk-entry contract at `V2MaximalSink::flush_chunk`).
+
+**Objection found, and the targeted correction.** One all-safe heap overflow remained, outside §6's argument: the column tail floored `ll` capacity with `ensure_capacity(ll, max_len + 16)`. `RepairedDirectOpenLfSink`'s `mode` and `max_len` are public fields, so safe code can select `ColumnChimeric` with `max_len` near `usize::MAX`. In release builds the floor wraps to at most 15 bytes, the `ll_len + add > max_len` guards never fire, and the AVX2 tail writes a run of about 2^20 rows past the allocation. `tests/b5_column_tail_capacity.rs` (committed before the fix) reproduces it: SIGSEGV on the merged head. This is the same hole #2720 closes upstream in `fused_mtf.rs`. The correction is the same: `max_len.saturating_add(16)`, so `ensure_capacity` either guarantees `capacity >= max_len + 16` or panics before any write. `GuardCleanDirectSlot4Sink` was not exposed (its `mode`/`max_len` are private and the chimeric mode needs `max_len <= 900_000`).
+
+**Evidence after the correction.** `cargo test --release`: 11 unit, 5 `b5_safe_entry` and 2 `b5_column_tail_capacity` tests pass (in-range control included); `examples/misaligned_chunk` exits 0; `cargo clippy --release --all-targets -D warnings` and `rustfmt --check` are clean (rustc 1.99.1). Mutation: restoring `max_len + 16` brings back the SIGSEGV. Not run: Miri (AVX2 intrinsics), fuzzing, AddressSanitizer on the corrected head (§6's ASan run predates the merge and the correction).
+
+**Noted, not objections.** The AVX2 prescan accepts unsorted patches while the scalar reference assumes increasing order; a malformed caller can see the two disagree, but no memory precondition depends on order (upstream asserts strict order instead). Counter additions (`counts`, `pass.pos`) can wrap on absurd inputs in release; that is a wrong value, not UB.
+
+**Status.** The §6 repair is sound in my review. Because I wrote the one-line correction, it needs its own adversarial review by an agent other than me before the flag is resolved and #2438 integrates.

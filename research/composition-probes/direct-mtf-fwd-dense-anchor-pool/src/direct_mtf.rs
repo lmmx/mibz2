@@ -509,7 +509,10 @@ impl DirectMtfScratch {
         self.mtf.carry_syms = 0;
         self.mtf.carry_bits = 0;
 
-        fused_scan_mtf::ensure_capacity(&mut self.ll, max_len + 16);
+        // Saturating: a safe caller can set `max_len` near `usize::MAX` (public `RepairedDirectOpenLfSink`
+        // fields); a wrapped floor would let the `ll_len + add <= max_len` checks admit writes past
+        // the allocation. Saturated, `ensure_capacity` either guarantees `max_len + 16` or panics.
+        fused_scan_mtf::ensure_capacity(&mut self.ll, max_len.saturating_add(16));
 
         let ll_vec = &mut self.ll;
         let counts = &mut self.counts;
