@@ -1,11 +1,11 @@
 id = "flux-equivalent-peer-custody"
 holder = "claude-code"
-instance = "5dfbefc4d3254012"
-session = "e501ae34cb13"
-claimed_at = "2026-12-06T15:17:26+00:00"
-expires = "2026-12-06T23:17:26+00:00"
+instance = "8bd7f54a84bc571d"
+session = "9a2f0a36208d"
+claimed_at = "2026-12-07T00:41:28+00:00"
+expires = "2026-12-07T08:41:28+00:00"
 owned_paths = []
 mechanisms = []
-base = "be83dcec9f9e69205a32dcb2bb445bfcb5f12809"
-released = true
+base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
+released = false
 purpose = "consolidation"
