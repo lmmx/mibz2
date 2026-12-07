@@ -1,0 +1,44 @@
+id = "fused-mtf-column-capacity-floor"
+title = "Saturate the research fused-scan-mtf column flushes' ll capacity floor (follow-up to #2643)"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/column_capacity_floor.rs",
+]
+mechanisms = ["fused-mtf-column-capacity-floor"]
+needs_louis = ""
+question = """
+PR #2720 (head 4b5f1b7d0a016c036810e4d50a92abfa9fc9bd18) found a second heap overflow reachable from
+safe code at the same `ChunkSink` boundary as #2643: both AVX2 column flushes in
+research/fused-scan-mtf/src/fused_mtf.rs secure their unchecked `ll` writes with
+`ensure_capacity(ll, max_len + 16)`, which wraps for `max_len > usize::MAX - 16` after the safe
+`begin_block`. It carried the repair under fused-mtf-chunk-entry-soundness, whose hold already
+records #2643's terminal integration (terminal 86147c8b), so `take-review` refuses it ("reserved
+for a different PR"). This card gives the follow-up its own lineage; fused-mtf-chunk-entry-soundness
+is done with #2643.
+"""
+why = """
+Memory safety is non-negotiable in research code too (RULES B5): composition probes delegate to
+V2MaximalSink and inherit its safe boundary.
+"""
+stop_test = """
+Frozen from #2720: (1) the all-safe tests/column_capacity_floor.rs fails (SIGSEGV) on master
+86147c8b and passes with the repair; (2) the crate's cargo test --release and clippy pass;
+(3) B5 adversarial review by a non-implementing participant at the exact head (review
+6229851465 on #2720 at 4b5f1b7d).
+"""
+done_when = """
+The repair from #2720 is integrated under the merge gates, or handed off at an exact head.
+"""
+premises = [
+  "docs/team/RULES.md",
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+]
+links = [
+  "frontier/claims/fused-mtf-chunk-entry-soundness.toml",
+]
