@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-interval-cut-consumer-i9/20261207T014324Z-45516a123565",
+ "bundle": "interval-cut-consumer-i9/run-20261207T014329Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "ab86ea436b659124df20db8338c0d2278679aba4",
+ "head": "45516a1235652a33aa27cadc9de9e44e95203c3a",
+ "outcome": "VALID REPLICATES, BUDGET g: residual faster in 9/9 pairs; g = 140.91 ms summed worker (151.2 us per block over 932 blocks); C0 660.9 us per block; C0 + g 812.1 us per block",
+ "repo": "lmmx/mibz2",
+ "run": "interval-cut-consumer-i9/run-20261207T014329Z",
+ "schema": 1,
+ "sha256": "cea94d6d186a571780e8f5ce52cfc36925db83aded25128c340c062395025182",
+ "size": 6585
+}
