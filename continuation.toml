@@ -9,3 +9,6 @@ key = "decoder-composition--i9-bandwidth-budget--readback"
 next = "fetch the bundle named by its evidence.json, check SHA-256, run 'python3 research/composition-probes/i9-bandwidth-budget/physical.py score DIR' (frozen rule in README.md), commit findings.tsv and a result delta on research/i9-bandwidth-budget (PR #2657), update decoder-composition lead 7's byte budget, retire the queue row"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "fb5f8b16bfb6"
+waiter_until = 1796609496
