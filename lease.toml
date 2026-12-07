@@ -1,0 +1,12 @@
+id = "grothendieckian-synthesis--rle1-boundary-state-pilot"
+holder = "claude-code"
+instance = "ead08d79a5617865"
+session = "58347ca33111"
+claimed_at = "2026-12-07T09:06:45+00:00"
+expires = "2026-12-07T12:06:45+00:00"
+owned_paths = ["research/synthesis/rle1-boundary-state-pilot/"]
+mechanisms = ["rle1-residual-boundary-states"]
+programmes = ["grothendieckian-synthesis"]
+question = "Bounded pilot (owner and Dot, 7 December): for mibz2's RLE1 rule as a sequential transduction, the minimal exact state that must cross a cut for three consumers (length only, with bytes already emitted counted separately; bytes; bytes with exact error behaviour, block-atomic and streaming), and the smallest composable interval summary that recovers both the decoder state and the count emitted; executable separating continuations; the seed for a spin-arb/automata-theory repository"
+base = "5895b13763df8f2cd097c12ecf70b09cc63290ff"
+released = false
