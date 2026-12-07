@@ -190,3 +190,66 @@ does not enter G1/G2 or the verdict, which remain on `wf1` as registered.
   - Its timings are diagnostic only and decide nothing. Scorer output: SCOPED with 2/4 valid
     cells; `wf1/v4d` 0.87 baseline WARM and 0.79 native EVICT64, 7/7 paired; `wf1/Open` 2.0–2.4.
   - The decisive verdict remains the i9's, at the new ready pin (this commit).
+
+## 9. Decisive i9 run at `f5678994`: STOP
+
+- **Attempt** `bench-wavefront-column/20261207T015321Z-f5678994e2b7`, 01:53:21–01:55:24Z on 7 December,
+  exit 0. Bundle on `evidence` `47804f7d25a1e20ed1a59b0a714e87a4d358d0f1`,
+  `wavefront-column-runs/run-20261207T015325Z.tar.gz`, SHA-256
+  `66e216097cd933bb12326dbf703e5adce64e14e58627d798af480c4c7abfbc77`; the digest was verified.
+- **Machine and inputs:** i9-10900K from the bundle's `lscpu.txt`; rustc 1.99.1; corpus SHA-256
+  `82f65ace…c29915`; pin and registration in `commits.txt` (`f5678994`, `94485428`).
+- **Exactness on the i9, both builds:** 15/15 routing, 14/14 synthetic, guard declines as `v4d`,
+  and 233/233 Wikidata blocks (`wf0`, `wf1`, `wf1b` against `walk` and `v4e`).
+- **Rescore:** `physical.py --score` at the pin, rerun from the raw TSVs after deleting the
+  bundle's outcome and summary, reproduces `outcome.txt` and `summary.json` byte for byte.
+- **Verdict under the frozen rule: STOP.** All 4 cells are valid (control spread ≤ 1.0028), so
+  the registered retry does not apply. G1 fails in both baseline cells.
+
+| cell | Open C+E | v4d | wf1 | wf1/v4d | paired lower | wf1/Open |
+|---|---:|---:|---:|---:|---:|---:|
+| baseline WARM | 111.93 | 247.65 | 283.29 | 1.144 | 0/7 | 2.53 |
+| baseline EVICT64 | 112.06 | 247.72 | 283.15 | 1.143 | 0/7 | 2.53 |
+| native WARM | 112.86 | 241.83 | 234.67 | 0.970 | 7/7 | 2.08 |
+| native EVICT64 | 112.88 | 241.66 | 234.66 | 0.971 | 7/7 | 2.08 |
+
+- **Phases (WARM, ms, baseline / native).**
+
+| arm | disc | tables | prop |
+|---|---|---|---|
+| `wf1` | 24.1 / 24.1 | 31.6 / 30.9 | 214.2 / 166.5 |
+| `v4d` | 24.1 / 24.1 | 51.2 / 48.9 | 161.0 / 157.6 |
+
+  - In `wf1`, `prop` is the wavefront plus fused spelling; in `v4d` it is band elimination plus
+    interning.
+  - Emission `E`: `wf1` 13.2, `v4d` 11.1–11.5.
+  - Peak scratch: `wf1` 6,867 KiB against `v4d`'s 2,440 KiB.
+- **Diagnostics** (reported, not gated; ratios to `v4d`, baseline / native):
+  - `wf0` (unfused spelling): 1.29 / 1.07.
+  - `wf1b` (M1 grouped batching): 1.22 / 1.09. Batching loses on the i9 too.
+  - `v4e`: 1.01 / 1.02.
+
+### What it means
+
+- **Run-space tables pay; the wavefront does not.** The run-space rank tables save about 18–20 ms
+  over `v4d`'s tables. The wavefront plus spelling costs more than `v4d`'s elimination plus
+  interning: about 9 ms more with native codegen, about 53 ms more on baseline x86-64.
+- **Native codegen nets a small win; baseline loses.** Native carries `wf1` to a small,
+  consistent win over `v4d` (0.97, 7/7). Baseline lacks `POPCNT` in the rank lookups, which
+  accounts for the gap between the builds, so `wf1` loses there.
+- **G1 needs every valid cell,** so the frozen verdict is STOP, not SCOPED.
+- **Against the sibling.** Fused prefix copying (`wf1` against `wf0`: -36 ms baseline, -23 ms
+  native) is what moved this constructor from the sibling's 1.15–1.38× `v4d`
+  (`derived-column-wavefront-constructor`) to 0.97–1.14×. Nothing on this route approaches
+  Open: construction alone (221 ms native) is about twice Open's entire C+E (113 ms).
+- **Container timings misled.** The container dry runs (§6, §8) read SCOPED with `wf1/v4d`
+  0.71–0.92. On the i9, `v4d` is far cheaper relative to the rest (248 against about 340 ms on
+  the container), consistent with its elimination being latency-bound rather than
+  cache-capacity-bound.
+- **What is left on this route.** The rank-lookup cost is the residual lever for any successor:
+  popcount-free rank (for example cumulative counts per 64-row word with an inline in-word
+  table) would remove the baseline penalty. It cannot reach G2 on its own. A successor would
+  need to remove spelling, about 24M LF steps, not make it cheaper.
+
+The raw i9 files are in `data/i9/`, with digests in `data/i9.SHA256SUMS`. The queue row is
+removed in this PR.
