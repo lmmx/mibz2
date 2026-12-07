@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-mtf-rle2-handoff-perpass/20261207T031902Z-639bce201be9",
+ "bundle": "mtf-rle2-handoff-perpass/run-20261207T031906Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "78bf3f78e3c8bb35371150ba5e7f867fded27687",
+ "head": "639bce201be957936a9e6c2ad9b333e9bb1971d4",
+ "outcome": "VALID: PER-PASS-INFLATES (SCa0n/SCa0 0.9696 [0.9500, 0.9896]; 2.51 of 17.53 ms SCa0-SCMa0; faithful SCa0n-SCMa0 15.03 ms); SPLIT-UNRESOLVED; steps per_pass SAVES 2.51 ms, shape UNRESOLVED 1.63 ms, labels SAVES 5.71 ms, records SAVES 7.69 ms; SCa0n crosses 83.88 ms; SC 108.65 ms, SCa0 82.89 ms, SCa0n 80.44 ms, SCa0sn 77.70 ms, SCa0ln 72.73 ms, SCMa0 64.55 ms",
+ "repo": "lmmx/mibz2",
+ "run": "mtf-rle2-handoff-perpass/run-20261207T031906Z",
+ "schema": 1,
+ "sha256": "1e90d6a13100cbcbcdf7465e2d20d5383e0143efd579be2fd91a390d815af108",
+ "size": 14605
+}
