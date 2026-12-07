@@ -1,0 +1,85 @@
+Analyzing wikidata_heldout (116 blocks)...
+Analyzing wikidata_train (117 blocks)...
+Analyzing docs_md (13 blocks)...
+Analyzing src_rs (10 blocks)...
+Analyzing repo_json (11 blocks)...
+E1 PARITY PASS: held-out 116 blocks n=104398845, openL16=13525480, U_1_B=17720930 (16.97%), open_in_U1=8485986 (62.74%, 2.09 B/vis); all 267*9=2,403 (block,tau) Theorem 1/2A/2B checks PASS (0 violations)
+
+=== PART 1: EXACT RUN-FLOOR CENSUS (U_1 vs REUSED vs INTRINSIC LCP<L) ===
+  wikidata_heldout | total       | B=100.00% | vis= 13525480 (100.00%,  7.72 B/v) | R_thin= 7129201 | V/R=1.897 | w1=39.21% | 1B=81.18% | V/wband=1.902 | V/pband=1.902 | mLCP=294.9
+  wikidata_heldout | u1_top3     | B=16.97% | vis=  8485986 (62.74%,  2.09 B/v) | R_thin= 6166810 | V/R=1.376 | w1=59.18% | 1B=88.51% | V/wband=1.401 | V/pband=1.401 | mLCP=37.3
+  wikidata_heldout | reused_top3 | B=83.03% | vis=  5039494 (37.26%, 17.20 B/v) | R_thin= 1131406 | V/R=4.454 | w1= 5.59% | 1B=68.85% | V/wband=4.783 | V/pband=4.783 | mLCP=728.8
+  wikidata_heldout | lcp_lt_8    | B= 6.26% | vis=  5520920 (40.82%,  1.18 B/v) | R_thin= 4687777 | V/R=1.178 | w1=73.57% | 1B=98.40% | V/wband=1.148 | V/pband=1.148 | mLCP=3.7
+  wikidata_heldout | lcp_lt_12   | B= 7.80% | vis=  5914551 (43.73%,  1.38 B/v) | R_thin= 4922997 | V/R=1.201 | w1=71.36% | 1B=96.80% | V/wband=1.180 | V/pband=1.180 | mLCP=4.1
+  wikidata_train   | total       | B=100.00% | vis= 13042101 (100.00%,  8.07 B/v) | R_thin= 7257386 | V/R=1.797 | w1=42.54% | 1B=81.99% | V/wband=1.801 | V/pband=1.801 | mLCP=282.6
+  wikidata_train   | u1_top3     | B=16.61% | vis=  8548740 (65.55%,  2.05 B/v) | R_thin= 6365103 | V/R=1.343 | w1=61.58% | 1B=89.18% | V/wband=1.361 | V/pband=1.361 | mLCP=36.7
+  wikidata_train   | reused_top3 | B=83.39% | vis=  4493361 (34.45%, 19.54 B/v) | R_thin= 1044151 | V/R=4.303 | w1= 6.31% | 1B=68.30% | V/wband=4.675 | V/pband=4.675 | mLCP=750.3
+  wikidata_train   | lcp_lt_8    | B= 6.46% | vis=  5757753 (44.15%,  1.18 B/v) | R_thin= 4891367 | V/R=1.177 | w1=73.90% | 1B=98.42% | V/wband=1.146 | V/pband=1.146 | mLCP=3.7
+  wikidata_train   | lcp_lt_12   | B= 8.04% | vis=  6133532 (47.03%,  1.38 B/v) | R_thin= 5111355 | V/R=1.200 | w1=71.79% | 1B=96.83% | V/wband=1.176 | V/pband=1.176 | mLCP=4.0
+  docs_md          | total       | B=100.00% | vis=  7504693 (100.00%,  1.53 B/v) | R_thin= 4186849 | V/R=1.792 | w1=39.48% | 1B=78.54% | V/wband=1.787 | V/pband=1.787 | mLCP=23.1
+  docs_md          | u1_top3     | B=97.92% | vis=  7411608 (98.76%,  1.52 B/v) | R_thin= 4166897 | V/R=1.779 | w1=39.86% | 1B=78.71% | V/wband=1.776 | V/pband=1.776 | mLCP=19.1
+  docs_md          | reused_top3 | B= 2.08% | vis=    93085 ( 1.24%,  2.57 B/v) | R_thin=   35512 | V/R=2.621 | w1= 8.94% | 1B=64.98% | V/wband=3.642 | V/pband=3.642 | mLCP=343.5
+  docs_md          | lcp_lt_8    | B=35.89% | vis=  3208605 (42.75%,  1.28 B/v) | R_thin= 2179102 | V/R=1.472 | w1=47.46% | 1B=88.58% | V/wband=1.335 | V/pband=1.335 | mLCP=5.3
+  docs_md          | lcp_lt_12   | B=62.99% | vis=  5392265 (71.85%,  1.34 B/v) | R_thin= 3377043 | V/R=1.597 | w1=44.85% | 1B=83.05% | V/wband=1.527 | V/pband=1.527 | mLCP=6.9
+  src_rs           | total       | B=100.00% | vis=  4673262 (100.00%,  1.75 B/v) | R_thin= 2308527 | V/R=2.024 | w1=31.38% | 1B=72.24% | V/wband=2.022 | V/pband=2.022 | mLCP=32.5
+  src_rs           | u1_top3     | B=78.01% | vis=  3949534 (84.51%,  1.61 B/v) | R_thin= 2152342 | V/R=1.835 | w1=35.72% | 1B=73.82% | V/wband=1.884 | V/pband=1.884 | mLCP=14.5
+  src_rs           | reused_top3 | B=21.99% | vis=   723728 (15.49%,  2.48 B/v) | R_thin=  288070 | V/R=2.512 | w1= 7.69% | 1B=63.61% | V/wband=3.369 | V/pband=3.369 | mLCP=130.8
+  src_rs           | lcp_lt_8    | B=23.49% | vis=  1312396 (28.08%,  1.46 B/v) | R_thin=  899961 | V/R=1.458 | w1=44.71% | 1B=85.56% | V/wband=1.349 | V/pband=1.349 | mLCP=5.2
+  src_rs           | lcp_lt_12   | B=44.85% | vis=  2384950 (51.03%,  1.54 B/v) | R_thin= 1509691 | V/R=1.580 | w1=42.13% | 1B=79.98% | V/wband=1.520 | V/pband=1.520 | mLCP=7.1
+  repo_json        | total       | B=100.00% | vis=  4711662 (100.00%,  2.01 B/v) | R_thin= 2586679 | V/R=1.822 | w1=38.32% | 1B=78.59% | V/wband=1.820 | V/pband=1.820 | mLCP=126.4
+  repo_json        | u1_top3     | B=79.83% | vis=  4311163 (91.50%,  1.75 B/v) | R_thin= 2497403 | V/R=1.726 | w1=41.31% | 1B=79.70% | V/wband=1.748 | V/pband=1.748 | mLCP=57.2
+  repo_json        | reused_top3 | B=20.17% | vis=   400499 ( 8.50%,  4.76 B/v) | R_thin=  143282 | V/R=2.795 | w1= 6.08% | 1B=66.68% | V/wband=3.281 | V/pband=3.281 | mLCP=871.9
+  repo_json        | lcp_lt_8    | B=26.69% | vis=  1993494 (42.31%,  1.27 B/v) | R_thin= 1427401 | V/R=1.397 | w1=52.96% | 1B=90.40% | V/wband=1.299 | V/pband=1.299 | mLCP=4.9
+  repo_json        | lcp_lt_12   | B=42.62% | vis=  2949414 (62.60%,  1.37 B/v) | R_thin= 1951073 | V/R=1.512 | w1=48.81% | 1B=85.17% | V/wband=1.458 | V/pband=1.458 | mLCP=6.3
+
+>>> FROZEN RUN-FLOOR VERDICT (wikidata_heldout U_1): PARTIAL_RUN_HEADROOM (V/R_thin = 1.3761, w1/V = 59.18%, V/fl_wband = 1.4007, V/fl_pband = 1.4007)
+
+=== PART 2: TAU-SWEEP (OPEN KEPT-SET S_tau vs H(tau), B_P(tau), BANDS) ===
+  wikidata_heldout | tau=  1 | |S|=  5303788 (19.68 B/v) | U1_vis= 5021992 (3.53 B/v) | H=2204911 | B_P= 1532268 | r(L|S)= 5146020 | b_word= 5200752 (V/b=1.02) | b_perm= 5199867
+  wikidata_heldout | tau=  2 | |S|=  6960758 (15.00 B/v) | U1_vis= 6260628 (2.83 B/v) | H=1376426 | B_P=  829327 | r(L|S)= 6002036 | b_word= 6070431 (V/b=1.15) | b_perm= 6069861
+  wikidata_heldout | tau=  4 | |S|=  8487846 (12.30 B/v) | U1_vis= 7159200 (2.48 B/v) | H= 933768 | B_P=  594378 | r(L|S)= 6468059 | b_word= 6527588 (V/b=1.30) | b_perm= 6527205
+  wikidata_heldout | tau=  8 | |S|= 10210360 (10.22 B/v) | U1_vis= 7749230 (2.29 B/v) | H= 663182 | B_P=  441911 | r(L|S)= 6764471 | b_word= 6812007 (V/b=1.50) | b_perm= 6811761
+  wikidata_heldout | tau= 16 | |S|= 13525480 ( 7.72 B/v) | U1_vis= 8485986 (2.09 B/v) | H= 379495 | B_P=  307692 | r(L|S)= 7080086 | b_word= 7111942 (V/b=1.90) | b_perm= 7111857
+  wikidata_heldout | tau= 64 | |S|= 21128586 ( 4.94 B/v) | U1_vis=10167128 (1.74 B/v) | H= 133136 | B_P=  140489 | r(L|S)= 7353169 | b_word= 7369232 (V/b=2.87) | b_perm= 7369221
+  wikidata_train   | tau=  1 | |S|=  5547961 (18.98 B/v) | U1_vis= 5264224 (3.32 B/v) | H=2084958 | B_P= 1605224 | r(L|S)= 5380589 | b_word= 5438221 (V/b=1.02) | b_perm= 5437337
+  wikidata_train   | tau=  2 | |S|=  7094323 (14.84 B/v) | U1_vis= 6451639 (2.71 B/v) | H=1311777 | B_P=  816737 | r(L|S)= 6188050 | b_word= 6258921 (V/b=1.13) | b_perm= 6258317
+  wikidata_train   | tau=  4 | |S|=  8571502 (12.28 B/v) | U1_vis= 7339837 (2.38 B/v) | H= 880529 | B_P=  563810 | r(L|S)= 6648267 | b_word= 6706577 (V/b=1.28) | b_perm= 6706175
+  wikidata_train   | tau=  8 | |S|= 10180039 (10.34 B/v) | U1_vis= 7902884 (2.21 B/v) | H= 622755 | B_P=  400618 | r(L|S)= 6935645 | b_word= 6979966 (V/b=1.46) | b_perm= 6979715
+  wikidata_train   | tau= 16 | |S|= 13042101 ( 8.07 B/v) | U1_vis= 8548740 (2.05 B/v) | H= 375526 | B_P=  277020 | r(L|S)= 7211278 | b_word= 7241421 (V/b=1.80) | b_perm= 7241333
+  wikidata_train   | tau= 64 | |S|= 20446142 ( 5.15 B/v) | U1_vis=10116932 (1.73 B/v) | H= 132903 | B_P=  129138 | r(L|S)= 7479283 | b_word= 7493896 (V/b=2.73) | b_perm= 7493872
+  docs_md          | tau=  1 | |S|=  2962903 ( 3.87 B/v) | U1_vis= 2954580 (3.80 B/v) | H=1298997 | B_P= 1588784 | r(L|S)= 2769702 | b_word= 2861761 (V/b=1.04) | b_perm= 2861618
+  docs_md          | tau=  2 | |S|=  4180185 ( 2.74 B/v) | U1_vis= 4155653 (2.70 B/v) | H= 690356 | B_P= 1167630 | r(L|S)= 3409003 | b_word= 3535548 (V/b=1.18) | b_perm= 3535501
+  docs_md          | tau=  4 | |S|=  5326342 ( 2.15 B/v) | U1_vis= 5286613 (2.12 B/v) | H= 347663 | B_P=  688584 | r(L|S)= 3809650 | b_word= 3911228 (V/b=1.36) | b_perm= 3911204
+  docs_md          | tau=  8 | |S|=  6409260 ( 1.79 B/v) | U1_vis= 6352914 (1.77 B/v) | H= 169837 | B_P=  364196 | r(L|S)= 4037192 | b_word= 4104790 (V/b=1.56) | b_perm= 4104781
+  docs_md          | tau= 16 | |S|=  7504693 ( 1.53 B/v) | U1_vis= 7411608 (1.52 B/v) | H=  75051 | B_P=  172635 | r(L|S)= 4162764 | b_word= 4199783 (V/b=1.79) | b_perm= 4199781
+  docs_md          | tau= 64 | |S|=  9372893 ( 1.22 B/v) | U1_vis= 9238732 (1.22 B/v) | H=  11238 | B_P=   26756 | r(L|S)= 4247226 | b_word= 4252510 (V/b=2.20) | b_perm= 4252509
+  src_rs           | tau=  1 | |S|=  1466599 ( 5.57 B/v) | U1_vis= 1410937 (4.52 B/v) | H= 895630 | B_P=  863257 | r(L|S)= 1358970 | b_word= 1411956 (V/b=1.04) | b_perm= 1411765
+  src_rs           | tau=  2 | |S|=  2247972 ( 3.64 B/v) | U1_vis= 2049719 (3.11 B/v) | H= 504943 | B_P=  732405 | r(L|S)= 1760032 | b_word= 1834648 (V/b=1.23) | b_perm= 1834598
+  src_rs           | tau=  4 | |S|=  3092069 ( 2.64 B/v) | U1_vis= 2713973 (2.35 B/v) | H= 253972 | B_P=  468772 | r(L|S)= 2042992 | b_word= 2103737 (V/b=1.47) | b_perm= 2103711
+  src_rs           | tau=  8 | |S|=  3908836 ( 2.09 B/v) | U1_vis= 3352331 (1.90 B/v) | H= 119699 | B_P=  251570 | r(L|S)= 2206254 | b_word= 2243914 (V/b=1.74) | b_perm= 2243902
+  src_rs           | tau= 16 | |S|=  4673262 ( 1.75 B/v) | U1_vis= 3949534 (1.61 B/v) | H=  53700 | B_P=  122212 | r(L|S)= 2290960 | b_word= 2311075 (V/b=2.02) | b_perm= 2311064
+  src_rs           | tau= 64 | |S|=  6005617 ( 1.36 B/v) | U1_vis= 5007341 (1.27 B/v) | H=   8353 | B_P=   20932 | r(L|S)= 2351135 | b_word= 2354490 (V/b=2.55) | b_perm= 2354488
+  repo_json        | tau=  1 | |S|=  1805374 ( 5.24 B/v) | U1_vis= 1781017 (4.24 B/v) | H= 849052 | B_P=  864200 | r(L|S)= 1705984 | b_word= 1750216 (V/b=1.03) | b_perm= 1749953
+  repo_json        | tau=  2 | |S|=  2557036 ( 3.70 B/v) | U1_vis= 2450014 (3.08 B/v) | H= 473221 | B_P=  629273 | r(L|S)= 2096307 | b_word= 2158635 (V/b=1.18) | b_perm= 2158540
+  repo_json        | tau=  4 | |S|=  3334679 ( 2.84 B/v) | U1_vis= 3116887 (2.42 B/v) | H= 239249 | B_P=  385724 | r(L|S)= 2358050 | b_word= 2409493 (V/b=1.38) | b_perm= 2409453
+  repo_json        | tau=  8 | |S|=  4021854 ( 2.35 B/v) | U1_vis= 3715157 (2.03 B/v) | H= 126643 | B_P=  217325 | r(L|S)= 2494901 | b_word= 2529466 (V/b=1.59) | b_perm= 2529455
+  repo_json        | tau= 16 | |S|=  4711662 ( 2.01 B/v) | U1_vis= 4311163 (1.75 B/v) | H=  67747 | B_P=  117068 | r(L|S)= 2568749 | b_word= 2588380 (V/b=1.82) | b_perm= 2588372
+  repo_json        | tau= 64 | |S|=  6310971 ( 1.50 B/v) | U1_vis= 5612902 (1.35 B/v) | H=  15830 | B_P=   28790 | r(L|S)= 2634022 | b_word= 2638445 (V/b=2.39) | b_perm= 2638442
+
+=== PART 3: SYNTACTIC ANATOMY OF U_1 VISITS (WIKIDATA HELD-OUT & TRAIN) ===
+  wikidata_heldout | guid_hex       | B=27.80% | vis= 4192731 (49.41%, 1.18 B/v) | V/R_thin=1.120 | w1=81.69% | 1B=99.79% | V/wband=1.108 | mLCP=14.5
+  wikidata_heldout | entity_id      | B= 3.25% | vis=  327058 ( 3.85%, 1.76 B/v) | V/R_thin=1.141 | w1=37.80% | 1B=98.77% | V/wband=1.160 | mLCP=32.0
+  wikidata_heldout | numeric_time   | B= 5.05% | vis=  679305 ( 8.01%, 1.32 B/v) | V/R_thin=1.250 | w1=49.61% | 1B=96.28% | V/wband=1.593 | mLCP=25.8
+  wikidata_heldout | non_ascii_utf8 | B=10.50% | vis=  417510 ( 4.92%, 4.45 B/v) | V/R_thin=2.566 | w1=16.39% | 1B=59.98% | V/wband=2.713 | mLCP=65.1
+  wikidata_heldout | ascii_text     | B=33.57% | vis= 2028538 (23.90%, 2.93 B/v) | V/R_thin=1.857 | w1=34.40% | 1B=92.81% | V/wband=1.856 | mLCP=41.8
+  wikidata_heldout | json_punct     | B=19.83% | vis=  840844 ( 9.91%, 4.18 B/v) | V/R_thin=1.639 | w1=44.03% | 1B=25.76% | V/wband=2.647 | mLCP=137.5
+  wikidata_train   | guid_hex       | B=30.33% | vis= 4521776 (52.89%, 1.17 B/v) | V/R_thin=1.120 | w1=81.67% | 1B=99.81% | V/wband=1.108 | mLCP=15.8
+  wikidata_train   | entity_id      | B= 3.19% | vis=  317927 ( 3.72%, 1.75 B/v) | V/R_thin=1.156 | w1=38.65% | 1B=98.79% | V/wband=1.166 | mLCP=31.9
+  wikidata_train   | numeric_time   | B= 6.28% | vis=  834138 ( 9.76%, 1.32 B/v) | V/R_thin=1.248 | w1=54.11% | 1B=96.99% | V/wband=1.458 | mLCP=27.5
+  wikidata_train   | non_ascii_utf8 | B= 8.69% | vis=  356126 ( 4.17%, 4.27 B/v) | V/R_thin=2.339 | w1=19.25% | 1B=61.55% | V/wband=2.461 | mLCP=58.4
+  wikidata_train   | ascii_text     | B=31.70% | vis= 1711547 (20.02%, 3.24 B/v) | V/R_thin=1.942 | w1=31.87% | 1B=92.43% | V/wband=1.932 | mLCP=43.7
+  wikidata_train   | json_punct     | B=19.81% | vis=  807226 ( 9.44%, 4.29 B/v) | V/R_thin=1.573 | w1=47.46% | 1B=23.06% | V/wband=2.505 | mLCP=141.4
+
+real	2m18.085s
+user	3m13.594s
+sys	0m0.861s

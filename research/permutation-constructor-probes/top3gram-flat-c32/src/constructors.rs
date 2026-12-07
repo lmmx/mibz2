@@ -279,8 +279,8 @@ struct MlpLane {
 
 pub struct ConstructScratch {
     // Shared Phase-1 run buffers
-    run_pos: Vec<u32>,
-    run_byte: Vec<u8>,
+    pub(crate) run_pos: Vec<u32>,
+    pub(crate) run_byte: Vec<u8>,
     two_grams: Vec<Vec<u32>>,
     touched: Vec<u8>,
     // v0_fl_chase buffers
@@ -305,6 +305,10 @@ pub struct ConstructScratch {
     mlp_lanes: [MlpLane; 4],
     // v3 level-synchronous scratch
     lvl: LevelScratch,
+    // v4 endpoint interval-exchange induction scratch
+    pub(crate) ep: crate::endpoint_ind::EndpointScratch,
+    pub(crate) v4b: crate::endpoint_v4b::V4bScratch,
+    pub(crate) v4c: crate::endpoint_v4c::V4cScratch,
 }
 
 impl Default for ConstructScratch {
@@ -337,6 +341,9 @@ impl Default for ConstructScratch {
                 MlpLane::default(),
             ],
             lvl: LevelScratch::default(),
+            ep: crate::endpoint_ind::EndpointScratch::default(),
+            v4b: crate::endpoint_v4b::V4bScratch::default(),
+            v4c: crate::endpoint_v4c::V4cScratch::default(),
         }
     }
 }
@@ -345,6 +352,10 @@ impl ConstructScratch {
     fn phase1_bytes(&self) -> usize {
         let tg: usize = self.two_grams.iter().map(|v| v.len() * 4).sum();
         self.run_pos.len() * 4 + self.run_byte.len() + tg + self.touched.len()
+    }
+
+    pub(crate) fn phase1_bytes_pub(&self) -> usize {
+        self.phase1_bytes()
     }
 
     fn v0_scratch_bytes(&self) -> usize {
@@ -562,20 +573,20 @@ pub fn reference_top_3gram_from_column(l: &[u8]) -> (usize, usize) {
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Copy)]
-struct AnchorGeom {
-    l3: u32,
-    r3: u32,
-    orig_ptr: u32,
-    orig_outside: bool,
+pub(crate) struct AnchorGeom {
+    pub(crate) l3: u32,
+    pub(crate) r3: u32,
+    pub(crate) orig_ptr: u32,
+    pub(crate) orig_outside: bool,
     anc_off: u32, // offset added to (x - l3) for x in [l3, r3)
-    mark: u32,
-    m: usize,
-    bits: u32,
-    code_cap: usize,
+    pub(crate) mark: u32,
+    pub(crate) m: usize,
+    pub(crate) bits: u32,
+    pub(crate) code_cap: usize,
 }
 
 impl AnchorGeom {
-    fn new(l3: u32, r3: u32, orig_ptr: u32) -> Self {
+    pub(crate) fn new(l3: u32, r3: u32, orig_ptr: u32) -> Self {
         let orig_outside = orig_ptr < l3 || orig_ptr >= r3;
         let len3 = r3 - l3;
         let (anc_off, mark, m) = if !orig_outside {
@@ -615,7 +626,7 @@ impl AnchorGeom {
     }
 
     #[inline(always)]
-    fn is_anchor(&self, row: u32) -> bool {
+    pub(crate) fn is_anchor(&self, row: u32) -> bool {
         (row >= self.l3 && row < self.r3) || row == self.orig_ptr
     }
 
@@ -640,7 +651,7 @@ impl AnchorGeom {
 
 /// Checks the post-discovery density guard (`m * 200 >= n`).
 #[inline(always)]
-fn passes_density_guard(l3: u32, r3: u32, n: usize, enforce_guard: bool) -> bool {
+pub(crate) fn passes_density_guard(l3: u32, r3: u32, n: usize, enforce_guard: bool) -> bool {
     if !enforce_guard {
         return true;
     }

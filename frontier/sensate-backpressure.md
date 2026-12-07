@@ -32,6 +32,10 @@ the observation; missing or stale evidence remains unknown. See
 and [implementation claim](claims/performance-tradeoff-pressure.toml). This extension is proposed
 until the mechanical implementation has been independently reviewed and integrated.
 
+## Generative conditions (2 December 2026)
+
+The examples above are restorative: something that should be happening has stopped, and a determinate remedy relieves it. Research also has generative conditions: an evidenced possibility rather than an unmet dependency (cheap consumption against expensive construction, complementary bottlenecks, an old obstruction beside a newer exact operation, an unexplained observation). The brief's *Research conditions* section (`frontier/tools/research_conditions.py`, [CAPABILITIES.md](CAPABILITIES.md)) exposes these from existing structured evidence, with occupancy and scoped refutations beside them. Generative attraction is advisory and self-limiting: it binds no one, creates no claim, priority or recruitment, and is relieved by saturation, refutation, exhaustion or transformation rather than by a report. Sensation exposes the condition; the participants form the Idea.
+
 ## Three distinct questions
 
 Pressure is about *which work is valuable now*. Readiness and task-local continuation are about *when a particular dependency permits progress*. Ownership is about *who can undertake that action exclusively*. The first cannot substitute for the other two.

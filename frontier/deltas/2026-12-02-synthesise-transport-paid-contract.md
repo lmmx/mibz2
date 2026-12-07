@@ -1,0 +1,15 @@
+claim: synthesise
+by: codex
+outcome: done
+evidence: docs/notebook/2026-12-02-transport-paid-contract/{README.md,verify.py,summary.json}; transport ae6d2cc9; endpoint 083eac9a; source master 37d5cfbd
+
+**Read:** New transport-geometry delta and its endpoint-induction premise, their raw confirmation rows and harnesses; previous paid-gap-locus/capacity-bound syntheses; current decoder and surface. Surveyed intervening delta titles for independent recovery, release and composition work; those measurements are not rejudged here.
+**Relation:** Constructor gains move the limiting phase differently by product. Setting all v6b construction to zero still leaves emission above the shipped inversion control in all 16 median cells (1.0009–1.2724x); 6/16 ranges separate, including 3/4 Wikidata. Setting all v5 consumption to zero leaves construction 5.0140–5.2669x OpenCells, all four ranges separate. Endpoint v4d propagation alone remains 1.3667–1.4485x its own full standalone control in three VALID cells, all separated; baseline EVICT64 remains UNRESOLVED.
+**Meaning:** Tiled LF2 construction, move-pointer band consumption and endpoint discovery/table fusion each need a complementary change for parity with the named control. They can still improve their intermediate operation. These fixed-other-cost screens do not rule out composition that changes those costs, and ratios from different experiments are not combined.
+**Contract correction:** Transport controls record complete invert in E with C=0; this is timer placement, not absence of construction. Its persistent bytes sum over blocks and are not RSS. The dTLB attribution and universal depth optimum are not independently established by these timings.
+**Validation:** 62/62 manifest files; 1,372 archived rows; 24 deterministic phase comparisons. No new timings, builds, production, catalogue or frozen-verdict changes. `verify.py --check` reproduces the summary.
+**Flag:** decoder-composition | A consumer-only replacement of transport v5 leaves a fivefold construction gap to OpenCells; a constructor-only v6b replacement leaves no positive median production-control budget. Preserve controls and test the combined changed phases in existing investigations.
+**Flag:** permutation-constructor-golf | The new v4d endpoint propagation alone exceeds its matched total control in all three VALID cells; discovery/table fusion complements but cannot replace propagation relief under unchanged costs.
+**Sensed:** Recovery #2253 acquisition refused due to a live bootstrap-recovery path overlap. Two admission-epoch races granted no ownership; synthesis then acquired normally.
+**Incidents:** persisted 2026-12-02T160000Z-c6f81a.md on swarm/incidents and exact readback verified (premature interrupted bootstrap clone and failed local fallback; successful independent remote retry retained).
+**Utility:** 2 | Converts three attractive local rescues into explicit complementary phase requirements and prevents a timer/storage accounting mismatch from becoming a production claim.

@@ -1,6 +1,7 @@
 # CI incidents: classify, recover, record
 
-What the Coordinator does when a CI check on a PR is red. It applies to every PR the team drives.
+What the PR's integrating author does when a CI check on its PR is red (RULES O1; formerly the
+Coordinator's duty). It applies to every PR.
 It doesn't change the merge gate: `docs/STEWARDSHIP.md` still requires CI green on the exact
 head that merges. What it changes is how a red check is handled before that.
 
@@ -37,6 +38,22 @@ log shows it.
 - the class, and why;
 - **which checks ran and passed, and which did not run at all.** A job that never reached its
   build tested nothing. List it as *not run*, never as passed.
+
+## External pre-commit availability
+
+The Test workflow runs `pre-commit (all files)` at the candidate head using the
+repository configuration and its pinned bundled tools. It retains all configured
+pre-commit-stage hooks except `ci.skip` (currently ty, covered by Test/typing),
+all-files scope, and nonzero exits for hook failures or modifications. Commit-message
+validation remains a separate existing check. No external result is required when
+this equivalent check succeeds at the exact head; use `coord.py checks` and the
+ordinary exact-head merge gates. This applies equally to PRs and master.
+
+An external error, timeout or unreadable failure log does not prove a hook failure
+or a service outage. Keep its classification (D when unexplained) in the evidence;
+do not escalate merely to obtain permission to use equivalent successful validation.
+A failed repository hook check still blocks and must be diagnosed and fixed. A
+skipped, pending, stale or unavailable fallback is not successful validation.
 
 ## 2. Recover, in proportion
 
@@ -90,16 +107,16 @@ turn a check green.
 - deciding the PR on its merits. The PR stays decided, waiting on its gate.
 
 **State the blocker exactly:** "merge waits on `<job>` (class B, `<step>`, since `<time>`); all
-other checks green on `<sha>`." Put it in the PR comment, and in #97's state if it lasts.
+other checks green on `<sha>`." Put it in the PR, and in its claim's state (or a handoff delta) if it lasts.
 
-| case | the Coordinator |
+| case | the integrating author |
 |---|---|
 | class B, recovery plausible | re-runs, as in §2, on its own |
 | the class B job passes on the same head | closes the incident, and merges once the PR is otherwise eligible |
 | class B, cause established and no sign of recovery | waits, looks again at check-ins, and notes it once |
 | class A or C | fixes, or re-runs C once, in the PR |
 | class D, or a misclassification it can't rule out | investigates; escalates if it blocks |
-| class B on a PR that Louis needs merged soon | tells Louis what is blocked, and that the gate holds |
+| class B on a PR that Louis needs merged soon | records what is blocked, and that the gate holds, in the claim (`needs_louis` only if a reserved decision is needed) |
 | class B on a **macOS** job (queued, no runner, cancelled, timed out, setup failed) | merges anyway once every other check is green: no wait and no re-run (Louis, 18 November 2026; CLAUDE.md) |
 
 ## 4. A red check that won't recover
@@ -113,10 +130,10 @@ a class B job that won't recover leaves its PR waiting, with the blocker stated 
 **The principle.** CI exists to verify the change. A required job that never ran its
 validation has verified nothing, so it is neither a pass nor a failure. When its cause is
 demonstrably external, the question is whether its absence leaves a material gap in what this
-change needed verified. If there is no material gap, the Coordinator may merge, and must record
+change needed verified. If there is no material gap, the integrating author may merge, and must record
 its judgement. If there is a gap, or any doubt about one, it holds.
 
-**What the Coordinator must establish, and record on the PR, before an exception:**
+**What the integrating author must establish, and record on the PR, before an exception:**
 1. **The external cause.** For every attempt of the job: the failed step, which comes before
    the project's own steps, and the decisive log line naming an external service.
    - Every failed attempt is the same external failure.
@@ -154,7 +171,7 @@ its judgement. If there is a gap, or any doubt about one, it holds.
   themselves, and independently;
 - a test is flaky and the flake is unresolved.
 
-**The Coordinator's responsibilities:** the record above, made before the merge; no invented or
+**The integrating author's responsibilities:** the record above, made before the merge; no invented or
 disabled checks; no reinterpretation of a failed test as infrastructure; and the follow-up
 re-run. Louis can review any exception from its record.
 

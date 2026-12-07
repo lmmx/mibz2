@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Exact canonical byte-word IDs and demand-only raw-DAG equality permit semantic coalescing of adjacent equal-displacement labelled bands	README.md; probe.py; results.json	One shared exact arena; finite acyclic grammar; additional step metadata must also agree
+obstruction	Fixed dyadic canonicalization needs Omega(n/log n) new nodes on one-byte-shifted binary de Bruijn families	README.md alignment proof; results.json binary_alignment	Only old canonical word DAG and byte leaves initially available; h is a power of two and n=2^h
+observation	A periodic word of length 2^40 shifts with 79 new nodes and compares without output expansion in 1641 calls	results.json huge_periodic	Period-two shared grammar; not a general equality or constructor bound

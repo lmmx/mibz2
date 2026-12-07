@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Safe reused-word CRC affine transition from zero-state residues and per-length 4 KiB shift tables; 2959 differential checks pass.	src/main.rs; results/portable-clock.tsv	Labels already contain final decoded bytes; ordered emission; CRC-32/BZIP2.
+counterexample	Summaries of raw Open labels cannot ignore cross-word RLE1 state: AAA|A,2 encodes six As, not the five raw bytes.	src/main.rs::verify	RLE1 count follows four equal bytes, including across a word boundary.
+obstruction	No qualified paid spelling-plus-CRC win: two portable short-word slowdowns, one inconclusive, 37 invalid-spread cells; longer-word benefit unknown.	results/summary.tsv; README.md	Frozen synthetic 4 MiB stream screen on shared Xeon VM; no decoder/i9 inference or unchanged retry.

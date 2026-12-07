@@ -1,0 +1,19 @@
+[package]
+name = "derived-origptr-transport"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+mibz2 = { path = "../../.." }
+# The repository's oracle: libbzip2 1.0.8 from the crate's bundled source (as the root dev-dependency)
+bzip2 = { features = ["static"], version = "0.4" }
+
+[profile.test]
+opt-level = 3
+
+[features]
+# named only so the shared tests/common (included by #[path]) sees a known cfg
+memory-lever = []

@@ -1055,5 +1055,94 @@ class TestContinuationHardening(unittest.TestCase):
             self.assertIn("Z (", out_show)
 
 
+class CooperativeLifecycle(unittest.TestCase):
+    """bench/cooperative/LIFECYCLE.md section 1 and 5: investigation keys, receipts-first evidence."""
+
+    ATT = "bench-x/20261203T170000Z-aaaaaaaaaaaa"
+    NOW = __import__("datetime").datetime(2026, 12, 3, 18, 0, tzinfo=__import__("datetime").timezone.utc)
+
+    def started(self, **kw):
+        rec = {"recipe": "bench-x", "pin": SHA_A, "started_at": "2026-12-03T17:00:00Z",
+               "cooperative": True, "registration": "c" * 64, "batches": 2, "batch_seconds": 300,
+               "roles": {"candidate": SHA_A, "baseline": SHA_B}}
+        rec.update(kw)
+        return rec
+
+    def batch(self, i, completeness="partial"):
+        return {"index": i, "registration": "c" * 64, "completeness": completeness,
+                "effort_seconds": 100, "active_started_at": "2026-12-03T17:00:00Z",
+                "active_ended_at": "2026-12-03T17:50:00Z"}
+
+    def probe(self, attempts, bundles=()):
+        return cont.evidence_probe_from(lambda r: list(bundles), lambda: attempts, now=self.NOW)
+
+    def test_investigation_keys_round_trip_and_old_keys_unchanged(self):
+        key = cont.make_key("decoder-composition--pool", "readback")
+        self.assertEqual(key, "decoder-composition--pool--readback")
+        self.assertEqual(cont.split_key(key), ("decoder-composition--pool", "readback"))
+        self.assertEqual(cont.split_key("synthesise--merge-55"), ("synthesise", "merge-55"))
+        self.assertEqual(cont.card_id("decoder-composition--pool"), "decoder-composition")
+        for claim, action in (("a--b--c", "x"), ("a", "b--c"), ("a---b", "x"), ("a", "")):
+            with self.assertRaises(cont.ContinuationError):
+                cont.make_key(claim, action)
+        store = cont.MemoryStore()
+        clock = FakeClock()
+        k = cont.declare(store, "decoder-composition--pool", "readback", "hold-free:decoder-composition--pool",
+                         by="a", clock=clock)
+        self.assertEqual(store.get(k)[1]["claim"], "decoder-composition--pool")
+        self.assertEqual(cont.parse_dep("hold-free:decoder-composition--pool")[1]["claim"],
+                         "decoder-composition--pool")
+        r = cont.resume(store, k, session="s", by="b", probe=lambda d: cont.Observation("ready"),
+                        clock=clock)
+        self.assertIn("claim decoder-composition --investigation pool", r.detail)
+        rows = cont.view(store, clock=clock, claims={"decoder-composition": {"needs_louis": "x"}})
+        self.assertEqual(rows[0]["class"], "owner-blocked")  # the programme card is consulted
+        self.assertEqual(cont.view(cont.MemoryStore(), clock=clock), [])
+
+    def test_partial_progress_waits_never_ready(self):
+        o = self.probe({self.ATT: {"started": self.started(), "batch-0000": self.batch(0)}})(
+            ("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual(o.state, "waiting")
+        self.assertIn("yielded", o.detail)
+
+    def test_partial_archive_never_ready_by_fallback(self):
+        bundles = [{"pin": SHA_A, "rel": "x/p.tar.gz", "commit": "e" * 40, "at": T0, "partial": True}]
+        o = self.probe({}, bundles)(("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual(o.state, "waiting")
+
+    def test_final_ready_from_receipts_without_archives(self):
+        ev = {"started": self.started(), "batch-0000": self.batch(0), "batch-0001": self.batch(1, "final"),
+              "evidence": {"completeness": "final", "run": "bench-x/s-batch-0001", "evidence_commit": "f" * 40,
+                           "roles": {"candidate": SHA_A, "baseline": SHA_B},
+                           "published_at": "2026-12-03T17:55:00Z"}}
+
+        def no_archives(recipe):
+            raise AssertionError("archive discovery must not run for a receipted pin")
+
+        o = cont.evidence_probe_from(no_archives, lambda: {self.ATT: ev}, now=self.NOW)(
+            ("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual((o.state, o.value), ("ready", "f" * 40))
+        self.assertIn("unread", o.detail)
+        # the baseline SHA is not candidate evidence; with no receipt or bundle of its own it waits
+        o = cont.evidence_probe_from(lambda r: [], lambda: {self.ATT: ev}, now=self.NOW)(
+            ("evidence", {"recipe": "bench-x", "sha": SHA_B}))
+        self.assertEqual(o.state, "waiting")
+
+    def test_failed_attempt_terminates_the_wait(self):
+        ev = {"started": self.started(cooperative=False, roles=None), "ended": {"exit": 1}}
+        o = self.probe({self.ATT: ev})(("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual(o.state, "failed")
+        self.assertIn("never rerun", o.detail)
+
+    def test_unreadable_receipts_fall_back_then_unknown(self):
+        def boom():
+            raise OSError("no evidence ref")
+
+        dep = ("evidence", {"recipe": "bench-x", "sha": SHA_A})
+        self.assertEqual(cont.evidence_probe_from(lambda r: [], boom)(dep).state, "unknown")
+        hit = [{"pin": SHA_A, "rel": "x/a.tar.gz", "commit": "e" * 40, "at": T0}]
+        self.assertEqual(cont.evidence_probe_from(lambda r: hit, boom)(dep).state, "ready")
+
+
 if __name__ == "__main__":
     unittest.main()

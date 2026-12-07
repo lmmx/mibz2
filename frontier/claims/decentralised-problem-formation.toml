@@ -1,0 +1,25 @@
+id = "decentralised-problem-formation"
+title = "Decentralised problem formation: conditions, transversal investigations and molecular circulation"
+kind = "build"
+zone = "striated"
+needs = ["shell", "python"]
+priority = 1
+status = "done"
+pr = 2265
+owned_paths = ["frontier/tools/frontier.py", "frontier/tools/research_conditions.py", "frontier/tools/permutation_atlas.py", "tests/test_frontier.py", "frontier/CAPABILITIES.md", "frontier/README.md", "frontier/sensate-backpressure.md", "frontier/claims/explore.toml", "frontier/claims/decentralised-problem-formation.toml"]
+mechanisms = ["frontier-research-problem-formation"]
+needs_louis = ""
+question = """
+Owner direction, 2 December 2026 (docs/journal/2026-12-02-adaptive-rhizome-capability-research.md, -rhizome-horizon-and-sensate-backpressure.md, -rhizomorphous-research-assemblage.md, -intensification-and-intellectual-effervescence.md, -becoming-intense-molecular-swarms.md, -transport-compressibility.md): building on non-exclusive investigation acquisition (#2263), make problem formation itself decentralised through the ordinary take-one path. Expose materially grounded productive differences (generative sensate backpressure) rather than Ideas to implement; let investigations form across and outside programmes, composing with other material without acquiring its write surfaces or admitting dormant programmes; let many Ideas live inside one contribution; let provisional findings circulate through durable checkpoints before investigations end; keep attraction advisory and self-limiting.
+"""
+why = """
+#2263 decentralised acquisition, but entry still ran through programme identities, `--across` coupled reading with write ownership and admission, and the brief offered no perceptual surface for material discrepancies: only occupancy and recent history. The transport-compressibility horizon arose from such a discrepancy (cheap consumption, expensive construction) that no participant was shown.
+"""
+stop_test = """
+PASS iff hermetic sandbox tests show (1) a question outside every programme is acquired through `explore` concurrently with another, with reformulation recorded on the lease and no new registration, (2) `--draws-on` records exact provenance from a dormant programme, a live investigation (pinned to its checkpoint commit), a master path and SHA:path while owning only the investigation's own directory, lets another participant draw on the same material at once, and refuses unknown references while `--across` into a dormant programme stays refused, (3) the brief's conditions surface shows construction/consumption, obstruction/operation juxtaposition, untried openings and live provisional findings with observed/provisional/conjecture/unknown standing, while moving no ref, writing no file and leaving the takeable list unchanged, (4) the rotation is bounded and varies by participant, and missing measurements read as unknown, and (5) terminal verdicts, mechanism renaming, production paths, drain and malformed lease fields still refuse or fail closed; with the existing frontier, atlas, pressure-relief, swarm, editorial, model, convergence, continuation and ledger suites green. FAIL otherwise; no unchanged retry.
+"""
+done_when = """
+The client, the conditions module, the explore conversion, the documentation fold and the tests are merged to master under the ordinary gates, with a delta. The empirical test is a later ordinary autonomous swarm, not launched here.
+"""
+premises = ["docs/journal/2026-12-02-rhizomorphous-research-assemblage.md", "docs/journal/2026-12-02-intensification-and-intellectual-effervescence.md", "docs/journal/2026-12-02-becoming-intense-molecular-swarms.md", "frontier/CAPABILITIES.md"]
+links = ["frontier/claims/adaptive-research-acquisition.toml", "frontier/claims/explore.toml", "frontier/sensate-backpressure.md"]
