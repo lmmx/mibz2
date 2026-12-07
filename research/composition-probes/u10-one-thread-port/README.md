@@ -80,3 +80,44 @@ corpora. Only that comparison, frozen with its own independent review, can say w
   runs) and scored every panel INVALID by its A/A gate, as VM noise should. Those batches are a
   scorer check, not data. Awaiting one independent C6 review of the registration at the ready
   pin, then the ready tags and queue rows.
+
+- 2026-12-06, Stage 1b ([PROTOCOL.md](PROTOCOL.md) addendum, frozen at `eb5addce` before its
+  counts; [data/stage1b/](data/stage1b/)): `R_rec_sym_wc` (Stage 1 observation 2's rescue: blocks
+  in `OpenCells`' pre-scanned band that fail an exact copy of `within_cap` go to `Cells`) is
+  byte-exact on all three corpora but **does not qualify**: runs `Ir` 20,600,162 (1.058x
+  `ship_cells`, bar 1.005) and Wikidata 3,866,483,159 (1.0049x `R_rec_sym`, bar 1.002); text
+  396,895,946 (1.000x). **Correction to Stage 1 observation 2:** the runs block *passes*
+  `within_cap` (the copy sent it on to `OpenCells`, which scanned again: the extra 85 k
+  instructions) and is refused inside the open kernel's first pass (`try_run`'s cap), after
+  which `OpenCells` inverts it with `Segmented`. A rescue of that refusal has to live inside
+  `OpenCellsOf` (its fallback `Cells` instead of `Segmented`), a `src/open.rs` change and a
+  registration of its own. `R_rec_sym` stays the Stage 2 candidate; the panel at `d478e888`
+  is unchanged.
+
+- 2026-12-07, **Stage 2 readback: `TRANSFERS`** (frozen [PHYSICAL.md](PHYSICAL.md) and
+  [score.py](score.py), unchanged since registration; i9, ready pin `dc1797f6`, whose measured
+  inputs are identical to `d478e888`). Three final bundles on `evidence`, sha256-checked and
+  accepted by `bench/cooperative.py --verify-bundle`, bundled plans identical to the recipes at
+  the pin ([data/physical/bundles.tsv](data/physical/bundles.tsv)). Scorer output:
+  [data/physical/score.json](data/physical/score.json). 20 paired rounds per corpus; all
+  three panels valid.
+
+  | corpus | A/A GM [95%] | ref IQR/med | `seq-routed / seq-cells` GM [95%] | rounds < 1 | peak RSS |
+  |---|---|---:|---|---:|---:|
+  | Wikidata (primary) | 1.003 [0.985, 1.021] | 2.9% | **0.943 [0.934, 0.952]** | 20/20 | **0.635** |
+  | text (guard) | 0.995 [0.980, 1.011] | 3.8% | 0.986 [0.968, 1.004] | 12/20 | 1.010 |
+  | runs (guard) | 0.996 [0.983, 1.009] | 3.7% | 0.998 [0.983, 1.013] | 9/20 | 1.000 |
+
+  Primary `TRANSFERS` (upper bound 0.952 < 0.98); no `GUARD-HARM` (text lower bound 0.968,
+  runs 0.983); no `RSS-HARM`. Medians (s): Wikidata `seq-cells` 0.3332, `seq-routed` 0.3121.
+  **Descriptive only:** `seq-open / seq-cells` is 0.947 [0.934, 0.960] on Wikidata, 1.022
+  [0.991, 1.054] on text (the full route's text cost, smaller under this driver and its
+  interval crosses 1), 0.999 on runs; `seq-routed / seq-open` is 0.996 [0.985, 1.007] on
+  Wikidata and 0.965 [0.934, 0.997] on text, so routing keeps the open kernel's Wikidata gain
+  and removes its text cost. CPU ratios track wall (0.936 Wikidata). Shipped `mibz2` (reader)
+  against `seq-cells`: 1.020 Wikidata, 1.019 text, 1.279 runs (its delivery overhead on a
+  ~5 ms decode). The 0.914x instruction ratio became 0.943x one-thread wall.
+
+  Consequence (PHYSICAL.md): the production port is registered as its own claim,
+  [`u10-one-thread-port-production`](../../../frontier/claims/u10-one-thread-port-production.toml).
+  Nothing here adopts it.

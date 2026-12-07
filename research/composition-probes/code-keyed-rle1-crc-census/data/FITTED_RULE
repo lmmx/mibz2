@@ -1,0 +1,4 @@
+Fitted on train (117 blocks) by `census fit`, committed before held-out was read:
+F* = 6
+L* = 12
+judge command: census judge 6 12

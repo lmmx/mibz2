@@ -1,0 +1,77 @@
+ok   t=1 corpora/wikidata.bz2 209700196 bytes
+ok   t=2 corpora/wikidata.bz2 209700196 bytes
+ok   t=3 corpora/wikidata.bz2 209700196 bytes
+ok   t=4 corpora/wikidata.bz2 209700196 bytes
+ok   t=10 corpora/wikidata.bz2 209700196 bytes
+ok   t=1 SCRATCH/corrupt.bz2 error bz2 data error: block CRC mismatch (stored 0xc589ae22, computed 0x912d223b) (block 48, at bit 5344024 = byte 668003)
+ok   t=2 SCRATCH/corrupt.bz2 error bz2 data error: block CRC mismatch (stored 0xc589ae22, computed 0x912d223b) (block 48, at bit 5344024 = byte 668003)
+ok   t=3 SCRATCH/corrupt.bz2 error bz2 data error: block CRC mismatch (stored 0xc589ae22, computed 0x912d223b) (block 48, at bit 5344024 = byte 668003)
+ok   t=4 SCRATCH/corrupt.bz2 error bz2 data error: block CRC mismatch (stored 0xc589ae22, computed 0x912d223b) (block 48, at bit 5344024 = byte 668003)
+ok   t=10 SCRATCH/corrupt.bz2 error bz2 data error: block CRC mismatch (stored 0xc589ae22, computed 0x912d223b) (block 48, at bit 5344024 = byte 668003)
+ok   t=1 SCRATCH/crc.bz2 error bz2 data error: stream CRC mismatch (stored 0xd537eaf1, computed 0xd537caf1) (block 6, at bit 5214837 = byte 651854)
+ok   t=2 SCRATCH/crc.bz2 error bz2 data error: stream CRC mismatch (stored 0xd537eaf1, computed 0xd537caf1) (block 6, at bit 5214837 = byte 651854)
+ok   t=3 SCRATCH/crc.bz2 error bz2 data error: stream CRC mismatch (stored 0xd537eaf1, computed 0xd537caf1) (block 6, at bit 5214837 = byte 651854)
+ok   t=4 SCRATCH/crc.bz2 error bz2 data error: stream CRC mismatch (stored 0xd537eaf1, computed 0xd537caf1) (block 6, at bit 5214837 = byte 651854)
+ok   t=10 SCRATCH/crc.bz2 error bz2 data error: stream CRC mismatch (stored 0xd537eaf1, computed 0xd537caf1) (block 6, at bit 5214837 = byte 651854)
+ok   t=1 SCRATCH/empty.bz2 error bz2 data error: no input: not a bzip2 file (at bit 0 = byte 0)
+ok   t=2 SCRATCH/empty.bz2 error bz2 data error: no input: not a bzip2 file (at bit 0 = byte 0)
+ok   t=3 SCRATCH/empty.bz2 error bz2 data error: no input: not a bzip2 file (at bit 0 = byte 0)
+ok   t=4 SCRATCH/empty.bz2 error bz2 data error: no input: not a bzip2 file (at bit 0 = byte 0)
+ok   t=10 SCRATCH/empty.bz2 error bz2 data error: no input: not a bzip2 file (at bit 0 = byte 0)
+ok   t=1 SCRATCH/multi.bz2 12569318 bytes
+ok   t=2 SCRATCH/multi.bz2 12569318 bytes
+ok   t=3 SCRATCH/multi.bz2 12569318 bytes
+ok   t=4 SCRATCH/multi.bz2 12569318 bytes
+ok   t=10 SCRATCH/multi.bz2 12569318 bytes
+ok   t=1 SCRATCH/notbz2.bz2 error bz2 data error: not a bzip2 file (no BZh1-9 stream header) (at bit 0 = byte 0)
+ok   t=2 SCRATCH/notbz2.bz2 error bz2 data error: not a bzip2 file (no BZh1-9 stream header) (at bit 0 = byte 0)
+ok   t=3 SCRATCH/notbz2.bz2 error bz2 data error: not a bzip2 file (no BZh1-9 stream header) (at bit 0 = byte 0)
+ok   t=4 SCRATCH/notbz2.bz2 error bz2 data error: not a bzip2 file (no BZh1-9 stream header) (at bit 0 = byte 0)
+ok   t=10 SCRATCH/notbz2.bz2 error bz2 data error: not a bzip2 file (no BZh1-9 stream header) (at bit 0 = byte 0)
+ok   t=1 SCRATCH/random.bz2 3000000 bytes
+ok   t=2 SCRATCH/random.bz2 3000000 bytes
+ok   t=3 SCRATCH/random.bz2 3000000 bytes
+ok   t=4 SCRATCH/random.bz2 3000000 bytes
+ok   t=10 SCRATCH/random.bz2 3000000 bytes
+ok   t=1 SCRATCH/runs.bz2 1600000 bytes
+ok   t=2 SCRATCH/runs.bz2 1600000 bytes
+ok   t=3 SCRATCH/runs.bz2 1600000 bytes
+ok   t=4 SCRATCH/runs.bz2 1600000 bytes
+ok   t=10 SCRATCH/runs.bz2 1600000 bytes
+ok   t=1 SCRATCH/text1.bz2 4784659 bytes
+ok   t=2 SCRATCH/text1.bz2 4784659 bytes
+ok   t=3 SCRATCH/text1.bz2 4784659 bytes
+ok   t=4 SCRATCH/text1.bz2 4784659 bytes
+ok   t=10 SCRATCH/text1.bz2 4784659 bytes
+ok   t=1 SCRATCH/text9.bz2 4784659 bytes
+ok   t=2 SCRATCH/text9.bz2 4784659 bytes
+ok   t=3 SCRATCH/text9.bz2 4784659 bytes
+ok   t=4 SCRATCH/text9.bz2 4784659 bytes
+ok   t=10 SCRATCH/text9.bz2 4784659 bytes
+ok   t=1 SCRATCH/trailing.bz2 error bz2 data error: trailing data after the last bzip2 stream (at bit 5214920 = byte 651865)
+ok   t=2 SCRATCH/trailing.bz2 error bz2 data error: trailing data after the last bzip2 stream (at bit 5214920 = byte 651865)
+ok   t=3 SCRATCH/trailing.bz2 error bz2 data error: trailing data after the last bzip2 stream (at bit 5214920 = byte 651865)
+ok   t=4 SCRATCH/trailing.bz2 error bz2 data error: trailing data after the last bzip2 stream (at bit 5214920 = byte 651865)
+ok   t=10 SCRATCH/trailing.bz2 error bz2 data error: trailing data after the last bzip2 stream (at bit 5214920 = byte 651865)
+ok   t=1 SCRATCH/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 49, at bit 12578808 = byte 1572351)
+ok   t=2 SCRATCH/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 49, at bit 12578808 = byte 1572351)
+ok   t=3 SCRATCH/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 49, at bit 12578808 = byte 1572351)
+ok   t=4 SCRATCH/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 49, at bit 12578808 = byte 1572351)
+ok   t=10 SCRATCH/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 49, at bit 12578808 = byte 1572351)
+
+thread 'main' (23333) panicked at examples/pooled_division.rs:41:45:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:1871:5
+   3: unwrap<alloc::vec::Vec<u8, alloc::alloc::Global>, core::io::error::Error>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:1232:23
+   4: main
+             at ./examples/pooled_division.rs:41:45
+   5: call_once<fn(), ()>
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.

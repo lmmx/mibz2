@@ -1,0 +1,58 @@
+id = "fused-mtf-chunk-entry-soundness"
+title = "Make the research fused-scan-mtf safe ChunkSink::flush_chunk entries sound for unaligned chunks and out-of-contract len/patches"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "review"
+pr = 2643
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/chunk_entry_soundness.rs",
+  "research/fused-scan-mtf/tests/b5_safe_entry.rs",
+]
+mechanisms = ["fused-mtf-chunk-entry-preconditions"]
+needs_louis = ""
+question = """
+Incident 2026-12-06T224500Z-b5f53a (swarm/incidents): on master, the safe `ChunkSink::flush_chunk` of `V2MaximalSink`
+(and `V1RunsSink`) in research/fused-scan-mtf/src/fused_mtf.rs reaches `prescan_u8_avx2`, which uses
+`_mm256_load_si256` on a `&[u8; CHUNK_LEN]` that carries no 32-byte alignment guarantee; an all-safe
+caller passing a byte-offset chunk gets SIGSEGV. The `len <= CHUNK_LEN - 64` and patch preconditions
+of the AVX2 path are documented but not enforced at the safe boundary. Same defect class as flag
+2026-12-03-dense-pool-chunk-alignment, one layer down. Make every safe entry enforce every
+precondition of the unsafe code it reaches (RULES B5). Supersedes the claims
+registered concurrently for the same incident (incident 2026-12-07T004500Z-e6a593):
+fused-mtf-safe-chunk-boundary (#2629; its stop test, the reported misaligned ForceColumn len-2 case
+and the mtf_second_avx2 audit, is covered here), research-chunk-contract (#2636; its asserted,
+strictly-increasing-patch contract from fix/research-chunk-contract is adopted),
+fused-scan-chunk-safe-entry (#2630; its nine preserved regression tests are adopted) and
+fused-mtf-safe-entry (#2632).
+"""
+why = """
+Memory safety is non-negotiable even in research code: composition probes (including #2438's
+ColumnV2 mode) delegate to V2MaximalSink and inherit the unsound boundary, and measurements taken
+through an unsound safe API are not trustworthy evidence.
+"""
+stop_test = """
+Frozen before change: (1) an all-safe regression test with a deliberately misaligned chunk fails
+(SIGSEGV/abort) on master and passes after; (2) out-of-contract `len` or patch positions reach a
+safe path (scalar fallback or error), never the unchecked AVX2 path; (3) aligned in-contract input
+takes the same AVX2 path as before, with byte-identical sink outputs on the existing tests;
+(4) clippy and the crate's tests pass; (5) the written safety argument is on the PR and B5
+adversarial review by a non-implementing participant is requested.
+"""
+done_when = """
+The repair is integrated after B5 review, or handed off at an exact head awaiting that review.
+"""
+premises = [
+  "docs/team/RULES.md",
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+]
+links = [
+  "frontier/claims/fused-mtf-safe-chunk-boundary.toml",
+  "frontier/claims/research-chunk-contract.toml",
+  "frontier/claims/fused-scan-chunk-safe-entry.toml",
+  "frontier/claims/fused-mtf-safe-entry.toml",
+  "frontier/claims/research-ll-reserve-overflow.toml",
+  "frontier/claims/fused-scan-mtf-capability.toml",
+]
