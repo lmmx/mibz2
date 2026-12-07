@@ -5,11 +5,11 @@
   "custodian": "da3baff485f0ca44",
   "custody_deadline": "2026-12-07T05:11:54Z",
   "mode": "swarm",
-  "reason": "04:02Z check: peer working (lead 9; ready tag bench-lent-late-origin at 0059d192 after Test and Miri green at that pin). Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed.",
+  "reason": "04:09Z check: peer working (lead 9; rebasing queue PR #2695 onto master after a conflict blocked its CI; ready tag 0059d192). Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-07T03:11:54Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-07T04:01:41Z"
+  "updated_at": "2026-12-07T04:08:28Z"
 }
