@@ -1782,6 +1782,31 @@ def _card_other_pr(c, number):
     return pr if type(pr) is int and pr > 0 and pr != number else None
 
 
+def _terminal_other_pr(lease, number, c):
+    """The different PR a released, terminally merged reservation closed, when the exact-head
+    card `c` names `number` itself; else None (frontier/tools/pressure_relief.py mirrors it)."""
+    if not isinstance(lease, dict) or lease.get("released") is not True:
+        return None
+    pr, terminal = lease.get("pr"), lease.get("terminal")
+    if type(pr) is not int or pr < 1 or pr == number:
+        return None
+    if not isinstance(terminal, str) or not re.fullmatch(r"[0-9a-f]{40}", terminal):
+        return None  # "closed-unmerged" or malformed: not a verified merge
+    if not isinstance(c, dict) or c.get("pr") != number or type(c.get("pr")) is not int:
+        return None
+    return pr
+
+
+def _pr_verified_merged(number):
+    """True only when PR `number` reads as closed and merged; unreadable fails closed."""
+    try:
+        pr = read_pr(number)
+    except (Exception, SystemExit):
+        return False
+    return (isinstance(pr, dict) and pr.get("number") == number
+            and pr.get("state") == "closed" and pr.get("merged") is True)
+
+
 def _inherited_open_pr(c, trunk, other_pr):
     """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
     return (
@@ -1995,6 +2020,13 @@ def take_review(cid, number, head, by, hours, *, recover=False):
     # is recovered like never-reserved work below; the hold's tip is kept for the CAS.
     if (lease is not None and not admission and lease.get("purpose") == "consolidation"
             and not live(lease)):
+        lease = None
+    # A released reservation whose terminal records the verified merge of a different PR
+    # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
+    # is no part of it, so it is recovered like never-reserved work below. The previous
+    # PR must read as merged now; anything else keeps the refusal below.
+    if (lease is not None and not admission and _terminal_other_pr(lease, number, c) is not None
+            and _pr_verified_merged(lease["pr"])):
         lease = None
     # Recovery of exact-pin work that never had (or no longer has) a reservation:
     # the lease records unattested provenance, never a fabricated producer lease.

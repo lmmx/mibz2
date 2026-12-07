@@ -1510,6 +1510,64 @@ class TestFrontierStress(unittest.TestCase):
         result = self.sb.run_frontier(fresh, "claim", "c4", "--by", "newcomer")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_follow_up_pr_after_terminal_merge_is_recovered(self):
+        """A follow-up PR naming itself is not bound by a reservation terminally merged for another PR."""
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        _git(author, "push", "origin", "HEAD:master")
+        merged = {**pr, "state": "closed", "merged": True, "merge_commit_sha": head}
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            reviewer.finish_review("c1", 42, head)
+        finished = reviewer.holds()["c1"][1]
+        self.assertTrue(finished["released"])
+        self.assertEqual((finished["pr"], finished["terminal"]), (42, head))
+
+        # The follow-up PR #43 re-declares c1 (still `review` on master) under its own number.
+        _git(author, "switch", "-c", "follow-up")
+        card = author / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace("pr = 42", "pr = 43"))
+        (author / "follow-up.txt").write_text("follow-up repair\n")
+        _git(author, "add", str(card), "follow-up.txt")
+        _git(author, "commit", "-m", "follow-up under the same claim")
+        _git(author, "push", "origin", "HEAD:refs/pull/43/head")
+        head43 = _git(author, "rev-parse", "HEAD")
+        pr43 = {**pr, "number": 43, "head": {"sha": head43}}
+
+        def reader(prev):
+            return lambda n: {42: prev, 43: pr43}[n]
+
+        fresh = _load_frontier_module(self.sb.clone("follow-up-reviewer"))
+        # Unless #42 reads as merged now, the terminal reservation still refuses #43.
+        for prev in ({**merged, "merged": False}, {**pr, "state": "open"}):
+            with mock.patch.object(fresh, "read_pr", side_effect=reader(prev)):
+                with self.assertRaises(SystemExit) as cm:
+                    fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+            self.assertIn("different PR", str(cm.exception))
+        # A head card still naming #42 is not a follow-up of its own.
+        stale = self.sb.clone("stale-follow-up")
+        _git(stale, "fetch", "origin", "refs/pull/43/head")
+        _git(stale, "switch", "-c", "stale", "FETCH_HEAD")
+        stale_card = stale / "frontier/claims/c1.toml"
+        stale_card.write_text(stale_card.read_text().replace("pr = 43", "pr = 42"))
+        _git(stale, "add", str(stale_card))
+        _git(stale, "commit", "-m", "card still names the merged PR")
+        _git(stale, "push", "origin", "HEAD:refs/pull/44/head")
+        head44 = _git(stale, "rev-parse", "HEAD")
+        pr44 = {**pr, "number": 44, "head": {"sha": head44}}
+        with mock.patch.object(fresh, "read_pr", side_effect=lambda n: {42: merged, 44: pr44}[n]):
+            with self.assertRaises(SystemExit):
+                fresh.take_review("c1", 44, head44, "fresh-reviewer", 1)
+        # With #42 verified merged, #43 is recovered: unattested provenance, its own PR and head.
+        with mock.patch.object(fresh, "read_pr", side_effect=reader(merged)):
+            fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+        lease = fresh.holds()["c1"][1]
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),
+                         ("integration", 43, head43, False))
+        self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
+        self.assertNotIn("terminal", lease)
+
     def test_handoff_head_change_and_yield(self):
         """A changed PR head invalidates authority; yielding lets a fresh participant take it."""
         author, _, head, pr = self._submitted_review()
