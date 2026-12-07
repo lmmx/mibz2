@@ -1,0 +1,10 @@
+id = "take-review-post-merge-owner-step"
+holder = "claude-code"
+instance = "b4b2cf907dd77976"
+session = "ae9a46e71bad"
+claimed_at = "2026-12-07T21:24:01+00:00"
+expires = "2026-12-08T05:24:01+00:00"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["take-review-head-needs-louis"]
+base = "86147c8b572a03325251773dce6b82e5e0208da7"
+released = false
