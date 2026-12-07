@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does #2398's exact head cd35284c satisfy flag 2026-12-02-rolling-slab-column-reserve's resolution condition (length-relative allocation, reused-scratch regression, killed restoration mutation, accurate Miri scope, corrected proof), and do its remaining unsafe sites (Slot4 stores, MTF tables, bitmap reads) pass independent B5 review?"
 checkpoint = "claude/project-thread-udceax"
 base = "86147c8b572a03325251773dce6b82e5e0208da7"
-released = false
+released = true
