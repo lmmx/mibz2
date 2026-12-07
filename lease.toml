@@ -11,4 +11,4 @@ question = "Which stores on the shipped default decode's output path (walk slab 
 draws_on = ["research/composition-probes/i9-bandwidth-budget/findings.tsv@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-11-24-algorithm-level/delivery/README.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-10-27-output-side.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912"]
 checkpoint = "claude/project-thread-adv3gg"
 base = "cc5ce8cb6ba3d20d3589cfd781cea29744b35912"
-released = false
+released = true
