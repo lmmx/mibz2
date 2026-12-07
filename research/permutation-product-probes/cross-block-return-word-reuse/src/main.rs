@@ -5,6 +5,7 @@
 //! Exact counts only; zero timings.
 
 #![forbid(unsafe_code)]
+#![allow(clippy::needless_range_loop)]
 
 mod engine;
 mod open_core;
