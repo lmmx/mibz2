@@ -4,7 +4,11 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "open"
+status = "dropped"
+merged_into = "fused-mtf-safe-entry"
+dropped_reason = """
+Duplicate registration, never acquired: the same remedy is registered as fused-mtf-safe-entry (#2632) and was already held as fused-mtf-chunk-entry-soundness (hold acquired 2026-12-07T00:40:13Z, before #2636 merged), with implementation PR #2643. The independent implementation and its tests (six safe-code tests including a 96-round aligned-vs-misaligned sweep; five gate mutants killed) are preserved at fix/research-chunk-contract 261cf29a45dd6afe437d83b5ce30f3afdc65c152 and were run against #2643's head as part of its B5 review (pullrequestreview-6214291039).
+"""
 pr = 0
 owned_paths = [
   "research/fused-scan-mtf/src/fused_mtf.rs",
