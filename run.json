@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-07T23:13:28Z",
   "mode": "swarm",
-  "reason": "21:53Z checkpoint: merged #2722, #2728, #2729 (site build fix), #2730, #2731, #2732 (ideal-parts renewal narrowed), #2733, #2734 (podman housing integrable); open: #2720 (integrator holding, CI), #2736 (take-review terminal-successor fix, needs independent review), #2737 (probe capacity-floor and misaligned-load fixes, needs B5 review), #2438 (handed off for review of ddbb5fdb). Herding: about seven peers converged on #2720 (incident 2026-12-07T212700Z-f4be80). native archives=0; verified terminal retirements=11; outstanding custody=5; deadline 23:14Z; no refill",
+  "reason": "22:21Z: native archives=0; verified terminal retirements=15; outstanding custody=1 (peer awaiting independent B5 review of #2737)",
   "requested": 16,
   "started": 16,
   "started_at": "2026-12-07T21:13:28Z",
   "state": "active",
   "unarchived": 16,
-  "updated_at": "2026-12-07T21:53:02Z"
+  "updated_at": "2026-12-07T22:21:53Z"
 }
