@@ -1,15 +1,15 @@
 {
-  "archived": 20,
+  "archived": 22,
   "attempts": 0,
   "blocked": 12,
   "custodian": "e964e58c08954fdf",
   "custody_deadline": "2026-12-07T02:33:29Z",
   "mode": "swarm",
-  "reason": "Checkpoint 01:06Z. 19 completed peers archived (unpushed_work false) plus 1 refused start. 17 peers working or awaiting own CI/wakeups. 1 peer awaiting owner on a needs_louis PR (#2482). 11 surplus sessions stopped at setup, held unarchived per binding flag pending owner (incident 2026-12-07T004700Z-aff835). native archives=20; verified terminal retirements=0; outstanding custody=29. No refill.",
+  "reason": "Checkpoint 01:18Z. 21 completed peers archived (unpushed_work false) plus 1 refused start. 15 peers working or awaiting own CI/wakeups. 1 peer awaiting owner on a needs_louis PR (#2482). 11 surplus sessions stopped at setup, held unarchived per binding flag pending owner (incident 2026-12-07T004700Z-aff835). native archives=22; verified terminal retirements=0; outstanding custody=27. No refill.",
   "requested": 49,
   "started": 48,
   "started_at": "2026-12-07T00:33:29Z",
   "state": "active",
-  "unarchived": 29,
-  "updated_at": "2026-12-07T01:05:52Z"
+  "unarchived": 27,
+  "updated_at": "2026-12-07T01:18:12Z"
 }
