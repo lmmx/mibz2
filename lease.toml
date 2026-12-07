@@ -11,4 +11,4 @@ question = "Does the previous admitted Wikidata block's return-word dictionary, 
 draws_on = ["research/permutation-product-probes/derived-acquisition-by-composition/@42b7c1b87f6b598394afb8b30cf39019c29fd55d", "frontier/atlas/products/2026-12-06-derived-column-routing.md@42b7c1b87f6b598394afb8b30cf39019c29fd55d"]
 checkpoint = "claude/project-thread-t9taz1"
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = false
+released = true
