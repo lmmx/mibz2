@@ -28,6 +28,17 @@ class ParseWindows {
         return found != children.end() && found->first == c ? found->second : -1;
     }
 
+    // end points just after a byte in an array with enough cyclic lookbehind.
+    // Literals are handled separately by both callers.
+    template<class Visit>
+    void longer_matches(const unsigned char* end, Visit visit) const {
+        int node = child(0, end[-1]);
+        for (int length = 2; node >= 0 && length <= longest; ++length) {
+            node = child(node, end[-length]);
+            if (node >= 0 && trie[node].complete) visit(length);
+        }
+    }
+
 public:
     ParseWindows(const std::set<std::string>& words, int n) : lap_length(n) {
         if (n <= 0) throw std::invalid_argument("empty lap");
@@ -98,5 +109,69 @@ public:
             if (certifies(text, a, b)) successes |= std::uint32_t(1) << j;
         }
         return successes;
+    }
+
+    // This separately registered screen resets only after every parse has
+    // earned the descent within the window. Return one-based terminal gaps.
+    std::vector<int> greedy(const std::vector<unsigned char>& text, int required = 17) const {
+        if (static_cast<int>(text.size()) != lap_length || required < 1 || required > 17) {
+            throw std::invalid_argument("invalid greedy parse lap");
+        }
+        std::vector<unsigned char> extended;
+        extended.reserve(lap_length + longest - 1);
+        extended.insert(extended.end(), text.end() - (longest - 1), text.end());
+        extended.insert(extended.end(), text.begin(), text.end());
+        const auto* origin = extended.data() + longest - 1;
+        std::vector<int> extent(lap_length, 1);
+        for (int g = 1; g <= lap_length; ++g) {
+            longer_matches(origin + g, [&](int length) {
+                int start = g - length;
+                if (start < 0) start += lap_length;
+                extent[start] = std::max(extent[start], length);
+            });
+        }
+
+        Tails empty;
+        empty.fill(-1);
+        empty[0] = 256;
+        const int capacity = longest + 1;
+        std::vector<Tails> history(capacity, empty);
+        std::vector<int> closures;
+        int a = 0;
+        // Greatest ending cut of any word starting at or before the left
+        // edge, including tokens that wrap across the initial marked seam.
+        int all_reach = extent[0];
+        for (int s = 1 - longest; s < 0; ++s) {
+            all_reach = std::max(all_reach, s + extent[lap_length + s]);
+        }
+        int unproved_reach = all_reach;
+        for (int g = 1; g <= lap_length; ++g) {
+            Tails minimum = g - 1 <= a ? empty : history[(g - 1) % capacity];
+            longer_matches(origin + g, [&](int length) {
+                const int s = g - length;
+                if (s <= a) {
+                    minimum = empty;
+                } else {
+                    const auto& previous = history[s % capacity];
+                    for (int k = 1; k <= required; ++k) {
+                        minimum[k] = std::min(minimum[k], previous[k]);
+                    }
+                }
+            });
+            const auto key = static_cast<std::int16_t>(text[g - 1]);
+            auto& result = history[g % capacity];
+            for (int k = 1; k <= required; ++k) {
+                result[k] = minimum[k - 1] > key ? std::max(minimum[k], key) : minimum[k];
+            }
+            const int reach = g + extent[g == lap_length ? 0 : g];
+            all_reach = std::max(all_reach, reach);
+            if (result[required] < 0) unproved_reach = std::max(unproved_reach, reach);
+            if (unproved_reach <= g) {
+                closures.push_back(g);
+                a = g;
+                unproved_reach = all_reach;
+            }
+        }
+        return closures;
     }
 };

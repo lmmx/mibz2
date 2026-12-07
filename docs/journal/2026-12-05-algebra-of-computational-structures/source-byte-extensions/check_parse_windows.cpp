@@ -46,8 +46,51 @@ static int longest(const Text& text, int cut_mask, int a, int b) {
     return best;
 }
 
+// Direct reference for the unpartitioned recurrence. Compare literal strings
+// at each possible start; try every unproved start and every word that could
+// cross the proposed closing cut, without a trie, ring or reach maximum.
+static std::vector<int> direct_closures(const Text& text, const std::set<std::string>& dict, int k) {
+    const int n = static_cast<int>(text.size());
+    auto word = [&](int start, int length) {
+        if (length == 1) return true;
+        std::string bytes;
+        for (int j = 0; j < length; ++j) bytes.push_back(static_cast<char>(text[(n + start + j) % n]));
+        return dict.count(bytes) != 0;
+    };
+    std::vector<std::vector<int>> tails(n + 1, std::vector<int>(k + 1, -1));
+    std::vector<int> result;
+    int a = 0;
+    for (int g = 1; g <= n; ++g) {
+        std::vector<int> common(k + 1, 256);
+        for (int s = g - n; s < g; ++s) {
+            if (!word(s, g - s)) continue;
+            for (int d = 1; d <= k; ++d) common[d] = std::min(common[d], s <= a ? -1 : tails[s][d]);
+        }
+        for (int d = 1; d <= k; ++d) {
+            const int key = text[g - 1];
+            tails[g][d] = std::max(common[d], common[d - 1] > key ? key : -1);
+        }
+        bool closed = true;
+        for (int s = g - n + 1; closed && s <= g; ++s) {
+            if (s > a && tails[s][k] >= 0) continue;
+            for (int len = g + 1 - s; len <= n; ++len) {
+                if (word(s, len)) {
+                    closed = false;
+                    break;
+                }
+            }
+        }
+        if (closed) {
+            result.push_back(g);
+            a = g;
+        }
+    }
+    return result;
+}
+
 int main() {
     unsigned long certificates = 0, comparisons = 0;
+    unsigned long greedy_cases = 0, greedy_parse_checks = 0;
     for (int n = 1, power = 3; n <= 5; ++n, power *= 3) {
         for (int value = 0; value < power; ++value) {
             Text text(n);
@@ -73,6 +116,19 @@ int main() {
                 std::vector<int> parses;
                 for (int m = 1; m < (1 << n); ++m) {
                     if (legal(text, m, words)) parses.push_back(m);
+                }
+                for (int k = 1; k <= 3; ++k) {
+                    const auto closures = screen.greedy(text, k);
+                    check(closures == direct_closures(text, words, k), "unpartitioned closure disagreement");
+                    ++greedy_cases;
+                    int a = 0;
+                    for (int g : closures) {
+                        for (int m : parses) {
+                            check(longest(text, m, a, g) >= k, "false greedy circular certificate");
+                            ++greedy_parse_checks;
+                        }
+                        a = g;
+                    }
                 }
                 for (int a = 0; a <= n; ++a) {
                     for (int b = a; b <= n; ++b) {
@@ -103,8 +159,12 @@ int main() {
         }
     }
     check(ParseWindows(factors, n).screen(blocks) == UINT32_MAX, "32 positive windows");
+    check(ParseWindows(factors, n).greedy(blocks).size() >= 32, "unpartitioned 17-key witnesses");
     factors.insert(std::string(blocks.begin(), blocks.end()));
     check(ParseWindows(factors, n).screen(blocks) == 0, "one full-lap word");
+    check(ParseWindows(factors, n).greedy(blocks).empty(), "one full-lap word spoils closure");
     std::cout << comparisons << " window/width comparisons against all legal circular parses; "
               << certificates << " certificates checked\n32 positive 17-key windows, full-lap negative checked\n";
+    std::cout << greedy_cases << " comparisons to direct unpartitioned closures; "
+              << greedy_parse_checks << " legal-parse checks in the returned windows\n";
 }

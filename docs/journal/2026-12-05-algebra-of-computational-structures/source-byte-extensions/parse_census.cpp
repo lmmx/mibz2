@@ -14,9 +14,7 @@ int main(int argc, char **argv) {
     std::cout << '\n';
     for (const auto &[id, prior] : ledger) {
         const Lap lap = recover(argv[2], argv[3], id, prior);
-        auto words = lap.native;
-        for (const auto *dictionary : {&lap.extended, &lap.pairs, &lap.rules})
-            words.insert(dictionary->begin(), dictionary->end());
+        const Dictionary words = lap.all_words();
         size_t longest = 1;
         for (const auto &word : words) longest = std::max(longest, word.size());
         const ParseWindows checker(words, int(lap.text.size()));

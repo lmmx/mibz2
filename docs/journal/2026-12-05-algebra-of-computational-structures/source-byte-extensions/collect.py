@@ -43,6 +43,8 @@ def main(blocks, output):
                "            producer::retain(f.m, w, c);")
         insert(end_rs, "        self.a[self.top..self.top + RULE].copy_from_slice(&rule);",
                "        super::producer::join(id, left, right, len);")
+        insert(end_rs, "        stats.rules = (e.top - e.base) / RULE;",
+               "        super::producer::check_rules(&e.a[e.base..e.top]);")
         insert(open_rs, "            queue.wire(&mut edges[dst..dst + span], pack);",
                "            producer::band(dst, span, bcode, a as u8);")
         marker = "        (stats, mark, bits)\n    }"

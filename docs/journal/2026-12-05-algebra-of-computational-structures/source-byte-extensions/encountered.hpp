@@ -51,6 +51,13 @@ struct Lap {
     Ints cuts{0};
     Dictionary native, pairs, extended, rules;
     int returns;
+
+    Dictionary all_words() const {
+        auto result = native;
+        for (const auto *additional : {&extended, &pairs, &rules})
+            result.insert(additional->begin(), additional->end());
+        return result;
+    }
 };
 
 Lap recover(const fs::path &dir, const fs::path &producer, const std::string &id, Prior prior) {
