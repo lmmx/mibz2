@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-oracle-crossing-timeline/20261207T090824Z-fa25974a0aa8",
+ "branch": "research/oracle-crossing-timeline",
+ "eta": "2026-12-07T09:18:24Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-timeline-20261207T090817Z.log",
+ "overdue_at": "2026-12-07T09:28:24Z",
+ "overrun_factor": 2,
+ "pin": "fa25974a0aa88edc82facaeeb8c22427fe446844",
+ "recipe": "bench-oracle-crossing-timeline",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T09:08:24Z"
+}
