@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
-owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", "src/parallel.rs", "tests/service_default.rs"]
 mechanisms = ["release"]
 needs_louis = ""
 question = """
@@ -32,6 +32,11 @@ Steps:
 5. Queue the post-tag §5 release scaling and §5a crossover runs.
 
 #2341's VALID FAIL on text at 4/8/12T (`release-0-5-24`) is not in this candidate. That source is reverted.
+
+**§5c recalibration verdict, 7 December 2026: ADOPTS at pinned 4 threads** (delta `2026-12-07-release-0-5-24-a6a-recalibration.md`).
+- Bundle: recalibrate-0524-a6a/run-20261207T054112Z, sha256 b871905f…d16d, at f48b0fad, decoder fad4dc5a.
+- Pinned family: `mibz2-occ-3-12` over shipped `mibz2-oce-3-12` takes Wikidata 0.7749 [0.7665, 0.7835]; text is inconclusive and random is inconclusive; peak memory 0.532. Holm rejects at p 9.79e-15. Every other pinned count and the whole unpinned family keep their reference.
+- The retune (pinned 4 threads becomes lazy 3/12) ships in this release (RELEASING §5c), as a C6 adoption with one independent review. The §3.5 preflight at `fad4dc5a` is superseded once it merges. The final candidate is pinned after the retune, and §3.5 runs on that pin.
 """
 why = """
 P1 by rule (`docs/RELEASING.md` §1 and §2a). #2663 is a primary wall-time gain accepted under PERFORMANCE-POLICY §2 on target-machine evidence, so it is worth releasing, and accepted unreleased default-path software creates persistent P1 completion pressure. Opened 7 December 2026, when `frontier.py brief` reported release-due-unclaimed (perf-fp c83bce1b61e254dc) with no live release claim.
