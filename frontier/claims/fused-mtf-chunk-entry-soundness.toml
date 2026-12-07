@@ -4,7 +4,14 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "review"
+status = "dropped"
+merged_into = "fused-mtf-safe-entry"
+dropped_reason = """
+Registered only on PR #2643's branch, never on master, so the brief reported #2643 as CODE RED
+"claim not on master" once its hold lapsed (2026-12-07T03:40Z). #2665 reopened fused-mtf-safe-entry on
+master as the terminal carrier of this remedy; #2643 is carried under it unchanged, and this card is
+kept for its history (question, frozen stop test, links).
+"""
 pr = 2643
 owned_paths = [
   "research/fused-scan-mtf/src/fused_mtf.rs",
