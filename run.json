@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-07T23:13:28Z",
   "mode": "swarm",
-  "reason": "22:21Z: native archives=0; verified terminal retirements=15; outstanding custody=1 (peer awaiting independent B5 review of #2737)",
+  "reason": "22:58Z closed: native archives=0 (archive unavailable in Projects); verified terminal retirements=16 (all depart 'work preserved', holds released, no watchers); outstanding custody=0. Merged incl. #2720 #2722 #2728-#2735 #2737 #2738 #2740-#2742 #2398; handoff #2739; open review items #2736 #2438. Only listed hold (bootstrap-recovery-admission, expired 06:09Z) predates this run. Incidents f4be80, 13fe90. No refill.",
   "requested": 16,
   "started": 16,
   "started_at": "2026-12-07T21:13:28Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 16,
-  "updated_at": "2026-12-07T22:21:53Z"
+  "updated_at": "2026-12-07T22:57:14Z"
 }
