@@ -1,0 +1,7 @@
+# LOADED wikidata_open_blocks=233 (train=117, heldout=116)
+EXACT_OK	wikidata_all_431	blocks=431	checks=2586
+EXACT_OK	text	blocks=7	checks=28
+EXACT_OK	runs	blocks=1	checks=4
+EXACT_OK	records	blocks=4	checks=16
+EXACT_OK	random	blocks=3	checks=12
+EXACT_OK	onebyte	blocks=1	checks=4

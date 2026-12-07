@@ -1,0 +1,33 @@
+   Compiling mibz2 v0.5.23 (/workspace/peers/20261203T105258Z-09ad16-3-independent)
+   Compiling fused-scan-mtf v0.1.0 (/workspace/peers/20261203T105258Z-09ad16-3-independent/research/fused-scan-mtf)
+   Compiling parallel-bitstream-scan v0.1.0 (/workspace/peers/20261203T105258Z-09ad16-3-independent/research/parallel-bitstream-scan)
+   Compiling denser-anchor-quadspell-cycle-pool v0.1.0 (/workspace/peers/20261203T105258Z-09ad16-3-independent/research/composition-probes/denser-anchor-quadspell-cycle-pool)
+   Compiling zero-outq-forward-dense-anchor v0.1.0 (/workspace/peers/20261203T105258Z-09ad16-3-independent/research/composition-probes/zero-outq-forward-dense-anchor)
+    Finished `release` profile [optimized + debuginfo] target(s) in 36.82s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling libc v0.2.191
+   Compiling syn v3.0.9
+   Compiling bytemuck v1.25.2
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling fearless_simd v1.2.0
+   Compiling mibz2 v0.5.23 (/workspace/peers/20261203T105258Z-09ad16-3-independent)
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 51s
+text source: pinned v0.5.22 (88178376434f), 7937675 bytes, sha256 39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3
+target/zero-outq-transfer/20261203T110705Z/inputs/gen/text.bz2: 7937675 -> 1191795 bytes
+target/zero-outq-transfer/20261203T110705Z/inputs/gen/random.bz2: 2000000 -> 1774781 bytes
+target/zero-outq-transfer/20261203T110705Z/inputs/gen/onebyte.bz2: 5000000 -> 49 bytes
+target/zero-outq-transfer/20261203T110705Z/inputs/gen/pattern.bz2: 4900000 -> 314 bytes
+target/zero-outq-transfer/20261203T110705Z/inputs/gen/runs.bz2: 2500444 -> 9955 bytes
+target/zero-outq-transfer/20261203T110705Z/inputs/gen/records.bz2: 2400000 -> 2397517 bytes

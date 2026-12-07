@@ -1,0 +1,17 @@
+Binary: target/probe-jcc/release/decoupled-open-pipeline
+label	symbol	insns	rsp_ops	calls	memcpy_calls
+decoupled::run_decoupled	<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<12, 128, false, false>	759	189	28	0
+decoupled::run_decoupled	<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<12, 64, false, true>	618	214	5	0
+decoupled::run_decoupled	<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<12, 128, false, true>	617	214	5	0
+decoupled::run_decoupled	<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<8, 64, false, true>	550	149	12	0
+decoupled::run_decoupled	<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<8, 128, false, true>	550	149	12	0
+decoupled::run_decoupled	<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::run_decoupled::<10, 64, false, true>	474	147	5	0
+decoupled::spell_batch	<decoupled_open_pipeline::open::decoupled::Walk<32, 2048>>::spell_batch::<false>	138	13	6	1
+decoupled::walk	decoupled_open_pipeline::open::decoupled::walk::<10, 64, 32, 2048, false, true>	2293	511	88	4
+decoupled::walk	decoupled_open_pipeline::open::decoupled::walk::<12, 64, 32, 2048, false, true>	2293	511	88	4
+decoupled::walk	decoupled_open_pipeline::open::decoupled::walk::<12, 128, 32, 2048, false, false>	2293	511	88	4
+decoupled::walk	decoupled_open_pipeline::open::decoupled::walk::<12, 128, 32, 2048, false, true>	2293	511	88	4
+decoupled::walk	decoupled_open_pipeline::open::decoupled::walk::<8, 64, 32, 2048, false, false>	2280	507	87	4
+decoupled::walk	decoupled_open_pipeline::open::decoupled::walk::<8, 128, 32, 2048, false, false>	2280	507	87	4
+fast_a6a::pass1_slot8_records	decoupled_open_pipeline::open::fast_a6a::pass1_slot8_records	862	144	21	0
+fast_a6a::pass1_fused_u128_mtf	decoupled_open_pipeline::open::fast_a6a::pass1_fused_u128_mtf	962	182	26	0

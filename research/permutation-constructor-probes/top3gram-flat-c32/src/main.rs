@@ -9,6 +9,9 @@
 //!   top3gram-flat-c32 guards [--repeats N] [--raw-tsv PATH]
 
 mod constructors;
+mod endpoint_ind;
+mod endpoint_v4b;
+mod endpoint_v4c;
 mod open_core;
 
 use constructors::{
@@ -16,6 +19,9 @@ use constructors::{
     construct_v3_level_bwt, consume_flat_c32_1lane, reference_top_3gram_from_column,
     ConstructScratch, FlatSpanMap, PhaseTimings,
 };
+use endpoint_ind::construct_v4a_endpoint_direct;
+use endpoint_v4b::{construct_v4b_endpoint_compact, construct_v4d_endpoint_direct7};
+use endpoint_v4c::construct_v4c_endpoint_staged;
 use mibz2::bwt::{build, walk, TVector};
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{mtf, Kernels};
@@ -307,6 +313,10 @@ enum Arm {
     V1BackTrie,
     V2BackTrieMlp4,
     V3LevelBwt,
+    V4aEndpointDirect,
+    V4bEndpointCompact,
+    V4cEndpointStaged,
+    V4dEndpointDirect7,
     CtrlDenseBwt,
 }
 
@@ -319,6 +329,10 @@ impl Arm {
             Arm::V1BackTrie => "v1_back_trie",
             Arm::V2BackTrieMlp4 => "v2_back_trie_mlp4",
             Arm::V3LevelBwt => "v3_level_bwt",
+            Arm::V4aEndpointDirect => "v4a_endpoint_direct",
+            Arm::V4bEndpointCompact => "v4b_endpoint_compact",
+            Arm::V4cEndpointStaged => "v4c_endpoint_staged",
+            Arm::V4dEndpointDirect7 => "v4d_endpoint_direct7",
             Arm::CtrlDenseBwt => "ctrl_dense_bwt",
         }
     }
@@ -542,6 +556,18 @@ fn run_top3gram_arm(
             Arm::V3LevelBwt => {
                 construct_v3_level_bwt(&b.records, b.n, b.p, enforce_guard, scratch, map)
             }
+            Arm::V4aEndpointDirect => {
+                construct_v4a_endpoint_direct(&b.records, b.n, b.p, enforce_guard, scratch, map)
+            }
+            Arm::V4bEndpointCompact => {
+                construct_v4b_endpoint_compact(&b.records, b.n, b.p, enforce_guard, scratch, map)
+            }
+            Arm::V4cEndpointStaged => {
+                construct_v4c_endpoint_staged(&b.records, b.n, b.p, enforce_guard, scratch, map)
+            }
+            Arm::V4dEndpointDirect7 => {
+                construct_v4d_endpoint_direct7(&b.records, b.n, b.p, enforce_guard, scratch, map)
+            }
             _ => unreachable!(),
         }
         .expect("construct top3gram");
@@ -675,6 +701,46 @@ fn verify_block_exact(
         "{label}: v3 spelling bytes mismatch"
     );
 
+    let mut m4 = FlatSpanMap::default();
+    construct_v4a_endpoint_direct(&b.records, b.n, b.p, false, scratch, &mut m4).expect("v4a");
+    assert_eq!(
+        (m4.l3 as usize, m4.r3 as usize),
+        ref_iv,
+        "{label}: v4a interval mismatch"
+    );
+    assert_eq!(m4.edges.len(), m0.edges.len(), "{label}: v4a m mismatch");
+    assert_eq!(m4.mark, m0.mark, "{label}: v4a mark mismatch");
+
+    let mut m4b = FlatSpanMap::default();
+    construct_v4b_endpoint_compact(&b.records, b.n, b.p, false, scratch, &mut m4b).expect("v4b");
+    assert_eq!(
+        (m4b.l3 as usize, m4b.r3 as usize),
+        ref_iv,
+        "{label}: v4b interval mismatch"
+    );
+    assert_eq!(m4b.edges.len(), m0.edges.len(), "{label}: v4b m mismatch");
+    assert_eq!(m4b.mark, m0.mark, "{label}: v4b mark mismatch");
+
+    let mut m4c = FlatSpanMap::default();
+    construct_v4c_endpoint_staged(&b.records, b.n, b.p, false, scratch, &mut m4c).expect("v4c");
+    assert_eq!(
+        (m4c.l3 as usize, m4c.r3 as usize),
+        ref_iv,
+        "{label}: v4c interval mismatch"
+    );
+    assert_eq!(m4c.edges.len(), m0.edges.len(), "{label}: v4c m mismatch");
+    assert_eq!(m4c.mark, m0.mark, "{label}: v4c mark mismatch");
+
+    let mut m4d = FlatSpanMap::default();
+    construct_v4d_endpoint_direct7(&b.records, b.n, b.p, false, scratch, &mut m4d).expect("v4d");
+    assert_eq!(
+        (m4d.l3 as usize, m4d.r3 as usize),
+        ref_iv,
+        "{label}: v4d interval mismatch"
+    );
+    assert_eq!(m4d.edges.len(), m0.edges.len(), "{label}: v4d m mismatch");
+    assert_eq!(m4d.mark, m0.mark, "{label}: v4d mark mismatch");
+
     assert_eq!(
         (m0.l3 as usize, m0.r3 as usize),
         ref_iv,
@@ -701,12 +767,68 @@ fn verify_block_exact(
         assert_eq!(m1.edge_at(u), e0, "{label}: v1 edge mismatch at u={u}");
         assert_eq!(m2.edge_at(u), e0, "{label}: v2 edge mismatch at u={u}");
         assert_eq!(m3.edge_at(u), e0, "{label}: v3 edge mismatch at u={u}");
+        assert_eq!(m4.edge_at(u), e0, "{label}: v4a edge mismatch at u={u}");
+        assert_eq!(m4b.edge_at(u), e0, "{label}: v4b edge mismatch at u={u}");
+        assert_eq!(m4c.edge_at(u), e0, "{label}: v4c edge mismatch at u={u}");
+        assert_eq!(m4d.edge_at(u), e0, "{label}: v4d edge mismatch at u={u}");
     }
 
-    for (name, m) in [("v0", &m0), ("v1", &m1), ("v2", &m2), ("v3", &m3)] {
+    for (name, m) in [
+        ("v0", &m0),
+        ("v1", &m1),
+        ("v2", &m2),
+        ("v3", &m3),
+        ("v4a", &m4),
+        ("v4b", &m4b),
+        ("v4c", &m4c),
+        ("v4d", &m4d),
+    ] {
         out.clear();
         consume_flat_c32_1lane(m, &mut out);
         assert_eq!(out, b.walked, "{label}: {name} decoded bytes mismatch");
+    }
+
+    // Also verify enforce_guard=true on v4b, v4c, and v4d matches v2's decline decision identically
+    let mut m_g2 = FlatSpanMap::default();
+    let mut m_g4b = FlatSpanMap::default();
+    let mut m_g4c = FlatSpanMap::default();
+    let mut m_g4d = FlatSpanMap::default();
+    let s_g2 =
+        construct_v2_back_trie_mlp4(&b.records, b.n, b.p, true, scratch, &mut m_g2).expect("g2");
+    let s_g4b = construct_v4b_endpoint_compact(&b.records, b.n, b.p, true, scratch, &mut m_g4b)
+        .expect("g4b");
+    let s_g4c = construct_v4c_endpoint_staged(&b.records, b.n, b.p, true, scratch, &mut m_g4c)
+        .expect("g4c");
+    let s_g4d = construct_v4d_endpoint_direct7(&b.records, b.n, b.p, true, scratch, &mut m_g4d)
+        .expect("g4d");
+    assert_eq!(
+        s_g4b.declined, s_g2.declined,
+        "{label}: v4b guard decline mismatch"
+    );
+    assert_eq!(
+        s_g4c.declined, s_g2.declined,
+        "{label}: v4c guard decline mismatch"
+    );
+    assert_eq!(
+        s_g4d.declined, s_g2.declined,
+        "{label}: v4d guard decline mismatch"
+    );
+    if !s_g4b.declined {
+        assert_eq!(
+            (m_g4b.l3, m_g4b.r3),
+            (m_g2.l3, m_g2.r3),
+            "{label}: v4b guarded interval mismatch"
+        );
+        assert_eq!(
+            (m_g4c.l3, m_g4c.r3),
+            (m_g2.l3, m_g2.r3),
+            "{label}: v4c guarded interval mismatch"
+        );
+        assert_eq!(
+            (m_g4d.l3, m_g4d.r3),
+            (m_g2.l3, m_g2.r3),
+            "{label}: v4d guarded interval mismatch"
+        );
     }
 
     // Also verify ctrl_open_fwd_4lane on this block
@@ -772,7 +894,85 @@ fn cmd_exact(wikidata_path: Option<&str>) {
         &mut map
     )
     .is_err());
-    println!("invalid_inputs: 3/3 rejected PASS (v0/v1/v2), 3/3 rejected PASS (v3)");
+    assert!(construct_v4a_endpoint_direct(&[], 0, 0, false, &mut scratch, &mut map).is_err());
+    assert!(construct_v4a_endpoint_direct(
+        &[(u16::from(b'a') << 8) | 1],
+        1,
+        1,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v4a_endpoint_direct(
+        &[(u16::from(b'a') << 8) | 2],
+        1,
+        0,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v4b_endpoint_compact(&[], 0, 0, false, &mut scratch, &mut map).is_err());
+    assert!(construct_v4b_endpoint_compact(
+        &[(u16::from(b'a') << 8) | 1],
+        1,
+        1,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v4b_endpoint_compact(
+        &[(u16::from(b'a') << 8) | 2],
+        1,
+        0,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v4c_endpoint_staged(&[], 0, 0, false, &mut scratch, &mut map).is_err());
+    assert!(construct_v4c_endpoint_staged(
+        &[(u16::from(b'a') << 8) | 1],
+        1,
+        1,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v4c_endpoint_staged(
+        &[(u16::from(b'a') << 8) | 2],
+        1,
+        0,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v4d_endpoint_direct7(&[], 0, 0, false, &mut scratch, &mut map).is_err());
+    assert!(construct_v4d_endpoint_direct7(
+        &[(u16::from(b'a') << 8) | 1],
+        1,
+        1,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    assert!(construct_v4d_endpoint_direct7(
+        &[(u16::from(b'a') << 8) | 2],
+        1,
+        0,
+        false,
+        &mut scratch,
+        &mut map
+    )
+    .is_err());
+    println!(
+        "invalid_inputs: 3/3 rejected PASS (v0/v1/v2), 3/3 rejected PASS (v3), 3/3 rejected PASS (v4a), 3/3 rejected PASS (v4b), 3/3 rejected PASS (v4c), 3/3 rejected PASS (v4d)"
+    );
 
     fn next_perm(a: &mut [u8]) -> bool {
         let n = a.len();
@@ -1205,6 +1405,29 @@ fn run_suite(
                     m.levels
                 );
             }
+            if matches!(
+                arm,
+                Arm::V4aEndpointDirect
+                    | Arm::V4bEndpointCompact
+                    | Arm::V4cEndpointStaged
+                    | Arm::V4dEndpointDirect7
+            ) {
+                println!(
+                    "  meta {:<18}: struct_B={} dict_B={} total_B={} distinct_V={} u1_vis={} u1_B={} wide={} steps={} rules={} surviving_bands={} spirals={}",
+                    arm.name(),
+                    m.struct_bytes,
+                    m.dict_bytes,
+                    m.struct_bytes + m.dict_bytes,
+                    m.distinct_words,
+                    m.u1_visits,
+                    m.u1_bytes,
+                    m.wide_blks,
+                    m.singleton_steps,
+                    m.multi_nodes,
+                    m.pieces,
+                    m.levels
+                );
+            }
         }
         if ctrl4_spread > 0.0 {
             let valid = if ctrl4_spread <= 1.25 {
@@ -1223,7 +1446,7 @@ fn run_suite(
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
-        eprintln!("Usage:\n  exact [WIKIDATA.bz2]\n  bench WIKIDATA.bz2 [--repeats N] [--split heldout|train] [--raw-tsv PATH]\n  guards [--repeats N] [--raw-tsv PATH]");
+        eprintln!("Usage:\n  exact [WIKIDATA.bz2]\n  bench|bench3|bench4|bench4b|bench4c|bench4d WIKIDATA.bz2 [--repeats N] [--split heldout|train] [--raw-tsv PATH]\n  guards|guards3|guards4|guards4b|guards4c|guards4d [--repeats N] [--raw-tsv PATH]\n  census4|census4b WIKIDATA.bz2 [--split train|heldout]");
         std::process::exit(2);
     }
 
@@ -1232,8 +1455,8 @@ fn main() {
             let path = args.get(2).map(|s| s.as_str());
             cmd_exact(path);
         }
-        "bench" | "bench3" => {
-            let v3_cmd = args[1] == "bench3";
+        "bench" | "bench3" | "bench4" | "bench4b" | "bench4c" | "bench4d" => {
+            let cmd = args[1].as_str();
             let path = args.get(2).expect("missing WIKIDATA.bz2 path");
             let mut repeats = 7usize;
             let mut split = "heldout".to_string();
@@ -1272,16 +1495,33 @@ fn main() {
                 .unwrap();
                 f
             });
-            let arms: Vec<Arm> = if v3_cmd {
-                vec![Arm::CtrlOpen4L, Arm::V2BackTrieMlp4, Arm::V3LevelBwt]
-            } else {
-                vec![
+            let arms: Vec<Arm> = match cmd {
+                "bench3" => vec![Arm::CtrlOpen4L, Arm::V2BackTrieMlp4, Arm::V3LevelBwt],
+                "bench4" => vec![Arm::CtrlOpen4L, Arm::V2BackTrieMlp4, Arm::V4aEndpointDirect],
+                "bench4b" => vec![
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V4bEndpointCompact,
+                ],
+                "bench4c" => vec![
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V4bEndpointCompact,
+                    Arm::V4cEndpointStaged,
+                ],
+                "bench4d" => vec![
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V4bEndpointCompact,
+                    Arm::V4dEndpointDirect7,
+                ],
+                _ => vec![
                     Arm::CtrlOpen1L,
                     Arm::CtrlOpen4L,
                     Arm::V0FlChase,
                     Arm::V1BackTrie,
                     Arm::V2BackTrieMlp4,
-                ]
+                ],
             };
             run_suite(
                 &format!("wikidata_{split}"),
@@ -1295,8 +1535,8 @@ fn main() {
                 raw_file.as_mut(),
             );
         }
-        "guards" | "guards3" => {
-            let v3_cmd = args[1] == "guards3";
+        "guards" | "guards3" | "guards4" | "guards4b" | "guards4c" | "guards4d" => {
+            let cmd = args[1].as_str();
             let mut repeats = 5usize;
             let mut raw_tsv: Option<String> = None;
             let mut i = 2;
@@ -1327,21 +1567,46 @@ fn main() {
             let text_ref: Vec<&BlockData> = g_text.iter().collect();
             let rand_ref: Vec<&BlockData> = g_rand.iter().collect();
 
-            let arms: Vec<Arm> = if v3_cmd {
-                vec![
+            let arms: Vec<Arm> = match cmd {
+                "guards3" => vec![
                     Arm::CtrlDenseBwt,
                     Arm::CtrlOpen4L,
                     Arm::V2BackTrieMlp4,
                     Arm::V3LevelBwt,
-                ]
-            } else {
-                vec![
+                ],
+                "guards4" => vec![
+                    Arm::CtrlDenseBwt,
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V4aEndpointDirect,
+                ],
+                "guards4b" => vec![
+                    Arm::CtrlDenseBwt,
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V4bEndpointCompact,
+                ],
+                "guards4c" => vec![
+                    Arm::CtrlDenseBwt,
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V4bEndpointCompact,
+                    Arm::V4cEndpointStaged,
+                ],
+                "guards4d" => vec![
+                    Arm::CtrlDenseBwt,
+                    Arm::CtrlOpen4L,
+                    Arm::V2BackTrieMlp4,
+                    Arm::V4bEndpointCompact,
+                    Arm::V4dEndpointDirect7,
+                ],
+                _ => vec![
                     Arm::CtrlDenseBwt,
                     Arm::CtrlOpen4L,
                     Arm::V0FlChase,
                     Arm::V1BackTrie,
                     Arm::V2BackTrieMlp4,
-                ]
+                ],
             };
             run_suite(
                 "guard_runs",
@@ -1377,6 +1642,267 @@ fn main() {
                 raw_file.as_mut(),
             );
         }
+        "census4" => {
+            let path = args.get(2).expect("missing WIKIDATA.bz2 path");
+            let split = args.get(3).map_or("train", |s| s.as_str());
+            let blocks = load_bz2_blocks(path, false, false);
+            let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+            let slice: &[&BlockData] = if split == "heldout" {
+                &admitted[TRAIN_SPLIT_BLOCKS..]
+            } else {
+                &admitted[..TRAIN_SPLIT_BLOCKS]
+            };
+            let mut scratch = ConstructScratch::default();
+            let mut map = FlatSpanMap::default();
+            let mut sum_n = 0u64;
+            let mut sum_m = 0u64;
+            let mut sum_init = 0u64;
+            let mut sum_steps = 0u64;
+            let mut sum_spirals = 0u64;
+            let mut sum_sp_saved = 0u64;
+            let mut sum_sc = 0u64;
+            let mut sum_rules = 0u64;
+            let mut sum_surv = 0u64;
+            let mut max_arena_words = 0usize;
+            let mut max_cap_bytes = 0usize;
+            let mut sum_len_scratch = 0usize;
+            let mut sum_dict_b = 0usize;
+            let mut sum_struct_b = 0usize;
+            let mut sum_spans = 0usize;
+            let mut wide_links_blks = 0usize;
+            let mut sum_disc_ns = 0u64;
+            let mut sum_tbl_ns = 0u64;
+            let mut sum_elim_ns = 0u64;
+            let mut sum_mat_ns = 0u64;
+            for b in slice {
+                let cs = construct_v4a_endpoint_direct(
+                    &b.records,
+                    b.n,
+                    b.p,
+                    true,
+                    &mut scratch,
+                    &mut map,
+                )
+                .expect("v4a");
+                assert!(!cs.declined);
+                let d = scratch.ep.last_detail;
+                sum_n += b.n as u64;
+                sum_m += map.edges.len() as u64;
+                sum_init += d.initial_nodes;
+                sum_steps += d.steps;
+                sum_spirals += d.spirals;
+                sum_sp_saved += d.spiral_steps_saved;
+                sum_sc += d.self_cycles;
+                sum_rules += d.rules;
+                sum_surv += d.surviving_nodes;
+                max_arena_words = max_arena_words.max(d.arena_peak_words);
+                max_cap_bytes = max_cap_bytes.max(d.peak_scratch_cap_bytes);
+                sum_len_scratch += cs.peak_scratch_bytes;
+                sum_dict_b += map.dict_bytes();
+                sum_struct_b += map.struct_bytes();
+                sum_spans += map.spans.len();
+                sum_disc_ns += cs.timings.discover_ns;
+                sum_tbl_ns += cs.timings.table_ns;
+                sum_elim_ns += d.elim_ns;
+                sum_mat_ns += d.mat_ns;
+                if d.initial_nodes + 1 >= (1 << 16) {
+                    wide_links_blks += 1;
+                }
+            }
+            let nb = slice.len() as f64;
+            let elim_rows = sum_n - sum_m;
+            println!(
+                "=== v4a_endpoint_direct structural census ({split}, {} blocks) ===",
+                slice.len()
+            );
+            println!("total_rows={sum_n} anchors={sum_m} elim_rows={elim_rows}");
+            println!(
+                "initial_nodes={sum_init} ({:.1}/blk) wide_links_blks={wide_links_blks}",
+                sum_init as f64 / nb
+            );
+            println!(
+                "steps={sum_steps} ({:.1}/blk) avg_rows_per_step={:.3}",
+                sum_steps as f64 / nb,
+                elim_rows as f64 / sum_steps as f64
+            );
+            println!(
+                "spirals={sum_spirals} spiral_steps_saved={sum_sp_saved} self_cycles={sum_sc}"
+            );
+            println!(
+                "rules={sum_rules} ({:.1}/blk) surviving_bands={sum_surv} ({:.1}/blk)",
+                sum_rules as f64 / nb,
+                sum_surv as f64 / nb
+            );
+            println!("max_arena_words={max_arena_words} ({:.1} KiB) avg_len_scratch={:.1} KiB max_cap_scratch={:.1} KiB",
+                max_arena_words as f64 * 4.0 / 1024.0,
+                sum_len_scratch as f64 / nb / 1024.0,
+                max_cap_bytes as f64 / 1024.0);
+            println!(
+                "rep: struct_B={sum_struct_b} dict_B={sum_dict_b} total_B={} spans={sum_spans}",
+                sum_struct_b + sum_dict_b
+            );
+            println!(
+                "phases_ms: disc={:.2} tbl={:.2} elim={:.2} mat={:.2} total_C={:.2}",
+                sum_disc_ns as f64 / 1e6,
+                sum_tbl_ns as f64 / 1e6,
+                sum_elim_ns as f64 / 1e6,
+                sum_mat_ns as f64 / 1e6,
+                (sum_disc_ns + sum_tbl_ns + sum_elim_ns + sum_mat_ns) as f64 / 1e6
+            );
+        }
+        "census4b" | "census4d" => {
+            let is_d = args[1] == "census4d";
+            let path = args.get(2).expect("missing WIKIDATA.bz2 path");
+            let split = args.get(3).map_or("train", |s| s.as_str());
+            let blocks = load_bz2_blocks(path, false, false);
+            let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+            let slice: &[&BlockData] = if split == "heldout" {
+                &admitted[TRAIN_SPLIT_BLOCKS..]
+            } else {
+                &admitted[..TRAIN_SPLIT_BLOCKS]
+            };
+            let mut scratch = ConstructScratch::default();
+            let mut map = FlatSpanMap::default();
+            let mut sum_n = 0u64;
+            let mut sum_m = 0u64;
+            let mut sum_init = 0u64;
+            let mut sum_steps = 0u64;
+            let mut sum_spirals = 0u64;
+            let mut sum_rules = 0u64;
+            let mut sum_surv = 0u64;
+            let mut max_cap_bytes = 0usize;
+            let mut max_len_bytes = 0usize;
+            let mut sum_len_scratch = 0usize;
+            let mut sum_dict_b = 0usize;
+            let mut sum_struct_b = 0usize;
+            let mut sum_spans = 0usize;
+            let mut sum_disc_ns = 0u64;
+            let mut sum_tbl_ns = 0u64;
+            let mut sum_elim_ns = 0u64;
+            let mut sum_mat_ns = 0u64;
+            for b in slice {
+                let cs = if is_d {
+                    construct_v4d_endpoint_direct7(
+                        &b.records,
+                        b.n,
+                        b.p,
+                        true,
+                        &mut scratch,
+                        &mut map,
+                    )
+                    .expect("v4d")
+                } else {
+                    construct_v4b_endpoint_compact(
+                        &b.records,
+                        b.n,
+                        b.p,
+                        true,
+                        &mut scratch,
+                        &mut map,
+                    )
+                    .expect("v4b")
+                };
+                assert!(!cs.declined);
+                let d = scratch.v4b.last_detail;
+                sum_n += b.n as u64;
+                sum_m += map.edges.len() as u64;
+                sum_init += d.initial_nodes;
+                sum_steps += d.steps;
+                sum_spirals += d.spirals;
+                sum_rules += d.rules;
+                sum_surv += d.surviving_nodes;
+                max_cap_bytes = max_cap_bytes.max(d.peak_scratch_cap_bytes);
+                max_len_bytes = max_len_bytes.max(cs.peak_scratch_bytes);
+                sum_len_scratch += cs.peak_scratch_bytes;
+                sum_dict_b += map.dict_bytes();
+                sum_struct_b += map.struct_bytes();
+                sum_spans += map.spans.len();
+                sum_disc_ns += cs.timings.discover_ns;
+                sum_tbl_ns += cs.timings.table_ns;
+                sum_elim_ns += d.elim_ns;
+                sum_mat_ns += d.mat_ns;
+            }
+            let nb = slice.len() as f64;
+            let elim_rows = sum_n - sum_m;
+            let label = if is_d {
+                "v4d_endpoint_direct7"
+            } else {
+                "v4b_endpoint_compact"
+            };
+            println!(
+                "=== {label} structural census ({split}, {} blocks) ===",
+                slice.len()
+            );
+            println!("total_rows={sum_n} anchors={sum_m} elim_rows={elim_rows}");
+            println!("initial_nodes={sum_init} ({:.1}/blk)", sum_init as f64 / nb);
+            println!(
+                "steps={sum_steps} ({:.1}/blk) avg_rows_per_step={:.3} spirals={sum_spirals}",
+                sum_steps as f64 / nb,
+                elim_rows as f64 / sum_steps as f64
+            );
+            println!(
+                "rules={sum_rules} ({:.1}/blk, {:.1}% of steps) surviving_bands={sum_surv}",
+                sum_rules as f64 / nb,
+                sum_rules as f64 * 100.0 / sum_steps as f64
+            );
+            println!(
+                "avg_len_scratch={:.1} KiB max_len_scratch={:.1} KiB max_cap_scratch={:.1} KiB",
+                sum_len_scratch as f64 / nb / 1024.0,
+                max_len_bytes as f64 / 1024.0,
+                max_cap_bytes as f64 / 1024.0
+            );
+            println!(
+                "rep: struct_B={sum_struct_b} dict_B={sum_dict_b} total_B={} spans={sum_spans}",
+                sum_struct_b + sum_dict_b
+            );
+            println!(
+                "phases_ms: disc={:.2} tbl={:.2} elim={:.2} mat={:.2} total_C={:.2}",
+                sum_disc_ns as f64 / 1e6,
+                sum_tbl_ns as f64 / 1e6,
+                sum_elim_ns as f64 / 1e6,
+                sum_mat_ns as f64 / 1e6,
+                (sum_disc_ns + sum_tbl_ns + sum_elim_ns + sum_mat_ns) as f64 / 1e6
+            );
+        }
+        "diag_orders" => {
+            let path = args.get(2).expect("missing WIKIDATA.bz2 path");
+            let k: usize = args.get(3).map_or(20, |s| s.parse().expect("k"));
+            let blocks = load_bz2_blocks(path, false, false);
+            let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+            let slice = &admitted[..k.min(TRAIN_SPLIT_BLOCKS)];
+            let mut scratch = ConstructScratch::default();
+            let mut tot = [(0u64, 0u64, 0u64, 0u64, 0u64, 0u64); 4];
+            for b in slice {
+                let r = endpoint_ind::diagnose_block_orders(&b.records, b.n, b.p, &mut scratch);
+                for m in 0..4 {
+                    tot[m].0 += r[m].0;
+                    tot[m].1 += r[m].1;
+                    tot[m].2 += r[m].2;
+                    tot[m].3 += r[m].3;
+                    tot[m].4 += r[m].4;
+                    tot[m].5 += r[m].5;
+                }
+            }
+            let names = ["asc", "rot", "bkt_wide_tail", "bkt_thin_tail"];
+            println!(
+                "=== conjugation order diagnostic (first {} train blocks) ===",
+                slice.len()
+            );
+            for m in 0..4 {
+                let (st, w1, l3, l7, l15, lbig) = tot[m];
+                let s = st as f64;
+                println!(
+                    "{:<15} steps={:>9} w1={:>5.1}% | len<=3:{:>5.1}% 4..7:{:>5.1}% 8..15:{:>5.1}% >15:{:>5.1}%",
+                    names[m],
+                    st,
+                    w1 as f64 * 100.0 / s,
+                    l3 as f64 * 100.0 / s,
+                    l7 as f64 * 100.0 / s,
+                    l15 as f64 * 100.0 / s,
+                    lbig as f64 * 100.0 / s
+                );
+            }
+        }
         "profile" => {
             // Untimed diagnostic for instruction-count profilers: construct only.
             let path = args.get(2).expect("missing WIKIDATA.bz2 path");
@@ -1400,6 +1926,14 @@ fn main() {
                     "v3" => {
                         construct_v3_level_bwt(&b.records, b.n, b.p, true, &mut scratch, &mut map)
                     }
+                    "v4a" => construct_v4a_endpoint_direct(
+                        &b.records,
+                        b.n,
+                        b.p,
+                        true,
+                        &mut scratch,
+                        &mut map,
+                    ),
                     other => panic!("unknown arm {other}"),
                 }
                 .expect("construct");

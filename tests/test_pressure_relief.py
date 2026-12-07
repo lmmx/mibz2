@@ -958,6 +958,30 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         self.f.holds = Mock(side_effect=SystemExit("hold read failed"))
         self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
 
+    def test_brief_resenses_a_moved_snapshot_but_admission_stays_strict(self):
+        from unittest.mock import Mock
+        moved = [{**self.prs[0], "base": {"sha": "c" * 40, "ref": "master"}}]
+        # The brief read self.prs; master then merged, moving every open PR's base.
+        self.f.read_open_prs = lambda: (moved, None)
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        self.assertTrue(any("**consolidate:" + self.cid in line for line in lines), lines)
+        self.assertTrue(any("re-sensed on a fresher consistent snapshot" in l for l in lines))
+        # Bounded: movement on every attempt stays unknown, never empty.
+        self.observe.return_value = ([], ["PR snapshot moved; refresh before projecting"], False)
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        self.assertEqual(len(lines), 1)
+        self.assertIn("unknown: recovery sensor failed (ValueError: snapshot not fresh", lines[0])
+        self.assertEqual(self.observe.call_count, 2 + 1 + p.SNAPSHOT_REFRESHES)
+        # Other failures are not retried.
+        self.observe.reset_mock()
+        self.observe.return_value = ([], ["PR discovery unavailable"], False)
+        self.assertIn("(ValueError)", p.brief_lines(self.f, claims=[], prs=self.prs)[0])
+        self.assertEqual(self.observe.call_count, 1)
+        # Admission never re-senses: the strict single-snapshot check is unchanged.
+        self.observe.return_value = ([], [], True)
+        self.f.read_open_prs = Mock(side_effect=[(self.prs, None), (moved, None)])
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+
 
 if __name__ == "__main__":
     unittest.main()

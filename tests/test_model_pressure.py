@@ -50,6 +50,47 @@ class ModelTests(unittest.TestCase):
         receipt.update(baseline="b"*40, fingerprint="new")
         self.assertEqual(m.snapshot(receipt, "new", lambda _: "new")[0], "current")
 
+    def test_harness_only_change_keeps_model_current(self):
+        pin = "a"*40
+        receipt = {"schema": 1, "state": "validated", "baseline": pin, "fingerprint": "old"}
+        state, reason = m.snapshot(receipt, "new", lambda _: "old",
+                                   changed=lambda: ["examples/ab.rs"])
+        self.assertEqual(state, "current")
+        self.assertIn("examples/ab.rs", reason)
+        for paths in (["src/x.rs"], ["Cargo.lock"], ["examples/ab.rs", "src/x.rs"],
+                      ["python/mibz2/__init__.py"], []):
+            self.assertEqual(m.snapshot(receipt, "new", lambda _: "old",
+                                        changed=lambda p=paths: p)[0], "stale", paths)
+        for unavailable in (lambda: None, lambda: 1/0):
+            self.assertEqual(m.snapshot(receipt, "new", lambda _: "old",
+                                        changed=unavailable)[0], "stale")
+        self.assertEqual(m.snapshot(receipt, "new", lambda _: "old")[0], "stale")
+        self.assertEqual(m.snapshot(receipt, "old", lambda _: "old",
+                                    changed=lambda: ["src/x.rs"])[0], "current")
+
+    def test_reviewed_carry_holds_one_exact_fingerprint(self):
+        pin, to = "a"*40, "c"*40
+        fps = {pin: "old", to: "mid"}
+        carry = {"commit": to, "fingerprint": "mid", "review": "frontier/model/review.md"}
+        receipt = {"schema": 1, "state": "validated", "baseline": pin, "fingerprint": "old",
+                   "carried": [carry]}
+        state, reason = m.snapshot(receipt, "mid", fps.get, changed=lambda: ["src/x.rs"])
+        self.assertEqual(state, "current")
+        self.assertIn("frontier/model/review.md", reason)
+        # A later input change re-stales it.
+        self.assertEqual(m.snapshot(receipt, "new", fps.get,
+                                    changed=lambda: ["src/x.rs"])[0], "stale")
+        # Malformed or unverifiable carries are ignored, never trusted.
+        for bad in ({**carry, "commit": "short"}, {**carry, "review": " "},
+                    {**carry, "fingerprint": ""}, "not-a-dict",
+                    {**carry, "commit": "d"*40}):
+            r = {**receipt, "carried": [bad]}
+            self.assertEqual(m.snapshot(r, "mid", fps.get)[0], "stale", bad)
+        for shape in (carry, "x", 5, None):
+            self.assertEqual(m.snapshot({**receipt, "carried": shape}, "mid", fps.get)[0], "stale", shape)
+        # The carried pin's fingerprint must verify against the record.
+        self.assertEqual(m.snapshot(receipt, "mid", {pin: "old", to: "other"}.get)[0], "stale")
+
     def test_no_current_identity_is_unknown(self):
         self.assertEqual(m.snapshot({"schema":1,"state":"historical"}, None, lambda _:None)[0], "unknown")
 

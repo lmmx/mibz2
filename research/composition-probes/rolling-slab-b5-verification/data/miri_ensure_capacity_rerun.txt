@@ -1,0 +1,17 @@
+Preparing a sysroot for Miri (target: x86_64-unknown-linux-gnu)... done
+   Compiling mibz2 v0.5.23 (/home/user/rs)
+   Compiling fused-scan-mtf v0.1.0 (/home/user/rs/research/fused-scan-mtf)
+   Compiling parallel-bitstream-scan v0.1.0 (/home/user/rs/research/parallel-bitstream-scan)
+   Compiling direct-mtf-rolling-slab-open v0.1.0 (/home/user/rs/research/composition-probes/direct-mtf-rolling-slab-open)
+   Compiling rolling-slab-capacity-repair v0.1.0 (/home/user/rs/research/composition-probes/rolling-slab-capacity-repair)
+    Finished `test` profile [unoptimized + partial debuginfo] target(s) in 3.12s
+     Running tests/ll_reserve.rs (target/miri/x86_64-unknown-linux-gnu/debug/build/rolling-slab-capacity-repair/75c0d031c8083df2/out/ll_reserve-75c0d031c8083df2)
+
+running 3 tests
+test ensure_capacity_gives_absolute_floor_on_cleared_scratch ... ok
+test ensure_capacity_is_a_no_op_when_already_large ... ok
+test ensure_capacity_preserves_contents_across_generated_states ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 65.39s
+
+EXIT 0

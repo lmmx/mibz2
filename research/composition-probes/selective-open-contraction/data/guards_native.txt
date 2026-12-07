@@ -1,0 +1,6 @@
+=== Guard Panel (n=5) ===
+GUARD guard_runs_8x200k      EXACT 8/8 declined=8/8 ctrl=0.00ms cand=0.00ms ratio=1.0000x
+GUARD guard_random_8x100k    EXACT 8/8 declined=8/8 ctrl=15.98ms cand=15.97ms ratio=0.9994x
+GUARD guard_onebyte_4x200k   EXACT 4/4 declined=0/4 ctrl=0.00ms cand=0.00ms ratio=1.0000x
+TEXT  /tmp/soc_corpora/src_rs.bz2 EXACT 2/2 declined=2/2 ctrl=8.04ms cand=8.00ms ratio=0.9941x
+TEXT  /tmp/soc_corpora/docs_md.bz2 EXACT 5/5 declined=5/5 ctrl=19.69ms cand=19.90ms ratio=1.0103x

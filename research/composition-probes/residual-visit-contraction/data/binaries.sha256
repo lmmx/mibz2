@@ -1,0 +1,4 @@
+# Frozen Stage 3 binaries built from commit 9d1ed1144ecd963be7629838c07936471a5ce7ff
+e995e1de55a69d9f97f5c8284eb8ccaa368928bd3cc87d99b86db321fcce8f8a  target/rvc-base/release/residual-visit-contraction
+693c86b2d326741bed38a0e864f6d004aa2f7a24766d309a647e2239b40c4375  target/rvc-native/release/residual-visit-contraction
+b6d633f8f5496ca39564854f9ade57a1c887179ded6f5008b9ca8bc48fd75e80  target/rvc-jcc32/release/residual-visit-contraction

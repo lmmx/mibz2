@@ -1,0 +1,14 @@
+{
+  "smoke": true,
+  "source": "287341f5843dbe03fb229935a3cd1f5c7bf26655",
+  "ready_commit": "4eb3f72562d77de158f03dd38a875b19da744858",
+  "binary_sha256": "7eedc63907e03bb4a2e04359992dd088fae6070b2257f22701dfbede665b1e5a",
+  "corpora": {
+    "text": {
+      "out": 31750742,
+      "sha256": "9a0864f77bc3111278e464de52c63b469c4892bf5826a8bf4ed2d675fb0a17c4",
+      "compressed_sha256": "cd4c02f78c474c10f638934567b3665e4ed4bd655da65a7a65ef9adfb599efae"
+    }
+  },
+  "rounds": 2
+}

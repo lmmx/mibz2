@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "open"
+status = "blocked"
 owned_paths = ["src/open.rs", "src/open/outq.rs", "src/runs/fold.rs", "src/runs.rs", "src/runs/tests.rs", "src/bwt.rs", "src/parallel.rs", "src/lib.rs", "Justfile", ".just/mtf-fold-i9.just", "bench/mtf_fold_i9.py", "bench/test_mtf_fold_i9.py", ".just/bench.just", "bench/workstation-queue.txt"]
 mechanisms = ["mtf-fold"]
 needs_louis = ""
@@ -29,6 +29,8 @@ Admission reassessment, 1 December 2026 (master `3e4ad10e`; delta `2026-12-01-mt
 Rechecked the full-history merge of preserved `16f37aa2596273911d02219ad9d8da6da78c8fb8` onto `3e4ad10e`: all eight source files merge without conflicts, with only the existing `Justfile` import conflict. This is a textual composition result, not a build, route-identity or safety result. Rebase afresh when implementation starts, retain both recipe imports, and keep the promoted bounded-lane default. `default-a5a6a-fast-build` remains unshipped at this checkpoint; recheck it before establishing the OFF arm. Complete Step 1 before Step 2; the original STOP and all frozen numerical gates remain binding.
 
 Ownership now covers the four additional striated files actually changed by the preserved candidate (`Justfile`, `.just/mtf-fold-i9.just`, `bench/mtf_fold_i9.py`, `bench/test_mtf_fold_i9.py`). It also covers `.just/bench.just` for freezing the inherited diagnostic's two-second settle and `bench/workstation-queue.txt` for the run obligation merged here from `mtf-fold-run`. These are future implementation/run paths, not files modified by this admission. Re-freeze and independently review the adoption comparison only after the unchanged local and inherited diagnostic gates permit it; neither the old cross-binary registration nor merge cleanliness constitutes acceptance.
+
+Deferred 2 December 2026 (consolidation, owner-directed administrative displacement repair; delta `2026-12-02-research-supply-1940-deferral.md`, checked on master `ddf43867`; frozen `stop_test` and `done_when` unchanged): status `open` -> `blocked`. This claim's next step edits `src/parallel.rs`, which the parked integration hold `low-thread-open-unification` (PR #1940, head `d73352924abc07102f7e9c8e1198f26f991570d7`) genuinely changes: the candidate differs from its frozen control `cc2dfab6bcea4dea8fcfea4856980b979f5ba907` in `src/lib.rs`, `src/open.rs`, `src/parallel.rs` and `src/read.rs`, and master has no `src/` commit since that control, so neither the hold nor this claim can be narrowed without invalidating the queued C6 comparison. The hold waits on the external i9 bundle for `bench-low-thread-open-i9` at `d7335292`; until it returns, this claim was an unacquirable open slot. Obligation carried unchanged. Reopen through ordinary consolidation once `hold/low-thread-open-unification` is released or #1940 is terminal and an open slot exists; no evidence, pin, gate or verdict changed.
 """
 why = """
 Twentieth synthesis pass, sections 1-2: after forward lanes and A2 the 8-worker Wikidata knee is a tie, and the only measured exact worker cut on the stations the lanes leave untouched (A5+A6a) is mtf-fold; derived 8W wall ~175 -> ~167 ms with it. The text failure is the dense-band refuse-on-m population that #1040 and #1246 already refuse cheaply on the shipped path.

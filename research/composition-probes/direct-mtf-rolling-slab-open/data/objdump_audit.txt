@@ -1,0 +1,21 @@
+# objdump hot-loop audit (V3 /tmp/dmrs_jcc32)
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_reg::<1>	insns=73	rsp=2	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_reg::<2>	insns=73	rsp=1	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_reg::<3>	insns=92	rsp=4	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_reg::<4>	insns=132	rsp=14	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_reg::<5>	insns=156	rsp=22	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_pool::<1>	insns=60	rsp=5	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_pool::<2>	insns=95	rsp=7	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_pool::<3>	insns=137	rsp=20	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_pool::<4>	insns=178	rsp=26	vzeroupper=0
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_pool::<5>	insns=222	rsp=38	vzeroupper=0
+<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink>::flush_chunk_direct_avx2	insns=1390	rsp=190	vzeroupper=11
+<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink>::flush_chunk_direct_avx2::direct_slow_bridge	insns=104	rsp=9	vzeroupper=0
+<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink>::flush_chunk_column_avx2	insns=871	rsp=80	vzeroupper=1
+<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink>::flush_chunk_maximal_avx2	insns=1010	rsp=114	vzeroupper=1
+direct_mtf_rolling_slab_open::direct_mtf::prescan_u8_avx2	insns=75	rsp=0	vzeroupper=1
+direct_mtf_rolling_slab_open::direct_mtf::mtf_second_avx2	insns=81	rsp=0	vzeroupper=2
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_reg::<8>	insns=219	rsp=44
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_reg::<12>	insns=326	rsp=93
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_pool::<8>	insns=360	rsp=101
+direct_mtf_rolling_slab_open::open_core::rolling_tape::chase_batch_pool::<12>	insns=577	rsp=171

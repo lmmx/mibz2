@@ -1,0 +1,506 @@
+{
+ "suites": [
+  {
+   "suite": "primitive alpha=2 n=2..14 (Lyndon, all marks)",
+   "texts": 2536
+  },
+  {
+   "suite": "primitive alpha=3 n=2..9 (Lyndon, all marks)",
+   "texts": 3499
+  },
+  {
+   "suite": "multi-cycle binary L columns (extended BWT)",
+   "columns": 1820
+  },
+  {
+   "suite": "arbitrary labelled permutations n=2..6, binary F, all intervals"
+  },
+  {
+   "suite": "seeded n=15..200 alpha=2..6, contexts |w|<=3",
+   "texts": 2000
+  }
+ ],
+ "tally": {
+  "any_interval_cases": 161718,
+  "any_interval_max_bands_minus_r": 2,
+  "generic_nonstandard_cases": 1029112,
+  "generic_nonstandard_nonmaximal": 6136,
+  "generic_standard_cases": 320,
+  "interval_all_cycles_cases": 187797,
+  "interval_all_cycles_mark_meeting_cases": 700532,
+  "interval_all_cycles_mark_meeting_delta0": 680660,
+  "interval_all_cycles_mark_meeting_delta1": 18520,
+  "interval_all_cycles_mark_meeting_delta2": 1352,
+  "interval_all_cycles_mark_meeting_mu0_rowadjacent": 125136,
+  "interval_all_cycles_mark_meeting_mu0_separated": 542648,
+  "interval_all_cycles_mark_meeting_mu1_rowadjacent": 15218,
+  "interval_all_cycles_mark_meeting_mu1_separated": 17530,
+  "interval_all_cycles_mark_meeting_nonmaximal": 17530,
+  "interval_all_cycles_mark_meeting_nonmaximal_by": 1,
+  "interval_missing_cycles_cases": 17088,
+  "interval_missing_cycles_mark_disjoint_cases": 10454,
+  "interval_missing_cycles_mark_disjoint_delta0": 10454,
+  "interval_missing_cycles_mark_disjoint_mu0_rowadjacent": 1716,
+  "interval_missing_cycles_mark_disjoint_mu0_separated": 8738,
+  "interval_missing_cycles_mark_meeting_cases": 9836,
+  "interval_missing_cycles_mark_meeting_delta0": 9188,
+  "interval_missing_cycles_mark_meeting_delta1": 620,
+  "interval_missing_cycles_mark_meeting_delta2": 28,
+  "interval_missing_cycles_mark_meeting_mu0_rowadjacent": 3334,
+  "interval_missing_cycles_mark_meeting_mu0_separated": 5914,
+  "interval_missing_cycles_mark_meeting_mu1_rowadjacent": 414,
+  "interval_missing_cycles_mark_meeting_mu1_separated": 174,
+  "interval_missing_cycles_mark_meeting_nonmaximal": 174,
+  "interval_missing_cycles_mark_meeting_nonmaximal_by": 1,
+  "max_rD_minus_r": 0,
+  "subset_cases": 5536,
+  "subset_nonmaximal": 359
+ },
+ "examples": {
+  "any_interval_bands_eq_r_plus_2": [
+   {
+    "case": "lyndon2:0010101",
+    "L": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "I": [
+     1,
+     6
+    ],
+    "bands": 4,
+    "r": 2
+   },
+   {
+    "case": "lyndon2:0101011",
+    "L": [
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "I": [
+     1,
+     6
+    ],
+    "bands": 4,
+    "r": 2
+   },
+   {
+    "case": "lyndon2:00100101",
+    "L": [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "I": [
+     1,
+     7
+    ],
+    "bands": 4,
+    "r": 2
+   }
+  ],
+  "generic_nonstandard_nonmaximal": [
+   {
+    "fl": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "F": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "I": [
+     1,
+     3
+    ],
+    "E": 2,
+    "M": 1
+   },
+   {
+    "fl": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "F": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "I": [
+     1,
+     3
+    ],
+    "E": 2,
+    "M": 1
+   },
+   {
+    "fl": [
+     1,
+     0,
+     3,
+     2
+    ],
+    "F": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "I": [
+     1,
+     3
+    ],
+    "E": 2,
+    "M": 1
+   }
+  ],
+  "interval_all_cycles_mark_meeting_nonmaximal": [
+   {
+    "case": "lyndon2:0011",
+    "L": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "w": [
+     0
+    ],
+    "I": [
+     0,
+     2
+    ],
+    "p": 3,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "lyndon2:0011",
+    "L": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "w": [
+     1
+    ],
+    "I": [
+     2,
+     4
+    ],
+    "p": 0,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "lyndon2:00011",
+    "L": [
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "w": [
+     0
+    ],
+    "I": [
+     0,
+     3
+    ],
+    "p": 4,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "lyndon2:00011",
+    "L": [
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "w": [
+     1
+    ],
+    "I": [
+     3,
+     5
+    ],
+    "p": 0,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "lyndon2:00111",
+    "L": [
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "w": [
+     0
+    ],
+    "I": [
+     0,
+     2
+    ],
+    "p": 4,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   }
+  ],
+  "interval_missing_cycles_mark_meeting_nonmaximal": [
+   {
+    "case": "col:01010",
+    "L": [
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "w": [
+     1
+    ],
+    "I": [
+     3,
+     5
+    ],
+    "p": 1,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "col:10101",
+    "L": [
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "w": [
+     0
+    ],
+    "I": [
+     0,
+     2
+    ],
+    "p": 3,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "col:001010",
+    "L": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0
+    ],
+    "w": [
+     1
+    ],
+    "I": [
+     4,
+     6
+    ],
+    "p": 2,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "col:010010",
+    "L": [
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "w": [
+     1
+    ],
+    "I": [
+     4,
+     6
+    ],
+    "p": 1,
+    "E": 3,
+    "M": 2,
+    "rD": 2,
+    "delta": 0
+   },
+   {
+    "case": "col:010101",
+    "L": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1
+    ],
+    "w": [
+     0
+    ],
+    "I": [
+     0,
+     3
+    ],
+    "p": 4,
+    "E": 4,
+    "M": 3,
+    "rD": 3,
+    "delta": 0
+   }
+  ],
+  "subset_nonmaximal": [
+   {
+    "case": "lyndon2:00111",
+    "L": [
+     1,
+     0,
+     1,
+     1,
+     0
+    ],
+    "A": [
+     0,
+     2,
+     3,
+     4
+    ],
+    "E": 3,
+    "M": 2
+   },
+   {
+    "case": "lyndon2:000001",
+    "L": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "A": [
+     1,
+     3,
+     5
+    ],
+    "E": 3,
+    "M": 2
+   },
+   {
+    "case": "lyndon2:0000011",
+    "L": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "A": [
+     0,
+     2,
+     3,
+     4,
+     6
+    ],
+    "E": 4,
+    "M": 3
+   },
+   {
+    "case": "lyndon2:0001101",
+    "L": [
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0
+    ],
+    "A": [
+     0,
+     1,
+     3,
+     4
+    ],
+    "E": 4,
+    "M": 3
+   },
+   {
+    "case": "lyndon2:0010111",
+    "L": [
+     1,
+     0,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "A": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6
+    ],
+    "E": 6,
+    "M": 5
+   }
+  ]
+ }
+}

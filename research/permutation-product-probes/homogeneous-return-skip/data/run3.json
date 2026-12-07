@@ -1,0 +1,53 @@
+{
+  "alternating_rotations": [
+    {
+      "excursions": 30,
+      "n": 31,
+      "shift": 15
+    },
+    {
+      "excursions": 126,
+      "n": 127,
+      "shift": 63
+    },
+    {
+      "excursions": 510,
+      "n": 511,
+      "shift": 255
+    }
+  ],
+  "exhaustive_queries": 83588,
+  "failures": 0,
+  "huge": [
+    {
+      "direction": 1,
+      "excursions": 2,
+      "n": 1152921504606846976,
+      "original_steps": 3458764513820540927,
+      "output_bytes": 2305843009213693951,
+      "transitions": 1152921504606846976,
+      "word_records": 2
+    },
+    {
+      "direction": -1,
+      "excursions": 2,
+      "n": 1152921504606846976,
+      "original_steps": 3458764513820540927,
+      "output_bytes": 2305843009213693951,
+      "transitions": 1152921504606846976,
+      "word_records": 2
+    }
+  ],
+  "malformed_rejections": 20,
+  "residue_miss": {
+    "anchor_checks": 252,
+    "excursions": 4
+  },
+  "seeded_queries": 4000,
+  "sparse_huge": {
+    "domain_rows": 1152921504606846976,
+    "excursions": 4,
+    "universe": 1729382256910270464
+  },
+  "sparse_queries": 8310
+}

@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	Canonical run lengths with common divisor q give exact LF/FL lift p(q*i+a)=q*p_reduced(i)+a, source labels and marked output, without constructing the n-row permutation.	quotient.py; checks.json; ../../../frontier/atlas/products/2026-12-02-run-gcd-quotient.md	Nonempty byte column, canonical runs, u32-bounded n; q divides all run lengths.
+obstruction	The quotient does not reduce marked-cycle visits against an existing cycle-aware walker: both visit d rows; construction/storage and duplicated off-cycle work are the possible savings.	../../../frontier/atlas/products/2026-12-02-run-gcd-quotient.md	Compare identical marked-cycle stopping and output semantics.
+counterexample	Histogram gcd 2 does not certify uniform q=2 lifting for L=[0,1,0,1]; run gcd 1 does not exclude a marked period 1 for L=[0,1,0], mark 0.	checks.json	Arbitrary stable LF/FL byte columns; not a claim about all cyclic-BWT validity constraints.
+unknown	Real-workload q>1 prevalence and paid construction/composition value are unmeasured.	registration.md	No corpus timing or production acceptance experiment performed.

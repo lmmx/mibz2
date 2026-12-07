@@ -1,0 +1,13 @@
+
+=== Q1 Prebuilt Summary (heldout, WARM, n=7, ctrl_spread=1.2713 VOID) ===
+arm	cpu_med_ms	cpu_min	cpu_max	spread	ratio_vs_open16	zero_overlap	wall_med_ms
+ctrl_open16_4lane	168.49	163.95	208.43	1.2713	1.0000x	false	1180.48
+complete_top3_c32_1lane	51.67	46.84	59.92	1.2792	0.3066x	true	372.42
+v1_open16_t2_1lane	245.44	232.05	264.46	1.1396	1.4567x	true	1739.47
+v1_open16_t2_4lane	186.65	181.67	217.18	1.1955	1.1077x	false	1315.31
+v4_compact_t2_1lane	200.00	187.65	226.97	1.2095	1.1870x	false	1431.58
+v4_compact_t2_4lane	157.84	148.09	182.93	1.2353	0.9367x	false	1115.91
+v1_open16_t4_4lane	191.50	188.48	198.68	1.0541	1.1365x	false	1348.11
+v4_compact_t4_4lane	168.21	165.02	172.75	1.0468	0.9983x	false	1193.83
+v1_open16_t8_4lane	203.33	191.91	215.22	1.1214	1.2068x	false	1433.09
+v1_open32_t2_4lane	203.77	195.31	224.33	1.1486	1.2093x	false	1430.07

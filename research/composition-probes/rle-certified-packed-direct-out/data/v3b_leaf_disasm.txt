@@ -1,0 +1,172 @@
+00000000000a83b0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>>:
+   a83b0:	41 57                	push   %r15
+   a83b2:	41 56                	push   %r14
+   a83b4:	41 55                	push   %r13
+   a83b6:	41 54                	push   %r12
+   a83b8:	53                   	push   %rbx
+   a83b9:	48 8b 5c 24 38       	mov    0x38(%rsp),%rbx
+   a83be:	4c 8b 33             	mov    (%rbx),%r14
+   a83c1:	49 81 fe ff 1f 00 00 	cmp    $0x1fff,%r14
+   a83c8:	0f 87 fc 00 00 00    	ja     a84ca <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x11a>
+   a83ce:	4c 8b 7c 24 30       	mov    0x30(%rsp),%r15
+   a83d3:	31 c0                	xor    %eax,%eax
+   a83d5:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+   a83dc:	00 00 00 00 
+   a83e0:	44 0f b7 14 47       	movzwl (%rdi,%rax,2),%r10d
+   a83e5:	4c 39 d1             	cmp    %r10,%rcx
+   a83e8:	0f 86 0a 01 00 00    	jbe    a84f8 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x148>
+   a83ee:	41 c1 e2 05          	shl    $0x5,%r10d
+   a83f2:	4e 8d 1c 12          	lea    (%rdx,%r10,1),%r11
+   a83f6:	46 0f b6 54 12 1f    	movzbl 0x1f(%rdx,%r10,1),%r10d
+   a83fc:	49 83 fa 20          	cmp    $0x20,%r10
+   a8400:	73 2e                	jae    a8430 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x80>
+   a8402:	41 0f 10 03          	movups (%r11),%xmm0
+   a8406:	41 0f 10 4b 10       	movups 0x10(%r11),%xmm1
+   a840b:	43 0f 11 4c 37 10    	movups %xmm1,0x10(%r15,%r14,1)
+   a8411:	43 0f 11 04 37       	movups %xmm0,(%r15,%r14,1)
+   a8416:	4d 01 d6             	add    %r10,%r14
+   a8419:	48 ff c0             	inc    %rax
+   a841c:	48 39 f0             	cmp    %rsi,%rax
+   a841f:	0f 82 96 00 00 00    	jb     a84bb <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x10b>
+   a8425:	e9 a2 00 00 00       	jmp    a84cc <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x11c>
+   a842a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+   a8430:	45 8b 23             	mov    (%r11),%r12d
+   a8433:	45 8b 53 04          	mov    0x4(%r11),%r10d
+   a8437:	4d 89 d3             	mov    %r10,%r11
+   a843a:	4d 29 e3             	sub    %r12,%r11
+   a843d:	41 bd 00 00 00 00    	mov    $0x0,%r13d
+   a8443:	4d 0f 43 eb          	cmovae %r11,%r13
+   a8447:	4d 8d 5a 20          	lea    0x20(%r10),%r11
+   a844b:	4d 39 cb             	cmp    %r9,%r11
+   a844e:	77 7c                	ja     a84cc <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x11c>
+   a8450:	4d 01 f5             	add    %r14,%r13
+   a8453:	49 81 fd ff 1f 00 00 	cmp    $0x1fff,%r13
+   a845a:	77 70                	ja     a84cc <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x11c>
+   a845c:	45 39 e2             	cmp    %r12d,%r10d
+   a845f:	76 4f                	jbe    a84b0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x100>
+   a8461:	4d 8d 5c 24 20       	lea    0x20(%r12),%r11
+   a8466:	4d 39 cb             	cmp    %r9,%r11
+   a8469:	77 74                	ja     a84df <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x12f>
+   a846b:	49 83 c6 20          	add    $0x20,%r14
+   a846f:	90                   	nop
+   a8470:	43 0f 10 04 20       	movups (%r8,%r12,1),%xmm0
+   a8475:	43 0f 10 4c 20 10    	movups 0x10(%r8,%r12,1),%xmm1
+   a847b:	43 0f 11 4c 37 f0    	movups %xmm1,-0x10(%r15,%r14,1)
+   a8481:	43 0f 11 44 37 e0    	movups %xmm0,-0x20(%r15,%r14,1)
+   a8487:	4d 39 ee             	cmp    %r13,%r14
+   a848a:	73 24                	jae    a84b0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x100>
+   a848c:	4d 8d 54 24 20       	lea    0x20(%r12),%r10
+   a8491:	49 83 c4 40          	add    $0x40,%r12
+   a8495:	49 83 c6 20          	add    $0x20,%r14
+   a8499:	4d 39 cc             	cmp    %r9,%r12
+   a849c:	4d 89 d4             	mov    %r10,%r12
+   a849f:	76 cf                	jbe    a8470 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0xc0>
+   a84a1:	eb 36                	jmp    a84d9 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x129>
+   a84a3:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   a84aa:	84 00 00 00 00 00 
+   a84b0:	4d 89 ee             	mov    %r13,%r14
+   a84b3:	48 ff c0             	inc    %rax
+   a84b6:	48 39 f0             	cmp    %rsi,%rax
+   a84b9:	73 11                	jae    a84cc <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x11c>
+   a84bb:	49 81 fe 00 20 00 00 	cmp    $0x2000,%r14
+   a84c2:	0f 82 18 ff ff ff    	jb     a83e0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x30>
+   a84c8:	eb 02                	jmp    a84cc <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x11c>
+   a84ca:	31 c0                	xor    %eax,%eax
+   a84cc:	4c 89 33             	mov    %r14,(%rbx)
+   a84cf:	5b                   	pop    %rbx
+   a84d0:	41 5c                	pop    %r12
+   a84d2:	41 5d                	pop    %r13
+   a84d4:	41 5e                	pop    %r14
+   a84d6:	41 5f                	pop    %r15
+   a84d8:	c3                   	ret
+   a84d9:	4d 8d 5a 20          	lea    0x20(%r10),%r11
+   a84dd:	eb 03                	jmp    a84e2 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<8192>+0x132>
+   a84df:	4d 89 e2             	mov    %r12,%r10
+   a84e2:	48 8d 0d 87 d7 10 00 	lea    0x10d787(%rip),%rcx        # 1b5c70 <__frame_dummy_init_array_entry+0x24f8>
+   a84e9:	4c 89 d7             	mov    %r10,%rdi
+00000000000a8510 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>>:
+   a8510:	41 57                	push   %r15
+   a8512:	41 56                	push   %r14
+   a8514:	41 55                	push   %r13
+   a8516:	41 54                	push   %r12
+   a8518:	53                   	push   %rbx
+   a8519:	48 8b 5c 24 38       	mov    0x38(%rsp),%rbx
+   a851e:	4c 8b 33             	mov    (%rbx),%r14
+   a8521:	49 81 fe ff 3f 00 00 	cmp    $0x3fff,%r14
+   a8528:	0f 87 fc 00 00 00    	ja     a862a <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x11a>
+   a852e:	4c 8b 7c 24 30       	mov    0x30(%rsp),%r15
+   a8533:	31 c0                	xor    %eax,%eax
+   a8535:	66 66 2e 0f 1f 84 00 	data16 cs nopw 0x0(%rax,%rax,1)
+   a853c:	00 00 00 00 
+   a8540:	44 0f b7 14 47       	movzwl (%rdi,%rax,2),%r10d
+   a8545:	4c 39 d1             	cmp    %r10,%rcx
+   a8548:	0f 86 0a 01 00 00    	jbe    a8658 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x148>
+   a854e:	41 c1 e2 05          	shl    $0x5,%r10d
+   a8552:	4e 8d 1c 12          	lea    (%rdx,%r10,1),%r11
+   a8556:	46 0f b6 54 12 1f    	movzbl 0x1f(%rdx,%r10,1),%r10d
+   a855c:	49 83 fa 20          	cmp    $0x20,%r10
+   a8560:	73 2e                	jae    a8590 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x80>
+   a8562:	41 0f 10 03          	movups (%r11),%xmm0
+   a8566:	41 0f 10 4b 10       	movups 0x10(%r11),%xmm1
+   a856b:	43 0f 11 4c 37 10    	movups %xmm1,0x10(%r15,%r14,1)
+   a8571:	43 0f 11 04 37       	movups %xmm0,(%r15,%r14,1)
+   a8576:	4d 01 d6             	add    %r10,%r14
+   a8579:	48 ff c0             	inc    %rax
+   a857c:	48 39 f0             	cmp    %rsi,%rax
+   a857f:	0f 82 96 00 00 00    	jb     a861b <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x10b>
+   a8585:	e9 a2 00 00 00       	jmp    a862c <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x11c>
+   a858a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+   a8590:	45 8b 23             	mov    (%r11),%r12d
+   a8593:	45 8b 53 04          	mov    0x4(%r11),%r10d
+   a8597:	4d 89 d3             	mov    %r10,%r11
+   a859a:	4d 29 e3             	sub    %r12,%r11
+   a859d:	41 bd 00 00 00 00    	mov    $0x0,%r13d
+   a85a3:	4d 0f 43 eb          	cmovae %r11,%r13
+   a85a7:	4d 8d 5a 20          	lea    0x20(%r10),%r11
+   a85ab:	4d 39 cb             	cmp    %r9,%r11
+   a85ae:	77 7c                	ja     a862c <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x11c>
+   a85b0:	4d 01 f5             	add    %r14,%r13
+   a85b3:	49 81 fd ff 3f 00 00 	cmp    $0x3fff,%r13
+   a85ba:	77 70                	ja     a862c <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x11c>
+   a85bc:	45 39 e2             	cmp    %r12d,%r10d
+   a85bf:	76 4f                	jbe    a8610 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x100>
+   a85c1:	4d 8d 5c 24 20       	lea    0x20(%r12),%r11
+   a85c6:	4d 39 cb             	cmp    %r9,%r11
+   a85c9:	77 74                	ja     a863f <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x12f>
+   a85cb:	49 83 c6 20          	add    $0x20,%r14
+   a85cf:	90                   	nop
+   a85d0:	43 0f 10 04 20       	movups (%r8,%r12,1),%xmm0
+   a85d5:	43 0f 10 4c 20 10    	movups 0x10(%r8,%r12,1),%xmm1
+   a85db:	43 0f 11 4c 37 f0    	movups %xmm1,-0x10(%r15,%r14,1)
+   a85e1:	43 0f 11 44 37 e0    	movups %xmm0,-0x20(%r15,%r14,1)
+   a85e7:	4d 39 ee             	cmp    %r13,%r14
+   a85ea:	73 24                	jae    a8610 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x100>
+   a85ec:	4d 8d 54 24 20       	lea    0x20(%r12),%r10
+   a85f1:	49 83 c4 40          	add    $0x40,%r12
+   a85f5:	49 83 c6 20          	add    $0x20,%r14
+   a85f9:	4d 39 cc             	cmp    %r9,%r12
+   a85fc:	4d 89 d4             	mov    %r10,%r12
+   a85ff:	76 cf                	jbe    a85d0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0xc0>
+   a8601:	eb 36                	jmp    a8639 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x129>
+   a8603:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   a860a:	84 00 00 00 00 00 
+   a8610:	4d 89 ee             	mov    %r13,%r14
+   a8613:	48 ff c0             	inc    %rax
+   a8616:	48 39 f0             	cmp    %rsi,%rax
+   a8619:	73 11                	jae    a862c <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x11c>
+   a861b:	49 81 fe 00 40 00 00 	cmp    $0x4000,%r14
+   a8622:	0f 82 18 ff ff ff    	jb     a8540 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x30>
+   a8628:	eb 02                	jmp    a862c <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x11c>
+   a862a:	31 c0                	xor    %eax,%eax
+   a862c:	4c 89 33             	mov    %r14,(%rbx)
+   a862f:	5b                   	pop    %rbx
+   a8630:	41 5c                	pop    %r12
+   a8632:	41 5d                	pop    %r13
+   a8634:	41 5e                	pop    %r14
+   a8636:	41 5f                	pop    %r15
+   a8638:	c3                   	ret
+   a8639:	4d 8d 5a 20          	lea    0x20(%r10),%r11
+   a863d:	eb 03                	jmp    a8642 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3b_p32_chunklong_leaf::<16384>+0x132>
+   a863f:	4d 89 e2             	mov    %r12,%r10
+   a8642:	48 8d 0d 27 d6 10 00 	lea    0x10d627(%rip),%rcx        # 1b5c70 <__frame_dummy_init_array_entry+0x24f8>
+   a8649:	4c 89 d7             	mov    %r10,%rdi
