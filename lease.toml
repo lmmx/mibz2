@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Are the five composition-probe sites that repeat the unsaturated ll floor max_len + 16 (u128_mtf.rs:178, stream_fix.rs:126, direct_mtf.rs:475 in direct-mtf-openlf-reverse-simd, avx2_rle2_mtf.rs:276, zvu_mtf.rs:386) reachable with a wrapping max_len from safe code, and if so saturate them with an all-safe regression test (B5)?"
 checkpoint = "work"
 base = "b76ec2beaa98149bc630c12caa7b7471073e038f"
-released = false
+released = true
