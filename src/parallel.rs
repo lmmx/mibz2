@@ -48,7 +48,7 @@ pub(crate) const INPUT_QUEUE: usize = 2;
 /// `decode_parallel`): how far the scanner may run ahead of the reader
 pub const SLOTS_PER_THREAD: usize = 4;
 /// Bytes the scanner's window keeps behind it before it drops them
-pub(crate) const COMPACT: usize = 4 << 20;
+pub(crate) const COMPACT: usize = 512 << 10;
 
 /// A mark on the decoder's timeline (src/trace.rs), with the `trace` feature only
 macro_rules! mark {
@@ -1145,7 +1145,11 @@ impl Source for ChannelSource<'_> {
                         std::mem::swap(&mut self.buf, &mut chunk);
                         self.base = self.released;
                     } else {
-                        if drop_n >= COMPACT {
+                        if drop_n >= COMPACT
+                            || (drop_n > 0
+                                && drop_n >= self.buf.len() / 4
+                                && self.buf.len() + chunk.len() > self.buf.capacity())
+                        {
                             self.buf.drain(..drop_n);
                             self.base = self.released;
                         }
@@ -6997,5 +7001,49 @@ mod plan_tests {
             let p = Plan::for_threads(t);
             assert!(p.threads() <= t.max(1), "{t}: {p:?}");
         }
+    }
+
+    #[test]
+    fn channel_source_pre_growth_compaction_bounds_capacity() {
+        let shared = Shared::new(4, None);
+        let (tx, rx) = std::sync::mpsc::sync_channel::<Vec<u8>>(8);
+        let chunk_sz = COMPACT;
+        let n_chunks = 6usize;
+        let mut full = Vec::with_capacity(n_chunks * chunk_sz);
+        for c in 0..n_chunks {
+            let mut ch = vec![0u8; chunk_sz];
+            for (i, b) in ch.iter_mut().enumerate() {
+                *b = ((c * chunk_sz + i).wrapping_mul(17) >> 4) as u8;
+            }
+            full.extend_from_slice(&ch);
+            tx.send(ch).unwrap();
+        }
+        drop(tx);
+        let mut src = ChannelSource {
+            rx,
+            buf: Vec::new(),
+            base: 0,
+            released: 0,
+            eof: false,
+            shared: &shared,
+        };
+        let step = 400 << 10; // straddles COMPACT (512 KiB)
+        let want = 1 << 20;
+        let mut pos = 0usize;
+        let mut max_cap = 0usize;
+        while pos < full.len() {
+            let (slice, eof) = src.view(pos as u64, want).unwrap();
+            let expect = (full.len() - pos).min(want);
+            assert!(slice.len() >= expect || eof);
+            assert_eq!(&slice[..expect], &full[pos..pos + expect]);
+            max_cap = max_cap.max(src.buf.capacity());
+            pos = (pos + step).min(full.len());
+            src.release(pos as u64);
+        }
+        assert!(
+            max_cap <= 4 * COMPACT,
+            "ChannelSource::buf grew to {max_cap} B (> {})",
+            4 * COMPACT
+        );
     }
 }

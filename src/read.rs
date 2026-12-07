@@ -10,9 +10,9 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
 /// The input chunks a parallel `BzReader` reads from its source
-const CHUNK: usize = 4 << 20;
+const CHUNK: usize = 512 << 10;
 /// Bytes a sequential reader's window keeps behind it before it drops them
-const COMPACT: usize = 4 << 20;
+const COMPACT: usize = 512 << 10;
 
 /// A .bz2 stream (or several, one after another) read from `R`, decoded.
 ///
@@ -63,9 +63,18 @@ struct Par {
     at: usize,
 }
 
+
+/// Diagnostic prime (input-window-rss-trim-rescue consolidation, not production): allocate and
+/// free one untouched 4 MiB buffer, as the base's first 4 MiB input chunk does, so glibc's
+/// dynamic mmap threshold rises to 4 MiB and the per-block pools stay heap-recycled.
+fn prime_mmap_threshold() {
+    drop(std::hint::black_box(Vec::<u8>::with_capacity(4 << 20)));
+}
+
 impl<R: Read> BzReader<R> {
     /// Decode on the calling thread, with the fastest kernels this CPU has
     pub fn new(r: R) -> Self {
+        prime_mmap_threshold();
         Self::with_kernels(r, Kernels::detect())
     }
 
@@ -239,6 +248,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
     }
 
     fn on(mut r: R, dec: StreamDecoder) -> Self {
+        prime_mmap_threshold();
         let dec = Arc::new(dec);
         let read_error = Arc::new(Mutex::new(None));
         let (d, e) = (dec.clone(), read_error.clone());
@@ -578,7 +588,11 @@ impl<R: Read> Source for ReadSource<R> {
     fn view(&mut self, from: u64, want: usize) -> Result<(&[u8], bool), ErrorKind> {
         while !self.eof && self.base + (self.buf.len() as u64) < from + want as u64 {
             let drop_n = (self.released - self.base) as usize;
-            if drop_n >= COMPACT {
+            if drop_n >= COMPACT
+                || (drop_n > 0
+                    && drop_n >= self.buf.len() / 4
+                    && self.buf.len() + CHUNK > self.buf.capacity())
+            {
                 self.buf.drain(..drop_n);
                 self.base = self.released;
             }
@@ -712,5 +726,115 @@ mod tests {
         let counts = seq.scratch.cells_counts();
         assert_eq!(counts.admitted, 1, "{counts:?}");
         assert_eq!(counts.short_cycles, 1, "{counts:?}");
+    }
+
+    #[test]
+    fn read_source_pre_growth_compaction_bounds_capacity() {
+        // Synthesise 6 * CHUNK bytes and step forward in straddling increments slightly
+        // below COMPACT (400 KiB), asserting pre-growth compaction bounds `buf.capacity()`.
+        let total = 6 * CHUNK;
+        let data: Vec<u8> = (0..total)
+            .map(|i| (i.wrapping_mul(31) >> 3) as u8)
+            .collect();
+        let mut src = ReadSource {
+            r: &data[..],
+            buf: Vec::new(),
+            base: 0,
+            released: 0,
+            eof: false,
+        };
+        let step = 400 << 10;
+        let want = 1 << 20;
+        let mut pos = 0usize;
+        let mut max_cap = 0usize;
+        while pos < total {
+            let (slice, eof) = src.view(pos as u64, want).unwrap();
+            let expect = (total - pos).min(want);
+            assert!(slice.len() >= expect || eof);
+            assert_eq!(&slice[..expect], &data[pos..pos + expect]);
+            max_cap = max_cap.max(src.buf.capacity());
+            pos = (pos + step).min(total);
+            src.release(pos as u64);
+        }
+        assert!(
+            max_cap <= 4 * CHUNK,
+            "ReadSource::buf grew to {max_cap} B (> {})",
+            4 * CHUNK
+        );
+    }
+
+    #[test]
+    fn incompressible_900k_straddling_512k_chunks_and_multistream() {
+        use bzip2::write::BzEncoder;
+        use bzip2::Compression;
+        use std::io::Write;
+
+        // Deterministic incompressible 900 KiB block whose level-9 .bz2 payload (~905 KiB)
+        // straddles the 512 KiB chunk boundary, concatenated across two streams (~1.8 MiB).
+        let mut x = 0x9E37_79B9_7F4A_7C15u64;
+        let block: Vec<u8> = (0..900_000)
+            .map(|_| {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                (x >> 56) as u8
+            })
+            .collect();
+        let mut enc1 = BzEncoder::new(Vec::new(), Compression::best());
+        enc1.write_all(&block).unwrap();
+        let stream1 = enc1.finish().unwrap();
+        assert!(
+            stream1.len() > CHUNK,
+            "expected incompressible block > CHUNK ({}), got {}",
+            CHUNK,
+            stream1.len()
+        );
+        let mut combined_bz2 = stream1.clone();
+        combined_bz2.extend_from_slice(&stream1);
+        let mut expected = block.clone();
+        expected.extend_from_slice(&block);
+
+        // 1. Sequential BzReader::new via read_to_end
+        let mut seq_out = Vec::new();
+        BzReader::new(&combined_bz2[..])
+            .read_to_end(&mut seq_out)
+            .unwrap();
+        assert_eq!(seq_out, expected);
+
+        // 2. Parallel BzReader::parallel(4) via read_to_end
+        let mut par_out = Vec::new();
+        BzReader::parallel(io::Cursor::new(combined_bz2), 4)
+            .read_to_end(&mut par_out)
+            .unwrap();
+        assert_eq!(par_out, expected);
+
+        // 3. StreamDecoder::write with tiny 17-byte and 1-byte chunks (on stream1)
+        let dec = Arc::new(StreamDecoder::workers(2, 4, Kernels::detect(), true));
+        let feeder_dec = dec.clone();
+        let feeder_data = stream1.clone();
+        let feeder = std::thread::spawn(move || {
+            // First 256 bytes fed 1 byte at a time, then 17-byte chunks, then the rest
+            for b in &feeder_data[..256] {
+                feeder_dec.write(vec![*b]).unwrap();
+            }
+            for ch in feeder_data[256..4096].chunks(17) {
+                feeder_dec.write(ch.to_vec()).unwrap();
+            }
+            for ch in feeder_data[4096..].chunks(64 << 10) {
+                feeder_dec.write(ch.to_vec()).unwrap();
+            }
+            feeder_dec.close();
+        });
+        let mut streamed = Vec::new();
+        let mut tmp = [0u8; 8192];
+        loop {
+            let n = dec.read(&mut tmp).unwrap();
+            if n == 0 {
+                break;
+            }
+            streamed.extend_from_slice(&tmp[..n]);
+        }
+        feeder.join().unwrap();
+        assert_eq!(streamed, block);
     }
 }

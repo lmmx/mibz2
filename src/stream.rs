@@ -50,7 +50,7 @@ enum State {
 
 /// The input a block's read first asks for, doubled while a block runs past it (a real
 /// block is at most ~4.2 MB compressed; nearly all are under 1 MB), up to MAX_ITEM
-const LOOKAHEAD: usize = 2 << 20;
+const LOOKAHEAD: usize = 1 << 20;
 const MAX_ITEM: usize = 64 << 20;
 
 pub struct Scanner<S> {
@@ -196,4 +196,45 @@ impl<S: Source> Scanner<S> {
 fn at_end_magic(data: &[u8], bit: u64) -> bool {
     let mut br = Bits::at(data, bit);
     ((br.bits(24) as u64) << 24 | br.bits(24) as u64) == block::END_MAGIC
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct CappedSource<'a> {
+        data: &'a [u8],
+        max_want_seen: usize,
+    }
+
+    impl Source for CappedSource<'_> {
+        fn view(&mut self, from: u64, want: usize) -> Result<(&[u8], bool), ErrorKind> {
+            self.max_want_seen = self.max_want_seen.max(want);
+            let from = from as usize;
+            let end = (from + want).min(self.data.len());
+            let eof = end == self.data.len();
+            Ok((self.data.get(from..end).unwrap_or(&[]), eof))
+        }
+    }
+
+    #[test]
+    fn miri_scanner_lookahead_doubles_on_oversized_block() {
+        // Real 41-byte libbzip2 stream ("ab".repeat(64)); force initial lookahead = 12 so
+        // Scanner must double lookahead (12 -> 24 -> 48) before completing the block.
+        let encoded: &[u8] = &[
+            66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 35, 29, 169, 162, 0, 0, 31, 129, 0, 48, 0, 32,
+            0, 48, 128, 42, 105, 1, 1, 197, 220, 145, 78, 20, 36, 8, 199, 106, 104, 128,
+        ];
+        let mut scanner = Scanner::new(CappedSource {
+            data: encoded,
+            max_want_seen: 0,
+        });
+        scanner.lookahead = 12;
+        let Event::Block { symbols, .. } = scanner.next(Vec::new()).unwrap() else {
+            panic!("expected block");
+        };
+        assert!(scanner.lookahead >= encoded.len());
+        assert!(scanner.src.max_want_seen >= 24);
+        assert!(matches!(scanner.next(symbols.syms).unwrap(), Event::Done));
+    }
 }
