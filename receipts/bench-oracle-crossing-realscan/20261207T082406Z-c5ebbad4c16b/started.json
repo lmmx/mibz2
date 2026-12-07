@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-oracle-crossing-realscan/20261207T082406Z-c5ebbad4c16b",
+ "branch": "research/oracle-crossing-realscan",
+ "eta": "2026-12-07T08:34:06Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-realscan-20261207T082359Z.log",
+ "overdue_at": "2026-12-07T08:44:06Z",
+ "overrun_factor": 2,
+ "pin": "c5ebbad4c16b51d80f6075e0f75cb38e71a1d2f8",
+ "recipe": "bench-oracle-crossing-realscan",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T08:24:06Z"
+}
