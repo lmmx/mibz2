@@ -1,5 +1,8 @@
 # Endpoint fragment and chunk census
 
+**Cited narrative.** [Ranking chunks without ranking their words](../ranking-chunks-without-ranking-their-words.md)
+develops the construction, proof, counted costs and physical handoff.
+
 **Checked (scope and pins).** This bundle starts from master
 `9148c8b1b9ce599bcec40fca8c689ec037de35da`. Its question is whether native Open
 wiring can acquire text-contiguous groups without receiving word positions or
