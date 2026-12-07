@@ -1,7 +1,7 @@
 claim: grothendieckian-synthesis--interval-cut-residual-builder
 by: claude-code
 outcome: done
-evidence: research/synthesis/interval-cut-residual-builder/README.md; research/synthesis/interval-cut-residual-builder/harness/{src/fast.rs,src/reference.rs,src/main.rs,screen.sh,score.py}; research/synthesis/interval-cut-residual-builder/data/{screen-dev.jsonl,screen-dev-score.txt,work-counts.txt,reference-once.jsonl,env.txt}; registration frozen 35362677a9, harness pinned 6d4265fefb before the screen
+evidence: research/synthesis/interval-cut-residual-builder/README.md; research/synthesis/interval-cut-residual-builder/harness/{src/fast.rs,src/reference.rs,src/main.rs,screen.sh,score.py}; research/synthesis/interval-cut-residual-builder/data/{screen-dev.jsonl,screen-dev-score.txt,work-counts.txt,reference-once.jsonl,env.txt}; registration frozen 74a8bc3c64, harness pinned dff74bc921 before the screen
 
 **What was asked:** Step 2 of #2616's handoff (idea claim `interval-cut-residual-builder`), priced first on the host where #2616 measured C0 and g. Can a builder that produces the byte-identical `fixed:GF:1:4` residual table (strip-path induction on I plus Open's construction on D) cost at most C0 + g per block?
 **What I found:**
