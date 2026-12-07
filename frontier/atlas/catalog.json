@@ -238,7 +238,7 @@
         "representation_kib_per_block": 310.03253,
         "offline_build_ms": 1968.85
       },
-      "scope_note": "Strict C2 Q1a literal FAIL (+1,856 B pad delta vs flat_c16 and 0.095 ms native warm repeat overlap despite 7/7 paired wins), yet breaks < 38 ms cold on both builds (21.10/35.24 ms base, 21.85/36.39 ms native; 0.703-0.825x F4a at 36.83 MB). First exact online baseline v2_back_trie_mlp4 (bab8ae27) is audited (749.7-766.9 ms C, 653 KiB/blk scratch, guard_runs FAIL). Unreviewed matched production OpenCells C0/E0/E/g pricing receipt collected in valuations/2026-12-02-batch-audit-and-opencells-price.md (C0=144.2-146.2 ms, E0=94.3-96.2 ms, Cmax=189.5-208.3 ms at g=2% T_total); awaits independent review before price/record import.",
+      "scope_note": "Strict C2 Q1a literal FAIL (+1,856 B pad delta vs flat_c16 and 0.095 ms native warm repeat overlap despite 7/7 paired wins), yet breaks < 38 ms cold on both builds (21.10/35.24 ms base, 21.85/36.39 ms native; 0.703-0.825x F4a at 36.83 MB). First exact online baseline v2_back_trie_mlp4 (bab8ae27) is audited (749.7-766.9 ms C, 653 KiB/blk scratch, guard_runs FAIL). Unreviewed matched production OpenCells C0/E0/E/g pricing receipt collected in valuations/2026-12-02-batch-audit-and-opencells-price.md (C0=144.2-146.2 ms, E0=94.3-96.2 ms, Cmax=189.5-208.3 ms at g=2% T_total); awaits independent review before price/record import. Audit 2026-12-07 (frontier/atlas/valuations/2026-12-07-top3gram-constructor-audit.md): current best online constructor is v5h_fused_surgical, C 392.9-443.0 ms, C+E 1.56-1.65x four-lane Open on the #2132 Haswell VM cell; no matched price, no record.",
       "prices": [],
       "records": [],
       "levers": [
@@ -248,8 +248,8 @@
             "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
             "path": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
           },
-          "state": "untried",
-          "note": "prop (593-621 ms, 79-81% of v2_back_trie_mlp4 C) is dominated by 2.92M multi-row trie nodes (~160 ns/node); inline width <= 4..8 nodes without byte_head/seg_pool or route directly into batched MLP"
+          "state": "attempted",
+          "note": "Superseded by labelled endpoint induction, which removes the multi-row DFS trie this lever targeted: v4b/v4d inline 7-byte word handles (arena rules -63.2%), v4c NarrowNode16 rejected on dev; v5h fused surgical induction C 392.9-443.0 ms = 0.50-0.53x v2 (held-out, 2-vCPU Haswell VM, recomputed from raw TSVs). See frontier/atlas/valuations/2026-12-07-top3gram-constructor-audit.md."
         },
         {
           "id": "fused-bnb-discover-and-pack",
@@ -257,8 +257,8 @@
             "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
             "path": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
           },
-          "state": "untried",
-          "note": "discover (106-108 ms) + table (40-50 ms) run four passes; fuse maximal+Pass1b, branch-and-bound prune buckets with counts[c1] <= best_len (also addressing guard_runs +6.5..+8.9% FAIL), and fuse runs+bucket_run packing"
+          "state": "attempted",
+          "note": "Done in v4b/v4d (branch-and-bound discovery; guard_runs +2.8% <= +5% PASS) and v5h (fused Pass-1a, Phase-2 tbl 115.9 -> 3.3 ms). Residual disc ~107 ms in v5h; reusing Open's own first-pass counts is the receipt's named follow-up. See frontier/atlas/valuations/2026-12-07-top3gram-constructor-audit.md."
         },
         {
           "id": "level-bwt-bfs-trie",
@@ -405,7 +405,7 @@
         "commit": "98be9c4809c1a2c5aa85bd4bf70f366837c6141f",
         "path": "frontier/atlas/products/2026-12-01-pla-band-navigation.md"
       },
-      "note": "PROVED PLA STRUCTURAL COMPRESSION, RECURSIVE-PLA OBSTRUCTION, UNIFORM-DIR WITNESS & MOVE-D2 CROSSOVER: Theorems 1-3 verified (0 quant splits across 90 Q1 rows); Q1 structural PASS on 4/4 corpora (153x-323x, 6-20 KiB/blk at eps=16). Q2 FAIL for recursive PLA on 0/4 real corpora (0.994-1.42x bsearch_std — audit notes native warm src_rs 0.9936x tie — and 2.0-2.95x slower than smaller uniform_dir_matched); positive 2.0-3.1x prebuilt witness for O(1) shift directories (uniform_dir_matched/s6). Q3 FAIL for pla_eps16_fl; move_d2_fl wins 2.14-2.16x at 0.296x 4n on wikidata (r/n=0.072) but loses space and speed on all 3 dense corpora (1.17-1.56x 4n, r/n >= 0.281), pinning r/n < ~0.238 crossover. Native Q3 src_rs cold VOID confirmed. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+      "note": "PROVED PLA STRUCTURAL COMPRESSION, RECURSIVE-PLA OBSTRUCTION, UNIFORM-DIR WITNESS & MOVE-D2 CROSSOVER: Theorems 1-3 verified (0 quant splits across 90 Q1 rows); Q1 structural PASS on 4/4 corpora (153x-323x, 6-20 KiB/blk at eps=16). Q2 FAIL for recursive PLA on 0/4 real corpora (0.994-1.42x bsearch_std \u2014 audit notes native warm src_rs 0.9936x tie \u2014 and 2.0-2.95x slower than smaller uniform_dir_matched); positive 2.0-3.1x prebuilt witness for O(1) shift directories (uniform_dir_matched/s6). Q3 FAIL for pla_eps16_fl; move_d2_fl wins 2.14-2.16x at 0.296x 4n on wikidata (r/n=0.072) but loses space and speed on all 3 dense corpora (1.17-1.56x 4n, r/n >= 0.281), pinning r/n < ~0.238 crossover. Native Q3 src_rs cold VOID confirmed. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
     },
     {
       "id": "labelled-band-reversal",
@@ -462,6 +462,62 @@
         "path": "frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md"
       },
       "note": "PROVED NEAR-MONGE DICHOTOMY, EXACT KINETIC SOLVER WITNESS & SCOPED F-SPACE LOCALITY WITNESS (no decoder price): lin_dir/sq_span/var_const exact Monge; band_locality sparse O(B) (Thm 4, s <= r <= 2B-1) and bsearch_ceil Theta(N log N); bsearch_log (27-69% on real fl_runs) and pla_l2 (29-45%) densely non-Monge; distinct_dest/img_components exact anti-Monge. KineticMongeSweep exact (17,739 + 500 seeded, 0 mismatches) and 18.9-37.1x faster than O(N^2) DP at N=4096 in control-VALID cells (native 4/4; baseline docs_md/src_rs run 2, wikidata/docs_md run 1), full 900 KiB blocks 0.16-1.19 s at 229-236 B/band on a 2-vCPU Haswell VM. Q3 literal PASS on 3/4 corpora (opt_in 0.51-0.74 at max slab 403-468 KiB) but core-and-dust: ties matched-core K=2 halves on wikidata (0.718 vs 0.721); sharpest real lift 3.6-5.4x over random mixing at 85-147 KiB slabs. Independent digest/registration-identity check, Q2 control-spread and Q3 gate recomputation, and --stage verify (3/3 PASS) reproduced. See valuations/2026-12-02-opencells-price-interleaved.md."
+    },
+    {
+      "id": "top3gram-v4-endpoint-induction",
+      "source": {
+        "commit": "5c76f5ccd86b43d34f704e4122c9546ffe34fc1f",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md"
+      },
+      "note": "ONLINE RECORD (superseded by v5h): v4d_endpoint_direct7 labelled interval-exchange endpoint induction, 0.66-0.68x v2 C on 3/3 VALID held-out cells (baseline EVICT64 VOID x2), C+E 2.07-2.12x four-lane Open; branch-and-bound discovery fixes guard_runs. Manifest 37/37 and frozen registration digest audited (squash-merged branch commits fetched by SHA)."
+    },
+    {
+      "id": "top3gram-v5-l2-hybrid-induction",
+      "source": {
+        "commit": "a11a51dbbea50aa0ff04c1cbf1e7f9e0d6ece1aa",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v5-l2-hybrid-induction.md"
+      },
+      "note": "v5c_open_pre_l24 (Open-precontracted 4-lane first return) 0.74-0.83x v4d C in 6/6 VALID cells, strict <=0.80x gate 3/6; C+E 1.74-1.89x four-lane Open; 3.29x lower scratch than v4d. Manifest 25/25 and registration audited."
+    },
+    {
+      "id": "top3gram-v5h-fused-surgical-induction",
+      "source": {
+        "commit": "ddc4efa5bf8d387736f8e446b5dd83cb6921fcac",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v5-multisentinel-induction.md"
+      },
+      "note": "CURRENT BEST ONLINE CONSTRUCTOR on the #2132 Haswell VM cell: v5h_fused_surgical C 392.9/399.3/431.7/443.0 ms (base WARM/EVICT64, native WARM/EVICT64), 0.67-0.74x v4d and 0.50-0.53x v2, zero overlap; C+E 1.56-1.65x four-lane Open (Rule B break-even FAIL); avg peak scratch 2,261.7 KiB/blk (3.5x v2). Recomputed exactly from raw TSVs. Multi-sentinel ILP (v5b-d) and wider handles (v5f) falsified. Remaining: elim ~184 ms, mat ~122 ms, disc ~107 ms."
+    },
+    {
+      "id": "top3gram-v5e-open-strip-contracted",
+      "source": {
+        "commit": "6a73ae9697d801135c444e661de3f4f6cc1530ec",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v5-open-contracted.md"
+      },
+      "note": "v5e_dir12 open-strip contracted trigram induction 0.73x v4d C on its 1/1 VALID held-out cell (3 cells VOID), C+E 1.62x four-lane Open; separate slower host cell, not comparable in absolute ms. Manifest 15/15 and registration audited."
+    },
+    {
+      "id": "anytime-endpoint-induction",
+      "source": {
+        "commit": "3d161497ab2f391f8536cc722e1b841e6644c05c",
+        "path": "frontier/atlas/constructors/2026-12-02-anytime-endpoint-induction.md"
+      },
+      "note": "Anytime/selective bucket-width induction: exact at every stop on exhaustive small inputs; cheap Pass-1 stopping rule regret +15.5% vs <=5% bar (FAIL); hybrid L16 cuts visits -22.1% below Open yet runs 1.57-1.68x slower. Manifest 27/27 and registration audited."
+    },
+    {
+      "id": "derived-column-rle-constructor-stop",
+      "source": {
+        "commit": "2c6e22304109676de13231a186702eb2cc798a1d",
+        "path": "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md"
+      },
+      "note": "STOP: v4d's bands are the derived-column runs; a direct derived_select_rle_u8 constructor does not beat v4d. Manifest 27/27 and registration audited."
+    },
+    {
+      "id": "derived-column-wavefront-constructor-stop",
+      "source": {
+        "commit": "b786e265468bc2252730f1bef71c31e23f7d18bb",
+        "path": "frontier/atlas/constructors/2026-12-06-derived-column-wavefront-constructor.md"
+      },
+      "note": "i9 STOP: run-space wavefront constructor (no n-entry table, no elimination) for derived_select_rle_u8 plus dictionary is 2.46-3.00x four-lane Open on the i9. Manifest 51/51 and registration audited."
     }
   ]
 }
