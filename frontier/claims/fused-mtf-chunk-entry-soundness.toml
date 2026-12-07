@@ -13,7 +13,7 @@ owned_paths = [
 mechanisms = ["fused-mtf-chunk-entry-preconditions"]
 needs_louis = ""
 question = """
-Incident 2026-12-06T224500Z-b5f53a: on master, the safe `ChunkSink::flush_chunk` of `V2MaximalSink`
+Incident 2026-12-06T224500Z-b5f53a (swarm/incidents): on master, the safe `ChunkSink::flush_chunk` of `V2MaximalSink`
 (and `V1RunsSink`) in research/fused-scan-mtf/src/fused_mtf.rs reaches `prescan_u8_avx2`, which uses
 `_mm256_load_si256` on a `&[u8; CHUNK_LEN]` that carries no 32-byte alignment guarantee; an all-safe
 caller passing a byte-offset chunk gets SIGSEGV. The `len <= CHUNK_LEN - 64` and patch preconditions
@@ -38,9 +38,8 @@ done_when = """
 The repair is integrated after B5 review, or handed off at an exact head awaiting that review.
 """
 premises = [
-  "frontier/incidents (swarm/incidents) 2026-12-06T224500Z-b5f53a.md",
-  "frontier/flags/2026-12-03-dense-pool-chunk-alignment.md",
   "docs/team/RULES.md",
+  "research/fused-scan-mtf/src/fused_mtf.rs",
 ]
 links = [
   "frontier/claims/research-ll-reserve-overflow.toml",
