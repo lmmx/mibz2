@@ -5,11 +5,11 @@
   "custodian": "e964e58c08954fdf",
   "custody_deadline": "2026-12-07T02:33:29Z",
   "mode": "swarm",
-  "reason": "custody sweep 01:37Z: no session in completed bucket; 14 peers working or review-ready, 2 blocked on owner decisions (#2482 needs_louis; #2291 flag), 11 stopped surplus held pending owner decision; native archives=22; verified terminal retirements=22; outstanding custody=27",
+  "reason": "custody sweep 01:43Z: no session in completed bucket; 14 peers working or review-ready, 2 blocked on owner decisions (#2482 needs_louis; #2291 flag), 11 stopped surplus held pending owner decision; native archives=22; verified terminal retirements=22; outstanding custody=27",
   "requested": 49,
   "started": 48,
   "started_at": "2026-12-07T00:33:29Z",
   "state": "active",
   "unarchived": 27,
-  "updated_at": "2026-12-07T01:37:38Z"
+  "updated_at": "2026-12-07T01:43:35Z"
 }
