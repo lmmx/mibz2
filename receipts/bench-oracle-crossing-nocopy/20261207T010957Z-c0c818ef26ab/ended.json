@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-oracle-crossing-nocopy/20261207T010957Z-c0c818ef26ab",
+ "ended_at": "2026-12-07T01:12:41Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-nocopy-20261207T010950Z.log",
+ "outcome": "passed",
+ "pin": "c0c818ef26abda1825932a4ae88216f0450e3599",
+ "recipe": "bench-oracle-crossing-nocopy",
+ "schema": 1,
+ "started_at": "2026-12-07T01:09:57Z"
+}
