@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-pooltrace/20261207T094415Z-ba6faa7d63c4",
+ "bundle": "oracle-crossing-pooltrace/run-20261207T094420Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "98b24b12a3fa6aab476d6d090bc7e7f1ac2fde4f",
+ "head": "ba6faa7d63c45273686ed0ea968bb084675ef71e",
+ "outcome": "VALID: flags none; next single change: none named; output buffers fresh 36 / reused 1688 (0.019 GB fresh), symbol buffers grown 9 times (0.016 GB); finished blocks held 10.5 on average (peak 30, 12.6 MB), half the window or more held for 15.98 ms, hold median 0.61 ms p90 1.43 ms; workers' window wait 5.8 ms summed, delivering thread busy 37.85 ms of 101.41 ms; discovery 3.09 ms; timeline overhead 0.9988 [0.9509, 1.0491] PERTURBED; PCa0nL 99.70 ms (2.624 GB), PCa0nLt 101.41 ms (2.678 GB)",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-pooltrace/run-20261207T094420Z",
+ "schema": 1,
+ "sha256": "f1e501158a5cdd863af2c119d6055c97a69fdc2b7f59fadb65b38c43aca6d7da",
+ "size": 1301882
+}
