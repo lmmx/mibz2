@@ -1,0 +1,36 @@
+id = "take-review-terminal-successor-pr"
+title = "Give a successor PR on a still-open claim an integration path after its predecessor's lease went terminal"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_pressure_relief.py"]
+mechanisms = ["take-review-terminal-successor-recovery"]
+regulates = ["integration", "contribution-terminality", "recovery"]
+needs_louis = ""
+question = """
+Live case, read on origin/master 86147c8b (7 December 2026): claim `fused-mtf-chunk-entry-soundness` is `review` on master with `pr = 2643`. #2643 merged as 86147c8b, and `hold/fused-mtf-chunk-entry-soundness` (tip 1ea663a1) is its released, terminal integration lease (`phase = "integration"`, `pr = 2643`, `terminal = 86147c8b…`). The claim's follow-up safety PR #2720 (head 4b5f1b7d, `Claim: fused-mtf-chunk-entry-soundness`, its head card `pr = 2720`, `status = "review"`) descends from master and passed an independent B5 review at that head (frontier/deltas/2026-12-07-fused-mtf-column-capacity-floor-b5-review.md). No path integrates it. `take-review … --pr 2720` exits "reserved for a different PR" (frontier.py, the `phase in ("integration", "parked") and lease.get("pr") != number` refusal), and the `terminal` refusal behind it would say "already closed for a different PR". `claim` refuses because #2720 is pending ("integrate it with `take-review`"). The brief carries #2720 as CODE RED "reservation belongs to a different PR (#2643); reconcile lineage", with no takeable remedy. OPERATIONS.md ("Contribution terminality and recurring claims") says a contribution can be terminal while its claim stays open for later contributions. What is the smallest rule that lets the next PR on such a claim be integrated? Candidate: `take-review` treats a lease that is released, not live and terminal for a different PR, whose recorded terminal disposition is verified (merge commit on origin/master, or closed-unmerged), like the finished consolidation lease #1653 already drops. It recovers the successor as unreserved exact-pin work (provenance unattested, base = merge-base), and `pressure_relief.py` advertises exactly that. Live, parked and non-terminal leases for a different PR keep refusing.
+"""
+why = """
+Every claim that stays open across contributions (recurring, follow-up safety repairs, split integrations) deadlocks on its second PR once the first one's lease went terminal. The live victim is a reachable heap-overflow fix in research code that the composition probes call. Peers can review it but cannot integrate it, and it inflates the CODE RED count with an obstruction no one can take.
+"""
+stop_test = """
+Frozen before editing: hermetic private-remote fixtures in tests/test_frontier.py (and the pressure_relief projection tests). Done when (1) a successor PR on an open/review claim whose lease is released and terminal (merged) for a different PR is acquired by take-review as unattested recovery, with base the merge-base and every later gate unchanged; (2) the same with a closed-unmerged terminal lease; (3) a live integration lease, a parked lease, or a released non-terminal integration lease for a different PR still refuses with the existing messages; (4) a terminal lease whose terminal value is not verifiable (merge not on origin/master) still refuses; (5) a claim that is done/dropped on master still refuses; (6) pressure_relief marks case (1) eligible with the take-review command and keeps (3)–(5) blocked; (7) the full tests/test_frontier.py and tests/test_pressure_relief.py pass. A gate change: independent exact-head review before merge, and no modified client is used against #2720 before then.
+"""
+done_when = """
+The change merged with green checks and an independent exact-head review recorded, followed by an ordinary `take-review fused-mtf-chunk-entry-soundness --pr 2720` at #2720's then-current exact head (or a precise, evidenced reason it still refuses).
+"""
+premises = [
+  "frontier/tools/frontier.py",
+  "frontier/tools/pressure_relief.py",
+  "frontier/OPERATIONS.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2720",
+  "https://github.com/lmmx/mibz2/pull/2643",
+  "https://github.com/lmmx/mibz2/pull/1653",
+  "frontier/claims/fused-mtf-chunk-entry-soundness.toml",
+  "frontier/claims/admission-pr-consolidation-lease-ancestry.toml",
+  "frontier/claims/draft-pr-acquisition-deadlock.toml",
+]
