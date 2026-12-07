@@ -11,4 +11,4 @@ question = "With ideal scanning and construction held fixed on the shipped ancho
 draws_on = ["frontier/model/receipt.json@811514e0b35b97acf7427398193140241b559bee"]
 checkpoint = "research/oracle-crossing-2x2"
 base = "811514e0b35b97acf7427398193140241b559bee"
-released = false
+released = true
