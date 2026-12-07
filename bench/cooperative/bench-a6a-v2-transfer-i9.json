@@ -7,7 +7,7 @@
     "candidate": "698f653292344a1a576c451d33f558fcae589297",
     "baseline": "5beac1cf3e48f56e7c208c7550308a597052e859"
   },
-  "note": "PERFORMANCE-POLICY 2c physical transfer screen of the preserved guarded A6a V2 (6908d990, merged onto master 5beac1cf as candidate 698f6532) before production merge. Frozen before data in research/composition-probes/a6a-v2-transfer/README.md. Arms: mibz2 is the dispatched ab (candidate source, in-executable reference and A/A against cand); cand and base run through child.sh, which builds ab from git archive of the pin (candidate) and of the baseline 5beac1cf the same way in a discarded warmup, then runs that build's own shipped default decoder (mibz2). Dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Scored only after verify_grid by score.py there. A credible primary wall regression blocks production integration; this is a screen, not adoption.",
+  "note": "PERFORMANCE-POLICY 2c physical transfer screen of the preserved guarded A6a V2 (6908d990, merged onto master 5beac1cf as candidate 698f6532) before production merge. Wikidata panel; the text panel is bench-a6a-v2-transfer-i9-text (one corpus per plan: verify_grid requires one output hash per grid). Frozen before data in research/composition-probes/a6a-v2-transfer/README.md. Arms: mibz2 is the dispatched ab (candidate source, in-executable reference and A/A against cand); cand and base run through child.sh, which builds ab from git archive of the pin (candidate) and of the baseline 5beac1cf the same way in a discarded warmup, then runs that build's own shipped default decoder (mibz2). Dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Scored only after verify_grid by score.py there. A credible primary wall regression blocks production integration; this is a screen, not adoption.",
   "batches": 3,
   "rounds_per_batch": 8,
   "warmups": 1,
@@ -20,7 +20,8 @@
       "build",
       "--release",
       "--example",
-      "ab"
+      "ab",
+      "--locked"
     ],
     "arms": [
       "mibz2",
@@ -35,8 +36,7 @@
       12
     ],
     "files": {
-      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
-      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed"
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
     },
     "args": [
       "--settle",

@@ -31,7 +31,7 @@ source built twice: its interval measures the cross-executable offset this desig
 
 ## Exact contract
 
-- Output: `verify_grid` requires one output hash per file across the whole grid: Wikidata
+- Output: `verify_grid` requires one output hash across each panel's grid: Wikidata
   `a8830caee5c511a6` (209,700,196 bytes), text `fc777964fd9417b8` (7,937,675 bytes); the scorer
   checks both values.
 - Local exactness (`child.sh check`, 7 December, 4-CPU container): `cand` and `base` produce the
@@ -43,14 +43,17 @@ source built twice: its interval measures the cross-executable offset this desig
 
 ## Registration
 
-`bench/cooperative/bench-a6a-v2-transfer-i9.json`: 3 batches of 8 paired rounds (24 rounds),
-1 warmup, rotate-and-reverse arm order by global round, unpinned (`--unpinned`), threads 1, 4,
-8, 10 and 12, Wikidata (`corpora/wikidata.bz2`) and text, `--settle 0 --prespin-ms 100
---sysfs-state`, a 60 s machine settle before each batch. Regime keys as the sibling cooperative
-screens. `roles.candidate` is `698f6532` (V2 merged onto `5beac1cf`); `roles.baseline` is
-`5beac1cf`. Dispatch only at a pin where `git diff --quiet 698f6532 <pin> -- src Cargo.toml
-Cargo.lock` holds. Expected duration about 10 minutes of measurement plus two builds; budget
-1500 s.
+Two panels, one corpus each, because `verify_grid` requires a single output hash per grid
+(found by the independent review before any data):
+`bench/cooperative/bench-a6a-v2-transfer-i9.json` (Wikidata, `corpora/wikidata.bz2`, budget
+1500 s) and `bench/cooperative/bench-a6a-v2-transfer-i9-text.json` (text, budget 600 s). Each is
+3 batches of 8 paired rounds (24 rounds), 1 warmup, rotate-and-reverse arm order by global round,
+unpinned (`--unpinned`), threads 1, 4, 8, 10 and 12, `--settle 0 --prespin-ms 100
+--sysfs-state`, a 60 s machine settle before each batch, and `prepare` with `--locked`. Regime
+keys as the sibling cooperative screens. `roles.candidate` is `698f6532` (V2 merged onto
+`5beac1cf`); `roles.baseline` is `5beac1cf`. Dispatch only at a pin where `git diff --quiet
+698f6532 <pin> -- src Cargo.toml Cargo.lock` holds. Expected duration about 10 minutes of
+measurement for Wikidata and 3 for text, plus two builds in the first panel's warmup.
 
 ## Frozen decision rule
 
@@ -65,14 +68,17 @@ n = 24). CPU and peak-RSS ratios are reported the same way, as diagnostics.
   that cell's cross-executable offset is too large to read; it counts neither as harm nor as gain.
 - **HARM** if any other primary cell's wall interval lies wholly above 1. This blocks production
   integration of V2; record the scoped evidence and repair or defer through the claim.
-- **GAIN** if no HARM and at least one Wikidata cell's wall interval lies wholly below 1.
+- **INCONCLUSIVE** if there is no HARM and a primary corpus has no readable cell (every cell of
+  that corpus inconclusive, or its panel missing). Not a pass: the next step is the smallest
+  justified redesign, never an unchanged rerun.
+- **GAIN** if no HARM, not INCONCLUSIVE, and at least one Wikidata cell's wall interval lies wholly below 1.
   Production integration proceeds through PERFORMANCE-POLICY §1–2 and exact-head CI (the CI
   paired bench remains the acceptance; this screen is risk reduction, not adoption).
-- **NEUTRAL** otherwise: no credible physical primary wall harm. Production integration may
+- **NEUTRAL** otherwise (both primary corpora readable): no credible physical primary wall harm. Production integration may
   proceed under §1–2, with the physical wall gain reported as unestablished.
 
-Peak RSS above 1.10 on any primary cell is reported against PERFORMANCE-POLICY §2 rule 4 whatever
+Peak RSS above 1.10 (point estimate) on any primary cell is listed by the scorer and reported against PERFORMANCE-POLICY §2 rule 4 whatever
 the verdict. The screen judges only primary wall time at these counts; secondary corpora and
 other thread counts are left to the CI paired bench and to the next release's §3.5 gate.
 
-Score: `python3 research/composition-probes/a6a-v2-transfer/score.py <final bundle>`.
+Score: `python3 research/composition-probes/a6a-v2-transfer/score.py <Wikidata final bundle> <text final bundle>`.

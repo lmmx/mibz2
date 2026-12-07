@@ -8,7 +8,7 @@ physical screen, which #2405 admitted on 3 December but which stalled behind a t
 refused it (the PR's branch base predated its lease base).
 **What I did:** integrated #2405 by take-review after an update merge of master (no content
 change), then merged V2 onto `5beac1cf` (no conflict; no new `unsafe`; `open::` tests 52 passed)
-and registered the screen as a cooperative recipe. `child.sh` builds `ab` from `git archive` of
+and registered the screen as two cooperative recipes, Wikidata and text. An independent review of the first head found that one two-corpus plan could never pass `verify_grid` (a single output hash per grid), so the panels are split; it also asked for an explicit INCONCLUSIVE verdict and an RSS flag, both adopted before data. `child.sh` builds `ab` from `git archive` of
 the pin and of the baseline identically and runs each build's shipped default decoder through
 `ARM@EXE`; the dispatched `ab` is an in-executable A/A. Locally both builds decode text, runs and
 pattern identically at 1 and 10 threads. A 12-round local rehearsal on text exercised the whole
@@ -16,7 +16,7 @@ path and the scorer (container timing, not evidence).
 **Decision rule:** frozen in the README before data: HARM (a primary wall interval wholly above
 1) blocks production integration; GAIN or NEUTRAL proceeds through §1–2 and exact-head CI.
 **What's next:** independent review of the recipe at its exact head; green CI; queue row on
-master; `ready/bench-a6a-v2-transfer-i9` at that head; readback by `score.py`; then the
+master; `ready/` tags for both panels at that head; readback by `score.py`; then the
 production decision on this same branch.
 **Caveats:** physical wall effect is unknown until the bundle returns; the VM CPU signal is
 diagnostic only.

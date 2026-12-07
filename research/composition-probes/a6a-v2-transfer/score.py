@@ -1,9 +1,10 @@
 """Score the final cooperative bundle of bench-a6a-v2-transfer-i9 by the README's frozen rule.
 
-    python3 research/composition-probes/a6a-v2-transfer/score.py BUNDLE.tar.gz
+    python3 research/composition-probes/a6a-v2-transfer/score.py WIKIDATA.tar.gz TEXT.tar.gz
     python3 research/composition-probes/a6a-v2-transfer/score.py --samples SAMPLES.jsonl
 
-The bundle is checked by bench/cooperative.py `verify_bundle`, then its batch records by
+The two final bundles are bench-a6a-v2-transfer-i9 (Wikidata) and its -text panel (one corpus per
+plan, because verify_grid requires one output hash per grid). Each is checked by bench/cooperative.py `verify_bundle`, then its batch records by
 bench/coop_measure.py `verify_grid`, before anything is scored. `--samples` scores raw `ab run`
 records (a local rehearsal; never evidence). Ratios are paired by global round within
 (corpus, threads): wall, CPU and peak RSS of `cand` over `base`, and the A/A control `mibz2`
@@ -27,6 +28,7 @@ import coop_decoder  # noqa: E402
 PRIMARY = ("wikidata", "text")
 HASHES = {"wikidata": "a8830caee5c511a6", "text": "fc777964fd9417b8"}
 AA_BAND = 0.02  # an A/A interval wholly outside [0.98, 1.02] marks its cell inconclusive
+RSS_REPORT = 1.10  # PERFORMANCE-POLICY section 2 rule 4: peak RSS growth reported above this
 
 
 def arm_name(arm):
@@ -83,7 +85,7 @@ def score(samples):
         if want and s["hash"] != want:
             raise SystemExit(f"{c} hash {s['hash']} != {want}")
         by.setdefault((c, s["threads"]), {}).setdefault(arm_name(s["arm"]), {})[s["round"]] = s
-    rows, harm, gain, inconclusive = [], [], [], []
+    rows, harm, gain, inconclusive, readable, rss_high = [], [], [], [], [], []
     for (c, t), cells in sorted(by.items()):
         w = coop_decoder.geo_ci(ratios(cells, "cand", "base", "wall"))
         cpu = coop_decoder.geo_ci(ratios(cells, "cand", "base", "cpu"))
@@ -94,19 +96,26 @@ def score(samples):
         rows.append((c, t, n, w, cpu, rss, aa, bad_aa))
         if c not in PRIMARY:
             continue
+        if rss[0] > RSS_REPORT:
+            rss_high.append((c, t))
         if bad_aa:
             inconclusive.append((c, t))
-        elif w[1] > 1.0:
+            continue
+        readable.append((c, t))
+        if w[1] > 1.0:
             harm.append((c, t))
         elif w[2] < 1.0:
             gain.append((c, t))
+    corpora = {c for c, _ in readable}
     if harm:
         verdict = "HARM"
+    elif not all(c in corpora for c in PRIMARY):
+        verdict = "INCONCLUSIVE"
     elif gain and any(c == "wikidata" for c, _ in gain):
         verdict = "GAIN"
     else:
         verdict = "NEUTRAL"
-    return rows, verdict, harm, gain, inconclusive
+    return rows, verdict, harm, gain, inconclusive, rss_high
 
 
 def fmt(ci):
@@ -118,11 +127,11 @@ def main(argv):
     """Score a bundle (or rehearsal samples) and print the table and verdict."""
     if len(argv) == 2 and argv[0] == "--samples":
         samples = load_samples(argv[1])
-    elif len(argv) == 1:
-        samples = load_bundle(argv[0])
+    elif len(argv) == 2:
+        samples = load_bundle(argv[0]) + load_bundle(argv[1])
     else:
         raise SystemExit(__doc__)
-    rows, verdict, harm, gain, inconclusive = score(samples)
+    rows, verdict, harm, gain, inconclusive, rss_high = score(samples)
     print(
         "| corpus | T | n | wall cand/base | CPU cand/base | peak RSS cand/base | A/A mibz2/cand |"
     )
@@ -134,7 +143,8 @@ def main(argv):
     print()
     print(f"verdict: {verdict}")
     print(
-        f"harm cells: {harm or 'none'}; gain cells: {gain or 'none'}; inconclusive: {inconclusive or 'none'}"
+        f"harm cells: {harm or 'none'}; gain cells: {gain or 'none'}; inconclusive: {inconclusive or 'none'}; "
+        f"peak RSS above {RSS_REPORT}: {rss_high or 'none'}"
     )
 
 

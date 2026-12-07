@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "default-a5a6a-fast-build",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "698f653292344a1a576c451d33f558fcae589297",
+    "baseline": "5beac1cf3e48f56e7c208c7550308a597052e859"
+  },
+  "note": "PERFORMANCE-POLICY 2c physical transfer screen of the preserved guarded A6a V2 (6908d990, merged onto master 5beac1cf as candidate 698f6532) before production merge. Text panel; the Wikidata panel is bench-a6a-v2-transfer-i9 (one corpus per plan: verify_grid requires one output hash per grid). Frozen before data in research/composition-probes/a6a-v2-transfer/README.md. Arms: mibz2 is the dispatched ab (candidate source, in-executable reference and A/A against cand); cand and base run through child.sh, which builds ab from git archive of the pin (candidate) and of the baseline 5beac1cf the same way in a discarded warmup, then runs that build's own shipped default decoder (mibz2). Dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Scored only after verify_grid by score.py there. A credible primary wall regression blocks production integration; this is a screen, not adoption.",
+  "batches": 3,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 300,
+  "budget_seconds": 600,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2",
+      "cand@research/composition-probes/a6a-v2-transfer/child.sh",
+      "base@research/composition-probes/a6a-v2-transfer/child.sh"
+    ],
+    "threads": [
+      1,
+      4,
+      8,
+      10,
+      12
+    ],
+    "files": {
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

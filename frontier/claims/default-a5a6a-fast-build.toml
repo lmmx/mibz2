@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
 status = "open"
-owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs", "bench/cooperative/bench-a6a-v2-transfer-i9.json", "research/composition-probes/a6a-v2-transfer/"]
+owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs", "bench/cooperative/bench-a6a-v2-transfer-i9.json", "bench/cooperative/bench-a6a-v2-transfer-i9-text.json", "research/composition-probes/a6a-v2-transfer/"]
 mechanisms = ["default-a5a6a-slot8-lazy-thin"]
 needs_louis = ""
 question = """
@@ -60,7 +60,7 @@ is not a pass. After target readback, apply ordinary §1–2 and exact-head CI g
 Physical screen registered, 7 December 2026 (delta `2026-12-07-default-a5a6a-v2-i9-screen.md`,
 recorded on master `5beac1cf`). V2 `6908d990` merges onto `5beac1cf` without conflict as
 `698f6532`; no new `unsafe`; `cargo test --release --lib open::` 52 passed. The §2c screen is
-the cooperative recipe `bench-a6a-v2-transfer-i9` (`research/composition-probes/a6a-v2-transfer/`,
+the cooperative recipes `bench-a6a-v2-transfer-i9` and `-text` (one corpus each; `research/composition-probes/a6a-v2-transfer/`,
 rule frozen there before data): shipped default decoder of the candidate against `5beac1cf`, both
 built from `git archive` the same way, Wikidata and text, unpinned 1/4/8/10/12 threads, 24 paired
 rounds, with an in-executable A/A. HARM blocks production integration; GAIN or NEUTRAL proceeds
