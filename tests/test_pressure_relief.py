@@ -812,6 +812,34 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         )
         self.assertEqual(act_live.state, "held")
 
+    def test_follow_up_pr_after_terminal_merge_projection(self):
+        """pressure_relief agrees with take-review on a follow-up after a terminal merge."""
+        H = "a" * 40
+        BASE = "b" * 40
+        T = "c" * 40
+        live = lambda lease: bool(lease.get("live"))
+        trunk = {"c": {"id": "c", "status": "review", "pr": 2643}}
+        card = {"id": "c", "status": "review", "pr": 2720}
+        terminal = {"c": ("s", {"live": False, "holder": "prod", "released": True, "base": BASE,
+                                "phase": "integration", "pr": 2643, "terminal": T})}
+
+        def act(holds=terminal, card=card, merged=None):
+            return p.integration_action(
+                2720, H, "c", claims=trunk, all_holds=holds, live=live, card=card,
+                ancestry={}, merged_prs={2643: True} if merged is None else merged)
+
+        ok = act()
+        self.assertEqual(ok.state, "eligible")
+        self.assertIn(f"take-review c --pr 2720 --head {H} --by AGENT", ok.reason)
+        self.assertIn("recovers unreserved work", ok.reason)
+        self.assertEqual(act(merged={}).state, "unknown")
+        self.assertIn("reconcile lineage", act(merged={2643: False}).reason)
+        # A head card still naming the merged PR, or a closed-unmerged / unreleased terminal, stays blocked.
+        self.assertEqual(act(card={"id": "c", "status": "review", "pr": 2643}).state, "blocked")
+        for change in ({"terminal": "closed-unmerged"}, {"released": False}):
+            lease = {**terminal["c"][1], **change}
+            self.assertEqual(act(holds={"c": ("s", lease)}).state, "blocked", change)
+
     def test_inherited_merged_open_pr_end_to_end_and_observe_cache_reset(self):
         """Bare-remote end-to-end check: projection, recovery_supply, take-review and cache reset."""
         from unittest import mock
