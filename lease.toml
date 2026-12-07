@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Can frontier.py check (run on every PR) enforce ledger.py --check so a duplicate or malformed ledger row, like the #1775 duplicate and the four concurrent #2616 row holds of 7 Dec, fails CI instead of merging unnoticed?"
 checkpoint = "work"
 base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
-released = false
+released = true
