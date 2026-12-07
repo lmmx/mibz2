@@ -4,7 +4,16 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "open"
+status = "dropped"
+merged_into = "decoder-composition"
+dropped_reason = """
+Duplicate registration, never acquired. The same repair was already held as the decoder-composition
+investigation decoder-composition--probe-ll-capacity-floor-wrap (hold acquired 2026-12-07T21:27:50Z,
+before #2735 merged), with implementation PR #2737. That PR also repairs the probe's misaligned
+prescan and enforces the chunk-entry contract. `claim` refused on the shared owned path. The
+independent reproduction and regression test written for this card were run against #2737's exact
+head as part of its B5 review (delta 2026-12-07-probe-ll-capacity-floor-wrap-b5-review.md).
+"""
 pr = 0
 owned_paths = [
   "research/composition-probes/direct-mtf-openlf-reverse-simd/src/direct_mtf.rs",
