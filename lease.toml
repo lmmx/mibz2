@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Carry PR #2398 (exact head cd35284c, independently B5-verified in #2738) to integration under the ordinary gates"
 checkpoint = "claude/project-thread-udceax"
 base = "1b15112ca5f1d3073cfb94e13564bf170dc93039"
-released = false
+released = true
