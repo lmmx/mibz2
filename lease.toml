@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Oracle-crossing composition handoff follow-ups: record the eight-against-nine pool result (bench-oracle-crossing-pool8, pin 7e477d58) and its formal pool verdict"
 checkpoint = "research/oracle-crossing-pool8"
 base = "f2c0d1e4ee4e1940dbfdcb5b4794f6e49c6afaa6"
-released = false
+released = true
