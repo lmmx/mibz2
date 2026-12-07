@@ -1,14 +1,11 @@
-id = "permutation-product-discovery--phi-copy-spelling"
+id = "evidence-archive-directory-lookup"
 holder = "claude-code"
-instance = "ee77eefe54e89da3"
-session = "8c1b00cdcdbd"
-claimed_at = "2026-12-07T23:14:13+00:00"
-expires = "2026-12-08T04:14:13+00:00"
-owned_paths = ["research/permutation-product-probes/phi-copy-spelling/"]
-mechanisms = ["phi-phrase-piece-spelling"]
-programmes = ["permutation-product-discovery"]
-question = "Long-chain certificate receipt's open part: can derived-letter spelling of L_D run heads on I(top_3gram) be read from Phi-phrase copies instead of walked? Cheapest falsifier first: exact held-out census of the phrase pieces each run head's return word spans (a naming lower bound that ignores resolution), frozen against walk + pieces <= OpenCells 0.130 n."
-draws_on = ["permutation-product-discovery--long-chain-global-certificate@6f22cb1cea038210722b9ff5e07f93d46128f7fc"]
-checkpoint = "claude/project-thread-zk6qkl"
+instance = "f50471ddfe043516"
+session = "534b6fcb77b8"
+claimed_at = "2026-12-07T23:14:59+00:00"
+expires = "2026-12-08T07:14:59+00:00"
+owned_paths = []
+mechanisms = []
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
 released = false
+purpose = "consolidation"
