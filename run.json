@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 1,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "e964e58c08954fdf",
   "custody_deadline": "2026-12-07T02:33:29Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "49 creations requested (target 49); 48 started, 1 start refused for a limit (never ran; natively archived). Owner then bounded the batch at 37: no further launches. The 11 extras created after that point were interrupted during initial setup (first brief read, no claim, hold or push); each was sent the verbatim custody recovery request to clear the clone-time local ref before archive. 37 peers working on take one. native archives=1; verified terminal retirements=0; outstanding custody=48. No refill.",
   "requested": 49,
-  "started": null,
+  "started": 48,
   "started_at": "2026-12-07T00:33:29Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-07T00:33:29Z"
+  "state": "active",
+  "unarchived": 48,
+  "updated_at": "2026-12-07T00:38:03Z"
 }
