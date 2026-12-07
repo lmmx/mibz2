@@ -1,0 +1,5 @@
+OUTCOME: STOP (G1 fails in at least one valid cell); valid cells 4/4
+baseline WARM: spread 1.0028 VALID | C+E ctrl4 111.93 v4d 247.65 wf1 283.29 | wf1/v4d 1.1439 paired 0/7 | wf1/ctrl4 2.5309 v4d/ctrl4 2.2125 | reported/v4d {'v4e_bands_rle_u8': 1.0095, 'wf0_wavefront_direct': 1.2906, 'wf1b_fused_batched_diag': 1.2224} | G1 False G2 False
+baseline EVICT64: spread 1.0016 VALID | C+E ctrl4 112.06 v4d 247.72 wf1 283.15 | wf1/v4d 1.143 paired 0/7 | wf1/ctrl4 2.5268 v4d/ctrl4 2.2106 | reported/v4d {'v4e_bands_rle_u8': 1.0092, 'wf0_wavefront_direct': 1.2914, 'wf1b_fused_batched_diag': 1.2219} | G1 False G2 False
+native WARM: spread 1.002 VALID | C+E ctrl4 112.86 v4d 241.83 wf1 234.67 | wf1/v4d 0.9704 paired 7/7 | wf1/ctrl4 2.0794 v4d/ctrl4 2.1428 | reported/v4d {'v4e_bands_rle_u8': 1.0151, 'wf0_wavefront_direct': 1.0678, 'wf1b_fused_batched_diag': 1.0874} | G1 True G2 False
+native EVICT64: spread 1.0019 VALID | C+E ctrl4 112.88 v4d 241.66 wf1 234.66 | wf1/v4d 0.971 paired 7/7 | wf1/ctrl4 2.079 v4d/ctrl4 2.141 | reported/v4d {'v4e_bands_rle_u8': 1.0145, 'wf0_wavefront_direct': 1.0682, 'wf1b_fused_batched_diag': 1.0878} | G1 True G2 False

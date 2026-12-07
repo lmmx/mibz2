@@ -221,7 +221,9 @@ class RealRepoLedgerTests(unittest.TestCase):
             1033: "default",
             1034: "default",
             1053: "experimental",
-            1110: "experimental",
+            # #1110's four-lane walk became the default path with #1775 (i9 bundle
+            # origin/evidence 22f2d7d6); its row moved to default in #2608.
+            1110: "default",
         }
         for pr_num, expected in expected_states.items():
             self.assertIn(pr_num, by_pr, f"missing required PR #{pr_num}")

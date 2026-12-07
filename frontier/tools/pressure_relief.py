@@ -151,7 +151,7 @@ def workstation_ledger(queue_state):
     for the workstation, never by itself a removable fault. Unknown stays unknown.
     """
     state = (queue_state or {}).get("state")
-    if state not in ("runnable", "replenished", "starved"):
+    if state not in ("runnable", "replenished", "starved", "cooperative"):
         return {"state": "unknown", "outstanding": []}
     pins = [tuple(r) for r in queue_state.get("runnable") or []]
     return {"state": "outstanding" if pins else "settled", "outstanding": pins}

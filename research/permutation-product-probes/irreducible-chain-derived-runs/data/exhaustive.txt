@@ -1,0 +1,2 @@
+alphabet=ab n<=14: {'strings': 32766, 'cases': 413198, 'boundaries': 576408, 'from_straddle': 0} PASS
+alphabet=abc n<=9: {'strings': 29523, 'cases': 466581, 'boundaries': 205248, 'from_straddle': 0} PASS

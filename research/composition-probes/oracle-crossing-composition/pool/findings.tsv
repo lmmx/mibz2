@@ -1,0 +1,9 @@
+arm	layout (on the i9)	median_wall_ms	rounds_le_83.88	median_dram_GB_per_decode	clock_GHz
+SCa0nL	stream: 8 workers, one scanner thread (scanning supplied), the calling thread consuming	78.53	12	1.282	4.905
+Ca0nL	stream: 8 workers, one scanner thread (the serial real scanner), the calling thread consuming	150.41	0	1.020	4.905
+PCa0nL	pool: 9 workers each finding, reading and decoding whole blocks; the calling thread verifying the chain, delivering and consuming	99.97	0	2.633	4.905
+# PCa0nL/Ca0nL 0.6664 [0.6397, 0.6942]: POOL-HELPS; does not cross (margin -16.09 ms; rounds 98.4 to 114.9 ms)
+# PCa0nL/SCa0nL 1.2948 [1.2622, 1.3281]; 0.702 of the restored scanning cost recovered ((150.41 - 99.97) / (150.41 - 78.53))
+# DRAM: pool against the serial scanner +1.654 GB [1.521, 1.787] per decode; against scanning supplied +1.412 GB [1.299, 1.525]
+# candidates: 1724 for 1724 blocks in every pool round (the pool's own finder ranks are the block numbers; no offset-to-ordinal map supplied)
+# source: evidence branch oracle-crossing-pool/run-20261207T092804Z.tar.gz sha256 b664d4cc64c1e039512619bbb5c037decd2d514dbc0be3f428a92bfc3bb9175a; pin 465dd75a, ready-tagged before Test and Miri finished (owner, 08:21), void if either fails; scorer reproduces outcome.txt

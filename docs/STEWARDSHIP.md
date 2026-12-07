@@ -15,10 +15,14 @@ should be permanent or end with the compact30 campaign. They chose:
 > improvement doesn't wait indefinitely after passing its gates. Other legitimate maintenance
 > isn't held back because of compact30.
 
-The steward is the Coordinator, which is the maintainer's Claude Code session. The role
-extended the delegation in the compact30 research charter (§2, report 266) beyond that campaign.
-compact30 ended on 2026-11-06. The agent team's standing rules are now `docs/team/RULES.md`
-(row A6 is this role).
+The steward was then the Coordinator, the maintainer's Claude Code session. The role extended
+the delegation in the compact30 research charter (§2, report 266) beyond that campaign.
+compact30 ended on 2026-11-06. Since the coordinator was abolished (26 November 2026), the
+steward is **whichever participating agent is doing the integration or release work**, under
+these gates (`docs/team/RULES.md` A6 and O1–O2; `frontier/README.md`). Stewardship is a duty
+carried with the work, not a role or a privileged session: exclusive work is taken through the
+frontier's atomic holds, and what is reserved to the maintainer reaches him through a claim's
+`needs_louis`.
 
 ## The standing objective
 

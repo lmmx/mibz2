@@ -1,0 +1,95 @@
+{
+  "counts": {
+    "anchor_sets": 8178,
+    "constructed_witnesses": 346,
+    "extrema_groups": 173,
+    "horizon_queries": 728,
+    "labelled_queries": 1538,
+    "malformed_rejections": 20,
+    "return_queries": 45057
+  },
+  "failures": 0,
+  "huge": {
+    "c": 1000,
+    "histogram": {
+      "1": 999999000,
+      "999999999000001": 1000
+    },
+    "intervals": 1000,
+    "m": 1000000000,
+    "minimum_components": 1000,
+    "n": 1000000000000000000
+  },
+  "paired": [
+    {
+      "balanced": {
+        "5": 2
+      },
+      "c": 2,
+      "m": 2,
+      "mean_denominator": 2,
+      "mean_numerator": 10,
+      "n": 10,
+      "skew": {
+        "2": 1,
+        "8": 1
+      }
+    },
+    {
+      "balanced": {
+        "17": 4
+      },
+      "c": 4,
+      "m": 4,
+      "mean_denominator": 4,
+      "mean_numerator": 68,
+      "n": 68,
+      "skew": {
+        "2": 3,
+        "62": 1
+      }
+    },
+    {
+      "balanced": {
+        "65": 8
+      },
+      "c": 8,
+      "m": 8,
+      "mean_denominator": 8,
+      "mean_numerator": 520,
+      "n": 520,
+      "skew": {
+        "2": 7,
+        "506": 1
+      }
+    },
+    {
+      "balanced": {
+        "257": 16
+      },
+      "c": 16,
+      "m": 16,
+      "mean_denominator": 16,
+      "mean_numerator": 4112,
+      "n": 4112,
+      "skew": {
+        "2": 15,
+        "4082": 1
+      }
+    },
+    {
+      "balanced": {
+        "4097": 64
+      },
+      "c": 64,
+      "m": 64,
+      "mean_denominator": 64,
+      "mean_numerator": 262208,
+      "n": 262208,
+      "skew": {
+        "2": 63,
+        "262082": 1
+      }
+    }
+  ]
+}

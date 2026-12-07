@@ -1,0 +1,6 @@
+alphabet {a,b} n<=14: primitive texts 32474, cases (T,w) 408180, boundaries 599512, phrases 183182, coincidental constant-shift breaks 0, failures 0
+alphabet {a,b,c} n<=9: primitive texts 29358, cases (T,w) 475008, boundaries 223792, phrases 136762, coincidental constant-shift breaks 3770, failures 0
+
+real	0m4.341s
+user	0m4.305s
+sys	0m0.002s
