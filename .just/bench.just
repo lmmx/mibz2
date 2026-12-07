@@ -2319,6 +2319,12 @@ bench-ideal-screen:
 bench-oracle-crossing-2x2:
     bash research/composition-probes/oracle-crossing-2x2/physical.sh
 
+# Frozen oracle-crossing composition (decoder-composition--oracle-crossing-composition): with S
+# and C ideal, do supplied codes and order still save time on top of ideal MTF/RLE2 (SCMa vs SCM),
+# and does the pair cross 83.88 ms on Wikidata x4; diagnostic, rule in its README.md.
+bench-oracle-crossing-composition:
+    bash research/composition-probes/oracle-crossing-composition/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

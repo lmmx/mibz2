@@ -1,0 +1,13 @@
+[package]
+name = "oracle-crossing-composition"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["scan-oracle", "ideal-crossing", "ideal-mtf", "ideal-rle1", "ideal-delivery"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
