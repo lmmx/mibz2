@@ -4,6 +4,7 @@
 Cells: {baseline,native} x {WARM,EVICT64}. Reports median c_cpu_ms per arm, C/v4d, C/v2,
 CE/ctrl4, control spread (max/min of ctrl4 ce_cpu_ms) and v5h-vs-v4d repeat overlap.
 """
+
 import csv, json, pathlib, statistics as st, sys
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -23,8 +24,10 @@ for build in ("baseline", "native"):
         v5h = [float(r["c_cpu_ms"]) for r in by["v5h_fused_surgical"]]
         v4d = [float(r["c_cpu_ms"]) for r in by["v4d_endpoint_direct7"]]
         cell = dict(
-            repeats=len(v5h), ctrl_spread=round(max(ctrl) / min(ctrl), 4),
-            v5h_c=round(c["v5h_fused_surgical"], 2), v5h_ce=round(ce["v5h_fused_surgical"], 2),
+            repeats=len(v5h),
+            ctrl_spread=round(max(ctrl) / min(ctrl), 4),
+            v5h_c=round(c["v5h_fused_surgical"], 2),
+            v5h_ce=round(ce["v5h_fused_surgical"], 2),
             ctrl4_ce=round(ce["ctrl_open_fwd_4lane"], 2),
             v5h_over_v4d=round(c["v5h_fused_surgical"] / c["v4d_endpoint_direct7"], 4),
             v5h_over_v2=round(c["v5h_fused_surgical"] / c["v2_back_trie_mlp4"], 4),
@@ -34,4 +37,6 @@ for build in ("baseline", "native"):
         )
         out[f"{build}_{mode}"] = cell
         print(build, mode, cell)
-(pathlib.Path(__file__).parent / "recompute.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+(pathlib.Path(__file__).parent / "recompute.json").write_text(
+    json.dumps(out, indent=1, sort_keys=True) + "\n"
+)
