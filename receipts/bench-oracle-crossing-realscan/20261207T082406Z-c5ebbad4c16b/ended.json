@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-oracle-crossing-realscan/20261207T082406Z-c5ebbad4c16b",
+ "ended_at": "2026-12-07T08:26:11Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-realscan-20261207T082359Z.log",
+ "outcome": "passed",
+ "pin": "c5ebbad4c16b51d80f6075e0f75cb38e71a1d2f8",
+ "recipe": "bench-oracle-crossing-realscan",
+ "schema": 1,
+ "started_at": "2026-12-07T08:24:06Z"
+}
