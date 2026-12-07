@@ -1,14 +1,14 @@
-id = "permutation-product-discovery--cross-block-return-word-reuse"
+id = "permutation-product-discovery--phi-copy-spelling"
 holder = "claude-code"
-instance = "9fd6e7862dfaac7e"
-session = "fd393df96020"
-claimed_at = "2026-12-07T23:13:30+00:00"
-expires = "2026-12-08T02:13:30+00:00"
-owned_paths = ["research/permutation-product-probes/cross-block-return-word-reuse/"]
-mechanisms = ["cross-block-return-word-dictionary"]
+instance = "ee77eefe54e89da3"
+session = "8c1b00cdcdbd"
+claimed_at = "2026-12-07T23:14:13+00:00"
+expires = "2026-12-08T04:14:13+00:00"
+owned_paths = ["research/permutation-product-probes/phi-copy-spelling/"]
+mechanisms = ["phi-phrase-piece-spelling"]
 programmes = ["permutation-product-discovery"]
-question = "Does the previous admitted Wikidata block's return-word dictionary, re-segmented at the current block's widest 3-gram, already contain a material share of the current block's derived-column word dictionary (distinct bytes and occurrences), beyond a far-block control, so that cross-block word sharing could cut the 25.5 MB dictionary and the 0.128 n spelling term? Exact census on the 116 held-out blocks; no timing."
-draws_on = ["research/permutation-product-probes/derived-acquisition-by-composition/@42b7c1b87f6b598394afb8b30cf39019c29fd55d", "frontier/atlas/products/2026-12-06-derived-column-routing.md@42b7c1b87f6b598394afb8b30cf39019c29fd55d"]
-checkpoint = "claude/project-thread-t9taz1"
+question = "Long-chain certificate receipt's open part: can derived-letter spelling of L_D run heads on I(top_3gram) be read from Phi-phrase copies instead of walked? Cheapest falsifier first: exact held-out census of the phrase pieces each run head's return word spans (a naming lower bound that ignores resolution), frozen against walk + pieces <= OpenCells 0.130 n."
+draws_on = ["permutation-product-discovery--long-chain-global-certificate@6f22cb1cea038210722b9ff5e07f93d46128f7fc"]
+checkpoint = "claude/project-thread-zk6qkl"
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
 released = false
