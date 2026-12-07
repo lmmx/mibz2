@@ -1,0 +1,46 @@
+id = "fused-mtf-column-capacity-floor"
+title = "Saturate the research fused-scan-mtf AVX2 column flushes' ll capacity floor so a safe huge max_len cannot overflow the heap"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/column_capacity_floor.rs",
+]
+mechanisms = ["fused-mtf-column-ll-capacity-floor"]
+needs_louis = ""
+question = """
+Found in an independent adversarial B5 pass over #2643's head (delta
+2026-12-07-fused-mtf-column-capacity-floor.md on PR #2720): the safe `ChunkSink::begin_block` takes
+any `max_len`, and both AVX2 column flushes in research/fused-scan-mtf/src/fused_mtf.rs secure their
+unchecked `ll` writes with `ensure_capacity(ll, max_len + 16)`, which wraps for
+`max_len > usize::MAX - 16`; the `cur + total > max_len` bound then admits a run far past the
+allocation from all-safe code. Make the floor saturate so the reservation fails before any write.
+This is the follow-up #2720 implemented under fused-mtf-chunk-entry-soundness, whose hold is
+terminal for #2643; it is registered separately so it has its own reservation lineage.
+"""
+why = """
+Memory safety is non-negotiable even in research code (RULES B5): composition probes delegate to
+V2MaximalSink, and measurements through an unsound safe API are not trustworthy evidence.
+"""
+stop_test = """
+Frozen before change: (1) an all-safe test calling begin_block with max_len in {MAX, MAX-1, MAX-15}
+then a long-run chunk crashes (SIGSEGV, or Miri UB) on the unrepaired V2 floor and passes after,
+accepting a panic or any result whose ll stays within its allocation; (2) an in-range control
+decodes identically on V1 and V2; (3) the crate's tests and clippy pass; (4) the safety argument
+is written and an adversarial B5 review by a non-implementing participant is recorded.
+"""
+done_when = """
+The repair (PR #2720's exact head 4b5f1b7d) is integrated after B5 review, or handed off at an
+exact head awaiting integration.
+"""
+premises = [
+  "docs/team/RULES.md",
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+]
+links = [
+  "frontier/claims/fused-mtf-chunk-entry-soundness.toml",
+]
