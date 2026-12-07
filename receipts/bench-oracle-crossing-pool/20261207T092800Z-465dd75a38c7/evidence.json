@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-pool/20261207T092800Z-465dd75a38c7",
+ "bundle": "oracle-crossing-pool/run-20261207T092804Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "7961ac8bfe5a8c11f793c6d44071fc81f33a3ee1",
+ "head": "465dd75a38c75a34f944ce4fdcaba62bfc4979d7",
+ "outcome": "VALID: POOL-HELPS; pool PCa0nL 99.97 ms (0/12, does not cross, margin -16.09 ms); against the serial scanner 0.6664 [0.6397, 0.6942], against scanning supplied 1.2948 [1.2622, 1.3281]; 0.702 of the restored scanning cost recovered; SCa0nL 78.53 ms, Ca0nL 150.41 ms, PCa0nL 99.97 ms; clocks SCa0nL 4.91 GHz, Ca0nL 4.91 GHz, PCa0nL 4.91 GHz",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-pool/run-20261207T092804Z",
+ "schema": 1,
+ "sha256": "b664d4cc64c1e039512619bbb5c037decd2d514dbc0be3f428a92bfc3bb9175a",
+ "size": 10222
+}
