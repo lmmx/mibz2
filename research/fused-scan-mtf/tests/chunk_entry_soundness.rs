@@ -58,7 +58,7 @@ fn run_v2(chunk: &[u8; CHUNK_LEN], len: usize, patches: &[u16], mode: RouteMode)
 }
 
 const MODES: [RouteMode; 2] = [RouteMode::ForceRuns, RouteMode::ForceColumn];
-const LENS: [usize; 5] = [1, 63, 64, 1000, CHUNK_LEN - 64];
+const LENS: [usize; 6] = [1, 2, 63, 64, 1000, CHUNK_LEN - 64];
 
 #[test]
 fn misaligned_chunk_matches_aligned_v2() {
