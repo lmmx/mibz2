@@ -2329,3 +2329,10 @@ bench-packed32-long-transfer:
 # w5_wavefront_rle_u8 against v4d_endpoint_direct7 and four-lane Open; rule in its registration.md.
 bench-derived-wavefront:
     bash research/permutation-constructor-probes/derived-column-wavefront-constructor/physical.sh
+
+# Frozen i9 replication of the interval-cut emitter consumer screen
+# (grothendieckian-synthesis--interval-cut-consumer-i9): does the census-chosen residual table save
+# worker walk time over Open's own table at 10T unpinned on Wikidata x4; mechanism only, rule in
+# research/synthesis/interval-cut-consumer-i9/README.md.
+bench-interval-cut-consumer-i9:
+    bash research/synthesis/interval-cut-consumer-i9/physical.sh
