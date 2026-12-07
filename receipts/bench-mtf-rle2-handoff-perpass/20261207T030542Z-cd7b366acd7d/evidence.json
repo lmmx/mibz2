@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-mtf-rle2-handoff-perpass/20261207T030542Z-cd7b366acd7d",
+ "bundle": "mtf-rle2-handoff-perpass/run-20261207T030547Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "897a52a42e46939b82c209cef284734feefb87c0",
+ "head": "cd7b366acd7dfe881d106d291ce18d505587b8ae",
+ "outcome": "VOID: round 0 SCa0ln: failed child; round 1 SCa0ln: failed child; round 2 SCa0ln: failed child; round 3 SCa0ln: failed child; round 4 SCa0ln: failed child; round 5 SCa0ln: failed child; round 6 SCa0ln: failed child; round 7 SCa0ln: failed child",
+ "repo": "lmmx/mibz2",
+ "run": "mtf-rle2-handoff-perpass/run-20261207T030547Z",
+ "schema": 1,
+ "sha256": "151286f595f28cd08ca47057eeae89aa0af5dc8e3b9d7dbade4e8dff420bc3c3",
+ "size": 12299
+}
