@@ -56,8 +56,9 @@ finishes validly and outputs the prefix's bytes. These outputs share no prefix, 
 delivered before the end, and the residual of a prefix contains everything it decoded. Prefixes
 with different decoded outputs therefore never share a state. **Checked:** `(01)^n` for `n = 1..6`
 give six distinct residuals, each with nothing guaranteed. In Choffrut's terms this consumer is
-not subsequential (its variation is unbounded): a left-to-right consumer must buffer the block or
-speculate. With streaming errors the same information costs nothing extra (`4q + 1` states,
+not subsequential (its variation is unbounded): an obstruction to streaming over unbounded input.
+A block capped in size (as bzip2's are) can be buffered whole, but that is a storage cost of up to
+the block, not free streaming; the alternative is to speculate and retract. With streaming errors the same information costs nothing extra (`4q + 1` states,
 the decoder's own).
 
 ## Interval summaries: knowing the state is not knowing the place
