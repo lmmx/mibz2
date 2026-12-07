@@ -1,0 +1,11 @@
+action = "readback"
+by = "claude-code"
+claim = "pooled-division-equal-cores-i9"
+critical = false
+declared_at = 1796609539
+dep = "evidence:bench-pooled-division-i9@b42499532d50e8eb908ae65656ec753ac01a6456"
+independent = false
+key = "pooled-division-equal-cores-i9--readback"
+next = "verify_grid the returned bundle, score it with bench/coop_decoder.py geo_ci against the frozen rule and pre-data corrections in research/pooled-division/README.md (primary: mibz2-pooled / mibz2, Wikidata, 10 threads), append the verdict to that record and a delta; on PASS name the smallest adoption claim (x4 confirmation and a timed false-magic guard as preconditions), on STOP add a scoped dead-ends row"
+priority = 2
+state = "waiting"
