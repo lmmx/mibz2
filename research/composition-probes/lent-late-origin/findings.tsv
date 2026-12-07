@@ -1,0 +1,6 @@
+arm	median_wall_ms	ratio_vs_AL	ci_lo	ci_hi	rounds_le_83.88	median_dram_GB_per_decode
+AL	80.82	1.0	1.0	1.0	12	1.244
+CL	80.64	1.0020	0.9849	1.0195	11	1.246
+# CL/AL 1.0020 [0.9849, 1.0195]; median saved 0.18 ms; DRAM CL-AL -0.0146 GB [-0.0539, 0.0246]; LENT-ORIGIN-UNRESOLVED
+# crossing: AL crosses (margin 3.06 ms); CL crosses (margin 3.24 ms); cell unchanged
+# source: evidence branch lent-late-origin/run-20261207T042348Z.tar.gz sha256 92171c1cbf2560f44d9568b6def01ce8309fe7e25c221a4339da3cb97f1952a3 at 8f445adc; pin 0059d192; scorer reproduces outcome.txt

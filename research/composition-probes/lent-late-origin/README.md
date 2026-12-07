@@ -142,3 +142,32 @@ Workstation: `just submit bench-lent-late-origin` at the ready pin. Local smoke:
 `python3 research/composition-probes/lent-late-origin/physical.py run DIR --smoke`.
 Tests: `python3 -m pytest research/composition-probes/lent-late-origin/test_physical.py` and
 `cargo test --release --lib --features scan-oracle,ideal-crossing,ideal-mtf,ideal-rle1,ideal-delivery`.
+
+## Result (i9, 7 December 2026; appended after the run, rule unchanged)
+
+Bundle `lent-late-origin/run-20261207T042348Z.tar.gz` on the `evidence` branch at `8f445adc`
+(sha256 `92171c1c…52a3`), pin `0059d192`; the frozen scorer reproduces its `outcome.txt`.
+
+**VALID: LENT-ORIGIN-UNRESOLVED.** Cell unchanged (`AL` 80.82 ms, 12 of 12 rounds at or below
+83.88 ms, inside the lend run's 77.61–89.08 ms range).
+
+| arm | median wall | rounds ≤ 83.88 ms | margin | wall ratio vs AL [95%] | DRAM per decode | summed walk | peak RSS |
+|---|---:|---:|---:|---|---:|---:|---:|
+| AL | 80.82 ms | 12/12 | 3.06 ms | 1 | 1.244 GB | 347.7 ms | 604,802 kB |
+| CL | 80.64 ms | 11/12 | 3.24 ms | 1.0020 [0.9849, 1.0195] | 1.246 GB | 347.3 ms | 603,932 kB |
+
+Paired memory-controller difference CL − AL: −14.6 MB [−53.9, +24.6] (reads −9.8 MB
+[−38.0, +18.4], writes −4.8 MB [−16.3, +6.7]); median wall saved 0.18 ms, inside noise. Every
+round valid: all 932 supplied Open blocks finished late and were lent from `256 - H`, none
+normalised, no caller copy, every lent pass libbzip2-identical.
+
+Reading. Removing the caller copy did not uncover the late origin's saving: lead 6b found none
+through `Read` (C/A 1.0045 [0.9842, 1.0252]), and lent delivery finds none either. The 186.8 MB
+of logical movement it removes is the suffix shift of a block the worker has just spelled, so it
+moves cache-resident bytes and shows neither in DRAM bytes nor at the wall at 8 workers; the copy
+was not what hid it. The prediction (−2.5 to +0.5 ms, most likely about −1 ms; DRAM lower by less
+than 0.19 GB) bracketed the result but overestimated the saving. The lowest composed cell with
+MTF/RLE2 real therefore stays lent delivery with the existing finish, about 80.6–80.8 ms (margin
+about 3.1 ms), and the late origin is not a lever in it. Lead 6a's per-pass result
+(the research build's per-byte MTF record count, about 2.5 ms in the lending cell) applies to
+both arms alike, so it does not touch this paired comparison.
