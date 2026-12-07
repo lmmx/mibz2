@@ -7,4 +7,4 @@ expires = "2026-12-07T10:33:41+00:00"
 owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs", "bench/a6a_transfer.py", "bench/test_a6a_transfer.py", ".just/a6a-transfer.just", "docs/journal/2026-12-03-a6a-transfer/"]
 mechanisms = ["default-a5a6a-slot8-lazy-thin"]
 base = "5beac1cf3e48f56e7c208c7550308a597052e859"
-released = false
+released = true
