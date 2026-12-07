@@ -472,7 +472,10 @@ impl DirectMtfScratch {
         self.mtf.carry_bits = 0;
 
         // The unchecked `ll` writes below are bounded by `max_len`; they need this absolute floor.
-        fused_scan_mtf::ensure_capacity(&mut self.ll, max_len + 16);
+        // `max_len` reaches here from the safe `ChunkSink::begin_block`, so the floor saturates:
+        // `max_len + 16` would wrap for `max_len > usize::MAX - 16` to a tiny floor that the
+        // `cur + total > max_len` bound cannot protect. Saturated, the reservation panics first.
+        fused_scan_mtf::ensure_capacity(&mut self.ll, max_len.saturating_add(16));
 
         let ll_vec = &mut self.ll;
         let counts = &mut self.counts;
