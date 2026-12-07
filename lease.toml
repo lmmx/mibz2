@@ -7,4 +7,4 @@ expires = "2026-12-07T21:05:40+00:00"
 owned_paths = ["research/fused-scan-mtf/src/fused_mtf.rs", "research/fused-scan-mtf/tests/b5_safe_entry.rs"]
 mechanisms = ["fused-mtf-avx2-safe-entry"]
 base = "f2c0d1e4ee4e1940dbfdcb5b4794f6e49c6afaa6"
-released = false
+released = true
