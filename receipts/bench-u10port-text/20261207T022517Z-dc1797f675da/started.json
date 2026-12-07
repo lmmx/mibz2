@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-u10port-text/20261207T022517Z-dc1797f675da",
+ "batch_seconds": 150,
+ "batches": 4,
+ "branch": "bench/u10-one-thread-port",
+ "budget_seconds": 600,
+ "cooperative": true,
+ "eta": "2026-12-07T02:30:17Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 300,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--u10-one-thread-port",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u10port-text-20261207T022510Z.log",
+ "overdue_at": "2026-12-07T02:35:17Z",
+ "overrun_factor": 2,
+ "pin": "dc1797f675daed4282c3d078a41b05b91dc29cd7",
+ "purpose": "comparative-development",
+ "recipe": "bench-u10port-text",
+ "registration": "5363ee92064da4defe9a17eb5aafc4474dfd7f0fd81720533213b433f042790b",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "3446fede9e3c0dfb313b4e32cc39ddc9d61e1922"
+ },
+ "schema": 1,
+ "started_at": "2026-12-07T02:25:17Z"
+}
