@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-07T04:06:33Z",
+ "active_started_at": "2026-12-07T04:06:21Z",
+ "attempt": "bench-a6a-v2-adopt-i9-runs/20261207T040613Z-e1987dc1ef68",
+ "batch_seconds": 600,
+ "bundle": "bench-a6a-v2-adopt-i9-runs/20261207T040613Z-e1987dc1ef68-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 12.457221296150237,
+ "event": "batch-0000",
+ "evidence_commit": "deb1f518399fcbe008e1bf18ecaca5d73d711f8e",
+ "head": "e1987dc1ef688527c1ac6323da153064113f5a2b",
+ "index": 0,
+ "occupancy_seconds": 4.034,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-07T04:06:37Z",
+ "registration": "4504c7aa45928b53d544fd76f9e4e2a125d29305cf009ef5bd824a204b7bb3a3",
+ "repo": "lmmx/mibz2",
+ "run": "bench-a6a-v2-adopt-i9-runs/20261207T040613Z-e1987dc1ef68-batch-0000",
+ "schema": 1,
+ "sha256": "5da7caac704bf2ee213ac5500e0127cb035a72825b1d5a45c44ac3ba1efd8451",
+ "size": 2881
+}
