@@ -94,3 +94,18 @@ Tests: `python3 -m pytest research/composition-probes/mtf-rle2-handoff-split/per
 
 Under lead 6a's standing instruction this recipe is ready-tagged as soon as it is registered and
 queued, without waiting for CI; the run is void if Test or Miri later fails on its pin.
+
+## Attempt 1: VOID (implementation fault), repaired before attempt 2
+
+Attempt 1 (pin `cd7b366a`, bundle `mtf-rle2-handoff-perpass/run-20261207T030547Z.tar.gz`, sha256
+`151286f595f2`) was VOID by the frozen rule: every `SCa0ln` child failed with a block CRC mismatch
+(block 338); the other five arms completed. Cause: the shape store shared labelled shapes between
+blocks of equal shape, but a labelled shape also depends on the block's bytes in use
+(`seq_to_unseq`), so a block could replay another block's labels. The record check had checked
+each block's own labelled shape, not the shared one. Repair (`src/ideal/shape.rs`): plain and
+labelled shapes are shared apart, a block's entry conflicts if either differs, and the test
+`ideal::shape::tests::shared_shape_different_bytes_replays_each_blocks_records` (two blocks of one
+shape with different bytes in use; fails on the old store, passes on the repaired one). Plain
+shapes are unaffected (their labels are resolved at replay from the replaying block's own bytes),
+so the split's result stands. Arms, contract and rule are unchanged; attempt 2 runs at the repaired
+pin. Attempt 1's bundle is not scored for any arm.

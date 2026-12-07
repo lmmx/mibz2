@@ -86,7 +86,10 @@ pub fn take_stats() -> Stats {
 #[derive(Default)]
 struct Store {
     blocks: Vec<Option<Pair>>,
-    distinct: HashMap<Arc<Shape>, Arc<Shape>>,
+    distinct: HashMap<Arc<Shape>, ()>,
+    /// the labelled shapes, shared apart: a labelled shape depends on the block's bytes in use
+    /// (`seq_to_unseq`) as well as its shape, so two blocks of one shape may label it differently
+    ldistinct: HashMap<Arc<Shape>, ()>,
     bytes: u64,
     entries: u64,
     long: u64,
@@ -168,23 +171,31 @@ pub(crate) fn record(index: u64, b: &Symbols, n: usize, r: &Runs, k: Kernels) {
     let mut g = STORE.write().unwrap_or_else(|e| e.into_inner());
     let st = g.get_or_insert_with(Store::default);
     let sh = Arc::new(sh);
-    let entry: Pair = match st.distinct.get_key_value(&sh) {
-        Some((e, l)) => (Arc::clone(e), Arc::clone(l)),
+    let sh = match st.distinct.get_key_value(&sh) {
+        Some((e, _)) => Arc::clone(e),
         None => {
             st.bytes += sh.byte_size();
             st.entries += sh.lits.len() as u64;
             st.long += sh.long.len() as u64;
-            let lab = Arc::new(lab);
-            st.distinct.insert(Arc::clone(&sh), Arc::clone(&lab));
-            (sh, lab)
+            st.distinct.insert(Arc::clone(&sh), ());
+            sh
         }
     };
+    let lab = Arc::new(lab);
+    let lab = match st.ldistinct.get_key_value(&lab) {
+        Some((e, _)) => Arc::clone(e),
+        None => {
+            st.ldistinct.insert(Arc::clone(&lab), ());
+            lab
+        }
+    };
+    let entry: Pair = (sh, lab);
     let i = index as usize;
     if st.blocks.len() <= i {
         st.blocks.resize(i + 1, None);
     }
     match &st.blocks[i] {
-        Some(prev) if *prev.0 != *entry.0 => st.conflicts += 1,
+        Some(prev) if *prev.0 != *entry.0 || *prev.1 != *entry.1 => st.conflicts += 1,
         Some(_) => {}
         None => st.blocks[i] = Some(entry),
     }
@@ -231,5 +242,58 @@ pub(crate) fn supply(
             SHAPED.fetch_add(1, Ordering::Relaxed);
             Some(res)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two blocks of one shape whose bytes in use differ: each block's replay, plain and
+    /// labelled, gives its own records (the labelled forms must not be shared between them)
+    #[test]
+    fn shared_shape_different_bytes_replays_each_blocks_records() {
+        let syms: Vec<u16> = vec![1, 0, 2, 3, 0, 4, 1, 2, 3, 3, 0, 0, 2, 7];
+        let mut a = Symbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: std::array::from_fn(|i| i as u8),
+            syms: syms.clone(),
+            eob: 7,
+            max_len: 1000,
+        };
+        let mut b = Symbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: std::array::from_fn(|i| (255 - i) as u8),
+            syms,
+            eob: 7,
+            max_len: 1000,
+        };
+        let k = Kernels::detect();
+        clear_store();
+        let mut want = Vec::new();
+        for (i, blk) in [&mut a, &mut b].into_iter().enumerate() {
+            let mut r = Runs::default();
+            let n = crate::runs::front(blk, &mut r, k).unwrap();
+            record(i as u64, blk, n, &r, k);
+            want.push((n, r));
+        }
+        assert_eq!(take_stats().bad, 0);
+        let (_, distinct, ..) = store_size();
+        assert_eq!(distinct, 1, "one shape shared by both blocks");
+        set_mode(Mode::Replay);
+        for lab in [false, true] {
+            set_labelled(lab);
+            for (i, blk) in [&a, &b].into_iter().enumerate() {
+                let mut r = Runs::default();
+                let got = supply(i as u64, blk, &mut r, k).unwrap();
+                assert_eq!(got, Ok(want[i].0), "block {i} labelled {lab}");
+                assert!(same(&r, &want[i].1), "block {i} labelled {lab}: records");
+            }
+        }
+        set_labelled(false);
+        set_mode(Mode::Real);
+        clear_store();
     }
 }
