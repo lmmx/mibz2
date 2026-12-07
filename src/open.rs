@@ -841,42 +841,75 @@ impl Kernel {
         if crate::ideal::construction::mode() == crate::ideal::Mode::Record {
             if let Some(idx) = crate::ideal::current_block() {
                 match &res {
-                    Some((stats, mark, bits)) => crate::ideal::construction::record_built(
-                        idx,
-                        n,
-                        stats.retained as u32,
-                        *mark,
-                        *bits,
-                        self.predecessor,
-                        &self.edges[..stats.retained],
-                        &self.extra,
-                        &self.spelling,
-                        &self.inline16,
-                        &self.lens,
-                        #[cfg(feature = "ideal-crossing")]
-                        || {
-                            let m = stats.retained;
-                            (self.predecessor.is_none()
-                                && lanes::fits(
-                                    !self.extra.is_empty(),
-                                    self.lens.len(),
-                                    m as u32,
-                                    *bits,
-                                ))
-                            .then(|| {
-                                lanes::crossing::trace(
-                                    &self.edges[..m],
-                                    &self.spelling,
-                                    &self.inline16,
-                                    &self.lens,
-                                    n as usize,
-                                    *mark,
-                                    *bits,
-                                )
-                            })
-                            .flatten()
-                        },
-                    ),
+                    Some((stats, mark, bits)) => {
+                        match crate::ideal::construction::substitute(records, n, p) {
+                            Some(s) => crate::ideal::construction::record_built(
+                                idx,
+                                n,
+                                s.m,
+                                s.mark,
+                                s.bits,
+                                None,
+                                &s.edges,
+                                &[],
+                                &s.spelling,
+                                &s.inline16,
+                                &s.lens,
+                                #[cfg(feature = "ideal-crossing")]
+                                || {
+                                    lanes::fits(false, s.lens.len(), s.m, s.bits)
+                                        .then(|| {
+                                            lanes::crossing::trace(
+                                                &s.edges,
+                                                &s.spelling,
+                                                &s.inline16,
+                                                &s.lens,
+                                                n as usize,
+                                                s.mark,
+                                                s.bits,
+                                            )
+                                        })
+                                        .flatten()
+                                },
+                            ),
+                            None => crate::ideal::construction::record_built(
+                                idx,
+                                n,
+                                stats.retained as u32,
+                                *mark,
+                                *bits,
+                                self.predecessor,
+                                &self.edges[..stats.retained],
+                                &self.extra,
+                                &self.spelling,
+                                &self.inline16,
+                                &self.lens,
+                                #[cfg(feature = "ideal-crossing")]
+                                || {
+                                    let m = stats.retained;
+                                    (self.predecessor.is_none()
+                                        && lanes::fits(
+                                            !self.extra.is_empty(),
+                                            self.lens.len(),
+                                            m as u32,
+                                            *bits,
+                                        ))
+                                    .then(|| {
+                                        lanes::crossing::trace(
+                                            &self.edges[..m],
+                                            &self.spelling,
+                                            &self.inline16,
+                                            &self.lens,
+                                            n as usize,
+                                            *mark,
+                                            *bits,
+                                        )
+                                    })
+                                    .flatten()
+                                },
+                            ),
+                        }
+                    }
                     None => crate::ideal::construction::record_refused(idx),
                 }
             }

@@ -225,6 +225,44 @@ fn freeze_store() {
     });
 }
 
+/// Research only: a table stored in place of Open's own in `Mode::Record`, built by the
+/// substitute from the block's run records (`records`), size `n` and primary `p`. It must
+/// satisfy Open's table contract (kept ranks in row order, `edges[j] = next | code << bits`,
+/// the 256 literal slots first in `inline16`/`lens`); replay then feeds it unchanged to the
+/// shipped walk, and the worker's RLE1 and block CRC judge the output.
+pub struct Substitute {
+    pub m: u32,
+    pub mark: u32,
+    pub bits: u32,
+    pub edges: Vec<u32>,
+    pub spelling: Vec<u8>,
+    pub inline16: Vec<[u8; INLINE]>,
+    pub lens: Vec<u8>,
+}
+
+/// A substitute table builder; `None` keeps Open's own table for that block.
+pub type SubstituteFn = fn(records: &[u16], n: u32, p: u32) -> Option<Substitute>;
+
+static SUBSTITUTE: RwLock<Option<SubstituteFn>> = RwLock::new(None);
+static SUBSTITUTED: AtomicU64 = AtomicU64::new(0);
+
+/// Install (or remove) the Record-mode substitute. Research harnesses only.
+pub fn set_substitute(f: Option<SubstituteFn>) {
+    *SUBSTITUTE.write().unwrap_or_else(|e| e.into_inner()) = f;
+}
+
+/// Blocks whose Record-mode table came from the substitute since the last call (and reset).
+pub fn take_substituted() -> u64 {
+    SUBSTITUTED.swap(0, Ordering::SeqCst)
+}
+
+pub(crate) fn substitute(records: &[u16], n: u32, p: u32) -> Option<Substitute> {
+    let f = *SUBSTITUTE.read().unwrap_or_else(|e| e.into_inner());
+    let s = f?(records, n, p)?;
+    SUBSTITUTED.fetch_add(1, Ordering::SeqCst);
+    Some(s)
+}
+
 /// Empty the store and invalidate any frozen snapshot.
 pub fn clear_store() {
     #[cfg(feature = "ideal-crossing")]

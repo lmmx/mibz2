@@ -60,3 +60,9 @@ A lane is done when its run record shows every sibling departed with its work me
 handed off. Refused integrations are completed by custody (SWARM.md, *Complete a refused
 integration*). Done also means the surface rows it touched have moved, with their basis stated.
 Re-running a lane is a fresh decision: there is no automatic refill or successor wave.
+
+## Added 22:57: workload specialisation
+
+New leads in the decoder-composition programme: the GUID ceiling (an oracle arm: exact GUID pieces and boundaries supplied, placement still paid), per-block factorisation choice from features already paid for, and dictionary-keyed RLE1 and CRC summaries. The hex-kernel census and kernel library were withdrawn at 22:59: a histogram is a hint, not a certificate of a path's inputs.
+
+Prompt for a lane: `pref swarm 2: the GUID-ceiling oracle and the dictionary-keyed RLE1/CRC census in the decoder-composition programme`

@@ -1,0 +1,6 @@
+train f_dollar: theta=0.000784 reach=0.9820 misfire=0.0000 (0/114)
+train f_hex: theta=0.325608 reach=0.9863 misfire=0.0000 (0/115)
+train f_af: theta=0.160761 reach=0.9800 misfire=0.0000 (0/116)
+train f_hyph: theta=0.012641 reach=0.9822 misfire=0.0000 (0/114)
+train B0: reach=1.0000 misfire=0.0000 (0/117)
+FROZEN: f_dollar >= 0.000784444

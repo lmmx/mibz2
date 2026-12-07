@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
+status = "done"
+pr = 2592
 expected_utility = 3
 owned_paths = ["src/open/endpoint.rs", "src/open.rs"]
 mechanisms = [
@@ -15,6 +16,8 @@ mechanisms = [
 ]
 needs_louis = ""
 question = """
+**STOP, 6 December 2026 (i9 readback, delta `2026-12-06-a6b-aos6-perch-readback.md`; dead-ends row).** The ported endpoint (#2592 at `71241b0b`) ran once on the i9 under the frozen route-scoped registration: `origin/evidence d3c408d3`, run-20261206T232601Z, SHA-256 `38448d34...ab0e`; the frozen scorer at the pin reproduces the outcome and summary exactly. Wikidata gains are real (lazy/1 0.9852, default /4 0.9772, /6 0.9806, /10 0.9821) but below rule 1's bars; the lazy/1 RSS GM is 1.0244; and the zero-Open sentinels runs/8 and onebyte/8 (1.0253, 1.0256, CI lower bounds above 1) fail even the 1.020 sentinel bar. These are the same two cells #1795 lost. #2592 is closed unmerged. The claim is complete on its scoped STOP.
+
 `a6b-overlay-dict-rescue` (PR #1795 at `2a9ba07b`) STOPped on the physical i9 (`origin/evidence 811ca233`, run-20261130T150015Z, delta `2026-11-30-a6b-overlay-dict-readback.md`). That STOP stands under C2; #1795's registration is never re-run unchanged.
 
 Every speed and RSS bar passed (lazy wikidata/1 wall `0.9609 [0.9486, 0.9734]`, mibz2 wikidata/6 `0.9659`, /8 CPU `0.9709`, /4 `0.9667`, /10 `0.9818`; RSS worst GM `1.0053`). It failed only rule 3's flat `<= 1.010` point bar on three of twelve guard cells (`runs/8 1.0102`, `pattern/1 1.0139`, `onebyte/8 1.0106`, every CI straddling 1). A route census of the scale-4 guards at the PR head records **0** Open-kernel blocks on all six (`examples/census --features census`; positive control, synthetic JSON 18/18), so the candidate's code never runs there. This is the second A6b adoption run in two days lost to a point bar narrower than the i9 null on cells the change cannot reach (the first, #1328, on RSS).

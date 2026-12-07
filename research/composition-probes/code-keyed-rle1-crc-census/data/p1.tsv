@@ -1,0 +1,10 @@
+p1	summarised_output_bytes	82498997	of	104396034	79.03%	census_central_crc_saving_pct	41.72
+p1	round	B_ms	S_ms	S/B
+p1	0	13.170	51.293	3.8946
+p1	1	12.336	50.307	4.0781
+p1	2	13.395	53.813	4.0173
+p1	3	12.542	48.656	3.8794
+p1	4	13.618	50.174	3.6845
+p1	5	13.319	50.093	3.7609
+p1	6	13.464	52.287	3.8836
+p1	median	B_ms	13.319	S_ms	50.307	S/B	3.7770	cv_B	0.034	cv_S	0.031	verdict	FAIL	exact	116/116 x 7 rounds
