@@ -71,12 +71,30 @@ fn run_v2(chunk: &[u8; CHUNK_LEN], len: usize, patches: &[u16], mode: RouteMode)
 const MODES: [RouteMode; 2] = [RouteMode::ForceRuns, RouteMode::ForceColumn];
 const LENS: [usize; 6] = [1, 2, 63, 64, 1000, CHUNK_LEN - 64];
 
+/// Under Miri (slow interpreter) run a representative subset: the incident's `len = 2`, a word
+/// boundary and the maximum in-contract length, at one seed.
+fn lens() -> &'static [usize] {
+    if cfg!(miri) {
+        &[2, 64, CHUNK_LEN - 64]
+    } else {
+        &LENS
+    }
+}
+
+fn seeds(first: u64) -> std::ops::RangeInclusive<u64> {
+    if cfg!(miri) {
+        first..=first
+    } else {
+        first..=first + 3
+    }
+}
+
 #[test]
 fn misaligned_chunk_matches_aligned_v2() {
-    for seed in 1..=4u64 {
+    for seed in seeds(1) {
         let mut slab = Slab([0; CHUNK_LEN + 64]);
         fill(&mut slab.0, seed);
-        for &len in &LENS {
+        for &len in lens() {
             for mode in MODES {
                 // Same bytes at an aligned and at every misalignment class of interest.
                 let mut aligned = Slab([0; CHUNK_LEN + 64]);
@@ -93,10 +111,10 @@ fn misaligned_chunk_matches_aligned_v2() {
 
 #[test]
 fn misaligned_chunk_matches_scalar_v1() {
-    for seed in 5..=8u64 {
+    for seed in seeds(5) {
         let mut slab = Slab([0; CHUNK_LEN + 64]);
         fill(&mut slab.0, seed);
-        for &len in &LENS {
+        for &len in lens() {
             for mode in MODES {
                 for off in [0usize, 1, 17, 32, 63] {
                     let c = chunk_at(&slab, off);
