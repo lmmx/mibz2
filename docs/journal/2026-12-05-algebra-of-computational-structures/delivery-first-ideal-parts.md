@@ -32,3 +32,12 @@ Yes, and it can be stated exactly, which is what makes it more than a slogan.
 **Where it pays first, beyond this pair.** The ideal RLE1/CRC oracle. Its room is recorded as unresolved because its 200 MiB handover costs more than the work it removes. That is the clearest case where the method's current answer may simply be wrong, and a cheaper delivery of the same answer could reveal room nobody has credited. More generally, every ideal-parts receipt should state its stores' bytes and the traffic their delivery adds. The harnesses already record the bytes, so making delivery visible rather than buried costs little.
 
 **Recorded** as lead 7, "delivery-first ideal parts", in the decoder-composition brief. It has three strands: the delivery search with its producibility filter and description-length floor; the RLE1/CRC oracle's unresolved room; and receipts that state delivery. This exchange is in the journal verbatim. It is a research-method change, so it is blog news once it has a result to show, most likely when a better delivery moves a number.
+
+## Correction (Dot, relayed by the owner, 00:23)
+
+Two statements in the response above were too strong, and the brief's lead 7 now carries the corrected versions.
+
+- **The combined run is still a lower bound.** I said that in combination a measured saving "isn't even a lower bound". It is: for any class of deliveries that includes the one tried, the measured joint saving bounds the best joint saving from below. What fails is adding the separate savings. And "room minus delivery cost" is bookkeeping, not two separable timings, because a delivery can slow work the consumer was already doing.
+- **The byte floor is relative to what the consumer already has.** A 200 MiB replay store is not evidence that 200 MiB must cross the boundary. If the consumer already holds the ordered pieces, the floor is the extra information it needs, together with the work of using it, and the mandatory final-output writes are not oracle traffic.
+
+Dot's first i9 test, now the lead's first strand: compare the current RLE1/CRC replay with a piece-summary delivery that reuses the ordered spellings and carries only the extra state the consumer needs, both arms writing the same final bytes.
