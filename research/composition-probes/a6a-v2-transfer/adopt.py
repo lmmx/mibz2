@@ -19,6 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import score  # noqa: E402
 
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "frontier" / "tools"))
+
 PANELS = (
     "bench-a6a-v2-adopt-i9",
     "bench-a6a-v2-adopt-i9-text",
@@ -50,15 +53,13 @@ def load(tarball, recipe):
                 break
         else:
             raise SystemExit(f"{tarball}: no plan.json")
-    files = list(plan["measure"]["files"])
-    want = {
-        "bench-a6a-v2-adopt-i9": "wikidata",
-        "bench-a6a-v2-adopt-i9-text": "text",
-        "bench-a6a-v2-adopt-i9-runs": "runs",
-        "bench-a6a-v2-adopt-i9-pattern": "pattern",
-    }[recipe]
-    if [score.stem(f) for f in files] != [want] or plan.get("purpose") != "transfer-confirmation":
-        raise SystemExit(f"{tarball} is not the {recipe} plan")
+    import experiment_lifecycle
+
+    committed = json.loads((ROOT / "bench" / "cooperative" / f"{recipe}.json").read_text())
+    if experiment_lifecycle.registration_digest(plan) != experiment_lifecycle.registration_digest(
+        committed
+    ) or plan.get("roles") != committed.get("roles"):
+        raise SystemExit(f"{tarball} is not the registered {recipe} plan")
     return score.load_bundle(tarball)
 
 
@@ -95,21 +96,27 @@ def verdict(cs):
     reasons = []
     prim = {k: v for k, v in cs.items() if k[0] in PRIMARY}
     readable = {k: v for k, v in prim.items() if v["readable"]}
+    loss = [k for k, v in readable.items() if v["wall"][1] > 1.0]
+    if loss:
+        return "REJECT", [f"primary loss beyond noise at {loss}"]
+    hidden = [k for k, v in prim.items() if not v["readable"] and v["wall"][1] > 1.0]
+    if hidden:
+        return "INCONCLUSIVE", [
+            f"unreadable primary cell(s) with a wall interval above 1 at {hidden}"
+        ]
     for c in PRIMARY:
         n_all = sum(1 for k in prim if k[0] == c)
         n_ok = sum(1 for k in readable if k[0] == c)
         if n_all == 0 or 2 * n_ok < n_all:
             return "INCONCLUSIVE", [f"{c}: {n_ok} of {n_all} cells readable"]
-    loss = [k for k, v in readable.items() if v["wall"][1] > 1.0]
-    if loss:
-        return "REJECT", [f"primary loss beyond noise at {loss}"]
     gain = [k for k, v in readable.items() if v["wall"][2] < 1.0]
     if not gain:
         return "NOT-ESTABLISHED", ["no primary wall gain beyond noise"]
     over = [k for k, v in cs.items() if v["rss"][0] > RSS_LIMIT]
     if over:
-        return "OWNER", [
-            f"peak RSS above {RSS_LIMIT} at {over} (section 2 rule 4 trade not registered)"
+        return "WEIGH", [
+            f"peak RSS above {RSS_LIMIT} at {over}: not accepted by rule; "
+            "the integrating author weighs it (section 2 rule 4)"
         ]
     big = [k for k, v in cs.items() if k[0] in GUARDS and v["wall"][0] > SECONDARY_TRADE]
     if big:
