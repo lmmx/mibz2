@@ -2349,6 +2349,12 @@ bench-oracle-crossing-lend:
 bench-oracle-crossing-faithful:
     bash research/composition-probes/oracle-crossing-composition/faithful/physical.sh
 
+# Frozen real-scanning follow-up (decoder-composition--oracle-crossing-composition): the faithful
+# lending cell (SCa0nL, 78.39 ms in lead 10) against the same with scanning real (Ca0nL); what
+# the first restored stage spends of the 5.49 ms margin.
+bench-oracle-crossing-realscan:
+    bash research/composition-probes/oracle-crossing-composition/realscan/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
