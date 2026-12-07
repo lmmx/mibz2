@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-interval-cut-consumer-i9/20261207T014324Z-45516a123565",
+ "ended_at": "2026-12-07T01:45:24Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-interval-cut-consumer-i9-20261207T014317Z.log",
+ "outcome": "passed",
+ "pin": "45516a1235652a33aa27cadc9de9e44e95203c3a",
+ "recipe": "bench-interval-cut-consumer-i9",
+ "schema": 1,
+ "started_at": "2026-12-07T01:43:24Z"
+}
