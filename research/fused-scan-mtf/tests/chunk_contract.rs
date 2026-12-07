@@ -141,3 +141,66 @@ fn in_contract_patches_and_max_len_are_accepted() {
         .unwrap_or_else(|e| panic!("{name}: {e:?}"));
     }
 }
+
+/// A bounded, reproducible sweep: random in-contract chunks at every alignment offset class
+/// decode identically to the same bytes in an aligned buffer, for both sinks and all modes.
+#[test]
+fn random_in_contract_chunks_match_aligned_across_offsets() {
+    #[repr(C, align(64))]
+    struct Buf([u8; CHUNK_LEN + 64]);
+    let mut seed = 0x6368_756e_6b5f_6374u64;
+    let mut next = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+    for round in 0..96 {
+        let len = (next() as usize) % (CHUNK_LEN - 64 + 1);
+        let run_heavy = round % 3 == 0;
+        let mut bytes = [0u8; CHUNK_LEN];
+        for b in bytes.iter_mut() {
+            let r = next();
+            *b = if run_heavy && r % 4 != 0 {
+                (r >> 8) as u8 & 1
+            } else {
+                (r >> 16) as u8
+            };
+        }
+        let mut patches: Vec<u16> = (0..len as u16).filter(|_| next() % 97 == 0).collect();
+        patches.truncate(32);
+        let off = 1 + (next() as usize) % 63;
+        let mut buf = Box::new(Buf([0; CHUNK_LEN + 64]));
+        buf.0[off..off + CHUNK_LEN].copy_from_slice(&bytes);
+        // `[u8; N]` has alignment 1, so a safe reference may start at any offset.
+        let shifted: &[u8; CHUNK_LEN] = buf.0[off..off + CHUNK_LEN].try_into().unwrap();
+        let aligned = Box::new(Buf({
+            let mut a = [0u8; CHUNK_LEN + 64];
+            a[..CHUNK_LEN].copy_from_slice(&bytes);
+            a
+        }));
+        let straight: &[u8; CHUNK_LEN] = aligned.0[..CHUNK_LEN].try_into().unwrap();
+        for mode in [
+            RouteMode::ForceColumn,
+            RouteMode::ForceRuns,
+            RouteMode::Adaptive,
+        ] {
+            let mut x = V2MaximalSink::new(mode);
+            let mut y = V2MaximalSink::new(mode);
+            x.begin_block(&identity(), 256, MAX_LEN, len / 50 + 1);
+            y.begin_block(&identity(), 256, MAX_LEN, len / 50 + 1);
+            let rx = x.flush_chunk(shifted, len, &patches, true);
+            let ry = y.flush_chunk(straight, len, &patches, true);
+            assert_eq!(rx, ry, "round {round} v2");
+            assert_eq!((x.maximal, x.ll, x.counts), (y.maximal, y.ll, y.counts));
+            let mut x = V1RunsSink::new(mode);
+            let mut y = V1RunsSink::new(mode);
+            x.begin_block(&identity(), 256, MAX_LEN, len / 50 + 1);
+            y.begin_block(&identity(), 256, MAX_LEN, len / 50 + 1);
+            let rx = x.flush_chunk(shifted, len, &patches, true);
+            let ry = y.flush_chunk(straight, len, &patches, true);
+            assert_eq!(rx, ry, "round {round} v1");
+            assert_eq!((x.runs, x.ll, x.counts), (y.runs, y.ll, y.counts));
+        }
+    }
+}
