@@ -643,6 +643,42 @@ class TestFrontierStress(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("lab-notebook entry", r.stdout)
 
+    def test_check_validates_ledger_and_rejects_row_raced_onto_master(self) -> None:
+        """`check` runs ledger.py's validation, and refuses a row that origin/master gained meanwhile."""
+        header = "pr\tmerged\teffect\tstate\tmeasured\tevidence\n"
+        row = "{pr}\t2026-12-06\tAdds a research-only hook.\texperimental\tnot measured\tPR #{pr}\n"
+        a = self.sb.clone("ledger-a")
+        shutil.copy2(REPO_ROOT / "frontier" / "tools" / "ledger.py", a / "frontier" / "tools" / "ledger.py")
+        (a / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501))
+        _git(a, "add", "frontier/tools/ledger.py", "frontier/ledger.tsv")
+        _git(a, "commit", "-m", "ledger fixture")
+        _git(a, "push", "origin", "master")
+        b = self.sb.clone("ledger-b")
+        r = self.sb.run_frontier(b, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+        # A duplicate row in the working tree fails like `ledger.py --check`.
+        (b / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501) * 2)
+        r = self.sb.run_frontier(b, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("duplicate PR 501", r.stdout)
+
+        # Peer a lands a row for #600 first; b's branch adds its own #600 row from the older base.
+        (a / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501) + row.format(pr=600))
+        _git(a, "commit", "-am", "ledger: #600")
+        _git(a, "push", "origin", "master")
+        (b / "frontier" / "ledger.tsv").write_text(header + row.format(pr=600) + row.format(pr=501))
+        _git(b, "commit", "-am", "ledger: #600 from a stale base")
+        _git(b, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(b, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("origin/master has recorded PR 600 since this branch's base", r.stdout)
+
+        # Rebased onto origin/master, the branch carries one row and passes.
+        _git(b, "reset", "-q", "--hard", "origin/master")
+        r = self.sb.run_frontier(b, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_blog_advance_cites_ledger_and_master_and_discovery_cites_evidence(self) -> None:
         """Advance cards require ledgered merged PRs; discovery cards require existing evidence."""
         a = self.sb.clone("agent-a")
