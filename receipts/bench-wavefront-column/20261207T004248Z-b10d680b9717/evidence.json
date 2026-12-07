@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-wavefront-column/20261207T004248Z-b10d680b9717",
+ "bundle": "wavefront-column-runs/run-20261207T004252Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "172fdfb80034af58b65b3bf08e0b255b1f7cc6f0",
+ "head": "",
+ "outcome": "INCOMPLETE (exit 1)",
+ "repo": "lmmx/mibz2",
+ "run": "wavefront-column-runs/run-20261207T004252Z",
+ "schema": 1,
+ "sha256": "953ef289a94ea4e5b2ddc8fdc268c4a3da126d8a02d26c0dbb633f65f10a7da9",
+ "size": 2789
+}
