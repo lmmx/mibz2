@@ -4,7 +4,7 @@
 
 Dot says
 
-I think this is the right direction. The line I’d keep is **“the organisation of the material would become an outcome of mathematical discovery.”** The part I’d pare back is the four-way experiment and the temptation to give each layer a new repo. Make the Bergeron transcription durable and private, keep the scratchpad disposable, and let species-calculus be the repertoire for now. You don’t need to know what shape the repertoire will take before there’s something in it worth arranging.
+I think this is the right direction. The line I’d keep is **“the organisation of the material would become an outcome of mathematical discovery.”** The part I’d pare back is the four-way experiment and the temptation to give each layer a new repo. [Redacted 6 December 2026: this passage described privately held source material.] Keep working material disposable, and let species-calculus be the repertoire for now. You don’t need to know what shape the repertoire will take before there’s something in it worth arranging.
 
 The test I’d use is: **can someone who wasn’t there do something new with this?** The list derivative is a good example. “A hole leaves a left and a right list” is already a usable construction. But once you treat the pair as the operation `w ↦ uwv`, composing two holes tells you something the diagram alone doesn’t: the left pieces accumulate in one order, the right pieces in reverse. Now another researcher has a law they can carry into a word grammar without reopening the book. The record might be longer than the source passage and still be a genuine condensation.
 

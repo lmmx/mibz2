@@ -1,0 +1,32 @@
+id = "admission-pr-consolidation-lease-ancestry"
+title = "take-review recovers an admission-shaped PR whose consolidation lease is finished"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["admission-pr-finished-consolidation-recovery"]
+regulates = ["admission", "integration", "recovery"]
+needs_louis = ""
+question = """
+Incident 2026-12-03T002100Z-a6a2405 (re-verified 6 December 2026 on master 0e790333): `take_review` in `frontier/tools/frontier.py` drops a finished (released or expired) consolidation lease and recovers the PR as unattested, never-reserved work only when `not admission` (the `lease.get("purpose") == "consolidation" and not live(lease)` branch). An admission-shaped PR (card plus records for an `idea`/`blocked` claim) keeps the finished lease, so the producer-ancestry check refuses with "PR head does not descend from the reserved work base". Live case: PR #2405 (`default-a5a6a-fast-build`, head 5ae54be437b0a0657c7f6dec35dcf81d8e569302) against `hold/default-a5a6a-fast-build` fe6b04da (codex, purpose consolidation, `owned_paths = []`, `mechanisms = []`, released, base 2465796957b14b5760f12fb28982944010f1f6bd, which is not an ancestor of the head). `claim --consolidate` refuses because that same PR is pending, so the brief has carried #2405 as a CODE RED admission deadlock since 3 December with no takeable remedy. Extend the existing finished-consolidation recovery to the admission case, narrowly: only a released or expired, pathless, mechanism-free consolidation lease, only for an exact-head PR that `consolidation_shaped` accepts. Everything else stays as it is.
+"""
+why = """
+A finished consolidation lease reserved a decision on a card, not work; its base is master at that decision, which an older admission PR cannot descend from. #1653 already made this argument for implementation PRs and recovers them; the admission path was left out, which turns every admission PR whose consolidator released before integrating into a permanent deadlock. #2405 carries an owner-authorised A6a screen admission and has been stuck for three days.
+"""
+stop_test = """
+Frozen before editing: hermetic private-remote fixtures in tests/test_frontier.py, done when (1) an admission-shaped PR with a released, pathless, mechanism-free consolidation lease whose base is not an ancestor is acquired as unattested recovery; (2) the same with an expired lease is acquired; (3) a live consolidation lease still refuses with the existing "still held" message; (4) a finished consolidation lease with non-empty owned_paths or mechanisms still refuses on ancestry; (5) an ordinary finished producer lease (purpose not consolidation) still refuses on ancestry; (6) an implementation-shaped PR of an idea claim still refuses as unadmitted; (7) malformed leases, exact head, flags, quiet, capacity and needs_louis behave as before. The full tests/test_frontier.py passes. A gate change: independent exact-head review before merge, and no modified client is used against #2405 before then.
+"""
+done_when = """
+The change merged with green checks and an independent exact-head review recorded on the PR, followed by an ordinary `take-review default-a5a6a-fast-build --pr 2405` at #2405's then-current exact head (or a precise, evidenced reason it still refuses).
+"""
+premises = [
+  "frontier/tools/frontier.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2405",
+  "https://github.com/lmmx/mibz2/pull/1653",
+  "frontier/claims/default-a5a6a-fast-build.toml",
+  "frontier/claims/recovery-producer-base-ancestry.toml",
+]

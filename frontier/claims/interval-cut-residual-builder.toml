@@ -1,0 +1,28 @@
+id = "interval-cut-residual-builder"
+title = "Price a strip-path builder for the census-chosen interval cut against Open's construction plus the emitter saving"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "workstation"]
+priority = 3
+status = "idea"
+mechanisms = ["interval-cut-residual-builder"]
+owned_paths = []
+needs_louis = ""
+question = """
+The interval-cut census (research/synthesis/interval-cut-position-census/) chose `fixed:GF:1:4`, the first-byte context interval from the quotation mark to `0` or `1`. The emitter consumer test (research/synthesis/interval-cut-emitter-consumer/) found on a development host that the shipped four-lane walk consumes its residual table 53 µs per block faster than Open's own table, and that Open's own construction costs C0 ≈ 1.12 ms per block. Can a strip-path builder fit inside C0 + g ≈ 1.17 ms per block, together with Open's construction on the residual D? The builder takes about 76.5k strip visits per block over about 13k independent paths, given only the run records and the histogram. Open's construction on D covers about 32.6k kept rows per block. First replicate the consumer screen on the pinned i9 cell (step 1 of the investigation's handoff); price the builder only if it holds.
+"""
+why = """
+This is the last open cost in the interval-cut route. The consumer saving is small, so the form survives only if strip visits cost no more than Open's per-edge construction (about 9.6 ns on the development host). Independent short paths may give a builder memory-level parallelism that Open's sequential lanes lack.
+"""
+stop_test = """
+Freeze before timing: the i9 consumer replication (same harness and rule), then a builder arm producing byte-identical residual tables, with its time and Open's construction on D summed per block against C0 + g on the same cell. Stop if the i9 replication shows no saving, or if builder plus D-construction exceeds C0 + g.
+"""
+done_when = """
+An i9 receipt for the consumer replication and, if earned, a priced builder arm with a frozen verdict and a delta.
+"""
+premises = [
+  "research/synthesis/interval-cut-position-census/README.md",
+  "research/synthesis/interval-cut-emitter-consumer/README.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/interval-return-words-and-occurrence-queues.md",
+]
+links = []

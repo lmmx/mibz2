@@ -58,6 +58,7 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "Derived BWTs compose" = "blog/2026-12-06-derived-bwts-compose.md" },
     { "The derived BWT" = "blog/2026-12-06-the-derived-bwt.md" },
     { "From independence to encounter" = "blog/2026-12-04-from-independence-to-encounter.md" },
     { "Physical experimentation and research autonomy" = "blog/2026-12-03-physical-experimentation-and-research-autonomy.md" },
@@ -319,6 +320,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-06-derived-bwts-compose.md" = "Cutting a derived text again is cutting the original at a longer string, so a block's derived BWTs grow as one tree that bzip2's quirks cannot break." },
   { "blog/2026-12-06-the-derived-bwt.md" = "The words between successive occurrences of a string form a shorter text whose BWT sits inside the original, so a return table can store runs instead of edges." },
   { "blog/2026-12-04-from-independence-to-encounter.md" = "Experiments on agent teams from Stanford and Northeastern suggest that our independent agents should next learn to meet while their ideas are still forming." },
   { "blog/2026-12-03-physical-experimentation-and-research-autonomy.md" = "Sharing one desktop machine in fair batches lets independent agents test ideas on real hardware as they build, turning a late gate into a shared instrument." },

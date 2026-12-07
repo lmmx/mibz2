@@ -1,0 +1,33 @@
+id = "return-boundary-theorem"
+title = "What a pair of BWT rows can certify: the return-boundary theorem"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "discovery"
+news = "Two neighbouring rows of a BWT separate at the context interval of a word W exactly when W is longer than the longest prefix of their common prefix that recurs inside it, so the whole family of derived columns is implicit in the column's adjacent common prefixes, with a closed gap formula for each context's first-return map; and texts whose rotations sort identically can still differ in their derived columns, as aacabab and aacacab do."
+evidence = [
+  "docs/journal/2026-12-05-algebra-of-computational-structures/return-boundaries-and-the-implicit-context-family.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/return_boundary_checks.py",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/return-boundary-independent-check.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/return_boundary_independent_check.py",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/return-boundary-theorem-reviews.md",
+  "docs/journal/2026-12-05-algebra-of-computational-structures/period-history-checks.md",
+]
+question = """
+For outside readers: why sorting order alone does not fix the derived columns (aacabab against aacacab), the return boundary H(P) of a common prefix, the theorem saying which contexts a gap between adjacent rows contributes to, the gap formula for counting a context's first-letter runs, and the doublet proposition ((k-1)! necklaces sharing one family). Present the independent check and its exhaustive range. No decoder claim; mention, as an open direction only, what it would mean to read derived columns off adjacent common prefixes without walking.
+"""
+why = """
+This is the result that turns the derived columns from something computed per context into a family read off one column; it is proved and independently checked but unpublished.
+"""
+stop_test = """
+Outside-reader prose with no claim ids, PR numbers, hashes or code-formatted numbers; every statement traced to a proof or check in the evidence; strict build, check_site.py, check_render.py, check_prose.py and frontier.py check clean.
+"""
+done_when = """
+Published on master with social card, index card, navigation and llms.txt entries, linked from and to 'The derived BWT'.
+"""
+links = ["docs/site/blog/2026-12-06-the-derived-bwt.md"]

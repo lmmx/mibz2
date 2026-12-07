@@ -779,19 +779,36 @@ impl Kernel {
         if crate::ideal::construction::mode() == crate::ideal::Mode::Record {
             if let Some(idx) = crate::ideal::current_block() {
                 match &res {
-                    Some((stats, mark, bits)) => crate::ideal::construction::record_built(
-                        idx,
-                        n,
-                        stats.retained as u32,
-                        *mark,
-                        *bits,
-                        self.predecessor,
-                        &self.edges[..stats.retained],
-                        &self.extra,
-                        &self.spelling,
-                        &self.inline16,
-                        &self.lens,
-                    ),
+                    Some((stats, mark, bits)) => {
+                        match crate::ideal::construction::substitute(records, n, p) {
+                            Some(s) => crate::ideal::construction::record_built(
+                                idx,
+                                n,
+                                s.m,
+                                s.mark,
+                                s.bits,
+                                None,
+                                &s.edges,
+                                &[],
+                                &s.spelling,
+                                &s.inline16,
+                                &s.lens,
+                            ),
+                            None => crate::ideal::construction::record_built(
+                                idx,
+                                n,
+                                stats.retained as u32,
+                                *mark,
+                                *bits,
+                                self.predecessor,
+                                &self.edges[..stats.retained],
+                                &self.extra,
+                                &self.spelling,
+                                &self.inline16,
+                                &self.lens,
+                            ),
+                        }
+                    }
                     None => crate::ideal::construction::record_refused(idx),
                 }
             }
