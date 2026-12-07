@@ -1,0 +1,42 @@
+id = "fused-mtf-safe-chunk-boundary"
+title = "Make V2MaximalSink's safe flush_chunk enforce the alignment and length preconditions of its AVX2 prescan"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+pr = 0
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/",
+]
+mechanisms = ["fused-mtf-safe-chunk-boundary"]
+needs_louis = ""
+question = """
+`V2MaximalSink`'s safe `ChunkSink::flush_chunk` (research/fused-scan-mtf/src/fused_mtf.rs) reaches
+`prescan_u8_avx2`, which reads the `&[u8; CHUNK_LEN]` chunk with `_mm256_load_si256` (aligned) and
+documents "Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`". Neither the 64-byte alignment nor the
+`len`/patch preconditions are enforced at the safe entry: incident 2026-12-06T224500Z-b5f53a reproduced a
+SIGSEGV from seven lines of safe code (a byte-offset chunk, `ForceColumn`, `flush_chunk(&chunk, 2, &[],
+true)`). `mtf_second_avx2` also uses aligned loads on `tail`; audit its precondition chain too. The
+smallest likely repair is the #2438 pattern (REPORT section 6 of
+direct-mtf-fwd-dense-anchor-pool): unaligned loads in the prescan plus one entry gate on `len` and
+patches with a scalar fallback.
+"""
+why = """
+Memory safety (RULES B5): a safe API must not reach UB. Research only, no `src/` production path, but
+composition probes that delegate to `V2MaximalSink` (including #2438's `ColumnV2` mode) inherit the
+unsound boundary, so measurements through them are not UB-free.
+"""
+stop_test = """
+A regression test with a misaligned chunk and the reported arguments crashes (or fails under Miri) on
+the old code and passes on the new; every unsafe precondition reachable from `flush_chunk` is either
+enforced at the entry or discharged locally, with a written SAFETY argument; existing fused-scan-mtf
+tests and clippy pass; aligned-buffer decode output is byte-identical; B5 adversarial review by an
+agent other than the implementer is requested.
+"""
+done_when = """
+The repair is integrated, or handed off at an exact head awaiting B5 review.
+"""
+premises = ["docs/team/RULES.md", "frontier/claims/research-ll-reserve-overflow.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/2438"]
