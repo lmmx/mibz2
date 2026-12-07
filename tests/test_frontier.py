@@ -7116,7 +7116,8 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         sha = self.mod.holds()["bulk-000"][0]
         for out in ((1, b""), (0, b"garbage\n"), (0, b""),
                     (0, f"{sha} blob 999\nshort\n".encode()),
-                    (0, f"{sha}:lease.toml missing\n".encode() + b"trailing junk\n")):
+                    (0, f"{sha}:lease.toml missing\n".encode() + b"trailing junk\n"),
+                    (0, f"{sha} submodule\n".encode())):
             with mock.patch.object(self.mod, "_cat_file_batch", lambda specs, out=out: out):
                 self.assertEqual(self.mod.holds(fetch=False), want, out)
 

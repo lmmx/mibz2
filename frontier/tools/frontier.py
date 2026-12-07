@@ -730,18 +730,19 @@ def _lease_blobs(shas):
     order = list(dict.fromkeys(s for s in shas if re.fullmatch(r"[0-9a-f]{40,64}", s)))
     if not order:
         return {}
-    specs = [f"{sha}:lease.toml" for sha in order]
-    rc, out = _cat_file_batch(specs)
+    rc, out = _cat_file_batch([f"{sha}:lease.toml" for sha in order])
     if rc:
         return {}
     got, pos = {}, 0
-    for sha, spec in zip(order, specs):
+    for sha in order:
         nl = out.find(b"\n", pos)
         if nl < 0:
             return {}
         head = out[pos:nl].split(b" ")
         pos = nl + 1
-        if len(head) == 2 and head[0] == spec.encode() and head[1] in (b"missing", b"ambiguous"):
+        if len(head) == 2:
+            # No body follows: `<spec> missing`, `<spec> ambiguous`, or (newer git) a
+            # gitlink's `<oid> submodule`. That ref takes the per-ref read.
             continue
         if len(head) != 3 or not head[2].isdigit():
             return {}
