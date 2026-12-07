@@ -1,0 +1,11 @@
+action = "read-physical-2"
+by = "claude-code"
+claim = "permutation-constructor-golf--wavefront-factored-column-constructor"
+critical = false
+declared_at = 1796604490
+dep = "evidence:bench-wavefront-column@f5678994e2b7a242998029934d5fd0af3d1e7250"
+independent = false
+key = "permutation-constructor-golf--wavefront-factored-column-constructor--read-physical-2"
+next = "verify bundle SHA-256; physical.py --score; record registered verdict (PASS/SCOPED/STOP; one retry only if fewer than two valid cells) in INVESTIGATION.md, constructor receipt, dead-ends row on SCOPED/STOP, delta; remove the queue row; never rerun on a receipt alone"
+priority = 2
+state = "waiting"
