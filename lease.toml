@@ -1,0 +1,12 @@
+id = "grothendieckian-synthesis--interval-cut-residual-builder"
+holder = "claude-code"
+instance = "61bdfaca3a1b1acf"
+session = "92502e2d482d"
+claimed_at = "2026-12-07T00:40:21+00:00"
+expires = "2026-12-07T08:40:21+00:00"
+owned_paths = ["research/synthesis/interval-cut-residual-builder/"]
+mechanisms = ["strip-path-residual-builder"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can a strip-path builder for the census-chosen fixed:GF:1:4 residual, plus Open construction on D, fit inside C0 + g per block (the emitter consumer budget from #2616)? Price it first on the host that measured C0 and g, then on the i9 only if it is not clearly over."
+base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
+released = false
