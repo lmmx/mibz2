@@ -4,8 +4,17 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "idea"
-owned_paths = []
+status = "open"
+owned_paths = [
+  "src/pooled.rs",
+  "src/lib.rs",
+  "Cargo.toml",
+  "tests/pooled.rs",
+  "examples/pooled_division.rs",
+  "research/pooled-division/",
+  "bench/cooperative/bench-pooled-division-i9.json",
+  ".just/pooled-division-i9.just",
+]
 mechanisms = ["pooled-division-equal-cores"]
 needs_louis = ""
 question = """
