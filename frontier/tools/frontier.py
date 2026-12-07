@@ -245,6 +245,27 @@ def swarm_module():
     return mod
 
 
+def ledger_module():
+    """frontier/tools/ledger.py (the shipped-changes ledger's validator), or None without it."""
+    import importlib.util
+
+    path = ROOT / "tools" / "ledger.py"
+    if not path.exists():
+        return None
+    name = "frontier_ledger"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod  # ledger.py's dataclass resolves its module through sys.modules
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return mod
+
+
 def recovery_module():
     """frontier/tools/pressure_relief.py (the sensed recovery projection), or None."""
     import importlib.util
@@ -4977,6 +4998,41 @@ POST_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
 PR_SUBJECT_RE = re.compile(r"\(#(\d+)\)")
 
 
+def _ledger_prs_at(ref):
+    """PR numbers in frontier/ledger.tsv at a Git ref, or None if the file is absent there."""
+    rc, text = git("show", f"{ref}:frontier/ledger.tsv")
+    if rc != 0:
+        return None
+    prs = set()
+    for raw in text.splitlines()[1:]:
+        head = raw.split("\t", 1)[0].strip()
+        if re.fullmatch(r"\d+", head):
+            prs.add(int(head))
+    return prs
+
+
+def _ledger_check_errors(base):
+    """Errors in frontier/ledger.tsv: ledger.py's validation plus rows raced in on origin/master."""
+    path = ROOT / "ledger.tsv"
+    mod = ledger_module() if path.is_file() else None
+    if mod is None:
+        return []
+    errs = [f"frontier/ledger.tsv: {e}" for e in mod.validate_ledger(path)]
+    if not base:
+        return errs
+    base_prs, master_prs = _ledger_prs_at(base), _ledger_prs_at("origin/master")
+    if base_prs is None or master_prs is None:
+        return errs
+    rows, _ = mod.load_ledger(path)
+    added = {r.pr for r in rows} - base_prs
+    for pr in sorted(added & (master_prs - base_prs)):
+        errs.append(
+            f"frontier/ledger.tsv: this branch adds a row for PR {pr}, and origin/master has "
+            f"recorded PR {pr} since this branch's base; rebase onto origin/master and keep one row"
+        )
+    return errs
+
+
 def _ledger_rows():
     """Return parsed rows of frontier/ledger.tsv, or None if the file is absent."""
     p = ROOT / "ledger.tsv"
@@ -5439,6 +5495,10 @@ def check(pr_event=None):
         errs.append(readme_err)
     elif brief_section(readme) is None:
         errs.append("README.md: missing the <!-- brief --> ... <!-- /brief --> markers that brief prints")
+    # The shipped-changes ledger: `ledger.py --check`'s schema, prose and duplicate rules, and a
+    # row this branch adds for a PR that origin/master has meanwhile also recorded (concurrent
+    # peers each adding the same row merge cleanly at different lines; #1775 shipped twice).
+    errs += _ledger_check_errors(base)
     # 5. the admission budget and protected files (warnings, using origin/master config)
     # Each snapshot is read on its own, so a broken working-tree config.toml still meets
     # master's protected list, and its error is reported beside everything steps 1-4 found.
