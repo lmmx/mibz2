@@ -32,5 +32,12 @@
       "paired_controls": "pass",
       "cache_controls": "pass"
     }
+  ],
+  "carried": [
+    {
+      "commit": "02f05bad03e0b5f761902cce0bb8929b58e116bc",
+      "fingerprint": "0f93576aecf3b4999bb8819f995d5c7b38423053778053bf6d41dea2753e9d1d",
+      "review": "frontier/model/2026-12-07-carry-2616-review.md"
+    }
   ]
 }
