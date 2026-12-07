@@ -4,8 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
-owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs"]
+status = "open"
+owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs", "bench/a6a_transfer.py", "bench/test_a6a_transfer.py", ".just/a6a-transfer.just", "docs/journal/2026-12-03-a6a-transfer/"]
 mechanisms = ["default-a5a6a-slot8-lazy-thin"]
 needs_louis = ""
 question = """
@@ -37,6 +37,26 @@ Re-verified and retained at `idea`, 1 December 2026 (consolidation, delta `2026-
 Admitted 2 December 2026 (consolidation, delta `2026-12-02-default-a5a6a-fast-build-admit.md`, checked on master `25f3915e`). Both retain conditions have cleared: 9 of 12 non-programme claims are open (`max_open_claims = 12`), and no live hold lists `src/open.rs`, `src/open/checks.rs`, `src/open/outq.rs` or `src/runs.rs` (`hold/low-thread-open-unification` was released after #1940 closed unmerged). `f451359d` cherry-picks onto master with the one known `construct_and_record` conflict (the `ideal-construction` timer kept, `injective` passed through); `cargo test --release --lib open::` passes 51/51 on the rebased tree. The frozen `stop_test` and `done_when` are unchanged. The taker rebases, runs the frozen checks (VM paired A/B `base` + `JCC-32B`, `objdump` hygiene, Miri, CI `bench`) and integrates through ordinary CI; the optional C6 i9 recipe `b1299350` keeps the 30 November pre-data fixes.
 
 STOP under the frozen `stop_test` clause 3, 2 December 2026 (delta `2026-12-02-default-a5a6a-fast-build-vm-gate.md`, evidence `docs/notebook/2026-12-02-default-a5a6a-vm-gate/`). The pooled registered VM runs pass on the default build (Wikidata `workers-lazy` CPU 0.9161 [0.8869, 0.9440] at 1W, 0.9177 [0.8965, 0.9398] at 4W). They miss the CI-upper bar on JCC-32B (0.9388 [0.8997, 0.9934] at 1W, 0.9415 [0.9058, 0.9840] at 4W). RSS, guards, libbzip2 parity (42/42) and hygiene pass. A guard variant on `origin/build/default-a5a6a-fast-v2` (`6908d990`, `records_injective` in `src/open.rs`) leaves `src/runs.rs` and `front_avx2` untouched and performs the same. The frozen verdict stands. The owner confirmed on 2 December (issue #944, comment 7360664519) that ordinary §1–2 production validation of V2 is authorised without further owner approval. Preserve the frozen STOP and its evidence; pursue a distinct production-admission continuation under existing claim/hold rules. Retained at idea for ordinary admission, not blocked on the owner. Prepare on a branch; do not merge unrelated performance inputs during v0.5.24 candidate validation.
+
+Production-validation continuation, 3 December 2026 (admission checked 2 December
+23:45 UTC against ae72bbfd). PERFORMANCE-POLICY §2b authorises the preserved guarded
+V2 6908d990ae94ec0648a7902d3aacd31633771e2e under ordinary §1–2; the original
+CPU-target STOP above remains frozen. Physical elapsed wall-time benefit is UNKNOWN,
+not inferred from the VM CPU intervals. All three candidate decoder paths are byte
+unchanged between V2's baseline 59065a5b and current master. There is no pending
+A6a physical comparison in the queue/evidence ledger or linked PR. The existing
+composition-i9-transfer-screen hold covers different research architectures (#2391/#2392).
+
+Admit this existing claim for the shortest §2c continuation: preserve the V2 code,
+register a shallow paired end-to-end wall screen against current master at 4/8/12T
+plus 1T, cover Wikidata and text and report secondary/memory costs, obtain required
+C6 review, and queue only after exact-pin readiness and legitimate queue ownership.
+The currently held composition screen owns bench/workstation-queue.txt; this admission
+reserves no queue surface and permits no concurrent queue edit. Reuse existing paired
+bench primitives; no new infrastructure or repeat of the frozen VM gate. A clear
+physical primary wall regression blocks production integration; inconclusive evidence
+is not a pass. After target readback, apply ordinary §1–2 and exact-head CI gates.
+
 """
 why = """
 Delivers `-5.7%..-10.0%` 1W and `-7.3%..-8.4%` 8W whole-decoder Wikidata CPU directly on the shipped default `OpenCells` path (and `-7.6%..-8.6%` on `--features forward-anchor-lanes`) without waiting for `mtf-fold`, with `#![forbid(unsafe_code)]` in `src/open.rs` and `src/open/outq.rs`, `0` new `unsafe`, `0 B` extra heap/RSS, and zero guard regressions.
