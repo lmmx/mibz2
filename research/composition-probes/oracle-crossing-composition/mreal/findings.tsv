@@ -1,0 +1,7 @@
+arm	median_wall_ms	ratio_vs_SC	ci_lo	ci_hi	rounds_le_83.88	summed_walk_ms	summed_edge_copy_ms	edge_copy_bytes	median_dram_GB_per_decode
+SC	107.49	1.0	1.0	1.0	0	523.0	46.4	425081296	1.807
+SCa0	82.75	0.7685	0.7488	0.7888	10	361.6	5.8	0	1.298
+SCMa0	63.03	0.5871	0.5745	0.5998	12	366.4	4.1	0	1.059
+# real MTF/RLE2 SCa0/SCMa0 1.3091 [1.2753, 1.3438]; spent 19.72 of 20.85 ms headroom (94.6%); DRAM +0.238 GB [0.181, 0.296]; REAL-MTF-STILL-CROSSES
+# codes with real MTF/RLE2 SCa0/SC 0.7685 [0.7488, 0.7888]; DRAM -0.510 GB [-0.566, -0.455]; CODES-HELP
+# source: evidence branch oracle-crossing-mreal/run-20261207T013247Z.tar.gz sha256 832b4eb496952b70414b2cec16179dd43755d399ddf3aa8f0c93c88e5aa7c72f; pin d8425ffa; scorer reproduces outcome.txt
