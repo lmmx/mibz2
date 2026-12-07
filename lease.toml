@@ -11,4 +11,4 @@ question = "What fraction of real bzip2 blocks admit the run-gcd uniform quotien
 draws_on = ["research/permutation-product-probes/run-gcd-quotient@cc5ce8cb6ba3d20d3589cfd781cea29744b35912"]
 checkpoint = "claude/project-thread-m13bvn"
 base = "cc5ce8cb6ba3d20d3589cfd781cea29744b35912"
-released = false
+released = true
