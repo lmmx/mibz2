@@ -140,3 +140,28 @@ its numbers are physically plausible; they stand under the frozen rule:
   Re-scored under this rule, attempt 1 is INVALID, as it should be.
 - Attempt 2 is the same recipe at the repaired pin. Its Q1 and Q3 are the frozen readings; its Q2 is
   reported beside attempt 1's, not substituted for it. No further repeat.
+
+## Attempt 2 (i9, 7 December 2026, pin 265715af): VALID
+
+Bundle `i9-bandwidth-budget/run-20261207T025937Z.tar.gz` on `origin/evidence` at e86a167b, SHA-256
+`ed78f64b…b36c` (receipt and sidecar match; `report.txt` reproduced byte for byte; the binary calls
+`k_read` on every pass). Every judged spread is at most 1.239, and no cell exceeds the DRAM peak.
+
+- **Q1: read at 10 threads is 32.95 GB/s, so 2.76 GB per decode at 83.88 ms.** That is below the
+  all-real decode's ~3.0 GB. Even if every byte of today's traffic streamed at the machine's best
+  sustained rate, the destination would not fit. It needs fewer bytes moved, not only more in flight.
+  The read rate peaks at 35.8 GB/s at 4 threads and falls slowly to 30.9 at 20.
+- **Q2 replicates: ntwrite/write 2.341 [2.317, 2.364].** The 838.8 MB output costs 52.0 ms at the
+  ordinary-store rate and 22.3 ms with non-temporal stores, at the whole machine's 10-thread rate.
+- **Q3: chase32/read is 0.666 [0.615, 0.722].** Deep random-line access keeps two thirds of streaming
+  bandwidth (22.8 GB/s), more than the programme's "about half" guess, but only with many independent
+  misses in flight: 4 chains per thread reach 13.8 GB/s, one chain 7.1.
+
+Predictions: read in band (yes), ntwrite at least 1.4x write (yes), chase32/read in [0.3, 0.6] (no,
+0.666: random access is cheaper than predicted when it is deep).
+
+What the budget says, as arithmetic on these medians and no more: at 10 threads, 83.88 ms buys about
+2.76 GB of streaming reads, 1.35 GB of ordinary-store writes or 3.16 GB of non-temporal writes. The
+output alone, written with ordinary stores, takes 52 ms of it. A decoder at the destination must
+write its output without write-allocate (or from cache with no DRAM read-for-ownership), and keep its
+remaining traffic near 1–1.5 GB.
