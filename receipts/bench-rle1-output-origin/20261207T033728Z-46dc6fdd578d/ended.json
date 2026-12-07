@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-rle1-output-origin/20261207T033728Z-46dc6fdd578d",
+ "ended_at": "2026-12-07T03:40:13Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-rle1-output-origin-20261207T033721Z.log",
+ "outcome": "passed",
+ "pin": "46dc6fdd578d4e371b2a5d8a1cbd38a919bbfc95",
+ "recipe": "bench-rle1-output-origin",
+ "schema": 1,
+ "started_at": "2026-12-07T03:37:28Z"
+}
