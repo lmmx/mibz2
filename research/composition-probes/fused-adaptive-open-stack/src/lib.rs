@@ -851,6 +851,49 @@ mod tests {
         }
     }
 
+    /// Independent B5 review, 7 Dec (REVIEW-2026-12-07.md; flag
+    /// `frontier/flags/2026-12-07-pair-entry-oob-pointer.md`): two adjacent level-1 blocks
+    /// (all codes 2 bits), cut 23 bytes into the second block, just after its header. The
+    /// header parses, `advance_slice`'s `Reg::refill` pads past the cut (`refill_slow`), and
+    /// `drive_pair_chunk_u32_bmi2` then forms `data_base.add(b.r.pos)` with `pos` 157 > len 150.
+    /// The pointer is never dereferenced (the lane is in `check_overran` mode and the loop
+    /// breaks to solo), so native runs and AddressSanitizer pass, but out-of-bounds `add` is
+    /// undefined behaviour. Under Miri this test reports it until the entry is repaired:
+    /// `RUSTFLAGS='-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt' cargo +nightly miri
+    /// test --lib miri_pair_entry_after_header_cut`. Natively it checks shipped parity.
+    #[test]
+    fn miri_pair_entry_after_header_cut() {
+        const RUNA: u8 = 0;
+        const MTF1: u8 = 2;
+        const EOB: u8 = 3;
+        let mut blocks: Vec<Vec<u8>> = Vec::new();
+        for _ in 0..2 {
+            let mut b: Vec<u8> = (0..400).map(|i| if i % 3 == 0 { RUNA } else { MTF1 }).collect();
+            b.push(EOB);
+            blocks.push(b);
+        }
+        let refs: Vec<&[u8]> = blocks.iter().map(|b| b.as_slice()).collect();
+        let (full, starts) = craft_stream_lens(&refs, [2, 2, 2, 2]);
+        assert_eq!((full.len(), starts.as_slice()), (260, &[32u64, 1016][..]), "fixture drifted");
+        let bytes = full[..150].to_vec();
+        let want = mibz2::decode(&bytes).map_err(|e| e.kind);
+        let scfg = find_arm("M1_H2L_T12").unwrap();
+        let mut fw = FusedWorker::default();
+        let (mut oa, mut ob) = (Vec::new(), Vec::new());
+        let mut routes = RouteStats::default();
+        let (ra, rb) =
+            fw.decode_pair_blocks(&bytes, starts[0], 1, starts[1], 1, scfg, &mut oa, &mut ob, &mut routes);
+        // Crafted CRCs are deliberately wrong: the complete first block decodes to its CRC check.
+        assert!(matches!(ra.err(), Some(mibz2::ErrorKind::BlockCrc { .. })), "first block");
+        assert!(rb.is_err(), "second block is cut");
+        if !cfg!(miri) {
+            for &(arm_name, scfg) in REGISTERED_ARMS {
+                let got = decode_seq(&bytes, BlockEngine::Stack(scfg)).map(|(o, _)| o);
+                assert_eq!(want, got, "{arm_name}");
+            }
+        }
+    }
+
     /// Over-long (30-symbol) runs swept across the promoted direct path's chunk seams, so the
     /// run is carried into the next chunk's lead (`total_lead_syms` bound) at some offsets and
     /// split across bitmap words at others. Shipped refuses each with `RunTooLong`.
