@@ -23,6 +23,8 @@ const EXPECTED_HELDOUT_BLOCKS: usize = 116;
 const EXPECTED_SUM_N: u64 = 104_398_845;
 const EXPECTED_OCC: u64 = 2_832_044;
 const EXPECTED_V: u64 = 422_682;
+/// The routing receipt's cyclic occurrence count (`k_i`); see INVESTIGATION.md, deviation.
+const EXPECTED_K_I: u64 = 2_831_933;
 
 /// Every block in file order: `(L, orig_ptr, admitted)`. The admission test is
 /// `engine::load_admitted`'s, copied verbatim apart from keeping the non-admitted blocks.
@@ -68,8 +70,9 @@ fn load_all(path: &str) -> Vec<(Vec<u8>, u32, bool)> {
     out
 }
 
-/// The cyclic text of a BWT column `L` (a rotation; rotation does not change cyclic words).
-fn text_of(l: &[u8]) -> Vec<u8> {
+/// The cyclic text of a BWT column `L` (a rotation; rotation does not change cyclic words), and
+/// the position at which the decoded (linear) text starts: the row `orig_ptr`.
+fn text_of(l: &[u8], orig_ptr: u32) -> (Vec<u8>, usize) {
     let n = l.len();
     let mut counts = [0u32; 256];
     for &b in l {
@@ -95,12 +98,31 @@ fn text_of(l: &[u8]) -> Vec<u8> {
     }
     let mut text = vec![0u8; n];
     let mut row = 0u32;
-    for t in text.iter_mut() {
+    let mut start = usize::MAX;
+    for (pos, t) in text.iter_mut().enumerate() {
+        if row == orig_ptr {
+            start = pos;
+        }
         *t = f[row as usize];
         row = fl[row as usize];
     }
     assert_eq!(row, 0, "block is not single-cycle");
-    text
+    assert!(start < n, "orig_ptr row not on the cycle");
+    (text, start)
+}
+
+/// Linear words (continuity only): the decoded text from `start`, cut at every occurrence start
+/// of `w` and at both text ends. Returns `(start, len)` into `t ++ t`.
+fn linear_words(t: &[u8], start: usize, w: u32) -> Vec<(usize, usize)> {
+    let n = t.len();
+    let mut cuts: Vec<usize> = (0..n).filter(|&k| gram(t, (start + k) % n) == w).collect();
+    if cuts.first() != Some(&0) {
+        cuts.insert(0, 0);
+    }
+    cuts.push(n);
+    cuts.windows(2)
+        .map(|c| (start + c[0], c[1] - c[0]))
+        .collect()
 }
 
 fn gram(t: &[u8], p: usize) -> u32 {
@@ -172,6 +194,11 @@ struct Row {
     prev4: Cov,
     control: Cov,
     control_block: usize,
+    lin_occ: u64,
+    lin_v: u64,
+    lin_v_bytes: u64,
+    lin_prev_bytes: u64,
+    lin_control_bytes: u64,
 }
 
 fn coverage(target: &HashMap<&[u8], u64>, refs: &[&HashSet<Vec<u8>>]) -> Cov {
@@ -188,9 +215,9 @@ fn coverage(target: &HashMap<&[u8], u64>, refs: &[&HashSet<Vec<u8>>]) -> Cov {
     c
 }
 
-fn process(texts: &[Vec<u8>], i: usize) -> Row {
+fn process(texts: &[(Vec<u8>, usize)], i: usize) -> Row {
     let nb = texts.len();
-    let t = &texts[i];
+    let t = &texts[i].0;
     let w = top3(t);
     let t2 = doubled(t);
     let ws = words(t, w);
@@ -214,7 +241,7 @@ fn process(texts: &[Vec<u8>], i: usize) -> Row {
         }
     }
     let ref_dict = |j: usize| {
-        let r = &texts[j];
+        let r = &texts[j].0;
         let r2 = doubled(r);
         dict(&r2, &words(r, w))
     };
@@ -227,7 +254,17 @@ fn process(texts: &[Vec<u8>], i: usize) -> Row {
     let all: Vec<&HashSet<Vec<u8>>> = prevs.iter().collect();
     row.prev4 = coverage(&target, &all);
     row.control_block = (i + nb / 2) % nb;
-    row.control = coverage(&target, &[&ref_dict(row.control_block)]);
+    let control = ref_dict(row.control_block);
+    row.control = coverage(&target, &[&control]);
+    let mut lin: HashMap<&[u8], u64> = HashMap::new();
+    for (q, l) in linear_words(t, texts[i].1, w) {
+        row.lin_occ += 1;
+        *lin.entry(&t2[q..q + l]).or_insert(0) += 1;
+    }
+    row.lin_v = lin.len() as u64;
+    row.lin_v_bytes = lin.keys().map(|v| v.len() as u64).sum();
+    row.lin_prev_bytes = coverage(&lin, &[&prevs[0]]).bytes;
+    row.lin_control_bytes = coverage(&lin, &[&control]).bytes;
     row
 }
 
@@ -261,7 +298,7 @@ fn main() {
         admitted.len(),
         targets.len()
     );
-    let texts: Vec<Vec<u8>> = blocks.iter().map(|b| text_of(&b.0)).collect();
+    let texts: Vec<(Vec<u8>, usize)> = blocks.iter().map(|b| text_of(&b.0, b.1)).collect();
     drop(blocks);
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
     let next = std::sync::atomic::AtomicUsize::new(0);
@@ -286,6 +323,7 @@ fn main() {
         .collect();
     let sum = |f: &dyn Fn(&Row) -> u64| rows.iter().map(f).sum::<u64>();
     let (sn, so, sv) = (sum(&|r| r.n), sum(&|r| r.occ), sum(&|r| r.v));
+    let (lo, lv) = (sum(&|r| r.lin_occ), sum(&|r| r.lin_v));
     let mut s = String::new();
     let _ = writeln!(
         s,
@@ -295,8 +333,9 @@ fn main() {
         rows.len()
     );
     let _ = writeln!(s, "E0 sum n {sn} (expected {EXPECTED_SUM_N})");
-    let _ = writeln!(s, "continuity occurrences {so} (expected {EXPECTED_OCC}) distinct words {sv} (expected {EXPECTED_V})");
-    let gate = sn == EXPECTED_SUM_N && so == EXPECTED_OCC && sv == EXPECTED_V;
+    let _ = writeln!(s, "continuity cyclic occurrences {so} (expected k_i {EXPECTED_K_I}); cyclic distinct words {sv}");
+    let _ = writeln!(s, "continuity linear occurrences {lo} (expected {EXPECTED_OCC}) distinct words {lv} (expected {EXPECTED_V})");
+    let gate = sn == EXPECTED_SUM_N && so == EXPECTED_K_I && lo == EXPECTED_OCC && lv == EXPECTED_V;
     let _ = writeln!(s, "gate E: {}", if gate { "PASS" } else { "FAIL" });
     let mut tsv = String::from(
         "block\tn\tw\tocc\tV\tV_bytes\tU1_words\tU1_bytes\tprev_bytes\tprev_occ\tprev_u1\tprev4_bytes\tprev4_occ\tprev4_u1\tcontrol_block\tcontrol_bytes\tcontrol_occ\tcontrol_u1\n",
@@ -360,6 +399,13 @@ fn main() {
         let cb = |f: &dyn Fn(&Row) -> u64| rows.iter().map(f).sum::<u64>() as f64 / vb;
         let p = cb(&|r| r.prev.bytes);
         let c = cb(&|r| r.control.bytes);
+        let lvb = sum(&|r| r.lin_v_bytes) as f64;
+        let _ = writeln!(
+            s,
+            "linear (reported only): cov_bytes prev {:.4} control {:.4}",
+            sum(&|r| r.lin_prev_bytes) as f64 / lvb,
+            sum(&|r| r.lin_control_bytes) as f64 / lvb
+        );
         let material = p >= 0.25 && p - c >= 0.10;
         let _ = writeln!(
             s,
@@ -370,4 +416,44 @@ fn main() {
     }
     std::fs::write(out_dir.join("summary.txt"), &s).unwrap();
     print!("{s}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cyclic_and_linear_words() {
+        let t = b"abXabYYab".to_vec();
+        let w = (u32::from(b'a') << 16) | (u32::from(b'b') << 8) | u32::from(b'X');
+        assert_eq!(
+            top3(&t),
+            (u32::from(b'X') << 16) | (u32::from(b'a') << 8) | u32::from(b'b')
+        );
+        let ab = (u32::from(b'a') << 16) | (u32::from(b'b') << 8);
+        let t2 = doubled(&t);
+        let spell = |ws: Vec<(usize, usize)>| -> Vec<Vec<u8>> {
+            ws.into_iter().map(|(q, l)| t2[q..q + l].to_vec()).collect()
+        };
+        // 3-gram "abX" occurs once: the whole cycle is one word.
+        assert_eq!(spell(words(&t, w)), vec![b"abXabYYab".to_vec()]);
+        // "ab?" grams: use "abY" (once) and check the linear split at start 1.
+        let aby = ab | u32::from(b'Y');
+        assert_eq!(spell(words(&t, aby)), vec![b"abYYababX".to_vec()]);
+        assert_eq!(
+            spell(linear_words(&t, 1, aby)),
+            vec![b"bX".to_vec(), b"abYYaba".to_vec()]
+        );
+        // Linear start on an occurrence: no head piece.
+        assert_eq!(spell(linear_words(&t, 3, aby)), vec![b"abYYababX".to_vec()]);
+    }
+
+    #[test]
+    fn text_of_inverts_a_bwt() {
+        // BWT of "banana" rotations sorted: abanan, anaban, ananab, banana, nabana, nanaba.
+        let l = b"nnbaaa".to_vec();
+        let (t, start) = text_of(&l, 3);
+        let lin: Vec<u8> = (0..t.len()).map(|k| t[(start + k) % t.len()]).collect();
+        assert_eq!(lin, b"banana".to_vec());
+    }
 }
