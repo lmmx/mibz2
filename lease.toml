@@ -11,4 +11,4 @@ question = "Lead 6a: in the copy-free crossing setting (S,C ideal, codes+order s
 draws_on = ["decoder-composition--oracle-crossing-composition@0053f216b427a1a964d982296bab33a68b71f0fc"]
 checkpoint = "research/mtf-rle2-handoff-split"
 base = "23e35c777b711760eeffa6693eb7cd2b00096eee"
-released = false
+released = true
