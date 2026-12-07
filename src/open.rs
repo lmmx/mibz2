@@ -277,6 +277,159 @@ impl Default for First {
     }
 }
 
+struct StripState<'a> {
+    edges: &'a mut Vec<u32>,
+    ns: usize,
+    cap_strips: usize,
+    thick: [u32; 256],
+    thick_rows: [u32; 256],
+    mark: u32,
+    mark_byte: u8,
+    merged: usize,
+}
+
+impl StripState<'_> {
+    #[cold]
+    #[inline(never)]
+    fn grow_edges(&mut self, at: usize) {
+        let need = (at + 3)
+            .max(2 * self.edges.len())
+            .max(1024)
+            .min(self.cap_strips.saturating_mul(3));
+        self.edges.reserve_exact(need - self.edges.len());
+        self.edges.resize(need, 0);
+    }
+
+    #[inline(always)]
+    fn push_strip(&mut self, c: u8, x: u32, w: u32, thin_a: u32) {
+        let a = usize::from(c);
+        if self.ns < self.cap_strips {
+            let at = 3 * self.ns;
+            if self.edges.len() < at + 3 {
+                self.grow_edges(at);
+            }
+            self.edges[at..at + 3].copy_from_slice(&[
+                x,
+                thin_a + self.thick_rows[a],
+                (w << 8) | u32::from(c),
+            ]);
+        }
+        self.ns += 1;
+        self.thick[a] += 1;
+        self.thick_rows[a] += w;
+    }
+}
+
+/// Outlined thick-run handler (`w > LIMIT`, ~5% of runs): merges any `CAP = 127` continuation
+/// records of the same byte, appends the strip (splitting around `p` if present), and returns
+/// updated `(i, m, pos)` so the hot thin-run loop keeps zero thick-path state live in registers.
+///
+/// Always checks `p` rather than inheriting `NO_MARK`, because merging `127`-records can extend
+/// past the current `BATCH` end `end_i` and reach `p`.
+#[cold]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn take_thick(
+    records: &[u16],
+    mut i: usize,
+    rec: u16,
+    mut width: u32,
+    a: usize,
+    p: u32,
+    out: &mut [u8],
+    slots: &mut [outq::Slot8; 256],
+    meta: &mut outq::OutQMeta<'_, { outq::CHUNK }, { outq::STRIDE }>,
+    st: &mut StripState<'_>,
+    mut m: u32,
+    pos: u32,
+) -> (usize, u32, u32) {
+    if width == 127 {
+        let c_hi = rec & 0xFF00;
+        while i < records.len() && (records[i] & 0xFF00) == c_hi {
+            width += u32::from(records[i] & 0xFF);
+            i += 1;
+            st.merged += 1;
+        }
+    }
+    let thin_a = meta.thin_of(slots, a);
+    if p.wrapping_sub(pos) >= width {
+        st.push_strip(a as u8, pos, width, thin_a);
+    } else {
+        let end = pos + width;
+        if pos < p {
+            st.push_strip(a as u8, pos, p - pos, thin_a);
+        }
+        st.mark = m;
+        st.mark_byte = a as u8;
+        meta.push_slow(out, slots, a, m, 1);
+        m += 1;
+        if p + 1 < end {
+            let thin_a2 = meta.thin_of(slots, a);
+            st.push_strip(a as u8, p + 1, end - p - 1, thin_a2);
+        }
+    }
+    (i, m, pos + width)
+}
+
+/// Whether no two adjacent records share a byte unless the first has width 127, the `CAP` at
+/// which `runs::front` splits a long run: the precondition of `construct_first_slot8`, whose thin
+/// records never merge with their successors (`take_thick` merges only after a 127). Every
+/// block whose `seq_to_unseq` entries reached by its symbols are distinct satisfies it; any
+/// other record list (a malformed or synthetic block) takes the generic first pass. One
+/// branch-free pass over the records, which the first pass reads next.
+fn records_injective(records: &[u16]) -> bool {
+    let mut bad = false;
+    for (&a, &b) in records.iter().zip(&records[records.len().min(1)..]) {
+        bad |= ((a ^ b) < 0x100) & ((a & 0xFF) != 127);
+    }
+    !bad
+}
+
+/// Zero-spill safe-Rust hot loop over one batch of injective run records (`w <= LIMIT` never merges).
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn process_chunk_slot8<const NO_MARK: bool, const NO_EPOCH: bool>(
+    records: &[u16],
+    mut i: usize,
+    end_i: usize,
+    p: u32,
+    out: &mut [u8],
+    slots: &mut [outq::Slot8; 256],
+    meta: &mut outq::OutQMeta<'_, { outq::CHUNK }, { outq::STRIDE }>,
+    st: &mut StripState<'_>,
+    mut m: u32,
+    mut pos: u32,
+) -> (usize, u32, u32) {
+    let slice = &records[..end_i.min(records.len())];
+    while i < slice.len() {
+        let rec = slice[i];
+        let w = u32::from(rec & 0xFF);
+        let a = usize::from(rec >> 8);
+        i += 1;
+        if w <= LIMIT {
+            if !NO_MARK && p.wrapping_sub(pos) < w {
+                st.mark = m + (p - pos);
+                st.mark_byte = a as u8;
+            }
+            let s = slots[a];
+            let next_cur = s.cur + (w << 1);
+            let epoch_ok = NO_EPOCH || ((m & (outq::EPOCH - 1)) + w < outq::EPOCH);
+            if next_cur <= s.end && epoch_ok {
+                let cur = s.cur as usize;
+                outq::write_iota16(&mut out[cur..cur + 32], m as u16);
+                slots[a].cur = next_cur;
+            } else {
+                meta.push_slow(out, slots, a, m, w);
+            }
+            m += w;
+            pos += w;
+        } else {
+            (i, m, pos) = take_thick(records, i, rec, w, a, p, out, slots, meta, st, m, pos);
+        }
+    }
+    (i, m, pos)
+}
+
 fn starts(counts: [u32; 256]) -> [u32; 256] {
     let mut total = 0;
     counts.map(|w| {
@@ -374,16 +527,18 @@ impl Kernel {
         limit: u32,
         out: &mut Vec<u8>,
     ) -> (Counts, u32, u32) {
-        self.construct_capped::<INDUCE, QUEUE>(records, n, p, limit, Cap::NONE, out)
+        self.construct_capped::<INDUCE, QUEUE>(records, false, n, p, limit, Cap::NONE, out)
             .expect("no cap")
     }
 
     /// `construct`, or `None` once the first pass finds the block past `cap` (its retained
     /// rows or its thick strips): nothing after the first pass is done, and `out` holds
     /// nothing of the block's
+    #[allow(clippy::too_many_arguments)]
     fn construct_capped<const INDUCE: bool, const QUEUE: bool>(
         &mut self,
         records: &[u16],
+        injective: bool,
         n: u32,
         p: u32,
         limit: u32,
@@ -392,22 +547,99 @@ impl Kernel {
     ) -> Option<(Counts, u32, u32)> {
         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
         out.resize(n as usize + INLINE, 0);
-        let mut pass = self.begin(&mut out[..], cap.m, cap.strips);
-        maximal(records, |c, pos, width| {
-            pass.take::<QUEUE>(c, pos, width, p, limit)
-        });
-        let ns = pass.ns;
-        let (f, heads, over) = (pass.f, pass.queues.heads(), pass.queues.over());
-        #[cfg(test)]
-        {
-            self.spill.taken = pass.queues.chunks();
-        }
+        let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
+            self.construct_first_slot8(records, p, cap, &mut out[..])
+        } else {
+            let mut pass = self.begin(&mut out[..], cap.m, cap.strips);
+            maximal(records, |c, pos, width| {
+                pass.take::<QUEUE>(c, pos, width, p, limit)
+            });
+            let ns = pass.ns;
+            let (f, heads, over) = (pass.f, pass.queues.heads(), pass.queues.over());
+            #[cfg(test)]
+            {
+                self.spill.taken = pass.queues.chunks();
+            }
+            (f, ns, heads, over)
+        };
         if over || f.m > cap.m || ns > cap.strips {
             return None;
         }
         #[cfg(feature = "trace")]
         crate::trace::mark(crate::trace::Kind::OpenPass1End, crate::trace::NONE);
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, &out[..], &heads))
+    }
+
+    /// Fast 100% safe first pass for injective `Runs` (`limit == LIMIT`, `QUEUE == true`):
+    /// packed 8-byte `Slot8 { cur, end }`, split-borrowed `OutQMeta` with lazy `thin[a]`
+    /// derivation (zero per-thin-run `thin[a] += w` RMW), 256-record batch-hoisted `NO_MARK`
+    /// and `NO_EPOCH` checks, and outlined `#[cold] take_thick` for zero spills in the hot loop.
+    #[inline(never)]
+    fn construct_first_slot8(
+        &mut self,
+        records: &[u16],
+        p: u32,
+        cap: Cap,
+        out: &mut [u8],
+    ) -> (First, usize, outq::Heads, bool) {
+        const BATCH: usize = 256;
+        let mut slots = [outq::Slot8::default(); 256];
+        let mut meta = outq::OutQMeta::<{ outq::CHUNK }, { outq::STRIDE }>::new(
+            out.len(),
+            &mut self.spill,
+            cap.m,
+        );
+        let mut st = StripState {
+            edges: &mut self.edges,
+            ns: 0,
+            cap_strips: cap.strips,
+            thick: [0; 256],
+            thick_rows: [0; 256],
+            mark: 0,
+            mark_byte: 0,
+            merged: 0,
+        };
+        let (mut i, mut m, mut pos) = (0usize, 0u32, 0u32);
+        let total_recs = records.len();
+        while i < total_recs {
+            let end_i = (i + BATCH).min(total_recs);
+            let chunk_recs = (end_i - i) as u32;
+            let no_mark = pos > p || (p - pos) >= chunk_recs * 127;
+            let no_epoch = (m & (outq::EPOCH - 1)) + chunk_recs * LIMIT < outq::EPOCH;
+            (i, m, pos) = match (no_mark, no_epoch) {
+                (true, true) => process_chunk_slot8::<true, true>(
+                    records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                ),
+                (true, false) => process_chunk_slot8::<true, false>(
+                    records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                ),
+                (false, true) => process_chunk_slot8::<false, true>(
+                    records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                ),
+                (false, false) => process_chunk_slot8::<false, false>(
+                    records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                ),
+            };
+        }
+        let thin = meta.all_thin(&slots);
+        let heads = meta.heads();
+        let over = meta.over();
+        #[cfg(test)]
+        let taken = meta.chunks();
+        #[cfg(test)]
+        {
+            self.spill.taken = taken;
+        }
+        let f = First {
+            thick_rows: st.thick_rows,
+            thin,
+            thick: st.thick,
+            m,
+            mark: st.mark,
+            mark_byte: st.mark_byte,
+            runs: total_recs - st.merged,
+        };
+        (f, st.ns, heads, over)
     }
 
     /// The construction after its first pass `f` (`records` read again only without `QUEUE`;
@@ -669,9 +901,24 @@ impl Kernel {
     }
 
     /// `run`, or `None` (and `out` left to the caller) if the block is past `cap`
+    #[cfg(test)]
     pub(crate) fn try_run<const INDUCE: bool, const QUEUE: bool>(
         &mut self,
         records: &[u16],
+        n: usize,
+        p: u32,
+        limit: u32,
+        cap: Cap,
+        out: &mut Vec<u8>,
+    ) -> Option<Counts> {
+        self.try_run_with::<INDUCE, QUEUE>(records, false, n, p, limit, cap, out)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_run_with<const INDUCE: bool, const QUEUE: bool>(
+        &mut self,
+        records: &[u16],
+        injective: bool,
         n: usize,
         p: u32,
         limit: u32,
@@ -746,8 +993,9 @@ impl Kernel {
                 }
             }
         }
-        let (stats, mark, bits) =
-            self.construct_and_record::<INDUCE, QUEUE>(records, n as u32, p, limit, cap, out)?;
+        let (stats, mark, bits) = self.construct_and_record::<INDUCE, QUEUE>(
+            records, injective, n as u32, p, limit, cap, out,
+        )?;
         self.walk(n, stats.retained, mark, bits, out);
         Some(stats)
     }
@@ -756,9 +1004,11 @@ impl Kernel {
     /// construction and records Open's built structures (with the 256 literal slots
     /// pre-populated) in `Mode::Record`.
     #[inline(always)]
+    #[allow(clippy::too_many_arguments)]
     fn construct_and_record<const INDUCE: bool, const QUEUE: bool>(
         &mut self,
         records: &[u16],
+        injective: bool,
         n: u32,
         p: u32,
         limit: u32,
@@ -769,7 +1019,7 @@ impl Kernel {
         crate::ideal::construction::count_constructed();
         #[cfg(feature = "ideal-construction")]
         let t_construct = std::time::Instant::now();
-        let res = self.construct_capped::<INDUCE, QUEUE>(records, n, p, limit, cap, out);
+        let res = self.construct_capped::<INDUCE, QUEUE>(records, injective, n, p, limit, cap, out);
         #[cfg(feature = "ideal-construction")]
         crate::ideal::construction::record_construct(
             res.is_some(),
@@ -1386,7 +1636,15 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                 }
                 return self.fallback.invert_runs(r, n, p, out, k);
             }
-            let ran = self.open.try_run::<true, true>(recs, n, p, LIMIT, cap, out);
+            let ran = self.open.try_run_with::<true, true>(
+                recs,
+                records_injective(recs),
+                n,
+                p,
+                LIMIT,
+                cap,
+                out,
+            );
             #[cfg(feature = "census")]
             if let Some(c) = &ran {
                 crate::census::record(r.records(), n, p, LIMIT, c);
