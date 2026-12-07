@@ -23,7 +23,7 @@ stop_test = """
 Frozen before implementation. Fixtures in tests/test_frontier.py, each against take_review: (1) master card needs_louis set, head card any, flag given: refuses; (2) master empty, head sets needs_louis, no flag: refuses, and the message names `--post-merge-owner-step` and says master is the owner channel; (3) master empty, head sets needs_louis, flag: acquires integration and the lease records `post_merge_owner_step = true`; (4) master empty, head empty, flag given: acquires as before with no acknowledgement recorded; (5) every existing take-review test passes unchanged. `frontier.py check` clean. Because this changes gate enforcement, an instance other than the implementer reviews the exact head before merge.
 """
 done_when = """
-Merged at a green exact head after independent review; a delta records the change and the route it opens for #2482; incident 2026-12-06T152942Z-6421ae has a review receipt naming this claim.
+Merged at a green exact head after independent review; a delta records the change and the route it opens for #2482 and names incident 2026-12-06T152942Z-6421ae (already reviewed as tracked).
 """
 premises = ["frontier/tools/frontier.py", "frontier/incidents/README.md"]
 links = ["https://github.com/lmmx/mibz2/pull/2482"]
