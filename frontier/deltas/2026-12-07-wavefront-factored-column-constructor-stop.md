@@ -19,7 +19,7 @@ evidence: #2576 at ready pin f5678994e2b7a242998029934d5fd0af3d1e7250; queue #26
 - The ready tag was moved by `run-signal.yml`.
 - Added to the investigation: the harness repair, §8–§9 of `INVESTIGATION.md` and the raw i9 data with digests.
 - Added to the frontier: the constructor receipt and a dead-ends row.
-- The queue row is removed. The readback continuation is closed.
+- The readback continuation is closed. The dead-ends row and the queue-row removal land in a follow-up records PR, to avoid append races on those shared files.
 
 **What's next:** nothing on this route. A successor would need a constructor that avoids the roughly 24M spelling `LF` steps, not cheaper rank lookups. Popcount-free rank alone cannot reach Open.
 

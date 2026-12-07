@@ -251,5 +251,5 @@ does not enter G1/G2 or the verdict, which remain on `wf1` as registered.
   table) would remove the baseline penalty. It cannot reach G2 on its own. A successor would
   need to remove spelling, about 24M LF steps, not make it cheaper.
 
-The raw i9 files are in `data/i9/`, with digests in `data/i9.SHA256SUMS`. The queue row is
-removed in this PR.
+The raw i9 files are in `data/i9/`, with digests in `data/i9.SHA256SUMS`. The queue row and the
+dead-ends row land in a follow-up records PR.
