@@ -323,6 +323,19 @@ def _other_pr(card, number):
     return pr if type(pr) is int and pr > 0 and pr != number else None
 
 
+def _terminal_other_pr(lease, number, card):
+    """The different PR a released, terminally merged reservation closed, when the exact-head
+    `card` names `number` itself; else None (mirrors frontier.py)."""
+    if not isinstance(lease, dict) or lease.get("released") is not True:
+        return None
+    pr = lease.get("pr")
+    if type(pr) is not int or pr < 1 or pr == number or not _pin(lease.get("terminal")):
+        return None
+    if not isinstance(card, dict) or type(card.get("pr")) is not int or card.get("pr") != number:
+        return None
+    return pr
+
+
 def _inherited_open_pr(card, trunk, other_pr):
     """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
     return (
@@ -410,6 +423,18 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     # Finished consolidation leases do not bind an implementation PR (mirrors frontier.py).
     if lease is not None and lease.get("purpose") == "consolidation" and not live(lease):
         lease = None
+    # A released reservation terminally merged for a different PR does not bind a follow-up
+    # PR whose exact head names itself (mirrors frontier.py `_terminal_other_pr`).
+    finished = _terminal_other_pr(lease, number, card)
+    if finished is not None:
+        known_merged = OBSERVED_MERGED_PRS if merged_prs is None else merged_prs
+        merged_state = known_merged.get(finished)
+        if merged_state is True:
+            lease = None
+        elif merged_state is None:
+            return Action(key, "unknown", reason=(
+                f"PR #{number} follows terminal PR #{finished}, whose merge state is unknown; "
+                "cannot advertise take-review"))
     if lease is not None and lease.get("_malformed"):
         return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
     # take-review reads a live producer's handoff from the head card, not master's.
@@ -736,6 +761,9 @@ def observe(*, limit=12, queue_state=None, f=None):
         card = head_card(f, head, cid)
         OBSERVED_HEAD_CARDS[(number, head)] = card
         other_pr = _other_pr(card, number) if not head_declares(card, number) else None
+        finished = _terminal_other_pr(lease, number, card)
+        if finished is not None and finished not in OBSERVED_MERGED_PRS:
+            OBSERVED_MERGED_PRS[finished] = pr_merged(f, finished)
         if other_pr is not None and other_pr not in OBSERVED_MERGED_PRS and hasattr(f, "_trunk_item"):
             trunk = f._trunk_item(cid)
             if _inherited_open_pr(card, trunk, other_pr):
