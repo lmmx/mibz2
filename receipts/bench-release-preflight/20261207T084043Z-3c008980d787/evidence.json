@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-preflight/20261207T084043Z-3c008980d787",
+ "bundle": "release-preflight/20261207T084048Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "22360deb8913b64b75a18675a635d2a23faffe02",
+ "head": "3c008980d787ab5a47ba597a49fbbc01c1a3f94f",
+ "outcome": "VALID FAIL: primary wall regression on text @ 4T: 1.0373 [1.0133, 1.0619] (lo95 > 1.0)",
+ "repo": "lmmx/mibz2",
+ "run": "release-preflight/20261207T084048Z",
+ "schema": 1,
+ "sha256": "47aa0e62d96357fd18b667af6f414349f30636205d5808d9d99a4dd94e4aeb94",
+ "size": 8152004
+}
