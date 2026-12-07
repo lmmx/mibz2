@@ -387,14 +387,23 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
     if "SCa" in info and "SCb" in info:
         reading = "either supplied quantity alone suffices"
     elif "SCa" in info:
-        reading = "supplied code order suffices; spans alone do not"
+        reading = "supplied codes and segment order suffice; spans alone do not"
     elif "SCb" in info:
-        reading = "supplied destination spans suffice; code order alone does not"
+        reading = "supplied destination spans suffice; codes and segment order do not"
     elif "SCab" in info:
         reading = "only both together suffice"
     else:
         reading = "no supplied quantity crosses under ideal scanning and construction"
     summary["reading"] = reading
+    # Owner labelling (6 December, before timing): SCa recovers the segment order from the
+    # precomputed offsets, so it is given the code IDs and the segment order; code IDs alone
+    # are not tested.
+    summary["labels"] = {
+        "SCa": "codes and segment order (code IDs alone not tested)",
+        "SCb": "destination spans",
+        "SCab": "codes, segment order and destination spans",
+        "SCM": "ideal MTF/RLE2 (competing explanation)",
+    }
     summary["competing_explanation"] = (
         "ideal MTF/RLE2 also crosses"
         if verdicts["SCM"] == "CROSSES"

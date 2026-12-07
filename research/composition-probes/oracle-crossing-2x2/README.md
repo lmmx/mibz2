@@ -17,7 +17,7 @@ Holding scanning and construction ideal on the shipped anchors, cross two suppli
 |---|---|
 | `SC` | nothing: the shipped `lanes::walk` (the unchanged joint arm; **control**) |
 | `SCv` | nothing: the probe's own copy of the shipped walk (**vendoring control**) |
-| `SCa` | (a) each segment's code IDs in traversal order |
+| `SCa` | (a) each segment's code IDs in traversal order **and the segment order** (relabelled before timing: the arm recovers the cycle's segment order from the precomputed offsets; code IDs alone are not tested) |
 | `SCb` | (b) each segment's exact final pre-RLE1 destination span |
 | `SCab` | (c) both |
 | `SCM` | nothing, with ideal MTF/RLE2 on top of ideal S and C (**competing explanation**) |
@@ -150,3 +150,40 @@ The probe's `Cargo.lock` pins the root crate's version; refresh it at the ready 
 version moved (as for `research/ideal-screen`).
 Tests: `cargo test --release --lib --features ideal-crossing crossing` and
 `python3 -m pytest research/composition-probes/oracle-crossing-2x2/test_physical.py`.
+
+## Readback (attempt `20261206T231241Z-8133626c253d`)
+
+i9-10900K at pin `8133626c`, 12 complete rounds in 257 s (no cap), bundle
+`oracle-crossing-2x2/run-20261206T231245Z.tar.gz` on `evidence` (commit `1cac106f`, SHA-256
+`f670248f…7b615`), scored `score-20261206T231241Z-8133626c253d.json`. **VALID**: libbzip2-identical
+output everywhere, 932/932 four-lane blocks supplied with no fallback, `SCv/SC` 1.0044 [0.991, 1.018],
+package temperatures 49.5–50.5 °C. `SC` 107.50 ms, 0.989× the receipt's 108.71 ms.
+
+| arm | median ms | ratio to SC [95%] | gap closed | summed walk ms | verdict |
+|---|--:|--:|--:|--:|---|
+| `SC` | 107.50 | 1 | 0 | 517.7 | control |
+| `SCv` | 107.05 | 1.004 [0.991, 1.018] | 0.02 | 514.8 | in band |
+| `SCa` codes and segment order | 96.12 | 0.897 [0.881, 0.915] | 0.48 | 389.9 | NOT-CROSSED |
+| `SCb` destination spans | 104.32 | 0.974 [0.962, 0.987] | 0.14 | 455.4 | NOT-CROSSED |
+| `SCab` both | 102.76 | 0.970 [0.895, 1.052] | 0.20 | 325.9 | NOT-CROSSED |
+| `SCM` ideal MTF/RLE2 | 89.21 | 0.846 [0.821, 0.871] | 0.77 | 539.1 | NOT-CROSSED |
+| `real-default` | 165.55 | 1.556 | — | — | context |
+
+**Reading (frozen rule):** no supplied quantity crosses 83.88 ms under ideal scanning and
+construction, and ideal MTF/RLE2 does not either. Code IDs alone were not tested.
+
+What the numbers add, as observations rather than verdicts:
+- The walk's dependent link loads are the larger walk-side lever: giving codes and segment order
+  removes about 128 ms of summed walk time (25%) and 11.4 ms of wall, about half the gap.
+- Removing the whole stitch (exact spans for free, no slabs, tails, permutation or shift) is
+  worth only 2.6% (2.8 ms); the zero-fill it pays is 0.6 ms of wall. This bounds what any paid
+  assembly removing the stitch (for instance M2 of `adaptive-limit-slab-stitch-open`) can buy
+  at this cell with S and C ideal, unless it also changes RLE1/CRC.
+- Both together are not additive: `SCab` has the least walk time (326 ms) but a worse and far
+  noisier wall than `SCa` (max 125.9 ms). Four lanes writing straight into four distant
+  regions of the block, in place of L1-resident slabs, appears to move cost downstream; this is
+  a hypothesis for the counters, not a measured mechanism.
+- Ideal MTF/RLE2 is the stronger single explanation (77% of the gap) but also falls short.
+  Naively adding the `SCa` and `SCM` savings gives 77.8 ms; whether they compose is the
+  smallest distinct next question (`SCM` + codes and segment order), and a crossing there
+  would still be an oracle result only.

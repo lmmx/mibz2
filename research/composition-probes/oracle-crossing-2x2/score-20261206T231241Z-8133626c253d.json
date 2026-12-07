@@ -1,0 +1,155 @@
+{
+  "outcome": "VALID: no supplied quantity crosses under ideal scanning and construction; ideal MTF/RLE2 does not cross; SCa NOT-CROSSED (96.12 ms), SCb NOT-CROSSED (104.32 ms), SCab NOT-CROSSED (102.76 ms), SCM NOT-CROSSED (89.21 ms); SC 107.50 ms",
+  "problems": [],
+  "summary": {
+    "threshold_s": 0.08388,
+    "workers": 8,
+    "arms": {
+      "SC": {
+        "median_wall_s": 0.107501677,
+        "min_wall_s": 0.105066585,
+        "max_wall_s": 0.108801168,
+        "rounds_at_or_below_threshold": 0,
+        "ratio_vs_SC": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "gap_closed": 0.0,
+        "median_cpu_s": 8.564882,
+        "median_maxrss_kib": 627224.0,
+        "median_replay_walk_ns": 517735323.5,
+        "median_replay_edge_copy_ns": 46493941.0,
+        "median_grown_bytes": 0.0,
+        "median_grow_ns": 0.0,
+        "store_bytes": 106320652,
+        "median_temp_c_before": 50.0
+      },
+      "SCv": {
+        "median_wall_s": 0.1070484675,
+        "min_wall_s": 0.105671253,
+        "max_wall_s": 0.111289964,
+        "rounds_at_or_below_threshold": 0,
+        "ratio_vs_SC": [
+          1.0044176994812815,
+          0.9908534189498147,
+          1.0181676681305039
+        ],
+        "gap_closed": 0.01918616955095989,
+        "median_cpu_s": 8.547200499999999,
+        "median_maxrss_kib": 625482.0,
+        "median_replay_walk_ns": 514770641.5,
+        "median_replay_edge_copy_ns": 46022068.0,
+        "median_grown_bytes": 0.0,
+        "median_grow_ns": 0.0,
+        "store_bytes": 106320652,
+        "median_temp_c_before": 50.0
+      },
+      "SCa": {
+        "median_wall_s": 0.09611847949999999,
+        "min_wall_s": 0.091124507,
+        "max_wall_s": 0.099958222,
+        "rounds_at_or_below_threshold": 0,
+        "ratio_vs_SC": [
+          0.8973206228126795,
+          0.8804793348764773,
+          0.9144840409433285
+        ],
+        "gap_closed": 0.48189624724781427,
+        "median_cpu_s": 8.3748855,
+        "median_maxrss_kib": 627000.0,
+        "median_replay_walk_ns": 389891825.5,
+        "median_replay_edge_copy_ns": 62845084.5,
+        "median_grown_bytes": 0.0,
+        "median_grow_ns": 0.0,
+        "store_bytes": 106320652,
+        "median_temp_c_before": 50.0
+      },
+      "SCb": {
+        "median_wall_s": 0.104323742,
+        "min_wall_s": 0.101798372,
+        "max_wall_s": 0.108540524,
+        "rounds_at_or_below_threshold": 0,
+        "ratio_vs_SC": [
+          0.9740028885003066,
+          0.9616140465149424,
+          0.9865513406809404
+        ],
+        "gap_closed": 0.13453469031855805,
+        "median_cpu_s": 8.48234,
+        "median_maxrss_kib": 627030.0,
+        "median_replay_walk_ns": 455449170.5,
+        "median_replay_edge_copy_ns": 47948705.0,
+        "median_grown_bytes": 15344024.0,
+        "median_grow_ns": 4659569.0,
+        "store_bytes": 106320652,
+        "median_temp_c_before": 49.5
+      },
+      "SCab": {
+        "median_wall_s": 0.10275590200000001,
+        "min_wall_s": 0.091066439,
+        "max_wall_s": 0.125877586,
+        "rounds_at_or_below_threshold": 0,
+        "ratio_vs_SC": [
+          0.9702048252194839,
+          0.8945804148412921,
+          1.0522222343154752
+        ],
+        "gap_closed": 0.2009076239591284,
+        "median_cpu_s": 8.365563,
+        "median_maxrss_kib": 628186.0,
+        "median_replay_walk_ns": 325938046.0,
+        "median_replay_edge_copy_ns": 77529730.5,
+        "median_grown_bytes": 17143351.0,
+        "median_grow_ns": 5247620.0,
+        "store_bytes": 106320652,
+        "median_temp_c_before": 50.5
+      },
+      "SCM": {
+        "median_wall_s": 0.089210086,
+        "min_wall_s": 0.084912859,
+        "max_wall_s": 0.09821307,
+        "rounds_at_or_below_threshold": 0,
+        "ratio_vs_SC": [
+          0.8458450774884293,
+          0.8212657788422599,
+          0.8711599990443822
+        ],
+        "gap_closed": 0.7743561560002706,
+        "median_cpu_s": 8.1634005,
+        "median_maxrss_kib": 621360.0,
+        "median_replay_walk_ns": 539149318.5,
+        "median_replay_edge_copy_ns": 47061079.0,
+        "median_grown_bytes": 0.0,
+        "median_grow_ns": 0.0,
+        "store_bytes": 106320652,
+        "median_temp_c_before": 50.5
+      },
+      "real-default": {
+        "median_wall_s": 0.165549605,
+        "min_wall_s": 0.162303901,
+        "max_wall_s": 0.177773522,
+        "rounds_at_or_below_threshold": 0,
+        "ratio_vs_SC": [
+          1.556048027721305,
+          1.5313553637349646,
+          1.5811388537993332
+        ],
+        "gap_closed": -2.457400801814366,
+        "median_cpu_s": 7.9414915,
+        "median_maxrss_kib": 130274.0,
+        "median_temp_c_before": 50.0
+      }
+    },
+    "verdicts": {
+      "SCa": "NOT-CROSSED",
+      "SCb": "NOT-CROSSED",
+      "SCab": "NOT-CROSSED",
+      "SCM": "NOT-CROSSED"
+    },
+    "reading": "no supplied quantity crosses under ideal scanning and construction",
+    "competing_explanation": "ideal MTF/RLE2 does not cross",
+    "control_vs_receipt": 0.9888848955937817,
+    "control_shift": false
+  }
+}
