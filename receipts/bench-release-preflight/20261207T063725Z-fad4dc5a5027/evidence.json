@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-preflight/20261207T063725Z-fad4dc5a5027",
+ "bundle": "release-preflight/20261207T063729Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "49bee7f0c676e77690ac88db7d2dea898a07899f",
+ "head": "fad4dc5a502772f5b7769812e6dcb4f7a0436919",
+ "outcome": "VALID PASS",
+ "repo": "lmmx/mibz2",
+ "run": "release-preflight/20261207T063729Z",
+ "schema": 1,
+ "sha256": "48dc828afb082beddd76c9d81b2396d9bc480cc0bed4cdb33f44d6309079cd5d",
+ "size": 8151750
+}
