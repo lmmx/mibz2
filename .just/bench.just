@@ -2334,3 +2334,9 @@ bench-derived-wavefront:
 # rule in research/synthesis/interval-cut-i9-consumer-replication/README.md.
 bench-interval-cut-i9:
     bash research/synthesis/interval-cut-i9-consumer-replication/physical.sh
+# Frozen i9 replication of the interval-cut emitter consumer screen
+# (grothendieckian-synthesis--interval-cut-consumer-i9): does the census-chosen residual table save
+# worker walk time over Open's own table at 10T unpinned on Wikidata x4; mechanism only, rule in
+# research/synthesis/interval-cut-consumer-i9/README.md.
+bench-interval-cut-consumer-i9:
+    bash research/synthesis/interval-cut-consumer-i9/physical.sh
