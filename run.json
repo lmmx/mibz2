@@ -5,11 +5,11 @@
   "custodian": "da3baff485f0ca44",
   "custody_deadline": "2026-12-07T05:11:54Z",
   "mode": "swarm",
-  "reason": "04:33Z check: peer working (lead 9: bundle verified, opening master readback PR). Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed. Deputy: lead 10 (owner-requested, deputy may launch) appeared 04:3xZ; not launched: owner's bound of three preference peers tonight already reached (6a, 6b, 9); lead 10 left independently takeable.",
+  "reason": "04:39Z check: peer finishing (lead 9 STOP merged #2698; retiring ready tag and releasing hold). Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed. Lead 10 not launched (bound of three reached).",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-07T03:11:54Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-07T04:32:54Z"
+  "updated_at": "2026-12-07T04:38:36Z"
 }
