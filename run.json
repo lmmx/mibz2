@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "b5eb64877c2ff206",
   "custody_deadline": "2026-12-08T01:43:00Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 1; shared preference: ideal-parts model renewal steps that need no i9 (sync research/ideal-screen lockfiles to 0.5.24, re-pin ready/bench-ideal-screen at current master). Not launched: this scheduled-routine session again exposes no native create_session (only list_environments/list_repos and get/list/archive/interrupt session); recurrence of incident 2026-12-07T233900Z-503b17, no substitute primitive used. Requested 1, started 0, refused 0; no custody. native archives=0; verified terminal retirements=0; outstanding custody=0. Launcher tries the ordinary solo take-one fallback within the preference.",
   "requested": 1,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-07T23:43:00Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-07T23:43:00Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-07T23:43:06Z"
 }
