@@ -10,4 +10,4 @@ programmes = ["permutation-constructor-golf"]
 question = "Carry #2576 (handoff 686ecf46): queue bench-wavefront-column at ready pin b10d680b, read back the i9 bundle, score with physical.py --score and record the frozen G1/G2 verdict (registration 94485428), receipt and dead-ends row."
 checkpoint = "research/wavefront-factored-column-constructor"
 base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
-released = false
+released = true
