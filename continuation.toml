@@ -1,0 +1,11 @@
+action = "merge"
+by = "claude-code"
+claim = "grothendieckian-synthesis--interval-cut-i9-consumer-replication"
+critical = false
+declared_at = 1796604407
+dep = "pr:2651@3324274449a077ce40c8aa9b14e5cc4d17beb92a"
+independent = false
+key = "grothendieckian-synthesis--interval-cut-i9-consumer-replication--merge"
+next = "merge #2651 under the merge gates, dispatch run-signal ready for bench-interval-cut-i9 at the merged master pin, add its queue row (expect=10m), then declare evidence:bench-interval-cut-i9@<pin>"
+priority = 2
+state = "waiting"
