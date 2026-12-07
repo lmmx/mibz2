@@ -5,11 +5,11 @@
   "custodian": "da3baff485f0ca44",
   "custody_deadline": "2026-12-07T04:21:00Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: decoder-composition lead 6b. 02:53Z check: peer idle, not terminal, own CI waits on #2683/#2684 (local Miri passed); unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed. Deputy: lead 6a tag unchanged at c82a03f2, queued; no new unheld owner-requested lead.",
+  "reason": "pref swarm, owner bound 1; shared preference: decoder-composition lead 6b. 02:59Z check: peer idle, not terminal, own CI waits on #2683/#2684; unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=1; next check armed. Deputy: lead 6a tag unchanged at c82a03f2, queued; no new unheld owner-requested lead.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-07T02:21:00Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-07T02:52:43Z"
+  "updated_at": "2026-12-07T02:58:45Z"
 }
