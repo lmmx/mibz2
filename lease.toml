@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Is #2616 (feature-gated ideal-construction substitute hook) correctly ledgered as experimental, so release-due stops reporting a false P1?"
 checkpoint = "claude/ledger-2616-research-row"
 base = "f842fa96a5f02583b28dd500013cac532378ccfd"
-released = false
+released = true
