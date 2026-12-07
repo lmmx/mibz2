@@ -1,0 +1,95 @@
+=== Route & 1T Dissection on wikidata.bz2 (11854933 bytes bz2) ===
+  #2391 C2_co16_k12           : 2709.71 ms | blocks=431 open_str=215 open_max=18 col_init=0 col_bail=0 col_chim=0
+  #2391 V2_a32_k12_inllong    : 1739.95 ms | blocks=431 open_str=215 open_max=18 col_init=0 col_bail=0 col_chim=0
+  #2391 V2_a32_k12_dual2inl   : 1812.40 ms | blocks=431 open_str=215 open_max=18 col_init=0 col_bail=0 col_chim=0
+  #2392 C1_fwd_v2b            : 2424.31 ms | blocks=431 open_dir=215 open_max=18 col_init=0 col_chim=198 col_rep=0 | eff_K=0.00
+  #2392 C2_fwd_col1rc         : 2766.75 ms | blocks=431 open_dir=215 open_max=18 col_init=0 col_chim=198 col_rep=0 | eff_K=4.78
+  #2392 C3_fwd_dmtf_col1rc    : 2213.64 ms | blocks=431 open_dir=233 open_max=0 col_init=0 col_chim=0 col_rep=198 | eff_K=6.65
+  #2392 V0_lf_v2_backra       : 2696.16 ms | blocks=431 open_dir=0 open_max=233 col_init=0 col_chim=198 col_rep=0 | eff_K=0.00
+  #2392 V1_lf_dmtf_backra     : 2843.02 ms | blocks=431 open_dir=230 open_max=0 col_init=0 col_chim=201 col_rep=0 | eff_K=0.00
+  #2392 V4_lf_dmtf_co_k12_s32 : 2658.48 ms | blocks=431 open_dir=230 open_max=0 col_init=0 col_chim=201 col_rep=0 | eff_K=6.68
+
+=== Deep OpenLF Block Anatomy on wikidata.bz2 ===
+  blocks: total=431 open=230 (53.4%) col_init=0 col_chim_chunk=3 col_chim_final=198
+  open_geometry: rows=206997901 m=26021199 (m/n=0.126) ns=748078 (avg_ns=3253) wide_blocks=0
+  thin_runs: total=14063968 | w=1: 10601009 (75.4%) | w=2..4: 2424226 (17.2%) | w=5..8: 516648 (3.7%) | w=9..16: 522085 (3.7%) | w>4_total: 7.4% (9337757 rows = 35.9% of m)
+  wire_cross_rv: 771658 calls (5.49% of thin_runs, 3355/open_block)
+  words/tape: dict_words=243504 dict_long=63586 (26.1%) | tape_codes=26021199 tape_long=1679714 (6.5%) | dual_fast=89.1%
+  stage_wall_ms: open_scan=884.61 open_finish=1565.20 | col_init_scan=0.00 col_init_seg=0.00 | col_chim_scan=22.80 col_chim_recon=0.17 col_chim_seg=54.60
+
+=== Route & 1T Dissection on text.bz2 (2378190 bytes bz2) ===
+  #2391 C2_co16_k12           :  599.15 ms | blocks=15 open_str=0 open_max=0 col_init=0 col_bail=14 col_chim=1
+  #2391 V2_a32_k12_inllong    :  547.05 ms | blocks=15 open_str=0 open_max=0 col_init=0 col_bail=14 col_chim=1
+  #2391 V2_a32_k12_dual2inl   :  607.36 ms | blocks=15 open_str=0 open_max=0 col_init=0 col_bail=14 col_chim=1
+  #2392 C1_fwd_v2b            :  519.33 ms | blocks=15 open_dir=0 open_max=0 col_init=0 col_chim=14 col_rep=1 | eff_K=0.00
+  #2392 C2_fwd_col1rc         :  538.31 ms | blocks=15 open_dir=0 open_max=0 col_init=0 col_chim=14 col_rep=1 | eff_K=0.00
+  #2392 C3_fwd_dmtf_col1rc    :  498.32 ms | blocks=15 open_dir=0 open_max=0 col_init=14 col_chim=0 col_rep=1 | eff_K=0.00
+  #2392 V0_lf_v2_backra       :  528.61 ms | blocks=15 open_dir=0 open_max=0 col_init=0 col_chim=15 col_rep=0 | eff_K=0.00
+  #2392 V1_lf_dmtf_backra     :  472.74 ms | blocks=15 open_dir=0 open_max=0 col_init=14 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 V4_lf_dmtf_co_k12_s32 :  508.51 ms | blocks=15 open_dir=0 open_max=0 col_init=14 col_chim=1 col_rep=0 | eff_K=0.00
+
+=== Deep OpenLF Block Anatomy on text.bz2 ===
+  blocks: total=15 open=0 (0.0%) col_init=14 col_chim_chunk=1 col_chim_final=0
+  open_geometry: rows=0 m=0 (m/n=0.000) ns=0 (avg_ns=0) wide_blocks=0
+  thin_runs: total=0 | w=1: 0 (0.0%) | w=2..4: 0 (0.0%) | w=5..8: 0 (0.0%) | w=9..16: 0 (0.0%) | w>4_total: 0.0% (0 rows = 0.0% of m)
+  wire_cross_rv: 0 calls (0.00% of thin_runs, 0/open_block)
+  words/tape: dict_words=0 dict_long=0 (0.0%) | tape_codes=0 tape_long=0 (0.0%) | dual_fast=0.0%
+  stage_wall_ms: open_scan=0.00 open_finish=0.00 | col_init_scan=215.22 col_init_seg=241.58 | col_chim_scan=16.29 col_chim_recon=0.00 col_chim_seg=15.34
+
+=== Route & 1T Dissection on records.bz2 (9587840 bytes bz2) ===
+  #2391 C2_co16_k12           :  915.42 ms | blocks=11 open_str=0 open_max=0 col_init=10 col_bail=1 col_chim=0
+  #2391 V2_a32_k12_inllong    :  828.87 ms | blocks=11 open_str=0 open_max=0 col_init=10 col_bail=1 col_chim=0
+  #2391 V2_a32_k12_dual2inl   :  822.28 ms | blocks=11 open_str=0 open_max=0 col_init=10 col_bail=1 col_chim=0
+  #2392 C1_fwd_v2b            :  789.16 ms | blocks=11 open_dir=0 open_max=0 col_init=10 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 C2_fwd_col1rc         :  765.38 ms | blocks=11 open_dir=0 open_max=0 col_init=10 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 C3_fwd_dmtf_col1rc    :  856.53 ms | blocks=11 open_dir=0 open_max=0 col_init=11 col_chim=0 col_rep=0 | eff_K=0.00
+  #2392 V0_lf_v2_backra       :  729.28 ms | blocks=11 open_dir=0 open_max=0 col_init=10 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 V1_lf_dmtf_backra     :  837.00 ms | blocks=11 open_dir=0 open_max=0 col_init=11 col_chim=0 col_rep=0 | eff_K=0.00
+  #2392 V4_lf_dmtf_co_k12_s32 :  808.48 ms | blocks=11 open_dir=0 open_max=0 col_init=11 col_chim=0 col_rep=0 | eff_K=0.00
+
+=== Deep OpenLF Block Anatomy on records.bz2 ===
+  blocks: total=11 open=0 (0.0%) col_init=11 col_chim_chunk=0 col_chim_final=0
+  open_geometry: rows=0 m=0 (m/n=0.000) ns=0 (avg_ns=0) wide_blocks=0
+  thin_runs: total=0 | w=1: 0 (0.0%) | w=2..4: 0 (0.0%) | w=5..8: 0 (0.0%) | w=9..16: 0 (0.0%) | w>4_total: 0.0% (0 rows = 0.0% of m)
+  wire_cross_rv: 0 calls (0.00% of thin_runs, 0/open_block)
+  words/tape: dict_words=0 dict_long=0 (0.0%) | tape_codes=0 tape_long=0 (0.0%) | dual_fast=0.0%
+  stage_wall_ms: open_scan=0.00 open_finish=0.00 | col_init_scan=622.74 col_init_seg=189.45 | col_chim_scan=0.00 col_chim_recon=0.00 col_chim_seg=0.00
+
+=== Route & 1T Dissection on runs.bz2 (37995 bytes bz2) ===
+  #2391 C2_co16_k12           :   76.54 ms | blocks=1 open_str=0 open_max=0 col_init=0 col_bail=1 col_chim=0
+  #2391 V2_a32_k12_inllong    :   15.36 ms | blocks=1 open_str=0 open_max=0 col_init=0 col_bail=1 col_chim=0
+  #2391 V2_a32_k12_dual2inl   :   31.39 ms | blocks=1 open_str=0 open_max=0 col_init=0 col_bail=1 col_chim=0
+  #2392 C1_fwd_v2b            :   65.55 ms | blocks=1 open_dir=0 open_max=0 col_init=0 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 C2_fwd_col1rc         :   35.97 ms | blocks=1 open_dir=0 open_max=0 col_init=0 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 C3_fwd_dmtf_col1rc    :   80.58 ms | blocks=1 open_dir=0 open_max=0 col_init=0 col_chim=0 col_rep=1 | eff_K=0.00
+  #2392 V0_lf_v2_backra       :   29.58 ms | blocks=1 open_dir=0 open_max=0 col_init=0 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 V1_lf_dmtf_backra     :   33.52 ms | blocks=1 open_dir=0 open_max=0 col_init=0 col_chim=1 col_rep=0 | eff_K=0.00
+  #2392 V4_lf_dmtf_co_k12_s32 :   25.03 ms | blocks=1 open_dir=0 open_max=0 col_init=0 col_chim=1 col_rep=0 | eff_K=0.00
+
+=== Deep OpenLF Block Anatomy on runs.bz2 ===
+  blocks: total=1 open=0 (0.0%) col_init=0 col_chim_chunk=0 col_chim_final=1
+  open_geometry: rows=0 m=0 (m/n=0.000) ns=0 (avg_ns=0) wide_blocks=0
+  thin_runs: total=0 | w=1: 0 (0.0%) | w=2..4: 0 (0.0%) | w=5..8: 0 (0.0%) | w=9..16: 0 (0.0%) | w>4_total: 0.0% (0 rows = 0.0% of m)
+  wire_cross_rv: 0 calls (0.00% of thin_runs, 0/open_block)
+  words/tape: dict_words=0 dict_long=0 (0.0%) | tape_codes=0 tape_long=0 (0.0%) | dual_fast=0.0%
+  stage_wall_ms: open_scan=0.00 open_finish=0.00 | col_init_scan=0.00 col_init_seg=0.00 | col_chim_scan=0.88 col_chim_recon=0.54 col_chim_seg=29.97
+
+=== Route & 1T Dissection on pattern.bz2 (1116 bytes bz2) ===
+  #2391 C2_co16_k12           :  142.12 ms | blocks=22 open_str=0 open_max=22 col_init=0 col_bail=0 col_chim=0
+  #2391 V2_a32_k12_inllong    :   46.94 ms | blocks=22 open_str=0 open_max=22 col_init=0 col_bail=0 col_chim=0
+  #2391 V2_a32_k12_dual2inl   :   30.85 ms | blocks=22 open_str=0 open_max=22 col_init=0 col_bail=0 col_chim=0
+  #2392 C1_fwd_v2b            :   38.57 ms | blocks=22 open_dir=0 open_max=22 col_init=0 col_chim=0 col_rep=0 | eff_K=0.00
+  #2392 C2_fwd_col1rc         :   44.73 ms | blocks=22 open_dir=0 open_max=22 col_init=0 col_chim=0 col_rep=0 | eff_K=0.00
+  #2392 C3_fwd_dmtf_col1rc    :   42.51 ms | blocks=22 open_dir=22 open_max=0 col_init=0 col_chim=0 col_rep=0 | eff_K=0.00
+  #2392 V0_lf_v2_backra       :   43.23 ms | blocks=22 open_dir=0 open_max=22 col_init=0 col_chim=0 col_rep=0 | eff_K=0.00
+  #2392 V1_lf_dmtf_backra     :   34.85 ms | blocks=22 open_dir=22 open_max=0 col_init=0 col_chim=0 col_rep=0 | eff_K=0.00
+  #2392 V4_lf_dmtf_co_k12_s32 :   38.15 ms | blocks=22 open_dir=22 open_max=0 col_init=0 col_chim=0 col_rep=0 | eff_K=0.00
+
+=== Deep OpenLF Block Anatomy on pattern.bz2 ===
+  blocks: total=22 open=22 (100.0%) col_init=0 col_chim_chunk=0 col_chim_final=0
+  open_geometry: rows=19600000 m=22 (m/n=0.000) ns=154 (avg_ns=7) wide_blocks=0
+  thin_runs: total=22 | w=1: 22 (100.0%) | w=2..4: 0 (0.0%) | w=5..8: 0 (0.0%) | w=9..16: 0 (0.0%) | w>4_total: 0.0% (0 rows = 0.0% of m)
+  wire_cross_rv: 0 calls (0.00% of thin_runs, 0/open_block)
+  words/tape: dict_words=5654 dict_long=21 (0.4%) | tape_codes=0 tape_long=0 (0.0%) | dual_fast=0.0%
+  stage_wall_ms: open_scan=0.07 open_finish=26.39 | col_init_scan=0.00 col_init_seg=0.00 | col_chim_scan=0.00 col_chim_recon=0.00 col_chim_seg=0.00
+

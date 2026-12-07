@@ -1,0 +1,8 @@
+train: blocks=117 n=105298817 V=13042101 G=4522472 (G/V=0.3468) guid_bytes=5305276 (0.0504 of n, 1.173 B/vis) h40_vis=2088982 (0.1602 of V) h40_bytes=4909440
+train: g_b min=0.2219 p10=0.2805 p50=0.3400 p90=0.4364 max=0.6147; blocks below 0.15: 0
+heldout: blocks=116 n=104398845 V=13525480 G=4193211 (G/V=0.3100) guid_bytes=4927774 (0.0472 of n, 1.175 B/vis) h40_vis=2513543 (0.1858 of V) h40_bytes=4172680
+heldout: g_b min=0.2081 p10=0.2651 p50=0.2965 p90=0.3644 max=0.5309; blocks below 0.15: 0
+train (fitted): B0 reach=1.0000 misfire=0.0000 (0/117); hint f_dollar>=0.000784 reach=0.9820 misfire=0.0000 (0/114)
+heldout (predicted): B0 reach=1.0000 misfire=0.0000 (0/116); hint f_dollar>=0.000784 reach=0.9870 misfire=0.0000 (0/114)
+count estimate: G ≈ 39.540·c['$'] (train fit); held-out |rel err| median=0.0230 p90=0.0460
+>>> FROZEN VERDICT (held-out): WORKLOAD_UNIFORM (M0=0.0000, R=0.9870, M=0.0000)

@@ -1,0 +1,16 @@
+[package]
+name = "blockpair-fused-open-scan"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+fused-scan-mtf = { path = "../../fused-scan-mtf" }
+parallel-bitstream-scan = { path = "../../parallel-bitstream-scan" }
+wide-overlaid-pipelined-open = { path = "../wide-overlaid-pipelined-open" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = "line-tables-only"

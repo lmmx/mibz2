@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Five-case RLE1 transfers support exact decoded-byte select and ranges on shared encoded-word DAGs in O(height) per emission event, without expanding preceding words.	results.json; select.py; ../../../frontier/atlas/products/2026-12-02-rle1-dag-output-select.md	Supplied acyclic byte/concatenation DAG; scalar partial-output semantics; arbitrary-precision integer costs and DAG discovery charged.
+counterexample	Standalone decoded lengths are not additive: encoded aaa and a-zero separately have lengths 3+2, but their concatenation decodes to four a bytes.	results.json counterexample	RLE1 four-equal-then-count semantics.
+observation	A supplied repeated nonuniform six-byte word with 6597069766674 encoded bytes needs 50 retained DAG nodes and height 45 for exact decoded queries.	results.json huge_nonuniform	Algebraic repeated input with known DAG; no materialized huge output or real-corpus speed/space claim.

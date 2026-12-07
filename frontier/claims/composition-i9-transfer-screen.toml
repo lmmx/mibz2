@@ -4,16 +4,12 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "open"
-pr = 0
+status = "done"
+pr = 2408
 owned_paths = [
-  "bench/composition_transfer.py",
-  "bench/test_composition_transfer.py",
+  "bench/composition-transfer/",
   ".just/composition-transfer.just",
-  "bench/workstation-queue.txt",
   "docs/journal/2026-12-03-composition-transfer/",
-  "research/composition-probes/denser-anchor-quadspell-cycle-pool/src/main.rs",
-  "research/composition-probes/direct-mtf-openlf-reverse-simd/src/main.rs",
 ]
 mechanisms = ["composition-i9-transfer-screen"]
 needs_louis = ""

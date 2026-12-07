@@ -1,0 +1,2 @@
+blk	max_len	syms	sym_pm	takes_runs	n	records	rec_pm	R_rec	R_sym	R_rec_sym
+0	900000	62343	69	true	254432	46692	183	open	open	open

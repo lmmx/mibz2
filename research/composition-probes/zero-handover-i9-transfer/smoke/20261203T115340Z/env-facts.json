@@ -1,0 +1,43 @@
+{
+  "facts": "ab env --facts/1",
+  "cpus": 5,
+  "cpus_allowed": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "cores": 5,
+  "core_cpus": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "cpu_quota": {
+    "state": "unknown",
+    "cpus": null,
+    "hierarchy": "v2",
+    "levels": [],
+    "why": "the cgroup \"/\" is not under the mount's root \"/..\""
+  },
+  "throttling": true,
+  "psi_cpu": false,
+  "spin_threads": 0,
+  "perf_probed": false,
+  "machine": {
+    "cpufreq_driver": null,
+    "cpufreq_driver_why": "no cpufreq policy's scaling_driver",
+    "governor": null,
+    "governor_why": "no cpufreq policies (sys/devices/system/cpu/cpufreq/policy*)",
+    "epp": null,
+    "epp_why": "no cpufreq policies (sys/devices/system/cpu/cpufreq/policy*)",
+    "turbo": null,
+    "turbo_why": "neither intel_pstate/no_turbo nor cpufreq/boost",
+    "perf_event_paranoid": 2,
+    "perf": null,
+    "perf_why": "not probed: ab env --facts opens no counter"
+  }
+}

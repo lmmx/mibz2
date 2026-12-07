@@ -1,0 +1,12 @@
+4,430,822,373 (100.0%)  PROGRAM TOTALS
+683,568,891 (15.43%)  src/cells.rs:<mibz2::cells::Kernel>::induce_cells
+621,427,738 (14.03%)  src/cells.rs:<mibz2::cells::Kernel>::slots
+498,660,217 (11.25%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<mibz2::cells::Kernel>::induce_cells
+310,534,002 ( 7.01%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+282,466,640 ( 6.38%)  src/bwt.rs:mibz2::bwt::room_segments::<32, 1, true>
+240,239,990 ( 5.42%)  src/runs.rs:mibz2::runs::front_avx2
+232,699,878 ( 5.25%)  src/cells_owned.rs:<mibz2::cells::Kernel>::write_owned
+190,830,847 ( 4.31%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+112,158,807 ( 2.53%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+ 92,699,465 ( 2.09%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+ 81,613,128 ( 1.84%)  src/rle.rs:mibz2::rle::unrle_avx2_2load

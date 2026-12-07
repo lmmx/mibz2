@@ -1,0 +1,3 @@
+diag	summarised_visits	994784	codes_built	42884	gaps	667349	gap_bytes	21897037	mean_gap_B	32.8
+diag	gap_len_hist <16,<64,<128,<512,<4096,more	[299490, 310197, 35305, 21328, 1025, 4]
+diag	per_round_ms	build	6.899	combines	14.618	gaps	20.419	ns_per_combine	14.70	ns_per_gap_byte	0.932

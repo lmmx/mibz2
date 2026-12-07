@@ -1,0 +1,32 @@
+id = "evidence-archive-directory-lookup"
+title = "Find a recipe's evidence bundles wherever its run script archived them"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["frontier/tools/continuation.py", "frontier/tools/frontier.py", "tests/test_continuation.py", "tests/test_frontier.py"]
+mechanisms = ["evidence-bundle-directory-resolution"]
+regulates = ["pressure-sensing"]
+needs_louis = ""
+question = """
+Incident 2026-12-03T102100Z-64a36d (re-verified 6 December 2026 on master 0e790333): three readers look for a recipe's final bundles on origin/evidence only under a top-level directory named after the recipe or its `bench-`-stripped name: `_live_bundles` in frontier/tools/continuation.py (evidence continuations), and `_archive_has_pin` and `_inspect_recipe_evidence` in frontier/tools/frontier.py (queue and ledger state). Recipe `bench-packed-word-transfer` archives under `packed-word-physical-screen-runs/` (its run script's `target/packed-word-physical-screen-runs`), so a verified bundle (evidence 3a2243ce, SHA-256 49e64f4d…, exact pin 2a1451f9) read as absent: the evidence watch timed out and the continuation still falsely waits. Make the archive directory a declared, single-sourced fact rather than a naming convention (for example a field in the recipe registration or the bundle's own `meta`/`commit.txt` pin, which every final bundle already records), and have all three readers use the same resolver.
+"""
+why = """
+A false absence of evidence is the dangerous direction: the incident's author had to verify the bundle by hand and warn that the mismatch must never be read as authority to rerun. Any recipe whose script picks its own directory repeats this silently, keeping continuations and queue state pending after the result has arrived.
+"""
+stop_test = """
+Frozen before editing: hermetic fixtures done when (1) a bundle archived under a directory not named after its recipe but identified by the declared resolver is found by all three readers with its exact pin; (2) the existing recipe-named and bench-stripped layouts behave exactly as before; (3) `cooperative/` stays excluded and partial bundles never count; (4) a SHA-256 sidecar mismatch still raises; (5) two recipes cannot both claim one directory's bundles, and a bundle whose recorded pin differs from the requested pin never counts; (6) an unreadable evidence tree stays `unknown`, never empty. The full test_continuation.py and test_frontier.py pass. No rerun, archive rewrite or retroactive change to frozen verdicts.
+"""
+done_when = """
+The resolver merged with green checks and the packed-word continuation replayed against the real origin/evidence ref showing its bundle found (or the continuation closed with that verification), recorded in a delta.
+"""
+premises = [
+  "frontier/tools/continuation.py",
+  "frontier/tools/frontier.py",
+]
+links = [
+  "frontier/deltas/2026-12-03-packed-word-screen-complete.md",
+  "frontier/deltas/2026-12-03-outq-physical-void-readback.md",
+  "frontier/claims/packed-word-i9-transfer-screen.toml",
+]
