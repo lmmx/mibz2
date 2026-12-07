@@ -2313,6 +2313,12 @@ bench-ideal-screen:
     trap finish EXIT
     python3 bench/ideal_screen.py run "$out"
 
+# Frozen i9 sustainable-bandwidth calibration (decoder-composition--i9-bandwidth-budget): streaming,
+# write-allocate and non-temporal stores, copies and random-line chases at 1-20 threads; a machine
+# calibration, decides nothing in production; rule in its README.md.
+bench-i9-bandwidth-budget:
+    bash research/composition-probes/i9-bandwidth-budget/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
@@ -2329,3 +2335,14 @@ bench-packed32-long-transfer:
 # w5_wavefront_rle_u8 against v4d_endpoint_direct7 and four-lane Open; rule in its registration.md.
 bench-derived-wavefront:
     bash research/permutation-constructor-probes/derived-column-wavefront-constructor/physical.sh
+
+# Frozen i9 replication of the interval-cut emitter consumer screen (#2616), diagnostic only;
+# rule in research/synthesis/interval-cut-i9-consumer-replication/README.md.
+bench-interval-cut-i9:
+    bash research/synthesis/interval-cut-i9-consumer-replication/physical.sh
+# Frozen i9 replication of the interval-cut emitter consumer screen
+# (grothendieckian-synthesis--interval-cut-consumer-i9): does the census-chosen residual table save
+# worker walk time over Open's own table at 10T unpinned on Wikidata x4; mechanism only, rule in
+# research/synthesis/interval-cut-consumer-i9/README.md.
+bench-interval-cut-consumer-i9:
+    bash research/synthesis/interval-cut-consumer-i9/physical.sh

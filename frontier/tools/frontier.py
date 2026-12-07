@@ -245,6 +245,27 @@ def swarm_module():
     return mod
 
 
+def ledger_module():
+    """frontier/tools/ledger.py (the shipped-changes ledger's validator), or None without it."""
+    import importlib.util
+
+    path = ROOT / "tools" / "ledger.py"
+    if not path.exists():
+        return None
+    name = "frontier_ledger"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod  # ledger.py's dataclass resolves its module through sys.modules
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return mod
+
+
 def recovery_module():
     """frontier/tools/pressure_relief.py (the sensed recovery projection), or None."""
     import importlib.util
@@ -686,7 +707,7 @@ def holds(fetch=True, strict=True, status=None):
         if status is not None:
             status["ok"] = False
         return {}
-    found = {}
+    entries = []
     prefix = "refs/remotes/origin/hold/"
     for line in out.splitlines():
         parts = line.split()
@@ -696,9 +717,64 @@ def holds(fetch=True, strict=True, status=None):
             if status is not None:
                 status["ok"] = False
             continue
-        sha, ref = parts
-        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, _read_lease(sha, ref))
+        entries.append(tuple(parts))
+    # One batched object read for every lease blob instead of one `git show` per ref
+    # (claim admission-read-window); anything the batch cannot vouch for is read as before.
+    blobs = _lease_blobs(
+        [sha for sha, ref in entries if "/" not in ref.removeprefix(prefix)]
+    )
+    found = {}
+    for sha, ref in entries:
+        raw = blobs.get(sha)
+        lease = _read_lease(sha, ref) if raw is None else _read_lease(sha, ref, raw=raw)
+        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, lease)
     return found
+
+
+def _cat_file_batch(specs):
+    """(returncode, raw stdout) of one `git cat-file --batch` over `specs`, never decoding."""
+    r = subprocess.run(
+        ["git", "-C", str(REPO), "cat-file", "--batch"],
+        input=b"".join(s.encode() + b"\n" for s in specs),
+        capture_output=True,
+    )
+    return r.returncode, r.stdout
+
+
+def _lease_blobs(shas):
+    """{sha: bytes} for each commit whose `lease.toml` is a blob, read in one batch.
+
+    Exactly the bytes `git show <sha>:lease.toml` prints for a blob. A missing, ambiguous or
+    non-blob entry is left out, and so is everything when the batch fails or its output does
+    not parse exactly; the caller then reads those refs one by one, as before.
+    """
+    order = list(dict.fromkeys(s for s in shas if re.fullmatch(r"[0-9a-f]{40,64}", s)))
+    if not order:
+        return {}
+    rc, out = _cat_file_batch([f"{sha}:lease.toml" for sha in order])
+    if rc:
+        return {}
+    got, pos = {}, 0
+    for sha in order:
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            return {}
+        head = out[pos:nl].split(b" ")
+        pos = nl + 1
+        if len(head) == 2:
+            # No body follows: `<spec> missing`, `<spec> ambiguous`, or (newer git) a
+            # gitlink's `<oid> submodule`. That ref takes the per-ref read.
+            continue
+        if len(head) != 3 or not head[2].isdigit():
+            return {}
+        size = int(head[2])
+        end = pos + size
+        if out[end:end + 1] != b"\n":
+            return {}
+        if head[1] == b"blob":
+            got[sha] = out[pos:end]
+        pos = end + 1
+    return got if pos == len(out) else {}
 
 
 def _parse_aware(value):
@@ -733,7 +809,7 @@ def _lease_defect(data):
     return None
 
 
-def _read_lease(sha, ref):
+def _read_lease(sha, ref, raw=None):
     """One hold ref's lease; a damaged one is marked `_malformed`, never raised or dropped.
 
     One bad ref (an unparseable lease, no lease.toml, a nested name) used to crash every
@@ -741,6 +817,7 @@ def _read_lease(sha, ref):
     lock (claim frontier-damage-hardening). Marked leases fail closed: `live()` keeps them
     in force, `conflicts()` falls back to the trunk claim's scope, and `budgeted()` leaves
     them out of the live-hold budget, so a stray ref cannot hold a slot for ever.
+    `raw`, when given, is the lease blob's bytes already read by `_lease_blobs`.
     """
     def bad(reason, data=None):
         data = dict(data or {})
@@ -752,9 +829,10 @@ def _read_lease(sha, ref):
 
     if "/" in ref.removeprefix("refs/remotes/origin/hold/"):
         return bad(f"nested hold ref {ref}")
-    rc, raw = git_bytes("show", f"{sha}:lease.toml")
-    if rc:
-        return bad("no readable lease.toml")
+    if raw is None:
+        rc, raw = git_bytes("show", f"{sha}:lease.toml")
+        if rc:
+            return bad("no readable lease.toml")
     try:
         data = tomllib.loads(raw.decode("utf-8"))
     except UnicodeDecodeError:
@@ -878,6 +956,65 @@ INVESTIGATION_SEP = "--"
 _SLUG_RE = re.compile(r"[a-z0-9](?:[a-z0-9]|-(?!-)){0,39}")
 _MECHANISM_RE = re.compile(r"[a-z0-9][a-z0-9:._-]{0,95}")
 INVESTIGATION_ATTEMPTS = 6  # admission-epoch races between distinct investigations are retried
+
+
+# Advisory question overlap at investigation acquisition (programme-entry-question-overlap).
+# Distinct slugs and mechanism ids do not make two questions distinct: a replay of all 162
+# investigation leases on origin (7 December 2026) found 12 clusters of near-identical
+# questions acquired while the earlier lease was live. A refusing similarity threshold
+# separated them from distinct work only in a 0.01-wide post-hoc band, so acquisition is not
+# refused; it lists the similar live investigations so the acquirer reads them and releases
+# a duplicate. The tokeniser and thresholds below are the replayed ones; change them only
+# with a new replay (frontier/deltas/2026-12-07-programme-entry-question-overlap.md).
+_OVERLAP_STOP = frozenset(
+    "a an the of to in on for and or by with from at as is are be it its this that which what "
+    "whether how does do can into than then per one two under over not no only same each any "
+    "all more less without within against vs".split())
+OVERLAP_QUESTION_JACCARD = 0.25
+OVERLAP_NAME_JACCARD = 0.5
+OVERLAP_LIST = 5
+
+
+def _overlap_tokens(text):
+    out = set()
+    for t in re.split(r"[^a-z0-9]+", (text or "").lower()):
+        if not t or t in _OVERLAP_STOP or t.isdigit():
+            continue
+        for suf in ("ing", "ed", "es", "s"):
+            if len(t) > len(suf) + 3 and t.endswith(suf):
+                t = t[: -len(suf)]
+                break
+        out.add(t)
+    return out
+
+
+def _jaccard(a, b):
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
+def question_overlaps(cid, mechanisms, question, all_holds, limit=OVERLAP_LIST):
+    """[(score, id, lease)] of live investigations, in any programme, resembling this one.
+
+    Advisory only: listed when the questions' token Jaccard is at least
+    OVERLAP_QUESTION_JACCARD or the slug-plus-mechanism tokens' Jaccard is at least
+    OVERLAP_NAME_JACCARD; ranked by the larger score. Refuses nothing.
+    """
+    inv = split_investigation(cid)
+    slug = inv[1] if inv else cid
+    q = _overlap_tokens(question)
+    name = _overlap_tokens(" ".join([slug, *mechanisms]))
+    found = []
+    for k, (_, v) in all_holds.items():
+        other = split_investigation(k)
+        if k == cid or not other or not live(v) or v.get("_malformed"):
+            continue
+        held = v.get("mechanisms") if isinstance(v.get("mechanisms"), list) else []
+        qj = _jaccard(q, _overlap_tokens(v.get("question") or ""))
+        nj = _jaccard(name, _overlap_tokens(" ".join([other[1], *map(str, held)])))
+        if qj >= OVERLAP_QUESTION_JACCARD or nj >= OVERLAP_NAME_JACCARD:
+            found.append((round(max(qj, nj), 2), k, v))
+    found.sort(key=lambda x: (-x[0], x[1]))
+    return found[:limit]
 
 
 def is_programme(c):
@@ -4977,6 +5114,41 @@ POST_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
 PR_SUBJECT_RE = re.compile(r"\(#(\d+)\)")
 
 
+def _ledger_prs_at(ref):
+    """PR numbers in frontier/ledger.tsv at a Git ref, or None if the file is absent there."""
+    rc, text = git("show", f"{ref}:frontier/ledger.tsv")
+    if rc != 0:
+        return None
+    prs = set()
+    for raw in text.splitlines()[1:]:
+        head = raw.split("\t", 1)[0].strip()
+        if re.fullmatch(r"\d+", head):
+            prs.add(int(head))
+    return prs
+
+
+def _ledger_check_errors(base):
+    """Errors in frontier/ledger.tsv: ledger.py's validation plus rows raced in on origin/master."""
+    path = ROOT / "ledger.tsv"
+    mod = ledger_module() if path.is_file() else None
+    if mod is None:
+        return []
+    errs = [f"frontier/ledger.tsv: {e}" for e in mod.validate_ledger(path)]
+    if not base:
+        return errs
+    base_prs, master_prs = _ledger_prs_at(base), _ledger_prs_at("origin/master")
+    if base_prs is None or master_prs is None:
+        return errs
+    rows, _ = mod.load_ledger(path)
+    added = {r.pr for r in rows} - base_prs
+    for pr in sorted(added & (master_prs - base_prs)):
+        errs.append(
+            f"frontier/ledger.tsv: this branch adds a row for PR {pr}, and origin/master has "
+            f"recorded PR {pr} since this branch's base; rebase onto origin/master and keep one row"
+        )
+    return errs
+
+
 def _ledger_rows():
     """Return parsed rows of frontier/ledger.tsv, or None if the file is absent."""
     p = ROOT / "ledger.tsv"
@@ -5439,6 +5611,10 @@ def check(pr_event=None):
         errs.append(readme_err)
     elif brief_section(readme) is None:
         errs.append("README.md: missing the <!-- brief --> ... <!-- /brief --> markers that brief prints")
+    # The shipped-changes ledger: `ledger.py --check`'s schema, prose and duplicate rules, and a
+    # row this branch adds for a PR that origin/master has meanwhile also recorded (concurrent
+    # peers each adding the same row merge cleanly at different lines; #1775 shipped twice).
+    errs += _ledger_check_errors(base)
     # 5. the admission budget and protected files (warnings, using origin/master config)
     # Each snapshot is read on its own, so a broken working-tree config.toml still meets
     # master's protected list, and its error is reported beside everything steps 1-4 found.
@@ -5971,6 +6147,18 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
     if carried:
         print(f"note: open PR(s) {', '.join('#' + str(n) for n in carried)} declare this "
               "investigation; you now carry them")
+    try:
+        similar = question_overlaps(cid, mechanisms, question, holds())
+    except Exception as e:  # advisory: never turn a granted hold into a failure
+        similar = []
+        print(f"similar live investigations: unknown ({e}); read `holds` before working")
+    if similar:
+        print("similar live investigation(s); read their questions now. If yours asks the same "
+              f"bounded question, `release {cid} --session {new['session']}` and choose "
+              "different work (a different slug or mechanism id is not a different question):")
+        for score, k, v in similar:
+            print(f"  - {k} ({_holder_words(v)}, since {str(v.get('claimed_at', '?'))[:19]}, "
+                  f"similarity {score:.2f}): {' '.join(str(v.get('question') or '').split())[:240]}")
     for pid, p in zip(pids, progs):
         failures, _ = _programme_history(pid)
         if failures:
