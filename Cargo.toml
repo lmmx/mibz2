@@ -43,6 +43,10 @@ pyo3 = { features = ["abi3-py310"], optional = true, version = "0.29" }
 # lapsed is removed in its own PR (#145, LOG 6893084445).
 [features]
 default = []
+# Research: the equal-core whole-block pool (src/pooled.rs), the arm of
+# pooled-division-equal-cores-i9 and examples/pooled_division.rs. Never a default. Remove with
+# that claim's verdict, or promote under its own adoption claim
+pooled-division = []
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]
 # The parallel decoder's timeline (src/trace.rs), for examples/occupancy.rs (#39): the
@@ -196,6 +200,10 @@ overflow-checks = true
 unexpected_cfgs = { check-cfg = ["cfg(mibz2_alternatives)"], level = "warn" }
 
 # The block census needs its recorder
+[[example]]
+name = "pooled_division"
+required-features = ["pooled-division"]
+
 [[example]]
 name = "census"
 required-features = ["census"]

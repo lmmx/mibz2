@@ -120,9 +120,13 @@ pub mod census;
 #[doc(hidden)]
 pub mod ideal;
 pub mod parallel;
+// Research only: the equal-core whole-block pool (pooled-division-equal-cores-i9)
 #[cfg(feature = "phase-counters")]
 #[doc(hidden)]
 pub mod phase;
+#[cfg(feature = "pooled-division")]
+#[doc(hidden)]
+pub mod pooled;
 mod read;
 pub mod rle;
 pub mod runs;
