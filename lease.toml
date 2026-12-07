@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "What sustainable DRAM bandwidth does the i9 deliver, at 1-10 threads, for streaming reads, ordinary-store writes (write-allocate), non-temporal writes, copy, and random 64-byte line reads at 1-32 independent chains, so the 83.88 ms destination gets a measured bytes-per-decode budget instead of the 1.8-2.9 GB estimate?"
 checkpoint = "research/i9-bandwidth-budget"
 base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
-released = false
+released = true
