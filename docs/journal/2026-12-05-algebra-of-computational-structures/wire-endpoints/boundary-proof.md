@@ -77,6 +77,14 @@ give 512+56G+4m representation-specific delivery bytes per primary block.
 Common dictionary, output and RLE1/CRC work remains. The sparse supplied image
 keeps its arena, slab directory and two u32 fields per root. [Checker](boundary.cpp)
 
+**Specified acquisition boundary.** In the paid construction the extent pass
+loads each first chunk directly from Cid at the corresponding anchor. The
+separately quoted supplied image stores sixteen (anchor rank, first chunk ID)
+pairs. If an implementation materializes that archive between construction and
+the extent pass, ordinary copying adds 128 bytes of source reads and 128 bytes
+of writes per block. The direct paid schedule and its counts have no such copy.
+The 128-byte root input is still read on delivery in either layout.
+
 **Checked on the finite workload.** In each order the candidate and original
 inserted the same event triples. At completion the checker compared all live
 chunk IDs, allocation high-water, previous and next links modulo the tags,
