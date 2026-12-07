@@ -8,3 +8,5 @@ evidence: evidence branch oracle-crossing-pooltrace/run-20261207T094420Z.tar.gz 
 **What changed:** findings.tsv and this delta.
 **What's next:** a test of the contention hypothesis by one change paired against the pool: the pool with eight workers (the stream decoder's decode concurrency) or per-thread cache and stall counters; if the per-block decode returns towards 0.33 ms with less DRAM traffic, the ninth decoder and co-resident Huffman reading are implicated.
 **Caveats:** the timeline's overhead interval is wide (0.999 [0.951, 1.049]) and was flagged PERTURBED by the rule; the inflation is inferred by comparing two runs in different layouts, not paired.
+
+**Void (7 December 09:55):** Test failed at this pin (pre-commit taplo formatting check on Cargo.toml; the rust tests passed), so under the ready-tag waiver this result is void as evidence and kept only as a lead; the eight-against-nine run re-pinned to a3583f43 re-measures it.
