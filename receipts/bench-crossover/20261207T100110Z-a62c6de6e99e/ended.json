@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-crossover/20261207T100110Z-a62c6de6e99e",
+ "ended_at": "2026-12-07T10:16:14Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-crossover-20261207T100104Z.log",
+ "outcome": "passed",
+ "pin": "a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0",
+ "recipe": "bench-crossover",
+ "schema": 1,
+ "started_at": "2026-12-07T10:01:10Z"
+}
