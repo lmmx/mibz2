@@ -5,11 +5,11 @@
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "23:54Z checkpoint: unchanged: peer idle between turns, not completed; i9 run of ready/bench-oracle-crossing-2x2 (8133626c25) in progress; PR #2611 open; peer check-in ~00:00Z; lease live; unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~00:00Z; deadline 2026-12-07T00:12:34Z; no refill.",
+  "reason": "00:01Z checkpoint: peer running again (own check-in; continuing the 2x2 investigation); PR #2611 open at 8133626c25; i9 run of ready/bench-oracle-crossing-2x2 in progress; unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~00:07Z; deadline 2026-12-07T00:12:34Z; no refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-06T23:54:39Z"
+  "updated_at": "2026-12-07T00:01:42Z"
 }
