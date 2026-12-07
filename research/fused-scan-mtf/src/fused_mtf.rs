@@ -807,7 +807,11 @@ impl V1RunsSink {
         // Guarantee `ll` can hold the entire block up to `max_len` with ZERO inner reserves!
         let max_len = self.max_len;
         // The unchecked `ll` writes below are bounded by `max_len`; they need this absolute floor.
-        crate::ensure_capacity(&mut self.ll, max_len + 16);
+        // `max_len` comes from the safe `begin_block`, so the floor saturates: an unchecked
+        // `max_len + 16` wraps for `max_len > usize::MAX - 16` to a tiny floor, and the
+        // `cur + total > max_len` bound then admits writes far past the allocation.
+        // Saturated, `ensure_capacity` panics (capacity overflow) before any write.
+        crate::ensure_capacity(&mut self.ll, max_len.saturating_add(16));
 
         let ll_vec = &mut self.ll;
         let counts = &mut self.counts;
@@ -1461,7 +1465,11 @@ impl V2MaximalSink {
 
         let max_len = self.max_len;
         // The unchecked `ll` writes below are bounded by `max_len`; they need this absolute floor.
-        crate::ensure_capacity(&mut self.ll, max_len + 16);
+        // `max_len` comes from the safe `begin_block`, so the floor saturates: an unchecked
+        // `max_len + 16` wraps for `max_len > usize::MAX - 16` to a tiny floor, and the
+        // `cur + total > max_len` bound then admits writes far past the allocation.
+        // Saturated, `ensure_capacity` panics (capacity overflow) before any write.
+        crate::ensure_capacity(&mut self.ll, max_len.saturating_add(16));
 
         let ll_vec = &mut self.ll;
         let counts = &mut self.counts;

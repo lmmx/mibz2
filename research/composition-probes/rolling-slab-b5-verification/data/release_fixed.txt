@@ -1,0 +1,30 @@
+     Locking 4 packages to highest compatible versions
+   Compiling mibz2 v0.5.23 (/home/user/rs)
+   Compiling fused-scan-mtf v0.1.0 (/home/user/rs/research/fused-scan-mtf)
+   Compiling parallel-bitstream-scan v0.1.0 (/home/user/rs/research/parallel-bitstream-scan)
+   Compiling direct-mtf-rolling-slab-open v0.1.0 (/home/user/rs/research/composition-probes/direct-mtf-rolling-slab-open)
+   Compiling rolling-slab-b5-verification v0.1.0 (/home/user/rs/research/composition-probes/rolling-slab-b5-verification)
+    Finished `release` profile [optimized + debuginfo] target(s) in 30.50s
+     Running unittests src/lib.rs (target/release/deps/rolling_slab_b5_verification-22ef81dafae23cae)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mixed_level_reuse.rs (target/release/deps/mixed_level_reuse-598b991a44cf1cc5)
+
+running 2 tests
+mixed-level: 10 files x 15 arms = 150 exact
+test mixed_level_multistream_scratch_reuse_is_exact ... ok
+malformed: 3240 arm-cases, shipped-ok 0, both-err 3240, panics 0, divergent 0
+test malformed_sweep_no_panic_and_success_parity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.21s
+
+   Doc-tests rolling_slab_b5_verification
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+EXIT 0

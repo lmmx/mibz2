@@ -1452,7 +1452,7 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIsNone(mod.check_pr_lineage(event_path, items))
 
 
-    def _submitted_review(self):
+    def _submitted_review(self, head_needs_louis=""):
         """Fill the canary and publish an exact submitted claim in the sandbox."""
         author = self.sb.clone("producer")
         sessions = {}
@@ -1462,7 +1462,11 @@ class TestFrontierStress(unittest.TestCase):
             sessions[cid] = _extract_session(result.stdout)
         _git(author, "switch", "-c", "submitted")
         card = author / "frontier/claims/c1.toml"
-        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 42'))
+        text = card.read_text().replace('status = "open"', 'status = "review"\npr = 42')
+        if head_needs_louis:
+            text = text.replace('needs_louis = ""', f'needs_louis = "{head_needs_louis}"')
+            assert head_needs_louis in text
+        card.write_text(text)
         _git(author, "add", str(card))
         _git(author, "commit", "-m", "submit result for integration")
         _git(author, "push", "origin", "HEAD:refs/pull/42/head")
@@ -1509,6 +1513,113 @@ class TestFrontierStress(unittest.TestCase):
         self.assertEqual(sum(newcomer.live(v) for _, v in newcomer.holds().values()), 2)
         result = self.sb.run_frontier(fresh, "claim", "c4", "--by", "newcomer")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_follow_up_pr_after_terminal_merge_is_recovered(self):
+        """A follow-up PR naming itself is not bound by a reservation terminally merged for another PR."""
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        _git(author, "push", "origin", "HEAD:master")
+        merged = {**pr, "state": "closed", "merged": True, "merge_commit_sha": head}
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            reviewer.finish_review("c1", 42, head)
+        finished = reviewer.holds()["c1"][1]
+        self.assertTrue(finished["released"])
+        self.assertEqual((finished["pr"], finished["terminal"]), (42, head))
+
+        # The follow-up PR #43 re-declares c1 (still `review` on master) under its own number.
+        _git(author, "switch", "-c", "follow-up")
+        card = author / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace("pr = 42", "pr = 43"))
+        (author / "follow-up.txt").write_text("follow-up repair\n")
+        _git(author, "add", str(card), "follow-up.txt")
+        _git(author, "commit", "-m", "follow-up under the same claim")
+        _git(author, "push", "origin", "HEAD:refs/pull/43/head")
+        head43 = _git(author, "rev-parse", "HEAD")
+        pr43 = {**pr, "number": 43, "head": {"sha": head43}}
+
+        def reader(prev):
+            return lambda n: {42: prev, 43: pr43}[n]
+
+        fresh = _load_frontier_module(self.sb.clone("follow-up-reviewer"))
+        # Unless #42 reads as merged now, the terminal reservation still refuses #43.
+        for prev in ({**merged, "merged": False}, {**pr, "state": "open"}):
+            with mock.patch.object(fresh, "read_pr", side_effect=reader(prev)):
+                with self.assertRaises(SystemExit) as cm:
+                    fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+            self.assertIn("different PR", str(cm.exception))
+        # A head card still naming #42 is not a follow-up of its own.
+        stale = self.sb.clone("stale-follow-up")
+        _git(stale, "fetch", "origin", "refs/pull/43/head")
+        _git(stale, "switch", "-c", "stale", "FETCH_HEAD")
+        stale_card = stale / "frontier/claims/c1.toml"
+        stale_card.write_text(stale_card.read_text().replace("pr = 43", "pr = 42"))
+        _git(stale, "add", str(stale_card))
+        _git(stale, "commit", "-m", "card still names the merged PR")
+        _git(stale, "push", "origin", "HEAD:refs/pull/44/head")
+        head44 = _git(stale, "rev-parse", "HEAD")
+        pr44 = {**pr, "number": 44, "head": {"sha": head44}}
+        with mock.patch.object(fresh, "read_pr", side_effect=lambda n: {42: merged, 44: pr44}[n]):
+            with self.assertRaises(SystemExit):
+                fresh.take_review("c1", 44, head44, "fresh-reviewer", 1)
+        # With #42 verified merged, #43 is recovered: unattested provenance, its own PR and head.
+        with mock.patch.object(fresh, "read_pr", side_effect=reader(merged)):
+            fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+        lease = fresh.holds()["c1"][1]
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),
+                         ("integration", 43, head43, False))
+        self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
+        self.assertNotIn("terminal", lease)
+
+    def test_head_only_needs_louis_refuses_without_acknowledgement(self):
+        """A needs_louis only the PR head sets names the post-merge route and acquires nothing."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1)
+        msg = str(cm.exception)
+        self.assertIn("requires an owner decision", msg)
+        self.assertIn("--post-merge-owner-step", msg)
+        self.assertIn("owner's only channel", msg)
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
+
+    def test_head_only_needs_louis_acquires_with_acknowledgement(self):
+        """The integrator's acknowledgement acquires integration and is recorded in the lease."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertIs(lease.get("post_merge_owner_step"), True)
+
+    def test_acknowledgement_without_head_needs_louis_records_nothing(self):
+        """The flag on an ordinary handoff changes nothing."""
+        _, _, head, pr = self._submitted_review()
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertNotIn("post_merge_owner_step", lease)
+
+    def test_master_needs_louis_refuses_even_with_acknowledgement(self):
+        """An owner decision on master's card is never bypassed by the flag."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        owner = self.sb.clone("owner")
+        card = owner / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace('needs_louis = ""', 'needs_louis = "decide first"'))
+        _git(owner, "add", str(card))
+        _git(owner, "commit", "-m", "owner decision pending")
+        _git(owner, "push", "origin", "HEAD:master")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        self.assertIn("not an admitted, unreserved integration candidate", str(cm.exception))
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
 
     def test_handoff_head_change_and_yield(self):
         """A changed PR head invalidates authority; yielding lets a fresh participant take it."""
