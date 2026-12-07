@@ -1,0 +1,11 @@
+action = "readback-2"
+by = "claude-code"
+claim = "decoder-composition--i9-bandwidth-budget"
+critical = false
+declared_at = 1796608823
+dep = "evidence:bench-i9-bandwidth-budget@265715af303a57c8b3075ee96a357add18103701"
+independent = false
+key = "decoder-composition--i9-bandwidth-budget--readback-2"
+next = "read attempt 2 bundle with the amended frozen scorer; record Q1/Q3 in findings.tsv and a result delta on #2657; retire the queue row"
+priority = 2
+state = "waiting"
