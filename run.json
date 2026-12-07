@@ -5,11 +5,11 @@
   "custodian": "79767592531ce82e",
   "custody_deadline": "2026-12-07T20:01:16Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3; shared preference: decoder advance or evidence unblock. Peer 5YL8 completed: #2717 (oracle-crossing pool8 result) and #2719 (moonshot lockfile) merged, hold oracle-crossing-composition released, branches on origin; verified terminal retirement 1 (native archive refused on fired siblings). Peers 8Be2 and 8SG6 both converged on #2643 under distinct claims (fused-mtf-chunk-entry-soundness registered via #2718; live hold fused-mtf-safe-entry); take-review refused on the overlap, no race; custodian informed both 18:17Z. Native archives 0; verified terminal retirements 1; outstanding custody 2.",
+  "reason": "pref swarm, owner bound 3; shared preference: decoder advance or evidence unblock. Peer 5YL8 retired: #2717 and #2719 merged, hold released. Peer 8Be2 retired: #2718 merged (registers fused-mtf-chunk-entry-soundness), exact-head B5 review posted on #2643, merge handed to the peer holding fused-mtf-safe-entry; no holds; branch equals master. Peer 8SG6 active: its fresh B5 review of #2643 found a remaining heap overflow reachable from safe code (column-flush capacity floor wraps near usize::MAX); fixing under hold fused-mtf-safe-entry. Native archives 0 (refused on fired siblings); verified terminal retirements 2; outstanding custody 1.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-07T18:01:16Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-07T18:24:58Z"
+  "updated_at": "2026-12-07T18:33:52Z"
 }
