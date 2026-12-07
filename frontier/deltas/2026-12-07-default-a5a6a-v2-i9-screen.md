@@ -18,6 +18,7 @@ path and the scorer (container timing, not evidence).
 **What's next:** independent review of the recipe at its exact head; green CI; queue row on
 master; `ready/` tags for both panels at that head; readback by `score.py`; then the
 production decision on this same branch.
+**Dispatch (02:26Z):** `ready/` for both panels requested at exact head `16bdcc0c` after independent review 6214340558 and CI. Jobs not waited for, both red for reasons outside this diff: `build` (site; `docs/scripts/test_check_prose.py` fails identically on clean master `6a0f3886`, docs/team/CI-INCIDENTS.md) and `check` (a `merged_into` cycle between two other claims on master at the merge ref, fixed by #2665; `frontier.py check` passes on this head and on master). Every other job, including `rust`, `miri`, `fuzz-smoke`, the wheels and the CI `bench`, passed at the head.
 **Caveats:** physical wall effect is unknown until the bundle returns; the VM CPU signal is
 diagnostic only.
 **Incidents:** none
