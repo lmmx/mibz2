@@ -241,6 +241,11 @@ def validate(rows: list[dict[str, Any]], prov: dict[str, Any]) -> list[str]:
                 problems.append(f"pair {p} {a}: rep reports arm {r['arm']} threads {r['threads']}")
             if r["replay_fallback"] or r["check_replay_fallback"] or r["replay_lanes"] == 0:
                 problems.append(f"pair {p} {a}: fallback or vacuous replay")
+            if not r["replay_lanes"] == r["check_replay_lanes"] == r["record_admitted"]:
+                problems.append(
+                    f"pair {p} {a}: replay_lanes {r['replay_lanes']}, check_replay_lanes "
+                    f"{r['check_replay_lanes']} and record_admitted {r['record_admitted']} differ"
+                )
             lanes.add(r["replay_lanes"])
             admitted.add(r["record_admitted"])
         sub = reps[0]["substituted"]
