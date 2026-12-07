@@ -2329,3 +2329,8 @@ bench-packed32-long-transfer:
 # w5_wavefront_rle_u8 against v4d_endpoint_direct7 and four-lane Open; rule in its registration.md.
 bench-derived-wavefront:
     bash research/permutation-constructor-probes/derived-column-wavefront-constructor/physical.sh
+
+# Frozen i9 replication of the interval-cut emitter consumer screen (#2616), diagnostic only;
+# rule in research/synthesis/interval-cut-i9-consumer-replication/README.md.
+bench-interval-cut-i9:
+    bash research/synthesis/interval-cut-i9-consumer-replication/physical.sh
