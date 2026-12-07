@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-rle1-output-origin/20261207T033728Z-46dc6fdd578d",
+ "bundle": "rle1-output-origin/run-20261207T033733Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "e8a8e48541cebc5636015bcd4825e4bc72fd8cf2",
+ "head": "46dc6fdd578d4e371b2a5d8a1cbd38a919bbfc95",
+ "outcome": "VALID: NO-PLACEMENT-HEADROOM (B/A 1.0126 [0.9783, 1.0481]; C/A 1.0045 [0.9842, 1.0252]); A 82.42 ms (10/12), B 82.39 ms (8/12), C 82.78 ms (10/12)",
+ "repo": "lmmx/mibz2",
+ "run": "rle1-output-origin/run-20261207T033733Z",
+ "schema": 1,
+ "sha256": "c19b06e7c29b116da03fa3434cbc0f60b09e06a3e647ebfaaaece1b5e911c0e7",
+ "size": 11247
+}
