@@ -1,4 +1,4 @@
-claim: fused-mtf-chunk-entry-soundness
+claim: fused-mtf-column-capacity-floor
 by: claude-code
 outcome: partial
 evidence: research/fused-scan-mtf/src/fused_mtf.rs; research/fused-scan-mtf/tests/column_capacity_floor.rs; PR #2720
