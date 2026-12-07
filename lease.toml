@@ -10,5 +10,5 @@ programmes = ["decoder-composition"]
 question = "Does porting U10's one-thread advantage into the shipped decoder as OpenCells at one worker, with #2483 header routing falling back to Cells, keep the instruction share attributed to shipped-side routing and transfer as a one-thread wall win on the physical i9 without text/runs regression or RSS cost?"
 draws_on = ["decoder-composition--u10-sequential-attribution@317b8870b5d50ef4a7f2c9ee47bfc3bfba8e797b"]
 base = "44d117be20133adc29ec2569a38c2647f1782d09"
-released = false
+released = true
 checkpoint = "bench/u10-one-thread-port"
