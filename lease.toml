@@ -9,4 +9,4 @@ mechanisms = ["ledger-row-2616"]
 programmes = ["decoder-composition"]
 question = "Is #2616 default-path software? It is wholly under ideal-construction, so record it experimental in the ledger and clear the false release-due P1."
 base = "f842fa96a5f02583b28dd500013cac532378ccfd"
-released = false
+released = true
