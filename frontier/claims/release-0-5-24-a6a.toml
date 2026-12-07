@@ -1,0 +1,73 @@
+id = "release-0-5-24-a6a"
+title = "Release 0.5.24: the guarded A6a V2 output stage (#2663)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", "src/parallel.rs", "tests/service_default.rs"]
+mechanisms = ["release"]
+needs_louis = """Publication of the 0.5.24 crate (PyPI is done). Deploy Release passed its own §3.5 verify and tagged py-0.5.24 (a62c6de6). PyPI has 0.5.24 with 5 wheels and the sdist. The crates.io publish failed with HTTP 413: the package had grown to 14.2 MB (research corpora/data and frontier/ were packaged), so crates.io is still at 0.5.23. The packaging fix is #2713 (2.1 MB). Any follow-up patch release (RELEASING §4.3) changes Cargo.toml, and release_preflight.py treats that as performance-relevant: it stales the fad4dc5a receipt and the §5c recalibration freshness check. The gate would then demand a new recalibration and preflight, and that recalibration would likely re-adopt the pinned-4 retune the gate just rejected (text 4T 1.0373). Only the owner can authorise an exception to the §3.5 gate. Recommended: a docs/journal/decisions.md exception bound to base v0.5.23 (76f3a3ae) and the 0.5.25 candidate. The exception would cover only the version bump and packaging exclude, whose decoder (src/, Cargo.lock dependencies, build.rs) is byte-identical to the gated fad4dc5a. Alternatives: (a) leave crates.io at 0.5.23 until the next ordinary release; (b) publish crate 0.5.24 from a62c6de6 plus #2713's exclude through a manually created py-0.5.24-crate tag (off-procedure; not recommended). Also: PR #2713 (the packaging fix, green at 3b683679) was closed unmerged at 10:19:00Z by the shared account with no comment. Confirm whether that closure was intended; if not, reopen and merge it before any crate publication."""
+question = """
+Release mibz2 0.5.24 by `docs/RELEASING.md`, step by step. One surviving default-path software change has merged to `master` since `v0.5.23` (`76f3a3ae8208501a0b73db6a90f485efc3deaea6`): #2663 (`3b9b43ef`). It brings the guarded A6a V2 output stage for Open-route blocks: a guarded 1008/1024 output queue, packed `Slot8` slots with lazily derived counts, and a batched first pass for blocks whose runs never repeat a symbol. It is safe Rust with no new `unsafe`.
+
+How #2663 was accepted:
+- Adopted under the C6 registration `research/composition-probes/a6a-v2-transfer/ADOPTION.md` (independent review 6215314412).
+- i9 Wikidata wall 0.8968 at 4T, 0.9468 at 8T, 0.9699 at 10T, 0.9459 at 12T; text 12T 0.9804; no primary loss; guards within 1.3%.
+- CI's paired bench at its integration head passed PERFORMANCE-POLICY §2 rules 2–4.
+
+The other software commits since the tag:
+- #2341 and its revert #2394 cancel out.
+- #1943, #2616, #2668 and #2669 are feature-gated research, with ledger rows marked `experimental`.
+
+The candidate is master `fad4dc5a502772f5b7769812e6dcb4f7a0436919`.
+
+Path classification: `src/open.rs` and `src/open/outq.rs` are worker-cost, so both the §5c recalibration and the §3.5 i9 gate are required.
+
+Steps:
+1. §3.1/§3.2 CI checks. The paired Benchmark of master against v0.5.23's commit was dispatched 7 December 2026.
+2. §5c worker-count recalibration: `bench-recalibrate-0524-a6a` on branch `bench/recalibrate-0524-a6a` (`f48b0fad`), registration `docs/journal/2026-12-07-recalibration-0524-a6a-registration.md`, frozen before data.
+3. §3.5 physical i9 pre-release regression gate: `bench-release-preflight` at `fad4dc5a` against `v0.5.23`.
+4. Publish `v0.5.24` only on PASS.
+5. Queue the post-tag §5 release scaling and §5a crossover runs.
+
+#2341's VALID FAIL on text at 4/8/12T (`release-0-5-24`) is not in this candidate. That source is reverted.
+
+**§5c recalibration verdict, 7 December 2026: ADOPTS at pinned 4 threads** (delta `2026-12-07-release-0-5-24-a6a-recalibration.md`).
+- Bundle: recalibrate-0524-a6a/run-20261207T054112Z, sha256 b871905f…d16d, at f48b0fad, decoder fad4dc5a.
+- Pinned family: `mibz2-occ-3-12` over shipped `mibz2-oce-3-12` takes Wikidata 0.7749 [0.7665, 0.7835]; text is inconclusive and random is inconclusive; peak memory 0.532. Holm rejects at p 9.79e-15. Every other pinned count and the whole unpinned family keep their reference.
+- The retune (pinned 4 threads becomes lazy 3/12) ships in this release (RELEASING §5c), as a C6 adoption with one independent review. The §3.5 preflight at `fad4dc5a` is superseded once it merges. The final candidate is pinned after the retune, and §3.5 runs on that pin.
+
+**§3.5 preflight at the final candidate 3c008980: VALID FAIL; #2703 reverted** (delta `2026-12-07-release-0-5-24-a6a-preflight-fail.md`). The i9 bundle release-preflight/20261207T084048Z (sha256 47aa0e62…4eb94) shows text at 4 threads 1.0373 [1.0133, 1.0619] against v0.5.23, a primary wall regression. Wikidata 4T is 0.7621 at 0.490 peak RSS. The pre-retune candidate fad4dc5a passed the same gate (text 4T 1.0058 [0.9860, 1.0261]), so the pinned 4-thread lazy retune is the offending change. It is reverted, which keeps eager 3/12 at pinned 4. The recalibration's ADOPT verdict stays recorded (C2); the binding §3.5 gate overrules shipping it. After the revert, `src/`, `Cargo.toml`, `Cargo.lock`, tests and examples are byte-identical to fad4dc5a, so its VALID PASS (release-preflight/20261207T063729Z, sha256 48dc828a…) is the gate evidence for the final candidate. It also shows text 4T recovered against v0.5.23, the last known good tag.
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 and §2a). #2663 is a primary wall-time gain accepted under PERFORMANCE-POLICY §2 on target-machine evidence, so it is worth releasing, and accepted unreleased default-path software creates persistent P1 completion pressure. Opened 7 December 2026, when `frontier.py brief` reported release-due-unclaimed (perf-fp c83bce1b61e254dc) with no live release claim.
+"""
+stop_test = """
+Frozen before data. Done when:
+1. `master` is green (`Test`, `Fingerprint`; the site build's `docs/scripts/test_check_prose.py` failure predates this release, so account for it under CI-INCIDENTS).
+2. The §3.2 paired CI `Benchmark` of v0.5.23's commit against the candidate has run, and its CPU is named.
+3. The §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed.
+4. The §5c recalibration has a recorded verdict on the pinned candidate.
+5. `python3 bench/release_preflight.py verify` passes on the pinned candidate against `v0.5.23`, including the §3.5 physical i9 preflight bundle SHA-256 verification.
+6. `Deploy Release` (`bump = patch`) has published the crate and Python package, verified on crates.io, PyPI and docs.rs.
+7. The post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs are queued, and recorded in `CHANGELOG.md` when they return.
+8. A completion delta is committed.
+
+The release is described strictly by measured numbers. A §3.5 FAIL blocks publication and opens a repair; it is never re-run to chase a pass.
+"""
+done_when = """
+0.5.24 published and verified on crates.io, PyPI and docs.rs; `CHANGELOG.md` updated from measured benches; post-tag i9 runs queued (and recorded when they return); completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2663",
+  "frontier/claims/release-0-5-24.toml",
+  "frontier/claims/default-a5a6a-fast-build.toml",
+  "docs/journal/2026-12-07-recalibration-0524-a6a-registration.md",
+]

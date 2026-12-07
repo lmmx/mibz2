@@ -1,0 +1,31 @@
+id = "u10-one-thread-port-production"
+title = "Ship R_rec_sym: route each one-thread block to OpenCells or Cells before the open kernel touches it"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = [
+  "src/open.rs",
+  "src/lib.rs",
+  "src/read.rs",
+  "research/u10-one-thread-port-production/",
+]
+mechanisms = ["u10-one-thread-port-production"]
+needs_louis = ""
+question = """
+Does `R_rec_sym`, shipped as a kernel behind `BzReader::new`'s one-thread route, make one-thread decoding faster than master on the i9 without harming text, runs or peak RSS? `R_rec_sym` sends a block to `OpenCells` iff `0 < n <= 900_000`, its run-record share is in `[1/64, 0.21)` and its symbols are under 32% of the bound; otherwise it goes to `Cells`.
+
+Source: `decoder-composition--u10-one-thread-port` (research/composition-probes/u10-one-thread-port/README.md), comparative and frozen before data. Stage 1: byte-exact on three corpora; 0.914x `Cells`' instructions on Wikidata under the same driver, exactly `Cells` on text, 1.054x on the one runs block, 0.61x peak RSS. Stage 2 (i9, ready pin dc1797f6, one thread, same-binary `ab` arms): `TRANSFERS`. Wikidata wall was 0.943 [0.934, 0.952] against `Cells` with peak RSS 0.635; text 0.986 [0.968, 1.004]; runs 0.998 [0.983, 1.013]. The prototype reached the symbol rule through a thread-local set from the block's symbols, outside `src/`; production needs a per-block routing hook in `decode_block` instead. The panel compared kernels under a scanner driver, not shipped `BzReader::new` (which measured 1.02x that driver on Wikidata), so the production gain must be measured at the reader.
+"""
+why = """
+One-thread decoding is the base of every parallel plan and the default for small inputs. A 5.7% one-thread wall cut and a 36% peak-RSS cut on Wikidata, with no measured guard cost, is the largest one-thread kernel gain registered since OpenCells, and it composes from two shipped kernels instead of a new one.
+"""
+stop_test = """
+Freeze before data, with C6 independent review: shipped master `BzReader::new` against the branch at one thread, merge-base pinned, same binary toolchain, on the i9 transfer panel's corpora (Wikidata primary; text and runs guards, plus records and random), interleaved paired rounds (n >= 20) with an A/A arm, wall + CPU + VmHWM, exact bytes and CRC on every decode. Decision rule named before the bundle returns: PASS when Wikidata's upper bound is below 0.98 with no guard lower bound above 1.02 and RSS at most 1.05; STOP otherwise. Adversarial and malformed streams must stay exact or fail as master does. No new `unsafe` (B5 not required unless the port adds any).
+"""
+done_when = """
+An exact-pin i9 bundle read back against the frozen rule, with a delta; on PASS, the routed one-thread kernel merged behind the existing default with a CHANGELOG entry; on STOP, a scoped dead-ends row.
+"""
+premises = ["research/composition-probes/u10-one-thread-port/README.md", "research/composition-probes/u10-one-thread-port/PHYSICAL.md", "frontier/DECODER.md"]
+links = ["frontier/deltas/2026-12-07-u10-one-thread-port-transfers.md"]

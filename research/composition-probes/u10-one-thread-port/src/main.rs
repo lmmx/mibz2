@@ -33,16 +33,55 @@ fn sym_open(b: &Symbols) -> bool {
     b.syms.len() * 100 < b.max_len * 32
 }
 
+/// An exact copy of `open.rs`' `within_cap` with `LIMIT = 16` and `Cap::dense(n)`
+/// (`m <= min(256_000, 0.27 * n)`, `strips <= 16_384`): whether the open kernel's pre-scan
+/// would keep the block
+fn within_dense_cap(records: &[u16], p: u32, n: usize) -> bool {
+    let cap_m = 256_000u32.min((n as u64 * 27 / 100) as u32);
+    let cap_strips = 16_384usize;
+    let limit = 16u32;
+    let (mut pos, mut m, mut ns) = (0u32, 0u32, 0usize);
+    let mut i = 0;
+    while i < records.len() {
+        let rec = records[i];
+        let c = rec >> 8;
+        let mut width = u32::from(rec & 0xFF);
+        i += 1;
+        while i < records.len() && (records[i] >> 8) == c {
+            width += u32::from(records[i] & 0xFF);
+            i += 1;
+        }
+        if width <= limit {
+            m += width;
+        } else if p.wrapping_sub(pos) >= width {
+            ns += 1;
+        } else {
+            m += 1;
+            ns += usize::from(pos < p) + usize::from(p + 1 < pos + width);
+        }
+        if m > cap_m || ns > cap_strips {
+            return false;
+        }
+        pos += width;
+    }
+    true
+}
+
+/// `OpenCells`' pre-scanned band: `0.15 <= r/n < 0.21` (outside `lazy_counts_admit`)
+fn prescanned_band(records: usize, n: usize) -> bool {
+    records * 20 >= n * 3 && records * 100 < n * 21
+}
+
 /// `OpenCells` on blocks routed to it (its own `Segmented` fallback on the rest of its
 /// refusals), `Cells` on every other run-route block and on the column route.
 /// `REC`: route by `OpenCells`' record range; `SYM`: also by the symbol pre-route.
 #[derive(Default)]
-struct Routed<const REC: bool, const SYM: bool> {
+struct Routed<const REC: bool, const SYM: bool, const WC: bool = false> {
     open: OpenCells,
     cells: Cells,
 }
 
-impl<const REC: bool, const SYM: bool> InverseBwt for Routed<REC, SYM> {
+impl<const REC: bool, const SYM: bool, const WC: bool> InverseBwt for Routed<REC, SYM, WC> {
     fn invert(&mut self, ll: &[u8], counts: &[u32; 256], p: u32, out: &mut Vec<u8>) {
         self.cells.invert(ll, counts, p, out)
     }
@@ -55,6 +94,10 @@ impl<const REC: bool, const SYM: bool> InverseBwt for Routed<REC, SYM> {
     fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
         let to_open =
             (!REC || open_records(r.records().len(), n)) && (!SYM || SYM_OPEN.with(Cell::get));
+        let to_open = to_open
+            && !(WC
+                && prescanned_band(r.records().len(), n)
+                && !within_dense_cap(r.records(), p, n));
         if to_open {
             self.open.invert_runs(r, n, p, out, k)
         } else {
@@ -70,6 +113,7 @@ const ARMS: &[&str] = &[
     "R_rec",
     "R_sym",
     "R_rec_sym",
+    "R_rec_sym_wc",
 ];
 
 fn ship_blocks<I: InverseBwt>(data: &[u8], hint: bool, mut sink: impl FnMut(&[u8])) -> u64 {
@@ -212,6 +256,7 @@ fn main() {
         "R_rec" => ship_blocks::<Routed<true, false>>(&data, false, &mut sink),
         "R_sym" => ship_blocks::<Routed<false, true>>(&data, true, &mut sink),
         "R_rec_sym" => ship_blocks::<Routed<true, true>>(&data, true, &mut sink),
+        "R_rec_sym_wc" => ship_blocks::<Routed<true, true, true>>(&data, true, &mut sink),
         p => panic!("unknown arm {p}"),
     };
     let wall = t0.elapsed().as_nanos();
