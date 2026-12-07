@@ -1584,3 +1584,61 @@ mod fold_tests {
         assert!(tried > 50, "{tried} blocks for the fold");
     }
 }
+
+/// Lead 6a's run-shape consumer (`ideal-mtf-shape`): wherever `front` succeeds on a block
+/// with an end-of-block symbol, the block's shape exists and both shape kernels give exactly
+/// `front`'s rows, records, counts and per-byte records, with and without the token read; a
+/// shape is never taken where `front` errs; a token count that differs is refused
+#[cfg(feature = "ideal-mtf-shape")]
+#[test]
+fn miri_shape_consumer_equals_front() {
+    use super::shape::{front_shape, shape_of};
+    let mut rng = Rng(0x5eed_6a6a_0bad_cafe);
+    let (mut r, mut q) = (Runs::default(), Runs::default());
+    let cases = if cfg!(miri) { 6 } else { 12_000 };
+    let syms_max = if cfg!(miri) { 60 } else { 3000 };
+    let (mut taken, mut long) = (0usize, 0usize);
+    for i in 0..cases {
+        let mut b = synthetic(&mut rng, syms_max);
+        let mut lens = vec![b.max_len, rng.below(1 << 12) as usize];
+        if let Ok(n) = front_scalar(&b, &mut r) {
+            lens.extend([n, n + 1]);
+            lens.extend(n.checked_sub(1));
+        }
+        for max in lens {
+            b.max_len = max;
+            let want = front_scalar(&b, &mut r);
+            let sh = shape_of(&b, &b.syms);
+            let has_eob = b.syms.contains(&b.eob);
+            match (&want, &sh) {
+                (Ok(_), None) => assert!(!has_eob, "case {i} max {max}: no shape"),
+                (Err(_), Some(_)) => panic!("case {i} max {max}: shape where front errs"),
+                _ => {}
+            }
+            let Some(sh) = sh else { continue };
+            taken += 1;
+            long += sh.long.len();
+            for k in [Kernels::scalar(), Kernels::detect()] {
+                for tokens in [None, Some(&b.syms[..])] {
+                    let got = front_shape(&b, &sh, tokens, &mut q, k);
+                    assert_eq!(got, want, "case {i} max {max}: rows");
+                    if want.is_ok() {
+                        assert_eq!(q.snapshot(), r.snapshot(), "case {i} max {max}: records");
+                        assert_eq!((q.trusted, q.len), (r.trusted, r.len), "case {i}");
+                    }
+                }
+            }
+            // a token array whose run symbols differ is refused
+            let mut t = b.syms.clone();
+            t.push(0);
+            assert!(matches!(
+                front_shape(&b, &sh, Some(&t), &mut q, Kernels::detect()),
+                Err(ErrorKind::Internal(_))
+            ));
+        }
+    }
+    assert!(
+        taken > cases / 2 && (cfg!(miri) || long > 0),
+        "{taken} {long}"
+    );
+}

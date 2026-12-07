@@ -1312,5 +1312,8 @@ unsafe fn fill_share_avx2(
 #[doc(hidden)]
 pub mod fold;
 
+#[cfg(feature = "ideal-mtf-shape")]
+pub(crate) mod shape;
+
 #[cfg(test)]
 mod tests;

@@ -27,6 +27,8 @@ pub(crate) mod frozen;
 pub mod mtf;
 #[cfg(feature = "ideal-rle1")]
 pub mod rle1;
+#[cfg(feature = "ideal-mtf-shape")]
+pub mod shape;
 
 #[cfg(any(
     feature = "scan-oracle",

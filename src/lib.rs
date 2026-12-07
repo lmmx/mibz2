@@ -661,14 +661,34 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             Some(ideal::mtf::Replay::Column(_)) => None,
             _ => {
                 if s.inverse.reads_runs() && runs::takes_runs(b) {
-                    ideal::mtf::count_executed();
-                    let n = runs::front(b, &mut s.runs, k)?;
+                    #[cfg(feature = "ideal-mtf-shape")]
+                    let shaped = if ideal::shape::mode() == ideal::Mode::Replay {
+                        ideal::current_block()
+                            .and_then(|idx| ideal::shape::supply(idx, b, &mut s.runs, k))
+                    } else {
+                        None
+                    };
+                    #[cfg(not(feature = "ideal-mtf-shape"))]
+                    let shaped: Option<Result<usize, ErrorKind>> = None;
+                    let n = match shaped {
+                        Some(res) => res?,
+                        None => {
+                            ideal::mtf::count_executed();
+                            runs::front(b, &mut s.runs, k)?
+                        }
+                    };
                     if orig_ptr as usize >= n {
                         return Err(ErrorKind::BadOrigPtr);
                     }
                     if ideal::mtf::mode() == ideal::Mode::Record {
                         if let Some(idx) = ideal::current_block() {
                             ideal::mtf::record_runs(idx, n, &s.runs);
+                        }
+                    }
+                    #[cfg(feature = "ideal-mtf-shape")]
+                    if ideal::shape::mode() == ideal::Mode::Record {
+                        if let Some(idx) = ideal::current_block() {
+                            ideal::shape::record(idx, b, n, &s.runs, k);
                         }
                     }
                     Some(n)

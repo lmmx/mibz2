@@ -2337,6 +2337,12 @@ bench-oracle-crossing-nocopy:
 bench-oracle-crossing-mreal:
     bash research/composition-probes/oracle-crossing-composition/mreal/physical.sh
 
+# Frozen MTF/RLE2 handoff split (decoder-composition--mtf-rle2-handoff-split, lead 6a): in the
+# copy-free supplied-codes setting, real MTF/RLE2 (SCa0) against a supplied run shape with the
+# labels resolved for real, tokens read (SCa0t) or skipped (SCa0s), and supplied records (SCMa0).
+bench-mtf-rle2-handoff-split:
+    bash research/composition-probes/mtf-rle2-handoff-split/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

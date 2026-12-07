@@ -116,6 +116,12 @@ ideal-crossing = ["ideal-construction"]
 # replays it straight to construction, skipping MTF/RLE2. Never on a production path. Retain
 # until the ideal-parts matrix is analysed; then remove
 ideal-mtf = []
+# Research only: decoder-composition lead 6a's supplied run shape (src/ideal/shape.rs,
+# src/runs/shape.rs, hook in src/lib.rs): records each run-route block's literal ranks and run
+# widths outside the clock and, in Replay, runs the move-to-front list updates and record
+# writes for real on them (research/composition-probes/mtf-rle2-handoff-split/). Never on a
+# production path. Retain until that investigation concludes; then remove
+ideal-mtf-shape = ["ideal-mtf"]
 # Research only: the ideal-parts matrix's RLE1, CRC and output oracle (R, target T6;
 # src/ideal/rle1.rs, hook in src/lib.rs): records each block's final decoded bytes outside
 # the clock and replays them to the in-order reader, skipping RLE1 expansion and the block
