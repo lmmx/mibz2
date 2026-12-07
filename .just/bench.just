@@ -2337,6 +2337,12 @@ bench-oracle-crossing-nocopy:
 bench-oracle-crossing-mreal:
     bash research/composition-probes/oracle-crossing-composition/mreal/physical.sh
 
+# Frozen oracle-crossing lending follow-up (decoder-composition--oracle-crossing-composition): the
+# copy-free supplied-codes arms consumed through BufRead::fill_buf (lent blocks) against Read
+# (copied out), with MTF/RLE2 real and ideal; does skipping the delivery copy widen the margin.
+bench-oracle-crossing-lend:
+    bash research/composition-probes/oracle-crossing-composition/lend/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
