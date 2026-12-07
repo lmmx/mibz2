@@ -1,11 +1,10 @@
-id = "programme-entry-question-overlap"
+id = "synthesise"
 holder = "claude-code"
-instance = "5e6cd87edfa71ef0"
-session = "c286dba297a5"
-claimed_at = "2026-12-07T00:39:25+00:00"
-expires = "2026-12-07T08:39:25+00:00"
+instance = "8109cbebe33d032f"
+session = "dd1d65468464"
+claimed_at = "2026-12-07T00:39:34+00:00"
+expires = "2026-12-07T03:39:34+00:00"
 owned_paths = []
 mechanisms = []
 base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
 released = false
-purpose = "consolidation"
