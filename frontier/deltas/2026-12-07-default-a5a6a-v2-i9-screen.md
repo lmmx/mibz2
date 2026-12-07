@@ -1,0 +1,24 @@
+claim: default-a5a6a-fast-build
+by: claude-code
+outcome: partial
+evidence: master 5beac1cf; V2 6908d990 merged as 698f6532; research/composition-probes/a6a-v2-transfer/README.md; bench/cooperative/bench-a6a-v2-transfer-i9.json
+
+**What was asked:** carry the preserved guarded A6a V2 through PERFORMANCE-POLICY §2c's early
+physical screen, which #2405 admitted on 3 December but which stalled behind a take-review that
+refused it (the PR's branch base predated its lease base).
+**What I did:** integrated #2405 by take-review after an update merge of master (no content
+change), then merged V2 onto `5beac1cf` (no conflict; no new `unsafe`; `open::` tests 52 passed)
+and registered the screen as a cooperative recipe. `child.sh` builds `ab` from `git archive` of
+the pin and of the baseline identically and runs each build's shipped default decoder through
+`ARM@EXE`; the dispatched `ab` is an in-executable A/A. Locally both builds decode text, runs and
+pattern identically at 1 and 10 threads. A 12-round local rehearsal on text exercised the whole
+path and the scorer (container timing, not evidence).
+**Decision rule:** frozen in the README before data: HARM (a primary wall interval wholly above
+1) blocks production integration; GAIN or NEUTRAL proceeds through §1–2 and exact-head CI.
+**What's next:** independent review of the recipe at its exact head; green CI; queue row on
+master; `ready/bench-a6a-v2-transfer-i9` at that head; readback by `score.py`; then the
+production decision on this same branch.
+**Caveats:** physical wall effect is unknown until the bundle returns; the VM CPU signal is
+diagnostic only.
+**Incidents:** none
+**Utility:** 2 | gives the starved workstation queue a default-path candidate whose screen decides a production merge.
