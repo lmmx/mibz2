@@ -302,7 +302,11 @@ pub struct DirectMtfScratch {
     pub counts: [u32; 256],
     pub total_rows: usize,
     pub cap_127_recs: usize,
-    pub use_avx2: bool,
+    /// Private: the safe flushes take the `#[target_feature(enable = "avx2,…")]` paths on this
+    /// value alone, so it must only ever hold `detect_avx2_bmi2()` (set in `Default`). A public
+    /// field let safe code set it on a host without AVX2/BMI2 and execute unsupported
+    /// instructions (B5 review of #2737).
+    use_avx2: bool,
 }
 
 impl Default for DirectMtfScratch {
