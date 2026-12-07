@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-oracle-crossing-mreal/20261207T013243Z-d8425ffa7434",
+ "ended_at": "2026-12-07T01:35:26Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-mreal-20261207T013235Z.log",
+ "outcome": "passed",
+ "pin": "d8425ffa74343306cb4b4714a7943aa4b894866b",
+ "recipe": "bench-oracle-crossing-mreal",
+ "schema": 1,
+ "started_at": "2026-12-07T01:32:43Z"
+}
