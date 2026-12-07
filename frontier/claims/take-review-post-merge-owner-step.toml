@@ -1,0 +1,29 @@
+id = "take-review-post-merge-owner-step"
+title = "Let take-review integrate a PR whose head card adds a post-merge owner step, on explicit acknowledgement"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_frontier.py", "tests/test_pressure_relief.py"]
+mechanisms = ["take-review-head-needs-louis"]
+needs_louis = ""
+question = """
+`take_review` refuses with "requires an owner decision" whenever the PR's exact-head card sets `needs_louis` (frontier.py, `if not orphan_recovery and c.get("needs_louis")`), even when master's card has none. The owner's request channel is master's card only: #944, `STATUS.md` and the brief's *Needs Louis* list read master, so a `needs_louis` that exists only on a PR head has never reached the owner. Refusing on it waits for a decision nobody can see. Merging is what would publish it.
+
+PR #2482 (`workstation-podman-housing`, P1, the brief's shortest replenishment path) is stranded this way: green at 801d0878, two independent safety reviews with no blocking finding, producer hold released. Its head card's `needs_louis` lists the owner's deployment steps after the merge (podman delegation, image build, housing config, layer-C acceptance). `claim` refuses it as pending and `--recover` does not apply because the head card declares `review`, `pr = 2482` (incident `2026-12-06T152942Z-6421ae`, remedy c). The recovery projection meanwhile advertises a plain `take-review` that refuses, so every fresh peer is drawn to it.
+
+Change: keep the refusal by default, but name the route. `take-review ... --post-merge-owner-step` acquires integration when master's card has no `needs_louis` and the exact-head card adds one; the integrator asserts by the flag that they have read it and that it is a step for after the merge. The lease records the acknowledgement. A `needs_louis` on master's card still refuses unconditionally; nothing else in take-review changes. The projection advertises the flagged command for such PRs, with the reason.
+"""
+why = """
+Removes a verified acquisition deadlock on a P1 safety deliverable that the owner commissioned and two independent reviews passed, and stops the brief from steering peers into a refusal. The decision whether a head-only item is post-merge stays with an identified integrator rather than a blanket gate that, as master is the only owner channel, cannot be answered.
+"""
+stop_test = """
+Frozen before implementation. Fixtures in tests/test_frontier.py, each against take_review: (1) master card needs_louis set, head card any, flag given: refuses; (2) master empty, head sets needs_louis, no flag: refuses, and the message names `--post-merge-owner-step` and says master is the owner channel; (3) master empty, head sets needs_louis, flag: acquires integration and the lease records `post_merge_owner_step = true`; (4) master empty, head empty, flag given: acquires as before with no acknowledgement recorded; (5) every existing take-review test passes unchanged. In tests/test_pressure_relief.py: an integration_action whose observed head card sets needs_louis (master empty) is eligible with the flagged command and the reason; with master needs_louis it stays external. `frontier.py check` clean. Because this changes gate enforcement, an instance other than the implementer reviews the exact head before merge.
+"""
+done_when = """
+Merged at a green exact head after independent review; a delta records the change and the route it opens for #2482; incident 2026-12-06T152942Z-6421ae has a review receipt naming this claim.
+"""
+premises = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "frontier/incidents/README.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2482"]
