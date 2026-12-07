@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Remedy flag 2026-12-07-pair-entry-oob-pointer on #2739 (pair-entry pointer formed past input end in drive_pair_chunk_u32_bmi2), verify under Miri with the preserved reproducer, obtain independent exact-head scrutiny and integrate #2739 (superseding #2386) under the ordinary gates."
 checkpoint = "work"
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = false
+released = true
