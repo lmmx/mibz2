@@ -1,0 +1,41 @@
+id = "fused-scan-chunk-safe-entry"
+title = "Make the safe ChunkSink entries of research/fused-scan-mtf sound for any chunk alignment, length and patches"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/src/l2_fused.rs",
+  "research/fused-scan-mtf/tests/b5_safe_entry.rs",
+]
+mechanisms = ["fused-scan-chunk-safe-entry"]
+needs_louis = ""
+question = """
+The safe `ChunkSink::flush_chunk` of `V1RunsSink` and `V2MaximalSink` (research/fused-scan-mtf/src/fused_mtf.rs,
+last changed f6922c93) dispatches to `flush_chunk_avx2`, whose `prescan_u8_avx2` uses
+`_mm256_load_si256` on a `&[u8; CHUNK_LEN]` that guarantees only byte alignment, reads `ceil(len/64)*64` bytes
+with no `len` bound, and applies `patches` without checking them against `len`. A seven-line all-safe test
+segfaults (incident 2026-12-06T224500Z-b5f53a). `l2_fused.rs` has the same aligned prescan and needs the same
+audit. Repair every safe entry so any input either takes the AVX2 kernel under proven preconditions or the
+scalar reference, with no change to output for valid inputs.
+"""
+why = """
+Memory safety is a core invariant (RULES B5). Composition probes that delegate to V2MaximalSink, including
+#2438's ColumnV2 mode, inherit this unsound safe boundary. #2438 repaired the identical defect in its own probe
+(REPORT section 6) and recorded this one as needing separate ownership.
+"""
+stop_test = """
+Prescan loads are unaligned (or alignment is proven by construction for internal buffers); every AVX2 dispatch
+from a safe entry checks detected features, `len <= CHUNK_LEN - 64` and every patch `< len`, falling back to the
+scalar kernel otherwise. Frozen tests in tests/b5_safe_entry.rs fail (SIGSEGV or divergence) on the old code and
+pass after; AVX2-vs-scalar differential parity holds on valid chunks; existing tests and clippy pass; B5
+adversarial review by an agent other than the implementer is requested with the written safety argument.
+"""
+done_when = """
+The repair is integrated (or handed off at an exact head awaiting the B5 review) and the incident
+2026-12-06T224500Z-b5f53a has a review receipt naming it.
+"""
+premises = ["docs/team/RULES.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2438", "https://github.com/lmmx/mibz2/pull/2404"]
