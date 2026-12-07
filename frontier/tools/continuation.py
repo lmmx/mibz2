@@ -1079,34 +1079,32 @@ def _bundle_identity(ev_sha, rel):
 def _live_bundles(recipe):
     """Historical archive fallback: final bundles of `recipe` with their candidate pin.
 
-    Never cooperative/ (the retired shared directory) and never a partial bundle.
+    Read through frontier._recipe_bundles (convention directories plus receipt-declared
+    paths). Never cooperative/ (the retired shared directory) and never a partial bundle.
     """
     fr = _frontier()
     qs = fr.read_workstation_queue_state(fetch=True)
     if qs.get("state") == "unknown":
         raise ContinuationError(qs.get("reason", "queue/evidence state unknown"))
     out = []
-    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
-        if d == "cooperative":
+    for rel in fr._recipe_bundles(qs, recipe):
+        info = fr._bundle_inspect(qs["ev_sha"], rel, qs.get("tree_files"))
+        if info["sidecar"] == "mismatch":
+            raise ContinuationError(f"SHA-256 sidecar mismatch for {rel}")
+        pin, partial = _bundle_identity(qs["ev_sha"], rel)
+        if pin is None:
             continue
-        for rel in (qs.get("bundles_by_dir") or {}).get(d, []):
-            info = fr._bundle_inspect(qs["ev_sha"], rel, qs.get("tree_files"))
-            if info["sidecar"] == "mismatch":
-                raise ContinuationError(f"SHA-256 sidecar mismatch for {rel}")
-            pin, partial = _bundle_identity(qs["ev_sha"], rel)
-            if pin is None:
-                continue
-            commit = fr._evidence_bundle_commit(qs["ev_sha"], rel)
-            rc, ct = fr.git("log", "-1", "--format=%ct", commit)
-            out.append(
-                {
-                    "pin": pin,
-                    "rel": rel,
-                    "commit": commit,
-                    "partial": partial,
-                    "at": int(ct) if rc == 0 and ct.isdigit() else None,
-                }
-            )
+        commit = fr._evidence_bundle_commit(qs["ev_sha"], rel)
+        rc, ct = fr.git("log", "-1", "--format=%ct", commit)
+        out.append(
+            {
+                "pin": pin,
+                "rel": rel,
+                "commit": commit,
+                "partial": partial,
+                "at": int(ct) if rc == 0 and ct.isdigit() else None,
+            }
+        )
     return out
 
 
