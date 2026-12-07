@@ -13,6 +13,15 @@
 //!    Zero `Vec::push` capacity branches on single-byte literals in `Column` mode, and zero
 //!    `is_x86_feature_detected!` calls per chunk.
 //! 4. **Branchless `s.wrapping_sub(1)` for symbol `256` & exact bijective base-2 cross-chunk carry.**
+//!
+//! Safety (fused-mtf-safe-entry, incident 2026-12-06T224500Z-b5f53a): every safe
+//! `ChunkSink::flush_chunk` reaches the AVX2 kernels only through `avx2_entry_ok`, which enforces
+//! all of their entry preconditions for any input the trait accepts: runtime
+//! `AVX2+BMI1+BMI2+LZCNT+POPCNT` detection (the flag is private and set only from detection),
+//! `len <= AVX2_MAX_LEN = CHUNK_LEN - 64`, and every patch `< len`. Any other input takes the
+//! scalar reference. Chunk loads are unaligned, since a `&[u8; CHUNK_LEN]` guarantees only byte
+//! alignment; the remaining aligned accesses touch `MtfState` and `STEPS`, whose layouts are
+//! asserted below (`tests/b5_safe_entry.rs`).
 
 use crate::fused_huff::{ChunkSink, CHUNK_LEN};
 use mibz2::ErrorKind;
@@ -21,6 +30,18 @@ pub const CAP: u32 = 127;
 const MAX_RUN_SYMS: usize = 21;
 /// `ceil(4224 / 64) + 2` slack words = 68 `u64`s (544 B per bitmap, 100% L1d-resident).
 const BM_WORDS: usize = 68;
+/// Largest `len` the AVX2 prescan accepts: it reads `ceil(len / 64) * 64` bytes of the chunk.
+pub const AVX2_MAX_LEN: usize = CHUNK_LEN - 64;
+
+/// The safe-entry preconditions of every AVX2 kernel in this module, checked at each dispatch
+/// from a safe `flush_chunk`: the CPU features were detected (`use_avx2`), the prescan stays
+/// inside the chunk (`len <= AVX2_MAX_LEN`), and every patch lies inside `chunk[..len]` (a patch
+/// past `len` would set a literal bit the kernels then follow into `chunk` beyond `len`, up to
+/// `BM_WORDS * 64 > CHUNK_LEN`, and that their `len`-sized reservations do not cover).
+#[inline]
+fn avx2_entry_ok(use_avx2: bool, len: usize, patches: &[u16]) -> bool {
+    use_avx2 && len <= AVX2_MAX_LEN && patches.iter().all(|&p| usize::from(p) < len)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RouteMode {
@@ -118,7 +139,8 @@ unsafe fn mtf_second_avx2(
     idx: std::arch::x86_64::__m256i,
 ) -> u8 {
     use std::arch::x86_64::*;
-    // SAFETY: Caller guarantees `tail` is 64-byte aligned, holds 224 initialized bytes, and `t < 224`.
+    // SAFETY: Caller guarantees AVX2, `tail` is 32B-aligned with 224 initialized bytes, `t < 224`
+    // (`MtfState` layout asserts).
     unsafe {
         let v = *tail.add(t);
         let row = |j: usize| _mm256_load_si256(tail.add(32 * j) as *const __m256i);
@@ -159,6 +181,19 @@ struct MtfState {
     big_rows: u64,
 }
 
+// The aligned SSE/AVX2 loads and stores on `front` (16B halves) and `tail` (32B rows) rely on
+// this layout: `front` at offset 0 and `tail` at offset 32 of a 64-byte-aligned `repr(C)` struct.
+const _: () = {
+    assert!(std::mem::align_of::<MtfState>() == 64);
+    assert!(std::mem::offset_of!(MtfState, front) == 0);
+    assert!(std::mem::offset_of!(MtfState, tail) == 32);
+};
+#[cfg(target_arch = "x86_64")]
+const _: () = {
+    assert!(std::mem::align_of::<Step>() == 64);
+    assert!(std::mem::size_of::<Step>() == 64);
+};
+
 impl Default for MtfState {
     fn default() -> Self {
         Self {
@@ -186,10 +221,10 @@ impl MtfState {
     }
 }
 
-/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the 64B-aligned L1d chunk (`len <= 4096`).
+/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the L1d chunk (unaligned loads).
 ///
 /// # Safety
-/// Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+/// Caller guarantees AVX2 and `len <= AVX2_MAX_LEN` (`avx2_entry_ok`).
 #[cfg(target_arch = "x86_64")]
 #[inline(always)]
 unsafe fn prescan_u8_avx2(
@@ -207,11 +242,13 @@ unsafe fn prescan_u8_avx2(
 
     let mut wi = 0usize;
     while wi < n_words {
-        // SAFETY: `wi < ceil(len/64)` and `len <= 4160`, so `wi * 64 + 64 <= 4224 == CHUNK_LEN`.
+        // SAFETY: `wi < n_words = ceil(len / 64)` and `len <= AVX2_MAX_LEN = CHUNK_LEN - 64`, so
+        // `wi * 64 + 64 <= CHUNK_LEN` bytes of `chunk` are read. A `&[u8; CHUNK_LEN]` is only
+        // byte-aligned, so the loads are unaligned (incident 2026-12-06T224500Z-b5f53a).
         let (l64, o64) = unsafe {
             let p = ptr.add(wi * 64);
-            let x0 = _mm256_load_si256(p as *const __m256i);
-            let x1 = _mm256_load_si256(p.add(32) as *const __m256i);
+            let x0 = _mm256_loadu_si256(p as *const __m256i);
+            let x1 = _mm256_loadu_si256(p.add(32) as *const __m256i);
 
             let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_and_si256(x0, v_not1), v0))
                 as u32 as u64;
@@ -452,7 +489,8 @@ impl V1RunsSink {
     }
 
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees `avx2_entry_ok(use_avx2, len, patches)`: AVX2+BMI1+BMI2+LZCNT+POPCNT,
+    /// `len <= AVX2_MAX_LEN` and every patch `< len`.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_avx2(
@@ -467,6 +505,7 @@ impl V1RunsSink {
         self.total_syms += len;
         let mut lit = [0u64; BM_WORDS];
         let mut one = [0u64; BM_WORDS];
+        // SAFETY: Caller checked `avx2_entry_ok(use_avx2, len, patches)`.
         let n_words = unsafe { prescan_u8_avx2(chunk, len, patches, &mut lit, &mut one) };
 
         if self.route == BlockRoute::Column {
@@ -710,7 +749,8 @@ impl V1RunsSink {
     /// Raw-pointer AVX2 `Column` streaming loop: zero `Vec::push`, zero `reserve` inside hot loop!
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT and that `lit`/`one`/`n_words` come from
+    /// `prescan_u8_avx2` on this `chunk` and `len` under `avx2_entry_ok`.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_column_avx2(
@@ -1004,8 +1044,8 @@ impl ChunkSink for V1RunsSink {
         is_final: bool,
     ) -> Result<(), ErrorKind> {
         #[cfg(target_arch = "x86_64")]
-        if !self.force_scalar && self.use_avx2 {
-            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`.
+        if !self.force_scalar && avx2_entry_ok(self.use_avx2, len, patches) {
+            // SAFETY: `avx2_entry_ok`: CPU features detected, `len <= AVX2_MAX_LEN`, patches `< len`.
             return unsafe { self.flush_chunk_avx2(chunk, len, patches, is_final) };
         }
         self.flush_chunk_scalar(chunk, len, patches, is_final)
@@ -1117,7 +1157,8 @@ impl V2MaximalSink {
     }
 
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees `avx2_entry_ok(use_avx2, len, patches)`: AVX2+BMI1+BMI2+LZCNT+POPCNT,
+    /// `len <= AVX2_MAX_LEN` and every patch `< len`.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_avx2(
@@ -1132,6 +1173,7 @@ impl V2MaximalSink {
         self.total_syms += len;
         let mut lit = [0u64; BM_WORDS];
         let mut one = [0u64; BM_WORDS];
+        // SAFETY: Caller checked `avx2_entry_ok(use_avx2, len, patches)`.
         let n_words = unsafe { prescan_u8_avx2(chunk, len, patches, &mut lit, &mut one) };
 
         if self.route == BlockRoute::Column {
@@ -1357,7 +1399,8 @@ impl V2MaximalSink {
     /// Separate Column AVX2 helper for `V2MaximalSink` so the maximal-runs loop stays tiny.
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT and that `lit`/`one`/`n_words` come from
+    /// `prescan_u8_avx2` on this `chunk` and `len` under `avx2_entry_ok`.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_column_avx2(
@@ -1650,8 +1693,8 @@ impl ChunkSink for V2MaximalSink {
         is_final: bool,
     ) -> Result<(), ErrorKind> {
         #[cfg(target_arch = "x86_64")]
-        if self.use_avx2 {
-            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`.
+        if avx2_entry_ok(self.use_avx2, len, patches) {
+            // SAFETY: `avx2_entry_ok`: CPU features detected, `len <= AVX2_MAX_LEN`, patches `< len`.
             return unsafe { self.flush_chunk_avx2(chunk, len, patches, is_final) };
         }
         let mut tmp = V1RunsSink::new(self.mode);
