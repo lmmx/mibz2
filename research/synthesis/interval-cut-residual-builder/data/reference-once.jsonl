@@ -1,0 +1,3 @@
+{"proc":1,"arm":"reference","rep":0,"threads":8,"wall_ns":1384606707,"construct_admitted":233,"construct_admitted_ns":399154873,"build_ns":9396479946,"built":232,"substituted":232,"mismatch":0,"c0_per_block_ns":1713111,"build_per_block_ns":40502068}
+{"proc":1,"arm":"reference","rep":1,"threads":8,"wall_ns":1396404705,"construct_admitted":233,"construct_admitted_ns":425542558,"build_ns":9414408129,"built":232,"substituted":232,"mismatch":0,"c0_per_block_ns":1826362,"build_per_block_ns":40579345}
+{"proc":1,"arm":"reference","rep":2,"threads":8,"wall_ns":1420045079,"construct_admitted":233,"construct_admitted_ns":364989689,"build_ns":9754572485,"built":232,"substituted":232,"mismatch":0,"c0_per_block_ns":1566479,"build_per_block_ns":42045571}

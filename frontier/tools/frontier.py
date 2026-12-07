@@ -707,7 +707,7 @@ def holds(fetch=True, strict=True, status=None):
         if status is not None:
             status["ok"] = False
         return {}
-    found = {}
+    entries = []
     prefix = "refs/remotes/origin/hold/"
     for line in out.splitlines():
         parts = line.split()
@@ -717,9 +717,64 @@ def holds(fetch=True, strict=True, status=None):
             if status is not None:
                 status["ok"] = False
             continue
-        sha, ref = parts
-        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, _read_lease(sha, ref))
+        entries.append(tuple(parts))
+    # One batched object read for every lease blob instead of one `git show` per ref
+    # (claim admission-read-window); anything the batch cannot vouch for is read as before.
+    blobs = _lease_blobs(
+        [sha for sha, ref in entries if "/" not in ref.removeprefix(prefix)]
+    )
+    found = {}
+    for sha, ref in entries:
+        raw = blobs.get(sha)
+        lease = _read_lease(sha, ref) if raw is None else _read_lease(sha, ref, raw=raw)
+        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, lease)
     return found
+
+
+def _cat_file_batch(specs):
+    """(returncode, raw stdout) of one `git cat-file --batch` over `specs`, never decoding."""
+    r = subprocess.run(
+        ["git", "-C", str(REPO), "cat-file", "--batch"],
+        input=b"".join(s.encode() + b"\n" for s in specs),
+        capture_output=True,
+    )
+    return r.returncode, r.stdout
+
+
+def _lease_blobs(shas):
+    """{sha: bytes} for each commit whose `lease.toml` is a blob, read in one batch.
+
+    Exactly the bytes `git show <sha>:lease.toml` prints for a blob. A missing, ambiguous or
+    non-blob entry is left out, and so is everything when the batch fails or its output does
+    not parse exactly; the caller then reads those refs one by one, as before.
+    """
+    order = list(dict.fromkeys(s for s in shas if re.fullmatch(r"[0-9a-f]{40,64}", s)))
+    if not order:
+        return {}
+    rc, out = _cat_file_batch([f"{sha}:lease.toml" for sha in order])
+    if rc:
+        return {}
+    got, pos = {}, 0
+    for sha in order:
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            return {}
+        head = out[pos:nl].split(b" ")
+        pos = nl + 1
+        if len(head) == 2:
+            # No body follows: `<spec> missing`, `<spec> ambiguous`, or (newer git) a
+            # gitlink's `<oid> submodule`. That ref takes the per-ref read.
+            continue
+        if len(head) != 3 or not head[2].isdigit():
+            return {}
+        size = int(head[2])
+        end = pos + size
+        if out[end:end + 1] != b"\n":
+            return {}
+        if head[1] == b"blob":
+            got[sha] = out[pos:end]
+        pos = end + 1
+    return got if pos == len(out) else {}
 
 
 def _parse_aware(value):
@@ -754,7 +809,7 @@ def _lease_defect(data):
     return None
 
 
-def _read_lease(sha, ref):
+def _read_lease(sha, ref, raw=None):
     """One hold ref's lease; a damaged one is marked `_malformed`, never raised or dropped.
 
     One bad ref (an unparseable lease, no lease.toml, a nested name) used to crash every
@@ -762,6 +817,7 @@ def _read_lease(sha, ref):
     lock (claim frontier-damage-hardening). Marked leases fail closed: `live()` keeps them
     in force, `conflicts()` falls back to the trunk claim's scope, and `budgeted()` leaves
     them out of the live-hold budget, so a stray ref cannot hold a slot for ever.
+    `raw`, when given, is the lease blob's bytes already read by `_lease_blobs`.
     """
     def bad(reason, data=None):
         data = dict(data or {})
@@ -773,9 +829,10 @@ def _read_lease(sha, ref):
 
     if "/" in ref.removeprefix("refs/remotes/origin/hold/"):
         return bad(f"nested hold ref {ref}")
-    rc, raw = git_bytes("show", f"{sha}:lease.toml")
-    if rc:
-        return bad("no readable lease.toml")
+    if raw is None:
+        rc, raw = git_bytes("show", f"{sha}:lease.toml")
+        if rc:
+            return bad("no readable lease.toml")
     try:
         data = tomllib.loads(raw.decode("utf-8"))
     except UnicodeDecodeError:
