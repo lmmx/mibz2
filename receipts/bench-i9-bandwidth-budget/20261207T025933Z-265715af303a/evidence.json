@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-i9-bandwidth-budget/20261207T025933Z-265715af303a",
+ "bundle": "i9-bandwidth-budget/run-20261207T025937Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "e86a167bd5d72cfffe9256d879255b9d7dbd2847",
+ "head": "",
+ "outcome": "verdict: VALID",
+ "repo": "lmmx/mibz2",
+ "run": "i9-bandwidth-budget/run-20261207T025937Z",
+ "schema": 1,
+ "sha256": "ed78f64b0bc0f3e30f672f03d77830fbb55230137d742b781a6f8d117202b36c",
+ "size": 29389
+}
