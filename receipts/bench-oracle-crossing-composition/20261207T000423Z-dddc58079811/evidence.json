@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-composition/20261207T000423Z-dddc58079811",
+ "bundle": "oracle-crossing-composition/run-20261207T000427Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "a155c116ca2635f7dc37fafc6c3ace47285c7938",
+ "head": "dddc58079811cdf6008d23214ae8abe567510654",
+ "outcome": "VALID: OVERLAP: codes and order buy no detectable time once MTF/RLE2 is ideal; the pair does not cross 83.88 ms; ideal MTF/RLE2 alone does not cross; SCa NOT-CROSSED (97.05 ms), SCM NOT-CROSSED (88.89 ms), SCMa NOT-CROSSED (113.14 ms), SCMab NOT-CROSSED (119.30 ms); SC 107.88 ms",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-composition/run-20261207T000427Z",
+ "schema": 1,
+ "sha256": "0595dab4b5997bbac4468234410951dbdcf93c358722caf23640dec0024b16e3",
+ "size": 11519
+}
