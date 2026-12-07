@@ -49,3 +49,20 @@ for k in rows[0]:
 for k in ["arrival_bad_windows", "stable_bad_windows", "oriented_bad_windows"]:
     emit(f"{k}_blocks_gt16", lambda r: int(r[k]) > 16)
     emit(f"{k}_after_16_cuts", lambda r: max(0, int(r[k]) - 16))
+
+# The exploratory follow-up changes only its two preselected inputs.
+followup = ledger(here / "propagation.tsv")
+selected = {r["block"] for r in rows if int(r["oriented_bad_windows"]) <= 16}
+require({r["block"] for r in followup} == selected, "follow-up selection differs")
+lookup = {r["block"]: r for r in followup}
+merged = [lookup.get(r["block"], r) for r in rows]
+for key in ["stable_bad_windows", "oriented_bad_windows"]:
+    for suffix, evaluate in [
+        ("windows", lambda r: int(r[key])),
+        ("blocks_gt16", lambda r: int(r[key]) > 16),
+        ("after_16_cuts", lambda r: max(0, int(r[key]) - 16)),
+    ]:
+        left = sum(evaluate(r) for r in merged[:117])
+        right = sum(evaluate(r) for r in merged[117:])
+        print("after_followup_" + key + "_" + suffix, left, right,
+              left + right, 4 * (left + right), sep="\t")
