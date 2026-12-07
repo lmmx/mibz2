@@ -4,13 +4,12 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "review"
-pr = 2720
+status = "dropped"
+merged_into = "fused-mtf-chunk-entry-soundness"
+pr = 0
 owned_paths = [
   "research/fused-scan-mtf/src/fused_mtf.rs",
   "research/fused-scan-mtf/tests/b5_safe_entry.rs",
-  "research/fused-scan-mtf/tests/chunk_entry_soundness.rs",
-  "research/fused-scan-mtf/tests/column_capacity_floor.rs",
 ]
 mechanisms = ["fused-mtf-avx2-safe-entry"]
 needs_louis = ""
