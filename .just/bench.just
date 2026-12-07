@@ -2362,6 +2362,12 @@ bench-oracle-crossing-realscan:
 bench-oracle-crossing-timeline:
     bash research/composition-probes/oracle-crossing-composition/timeline/physical.sh
 
+# Frozen whole-block pool in the faithful lending cell (decoder-composition--oracle-crossing-composition):
+# scanning supplied, the serial real scanner, and real scanning on the pooled-division pool
+# (finder, chain and last block inside the clock), each at ten threads.
+bench-oracle-crossing-pool:
+    bash research/composition-probes/oracle-crossing-composition/pool/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

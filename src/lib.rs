@@ -138,6 +138,11 @@ pub mod stream;
 #[cfg(any(test, feature = "trace"))]
 pub mod trace;
 
+// Research only: the equal-core whole-block pool (pooled-division-equal-cores-i9)
+#[cfg(feature = "pooled-division")]
+#[doc(hidden)]
+pub mod pooled;
+
 #[cfg(feature = "python")]
 mod python;
 
