@@ -720,6 +720,11 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
                     }
                     return Ok(out);
                 }
+                match ideal::rle1::summary_in_place(idx, &mut out, &mut s.ll, crc, k) {
+                    Some(Ok(())) => return Ok(out),
+                    Some(Err(e)) => return Err(e),
+                    None => {}
+                }
             }
         }
         #[cfg(feature = "ideal-rle1")]
@@ -750,6 +755,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         if ideal::rle1::mode() == ideal::Mode::Record {
             if let Some(idx) = ideal::current_block() {
                 ideal::rle1::record(idx, &out);
+                ideal::rle1::record_summary(idx, &s.rle_runs, computed);
             }
         }
         return Ok(out);
@@ -849,6 +855,9 @@ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result
             if ideal::rle1::replay_append(idx, inverted, out) {
                 return Ok(stored);
             }
+            if let Some(r) = ideal::rle1::summary_append(idx, inverted, out, stored, k) {
+                return r;
+            }
         }
     }
     #[cfg(feature = "ideal-rle1")]
@@ -867,6 +876,10 @@ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result
     if ideal::rle1::mode() == ideal::Mode::Record {
         if let Some(idx) = ideal::current_block() {
             ideal::rle1::record(idx, &out[start..]);
+            match ideal::rle1::find_runs_for_record(inverted) {
+                Ok(runs) => ideal::rle1::record_summary(idx, &runs, computed),
+                Err(e) => return Err(e),
+            }
         }
     }
     Ok(computed)
