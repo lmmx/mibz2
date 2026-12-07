@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-faithful/20261207T063423Z-4203df927375",
+ "bundle": "oracle-crossing-faithful/run-20261207T063427Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "a1fbfc245b1b7afe82e46dad46d4180d509537a3",
+ "head": "4203df92737580b3c9044642b981cfa00f748c93",
+ "outcome": "VALID: faithful floor SCa0nL 78.39 ms (12/12, CROSSES, margin 5.49 ms); COUNT-INFLATES (SCa0nL/SCa0L 0.9569 [0.9425, 0.9714], saved 3.89 ms); faithful real MTF/RLE2 under lending 16.20 ms over SCMa0L; SCa0L 82.28 ms, SCa0nL 78.39 ms, SCMa0L 62.19 ms",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-faithful/run-20261207T063427Z",
+ "schema": 1,
+ "sha256": "0798f4bfdc97e3f2cc2f2a737dd69504219a282f89138bac5c0a5a17d9b5d98b",
+ "size": 9204
+}
